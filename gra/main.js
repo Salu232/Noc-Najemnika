@@ -121,7 +121,7 @@ async function start() {
       czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55);
       // z głosem (dzwiek/glos/prolog-N.mp3 albo bagno-N.mp3) następne zdanie wchodzi chwilę po tym, jak głos skończy
       const a = glos((BAGNO ? 'bagno-' : 'prolog-') + i);
-      if (a) { clearTimeout(czekaj); const nr = i; a.addEventListener('ended', () => { if (!koniec && i === nr) czekaj = setTimeout(nastepne, 700); }); czekaj = setTimeout(nastepne, 30000); }
+      if (a) { clearTimeout(czekaj); const nr = i; const dalej = () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 700); } }; a.addEventListener('ended', dalej); a.addEventListener('error', dalej); czekaj = setTimeout(nastepne, 30000); }
     };
     const klawisz = e => { if ([' ', 'enter', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); nastepne(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zakoncz(); } };
     el.onclick = e => { if (e.target.id === 'prolog-pomin') zakoncz(); else nastepne(); };
