@@ -127,7 +127,9 @@ export const KLADKI = BAGNO ? [
 export const CHATA_WIEDZMY = BAGNO ? (() => {
   const X0 = 1208, Y0 = 288, s = 0.4, w = (ix, iy) => ({ x: X0 + s * ix, y: Y0 + s * iy });
   // przed kotłem pomost kończy się na kamieniach (28 XI: przechodził przodem przez ogień), za kotłem jest przejście
-  const pomost = [w(405, 1172), w(986, 1425), w(1345, 1338), w(1372, 1292), w(1525, 1278), w(1545, 1290), w(1700, 1252), w(1695, 1165), w(1450, 1148), w(1330, 1212), w(1014, 1252), w(443, 1158)];
+  // 28 XI 21:24 (Jozz, zrzuty): lewa część pomostu, od otwartego skrzydła drzwi w lewo, i koniec za kotłem za narożnym słupem
+  // nie są do chodzenia. Zostaje pas od drzwi do kotła; pomost kończy się na kotle. Było: od w(405, 1172) do w(1700, 1252).
+  const pomost = [w(990, 1258), w(1040, 1412), w(1345, 1338), w(1372, 1292), w(1470, 1283), w(1470, 1150), w(1450, 1148), w(1330, 1212), w(1014, 1252)];
   // Podłoga izby tylko po deskach, które widać na obrazie wnętrza (Patryk, 28 XI 02:36: stał na stole, na półkach i na ścianie).
   // Od tyłu półki i świeca, z lewej stół i ściana, z prawej beczki i dzbany, z przodu ściana frontowa z drzwiami.
   // 28 XI 11:30 (Patryk, zrzut: stał przy stole i wyglądał, jakby stał na nim): obrys liczy środek bohatera, a on ma 18 j. szerokości w każdą

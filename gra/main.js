@@ -240,6 +240,8 @@ async function start() {
     hud.aktualizuj(gra, dt, rys.opis);
     pokazWybor();
     pokazKartke();
+    { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
+      if (moze !== !$('pomin-cisze').hidden) pokaz('pomin-cisze', moze); }
     $('przycisk-plecak').classList.toggle('nowa', !!(gra.nowe && gra.nowe.length));
     if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { $('slowa-handlarza').textContent = HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length]; pokazHandel(); } }
     if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
@@ -413,8 +415,13 @@ async function start() {
     if (gra.czytana === null || !['e', 'enter', ' ', 'escape'].includes(e.key.toLowerCase())) return;
     e.preventDefault(); e.stopImmediatePropagation(); schowaj();
   }, true);
+  // Wezwij falę teraz (28 XI, Jozz: „opcja skipnięcia czekania na falę”): cisza skraca się do rogu, 5 s przed falą
+  const pominCisze = () => { if ($('pomin-cisze').hidden) return; gra.pominCisze = true; pokaz('pomin-cisze', false); };
+  $('pomin-cisze').addEventListener('click', e => { e.stopPropagation(); pominCisze(); $('pomin-cisze').blur(); });
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'n' && !e.repeat) pominCisze(); });
   // Wybór ulepszenia po fali: trzy karty, gra stoi, dopóki nie wybierzesz (walka.js, wybierzUlepszenie).
   let wyborPokazany = null;
+  const BLOKADA_WYBORU = 1200;
   function pokazWybor() {
     const klucz = gra.wybor ? gra.wybor.join() : null;
     if (klucz === wyborPokazany) return; wyborPokazany = klucz;
@@ -425,9 +432,12 @@ async function start() {
       const u = ULEPSZENIA.find(x => x.id === id), b = document.createElement('button');
       b.type = 'button'; b.className = 'wybor-karta';
       const h = document.createElement('strong'); h.textContent = u.nazwa; const p = document.createElement('span'); p.textContent = u.opis;
-      b.append(h, p); b.addEventListener('click', () => { wybierzUlepszenie(gra, id); pokazWybor(); });
-      lista.append(b);
+      b.append(h, p); b.addEventListener('click', () => { if (b.disabled) return; wybierzUlepszenie(gra, id); pokazWybor(); });
+      b.disabled = true; lista.append(b);
     }
+    // 28 XI (Jozz: „ekran ulepszeń powinien przez sekundę nie przyjmować żadnych kliknięć”; klikał atak tam, gdzie wyskoczyło okno,
+    // i brał ulepszenie w 0,1 s). Przez BLOKADA_WYBORU ms karty są przygaszone i nie da się ich kliknąć.
+    setTimeout(() => { for (const b of lista.querySelectorAll('.wybor-karta')) b.disabled = false; }, BLOKADA_WYBORU);
   }
   requestAnimationFrame(klatka);
 }

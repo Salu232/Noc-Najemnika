@@ -158,6 +158,8 @@ Do okna kotła wystarczą ikony z dotychczasowego arkusza przedmiotów i z arkus
 
 - **28 XI wieczorem (v141), muzyka wiedźmy.** Patryk wygenerował we Flow Music „Starcie z Wiedźmą” (3:00). Leży w `dzwiek/wiedzma-walka.mp3` (bez okładki z pliku) i gra na ostatniej nocy bagna (`muzyka(moc, wiedzma)` w `gra/dzwiek.js`); gdy fala zmienia utwór, stary gaśnie w 2 s. Głośność jak `walka.mp3`, oba -14,7 LUFS (zmierzone ffmpeg ebur128).
 
+- **28 XI wieczorem (v142, uwagi Jozza ze zrzutami):** pomost do chodzenia to już tylko pas od otwartego skrzydła drzwi do kotła i kładka w dół (`pomost` w `gra/swiat.js`). Lewa część z balustradą i koniec za kotłem są wodą, kocioł zamyka pomost z prawej. Do tego okno ulepszeń z blokadą 1,2 s i przycisk „Wezwij falę teraz” (N), na obu mapach.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
