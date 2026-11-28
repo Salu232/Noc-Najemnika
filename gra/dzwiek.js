@@ -287,7 +287,7 @@ export function otoczenie(s) {
 
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
-export const GLOSY = new Set(['prolog-1', 'prolog-2', 'prolog-3', 'prolog-4']);
+export const GLOSY = new Set(['prolog-1', 'prolog-2', 'prolog-3', 'prolog-4', 'bagno-1', 'bagno-2', 'bagno-3', 'bagno-4']);
 let glosTeraz = null;
 export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = null; } }
 // Zwraca element audio, gdy głos ruszył (dla 'ended'), albo null.

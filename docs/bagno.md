@@ -162,6 +162,7 @@ Do okna kotła wystarczą ikony z dotychczasowego arkusza przedmiotów i z arkus
 
 - **28 XI późnym wieczorem, głosy (czekają na nagrania).** Patryk: *„zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”*. Kod gotowy: `glos(nazwa)` w `gra/dzwiek.js` gra `dzwiek/glos/<nazwa>.mp3`, prolog czeka, aż głos skończy (sprawdzone plikiem próbnym 3 s: następne zdanie po 4,5 s zamiast 7,3 s), rozmowa z wiedźmą gra `wiedzma-N`. Nazwy, o które poproszono: `prolog-1…4`, `bagno-1…4`, `wiedzma-1…5`. Każdy nowy plik trzeba dopisać do `GLOSY`.
   - 28 XI 23:34: pierwsze nagranie od Patryka (Flow Music, cały prolog polany, 34 s, -21 LUFS). Pocięte na `prolog-1…4` w ciszach między zdaniami, głośność wyrównana do -16 LUFS. Tekst sprawdzony transkrypcją (faster-whisper, model medium): zgadza się słowo w słowo z `WSTEP.prolog`. W grze każde zdanie gra do końca, następne 0,7 s po nim (test w przeglądarce, przy okazji poprawiony wyciek zegara, przez który trzecie zdanie się urywało).
+  - 28 XI 23:49–23:51: osobne nagrania każdego akapitu, prologu polany i bagna (`prolog-1…4`, `bagno-1…4`), pocięte z ciszy i wyrównane do -16 LUFS; treść zgodna z tekstem (transkrypcja medium). Słowa podświetlają się w rytm głosu (Patryk: *„fajnie podkreślać słowa”*): czasy słów w `gra/glosy-slowa.js` z rozpoznawania mowy ze znacznikami słów; liczba słów zgadza się z tekstem we wszystkich 8 nagraniach.
 
 ## Co Claude zrobi, zanim przyjdą obrazy
 

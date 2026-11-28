@@ -6,6 +6,7 @@ import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
 import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos } from './dzwiek.js';
+import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO } from './swiat.js';
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
@@ -115,12 +116,26 @@ async function start() {
       clearTimeout(czekaj);
       if (i >= PROLOG.length) { zakoncz(); return; }
       for (const p of tekst.children) p.classList.add('minione');
-      const p = document.createElement('p'); p.textContent = PROLOG[i++]; tekst.append(p);
+      const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
+      // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
+      const nazwaGlosu = (BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
+      if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });
+      else p.textContent = zdanie;
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));
       if (i === 1) setTimeout(() => $('prolog-dalej').classList.add('widac'), 2500);
       czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55);
       // z głosem (dzwiek/glos/prolog-N.mp3 albo bagno-N.mp3) następne zdanie wchodzi chwilę po tym, jak głos skończy
-      const a = glos((BAGNO ? 'bagno-' : 'prolog-') + i);
+      const a = glos(nazwaGlosu);
+      if (a && p.children.length) {
+        p.classList.add('z-glosem'); const sl = [...p.children];
+        const krok = () => {
+          if (koniec || a.paused && a.currentTime > 0 && a.ended) { sl.forEach(x => x.classList.add('padlo')); sl.forEach(x => x.classList.remove('teraz')); return; }
+          const t = a.currentTime + 0.05; let n = -1; for (let k = 0; k < kiedy.length; k++) if (kiedy[k] <= t) n = k;
+          sl.forEach((x, k) => { x.classList.toggle('padlo', k < n); x.classList.toggle('teraz', k === n); });
+          if (!a.ended && p.isConnected && !p.classList.contains('minione')) requestAnimationFrame(krok); else sl.forEach(x => { x.classList.add('padlo'); x.classList.remove('teraz'); });
+        };
+        requestAnimationFrame(krok);
+      }
       if (a) { clearTimeout(czekaj); const nr = i; const dalej = () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 700); } }; a.addEventListener('ended', dalej); a.addEventListener('error', dalej); czekaj = setTimeout(nastepne, 30000); }
     };
     const klawisz = e => { if ([' ', 'enter', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); nastepne(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zakoncz(); } };

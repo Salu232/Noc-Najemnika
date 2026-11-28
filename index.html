@@ -221,6 +221,10 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #prolog p { max-width: 640px; margin: 0 0 18px; font-family: var(--font-tytul); font-size: clamp(17px, 2.4vw, 23px); line-height: 1.5; color: #d8ccb6; text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 1.4s ease, transform 1.4s ease; }
 #prolog p.widac { opacity: 1; transform: none; }
 #prolog p.minione { opacity: 0.38; }
+/* z głosem: słowa jeszcze niewypowiedziane przygaszone, wypowiadane w kolorze żaru, wypowiedziane zwykłe (28 XI, Patryk) */
+#prolog p.z-glosem .slowo { opacity: 0.45; transition: opacity 0.25s ease, color 0.25s ease, text-shadow 0.25s ease; }
+#prolog p.z-glosem .slowo.padlo { opacity: 1; }
+#prolog p.z-glosem .slowo.teraz { opacity: 1; color: #f0c890; text-shadow: 0 0 10px rgba(224, 160, 85, 0.55); }
 #prolog .pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
 #prolog .dalej { margin-top: 10px; font-size: 13px; color: #7a6e5e; letter-spacing: 0.08em; opacity: 0; transition: opacity 1s; }
 #prolog .dalej.widac { opacity: 1; }
