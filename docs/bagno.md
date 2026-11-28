@@ -160,6 +160,8 @@ Do okna kotła wystarczą ikony z dotychczasowego arkusza przedmiotów i z arkus
 
 - **28 XI wieczorem (v142, uwagi Jozza ze zrzutami):** pomost do chodzenia to już tylko pas od otwartego skrzydła drzwi do kotła i kładka w dół (`pomost` w `gra/swiat.js`). Lewa część z balustradą i koniec za kotłem są wodą, kocioł zamyka pomost z prawej. Do tego okno ulepszeń z blokadą 1,2 s i przycisk „Wezwij falę teraz” (N), na obu mapach.
 
+- **28 XI późnym wieczorem, głosy (czekają na nagrania).** Patryk: *„zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”*. Kod gotowy: `glos(nazwa)` w `gra/dzwiek.js` gra `dzwiek/glos/<nazwa>.mp3`, prolog czeka, aż głos skończy (sprawdzone plikiem próbnym 3 s: następne zdanie po 4,5 s zamiast 7,3 s), rozmowa z wiedźmą gra `wiedzma-N`. Nazwy, o które poproszono: `prolog-1…4`, `bagno-1…4`, `wiedzma-1…5`. Każdy nowy plik trzeba dopisać do `GLOSY`.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.

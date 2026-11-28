@@ -14,7 +14,7 @@ export function obudzDzwiek() {
   } catch (e) { ac = null; }
 }
 
-export function przelaczDzwiek() { wlaczony = !wlaczony; return wlaczony; }
+export function przelaczDzwiek() { wlaczony = !wlaczony; if (!wlaczony) uciszGlos(); return wlaczony; }
 export const dzwiekWlaczony = () => wlaczony;
 
 function obwiednia(g, t, szczyt, atak, zanik) {
@@ -283,4 +283,17 @@ export function otoczenie(s) {
     if (!s.walka && !s.wIzbie || Math.random() < 0.3) zLasu(t, s.napiecie > 0.5);
     oto.nastepne = t + (s.napiecie > 0.5 ? 5 + Math.random() * 6 : 12 + Math.random() * 18);
   }
+}
+
+// Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
+// GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
+export const GLOSY = new Set([]);
+let glosTeraz = null;
+export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = null; } }
+// Zwraca element audio, gdy głos ruszył (dla 'ended'), albo null.
+export function glos(nazwa) {
+  uciszGlos();
+  if (!wlaczony || !GLOSY.has(nazwa)) return null;
+  const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = 1;
+  a.play().catch(() => {}); glosTeraz = a; return a;
 }

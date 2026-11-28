@@ -5,7 +5,7 @@ import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
-import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie } from './dzwiek.js';
+import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos } from './dzwiek.js';
 import { OGNISKO, BAGNO } from './swiat.js';
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
@@ -110,7 +110,7 @@ async function start() {
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
     let i = 0, czekaj = null, koniec = false;
-    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); potem(); };
+    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); potem(); };
     const nastepne = () => {
       clearTimeout(czekaj);
       if (i >= PROLOG.length) { zakoncz(); return; }
@@ -119,6 +119,9 @@ async function start() {
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));
       if (i === 1) setTimeout(() => $('prolog-dalej').classList.add('widac'), 2500);
       czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55);
+      // z głosem (dzwiek/glos/prolog-N.mp3 albo bagno-N.mp3) następne zdanie wchodzi chwilę po tym, jak głos skończy
+      const a = glos((BAGNO ? 'bagno-' : 'prolog-') + i);
+      if (a) { clearTimeout(czekaj); const nr = i; a.addEventListener('ended', () => { if (!koniec && i === nr) czekaj = setTimeout(nastepne, 700); }); czekaj = setTimeout(nastepne, 30000); }
     };
     const klawisz = e => { if ([' ', 'enter', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); nastepne(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zakoncz(); } };
     el.onclick = e => { if (e.target.id === 'prolog-pomin') zakoncz(); else nastepne(); };
@@ -338,9 +341,10 @@ async function start() {
     $('dar-wiedzmy').hidden = !ostatnia;
     if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
     $('dalej-rozmowy').textContent = ostatnia ? 'Weź dar' : 'Dalej';
+    glos('wiedzma-' + (k + 1));                                         // głos wiedźmy, jeśli jest (dzwiek/glos/wiedzma-N.mp3)
     $('dalej-rozmowy').focus();
   }
-  $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); } else pokazRozmowe(); });
+  $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); } else pokazRozmowe(); });
   { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
   let stolPokazany = false;
   function pokazStol() {
