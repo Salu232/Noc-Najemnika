@@ -12,6 +12,8 @@ const losuj = (a, b) => a + Math.random() * (b - a);
 // wyglądał na szybszy niż w bok (Patryk, 25 XI 22:24). Pion chodu bohatera i potworów razy 0,8 (nie 0,62: byłoby ociężale).
 const PION = 0.8;
 
+const CISZA_LECZENIE = 2;   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
+
 export function nowaGra(bron = DOMYSLNA_BRON) {
   if (BAGNO) dlaBohatera(START);                                          // siatka lądu bohatera liczy się tu, a nie w środku walki
   drogaPotwora(START, START);                                              // mapa wolnych pól dla potworów (0,1 s) też tu, a nie przy pierwszym potworze
@@ -1053,6 +1055,12 @@ function aktualizujEtapy(gra, dt) {
   }
   if (gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.mroczek) gra.mroczek = Math.min(NOC.mroczek, gra.mroczek + dt * (NOC.mroczek - WSTEP.zmierzch) / 6);   // zapada noc
   if (gra.faza === 'przerwa') {
+    // v163 (Patryk, 30 XI 17:11: „jak jest chwila przerwy, to niech pasek życia się regeneruje”): w ciszy między falami, gdy wokół
+    // nie ma żywych potworów, życie wraca samo (CISZA_LECZENIE na sekundę), poza chatą; w chacie leczy się szybciej, jak dotąd.
+    const bh = gra.bohater;
+    if (!bh.wChacie && bh.zycie > 0 && bh.zycie < BOHATER.zycie && !gra.wrogowie.some(e => e.zycie > 0)) {
+      bh.zycie = Math.min(BOHATER.zycie, bh.zycie + CISZA_LECZENIE * dt); bh.smuga = Math.max(0, Math.min(bh.smuga || 0, BOHATER.zycie - bh.zycie));
+    }
     // myśli w ciszy po fali, co kilka sekund; na koniec róg i zapowiedź tego, co idzie (27 XI)
     gra.przerwaT = (gra.przerwaT || 0) + dt;
     if (gra.kwestie && gra.kwestie.length && gra.przerwaT >= 1.2 + (3 - gra.kwestie.length) * 5.5 && gra.fazaCzas > NOC.ostrzezenie + 1) powiedz(gra, gra.kwestie.shift(), 5);

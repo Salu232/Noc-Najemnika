@@ -196,6 +196,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Sprint pod Shift i mocniejszy trucht (v162, 30 XI 17:00).** Patryk: sprint najlepiej pod Shift, a trucht w górę i w dół to tylko przyspieszony chód. Shift (i dalej F) trzymany to sprint (`w.sprint` w `gra/wejscie.js`), blok został na prawym przycisku i K. Trucht (`rysowanie.js`, przy `RUCH.trucht`): odbicie 7 px (w sprincie 9) liczone z `|cos|^0,6`, więc ciało szybko odbija się od stopy i krótko „leci”; przy postawieniu stopy ugina się i rozpłaszcza (do 6%), w locie lekko wydłuża; barki kołyszą się o ±0,035 rad raz na krok. Film to dalej chód, więc pełny trucht dadzą dopiero filmy truchtu przodem i plecami.
 
+**Życie wraca w ciszy (v163, 30 XI 17:11).** Patryk: w przerwie przed falą niech pasek życia się regeneruje. `CISZA_LECZENIE` w `gra/walka.js`: 2 życia na sekundę w fazie `przerwa`, gdy żaden potwór nie żyje i bohater jest poza chatą (w chacie działa dawne leczenie). Sprawdzone: z 40 po 5 s jest 50.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
