@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 30 XI 2026 | Antigravity przez Patryka (klątwa widoczna na postaci, nie tylko w rogu) | Klątwa dymi z ręki bohatera | zrobione v174, do oceny | Od ćwierci paska klątwy z ręki z mieczem sączy się fioletowy dym i lecą iskry, im pełniej, tym gęściej; przy pełnym pasku (R gotowe) mocno |
 | 30 XI 2026 | Antigravity przez Patryka (napisy zlewały się z tłem i wchodziły na postać) | Myśli bohatera na dole ekranu | zrobione v173, do oceny | Jak napisy w filmie: na dole, portret z lewej, ciemny pas pod tekstem. Na telefonie poziomo bez zmian |
 | 30 XI 2026 | Patryk (21:43: „zwolnienie mogłoby dać fajny efekt”) | Zwolnienie czasu przy ostatnim zabitym i przy bossie | zrobione v172, do oceny | Ostatni zabity w fali: czas spada do ćwierci i przez 1,3 s wraca, kamera lekko się przybliża. Pokonany boss (rycerz, wiedźma): 2,2 s i mocniej. `?bezobrobki` wyłącza |
 | 30 XI 2026 | Patryk (nagranie 13:24 i 13:33: czarownica „wcięta w te schody”) | Potwory nie brodzą pod pomostem i kładką | zrobione v171, do oceny | Wiedźma szła głęboką wodą tuż przy schodach, pod pomostem, więc zanurzona wyglądała jak wcięta w deski. Teraz pod pomostem i kładką nikt nie brodzi, a po deskach chodzi się jak wcześniej |
