@@ -757,7 +757,7 @@ void main() {
       } else if (c.faza === 'ciecie') {
         const q = Math.min(1, c.t / c.czasCiecia), r = (1 - q) * (1 - q), e = latwo(q);
         p.a = c.aktualny - kier * cofniecie * r; p.lift = unies * r + 6 * (1 - r);
-        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: p.lift };
+        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: p.lift, qf: q };
         if (c.mocny) p.blask = 1 - q;
         p.pochyl = (-0.14 + (c.mocny ? 0.46 : 0.36) * e) * waga;                          // tnie: całe ciało idzie za mieczem
         p.przysiad = 1 + 0.07 * Math.sin(q * Math.PI) - 0.04 * e; p.wykrok = 0.45 + 0.55 * e;
@@ -767,7 +767,7 @@ void main() {
         p.a = k < 0.6 ? cel : ku(cel, spoczynek, (k - 0.6) / 0.4); p.lift = 6 + (p.lift - 6) * Math.max(0, (k - 0.6) / 0.4);
         if (c.utknal) { p.drgaj = 1.6; p.pochyl = -0.12 * waga; p.wykrok = 0.9; p.przysiad = 0.95; }   // wyszarpuje miecz z cielska
         else { const r2 = Math.max(0, (k - 0.25) / 0.75); p.pochyl = 0.22 * waga * (1 - latwo(r2)); p.wykrok = 1 - latwo(r2); p.przysiad = 0.96 + 0.04 * r2; }
-        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: 6 };
+        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: 6, qf: 1 + c.t / 0.12 * 0.25 };
       }
     } else if (b.blok) {
       p.blok = true; p.reka = 16; p.pochyl = 0.06; p.przysiad = 0.94; p.wykrok = 0.4;    // garda: nisko, na szerokich nogach
@@ -1186,7 +1186,7 @@ void main() {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 95 : 60, 0.32, false);
           if (z.mocny) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 90, 0.3, false);
         }
-        for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 80 : 46, szer0: 10, szer1: 20, sila: z.mocny ? 16 : 12, blask: z.mocny ? 0.9 : 0.75, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
+        for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 80 : 46, szer0: 10, szer1: 20, sila: z.mocny ? 14 : 9, blask: z.mocny ? 0.7 : 0.45, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
         for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
         const ka = b.cios ? b.cios.kat : b.kat, sila = z.mocny ? 9 : 2.5 + gra.bron.obrazenia * 1.5;
         stanRys.kop.x += Math.cos(ka) * sila; stanRys.kop.y += Math.sin(ka) * sila * PERSP;
@@ -1440,7 +1440,35 @@ void main() {
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
     for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt);
-    if (pz && pz.smuga) {
+    // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
+    // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
+    // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.
+    // Teraz idzie po tej samej elipsie co czubek ostrza w klatkach (zmierzone w obu filmach, miecz i dwuręczny: z tyłu ok. (-120, -75),
+    // z przodu (162, -95) pikseli klatki od stóp) i w tym samym tempie: głowa smugi dochodzi do przodu w pierwszych 18% cięcia.
+    if (pz && pz.smuga && gem && pz.smuga.qf != null) {
+      const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
+      const glowa = Math.PI * (1 - latwo(Math.min(1, qf / 0.18))), ogon = Math.PI * (1 - Math.min(1, Math.max(0, (qf - 0.15) / 1.1)));
+      if (ogon - glowa > 0.02) {
+        const el = (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
+        const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny ? 0xfff0d0 : 0xe6ecf2), kolP = s.utknal ? 0xff9a40 : (s.mocny ? 0xffd890 : 0xb8d0ff);
+        const moc = (s.mocny ? 0.6 : 0.48) * s.alfa;
+        const kat = f => ogon + (glowa - ogon) * f;                       // f = 0 ogon, 1 głowa (przy ostrzu)
+        smugi.lineStyle(0);
+        for (const [zew, wew, kl, mn] of [[s.mocny ? 1.14 : 1.1, s.mocny ? 0.52 : 0.6, kolP, 0.55], [1, s.mocny ? 0.7 : 0.76, kol, 1]]) {
+          for (let i = 0; i < n; i++) {
+            const f0 = i / n, f1 = (i + 1) / n, al = moc * mn * Math.pow(f1, 1.5);
+            if (al < 0.01) continue;
+            const r0 = 1 - (1 - wew) * Math.pow(f0, 1.2), r1 = 1 - (1 - wew) * Math.pow(f1, 1.2);
+            const [ax, ay] = el(kat(f0), zew), [bx, by] = el(kat(f1), zew), [ci, di] = el(kat(f1), r1), [ei, gi] = el(kat(f0), r0);
+            smugi.beginFill(kl, al); smugi.drawPolygon([ax, ay, bx, by, ci, di, ei, gi]); smugi.endFill();
+          }
+        }
+        for (let i = Math.floor(n * 0.35); i < n; i++) {               // ostra krawędź na zewnątrz łuku
+          const [ax, ay] = el(kat(i / n), 1), [bx, by] = el(kat((i + 1) / n), 1);
+          smugi.lineStyle(s.mocny ? 3 : 2, 0xffffff, 0.8 * s.alfa * Math.pow((i + 1) / n, 1.4)); smugi.moveTo(ax, ay); smugi.lineTo(bx, by);
+        }
+      }
+    } else if (pz && pz.smuga) {
       // Smuga miecza. Patryk, 25 XI: „jakby wychodził z niego to ostrze co leci zamach i dziwacznie to wygląda”.
       // Było: sierp od samego ciała, od punktu za plecami, i dorysowany drugi miecz na czele łuku.
       // Teraz: tylko cienki sierp na końcu ostrza (zewnętrzne ~25% zasięgu), krótki ogon za ostrzem,
@@ -1939,7 +1967,7 @@ void main() {
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
         ostatniCios = b.cios; const m = b.cios.mocny;
-        fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: b.cios.kat, luk: gra.bron.luk + (m ? MOCNY.luk : 0) });
+        fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
       const u = falaF.uniforms, lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;

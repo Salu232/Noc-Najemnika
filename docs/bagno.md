@@ -176,6 +176,8 @@ W południe (v148, Patryk: „lecimy”): ten sam shader obsługuje do 4 fal i 6
 
 Po południu (v149, Patryk: *„przy atakowaniu, cięciach jakoś efekt polepszyć”*): pod smugą miecza szersza, świecąca poświata (zimna przy zwykłym, ciepła przy mocnym, pomarańczowa, gdy miecz utknie; działa też na telefonie), każde cięcie gnie powietrze wzdłuż łuku (mocne mocniej), a każde trafienie robi krótkie uderzenie powietrza z błyskiem w miejscu cięcia (fale tylko na komputerze).
 
+Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te efekty z ruchem”*): stara smuga szła po ziemi wokół kąta cięcia, a film cięcia jest zawsze bokiem, więc przy cięciu w górę, w dół albo po skosie rozjeżdżała się z ostrzem. Teraz smuga idzie po elipsie zmierzonej z czubka ostrza w klatkach obu filmów (zza pleców ok. (-120, -75), z przodu (162, -95) pikseli klatki od stóp) i dochodzi do przodu w pierwszych 18% cięcia, jak film.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
