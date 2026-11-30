@@ -560,6 +560,9 @@ void main() {
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
+  // v169: kocioł wiedźmy świeci na zielono (wywar), z lekkim bulgotaniem światła
+  const blaskKotla = BAGNO ? new P.Sprite(T.cieplo) : null;
+  if (blaskKotla) { blaskKotla.anchor.set(0.5); blaskKotla.blendMode = P.BLEND_MODES.ADD; blaskKotla.tint = 0x58ff78; blaski.addChild(blaskKotla); }
   const napisy = new P.Container();
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
   nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, napisy);
@@ -576,6 +579,7 @@ void main() {
   const swiatloBossa = stempel(); const swiatlaPortali = Array.from({ length: NPORT }, () => stempel()); let dymBossaNa = 0, pierscienBossaNa = 0, bossTrup = null;
   const swiatlaPochodni = plomienieRzeczy.map(() => stempel());
   const swiatlaLatarni = latarnieS.map(() => stempel());
+  const swiatloKotla = BAGNO ? stempel() : null;
   swiatloBoh.texture = T.stempelBoh;
   ciemnoscC.addChild(ciemnoscG, kreski, stemple);
   let ciemnoscRT = null; const ciemnosc = new P.Sprite();
@@ -1050,25 +1054,38 @@ void main() {
   // przy ognisku, pochodni albo latarni ciepła i jasna. Mnoży kolor, który postać już ma (błysk rany, kolor zastępczy).
   // ?bezobrobki wyłącza też to.
   const oswietlenie = !new URLSearchParams(location.search).has('bezobrobki');
+  // v169 (Patryk 30 XI: „dynamiczne światło ognisk, pochodni i zielonej magii”): każde światło ma kolor. Ogień i pochodnie grzeją
+  // na pomarańczowo, klątwa (portale, totemy, kule wiedźmy, R bohatera) barwi postacie na fioletowo, kocioł wiedźmy na zielono.
+  // Magiczne źródła bierzemy z blasków na ziemi (każdy blask w kolorze innym niż ogień świeci też na postacie).
+  const CIEPLY = [1, 0.86, 0.66];
+  const kolorSwiatla = (t) => [0.5 + 0.5 * ((t >> 16) & 255) / 255, 0.5 + 0.5 * ((t >> 8) & 255) / 255, 0.5 + 0.5 * (t & 255) / 255];
   function oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas) {
     if (!oswietlenie) return;
     const noc = Math.min(1, (gra.mroczek || 0) / 0.6);
-    const zr = [[fx, fy - 15, 560 * ogienSkala, 0.95 * (0.35 + 0.65 * ogienSila) * (0.92 + 0.08 * Math.sin(czas * 9.1))]];
-    for (const p of plomienieRzeczy) zr.push([p.x, p.y + 10, 300, 0.8]);
-    latarnieS.forEach((L, i) => { const o = gra.latarnie ? gra.latarnie[i].ogien : 0; if (o > 0.001) zr.push([L.x, L.y + 10, LATARNIA.zasieg * 1.4, 0.8 * Math.min(1, o * 1.5)]); });
+    const zr = [[fx, fy - 15, 560 * ogienSkala, 0.95 * (0.35 + 0.65 * ogienSila) * (0.92 + 0.08 * Math.sin(czas * 9.1)), CIEPLY]];
+    for (const p of plomienieRzeczy) zr.push([p.x, p.y + 10, 300, 0.8, CIEPLY]);
+    latarnieS.forEach((L, i) => { const o = gra.latarnie ? gra.latarnie[i].ogien : 0; if (o > 0.001) zr.push([L.x, L.y + 10, LATARNIA.zasieg * 1.4, 0.8 * Math.min(1, o * 1.5), CIEPLY]); });
+    for (const bl of blaski.children) {
+      const t = bl.tint; if (!bl.visible || bl.alpha < 0.05 || (t & 255) < ((t >> 16) & 255) * 0.8) continue;   // ciepłe blaski już są wyżej
+      zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
+    }
+    for (const p of gra.pociski || []) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
     pulaPoswiaty.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     const aR = 1 - 0.2 * noc, aG = 1 - 0.16 * noc, aB = 1 - 0.07 * noc;            // noc: chłodny półmrok
     for (const sp of lista) {
-      let w = 0;
-      for (const [x, y, r, s] of zr) { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.3); if (d < r) { const q = 1 - d / r; w += q * q * s; } }
+      let w = 0, kr = 0, kg = 0, kb = 0;
+      for (const [x, y, r, s, c] of zr) { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.3); if (d < r) { const q = 1 - d / r, m = q * q * s; w += m; kr += m * c[0]; kg += m * c[1]; kb += m * c[2]; } }
+      if (w > 0.001) { kr /= w; kg /= w; kb /= w; }
       w = Math.min(1, w);
-      const r = aR + (1 - aR) * w, g = aG + (0.86 - aG) * w, b = aB + (0.66 - aB) * w;   // ogień: ciepłe, pomarańczowe
+      const r = aR + (kr - aR) * w, g = aG + (kg - aG) * w, b = aB + (kb - aB) * w;
       const t = sp.tint;
       sp.tint = (Math.round(((t >> 16) & 255) * Math.min(1, r)) << 16) | (Math.round(((t >> 8) & 255) * Math.min(1, g)) << 8) | Math.round((t & 255) * Math.min(1, b));
-      if (w > 0.04 && noc > 0.2) {                                    // blask ognia na postaci: ta sama klatka dodana ciepłym światłem
+      if (w > 0.04 && noc > 0.2) {                                    // blask na postaci: ta sama klatka dodana światłem w kolorze źródeł
         const o = pulaPoswiaty.wez(); o.texture = sp.texture; o.anchor.copyFrom(sp.anchor); o.scale.copyFrom(sp.scale); o.skew.copyFrom(sp.skew);
         o.rotation = sp.rotation; o.position.copyFrom(sp.position); o.zIndex = sp.zIndex + 0.002; o.alpha = sp.alpha * 0.3 * w * noc;
+        const nas = (v) => Math.round(255 * Math.max(0, Math.min(1, (v - 0.5) * 2)));   // z koloru światła z powrotem pełny kolor blasku
+        o.tint = (nas(kr) << 16) | (nas(kg) << 8) | nas(kb);
       }
     }
     pulaPoswiaty.koniec();
@@ -1973,6 +1990,11 @@ void main() {
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
     });
+    if (blaskKotla) {
+      const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
+      blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
+      stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
+    }
     latarnieS.forEach((L, i) => {                                         // pochodnie na bagnie: światło maleje, gdy mgła je dusi
       const o = gra.latarnie ? gra.latarnie[i].ogien : 0, jest = o > 0.001;
       const m = (0.9 + Math.sin(czas * 10.7 + i * 1.7) * 0.06 + Math.sin(czas * 6.3 + i) * 0.05) * (0.45 + 0.55 * Math.min(1, o * 1.5)) * (o < 0.15 ? 0.75 + 0.25 * Math.sin(czas * 23 + i) : 1);
