@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 30 XI 2026 | Patryk (zrzut: „stoisz w połowie płotu”, „musi być jakaś fizyka”) | Płot podwórka twardy i zasłania | zrobione v178, do oceny | Kolizja płotu szła wzdłuż jego góry i po skosie przez podwórko, więc dało się wejść w płot. Teraz leży tam, gdzie płot dotyka ziemi. Oba przednie płoty są osobnymi obrazami z głębią: zza płotu widać tylko górę postaci |
 | 30 XI 2026 | Patryk (nagranie walki z rycerzem: „unikasz, atakujesz go od tyłu, bawisz się nim”) | Rycerz trudniejszy | zrobione v177, do oceny | Przez pierwsze 55% zamachu obraca się za bohaterem (krąg ciosu jedzie za nim), kto stoi mu za plecami albo blisko z boku, dostaje szybki obrót z cięciem po 0,35 s odpoczynku, a po zwykłym ciosie czasem od razu drugi (faza 1: 35%, faza 2: 55%). Po obrocie i serii dłuższy oddech na kontrę. Życie i siła bez zmian |
 | 30 XI 2026 | Patryk (21:43: odrzut „nie jest głupi”) | Odrzut trafionych potworów | zrobione v176, do oceny | Trafiony potwór odjeżdża kawałek i gaśnie w ok. 0,3 s (wcześniej chód zjadał odrzut prawie od razu), spod stóp kurz, w wodzie bryzgi. Ciężcy mniej, bossowie prawie wcale |
 | 30 XI 2026 | Antigravity przez Patryka (żywe ognisko) | Żar z ogniska | zrobione v175, do oceny | Iskry wolno unoszą się z ogniska i płyną z wiatrem, migoczą, gasną z pomarańczowego w czerwień; im mocniejszy ogień, tym więcej. Przy okazji dym klątwy z ręki poza walką słabszy (gra zaczyna się z pełnym paskiem) |

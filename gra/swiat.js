@@ -57,8 +57,10 @@ CHATA.palenisko = zObrazu(518, 410);              // ogień w izbie: tu świeci
 CHATA.stol = { ...zObrazu(682, 592), r: 48 };     // stół przy ławie: przerabianie łupów (26 XI)
 CHATA.drzwiOtwarte = false;                       // ustawia walka.js: drzwi otwiera E, w walce są zamknięte
 CHATA.ploty = [
-  [[160, 470], [45, 585]], [[45, 585], [30, 805]],
-  [[30, 805], [395, 900]], [[515, 815], [700, 872]],
+  // v178: odcinki leżą tam, gdzie płot dotyka ziemi na obrazie (wcześniej wzdłuż góry płotu i po skosie przez podwórko,
+  // więc dało się stanąć w płocie): boczny od chaty do narożnika, narożnik w dół, oba przednie poziomo
+  [[165, 665], [40, 712]], [[40, 712], [100, 893]],
+  [[100, 893], [400, 900]], [[515, 897], [705, 900]],
 ].map(([p, q]) => [zObrazu(p[0], p[1]), zObrazu(q[0], q[1])]);
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.

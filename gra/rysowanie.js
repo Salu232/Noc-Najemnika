@@ -404,6 +404,13 @@ void main() {
   // chata
   const chata = new P.Sprite(T.chata); chata.position.set(CHATA.x, CHATA.y); chata.scale.set(CHATA.skala); chata.zIndex = CHATA.podstawa;
   aktorzy.addChild(chata, izbaPrzod);
+  // v178 (Patryk 30 XI, zrzut: „stoisz w połowie płotu”): przednie płoty podwórka leżały na ziemi pod wszystkimi, więc kto stał
+  // za płotem, był narysowany na nim. Teraz oba przednie płoty są osobnymi obrazami z głębią swojej podstawy: zza płotu widać
+  // tylko górę postaci, przed płotem postać go zasłania.
+  if (!BAGNO) for (const [pk, podst] of [[[[100, 806], [405, 800], [405, 914], [100, 914]], 896], [[[510, 806], [712, 806], [712, 914], [510, 914]], 899]]) {
+    const sp = new P.Sprite(tx(wytnij(calaChata, [pk, true]))); sp.position.set(CHATA.x, CHATA.y); sp.scale.set(CHATA.skala);
+    sp.zIndex = CHATA.y + podst * CHATA.skala; aktorzy.addChild(sp);
+  }
   // Chata wiedźmy na palach z Gemini (27 XI 16:55): z dachem stoi między aktorami (za nią to, co dalej na północ),
   // a gdy bohater wejdzie do izby, dach gaśnie i widać wnętrze. Oba obrazy mają ten sam kadr. Bez obrazów: prostokąty kodem.
   let chataW = null, wnetrzeW = null, izbaWPrzod = null, lataOtwarta = null, lataZamknieta = null, kociolZ = null, kociolW = null;
