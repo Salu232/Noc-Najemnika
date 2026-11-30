@@ -28,11 +28,12 @@ POSTACIE = {
             # Od nas: cykl 21 klatek, klatka 65 wygląda jak 44; nogi mijają się w 44 i 54 (głowa najniżej). Do nas, miecz w dłoni:
             # cykl 28 klatek, klatka 61 wygląda jak 33; nogi mijają się w 41 i 55. Do nas, miecz w pochwie (17:37, Patryk poprawił
             # Claude'a, który wziął ten film za „z mieczem”): cykl 26 klatek, 34→60, nogi mijają się w 34 i 47.
+            # v166 (Patryk 17:51: w bok płynie, góra-dół „inaczej”): każda klatka filmu jak w biegu bokiem (25 na cykl), nie co druga.
             # Stare filmy chodu: film-chod-2 47–79, film-chod-przod 18–51, film-chod-przod-schowany 5–40.
-            'chod_tyl':  ('film-trucht-tyl', list(range(44, 65, 2))),
-            'chod_przod': ('film-trucht-przod', list(range(41, 69, 2))),
+            'chod_tyl':  ('film-trucht-tyl', list(range(44, 65))),
+            'chod_przod': ('film-trucht-przod', list(range(41, 69))),
             # ten sam chód przodem, ale z mieczem w pochwie (Patryk z Flow, 27 XI): klatka 41 wygląda jak 5 (cykl 36 klatek)
-            'chod_przod_s': ('film-trucht-przod-schowany', list(range(34, 60, 2))),
+            'chod_przod_s': ('film-trucht-przod-schowany', list(range(34, 60))),
             # picie mikstury i podnoszenie z ziemi (Patryk z Flow, 27 XI, z klatki filmu oddechu): miecz zostaje przy pasie
             'pije':     ('film-mikstura', list(range(3, 72, 3))),
             'podnosi':  ('film-podnosi', list(range(3, 72, 3))),
