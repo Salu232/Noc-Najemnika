@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BOHATER, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY } from './dane.js';
+import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -654,7 +654,7 @@ function trafBohatera(gra, e) {
   const katDoWroga = Math.atan2(e.y - b.y, e.x - b.x), odWroga = katDoWroga + Math.PI;
   const ciezki = !!e.typ.ciezki, ob = e.obrazenia * (e.at ? e.at.obrazenia : 1);   // boss: każdy atak bije inaczej
   if (b.blok && Math.abs(rozn(katDoWroga, b.kat)) < BOHATER.blok.kat) {
-    if (!ciezki && gra.czas - b.blokOd < BOHATER.blok.oknoParowania) {
+    if (!ciezki && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1)) {
       // parowanie: wróg odsłonięty, następny cios zadaje podwójne obrażenia
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = 0; e.vx = Math.cos(katDoWroga) * 260; e.vy = Math.sin(katDoWroga) * 260;
       gra.statystyki.parowania++;
@@ -825,7 +825,7 @@ function aktualizujWrogow(gra, dt) {
     let ax = 0, ay = 0, szyb = e.szybkosc;
     if (BAGNO && wPlytkiej(e)) szyb *= typ.wodny ? 1.25 : BRODZI_WROG;
     else if (BAGNO && wGlebokiej(e)) szyb *= typ.wodny ? 1.1 : 0.45;
-    e.t += dt;
+    e.t += e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : dt;   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
 
     if (typ.pancerz) {                                                    // pełzacz obraca się wolno, a w ataku wcale: da się go obejść
       if (e.kier === undefined) e.kier = doBoh;

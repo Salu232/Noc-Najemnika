@@ -164,6 +164,10 @@ Do okna kotła wystarczą ikony z dotychczasowego arkusza przedmiotów i z arkus
   - 28 XI 23:34: pierwsze nagranie od Patryka (Flow Music, cały prolog polany, 34 s, -21 LUFS). Pocięte na `prolog-1…4` w ciszach między zdaniami, głośność wyrównana do -16 LUFS. Tekst sprawdzony transkrypcją (faster-whisper, model medium): zgadza się słowo w słowo z `WSTEP.prolog`. W grze każde zdanie gra do końca, następne 0,7 s po nim (test w przeglądarce, przy okazji poprawiony wyciek zegara, przez który trzecie zdanie się urywało).
   - 28 XI 23:49–23:51: osobne nagrania każdego akapitu, prologu polany i bagna (`prolog-1…4`, `bagno-1…4`), pocięte z ciszy i wyrównane do -16 LUFS; treść zgodna z tekstem (transkrypcja medium). Słowa podświetlają się w rytm głosu (Patryk: *„fajnie podkreślać słowa”*): czasy słów w `gra/glosy-slowa.js` z rozpoznawania mowy ze znacznikami słów; liczba słów zgadza się z tekstem we wszystkich 8 nagraniach.
 
+### 30 XI: walka na telefonie (v146)
+
+Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”, „przejście pierwszej fazy bossów jest bez szans”. Kciuk zasłania ekran, potwór jest mały, a dotyk dochodzi później niż mysz. Na ekranie dotykowym zapowiedź każdego ataku (zamach) trwa 1,3 raza dłużej, a okno parowania jest 1,4 raza szersze (`TELEFON` w `gra/dane.js`). Siła ciosów i życie potworów się nie zmieniają, komputer bez zmian. Pomiar w przeglądarce (`scratchpad/katy/testTelefon.js`, `testBossTel.js`): ghul 0,45 → 0,6 s, blok jeszcze paruje do 0,7 s od początku zamachu (komputer 0,55 s); rycerz w pierwszej fazie: cięcie 0,75 → 1,0 s, uderzenie 1,1 → 1,45 s.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.

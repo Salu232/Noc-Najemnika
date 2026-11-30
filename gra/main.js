@@ -248,6 +248,7 @@ async function start() {
     requestAnimationFrame(klatka);
     const dt = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
     const w = wejscie.odczytaj(gra);
+    gra.dotyk = wejscie.dotyk;                    // telefon: dłuższe zapowiedzi ataków (dane.js, TELEFON)
     if (!pauza && gra.faza !== 'koniec') aktualizuj(gra, dt, w);
     const zd = gra.zdarzenia.splice(0);
     for (const z of zd) { zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }

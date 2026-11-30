@@ -66,6 +66,12 @@ export const DOMYSLNA_BRON = 'poltorareczny';
 // Mocny cios: przytrzymaj atak, aż miecz się naładuje, i puść. Szerszy łuk, większe rany, przechodzi przez wszystko.
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
 
+// Telefon (30 XI, Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”,
+// „przejście pierwszej fazy bossów jest bez szans”). Kciuk zasłania ekran, potwór jest mały, a dotyk dochodzi później niż mysz,
+// więc na ekranie dotykowym zapowiedź każdego ataku (zamach) trwa dłużej, a okno parowania jest szersze. Siła ciosów i życie
+// potworów się nie zmieniają: walka ma być tak samo uczciwa, nie łatwiejsza. Na komputerze wszystko jak było.
+export const TELEFON = { zamach: 1.3, parowanie: 1.4 };
+
 // Klątwa (R, na telefonie przycisk Klątwa): bohater unosi przeklętą prawą rękę i wali pięścią w ziemię.
 // Wszystko wokół dostaje i odlatuje, ghule zwykle giną, kolos się chwieje. Przez cały czas nikt go nie zrani.
 // Pasek klątwy napełnia się od trafień i zabitych; na początku nocy jest pełny, żeby dało się ją od razu wypróbować.
