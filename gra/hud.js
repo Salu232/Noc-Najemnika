@@ -2,6 +2,8 @@
 import { BOHATER } from './dane.js';
 import { etapNazwa, kosztUniku } from './walka.js';
 import { dziennik } from './dziennik.js';
+import { glos, aktualnyGlos, GLOSY } from './dzwiek.js';
+import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
 
 export function przygotujHud() {
   const $ = id => document.getElementById(id);
@@ -17,6 +19,7 @@ export function przygotujHud() {
 
   // licznik klatek: średnia z ostatniej sekundy
   let klatki = 0, odliczanie = 0, fps = 0, celZa = 0;
+  let glosMysli = null, tekstGlosu = '', slowaMysli = null, czekaGlos = null;   // głos czytający bieżącą myśl i jej słowa
 
   const dotykHud = matchMedia && matchMedia('(pointer: coarse)').matches;
   function aktualizuj(gra, dt, opisRysowania) {
@@ -43,8 +46,32 @@ export function przygotujHud() {
       ustaw('bossNazwa', boss.typ.czary ? (boss.faza === 2 ? 'Wiedźma, wściekła' : 'Wiedźma z bagna') : boss.faza === 2 ? 'To, co zostało z rycerza' : 'Rycerz, który czekał przy ogniu', v => { el.bossNazwa.textContent = v; });
       ustaw('bossFaza', boss.faza, v => el.boss.classList.toggle('druga', v === 2));
     }
+    // myśl z głosem (30 XI): zostaje na ekranie, póki głos mówi, a słowa podświetlają się jak w prologu.
+    // Głos rusza dopiero, gdy nic innego nie mówi (prolog, wiedźma), bo myśl przyjścia pada jeszcze pod prologiem.
+    if (glosMysli && (glosMysli.ended || glosMysli.paused || aktualnyGlos() !== glosMysli || gra.mysl.tekst !== tekstGlosu)) glosMysli = null;
+    if ((glosMysli || czekaGlos) && gra.mysl.czas < 1) gra.mysl.czas = 1;
     const pokazMysl = gra.mysl.czas > 0 ? gra.mysl.tekst : '';
-    ustaw('mysl', pokazMysl, v => { el.mysl.textContent = v; el.mysl.classList.toggle('widac', !!v); });
+    ustaw('mysl', pokazMysl, v => {
+      el.mysl.textContent = ''; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
+      const nazwa = v && GLOSY_MYSLI[v], kiedy = nazwa && SLOWA_GLOSU[nazwa], wyrazy = v.split(' ');
+      czekaGlos = nazwa && GLOSY.has(nazwa) ? nazwa : null; tekstGlosu = v;
+      if (czekaGlos && kiedy && kiedy.length === wyrazy.length) {
+        el.mysl.classList.add('z-glosem');
+        const wn = document.createElement('span'); el.mysl.append(wn);        // jeden element w środku: na telefonie #mysl jest flexem z portretem
+        slowaMysli = { kiedy, sl: wyrazy.map((w, i) => { if (i) wn.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; wn.append(sp); return sp; }) };
+      } else el.mysl.textContent = v;
+    });
+    if (czekaGlos && gra.mysl.tekst !== tekstGlosu) czekaGlos = null;
+    if (czekaGlos && document.getElementById('prolog').hidden && document.getElementById('ekran-startu').hidden) {
+      const inny = aktualnyGlos();
+      if (!inny || inny.ended || inny.paused) { glosMysli = glos(czekaGlos); czekaGlos = null; if (!glosMysli) slowaMysli && slowaMysli.sl.forEach(x => x.classList.add('padlo')); }
+    }
+    if (slowaMysli) {
+      const { kiedy, sl } = slowaMysli, po = !glosMysli && !czekaGlos, t = glosMysli ? glosMysli.currentTime + 0.05 : po ? 1e9 : -1;
+      let n = -1; for (let i = 0; i < kiedy.length; i++) if (kiedy[i] <= t) n = i;
+      sl.forEach((x, i) => { x.classList.toggle('padlo', po || i < n); x.classList.toggle('teraz', !po && i === n); });
+      if (po) slowaMysli = null;
+    }
     ustaw('krew', b.smugaCzas > 0 && b.smuga > 0 && b.stan !== 'upadl', v => el.krew.classList.toggle('widac', v));
     ustaw('mikstury', b.mikstury, v => {
       if (el.mikstury) el.mikstury.textContent = dotykHud ? '' : `${v} × mikstura (Q)`;

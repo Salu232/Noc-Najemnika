@@ -180,6 +180,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Głos wiedźmy (v151, 30 XI).** Patryk wybrał wersję D: nagranie z Gemini, lekkie drżenie i chrypka (vibrato, tremolo, filtr), do tego słabe echo, żeby na otwartym pomoście brzmiała tajemniczo, a słowa zostały wyraźne. Pięć plików `dzwiek/glos/wiedzma-1..5.mp3`, cisza ucięta na końcach, głośność wyrównana jak w prologu (−16 LUFS). Z piątej kwestii ucięte „A,” na początku. Transkrypcja zgadza się z tekstem `ROZMOWA_WIEDZMY` słowo w słowo, poza „po radę”, które rozpoznawanie zlepiło w jedno słowo, więc czas drugiego jest dzielony. W okienku rozmowy słowa podświetlają się w rytm głosu, tak jak w prologu. Sprawdzone w przeglądarce: w 2,5 sekundzie drugiej kwestii świeci „to” w „Ten znak na ręce to”.
 
+**Głos bohatera w myślach (v152, 30 XI).** Patryk zapytał, czy dawać głos także myślom bohatera. Głosem idą tylko chwile ciche, słyszane raz: przyjście na mapę, opisy przy oglądaniu miejsc i zapadnięcie nocy (17 zdań, `GLOSY_MYSLI` w `gra/glosy-slowa.js`, pliki `dzwiek/glos/mysl-1..17.mp3`). Podpowiedzi, „Brak tchu” i rady w walce zostają napisem, bo wracają często. Głos myśli rusza dopiero, gdy nic innego nie mówi i prolog zniknął (myśl przyjścia pada jeszcze pod prologiem). Myśl stoi na ekranie, póki głos mówi, a słowa się podświetlają. Sprawdzone w przeglądarce na próbnym pliku (nagranie prologu bagna podstawione pod `mysl-9`), na laptopie i telefonie poziomo; bez plików gra działa jak dotąd. Przerwy przed falami (25 zdań) dojdą, jeśli głos w tych 17 miejscach się sprawdzi.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.

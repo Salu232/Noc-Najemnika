@@ -16,3 +16,26 @@ export const SLOWA_GLOSU = {
   'wiedzma-4': [0.0, 0.62, 1.66, 1.82, 3.12, 3.34, 3.76, 5.42, 5.74, 5.96, 6.26, 7.8, 8.32, 8.48, 8.7, 10.0, 10.8, 10.98],
   'wiedzma-5': [0.0, 0.66, 1.48, 1.78, 2.4, 4.02, 4.52, 5.22, 5.96, 6.12, 6.42],
 };
+
+// Myśli bohatera czytane głosem (30 XI, Patryk: „dodajmy tam gdzie uważasz, że się mogą nadać”): przyjście na mapę,
+// oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
+// dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
+export const GLOSY_MYSLI = {
+  'Polana. Chata, ognisko i nikogo. Rozejrzę się, zanim zajdzie słońce.': 'mysl-1',
+  'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.': 'mysl-2',
+  'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.': 'mysl-3',
+  'Drewna na całą zimę. Nie planował odchodzić.': 'mysl-4',
+  'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.': 'mysl-5',
+  'Żar jeszcze ciepły. Wyszedł najwyżej wczoraj.': 'mysl-6',
+  'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.': 'mysl-7',
+  'Słońce zaszło. Z lasu coś patrzy. Trzymaj się ognia.': 'mysl-8',
+  'Bagno. Chata na palach, kocioł jeszcze ciepły. Wiedźmy nie ma. Rozejrzę się, zanim zrobi się ciemno.': 'mysl-9',
+  'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.': 'mysl-10',
+  'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.': 'mysl-11',
+  'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.': 'mysl-12',
+  'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.': 'mysl-13',
+  'Deski śliskie, jedna złamana. Coś pod nimi przepłynęło. Duże.': 'mysl-14',
+  'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.': 'mysl-15',
+  'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.': 'mysl-16',
+  'Ciemno. Woda się rusza, choć nie ma wiatru. Nie schodź z wysp.': 'mysl-17',
+};
