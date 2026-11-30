@@ -3,7 +3,7 @@
 
 import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, DROGA_POLNOC, LATARNIE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, TOTEM, LUP, LATARNIA } from './dane.js';
+import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA } from './dane.js';
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
@@ -43,53 +43,70 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
   const lekko = !karta;                          // bez karty: bez deszczu, kreskowania i winiety
   const tx = c => new P.Texture(new P.BaseTexture(c));
 
-  // ---------- fala klątwy (30 XI, Patryk: efekty z samego kodu) ----------
-  // Przy ładowaniu klątwy powietrze wokół ręki faluje, a uderzenie puszcza po ziemi falę, która wygina obraz i świeci fioletem.
-  // Liczone na karcie graficznej (shader na całej scenie), tylko przez te pół sekundy. Na telefonie i bez karty wyłączone (jak było).
+  // ---------- fale z kodu (30 XI, Patryk: efekty z samego kodu; „lecimy” na cztery kolejne) ----------
+  // Jeden shader na całej scenie wygina obraz: do 4 fal naraz (pierścień albo łuk po ziemi, brzeg rozszczepia kolory i świeci),
+  // do 6 „bąbli” falującego powietrza (ręka przy klątwie, kule wiedźmy w locie) i falowanie całego ekranu (przemiana bossa).
+  // Fale: klątwa (fiolet), parowanie (krótki ciepły błysk), mocny cios (łuk wzdłuż cięcia), kula wiedźmy (mały wybuch),
+  // przemiana rycerza i wrzask wiedźmy (pomarańczowa fala i drżący ekran). Filtr włącza się tylko wtedy, gdy coś faluje.
+  // Tylko komputer z kartą graficzną; na telefonie i bez karty jak było. ?bezfali: jak przed 30 XI (do porównania).
   const dotykRys = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
   const FALA_GLSL = `
 precision highp float;
 varying vec2 vTextureCoord;
 uniform sampler2D uSampler;
 uniform vec4 inputSize; uniform vec4 inputClamp; uniform vec4 outputFrame;
-uniform vec2 uSrodek; uniform float uPromien; uniform float uSzer; uniform float uSila; uniform float uBlask; uniform float uPersp;
-uniform vec2 uFalSrodek; uniform float uFal; uniform float uFalR; uniform float uCzas;
+uniform vec4 uFale[4];
+uniform vec4 uFaleS[4];
+uniform vec3 uFaleK[4];
+uniform vec4 uBable[6];
+uniform vec2 uEkran;
+uniform float uPersp; uniform float uCzas;
 void main() {
   vec2 p = vTextureCoord * inputSize.xy + outputFrame.xy;
-  vec2 q = p;
-  float pierscien = 0.0;
-  vec2 kier = vec2(0.0);
-  if (uSila > 0.0) {
-    vec2 d = p - uSrodek; d.y /= uPersp;
-    float dl = length(d), x = (dl - uPromien) / uSzer;
+  vec2 q = p, rozs = vec2(0.0);
+  vec3 dodaj = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    vec4 f = uFale[i], s = uFaleS[i];
+    if (s.x <= 0.0) continue;
+    vec2 d = p - f.xy; d.y /= uPersp;
+    float dl = length(d), x = (dl - f.z) / f.w;
     if (abs(x) < 1.0 && dl > 0.5) {
-      pierscien = 1.0 - x * x;
-      kier = d / dl; kier.y *= uPersp;
-      q -= kier * sin(x * 3.14159) * pierscien * uSila;
+      float m = 1.0 - x * x;
+      if (s.w < 3.2) { float a = mod(atan(d.y, d.x) - s.z + 3.14159, 6.28318) - 3.14159; m *= clamp((s.w - abs(a)) / 0.35, 0.0, 1.0); }
+      vec2 k = d / dl; k.y *= uPersp;
+      float o = sin(x * 3.14159) * m * s.x;
+      q -= k * o; rozs += k * o; dodaj += uFaleK[i] * m * m * s.y;
     }
   }
-  if (uFal > 0.0) {
-    vec2 d = p - uFalSrodek; float m = 1.0 - length(vec2(d.x, d.y * 0.8)) / uFalR;
-    if (m > 0.0) q += vec2(sin(p.y * 0.11 + uCzas * 21.0), cos(p.x * 0.09 + uCzas * 17.0) * 0.6) * uFal * m * m;
+  for (int i = 0; i < 6; i++) {
+    vec4 bb = uBable[i];
+    if (bb.w <= 0.0) continue;
+    float m = 1.0 - length(p - bb.xy) / bb.z;
+    if (m > 0.0) q += vec2(sin(p.y * 0.11 + uCzas * 21.0 + float(i)), cos(p.x * 0.09 + uCzas * 17.0) * 0.6) * bb.w * m * m;
   }
+  if (uEkran.x > 0.0) q += vec2(sin(p.y * 0.035 + uEkran.y * 9.0), sin(p.x * 0.03 + uEkran.y * 7.0) * 0.7) * uEkran.x;
   vec2 uv = clamp((q - outputFrame.xy) * inputSize.zw, inputClamp.xy, inputClamp.zw);
   vec4 c = texture2D(uSampler, uv);
-  if (pierscien > 0.0) {
-    vec2 rozs = kier * pierscien * uSila * 0.35 * inputSize.zw;
-    c.r = texture2D(uSampler, clamp(uv + rozs, inputClamp.xy, inputClamp.zw)).r;
-    c.b = texture2D(uSampler, clamp(uv - rozs, inputClamp.xy, inputClamp.zw)).b;
-    c.rgb += vec3(0.5, 0.25, 1.0) * pierscien * pierscien * uBlask;
+  if (dot(rozs, rozs) > 0.0) {
+    vec2 r = rozs * 0.35 * inputSize.zw;
+    c.r = texture2D(uSampler, clamp(uv + r, inputClamp.xy, inputClamp.zw)).r;
+    c.b = texture2D(uSampler, clamp(uv - r, inputClamp.xy, inputClamp.zw)).b;
   }
+  c.rgb += dodaj * c.a;
   gl_FragColor = c;
 }`;
   let falaF = null;
-  if (karta && !dotykRys && !new URLSearchParams(location.search).has('bezfali')) {   // ?bezfali: jak przed 30 XI (do porównania)
+  if (karta && !dotykRys && !new URLSearchParams(location.search).has('bezfali')) {
     try {
-      falaF = new P.Filter(undefined, FALA_GLSL, { uSrodek: new Float32Array(2), uPromien: 0, uSzer: 1, uSila: 0, uBlask: 0, uPersp: PERSP, uFalSrodek: new Float32Array(2), uFal: 0, uFalR: 1, uCzas: 0 });
+      falaF = new P.Filter(undefined, FALA_GLSL, { uFale: new Float32Array(16), uFaleS: new Float32Array(16), uFaleK: new Float32Array(12), uBable: new Float32Array(24), uEkran: new Float32Array(2), uPersp: PERSP, uCzas: 0 });
       falaF.resolution = renderer.resolution; falaF.padding = 0;
     } catch (e) { falaF = null; }
   }
+  // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
+  const KOLOR_FALI = { klatwa: [0.5, 0.25, 1.0], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
+  let ekranFala = 0, ostatniCios = null;
 
   // ---------- maska chaty ----------
   // Bohater jest „za chatą” tylko wtedy, gdy jego tułów wypada na nieprzezroczysty piksel obrazu chaty.
@@ -969,7 +986,7 @@ void main() {
     }
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
     stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.fiolet = 1; stanRys.zadyszka += 0.15;
-    if (falaF) fale.push({ x: z.x, y: z.y, t: 0, czas: 0.6, r1: z.zasieg * 1.5 });
+    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
     napis(z.wir ? 'Wir z bagna' : 'Klątwa', z.x, z.y - 110, 0xc8a0ff);
   }
 
@@ -1144,6 +1161,7 @@ void main() {
       if (z.typ === 'mikstura') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
       else if (z.typ === 'podniesione') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
+      if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
       if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 }); }
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
@@ -1152,10 +1170,10 @@ void main() {
       else if (z.typ === 'unikniety') napis('Unik', b.x, b.y - 96, 0xa8c4e0);
       else if (z.typ === 'przeciete') napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070);
       else if (z.typ === 'mgla') { pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 130, t: 0, czas: 0.6, kolor: 0xa8c4b0, ziemia: true }); }
-      else if (z.typ === 'przemiana') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
+      else if (z.typ === 'przemiana') { fala({ x: z.x, y: z.y, czas: 0.9, r0: 20, r1: 340, szer1: 90, sila: 26, blask: 0.4, kolor: KOLOR_FALI.przemiana }); ekranFala = 1; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
       else if (z.typ === 'bossPadl') { bossTrup = { x: z.x, y: z.y, od: czas }; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 300, t: 0, czas: 1.1, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 60, r0: 10, r1: 160, t: 0, czas: 0.7, kolor: 0x2a1410 }); }
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
-      else if (z.typ === 'pocisk_zgasl') pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: 0xb070ff });
+      else if (z.typ === 'pocisk_zgasl') { fala({ x: z.x, y: z.y, czas: 0.3, r0: 6, r1: 70, szer0: 14, szer1: 26, sila: 12, blask: 0.5, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: 0xb070ff }); }
       else if (z.typ === 'naladowany') pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.22, kolor: 0xffd890, ziemia: true });
       else if (z.typ === 'zamach' && z.mocny) pierscienie.push({ x: b.x, y: b.y, r0: 30, r1: gra.bron.zasieg * 1.1, t: 0, czas: 0.3, kolor: 0xffe8c0, ziemia: true });
       // animacje ciała i uderzenia
@@ -1907,22 +1925,32 @@ void main() {
     if (b.flash > 0) { bolG.beginFill(0x8a0000, b.flash * 0.9); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
     if (stanRys.fiolet > 0) { bolG.beginFill(0x6a2cc0, stanRys.fiolet * stanRys.fiolet * 0.35); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
 
-    if (falaF) {                                                         // fala klątwy (opis przy FALA_GLSL)
+    if (falaF) {                                                         // fale z kodu (opis przy FALA_GLSL)
       for (const f of fale) f.t += dt;
-      while (fale.length && fale[0].t > fale[0].czas) fale.shift();
-      const f = fale[fale.length - 1], u = falaF.uniforms;
-      const lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;
-      if (f || lad > 0) {
-        if (f) {
-          const q = f.t / f.czas, e = swiatNaEkran(f.x, f.y);
-          u.uSrodek[0] = e.x; u.uSrodek[1] = e.y;
-          u.uPromien = (20 + f.r1 * (1 - (1 - q) * (1 - q))) * zz; u.uSzer = (28 + 50 * q) * zz;
-          u.uSila = 30 * zz * (1 - q) * (1 - q); u.uBlask = 0.35 * (1 - q);
-        } else u.uSila = 0;
-        const r = swiatNaEkran(b.x, b.y - 55);
-        u.uFalSrodek[0] = r.x; u.uFalSrodek[1] = r.y; u.uFal = 5 * lad * zz; u.uFalR = 150 * zz; u.uCzas = czas;
-        scena.filters = [falaF]; scena.filterArea = renderer.screen;
-      } else if (scena.filters) scena.filters = null;
+      for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
+      if (b.cios && b.cios.mocny && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // mocny cios: powietrze gnie się wzdłuż łuku cięcia
+        ostatniCios = b.cios;
+        fala({ x: b.x, y: b.y - 20, czas: 0.32, r0: 30, r1: gra.bron.zasieg * 1.35, szer0: 24, szer1: 46, sila: 28, blask: 0.45, kolor: KOLOR_FALI.cios, kat: b.cios.kat, luk: gra.bron.luk + MOCNY.luk });
+      }
+      ekranFala = Math.max(0, ekranFala - dt / 1.4);
+      const u = falaF.uniforms, lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;
+      const ostatnie = fale.slice(-4);
+      for (let i = 0; i < 4; i++) {
+        const f = ostatnie[i];
+        if (!f) { u.uFaleS[i * 4] = 0; continue; }
+        const q = f.t / f.czas, e = swiatNaEkran(f.x, f.y), w = 1 - (1 - q) * (1 - q);
+        u.uFale[i * 4] = e.x; u.uFale[i * 4 + 1] = e.y; u.uFale[i * 4 + 2] = (f.r0 + (f.r1 - f.r0) * w) * zz; u.uFale[i * 4 + 3] = (f.szer0 + (f.szer1 - f.szer0) * q) * zz;
+        u.uFaleS[i * 4] = f.sila * zz * (1 - q) * (1 - q); u.uFaleS[i * 4 + 1] = f.blask * (1 - q); u.uFaleS[i * 4 + 2] = f.kat || 0; u.uFaleS[i * 4 + 3] = f.luk || 9;
+        u.uFaleK[i * 3] = f.kolor[0]; u.uFaleK[i * 3 + 1] = f.kolor[1]; u.uFaleK[i * 3 + 2] = f.kolor[2];
+      }
+      let nb = 0;
+      const babel = (x, y, r, sila) => { if (nb >= 6) return; const e = swiatNaEkran(x, y); u.uBable[nb * 4] = e.x; u.uBable[nb * 4 + 1] = e.y; u.uBable[nb * 4 + 2] = r * zz; u.uBable[nb * 4 + 3] = sila * zz; nb++; };
+      if (lad > 0) babel(b.x, b.y - 55, 150, 5 * lad);                     // ręka unosi klątwę
+      for (const p of gra.pociski || []) babel(p.x, p.y - p.z, 56, 5);   // kula wiedźmy w locie
+      for (let i = nb; i < 6; i++) u.uBable[i * 4 + 3] = 0;
+      u.uEkran[0] = 6 * zz * ekranFala * ekranFala; u.uEkran[1] = czas; u.uCzas = czas;
+      if (ostatnie.length || nb || ekranFala > 0) { scena.filters = [falaF]; scena.filterArea = renderer.screen; }
+      else if (scena.filters) scena.filters = null;
     }
     renderer.render(scena);
   }

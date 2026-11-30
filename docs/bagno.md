@@ -172,6 +172,8 @@ Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to 
 
 Patryk: *„ktoś za pomocą samego kodu zrobił fajne pixel art effects (…) takie coś by się nam przydało”*. Pikseli nie bierzemy, bo grafika jest malowana; bierzemy ruch i światło. Pierwsza próba: przy ładowaniu klątwy powietrze wokół ręki faluje, a uderzenie puszcza falę, która wygina obraz i rozszczepia kolory na brzegu (`FALA_GLSL` w `gra/rysowanie.js`, shader na całej scenie tylko przez 0,6 s). Tylko komputer z kartą graficzną; na telefonie i bez karty jak było. `?bezfali` pokazuje wersję sprzed, do porównania.
 
+W południe (v148, Patryk: „lecimy”): ten sam shader obsługuje do 4 fal i 6 bąbli naraz. Doszły: parowanie (ciepła, ostra fala od miecza), mocny cios (fala tylko wzdłuż łuku cięcia), kula wiedźmy (powietrze faluje wokół niej w locie, mały fioletowy wybuch, gdy gaśnie), przemiana rycerza i wrzask wiedźmy (pomarańczowa fala po ziemi i przez chwilę falujący cały ekran).
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
