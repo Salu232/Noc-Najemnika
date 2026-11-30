@@ -1339,9 +1339,13 @@ void main() {
       if (b.blok && b.idzie) { const f = (b.krokGardy || 0) / TAU; stanRys.cofaFaza = ddx * pz.sx > 0.2 * dd ? -f : f; }
       const krokG = b.blok && b.idzie && !A.cofa ? 0.5 - 0.5 * Math.cos(b.krokGardy || 0) : 0;
       // trucht w górę i w dół: najwyżej, gdy nogi się mijają, najniżej przy postawieniu stopy (lekkie ugięcie)
-      const tr = RU && RU.trucht && chodzi && dd > 0.05 ? Math.abs(Math.cos(TAU * faza())) : null;
-      const podskok = tr === null ? 0 : (b.biegnie ? 4 : 3) * tr, ugiecie = tr === null ? 0 : 0.025 * (1 - tr);
-      ustawPostac(bohS, kB, pz.sx, b.x + dj, b.y - podskok, lx, sy * (1 - 0.02 * krokG - ugiecie), obrot);   // bez podnoszenia: wyglądało jak podskoki (Patryk, 25 XI 11:57)
+      // v162 (Patryk, 30 XI: dalej jak zwykłe iście): mocniej. Ciało szybko odbija się od stopy i krótko „leci” (potęga 0,6 daje
+      // ostre dno i płaski szczyt), przy postawieniu stopy wyraźnie ugina się i rozpłaszcza, w locie lekko wydłuża, a barki kołyszą się
+      // na boki raz na krok, jak w biegu truchtem.
+      const tr = RU && RU.trucht && chodzi && dd > 0.05 ? Math.pow(Math.abs(Math.cos(TAU * faza())), 0.6) : null;
+      const podskok = tr === null ? 0 : (b.biegnie ? 9 : 7) * tr, ugiecie = tr === null ? 0 : 0.06 * (1 - tr) * (1 - tr) - 0.025 * tr;
+      const kolys = tr === null ? 0 : 0.035 * Math.sin(TAU * faza());
+      ustawPostac(bohS, kB, pz.sx, b.x + dj, b.y - podskok, lx, sy * (1 - 0.02 * krokG - ugiecie), obrot + kolys);   // bez podnoszenia: wyglądało jak podskoki (Patryk, 25 XI 11:57)
       if (b.stan === 'unik' && unikPionowy(b)) {
         // Przewrót w górę i w dół z filmów Patryka (Flow, 24 XI, 14:31): koziołek plecami albo przodem, bez obracania obrazu.
         bohS.skew.set(0, 0);

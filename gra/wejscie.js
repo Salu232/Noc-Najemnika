@@ -1,6 +1,6 @@
 // Sterowanie.
 // Komputer: WASD albo strzałki, mysz celuje. Lewy przycisk tnie; przytrzymany ładuje mocny cios, który wychodzi po puszczeniu.
-//   Prawy przycisk albo Shift blokuje, spacja to unik (trzymana: bieg po przewrocie), F trzymane to bieg od razu, R to klątwa (gdy jej pasek jest pełny), E to czynność (np. sen na posłaniu w chacie).
+//   Prawy przycisk albo K blokuje, spacja to unik (trzymana: bieg po przewrocie), Shift (albo F) trzymany to bieg od razu, R to klątwa (gdy jej pasek jest pełny), E to czynność (np. sen na posłaniu w chacie).
 // Telefon: lewy kciuk chodzi. Prawy kciuk tnie: przycisk Tnij (albo dowolne miejsce po prawej) działa jak drążek.
 //   Stuknięcie tnie najbliższego wroga, przeciągnięcie celuje, a przytrzymanie ładuje mocny cios.
 //   Przyciski Blok, Unik i Klątwa są obok.
@@ -184,9 +184,9 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     }
     w.atakKat = atak.id !== null && atak.celuje ? Math.atan2(atak.y - atak.oy, atak.x - atak.ox) : null;
     w.atakTrzyma = mysz.atak || atak.id !== null || klawisze.has('j');
-    w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('shift') || klawisze.has('k');
+    w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('k');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
     w.unikTrzyma = unikPrzyciskiem || klawisze.has(' ');
-    w.sprint = klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
+    w.sprint = klawisze.has('shift') || klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
     w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura;
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;

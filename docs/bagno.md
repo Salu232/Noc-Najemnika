@@ -194,6 +194,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Koleiny w kształcie V (v160, 30 XI 16:51).** Patryk dorysował na zbliżeniu v159: koleiny odnogi biegnące przez środek głównej drogi (niebieskie) mają zniknąć, a koleina odnogi ma się łączyć z prawą koleiną głównej w kształt V (pomarańczowe). Odnoga jest teraz wycięta z głównej drogi między jej koleinami (pas szeroki na 0,72 szerokości drogi).
 
+**Sprint pod Shift i mocniejszy trucht (v162, 30 XI 17:00).** Patryk: sprint najlepiej pod Shift, a trucht w górę i w dół to tylko przyspieszony chód. Shift (i dalej F) trzymany to sprint (`w.sprint` w `gra/wejscie.js`), blok został na prawym przycisku i K. Trucht (`rysowanie.js`, przy `RUCH.trucht`): odbicie 7 px (w sprincie 9) liczone z `|cos|^0,6`, więc ciało szybko odbija się od stopy i krótko „leci”; przy postawieniu stopy ugina się i rozpłaszcza (do 6%), w locie lekko wydłuża; barki kołyszą się o ±0,035 rad raz na krok. Film to dalej chód, więc pełny trucht dadzą dopiero filmy truchtu przodem i plecami.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
