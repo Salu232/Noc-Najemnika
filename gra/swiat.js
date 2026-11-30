@@ -167,6 +167,10 @@ export const CHATA_WIEDZMY = BAGNO ? (() => {
       [1392, 1296], [1370, 1288], [1360, 1270], [1368, 1200], [1360, 1165], [1374, 1134], [1412, 1126]],
     // Pod pomostem (Patryk, 27 XI 23:30: „ja chodze po tych słupkach jak po powiezchni”): ląd wyspy wchodził między słupy.
     // Ten pas jest teraz wodą, a pomost i kładka zostają do chodzenia. Obrys od przedniej krawędzi pomostu do podstaw słupów z zapasem.
+    // v187 (Patryk, nagranie bagna 7:21: wiedźma „weszła w domek” i znikła): lewa część pomostu, za otwartym skrzydłem, leży pod
+    // obrazem chaty. Bohater tam nie chodził (woda w glebia), ale potwory i wiedźma tak, i chata je zasłaniała. Teraz pełna dla wszystkich.
+    // Liczy się razem z domem (domZPomostem): kto tam stanie, idzie na najbliższy brzeg całości, nie z powrotem pod ścianę.
+    domZPomostem: [w(430, 800), w(1475, 800), w(1475, 1144), w(1330, 1206), w(1135, 1239), w(1000, 1244), w(990, 1262), w(1035, 1415), w(985, 1445), w(340, 1160), w(330, 1135), w(436, 1140)],
     pod: [w(360, 1150), w(990, 1440), w(1730, 1240), w(1750, 1600), w(1680, 1830), w(1360, 1960), w(1210, 1880), w(1010, 1830), w(880, 1760), w(660, 1640), w(480, 1520), w(360, 1300)],
     slupy: [w(480, 1460), w(660, 1580), w(873, 1700), w(980, 1773), w(1207, 1840), w(1353, 1927), w(1633, 1800), w(1347, 1467), w(1460, 1453), w(1640, 1547)],   // podstawy słupów na obrazie: twarde
     podstawa: 750,                                                     // zIndex chaty z dachem: kto stoi na pomoście, jest przed nią
@@ -468,8 +472,8 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), qx = a.x + t * dx, qy = a.y + t * dy, e = Math.hypot(p.x - qx, p.y - qy), m = r * 0.8;
       if (e < m && e > 0.001) { p.x = qx + (p.x - qx) / e * m; p.y = qy + (p.y - qy) / e * m; }
     }
-    if (wWielokacie(p.x, p.y, cw.dom) && !wWielokacie(p.x, p.y, cw.izba)) {   // w ścianach, meblach albo pod domem: na najbliższy brzeg izby albo na zewnątrz
-      const a = najblizszyNaBrzegu(p, cw.izba), z = najblizszyNaBrzegu(p, cw.dom), q = a.d < z.d ? a : z;
+    if (wWielokacie(p.x, p.y, cw.domZPomostem) && !wWielokacie(p.x, p.y, cw.izba)) {   // w ścianach, meblach albo pod domem: na najbliższy brzeg izby albo na zewnątrz
+      const a = wWielokacie(p.x, p.y, cw.dom) ? najblizszyNaBrzegu(p, cw.izba) : { d: Infinity }, z = najblizszyNaBrzegu(p, cw.domZPomostem), q = a.d < z.d ? a : z;   // z pomostu nie do izby przez ścianę
       const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1;
       p.x = q.x + dx / L * 1.5; p.y = q.y + dy / L * 1.5;                  // za brzeg, w stronę, w którą już szedł
     }

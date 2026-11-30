@@ -376,10 +376,15 @@ void main() {
       const r = 3 + l() * 8; dod.beginFill(l() < 0.3 ? 0x41562f : 0x2a3b22, 0.8); dod.drawEllipse(x, y, r, r * 0.55); dod.endFill(); n++;
     }
     const texK = obrazKladki ? P.Texture.from(obrazKladki) : null;   // kładka z Gemini (Patryk, 27 XI): pas desek powtarzany wzdłuż każdej kładki
+    // v187 (Patryk: kładka od chaty na północ „robi wrażenie 2D”, wyglądała jak drabina w górę): kładka leży na ziemi, więc jest rysowana
+    // w płaszczyźnie ziemi i spłaszczona w pionie jak cały świat (PERSP). Deski kładki biegnącej na północ są niższe i gęstsze,
+    // więc kładka kładzie się na wodzie; szerokość na ekranie zostaje ta sama.
+    const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
     for (const k of KLADKI) if (texK) {
-      const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), s = (k.szer * 0.9 * 2.2) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
-      const t = new P.TilingSprite(texK, (L + 24) / s, 256); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = Math.atan2(dy, dx);
-      t.position.set(k.a.x - dx / L * 12, k.a.y - dy / L * 12); wodaG.addChild(t);
+      const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
+      const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
+      const t = new P.TilingSprite(texK, (L + 24) / s, 256); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = fi;
+      t.position.set(ax - dx / L * 12, ay - dy / L * 12); kladkiK.addChild(t);
     } else {                                                          // kładki: deski w poprzek, dwa pale na końcach
       const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sz = k.szer * 0.9;
       for (let t = 0; t < L; t += 13) {
@@ -519,7 +524,35 @@ void main() {
 
   // bohater: obraz z Gemini (bohS) albo grafika rysowana kodem co klatkę (bohG)
   const bohG = new P.Graphics(); aktorzy.addChild(bohG);
-  const bohS = new P.Sprite(); bohS.oswietl = true; aktorzy.addChild(bohS);
+  // v187 (Patryk: postacie „naklejone”, świat narysowany tuszem, a postacie są filmowe): filtr „tuszu” na postaciach. Ciemna kreska
+  // po obrysie i po silnych zmianach jasności (krawędzie zbroi, płaszcza, twarzy), kolory lekko uproszczone i przygaszone, jak na
+  // rysunkach chat i drzew. Jeden filtr dla wszystkich postaci; tylko z kartą graficzną; ?bezkreski pokazuje jak było.
+  const TUSZ_GLSL = `
+    precision highp float;
+    varying vec2 vTextureCoord; uniform sampler2D uSampler; uniform vec4 inputPixel; uniform vec4 inputClamp; uniform float uSila;
+    vec4 t(vec2 o) { return texture2D(uSampler, clamp(vTextureCoord + o * inputPixel.zw, inputClamp.xy, inputClamp.zw)); }
+    float lum(vec4 c) { return c.a > 0.01 ? dot(c.rgb / c.a, vec3(0.299, 0.587, 0.114)) : 0.0; }
+    void main() {
+      vec4 c = t(vec2(0.0));
+      float am = max(max(t(vec2(1.6, 0.0)).a, t(vec2(-1.6, 0.0)).a), max(t(vec2(0.0, 1.6)).a, t(vec2(0.0, -1.6)).a));
+      float l00 = lum(t(vec2(-1.0, -1.0))), l10 = lum(t(vec2(0.0, -1.0))), l20 = lum(t(vec2(1.0, -1.0)));
+      float l01 = lum(t(vec2(-1.0, 0.0))), l21 = lum(t(vec2(1.0, 0.0)));
+      float l02 = lum(t(vec2(-1.0, 1.0))), l12 = lum(t(vec2(0.0, 1.0))), l22 = lum(t(vec2(1.0, 1.0)));
+      float gx = -l00 - 2.0 * l01 - l02 + l20 + 2.0 * l21 + l22, gy = -l00 - 2.0 * l10 - l20 + l02 + 2.0 * l12 + l22;
+      float e = smoothstep(0.5, 1.0, length(vec2(gx, gy))) * step(0.5, c.a);
+      vec3 rgb = c.a > 0.01 ? c.rgb / c.a : vec3(0.0);
+      float L = dot(rgb, vec3(0.299, 0.587, 0.114));
+      rgb = mix(rgb, vec3(L) * vec3(1.02, 1.0, 0.95), 0.2 * uSila);
+      rgb = mix(rgb, floor(rgb * 8.0 + 0.5) / 8.0, 0.25 * uSila);
+      rgb *= 1.0 - 0.5 * e * uSila;
+      float ol = clamp(am - c.a, 0.0, 1.0) * uSila * 0.9;
+      gl_FragColor = vec4(rgb * c.a, c.a) + vec4(vec3(0.02, 0.018, 0.015) * ol, ol) * (1.0 - c.a);
+    }`;
+  const filtrTuszu = (() => {
+    if (!karta || /bezkreski/.test(location.search)) return null;
+    try { const f = new P.Filter(undefined, TUSZ_GLSL, { uSila: 1 }); f.padding = 2; return f; } catch (e) { return null; }
+  })();
+  const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
 
   // nad ciemnością
@@ -787,7 +820,7 @@ void main() {
       koniec() { for (let i = n; i < lista.length; i++) lista[i].visible = false; },
     };
   }
-  const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; return s; });
+  const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
   // v184 (Patryk: „zakryć efekt 2D”): bryła postaci z samego kształtu klatki. Shader patrzy, czy obok piksela w stronę światła
   // jest jeszcze postać: jeśli nie, to brzeg zwrócony do światła (świeci w kolorze źródła); po drugiej stronie brzeg w cieniu
   // (przyciemniony). Daje to obwódkę światła od ogniska i ciemniejszy bok, więc postać wygląda na wypukłą, a nie wyciętą z kartki.
