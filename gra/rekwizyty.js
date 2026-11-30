@@ -174,3 +174,7 @@ export const REKWIZYTY = {"swierk_a":{"x":0,"y":0,"w":190,"h":448,"ax":0.499,"ay
   "totem_kamien_20":{"x":1276,"y":1740,"w":114,"h":206,"ax":0.529,"ay":0.96},
   "totem_kamien_21":{"x":1392,"y":1740,"w":114,"h":206,"ax":0.529,"ay":0.96},
   "totem_kamien_22":{"x":1508,"y":1740,"w":114,"h":206,"ax":0.529,"ay":0.96}};
+
+// v186 (Patryk 30 XI, rysunki z Gemini: „sztos wyszły”): dąb, trzeci świerk i brzoza polany, doklejone na dół arkusza
+// przez narzedzia/drzewa-polany.py (już po wytnij-z-arkuszy.py; po jego ponownym uruchomieniu trzeba je dokleić jeszcze raz).
+Object.assign(REKWIZYTY, {"dab": {"x": 0, "y": 2560, "w": 435, "h": 440, "ax": 0.515, "ay": 0.912}, "swierk_c": {"x": 439, "y": 2560, "w": 299, "h": 440, "ax": 0.481, "ay": 0.912}, "brzoza": {"x": 742, "y": 2560, "w": 274, "h": 440, "ax": 0.489, "ay": 0.922}});
