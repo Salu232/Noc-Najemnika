@@ -324,6 +324,10 @@ Na początku każdego polecenia dopisz jedno zdanie o mieczu:
 2. **Bieg z mieczem:** to samo polecenie co przy biegu wyżej (24 XI, 14:54).
 3. **Blok:** to samo polecenie co przy bloku wyżej (24 XI, 15:17).
 
+**Cięcie z góry (Claude, 30 XI, po prośbie Patryka: *„dodać mu jeszcze jedną animacje ataku np jak z góry mieczem tnie, bo tylko jedna animacja która mamy to tylko zamach w bok”*).** Ta sama metoda co blok i bieg z mieczem: Flow, kadr jako pierwsza i ostatnia klatka, żeby film zaczynał się i kończył w gardzie z gry. Dwa filmy, po jednym na miecz: zwykły z `bohater-miecz-klatka.png`, dwuręczny z `bohater-miecz-wielki-klatka.png` (oba w plikach projektu, `noc-najemnika-v2/gra-polana/`). Na początku polecenia zdanie o mieczu z listy wyżej. Plan w grze: w serii ciosów co drugie cięcie idzie z góry, a smuga i fala biegną wtedy pionowo, po torze czubka miecza zmierzonym z filmu.
+
+> A 2D hand-drawn game animation in exactly the style of this image. This exact character, facing right, grips his sword with both hands, raises it high straight above his head, then brings it down in one powerful vertical overhead chop in front of him, the blade stopping low near the ground ahead of his feet, and then returns to exactly the starting pose. He does not step forward or move across the frame. Keep his face, wolf-fur cloak, clothes, colours, ink outlines and size exactly as in the image; do not turn him into a different person, not photorealistic, not 3D. No enemy visible. Pure white background, no floor. Static camera: no zoom, no pan, no cut. Whole body visible at all times, feet and the raised sword included. No motion trails, no sparks, no glow, no smoke, no text.
+
 ## Jak ocenimy próbkę
 
 1. **Klimat** (decyduje Patryk): czy to wygląda jak nasza gra?

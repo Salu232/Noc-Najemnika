@@ -5,7 +5,7 @@ import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
-import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos } from './dzwiek.js';
+import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO } from './swiat.js';
 
@@ -353,11 +353,25 @@ async function start() {
   function pokazRozmowe() {
     if (!gra.rozmowa) return;
     const k = gra.rozmowa.krok, ostatnia = k >= ROZMOWA_WIEDZMY.length - 1;
-    $('slowa-wiedzmy').textContent = '„' + ROZMOWA_WIEDZMY[k] + '”';
+    const el = $('slowa-wiedzmy'), nazwa = 'wiedzma-' + (k + 1), kiedy = SLOWA_GLOSU[nazwa], wyrazy = ROZMOWA_WIEDZMY[k].split(' ');
+    el.textContent = ''; el.classList.remove('z-glosem');
+    // słowa w spanach, jak w prologu: podświetla się to, które wiedźma właśnie mówi (30 XI)
+    if (kiedy && kiedy.length === wyrazy.length) { el.append('„'); wyrazy.forEach((w, i) => { if (i) el.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; el.append(sp); }); el.append('”'); }
+    else el.textContent = '„' + ROZMOWA_WIEDZMY[k] + '”';
     $('dar-wiedzmy').hidden = !ostatnia;
     if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
     $('dalej-rozmowy').textContent = ostatnia ? 'Weź dar' : 'Dalej';
-    glos('wiedzma-' + (k + 1));                                         // głos wiedźmy, jeśli jest (dzwiek/glos/wiedzma-N.mp3)
+    const a = glos(nazwa);                                              // głos wiedźmy (dzwiek/glos/wiedzma-N.mp3)
+    if (a && kiedy && el.children.length) {
+      el.classList.add('z-glosem'); const sl = [...el.children];
+      const krok = () => {
+        if (!gra.rozmowa || gra.rozmowa.krok !== k) return;
+        const t = a.currentTime + 0.05; let n = -1; for (let i = 0; i < kiedy.length; i++) if (kiedy[i] <= t) n = i;
+        const po = a.ended; sl.forEach((x, i) => { x.classList.toggle('padlo', po || i < n); x.classList.toggle('teraz', !po && i === n); });
+        if (!po && aktualnyGlos() === a) requestAnimationFrame(krok); else sl.forEach(x => { x.classList.add('padlo'); x.classList.remove('teraz'); });
+      };
+      requestAnimationFrame(krok);
+    }
     $('dalej-rozmowy').focus();
   }
   $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); } else pokazRozmowe(); });

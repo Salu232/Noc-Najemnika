@@ -178,6 +178,8 @@ Po południu (v149, Patryk: *„przy atakowaniu, cięciach jakoś efekt polepszy
 
 Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te efekty z ruchem”*): stara smuga szła po ziemi wokół kąta cięcia, a film cięcia jest zawsze bokiem, więc przy cięciu w górę, w dół albo po skosie rozjeżdżała się z ostrzem. Teraz smuga idzie po elipsie zmierzonej z czubka ostrza w klatkach obu filmów (zza pleców ok. (-120, -75), z przodu (162, -95) pikseli klatki od stóp) i dochodzi do przodu w pierwszych 18% cięcia, jak film.
 
+**Głos wiedźmy (v151, 30 XI).** Patryk wybrał wersję D: nagranie z Gemini, lekkie drżenie i chrypka (vibrato, tremolo, filtr), do tego słabe echo, żeby na otwartym pomoście brzmiała tajemniczo, a słowa zostały wyraźne. Pięć plików `dzwiek/glos/wiedzma-1..5.mp3`, cisza ucięta na końcach, głośność wyrównana jak w prologu (−16 LUFS). Z piątej kwestii ucięte „A,” na początku. Transkrypcja zgadza się z tekstem `ROZMOWA_WIEDZMY` słowo w słowo, poza „po radę”, które rozpoznawanie zlepiło w jedno słowo, więc czas drugiego jest dzielony. W okienku rozmowy słowa podświetlają się w rytm głosu, tak jak w prologu. Sprawdzone w przeglądarce: w 2,5 sekundzie drugiej kwestii świeci „to” w „Ten znak na ręce to”.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
