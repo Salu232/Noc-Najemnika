@@ -189,6 +189,10 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     if (!kafel && r() < 0.35) { const w = (r() - 0.5) * DROGA_SZER * 0.8, x = p.x + nx * w, y = p.y + ny * w, rr = 2 + r() * 4;
       g.fillStyle = 'rgba(120,112,100,0.8)'; g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, 0, 0, TAU); g.fill(); g.stroke(); }
   }
+  if (inna) {   // 30 XI 16:51, Patryk na zrzucie: w środku głównej drogi odnoga nie ma własnych kolein; jej koleiny zaczynają się od prawej koleiny głównej (V)
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(3px)'; g.strokeStyle = '#000'; g.lineWidth = DROGA_SZER * 0.72; g.lineCap = 'round'; g.beginPath();
+    inna.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.restore();
+  }
   return c;
 }
 

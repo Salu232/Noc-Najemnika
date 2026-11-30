@@ -192,6 +192,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Koleiny w skrzyżowaniu (v159, 30 XI 16:47).** W v158 odnoga była osobnym obrazem nad główną i ucinała jej koleiny tam, gdzie skręcała. Teraz `polaczDrogi` (`gra/obrazki.js`) składa obie drogi w jeden obraz trybem darken: z dwóch nawierzchni zostaje ciemniejsza, więc koleiny głównej idą ciągiem pod chatę, a koleiny odnogi wychodzą z nich. Kreski tuszem głównej drogi nie wchodzą w odnogę.
 
+**Koleiny w kształcie V (v160, 30 XI 16:51).** Patryk dorysował na zbliżeniu v159: koleiny odnogi biegnące przez środek głównej drogi (niebieskie) mają zniknąć, a koleina odnogi ma się łączyć z prawą koleiną głównej w kształt V (pomarańczowe). Odnoga jest teraz wycięta z głównej drogi między jej koleinami (pas szeroki na 0,72 szerokości drogi).
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
