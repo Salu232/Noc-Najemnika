@@ -157,8 +157,13 @@ void main() {
     const f = R[n], sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay); sp.position.set(x, y);
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
+  // polana: główna droga i odnoga na północ złożone w jeden obraz (polaczDrogi), żeby koleiny łączyły się w skrzyżowaniu
+  const DROGI = DROGA_POLNOC.length
+    ? O.polaczDrogi(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, 0, DROGA_POLNOC.slice(14)), O.RAMKA_DROGI,
+        O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0), O.ramkaDrogi(DROGA_POLNOC))
+    : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
   const T = {
-    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi)), drogaPolnoc: DROGA_POLNOC.length ? tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0)) : null,
+    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: tx(DROGI.c),
     drzewa: [0, 1, 2, 3].map(w => { const d = O.obrazDrzewa(w); return { t: tx(d.canvas), ax: d.ox / d.w, ay: d.oy / d.h }; }),
     chata: tx(plotnoChaty), podworko: tx(plotnoPodworka),
     cien: tx(O.cien()), kreski: tx(O.kreskowanie()), mgla: [0, 1, 2].map(w => tx(O.mgielka(w))),
@@ -244,9 +249,8 @@ void main() {
   const ziemia = obrazZiemi ? new P.TilingSprite(P.Texture.from(obrazZiemi), SZER, WYS) : new P.TilingSprite(T.ziemia, SZER, WYS);
   if (obrazZiemi) ziemia.tileScale.set(0.45);
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
-  const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(O.RAMKA_DROGI.x, O.RAMKA_DROGI.y);
+  const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
-  if (T.drogaPolnoc) { const r2 = O.ramkaDrogi(DROGA_POLNOC), sp = new P.Sprite(T.drogaPolnoc); sp.scale.set(O.SKALA_DROGI); sp.position.set(r2.x, r2.y); drogaPolnoc.addChild(sp); }
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
   const izbaSpod = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, true], [PRZOD, false])) : P.Texture.EMPTY);
   const izbaPrzod = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, true], [PRZOD, true])) : P.Texture.EMPTY);

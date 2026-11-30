@@ -192,6 +192,17 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   return c;
 }
 
+// Skrzyżowanie (30 XI, Patryk: „te koleiny mają się ze sobą łączyć”): obie drogi w jednym obrazie. Odnoga kładziona jest
+// trybem „darken”: z dwóch nawierzchni zostaje ciemniejsza, więc koleiny obu dróg są widoczne i przechodzą ciągiem przez
+// skrzyżowanie, a żadna nie przykrywa śladów drugiej. Poza główną drogą odnoga wygląda zwyczajnie.
+export function polaczDrogi(a, ra, b, rb) {
+  const x0 = Math.min(ra.x, rb.x), y0 = Math.min(ra.y, rb.y), x1 = Math.max(ra.x + ra.w, rb.x + rb.w), y1 = Math.max(ra.y + ra.h, rb.y + rb.h);
+  const c = plotno(Math.ceil((x1 - x0) / SKALA_DROGI), Math.ceil((y1 - y0) / SKALA_DROGI)), g = c.getContext('2d');
+  g.drawImage(a, (ra.x - x0) / SKALA_DROGI, (ra.y - y0) / SKALA_DROGI);
+  g.globalCompositeOperation = 'darken'; g.drawImage(b, (rb.x - x0) / SKALA_DROGI, (rb.y - y0) / SKALA_DROGI);
+  return { c, x: x0, y: y0 };
+}
+
 // ---------- sosny i martwe drzewo ----------
 export const DRZEWO_H = 270;              // wysokość wzorcowa; każde drzewo skaluje się do swojej wysokości
 export function obrazDrzewa(wariant) {

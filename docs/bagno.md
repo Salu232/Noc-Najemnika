@@ -190,6 +190,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Skrzyżowanie dróg (v158, 30 XI 16:34).** v157 nie wystarczył: Patryk narysował na zrzucie, jak brzegi mają przechodzić jeden w drugi i że koleiny też muszą się łączyć. Teraz odnoga (`DROGA_POLNOC` w `gra/swiat.js`) zaczyna się punktami samej głównej drogi (indeksy 90–101) i tą samą fazą kafla (`DROGA_POLNOC_V0`), więc przez ~120 jednostek leży na niej co do piksela, a potem łagodnie skręca. Rysowana jest nad główną; tam, gdzie leży na głównej, nie ma ciemnego pasa ani kresek tuszem (`inna` w `obrazDrogi`).
 
+**Koleiny w skrzyżowaniu (v159, 30 XI 16:47).** W v158 odnoga była osobnym obrazem nad główną i ucinała jej koleiny tam, gdzie skręcała. Teraz `polaczDrogi` (`gra/obrazki.js`) składa obie drogi w jeden obraz trybem darken: z dwóch nawierzchni zostaje ciemniejsza, więc koleiny głównej idą ciągiem pod chatę, a koleiny odnogi wychodzą z nich. Kreski tuszem głównej drogi nie wchodzą w odnogę.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
