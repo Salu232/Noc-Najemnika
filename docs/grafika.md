@@ -328,6 +328,8 @@ Na początku każdego polecenia dopisz jedno zdanie o mieczu:
 
 > A 2D hand-drawn game animation in exactly the style of this image. This exact character, facing right, grips his sword with both hands, raises it high straight above his head, then brings it down in one powerful vertical overhead chop in front of him, the blade stopping low near the ground ahead of his feet, and then returns to exactly the starting pose. He does not step forward or move across the frame. Keep his face, wolf-fur cloak, clothes, colours, ink outlines and size exactly as in the image; do not turn him into a different person, not photorealistic, not 3D. No enemy visible. Pure white background, no floor. Static camera: no zoom, no pan, no cut. Whole body visible at all times, feet and the raised sword included. No motion trails, no sparks, no glow, no smoke, no text.
 
+**Wynik (30 XI, 15:14):** trzy filmy. Trzeci (zwykły miecz) i drugi (dwuręczny) są w grze jako `film-ciecie-gora.mp4` i `film-wielki-ciecie-gora.mp4`; kadr ten sam co w starych filmach cięcia (zmierzone obrysem postaci), więc stopy i skala bez poprawek. W drugim Flow dorysował białą smugę w klatkach 36–42 i te gra pomija. Pierwszy (dwuręczny) nie wszedł: miecz po cięciu ląduje za plecami; leży w plikach projektu, `filmy-ciecie-gora/`. W grze cięcie z góry to drugie cięcie w serii (to, które dotąd szło „w drugą stronę”), mechanika ciosu ta sama. Smuga: czubek ostrza zmierzony na siatce w klatkach filmu, łuk znad głowy w dół przed postacią (szczegóły w `gra/rysowanie.js`).
+
 ## Jak ocenimy próbkę
 
 1. **Klimat** (decyduje Patryk): czy to wygląda jak nasza gra?

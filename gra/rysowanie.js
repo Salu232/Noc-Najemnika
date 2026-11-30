@@ -757,7 +757,7 @@ void main() {
       } else if (c.faza === 'ciecie') {
         const q = Math.min(1, c.t / c.czasCiecia), r = (1 - q) * (1 - q), e = latwo(q);
         p.a = c.aktualny - kier * cofniecie * r; p.lift = unies * r + 6 * (1 - r);
-        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: p.lift, qf: q };
+        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: p.lift, qf: q, gora: cieciezGory(c) };
         if (c.mocny) p.blask = 1 - q;
         p.pochyl = (-0.14 + (c.mocny ? 0.46 : 0.36) * e) * waga;                          // tnie: całe ciało idzie za mieczem
         p.przysiad = 1 + 0.07 * Math.sin(q * Math.PI) - 0.04 * e; p.wykrok = 0.45 + 0.55 * e;
@@ -767,7 +767,7 @@ void main() {
         p.a = k < 0.6 ? cel : ku(cel, spoczynek, (k - 0.6) / 0.4); p.lift = 6 + (p.lift - 6) * Math.max(0, (k - 0.6) / 0.4);
         if (c.utknal) { p.drgaj = 1.6; p.pochyl = -0.12 * waga; p.wykrok = 0.9; p.przysiad = 0.95; }   // wyszarpuje miecz z cielska
         else { const r2 = Math.max(0, (k - 0.25) / 0.75); p.pochyl = 0.22 * waga * (1 - latwo(r2)); p.wykrok = 1 - latwo(r2); p.przysiad = 0.96 + 0.04 * r2; }
-        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: 6, qf: 1 + c.t / 0.12 * 0.25 };
+        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: 6, qf: 1 + c.t / 0.12 * 0.25, gora: cieciezGory(c) };
       }
     } else if (b.blok) {
       p.blok = true; p.reka = 16; p.pochyl = 0.06; p.przysiad = 0.94; p.wykrok = 0.4;    // garda: nisko, na szerokich nogach
@@ -794,6 +794,8 @@ void main() {
   const klatkaZ = (n, q) => { const l = A[n]; return l[Math.min(l.length - 1, Math.max(0, Math.floor(q * l.length)))]; };
   const klatkaPetli = (n, cykle) => { const l = A[n]; return l[((Math.floor(cykle * l.length) % l.length) + l.length) % l.length]; };
   const unikPionowy = (b) => Math.abs(Math.sin(b.unikKat)) > 0.7 && A.przewrot_przod && A.przewrot_tyl;   // w górę albo w dół, najwyżej 45° od pionu
+  // Cięcie z góry (filmy Patryka z Flow, 30 XI): drugie cięcie w serii, to idące „w drugą stronę” (kier -1), gdy jest film.
+  const cieciezGory = c => c && c.kier < 0 && !!A.zamach_g;
   function klatkaBohatera(b, tUp) {
     if (b.stan === 'klatwa') {
       const L = KLATWA.ladowanie, U = KLATWA.uderzenie;
@@ -804,12 +806,12 @@ void main() {
     if (b.stan === 'upadl') return klatkaZ('upadek', (czas - stanRys.upadlOd) / 1.4);   // osuwa się na kolana i pada na bok
     if (b.stan === 'zachwiany') return klatkaZ('rana', 0.15 + 0.8 * Math.min(1, b.t / Math.max(0.01, b.trwanie)));
     if (b.stan === 'cios' && b.cios) {
-      const c = b.cios;
-      if (c.faza === 'zamach') return klatkaZ('zamach', c.t / Math.max(0.001, c.czasZamachu));
-      if (c.faza === 'laduje') return klatkaZ('zamach', 1);
-      if (c.faza === 'ciecie') return klatkaZ('ciecie', c.t / Math.max(0.001, c.czasCiecia));
+      const c = b.cios, g = cieciezGory(c) ? '_g' : '';            // co drugie cięcie w serii z góry (Patryk, 30 XI: „jak z góry mieczem tnie”)
+      if (c.faza === 'zamach') return klatkaZ('zamach' + g, c.t / Math.max(0.001, c.czasZamachu));
+      if (c.faza === 'laduje') return klatkaZ('zamach' + g, 1);
+      if (c.faza === 'ciecie') return klatkaZ('ciecie' + g, c.t / Math.max(0.001, c.czasCiecia));
       const koniec = c.czasPowrotu + (c.utknal ? BOHATER.miecz.grzeznie : 0);
-      return klatkaZ('powrot', c.utknal ? 0 : c.t / Math.max(0.001, koniec));
+      return klatkaZ('powrot' + g, c.utknal ? 0 : c.t / Math.max(0.001, koniec));
     }
     // cofanie się w gardzie z filmu (dwuręczny, Patryk z Flow, 24 XI 19:46): jeden krok filmu na jeden krok gardy z walka.js
     if (b.blok && b.idzie && A.cofa && czas - stanRys.blokCios >= 0.4 && czas - stanRys.blokOd >= 0.2) return klatkaPetli('cofa', stanRys.cofaFaza * (A === AB ? 0.5 : 1));   // film zwykłego miecza ma w pętli dwa kroki
@@ -1447,9 +1449,15 @@ void main() {
     // z przodu (162, -95) pikseli klatki od stóp) i w tym samym tempie: głowa smugi dochodzi do przodu w pierwszych 18% cięcia.
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
-      const glowa = Math.PI * (1 - latwo(Math.min(1, qf / 0.18))), ogon = Math.PI * (1 - Math.min(1, Math.max(0, (qf - 0.15) / 1.1)));
+      // Z góry (30 XI): czubek idzie łukiem w płaszczyźnie postaci, znad głowy w dół przed nią, a nie po elipsie na ziemi.
+      // Zmierzone w filmach: zwykły miecz od (15, -172) przez (97, -66) do (70, -20), dwuręczny od (27, -180) do (27, 7)
+      // pikseli klatki od stóp; głowa smugi dochodzi do końca w 45% cięcia (dalej ostrze stoi przy ziemi).
+      const G = s.gora ? (gra.bronKlucz === 'wielki' ? { a0: -1.95, a1: 1.53, r0: 80, r1: 107, cx: 25, cy: -100 } : { a0: -1.66, a1: 0.96, r0: 72, r1: 100, cx: 10, cy: -100 }) : null;
+      const pG = G ? latwo(Math.min(1, qf / 0.45)) : latwo(Math.min(1, qf / 0.18)), pO = G ? Math.min(1, Math.max(0, (qf - 0.3) / 1.0)) : Math.min(1, Math.max(0, (qf - 0.15) / 1.1));
+      const glowa = Math.PI * (1 - pG), ogon = Math.PI * (1 - pO);
       if (ogon - glowa > 0.02) {
-        const el = (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
+        const el = G ? (t, r) => { const p = 1 - t / Math.PI, a = G.a0 + (G.a1 - G.a0) * p, R = (G.r0 + (G.r1 - G.r0) * p) * r; const w = wSwiecie(sxF * (G.cx + R * Math.cos(a)), SKALA_B * (G.cy + R * Math.sin(a))); return [w.x, w.y]; }
+          : (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
         const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny ? 0xfff0d0 : 0xe6ecf2), kolP = s.utknal ? 0xff9a40 : (s.mocny ? 0xffd890 : 0xb8d0ff);
         const moc = (s.mocny ? 0.6 : 0.48) * s.alfa;
         const kat = f => ogon + (glowa - ogon) * f;                       // f = 0 ogon, 1 głowa (przy ostrzu)

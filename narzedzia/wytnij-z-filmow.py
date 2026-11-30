@@ -38,6 +38,11 @@ POSTACIE = {
             'zamach':    ('film-ciecie', [4, 8, 12, 16, 20, 24, 28, 31, 34, 37]),   # unosi miecz i odprowadza go nisko w lewo, za siebie
             'ciecie':    ('film-ciecie', [39, 41, 43, 45, 47, 49, 52, 55]),        # zamaszyste cięcie w prawo, ręka wyciągnięta
             'powrot':    ('film-ciecie', [58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]),
+            # cięcie z góry (Patryk z Flow, 30 XI 15:14, z klatki 88 filmu cięcia jako pierwszą i ostatnią): unosi miecz oburącz
+            # nad głowę, tnie pionowo w dół przed sobą (klatki 31–39, każda), wraca do gardy. Kadr ten sam co w filmie cięcia.
+            'zamach_g':  ('film-ciecie-gora', [5, 9, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]),
+            'ciecie_g':  ('film-ciecie-gora', [32, 33, 34, 35, 36, 37, 38, 39]),
+            'powrot_g':  ('film-ciecie-gora', [41, 43, 45, 47, 49, 51, 53, 55, 58, 61, 64, 67, 70, 72]),
             'rana':      ('film-rana',   [7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37]),
             'blok':      ('film-rana',   [49, 52, 55]),                    # miecz trzymany poziomo przed sobą (zapas, gdy nie ma filmu bloku)
             # blok z filmu Patryka z Flow (24 XI, 15:25), z klatki 88 filmu cięcia: unosi miecz poziomo przed głowę,
@@ -81,6 +86,11 @@ POSTACIE = {
             'zamach':     ('film-wielki-ciecie', [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 50]),   # unosi miecz nad głowę i odprowadza go nisko w lewo
             'ciecie':     ('film-wielki-ciecie', [52, 58, 59, 60, 62, 64, 66]),   # szerokie cięcie w prawo; 53–57 pomijamy: smuga zostawia plamy
             'powrot':     ('film-wielki-ciecie', [70, 73, 76, 79, 82, 85, 88, 91, 94, 96]),
+            # cięcie z góry (Patryk z Flow, 30 XI 15:14, z kadru dwuręcznego): unosi miecz poziomo nad głowę, rąbie pionowo w dół
+            # przed sobą, ostrze zostaje przy ziemi, wraca do gardy. Klatki 36–42 pomijamy: Flow dorysował tam białą smugę.
+            'zamach_g':   ('film-wielki-ciecie-gora', [5, 9, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33]),
+            'ciecie_g':   ('film-wielki-ciecie-gora', [34, 35, 43, 44, 45, 47, 49, 51]),
+            'powrot_g':   ('film-wielki-ciecie-gora', [53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 72]),
             'gotowosc':   ('film-wielki-ciecie', [88, 90, 92, 94, 96]),
             # pełny cykl 24 klatki (klatka 34 wygląda jak 10); nogi mijają się przy 0,10 i 0,64 cyklu, jak w zwykłym biegu z mieczem
             'bieg_miecz': ('film-wielki-bieg', list(range(10, 34))),
