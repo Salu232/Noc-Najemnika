@@ -5,7 +5,7 @@ import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
-import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos } from './dzwiek.js';
+import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO } from './swiat.js';
 
@@ -90,6 +90,7 @@ async function start() {
   }
   pokazBronie();
   window.__gra = () => gra;                       // do testów: podgląd stanu z konsoli
+  window.__muzyka = stanMuzyki;
 
   addEventListener('resize', () => rys.rozmiar());
   $('ladowanie').hidden = true;
@@ -252,7 +253,8 @@ async function start() {
     if (!pauza && gra.faza !== 'koniec') aktualizuj(gra, dt, w);
     const zd = gra.zdarzenia.splice(0);
     for (const z of zd) { zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
-    muzyka(!pauza && gra.faza === 'walka' && gra.wrogowie.length ? (gra.etap >= 3 ? 2 : 1) : 0, BAGNO && gra.etap >= 3);   // ostatnia noc bagna: „Starcie z Wiedźmą”
+    { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka';   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
+      muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : 'zmierzch'); }
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
       otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
     rys.rysuj(gra, dt, zd);

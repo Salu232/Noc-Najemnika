@@ -124,7 +124,12 @@ let muz = null;
 // Fala zaczyna go od początku (cichy wstęp narasta z falą). Przerwa między potworami do 6 s go nie urywa, tylko ścisza.
 // Druga muzyka (Patryk, 28 XI 21:04, Flow Music: „wygenerowałem tak na szybko pod walkę z wiedźmą”): „Starcie z Wiedźmą”, 3:00,
 // gra na ostatniej nocy bagna zamiast utworu z polany. Głośność jak walka.mp3 (oba -14,7 LUFS), więc te same poziomy.
-let utwor = null, utworWiedzmy = null, granie = null;
+let utwor = null, granie = null;
+// Utwory z Flow Music (30 XI, Patryk, z poleceń Claude'a): „Swamp at Night” na noce 1–3 bagna i „Dusk Before the Dark”
+// na zmierzch, kiedy bohater ogląda miejsca. Koniec każdego pliku przenika w miejsce startu pętli (3 s), więc pętla
+// wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
+const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 } };
+const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
 // Wycięte z dźwięku filmów Veo do dzwiek/wiedzma-*.mp3. Jeśli się nie wczytają, zostają dźwięki z kodu.
 const probki = {}, ostatnio = {};
@@ -144,32 +149,35 @@ function probka(n, glos = 0.8, odstep = 0.3) {
 function wczytajUtwor() {
   fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utwor = b; }).catch(() => { /* zostaje muzyka z kodu */ });
-  fetch(new URL('../dzwiek/wiedzma-walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
-    .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utworWiedzmy = b; }).catch(() => { /* zostaje walka.mp3 */ });
+  for (const k in UTWORY) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
 }
-function muzykaUtworu(moc, wiedzma) {
-  const t = ac.currentTime, gra_ = wlaczony && moc > 0, bufor = wiedzma && utworWiedzmy ? utworWiedzmy : utwor;
+function muzykaUtworu(moc, rodzaj) {
+  const t = ac.currentTime, bufor = bufory[rodzaj] || (rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
   if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
   }
   if (gra_ && !granie) {
     const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true;
+    if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5500;   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
     zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t);
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(moc > 1 ? 0.6 : 0.46, t, 0.5); return; }   // 27 XI 12:00: minimalnie głośniej
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(rodzaj === 'zmierzch' ? 0.3 : moc > 1 ? 0.6 : 0.46, t, rodzaj === 'zmierzch' ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;
   }
 }
 
-export function muzyka(moc, wiedzma = false) {
+// rodzaj: 'walka' (polana), 'bagno' (noce 1–3 bagna), 'wiedzma' (ostatnia noc bagna), 'zmierzch' (oglądanie przed nocą)
+export function muzyka(moc, rodzaj = 'walka') {
   if (!ac || ac.state !== 'running') return;
-  if (utwor) { muzykaUtworu(moc, wiedzma); return; }
+  if (utwor) { muzykaUtworu(moc, rodzaj); return; }
+  if (rodzaj === 'zmierzch') moc = 0;                                  // bez plików zmierzch jest cichy, muzyka z kodu tylko do walki
   if (!muz) { const g = ac.createGain(); g.gain.value = 0.0001; g.connect(glosnosc); g.connect(poglos()); muz = { g, nast: ac.currentTime + 0.1, krok: 0 }; }
   const cel = wlaczony && moc > 0 ? (moc > 1 ? 0.62 : 0.5) : 0.0001;
   muz.g.gain.setTargetAtTime(cel, ac.currentTime, moc > 0 ? 0.6 : 1.4);
@@ -298,3 +306,5 @@ export function glos(nazwa) {
   const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = 1;
   a.play().catch(() => {}); glosTeraz = a; return a;
 }
+// do testów: co teraz gra i jak głośno (window.__muzyka w main.js)
+export const stanMuzyki = () => granie && { utwor: Object.keys(bufory).find(k => bufory[k] === granie.zr.buffer) || 'walka', glosnosc: +granie.g.gain.value.toFixed(2) };
