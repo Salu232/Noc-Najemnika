@@ -730,6 +730,9 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.stan === 'wynurza' && e.zycie > 0) { e.stan = 'odpoczynek'; e.t = 0; e.widac = 1; e.at = null; }   // cięty w czasie wynurzania: wypada z portalu i musi się zebrać
   const sila = odrzut / (e.typ.ciezki ? 6 : 1);
   e.vx += Math.cos(kat) * sila; e.vy += Math.sin(kat) * sila;
+  // v176 (Patryk 30 XI: „trafiony potwór odjeżdża kawałek”): osobny odrzut, którego chód nie zjada w ułamku sekundy;
+  // gaśnie w ok. 0,3 s, ciało sunie po ziemi (rysowanie: kurz albo bryzgi spod stóp). Boss i ciężcy prawie stoją.
+  const od = sila * (e.typ.boss ? 0.25 : 0.9); e.kx = (e.kx || 0) + Math.cos(kat) * od; e.ky = (e.ky || 0) + Math.sin(kat) * od;
   // lekki miecz nie przerywa zamachu ghula: przerwie go cięższy miecz, mocny cios, parowanie albo śmierć
   if (przerywa && !e.typ.ciezki && e.stan === 'zamach') { e.stan = 'odpoczynek'; e.t = e.odpoczynek - 0.35; }
   const n = e.typ.ciezki ? 6 : 9;
@@ -964,7 +967,8 @@ function aktualizujWrogow(gra, dt) {
     if (e.stan !== 'skok') { e.vx += (ax - e.vx) * k; e.vy += (ay - e.vy) * k; }
     else { e.vx *= Math.max(0, 1 - dt * 5); e.vy *= Math.max(0, 1 - dt * 5); }
     const px = e.x, py = e.y;
-    e.x += e.vx * dt; e.y += e.vy * dt * PION;
+    e.x += (e.vx + (e.kx || 0)) * dt; e.y += (e.vy + (e.ky || 0)) * dt * PION;
+    if (e.kx || e.ky) { const z = Math.exp(-dt * 7); e.kx *= z; e.ky *= z; if (Math.abs(e.kx) + Math.abs(e.ky) < 4) e.kx = e.ky = 0; }
     // nie wchodzi w bohatera (pełzacz w skoku przelatuje obok i odsłania grzbiet)
     const bx = e.x - b.x, by = e.y - b.y, bd = Math.hypot(bx, by), bm = e.promien + b.promien;
     if (bohaterZywy && bd < bm && bd > 0.01 && !(typ.pancerz && e.stan === 'skok')) { e.x = b.x + bx / bd * bm; e.y = b.y + by / bd * bm; }

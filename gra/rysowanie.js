@@ -1171,6 +1171,8 @@ void main() {
       if (e.zWody && e.stan === 'wynurza') zan = Math.max(zan, 0.94 * (1 - e.widac));   // wyłazi spod wody
     }
     if (BAGNO) brodzenie(e, zan);
+    { const kv = Math.hypot(e.kx || 0, e.ky || 0);                      // v176: odrzut, ciało sunie i kurzy spod stóp
+      if (kv > 70 && zan < 0.04 && Math.random() < dtKl * 30) kurz(e.x, e.y, Math.atan2(e.ky, e.kx) + Math.PI, 1, Math.min(1.5, kv / 220)); }
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
