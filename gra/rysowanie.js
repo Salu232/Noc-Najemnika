@@ -643,7 +643,7 @@ void main() {
   const swiatNaEkran = (x, y) => ({ x: swiat.x + x * swiat.scale.x, y: swiat.y + y * swiat.scale.y });
 
   // ---------- krótkie animacje: padające ciała, błyski cięć, kurz i oddech ----------
-  const padajace = [], ciecia = [], obloczki = [], pioruny = [], kropleWody = [], iskryKlatwy = [];
+  const padajace = [], ciecia = [], obloczki = [], pioruny = [], kropleWody = [], iskryKlatwy = [], zarOgnia = [];
   function nowyPadajacy(s) {
     const typ = WROGOWIE[s.wrog], fw = filmW[s.wrog];
     if (fw) return { s, fw, ciezki: !!typ.ciezki, dir: -s.sx, t: 0, czas: s.przeciety ? (typ.ciezki ? 0.65 : 0.42) : fw.smierc, gasnie: -1, kon: null };
@@ -1225,11 +1225,11 @@ void main() {
   }
   // v174 (Antigravity przez Patryka, 30 XI): klątwa widać na bohaterze. Gdy pasek klątwy rośnie, z ręki z mieczem sączy się
   // ciemnofioletowy dym i lecą iskry; przy pełnym pasku (R gotowe) gęsto i szybciej.
-  function dymKlatwy(b, sx) {
+  function dymKlatwy(b, sx, m) {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
     const q = (k - 0.25) / 0.75, pelna = k >= 1, x = b.x + sx * 15, y = b.y - 46;
-    if (Math.random() < dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(8, 14), losuj(0.8, 1.3), (pelna ? 0.5 : 0.22 + 0.25 * q), 0x5a2a86, false);
-    if (iskryKlatwy.length < 60 && Math.random() < dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
+    if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(8, 14), losuj(0.8, 1.3), (pelna ? 0.5 : 0.22 + 0.25 * q), 0x5a2a86, false);
+    if (iskryKlatwy.length < 60 && Math.random() < m * dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
   }
   function ruszIskryKlatwy(dt) {
     for (let i = iskryKlatwy.length - 1; i >= 0; i--) {
@@ -1536,7 +1536,7 @@ void main() {
         bohS.position.set(b.x + dj - c * Math.sin(r), b.y - c + c * Math.cos(r));
       }
       bohS.zIndex = b.y; bohS.alpha = alfaB; bohS.tint = tint;
-      dymKlatwy(b, pz.sx);
+      dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
       bohG.position.set(b.x, b.y); bohG.skew.set(-lx, 0); bohG.scale.set(sxs, sy); bohG.rotation = obrot;
@@ -1977,6 +1977,18 @@ void main() {
     const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala;
     plomienie.clear();
     const fx = OGNISKO.x, fy = OGNISKO.y;
+    // v175 (Antigravity przez Patryka, 30 XI): żar z ogniska. Iskry wolno unoszą się i płyną z wiatrem (w lewo, jak deszcz),
+    // migoczą i gasną z pomarańczowego w czerwień. Im mocniejszy ogień, tym więcej.
+    {
+      if (zarOgnia.length < 70 && Math.random() < dt * (3 + 9 * ogienSila)) zarOgnia.push({ x: fx + losuj(-16, 16), y: fy - losuj(14, 30), vx: losuj(-14, 6), vy: losuj(-55, -28), t: 0, czas: losuj(1.4, 3), r: losuj(0.9, 1.7), f: losuj(0, 6.28) });
+      for (let i = zarOgnia.length - 1; i >= 0; i--) {
+        const z = zarOgnia[i]; z.t += dt; if (z.t >= z.czas) { zarOgnia.splice(i, 1); continue; }
+        z.vx -= 9 * dt; z.vy *= Math.exp(-dt * 0.4); z.x += (z.vx + Math.sin(z.t * 3 + z.f) * 14) * dt; z.y += z.vy * dt;
+        const q = z.t / z.czas, a = (q < 0.1 ? q / 0.1 : 1 - q) * (0.7 + 0.3 * Math.sin(z.t * 17 + z.f)), kol = q < 0.5 ? 0xffb050 : 0xff5a20;
+        znaki.lineStyle(0); znaki.beginFill(0xff7a30, 0.22 * a); znaki.drawCircle(z.x, z.y, z.r * 3); znaki.endFill();
+        znaki.beginFill(kol, 0.95 * a); znaki.drawCircle(z.x, z.y, z.r); znaki.endFill();
+      }
+    }
     if (ogien) {
       const kl = R['ogien_' + String(Math.floor(czas * OGIEN_FPS) % OGIEN_KLATEK).padStart(2, '0')].t;
       ogien.texture = kl; ogienBlask.texture = kl; ogienBlask.alpha = (0.15 + 0.25 * ogienSila) * Math.max(0.4, gra.mroczek / 0.8);
