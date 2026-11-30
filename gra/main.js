@@ -244,18 +244,27 @@ async function start() {
 
   // ?tempo=0.25 zwalnia grę czterokrotnie: do oglądania animacji klatka po klatce i do testów
   const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
-  let ostatni = performance.now(), zamrozenie = 0;
+  let ostatni = performance.now(), zamrozenie = 0, zwol = null;
   const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
   function klatka(teraz) {
     requestAnimationFrame(klatka);
     const dtR = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
     // Zamrożenie przy trafieniu (v167, „czucie ciosu”): na ułamek sekundy świat prawie staje, cios ma wagę. ?bezobrobki wyłącza.
-    const dt = zamrozenie > 0 ? dtR * 0.06 : dtR; zamrozenie -= dtR;
+    let dt = zamrozenie > 0 ? dtR * 0.06 : dtR; zamrozenie -= dtR;
+    // Zwolnienie (v172, Patryk 30 XI): ostatni zabity w fali i pokonany boss. Czas zwalnia do ćwierci, kamera lekko się przybliża,
+    // potem oba wracają łagodnie. Boss: dłużej i mocniej.
+    gra.zblizenie = 0;
+    if (zwol && !pauza) {
+      zwol.t += dtR; const q = Math.min(1, zwol.t / zwol.czas);
+      dt *= 0.22 + 0.78 * q * q;
+      gra.zblizenie = (q < 0.12 ? q / 0.12 : 1 - (q - 0.12) / 0.88) * (zwol.mocno ? 1 : 0.7);
+      if (q >= 1) zwol = null;
+    }
     const w = wejscie.odczytaj(gra);
     gra.dotyk = wejscie.dotyk;                    // telefon: dłuższe zapowiedzi ataków (dane.js, TELEFON)
     if (!pauza && gra.faza !== 'koniec') aktualizuj(gra, dt, w);
     const zd = gra.zdarzenia.splice(0);
-    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) zamrozenie = Math.max(zamrozenie, z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045); zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) zamrozenie = Math.max(zamrozenie, z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045); if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
     { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka';   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : 'zmierzch'); }
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);

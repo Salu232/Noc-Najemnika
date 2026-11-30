@@ -739,6 +739,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     gra.bossPadl = { x: e.x, y: e.y };
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
     gra.kolejka = []; gra.pociski = [];
+    gra.zdarzenia.push({ typ: 'zwolnij', mocno: true });                // v172: pokonanie bossa w zwolnionym tempie
     for (const o of gra.wrogowie) if (o !== e && o.stan !== 'martwy') { o.stan = 'martwy'; gra.slady.push({ typ: 'kaluza', x: o.x, y: o.y }); gra.zdarzenia.push({ typ: 'wynurza', x: o.x, y: o.y }); }
     for (const p of gra.portale || []) if (p.otwarty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: p.x, y: p.y });
     gra.portale = [];                                                     // rany w powietrzu zrastają się od razu
@@ -770,6 +771,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (przecina) for (let i = 0; i < 10; i++) gra.krew.push({ x: e.x, y: e.y, z: 18 * e.typ.skala, vx: losuj(-60, 60), vy: losuj(-40, 40), vz: losuj(160, 300), r: losuj(1.5, 3.2) });
     gra.slady.push({ typ: 'kaluza', x: e.x, y: e.y, duza: true });
     gra.zdarzenia.push({ typ: 'smierc', ciezki: !!e.typ.ciezki });
+    // v172 (Patryk 30 XI): ostatni zabity w fali pada w zwolnionym tempie
+    if (gra.faza === 'walka' && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) gra.zdarzenia.push({ typ: 'zwolnij' });
   }
 }
 

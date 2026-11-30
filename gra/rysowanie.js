@@ -1408,7 +1408,7 @@ void main() {
     if (!kam.gotowa) { kam.x = celX; kam.y = celY; kam.gotowa = true; }
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
-    const zz = zoom * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk);   // mocny cios: kamera na chwilę się przybliża
+    const zbl = gra.zblizenie || 0, zz = zoom * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl));   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
