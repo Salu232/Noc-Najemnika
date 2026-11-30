@@ -263,7 +263,7 @@ let ziarno2 = 29;
 const los2 = () => { ziarno2 = (ziarno2 + 0x6D2B79F5) | 0; let t = Math.imul(ziarno2 ^ (ziarno2 >>> 15), 1 | ziarno2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const LAS = BAGNO
   ? [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]]   // bagno: martwy las
-  : [['swierk_a', 38], ['swierk_b', 38], ['zlamane', 6], ['sosna', 10], ['pien', 4], ['kloda', 4]];   // v182 (Patryk): suche i poskręcane drzewa tylko na bagnie
+  : [['swierk_a', 40], ['swierk_b', 40], ['sosna', 12], ['pien', 4], ['kloda', 4]];   // v182–v184 (Patryk): suche, poskręcane i złamane drzewa tylko na bagnie
 const WYS_RYSUNKU = { pien: 0.3, kloda: 0.34, sosna: 0.8, mszyste: 0.8, zlamane: 0.85, martwe_a: 0.9, martwe_b: 0.85 };
 for (let i = 0; i < DRZEWA.length; i++) {
   const d = DRZEWA[i];

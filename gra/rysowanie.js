@@ -788,7 +788,31 @@ void main() {
     };
   }
   const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; return s; });
-  const pulaPoswiaty = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a50; return s; });
+  // v184 (Patryk: „zakryć efekt 2D”): bryła postaci z samego kształtu klatki. Shader patrzy, czy obok piksela w stronę światła
+  // jest jeszcze postać: jeśli nie, to brzeg zwrócony do światła (świeci w kolorze źródła); po drugiej stronie brzeg w cieniu
+  // (przyciemniony). Daje to obwódkę światła od ogniska i ciemniejszy bok, więc postać wygląda na wypukłą, a nie wyciętą z kartki.
+  // Każda kopia ma własny filtr (inne światło); tylko z kartą graficzną.
+  const KRAWEDZ_GLSL = `
+    precision highp float;
+    varying vec2 vTextureCoord; uniform sampler2D uSampler; uniform vec4 inputPixel; uniform vec4 inputClamp;
+    uniform vec2 uDir; uniform vec3 uKolor; uniform float uTlo; uniform float uCien;
+    float al(vec2 p) { return texture2D(uSampler, p).a; }
+    void main() {
+      float a = texture2D(uSampler, vTextureCoord).a;
+      if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
+      vec2 o = uDir * inputPixel.zw;
+      float b = 0.5 * al(vTextureCoord + o) + 0.3 * al(vTextureCoord + o * 2.0) + 0.2 * al(vTextureCoord + o * 3.5);
+      float e = a * smoothstep(0.25, 1.0, 1.0 - b / a);   // przez a: przezroczystość kopii skaluje wszystkie piksele tak samo
+      if (uCien > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, e); return; }
+      float k = e + uTlo * a;
+      gl_FragColor = vec4(uKolor * k, k);
+    }`;
+  const filtrKrawedzi = (cien) => {
+    if (!karta || /bezbryly/.test(location.search)) return null;
+    try { const f = new P.Filter(undefined, KRAWEDZ_GLSL, { uDir: new Float32Array([0, -1]), uKolor: new Float32Array([1, 0.6, 0.3]), uTlo: 0.2, uCien: cien ? 1 : 0 }); f.blendMode = cien ? P.BLEND_MODES.NORMAL : P.BLEND_MODES.ADD; f.padding = 0; return f; } catch (e) { return null; }
+  };
+  const pulaPoswiaty = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a50; const f = filtrKrawedzi(false); if (f) { s.filters = [f]; s.krawedz = f; } return s; });
+  const pulaBocznegoCienia = pula(aktorzy, () => { const s = new P.Sprite(); const f = filtrKrawedzi(true); if (f) { s.filters = [f]; s.krawedz = f; } return s; });
   const pulaCieni = pula(cienie, () => { const s = new P.Sprite(T.cien); s.anchor.set(0.5); return s; });
   // v181 (Patryk 30 XI: „zakryć efekt 2D”): cienie rzucane od ognia, pochodni i magii. Ta sama klatka co postać, czarna,
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
@@ -1106,16 +1130,17 @@ void main() {
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
     for (const p of gra.pociski || []) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
-    pulaPoswiaty.start(); pulaCieniRzuc.start();
+    pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     for (const sp of lista) {                                          // v181: cień od dwóch najmocniejszych źródeł
       let a = null, b2 = null;
       for (const z of zr) {
-        const dx = sp.x - z[0], dy = (sp.y - z[1]) * 1.3, d = Math.hypot(dx, dy); if (d >= z[2] || d < 4) continue;
+        const dx = sp.x - z[0], dy = (sp.y - z[1]) * 1.3, d = Math.hypot(dx, dy); if (d >= z[2] || d < 30) continue;   // v184: bliżej niż 30 to własny blask postaci (klątwa w dłoni), nie źródło z boku
         const q = 1 - d / z[2], m = q * z[3]; if (m < 0.08) continue;
         const o = { dx, dy: sp.y - z[1], d, m, q };
         if (!a || m > a.m) { b2 = a; a = o; } else if (!b2 || m > b2.m) b2 = o;
       }
+      sp._sw = a;
       for (const o of [a, b2]) {
         if (!o) continue;
         const L = Math.hypot(o.dx, o.dy) || 1, ux = o.dx / L, uy = o.dy / L;
@@ -1136,14 +1161,27 @@ void main() {
       const r = aR + (kr - aR) * w, g = aG + (kg - aG) * w, b = aB + (kb - aB) * w;
       const t = sp.tint;
       sp.tint = (Math.round(((t >> 16) & 255) * Math.min(1, r)) << 16) | (Math.round(((t >> 8) & 255) * Math.min(1, g)) << 8) | Math.round((t & 255) * Math.min(1, b));
-      if (w > 0.04 && noc > 0.2) {                                    // blask na postaci: ta sama klatka dodana światłem w kolorze źródeł
+      // kierunek światła na ekranie: do najmocniejszego źródła, a bez źródła z góry z lewej (księżyc nad lasem)
+      const sw = sp._sw, hh = Math.abs(sp.texture.height * sp.scale.y) * 0.5;
+      let lx = -0.45, ly = -0.9, sila = 0;
+      if (sw) { const dx = -sw.dx, dy = -(sw.dy - hh * 0.6), L = Math.hypot(dx, dy) || 1; lx = dx / L; ly = dy / L; sila = Math.min(1, sw.m * 1.4); }
+      { const L = Math.hypot(lx, ly) || 1; lx /= L; ly /= L; }
+      const px = 2.4 * (renderer.resolution || 1) * Math.max(0.6, zoom);   // grubość brzegu w pikselach ekranu
+      { const c = pulaBocznegoCienia.wez();                               // ciemny bok od strony z dala od światła: zawsze, mocniej przy ogniu
+        c.texture = sp.texture; c.anchor.copyFrom(sp.anchor); c.scale.copyFrom(sp.scale); c.skew.copyFrom(sp.skew); c.rotation = sp.rotation;
+        c.position.copyFrom(sp.position); c.zIndex = sp.zIndex + 0.001; c.alpha = sp.alpha * (0.28 + 0.32 * sila) * (0.5 + 0.5 * noc);
+        if (c.krawedz) { const u = c.krawedz.uniforms.uDir; u[0] = -lx * px * 1.6; u[1] = -ly * px * 1.6; } else c.visible = false; }
+      if ((w > 0.04 && noc > 0.2) || (sila > 0.05 && noc > 0.2)) {   // blask na postaci: światło w kolorze źródeł, najmocniej na brzegu od ognia
         const o = pulaPoswiaty.wez(); o.texture = sp.texture; o.anchor.copyFrom(sp.anchor); o.scale.copyFrom(sp.scale); o.skew.copyFrom(sp.skew);
-        o.rotation = sp.rotation; o.position.copyFrom(sp.position); o.zIndex = sp.zIndex + 0.002; o.alpha = sp.alpha * 0.3 * w * noc;
-        const nas = (v) => Math.round(255 * Math.max(0, Math.min(1, (v - 0.5) * 2)));   // z koloru światła z powrotem pełny kolor blasku
-        o.tint = (nas(kr) << 16) | (nas(kg) << 8) | nas(kb);
+        o.rotation = sp.rotation; o.position.copyFrom(sp.position); o.zIndex = sp.zIndex + 0.002;
+        const nas = (v) => Math.max(0, Math.min(1, (v - 0.55) * 2.2));   // z koloru światła z powrotem pełny kolor blasku
+        if (o.krawedz) {
+          const f = o.krawedz.uniforms; f.uDir[0] = lx * px; f.uDir[1] = ly * px; f.uKolor[0] = nas(kr); f.uKolor[1] = nas(kg); f.uKolor[2] = nas(kb); f.uTlo = 0.04;
+          o.tint = 0xffffff; o.alpha = sp.alpha * Math.min(0.6, 0.7 * Math.max(w, sila)) * noc;
+        } else { o.alpha = sp.alpha * 0.3 * w * noc; o.tint = (Math.round(255 * nas(kr)) << 16) | (Math.round(255 * nas(kg)) << 8) | Math.round(255 * nas(kb)); }
       }
     }
-    pulaPoswiaty.koniec();
+    pulaPoswiaty.koniec(); pulaBocznegoCienia.koniec();
   }
   // ---------- jedna klatka ----------
   let czas = 0;
