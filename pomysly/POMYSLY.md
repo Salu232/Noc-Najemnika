@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 30 XI 2026 | Antigravity przez Patryka (napisy zlewały się z tłem i wchodziły na postać) | Myśli bohatera na dole ekranu | zrobione v173, do oceny | Jak napisy w filmie: na dole, portret z lewej, ciemny pas pod tekstem. Na telefonie poziomo bez zmian |
 | 30 XI 2026 | Patryk (21:43: „zwolnienie mogłoby dać fajny efekt”) | Zwolnienie czasu przy ostatnim zabitym i przy bossie | zrobione v172, do oceny | Ostatni zabity w fali: czas spada do ćwierci i przez 1,3 s wraca, kamera lekko się przybliża. Pokonany boss (rycerz, wiedźma): 2,2 s i mocniej. `?bezobrobki` wyłącza |
 | 30 XI 2026 | Patryk (nagranie 13:24 i 13:33: czarownica „wcięta w te schody”) | Potwory nie brodzą pod pomostem i kładką | zrobione v171, do oceny | Wiedźma szła głęboką wodą tuż przy schodach, pod pomostem, więc zanurzona wyglądała jak wcięta w deski. Teraz pod pomostem i kładką nikt nie brodzi, a po deskach chodzi się jak wcześniej |
 | 30 XI 2026 | Patryk (21:01: „dynamiczne światło ognisk, pochodni i zielonej magii”) | Kolorowe światło na postaciach | zrobione v170, do oceny | Każde światło ma kolor: ogień i pochodnie grzeją na pomarańczowo, klątwa (portale, totemy, kule wiedźmy w locie, R bohatera) barwi postacie na fioletowo, kocioł wiedźmy świeci na zielono i barwi tych, co stoją obok |
