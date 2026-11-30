@@ -223,6 +223,7 @@ void main() {
     cieplo: tx(O.kolo(256, [[0, 'rgba(255,150,70,0.5)'], [0.5, 'rgba(200,90,40,0.18)'], [1, 'rgba(0,0,0,0)']])),
     okoCzerwone: tx(O.kolo(64, [[0, 'rgba(255,80,60,1)'], [0.22, 'rgba(235,30,30,0.65)'], [1, 'rgba(0,0,0,0)']])),
     okoBursztyn: tx(O.kolo(64, [[0, 'rgba(255,200,80,1)'], [0.22, 'rgba(235,140,20,0.65)'], [1, 'rgba(0,0,0,0)']])),
+    maskaWiru: tx(O.kolo(256, [[0, 'rgba(255,255,255,1)'], [0.55, 'rgba(255,255,255,0.85)'], [1, 'rgba(255,255,255,0)']])),
     iskra: tx(O.kolo(32, [[0, 'rgba(255,245,210,1)'], [0.4, 'rgba(255,190,90,0.85)'], [1, 'rgba(0,0,0,0)']])),
     krew: ['#8e1418', '#6d0f12', '#a31b1e'].map(k => tx(O.kropka(32, k))),
   };
@@ -569,9 +570,23 @@ void main() {
   // Na bagnie te same obrazy w zgniłej zieleni. Bez obrazów zostaje dawna szczelina z kodu.
   const texPZ = obrazPortaluZiemi ? P.Texture.from(obrazPortaluZiemi) : null, texPS = obrazPortaluSzczeliny ? P.Texture.from(obrazPortaluSzczeliny) : null;
   const portalZiemiaC = new P.Container(); swiat.addChildAt(portalZiemiaC, swiat.getChildIndex(portaleG));
-  const portaleZ = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (BAGNO) s.tint = 0x9cb48c; portalZiemiaC.addChild(s); return s; });
-  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (BAGNO) s.tint = 0x88c890; aktorzy.addChild(s); return s; });
-  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = BAGNO ? 0x40c060 : 0x9a40ff; aktorzy.addChild(s); return s; });   // żarząca się obwódka
+  // v183 (Antigravity, 30 XI): na bagnie zamiast pękniętej ziemi wir w wodzie (grafika/portal-wir.webp). Obraz stoi, a środek
+  // wiru kręci się: druga kopia obrazu obracana w kole (spłaszczonym jak obraz) i widoczna tylko w środku, przez miękką maskę.
+  const wirBagna = BAGNO && texPZ && texPZ.width < 700;
+  const portaleZ = Array.from({ length: NPORT }, () => {
+    if (wirBagna) {
+      const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
+      const W = texPZ.width, H = texPZ.height, sk = 1.15, ax = 0.505, ay = 0.485;
+      const baza = new P.Sprite(texPZ); baza.anchor.set(ax, ay); baza.scale.set(sk); k.addChild(baza);
+      const sp = new P.Container(); sp.scale.y = H / W; k.addChild(sp);
+      const obr = new P.Sprite(texPZ); obr.anchor.set(ax, ay); obr.scale.set(sk, sk * W / H); obr.alpha = 0.75; sp.addChild(obr);
+      const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); m.width = W * sk * 0.62; m.height = H * sk * 0.62; k.addChild(m); sp.mask = m;
+      k.wir = obr; return k;
+    }
+    const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (BAGNO) s.tint = 0x9cb48c; portalZiemiaC.addChild(s); return s;
+  });
+  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (BAGNO) s.tint = 0xb8ffb0; aktorzy.addChild(s); return s; });
+  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = BAGNO ? 0x4cff6a : 0x9a40ff; aktorzy.addChild(s); return s; });   // żarząca się obwódka
   if (BAGNO) for (const b of blaskiPortali) b.tint = 0x50e070;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
@@ -2116,6 +2131,11 @@ void main() {
       const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / 1.2) : 1, kol = BAGNO ? 0x2a6a30 : 0x2a0a40, jasny = BAGNO ? 0x90ff90 : 0xb070ff;
       const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6);
       const z = portaleZ[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
+      if (z.wir) {                                                     // wir: kręci się, przy otwarciu szybciej, i wciąga wodę falami do środka
+        z.wir.rotation = -(czas * 1.1 + i * 1.7) - 2.5 * (1 - zi);
+        if (Math.random() < dt * 1.6 * zk * zi) pierscienie.push({ x: p.x, y: p.y, r0: 95, r1: 18, t: 0, czas: 1.3, kolor: 0x7adf7a, ziemia: true, gr: 2, alfa: 0.35 });
+        if (Math.random() < dt * 5 * zk * zi) obloczek(p.x + losuj(-40, 40), p.y + losuj(-14, 14), 0, losuj(-22, -10), 2, losuj(6, 10), losuj(0.5, 0.9), 0.35, 0x5aa860, false);   // bąble i zgniła para
+      }
       z.scale.set(0.24 * (0.45 + 0.55 * zi) * (0.85 + 0.15 * zz2), 0.24 * (0.3 + 0.7 * zi) * (0.85 + 0.15 * zz2));
       let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
       const oddech = 1 + 0.06 * Math.sin(czas * 5 + i * 1.3), sx = 0.3 * o * zk * zk * oddech, sy = 0.22 * Math.min(1, 0.4 + 0.6 * o) * (0.4 + 0.6 * zk);
