@@ -295,6 +295,7 @@ void main() {
   const swiat = new P.Container();               // pod ciemnością
   const nad = new P.Container();                 // nad ciemnością, ta sama kamera
   const ekran = new P.Container();               // deszcz, winieta, błyski
+  if (typeof window !== 'undefined') window.__warstwaTestu = nad;   // do testów: podgląd kolizji nad mapą
 
   // Ziemia: bezszwowy kafel z Gemini (Patryk, 25 XI; 1024 px, rozjaśniony o 55%, bo noc przyciemnia go jeszcze raz),
   // a bez niego dawny kafel rysowany kodem. Jeden kafel to około 460 jednostek świata, czyli prawie pięć wzrostów bohatera.
@@ -641,7 +642,7 @@ void main() {
   function rozmiar() {
     vw = innerWidth; vh = innerHeight;
     renderer.resize(vw, vh);
-    zoom = ogr(Math.min(vw, vh) / 560, 0.5, 1.05);     // na telefonie w pionie widać około 560 jednostek wszerz; v180 (Patryk: na pełnym ekranie za blisko): najwyżej 1,05, było 1,4
+    zoom = window.__oddal || ogr(Math.min(vw, vh) / 560, 0.5, 1.05);     // na telefonie w pionie widać około 560 jednostek wszerz; v180 (Patryk: na pełnym ekranie za blisko): najwyżej 1,05, było 1,4
     { const pg = typeof location !== 'undefined' && Number(new URLSearchParams(location.search).get('podglad')); if (pg) zoom = pg; }   // do testów: ?podglad=0.4 pokazuje całą mapę
     if (ciemnoscRT) ciemnoscRT.destroy(true);
     ciemnoscRT = P.RenderTexture.create({ width: vw, height: vh, resolution: renderer.resolution * 0.5 });
@@ -774,6 +775,11 @@ void main() {
   const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; return s; });
   const pulaPoswiaty = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a50; return s; });
   const pulaCieni = pula(cienie, () => { const s = new P.Sprite(T.cien); s.anchor.set(0.5); return s; });
+  // v181 (Patryk 30 XI: „zakryć efekt 2D”): cienie rzucane od ognia, pochodni i magii. Ta sama klatka co postać, czarna,
+  // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
+  const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
+  if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.filters.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; } catch (e) { /* bez rozmycia */ }
+  const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
   const pulaBlyskow = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffd8c8; return s; });   // potwór rozbłyska, gdy dostaje
@@ -1085,8 +1091,27 @@ void main() {
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
     for (const p of gra.pociski || []) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
-    pulaPoswiaty.start();
+    pulaPoswiaty.start(); pulaCieniRzuc.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
+    for (const sp of lista) {                                          // v181: cień od dwóch najmocniejszych źródeł
+      let a = null, b2 = null;
+      for (const z of zr) {
+        const dx = sp.x - z[0], dy = (sp.y - z[1]) * 1.3, d = Math.hypot(dx, dy); if (d >= z[2] || d < 4) continue;
+        const q = 1 - d / z[2], m = q * z[3]; if (m < 0.08) continue;
+        const o = { dx, dy: sp.y - z[1], d, m, q };
+        if (!a || m > a.m) { b2 = a; a = o; } else if (!b2 || m > b2.m) b2 = o;
+      }
+      for (const o of [a, b2]) {
+        if (!o) continue;
+        const L = Math.hypot(o.dx, o.dy) || 1, ux = o.dx / L, uy = o.dy / L;
+        const c = pulaCieniRzuc.wez(); c.texture = sp.texture; c.anchor.copyFrom(sp.anchor); c.position.set(sp.x, sp.y + 1);
+        const dl = 0.35 + 0.75 * (1 - o.q);                                    // daleko od ognia dłuższy
+        c.scale.set(sp.scale.x, -Math.abs(sp.scale.y) * dl * (0.55 + 0.45 * Math.abs(uy)));   // odbity w dół, spłaszczony przy świetle z boku
+        c.rotation = Math.atan2(-ux, uy);                                      // wierzchołek cienia w stronę od światła
+        c.alpha = Math.min(0.55, 0.65 * o.m) * sp.alpha * (0.4 + 0.6 * noc);
+      }
+    }
+    pulaCieniRzuc.koniec();
     const aR = 1 - 0.2 * noc, aG = 1 - 0.16 * noc, aB = 1 - 0.07 * noc;            // noc: chłodny półmrok
     for (const sp of lista) {
       let w = 0, kr = 0, kg = 0, kb = 0;

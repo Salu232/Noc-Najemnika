@@ -59,9 +59,15 @@ CHATA.drzwiOtwarte = false;                       // ustawia walka.js: drzwi otw
 CHATA.ploty = [
   // v178: odcinki leżą tam, gdzie płot dotyka ziemi na obrazie (wcześniej wzdłuż góry płotu i po skosie przez podwórko,
   // więc dało się stanąć w płocie): boczny od chaty do narożnika, narożnik w dół, oba przednie poziomo
-  [[165, 665], [40, 712]], [[40, 712], [100, 893]],
+  // v182 (Patryk: „stoisz w połowie płotu”, z lewej strony chaty): boczny płot liczony po jego podstawie na obrazie,
+  // od rogu chaty (170, 690) skosem do (50, 790); wąski pas między płotem a ścianą chaty jest pełny i w dół do przedniego narożnika; wcześniej szedł przez podwórko
+  // o 50–60 px za nisko, więc z zewnątrz wchodziło się w plecionkę
+  [[170, 690], [80, 735]], [[80, 735], [50, 790]], [[50, 790], [100, 893]],
   [[100, 893], [400, 900]], [[515, 897], [705, 900]],
 ].map(([p, q]) => [zObrazu(p[0], p[1]), zObrazu(q[0], q[1])]);
+// v182: boczny płot widać z ukosa, więc zasłania pas ziemi na lewo i za sobą (wysokość plecionki ~120 px obrazu).
+// Ten pas jest pełny: z zewnątrz nie da się stanąć „w plecionce”, a z podwórka trzyma podstawa płotu.
+CHATA.plotBok = [[170, 690], [80, 735], [50, 790], [100, 893], [60, 900], [15, 820], [15, 640], [100, 500], [168, 470]].map(([x, y]) => zObrazu(x, y));
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
 export const OGNISKO = BAGNO ? { x: 1600, y: 1120, promien: 30 } : { ...zObrazu(455, 1030), promien: 28 };
@@ -257,11 +263,11 @@ let ziarno2 = 29;
 const los2 = () => { ziarno2 = (ziarno2 + 0x6D2B79F5) | 0; let t = Math.imul(ziarno2 ^ (ziarno2 >>> 15), 1 | ziarno2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const LAS = BAGNO
   ? [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]]   // bagno: martwy las
-  : [['swierk_a', 30], ['swierk_b', 30], ['martwe_a', 7], ['martwe_b', 7], ['zlamane', 6], ['sosna', 6], ['mszyste', 6], ['pien', 4], ['kloda', 4]];
+  : [['swierk_a', 38], ['swierk_b', 38], ['zlamane', 6], ['sosna', 10], ['pien', 4], ['kloda', 4]];   // v182 (Patryk): suche i poskręcane drzewa tylko na bagnie
 const WYS_RYSUNKU = { pien: 0.3, kloda: 0.34, sosna: 0.8, mszyste: 0.8, zlamane: 0.85, martwe_a: 0.9, martwe_b: 0.85 };
 for (let i = 0; i < DRZEWA.length; i++) {
   const d = DRZEWA[i];
-  if (!BAGNO && i >= DRZEWA.length - 5) { d.rys = ['swierk_a', 'mszyste', 'martwe_a', 'sosna', 'swierk_b'][i - DRZEWA.length + 5]; }  // samotne na skraju
+  if (!BAGNO && i >= DRZEWA.length - 5) { d.rys = ['swierk_a', 'sosna', 'swierk_b', 'sosna', 'swierk_b'][i - DRZEWA.length + 5]; }  // samotne na skraju
   else { let r = los2() * 100; for (const [n, w] of LAS) { if ((r -= w) < 0) { d.rys = n; break; } } }
   d.lustro = los2() < 0.5;
   d.h *= WYS_RYSUNKU[d.rys] || 1;
@@ -442,7 +448,10 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r) p.y = p.wChacie ? q.y0 - r : q.y1 + r;
     }
   }
-  for (const [a, b] of CHATA.ploty) odepchnijOdOdcinka(p, a, b, r);
+  for (const [a, b] of CHATA.ploty) odepchnijOdOdcinka(p, a, b, r + 4);   // plecionka ma grubość
+  { const w = CHATA.plotBok, n = najblizszyNaBrzegu(p, w);
+    if (wWielokacie(p.x, p.y, w)) { const d = n.d || 1; p.x = n.x + (n.x - p.x) / d * r; p.y = n.y + (n.y - p.y) / d * r; }
+    else if (n.d < r && n.d > 0.0001) { p.x = n.x + (p.x - n.x) / n.d * r; p.y = n.y + (p.y - n.y) / n.d * r; } }
   for (const t of RZECZY) if (t.promien) {
     const dx = p.x - t.x, dy = p.y - t.y, q = Math.hypot(dx, dy), m = r + t.promien;
     if (q < m && q > 0.001) { p.x = t.x + dx / q * m; p.y = t.y + dy / q * m; }
