@@ -84,7 +84,10 @@ export const RAMKA_DROGI = ramkaDrogi(DROGA_GLOWNA);
 // pod losowymi kątami, żeby się nie powtarzała jak kafel, i przycinana miękko do kształtu drogi. Bez niej: sama farba.
 // zanikPoczatku: odgałęzienie (30 XI, droga na północ od głównej): koleiny i brzegi wchodzą w główną drogę stopniowo
 // przez tyle jednostek od początku, zamiast leżeć na niej z własnym zaokrąglonym końcem.
-export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0, zanikPoczatku = 0) {
+export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0, zanikPoczatku = 0, inna = null, v0 = 0) {
+  // inna: oś drogi, z której ta wyrasta (rozwidlenie). Tam, gdzie odnoga leży na niej, nie ma własnych brzegów,
+  // ciemnego pasa ani kresek tuszem, tylko nawierzchnię z koleinami; v0: faza kafla zgodna z tamtą drogą.
+  const wInnej = (x, y, w) => { if (!inna) return false; for (const p of inna) if ((p.x - x) ** 2 + (p.y - y) ** 2 < w * w) return true; return false; };
   // koniec drogi gaśnie (zanik > 0): gumka z gradientem wzdłuż ostatniego odcinka, od 0 do pełnej na samym końcu
   const E = DROGA[DROGA.length - 1], doKonca = new Array(DROGA.length).fill(0);
   for (let i = DROGA.length - 2; i >= 0; i--) doKonca[i] = doKonca[i + 1] + Math.hypot(DROGA[i + 1].x - DROGA[i].x, DROGA[i + 1].y - DROGA[i].y);
@@ -123,6 +126,10 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   };
   g.filter = 'blur(20px)'; linia(0, DROGA_SZER * 1.5, 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
   gumka(g, zanik * 0.45, -50);                                           // ubita ziemia sięga dalej niż koleiny i rozmywa się pod ogniskiem
+  if (inna) {                                                            // ciemny pas odnogi nie brudzi nawierzchni drogi, z której wyrasta
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(8px)'; g.strokeStyle = '#000'; g.lineWidth = DROGA_SZER * 1.1; g.beginPath();
+    inna.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.restore();
+  }
   if (kafel) {
     // Kafel drogi z Gemini (Patryk, 25 XI): koleiny biegną w nim pionowo, więc kładziemy go pasami wzdłuż drogi,
     // obróconymi w jej kierunku, a wysokość kafla odmierzamy długością przebytej drogi. Potem miękko przycinamy do kształtu.
@@ -133,7 +140,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
     const szerK = DROGA_SZER * 1.35, k = szerK / kafel.width, wysK = kafel.height * k;
-    let v = 0;
+    let v = v0;
     for (let i = 0; i < DROGA.length - 1; i++) {
       const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
       if (d < 0.01) continue;
@@ -176,6 +183,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     if (zanikPoczatku && odPoczatku[i] < zanikPoczatku * 1.1) continue;  // w rozwidleniu brzegi odgałęzienia znikają w głównej drodze
     for (const strona of [-1, 1]) if (r() < 0.8) {
       const w = DROGA_SZER * (0.46 + r() * 0.12) * strona, x = p.x + nx * w, y = p.y + ny * w, dl = 6 + r() * 12;
+      if (wInnej(x, y, DROGA_SZER * 0.62)) continue;                     // brzeg odnogi wewnątrz drugiej drogi: bez kreski
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx / d * dl + nx * strona * 3, y + dy / d * dl + ny * strona * 3); g.stroke();
     }
     if (!kafel && r() < 0.35) { const w = (r() - 0.5) * DROGA_SZER * 0.8, x = p.x + nx * w, y = p.y + ny * w, rr = 2 + r() * 4;

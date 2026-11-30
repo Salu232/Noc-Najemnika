@@ -188,6 +188,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Rozwidlenie dróg na polanie (v157, 30 XI).** Patryk na zrzucie v156: odnoga na północ wyglądała jak druga droga położona na pierwszej. Teraz odnoga zaczyna się w środku głównej drogi, jest rysowana pod nią, a jej pierwsze 230 jednostek gaśnie gradientem (`zanikPoczatku` w `obrazDrogi`, `gra/obrazki.js`), bez brzegów i kresek tuszu przy złączeniu. Na zrzucie widać jedną nawierzchnię, która się rozchodzi.
 
+**Skrzyżowanie dróg (v158, 30 XI 16:34).** v157 nie wystarczył: Patryk narysował na zrzucie, jak brzegi mają przechodzić jeden w drugi i że koleiny też muszą się łączyć. Teraz odnoga (`DROGA_POLNOC` w `gra/swiat.js`) zaczyna się punktami samej głównej drogi (indeksy 90–101) i tą samą fazą kafla (`DROGA_POLNOC_V0`), więc przez ~120 jednostek leży na niej co do piksela, a potem łagodnie skręca. Rysowana jest nad główną; tam, gdzie leży na głównej, nie ma ciemnego pasa ani kresek tuszem (`inna` w `obrazDrogi`).
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.

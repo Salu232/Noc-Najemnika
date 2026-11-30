@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, DROGA_POLNOC, LATARNIE } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA } from './dane.js';
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
@@ -158,7 +158,7 @@ void main() {
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
   const T = {
-    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi)), drogaPolnoc: DROGA_POLNOC.length ? tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 230)) : null,
+    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi)), drogaPolnoc: DROGA_POLNOC.length ? tx(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0)) : null,
     drzewa: [0, 1, 2, 3].map(w => { const d = O.obrazDrzewa(w); return { t: tx(d.canvas), ax: d.ox / d.w, ay: d.oy / d.h }; }),
     chata: tx(plotnoChaty), podworko: tx(plotnoPodworka),
     cien: tx(O.cien()), kreski: tx(O.kreskowanie()), mgla: [0, 1, 2].map(w => tx(O.mgielka(w))),
@@ -331,7 +331,7 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, drogaPolnoc, droga, wodaG, ozdoby, podworko, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
 
   // drzewa
   const drzewa = DRZEWA.map((d, i) => {

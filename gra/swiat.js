@@ -302,7 +302,17 @@ export const DROGA_RYS = BAGNO ? (() => {
 // przez las na północ, do górnego brzegu mapy. Po świcie bohater idzie nią, a na jej końcu wczytuje się bagno.
 // 30 XI (Patryk: „żeby te drogi się ze sobą zgrywały, a nie tak wychodzą od dupy strony”): droga na północ odchodzi od głównej
 // tuż przed furtką (rozwidlenie), a nie zaczyna się w pół pola obok niej.
-export const DROGA_POLNOC = BAGNO ? [] : gladka([{ x: 1365, y: 1432 }, { x: 1440, y: 1360 }, { x: 1580, y: 1290 }, { x: 1780, y: 1215 }, { x: 1960, y: 1110 }, { x: 2050, y: 980 }, { x: 2090, y: 860 }, { x: 2130, y: 620 }, { x: 2090, y: 380 }, { x: 2150, y: 160 }, { x: 2170, y: -60 }]);
+// Droga na północ (30 XI, Patryk: „tak się droga łączy”, zrzut z liniami): odnoga zaczyna się w samej głównej drodze,
+// przez ~120 jednostek biegnie po jej osi (te same punkty, ta sama faza kafla, więc koleiny pokrywają się co do piksela),
+// a potem łagodnie skręca w prawo: koleiny wyginają się z głównych, prawy brzeg przechodzi w prawy brzeg odnogi.
+const ROZWIDLENIE = { od: 90, do: 101 };
+export const DROGA_POLNOC = BAGNO ? [] : (() => {
+  const D = DROGA, g = gladka([D[ROZWIDLENIE.do - 4], D[ROZWIDLENIE.do], { x: 1447, y: 1350 }, { x: 1540, y: 1298 }, { x: 1660, y: 1257 }, { x: 1780, y: 1215 }, { x: 1960, y: 1110 }, { x: 2050, y: 980 }, { x: 2090, y: 860 }, { x: 2130, y: 620 }, { x: 2090, y: 380 }, { x: 2150, y: 160 }, { x: 2170, y: -60 }]);
+  const a = D[ROZWIDLENIE.do - 4], b = D[ROZWIDLENIE.do], pierwszy = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12));   // tyle punktów gladka daje na odcinek a→b
+  return [...D.slice(ROZWIDLENIE.od, ROZWIDLENIE.do), ...g.slice(pierwszy)];
+})();
+// faza kafla na początku odnogi: długość głównej drogi do punktu, w którym odnoga się zaczyna
+export const DROGA_POLNOC_V0 = BAGNO ? 0 : DROGA.slice(1, ROZWIDLENIE.od + 1).reduce((s, p, i) => s + Math.hypot(p.x - DROGA[i].x, p.y - DROGA[i].y), 0);
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
