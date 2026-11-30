@@ -234,7 +234,9 @@ void main() {
   // bohater pokazuje plecy (film chodu tyłem). mijanie: chwile cyklu, w których nogi się mijają, od nich rusza i na nich staje.
   // chod_przod (w dół ekranu, przodem do nas) czeka na film; dopóki go nie ma w klatkach, w dół idzie bieg bokiem
   // bieg_miecz: ten sam bieg z mieczem w dłoni (film Patryka z Flow, 24 XI); nogi mijają się w klatkach 12 i 24–25 filmu
-  const RUCH = { bieg: { droga: 90, mijanie: [0.42, 0.94] }, bieg_miecz: { droga: 87, mijanie: [0.125, 0.65] }, chod_tyl: { droga: 74, mijanie: [0, 0.5], trucht: true }, chod_przod: { droga: 74, mijanie: [0, 0.5], trucht: true }, chod_przod_s: { droga: 74, mijanie: [0, 0.5], trucht: true } };
+  const RUCH = { bieg: { droga: 90, mijanie: [0.42, 0.94] }, bieg_miecz: { droga: 87, mijanie: [0.125, 0.65] }, chod_tyl: { droga: 115, mijanie: [0, 0.48] }, chod_przod: { droga: 115, mijanie: [0, 0.5] }, chod_przod_s: { droga: 74, mijanie: [0, 0.5], trucht: true } };
+  // v164 (Patryk z Flow, 30 XI 17:26): chod_tyl i chod_przod to filmy truchtu. Ciało podskakuje już w filmie, więc kod go nie podbija;
+  // jeden cykl (dwa kroki) na 115 jednostek drogi, ok. 0,7 s przy zwykłej szybkości. Z mieczem w pochwie dalej stary chód z podbiciem kodem.
   // 30 XI (Patryk: w górę i w dół „wygląda to jak zwykłe iście … najgorzej przy walce”): filmy chodu przodem i plecami lecą o połowę
   // szybciej (droga 110 → 74, ten sam film, częstsze kroki) i ciało lekko podskakuje dwa razy na cykl, jak w truchcie.
 
