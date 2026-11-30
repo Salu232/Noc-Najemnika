@@ -186,6 +186,8 @@ Po południu (v150, nagranie Patryka: *„jak tniesz (…) nie zgrywają się te
 
 **Nagrania myśli bohatera (v154, 30 XI 13:55).** Patryk przysłał dwa pliki, polana (57 s) i bagno (79 s). Pocięte na 17 zdań w najcichszym miejscu przerwy (wszystkie cięcia w ciszy, −77 do −84 dB), a nie w połowie między słowami z rozpoznawania mowy: tamto ucięło „Pół” z „Półksiężyc”. Cisza na końcach ucięta, głośność −16 LUFS jak prolog. Wszystkie 17 zdań zgadza się z tekstem w grze; rozpoznawanie zlepiło „Kość i” i „z amuletu”, więc czas drugiego słowa jest dzielony. Pierwsze słowo zawsze od 0 s, bo rozpoznawanie podawało je za późno (do 1,4 s); w „Słoje, zioła” drugie słowo poprawione ręcznie na 1,4 s według głośności nagrania. Sprawdzone w przeglądarce na obu mapach: przyjście i obejrzenie miejsca mówią, słowa idą za głosem, myśl znika po głosie. Oryginały w plikach projektu `glosy-bohatera/zrodla/`.
 
+**Rozwidlenie dróg na polanie (v157, 30 XI).** Patryk na zrzucie v156: odnoga na północ wyglądała jak druga droga położona na pierwszej. Teraz odnoga zaczyna się w środku głównej drogi, jest rysowana pod nią, a jej pierwsze 230 jednostek gaśnie gradientem (`zanikPoczatku` w `obrazDrogi`, `gra/obrazki.js`), bez brzegów i kresek tuszu przy złączeniu. Na zrzucie widać jedną nawierzchnię, która się rozchodzi.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.

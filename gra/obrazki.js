@@ -82,7 +82,9 @@ export function ramkaDrogi(D) {
 export const RAMKA_DROGI = ramkaDrogi(DROGA_GLOWNA);
 // lata: łata nawierzchni z rysunku ziemi Przemka (grafika/droga.webp, narzedzia/kafel-drogi.py). Kładziona wzdłuż drogi
 // pod losowymi kątami, żeby się nie powtarzała jak kafel, i przycinana miękko do kształtu drogi. Bez niej: sama farba.
-export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0) {
+// zanikPoczatku: odgałęzienie (30 XI, droga na północ od głównej): koleiny i brzegi wchodzą w główną drogę stopniowo
+// przez tyle jednostek od początku, zamiast leżeć na niej z własnym zaokrąglonym końcem.
+export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0, zanikPoczatku = 0) {
   // koniec drogi gaśnie (zanik > 0): gumka z gradientem wzdłuż ostatniego odcinka, od 0 do pełnej na samym końcu
   const E = DROGA[DROGA.length - 1], doKonca = new Array(DROGA.length).fill(0);
   for (let i = DROGA.length - 2; i >= 0; i--) doKonca[i] = doKonca[i + 1] + Math.hypot(DROGA[i + 1].x - DROGA[i].x, DROGA[i + 1].y - DROGA[i].y);
@@ -94,6 +96,16 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.35)'); gr.addColorStop(0.8, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.filter = 'none'; ctx.fillStyle = gr;
     ctx.beginPath(); ctx.arc(E.x, E.y, od + 160, 0, TAU); ctx.fill(); ctx.restore();
+  };
+  const odPoczatku = new Array(DROGA.length).fill(0);
+  for (let i = 1; i < DROGA.length; i++) odPoczatku[i] = odPoczatku[i - 1] + Math.hypot(DROGA[i].x - DROGA[i - 1].x, DROGA[i].y - DROGA[i - 1].y);
+  const gumkaPoczatku = (ctx, dl) => {
+    if (!zanikPoczatku) return;
+    const S = DROGA[0], j = Math.max(1, odPoczatku.findIndex(d => d >= dl)), B = DROGA[j];
+    const gr = ctx.createLinearGradient(S.x, S.y, B.x, B.y);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.35, 'rgba(0,0,0,0.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.filter = 'none'; ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(S.x, S.y, dl + 160, 0, TAU); ctx.fill(); ctx.restore();
   };
   const RAMKA_DROGI = ramkaDrogi(DROGA);
   const s = SKALA_DROGI, c = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), r = losowe(ziarno);
@@ -118,6 +130,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
     g.filter = 'blur(10px)'; linia(0, DROGA_SZER * 1.08, '#fff'); g.filter = 'none';
     gumka(g, zanik, 25);                                                 // koleiny gasną przed ogniskiem
+    gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
     const szerK = DROGA_SZER * 1.35, k = szerK / kafel.width, wysK = kafel.height * k;
     let v = 0;
@@ -140,7 +153,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
     g.filter = 'blur(12px)'; linia(0, DROGA_SZER * 1.12, '#fff'); g.filter = 'none';
-    gumka(g, zanik, 25);
+    gumka(g, zanik, 25); gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
     const sk = 0.36;
     for (let i = 0; i < DROGA.length; i += 3) {
@@ -160,6 +173,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   for (let i = 1; i < DROGA.length - 1; i++) {
     const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
     if (zanik && doKonca[i] < zanik && r() > doKonca[i] / zanik * 0.9) continue;   // przy końcu kresek ubywa
+    if (zanikPoczatku && odPoczatku[i] < zanikPoczatku * 1.1) continue;  // w rozwidleniu brzegi odgałęzienia znikają w głównej drodze
     for (const strona of [-1, 1]) if (r() < 0.8) {
       const w = DROGA_SZER * (0.46 + r() * 0.12) * strona, x = p.x + nx * w, y = p.y + ny * w, dl = 6 + r() * 12;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx / d * dl + nx * strona * 3, y + dy / d * dl + ny * strona * 3); g.stroke();
