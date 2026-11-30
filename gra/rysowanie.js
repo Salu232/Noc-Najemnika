@@ -43,6 +43,54 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
   const lekko = !karta;                          // bez karty: bez deszczu, kreskowania i winiety
   const tx = c => new P.Texture(new P.BaseTexture(c));
 
+  // ---------- fala klątwy (30 XI, Patryk: efekty z samego kodu) ----------
+  // Przy ładowaniu klątwy powietrze wokół ręki faluje, a uderzenie puszcza po ziemi falę, która wygina obraz i świeci fioletem.
+  // Liczone na karcie graficznej (shader na całej scenie), tylko przez te pół sekundy. Na telefonie i bez karty wyłączone (jak było).
+  const dotykRys = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+  const FALA_GLSL = `
+precision highp float;
+varying vec2 vTextureCoord;
+uniform sampler2D uSampler;
+uniform vec4 inputSize; uniform vec4 inputClamp; uniform vec4 outputFrame;
+uniform vec2 uSrodek; uniform float uPromien; uniform float uSzer; uniform float uSila; uniform float uBlask; uniform float uPersp;
+uniform vec2 uFalSrodek; uniform float uFal; uniform float uFalR; uniform float uCzas;
+void main() {
+  vec2 p = vTextureCoord * inputSize.xy + outputFrame.xy;
+  vec2 q = p;
+  float pierscien = 0.0;
+  vec2 kier = vec2(0.0);
+  if (uSila > 0.0) {
+    vec2 d = p - uSrodek; d.y /= uPersp;
+    float dl = length(d), x = (dl - uPromien) / uSzer;
+    if (abs(x) < 1.0 && dl > 0.5) {
+      pierscien = 1.0 - x * x;
+      kier = d / dl; kier.y *= uPersp;
+      q -= kier * sin(x * 3.14159) * pierscien * uSila;
+    }
+  }
+  if (uFal > 0.0) {
+    vec2 d = p - uFalSrodek; float m = 1.0 - length(vec2(d.x, d.y * 0.8)) / uFalR;
+    if (m > 0.0) q += vec2(sin(p.y * 0.11 + uCzas * 21.0), cos(p.x * 0.09 + uCzas * 17.0) * 0.6) * uFal * m * m;
+  }
+  vec2 uv = clamp((q - outputFrame.xy) * inputSize.zw, inputClamp.xy, inputClamp.zw);
+  vec4 c = texture2D(uSampler, uv);
+  if (pierscien > 0.0) {
+    vec2 rozs = kier * pierscien * uSila * 0.35 * inputSize.zw;
+    c.r = texture2D(uSampler, clamp(uv + rozs, inputClamp.xy, inputClamp.zw)).r;
+    c.b = texture2D(uSampler, clamp(uv - rozs, inputClamp.xy, inputClamp.zw)).b;
+    c.rgb += vec3(0.5, 0.25, 1.0) * pierscien * pierscien * uBlask;
+  }
+  gl_FragColor = c;
+}`;
+  let falaF = null;
+  if (karta && !dotykRys && !new URLSearchParams(location.search).has('bezfali')) {   // ?bezfali: jak przed 30 XI (do porównania)
+    try {
+      falaF = new P.Filter(undefined, FALA_GLSL, { uSrodek: new Float32Array(2), uPromien: 0, uSzer: 1, uSila: 0, uBlask: 0, uPersp: PERSP, uFalSrodek: new Float32Array(2), uFal: 0, uFalR: 1, uCzas: 0 });
+      falaF.resolution = renderer.resolution; falaF.padding = 0;
+    } catch (e) { falaF = null; }
+  }
+  const fale = [];
+
   // ---------- maska chaty ----------
   // Bohater jest „za chatą” tylko wtedy, gdy jego tułów wypada na nieprzezroczysty piksel obrazu chaty.
   // Wcześniej liczył się prostokąt, więc stojąc obok chaty, przy jej boku, też robił się przezroczysty (Patryk, 24 XI 12:15).
@@ -921,6 +969,7 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
     }
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
     stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.fiolet = 1; stanRys.zadyszka += 0.15;
+    if (falaF) fale.push({ x: z.x, y: z.y, t: 0, czas: 0.6, r1: z.zasieg * 1.5 });
     napis(z.wir ? 'Wir z bagna' : 'Klątwa', z.x, z.y - 110, 0xc8a0ff);
   }
 
@@ -1858,6 +1907,23 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
     if (b.flash > 0) { bolG.beginFill(0x8a0000, b.flash * 0.9); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
     if (stanRys.fiolet > 0) { bolG.beginFill(0x6a2cc0, stanRys.fiolet * stanRys.fiolet * 0.35); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
 
+    if (falaF) {                                                         // fala klątwy (opis przy FALA_GLSL)
+      for (const f of fale) f.t += dt;
+      while (fale.length && fale[0].t > fale[0].czas) fale.shift();
+      const f = fale[fale.length - 1], u = falaF.uniforms;
+      const lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;
+      if (f || lad > 0) {
+        if (f) {
+          const q = f.t / f.czas, e = swiatNaEkran(f.x, f.y);
+          u.uSrodek[0] = e.x; u.uSrodek[1] = e.y;
+          u.uPromien = (20 + f.r1 * (1 - (1 - q) * (1 - q))) * zz; u.uSzer = (28 + 50 * q) * zz;
+          u.uSila = 30 * zz * (1 - q) * (1 - q); u.uBlask = 0.35 * (1 - q);
+        } else u.uSila = 0;
+        const r = swiatNaEkran(b.x, b.y - 55);
+        u.uFalSrodek[0] = r.x; u.uFalSrodek[1] = r.y; u.uFal = 5 * lad * zz; u.uFalR = 150 * zz; u.uCzas = czas;
+        scena.filters = [falaF]; scena.filterArea = renderer.screen;
+      } else if (scena.filters) scena.filters = null;
+    }
     renderer.render(scena);
   }
 

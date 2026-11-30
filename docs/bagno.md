@@ -168,6 +168,10 @@ Do okna kotła wystarczą ikony z dotychczasowego arkusza przedmiotów i z arkus
 
 Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”, „przejście pierwszej fazy bossów jest bez szans”. Kciuk zasłania ekran, potwór jest mały, a dotyk dochodzi później niż mysz. Na ekranie dotykowym zapowiedź każdego ataku (zamach) trwa 1,3 raza dłużej, a okno parowania jest 1,4 raza szersze (`TELEFON` w `gra/dane.js`). Siła ciosów i życie potworów się nie zmieniają, komputer bez zmian. Pomiar w przeglądarce (`scratchpad/katy/testTelefon.js`, `testBossTel.js`): ghul 0,45 → 0,6 s, blok jeszcze paruje do 0,7 s od początku zamachu (komputer 0,55 s); rycerz w pierwszej fazie: cięcie 0,75 → 1,0 s, uderzenie 1,1 → 1,45 s.
 
+### 30 XI: fala klątwy z kodu (v147)
+
+Patryk: *„ktoś za pomocą samego kodu zrobił fajne pixel art effects (…) takie coś by się nam przydało”*. Pikseli nie bierzemy, bo grafika jest malowana; bierzemy ruch i światło. Pierwsza próba: przy ładowaniu klątwy powietrze wokół ręki faluje, a uderzenie puszcza falę, która wygina obraz i rozszczepia kolory na brzegu (`FALA_GLSL` w `gra/rysowanie.js`, shader na całej scenie tylko przez 0,6 s). Tylko komputer z kartą graficzną; na telefonie i bez karty jak było. `?bezfali` pokazuje wersję sprzed, do porównania.
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
