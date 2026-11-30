@@ -32,7 +32,7 @@ const FILM_WROGA = {
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
-export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazWody = null, obrazKladki = null } = {}) {
+export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null } = {}) {
   const P = window.PIXI;
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
@@ -564,6 +564,14 @@ void main() {
   const blaskiPortali = Array.from({ length: NPORT }, () => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xa040ff; s.visible = false; blaski.addChild(s); return s; });
   // druga wersja (27 XI, Patryk: „lepsze te portale”): pionowa szczelina w powietrzu, sortowana z postaciami, z trzeszczącym brzegiem
   const szczeliny = Array.from({ length: NPORT }, () => { const g = new P.Graphics(); g.visible = false; aktorzy.addChild(g); return g; });
+  // v180 (Patryk 30 XI, rysunki Antigravity): pęknięta ziemia z korzeniami pod spodem i poszarpana szczelina nad nią.
+  // Na bagnie te same obrazy w zgniłej zieleni. Bez obrazów zostaje dawna szczelina z kodu.
+  const texPZ = obrazPortaluZiemi ? P.Texture.from(obrazPortaluZiemi) : null, texPS = obrazPortaluSzczeliny ? P.Texture.from(obrazPortaluSzczeliny) : null;
+  const portalZiemiaC = new P.Container(); swiat.addChildAt(portalZiemiaC, swiat.getChildIndex(portaleG));
+  const portaleZ = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (BAGNO) s.tint = 0x9cb48c; portalZiemiaC.addChild(s); return s; });
+  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (BAGNO) s.tint = 0x88c890; aktorzy.addChild(s); return s; });
+  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = BAGNO ? 0x40c060 : 0x9a40ff; aktorzy.addChild(s); return s; });   // żarząca się obwódka
+  if (BAGNO) for (const b of blaskiPortali) b.tint = 0x50e070;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
@@ -633,7 +641,7 @@ void main() {
   function rozmiar() {
     vw = innerWidth; vh = innerHeight;
     renderer.resize(vw, vh);
-    zoom = ogr(Math.min(vw, vh) / 560, 0.5, 1.4);      // na telefonie w pionie widać około 560 jednostek wszerz
+    zoom = ogr(Math.min(vw, vh) / 560, 0.5, 1.05);     // na telefonie w pionie widać około 560 jednostek wszerz; v180 (Patryk: na pełnym ekranie za blisko): najwyżej 1,05, było 1,4
     { const pg = typeof location !== 'undefined' && Number(new URLSearchParams(location.search).get('podglad')); if (pg) zoom = pg; }   // do testów: ?podglad=0.4 pokazuje całą mapę
     if (ciemnoscRT) ciemnoscRT.destroy(true);
     ciemnoscRT = P.RenderTexture.create({ width: vw, height: vh, resolution: renderer.resolution * 0.5 });
@@ -2076,11 +2084,53 @@ void main() {
       if (Math.random() < dt * 10 * sl) obloczek(bossTrup.x + losuj(-70, 70), bossTrup.y - losuj(0, 60), losuj(-10, 10), losuj(-40, -18), 1.5, 2.5, losuj(1.5, 2.6), 0.85, 0xffe6a0, false);
     }
     portaleG.clear();
+    // v180: portal z rysunków. 0–0,5 s ziemia pęka (rysa rośnie, czarny dym), 0,55–0,9 s szczelina gwałtownie się rozdziera
+    // (z przestrzeleniem), potem oddycha; przy zamykaniu zrasta się w pionową kreskę i znika w czarnym dymie.
+    const latwo3 = (q) => q * q * (3 - 2 * q);
+    const portalZObrazow = (p, i, g, bl, dt) => {
+      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / 1.2) : 1, kol = BAGNO ? 0x2a6a30 : 0x2a0a40, jasny = BAGNO ? 0x90ff90 : 0xb070ff;
+      const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6);
+      const z = portaleZ[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
+      z.scale.set(0.24 * (0.45 + 0.55 * zi) * (0.85 + 0.15 * zz2), 0.24 * (0.3 + 0.7 * zi) * (0.85 + 0.15 * zz2));
+      let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
+      const oddech = 1 + 0.06 * Math.sin(czas * 5 + i * 1.3), sx = 0.3 * o * zk * zk * oddech, sy = 0.22 * Math.min(1, 0.4 + 0.6 * o) * (0.4 + 0.6 * zk);
+      const sz = portaleS[i], sb = portaleSB[i], H = 722 * sy, W = 242 * sx / 2, sr = p.y - 4 - H / 2, gora = p.y - 4 - H;
+      if (o > 0.01 && zk > 0.02) {
+        sz.visible = sb.visible = true; sz.position.set(p.x, p.y - 4); sz.scale.set(sx, sy); sz.zIndex = p.y - 3;
+        sb.position.set(p.x, p.y - 4); sb.scale.set(sx * 1.12, sy * 1.04); sb.zIndex = p.y - 3.01; sb.alpha = (0.35 + 0.25 * Math.sin(czas * 7 + i)) * zk;
+      }
+      g.clear(); g.zIndex = p.y - 2.9;
+      if (H > 4 && W > 3) {
+        for (let k = 0; k < 4; k++) {                                    // w środku: drobiny jak oczy w ciemności
+          const q = (czas * 0.35 + k * 0.27 + i * 0.13) % 1, yy = gora + H * (0.25 + 0.5 * q), xx = p.x + Math.sin(czas * 2 + k * 1.7) * W * 0.25 * Math.sin(Math.PI * q);
+          g.beginFill(BAGNO ? 0x8aff60 : 0xff3a1a, 0.7 * Math.sin(Math.PI * q)); g.drawCircle(xx, yy, 1.6); g.endFill();
+        }
+        if (Math.random() < dt * 4 * zk && W > 6) {                      // wyładowanie z brzegu do ziemi
+          const st = Math.random() < 0.5 ? -1 : 1, y0 = gora + H * losuj(0.3, 0.8); let x = p.x + st * W * 0.7, y = y0;
+          g.lineStyle(2, BAGNO ? 0xd0ffc8 : 0xe8c8ff, 0.95); g.moveTo(x, y);
+          for (let j = 0; j < 5; j++) { x += st * losuj(6, 16); y += losuj(2, 12); g.lineTo(x, y); }
+          g.lineStyle(0);
+        }
+        const tr = p.t - 0.55; if (tr > 0 && tr < 0.3) { const fl = 1 - tr / 0.3; g.beginFill(BAGNO ? 0xe0ffd8 : 0xf0d8ff, 0.4 * fl); g.drawEllipse(p.x, sr, 8 + 26 * (1 - fl), H * 0.5); g.endFill(); }   // błysk rozdarcia
+      }
+      if (!p._pek && p.t > 0.55) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; kurz(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 9, a, 1, 1.6); } }
+      if (p.t < 0.55 && Math.random() < dt * 14) obloczek(p.x + losuj(-30, 30), p.y + losuj(-8, 8), losuj(-6, 6), losuj(-40, -20), 3, losuj(10, 16), losuj(0.7, 1.1), 0.45, 0x0c0610, false);   // rysa dymi
+      if (p.zamyka && !p._zrosl) { p._zrosl = true; for (let k = 0; k < 14; k++) obloczek(p.x + losuj(-14, 14), p.y - losuj(10, 120), losuj(-30, 30), losuj(-50, -10), 4, losuj(14, 24), losuj(0.8, 1.4), 0.6, 0x08040a, false); }   // zasklepia się w czarny dym
+      const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
+      bl.position.set(p.x, p.y - 30 - H * 0.35); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 1.5 + 50 * zi); bl.alpha = 0.55 * Math.max(zi * 0.5, Math.min(1, o)) * zk;
+      stawStempel(swiatlaPortali[i], p.x, p.y - 20 - H * 0.4, (90 + H * 0.8) * puls, 0.75 * Math.max(zi * 0.4, Math.min(1, o)) * zk);
+      if (o > 0.5 && Math.random() < dt * 16 * zk) {                    // dym wciągany do środka
+        const a = Math.random() * TAU, d = losuj(60, 110), x0 = p.x + Math.cos(a) * d, y0 = sr + Math.sin(a) * d * 0.6;
+        obloczek(x0, y0, (p.x - x0) * 1.2, (sr - y0) * 1.2, 3, 1, 0.8, 0.7, Math.random() < 0.3 ? kol : jasny, false);
+      }
+    };
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty);
       for (let i = 0; i < NPORT; i++) {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
-        bl.visible = g.visible = !!p; if (!p) { swiatlaPortali[i].alpha = 0; continue; }
+        bl.visible = g.visible = !!p; portaleZ[i].visible = portaleS[i].visible = portaleSB[i].visible = false;
+        if (!p) { swiatlaPortali[i].alpha = 0; continue; }
+        if (texPZ && texPS) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / 1.2) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
         const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
