@@ -1336,11 +1336,14 @@ void main() {
     const fD = stanRys.bezDachu;
     chata.alpha = 1 - fD; chata.visible = fD < 1;
     izbaSpod.alpha = izbaPrzod.alpha = fD; izbaSpod.visible = izbaPrzod.visible = fD > 0;
+    { const n = Math.min(1, 0.5 + (gra.mroczek || 0) / 0.8), k = (v, m) => Math.round(255 - (255 - v) * m);   // v179: izba ciemniejsza, ciepła (obraz jest jasny jak w dzień)
+      izbaSpod.tint = izbaPrzod.tint = (k(0xa8, n) << 16) | (k(0x8c, n) << 8) | k(0x70, n); }
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
     drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
     drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01;
     lisc.scale.x = CHATA.skala * (1 - 0.8 * eD); lisc.skew.y = -0.32 * eD;              // obraca się do środka: węższe i uniesione z prawej
-    const cien = Math.round(255 - 110 * eD); lisc.tint = (cien << 16) | (cien << 8) | cien;
+    const cien = Math.round(255 - 110 * eD), tI = izbaSpod.visible ? izbaSpod.tint : 0xffffff, m = (c) => Math.round(cien * c / 255);   // v179: skrzydło drzwi w izbie przyciemnione jak izba
+    lisc.tint = (m((tI >> 16) & 255) << 16) | (m((tI >> 8) & 255) << 8) | m(tI & 255);
 
     // zdarzenia, które widać na obrazie
     for (const z of zdarzenia) {
@@ -2013,7 +2016,7 @@ void main() {
     }
     blaskOgnia.position.set(fx, fy - 10); blaskOgnia.width = blaskOgnia.height = 300 * migotO; blaskOgnia.alpha = 0.55 * Math.max(0.3, gra.mroczek / 0.8);
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
-    blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 260 * migot; blaskIzby.alpha = 0.5 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8);
+    blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 230 * migot; blaskIzby.alpha = 0.24 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
     // ciemność: zalewamy ekran nocą i wycinamy światło
     // Ciemność nocy. Od 25 XI 16:49 do 26 XI komentarz połykał tu drawRect, więc ciemności nie było wcale (noc robiły same grafiki).
@@ -2195,7 +2198,7 @@ void main() {
       } else swiatloLatarni.alpha = 0;
     }
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
-    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.95 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
+    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.8 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
     // ekran: deszcz i czerwony błysk po ranie

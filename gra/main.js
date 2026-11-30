@@ -147,6 +147,10 @@ async function start() {
   $('wroc').addEventListener('click', wznow);
   const zatrzymaj = () => { if (zaczeta && !pauza && gra.faza !== 'koniec') { pauza = true; pokaz('ekran-pauzy', true); } };
   $('przycisk-pauza').addEventListener('click', zatrzymaj);
+  // v179: pełny ekran przyciskiem albo klawiszem P (drugi raz wraca do okna)
+  const pelnyEkran = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
+  $('przycisk-ekran').addEventListener('click', e => { pelnyEkran(); e.currentTarget.blur(); });
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'p' && !e.repeat) pelnyEkran(); });
   addEventListener('keydown', e => { if (dziennikOtwarty && e.key === 'Escape') { przelaczDziennik(false); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { if (dziennikOtwarty) return; if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) zatrzymaj(); });
   const napisBohatera = () => { for (const x of document.querySelectorAll('.przycisk-bohater')) { x.hidden = !rys.maBohateraZGemini; x.textContent = rys.bohater === 'gemini' ? 'Bohater: z Gemini' : 'Bohater: rysowany kodem'; } };

@@ -234,6 +234,8 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 /* plecak (26 XI): przycisk obok pauzy, okno z polami; I albo przycisk otwiera, gra stoi */
 #przycisk-plecak { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 48px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45) center / 70% no-repeat; font-size: 11px; padding: 0; }
 #przycisk-plecak.ma-ikone { font-size: 0; }
+/* v179 (Patryk 30 XI: „tryb na całym ekranie”): przycisk pełnego ekranu obok plecaka, klawisz P */
+#przycisk-ekran { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 96px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 20px; line-height: 1; padding: 0; }
 #przycisk-plecak.nowa::after { content: ''; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #d9a441; box-shadow: 0 0 6px #d9a441; }
 .pole.nowa { outline: 1px solid #d9a441; }
 .pola-plecaka { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
@@ -338,6 +340,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>
 <button type="button" id="akcja" hidden></button>
 <button type="button" id="przycisk-pauza" aria-label="Pauza">II</button>
+<button type="button" id="przycisk-ekran" aria-label="Pełny ekran (P)" title="Pełny ekran (P)">⛶</button>
 <button type="button" id="przycisk-plecak" aria-label="Plecak (I)">Plecak</button>
 
 <div id="przyciski" hidden>
@@ -368,6 +371,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
           <li>Prawy przycisk albo K: blok</li>
           <li>Spacja: unik (przewrót); trzymana dłużej: bieg</li>
           <li>Shift trzymany: sprint (zużywa siły)</li>
+          <li>P: pełny ekran</li>
           <li id="chata-pc">Chata: wejdź drzwiami, dach zniknie. E przy posłaniu: śpisz i leczysz rany (tylko w ciszy między etapami)</li>
           <li>R: klątwa, gdy fioletowy pasek jest pełny</li>
           <li>L albo klik w napis u góry: dziennik zadań (co zrobione, co zostało i gdzie)</li>
@@ -411,7 +415,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="ekran" id="ekran-pauzy" hidden>
   <div class="karta">
     <h2>Pauza</h2>
-    <p>Komputer: WASD, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, spacja to unik (trzymana dłużej: bieg), Shift trzymany to sprint, R to klątwa, L to dziennik zadań. Telefon: lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
+    <p>Komputer: WASD, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, spacja to unik (trzymana dłużej: bieg), Shift trzymany to sprint, R to klątwa, L to dziennik zadań, P to pełny ekran. Telefon: lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
     <p class="etykieta">Miecz</p>
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
     <p class="opis-broni"></p>
