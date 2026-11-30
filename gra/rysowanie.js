@@ -1186,6 +1186,7 @@ void main() {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 95 : 60, 0.32, false);
           if (z.mocny) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 90, 0.3, false);
         }
+        for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 80 : 46, szer0: 10, szer1: 20, sila: z.mocny ? 16 : 12, blask: z.mocny ? 0.9 : 0.75, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
         for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
         const ka = b.cios ? b.cios.kat : b.kat, sila = z.mocny ? 9 : 2.5 + gra.bron.obrazenia * 1.5;
         stanRys.kop.x += Math.cos(ka) * sila; stanRys.kop.y += Math.sin(ka) * sila * PERSP;
@@ -1452,6 +1453,14 @@ void main() {
       const wew = f => r2 * (1 - (s.mocny ? 0.3 : 0.22) * Math.pow(f, 1.3));   // sierp gruby przy ostrzu, ostry na ogonie
       const moc = (s.mocny ? 0.55 : 0.42) * s.alfa;
       smugi.lineStyle(0);
+      // poświata pod sierpem (30 XI): szersza, miękka, ciepła przy ostrzu, żeby cięcie miało światło, nie tylko kształt
+      const kolP = s.utknal ? 0xff9a40 : (s.mocny ? 0xffd890 : 0xb8d0ff), r3 = r2 + (s.mocny ? 26 : 18), wew2 = f => r2 * (1 - (s.mocny ? 0.5 : 0.42) * Math.pow(f, 1.1));
+      for (let i = 0; i < n; i++) {
+        const f0 = i / n, f1 = (i + 1) / n, al = moc * 0.7 * Math.pow(f1, 1.2);
+        if (al < 0.01) continue;
+        const [ax, ay] = pkt(f0, r3), [bx, by] = pkt(f1, r3), [ci, di] = pkt(f1, wew2(f1)), [ei, gi] = pkt(f0, wew2(f0));
+        smugi.beginFill(kolP, al); smugi.drawPolygon([ax, ay, bx, by, ci, di, ei, gi]); smugi.endFill();
+      }
       for (let i = 0; i < n; i++) {
         const f0 = i / n, f1 = (i + 1) / n, al = moc * Math.pow(f1, 1.6);
         if (al < 0.01) continue;
@@ -1928,9 +1937,9 @@ void main() {
     if (falaF) {                                                         // fale z kodu (opis przy FALA_GLSL)
       for (const f of fale) f.t += dt;
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
-      if (b.cios && b.cios.mocny && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // mocny cios: powietrze gnie się wzdłuż łuku cięcia
-        ostatniCios = b.cios;
-        fala({ x: b.x, y: b.y - 20, czas: 0.32, r0: 30, r1: gra.bron.zasieg * 1.35, szer0: 24, szer1: 46, sila: 28, blask: 0.45, kolor: KOLOR_FALI.cios, kat: b.cios.kat, luk: gra.bron.luk + MOCNY.luk });
+      if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
+        ostatniCios = b.cios; const m = b.cios.mocny;
+        fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: b.cios.kat, luk: gra.bron.luk + (m ? MOCNY.luk : 0) });
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
       const u = falaF.uniforms, lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;

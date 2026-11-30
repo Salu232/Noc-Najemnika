@@ -174,6 +174,8 @@ Patryk: *„ktoś za pomocą samego kodu zrobił fajne pixel art effects (…) t
 
 W południe (v148, Patryk: „lecimy”): ten sam shader obsługuje do 4 fal i 6 bąbli naraz. Doszły: parowanie (ciepła, ostra fala od miecza), mocny cios (fala tylko wzdłuż łuku cięcia), kula wiedźmy (powietrze faluje wokół niej w locie, mały fioletowy wybuch, gdy gaśnie), przemiana rycerza i wrzask wiedźmy (pomarańczowa fala po ziemi i przez chwilę falujący cały ekran).
 
+Po południu (v149, Patryk: *„przy atakowaniu, cięciach jakoś efekt polepszyć”*): pod smugą miecza szersza, świecąca poświata (zimna przy zwykłym, ciepła przy mocnym, pomarańczowa, gdy miecz utknie; działa też na telefonie), każde cięcie gnie powietrze wzdłuż łuku (mocne mocniej), a każde trafienie robi krótkie uderzenie powietrza z błyskiem w miejscu cięcia (fale tylko na komputerze).
+
 ## Co Claude zrobi, zanim przyjdą obrazy
 
 - Przełączanie map w `swiat.js`, bo dziś polana jest jedyną mapą, ze stałymi `SZER`, `WYS` i drogą.
