@@ -894,6 +894,7 @@ function aktualizujWrogow(gra, dt) {
             e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 300), y: e.y + Math.sin(doBoh) * Math.min(d, 300) }   // doskok: krąg tam, gdzie stoi bohater
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.7, 0.45][wsc];
+            e.seria = !e.at.leci && Math.random() < (e.faza === 2 ? 0.55 : 0.35); e.obrocil = false;   // v177: czasem drugi cios od razu
           }
         } else if (d < typ.zasiegAtaku + b.promien && !droga) {           // !droga: nie atakuje przez ścianę chaty (28 XI: bestia skakała na bohatera za chatą)
           e.stan = 'zamach'; e.t = 0; e.kat = doBoh;
@@ -903,6 +904,12 @@ function aktualizujWrogow(gra, dt) {
     } else if (e.stan === 'zamach') {
       // bestia (Patryk i Przemek, 27 XI 18:48: „w trakcie skoku magicznie zmieniają kierunek”, „nie da się prawie ich ataku ominąć”):
       // celuje tylko przez pierwsze 40% przysiadu, potem kierunek i miejsce lądowania są zamrożone i widać je na ziemi
+      // v177 (Patryk 30 XI, nagranie: „unikasz, atakujesz go od tyłu, bawisz się nim”): rycerz przez pierwsze 55% zamachu
+      // obraca się za bohaterem i przesuwa krąg ciosu, więc unik za wcześnie nie wystarcza; potem cel stoi i krąg ostrzega
+      if (typ.boss && typ.ataki && e.at && !e.at.leci && e.cel && e.t < (e.at.zamach) * 0.55) {
+        const k = Math.min(1, dt * 3.2), o = Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat)); e.kat += o * k;
+        e.cel = { x: e.x + Math.cos(e.kat) * e.at.cel, y: e.y + Math.sin(e.kat) * e.at.cel };
+      }
       if (typ.doskok) {
         if (e.t < typ.zamach * 0.4 || !e.celSkoku) { e.kat = doBoh; const dl = Math.min(d + 35, typ.zasiegAtaku + 60); e.celSkoku = { x: e.x + Math.cos(doBoh) * dl, y: e.y + Math.sin(doBoh) * dl, dl }; }
         ax = -Math.cos(e.kat) * 25; ay = -Math.sin(e.kat) * 25;
@@ -940,7 +947,20 @@ function aktualizujWrogow(gra, dt) {
       if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; } }
     } else if (e.stan === 'odpoczynek') {
       ax = dx / d * szyb * 0.35; ay = dy / d * szyb * 0.35;
-      if (e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; }
+      // v177: rycerz nie daje się obchodzić. Kto stoi mu za plecami albo z boku blisko, dostaje szybki obrót z cięciem
+      // (zamach o 40% krótszy) już po 0,35 s odpoczynku; po zwykłym ciosie czasem dokłada drugi od razu (seria).
+      if (typ.boss && typ.ataki && !e.at?.leci && e.t > 0.35 && !e.obrocil) {
+        const zaPlecami = Math.abs(Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat))) > 1.9 && d < 150;
+        const seria = e.seria && d < 170;
+        if (zaPlecami || seria) {
+          const l = typ.ataki[e.faza].filter(a => !a.leci), a = l.reduce((m, x) => (x.zasieg < m.zasieg ? x : m), l[0]);
+          e.at = { ...a, zamach: a.zamach * (zaPlecami ? 0.6 : 0.8), odpoczynek: a.odpoczynek }; e.obrocil = true; e.seria = false;
+          e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.cel = { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
+          e.odpoczynek = a.odpoczynek * e.mOdp * 1.1;                        // po obrocie i serii dłuższy oddech: okno na kontrę
+          if (zaPlecami) gra.zdarzenia.push({ typ: 'tapniecie' });
+        }
+      }
+      if (e.stan === 'odpoczynek' && e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; e.obrocil = false; }
     } else if (e.stan === 'przemiana') {
       e.drzy = (Math.random() - 0.5) * 3 * (1 - e.t / typ.przemiana.czas);
       if (e.t >= typ.przemiana.czas) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
