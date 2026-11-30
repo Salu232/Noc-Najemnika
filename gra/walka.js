@@ -623,7 +623,9 @@ function tnij(gra, dt) {
   }
   if (nowe) {
     const ciezar = 0.6 + 0.4 * bron.obrazenia, pierwsze = c.trafienia === nowe;
-    gra.zatrzymanie = Math.max(gra.zatrzymanie, BOHATER.miecz.zatrzymanie * ciezar * (c.mocny ? 1.5 : 1) * (pierwsze ? 1 : 0.5));
+    // v185: zatrzymanie tylko przy pierwszym trafieniu cięcia. Przy kolejnych w tym samym cięciu (gromada psów) cięcie szło dalej,
+    // trafiało następnego i znów stawało, więc jeden cios ciął się na kilka przycięć.
+    if (pierwsze) gra.zatrzymanie = Math.max(gra.zatrzymanie, BOHATER.miecz.zatrzymanie * ciezar * (c.mocny ? 1.5 : 1));
     gra.wstrzas = Math.max(gra.wstrzas, (c.mocny ? 10 : 2 + bron.obrazenia * 2));
     gra.zdarzenia.push({ typ: 'trafienie', ile: nowe, mocny: c.mocny, gdzie });
   }
