@@ -639,7 +639,7 @@ void main() {
   const swiatNaEkran = (x, y) => ({ x: swiat.x + x * swiat.scale.x, y: swiat.y + y * swiat.scale.y });
 
   // ---------- krótkie animacje: padające ciała, błyski cięć, kurz i oddech ----------
-  const padajace = [], ciecia = [], obloczki = [], pioruny = [];
+  const padajace = [], ciecia = [], obloczki = [], pioruny = [], kropleWody = [];
   function nowyPadajacy(s) {
     const typ = WROGOWIE[s.wrog], fw = filmW[s.wrog];
     if (fw) return { s, fw, ciezki: !!typ.ciezki, dir: -s.sx, t: 0, czas: s.przeciety ? (typ.ciezki ? 0.65 : 0.42) : fw.smierc, gasnie: -1, kon: null };
@@ -708,7 +708,7 @@ void main() {
   }
   const blyski = []; let czasRys = 0;            // iskry i rozbryzgi z arkusza (etap B, niżej)
   function wyczysc() {
-    padajace.length = 0; ciecia.length = 0; obloczki.length = 0; pioruny.length = 0; bossTrup = null;
+    padajace.length = 0; ciecia.length = 0; obloczki.length = 0; kropleWody.length = 0; pioruny.length = 0; bossTrup = null;
     for (const f of blyski) f.sp.destroy(); blyski.length = 0;
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
@@ -1148,11 +1148,12 @@ void main() {
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn * skx, fw.skala * sky); sp.rotation = rot;
     let zan = 0;
     if (BAGNO && wzlot <= 0) {
-      const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.36;
+      const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
       e._zan = e._zan === undefined ? cel : e._zan + (cel - e._zan) * Math.min(1, dtKl * 6);
       zan = e._zan;
       if (e.zWody && e.stan === 'wynurza') zan = Math.max(zan, 0.94 * (1 - e.widac));   // wyłazi spod wody
     }
+    if (BAGNO) brodzenie(e, zan);
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
@@ -1181,6 +1182,36 @@ void main() {
       }
     }
     zapowiedzKolosa(e, gra);
+  }
+  // v169 (Patryk 30 XI, nagranie 17:11: wiedźma „stoi w tej wodzie”, ma wyglądać, że przez nią idzie): przy linii wody jasny krąg,
+  // w ruchu rozchodzą się fale i pryskają krople, im głębiej i szybciej, tym więcej.
+  function brodzenie(e, zan) {
+    const px = e._bx === undefined ? e.x : e._bx, py = e._by === undefined ? e.y : e._by; e._bx = e.x; e._by = e.y;
+    if (zan < 0.04 || e.stan === 'mgla') return;
+    const v = Math.hypot(e.x - px, e.y - py) / Math.max(dtKl, 0.001), R = e.promien * (1.1 + zan * 1.6), w = Math.min(1, zan * 5);
+    znakiZiemia.lineStyle(2, 0xc4d0c4, 0.4 * w); znakiZiemia.beginFill(0x0c1410, 0.25 * w); znakiZiemia.drawEllipse(e.x, e.y, R, R * PERSP); znakiZiemia.endFill();
+    znakiZiemia.lineStyle(1.2, 0xe0e8e0, 0.25 * w); znakiZiemia.beginFill(0, 0); znakiZiemia.drawEllipse(e.x, e.y + 1, R * 0.7, R * 0.7 * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
+    znaki.lineStyle(0); znaki.beginFill(0x18221e, 0.55 * w); znaki.drawEllipse(e.x, e.y, R * 0.62, 4); znaki.endFill();   // miękka linia wody na ciele (bez ostrego cięcia)
+    znaki.beginFill(0xc8d4cc, 0.14 * w); znaki.drawEllipse(e.x, e.y - 2, R * 0.66, 2.2); znaki.endFill();
+    const ruch = Math.min(1, v / 60);
+    e._fala = (e._fala || 0) - dtKl;
+    if (ruch > 0.15 && e._fala <= 0 && pierscienie.length < 60) {
+      e._fala = 0.22 / ruch;
+      pierscienie.push({ x: e.x, y: e.y, r0: R * 0.9, r1: R * 2.6, t: 0, czas: 1.1, kolor: 0xb0bfb0, ziemia: true, gr: 2, alfa: 0.55 * w });
+    }
+    if (ruch > 0.15 && kropleWody.length < 120 && Math.random() < dtKl * 30 * ruch * w) {
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * TAU, sz = losuj(30, 80) * (0.6 + ruch);
+        kropleWody.push({ x: e.x + Math.cos(a) * R * 0.8, y: e.y + Math.sin(a) * R * PERSP * 0.8, z: 2, vx: Math.cos(a) * sz + (e.x - px) / Math.max(dtKl, 0.001) * 0.4, vy: Math.sin(a) * sz * PERSP, vz: losuj(90, 190) * (0.5 + zan), r: losuj(1.2, 2.4) });
+      }
+    }
+  }
+  function ruszKropleWody(dt) {
+    for (let i = kropleWody.length - 1; i >= 0; i--) {
+      const k = kropleWody[i]; k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt; k.vz -= 620 * dt;
+      if (k.z <= 0) { kropleWody.splice(i, 1); if (pierscienie.length < 60) pierscienie.push({ x: k.x, y: k.y, r0: 1, r1: 7, t: 0, czas: 0.5, kolor: 0xb0bfb0, ziemia: true, gr: 1, alfa: 0.5 }); continue; }
+      para.lineStyle(0); para.beginFill(0xd4e0d8, 0.75); para.drawCircle(k.x, k.y - k.z, k.r); para.endFill();
+    }
   }
   // kolos zapowiada uderzenie kręgiem na ziemi, a gdy wali, ziemia faluje
   function zapowiedzKolosa(e, gra) {
@@ -1872,6 +1903,7 @@ void main() {
       gz.lineStyle(0); gz.beginFill(o.kolor, o.alfa * (1 - q)); gz.drawEllipse(o.x, o.y, r, r * (o.ziemia ? PERSP : 0.8)); gz.endFill();
     }
 
+    ruszKropleWody(dt);
     // krew w powietrzu i iskry
     pulaKrwi.start();
     for (const p of gra.krew) { const s = pulaKrwi.wez(); s.position.set(p.x, p.y - p.z); s.width = s.height = p.r * 2; }
