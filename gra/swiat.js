@@ -467,6 +467,12 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
     { const k = cw.kociol, dx = p.x - k.x, dy = p.y - k.y, q = Math.hypot(dx, dy * k.plaski), m = r + k.promien; if (q < m && q > 0.001) { p.x = k.x + dx / q * m; p.y = k.y + dy / q * m; } }   // kocioł: elipsa
     for (const l of cw.slupy) { const dx = p.x - l.x, dy = p.y - l.y, q = Math.hypot(dx, dy), m = r + 7; if (q < m && q > 0.001) { p.x = l.x + dx / q * m; p.y = l.y + dy / q * m; } }   // słupy chaty
     for (const l of LATARNIE) { const dx = p.x - l.x, dy = p.y - l.y, q = Math.hypot(dx, dy), m = r + 8; if (q < m && q > 0.001) { p.x = l.x + dx / q * m; p.y = l.y + dy / q * m; } }   // pal pochodni
+    // v171 (Patryk, nagranie 13:24: czarownica „wcięta w schody”): pod pomostem i kładką nikt nie brodzi. Kto tam wejdzie z wody,
+    // wraca na zewnątrz; po deskach (ląd) chodzi się normalnie.
+    if (plywa && wWielokacie(p.x, p.y, cw.pod) && glebia(p.x, p.y) > 0) {
+      const z = najblizszyNaBrzegu(p, cw.pod), dx = z.x - p.x, dy = z.y - p.y, L = Math.hypot(dx, dy) || 1;
+      p.x = z.x + dx / L * 1.5; p.y = z.y + dy / L * 1.5;
+    }
     // głęboka woda: krok po kroku pod spadek głębokości, aż do płycizny
     for (let k = 0; !plywa && k < 40 && glebia(p.x, p.y) > prog; k++) {
       const h = 6, gx = glebia(p.x + h, p.y) - glebia(p.x - h, p.y), gy = glebia(p.x, p.y + h) - glebia(p.x, p.y - h), gl = Math.hypot(gx, gy) || 1;
