@@ -26,11 +26,13 @@ POSTACIE = {
             'bieg_miecz': ('film-bieg-miecz', list(range(9, 33))),
             # 30 XI (Patryk z Flow, 17:26): trucht w górę i w dół zamiast chodu (z kadrów chodu, ta sama skala i miejsce w kadrze).
             # Od nas: cykl 21 klatek, klatka 65 wygląda jak 44; nogi mijają się w 44 i 54 (głowa najniżej). Do nas, miecz w dłoni:
-            # cykl 26 klatek, klatka 60 wygląda jak 34; nogi mijają się w 34 i 47. Stare filmy chodu: film-chod-2 47–79, film-chod-przod 18–51.
+            # cykl 28 klatek, klatka 61 wygląda jak 33; nogi mijają się w 41 i 55. Do nas, miecz w pochwie (17:37, Patryk poprawił
+            # Claude'a, który wziął ten film za „z mieczem”): cykl 26 klatek, 34→60, nogi mijają się w 34 i 47.
+            # Stare filmy chodu: film-chod-2 47–79, film-chod-przod 18–51, film-chod-przod-schowany 5–40.
             'chod_tyl':  ('film-trucht-tyl', list(range(44, 65, 2))),
-            'chod_przod': ('film-trucht-przod', list(range(34, 60, 2))),
+            'chod_przod': ('film-trucht-przod', list(range(41, 69, 2))),
             # ten sam chód przodem, ale z mieczem w pochwie (Patryk z Flow, 27 XI): klatka 41 wygląda jak 5 (cykl 36 klatek)
-            'chod_przod_s': ('film-chod-przod-schowany', list(range(5, 41, 2))),
+            'chod_przod_s': ('film-trucht-przod-schowany', list(range(34, 60, 2))),
             # picie mikstury i podnoszenie z ziemi (Patryk z Flow, 27 XI, z klatki filmu oddechu): miecz zostaje przy pasie
             'pije':     ('film-mikstura', list(range(3, 72, 3))),
             'podnosi':  ('film-podnosi', list(range(3, 72, 3))),
@@ -296,7 +298,7 @@ ZIEMIA = {('film-magia', k) for k in [64, 67, 70, 73, 76, 79, 82, 85, 88, 91]}
 PATRZY = 1                # w filmach postacie patrzą w prawo
 # Film chodu przodem (Patryk z Flow, 24 XI) ma bohatera w innym miejscu kadru: środek ciała około 324 piksela, a nie 295.
 # Stopy dla klatek tego filmu: środek kołysania ciała w cyklu i wiersz, w którym stopy mijają się na ziemi.
-STOPY_FILMU = {'handlarz-pokazuje': (312, 350), 'film-chod-przod-schowany': (325, 348), 'bestia-bieg': (348, 337), 'boss/rycerz-f2-wbicie-3': (332, 333), 'boss/rycerz-f2-doskok': (332, 333), 'boss/rycerz-f2-wbicie-lapa': (332, 333), 'boss/arkusz-wbicie': (337, 445), 'boss/arkusz-doskok': (337, 445), **{f'boss/rycerz-f2-{n}': (337, 325) for n in ('chod', 'pazur-pchniecie', 'pazur-i-ciecie-blyskawica', 'smierc-na-ziemi')}, 'film-miecz-cofa-oburacz': (336, 346), 'wiedzma-atak': (340, 352), 'wiedzma-trafienie': (340, 352), 'wiedzma-smierc': (340, 352), 'film-chod-przod': (324, 346), 'film-trucht-przod': (324, 346), 'film-miecz-wyciaga': (331, 340), 'film-przewrot-przod': (318, 327), 'film-przewrot-tyl': (321, 342), 'film-bieg-miecz': (292, 340), 'film-wielki-bieg': (285, 340), 'film-wielki-cofa': (283, 347)}
+STOPY_FILMU = {'handlarz-pokazuje': (312, 350), 'film-chod-przod-schowany': (325, 348), 'bestia-bieg': (348, 337), 'boss/rycerz-f2-wbicie-3': (332, 333), 'boss/rycerz-f2-doskok': (332, 333), 'boss/rycerz-f2-wbicie-lapa': (332, 333), 'boss/arkusz-wbicie': (337, 445), 'boss/arkusz-doskok': (337, 445), **{f'boss/rycerz-f2-{n}': (337, 325) for n in ('chod', 'pazur-pchniecie', 'pazur-i-ciecie-blyskawica', 'smierc-na-ziemi')}, 'film-miecz-cofa-oburacz': (336, 346), 'wiedzma-atak': (340, 352), 'wiedzma-trafienie': (340, 352), 'wiedzma-smierc': (340, 352), 'film-chod-przod': (324, 346), 'film-trucht-przod': (324, 346), 'film-trucht-przod-schowany': (325, 348), 'film-miecz-wyciaga': (331, 340), 'film-przewrot-przod': (318, 327), 'film-przewrot-tyl': (321, 342), 'film-bieg-miecz': (292, 340), 'film-wielki-bieg': (285, 340), 'film-wielki-cofa': (283, 347)}
 # W filmie wyciągania miecza (Patryk z Flow, 24 XI) bohater jest o 5% niższy w kadrze (321 zamiast 337 pikseli): klatki powiększamy.
 # Przewroty w górę i w dół: stojący bohater ma tam 298 i 331 pikseli, a w chodzie przodem i plecami 327 i 340.
 SKALA_FILMU = {'handlarz-pokazuje': 0.98, 'boss/rycerz-f2-wbicie-3': 1.34, 'boss/rycerz-f2-doskok': 1.34, 'boss/rycerz-f2-wbicie-lapa': 1.34, 'film-miecz-wyciaga': 1.05, 'film-przewrot-przod': 1.10, 'film-przewrot-tyl': 1.03, 'film-bieg-miecz': 1.04, 'film-wielki-cofa': 1.03}
