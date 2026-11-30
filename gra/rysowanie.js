@@ -95,6 +95,56 @@ void main() {
   c.rgb += dodaj * c.a;
   gl_FragColor = c;
 }`;
+  // ---------- obróbka obrazu jak w filmie (v167, 30 XI, Patryk: gra „za zwykła”, tylko komputer) ----------
+  // Jeden shader na końcu, zawsze włączony na karcie graficznej. Po kolei: poświata wokół jasnych miejsc (ogień, pochodnie, iskry,
+  // klątwa) z 16 próbek na dwóch kręgach; wspólny kolor: cienie chłodne, sino-zielone, światła ciepłe, lekko mniej nasycone,
+  // z łagodnym S kontrastu; przy brzegach kadru lekkie rozszczepienie kolorów i przyciemnienie; ziarno jak na taśmie.
+  // ?bezobrobki: jak przed v167 (do porównania).
+  const OBROBKA_GLSL = `
+precision highp float;
+varying vec2 vTextureCoord;
+uniform sampler2D uSampler;
+uniform vec4 inputSize; uniform vec4 inputClamp; uniform vec4 outputFrame;
+uniform float uCzas; uniform float uPoswiata; uniform float uNoc; uniform float uRozdz;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 jasne(vec2 uv) { vec3 c = texture2D(uSampler, clamp(uv, inputClamp.xy, inputClamp.zw)).rgb; float l = max(c.r, max(c.g, c.b)), n = l - min(c.r, min(c.g, c.b)); return c * smoothstep(0.5, 0.9, l) * smoothstep(0.18, 0.5, n); }   // świeci to, co jasne i barwne (ogień, klątwa), nie biały śnieg
+void main() {
+  vec2 uv = vTextureCoord;
+  vec2 ekr = (vTextureCoord * inputSize.xy + outputFrame.xy) / max(vec2(1.0), outputFrame.zw);   // 0..1 na ekranie
+  vec2 odS = ekr - 0.5; float r2 = dot(odS, odS);
+  vec2 px = inputSize.zw * uRozdz;
+  // rozszczepienie kolorów rośnie ku brzegom (w środku zero)
+  vec2 rz = odS * r2 * 3.0 * px * 2.0;
+  vec4 c = texture2D(uSampler, uv);
+  c.r = texture2D(uSampler, clamp(uv + rz, inputClamp.xy, inputClamp.zw)).r;
+  c.b = texture2D(uSampler, clamp(uv - rz, inputClamp.xy, inputClamp.zw)).b;
+  // poświata
+  vec3 bl = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.7854 + 0.39;
+    vec2 k = vec2(cos(a), sin(a));
+    bl += jasne(uv + k * px * 7.0) * 0.6 + jasne(uv + k * px * 18.0) * 0.4;
+  }
+  bl /= 8.0;
+  c.rgb = min(c.rgb + bl * uPoswiata * 1.6, vec3(1.0));
+  // kolor
+  float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+  c.rgb = mix(vec3(l), c.rgb, 0.93);
+  vec3 cien = vec3(0.92, 0.98, 1.05), swiatlo = vec3(1.06, 1.0, 0.9);
+  c.rgb *= mix(mix(vec3(1.0), cien, uNoc), swiatlo, smoothstep(0.25, 0.8, l));
+  c.rgb = clamp(c.rgb, 0.0, 1.0); c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.3);
+  // brzegi i ziarno
+  c.rgb *= 1.0 - smoothstep(0.12, 0.5, r2) * 0.18;
+  c.rgb += (hash(ekr * 731.0 + fract(uCzas * 7.13)) - 0.5) * 0.045;
+  gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), c.a);
+}`;
+  let obrobkaF = null;
+  if (karta && !new URLSearchParams(location.search).has('bezobrobki')) {
+    try {
+      obrobkaF = new P.Filter(undefined, OBROBKA_GLSL, { uCzas: 0, uPoswiata: 0.9, uNoc: 1, uRozdz: 1 });
+      obrobkaF.resolution = renderer.resolution; obrobkaF.padding = 0;
+    } catch (e) { obrobkaF = null; }
+  }
   let falaF = null;
   if (karta && !dotykRys && !new URLSearchParams(location.search).has('bezfali')) {
     try {
@@ -106,7 +156,7 @@ void main() {
   const fale = [];
   const KOLOR_FALI = { klatwa: [0.5, 0.25, 1.0], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
-  let ekranFala = 0, ostatniCios = null;
+  let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
   // ---------- maska chaty ----------
   // Bohater jest „za chatą” tylko wtedy, gdy jego tułów wypada na nieprzezroczysty piksel obrazu chaty.
@@ -460,7 +510,7 @@ void main() {
 
   // bohater: obraz z Gemini (bohS) albo grafika rysowana kodem co klatkę (bohG)
   const bohG = new P.Graphics(); aktorzy.addChild(bohG);
-  const bohS = new P.Sprite(); aktorzy.addChild(bohS);
+  const bohS = new P.Sprite(); bohS.oswietl = true; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
 
   // nad ciemnością
@@ -539,7 +589,27 @@ void main() {
   const promienie = [0, 1, 2, 3, 4].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xe6e0cc; return { r, kat: 0.5 + i * 0.13, faza: i * 1.7, szer: 0.6 + (i % 3) * 0.35 }; });
   slonceC.addChild(slonceS, ...promienie.map(p => p.r));
   ekran.addChild(deszcz, winieta, slonceC, bolG);
-  scena.addChild(swiat, ciemnosc, nad, ekran);
+  // Głębia (v167): ciemne, rozmyte korony drzew tuż przed kamerą. Przesuwają się 1,7 raza szybciej niż ziemia, więc obraz ma warstwy.
+  // Widać je tylko przy brzegach ekranu (środek zostaje czysty do walki). ?bezobrobki wyłącza.
+  const przodC = new P.Container();
+  const przodRzeczy = [], maskaPrzodu = new P.Sprite();
+  if (karta && !new URLSearchParams(location.search).has('bezobrobki')) {
+    const zrodla = DRZEWA.filter(d => R && R[d.rys]).map(d => R[d.rys]);
+    let ziarno = 7; const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647;
+    if (zrodla.length) for (let i = 0; i < 110; i++) {
+      const f = zrodla[Math.floor(los() * zrodla.length)], sp = new P.Sprite(f.t);
+      sp.anchor.set(0.5); const k = (360 + los() * 280) / f.h; sp.scale.set(los() < 0.5 ? -k : k, k); sp.rotation = (los() - 0.5) * 1.2;
+      const dz = DRZEWA[Math.floor(los() * DRZEWA.length)];   // tylko tam, gdzie las, nie nad polaną
+      sp.tint = 0x07080a; sp.position.set(dz.x + (los() - 0.5) * 120, dz.y - 60 + (los() - 0.5) * 120); przodC.addChild(sp); przodRzeczy.push(sp);
+    }
+    try { const bf = new P.filters.BlurFilter(5, 2); przodC.filters = [bf]; } catch (e) { /* bez rozmycia */ }
+    // maska: środek ekranu przezroczysty, brzegi pełne (owal), więc korona nigdy nie zasłania walki
+    const mc = document.createElement('canvas'); mc.width = 256; mc.height = 144; const mg = mc.getContext('2d');
+    const gr = mg.createRadialGradient(128, 72, 30, 128, 72, 150); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)'); gr.addColorStop(0.75, 'rgba(255,255,255,1)');
+    mg.setTransform(1, 0, 0, 144 / 256 * 1.25, 0, 72 - 72 * 144 / 256 * 1.25); mg.fillStyle = gr; mg.fillRect(0, -200, 256, 600);
+    maskaPrzodu.texture = P.Texture.from(mc); przodC.mask = maskaPrzodu;
+  }
+  scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ekran);
 
 
   // ---------- rozmiar i kamera ----------
@@ -678,7 +748,8 @@ void main() {
       koniec() { for (let i = n; i < lista.length; i++) lista[i].visible = false; },
     };
   }
-  const pulaWrogow = pula(aktorzy, () => new P.Sprite());
+  const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; return s; });
+  const pulaPoswiaty = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a50; return s; });
   const pulaCieni = pula(cienie, () => { const s = new P.Sprite(T.cien); s.anchor.set(0.5); return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -970,6 +1041,34 @@ void main() {
     g.lineStyle(1.1 + p.blask * 1.6, p.blask > 0.05 ? 0xffd890 : 0xdfe3e8, 0.9 * al); g.moveTo(bx + px * sz * 0.8, by + py * sz * 0.8); g.lineTo(tx2 - ux * 6 + px * sz * 0.6, ty2 - uy * 6 + py * sz * 0.6);
   }
 
+
+  // Światło na postaciach (v167): każda postać ma kolor od świateł, przy których stoi. Daleko od ognia jest chłodniejsza i ciemniejsza,
+  // przy ognisku, pochodni albo latarni ciepła i jasna. Mnoży kolor, który postać już ma (błysk rany, kolor zastępczy).
+  // ?bezobrobki wyłącza też to.
+  const oswietlenie = !new URLSearchParams(location.search).has('bezobrobki');
+  function oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas) {
+    if (!oswietlenie) return;
+    const noc = Math.min(1, (gra.mroczek || 0) / 0.6);
+    const zr = [[fx, fy - 15, 560 * ogienSkala, 0.95 * (0.35 + 0.65 * ogienSila) * (0.92 + 0.08 * Math.sin(czas * 9.1))]];
+    for (const p of plomienieRzeczy) zr.push([p.x, p.y + 10, 300, 0.8]);
+    latarnieS.forEach((L, i) => { const o = gra.latarnie ? gra.latarnie[i].ogien : 0; if (o > 0.001) zr.push([L.x, L.y + 10, LATARNIA.zasieg * 1.4, 0.8 * Math.min(1, o * 1.5)]); });
+    pulaPoswiaty.start();
+    const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
+    const aR = 1 - 0.2 * noc, aG = 1 - 0.16 * noc, aB = 1 - 0.07 * noc;            // noc: chłodny półmrok
+    for (const sp of lista) {
+      let w = 0;
+      for (const [x, y, r, s] of zr) { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.3); if (d < r) { const q = 1 - d / r; w += q * q * s; } }
+      w = Math.min(1, w);
+      const r = aR + (1 - aR) * w, g = aG + (0.86 - aG) * w, b = aB + (0.66 - aB) * w;   // ogień: ciepłe, pomarańczowe
+      const t = sp.tint;
+      sp.tint = (Math.round(((t >> 16) & 255) * Math.min(1, r)) << 16) | (Math.round(((t >> 8) & 255) * Math.min(1, g)) << 8) | Math.round((t & 255) * Math.min(1, b));
+      if (w > 0.04 && noc > 0.2) {                                    // blask ognia na postaci: ta sama klatka dodana ciepłym światłem
+        const o = pulaPoswiaty.wez(); o.texture = sp.texture; o.anchor.copyFrom(sp.anchor); o.scale.copyFrom(sp.scale); o.skew.copyFrom(sp.skew);
+        o.rotation = sp.rotation; o.position.copyFrom(sp.position); o.zIndex = sp.zIndex + 0.002; o.alpha = sp.alpha * 0.3 * w * noc;
+      }
+    }
+    pulaPoswiaty.koniec();
+  }
   // ---------- jedna klatka ----------
   let czas = 0;
   const krople = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.6, d: 0.6 + Math.random() * 0.8 }));
@@ -1266,6 +1365,15 @@ void main() {
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
+    if (przodRzeczy.length) {
+      const PZ = 1.7; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
+      const nocP = 0.75 + 0.25 * Math.min(1, (gra.mroczek || 0) / 0.6);
+      for (const sp of przodRzeczy) {
+        const ex = (przodC.position.x + sp.x * zz * PZ) / vw - 0.5, ey = (przodC.position.y + sp.y * zz * PZ) / vh - 0.5;
+        sp.visible = Math.abs(ex) < 1.3 && Math.abs(ey) < 1.3; sp.alpha = 0.88 * nocP;
+      }
+      if (maskaPrzodu.width !== vw || maskaPrzodu.height !== vh) { maskaPrzodu.width = vw; maskaPrzodu.height = vh; }
+    }
     window.__ekran = { ox, oy, zz };                // do testów: świat → ekran
 
     // widoczny kawałek świata (z zapasem na wysokie drzewa)
@@ -2044,8 +2152,14 @@ void main() {
       for (const p of gra.pociski || []) babel(p.x, p.y - p.z, 56, 5);   // kula wiedźmy w locie
       for (let i = nb; i < 6; i++) u.uBable[i * 4 + 3] = 0;
       u.uEkran[0] = 6 * zz * ekranFala * ekranFala; u.uEkran[1] = czas; u.uCzas = czas;
-      if (ostatnie.length || nb || ekranFala > 0) { scena.filters = [falaF]; scena.filterArea = renderer.screen; }
-      else if (scena.filters) scena.filters = null;
+      falaAktywna = !!(ostatnie.length || nb || ekranFala > 0);
+    }
+    oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
+    {
+      const f = [];
+      if (falaF && falaAktywna) f.push(falaF);
+      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution; f.push(obrobkaF); }
+      if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }
     renderer.render(scena);
   }

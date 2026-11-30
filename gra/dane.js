@@ -70,7 +70,7 @@ export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, kosz
 // „przejście pierwszej fazy bossów jest bez szans”). Kciuk zasłania ekran, potwór jest mały, a dotyk dochodzi później niż mysz,
 // więc na ekranie dotykowym zapowiedź każdego ataku (zamach) trwa dłużej, a okno parowania jest szersze. Siła ciosów i życie
 // potworów się nie zmieniają: walka ma być tak samo uczciwa, nie łatwiejsza. Na komputerze wszystko jak było.
-export const TELEFON = { zamach: 1.3, parowanie: 1.4 };
+export const TELEFON = { zamach: 1, parowanie: 1 };   // v167 (Patryk, 30 XI: „z wersji na telefon bym zrezygnował”): gra tylko na komputer, bez ułatwień; było 1,3 i 1,4
 
 // Klątwa (R, na telefonie przycisk Klątwa): bohater unosi przeklętą prawą rękę i wali pięścią w ziemię.
 // Wszystko wokół dostaje i odlatuje, ghule zwykle giną, kolos się chwieje. Przez cały czas nikt go nie zrani.

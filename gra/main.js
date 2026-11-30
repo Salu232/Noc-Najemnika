@@ -244,15 +244,18 @@ async function start() {
 
   // ?tempo=0.25 zwalnia grę czterokrotnie: do oglądania animacji klatka po klatce i do testów
   const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
-  let ostatni = performance.now();
+  let ostatni = performance.now(), zamrozenie = 0;
+  const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
   function klatka(teraz) {
     requestAnimationFrame(klatka);
-    const dt = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
+    const dtR = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
+    // Zamrożenie przy trafieniu (v167, „czucie ciosu”): na ułamek sekundy świat prawie staje, cios ma wagę. ?bezobrobki wyłącza.
+    const dt = zamrozenie > 0 ? dtR * 0.06 : dtR; zamrozenie -= dtR;
     const w = wejscie.odczytaj(gra);
     gra.dotyk = wejscie.dotyk;                    // telefon: dłuższe zapowiedzi ataków (dane.js, TELEFON)
     if (!pauza && gra.faza !== 'koniec') aktualizuj(gra, dt, w);
     const zd = gra.zdarzenia.splice(0);
-    for (const z of zd) { zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) zamrozenie = Math.max(zamrozenie, z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045); zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
     { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka';   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : 'zmierzch'); }
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
