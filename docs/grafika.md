@@ -330,6 +330,8 @@ Na początku każdego polecenia dopisz jedno zdanie o mieczu:
 
 **Wynik (30 XI, 15:14):** trzy filmy. Trzeci (zwykły miecz) i drugi (dwuręczny) są w grze jako `film-ciecie-gora.mp4` i `film-wielki-ciecie-gora.mp4`; kadr ten sam co w starych filmach cięcia (zmierzone obrysem postaci), więc stopy i skala bez poprawek. W drugim Flow dorysował białą smugę w klatkach 36–42 i te gra pomija. Pierwszy (dwuręczny) nie wszedł: miecz po cięciu ląduje za plecami; leży w plikach projektu, `filmy-ciecie-gora/`. W grze cięcie z góry to drugie cięcie w serii (to, które dotąd szło „w drugą stronę”), mechanika ciosu ta sama. Smuga: czubek ostrza zmierzony na siatce w klatkach filmu, łuk znad głowy w dół przed postacią (szczegóły w `gra/rysowanie.js`).
 
+**Nowy portret bohatera (v161, 30 XI).** Patrykowi stary portret wyglądał jak zahartowany pijak, a nie wojownik. Nowy obraz z Gemini (1376×768) ma ten sam las i zbroję, ale twardą twarz z blizną. Wycięte: `grafika/portret.webp` 1040×400 (ekran startowy) i `grafika/portret-maly.webp` 160×160 (ramka z czaszkami, myśli). Oryginał w plikach projektu: `portret/bohater_portret_wojak.jpg`.
+
 ## Jak ocenimy próbkę
 
 1. **Klimat** (decyduje Patryk): czy to wygląda jak nasza gra?
