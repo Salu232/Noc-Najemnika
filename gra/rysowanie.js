@@ -589,23 +589,27 @@ void main() {
   const promienie = [0, 1, 2, 3, 4].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xe6e0cc; return { r, kat: 0.5 + i * 0.13, faza: i * 1.7, szer: 0.6 + (i % 3) * 0.35 }; });
   slonceC.addChild(slonceS, ...promienie.map(p => p.r));
   ekran.addChild(deszcz, winieta, slonceC, bolG);
-  // Głębia (v167): ciemne, rozmyte korony drzew tuż przed kamerą. Przesuwają się 1,7 raza szybciej niż ziemia, więc obraz ma warstwy.
-  // Widać je tylko przy brzegach ekranu (środek zostaje czysty do walki). ?bezobrobki wyłącza.
+  // Głębia (v168, Patryk 30 XI 20:56: z góry korony drzew przed kamerą nie mają sensu): nisko płynąca mgła przed kamerą.
+  // Kłęby płyną z wiatrem i przesuwają się 1,4 raza szybciej niż ziemia, więc obraz ma warstwy. Gęstsze przy brzegach ekranu
+  // (maska), w środku prawie ich nie ma. ?bezobrobki wyłącza.
   const przodC = new P.Container();
   const przodRzeczy = [], maskaPrzodu = new P.Sprite();
   if (karta && !new URLSearchParams(location.search).has('bezobrobki')) {
-    const zrodla = DRZEWA.filter(d => R && R[d.rys]).map(d => R[d.rys]);
+    const kc = document.createElement('canvas'); kc.width = 256; kc.height = 128; const kg = kc.getContext('2d');
     let ziarno = 7; const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647;
-    if (zrodla.length) for (let i = 0; i < 110; i++) {
-      const f = zrodla[Math.floor(los() * zrodla.length)], sp = new P.Sprite(f.t);
-      sp.anchor.set(0.5); const k = (360 + los() * 280) / f.h; sp.scale.set(los() < 0.5 ? -k : k, k); sp.rotation = (los() - 0.5) * 1.2;
-      const dz = DRZEWA[Math.floor(los() * DRZEWA.length)];   // tylko tam, gdzie las, nie nad polaną
-      sp.tint = 0x07080a; sp.position.set(dz.x + (los() - 0.5) * 120, dz.y - 60 + (los() - 0.5) * 120); przodC.addChild(sp); przodRzeczy.push(sp);
+    for (let i = 0; i < 14; i++) {                                         // kłąb z kilkunastu miękkich plam
+      const x = 50 + los() * 156, y = 40 + los() * 48, r = 24 + los() * 30;
+      const g = kg.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      kg.fillStyle = g; kg.fillRect(0, 0, 256, 128);
     }
-    try { const bf = new P.filters.BlurFilter(5, 2); przodC.filters = [bf]; } catch (e) { /* bez rozmycia */ }
-    // maska: środek ekranu przezroczysty, brzegi pełne (owal), więc korona nigdy nie zasłania walki
+    const tk = P.Texture.from(kc);
+    for (let i = 0; i < 120; i++) {
+      const sp = new P.Sprite(tk); sp.anchor.set(0.5); const k = 1.6 + los() * 2.2; sp.scale.set(k * (los() < 0.5 ? -1 : 1), k * 0.7);
+      sp.tint = BAGNO ? 0xa8b8a8 : 0xb8c0cc; sp.position.set(los() * SZER, los() * WYS); sp.v = 6 + los() * 10; sp.faza = los() * 6.28;
+      przodC.addChild(sp); przodRzeczy.push(sp);
+    }
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 144; const mg = mc.getContext('2d');
-    const gr = mg.createRadialGradient(128, 72, 30, 128, 72, 150); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)'); gr.addColorStop(0.75, 'rgba(255,255,255,1)');
+    const gr = mg.createRadialGradient(128, 72, 20, 128, 72, 150); gr.addColorStop(0, 'rgba(255,255,255,0.15)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.3)'); gr.addColorStop(0.75, 'rgba(255,255,255,1)');
     mg.setTransform(1, 0, 0, 144 / 256 * 1.25, 0, 72 - 72 * 144 / 256 * 1.25); mg.fillStyle = gr; mg.fillRect(0, -200, 256, 600);
     maskaPrzodu.texture = P.Texture.from(mc); przodC.mask = maskaPrzodu;
   }
@@ -1366,11 +1370,12 @@ void main() {
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
     if (przodRzeczy.length) {
-      const PZ = 1.7; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
-      const nocP = 0.75 + 0.25 * Math.min(1, (gra.mroczek || 0) / 0.6);
-      for (const sp of przodRzeczy) {
+      const PZ = 1.4; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
+      const gest = (BAGNO ? 0.6 : 0.5) * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
+      for (const sp of przodRzeczy) {                                       // płynie z wiatrem (w lewo, jak deszcz), za brzegiem mapy wraca
+        sp.x -= sp.v * dt; if (sp.x < -300) sp.x += SZER + 600;
         const ex = (przodC.position.x + sp.x * zz * PZ) / vw - 0.5, ey = (przodC.position.y + sp.y * zz * PZ) / vh - 0.5;
-        sp.visible = Math.abs(ex) < 1.3 && Math.abs(ey) < 1.3; sp.alpha = 0.88 * nocP;
+        sp.visible = Math.abs(ex) < 1.2 && Math.abs(ey) < 1.2; sp.alpha = gest * (0.75 + 0.25 * Math.sin(czas * 0.3 + sp.faza));
       }
       if (maskaPrzodu.width !== vw || maskaPrzodu.height !== vh) { maskaPrzodu.width = vw; maskaPrzodu.height = vh; }
     }

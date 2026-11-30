@@ -20,3 +20,5 @@ Zostajemy przy JavaScripcie i PixiJS (decyzja 002), gra jest tylko na komputer. 
 ## Kiedy wrócić do pytania
 
 Jeśli po kilku krokach nowego wyglądu gra dalej będzie „zwykła”, wracamy do Godota.
+
+v168 (30 XI): korony drzew przed kamerą odpadły (z góry gałęzi nie widać, Patryk), głębię daje nisko płynąca mgła.
