@@ -392,9 +392,10 @@ function aktualizujBohatera(gra, dt, w) {
   let v = 0;
   // bieg (27 XI 19:20, Przemek: „nie myślałeś dodać mu sprintu?”): unik trzymany dłużej. Przewrót rusza od razu jak dotąd,
   // a kto dalej trzyma spację albo przycisk Unik, po przewrocie biegnie i traci kondycję. Bez kondycji wraca do chodu.
+  // 30 XI (Patryk: sprint na klawisz): F trzymane biegnie od razu, bez przewrotu.
   const sp = BOHATER.bieg;
-  if (!w.unikTrzyma) b.bezTchuBieg = false;                                  // po zadyszce trzeba puścić i wcisnąć jeszcze raz
-  if (!w.unikTrzyma || b.stan !== 'wolny' || b.blok || rl < 0.3 || b.chwyt > 0 || b.bezTchuBieg) b.biegnie = false;
+  if (!w.unikTrzyma && !w.sprint) b.bezTchuBieg = false;                                  // po zadyszce trzeba puścić i wcisnąć jeszcze raz
+  if (!(w.unikTrzyma || w.sprint) || b.stan !== 'wolny' || b.blok || rl < 0.3 || b.chwyt > 0 || b.bezTchuBieg) b.biegnie = false;
   else if (!b.biegnie && b.sila >= sp.min) b.biegnie = true;
   if (b.biegnie) { zuzyjSile(b, sp.koszt * dt); if (b.sila <= 0) { b.biegnie = false; b.bezTchuBieg = true; gra.zdarzenia.push({ typ: 'brak_tchu' }); } }
   if (b.stan === 'wolny') v = BOHATER.szybkosc * (b.blok ? BOHATER.blok.spowolnienie : b.biegnie ? sp.szybciej : 1);

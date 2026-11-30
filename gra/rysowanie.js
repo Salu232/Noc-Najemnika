@@ -229,7 +229,9 @@ void main() {
   // bohater pokazuje plecy (film chodu tyłem). mijanie: chwile cyklu, w których nogi się mijają, od nich rusza i na nich staje.
   // chod_przod (w dół ekranu, przodem do nas) czeka na film; dopóki go nie ma w klatkach, w dół idzie bieg bokiem
   // bieg_miecz: ten sam bieg z mieczem w dłoni (film Patryka z Flow, 24 XI); nogi mijają się w klatkach 12 i 24–25 filmu
-  const RUCH = { bieg: { droga: 90, mijanie: [0.42, 0.94] }, bieg_miecz: { droga: 87, mijanie: [0.125, 0.65] }, chod_tyl: { droga: 110, mijanie: [0, 0.5] }, chod_przod: { droga: 110, mijanie: [0, 0.5] }, chod_przod_s: { droga: 110, mijanie: [0, 0.5] } };
+  const RUCH = { bieg: { droga: 90, mijanie: [0.42, 0.94] }, bieg_miecz: { droga: 87, mijanie: [0.125, 0.65] }, chod_tyl: { droga: 74, mijanie: [0, 0.5], trucht: true }, chod_przod: { droga: 74, mijanie: [0, 0.5], trucht: true }, chod_przod_s: { droga: 74, mijanie: [0, 0.5], trucht: true } };
+  // 30 XI (Patryk: w górę i w dół „wygląda to jak zwykłe iście … najgorzej przy walce”): filmy chodu przodem i plecami lecą o połowę
+  // szybciej (droga 110 → 74, ten sam film, częstsze kroki) i ciało lekko podskakuje dwa razy na cykl, jak w truchcie.
 
   // ---------- warstwy ----------
   const scena = new P.Container();
@@ -480,6 +482,8 @@ void main() {
   const oczy = new P.Container();
   const iskry = new P.Container();
   const smugi = new P.Graphics();
+  const smugiBlask = new P.Graphics(); smugiBlask.blendMode = P.BLEND_MODES.ADD;   // 30 XI: światło smugi cięcia (dodawane), iskry z czubka
+  const iskryMiecza = [];
   const duch = new P.Graphics(); duch.alpha = 0.33;
   // Duch bohatera za chatą albo drzewem: jasna, płaska sylwetka, a nie przezroczysta kopia, żeby nie wyglądało, że stoi na dachu.
   const duchS = new P.Sprite(); duchS.alpha = 0.5;
@@ -502,7 +506,7 @@ void main() {
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
   const napisy = new P.Container();
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
-  nad.addChild(mgla, znaki, blaski, oczy, smugi, iskry, blyskiC, duch, duchS, napisy);
+  nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, napisy);
   mgla.visible = totemyS.length === 0;           // z totemami mgły nie ma: potwory wychodzą spod totemów
 
   // ciemność z wyciętym światłem (rysowana do osobnej tekstury w połowie rozdzielczości)
@@ -1330,7 +1334,10 @@ void main() {
       // Z filmem cofania faza filmu idzie za krokiem gardy; idąc do przodu (w stronę, w którą patrzy) film leci wstecz.
       if (b.blok && b.idzie) { const f = (b.krokGardy || 0) / TAU; stanRys.cofaFaza = ddx * pz.sx > 0.2 * dd ? -f : f; }
       const krokG = b.blok && b.idzie && !A.cofa ? 0.5 - 0.5 * Math.cos(b.krokGardy || 0) : 0;
-      ustawPostac(bohS, kB, pz.sx, b.x + dj, b.y, lx, sy * (1 - 0.02 * krokG), obrot);   // bez podnoszenia: wyglądało jak podskoki (Patryk, 25 XI 11:57)
+      // trucht w górę i w dół: najwyżej, gdy nogi się mijają, najniżej przy postawieniu stopy (lekkie ugięcie)
+      const tr = RU && RU.trucht && chodzi && dd > 0.05 ? Math.abs(Math.cos(TAU * faza())) : null;
+      const podskok = tr === null ? 0 : (b.biegnie ? 4 : 3) * tr, ugiecie = tr === null ? 0 : 0.025 * (1 - tr);
+      ustawPostac(bohS, kB, pz.sx, b.x + dj, b.y - podskok, lx, sy * (1 - 0.02 * krokG - ugiecie), obrot);   // bez podnoszenia: wyglądało jak podskoki (Patryk, 25 XI 11:57)
       if (b.stan === 'unik' && unikPionowy(b)) {
         // Przewrót w górę i w dół z filmów Patryka (Flow, 24 XI, 14:31): koziołek plecami albo przodem, bez obracania obrazu.
         bohS.skew.set(0, 0);
@@ -1408,7 +1415,7 @@ void main() {
     }
 
     // smuga cięcia i garda
-    smugi.clear(); znaki.clear(); znakiZiemia.clear();
+    smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
     {                                                                    // kółko kondycji przy głowie (27 XI 19:11, Przemek: „kondycja powinna być bardziej czytelna”)
       const b = gra.bohater, f = Math.max(0, Math.min(1, b.sila / BOHATER.sila)), malo = b.sila < kosztUniku(gra, b);
       stanRys.tchuPelny = f >= 0.995 && !malo ? (stanRys.tchuPelny || 0) + dt : 0;
@@ -1475,8 +1482,41 @@ void main() {
           const [ax, ay] = el(kat(i / n), 1), [bx, by] = el(kat((i + 1) / n), 1);
           smugi.lineStyle(s.mocny ? 3 : 2, 0xffffff, 0.8 * s.alfa * Math.pow((i + 1) / n, 1.4)); smugi.moveTo(ax, ay); smugi.lineTo(bx, by);
         }
+        // Światło (30 XI, Patryk: „da się jeszcze ładniej te smugi zrobić … bardziej efektownie”): szeroka miękka łuna
+        // i jasny rdzeń przy krawędzi, dodawane do obrazu (świecą w ciemności), rozbłysk na czubku i iskry, które z niego lecą.
+        const kolS = s.utknal ? 0xff8a30 : (s.mocny ? 0xffc070 : 0x7fb0ff), kolR = s.utknal ? 0xffd0a0 : (s.mocny ? 0xfff0c8 : 0xe0f0ff);
+        smugiBlask.lineStyle(0);
+        for (let i = 0; i < n; i++) {
+          const f0 = i / n, f1 = (i + 1) / n, al = 0.22 * s.alfa * Math.pow(f1, 1.3);
+          if (al < 0.01) continue;
+          const [ax, ay] = el(kat(f0), 1.22), [bx, by] = el(kat(f1), 1.22), [ci, di] = el(kat(f1), 0.82), [ei, gi] = el(kat(f0), 0.82);
+          smugiBlask.beginFill(kolS, al); smugiBlask.drawPolygon([ax, ay, bx, by, ci, di, ei, gi]); smugiBlask.endFill();
+        }
+        for (const [gr, al0] of [[s.mocny ? 7 : 5, 0.35], [s.mocny ? 2.5 : 1.8, 0.9]])
+          for (let i = Math.floor(n * 0.4); i < n; i++) {
+            const [ax, ay] = el(kat(i / n), 0.99), [bx, by] = el(kat((i + 1) / n), 0.99);
+            smugiBlask.lineStyle(gr, kolR, al0 * s.alfa * Math.pow((i + 1) / n, 2)); smugiBlask.moveTo(ax, ay); smugiBlask.lineTo(bx, by);
+          }
+        smugiBlask.lineStyle(0);
+        if (pG < 0.999 && s.alfa > 0.5) {                               // czubek jeszcze leci: rozbłysk i iskry
+          const [hx, hy] = el(glowa, 1), [px, py] = el(glowa + 0.08, 1), r = s.mocny ? 16 : 11;
+          smugiBlask.beginFill(kolS, 0.35); smugiBlask.drawCircle(hx, hy, r); smugiBlask.endFill();
+          smugiBlask.beginFill(kolR, 0.85); smugiBlask.drawCircle(hx, hy, r * 0.38); smugiBlask.endFill();
+          const vx = hx - px, vy = hy - py, vl = Math.hypot(vx, vy) || 1;
+          for (let k = 0; k < (s.mocny ? 3 : 2) && iskryMiecza.length < 60; k++) {
+            const sp = 80 + Math.random() * 160, rozrzut = (Math.random() - 0.5) * 1.2, a = Math.atan2(vy, vx) + rozrzut;
+            iskryMiecza.push({ x: hx, y: hy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, t: 0, czas: 0.18 + Math.random() * 0.22, kol: kolR });
+          }
+        }
       }
-    } else if (pz && pz.smuga) {
+    }
+    for (let i = iskryMiecza.length - 1; i >= 0; i--) {               // iskry z czubka miecza: lecą, opadają i gasną
+      const q = iskryMiecza[i]; q.t += dt; if (q.t >= q.czas) { iskryMiecza.splice(i, 1); continue; }
+      q.vy += 420 * dt; q.vx *= 1 - 3 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      const z = 1 - q.t / q.czas; smugiBlask.lineStyle(1.6, q.kol, 0.9 * z); smugiBlask.moveTo(q.x, q.y); smugiBlask.lineTo(q.x - q.vx * 0.025, q.y - q.vy * 0.025);
+    }
+    smugiBlask.lineStyle(0);
+    if (pz && pz.smuga && !(gem && pz.smuga.qf != null)) {
       // Smuga miecza. Patryk, 25 XI: „jakby wychodził z niego to ostrze co leci zamach i dziwacznie to wygląda”.
       // Było: sierp od samego ciała, od punktu za plecami, i dorysowany drugi miecz na czele łuku.
       // Teraz: tylko cienki sierp na końcu ostrza (zewnętrzne ~25% zasięgu), krótki ogon za ostrzem,

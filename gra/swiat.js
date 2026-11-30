@@ -300,7 +300,9 @@ export const DROGA_RYS = BAGNO ? (() => {
 })() : DROGA;
 // Droga na bagno (Patryk, 27 XI 17:19: „zrobić drogę na polanie do góry i do góry idziemy do chatki”): z polany obok chaty,
 // przez las na północ, do górnego brzegu mapy. Po świcie bohater idzie nią, a na jej końcu wczytuje się bagno.
-export const DROGA_POLNOC = BAGNO ? [] : gladka([{ x: 1900, y: 1215 }, { x: 2010, y: 1080 }, { x: 2090, y: 860 }, { x: 2130, y: 620 }, { x: 2090, y: 380 }, { x: 2150, y: 160 }, { x: 2170, y: -60 }]);
+// 30 XI (Patryk: „żeby te drogi się ze sobą zgrywały, a nie tak wychodzą od dupy strony”): droga na północ odchodzi od głównej
+// tuż przed furtką (rozwidlenie), a nie zaczyna się w pół pola obok niej.
+export const DROGA_POLNOC = BAGNO ? [] : gladka([{ x: 1400, y: 1385 }, { x: 1560, y: 1300 }, { x: 1780, y: 1215 }, { x: 1960, y: 1110 }, { x: 2050, y: 980 }, { x: 2090, y: 860 }, { x: 2130, y: 620 }, { x: 2090, y: 380 }, { x: 2150, y: 160 }, { x: 2170, y: -60 }]);
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
