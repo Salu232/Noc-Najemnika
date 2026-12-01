@@ -181,7 +181,7 @@ void main() {
   // skrzydło drzwi, drewno i kamienna prawa ściana stoją przed bohaterem, który jest w środku.
   const PRZOD = [[150, 540], [392, 540], [392, 512], [428, 512], [428, 700], [503, 700], [503, 527], [525, 527], [525, 558],
     [740, 558], [740, 360], [951, 360], [951, 951], [150, 951]];
-  const bezDachu = obrazBezDachu ? O.chataWDzien(obrazBezDachu) : null;
+  const bezDachu = obrazBezDachu ? O.chataWDzien(obrazBezDachu, true) : null;
   let maskaChaty = null;
   try {
     const d = plotnoChaty.getContext('2d').getImageData(0, 0, plotnoChaty.width, plotnoChaty.height).data;
@@ -2246,7 +2246,7 @@ void main() {
     }
     blaskOgnia.position.set(fx, fy - 10); blaskOgnia.width = blaskOgnia.height = 300 * migotO; blaskOgnia.alpha = 0.55 * Math.max(0.3, gra.mroczek / 0.8);
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
-    blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 230 * migot; blaskIzby.alpha = 0.24 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
+    blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
     // ciemność: zalewamy ekran nocą i wycinamy światło
     // Ciemność nocy. Od 25 XI 16:49 do 26 XI komentarz połykał tu drawRect, więc ciemności nie było wcale (noc robiły same grafiki).
@@ -2479,7 +2479,7 @@ void main() {
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
     { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
       stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * (BAGNO ? 0 : 1)); }
-    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.6 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
+    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 50, 190 * migot, 0.42 * stanRys.bezDachu);   // v193b (Patryk: przy kominku za jasno)   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
     // ekran: deszcz i czerwony błysk po ranie

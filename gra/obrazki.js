@@ -416,14 +416,17 @@ export function winieta(w, h) {
 // Chata z Gemini rozjaśniona do światła dnia (obraz był nocny). Zrezygnujemy z tego, gdy Gemini da wersję dzienną.
 // v192: chata z polany od Antigravity (1 XII) ma podwórko dopasowane do ziemi; mniej rozjaśniania niż dawne ×1,85 (kredowe podwórko)
 const JASNOSC_CHATY = 1.4;
-export function chataWDzien(obraz) {
+export function chataWDzien(obraz, przygasJasne = false) {
+  // v193b (Patryk: przy kominku w izbie za jasno): w obrazie wnętrza blask na podłodze był po rozjaśnieniu prawie biały; jasne miejsca
+  // dostają łagodny zjazd powyżej 140, ciemne (podwórko, ściany) zostają jak były, więc nie ma szwu z podwórkiem z dachem
+  const sc = przygasJasne ? (v) => Math.min(255, v <= 140 ? v : 140 + (v - 140) * 0.4) : (v) => Math.min(255, v);
   const J = Number(new URLSearchParams(typeof location !== 'undefined' ? location.search : '').get('jchaty')) || JASNOSC_CHATY;
   const c = plotno(CHATA.obrazSzer, CHATA.obrazWys), g = c.getContext('2d');
   g.drawImage(obraz, 0, 0);
   try {
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
     for (let i = 0; i < p.length; i += 4) {
-      p[i] = Math.min(255, p[i] * J + 8); p[i + 1] = Math.min(255, p[i + 1] * J + 8); p[i + 2] = Math.min(255, p[i + 2] * (J - 0.05) + 8);
+      p[i] = sc(p[i] * J + 8); p[i + 1] = sc(p[i + 1] * J + 8); p[i + 2] = sc(p[i + 2] * (J - 0.05) + 8);
     }
     g.putImageData(d, 0, 0);
   } catch (e) { /* obraz z innej domeny: zostaje nocny */ }
