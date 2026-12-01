@@ -1532,7 +1532,9 @@ void main() {
     izbaSpod.alpha = izbaPrzod.alpha = podworkoIzby.alpha = fD; izbaSpod.visible = izbaPrzod.visible = podworkoIzby.visible = fD > 0;
     for (const s2 of plotyIzby) { s2.alpha = fD; s2.visible = fD > 0; }
     { const n = Math.min(1, 0.5 + (gra.mroczek || 0) / 0.8), k = (v, m) => Math.round(255 - (255 - v) * m);   // v179: izba ciemniejsza, ciepła (obraz jest jasny jak w dzień)
-      izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = (k(0xa8, n) << 16) | (k(0x8c, n) << 8) | k(0x70, n); }
+      // v192c (Patryk: po wejściu przy płocie ciemniej, po wyjściu jasno): nowa chata jest już ciemniejsza (×1,4), więc izba i podwórko
+      // bez przyciemnienia, tak samo jasne jak z dachem; bez tego przy wejściu podwórko przeskakiwało, a na linii ścian był szew
+      izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = 0xffffff; void k; void n; }
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
     drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
     drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01;
@@ -2463,7 +2465,7 @@ void main() {
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
     { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
       stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * (BAGNO ? 0 : 1)); }
-    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.8 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
+    stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.6 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
     // ekran: deszcz i czerwony błysk po ranie
