@@ -317,10 +317,21 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #ekran-startu details.zasady { border: 1px solid rgba(232, 210, 160, 0.22); border-radius: 6px; padding: 6px 10px; }
 #ekran-startu details.zasady > summary { cursor: pointer; color: #c9b88e; font-size: 0.95rem; }
 #ekran-startu details.zasady[open] > summary { margin-bottom: 8px; }
+/* v207 (Patryk): menu główne to obraz najemnika przy ognisku i jeden przycisk; reszta karty schowana (sterowanie jest w pauzie) */
+#ekran-startu { background: linear-gradient(90deg, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0) 55%), url("grafika/menu-ognisko.webp") 70% center / cover #050507; place-items: end start; padding: 0 0 12vh 7vw; }
+#ekran-startu .karta { background: none; border: 0; padding: 0; width: auto; gap: 18px; justify-items: start; }
+#ekran-startu .karta > :not(.akcje):not(.tytul-gry) { display: none; }
+#ekran-startu .tytul-gry { margin: 0; font-family: var(--font-tytul); font-weight: 700; font-size: clamp(40px, 6vw, 72px); letter-spacing: 0.05em; color: #f0dcae; text-shadow: 0 3px 18px #000, 0 0 2px #000; }
+#ekran-startu .akcje { flex-direction: column; align-items: flex-start; gap: 12px; }
+#ekran-startu #zacznij { font-size: clamp(20px, 2.2vw, 26px); padding: 14px 28px; background: rgba(20, 12, 6, 0.72); box-shadow: 0 0 24px rgba(224, 160, 85, 0.25); transition: box-shadow .2s, background .2s; }
+#ekran-startu #zacznij:hover, #ekran-startu #zacznij:focus-visible { background: rgba(70, 40, 14, 0.85); box-shadow: 0 0 34px rgba(224, 160, 85, 0.55); }
+#ekran-startu #od-bagna { font-size: 13px; opacity: 0.55; border-color: transparent; padding: 4px 2px; }
+#ekran-startu #od-bagna:hover { opacity: 0.9; }
+#ekran-startu .przycisk-bohater { display: none; }
+#ekran-startu #ladowanie { color: #e8d2a0; text-shadow: 0 2px 8px #000; }
 /* v205: przejście z polany na bagno bez ekranu startu: czarno aż do prologu bagna */
 html.przejscie #ekran-startu { display: none !important; }
 html.przejscie body { background: #000; }
-#ekran-startu { background: linear-gradient(rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.82)), url("grafika/las.webp") center / cover; }
 .portret { display: block; width: calc(100% + 44px); margin: -22px -22px 0; height: auto; aspect-ratio: 13 / 5; max-height: 26vh; object-fit: cover; object-position: 50% 30%; border-radius: 6px 6px 0 0; }
 h1, h2 { margin: 0; font-family: var(--font-tytul); font-weight: 700; letter-spacing: 0.04em; text-wrap: balance; }
 h1 { font-size: 30px; }
@@ -387,6 +398,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">dotknij albo naciśnij spację</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
 <div class="ekran" id="ekran-startu">
   <div class="karta">
+    <p class="tytul-gry">Noc najemnika</p>
     <img class="portret" src="grafika/portret.webp" alt="Twarz najemnika w deszczu, w nocnym lesie" width="1040" height="400">
     <h1>Polana we mgle</h1>
     <p class="wstep">Noc przy chacie w lesie. Z mgły na skraju polany wychodzą potwory, najpierw jeden, potem coraz więcej. Dotrwaj do świtu.</p>
@@ -427,7 +439,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
     <p class="opis-broni"></p>
     <div class="akcje">
-      <button type="button" class="glowny" id="zacznij" hidden>Ruszam</button>
+      <button type="button" class="glowny" id="zacznij" hidden>Zacznij przygodę, mroczny najemniku</button>
       <button type="button" class="drugi" id="od-bagna" hidden>Zacznij od bagna</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <span id="ladowanie">Wczytuję grę…</span>
