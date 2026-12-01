@@ -243,13 +243,14 @@ export function wybierzUlepszenie(gra, id) {
 // Portal otwiera się wokół bohatera (albo ogniska, gdy siedzi w chacie), z dala od innych otwartych portali.
 function otworzPortal(gra, p) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
-  let naj = null, najOdl = -1;
+  let naj = null, najOdl = -Infinity;   // v203: było -1, więc gdy wszystkie miejsca były złe (np. same wysepki), naj zostawał pusty i gra się sypała
   for (let k = 0; k < (BAGNO ? 16 : 8); k++) {
     const a = Math.random() * Math.PI * 2, d = PORTAL.od + Math.random() * (PORTAL.do - PORTAL.od);
     const c = { x: sr.x + Math.cos(a) * d, y: sr.y + Math.sin(a) * d * 0.75 }; zderzenia(c, 40);
     let m = 9999; for (const o of gra.portale) if (o.otwarty) m = Math.min(m, Math.hypot(o.x - c.x, o.y - c.y));
     if (BAGNO && wPlytkiej(c)) m -= 500;                               // na bagnie portal woli suchy ląd
     if (BAGNO && !dlaBohatera(c)) m -= 5000;                           // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
+    if (wIzbie(c) || (BAGNO && wIzbieWiedzmy(c))) m -= 20000;          // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
     if (m > najOdl) { najOdl = m; naj = c; }
   }
   p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
@@ -475,7 +476,24 @@ function aktualizujBohatera(gra, dt, w) {
   b.x += b.odrzutX * dt; b.y += b.odrzutY * dt;
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
   zderzenia(b, b.promien, false, PROG_BOHATERA);
-  if (BAGNO && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
+  if (BAGNO && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
+  // v203 (Patryk 1 XII: „płynnie się ześlizgiwał zamiast zatrzymywać”): gdy przeszkoda zjadła większość kroku (np. idzie prosto
+  // w pień albo w róg), próbuje kroku skręconego o 35° i 65° w obie strony i bierze ten, który najdalej posuwa go w zamierzoną stronę.
+  if (b.idzie && v > 0) {
+    const ix = rx * v * dt, iy = ry * v * dt * PION, il2 = ix * ix + iy * iy;
+    // ocena kroku: postęp w zamierzoną stronę plus trochę za sam ruch (przy pniu na wprost postęp jest zerowy, ale obejście już coś daje)
+    const ocena = (x, y) => ((x - bx0) * ix + (y - by0) * iy) / il2 + 0.6 * Math.hypot(x - bx0, y - by0) / Math.sqrt(il2);
+    let naj = null, najP = ocena(b.x, b.y);
+    const st = b.slizg || 1;                                              // najpierw w tę stronę, w którą ostatnio obchodził (bez drgania)
+    if (il2 > 1e-6 && ((b.x - bx0) * ix + (b.y - by0) * iy) / il2 < 0.4) for (const a of [0.6 * st, -0.6 * st, 1.13 * st, -1.13 * st]) {
+      const c = Math.cos(a), s = Math.sin(a), q = { x: bx0 + ix * c - iy * s, y: by0 + ix * s + iy * c, wChacie: b.wChacie };
+      zderzenia(q, b.promien, false, PROG_BOHATERA);
+      if (BAGNO && wGlebokiej(q)) continue;
+      if (((q.x - bx0) * ix + (q.y - by0) * iy) < -0.1 * il2) continue;     // nie cofa się
+      const pq = ocena(q.x, q.y); if (pq > najP + 0.08) { najP = pq; naj = q; b.slizg = Math.sign(a); }
+    }
+    if (naj) { b.x = naj.x; b.y = naj.y; }
+  }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
 
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
