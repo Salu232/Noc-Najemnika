@@ -567,12 +567,16 @@ export const PORTAL = { otwarcie: 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, n
 export const SPRZET = {
   ostrze: { nazwa: 'Ostrze', poziomy: [
     { cena: 20, opis: 'Naostrzone osełką: cięcia ranią o 15% mocniej.' },
-    { cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
-    { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
+    // v204 (Antigravity i Claude): na bagnie nie ma ghuli ani rycerza, więc te same poziomy robi się z bagiennego łupu za więcej monet
+    BAGNO ? { cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }
+      : { cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
+    BAGNO ? { cena: 85, lup: { krew: 1, ziele: 3 }, opis: 'Hartowane we krwi wiedźmy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
+      : { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
   ] },
   pancerz: { nazwa: 'Pancerz', poziomy: [
     { cena: 20, opis: 'Skórzane naramienniki: +25 życia.' },
-    { cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
+    BAGNO ? { cena: 50, lup: { ziele: 3 }, opis: 'Kolczuga przeplatana zielem: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
+      : { cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
     { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' },
   ] },
   pas: { nazwa: 'Pas', poziomy: [

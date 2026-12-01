@@ -279,7 +279,7 @@ for (let i = 0; i < DRZEWA.length; i++) {
   d.h *= WYS_RYSUNKU[d.rys] || 1;
   if (d.rys === 'dab') d.promien = 22;                                  // gruby pień dębu
   // v203 (Patryk 1 XII, tester zginął dwa razy na pniaku w ucieczce): drobne przeszkody mają małe kółko w środku, kłoda niżej
-  if (d.rys === 'pien') d.promien = 5;
+  if (d.rys === 'pien') { d.promien = 5; d.niski = true; }
   if (d.rys === 'kloda') d.promien = 0;
 }
 
@@ -447,11 +447,11 @@ const KOM = 128, siatka = new Map();
 const KLODY = [];
 for (const d of DRZEWA) if (d.rys === 'kloda') {
   const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
-  { const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197; KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 6 }); }   // v203: jedno małe kółko w środku (było 6 kółek wzdłuż całej kłody)
+  { const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197; KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 6, niski: true }); }   // v203: jedno małe kółko w środku (było 6 kółek wzdłuż całej kłody)
 }
 // Krzaki (28 XI, Patryk: „każdy obiekt ma być fizyczny a nie grafika”): przechodziło się przez nie. Kółko w dolnej części krzaka,
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
-const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala }));   // v203: było 19 × skala
+const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 for (const d of [...DRZEWA, ...KLODY, ...KRZAKI]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
@@ -482,6 +482,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {
     const lista = siatka.get(ix * 1000 + iy); if (!lista) continue;
     for (const d of lista) {
+      if (p.przeskok && d.niski) continue;                             // v204: przewrót przeskakuje pniak, kłodę i krzak
       const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = r + d.promien;
       if (q < m && q > 0.001) { p.x = d.x + dx / q * m; p.y = d.y + dy / q * m; }
     }

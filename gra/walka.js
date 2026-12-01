@@ -475,6 +475,7 @@ function aktualizujBohatera(gra, dt, w) {
   else b.idzie = false;
   b.x += b.odrzutX * dt; b.y += b.odrzutY * dt;
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
+  b.przeskok = b.stan === 'unik';                                       // v204 (Antigravity): w przewrocie niskie przeszkody nie zatrzymują
   zderzenia(b, b.promien, false, PROG_BOHATERA);
   if (BAGNO && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
   // v203 (Patryk 1 XII: „płynnie się ześlizgiwał zamiast zatrzymywać”): gdy przeszkoda zjadła większość kroku (np. idzie prosto
@@ -1340,6 +1341,20 @@ function aktualizujEtapy(gra, dt) {
     for (const p of gra.portale || []) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
+    }
+    // v204 bezpiecznik (Antigravity): gdy z fali zostało 1–2 zwykłych potworów, nic już nie czeka w kolejce, a któryś przez 20 s
+    // jest daleko od bohatera (utknął za ścianą, w wodzie, uciekł w las), wychodzi z nowego portalu obok bohatera.
+    { const b = gra.bohater, zywi = gra.wrogowie.filter(e => e.stan !== 'martwy' && !e.typ.boss);
+      const boss = gra.wrogowie.some(e => e.typ.boss && e.stan !== 'martwy');
+      const ostatni = !gra.kolejka.length && !boss && zywi.length <= 2;
+      for (const e of zywi) {
+        const d = Math.hypot(e.x - b.x, e.y - b.y);
+        e.dalekoT = ostatni && d > 700 ? (e.dalekoT || 0) + dt : 0;
+        // drugi przypadek (bot na bagnie): wiedźma stała 5 min w jednym miejscu 640 od bohatera, „idzie”, ale nie rusza się z miejsca
+        if (!e.kotwica || Math.hypot(e.x - e.kotwica.x, e.y - e.kotwica.y) > 60) { e.kotwica = { x: e.x, y: e.y }; e.stoiT = 0; }
+        else e.stoiT += dt;
+        if (e.dalekoT > 20 || (ostatni && d > 300 && e.stoiT > 20)) { const p = {}; otworzPortal(gra, p); e.x = p.x; e.y = p.y; e.cel = null; e.dalekoT = 0; e.kotwica = null; }
+      }
     }
     // v195 (Antigravity i Patryk, polana 4: rycerz + kolos + wilki + mag naraz, minuta uciekania bez tchu): przy żywym bossie
     // najwyżej 2 zwykłe potwory naraz; reszta fali czeka, aż któryś padnie. W 2. fazie rycerza kolos już nie przychodzi.

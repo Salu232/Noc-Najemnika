@@ -484,7 +484,7 @@ async function start() {
       }
     } else if (zakladka === 'kowal') {
       const gora = document.createElement('div'); gora.className = 'kowal-gora';
-      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą do końca drogi, także na bagnie. Każdy poziom widać na tobie.';
+      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą w kolejnych rozdziałach. Każdy poziom widać na tobie.';
       gora.append(sylwetka(), p); lista.append(gora);
       for (const id in SPRZET) {
         const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
