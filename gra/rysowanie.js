@@ -257,6 +257,7 @@ void main() {
     const baza = new P.BaseTexture(obrazBohateraWielki); baza.mipmap = P.MIPMAP_MODES.ON;
     for (const k in KW) klatkiB[k] = { ...KW[k], ax: KW[k].ax + (PRZ_B[k] || 0) / KW[k].w, t: new P.Texture(baza, new P.Rectangle(KW[k].x, KW[k].y, KW[k].w, KW[k].h)) };
     Object.assign(ABW, AW);
+    for (const n of ['zamach_f', 'ciecie_f', 'powrot_f', 'parowanie']) delete ABW[n];   // v202: finisz i parowanie z Flow są tylko dla zwykłego miecza
     if (AW.przewrot) { ABW.przewrot_przod = AW.przewrot_przod || AW.przewrot; ABW.przewrot_tyl = AW.przewrot_tyl || AW.przewrot; }   // dwuręczny ma jeden unik (25 XI): w każdą stronę ten sam rzut, a nie przewrót zwykłym mieczem
   }
   let A = AB;
@@ -1007,7 +1008,7 @@ void main() {
   // a chowa dopiero 1,5 s po tym, jak zrobi się spokojnie. Oba ruchy widać też w marszu, a cios, unik i blok kończą wyciąganie od razu.
   const MIECZ = { wyciaga: 1.0, chowa: 1.3, spokojPrzed: 1.5 };
   const stanRys = {
-    miecz: 'schowany', mieczP: 0, spokoj: 0, blokOd: 0, blokowal: false, blokCios: -9,   // mieczP: 0 w pochwie, 1 w dłoni
+    miecz: 'schowany', mieczP: 0, spokoj: 0, blokOd: 0, blokowal: false, blokCios: -9, parowanieOd: -9,   // mieczP: 0 w pochwie, 1 w dłoni
     upadlOd: -1, poprzZycie: BOHATER.zycie, slad: [], poprzStan: 'wolny',
     zadyszka: 0, oddech: 0, cykl: 0,          // po walce oddycha ciężej i szybciej
     odepchniecie: 0, pchniecie: 0, ranaKier: 1, // odrzut po bloku, wypad po parowaniu, skąd przyszła rana
@@ -1093,7 +1094,7 @@ void main() {
     if (b.stan === 'upadl') return klatkaZ('upadek', (czas - stanRys.upadlOd) / 1.4);   // osuwa się na kolana i pada na bok
     if (b.stan === 'zachwiany') return klatkaZ('rana', 0.15 + 0.8 * Math.min(1, b.t / Math.max(0.01, b.trwanie)));
     if (b.stan === 'cios' && b.cios) {
-      const c = b.cios, g = cieciezGory(c) ? '_g' : '';            // co drugie cięcie w serii z góry (Patryk, 30 XI: „jak z góry mieczem tnie”)
+      const c = b.cios, g = c.finisz && A.zamach_f ? '_f' : cieciezGory(c) ? '_g' : '';   // v202: finisz (co trzeci cios) ma własny film z Flow            // co drugie cięcie w serii z góry (Patryk, 30 XI: „jak z góry mieczem tnie”)
       if (c.faza === 'zamach') return klatkaZ('zamach' + g, c.t / Math.max(0.001, c.czasZamachu));
       if (c.faza === 'laduje') return klatkaZ('zamach' + g, 1);
       if (c.faza === 'ciecie') return klatkaZ('ciecie' + g, c.t / Math.max(0.001, c.czasCiecia));
@@ -1101,6 +1102,8 @@ void main() {
       return klatkaZ('powrot' + g, c.utknal ? 0 : c.t / Math.max(0.001, koniec));
     }
     // cofanie się w gardzie z filmu (dwuręczny, Patryk z Flow, 24 XI 19:46): jeden krok filmu na jeden krok gardy z walka.js
+    // v202 (Patryk z Flow, 1 XII): udane parowanie to własny film: podrywa miecz, iskry na ostrzu, wraca do gardy
+    if (A.parowanie && czas - stanRys.parowanieOd < 0.45) return klatkaZ('parowanie', (czas - stanRys.parowanieOd) / 0.45);
     if (b.blok && b.idzie && A.cofa && czas - stanRys.blokCios >= 0.4 && czas - stanRys.blokOd >= 0.2) return klatkaPetli('cofa', stanRys.cofaFaza * (A === AB ? 0.5 : 1));   // film zwykłego miecza ma w pętli dwa kroki
     if (b.blok && A.blok_trzyma) {
       // blok z filmu (Patryk, 24 XI 15:17: „żeby lepiej wygląda animacja blokowania”): unosi miecz w 0,2 s, trzyma
@@ -1645,7 +1648,7 @@ void main() {
       else if (z.typ === 'mikstura') { napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
       else if (z.typ === 'podniesione') napis(z.rzecz ? PRZEDMIOTY[z.rzecz].nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
-      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
+      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }

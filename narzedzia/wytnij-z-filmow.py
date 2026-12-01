@@ -49,7 +49,18 @@ POSTACIE = {
             'zamach_g':  ('film-ciecie-gora', [5, 9, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]),
             'ciecie_g':  ('film-ciecie-gora', [32, 33, 34, 35, 36, 37, 38, 39]),
             'powrot_g':  ('film-ciecie-gora', [41, 43, 45, 47, 49, 51, 53, 55, 58, 61, 64, 67, 70, 72]),
-            'rana':      ('film-rana',   [7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37]),
+            # Finisz, co trzeci cios serii (Patryk z Flow, 1 XII 19:47, z klatki 88 filmu cięcia). Flow ciął w lewo, więc film
+            # jest odbity w poziomie i przesunięty tak, by stopy stały jak w filmie cięcia (grafika/zrodla/film-finisz.mp4).
+            # Unosi miecz za bark, obraca się z mieczem nad głową (pierwsze cięcie 30–37 pomijamy, gra zna tylko jedno)
+            # i ciężko tnie skosem w przód, nisko; ostrze zostaje przy ziemi.
+            'zamach_f':  ('film-finisz', [5, 9, 13, 16, 19, 21, 23, 25, 27, 29, 40, 42, 44, 46, 48]),
+            'ciecie_f':  ('film-finisz', [49, 50, 51, 56, 57, 58, 60]),
+            'powrot_f':  ('film-finisz', [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]),
+            # Trafiony (Patryk z Flow, 1 XII 19:47): głowa odskakuje, krok w tył, łapie równowagę i wraca do gardy.
+            # Stary film-rana: [7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37].
+            'rana':      ('film-rana-2', [7, 9, 11, 13, 16, 19, 22, 25, 28, 30, 32, 34, 36, 38, 40, 43, 46]),
+            # Parowanie (Patryk z Flow, 1 XII 19:47): szybko podrywa miecz w prawo, iskry na ostrzu, odbija i wraca do skosu gardy.
+            'parowanie': ('film-parowanie', [13, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 28, 30, 32, 34]),
             'blok':      ('film-rana',   [49, 52, 55]),                    # miecz trzymany poziomo przed sobą (zapas, gdy nie ma filmu bloku)
             # blok z filmu Patryka z Flow (24 XI, 15:25), z klatki 88 filmu cięcia: unosi miecz poziomo przed głowę,
             # trzyma, cios w ostrze odpycha go o pół kroku. Klatki 35–39 pomijamy: złoty błysk uderzenia zasłania ciało.

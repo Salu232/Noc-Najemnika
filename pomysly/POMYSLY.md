@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v202 | Finisz, trafienie i parowanie z filmów Flow | Patryk (Flow, 3 filmy) | Finisz (co trzeci cios): obrót z mieczem nad głową i ciężkie cięcie skosem w przód, nisko (film odbity, bo Flow ciął w lewo). Trafienie: głowa odskakuje, krok w tył, powrót do gardy (zastępuje stary film-rana). Parowanie: miecz poderwany w prawo, iskry, powrót do gardy (0,45 s). Tylko zwykły miecz; dwuręczny bez zmian | do oceny |
 | v201 | Mikstury nie znikają z ziemi, za to wypada ich mniej | gracz od Przemka przez Patryka („zmniejszaj ilość dropu”, znikanie to „karanie sadystyczne”) | Ghul 12% → 7%, kolos 100% → 60%, na ziemi najwyżej 4 naraz; leżą do podniesienia | do oceny |
 | v200 | Mikstury na ziemi leżą dłużej | gracz od Przemka przez Patryka („po 20 sekundach znikają”) | 90 s zamiast 25 s, mrugają przez ostatnie 8 s; rzeczy do plecaka bez zmian | do oceny |
 | v199 | Sylwetka bohatera ze sprzętem w oknie Kowala i w plecaku | Antigravity (warstwy 512 × 768) przez Patryka | Baza, pancerz 1–3, pas 1–3, ostrze 1–3 kładą się na sobie według poziomów kupionych u kowala | do oceny |
