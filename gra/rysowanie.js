@@ -379,6 +379,11 @@ void main() {
     // v187 (Patryk: kładka od chaty na północ „robi wrażenie 2D”, wyglądała jak drabina w górę): kładka leży na ziemi, więc jest rysowana
     // w płaszczyźnie ziemi i spłaszczona w pionie jak cały świat (PERSP). Deski kładki biegnącej na północ są niższe i gęstsze,
     // więc kładka kładzie się na wodzie; szerokość na ekranie zostaje ta sama.
+    { const cK = new P.Graphics();                                    // v188: cień kładek na wodzie, pod deskami, przesunięty w dół i w prawo
+      for (const k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.15;
+        cK.beginFill(0x000000, 0.5); cK.drawPolygon([k.a.x + nx * w + 6, k.a.y + ny * w * PERSP + 11, k.b.x + nx * w + 6, k.b.y + ny * w * PERSP + 11, k.b.x - nx * w + 6, k.b.y - ny * w * PERSP + 11, k.a.x - nx * w + 6, k.a.y - ny * w * PERSP + 11]); cK.endFill(); }
+      try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
+      wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
     for (const k of KLADKI) if (texK) {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
@@ -427,6 +432,15 @@ void main() {
       const sk = cw.s * 2048 / obrazChatyWiedzmy.width;
       chataW = new P.Sprite(P.Texture.from(obrazChatyWiedzmy)); chataW.position.set(cw.X0, cw.Y0); chataW.scale.set(sk); chataW.zIndex = cw.podstawa;
       aktorzy.addChild(chataW);
+      // v188 (Antigravity przez Patryka: chata „świeci jak w dzień” na nocnym bagnie): nocą obraz chaty jest przyciemniony i chłodny,
+      // a jasna zostaje tylko część przy kotle, oknie i drzwiach: ta sama chata jeszcze raz, w pełnym kolorze, widoczna przez miękką plamę.
+      chataW.oswietlona = new P.Sprite(chataW.texture); chataW.oswietlona.position.set(cw.X0, cw.Y0); chataW.oswietlona.scale.set(sk);
+      const plama = new P.Sprite(T.maskaWiru); plama.anchor.set(0.5); plama.position.set(cw.kociol.x - 70, cw.kociol.y - 70); plama.width = 430; plama.height = 330;
+      chataW.oswietlona.mask = plama; chataW.oswietlona.zIndex = cw.podstawa + 0.001; aktorzy.addChild(chataW.oswietlona, plama); chataW.plama = plama;
+      // drugie światło: ognisko pod chatą rozjaśnia dół schodów i słupy od swojej strony
+      chataW.odOgnia = new P.Sprite(chataW.texture); chataW.odOgnia.position.set(cw.X0, cw.Y0); chataW.odOgnia.scale.set(sk);
+      const plama2 = new P.Sprite(T.maskaWiru); plama2.anchor.set(0.5); plama2.position.set(OGNISKO.x + 20, OGNISKO.y - 120); plama2.width = 420; plama2.height = 300;
+      chataW.odOgnia.mask = plama2; chataW.odOgnia.zIndex = cw.podstawa + 0.0005; aktorzy.addChild(chataW.odOgnia, plama2);
       if (obrazWnetrzaWiedzmy) {
         wnetrzeW = new P.Sprite(P.Texture.from(obrazWnetrzaWiedzmy)); wnetrzeW.position.set(cw.X0, cw.Y0); wnetrzeW.scale.set(cw.s * 2048 / obrazWnetrzaWiedzmy.width);
         wnetrzeW.zIndex = -1; wnetrzeW.alpha = 0; wnetrzeW.visible = false; aktorzy.addChild(wnetrzeW);
@@ -766,6 +780,10 @@ void main() {
           sp.width = r * 2; sp.height = r * losuj(1.1, 1.5); sp.rotation = losuj(0, Math.PI); sp.alpha = losuj(0.4, 0.75);
           c.addChild(sp);
         }
+      } else if (s.typ === 'wielokat') {                                 // v188: cień pod pomostem chaty wiedźmy, rozmyty
+        const g = new P.Graphics(); g.beginFill(0x000000, s.alfa); g.drawPolygon(s.pkt); g.endFill();
+        try { g.filters = [new P.filters.BlurFilter(s.rozmycie || 14, 3)]; } catch (e) { /* bez rozmycia */ }
+        c.addChild(g);
       } else if (s.typ === 'cien') {
         const sp = new P.Sprite(T.cien); sp.anchor.set(0.5); sp.position.set(s.x, s.y); sp.width = s.w; sp.height = s.h; sp.alpha = s.alfa || 1; c.addChild(sp);
       }
@@ -781,6 +799,19 @@ void main() {
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
     dorysujSlady(DRZEWA.map(d => ({ typ: 'cien', x: d.x + 14, y: d.y + 3, w: d.h * 0.42, h: d.h * 0.12, alfa: 0.8 })));
+    // v188 (Antigravity przez Patryka: „osadzić” rzeczy w ziemi): ciasny, ciemny cień kontaktowy tuż przy podstawie pni, beczek,
+    // drewna, totemów i pali; na bagnie cień pomostu na wodzie, cień pod kładkami i mokra ciemna plama przy każdym słupie chaty.
+    const kont = [];
+    for (const d of DRZEWA) { const p = d.promien || 15; kont.push({ typ: 'cien', x: d.x + 3, y: d.y + 2, w: p * 5.2, h: p * 1.7, alfa: 1 }, { typ: 'cien', x: d.x + 2, y: d.y + 1, w: p * 2.8, h: p * 0.95, alfa: 1 }); }
+    for (const r of RZECZY) if (r.szer) kont.push({ typ: 'cien', x: r.x + 2, y: r.y + 2, w: r.szer * 1.05, h: r.szer * 0.32, alfa: 1 });
+    for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
+    for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
+    if (BAGNO && CHATA_WIEDZMY) {
+      const cw = CHATA_WIEDZMY;
+      kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.42, rozmycie: 18 });
+      for (const l of cw.slupy) kont.push({ typ: 'cien', x: l.x + 2, y: l.y + 3, w: 34, h: 12, alfa: 1 }, { typ: 'cien', x: l.x + 4, y: l.y + 4, w: 22, h: 7, alfa: 1 });
+    }
+    dorysujSlady(kont);
   }
   wyczysc();
 
@@ -1430,6 +1461,11 @@ void main() {
       stanRys.izbaW = ogr((stanRys.izbaW || 0) + (wI ? 1 : -1) * dt * 4, 0, 1);
       const iw = stanRys.izbaW;
       chataW.alpha = 1 - iw; chataW.visible = iw < 1;
+      { const n = Math.min(1, (gra.mroczek || 0) / 0.7), k = (v) => Math.round(255 - (255 - v) * n), migot = 0.9 + 0.1 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1);
+        const noc = (k(0x8e) << 16) | (k(0x94) << 8) | k(0xa2);                     // ~58% jasności, chłodno
+        chataW.tint = noc; if (lataZamknieta) lataZamknieta.tint = noc;   // kocioł i otwarte drzwi leżą w świetle kotła: bez przyciemnienia
+        const o = chataW.oswietlona; o.visible = chataW.visible && n > 0.05; o.alpha = chataW.alpha * n * migot; o.tint = 0xffe8c8;
+        const f2 = chataW.odOgnia, og = gra.ogien ?? 1; f2.visible = o.visible && og > 0.05; f2.alpha = chataW.alpha * n * 0.75 * og * (0.92 + 0.08 * Math.sin(czas * 9.1)); f2.tint = 0xffc890; }
       if (wnetrzeW) { wnetrzeW.alpha = iw; wnetrzeW.visible = iw > 0; }
       if (kociolW) { kociolW.alpha = iw; kociolW.visible = iw > 0; }   // pod spodem kocioł z obrazu z dachem, zawsze cały
       if (izbaWPrzod) {
@@ -1480,6 +1516,8 @@ void main() {
       else if (z.typ === 'unikniety') napis('Unik', b.x, b.y - 96, 0xa8c4e0);
       else if (z.typ === 'przeciete') napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070);
       else if (z.typ === 'mgla') { pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 130, t: 0, czas: 0.6, kolor: 0xa8c4b0, ziemia: true }); }
+      else if (z.typ === 'falaOgnia') { fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.r * 1.3, szer1: 60, sila: 18, blask: 0.5, kolor: KOLOR_FALI.przemiana }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.r, t: 0, czas: 0.45, kolor: 0xff6a2a, ziemia: true }, { x: z.x, y: z.y, r0: 10, r1: z.r * 0.8, t: 0, czas: 0.3, kolor: 0xffd090, ziemia: true }); for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; kurz(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, a, 1, 2); } }
+      else if (z.typ === 'kurzBossa') kurz(z.x + losuj(-14, 14), z.y + losuj(-4, 4), losuj(0, TAU), 1, 1.4);   // v188: szarża rycerza wzbija kurz
       else if (z.typ === 'przemiana') { fala({ x: z.x, y: z.y, czas: 0.9, r0: 20, r1: 340, szer1: 90, sila: 26, blask: 0.4, kolor: KOLOR_FALI.przemiana }); ekranFala = 1; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
       else if (z.typ === 'bossPadl') { bossTrup = { x: z.x, y: z.y, od: czas }; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 300, t: 0, czas: 1.1, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 60, r0: 10, r1: 160, t: 0, czas: 0.7, kolor: 0x2a1410 }); }
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
@@ -1667,7 +1705,7 @@ void main() {
         bohS.position.set(b.x + dj - c * Math.sin(r), b.y - c + c * Math.cos(r));
       }
       bohS.zIndex = b.y; bohS.alpha = alfaB; bohS.tint = tint;
-      dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko
+      if (BAGNO || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
       bohG.position.set(b.x, b.y); bohG.skew.set(-lx, 0); bohG.scale.set(sxs, sy); bohG.rotation = obrot;
@@ -2150,6 +2188,8 @@ void main() {
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
     });
+    if (BAGNO && CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
+      if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x9ab8a8, ziemia: true, gr: 1.5, alfa: 0.35 });
     if (blaskKotla) {
       const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;

@@ -2,7 +2,7 @@
 import { BOHATER } from './dane.js';
 import { etapNazwa, kosztUniku } from './walka.js';
 import { dziennik } from './dziennik.js';
-import { glos, aktualnyGlos, GLOSY } from './dzwiek.js';
+import { glos, aktualnyGlos, uciszGlos, GLOSY } from './dzwiek.js';
 import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
 
 export function przygotujHud() {
@@ -48,6 +48,9 @@ export function przygotujHud() {
     }
     // myśl z głosem (30 XI): zostaje na ekranie, póki głos mówi, a słowa podświetlają się jak w prologu.
     // Głos rusza dopiero, gdy nic innego nie mówi (prolog, wiedźma), bo myśl przyjścia pada jeszcze pod prologiem.
+    // v188 (Antigravity, nagranie polany 2:12: „Słońce zaszło” weszło na koniec poprzedniego zdania): nowa myśl ucisza głos poprzedniej myśli,
+    // zamiast czekać, aż skończy, i mówić pod innym napisem. Prologu i wiedźmy nie przerywa.
+    if (glosMysli && gra.mysl.tekst !== tekstGlosu && GLOSY_MYSLI[gra.mysl.tekst] && aktualnyGlos() === glosMysli && !glosMysli.ended) uciszGlos();
     if (glosMysli && (glosMysli.ended || glosMysli.paused || aktualnyGlos() !== glosMysli || gra.mysl.tekst !== tekstGlosu)) glosMysli = null;
     if ((glosMysli || czekaGlos) && gra.mysl.czas < 1) gra.mysl.czas = 1;
     const pokazMysl = gra.mysl.czas > 0 ? gra.mysl.tekst : '';

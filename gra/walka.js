@@ -722,6 +722,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     e.zycie = Math.max(e.zycie, Math.ceil(e.zycieMax * pm.prog)); e.faza = 2;
     e.stan = 'przemiana'; e.t = 0; e.at = null; e.cel = null; e.vx = e.vy = 0;
     e.szybkosc *= pm.szybkosc; e.mOdp *= pm.odpoczynek; if (e.typ.czary) e.odpoczynek *= pm.odpoczynek;
+    if (pm.zycie2) { e.zycie = Math.ceil(e.zycie * pm.zycie2); e.zycieMax = Math.ceil(e.zycie / pm.prog); }   // dłuższa druga faza; pasek dalej w połowie
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.15);
     powiedz(gra, pm.tekst || 'Klątwa go bierze. Tak będę wyglądał, jeśli jej nie zatrzymam.', 5);
     if (pm.topielce) przywolajTopielce(gra, pm.topielce, true);
@@ -882,18 +883,42 @@ function aktualizujWrogow(gra, dt) {
       if (bohaterZywy) {
         const droga = typ.duch ? null : drogaPotwora(e, b);              // obchodzi drzewa, kłody i chatę zamiast stać pod ścianą
         if (droga) { const ux = droga.x - e.x, uy = droga.y - e.y, ud = Math.hypot(ux, uy) || 1; ax = ux / ud * szyb; ay = uy / ud * szyb; }
-        else { ax = dx / d * szyb; ay = dy / d * szyb; }
+        else if (!typ.ataki && d > 90) {
+          // v188 (Antigravity, nagranie polany 6:06: wataha szła jednym klockiem): z daleka każdy podchodzi łukiem ze swojej strony,
+          // a z bliska prosto; część idzie na wprost. Z bliska rozchodzą się wokół bohatera, zamiast stać sobie na plecach.
+          if (e.bok === undefined) { e.bok = Math.random() < 0.5 ? -1 : 1; e.lukS = Math.random() < 0.3 ? 0 : 0.45 + Math.random() * 0.55; }
+          const kat = Math.atan2(dy, dx) + e.bok * e.lukS * Math.min(1, (d - 90) / 220) * 1.05;
+          ax = Math.cos(kat) * szyb; ay = Math.sin(kat) * szyb;
+        } else { ax = dx / d * szyb; ay = dy / d * szyb; }
+        if (!typ.ataki && !typ.duch) {                                        // v188: odpychanie się od sąsiadów (bez gąsienicy)
+          let sx = 0, sy = 0;
+          for (const o of gra.wrogowie) {
+            if (o === e || o.stan === 'martwy' || o.typ.ataki) continue;
+            const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy), m = e.promien + o.promien + 14;
+            if (od < m && od > 0.01) { const w = (m - od) / m; sx += ox / od * w; sy += oy / od * w; }
+          }
+          ax += sx * szyb * 1.3; ay += sy * szyb * 1.3;
+        }
         if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
           // wściekłość (Patryk, 26 XI 0:56): poniżej 25% życia krócej odpoczywa, poniżej 10% jeszcze krócej; doskok częściej, ale nie dwa razy pod rząd
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
+          // v188 (Antigravity: boss „spaceruje”, gdy gracz odejdzie): kto trzyma się z daleka dłużej niż ~2 s, tego boss dopada:
+          // w 1. fazie szarżą (bieg ×2,3 aż do ciosu), w 2. fazie doskokiem z dalszej odległości (do 460 zamiast 330).
+          e.daleko = d > 200 ? (e.daleko || 0) + dt : 0;
+          const dopada = e.daleko > (e.faza === 2 ? 1.8 : 2.2);
+          if (dopada && e.faza === 2) { const dsk = typ.ataki[2].find(a => a.leci); if (dsk && e.ostatni !== dsk) e.nast = dsk; }
+          if (dopada && e.faza === 1 && !droga) { ax *= 2.3; ay *= 2.3; e.szarza = true; if (Math.random() < dt * 10) gra.zdarzenia.push({ typ: 'kurzBossa', x: e.x, y: e.y }); } else e.szarza = false;
           if (!e.nast) {
             // nigdy ten sam atak dwa razy pod rząd (Patryk, 26 XI 11:35: „4 skoki pod rząd niezbyt dobrze wygląda”)
             const l = typ.ataki[e.faza].filter(a => a !== e.ostatni), dsk = l.find(a => a.leci);
-            e.nast = dsk && wsc && Math.random() < 0.4 ? dsk : l[(Math.random() * l.length) | 0];
+            e.ileAtakow = (e.ileAtakow || 0) + 1;
+            e.nast = e.faza === 2 && typ.dookola && e.ileAtakow % 3 === 0 ? typ.dookola   // v188: co trzeci atak w 2. fazie uderzenie dookoła
+              : dsk && wsc && Math.random() < 0.4 ? dsk : l[(Math.random() * l.length) | 0];
           }
-          if (d < e.nast.zasieg + b.promien && !droga) {
-            e.at = e.ostatni = e.nast; e.nast = null; e.stan = 'zamach'; e.t = 0; e.kat = doBoh;
-            e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 300), y: e.y + Math.sin(doBoh) * Math.min(d, 300) }   // doskok: krąg tam, gdzie stoi bohater
+          const zasN = e.nast.leci && dopada ? 460 : e.nast.zasieg;
+          if (d < zasN + b.promien && !droga) {
+            e.at = e.ostatni = e.nast; e.nast = null; e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.daleko = 0;
+            e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 420), y: e.y + Math.sin(doBoh) * Math.min(d, 420) }   // doskok: krąg tam, gdzie stoi bohater
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.7, 0.45][wsc];
             e.seria = !e.at.leci && Math.random() < (e.faza === 2 ? 0.55 : 0.35); e.obrocil = false;   // v177: czasem drugi cios od razu
@@ -923,6 +948,7 @@ function aktualizujWrogow(gra, dt) {
       if (e.t >= (e.at || e.czar || typ).zamach) {
         e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
+        if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
           const dl = e.celSkoku ? e.celSkoku.dl : Math.min(d + 35, typ.zasiegAtaku + 60);
           e.lot = { vx: Math.cos(e.kat) * dl / typ.skok, vy: Math.sin(e.kat) * dl / typ.skok / PION };
@@ -955,7 +981,8 @@ function aktualizujWrogow(gra, dt) {
         const zaPlecami = Math.abs(Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat))) > 1.9 && d < 150;
         const seria = e.seria && d < 170;
         if (zaPlecami || seria) {
-          const l = typ.ataki[e.faza].filter(a => !a.leci), a = l.reduce((m, x) => (x.zasieg < m.zasieg ? x : m), l[0]);
+          const l = typ.ataki[e.faza].filter(a => !a.leci), a = zaPlecami && e.faza === 2 && typ.dookola ? typ.dookola   // v188: w 2. fazie za plecami fala ognia dookoła
+            : l.reduce((m, x) => (x.zasieg < m.zasieg ? x : m), l[0]);
           e.at = { ...a, zamach: a.zamach * (zaPlecami ? 0.6 : 0.8), odpoczynek: a.odpoczynek }; e.obrocil = true; e.seria = false;
           e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.cel = { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
           e.odpoczynek = a.odpoczynek * e.mOdp * 1.1;                        // po obrocie i serii dłuższy oddech: okno na kontrę

@@ -63,7 +63,7 @@ CHATA.ploty = [
   // od rogu chaty (170, 690) skosem do (50, 790); wąski pas między płotem a ścianą chaty jest pełny i w dół do przedniego narożnika; wcześniej szedł przez podwórko
   // o 50–60 px za nisko, więc z zewnątrz wchodziło się w plecionkę
   [[170, 690], [80, 735]], [[80, 735], [50, 790]], [[50, 790], [100, 893]],
-  [[100, 893], [400, 900]], [[515, 897], [705, 900]],
+  [[100, 893], [385, 899]], [[532, 898], [705, 900]],   // v188 (Antigravity, nagranie polany 0:55–1:15: zahaczał o furtkę): przejście szersze o ~20 j.
 ].map(([p, q]) => [zObrazu(p[0], p[1]), zObrazu(q[0], q[1])]);
 // v182: boczny płot widać z ukosa, więc zasłania pas ziemi na lewo i za sobą (wysokość plecionki ~120 px obrazu).
 // Ten pas jest pełny: z zewnątrz nie da się stanąć „w plecionce”, a z podwórka trzyma podstawa płotu.
