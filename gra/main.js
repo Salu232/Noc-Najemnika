@@ -102,14 +102,15 @@ async function start() {
   (() => {
     const ekr = document.getElementById('ekran-startu'), cv = document.getElementById('menu-iskry');
     if (!cv || document.documentElement.classList.contains('przejscie')) return;
-    const c = cv.getContext('2d'), IW = 1376, IH = 768, OG = { x: 690, y: 640 };
+    const c = cv.getContext('2d'), IW = 1376, IH = 768, OG = { x: 690, y: 615 };
     const iskry = [], mgla = Array.from({ length: 5 }, (_, i) => ({ x: Math.random(), y: 0.55 + i * 0.09, r: 0.25 + Math.random() * 0.2, v: 0.006 + Math.random() * 0.01 }));
     let ost = performance.now();
     const klatka = (t) => {
       if (ekr.hidden) return;
-      const dt = Math.min(0.05, (t - ost) / 1000); ost = t;
+      const dt = Math.max(0, Math.min(0.05, (t - ost) / 1000)); ost = t;
       const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
-      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {   // v209b: także zmiana wysokości (inaczej iskry rozciągało w dół ekranu)
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
       const sk = Math.max(W / IW, H / IH), ox = (W - IW * sk) * 0.7, oy = (H - IH * sk) * 0.5;
       const fx = ox + OG.x * sk, fy = oy + OG.y * sk;

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v209b | Iskry w menu lecą z ognia, nie od dołu ekranu | Patryk (zrzut) | canvas #menu-iskry dopasowuje się też do zmiany wysokości okna | do oceny |
 | v209 | Ekran z klawiszami między menu a prologiem | Patryk | #ekran-klawiszy w index.html (4 grupy: ruch, walka, przedmioty, reszta), przycisk Ruszam albo Enter; wygląd tymczasowy, czeka na grafikę od Ati (tablica) | do oceny |
 | v208 | Iskry i mgła w menu; dziennik nie miga „7% życia” po pokonaniu wiedźmy | Ati (TABLICA_ZESPOLU.md) | canvas #menu-iskry w gra/main.js; gra/dziennik.js bierze żywego bossa, przy klęczącej wiedźmie od razu „Porozmawiaj z nią” | do oceny |
 | v207 | Menu główne: najemnik przy ognisku i jeden przycisk | Patryk (obraz) | grafika/menu-ognisko.webp, tytuł „Noc najemnika”, przycisk „Zacznij przygodę, mroczny najemniku”, małe „Zacznij od bagna”; sterowanie zostaje w pauzie; głos menu czeka na nagranie dzwiek/glos/menu.mp3 | do oceny |
