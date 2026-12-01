@@ -1677,7 +1677,7 @@ void main() {
       if (sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (d.x - kx))));   // v190: góra drzewa od środka ekranu
     }
     for (const [sp, o] of ozdobyS) { sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D; if (o.stoi && sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))); }
-    if (blizniaki.length) { const nA = Math.min(1, (gra.mroczek || 0) / 0.7);   // v193: nocne bliźniaki kawałków chaty wiedźmy
+    if (blizniaki.length) { const nA = 1;   // v193: nocne bliźniaki kawałków chaty wiedźmy; v193c (Patryk: „niech chata będzie cały czas ta nowa”): zawsze w pełni
       for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; } }
     if (siatkiChaty.length) pochylChate(kx, 1 - (stanRys.izbaW || 0));
 
