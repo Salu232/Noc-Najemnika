@@ -304,7 +304,8 @@ async function start() {
     return b;
   }
   function pokazPlecak() {
-    const lista = $('pola-plecaka'); lista.textContent = ''; $('opis-rzeczy').textContent = 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.';
+    const lista = $('pola-plecaka'); lista.textContent = '';
+    { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } } $('opis-rzeczy').textContent = 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.';
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
     lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu (Q). Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`));
     for (const id of ['amulet', 'helm', 'kiel', 'krew', 'pazur']) {
@@ -452,6 +453,14 @@ async function start() {
     return b.length ? `Brakuje: ${b.join(', ')}.` : '';
   }
   const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`)].join(' + ');
+  // v199: sylwetka bohatera z warstw od Antigravity (grafika/sylwetka, 512 × 768): baza, pancerz, pas i ostrze według poziomów u kowala
+  function sylwetka() {
+    const d = document.createElement('div'); d.className = 'sylwetka';
+    for (const n of ['baza', ...['pancerz', 'pas', 'ostrze'].map(id => (gra.sprzet[id] ? `${id}-${gra.sprzet[id]}` : null))]) {
+      if (!n) continue; const im = document.createElement('img'); im.src = `grafika/sylwetka/${n}.webp`; im.alt = ''; d.append(im);
+    }
+    return d;
+  }
   function pokazHandel() {
     $('grosze').textContent = `W sakiewce: ${grosze(gra.grosze)}`;
     const lista = $('towary'); lista.textContent = '';
@@ -474,7 +483,9 @@ async function start() {
         lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }
     } else if (zakladka === 'kowal') {
-      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą do końca drogi, także na bagnie.'; lista.append(p);
+      const gora = document.createElement('div'); gora.className = 'kowal-gora';
+      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą do końca drogi, także na bagnie. Każdy poziom widać na tobie.';
+      gora.append(sylwetka(), p); lista.append(gora);
       for (const id in SPRZET) {
         const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';

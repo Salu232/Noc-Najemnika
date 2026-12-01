@@ -191,6 +191,13 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-odtrutka b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #3a5a2a; font-size: 10px; line-height: 16px; }
 /* v196: zakładki u starca i fioletowy pakt */
 .zakladki { display: flex; gap: 6px; margin-bottom: 4px; }
+/* v199: sylwetka bohatera ze sprzętem (warstwy 512 × 768) */
+.sylwetka, #sylwetka-plecaka { position: relative; width: 112px; height: 168px; flex: none; filter: drop-shadow(0 4px 6px #000); }
+.sylwetka img, #sylwetka-plecaka img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.kowal-gora { display: flex; align-items: center; gap: 14px; }
+.plecak-uklad { display: flex; gap: 14px; align-items: flex-start; }
+.plecak-uklad .pola-plecaka { flex: 1; min-width: 0; }
+@media (max-height: 500px) { .sylwetka, #sylwetka-plecaka { width: 72px; height: 108px; } }
 .zakladka { flex: 1; padding: 6px 4px; font-size: 13px; border-radius: 3px; border: 1px solid rgba(224, 160, 85, 0.35); background: rgba(0,0,0,0.3); color: #d8c8b0; cursor: pointer; }
 .zakladka[aria-pressed="true"] { background: rgba(224, 160, 85, 0.25); color: #f0c890; border-color: rgba(224, 160, 85, 0.8); }
 .wybor-karta.pakt { border-color: #a868ff; background: rgba(34, 14, 48, 0.8); box-shadow: 0 0 14px rgba(168, 104, 255, 0.35); }
@@ -445,7 +452,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="ekran" id="ekran-plecaka" hidden>
   <div class="karta">
     <h2>Plecak</h2>
-    <div class="pola-plecaka" id="pola-plecaka"></div>
+    <div class="plecak-uklad"><div id="sylwetka-plecaka"></div><div class="pola-plecaka" id="pola-plecaka"></div></div>
     <p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p>
     <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>
   </div>
