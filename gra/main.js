@@ -152,8 +152,12 @@ async function start() {
   $('zacznij').addEventListener('click', () => {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
     obudzDzwiek(); pokaz('ekran-startu', false);
-    prolog(wznow);
+    // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
+    pokaz('ekran-klawiszy', true); $('ruszam').focus();
   });
+  const ruszaj = () => { if ($('ekran-klawiszy').hidden) return; pokaz('ekran-klawiszy', false); prolog(wznow); };
+  $('ruszam').addEventListener('click', ruszaj);
+  addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
   const PROLOG = BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
   function prolog(potem) {
