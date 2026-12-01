@@ -148,7 +148,10 @@ async function start() {
         setTimeout(() => { if (!document.getElementById('ekran-startu').hidden) g.play().catch(() => {}); }, 500);
       };
       brama.addEventListener('pointerdown', wejdz); addEventListener('keydown', wejdz, true);
-      $('zacznij').addEventListener('click', () => { try { g.pause(); } catch (e) { /* */ } });
+      // v213b (Patryk: „w tabliczce z klawiszami nie powinno być głosu”): głos gra tylko, dopóki widać menu; znika menu, cichnie głos
+      const ucisz = () => { if (document.getElementById('ekran-startu').hidden) { try { g.pause(); g.currentTime = 0; } catch (e) { /* */ } } };
+      g.addEventListener('playing', ucisz);   // głos mógł ruszyć z opóźnieniem (wczytywanie), już po wyjściu z menu
+      new MutationObserver(ucisz).observe(document.getElementById('ekran-startu'), { attributes: true, attributeFilter: ['hidden'] });
     }
   }
 
