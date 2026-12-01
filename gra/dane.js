@@ -274,6 +274,7 @@ export const WROGOWIE = {
     strefa: 80,
     przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.65, zycie2: 1.7 },   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
+    dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię
     dookola: { nazwa: 'wbicie', zasieg: 150, cel: 0, strefa: 150, zamach: 0.85, skok: 0.45, odpoczynek: 1.5, obrazenia: 1.0, dookola: true },
     ataki: {
       1: [

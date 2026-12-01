@@ -738,6 +738,20 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const od = sila * (e.typ.boss ? 0.25 : 0.9); e.kx = (e.kx || 0) + Math.cos(kat) * od; e.ky = (e.ky || 0) + Math.sin(kat) * od;
   // lekki miecz nie przerywa zamachu ghula: przerwie go cięższy miecz, mocny cios, parowanie albo śmierć
   if (przerywa && !e.typ.ciezki && e.stan === 'zamach') { e.stan = 'odpoczynek'; e.t = e.odpoczynek - 0.35; }
+  // v189 (Patryk, nagranie polany 3, 5:18–6:05: „dalej go robię od tyłu jak chcę”): rycerz liczy cięcia w plecy i w bok.
+  // Dwa takie w ciągu 2,2 s i od razu, choćby w środku zamachu czy chodu, wali w ziemię dookoła siebie po krótkiej zapowiedzi
+  // (0,45 s, czerwony krąg). Najwyżej raz na 3,5 s. Trzeba odskoczyć albo przyjąć cios, a nie stać za nim i ciąć bez końca.
+  if (e.typ.boss && e.typ.dookola && e.zycie > 0 && e.stan !== 'przemiana' && e.stan !== 'skok' && !(e.stan === 'zamach' && e.at && (e.at.dookola || e.at.leci))) {
+    const b = gra.bohater, kb = Math.atan2(b.y - e.y, b.x - e.x), roz = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat)));
+    e.zaPlecy = (e.zaPlecy || []).filter(t => gra.czas - t < 2.2);
+    if (roz > 1.2) e.zaPlecy.push(gra.czas);
+    if (e.zaPlecy.length >= 2 && gra.czas - (e.kontraT ?? -9) > 3.5) {
+      const a = (e.faza === 2 ? e.typ.dookola : e.typ.dookola1) || e.typ.dookola;
+      e.at = { ...a, zamach: 0.45 }; e.stan = 'zamach'; e.t = 0; e.kat = kb; e.cel = { x: e.x, y: e.y }; e.nast = null;
+      e.odpoczynek = a.odpoczynek * e.mOdp; e.kontraT = gra.czas; e.zaPlecy = []; e.obrocil = true; e.seria = false;
+      gra.zdarzenia.push({ typ: 'tapniecie' });
+    }
+  }
   const n = e.typ.ciezki ? 6 : 9;
   for (let i = 0; i < n; i++) gra.krew.push({ x: e.x, y: e.y, z: 22 * e.typ.skala, vx: Math.cos(kat) * losuj(40, 170) + losuj(-50, 50), vy: Math.sin(kat) * losuj(40, 170) + losuj(-50, 50), vz: losuj(40, 170), r: losuj(1.3, 2.8) });
   if (e.zycie <= 0 && e.typ.poddaje) {                                    // wiedźma nie umiera: pada na kolana, reszta wraca w muł
@@ -904,6 +918,7 @@ function aktualizujWrogow(gra, dt) {
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
           // v188 (Antigravity: boss „spaceruje”, gdy gracz odejdzie): kto trzyma się z daleka dłużej niż ~2 s, tego boss dopada:
           // w 1. fazie szarżą (bieg ×2,3 aż do ciosu), w 2. fazie doskokiem z dalszej odległości (do 460 zamiast 330).
+          e.kat = doBoh;                                                   // v189: idąc, patrzy na bohatera (plecy to naprawdę plecy)
           e.daleko = d > 200 ? (e.daleko || 0) + dt : 0;
           const dopada = e.daleko > (e.faza === 2 ? 1.8 : 2.2);
           if (dopada && e.faza === 2) { const dsk = typ.ataki[2].find(a => a.leci); if (dsk && e.ostatni !== dsk) e.nast = dsk; }
