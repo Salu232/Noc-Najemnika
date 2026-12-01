@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v215 | Prolog bagna na tle kładki i chaty wiedźmy; pierwsze kafle Kurhanu w repo | Ati (prolog_bagno_16x9.jpg, ziemia_kurhan_1024, droga_kurhan_1024) | grafika/prolog-bagno.webp działa od razu; grafika/kurhan/ziemia.webp i droga.webp czekają na mapę Kurhanu | do oceny |
 | v214 | „Rzemiosło miecza” na pergaminie przy świecy, kute klawisze i mysz | Ati (klawisze_tlo_16x9.jpg, klawisz_pusty, klawisz_szeroki, mysz_lpm, mysz_ppm) | grafika/klawisze-tlo.webp, grafika/ui/*.webp; karta skaluje się z oknem (16:9, jednostki cqw) | do oceny |
 | v213b | Głos menu cichnie po wyjściu z menu (karta klawiszy, start) | Patryk (nagranie „błąd”) | MutationObserver na #ekran-startu i zdarzenie playing (głos ruszał z opóźnieniem już na karcie) | do oceny |
 | v213 | Głos w menu: „Zacznij przygodę, mroczny najemniku. Noc już nadchodzi.” | Patryk (głos), Ati (montaż) | dzwiek/glos/menu.mp3 z menu-powitanie.mp3; gra po kliknięciu w bramę „Noc zapada…” | do oceny |
