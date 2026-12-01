@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v194b | Wejście i „dusza” wiedźmy głosem Gacrux | Patryk, 2 nagrania | „Kolejny przeklęty. Chodź tu, nakarmię tobą bagno” na wejście i „Straciłeś swoją duszę, najemniku” po śmierci bohatera, ta sama obróbka co okrzyki | gotowe |
 | v194 | Okrzyki wiedźmy głosem Gacrux | Patryk, 8 nagrań z Gemini | Przy czarze czasem: „Głupcze”, „Gnij w zgniliźnie!”, „Bagno cię pochłonie” (co najmniej 7 s przerwy); wezwanie topielców: „Powstańcie z mułu! Rozszarpcie go!”; ucieczka we mgłę: „Ty… robaku!”; druga faza: „Dość zabawy, zobaczysz prawdziwą klątwę”; śmierć: „Nie! Moja moc!”; jęk „O!”. Drżenie i echo jak w rozmowie (wersja D). Stare: dusza i wejście | gotowe |
 | v193e | Chata wiedźmy nie zmienia rozmiaru przy wejściu | Patryk, film: „wchodzisz to się zmniejsza, wychodzisz to się zwiększa” | Pochylenie perspektywy (v190) gasło w izbie, więc góra chaty wracała do prostej i ściany skakały; teraz pochylenie jest stałe także w środku | gotowe |
 | v193d | Chata wiedźmy bez łat starej chaty | Patryk: „dalej to psuje” | Dwie plamy światła (kocioł, ognisko) brały kawałki starej chaty w pełnym kolorze i leżały nad nową nocną; wyłączone, stary obraz pod spodem już się nie rysuje | gotowe |

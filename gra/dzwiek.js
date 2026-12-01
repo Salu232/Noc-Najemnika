@@ -45,7 +45,7 @@ export function zagraj(z) {
     if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 1.6)) return;   // nie wchodzi w słowa
     if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 2.5) { ostatnio.kwestia = t; probka(z.n, 1, 0); } return; }
     if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
-    if (z.typ === 'glos') { ostatnio.kwestia = t + 3; probka(z.n, 1, 1); return; }
+    if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
   }
   switch (z.typ) {
     case 'zamach':
