@@ -829,6 +829,7 @@ function rzucKule(gra, e, kat) {
   gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: !!e.typ.czary });
 }
 // Topielce z głębokiej wody najbliżej bohatera, z dala od płonących pochodni (te same zasady co w falach).
+const POMOCNICY_BOSSA = 2;
 function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec') {
   const b = gra.bohater, plona = LATARNIE.filter((l, i) => gra.latarnie[i].ogien > 0.05).map(l => ({ ...l, r: LATARNIA.bezTopielcow }));
   for (let i = 0; i < ile; i++) {
@@ -903,7 +904,7 @@ function aktualizujWrogow(gra, dt) {
       }
       if (e.t < T) e.widac = 1 - e.t / T;
       else {
-        if (!e.przeszla) { e.przeszla = true; const p = miejsceWiedzmy(gra, e); e.x = p.x; e.y = p.y; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }); }
+        if (!e.przeszla) { e.przeszla = true; const p = miejsceWiedzmy(gra, e); gra.zdarzenia.push({ typ: 'lotWiedzmy', x0: e.x, y0: e.y, x1: p.x, y1: p.y }); e.x = p.x; e.y = p.y; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }); }   // v195: fioletowy ślad lotu (Antigravity)
         e.widac = Math.min(1, (e.t - T) / T);
         if (e.t >= 2 * T) {
           e.stan = 'odpoczynek'; e.t = e.odpoczynek * 0.5; e.widac = 1; e.przeszla = false;
@@ -1225,8 +1226,23 @@ function aktualizujEtapy(gra, dt) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
     }
+    // v195 (Antigravity i Patryk, polana 4: rycerz + kolos + wilki + mag naraz, minuta uciekania bez tchu): przy żywym bossie
+    // najwyżej 2 zwykłe potwory naraz; reszta fali czeka, aż któryś padnie. W 2. fazie rycerza kolos już nie przychodzi.
+    const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');
+    if (bossZ) {
+      if (bossZ.faza === 2 && !bossZ.typ.czary) gra.kolejka = gra.kolejka.filter(q => {
+        if (q.typ !== 'kolos') return true;
+        const pt = typeof q.z === 'number' ? gra.portale[q.z] : null;
+        if (pt && --pt.zostalo <= 0) { pt.zamyka = 0.001; if (!pt.otwarty) pt.zamkniety = true; if (pt.otwarty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
+        return false;
+      });
+      const pomocnicy = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length;
+      if (pomocnicy >= POMOCNICY_BOSSA) for (const q of gra.kolejka) if (q.t <= gra.walkaCzas && q.z !== 'boss') q.t = gra.walkaCzas + 0.5;
+      gra.kolejka.sort((a, b) => a.t - b.t);
+    }
     while (gra.kolejka.length && gra.kolejka[0].t <= gra.walkaCzas) {
       const q = gra.kolejka.shift();
+      if (bossZ && q.z !== 'boss' && gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length >= POMOCNICY_BOSSA) { q.t = gra.walkaCzas + 0.5; gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
       if (q.z === 'boss' && BAGNO) {   // wiedźma staje od razu na wyspie przed chatą (Jozz, 28 XI 01:03: „nie powinna respić się w domku, tylko odrazu na polanie przed nim”)
         const p = { x: 1700, y: 1060 }; zderzenia(p, 18, false, PROG_BOHATERA);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));

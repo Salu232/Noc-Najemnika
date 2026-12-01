@@ -316,6 +316,9 @@ void main() {
   izbaPrzod.zIndex = CHATA.podstawa;
   const sladyRT = P.RenderTexture.create({ width: SZER, height: WYS, resolution: 0.5 });
   const slady = new P.Sprite(sladyRT);
+  // v195 (Patryk i Antigravity, polana 4 i bagno 4: pod koniec nocy polana to czerwony dywan, kręgi ataków bossa giną w krwi):
+  // świeża krew leży osobno, przez ~25 s ciemnieje do brązu i blednie do 40%, potem wsiąka w ślady na stałe. Na wodzie się rozmywa i znika.
+  const krewC = new P.Container(), krewZ = [];
   const cienie = new P.Container();
   const aktorzy = new P.Container(); aktorzy.sortableChildren = true;
   const echa = new P.Graphics();                 // powidoki uniku bohatera rysowanego kodem
@@ -403,7 +406,7 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
@@ -781,6 +784,7 @@ void main() {
   function zostaw(lista) {
     for (const k of lista) {
       const sp = new P.Sprite(k.tex); sp.anchor.set(k.ax, k.ay); sp.position.set(k.x, k.y); sp.rotation = k.rot; sp.scale.set(k.sx, k.sy);
+      sp.tint = BAGNO ? 0x9a9a9a : 0xbcbcbc;   // v195: ciało w cieniu, nie jaśniejsze od żywych (topielce leżały prawie białe)
       trupyC.addChild(sp); trupy.push({ sp, k, od: czas });
     }
     // za dużo ciał naraz: najstarsze zaczynają wsiąkać od razu, zamiast czekać swoje
@@ -798,6 +802,25 @@ void main() {
   // ---------- ślady na ziemi (krew, ciała, cienie drzew) ----------
   const KALUZE = ['kaluza_a', 'kaluza_b', 'kaluza_c', 'kaluza_d'];
   const BRYZGI = ['bryzg_a', 'bryzg_b', 'bryzg_c', 'bryzg_d', 'bryzg_e', 'bryzg_f', 'bryzg_g', 'bryzg_h'];
+  function swiezaKrew(sp, x, y) { if (sp.parent) sp.parent.removeChild(sp); krewC.addChild(sp); krewZ.push({ sp, od: czas, a0: sp.alpha, sx: sp.scale.x, sy: sp.scale.y, woda: BAGNO && glebia(x, y) > 0 }); }
+  const KREW_SWIEZA = 2, KREW_WSIAKA = 25, KREW_MAX = 260;
+  function krewWsiaka() {
+    if (!krewZ.length) return;
+    let wsiakla = null, nad = krewZ.length - KREW_MAX;
+    for (let i = 0; i < krewZ.length; i++) {
+      const z = krewZ[i], wiek = czas - z.od, sp = z.sp;
+      const k = Math.max(0, Math.min(1, (wiek - KREW_SWIEZA) / (KREW_WSIAKA - KREW_SWIEZA))), q = k * k * (3 - 2 * k);
+      if (z.woda) { sp.alpha = z.a0 * (1 - q); sp.scale.set(z.sx * (1 + 0.5 * q), z.sy * (1 + 0.5 * q)); }
+      else {
+        sp.alpha = z.a0 * (1 - 0.6 * q);
+        const r = Math.round(255 - 135 * q), g = Math.round(255 - 165 * q), b = Math.round(255 - 170 * q);   // ku brązowi zaschniętej krwi
+        sp.tint = (r << 16) | (g << 8) | b;
+      }
+      if (wiek >= KREW_WSIAKA || nad-- > 0) { if (!z.woda) (wsiakla || (wsiakla = new P.Container())).addChild(sp); else sp.destroy(); z.koniec = true; }
+    }
+    if (wsiakla) { renderer.render(wsiakla, { renderTexture: sladyRT, clear: false }); wsiakla.destroy({ children: true }); }
+    for (let i = krewZ.length - 1; i >= 0; i--) if (krewZ[i].koniec) krewZ.splice(i, 1);
+  }
   function dorysujSlady(lista) {
     if (!lista.length) return;
     const c = new P.Container();
@@ -816,7 +839,7 @@ void main() {
         const szer = kal ? (s.duza ? losuj(70, 95) : losuj(38, 52)) : s.r * losuj(5, 8);
         const sp = rysunek(n, s.x, s.y, szer, Math.random() < 0.5);
         if (!kal) { sp.rotation = losuj(-0.5, 0.5); sp.scale.y *= 0.7; }
-        sp.alpha = kal ? 0.92 : losuj(0.7, 0.9); c.addChild(sp);
+        sp.alpha = kal ? 0.92 : losuj(0.7, 0.9); swiezaKrew(sp, s.x, s.y);
       } else if (s.typ === 'kaluza' || s.typ === 'kropla') {
         const n = s.typ === 'kaluza' ? (s.duza ? 7 : 3) : 1, roz = s.typ === 'kaluza' ? 1 : 0.3;
         for (let i = 0; i < n; i++) {
@@ -824,7 +847,7 @@ void main() {
           sp.position.set(s.x + losuj(-14, 14) * roz, s.y + losuj(-7, 7) * roz);
           const r = s.typ === 'kaluza' ? losuj(4, 13) : (s.r || 2) * losuj(0.8, 1.4);
           sp.width = r * 2; sp.height = r * losuj(1.1, 1.5); sp.rotation = losuj(0, Math.PI); sp.alpha = losuj(0.4, 0.75);
-          c.addChild(sp);
+          swiezaKrew(sp, s.x, s.y);
         }
       } else if (s.typ === 'wielokat') {                                 // v188: cień pod pomostem chaty wiedźmy, rozmyty
         const g = new P.Graphics(); g.beginFill(0x000000, s.alfa); g.drawPolygon(s.pkt); g.endFill();
@@ -843,6 +866,7 @@ void main() {
     padajace.length = 0; ciecia.length = 0; obloczki.length = 0; kropleWody.length = 0; iskryKlatwy.length = 0; pioruny.length = 0; bossTrup = null;
     for (const f of blyski) f.sp.destroy(); blyski.length = 0;
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
+    for (const z of krewZ) z.sp.destroy(); krewZ.length = 0;
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
     dorysujSlady(DRZEWA.map(d => ({ typ: 'cien', x: d.x + 14, y: d.y + 3, w: d.h * 0.42, h: d.h * 0.12, alfa: 0.8 })));
     // v188 (Antigravity przez Patryka: „osadzić” rzeczy w ziemi): ciasny, ciemny cień kontaktowy tuż przy podstawie pni, beczek,
@@ -1535,7 +1559,7 @@ void main() {
     for (let i = trupy.length - 1; i >= 0; i--) {
       const t = trupy[i], q = (czas - t.od - (t.k.znika || WSIAKA)) / (t.k.znika === 20 ? 4 : WSIAKA_DL); if (q <= 0) continue;
       if (q >= 1) { t.sp.destroy(); trupy.splice(i, 1); continue; }
-      const c = Math.round(255 - 165 * Math.min(1, q * 1.6));
+      const c0 = BAGNO ? 0x9a : 0xbc, c = Math.round(c0 - (c0 - 90) * Math.min(1, q * 1.6));
       t.sp.tint = (c << 16) | (Math.round(c * 0.9) << 8) | Math.round(c * 0.8);
       t.sp.alpha = 1 - q * q; t.sp.scale.y = t.k.sy * (1 - 0.35 * q);
     }
@@ -1572,6 +1596,9 @@ void main() {
       else if (z.typ === 'wynurza') for (let i = 0; i < 3; i++) pierscienie.push({ x: z.x, y: z.y, r0: 6 + i * 10, r1: 50 + i * 30, t: 0, czas: 0.7 + i * 0.25, kolor: 0x90a890, ziemia: true, gr: 2.5, alfa: 0.6 });
       else if (z.typ === 'unikniety') napis('Unik', b.x, b.y - 96, 0xa8c4e0);
       else if (z.typ === 'przeciete') napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070);
+      else if (z.typ === 'lotWiedzmy') {                                 // v195: smuga fioletowego dymu tam, dokąd przeniosła się wiedźma
+        const n = 14; for (let i = 0; i <= n; i++) { const q = i / n, x = z.x0 + (z.x1 - z.x0) * q, y = z.y0 + (z.y1 - z.y0) * q - 40 * Math.sin(q * Math.PI) - 30;
+          obloczek(x + losuj(-6, 6), y + losuj(-4, 4), losuj(-8, 8), losuj(-14, -4), 6, losuj(18, 28), 0.7 + q * 0.5, 0.42, 0x8a4ad0, false); } }
       else if (z.typ === 'mgla') { pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 130, t: 0, czas: 0.6, kolor: 0xa8c4b0, ziemia: true }); }
       else if (z.typ === 'zapowiedzWiedzmy') pierscienie.push({ x: z.x, y: z.y, r0: z.r, r1: 24, t: 0, czas: z.czas, kolor: 0x9a5cff, ziemia: true });   // v191
       else if (z.typ === 'falaWiedzmy') { fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.r * 1.3, szer1: 50, sila: 16, blask: 0.6, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.r, t: 0, czas: 0.4, kolor: 0xb070ff, ziemia: true }, { x: z.x, y: z.y, r0: 10, r1: z.r * 0.7, t: 0, czas: 0.3, kolor: 0xe0c0ff, ziemia: true }); }
@@ -1645,7 +1672,7 @@ void main() {
       if (stanRys.miecz === 'wyciaga') { stanRys.mieczP = Math.min(1, stanRys.mieczP + dt / MIECZ.wyciaga); if (stanRys.mieczP >= 1) stanRys.miecz = 'w_dloni'; }
       if (stanRys.miecz === 'chowa') { stanRys.mieczP = Math.max(0, stanRys.mieczP - dt / MIECZ.chowa); if (stanRys.mieczP <= 0) stanRys.miecz = 'schowany'; }
     }
-    dorysujSlady(gra.slady);
+    dorysujSlady(gra.slady); krewWsiaka();
 
     // kamera
     const celX = b.x + Math.cos(b.kat) * 36, celY = b.y - 40 + Math.sin(b.kat) * 24;
@@ -1818,18 +1845,18 @@ void main() {
     let zasloniety = stanRys.bezDachu < 0.5 && b.y < CHATA.podstawa && (chataZaslania(b.x, b.y - 30) || chataZaslania(b.x, b.y - 60) || chataZaslania(b.x, b.y - 90));   // tułów na pikselach chaty, razem z kominem
     // Drzewo, które zasłania bohatera, samo przygasa, a bohater zostaje zwykły, jak za totemem
     // (Patryk, 24 XI 19:41: niebieski duch za drzewem „trochę słabo” wygląda). Przygasanie płynne, w około 0,2 s.
-    for (let i = 0; i < drzewa.length; i++) {
-      // zasłania, gdy stoi przed bohaterem, a tułów bohatera wypada w obrysie obrazu drzewa (bez 12% przezroczystych brzegów)
-      const d = DRZEWA[i], sp = drzewa[i];
-      let zaNim = false;
-      if (b.stan !== 'upadl' && d.y > b.y && d.y - b.y < d.h * 1.1) {
-        const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
-        const xL = sp.x - ax * w + w * 0.12, xR = sp.x - ax * w + w * 0.88, yT = sp.y - sp.anchor.y * h;
-        zaNim = b.x > xL && b.x < xR && b.y - 50 > yT;
-      }
-      const cel = zaNim ? 0.38 : 1, a = drzewa[i].alpha;
-      drzewa[i].alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
-    }
+    // v195 (Antigravity, polana 4: za gęstym świerkiem nie widać ani bohatera, ani zapowiedzi ciosu bossa): to samo dla bossa
+    // i dla stojących krzaków; liczą się bohater i żywi bossowie.
+    const kryci = [b.stan !== 'upadl' ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
+    const zaslania = (sp, dy, dh, minW) => kryci.some(p => {
+      if (!(dy > p.y && dy - p.y < dh)) return false;
+      const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
+      const xL = sp.x - ax * w + w * 0.12, xR = sp.x - ax * w + w * 0.88, yT = sp.y - sp.anchor.y * h;
+      return p.x > xL && p.x < xR && p.y - minW > yT;
+    });
+    const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
+    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50), 0.38);
+    for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     duchS.visible = false;
     if (zasloniety && b.stan !== 'upadl') {
       if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }
@@ -1840,14 +1867,18 @@ void main() {
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
     if (gra.kaluze) for (const k of gra.kaluze) {                          // v191: kałuże wiedźmy: zapowiedź, potem trujące błoto
       if (k.t < 0) continue;
-      if (!k.zyje) { const q = k.t / k.zap; znakiZiemia.lineStyle(2.5, 0x9adc5a, 0.5 + 0.4 * q); znakiZiemia.beginFill(0x6aa83a, 0.08 + 0.22 * q); znakiZiemia.drawEllipse(k.x, k.y, k.r, k.r * PERSP); znakiZiemia.endFill();
-        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x8acc4a, 0.25); znakiZiemia.drawEllipse(k.x, k.y, k.r * q, k.r * PERSP * q); znakiZiemia.endFill(); }
-      else { const z = k.t - k.zap, a = Math.min(1, z / 0.15) * Math.min(1, (k.trwa - z) / 0.5);
-        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x2e5a18, 0.55 * a); znakiZiemia.drawEllipse(k.x, k.y, k.r, k.r * PERSP); znakiZiemia.endFill();
-        znakiZiemia.beginFill(0x7ac83a, 0.35 * a); znakiZiemia.drawEllipse(k.x - 6, k.y - 2, k.r * 0.62, k.r * PERSP * 0.55); znakiZiemia.endFill();
-        for (let i = 0; i < 4; i++) { const f = (czas * 0.9 + i * 0.37 + k.x * 0.01) % 1, bx = k.x + Math.sin(i * 2.3 + k.y) * k.r * 0.55, by = k.y + Math.cos(i * 1.7 + k.x) * k.r * PERSP * 0.5;
-          znakiZiemia.lineStyle(1.2, 0xc8f08a, 0.6 * a * (1 - f)); znakiZiemia.beginFill(0, 0); znakiZiemia.drawCircle(bx, by, 2 + 5 * f); znakiZiemia.endFill(); }
-        znakiZiemia.lineStyle(0); }
+      // v195 (Patryk, bagno 4: „neonowe kręgi”): mętna maź z miękkim brzegiem zamiast jasnej obwódki; zapowiedź to ciemniejąca plama
+      const Z = znakiZiemia, el = (sk, kol, al, dx = 0, dy = 0) => { Z.beginFill(kol, al); Z.drawEllipse(k.x + dx, k.y + dy, k.r * sk, k.r * PERSP * sk); Z.endFill(); };
+      if (!k.zyje) { const q = k.t / k.zap;
+        Z.lineStyle(1.5, 0x6f8a3a, 0.25 + 0.35 * q); el(1, 0x2a3414, 0.06 + 0.12 * q); Z.lineStyle(0);
+        for (const sk of [1, 0.8, 0.6]) el(sk * q, 0x2a3414, 0.16); }
+      else { const z = k.t - k.zap, a = Math.min(1, z / 0.2) * Math.min(1, (k.trwa - z) / 0.6);
+        Z.lineStyle(1.5, 0x5f7a30, 0.35 * a); el(1.08, 0x232c14, 0.17 * a); Z.lineStyle(0);   // słaby brzeg, żeby było widać granicę
+        for (const sk of [0.95, 0.82, 0.66, 0.48]) el(sk, 0x232c14, 0.17 * a);
+        el(0.5, 0x4c6424, 0.22 * a, -6, -2); el(0.25, 0x6a8034, 0.18 * a, -9, -3);
+        for (let i = 0; i < 5; i++) { const f = (czas * 0.8 + i * 0.29 + k.x * 0.01) % 1, bx = k.x + Math.sin(i * 2.3 + k.y) * k.r * 0.55, by = k.y + Math.cos(i * 1.7 + k.x) * k.r * PERSP * 0.5;
+          Z.lineStyle(1, 0x9ab060, 0.45 * a * (1 - f)); Z.beginFill(0x3a4a1c, 0.3 * a * (1 - f)); Z.drawCircle(bx, by, 1.5 + 4 * f); Z.endFill(); }
+        Z.lineStyle(0); }
     }
     {                                                                    // kółko kondycji przy głowie (27 XI 19:11, Przemek: „kondycja powinna być bardziej czytelna”)
       const b = gra.bohater, f = Math.max(0, Math.min(1, b.sila / BOHATER.sila)), malo = b.sila < kosztUniku(gra, b);
