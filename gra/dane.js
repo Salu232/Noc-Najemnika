@@ -237,7 +237,7 @@ export const WROGOWIE = {
     dystans: 230,
     zamach: 0.8,
     skok: 0.3,
-    obrazenia: 16,
+    obrazenia: 19,        // v190: było 16
     odpoczynek: 1.1,
     ciezki: false,
     pocisk: { szybkosc: 255, promien: 13, zycie: 2.6 },

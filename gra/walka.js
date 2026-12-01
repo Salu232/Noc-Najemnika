@@ -738,6 +738,15 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const od = sila * (e.typ.boss ? 0.25 : 0.9); e.kx = (e.kx || 0) + Math.cos(kat) * od; e.ky = (e.ky || 0) + Math.sin(kat) * od;
   // lekki miecz nie przerywa zamachu ghula: przerwie go cięższy miecz, mocny cios, parowanie albo śmierć
   if (przerywa && !e.typ.ciezki && e.stan === 'zamach') { e.stan = 'odpoczynek'; e.t = e.odpoczynek - 0.35; }
+  // v190 (Patryk 1 XII, nagranie bagna: „walka z wiedźmą już nie jest taka ciężka”, dobiegał i siekł ją z bliska): wiedźma bagna
+  // nie stoi pod mieczem. Po dwóch cięciach w ciągu 2,5 s znika we mgle i zaraz z nowego miejsca sypie wachlarzem kul (raz na 5,5 s, w drugiej fazie na 4 s).
+  if (e.typ.boss && e.typ.czary && e.zycie > 0 && e.stan !== 'przemiana' && e.stan !== 'mgla') {
+    e.ciecia = (e.ciecia || []).filter(t => gra.czas - t < 2.5); e.ciecia.push(gra.czas);
+    if (e.ciecia.length >= 2 && gra.czas - (e.ucieczkaT ?? -9) > (e.faza === 2 ? 4 : 5.5)) {
+      e.ucieczkaT = gra.czas; e.ciecia = []; e.seria = null; e.czar = null;
+      e.stan = 'mgla'; e.t = 0; e.widac = 1; e.przeszla = false; e.poMgle = true;
+    }
+  }
   // v189 (Patryk, nagranie polany 3, 5:18–6:05: „dalej go robię od tyłu jak chcę”): rycerz liczy cięcia w plecy i w bok.
   // Dwa takie w ciągu 2,2 s i od razu, choćby w środku zamachu czy chodu, wali w ziemię dookoła siebie po krótkiej zapowiedzi
   // (0,45 s, czerwony krąg). Najwyżej raz na 3,5 s. Trzeba odskoczyć albo przyjąć cios, a nie stać za nim i ciąć bez końca.
@@ -869,7 +878,10 @@ function aktualizujWrogow(gra, dt) {
       else {
         if (!e.przeszla) { e.przeszla = true; const p = miejsceWiedzmy(gra, e); e.x = p.x; e.y = p.y; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }); }
         e.widac = Math.min(1, (e.t - T) / T);
-        if (e.t >= 2 * T) { e.stan = 'odpoczynek'; e.t = e.odpoczynek * 0.5; e.widac = 1; e.przeszla = false; }
+        if (e.t >= 2 * T) {
+          e.stan = 'odpoczynek'; e.t = e.odpoczynek * 0.5; e.widac = 1; e.przeszla = false;
+          if (e.poMgle) { e.poMgle = false; e.stan = 'zamach'; e.t = 0; e.czar = { nazwa: 'wachlarz', zamach: 0.55, ile: e.faza === 2 ? 5 : 3, rozrzut: 0.26 }; }   // v190: odpowiedź zaraz po ucieczce
+        }
       }
       continue;
     }
