@@ -895,7 +895,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     const gr = GROSZE[e.typ.nazwa] || 0; if (gr) { gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr; gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }); }
     if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa);
-    if (Math.random() < (e.typ.ciezki ? LUP.szansaKolos : LUP.szansaGhul)) gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
+    if (gra.lup.filter(l => l.typ === 'mikstura').length < LUP.naZiemiMax && Math.random() < (e.typ.ciezki ? LUP.szansaKolos : LUP.szansaGhul)) gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
     // rzeczy do plecaka (26 XI): pazur z ghula, kieł z kolosa, krew z wiedźmy, z rycerza przyłbica i amulet (te nie znikają)
     for (const id in PRZEDMIOTY) {
       const pr = PRZEDMIOTY[id];
@@ -1466,7 +1466,7 @@ function aktualizujCele(gra, dt, w) {
   // łup: podnosi się sam, gdy bohater przejdzie obok
   for (let i = gra.lup.length - 1; i >= 0; i--) {
     const l = gra.lup[i]; l.t += dt;
-    if (l.t > (l.typ === 'mikstura' ? LUP.znikaMikstura : LUP.znika) && !l.trwa) { gra.lup.splice(i, 1); continue; }
+    if (l.typ !== 'mikstura' && l.t > LUP.znika && !l.trwa) { gra.lup.splice(i, 1); continue; }
     if (l.typ !== 'mikstura') {                                            // rzecz do plecaka: bez limitu
       if (b.stan !== 'upadl' && Math.hypot(l.x - b.x, l.y - b.y) < LUP.zasiegPodniesienia + b.promien) {
         const pr = PRZEDMIOTY[l.typ], pierwszy = !gra.plecak[l.typ];

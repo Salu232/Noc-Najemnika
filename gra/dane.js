@@ -422,7 +422,7 @@ export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, r
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.12, szansaKolos: 1, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25, znikaMikstura: 90 }; // v200: mikstury leżą 90 s (gracz Przemka: „po 20 sekundach znikają”)
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.07, szansaKolos: 0.6, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25, naZiemiMax: 4 }; // v201 (gracz Przemka): mikstury nie znikają wcale, za to wypadają rzadziej i leży ich najwyżej 4
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.

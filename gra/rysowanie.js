@@ -2503,7 +2503,7 @@ void main() {
       if (!f) { sp.visible = false; continue; }
       sp.texture = f.t; sp.anchor.set(f.ax, f.ay); const k = 26 / f.w; sp.scale.set(k);
       sp.position.set(l.x, l.y - 4 - Math.abs(Math.sin(czas * 3 + l.x)) * 6); sp.zIndex = l.y;
-      sp.alpha = l.t > LUP.znikaMikstura - 8 ? 0.5 + 0.5 * Math.sin(czas * 12) : 1;
+      sp.alpha = 1;
     }
     pulaLupu.koniec();
     const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk;

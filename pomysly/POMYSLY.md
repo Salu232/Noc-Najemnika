@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v201 | Mikstury nie znikają z ziemi, za to wypada ich mniej | gracz od Przemka przez Patryka („zmniejszaj ilość dropu”, znikanie to „karanie sadystyczne”) | Ghul 12% → 7%, kolos 100% → 60%, na ziemi najwyżej 4 naraz; leżą do podniesienia | do oceny |
 | v200 | Mikstury na ziemi leżą dłużej | gracz od Przemka przez Patryka („po 20 sekundach znikają”) | 90 s zamiast 25 s, mrugają przez ostatnie 8 s; rzeczy do plecaka bez zmian | do oceny |
 | v199 | Sylwetka bohatera ze sprzętem w oknie Kowala i w plecaku | Antigravity (warstwy 512 × 768) przez Patryka | Baza, pancerz 1–3, pas 1–3, ostrze 1–3 kładą się na sobie według poziomów kupionych u kowala | do oceny |
 | v198 | Animacje walki: seria 3 cięć, hit-stop, kolor smugi, kurz przy uniku | Antigravity i Claude przez Patryka | Trzecie cięcie serii to finisz: krok do przodu, szerszy łuk, +35% obrażeń, mocniejsze odrzucenie. Mocny cios albo finisz w bossa lub kilku naraz: zatrzymanie 55 ms, drgnięcie kamery i snop iskier w linii ostrza. Smuga: stal przy ostrzu 2, żar przy ostrzu 3, bursztyn z olejem. Przy ładowaniu mocnego ciosu fioletowy dym klątwy płynie do miecza. Unik: kurz (polana) albo bryzg (płytka woda) przy odbiciu i lądowaniu. Parowanie: dodatkowy złoty rozbłysk | do oceny |
