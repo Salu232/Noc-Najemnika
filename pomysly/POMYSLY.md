@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v213 | Głos w menu: „Zacznij przygodę, mroczny najemniku. Noc już nadchodzi.” | Patryk (głos), Ati (montaż) | dzwiek/glos/menu.mp3 z menu-powitanie.mp3; gra po kliknięciu w bramę „Noc zapada…” | do oceny |
 | v212 | Bagno ma miejsce na własne tło przejścia (prologu) | Patryk | #prolog.bagno używa grafika/prolog-bagno.webp, a dopóki go nie ma, leśnego traktu; grafika zamówiona u Ati | do oceny |
 | v211 | „Rzemiosło miecza” i prolog na tle leśnego traktu | Ati (prolog_tlo_16x9.jpg) i Patryk | karta sterowania w 2 kolumnach (Walka / Ekwipunek) po „Zacznij”, z menu i z pauzy; prolog na przyciemnionym tle z powolnym przybliżeniem; w menu bez „Zacznij od bagna” | do oceny |
 | v210 | Czarna brama „Noc zapada…” przed menu, kliknięcie puszcza głos menu | Patryk | #brama w index.html, gra/main.js; boty (navigator.webdriver) jej nie widzą | do oceny |
