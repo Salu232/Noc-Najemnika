@@ -400,6 +400,14 @@ void main() {
     }
   }
   swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
+  // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
+  if (!BAGNO) {
+    const g = new P.Graphics(), w = ([ix, iy]) => [CHATA.x + ix * CHATA.skala, CHATA.y + iy * CHATA.skala];
+    g.beginFill(0x000000, 0.42); g.drawPolygon([[110, 372], [945, 372], [948, 700], [722, 712], [716, 918], [104, 918]].flatMap(w)); g.endFill();
+    try { g.filters = [new P.filters.BlurFilter(16, 3)]; } catch (e) { /* bez rozmycia */ }
+    swiat.addChildAt(g, swiat.getChildIndex(podworko));
+  }
 
   // drzewa
   const drzewa = DRZEWA.map((d, i) => {
@@ -827,11 +835,6 @@ void main() {
     for (const r of RZECZY) if (r.szer) kont.push({ typ: 'cien', x: r.x + 2, y: r.y + 2, w: r.szer * 1.05, h: r.szer * 0.32, alfa: 1 });
     for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
-    if (!BAGNO) {                                                        // v191 (Patryk 1 XII, zrzut izby: „wrażenie wklejenia jak byk”): chata siedzi w ziemi,
-      const A = CHATA.sciana.a, B = CHATA.sciana.b;                      // wokół ścian ciemny, rozmyty pas, mocniej z tyłu i z lewej (z dala od ogniska)
-      kont.push({ typ: 'wielokat', pkt: [A.x - 44, A.y - 26, B.x + 48, A.y - 26, B.x + 52, B.y + 26, A.x - 14, B.y + 30, A.x - 48, B.y - 6], alfa: 0.62, rozmycie: 26 },
-        { typ: 'wielokat', pkt: [A.x - 6, B.y - 6, B.x + 8, B.y - 6, B.x + 10, B.y + 9, A.x - 4, B.y + 10], alfa: 0.55, rozmycie: 7 });
-    }
     if (BAGNO && CHATA_WIEDZMY) {
       const cw = CHATA_WIEDZMY;
       kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.42, rozmycie: 18 });

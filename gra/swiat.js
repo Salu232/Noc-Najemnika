@@ -388,6 +388,13 @@ export const OZDOBY = [];
   }
 })();
 
+// v191b (Antigravity: „nic nie dotyka chaty ani płotka”): kępy trawy wrośnięte w podstawę płotu i ścian chaty, stoją jak krzaki (sortowane po y)
+if (!BAGNO) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_f'], [102, 860, 'trawa_d'], [150, 926, 'trawa_a'], [300, 930, 'trawa_e'], [560, 926, 'trawa_c'],
+  [690, 928, 'trawa_g'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']]) {
+  const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
+  OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });   // kepa: bez zderzenia
+}
+
 // Trzciny i błoto na brzegach wody (bagno): kępy wysokiej trawy w pasie płytkiej wody.
 
 // Trzciny w płytkiej wodzie przy brzegach wysp (bagno).
@@ -411,7 +418,7 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 }
 // Krzaki (28 XI, Patryk: „każdy obiekt ma być fizyczny a nie grafika”): przechodziło się przez nie. Kółko w dolnej części krzaka,
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
-const KRZAKI = OZDOBY.filter(o => o.stoi).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 19 * o.skala }));
+const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 19 * o.skala }));
 for (const d of [...DRZEWA, ...KLODY, ...KRZAKI]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
