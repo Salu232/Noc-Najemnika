@@ -681,7 +681,7 @@ void main() {
   const kreski = new P.TilingSprite(T.kreski, 16, 16);
   const stemple = new P.Container();
   const stempel = () => { const s = new P.Sprite(T.stempel); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ERASE; stemple.addChild(s); return s; };
-  const swiatloBoh = stempel(), swiatloOgnia = stempel(), swiatloOkna = stempel(), swiatloIzby = stempel();
+  const swiatloBoh = stempel(), swiatloOgnia = stempel(), swiatloOkna = stempel(), swiatloIzby = stempel(), swiatloDrzwi = stempel();
   const swiatlaTotemow = TOTEMY.map(() => stempel());
   const swiatloBossa = stempel(); const swiatlaPortali = Array.from({ length: NPORT }, () => stempel()); let dymBossaNa = 0, pierscienBossaNa = 0, bossTrup = null;
   const swiatlaPochodni = plomienieRzeczy.map(() => stempel());
@@ -2455,6 +2455,8 @@ void main() {
       } else swiatloLatarni.alpha = 0;
     }
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
+    { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
+      stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * (BAGNO ? 0 : 1)); }
     stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 60, 240 * migot, 0.8 * stanRys.bezDachu);   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
