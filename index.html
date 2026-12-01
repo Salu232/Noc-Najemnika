@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap&subset=latin-ext">
+<script>try { if (/noc-stan=/.test(window.name || '') || (localStorage.getItem('noc-przejscie') && localStorage.getItem('noc-stan'))) document.documentElement.classList.add('przejscie'); } catch (e) { /* */ }</script>
 <style>
 /* Gra na cały ekran. Na wierzchu: pasek życia w lewym górnym rogu, etap na środku u góry,
    myśl bohatera pod nim, przyciski kciuka w prawym dolnym rogu (tylko na telefonie). Jeden, nocny wygląd. */
@@ -311,6 +312,14 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
   padding: 22px 22px 20px; display: grid; gap: 12px;
 }
 /* ekran startu: las i twarz bohatera (obrazy od Przemka) */
+/* v205: menu mniej sztywne (Patryk): powitanie zamiast regulaminu, sterowanie schowane pod „Sterowanie i zasady” */
+#ekran-startu .powitanie { font-family: "Alegreya SC", Georgia, serif; font-size: 1.35rem; color: #e8d2a0; text-align: center; margin: 4px 0 2px; }
+#ekran-startu details.zasady { border: 1px solid rgba(232, 210, 160, 0.22); border-radius: 6px; padding: 6px 10px; }
+#ekran-startu details.zasady > summary { cursor: pointer; color: #c9b88e; font-size: 0.95rem; }
+#ekran-startu details.zasady[open] > summary { margin-bottom: 8px; }
+/* v205: przejście z polany na bagno bez ekranu startu: czarno aż do prologu bagna */
+html.przejscie #ekran-startu { display: none !important; }
+html.przejscie body { background: #000; }
 #ekran-startu { background: linear-gradient(rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.82)), url("grafika/las.webp") center / cover; }
 .portret { display: block; width: calc(100% + 44px); margin: -22px -22px 0; height: auto; aspect-ratio: 13 / 5; max-height: 26vh; object-fit: cover; object-position: 50% 30%; border-radius: 6px 6px 0 0; }
 h1, h2 { margin: 0; font-family: var(--font-tytul); font-weight: 700; letter-spacing: 0.04em; text-wrap: balance; }
@@ -381,6 +390,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <img class="portret" src="grafika/portret.webp" alt="Twarz najemnika w deszczu, w nocnym lesie" width="1040" height="400">
     <h1>Polana we mgle</h1>
     <p class="wstep">Noc przy chacie w lesie. Z mgły na skraju polany wychodzą potwory, najpierw jeden, potem coraz więcej. Dotrwaj do świtu.</p>
+    <p class="powitanie">Cześć, najemniku. Chcesz zacząć swoją przygodę?</p>
+    <details class="zasady"><summary>Sterowanie i zasady</summary>
     <div class="sterowanie">
       <div class="pc">
         <h3>Komputer</h3>
@@ -411,11 +422,12 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
       </div>
     </div>
     <p>Miecz ma wagę: najpierw zamach, potem cięcie po łuku, potem miecz wraca. Cięcia jedno po drugim nabierają rozpędu. Zablokuj tuż przed ciosem potwora, a sparujesz. Po ranie masz chwilę, żeby cięciami odzyskać część krwi. Klątwa w prawej ręce wali w ziemię i odrzuca wszystko wokół; jej pasek napełniają trafienia i zabici.</p>
+    </details>
     <p class="etykieta">Miecz</p>
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
     <p class="opis-broni"></p>
     <div class="akcje">
-      <button type="button" class="glowny" id="zacznij" hidden>Zacznij</button>
+      <button type="button" class="glowny" id="zacznij" hidden>Ruszam</button>
       <button type="button" class="drugi" id="od-bagna" hidden>Zacznij od bagna</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <span id="ladowanie">Wczytuję grę…</span>

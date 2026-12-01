@@ -311,7 +311,7 @@ export function glos(nazwa) {
   uciszGlos();
   if (!wlaczony || !GLOSY.has(nazwa)) return null;
   const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = 1;
-  a.play().catch(() => {}); glosTeraz = a; return a;
+  a.play().catch(() => a.dispatchEvent(new Event('error'))); glosTeraz = a; return a;   // v205: przeglądarka nie puściła (bez kliknięcia po przejściu na bagno): jak brak głosu
 }
 // do testów: co teraz gra i jak głośno (window.__muzyka w main.js)
 export const stanMuzyki = () => granie && { utwor: Object.keys(bufory).find(k => bufory[k] === granie.zr.buffer) || 'walka', glosnosc: +granie.g.gain.value.toFixed(2) };

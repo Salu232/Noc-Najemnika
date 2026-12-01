@@ -139,7 +139,7 @@ async function start() {
         };
         requestAnimationFrame(krok);
       }
-      if (a) { clearTimeout(czekaj); const nr = i; const dalej = () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 700); } }; a.addEventListener('ended', dalej); a.addEventListener('error', dalej); czekaj = setTimeout(nastepne, 30000); }
+      if (a) { clearTimeout(czekaj); const nr = i; const dalej = () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 700); } }; a.addEventListener('ended', dalej); a.addEventListener('error', () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55); } });   /* v205: bez głosu czas na przeczytanie, nie 0,7 s */ czekaj = setTimeout(nastepne, 30000); }
     };
     const klawisz = e => { if ([' ', 'enter', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); nastepne(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zakoncz(); } };
     el.onclick = e => { if (e.target.id === 'prolog-pomin') zakoncz(); else nastepne(); };
@@ -168,12 +168,12 @@ async function start() {
     location.reload();
   }
   const STAN_TESTOWY = { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
-  let stanZPolany = null;
+  let stanZPolany = null, zPolany = false;
   if (BAGNO) {
     try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
     if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* bez pamięci */ }
     try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
-    const doTestow = !stanZPolany;
+    const doTestow = !stanZPolany; zPolany = !doTestow;
     if (doTestow) stanZPolany = STAN_TESTOWY;                            // od razu na bagnie: rzeczy jak po polanie
     przeniesStan(gra, stanZPolany);
     document.title = 'Noc najemnika: bagno wiedźmy';
@@ -187,6 +187,14 @@ async function start() {
     if (cp) cp.textContent = 'E: drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
     if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
   }
+  // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
+  // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
+  if (zPolany) {
+    pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
+    const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
+    addEventListener('pointerdown', budz, true); addEventListener('keydown', budz, true);
+    prolog(wznow);
+  } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
   $('na-bagno').addEventListener('click', () => { ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });
   function odejdzNaBagno() {
