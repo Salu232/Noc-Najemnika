@@ -1044,7 +1044,7 @@ void main() {
       } else if (c.faza === 'ciecie') {
         const q = Math.min(1, c.t / c.czasCiecia), r = (1 - q) * (1 - q), e = latwo(q);
         p.a = c.aktualny - kier * cofniecie * r; p.lift = unies * r + 6 * (1 - r);
-        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: p.lift, qf: q, gora: cieciezGory(c) };
+        p.smuga = { od: c.od - kier * cofniecie, do: p.a, alfa: 1, mocny: c.mocny || c.finisz, finisz: c.finisz && !c.mocny, utknal: c.utknal, l0: unies, l1: p.lift, qf: q, gora: cieciezGory(c) };
         if (c.mocny) p.blask = 1 - q;
         p.pochyl = (-0.14 + (c.mocny ? 0.46 : 0.36) * e) * waga;                          // tnie: całe ciało idzie za mieczem
         p.przysiad = 1 + 0.07 * Math.sin(q * Math.PI) - 0.04 * e; p.wykrok = 0.45 + 0.55 * e;
@@ -1054,7 +1054,7 @@ void main() {
         p.a = k < 0.6 ? cel : ku(cel, spoczynek, (k - 0.6) / 0.4); p.lift = 6 + (p.lift - 6) * Math.max(0, (k - 0.6) / 0.4);
         if (c.utknal) { p.drgaj = 1.6; p.pochyl = -0.12 * waga; p.wykrok = 0.9; p.przysiad = 0.95; }   // wyszarpuje miecz z cielska
         else { const r2 = Math.max(0, (k - 0.25) / 0.75); p.pochyl = 0.22 * waga * (1 - latwo(r2)); p.wykrok = 1 - latwo(r2); p.przysiad = 0.96 + 0.04 * r2; }
-        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny, utknal: c.utknal, l0: unies, l1: 6, qf: 1 + c.t / 0.12 * 0.25, gora: cieciezGory(c) };
+        if (c.t < 0.12) p.smuga = { od: c.od - kier * cofniecie, do: c.utknal ? c.aktualny : c.do, alfa: 1 - c.t / 0.12, mocny: c.mocny || c.finisz, finisz: c.finisz && !c.mocny, utknal: c.utknal, l0: unies, l1: 6, qf: 1 + c.t / 0.12 * 0.25, gora: cieciezGory(c) };
       }
     } else if (b.blok) {
       p.blok = true; p.reka = 16; p.pochyl = 0.06; p.przysiad = 0.94; p.wykrok = 0.4;    // garda: nisko, na szerokich nogach
@@ -1593,7 +1593,8 @@ void main() {
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
       else if (z.typ === 'podniesione') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
-      if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 }); }
+      if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 });
+        if (z.x != null) { blysk('iskry_gwiazda', z.x, z.y, null, 120, 0.3, true); pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.2, kolor: 0xffd860 }); } }   // v198: złoto-biały rozbłysk stali
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
@@ -1645,13 +1646,25 @@ void main() {
       else if (z.typ === 'podniesione') napis(z.rzecz ? PRZEDMIOTY[z.rzecz].nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
+      else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
+        if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
+          pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
+        else kurz(z.x, z.y, z.kat, z.ladowanie ? 5 : 4, z.ladowanie ? 1.25 : 1.05);
+      }
+      else if (z.typ === 'snop') {                                        // v198 (Antigravity: hit-stop): snop iskier i krwi w linii ostrza
+        blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat, z.boss ? 150 : 120, 0.34, true);
+        blysk('iskry_gwiazda', z.x, z.y, null, z.boss ? 90 : 70, 0.26, true);
+        for (let k = 0; k < 10 && iskryMiecza.length < 70; k++) { const a = z.kat + losuj(-0.45, 0.45), sp = losuj(160, 380); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * PERSP - 40, t: 0, czas: losuj(0.2, 0.4), kol: k % 3 ? 0xffd8a0 : 0xffffff }); }
+        stanRys.ucisk = 1;
+      }
+      else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
       else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x9a5cff, ziemia: true });
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
     }
     stanRys.zadyszka = ogr(stanRys.zadyszka - dt * 0.05, 0, 1);
     stanRys.oddech += dt * (2 + 2.8 * stanRys.zadyszka);
     stanRys.odepchniecie = Math.max(0, stanRys.odepchniecie - dt * 5); stanRys.pchniecie = Math.max(0, stanRys.pchniecie - dt * 5);
-    if (b.stan === 'unik' && stanRys.poprzStan !== 'unik') kurz(b.x, b.y, b.unikKat + Math.PI, 4, 1.1);
+    // v198: kurz albo bryzg przy uniku idzie ze zdarzenia kurzUniku (odbicie i lądowanie)
     // „Krew za krew”: życie wróciło po ciosie
     if (b.stan !== 'upadl' && b.zycie > stanRys.poprzZycie + 0.5 && gra.faza !== 'przerwa') napis(`+${Math.round(b.zycie - stanRys.poprzZycie)}`, b.x + 18, b.y - 84, 0xff6a5a);
     stanRys.poprzZycie = b.zycie;
@@ -1922,6 +1935,11 @@ void main() {
     // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.
     // Teraz idzie po tej samej elipsie co czubek ostrza w klatkach (zmierzone w obu filmach, miecz i dwuręczny: z tyłu ok. (-120, -75),
     // z przodu (162, -95) pikseli klatki od stóp) i w tym samym tempie: głowa smugi dochodzi do przodu w pierwszych 18% cięcia.
+    // v198 (Antigravity: „fioletowo-czarne smugi klątwy wciągają się w ostrze”): przy ładowaniu mocnego ciosu dym klątwy płynie do miecza
+    if (b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && pz && Math.random() < dt * (18 + 40 * b.cios.naladowanie)) {
+      const tx = b.x - pz.sx * 26, ty = b.y - 78, a = Math.random() * TAU, r = losuj(60, 110), x0 = tx + Math.cos(a) * r, y0 = ty + Math.sin(a) * r * 0.6, cz = losuj(0.32, 0.45);
+      obloczek(x0, y0, (tx - x0) / cz * 1.5, (ty - y0) / cz * 1.5, losuj(10, 15), 3, cz, 0.7, Math.random() < 0.6 ? 0x8a4ad0 : 0x2a1040, false);
+    }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
       // Z góry (30 XI): czubek idzie łukiem w płaszczyźnie postaci, znad głowy w dół przed nią, a nie po elipsie na ziemi.
@@ -1933,7 +1951,10 @@ void main() {
       if (ogon - glowa > 0.02) {
         const el = G ? (t, r) => { const p = 1 - t / Math.PI, a = G.a0 + (G.a1 - G.a0) * p, R = (G.r0 + (G.r1 - G.r0) * p) * r; const w = wSwiecie(sxF * (G.cx + R * Math.cos(a)), SKALA_B * (G.cy + R * Math.sin(a))); return [w.x, w.y]; }
           : (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
-        const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny ? 0xfff0d0 : 0xe6ecf2), kolP = s.utknal ? 0xff9a40 : (s.mocny ? 0xffd890 : 0xb8d0ff);
+        // v198 (Antigravity: ulepszenia widoczne na śladzie cięcia): kolor smugi zależy od ostrza u kowala i oleju
+        const poz = (gra.sprzet && gra.sprzet.ostrze) || 0, olej = !!(gra.napoj && gra.napoj.olej);
+        const zwykly = olej ? [0xf0e0b0, 0xd8b060, 0xffb040, 0xfff0c0] : poz >= 3 ? [0xffe0c0, 0xff9a50, 0xff6a20, 0xffd8a0] : poz >= 2 ? [0xd8e6f4, 0x8fb0d8, 0x5f8cd0, 0xe8f2ff] : [0xe6ecf2, 0xb8d0ff, 0x7fb0ff, 0xe0f0ff];
+        const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny && !s.finisz ? 0xfff0d0 : zwykly[0]), kolP = s.utknal ? 0xff9a40 : (s.mocny && !s.finisz ? 0xffd890 : zwykly[1]);
         const moc = (s.mocny ? 0.6 : 0.48) * s.alfa;
         const kat = f => ogon + (glowa - ogon) * f;                       // f = 0 ogon, 1 głowa (przy ostrzu)
         smugi.lineStyle(0);
@@ -1952,7 +1973,7 @@ void main() {
         }
         // Światło (30 XI, Patryk: „da się jeszcze ładniej te smugi zrobić … bardziej efektownie”): szeroka miękka łuna
         // i jasny rdzeń przy krawędzi, dodawane do obrazu (świecą w ciemności), rozbłysk na czubku i iskry, które z niego lecą.
-        const kolS = s.utknal ? 0xff8a30 : (s.mocny ? 0xffc070 : 0x7fb0ff), kolR = s.utknal ? 0xffd0a0 : (s.mocny ? 0xfff0c8 : 0xe0f0ff);
+        const kolS = s.utknal ? 0xff8a30 : (s.mocny && !s.finisz ? 0xffc070 : zwykly[2]), kolR = s.utknal ? 0xffd0a0 : (s.mocny && !s.finisz ? 0xfff0c8 : zwykly[3]);
         smugiBlask.lineStyle(0);
         for (let i = 0; i < n; i++) {
           const f0 = i / n, f1 = (i + 1) / n, al = 0.22 * s.alfa * Math.pow(f1, 1.3);

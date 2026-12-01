@@ -330,7 +330,7 @@ function celKat(gra, w) {
 }
 
 function ustawLuk(gra, c) {
-  const luk = gra.bron.luk + (c.mocny ? MOCNY.luk : 0);
+  const luk = gra.bron.luk + (c.mocny ? MOCNY.luk : 0) + (c.finisz ? 0.3 : 0);   // v198: trzecie cięcie serii szerszym łukiem
   c.od = c.kat - c.kier * luk; c.do = c.kat + c.kier * luk; c.aktualny = c.od;
 }
 
@@ -430,6 +430,7 @@ function aktualizujBohatera(gra, dt, w) {
     const cfg = { czas: b.unikCzas || BOHATER.unik.czas, dystans: b.unikDystans || BOHATER.unik.dystans }, p = Math.min(1, b.t / cfg.czas);
     const v = cfg.dystans / cfg.czas / 0.7036 * (0.3 * (1 - p) + Math.sin(Math.PI * Math.min(1, p * 1.15)));
     b.x += Math.cos(b.unikKat) * v * dt; b.y += Math.sin(b.unikKat) * v * dt;
+    if (!b.ladowal && p >= 0.72) { b.ladowal = true; gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat, woda: BAGNO && wPlytkiej(b), ladowanie: true }); }   // v198: lądowanie
     if (b.t >= cfg.czas) { b.stan = 'wolny'; if (b.kolejkaAtaku) zacznijCios(gra, w); }
     else if (b.t >= cfg.czas * 0.75 && b.nietykalny <= 0) {               // wstawanie z przewrotu przerywa cios albo następny unik (27 XI 19:33, Przemek: „czekać, aż animacja wykona się do końca”)
       if (mozeUnik) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }
@@ -573,6 +574,8 @@ function zacznijUnik(gra, rx, ry, rl) {
   b.kolejkaAtaku = false; b.atakChce = null; b.rozped = 0;
   zuzyjSile(b, kosztUniku(gra, b));
   b.seriaUnikow = gra.czas - (b.ostatniUnik ?? -9) < BOHATER.unik.seriaCzas ? (b.seriaUnikow || 0) + 1 : 1; b.ostatniUnik = gra.czas;
+  b.ladowal = false;
+  gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat + Math.PI, woda: BAGNO && wPlytkiej(b) });   // v198: odbicie od ziemi
 }
 export function kosztUniku(gra, b) {
   const u = BOHATER.unik, seria = gra.czas - (b.ostatniUnik ?? -9) < u.seriaCzas ? (b.seriaUnikow || 0) : 0;
@@ -589,10 +592,13 @@ function zacznijCios(gra, w, zaraz = false) {
   b.rozped = seria ? Math.min(BOHATER.rozped.max, b.rozped + 1) : 0;
   b.strona = seria ? -b.strona : 1;
   b.seriaCzas = 0;
+  // v198 (Antigravity: „rytm 3-ciosowego combo”): prawo-lewo, lewo-prawo, a trzecie to cięższy finisz z krokiem do przodu
+  b.combo = seria ? (b.combo || 0) + 1 : 1;
+  const finisz = b.combo % 3 === 0;
   const kat = celKat(gra, w);
   b.kat = kat;
   const c = {
-    faza: 'zamach', t: 0, kat, kier: b.strona, mocny: false, naladowanie: 0, pelny: false,
+    faza: 'zamach', t: 0, kat, kier: b.strona, mocny: false, naladowanie: 0, pelny: false, finisz,
     utknal: false, trafieni: new Set(), trafienia: 0, wTejKlatce: 0,
     czasZamachu: bron.zamach * (1 - BOHATER.rozped.skrocenie * b.rozped), czasCiecia: bron.ciecie, czasPowrotu: bron.powrot,
   };
@@ -608,8 +614,9 @@ function zacznijCiecie(gra, mocny) {
   c.faza = 'ciecie'; c.t = 0; c.mocny = mocny;
   if (mocny) { zuzyjSile(b, bron.koszt * MOCNY.koszt); c.czasCiecia = bron.ciecie * MOCNY.ciecie; b.rozped = 0; }
   ustawLuk(gra, c);
-  b.odrzutX += Math.cos(c.kat) * bron.krok * 5; b.odrzutY += Math.sin(c.kat) * bron.krok * 5;   // krok za ciosem
-  gra.zdarzenia.push({ typ: 'zamach', ciezki: mocny || bron.obrazenia >= 3, mocny });
+  const krok = bron.krok * 5 * (c.finisz && !mocny ? 2.4 : 1);           // v198: finisz serii: wyraźny krok do przodu
+  b.odrzutX += Math.cos(c.kat) * krok; b.odrzutY += Math.sin(c.kat) * krok;   // krok za ciosem
+  gra.zdarzenia.push({ typ: 'zamach', ciezki: mocny || c.finisz || bron.obrazenia >= 3, mocny, finisz: c.finisz && !mocny });
 }
 
 // Ostrze przechodzi po łuku i trafia wrogów po kolei, tak jak ich mija.
@@ -655,7 +662,7 @@ function tnij(gra, dt) {
     if (ma(gra, 'dobicie') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * 0.25)) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // Dobicie
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
-    zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
+    zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
     nowe++; c.trafienia++;
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
     b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa);
@@ -686,7 +693,14 @@ function tnij(gra, dt) {
     // trafiało następnego i znów stawało, więc jeden cios ciął się na kilka przycięć.
     if (pierwsze) gra.zatrzymanie = Math.max(gra.zatrzymanie, BOHATER.miecz.zatrzymanie * ciezar * (c.mocny ? 1.5 : 1));
     gra.wstrzas = Math.max(gra.wstrzas, (c.mocny ? 10 : 2 + bron.obrazenia * 2));
-    gra.zdarzenia.push({ typ: 'trafienie', ile: nowe, mocny: c.mocny, gdzie });
+    // v198 (Antigravity: „hit-stop” jak w Hadesie): mocny cios albo finisz serii w bossa albo w kilku naraz przytrzymuje obraz
+    // na 2–3 klatki, kamera drga, a z miejsca cięcia leci snop iskier i krwi w kierunku ostrza
+    const ciezkie = c.mocny || c.finisz, wBossa = cele.some(x => x.e.typ.boss);
+    if (ciezkie && (wBossa || c.trafienia >= 2) && !c.snop) {
+      c.snop = true; gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.055); gra.wstrzas = Math.max(gra.wstrzas, 12);
+      const m = gdzie[0]; if (m) gra.zdarzenia.push({ typ: 'snop', x: m.x, y: m.y - m.wys, kat: Math.atan2(m.y - b.y, m.x - b.x), boss: wBossa });
+    }
+    gra.zdarzenia.push({ typ: 'trafienie', ile: nowe, mocny: c.mocny || c.finisz, gdzie, finisz: c.finisz });
   }
 }
 
@@ -699,6 +713,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
   if (c.mocny && ma(gra, 'reka')) m *= 1.5;
   if (c.poUniku) m *= 1.5;
+  if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
   if (ma(gra, 'dobicie') && wrog.typ.boss && wrog.zycie <= wrog.zycieMax * 0.25) m *= 1.25;
   return m;
