@@ -33,3 +33,10 @@ Ojca klątwa wyniszczała od środka. Poznał jej tajemnice, w tym sposób na po
 
 ## Menu (do przerobienia)
 Mniej sztywne niż „Graj”. Propozycja: ognisko w nocy i głos „Cześć, najemniku. Ruszamy?”, wybory „Ruszam” i „Jeszcze chwila”.
+
+## Potwory Kurhanu (Patryk, 2 XII 00:56)
+Grafiki i filmy robi Ati. Mechanika w nawiasach to propozycja Claude'a do sprawdzenia w grze.
+1. **Umarlaki** (słabe, dużo ich): wychodzą z ziemi, przyciągnięte przez klątwę bohatera. (Wygrzebują się z grobów zamiast z portali; im pełniejszy pasek klątwy, tym więcej ich wstaje.)
+2. **Upiór** (słaby, ale trudny do trafienia). (Co chwilę rozmywa się w mgłę i przenika przez miecz; trafić da się tylko, gdy zmaterializuje się do ataku, więc trzeba czekać na jego cios albo parować.)
+3. **Ożywiony posąg** (wytrzymały, powolny): ożywiony przez klątwę bohatera i wibracje potężnego wroga. (Kamień: zwykłe cięcia odbija, mocny cios albo klątwa go kruszy; po trafieniu odpada z niego kawałek.)
+4. **Elita** (szybkość i zaciekłość, ciągła presja). (Seria szybkich ciosów bez przerwy, doskok z daleka; okno na kontrę dopiero po serii.)
