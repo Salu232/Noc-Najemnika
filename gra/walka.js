@@ -1229,20 +1229,30 @@ function aktualizujEtapy(gra, dt) {
     // v195 (Antigravity i Patryk, polana 4: rycerz + kolos + wilki + mag naraz, minuta uciekania bez tchu): przy żywym bossie
     // najwyżej 2 zwykłe potwory naraz; reszta fali czeka, aż któryś padnie. W 2. fazie rycerza kolos już nie przychodzi.
     const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');
+    // v195b (Patryk: „portal długo stoi zamiast się zamknąć”): potwór, który musi poczekać, odpina się od swojego portalu
+    // (portal zrasta się, gdy nikt w nim nie czeka), a gdy przy bossie zrobi się miejsce, otwiera mu się nowy portal.
+    const odepnij = (q) => {
+      const pt = typeof q.z === 'number' ? gra.portale[q.z] : null;
+      if (pt && --pt.zostalo <= 0) { pt.zamyka = pt.zamyka || 0.001; if (!pt.otwarty) pt.zamkniety = true; }
+      q.z = 'czeka';
+    };
     if (bossZ) {
-      if (bossZ.faza === 2 && !bossZ.typ.czary) gra.kolejka = gra.kolejka.filter(q => {
-        if (q.typ !== 'kolos') return true;
-        const pt = typeof q.z === 'number' ? gra.portale[q.z] : null;
-        if (pt && --pt.zostalo <= 0) { pt.zamyka = 0.001; if (!pt.otwarty) pt.zamkniety = true; if (pt.otwarty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
-        return false;
-      });
+      if (bossZ.faza === 2 && !bossZ.typ.czary) gra.kolejka = gra.kolejka.filter(q => { if (q.typ !== 'kolos') return true; odepnij(q); return false; });
       const pomocnicy = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length;
-      if (pomocnicy >= POMOCNICY_BOSSA) for (const q of gra.kolejka) if (q.t <= gra.walkaCzas && q.z !== 'boss') q.t = gra.walkaCzas + 0.5;
+      let wolne = POMOCNICY_BOSSA - pomocnicy - gra.kolejka.filter(q => typeof q.z === 'number' && q.t <= gra.walkaCzas + PORTAL.otwarcie).length;
+      for (const q of gra.kolejka) {
+        if (q.z === 'boss' || q.z === 'woda' || q.t > gra.walkaCzas) continue;
+        if (q.z === 'czeka' && wolne > 0) {              // miejsce się zwolniło: nowy portal, potwór wyjdzie po jego otwarciu
+          const p = { od: gra.walkaCzas, pierwszy: 0, ostatni: 0, ile: 1, zostalo: 1, t: 0, zamyka: 0, otwarty: false, x: 0, y: 0 };
+          gra.portale.push(p); q.z = gra.portale.length - 1; q.t = gra.walkaCzas + PORTAL.otwarcie; wolne--;
+        } else if (q.z === 'czeka') q.t = gra.walkaCzas + 0.4;
+      }
       gra.kolejka.sort((a, b) => a.t - b.t);
-    }
+    } else for (const q of gra.kolejka) if (q.z === 'czeka') { const p = { od: gra.walkaCzas, pierwszy: 0, ostatni: 0, ile: 1, zostalo: 1, t: 0, zamyka: 0, otwarty: false, x: 0, y: 0 }; gra.portale.push(p); q.z = gra.portale.length - 1; q.t = gra.walkaCzas + PORTAL.otwarcie; }
     while (gra.kolejka.length && gra.kolejka[0].t <= gra.walkaCzas) {
       const q = gra.kolejka.shift();
-      if (bossZ && q.z !== 'boss' && gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length >= POMOCNICY_BOSSA) { q.t = gra.walkaCzas + 0.5; gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
+      if (q.z === 'czeka') { gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
+      if (bossZ && q.z !== 'boss' && gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length >= POMOCNICY_BOSSA) { if (q.z !== 'woda') odepnij(q); q.t = gra.walkaCzas + 0.4; gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
       if (q.z === 'boss' && BAGNO) {   // wiedźma staje od razu na wyspie przed chatą (Jozz, 28 XI 01:03: „nie powinna respić się w domku, tylko odrazu na polanie przed nim”)
         const p = { x: 1700, y: 1060 }; zderzenia(p, 18, false, PROG_BOHATERA);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));

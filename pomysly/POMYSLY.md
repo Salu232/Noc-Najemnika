@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v195b | Portale zamykają się szybko, fale 1–2 mocniejsze | Patryk: „portal długo stoi”, „1 i 2 fala strasznie słabe, 3 inny poziom” | Portal wypuszcza grupkę w najwyżej 5 s (było 9); potwór czekający przy bossie odpina się od portalu i dostaje nowy. Polana: fala 1 11 ghuli (było 5), fala 2 12 ghuli + 2 bestie, mocniejsza złość; fala 3 rozciągnięta (co 0,35 s). Bagno: fala 1 7 topielców, fala 2 9 topielców + 3 pełzacze | do oceny |
 | v195 | Kroki 1–3 z oceny polany 4 i bagna 4 | Patryk i Antigravity (dokument oceny) | Krew po 2 s ciemnieje do brązu i przez 25 s blednie do 40%, potem wsiąka; na wodzie znika. Ciała ciemniejsze. Kałuże trucizny jako mętna maź z miękkim brzegiem. Drzewa i krzaki przygasają też, gdy za nimi stoi boss. 3 kępy trawy na dole schodów wiedźmy. Przy bossie najwyżej 2 zwykłe potwory naraz, w 2. fazie rycerza bez kolosa. Teleport wiedźmy zostawia fioletową smugę | gotowe |
 | v194c | Wiedźma nie powtarza okrzyków | Antigravity, bagno 4: „Powstańcie z mułu” 7 razy w 2 minuty, jęki nakładają się | Ta sama kwestia najwyżej co 30 s, dowolne dwie co najmniej 6 s od siebie, jęk najwyżej co 5 s | gotowe |
 | v194b | Wejście i „dusza” wiedźmy głosem Gacrux | Patryk, 2 nagrania | „Kolejny przeklęty. Chodź tu, nakarmię tobą bagno” na wejście i „Straciłeś swoją duszę, najemniku” po śmierci bohatera, ta sama obróbka co okrzyki | gotowe |

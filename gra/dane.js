@@ -308,8 +308,9 @@ export const ETAPY = [
     nazwa: 'Coś przy totemach',
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
     // pierwsza fala uczy (27 XI 19:33, Przemek: godzina bez przejścia pierwszej rundy): było szybkosc 1.05, odpoczynek 0.95, zycie 1, co 1.6 s
-    zlosc: { szybkosc: 0.95, odpoczynek: 1.2, zycie: 0.75, obrazenia: 0.85 },
-    grupy: [{ typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 2.4 }],
+    // v195b (Patryk 1 XII: „1 i 2 fala są strasznie słabe, 3 to już inny poziom”): było 5 ghuli co 2,4 s, złość 0.95/1.2/0.75/0.85
+    zlosc: { szybkosc: 1.0, odpoczynek: 1.05, zycie: 0.9, obrazenia: 0.95 },
+    grupy: [{ typ: 'ghul', ile: 8, z: ['zachod', 'wschod'], co: 1.7 }, { typ: 'ghul', ile: 3, z: ['poludnie'], co: 0.6, od: 14 }],
   },
   {
     nazwa: 'Kilku',
@@ -317,8 +318,9 @@ export const ETAPY = [
     // Przerwa przed falą (27 XI, Patryk: fale wchodziły za szybko, „nie zdążysz wejść do domku”) i myśli w ciszy po poprzedniej fali
     przerwa: 26,
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
-    zlosc: { szybkosc: 1.12, odpoczynek: 0.8, zycie: 1.2, obrazenia: 1.15 },
-    grupy: [{ typ: 'ghul', ile: 9, z: ['wschod', 'poludnie', 'zachod'], co: 0.9 }, { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 4 }, { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 8 }],
+    // v195b: było 9 ghuli co 0,9 s + 1 wiedźma + 1 bestia, złość 1.12/0.8/1.2/1.15
+    zlosc: { szybkosc: 1.15, odpoczynek: 0.74, zycie: 1.3, obrazenia: 1.22 },
+    grupy: [{ typ: 'ghul', ile: 12, z: ['wschod', 'poludnie', 'zachod'], co: 0.7 }, { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 4, od: 3 }, { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 9, od: 7 }],
   },
   {
     nazwa: 'Horda',
@@ -326,7 +328,8 @@ export const ETAPY = [
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
     zlosc: { szybkosc: 1.2, odpoczynek: 0.66, zycie: 1.4, obrazenia: 1.3 },
-    grupy: [{ typ: 'ghul', ile: 16, z: ['zachod', 'wschod', 'poludnie'], co: 0.25 }, { typ: 'wiedzma', ile: 2, z: ['zachod', 'wschod'], co: 5 }, { typ: 'bestia', ile: 3, z: ['poludnie', 'zachod', 'wschod'], co: 6, od: 4 }],
+    grupy: [{ typ: 'ghul', ile: 16, z: ['zachod', 'wschod', 'poludnie'], co: 0.35 },   // v195b: było co 0,25 s (cała horda w 4 s)
+       { typ: 'wiedzma', ile: 2, z: ['zachod', 'wschod'], co: 5 }, { typ: 'bestia', ile: 3, z: ['poludnie', 'zachod', 'wschod'], co: 6, od: 4 }],
   },
   {
     // Ostatnia noc: rycerz z kartek czeka przy ogniu (25 XI wieczorem; wcześniej tu były dwa kolosy i 18 ghuli).
@@ -352,10 +355,12 @@ export const ETAPY = [
 if (BAGNO) {
   const W = ['zachod', 'wschod', 'poludnie'];
   ETAPY[0] = { ...ETAPY[0], nazwa: 'Coś w wodzie', mysl: 'Woda bulgocze. Coś pod nią idzie.',
-    grupy: [{ typ: 'topielec', ile: 5, z: ['woda'], co: 3.2, od: 2 }] };   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
+    zlosc: { szybkosc: 1.0, odpoczynek: 1.05, zycie: 0.9, obrazenia: 0.95 },
+    grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 2.4, od: 2 }] };   // v195b: było 5 co 3,2 s   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
   ETAPY[1] = { ...ETAPY[1], nazwa: 'Wiedźmy', mysl: 'We mgle ktoś śpiewa. Kilka głosów naraz.',
     przed: ['Bagno oddycha. Słyszę je pod deskami.', 'Topielce wracają do wody, ale nie odpływają.', 'Pochodnie. Póki płoną, woda jest spokojniejsza.'],
-    grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 2.6, od: 3 }, { typ: 'pelzacz', ile: 2, z: W, co: 9, od: 8 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 16 }] };
+    zlosc: { szybkosc: 1.15, odpoczynek: 0.74, zycie: 1.3, obrazenia: 1.22 },
+    grupy: [{ typ: 'topielec', ile: 9, z: ['woda'], co: 2.1, od: 3 }, { typ: 'pelzacz', ile: 3, z: W, co: 7, od: 6 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 14 }] };   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
   ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęło, idzie po mnie.',
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w wodzie, zanim wyjdą.', 'Z chaty patrzy światło. Ona na to czeka.'],
     grupy: [{ typ: 'topielec', ile: 10, z: ['woda'], co: 1.8, od: 2 }, { typ: 'pelzacz', ile: 3, z: W, co: 7, od: 5 }, { typ: 'wiedzma', ile: 2, z: W, co: 8, od: 12 }, { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, od: 20 }] };
@@ -536,4 +541,4 @@ export const HANDLARZ = {
 
 // Portale klątwy (27 XI, druga wersja): otwarcie trwa 1,6 s, potem wypuszczają grupkę i zarastają w 1,2 s.
 // Grupka: najwyżej 4 potwory, kolejny najdalej 3 s po poprzednim, cała najdalej 9 s. Otwierają się 280–420 od bohatera.
-export const PORTAL = { otwarcie: 1.6, zamykanie: 1.2, naraz: 4, odstep: 3, najdluzej: 9, od: 280, do: 420 };
+export const PORTAL = { otwarcie: 1.6, zamykanie: 1.2, naraz: 4, odstep: 1.8, najdluzej: 5, od: 280, do: 420 };   // v195b (Patryk: portal „długo stoi”): było odstep 3, najdluzej 9
