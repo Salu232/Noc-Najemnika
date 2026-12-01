@@ -60,7 +60,7 @@ export function dziennik(gra, dotyk = false) {
       cel = boss ? `Pokonaj: ${boss.typ.czary ? 'wiedźma z bagna' : 'rycerz'} (${Math.max(0, Math.round(boss.zycie / boss.zycieMax * 100))}% życia)` : `Przetrwaj falę: zostało ${zostalo} ${zostalo === 1 ? 'potwór' : zostalo % 10 >= 2 && zostalo % 10 <= 4 && (zostalo % 100 < 10 || zostalo % 100 >= 20) ? 'potwory' : 'potworów'}`;
     } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s`;
 
-    const ranny = b.zycie < BOHATER.zycie * 0.7;
+    const ranny = b.zycie < (b.zycieMax || BOHATER.zycie) * 0.7;
     if (ranny && b.mikstury > 0) dodaj('Wypij miksturę', `Ranny jesteś. Mikstura leczy od razu (${dotyk ? 'przycisk z fiolką' : 'Q'}). Masz ${b.mikstury}.`, null);
     if (gra.faza !== 'walka' && ranny && !BAGNO && !b.wChacie) dodaj('Odpocznij na posłaniu', 'W ciszy między falami sen w izbie leczy rany, a noc czeka, aż wyjdziesz. ' + wIzbie('poslanie', dotyk), CHATA.poslanie);
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);

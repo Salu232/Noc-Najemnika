@@ -430,13 +430,20 @@ export const OGIEN = { czas: 140, minimum: 0.15, polano: 0.55, przygasa: 0.3 };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
 export const ULEPSZENIA = [
-  { id: 'zasieg', nazwa: 'Dłuższe ostrze', opis: 'Miecz sięga o 7% dalej.' },
-  { id: 'szybkosc', nazwa: 'Szybsza ręka', opis: 'Zamach i powrót miecza są o 8% krótsze.' },
-  { id: 'garda', nazwa: 'Twarda garda', opis: 'Blok zużywa o 18% mniej sił.' },
-  { id: 'oddech', nazwa: 'Drugi oddech', opis: 'Siły wracają o 20% szybciej.' },
-  { id: 'klatwa', nazwa: 'Głodna klątwa', opis: 'Pasek klątwy napełnia się o 30% szybciej.' },
-  { id: 'mikstura', nazwa: 'Zapas na noc', opis: 'Jedna mikstura więcej i trochę życia teraz.' },
-  { id: 'cialo', nazwa: 'Twarda skóra', opis: 'Rany od potworów są o 12% lżejsze.' },
+  // v196 (krok 6, „zwykłe, ale mocniejsze”): było 7 / 8 / 18 / 20 / 30 / 12%
+  { id: 'zasieg', nazwa: 'Dłuższe ostrze', opis: 'Miecz sięga o 10% dalej.' },
+  { id: 'szybkosc', nazwa: 'Szybsza ręka', opis: 'Zamach i powrót miecza są o 12% krótsze.' },
+  { id: 'garda', nazwa: 'Twarda garda', opis: 'Blok zużywa o 25% mniej sił.' },
+  { id: 'oddech', nazwa: 'Drugi oddech', opis: 'Siły wracają o 30% szybciej.' },
+  { id: 'klatwa', nazwa: 'Głodna klątwa', opis: 'Pasek klątwy napełnia się o 40% szybciej.' },
+  { id: 'mikstura', nazwa: 'Zapas na noc', opis: 'Jedna mikstura więcej i 30 życia teraz.' },
+  { id: 'cialo', nazwa: 'Twarda skóra', opis: 'Rany od potworów są o 15% lżejsze.' },
+  // mechaniki od Antigravity (1 XII)
+  { id: 'kontra', nazwa: 'Krwawa kontra', opis: 'Udane parowanie leczy 6 życia i ładuje klątwę o 10%.' },
+  { id: 'doskok', nazwa: 'Ciężki doskok', opis: 'Cios zaraz po uniku rani o 50% mocniej i odrzuca dalej.' },
+  { id: 'zar', nazwa: 'Żar ogniska', opis: 'Przy ognisku cięcia są o 25% mocniejsze i siły wracają szybciej. Pilnuj ognia.' },
+  { id: 'glod', nazwa: 'Głód klątwy', opis: 'Uderzenie klątwą leczy 4 życia za każdego trafionego potwora.' },
+  { id: 'dobicie', nazwa: 'Dobicie', opis: 'Zwykły potwór poniżej ćwierci życia pada od jednego cięcia. Boss bierze wtedy o 25% więcej.' },
 ];
 
 // Kartki z dziennika rycerza (25 XI, historia Patryka): przeklęty najemnik szuka w przeklętym domku sposobu
@@ -534,8 +541,12 @@ export const HANDLARZ = {
   towary: [
     { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 16, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
     { id: 'oddech', nazwa: 'Napar z kory dębu', cena: 14, opis: 'Do końca następnej fali siły wracają o 30% szybciej: więcej uników i bloków.', napoj: true },
-    { id: 'pas', nazwa: 'Pas na fiolki', cena: 26, opis: 'Uniesiesz o jedną miksturę więcej, do końca nocy.' },
+    // v196 (krok 5, Antigravity): olej na ostrze przed bossem, za monety i łup. Na bagnie z ziela, na polanie z pazurów.
+    { id: 'olej', nazwa: 'Olej na ostrze', cena: 12, lup: BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
   ],
+  // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
+  // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
+  odtrutka: { cena: 8, max: 2, leczy: 15, chroni: 4 },
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',
     'Znowu żyjesz? To dobrze. Martwi nie płacą.',
@@ -549,3 +560,43 @@ export const HANDLARZ = {
 // Grupka: najwyżej 4 potwory, kolejny najdalej 3 s po poprzednim, cała najdalej 9 s. Otwierają się 280–420 od bohatera.
 // v195d (Antigravity): grupka 3–4 potworów co ~0,65 s, potem portal od razu zapada się w 0,45 s (było 1,2 s; v195b: odstep 1,8, najdluzej 5)
 export const PORTAL = { otwarcie: 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, najdluzej: 2.6, od: 280, do: 420 };
+
+// ---------- v196: sprzęt u starca, karty z paktami, talizmany (dokument „ocena polany 4 i bagna 4”, kroki 4–8) ----------
+// Sprzęt (krok 4): trzy linie po trzy poziomy, monety plus łup. Zostaje do końca gry i przechodzi z polany na bagno.
+// Pancerz według Antigravity: najpierw +25 życia, bo to czuć od razu.
+export const SPRZET = {
+  ostrze: { nazwa: 'Ostrze', poziomy: [
+    { cena: 20, opis: 'Naostrzone osełką: cięcia ranią o 15% mocniej.' },
+    { cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
+    { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
+  ] },
+  pancerz: { nazwa: 'Pancerz', poziomy: [
+    { cena: 20, opis: 'Skórzane naramienniki: +25 życia.' },
+    { cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
+    { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' },
+  ] },
+  pas: { nazwa: 'Pas', poziomy: [
+    { cena: 15, opis: 'Pas na fiolki: uniesiesz jedną miksturę więcej.' },
+    { cena: 30, opis: 'Fiolki pod ręką: pijesz w 0,5 s zamiast 0,8 s.' },
+    { cena: 50, opis: 'Drugi rząd fiolek: jeszcze jedna mikstura więcej, każda leczy o 25% więcej.' },
+  ] },
+};
+
+// Karty po fali (krok 6): dwie zwykłe i jeden fioletowy pakt. Pakt jest mocniejszy, ale przybliża przemianę.
+// Zwykłe to dawne karty (mocniejsze niż były) i pięć mechanik od Antigravity.
+export const PAKT = { przemiana: 0.1 };
+export const PAKTY = [
+  { id: 'krewZaKrew', nazwa: 'Krew za krew', opis: 'Każde zabicie leczy 3 życia.' },
+  { id: 'reka', nazwa: 'Ręka bestii', opis: 'Mocny cios rani o 50% mocniej i odrzuca dalej.' },
+  { id: 'skora', nazwa: 'Skóra bestii', opis: 'Rany od potworów są o 25% lżejsze.' },
+  { id: 'wilk', nazwa: 'Wilczy bieg', opis: 'Chodzisz o 12% szybciej, siły wracają o 40% szybciej.' },
+];
+// Żar ogniska: zasięg od ognia i wzmocnienie ciosu.
+export const ZAR_OGNISKA = { zasieg: 330, cios: 1.25, oddech: 1.25 };
+
+// Talizmany (krok 8): pokonany boss zostawia talizman, który zostaje w tej przeglądarce między grami. Dwa miejsca.
+export const TALIZMANY = {
+  rycerz: { nazwa: 'Talizman rycerza', opis: 'Srebrny półksiężyc z trzciną. Ognisko gaśnie o 30% wolniej, pochodnie płoną o połowę dłużej.', boss: 'rycerz' },
+  wiedzma: { nazwa: 'Kieł wiedźmy', opis: 'Kieł w oplocie z fioletowym kamieniem. Chwyt topielca o 40% krótszy, trucizna rani o 30% słabiej.', boss: 'czarownica' },
+};
+export const MIEJSCA_TALIZMANOW = 2;

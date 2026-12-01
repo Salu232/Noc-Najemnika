@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY } from './dane.js';
+import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -12,7 +12,31 @@ const losuj = (a, b) => a + Math.random() * (b - a);
 // wyglądał na szybszy niż w bok (Patryk, 25 XI 22:24). Pion chodu bohatera i potworów razy 0,8 (nie 0,62: byłoby ociężale).
 const PION = 0.8, PERSP_K = 0.62;
 
-const CISZA_LECZENIE = 2;   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
+const CISZA_LECZENIE = 2;
+// v196: sprzęt u starca, karty i talizmany
+const poz = (gra, id) => (gra.sprzet && gra.sprzet[id]) || 0;
+const ma = (gra, id) => gra.ulepszenia.includes(id);
+const tal = (gra, id) => !!(gra.talizmany && gra.talizmany.includes(id));
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0); }
+// Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
+export function wczytajTalizmany() {
+  try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
+  catch (e) { return { ma: [], zalozone: [] }; }
+}
+function zapiszTalizmany(t) { try { localStorage.setItem('noc-talizmany', JSON.stringify(t)); } catch (e) { /* bez pamięci */ } }
+export function zalozTalizman(gra, id) {
+  const t = wczytajTalizmany(); if (!t.ma.includes(id)) return false;
+  if (t.zalozone.includes(id)) t.zalozone = t.zalozone.filter(x => x !== id);
+  else if (t.zalozone.length < MIEJSCA_TALIZMANOW) t.zalozone.push(id); else return false;
+  zapiszTalizmany(t); gra.talizmany = t.zalozone.slice(); return true;
+}
+function zdobadzTalizman(gra, bossNazwa) {
+  const id = Object.keys(TALIZMANY).find(k => TALIZMANY[k].boss === bossNazwa); if (!id) return;
+  const t = wczytajTalizmany(); if (t.ma.includes(id)) return;
+  t.ma.push(id); if (t.zalozone.length < MIEJSCA_TALIZMANOW) t.zalozone.push(id);
+  zapiszTalizmany(t); gra.talizmany = t.zalozone.slice(); gra.nowyTalizman = id;
+  gra.zdarzenia.push({ typ: 'ulepszenie', id: 'talizman' });
+}   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
 
 export function nowaGra(bron = DOMYSLNA_BRON) {
   if (BAGNO) dlaBohatera(START);                                          // siatka lądu bohatera liczy się tu, a nie w środku walki
@@ -35,6 +59,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     dary: {}, kleczy: null, rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
+    sprzet: { ostrze: 0, pancerz: 0, pas: 0 }, odtrutki: 0, talizmany: wczytajTalizmany().zalozone,   // v196
   };
   gra.trwale = {};
   zapiszPlecak(gra);                                                          // zdejmuje stare zapisy plecaka z przeglądarki
@@ -56,7 +81,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
 function postawBohatera(gra) {
   gra.bohater = {
     x: START.x, y: START.y, promien: BOHATER.promien,
-    zycie: BOHATER.zycie, smuga: 0, smugaCzas: 0,
+    zycie: maxZycia(gra), zycieMax: maxZycia(gra), smuga: 0, smugaCzas: 0,
     sila: BOHATER.sila, odnowaZa: 0,
     kat: -Math.PI / 2, stan: 'wolny', t: 0, trwanie: 0,
     cios: null, strona: 1, rozped: 0, seriaCzas: 0, kolejkaAtaku: false,
@@ -76,13 +101,16 @@ export function ruszajNaBagno(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, pas: !!gra.pas, dary: { ...gra.dary } };
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, dary: { ...gra.dary } };
 }
 export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
   const liczba = v => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
   gra.grosze = liczba(s.grosze);
-  gra.pas = !!s.pas;
+  if (s.sprzet && typeof s.sprzet === 'object') for (const id in SPRZET) gra.sprzet[id] = Math.min(SPRZET[id].poziomy.length, liczba(s.sprzet[id]));
+  if (s.pas && !gra.sprzet.pas) gra.sprzet.pas = 1;                       // stary zapis: pas na fiolki to pierwszy poziom pasa
+  gra.odtrutki = Math.min(HANDLARZ.odtrutka.max, liczba(s.odtrutki));
+  { const b = gra.bohater; b.zycieMax = maxZycia(gra); b.zycie = b.zycieMax; }
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
@@ -118,15 +146,36 @@ export function sprzedaj(gra, id) {
   const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || !(gra.plecak[id] > 0)) return false;
   gra.plecak[id]--; gra.grosze += pr.cena; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
-export const maxMikstur = (gra) => LUP.max + (gra.pas ? 1 : 0);
+export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0) + (poz(gra, 'pas') >= 3 ? 1 : 0);
+// v196 (krok 4): kowal u starca
+export function kosztSprzetu(gra, id) { const L = SPRZET[id]; return L ? L.poziomy[poz(gra, id)] || null : null; }
+export function mozeKupicSprzet(gra, id) {
+  const k = kosztSprzetu(gra, id); if (!k || gra.grosze < k.cena) return false;
+  for (const l in k.lup || {}) if ((gra.plecak[l] || 0) < k.lup[l]) return false; return true;
+}
+export function kupSprzet(gra, id) {
+  if (!mozeKupicSprzet(gra, id)) return false;
+  const k = kosztSprzetu(gra, id), b = gra.bohater; gra.grosze -= k.cena;
+  for (const l in k.lup || {}) { gra.plecak[l] -= k.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
+  gra.sprzet[id]++; zastosujBron(gra);
+  const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie += b.zycieMax - m0;
+  gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'sprzet' }); return true;
+}
+export function mozeKupicOdtrutke(gra) { return gra.grosze >= HANDLARZ.odtrutka.cena && (gra.odtrutki || 0) < HANDLARZ.odtrutka.max; }
+export function kupOdtrutke(gra) {
+  if (!mozeKupicOdtrutke(gra)) return false;
+  gra.grosze -= HANDLARZ.odtrutka.cena; gra.odtrutki = (gra.odtrutki || 0) + 1; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
 export function mozeKupic(gra) { return gra.grosze >= HANDLARZ.mikstura && gra.bohater.mikstury < maxMikstur(gra); }
 export function mozeKupicTowar(gra, id) {
   const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < t.cena) return false;
+  for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false;
   return t.napoj ? !(gra.napoj && gra.napoj[id]) : !gra[id];
 }
 export function kupTowar(gra, id) {
   if (!mozeKupicTowar(gra, id)) return false;
   const t = HANDLARZ.towary.find(x => x.id === id); gra.grosze -= t.cena; gra.handlarz.liczy = 3;
+  for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
   if (t.napoj) { gra.napoj = { ...(gra.napoj || {}), [id]: true }; gra.zdarzenia.push({ typ: 'mikstura' }); }
   else gra[id] = true;
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
@@ -166,7 +215,8 @@ export function ustawBron(gra, klucz) {
 // Miecz z ulepszeniami: kopia danych broni, żeby ulepszenia nie zmieniały wspólnych liczb.
 function zastosujBron(gra) {
   const m = gra.mod, z = BRONIE[gra.bronKlucz];
-  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * m.szybkosc, powrot: z.powrot * m.szybkosc };
+  const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1);   // v196: ostrze 2. poziomu
+  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz };
 }
 
 // Wybór ulepszenia po fali: gra stoi, dopóki gracz nie wybierze (HUD pokazuje trzy karty).
@@ -174,13 +224,17 @@ export function wybierzUlepszenie(gra, id) {
   if (!gra.wybor || !gra.wybor.includes(id)) return;
   const m = gra.mod, b = gra.bohater;
   // 27 XI 13:06 (Patryk: „ograniczyć ten boost za każdą falę”): słabsze niż były (1,125 / 0,85 / 0,7 / 1,35 / 1,5 / 0,8, pełne życie)
-  if (id === 'zasieg') m.zasieg *= 1.07;
-  else if (id === 'szybkosc') m.szybkosc *= 0.92;
-  else if (id === 'garda') m.garda *= 0.82;
-  else if (id === 'oddech') m.oddech *= 1.2;
-  else if (id === 'klatwa') m.klatwa *= 1.3;
-  else if (id === 'cialo') m.cialo *= 0.88;
-  else if (id === 'mikstura') { b.zycie = Math.min(BOHATER.zycie, b.zycie + 30); b.smuga = 0; b.mikstury = Math.min(maxMikstur(gra), b.mikstury + 1); }
+  // v196: mocniejsze niż były (1,07 / 0,92 / 0,82 / 1,2 / 1,3 / 0,88); mechaniki Antigravity działają w walce (ma(gra, id))
+  if (id === 'zasieg') m.zasieg *= 1.1;
+  else if (id === 'szybkosc') m.szybkosc *= 0.88;
+  else if (id === 'garda') m.garda *= 0.75;
+  else if (id === 'oddech') m.oddech *= 1.3;
+  else if (id === 'klatwa') m.klatwa *= 1.4;
+  else if (id === 'cialo') m.cialo *= 0.85;
+  else if (id === 'skora') m.cialo *= 0.75;
+  else if (id === 'wilk') m.oddech *= 1.4;
+  else if (id === 'mikstura') { b.zycie = Math.min(b.zycieMax, b.zycie + 30); b.smuga = 0; b.mikstury = Math.min(maxMikstur(gra), b.mikstury + 1); }
+  if (PAKTY.some(p => p.id === id)) { gra.przemiana = Math.min(1, gra.przemiana + PAKT.przemiana); gra.zdarzenia.push({ typ: 'przemiana_pakt' }); }   // pakt: cena w przemianie
   zastosujBron(gra);
   gra.ulepszenia.push(id); gra.wybor = null;
   gra.zdarzenia.push({ typ: 'ulepszenie', id });
@@ -400,7 +454,7 @@ function aktualizujBohatera(gra, dt, w) {
   if (!(w.unikTrzyma || w.sprint) || b.stan !== 'wolny' || b.blok || rl < 0.3 || b.chwyt > 0 || b.bezTchuBieg) b.biegnie = false;
   else if (!b.biegnie && b.sila >= sp.min) b.biegnie = true;
   if (b.biegnie) { zuzyjSile(b, sp.koszt * dt); if (b.sila <= 0) { b.biegnie = false; b.bezTchuBieg = true; gra.zdarzenia.push({ typ: 'brak_tchu' }); } }
-  if (b.stan === 'wolny') v = BOHATER.szybkosc * (b.blok ? BOHATER.blok.spowolnienie : b.biegnie ? sp.szybciej : 1);
+  if (b.stan === 'wolny') v = BOHATER.szybkosc * (ma(gra, 'wilk') ? 1.12 : 1) * (b.blok ? BOHATER.blok.spowolnienie : b.biegnie ? sp.szybciej : 1);
   // W bloku nie sunie po mapie (Patryk, 24 XI 19:09: „jak blokuje to jeździ po mapie”), tylko drobi krótkie kroki w gardzie:
   // prędkość idzie falą, krok i chwila postoju. Rysowanie dokłada do tego lekkie ugięcie kolan.
   if (b.stan === 'wolny' && b.blok && rl > 0.05) { b.krokGardy = (b.krokGardy || 0) + dt * TAU * BOHATER.blok.krokiNaSekunde; v *= 1 - (gra.bronKlucz === 'wielki' ? 1 : 0.6) * Math.cos(b.krokGardy); }   // krok i postój pod filmy cofania; zwykły miecz łagodniej (Patryk, 25 XI 15:34: „przeskakuje”)
@@ -412,7 +466,7 @@ function aktualizujBohatera(gra, dt, w) {
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
-    else { v = 0; b.zycie -= (e.typ.chwytRani || 0) * dt; b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + (e.typ.chwytRani || 0) * dt); const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
+    else { v = 0; b.zycie -= (e.typ.chwytRani || 0) * dt; b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + (e.typ.chwytRani || 0) * dt); const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
   }
   const bx0 = b.x, by0 = b.y;
   if (v > 0 && rl > 0.05) { b.x += rx * v * dt; b.y += ry * v * dt * PION; b.idzie = true; b.chod += dt * 9 * Math.min(1, rl) * (v / BOHATER.szybkosc + 0.3); }
@@ -424,7 +478,7 @@ function aktualizujBohatera(gra, dt, w) {
 
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
-  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
+  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
   if (b.smugaCzas > 0) b.smugaCzas -= dt; else b.smuga = Math.max(0, b.smuga - 60 * dt);
   if (b.seriaCzas > 0) { b.seriaCzas -= dt; if (b.seriaCzas <= 0) b.rozped = 0; }
 }
@@ -459,6 +513,7 @@ function uderzKlatwa(gra) {
     ile++;
   }
   for (const t of gra.totemy) if (!t.zniszczony && Math.hypot(t.x - b.x, t.y - b.y) - t.promien < KLATWA.zasieg) zranTotem(gra, t, TOTEM.zaKlatwe);
+  if (ma(gra, 'glod') && ile) ulecz(b, Math.min(20, 4 * ile));          // v196: Głód klątwy
   gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.12); gra.wstrzas = Math.max(gra.wstrzas, 16);
   gra.zdarzenia.push({ typ: 'klatwa', x: b.x, y: b.y, zasieg: KLATWA.zasieg, ile, wir: !!gra.dary.wir });
 }
@@ -493,7 +548,7 @@ function wChacie(gra, dt, w) {
     }
   }
   if (!b.wChacie) return false;
-  b.zycie = Math.min(BOHATER.zycie, b.zycie + (b.spi ? O.leczenieSen : O.leczenie) * dt);
+  b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? O.leczenieSen : O.leczenie) * dt);
   if (b.spi) {                                                             // śpi: ruch albo czynność budzi
     b.idzie = false; b.blok = false; b.sila = BOHATER.sila; gra.akcja = 'wstan';
     if (w.akcja || (Math.hypot(w.ruchX, w.ruchY) > 0.3 && gra.czas - b.spiOd > 0.8)) { b.spi = false; powiedz(gra, 'Wstajesz.', 1.2); }
@@ -542,6 +597,7 @@ function zacznijCios(gra, w, zaraz = false) {
     czasZamachu: bron.zamach * (1 - BOHATER.rozped.skrocenie * b.rozped), czasCiecia: bron.ciecie, czasPowrotu: bron.powrot,
   };
   ustawLuk(gra, c);
+  c.poUniku = ma(gra, 'doskok') && gra.czas - (b.ostatniUnik ?? -9) < (b.unikCzas || 0.35) + 0.6;   // v196: Ciężki doskok
   b.stan = 'cios'; b.cios = c;
   zuzyjSile(b, bron.koszt);
 }
@@ -578,7 +634,7 @@ function tnij(gra, dt) {
       if (!gra.upiorRada) { gra.upiorRada = true; powiedz(gra, 'Miecz przechodzi przez niego jak przez mgłę. Tnij, kiedy gęstnieje do ciosu.', 4); }
       continue;
     }
-    if (wPancerz(e2, b)) {                                               // pełzacz od przodu: miecz odbija się od pancerza
+    if (wPancerz(e2, b) && !(c.mocny && poz(gra, 'ostrze') >= 3)) {   // v196: ostrze 3. poziomu: mocny cios przebija pancerz                                               // pełzacz od przodu: miecz odbija się od pancerza
       c.trafieni.add(e2); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.05);
       gra.zdarzenia.push({ typ: 'blok', x: e2.x, y: e2.y - 20, kat: Math.atan2(e2.y - b.y, e2.x - b.x) });
       // 28 XI 11:50 (Patryk: „ciężko go atakować z tyłu, jak masz inne potwory”): drugie cięcie w pancerz też go przewraca
@@ -594,10 +650,12 @@ function tnij(gra, dt) {
   for (const { e: wrog, d } of cele) {
     c.trafieni.add(wrog);
     const obr = Math.round(bron.obrazenia * (c.mocny ? MOCNY.obrazenia : 1)) * (wrog.stan === 'ogluszony' ? 2 : 1);
-    const obrW = gra.napoj && gra.napoj.sila ? Math.floor(obr * 1.25 + Math.random()) : obr;   // wywar z wilczej jagody: średnio o ćwierć mocniej (ceil z 2 dawał 3, czyli +50%)
+    // wywar, sprzęt, olej i karty: mnożnik z losowym zaokrągleniem (ceil z 2 dawał 3, czyli +50%)
+    const mn = mnoznikCiosu(gra, wrog, c); let obrW = mn > 1 ? Math.floor(obr * mn + Math.random()) : obr;
+    if (ma(gra, 'dobicie') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * 0.25)) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // Dobicie
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
-    zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
+    zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
     nowe++; c.trafienia++;
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
     b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa);
@@ -632,18 +690,32 @@ function tnij(gra, dt) {
   }
 }
 
+// v196: Żar ogniska (karta): bohater blisko płonącego ogniska
+function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
+// v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
+function mnoznikCiosu(gra, wrog, c) {
+  let m = 1 + 0.15 * poz(gra, 'ostrze');
+  if (gra.napoj && gra.napoj.sila) m *= 1.25;
+  if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
+  if (c.mocny && ma(gra, 'reka')) m *= 1.5;
+  if (c.poUniku) m *= 1.5;
+  if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
+  if (ma(gra, 'dobicie') && wrog.typ.boss && wrog.zycie <= wrog.zycieMax * 0.25) m *= 1.25;
+  return m;
+}
+function ulecz(b, ile) { b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie)); }
 function krewZaKrew(b) {
   if (b.smugaCzas <= 0 || b.smuga <= 0) return;
   const r = Math.min(b.smuga, BOHATER.krewZaKrew.zaTrafienie);
-  b.zycie = Math.min(BOHATER.zycie, b.zycie + r); b.smuga -= r;
+  b.zycie = Math.min(b.zycieMax, b.zycie + r); b.smuga -= r;
 }
 
 function zranBohatera(gra, ile, odKata, ciezki) {
   const b = gra.bohater;
-  ile *= gra.mod.cialo;
+  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1);
   if (b.pije) b.pije = null;                                              // v191: rana wytrąca miksturę od ust
   b.zycie -= ile; b.flash = 0.25;
-  b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + ile);
+  b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + ile);
   b.smugaCzas = BOHATER.krewZaKrew.czas;
   b.odrzutX += Math.cos(odKata) * (ciezki ? 420 : 200); b.odrzutY += Math.sin(odKata) * (ciezki ? 420 : 200);
   gra.wstrzas = Math.max(gra.wstrzas, ciezki ? 12 : 7);
@@ -665,6 +737,7 @@ function trafBohatera(gra, e) {
       // parowanie: wróg odsłonięty, następny cios zadaje podwójne obrażenia
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = 0; e.vx = Math.cos(katDoWroga) * 260; e.vy = Math.sin(katDoWroga) * 260;
       gra.statystyki.parowania++;
+      if (ma(gra, 'kontra')) { ulecz(b, 6); b.klatwa = Math.min(1, b.klatwa + 0.1); }   // v196: Krwawa kontra
       gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.09); gra.wstrzas = Math.max(gra.wstrzas, 4);
       iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 14);
       gra.zdarzenia.push({ typ: 'parowanie', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2 - 40, kat: katDoWroga });
@@ -685,7 +758,7 @@ function trafBohatera(gra, e) {
   }
   zranBohatera(gra, ob, odWroga, ciezki);
   if (e.typ.chwyt && b.zycie > 0 && gra.czas - (b.chwytKoniec ?? -9) > 2.5) {   // po puszczeniu 2,5 s spokoju, żeby nie trzymały na zmianę bez końca                                     // topielec chwyta: bohater stoi, dopóki go nie przetnie
-    b.chwyt = e.typ.chwyt; b.chwytWrog = e; b.odrzutX = b.odrzutY = 0;
+    b.chwyt = e.typ.chwyt * (poz(gra, 'pancerz') >= 3 ? 0.5 : 1) * (tal(gra, 'wiedzma') ? 0.6 : 1); b.chwytWrog = e; b.odrzutX = b.odrzutY = 0;
     if (b.stan === 'unik') b.stan = 'wolny';
     gra.zdarzenia.push({ typ: 'chwyt', x: b.x, y: b.y });
   }
@@ -792,6 +865,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.25);
     powiedz(gra, 'Pada na kolana. Reszta wraca w muł.', 4.5);
     gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y, wiedzma: true });
+    zdobadzTalizman(gra, e.typ.nazwa);
     return;
   }
   if (e.zycie <= 0) {
@@ -801,7 +875,9 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.bossPadl = { x: e.x, y: e.y };
       powiedz(gra, 'Upadł. Klątwa schodzi z niego jak dym.', 4.5);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
+      zdobadzTalizman(gra, e.typ.nazwa);
     }
+    if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     const gr = GROSZE[e.typ.nazwa] || 0; if (gr) { gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr; gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }); }
     if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa);
     if (Math.random() < (e.typ.ciezki ? LUP.szansaKolos : LUP.szansaGhul)) gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
@@ -1123,7 +1199,7 @@ function aktualizujPociski(gra, dt) {
       k.t += dt;
       if (k.t >= k.zap && !k.zyje) { k.zyje = true; gra.zdarzenia.push({ typ: 'kaluzaWiedzmy', x: k.x, y: k.y }); }
       if (k.zyje && b.stan !== 'upadl' && b.zycie > 0 && Math.hypot(b.x - k.x, (b.y - k.y) / PERSP_K) < k.r + b.promien * 0.5) {
-        const ile = k.rani * dt; b.zycie -= ile; b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + ile); b.truje = 0.2;
+        const ile = (b.odporny > 0 ? 0 : k.rani * dt) * (poz(gra, 'pancerz') >= 2 ? 0.5 : 1) * (tal(gra, 'wiedzma') ? 0.7 : 1); b.zycie -= ile; b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + ile); b.truje = 0.2;
       }
     }
     gra.kaluze = gra.kaluze.filter(k => k.t < k.zap + k.trwa);
@@ -1195,8 +1271,8 @@ function aktualizujEtapy(gra, dt) {
     // v163 (Patryk, 30 XI 17:11: „jak jest chwila przerwy, to niech pasek życia się regeneruje”): w ciszy między falami, gdy wokół
     // nie ma żywych potworów, życie wraca samo (CISZA_LECZENIE na sekundę), poza chatą; w chacie leczy się szybciej, jak dotąd.
     const bh = gra.bohater;
-    if (!bh.wChacie && bh.zycie > 0 && bh.zycie < BOHATER.zycie && !gra.wrogowie.some(e => e.zycie > 0)) {
-      bh.zycie = Math.min(BOHATER.zycie, bh.zycie + CISZA_LECZENIE * dt); bh.smuga = Math.max(0, Math.min(bh.smuga || 0, BOHATER.zycie - bh.zycie));
+    if (!bh.wChacie && bh.zycie > 0 && bh.zycie < bh.zycieMax && !gra.wrogowie.some(e => e.zycie > 0)) {
+      bh.zycie = Math.min(bh.zycieMax, bh.zycie + CISZA_LECZENIE * dt); bh.smuga = Math.max(0, Math.min(bh.smuga || 0, bh.zycieMax - bh.zycie));
     }
     // myśli w ciszy po fali, co kilka sekund; na koniec róg i zapowiedź tego, co idzie (27 XI)
     gra.przerwaT = (gra.przerwaT || 0) + dt;
@@ -1298,8 +1374,11 @@ function aktualizujEtapy(gra, dt) {
         rozsiejZiola(gra);
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
         if (!gra.kwestie.length) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
+        // v196 (krok 6): dwie zwykłe karty i jeden fioletowy pakt (gdy zostały jeszcze jakieś pakty)
         const wolne = ULEPSZENIA.map(u => u.id).filter(id => id === 'mikstura' || !gra.ulepszenia.includes(id));
-        gra.wybor = []; while (gra.wybor.length < 3 && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
+        const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
+        gra.wybor = []; while (gra.wybor.length < (pakty.length ? 2 : 3) && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
+        if (pakty.length) gra.wybor.push(pakty[(Math.random() * pakty.length) | 0]);
         gra.zdarzenia.push({ typ: 'wybor' });
       }
     }
@@ -1388,16 +1467,24 @@ function aktualizujCele(gra, dt, w) {
   }
   // v191 (Antigravity przez Patryka: „Q w pełnym biegu w środku tłumu i od razu +40”): picie trwa 0,8 s, życie wraca w trakcie,
   // bohater idzie wolno i nie biegnie. Cios, unik albo rana w tym czasie przerywa: reszta mikstury przepada. Trzeba znaleźć chwilę spokoju.
-  if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < BOHATER.zycie && !b.pije && b.stan === 'wolny') {
-    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy };
+  // v196 (krok 5): odtrutka z bandażem (F): zmywa truciznę, wyrywa z chwytu, leczy trochę i chwilę chroni przed kałużami
+  if (b.odporny > 0) b.odporny -= dt;
+  if (w.odtrutka && gra.odtrutki > 0 && b.stan !== 'upadl') {
+    gra.odtrutki--; b.truje = 0; b.odporny = HANDLARZ.odtrutka.chroni; ulecz(b, HANDLARZ.odtrutka.leczy);
+    if (b.chwyt > 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
+    gra.zdarzenia.push({ typ: 'mikstura' }, { typ: 'odtrutka', x: b.x, y: b.y });
+  }
+  if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < b.zycieMax && !b.pije && b.stan === 'wolny') {
+    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) };
     gra.zdarzenia.push({ typ: 'mikstura' });
   }
   if (b.pije) {
     if (b.stan !== 'wolny' || b.zycie <= 0) b.pije = null;
     else {
-      const ile = Math.min(b.pije.zostalo, LUP.leczy * dt / LUP.picie); b.pije.zostalo -= ile; b.pije.t += dt;
-      b.zycie = Math.min(BOHATER.zycie, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, BOHATER.zycie - b.zycie));
-      if (b.pije.t >= LUP.picie || b.pije.zostalo <= 0.01) b.pije = null;
+      const czasPicia = poz(gra, 'pas') >= 2 ? 0.5 : LUP.picie;          // v196: pas 2. poziomu
+      const ile = Math.min(b.pije.zostalo, LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * dt / czasPicia); b.pije.zostalo -= ile; b.pije.t += dt;
+      b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie));
+      if (b.pije.t >= czasPicia || b.pije.zostalo <= 0.01) b.pije = null;
     }
   }
   // kartka z dziennika: podniesiona otwiera się do czytania
@@ -1408,7 +1495,7 @@ function aktualizujCele(gra, dt, w) {
     gra.kartki++; gra.zdarzenia.push({ typ: 'kartka', x: gra.kartka.x, y: gra.kartka.y }); gra.kartka = null;
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
-  if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas);
+  if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (BAGNO) bagno(gra, dt, w);
@@ -1456,7 +1543,7 @@ function bagno(gra, dt, w) {
   // pochodnie: mgła z wody gasi je szybciej w walce niż w ciszy
   LATARNIE.forEach((l, i) => {
     const L = gra.latarnie[i], przed = L.ogien;
-    if (L.ogien > 0) L.ogien = Math.max(0, L.ogien - dt / (gra.faza === 'walka' ? LATARNIA.plonieWalka : LATARNIA.plonieCisza));
+    if (L.ogien > 0) L.ogien = Math.max(0, L.ogien - dt / (gra.faza === 'walka' ? LATARNIA.plonieWalka : LATARNIA.plonieCisza) / (tal(gra, 'rycerz') ? 1.5 : 1));
     if (przed > 0.2 && L.ogien <= 0.2 && Math.hypot(l.x - b.x, l.y - b.y) < 700 && gra.mysl.czas <= 0) powiedz(gra, 'Mgła dusi pochodnię. Zaraz zgaśnie.', 2.5);
     const d = Math.hypot(l.x - b.x, l.y - b.y);
     if (!gra.widzialLatarnie && d < 260 && gra.faza !== 'wstep') { gra.widzialLatarnie = true; powiedz(gra, 'Pochodnia na palu. Topielce nie wyłażą tam, gdzie płonie ogień.', 4); }

@@ -9,8 +9,8 @@ const CELOWANIE = 16;    // od ilu pikseli przeciągnięcia palec celuje, a nie 
 
 export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   const klawisze = new Set();
-  const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false, unikTrzyma: false, sprint: false, klatwa: false, akcja: false, mikstura: false };
-  const jednorazowe = { atak: false, unik: false, klatwa: false, akcja: false, mikstura: false };
+  const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false, unikTrzyma: false, sprint: false, klatwa: false, akcja: false, mikstura: false, odtrutka: false };
+  const jednorazowe = { atak: false, unik: false, klatwa: false, akcja: false, mikstura: false, odtrutka: false };
   const mysz = { x: 0, y: 0, jest: false, blok: false, atak: false };
   const drazek = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
   const atak = { id: null, ox: 0, oy: 0, x: 0, y: 0, celuje: false };
@@ -31,6 +31,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     if (k === 'r') jednorazowe.klatwa = true;
     if (k === 'e') jednorazowe.akcja = true;
     if (k === 'q') jednorazowe.mikstura = true;                // mikstura z łupu
+    if (k === 'f') jednorazowe.odtrutka = true;                // v196: odtrutka z bandażem
   });
   addEventListener('keyup', e => klawisze.delete(e.key.toLowerCase()));
   addEventListener('blur', () => { klawisze.clear(); mysz.blok = mysz.atak = false; blokPrzyciskiem = false; unikPrzyciskiem = false; drazek.id = null; atak.id = null; pokazDrazki(); });
@@ -99,7 +100,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   // Palec, który trochę chybi (27 XI 19:37, Przemek: „klikam unik, a zamiast uniku daje mi drugi atak”): Unik stoi tuż nad Tnij,
   // a reszta prawej strony ekranu też tnie, więc dotyk obok Uniku był cięciem. Teraz dotyk idzie do przycisku, do którego
   // palcu najbliżej (licząc w promieniach przycisku, więc mały Unik nie przegrywa z dużym Tnij), jeśli jest w 1,75 promienia.
-  const PRZYCISKI = [tnij, unik, blok, klatwa, elementy.mikstura];
+  const PRZYCISKI = [tnij, unik, blok, klatwa, elementy.mikstura, elementy.odtrutka];
   function najblizszy(x, y, prog = 1.75) {
     let naj = null, ocena = prog;
     for (const p of PRZYCISKI) {
@@ -114,6 +115,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     if (p === unik) { jednorazowe.unik = true; unikPrzyciskiem = true; unikPalec = id; unik.classList.add('wcisniety'); }
     else if (p === blok) { blokPrzyciskiem = true; blokPalec = id; blok.classList.add('wcisniety'); }
     else if (p === elementy.mikstura) jednorazowe.mikstura = true;
+    else if (p === elementy.odtrutka) jednorazowe.odtrutka = true;
     else if (p === klatwa) { jednorazowe.klatwa = true; klatwa.classList.add('wcisniety'); setTimeout(() => klatwa.classList.remove('wcisniety'), 120); }
   }
   tnij.addEventListener('pointerdown', e => {
@@ -148,6 +150,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   function puscUnik() { unikPrzyciskiem = false; unikPalec = null; unik.classList.remove('wcisniety'); }   // trzymany dalej: bieg
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) unik.addEventListener(ev, puscUnik);
   klatwa.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.klatwa = true; klatwa.classList.add('wcisniety'); setTimeout(() => klatwa.classList.remove('wcisniety'), 120); });
+  if (elementy.odtrutka) elementy.odtrutka.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.odtrutka = true; });
   if (elementy.mikstura) elementy.mikstura.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.mikstura = true; });
   for (const el of [tnij, blok, unik, klatwa]) el.addEventListener('contextmenu', e => e.preventDefault());
   // przycisk czynności (Odpocznij, Wstań) działa i palcem, i myszą
@@ -187,7 +190,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('k');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
     w.unikTrzyma = unikPrzyciskiem || klawisze.has(' ');
     w.sprint = klawisze.has('shift') || klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
-    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura;
+    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false;
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;
   }

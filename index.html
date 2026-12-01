@@ -185,14 +185,26 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-mikstura { right: 190px; bottom: 30px; width: 54px; height: 54px; font-size: 10px; background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.5)), url(grafika/ikona-mikstura.webp);
   background-size: cover; background-position: center; color: #f3ead8; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; text-shadow: 0 1px 3px #000; }
 #przycisk-mikstura.pusta { opacity: 0.35; }
+/* v196: odtrutka z bandażem obok mikstury; bez odtrutek prawie niewidoczna */
+#przycisk-odtrutka { right: 190px; bottom: 96px; width: 46px; height: 46px; font-size: 9px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/odtrutka.webp) center / 80% no-repeat; color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#przycisk-odtrutka.pusta { opacity: 0.2; }
+#przycisk-odtrutka b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #3a5a2a; font-size: 10px; line-height: 16px; }
+/* v196: zakładki u starca i fioletowy pakt */
+.zakladki { display: flex; gap: 6px; margin-bottom: 4px; }
+.zakladka { flex: 1; padding: 6px 4px; font-size: 13px; border-radius: 3px; border: 1px solid rgba(224, 160, 85, 0.35); background: rgba(0,0,0,0.3); color: #d8c8b0; cursor: pointer; }
+.zakladka[aria-pressed="true"] { background: rgba(224, 160, 85, 0.25); color: #f0c890; border-color: rgba(224, 160, 85, 0.8); }
+.wybor-karta.pakt { border-color: #a868ff; background: rgba(34, 14, 48, 0.8); box-shadow: 0 0 14px rgba(168, 104, 255, 0.35); }
+.wybor-karta.pakt strong { color: #d2b0ff; }
+.wybor-karta em { font-style: normal; font-size: 12px; color: #b98cff; }
+.pole.zalozony { border-color: #d9a441 !important; box-shadow: 0 0 8px rgba(217, 164, 65, 0.5); }
 #przycisk-unik.brak { opacity: 0.4; filter: grayscale(1) brightness(0.8); }
 #przycisk-mikstura b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #8e1418; font-size: 11px; line-height: 18px; }
 #zapas-groszy { color: #e8c060; }
 #zapasy > span { white-space: nowrap; }
-#zapas-napoju { display: inline-flex; gap: 8px; }
+#zapas-napoju { display: inline-flex; gap: 8px; align-items: center; }
 #zapas-napoju[hidden] { display: none; }
 #zapas-napoju span { display: inline-flex; align-items: center; gap: 2px; }
-#zapas-napoju img { width: 16px; height: 16px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+#zapas-napoju img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
 #zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
 #zapasy { display: flex; gap: 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
 #zapas-mikstur::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; border-radius: 50%; background: url(grafika/ikona-mikstura.webp) center / cover; }
@@ -349,6 +361,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   <button type="button" class="kciuk" id="przycisk-unik">Unik</button>
   <button type="button" class="kciuk" id="przycisk-klatwa">Klątwa</button>
   <button type="button" class="kciuk" id="przycisk-mikstura">Mikstura <b id="ile-mikstur">1</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-odtrutka" aria-label="Odtrutka">Odtrutka <b>0</b></button>
 </div>
 <div class="drazek" id="drazek-tlo" hidden></div>
 <div class="drazek" id="drazek-galka" hidden></div>

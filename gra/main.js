@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY } from './dane.js';
+import { nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, wczytajTalizmany, zalozTalizman } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -71,7 +71,7 @@ async function start() {
 
   const wejscie = przygotujWejscie(cv, {
     ekranNaSwiat: rys.ekranNaSwiat,
-    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
+    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
   });
   const hud = przygotujHud();
 
@@ -167,7 +167,7 @@ async function start() {
     try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
     location.reload();
   }
-  const STAN_TESTOWY = { grosze: 25, mikstury: 3, pas: true, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
+  const STAN_TESTOWY = { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
   let stanZPolany = null;
   if (BAGNO) {
     try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
@@ -242,7 +242,7 @@ async function start() {
     $('na-bagno').hidden = !boss || BAGNO;
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
     $('dalej-konca').textContent = 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
-    for (const [co, ile] of [['Zabite potwory', s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`]]) {
+    for (const [co, ile] of [['Zabite potwory', s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
     }
     pokaz('ekran-konca', true);
@@ -306,11 +306,23 @@ async function start() {
   function pokazPlecak() {
     const lista = $('pola-plecaka'); lista.textContent = ''; $('opis-rzeczy').textContent = 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.';
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
-    lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu (Q). Masz ${gra.bohater.mikstury}, uniesiesz najwyżej 3.`));
+    lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu (Q). Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`));
     for (const id of ['amulet', 'helm', 'kiel', 'krew', 'pazur']) {
       const ile = gra.plecak[id] || 0; if (!ile) continue;
       const pr = PRZEDMIOTY[id]; lista.append(pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis));
     }
+    for (const id in SPRZET) {                                          // v196: sprzęt od kowala
+      const poz = gra.sprzet[id] || 0; if (!poz) continue;
+      lista.append(pole(ikonaPrzedmiotu(id, '#888'), `${SPRZET[id].nazwa} ${poz}/${SPRZET[id].poziomy.length}`, 0, SPRZET[id].poziomy.slice(0, poz).map(x => x.opis).join(' ')));
+    }
+    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`));
+    { const t = wczytajTalizmany();                                     // v196: talizmany od bossów, dwa miejsca, zostają między grami
+      for (const id of t.ma) {
+        const z = t.zalozone.includes(id), tl = TALIZMANY[id];
+        const b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), `${tl.nazwa}${z ? ' (założony)' : ''}`, 0, `${tl.opis} ${z ? 'Dotknij jeszcze raz, żeby zdjąć.' : t.zalozone.length < MIEJSCA_TALIZMANOW ? 'Dotknij jeszcze raz, żeby założyć.' : `Masz już ${MIEJSCA_TALIZMANOW} założone. Zdejmij któryś.`}`);
+        let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
+        if (z) b.classList.add('zalozony'); lista.append(b);
+      } }
     for (let i = 0; i < KARTKI.length; i++) {
       const czytal = i < gra.kartki;
       const ki = document.createElement('img'); ki.className = 'ikona'; ki.alt = ''; ki.src = 'grafika/kartka.webp';
@@ -431,26 +443,54 @@ async function start() {
     d.append(t, b, o); return d;
   }
   function naglowek(tekst) { const h = document.createElement('p'); h.className = 'naglowek'; h.textContent = tekst; const d = document.createElement('div'); d.className = 'przepis'; d.style.background = 'none'; d.style.border = '0'; d.style.padding = '0'; d.append(h); return d; }
+  // v196 (krok 4–5): zakładki Kupujesz / Kowal / Sprzedajesz. Kowal: trzy linie sprzętu po trzy poziomy, za monety i łup.
+  let zakladka = 'kup';
+  const IKONY_SPRZETU = { ostrze: 'ostrze', pancerz: 'pancerz', pas: 'pas' };
+  function brakuje(k) {
+    const b = []; if (gra.grosze < k.cena) b.push(`${k.cena - gra.grosze} ${k.cena - gra.grosze === 1 ? 'monety' : 'monet'}`);
+    for (const l in k.lup || {}) { const r = k.lup[l] - (gra.plecak[l] || 0); if (r > 0) b.push(`${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${r}`); }
+    return b.length ? `Brakuje: ${b.join(', ')}.` : '';
+  }
+  const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`)].join(' + ');
   function pokazHandel() {
     $('grosze').textContent = `W sakiewce: ${grosze(gra.grosze)}`;
     const lista = $('towary'); lista.textContent = '';
-    lista.append(naglowek('Kupujesz'));
-    const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
-    const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
-    lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (Q). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
-    for (const t of HANDLARZ.towary) {
-      const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
-      const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI)
-      lista.append(towar(ik, `${t.nazwa}: ${grosze(t.cena)}`, ma ? (t.napoj ? 'Już wypite. Działa do końca następnej fali.' : 'Już masz.') : t.opis, 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
+    const pasek = document.createElement('div'); pasek.className = 'zakladki';
+    for (const [id, nazwa] of [['kup', 'Kupujesz'], ['kowal', 'Kowal'], ['sprzedaj', 'Sprzedajesz']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'zakladka'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
+      b.addEventListener('click', () => { zakladka = id; pokazHandel(); }); pasek.append(b);
     }
-    lista.append(naglowek('Sprzedajesz'));
-    let cos = false;
-    for (const id of ['pazur', 'kiel', 'krew', 'helm']) {
-      const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
-      const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
-      lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, 'Za monety kupisz u niego mikstury i wywary.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
+    lista.append(pasek);
+    if (zakladka === 'kup') {
+      const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
+      const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
+      lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (Q). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
+      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      for (const t of HANDLARZ.towary) {
+        const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
+        const k = { cena: t.cena, lup: t.lup };
+        lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
+      }
+    } else if (zakladka === 'kowal') {
+      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą do końca drogi, także na bagnie.'; lista.append(p);
+      for (const id in SPRZET) {
+        const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';
+        const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
+        const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej nie zrobi.`;
+        lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
+      }
+    } else {
+      let cos = false;
+      for (const id of ['pazur', 'kiel', 'krew', 'helm', 'ziele']) {
+        const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
+        const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
+        lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Kowal też to bierze na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
+      }
+      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
     }
-    if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
   }
   $('odejdz-od-handlarza').addEventListener('click', () => odejdzOdHandlarza(gra));
   addEventListener('keydown', e => { if (gra.handel && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); odejdzOdHandlarza(gra); } }, true);
@@ -486,10 +526,12 @@ async function start() {
     if (!gra.wybor) return;
     const lista = $('karty-wyboru'); lista.textContent = '';
     for (const id of gra.wybor) {
-      const u = ULEPSZENIA.find(x => x.id === id), b = document.createElement('button');
-      b.type = 'button'; b.className = 'wybor-karta';
+      const pakt = PAKTY.find(x => x.id === id), u = pakt || ULEPSZENIA.find(x => x.id === id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'wybor-karta' + (pakt ? ' pakt' : '');
       const h = document.createElement('strong'); h.textContent = u.nazwa; const p = document.createElement('span'); p.textContent = u.opis;
-      b.append(h, p); b.addEventListener('click', () => { if (b.disabled) return; wybierzUlepszenie(gra, id); pokazWybor(); });
+      b.append(h, p);
+      if (pakt) { const c = document.createElement('em'); c.textContent = `Pakt z klątwą: +${Math.round(PAKT.przemiana * 100)}% przemiany`; b.append(c); }
+      b.addEventListener('click', () => { if (b.disabled) return; wybierzUlepszenie(gra, id); pokazWybor(); });
       b.disabled = true; lista.append(b);
     }
     // 28 XI (Jozz: „ekran ulepszeń powinien przez sekundę nie przyjmować żadnych kliknięć”; klikał atak tam, gdzie wyskoczyło okno,
