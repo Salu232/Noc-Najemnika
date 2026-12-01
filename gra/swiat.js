@@ -397,6 +397,13 @@ if (!BAGNO) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_
 
 // Trzciny i błoto na brzegach wody (bagno): kępy wysokiej trawy w pasie płytkiej wody.
 
+// v193 (Antigravity): kępy trzcin tuż przed kilkoma palami chaty wiedźmy i przy dolnych słupkach schodów (bez zderzeń)
+if (BAGNO) { const cw = CHATA_WIEDZMY, K = cw.kladka.b;
+  for (const [x, y, rys] of [[cw.slupy[0].x + 6, cw.slupy[0].y + 8, 'trawa_c'], [cw.slupy[1].x - 8, cw.slupy[1].y + 9, 'trawa_d'], [cw.slupy[2].x + 9, cw.slupy[2].y + 7, 'trawa_f'],
+    [cw.slupy[6].x - 7, cw.slupy[6].y + 8, 'trawa_c'], [cw.slupy[9].x + 8, cw.slupy[9].y + 6, 'trawa_d'], [K.x - 34, K.y + 14, 'trawa_f'], [K.x + 30, K.y + 10, 'trawa_c']])
+    OZDOBY.push({ x, y, rys, odst: 30, lustro: (x | 0) % 2 === 0, skala: 0.95 + ((x | 0) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });
+}
+
 // Trzciny w płytkiej wodzie przy brzegach wysp (bagno).
 if (BAGNO) for (let i = 0, n = 0; i < 20000 && n < 260; i++) {
   const x = 40 + los2() * (SZER - 80), y = 80 + los2() * (WYS - 110), g = glebia(x, y);

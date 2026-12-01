@@ -32,7 +32,7 @@ const FILM_WROGA = {
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
-export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null } = {}) {
+export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null } = {}) {
   const P = window.PIXI;
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
@@ -459,6 +459,15 @@ void main() {
       buf.update();
     }
   }
+  // v193 (Antigravity przez Patryka, 1 XII: chata_wiedzmy_dach_noc.png i _wnetrze_noc.png): nocne wersje tych samych obrazów
+  // (ten sam kadr). Każdy kawałek chaty ma nocnego bliźniaka nad sobą, widocznego tym mocniej, im głębsza noc.
+  const blizniaki = [];
+  const nocny = (sp, obrazNoc, wielokaty, wytnijF, plaski) => {
+    if (!obrazNoc || !sp) return;
+    const t = P.Texture.from(wielokaty ? wytnijF(obrazNoc, wielokaty) : obrazNoc), b = plaski ? new P.Sprite(t) : siatka(t);
+    b.position.copyFrom(sp.position); b.scale.set(sp.scale.x * (sp.texture.width / t.width), sp.scale.y * (sp.texture.height / t.height)); b.visible = false;
+    aktorzy.addChild(b); blizniaki.push([sp, b]);
+  };
   let chataW = null, wnetrzeW = null, izbaWPrzod = null, lataOtwarta = null, lataZamknieta = null, kociolZ = null, kociolW = null;
   if (BAGNO) {
     const cw = CHATA_WIEDZMY;
@@ -493,7 +502,10 @@ void main() {
         // kocioł z obu obrazów osobno, z głębią podstawy: kto stoi za nim, jest za nim (28 XI, Patryk: „koleny”, stał na kotle)
         kociolZ = nowy(obrazChatyWiedzmy, [cw.obrysKotla], true); kociolZ.zIndex = cw.kociol.y; kociolZ.visible = true;
         kociolW = nowy(obrazWnetrzaWiedzmy, [cw.obrysKotla], true); kociolW.zIndex = cw.kociol.y + 0.01;
+        nocny(wnetrzeW, obrazWnetrzaWiedzmyNoc); nocny(izbaWPrzod, obrazWnetrzaWiedzmyNoc, cw.przod, wytnijWiele); nocny(lataOtwarta, obrazWnetrzaWiedzmyNoc, [cw.lataDrzwi], wytnijWiele);
+        nocny(lataZamknieta, obrazChatyWiedzmyNoc, [cw.lataDrzwi], wytnijWiele); nocny(kociolZ, obrazChatyWiedzmyNoc, [cw.obrysKotla], wytnijWiele, true); nocny(kociolW, obrazWnetrzaWiedzmyNoc, [cw.obrysKotla], wytnijWiele, true);
       }
+      nocny(chataW, obrazChatyWiedzmyNoc);
     } else {
       const g = new P.Graphics(); g.zIndex = cw.podstawa;
       g.beginFill(0x3b3026); g.drawPolygon(cw.izba.flatMap(q => [q.x, q.y])); g.endFill(); g.beginFill(0x5a4630); g.drawPolygon(cw.pomost.flatMap(q => [q.x, q.y])); g.endFill();
@@ -842,7 +854,7 @@ void main() {
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
     if (BAGNO && CHATA_WIEDZMY) {
       const cw = CHATA_WIEDZMY;
-      kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.42, rozmycie: 18 });
+      kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.55, rozmycie: 26 });   // v193: mocniejszy cień pod pomostem
       for (const l of cw.slupy) kont.push({ typ: 'cien', x: l.x + 2, y: l.y + 3, w: 34, h: 12, alfa: 1 }, { typ: 'cien', x: l.x + 4, y: l.y + 4, w: 22, h: 7, alfa: 1 });
     }
     dorysujSlady(kont);
@@ -1665,6 +1677,8 @@ void main() {
       if (sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (d.x - kx))));   // v190: góra drzewa od środka ekranu
     }
     for (const [sp, o] of ozdobyS) { sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D; if (o.stoi && sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))); }
+    if (blizniaki.length) { const nA = Math.min(1, (gra.mroczek || 0) / 0.7);   // v193: nocne bliźniaki kawałków chaty wiedźmy
+      for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; } }
     if (siatkiChaty.length) pochylChate(kx, 1 - (stanRys.izbaW || 0));
 
     // bohater: poza, potem ciało (pochylenie, przysiad, oddech, odrzut po ranie i bloku)
@@ -2248,7 +2262,7 @@ void main() {
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
     });
     if (BAGNO && CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
-      if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x9ab8a8, ziemia: true, gr: 1.5, alfa: 0.35 });
+      if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x4a5e50, ziemia: true, gr: 1.5, alfa: 0.2 });   // v193 (Antigravity): ciemniejsze, szarozielone
     if (blaskKotla) {
       const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
