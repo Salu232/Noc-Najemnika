@@ -244,6 +244,7 @@ async function start() {
     if (doTestow) stanZPolany = STAN_TESTOWY;                            // od razu na bagnie: rzeczy jak po polanie
     przeniesStan(gra, stanZPolany);
     document.title = 'Noc najemnika: bagno wiedźmy';
+    document.getElementById('prolog').classList.add('bagno');   // v212: tło przejścia na bagno
     const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = 'Bagno wiedźmy';
     const w = h && h.nextElementSibling;
     if (w) w.textContent = !doTestow
