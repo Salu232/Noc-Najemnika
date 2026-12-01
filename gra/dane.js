@@ -389,7 +389,7 @@ if (BAGNO) {
 export const ROZMOWA_WIEDZMY = [
   'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.',
   'Ten znak na ręce to nie moja robota. Ja go tylko czuję, jak burzę w kościach. Rycerz też go nosił. Przyszedł do mnie jak ty, po radę.',
-  'Powiem ci to, co jemu. Klątwa nie siedzi w tobie. Siedzi w tym, kto ją rzucił, a ty jesteś tylko jej drogą. Każdy potwór, którego zabijesz, trochę ją karmi.',
+  'Powiem ci to, co jemu. Klątwa siedzi w tobie dłużej, niż pamiętasz. Nie urodziła się z tobą. Ktoś ci ją dał, kiedy nie umiałeś jeszcze krzyczeć. Każdy potwór, którego zabijesz, trochę ją karmi.',   // v206 (Patryk 1 XII: klątwa JEST w bohaterze; zapowiedź ojca z kurhanu)
   'Za bagnem, na północy, stoi stary kurhan. Tam to się zaczęło. Rycerz tam nie doszedł. Ty może dojdziesz.',
   'Weź to, zanim zmienię zdanie. Bagno słucha tych, którzy je przeżyli.',
 ];
