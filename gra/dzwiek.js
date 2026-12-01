@@ -36,10 +36,16 @@ export function zagraj(z) {
   if (!ac || !wlaczony || ac.state !== 'running') return;
   const t = ac.currentTime;
   if (z.wiedzma) {                                                      // wiedźma bagna: głos z jej filmów
-    if (z.typ === 'rzut' && probka('wiedzma-rzut', 0.75, 0.6)) return;
-    if (z.typ === 'jek' && probka('wiedzma-jek', 0.8, 1.6)) return;
-    if (z.typ === 'bossPadl') probka('wiedzma-upadek', 0.9, 2);
-    if (z.typ === 'glos') { probka(z.n, 1, 1); return; }
+    // v194 (nagrania Patryka głosem Gacrux, 1 XII): przy czarze czasem pada słowo, co najmniej 7 s przerwy między kwestiami;
+    // poza tym zostaje dźwięk czaru z kodu
+    if (z.typ === 'rzut' && t - (ostatnio.kwestia ?? -9) > 7 && Math.random() < 0.45) {
+      const n = ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3'][(Math.random() * 3) | 0];
+      if (probki[n]) { ostatnio.kwestia = t; probka(n, 1, 0); }
+    }
+    if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 1.6)) return;   // nie wchodzi w słowa
+    if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 2.5) { ostatnio.kwestia = t; probka(z.n, 1, 0); } return; }
+    if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
+    if (z.typ === 'glos') { ostatnio.kwestia = t + 3; probka(z.n, 1, 1); return; }
   }
   switch (z.typ) {
     case 'zamach':
@@ -135,7 +141,7 @@ const bufory = {};
 const probki = {}, ostatnio = {};
 function wczytajProbki() {
   // kwestie wiedźmy (dusza, wejscie, wrzask) czekają na filmy Patryka: bez pliku po prostu ich nie słychać
-  for (const n of ['wiedzma-rzut', 'wiedzma-jek', 'wiedzma-upadek', 'wiedzma-dusza', 'wiedzma-wejscie', 'wiedzma-wrzask'])
+  for (const n of ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3', 'wiedzma-jek', 'wiedzma-upadek', 'wiedzma-dusza', 'wiedzma-wejscie', 'wiedzma-wrzask', 'wiedzma-robaku', 'wiedzma-wezwanie'])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }

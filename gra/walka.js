@@ -747,7 +747,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     e.ciecia = (e.ciecia || []).filter(t => gra.czas - t < 2.5); e.ciecia.push(gra.czas);
     if (e.ciecia.length >= 2 && gra.czas - (e.ucieczkaT ?? -9) > (e.faza === 2 ? 4 : 5.5)) {
       e.ucieczkaT = gra.czas; e.ciecia = []; e.seria = null; e.czar = null;
-      e.stan = 'mgla'; e.t = 0; e.widac = 1; e.przeszla = false; e.poMgle = true;
+      e.stan = 'mgla'; e.t = 0; e.widac = 1; e.przeszla = false; e.poMgle = true; gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-robaku', wiedzma: true, kwestia: true });   // v194: „Ty… robaku!” przy ucieczce po ciosach
       // v191 (Antigravity: „po 2 ciosach w zwarciu fala odepchnięcia”): znikając, odpycha falą wokół siebie po 0,45 s zapowiedzi
       e.wybuch = { x: e.x, y: e.y, r: 125 }; gra.zdarzenia.push({ typ: 'zapowiedzWiedzmy', x: e.x, y: e.y, r: 125, czas: 0.45 });
     }
@@ -845,7 +845,7 @@ function wybierzCzar(gra, e) {
 }
 function rzucCzar(gra, e, kat) {
   const c = e.czar; e.czar = null;
-  if (c.nazwa === 'topielce') { przywolajTopielce(gra, c.ile, true); powiedz(gra, 'Woda się rusza. Woła je.', 2.2); return; }
+  if (c.nazwa === 'topielce') { przywolajTopielce(gra, c.ile, true); gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-wezwanie', wiedzma: true, kwestia: true }); powiedz(gra, 'Woda się rusza. Woła je.', 2.2); return; }
   if (c.nazwa === 'kaluze') {                                         // v191: kałuże pod bohaterem i obok
     const b = gra.bohater; gra.kaluze = gra.kaluze || [];
     for (let i = 0; i < c.ile; i++) { const a = Math.random() * Math.PI * 2, o = i ? 75 + Math.random() * 40 : 0; gra.kaluze.push({ x: b.x + Math.cos(a) * o, y: b.y + Math.sin(a) * o * PERSP_K, r: 46, t: -i * 0.15, zap: 0.8, trwa: 3.2, rani: 14 }); }
