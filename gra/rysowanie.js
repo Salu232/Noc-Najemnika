@@ -1516,7 +1516,10 @@ void main() {
         const noc = (k(0x74) << 16) | (k(0x7a) << 8) | k(0x88);                     // v191: ~48% jasności, chłodno (było ~58%, Antigravity: o 20% za jasna)
         chataW.tint = noc; if (lataZamknieta) lataZamknieta.tint = noc;   // kocioł i otwarte drzwi leżą w świetle kotła: bez przyciemnienia
         const o = chataW.oswietlona; o.visible = chataW.visible && n > 0.05; o.alpha = chataW.alpha * n * migot; o.tint = 0xffe8c8;
-        const f2 = chataW.odOgnia, og = gra.ogien ?? 1; f2.visible = o.visible && og > 0.05; f2.alpha = chataW.alpha * n * 0.75 * og * (0.92 + 0.08 * Math.sin(czas * 9.1)); f2.tint = 0xffc890; }
+        const f2 = chataW.odOgnia, og = gra.ogien ?? 1; f2.visible = o.visible && og > 0.05; f2.alpha = chataW.alpha * n * 0.75 * og * (0.92 + 0.08 * Math.sin(czas * 9.1)); f2.tint = 0xffc890;
+        // v193d (Patryk: „dalej to psuje”): te dwie plamy to kawałki STAREJ chaty w pełnym kolorze, leżały nad nową nocną
+        // i przy kotle i przy ognisku prześwitywała stara chata jak łata. Nowy obraz ma już namalowane światło, więc ich nie ma.
+        if (obrazChatyWiedzmyNoc) { o.visible = false; f2.visible = false; } }
       if (wnetrzeW) { wnetrzeW.alpha = iw; wnetrzeW.visible = iw > 0; }
       if (kociolW) { kociolW.alpha = iw; kociolW.visible = iw > 0; }   // pod spodem kocioł z obrazu z dachem, zawsze cały
       if (izbaWPrzod) {
@@ -1678,7 +1681,7 @@ void main() {
     }
     for (const [sp, o] of ozdobyS) { sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D; if (o.stoi && sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))); }
     if (blizniaki.length) { const nA = 1;   // v193: nocne bliźniaki kawałków chaty wiedźmy; v193c (Patryk: „niech chata będzie cały czas ta nowa”): zawsze w pełni
-      for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; } }
+      for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; sp.renderable = false; } }   // v193d: stary obraz pod spodem w ogóle się nie rysuje (miękkie brzegi nowego pokazywały stary)
     if (siatkiChaty.length) pochylChate(kx, 1 - (stanRys.izbaW || 0));
 
     // bohater: poza, potem ciało (pochylenie, przysiad, oddech, odrzut po ranie i bloku)
