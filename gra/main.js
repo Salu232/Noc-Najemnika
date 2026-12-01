@@ -97,7 +97,7 @@ async function start() {
   addEventListener('resize', () => rys.rozmiar());
   $('ladowanie').hidden = true;
   pokaz('zacznij', true);
-  if (!BAGNO) pokaz('od-bagna', true);
+  // v211 (Ati i Patryk): bez wyboru rozdziału w menu, cała podróż po kolei (bagno do testów: ?mapa=bagno albo pauza)
   // v208 (Ati): w menu iskry unoszą się znad ogniska z obrazu, a po lewej płynie mgła. Działa tylko, gdy menu jest widać.
   (() => {
     const ekr = document.getElementById('ekran-startu'), cv = document.getElementById('menu-iskry');
@@ -162,11 +162,20 @@ async function start() {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
     obudzDzwiek(); pokaz('ekran-startu', false);
     // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
-    pokaz('ekran-klawiszy', true); $('ruszam').focus();
+    otworzKarte(null);
   });
-  const ruszaj = () => { if ($('ekran-klawiszy').hidden) return; pokaz('ekran-klawiszy', false); prolog(wznow); };
+  // v211: ta sama karta otwiera się z menu i z pauzy; wtedy przycisk wraca tam, skąd przyszedłeś
+  let kartaZ = null;
+  const otworzKarte = (skad) => { kartaZ = skad; $('ruszam').innerHTML = skad ? 'Wróć <span class="podp">(Esc)</span>' : 'Ruszam <span class="podp">(Enter)</span>'; pokaz('ekran-klawiszy', true); $('ruszam').focus(); };
+  const ruszaj = () => {
+    if ($('ekran-klawiszy').hidden) return;
+    pokaz('ekran-klawiszy', false);
+    if (kartaZ) { pokaz(kartaZ, true); kartaZ = null; } else prolog(wznow);
+  };
   $('ruszam').addEventListener('click', ruszaj);
-  addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
+  $('sterowanie-menu').addEventListener('click', () => { pokaz('ekran-startu', false); otworzKarte('ekran-startu'); });
+  $('sterowanie-pauza').addEventListener('click', () => { pokaz('ekran-pauzy', false); otworzKarte('ekran-pauzy'); });
+  addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
   const PROLOG = BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
   function prolog(potem) {

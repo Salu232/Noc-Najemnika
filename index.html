@@ -331,21 +331,29 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #menu-iskry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #ekran-startu .karta { position: relative; }
 #ekran-startu #ladowanie { color: #e8d2a0; text-shadow: 0 2px 8px #000; }
-/* v209: ekran z klawiszami przed prologiem */
-#ekran-klawiszy { background: linear-gradient(rgba(5, 5, 7, 0.78), rgba(5, 5, 7, 0.9)), url("grafika/menu-ognisko.webp") 70% center / cover #050507; }
-.klawiszologia { width: min(920px, 100%); display: grid; gap: 18px; justify-items: center; }
-.klawiszologia h2 { color: #f0dcae; font-size: clamp(26px, 3vw, 36px); text-shadow: 0 2px 12px #000; }
-.klawiszologia .kolumny { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
-.klawiszologia section { background: rgba(18, 14, 10, 0.72); border: 1px solid rgba(232, 210, 160, 0.18); border-radius: 6px; padding: 12px 16px; display: grid; gap: 8px; }
-.klawiszologia h3 { margin: 0; font-size: 13px; color: var(--zar); text-transform: uppercase; letter-spacing: 0.08em; }
-.klawiszologia section p { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.kl { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 5px; font: 700 14px/1 Georgia, serif; color: #f3e6c8; background: linear-gradient(#3a3026, #231b14); border: 1px solid #6b5843; border-bottom-width: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+/* v209/v211: karta „Rzemiosło miecza” na tle prologu (Ati) */
+#ekran-klawiszy { background: radial-gradient(ellipse at 50% 45%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.92) 75%), url("grafika/prolog-tlo.webp") center / cover #050507; z-index: 31; }
+.klawiszologia { width: min(980px, 100%); display: grid; gap: 22px; justify-items: center; }
+.klawiszologia h2 { color: #f0dcae; font-size: clamp(30px, 3.6vw, 46px); letter-spacing: 0.08em; text-shadow: 0 2px 16px #000, 0 0 30px rgba(224, 140, 60, 0.25); }
+.klawiszologia .kolumny { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; }
+.klawiszologia .kolumna { display: grid; gap: 10px; align-content: start; padding: 4px 0; }
+.klawiszologia h3 { margin: 0 0 4px; padding-bottom: 6px; font-family: var(--font-tytul); font-size: 18px; color: var(--zar); letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid rgba(224, 160, 85, 0.35); text-shadow: 0 1px 6px #000; }
+.klawiszologia .kolumna p { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kl { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 5px; font: 700 14px/1 Georgia, serif; color: #f3e6c8; background: linear-gradient(#3a3026, #1d1610); border: 1px solid #6b5843; border-bottom-width: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 220, 160, 0.12); }
 .kl.szeroki { min-width: 64px; }
 .kl.mysz { border-radius: 12px 12px 14px 14px; min-width: 44px; font-size: 12px; }
-.klawiszologia .co { color: #d9ccb0; margin-left: 6px; font-size: 15px; }
-.klawiszologia .rada { margin: 0; color: #bfae8a; font-style: italic; text-align: center; max-width: 640px; }
+.klawiszologia .co { color: #ddd0b4; margin: 0 8px 0 6px; font-size: 15px; text-shadow: 0 1px 4px #000; }
+.klawiszologia .rada { margin: 0; color: #c9b68e; font-style: italic; text-align: center; max-width: 640px; text-shadow: 0 1px 6px #000; }
 .klawiszologia .podp { font-size: 13px; opacity: 0.6; font-family: Georgia, serif; }
-@media (max-width: 500px) { .klawiszologia .kolumny { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .klawiszologia .kolumny { grid-template-columns: 1fr; } }
+#ekran-startu #sterowanie-menu { font-size: 14px; opacity: 0.75; border-color: rgba(232, 210, 160, 0.25); background: rgba(10, 8, 6, 0.55); }
+#ekran-startu #sterowanie-menu:hover { opacity: 1; }
+/* v211: prolog na tle leśnego traktu (Ati), powoli się przybliża */
+#prolog { background: #050507; overflow: hidden; }
+#prolog::before { content: ""; position: absolute; inset: -4%; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-tlo.webp") center / cover; animation: prologTlo 40s ease-out forwards; z-index: -1; }
+#prolog > * { position: relative; }
+#prolog .pomin { position: absolute; }
+@keyframes prologTlo { from { transform: scale(1); opacity: 0; } 8% { opacity: 1; } to { transform: scale(1.08); opacity: 1; } }
 /* v210: brama przed menu */
 #brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
 #brama p { margin: 0; font-family: var(--font-tytul); font-size: clamp(28px, 3.4vw, 44px); letter-spacing: 0.08em; color: #e8d2a0; animation: bramaTlo 3s ease-in-out infinite alternate; }
@@ -467,6 +475,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="zacznij" hidden>Zacznij przygodę, mroczny najemniku</button>
+      <button type="button" class="drugi" id="sterowanie-menu">Rzemiosło miecza</button>
       <button type="button" class="drugi" id="od-bagna" hidden>Zacznij od bagna</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <span id="ladowanie">Wczytuję grę…</span>
@@ -475,32 +484,30 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   </div>
 </div>
 
-<!-- v209 (Patryk): po „Zacznij przygodę” ekran z klawiszami, potem prolog -->
+<!-- v209/v211 (Patryk, Ati): „Rzemiosło miecza”: karta sterowania na tle prologu, po „Zacznij przygodę” oraz z menu i pauzy -->
 <div class="ekran" id="ekran-klawiszy" hidden>
   <div class="klawiszologia">
-    <h2>Jak walczy najemnik</h2>
+    <h2>Rzemiosło miecza</h2>
     <div class="kolumny">
-      <section><h3>Ruch</h3>
+      <div class="kolumna">
+        <h3>Walka</h3>
         <p><span class="kl">W</span><span class="kl">A</span><span class="kl">S</span><span class="kl">D</span><span class="co">chodzenie (albo strzałki)</span></p>
+        <p><span class="kl mysz">LPM</span><span class="co">cięcie w stronę myszy; przytrzymaj i puść: mocny cios</span></p>
+        <p><span class="kl mysz">PPM</span><span class="kl">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
         <p><span class="kl szeroki">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
         <p><span class="kl szeroki">Shift</span><span class="co">sprint, póki starczy sił</span></p>
-      </section>
-      <section><h3>Walka</h3>
-        <p><span class="kl mysz">LPM</span><span class="co">cięcie w stronę myszy; przytrzymaj, puść: mocny cios</span></p>
-        <p><span class="kl mysz">PPM</span><span class="kl">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
         <p><span class="kl">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
-      </section>
-      <section><h3>Przedmioty</h3>
+      </div>
+      <div class="kolumna">
+        <h3>Ekwipunek</h3>
         <p><span class="kl">Q</span><span class="co">mikstura leczy rany</span></p>
         <p><span class="kl">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
-        <p><span class="kl">E</span><span class="co">drzwi, ogień, handlarz, rozmowa</span></p>
-      </section>
-      <section><h3>Reszta</h3>
+        <p><span class="kl">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
         <p><span class="kl">I</span><span class="co">plecak i kartki dziennika</span></p>
         <p><span class="kl">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
         <p><span class="kl">N</span><span class="co">wezwij falę od razu</span></p>
-        <p><span class="kl szeroki">Esc</span><span class="kl">P</span><span class="co">pauza (P włącza też pełny ekran)</span></p>
-      </section>
+        <p><span class="kl szeroki">Esc</span><span class="co">pauza</span><span class="kl">P</span><span class="co">pełny ekran</span></p>
+      </div>
     </div>
     <p class="rada">Miecz ma wagę: zamach, cięcie, powrót. Kolejne cięcia nabierają rozpędu. Po ranie masz chwilę, żeby cięciami odzyskać krew.</p>
     <button type="button" class="glowny" id="ruszam">Ruszam <span class="podp">(Enter)</span></button>
@@ -524,6 +531,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
+      <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>

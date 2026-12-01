@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v211 | „Rzemiosło miecza” i prolog na tle leśnego traktu | Ati (prolog_tlo_16x9.jpg) i Patryk | karta sterowania w 2 kolumnach (Walka / Ekwipunek) po „Zacznij”, z menu i z pauzy; prolog na przyciemnionym tle z powolnym przybliżeniem; w menu bez „Zacznij od bagna” | do oceny |
 | v210 | Czarna brama „Noc zapada…” przed menu, kliknięcie puszcza głos menu | Patryk | #brama w index.html, gra/main.js; boty (navigator.webdriver) jej nie widzą | do oceny |
 | v209b | Iskry w menu lecą z ognia, nie od dołu ekranu | Patryk (zrzut) | canvas #menu-iskry dopasowuje się też do zmiany wysokości okna | do oceny |
 | v209 | Ekran z klawiszami między menu a prologiem | Patryk | #ekran-klawiszy w index.html (4 grupy: ruch, walka, przedmioty, reszta), przycisk Ruszam albo Enter; wygląd tymczasowy, czeka na grafikę od Ati (tablica) | do oceny |
