@@ -1682,7 +1682,7 @@ void main() {
     for (const [sp, o] of ozdobyS) { sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D; if (o.stoi && sp.visible) sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))); }
     if (blizniaki.length) { const nA = 1;   // v193: nocne bliźniaki kawałków chaty wiedźmy; v193c (Patryk: „niech chata będzie cały czas ta nowa”): zawsze w pełni
       for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; sp.renderable = false; } }   // v193d: stary obraz pod spodem w ogóle się nie rysuje (miękkie brzegi nowego pokazywały stary)
-    if (siatkiChaty.length) pochylChate(kx, 1 - (stanRys.izbaW || 0));
+    if (siatkiChaty.length) pochylChate(kx, 1);   // v193e (Patryk, film: „wchodzisz to się zmniejsza, wychodzisz to się zwiększa”): pochylenie stałe, także w izbie
 
     // bohater: poza, potem ciało (pochylenie, przysiad, oddech, odrzut po ranie i bloku)
     if (b.blok && !stanRys.blokowal) stanRys.blokOd = czas; stanRys.blokowal = b.blok;
