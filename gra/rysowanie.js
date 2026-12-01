@@ -3,7 +3,8 @@
 
 import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA } from './dane.js';
+import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
@@ -2349,7 +2350,7 @@ void main() {
     // (z przestrzeleniem), potem oddycha; przy zamykaniu zrasta się w pionową kreskę i znika w czarnym dymie.
     const latwo3 = (q) => q * q * (3 - 2 * q);
     const portalZObrazow = (p, i, g, bl, dt) => {
-      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / 1.2) : 1, kol = BAGNO ? 0x2a6a30 : 0x2a0a40, jasny = BAGNO ? 0x90ff90 : 0xb070ff;
+      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1, kol = BAGNO ? 0x2a6a30 : 0x2a0a40, jasny = BAGNO ? 0x90ff90 : 0xb070ff;
       const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6);
       const z = portaleZ[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
       if (z.wir) {                                                     // wir: kręci się, przy otwarciu szybciej, i wciąga wodę falami do środka
@@ -2397,7 +2398,7 @@ void main() {
         bl.visible = g.visible = !!p; portaleZ[i].visible = portaleS[i].visible = portaleSB[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
         if (texPZ && texPS) { portalZObrazow(p, i, g, bl, dt); continue; }
-        const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / 1.2) : 1;
+        const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
         const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
         // ziemia pod szczeliną: wypalony krąg i obracające się znaki

@@ -830,6 +830,17 @@ function rzucKule(gra, e, kat) {
 }
 // Topielce z głębokiej wody najbliżej bohatera, z dala od płonących pochodni (te same zasady co w falach).
 const POMOCNICY_BOSSA = 2;
+// Portale dla potworów z kolejki: grupka najwyżej PORTAL.naraz, wychodzących blisko siebie; kolejna grupka to nowy portal.
+function przydzielPortale(gra, lista) {
+  lista.sort((a, b) => a.t - b.t); const nowe = [];
+  for (const q of lista) {
+    if (q.z === 'boss' || q.z === 'woda') continue;
+    let p = nowe.find(p => p.ile < PORTAL.naraz && q.t - p.ostatni <= PORTAL.odstep && q.t - p.pierwszy <= PORTAL.najdluzej);
+    if (!p) { p = { od: q.t - PORTAL.otwarcie, pierwszy: q.t, ostatni: q.t, ile: 0, zostalo: 0, t: 0, zamyka: 0, otwarty: false, x: 0, y: 0 }; gra.portale.push(p); nowe.push(p); }
+    p.ile++; p.zostalo++; p.ostatni = q.t; q.z = gra.portale.indexOf(p);
+  }
+  gra.kolejka.sort((a, b) => a.t - b.t);
+}
 function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec') {
   const b = gra.bohater, plona = LATARNIE.filter((l, i) => gra.latarnie[i].ogien > 0.05).map(l => ({ ...l, r: LATARNIA.bezTopielcow }));
   for (let i = 0; i < ile; i++) {
@@ -1207,18 +1218,13 @@ function aktualizujEtapy(gra, dt) {
       const kt = gra.etap > 0 && KARTKI[gra.etap];
       if (kt && !gra.kartka) { const p = { x: OGNISKO.x + kt.gdzie.dx, y: OGNISKO.y + kt.gdzie.dy }; zderzenia(p, 22); gra.kartka = { nr: gra.etap, x: p.x, y: p.y }; }
       const grupy = ETAPY[gra.etap].grupy.slice();
+      // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
-        gra.kolejka.push({ typ: g.typ, z: g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : null, t: PORTAL.otwarcie + (g.od || 0) + i * g.co });
+        const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : null, off = (g.od || 0) + i * g.co;
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off });
       }
-      gra.kolejka.sort((a, b) => a.t - b.t);
       gra.portale = [];
-      for (const q of gra.kolejka) {
-        if (q.z === 'boss' || q.z === 'woda') continue;
-        let p = gra.portale.find(p => p.ile < PORTAL.naraz && q.t - p.ostatni <= PORTAL.odstep && q.t - p.pierwszy <= PORTAL.najdluzej);
-        if (!p) { p = { od: q.t - PORTAL.otwarcie, pierwszy: q.t, ostatni: q.t, ile: 0, zostalo: 0, t: 0, zamyka: 0, otwarty: false, x: 0, y: 0 }; gra.portale.push(p); }
-        p.ile++; p.zostalo++; p.ostatni = q.t; q.z = gra.portale.indexOf(p);
-      }
-      gra.kolejka.sort((a, b) => a.t - b.t);
+      przydzielPortale(gra, gra.kolejka.filter(q => q.t < 1e9));
     }
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;
@@ -1228,6 +1234,11 @@ function aktualizujEtapy(gra, dt) {
     }
     // v195 (Antigravity i Patryk, polana 4: rycerz + kolos + wilki + mag naraz, minuta uciekania bez tchu): przy żywym bossie
     // najwyżej 2 zwykłe potwory naraz; reszta fali czeka, aż któryś padnie. W 2. fazie rycerza kolos już nie przychodzi.
+    if (gra.kolejka.some(q => q.gdy != null)) {                          // v195d: drugi rzut fali, gdy z pierwszego zostało niewielu
+      const zostalo = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length + gra.kolejka.filter(q => q.gdy == null && q.z !== 'boss').length;
+      const rzut = gra.kolejka.filter(q => q.gdy != null && zostalo <= q.gdy);
+      if (rzut.length) { for (const q of rzut) { q.t = gra.walkaCzas + PORTAL.otwarcie + q.off; delete q.gdy; } przydzielPortale(gra, rzut); for (const p of gra.portale) if (!p.otwarty && !p.zamkniety && p.od < gra.walkaCzas) p.od = gra.walkaCzas; }
+    }
     const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');
     // v195b (Patryk: „portal długo stoi zamiast się zamknąć”): potwór, który musi poczekać, odpina się od swojego portalu
     // (portal zrasta się, gdy nikt w nim nie czeka), a gdy przy bossie zrobi się miejsce, otwiera mu się nowy portal.
@@ -1242,6 +1253,7 @@ function aktualizujEtapy(gra, dt) {
       let wolne = POMOCNICY_BOSSA - pomocnicy - gra.kolejka.filter(q => typeof q.z === 'number' && q.t <= gra.walkaCzas + PORTAL.otwarcie).length;
       for (const q of gra.kolejka) {
         if (q.z === 'boss' || q.z === 'woda' || q.t > gra.walkaCzas) continue;
+        if (q.gdy != null) continue;
         if (q.z === 'czeka' && wolne > 0) {              // miejsce się zwolniło: nowy portal, potwór wyjdzie po jego otwarciu
           const p = { od: gra.walkaCzas, pierwszy: 0, ostatni: 0, ile: 1, zostalo: 1, t: 0, zamyka: 0, otwarty: false, x: 0, y: 0 };
           gra.portale.push(p); q.z = gra.portale.length - 1; q.t = gra.walkaCzas + PORTAL.otwarcie; wolne--;
