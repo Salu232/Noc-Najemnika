@@ -1466,7 +1466,7 @@ function aktualizujCele(gra, dt, w) {
   // łup: podnosi się sam, gdy bohater przejdzie obok
   for (let i = gra.lup.length - 1; i >= 0; i--) {
     const l = gra.lup[i]; l.t += dt;
-    if (l.t > LUP.znika && !l.trwa) { gra.lup.splice(i, 1); continue; }
+    if (l.t > (l.typ === 'mikstura' ? LUP.znikaMikstura : LUP.znika) && !l.trwa) { gra.lup.splice(i, 1); continue; }
     if (l.typ !== 'mikstura') {                                            // rzecz do plecaka: bez limitu
       if (b.stan !== 'upadl' && Math.hypot(l.x - b.x, l.y - b.y) < LUP.zasiegPodniesienia + b.promien) {
         const pr = PRZEDMIOTY[l.typ], pierwszy = !gra.plecak[l.typ];
