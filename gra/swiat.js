@@ -171,7 +171,7 @@ export const CHATA_WIEDZMY = BAGNO ? (() => {
     // obrazem chaty. Bohater tam nie chodził (woda w glebia), ale potwory i wiedźma tak, i chata je zasłaniała. Teraz pełna dla wszystkich.
     // Liczy się razem z domem (domZPomostem): kto tam stanie, idzie na najbliższy brzeg całości, nie z powrotem pod ścianę.
     domZPomostem: [w(430, 800), w(1475, 800), w(1475, 1144), w(1330, 1206), w(1135, 1239), w(1000, 1244), w(990, 1262), w(1035, 1415), w(985, 1445), w(340, 1160), w(330, 1135), w(436, 1140)],
-    pod: [w(360, 1150), w(990, 1440), w(1730, 1240), w(1750, 1600), w(1680, 1830), w(1360, 1960), w(1210, 1880), w(1010, 1830), w(880, 1760), w(660, 1640), w(480, 1520), w(360, 1300)],
+    pod: [w(360, 1150), w(990, 1440), w(1730, 1240), w(1750, 1600), w(1680, 1830), w(1360, 1960), w(1210, 1880), w(1040, 1900), w(880, 1845), w(660, 1725), w(480, 1600), w(360, 1330)],   // v191 (Antigravity, bagno 3 0:32: wchodził między pale z lewej): brzeg wody pod pomostem ~30 j. dalej od pali
     slupy: [w(480, 1460), w(660, 1580), w(873, 1700), w(980, 1773), w(1207, 1840), w(1353, 1927), w(1633, 1800), w(1347, 1467), w(1460, 1453), w(1640, 1547)],   // podstawy słupów na obrazie: twarde
     podstawa: 750,                                                     // zIndex chaty z dachem: kto stoi na pomoście, jest przed nią
     strefa: { x0: 1270, y0: 545, x1: 1990, y1: 935 },                  // pod chatą i za nią woda; tu nie rosną drzewa ani trzciny
@@ -180,6 +180,7 @@ export const CHATA_WIEDZMY = BAGNO ? (() => {
 })() : null;
 const wWielokacie = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
 const odWielokata = (x, y, w) => { if (wWielokacie(x, y, w)) return 0; let m = Infinity; for (let i = 0, j = w.length - 1; i < w.length; j = i++) m = Math.min(m, odOdcinka(x, y, w[j], w[i])); return m; };
+export const odIzbyWiedzmy = (p) => CHATA_WIEDZMY ? odWielokata(p.x, p.y, CHATA_WIEDZMY.izba) : Infinity;   // v191: do progu dachu z zapasem
 export const wIzbieWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.izba) || odWielokata(p.x, p.y, CHATA_WIEDZMY.izba) < 5);   // z zapasem: przy samej ścianie też w izbie (28 XI: w rogu znikał pod dachem)
 const szumBrzegu = (x, y) => 0.5 * Math.sin(x * 0.013 + y * 0.007) + 0.3 * Math.sin(x * 0.031 - y * 0.023) + 0.2 * Math.sin(-x * 0.05 + y * 0.061);
 const najblizszyNaBrzegu = (p, w) => {                                // najbliższy punkt na obwodzie wielokąta

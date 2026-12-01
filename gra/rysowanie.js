@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA } from './dane.js';
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
@@ -381,7 +381,7 @@ void main() {
     // więc kładka kładzie się na wodzie; szerokość na ekranie zostaje ta sama.
     { const cK = new P.Graphics();                                    // v188: cień kładek na wodzie, pod deskami, przesunięty w dół i w prawo
       for (const k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.15;
-        cK.beginFill(0x000000, 0.5); cK.drawPolygon([k.a.x + nx * w + 6, k.a.y + ny * w * PERSP + 11, k.b.x + nx * w + 6, k.b.y + ny * w * PERSP + 11, k.b.x - nx * w + 6, k.b.y - ny * w * PERSP + 11, k.a.x - nx * w + 6, k.a.y - ny * w * PERSP + 11]); cK.endFill(); }
+        cK.beginFill(0x000000, 0.62); cK.drawPolygon([k.a.x + nx * w + 7, k.a.y + ny * w * PERSP + 13, k.b.x + nx * w + 7, k.b.y + ny * w * PERSP + 13, k.b.x - nx * w + 7, k.b.y - ny * w * PERSP + 13, k.a.x - nx * w + 7, k.a.y - ny * w * PERSP + 13]); cK.endFill(); }
       try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
@@ -389,7 +389,7 @@ void main() {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
       const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
       const t = new P.TilingSprite(texK, (L + 24) / s, 256); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = fi;
-      t.position.set(ax - dx / L * 12, ay - dy / L * 12); kladkiK.addChild(t);
+      t.position.set(ax - dx / L * 12, ay - dy / L * 12); t.tint = 0xa4a8b0; kladkiK.addChild(t);   // v191 (Antigravity: kładki świecą na tle bagna): deski ciemniejsze
     } else {                                                          // kładki: deski w poprzek, dwa pale na końcach
       const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sz = k.szer * 0.9;
       for (let t = 0; t < L; t += 13) {
@@ -827,6 +827,11 @@ void main() {
     for (const r of RZECZY) if (r.szer) kont.push({ typ: 'cien', x: r.x + 2, y: r.y + 2, w: r.szer * 1.05, h: r.szer * 0.32, alfa: 1 });
     for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
+    if (!BAGNO) {                                                        // v191 (Patryk 1 XII, zrzut izby: „wrażenie wklejenia jak byk”): chata siedzi w ziemi,
+      const A = CHATA.sciana.a, B = CHATA.sciana.b;                      // wokół ścian ciemny, rozmyty pas, mocniej z tyłu i z lewej (z dala od ogniska)
+      kont.push({ typ: 'wielokat', pkt: [A.x - 44, A.y - 26, B.x + 48, A.y - 26, B.x + 52, B.y + 26, A.x - 14, B.y + 30, A.x - 48, B.y - 6], alfa: 0.62, rozmycie: 26 },
+        { typ: 'wielokat', pkt: [A.x - 6, B.y - 6, B.x + 8, B.y - 6, B.x + 10, B.y + 9, A.x - 4, B.y + 10], alfa: 0.55, rozmycie: 7 });
+    }
     if (BAGNO && CHATA_WIEDZMY) {
       const cw = CHATA_WIEDZMY;
       kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.42, rozmycie: 18 });
@@ -1478,12 +1483,17 @@ void main() {
     const b = gra.bohater;
     if (chataW) {                                                      // izba wiedźmy: dach gaśnie w ćwierć sekundy
       const otw = gra.drzwiW ? gra.drzwiW.o : 1, dr = CHATA_WIEDZMY.drzwi;
-      const wI = wIzbieWiedzmy(b) || (otw > 0.5 && b.y < dr.y + 10 && b.y > dr.y - 14 && b.x > dr.x0 && b.x < dr.x1);   // w progu otwartych drzwi dach już gaśnie
-      stanRys.izbaW = ogr((stanRys.izbaW || 0) + (wI ? 1 : -1) * dt * 4, 0, 1);
+      // v191 (Antigravity, bagno 3 0:50–1:02: w progu dach „przeskakuje ON/OFF”): wejście jak dotąd, ale wyjście dopiero wyraźnie
+      // za progiem (zapas 16 j.), więc drobne drgnięcia w drzwiach nie przełączają dachu tam i z powrotem; przenikanie ~0,3 s
+      const wProguW = (zap) => otw > 0.5 && b.y < dr.y + 10 + zap && b.y > dr.y - 14 && b.x > dr.x0 - zap && b.x < dr.x1 + zap;
+      const wI = stanRys.wIzbieW ? (odIzbyWiedzmy(b) < 16 || wProguW(16)) : (wIzbieWiedzmy(b) || wProguW(0));
+      stanRys.wIzbieW = wI;
+      stanRys.izbaWl = ogr((stanRys.izbaWl || 0) + (wI ? 1 : -1) * dt * 3.3, 0, 1);
+      { const q = stanRys.izbaWl; stanRys.izbaW = q * q * (3 - 2 * q); }
       const iw = stanRys.izbaW;
       chataW.alpha = 1 - iw; chataW.visible = iw < 1;
       { const n = Math.min(1, (gra.mroczek || 0) / 0.7), k = (v) => Math.round(255 - (255 - v) * n), migot = 0.9 + 0.1 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1);
-        const noc = (k(0x8e) << 16) | (k(0x94) << 8) | k(0xa2);                     // ~58% jasności, chłodno
+        const noc = (k(0x74) << 16) | (k(0x7a) << 8) | k(0x88);                     // v191: ~48% jasności, chłodno (było ~58%, Antigravity: o 20% za jasna)
         chataW.tint = noc; if (lataZamknieta) lataZamknieta.tint = noc;   // kocioł i otwarte drzwi leżą w świetle kotła: bez przyciemnienia
         const o = chataW.oswietlona; o.visible = chataW.visible && n > 0.05; o.alpha = chataW.alpha * n * migot; o.tint = 0xffe8c8;
         const f2 = chataW.odOgnia, og = gra.ogien ?? 1; f2.visible = o.visible && og > 0.05; f2.alpha = chataW.alpha * n * 0.75 * og * (0.92 + 0.08 * Math.sin(czas * 9.1)); f2.tint = 0xffc890; }
@@ -1537,6 +1547,8 @@ void main() {
       else if (z.typ === 'unikniety') napis('Unik', b.x, b.y - 96, 0xa8c4e0);
       else if (z.typ === 'przeciete') napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070);
       else if (z.typ === 'mgla') { pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 130, t: 0, czas: 0.6, kolor: 0xa8c4b0, ziemia: true }); }
+      else if (z.typ === 'zapowiedzWiedzmy') pierscienie.push({ x: z.x, y: z.y, r0: z.r, r1: 24, t: 0, czas: z.czas, kolor: 0x9a5cff, ziemia: true });   // v191
+      else if (z.typ === 'falaWiedzmy') { fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.r * 1.3, szer1: 50, sila: 16, blask: 0.6, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.r, t: 0, czas: 0.4, kolor: 0xb070ff, ziemia: true }, { x: z.x, y: z.y, r0: 10, r1: z.r * 0.7, t: 0, czas: 0.3, kolor: 0xe0c0ff, ziemia: true }); }
       else if (z.typ === 'falaOgnia') { fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.r * 1.3, szer1: 60, sila: 18, blask: 0.5, kolor: KOLOR_FALI.przemiana }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.r, t: 0, czas: 0.45, kolor: 0xff6a2a, ziemia: true }, { x: z.x, y: z.y, r0: 10, r1: z.r * 0.8, t: 0, czas: 0.3, kolor: 0xffd090, ziemia: true }); for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; kurz(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, a, 1, 2); } }
       else if (z.typ === 'kurzBossa') kurz(z.x + losuj(-14, 14), z.y + losuj(-4, 4), losuj(0, TAU), 1, 1.4);   // v188: szarża rycerza wzbija kurz
       else if (z.typ === 'przemiana') { fala({ x: z.x, y: z.y, czas: 0.9, r0: 20, r1: 340, szer1: 90, sila: 26, blask: 0.4, kolor: KOLOR_FALI.przemiana }); ekranFala = 1; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
@@ -1798,6 +1810,17 @@ void main() {
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
+    if (gra.kaluze) for (const k of gra.kaluze) {                          // v191: kałuże wiedźmy: zapowiedź, potem trujące błoto
+      if (k.t < 0) continue;
+      if (!k.zyje) { const q = k.t / k.zap; znakiZiemia.lineStyle(2.5, 0x9adc5a, 0.5 + 0.4 * q); znakiZiemia.beginFill(0x6aa83a, 0.08 + 0.22 * q); znakiZiemia.drawEllipse(k.x, k.y, k.r, k.r * PERSP); znakiZiemia.endFill();
+        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x8acc4a, 0.25); znakiZiemia.drawEllipse(k.x, k.y, k.r * q, k.r * PERSP * q); znakiZiemia.endFill(); }
+      else { const z = k.t - k.zap, a = Math.min(1, z / 0.15) * Math.min(1, (k.trwa - z) / 0.5);
+        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x2e5a18, 0.55 * a); znakiZiemia.drawEllipse(k.x, k.y, k.r, k.r * PERSP); znakiZiemia.endFill();
+        znakiZiemia.beginFill(0x7ac83a, 0.35 * a); znakiZiemia.drawEllipse(k.x - 6, k.y - 2, k.r * 0.62, k.r * PERSP * 0.55); znakiZiemia.endFill();
+        for (let i = 0; i < 4; i++) { const f = (czas * 0.9 + i * 0.37 + k.x * 0.01) % 1, bx = k.x + Math.sin(i * 2.3 + k.y) * k.r * 0.55, by = k.y + Math.cos(i * 1.7 + k.x) * k.r * PERSP * 0.5;
+          znakiZiemia.lineStyle(1.2, 0xc8f08a, 0.6 * a * (1 - f)); znakiZiemia.beginFill(0, 0); znakiZiemia.drawCircle(bx, by, 2 + 5 * f); znakiZiemia.endFill(); }
+        znakiZiemia.lineStyle(0); }
+    }
     {                                                                    // kółko kondycji przy głowie (27 XI 19:11, Przemek: „kondycja powinna być bardziej czytelna”)
       const b = gra.bohater, f = Math.max(0, Math.min(1, b.sila / BOHATER.sila)), malo = b.sila < kosztUniku(gra, b);
       stanRys.tchuPelny = f >= 0.995 && !malo ? (stanRys.tchuPelny || 0) + dt : 0;

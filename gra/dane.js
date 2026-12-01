@@ -116,10 +116,11 @@ export const WROGOWIE = {
     zasiegAtaku: 70,
     zamach: 0.55,
     skok: 0.25,
-    obrazenia: 10,
+    obrazenia: 13,        // v191: było 10
     odpoczynek: 1.3,
     ciezki: false,
     chwyt: 1.1,          // ile sekund trzyma bohatera (albo do pierwszego cięcia w niego)
+    chwytRani: 9,        // v191 (Antigravity: „TRZYMA! TNIJ!” bolało ledwie 15%): w chwycie traci tyle życia na sekundę
   },
   // Utopiec, elita bagna (27 XI): stary topielec z filmów 26 XI (materialy/), większy, wolniejszy, twardszy, dłużej trzyma.
   // Wychodzi z wody jak topielec, rzadko i dopiero później w nocy. Śmierć kończy się kałużą błota.
@@ -132,10 +133,11 @@ export const WROGOWIE = {
     zasiegAtaku: 88,
     zamach: 0.7,
     skok: 0.3,
-    obrazenia: 16,
+    obrazenia: 19,        // v191: było 16
     odpoczynek: 1.6,
     ciezki: false,
     chwyt: 1.5,
+    chwytRani: 12,
   },
   kolos: {
     nazwa: 'kolos',
@@ -247,12 +249,14 @@ export const WROGOWIE = {
         { nazwa: 'kula', zamach: 0.8, ile: 1, rozrzut: 0 },
         { nazwa: 'wachlarz', zamach: 1.0, ile: 3, rozrzut: 0.3 },
         { nazwa: 'topielce', zamach: 1.2, ile: 2, max: 4 },
+        { nazwa: 'kaluze', zamach: 0.8, ile: 2 },                          // v191: trujące kałuże pod nogami
       ],
       2: [
         { nazwa: 'wachlarz', zamach: 0.85, ile: 5, rozrzut: 0.24 },
         { nazwa: 'seria', zamach: 0.7, ile: 3, co: 0.28 },               // trzy kule jedna po drugiej, każda tam, gdzie bohater stoi teraz
         { nazwa: 'topielce', zamach: 1.0, ile: 3, max: 5 },
         { nazwa: 'mgla', zamach: 0.5, ile: 0 },
+        { nazwa: 'kaluze', zamach: 0.65, ile: 3 },
       ],
     },
   },
@@ -407,7 +411,7 @@ export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, r
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { szansaGhul: 0.12, szansaKolos: 1, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25 };
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.12, szansaKolos: 1, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25 };
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
@@ -427,13 +431,23 @@ export const ULEPSZENIA = [
 // Kartki z dziennika rycerza (25 XI, historia Patryka): przeklęty najemnik szuka w przeklętym domku sposobu
 // na własną klątwę. Przed nim był tu rycerz, który jej uległ (boss ostatniej nocy). Jedna kartka na każdą falę;
 // leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
-export const KARTKI = [
+const KARTKI_POLANY = [
   // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
   { gdzie: { izba: true, x: 1700, y: 975 }, tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
   { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie jest świeże.' },
   { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy.' },
   { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Wybacz, jeśli cię nie poznam.' },
 ];
+// v191 (Antigravity, bagno 3 0:56: w izbie wiedźmy leżała kartka z polany „Dotarłem. W wiosce mówili…”): bagno ma własne kartki.
+// Ten sam dziennik rycerza, z czasu, gdy był u wiedźmy (beczki z jego herbem leżą w błocie). Pierwsza leży w izbie przy stole
+// (KARTKA_START), kolejne przy ognisku na wyspie. Teksty do poprawy przez Patryka.
+const KARTKI_BAGNA = [
+  { gdzie: { izba: true }, tekst: 'Wiedźma z bagna przyjmuje każdego, kto przyniesie ziele. Mnie przyjęła o zmierzchu. Powiedziała, że klątwę da się wypić, tylko nie mnie. Ktoś musi ją wziąć za mnie. Zostawiła mnie przy kotle i zeszła do wody. Do rana nie wróciła.' },
+  { gdzie: { dx: 170, dy: 70 }, tekst: 'Po zmroku z wody wychodzą topielcy. Nie gonią, czekają, aż podejdę do brzegu. Jeden złapał mnie za kostkę i ciągnął, dopóki nie odciąłem mu ręki. Pochodnie na palach trzymają ich z daleka, póki się palą.' },
+  { gdzie: { dx: -210, dy: 50 }, tekst: 'Starzec z latarnią handluje na kładkach. Mówi, że widział już takich jak ja. Spytałem, co się z nimi stało. Pokazał wodę. Nocami wiedźma śpiewa, a woda odpowiada jej wieloma głosami.' },
+  { gdzie: { dx: 60, dy: 170 }, tekst: 'Wiedźma wróciła. Klątwy nie zdejmie, ale może ją uśpić, jeśli przyniosę jej to, co we mnie rośnie. Nie wiem, czy mówiła o bestii, czy o mnie. Wracam na polanę, do chaty z imionami w belce.' },
+];
+export const KARTKI = BAGNO ? KARTKI_BAGNA : KARTKI_POLANY;
 export const KARTKA = { zasieg: 42 };
 
 // Klątwa ma cenę (25 XI): każde jej użycie przybliża bohatera do przemiany. Widać to po żarze na nim,

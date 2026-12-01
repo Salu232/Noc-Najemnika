@@ -10,7 +10,7 @@ const rozn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const losuj = (a, b) => a + Math.random() * (b - a);
 // Ruch w górę i w dół ekranu idzie w głąb polany, a ziemia jest spłaszczona (PERSP 0,62 w rysowanie.js), więc ten sam krok
 // wyglądał na szybszy niż w bok (Patryk, 25 XI 22:24). Pion chodu bohatera i potworów razy 0,8 (nie 0,62: byłoby ociężale).
-const PION = 0.8;
+const PION = 0.8, PERSP_K = 0.62;
 
 const CISZA_LECZENIE = 2;   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
 
@@ -406,12 +406,13 @@ function aktualizujBohatera(gra, dt, w) {
   if (b.stan === 'wolny' && b.blok && rl > 0.05) { b.krokGardy = (b.krokGardy || 0) + dt * TAU * BOHATER.blok.krokiNaSekunde; v *= 1 - (gra.bronKlucz === 'wielki' ? 1 : 0.6) * Math.cos(b.krokGardy); }   // krok i postój pod filmy cofania; zwykły miecz łagodniej (Patryk, 25 XI 15:34: „przeskakuje”)
   else if (b.stan === 'cios') v = BOHATER.szybkosc * (b.cios.faza === 'laduje' ? MOCNY.ruchLadowania : bron.ruch);
   // schyla się po rzecz z ziemi (27 XI, Patryk: „nie widzę, jak zbiera”): chwila postoju; cios, blok albo unik ją przerywa
+  if (b.pije && b.stan === 'wolny') { v *= LUP.piciePowoli; b.biegnie = false; }   // v191: pije, idzie wolno
   if (b.schyla > 0) { b.schyla -= dt; if (b.stan === 'wolny' && !b.blok) v = 0; else b.schyla = 0; }
   if (BAGNO) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
-    else { v = 0; const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
+    else { v = 0; b.zycie -= (e.typ.chwytRani || 0) * dt; b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + (e.typ.chwytRani || 0) * dt); const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
   }
   const bx0 = b.x, by0 = b.y;
   if (v > 0 && rl > 0.05) { b.x += rx * v * dt; b.y += ry * v * dt * PION; b.idzie = true; b.chod += dt * 9 * Math.min(1, rl) * (v / BOHATER.szybkosc + 0.3); }
@@ -640,6 +641,7 @@ function krewZaKrew(b) {
 function zranBohatera(gra, ile, odKata, ciezki) {
   const b = gra.bohater;
   ile *= gra.mod.cialo;
+  if (b.pije) b.pije = null;                                              // v191: rana wytrąca miksturę od ust
   b.zycie -= ile; b.flash = 0.25;
   b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + ile);
   b.smugaCzas = BOHATER.krewZaKrew.czas;
@@ -714,6 +716,7 @@ function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
 // przecina: cios, który zabija, rozcina ciało na dwie części (mocny cios albo wielki miecz)
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
+  if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
   if (e.typ.czary) gra.zdarzenia.push({ typ: 'jek', wiedzma: true });   // wiedźma jęczy (dźwięk z jej filmu, najwyżej co 1,6 s)
   if (gra.bohater.chwytWrog === e) { gra.bohater.chwyt = 0; gra.bohater.chwytWrog = null; gra.bohater.chwytKoniec = gra.czas; }   // cięcie uwalnia z chwytu topielca
@@ -745,6 +748,20 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (e.ciecia.length >= 2 && gra.czas - (e.ucieczkaT ?? -9) > (e.faza === 2 ? 4 : 5.5)) {
       e.ucieczkaT = gra.czas; e.ciecia = []; e.seria = null; e.czar = null;
       e.stan = 'mgla'; e.t = 0; e.widac = 1; e.przeszla = false; e.poMgle = true;
+      // v191 (Antigravity: „po 2 ciosach w zwarciu fala odepchnięcia”): znikając, odpycha falą wokół siebie po 0,45 s zapowiedzi
+      e.wybuch = { x: e.x, y: e.y, r: 125 }; gra.zdarzenia.push({ typ: 'zapowiedzWiedzmy', x: e.x, y: e.y, r: 125, czas: 0.45 });
+    }
+  }
+  // v191 (Patryk 1 XII: „mocny atak i szybko cofam się, nawet nie zdąży mnie trafić, i tak go ubijasz”): rycerz trafiony z przodu,
+  // także w środku własnego zamachu (tak go bił: cios w zamach i odwrót, zanim spadł miecz), porzuca wolny cios i od razu odpowiada skokiem z cięciem tam, gdzie bohater jest pod koniec zamachu (0,42 s), do ~300 j.
+  // Cofnięcie się nie wystarcza: trzeba odskoczyć w bok, zablokować albo nie bić na oślep. Raz na 3,4 s (w 2. fazie 2,6 s).
+  if (e.typ.boss && e.typ.ataki && e.zycie > 0 && !['przemiana', 'skok', 'martwy'].includes(e.stan) && !(e.stan === 'zamach' && e.at && (e.at.leci || e.at.dookola)) && gra.czas - (e.ripostaT ?? -9) > (e.faza === 2 ? 2.6 : 3.4)) {
+    const b = gra.bohater, kb = Math.atan2(b.y - e.y, b.x - e.x), roz = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat)));
+    const wzor = e.typ.ataki[e.faza].find(a => a.nazwa === (e.faza === 2 ? 'pazur' : 'ciecie'));
+    if (roz <= 1.2 && wzor) {
+      e.at = { ...wzor, leci: true, goni: true, zamach: 0.42, skok: 0.4, trafW: 0.85, strefa: 80, cel: 0, zasieg: 300, odpoczynek: 1.3 };
+      e.stan = 'zamach'; e.t = 0; e.kat = kb; e.cel = { x: b.x, y: b.y }; e.nast = null; e.seria = false; e.obrocil = true;
+      e.ripostaT = gra.czas; e.odpoczynek = e.at.odpoczynek * e.mOdp;
     }
   }
   // v189 (Patryk, nagranie polany 3, 5:18–6:05: „dalej go robię od tyłu jak chcę”): rycerz liczy cięcia w plecy i w bok.
@@ -767,7 +784,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     e.stan = 'martwy'; gra.statystyki.zabici++;
     gra.bossPadl = { x: e.x, y: e.y };
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
-    gra.kolejka = []; gra.pociski = [];
+    gra.kolejka = []; gra.pociski = []; gra.kaluze = [];
     gra.zdarzenia.push({ typ: 'zwolnij', mocno: true });                // v172: pokonanie bossa w zwolnionym tempie
     for (const o of gra.wrogowie) if (o !== e && o.stan !== 'martwy') { o.stan = 'martwy'; gra.slady.push({ typ: 'kaluza', x: o.x, y: o.y }); gra.zdarzenia.push({ typ: 'wynurza', x: o.x, y: o.y }); }
     for (const p of gra.portale || []) if (p.otwarty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: p.x, y: p.y });
@@ -829,6 +846,11 @@ function wybierzCzar(gra, e) {
 function rzucCzar(gra, e, kat) {
   const c = e.czar; e.czar = null;
   if (c.nazwa === 'topielce') { przywolajTopielce(gra, c.ile, true); powiedz(gra, 'Woda się rusza. Woła je.', 2.2); return; }
+  if (c.nazwa === 'kaluze') {                                         // v191: kałuże pod bohaterem i obok
+    const b = gra.bohater; gra.kaluze = gra.kaluze || [];
+    for (let i = 0; i < c.ile; i++) { const a = Math.random() * Math.PI * 2, o = i ? 75 + Math.random() * 40 : 0; gra.kaluze.push({ x: b.x + Math.cos(a) * o, y: b.y + Math.sin(a) * o * PERSP_K, r: 46, t: -i * 0.15, zap: 0.8, trwa: 3.2, rani: 14 }); }
+    gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: true }); return;
+  }
   if (c.nazwa === 'mgla') { e.stan = 'mgla'; e.t = 0; e.widac = 1; return; }
   if (c.nazwa === 'seria') { rzucKule(gra, e, kat); e.seria = { ile: c.ile - 1, za: c.co, co: c.co }; return; }
   for (let i = 0; i < c.ile; i++) rzucKule(gra, e, kat + (i - (c.ile - 1) / 2) * c.rozrzut);
@@ -874,6 +896,11 @@ function aktualizujWrogow(gra, dt) {
     }
     if (e.stan === 'mgla') {                                              // wiedźma znika we mgle i staje gdzie indziej, z dala od bohatera
       const T = 0.55;
+      if (e.wybuch && e.t >= 0.45) {                                     // v191: fala odepchnięcia z miejsca, gdzie stała
+        const wb = e.wybuch; e.wybuch = null; gra.zdarzenia.push({ typ: 'falaWiedzmy', x: wb.x, y: wb.y, r: wb.r }); gra.wstrzas = Math.max(gra.wstrzas, 6);
+        const kb = Math.atan2(b.y - wb.y, b.x - wb.x);
+        if (Math.hypot(b.x - wb.x, (b.y - wb.y) / PION) < wb.r + b.promien && !(b.nietykalny > 0) && b.stan !== 'upadl') zranBohatera(gra, e.obrazenia * 0.9, kb, true);
+      }
       if (e.t < T) e.widac = 1 - e.t / T;
       else {
         if (!e.przeszla) { e.przeszla = true; const p = miejsceWiedzmy(gra, e); e.x = p.x; e.y = p.y; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }); }
@@ -960,6 +987,9 @@ function aktualizujWrogow(gra, dt) {
       // celuje tylko przez pierwsze 40% przysiadu, potem kierunek i miejsce lądowania są zamrożone i widać je na ziemi
       // v177 (Patryk 30 XI, nagranie: „unikasz, atakujesz go od tyłu, bawisz się nim”): rycerz przez pierwsze 55% zamachu
       // obraca się za bohaterem i przesuwa krąg ciosu, więc unik za wcześnie nie wystarcza; potem cel stoi i krąg ostrzega
+      if (typ.boss && e.at && e.at.goni && e.t < e.at.zamach * 0.85) {   // v191: riposta celuje do końca zamachu
+        const dl = Math.min(d + 20, e.at.zasieg); e.kat = doBoh; e.cel = { x: e.x + Math.cos(doBoh) * dl, y: e.y + Math.sin(doBoh) * dl };
+      }
       if (typ.boss && typ.ataki && e.at && !e.at.leci && e.cel && e.t < (e.at.zamach) * 0.55) {
         const k = Math.min(1, dt * 3.2), o = Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat)); e.kat += o * k;
         e.cel = { x: e.x + Math.cos(e.kat) * e.at.cel, y: e.y + Math.sin(e.kat) * e.at.cel };
@@ -1074,6 +1104,18 @@ function aktualizujPociski(gra, dt) {
     }
   }
   gra.pociski = gra.pociski.filter(p => !p.zgas);
+  // v191 (Antigravity: „zielone kałuże trucizny pod stopami gracza z 0,8 s ostrzeżeniem”): kałuże wiedźmy. Najpierw zapowiedź,
+  // potem przez kilka sekund trują każdego bohatera, który w nich stoi (unik nie chroni, trzeba wyjść).
+  if (gra.kaluze) {
+    for (const k of gra.kaluze) {
+      k.t += dt;
+      if (k.t >= k.zap && !k.zyje) { k.zyje = true; gra.zdarzenia.push({ typ: 'kaluzaWiedzmy', x: k.x, y: k.y }); }
+      if (k.zyje && b.stan !== 'upadl' && b.zycie > 0 && Math.hypot(b.x - k.x, (b.y - k.y) / PERSP_K) < k.r + b.promien * 0.5) {
+        const ile = k.rani * dt; b.zycie -= ile; b.smuga = Math.min(BOHATER.zycie - Math.max(0, b.zycie), b.smuga + ile); b.truje = 0.2;
+      }
+    }
+    gra.kaluze = gra.kaluze.filter(k => k.t < k.zap + k.trwa);
+  }
 }
 
 function aktualizujKrew(gra, dt) {
@@ -1227,7 +1269,7 @@ function aktualizujEtapy(gra, dt) {
     gra.fazaCzas -= dt;
     if (gra.fazaCzas <= 0) {
       postawBohatera(gra);
-      gra.wrogowie = []; gra.kolejka = []; gra.pociski = [];
+      gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = [];
       // Upadek (Patryk, 27 XI 14:17: „ty jakbyś zrobił”): połowa monet zebranych w przegranej fali przepada.
       // Druga połowa zostaje, żeby słabszy gracz miał za co kupić mikstury przed kolejną próbą.
       const strata = gra.groszePrzedFala != null ? Math.max(0, Math.ceil((gra.grosze - gra.groszePrzedFala) / 2)) : 0;
@@ -1306,9 +1348,19 @@ function aktualizujCele(gra, dt, w) {
       b.mikstury++; gra.lup.splice(i, 1); gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y }); b.schyla = 0.9;
     }
   }
-  if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < BOHATER.zycie) {
-    b.mikstury--; b.zycie = Math.min(BOHATER.zycie, b.zycie + LUP.leczy); b.smuga = Math.max(0, Math.min(b.smuga, BOHATER.zycie - b.zycie));
+  // v191 (Antigravity przez Patryka: „Q w pełnym biegu w środku tłumu i od razu +40”): picie trwa 0,8 s, życie wraca w trakcie,
+  // bohater idzie wolno i nie biegnie. Cios, unik albo rana w tym czasie przerywa: reszta mikstury przepada. Trzeba znaleźć chwilę spokoju.
+  if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < BOHATER.zycie && !b.pije && b.stan === 'wolny') {
+    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy };
     gra.zdarzenia.push({ typ: 'mikstura' });
+  }
+  if (b.pije) {
+    if (b.stan !== 'wolny' || b.zycie <= 0) b.pije = null;
+    else {
+      const ile = Math.min(b.pije.zostalo, LUP.leczy * dt / LUP.picie); b.pije.zostalo -= ile; b.pije.t += dt;
+      b.zycie = Math.min(BOHATER.zycie, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, BOHATER.zycie - b.zycie));
+      if (b.pije.t >= LUP.picie || b.pije.zostalo <= 0.01) b.pije = null;
+    }
   }
   // kartka z dziennika: podniesiona otwiera się do czytania
   if (gra.kartka && b.stan !== 'upadl' && Math.hypot(gra.kartka.x - b.x, gra.kartka.y - b.y) < KARTKA.zasieg + b.promien) {
