@@ -306,6 +306,10 @@ void main() {
   const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
+  // v192b (Patryk 1 XII, zrzut: „próg dalej linia ucięta”): bez dachu podwórko też jest z obrazu wnętrza, inaczej na linii ścian
+  // stykały się dwa różne rysunki błota. Przenika się razem z dachem.
+  const podworkoIzby = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, false])) : P.Texture.EMPTY); podworkoIzby.position.set(CHATA.x, CHATA.y); podworkoIzby.scale.set(CHATA.skala); podworkoIzby.visible = false;
+  const plotyIzby = [];
   const izbaSpod = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, true], [PRZOD, false])) : P.Texture.EMPTY);
   const izbaPrzod = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, true], [PRZOD, true])) : P.Texture.EMPTY);
   for (const s of [izbaSpod, izbaPrzod]) { s.position.set(CHATA.x, CHATA.y); s.scale.set(CHATA.skala); s.visible = false; }
@@ -399,7 +403,7 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
@@ -430,6 +434,7 @@ void main() {
   if (!BAGNO) for (const [pk, podst] of [[[[100, 806], [405, 800], [405, 914], [100, 914]], 896], [[[510, 806], [712, 806], [712, 914], [510, 914]], 899]]) {
     const sp = new P.Sprite(tx(wytnij(calaChata, [pk, true]))); sp.position.set(CHATA.x, CHATA.y); sp.scale.set(CHATA.skala);
     sp.zIndex = CHATA.y + podst * CHATA.skala; aktorzy.addChild(sp);
+    if (bezDachu) { const s2 = new P.Sprite(tx(wytnij(bezDachu, [pk, true]))); s2.position.set(CHATA.x, CHATA.y); s2.scale.set(CHATA.skala); s2.zIndex = sp.zIndex + 0.001; s2.visible = false; aktorzy.addChild(s2); plotyIzby.push(s2); }
   }
   // Chata wiedźmy na palach z Gemini (27 XI 16:55): z dachem stoi między aktorami (za nią to, co dalej na północ),
   // a gdy bohater wejdzie do izby, dach gaśnie i widać wnętrze. Oba obrazy mają ten sam kadr. Bez obrazów: prostokąty kodem.
@@ -1524,9 +1529,10 @@ void main() {
     if (bezDachu) stanRys.bezDachu = ogr(stanRys.bezDachu + (b.wChacie || wProgu ? 1 : -1) * dt * 4, 0, 1);
     const fD = stanRys.bezDachu;
     chata.alpha = 1 - fD; chata.visible = fD < 1;
-    izbaSpod.alpha = izbaPrzod.alpha = fD; izbaSpod.visible = izbaPrzod.visible = fD > 0;
+    izbaSpod.alpha = izbaPrzod.alpha = podworkoIzby.alpha = fD; izbaSpod.visible = izbaPrzod.visible = podworkoIzby.visible = fD > 0;
+    for (const s2 of plotyIzby) { s2.alpha = fD; s2.visible = fD > 0; }
     { const n = Math.min(1, 0.5 + (gra.mroczek || 0) / 0.8), k = (v, m) => Math.round(255 - (255 - v) * m);   // v179: izba ciemniejsza, ciepła (obraz jest jasny jak w dzień)
-      izbaSpod.tint = izbaPrzod.tint = (k(0xa8, n) << 16) | (k(0x8c, n) << 8) | k(0x70, n); }
+      izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = (k(0xa8, n) << 16) | (k(0x8c, n) << 8) | k(0x70, n); }
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
     drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
     drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01;
