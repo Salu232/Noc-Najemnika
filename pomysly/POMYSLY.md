@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v214 | „Rzemiosło miecza” na pergaminie przy świecy, kute klawisze i mysz | Ati (klawisze_tlo_16x9.jpg, klawisz_pusty, klawisz_szeroki, mysz_lpm, mysz_ppm) | grafika/klawisze-tlo.webp, grafika/ui/*.webp; karta skaluje się z oknem (16:9, jednostki cqw) | do oceny |
 | v213b | Głos menu cichnie po wyjściu z menu (karta klawiszy, start) | Patryk (nagranie „błąd”) | MutationObserver na #ekran-startu i zdarzenie playing (głos ruszał z opóźnieniem już na karcie) | do oceny |
 | v213 | Głos w menu: „Zacznij przygodę, mroczny najemniku. Noc już nadchodzi.” | Patryk (głos), Ati (montaż) | dzwiek/glos/menu.mp3 z menu-powitanie.mp3; gra po kliknięciu w bramę „Noc zapada…” | do oceny |
 | v212 | Bagno ma miejsce na własne tło przejścia (prologu) | Patryk | #prolog.bagno używa grafika/prolog-bagno.webp, a dopóki go nie ma, leśnego traktu; grafika zamówiona u Ati | do oceny |

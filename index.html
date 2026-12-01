@@ -331,21 +331,24 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #menu-iskry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #ekran-startu .karta { position: relative; }
 #ekran-startu #ladowanie { color: #e8d2a0; text-shadow: 0 2px 8px #000; }
-/* v209/v211: karta „Rzemiosło miecza” na tle prologu (Ati) */
-#ekran-klawiszy { background: radial-gradient(ellipse at 50% 45%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.92) 75%), url("grafika/prolog-tlo.webp") center / cover #050507; z-index: 31; }
-.klawiszologia { width: min(980px, 100%); display: grid; gap: 22px; justify-items: center; }
-.klawiszologia h2 { color: #f0dcae; font-size: clamp(30px, 3.6vw, 46px); letter-spacing: 0.08em; text-shadow: 0 2px 16px #000, 0 0 30px rgba(224, 140, 60, 0.25); }
-.klawiszologia .kolumny { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; }
-.klawiszologia .kolumna { display: grid; gap: 10px; align-content: start; padding: 4px 0; }
-.klawiszologia h3 { margin: 0 0 4px; padding-bottom: 6px; font-family: var(--font-tytul); font-size: 18px; color: var(--zar); letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid rgba(224, 160, 85, 0.35); text-shadow: 0 1px 6px #000; }
-.klawiszologia .kolumna p { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.kl { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 5px; font: 700 14px/1 Georgia, serif; color: #f3e6c8; background: linear-gradient(#3a3026, #1d1610); border: 1px solid #6b5843; border-bottom-width: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 220, 160, 0.12); }
-.kl.szeroki { min-width: 64px; }
-.kl.mysz { border-radius: 12px 12px 14px 14px; min-width: 44px; font-size: 12px; }
-.klawiszologia .co { color: #ddd0b4; margin: 0 8px 0 6px; font-size: 15px; text-shadow: 0 1px 4px #000; }
-.klawiszologia .rada { margin: 0; color: #c9b68e; font-style: italic; text-align: center; max-width: 640px; text-shadow: 0 1px 6px #000; }
-.klawiszologia .podp { font-size: 13px; opacity: 0.6; font-family: Georgia, serif; }
-@media (max-width: 760px) { .klawiszologia .kolumny { grid-template-columns: 1fr; } }
+/* v209/v211/v214: karta „Rzemiosło miecza”: pergamin na stole, kute klawisze i mysz (grafiki Ati) */
+#ekran-klawiszy { background: #0b0806; padding: 0; place-items: center; overflow: hidden; }
+.pergamin { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; background: url("grafika/klawisze-tlo.webp") center / 100% 100% no-repeat; container-type: inline-size; }
+.klawiszologia { position: absolute; left: 21.5%; top: 10.5%; width: 57%; height: 77%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1cqw; color: #2b1d12; }
+.klawiszologia h2 { margin: 0; color: #3a2414; font-size: 3.3cqw; letter-spacing: 0.08em; text-shadow: none; }
+.klawiszologia .kolumny { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3cqw; }
+.klawiszologia .kolumna { display: grid; gap: 0.7cqw; align-content: start; }
+.klawiszologia h3 { margin: 0 0 0.3cqw; padding-bottom: 0.35cqw; font-family: var(--font-tytul); font-size: 1.35cqw; color: #7a2a18; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid rgba(58, 36, 20, 0.35); }
+.klawiszologia .kolumna p { margin: 0; display: flex; align-items: center; gap: 0.3cqw; flex-wrap: nowrap; }
+.kl { flex: none; display: inline-grid; place-items: center; width: 2.75cqw; height: 2.75cqw; padding: 0; font: 700 1.05cqw/1 Georgia, serif; color: #efe2c4; text-shadow: 0 1px 2px #000; background: url("grafika/ui/klawisz.webp") center / 100% 100% no-repeat; border: 0; box-shadow: none; filter: drop-shadow(0 0.15cqw 0.2cqw rgba(40, 24, 10, 0.45)); }
+.kl.szeroki { width: 5.5cqw; background-image: url("grafika/ui/klawisz-szeroki.webp"); font-size: 0.95cqw; }
+.kl.mysz { width: 3.1cqw; height: 3.1cqw; background-image: url("grafika/ui/mysz-lpm.webp"); }
+.kl.mysz.ppm { background-image: url("grafika/ui/mysz-ppm.webp"); }
+.klawiszologia .co { color: #2b1d12; margin: 0 0.6cqw 0 0.4cqw; font-size: 1.2cqw; line-height: 1.25; text-shadow: none; }
+.klawiszologia .rada { margin: 0; color: #5a3a22; font-style: italic; text-align: center; font-size: 1.05cqw; max-width: 44cqw; text-shadow: none; }
+#ekran-klawiszy #ruszam { font-size: 1.5cqw; padding: 0.7cqw 2.2cqw; color: #f3e4c4; background: linear-gradient(#6e2418, #4a160e); border: 1px solid #2b0d07; border-radius: 0.4cqw; box-shadow: 0 0.2cqw 0.5cqw rgba(40, 20, 10, 0.45), inset 0 1px 0 rgba(255, 200, 160, 0.2); }
+#ekran-klawiszy #ruszam:hover, #ekran-klawiszy #ruszam:focus-visible { background: linear-gradient(#86301f, #5a1c11); }
+.klawiszologia .podp { font-size: 0.85em; opacity: 0.7; font-family: Georgia, serif; }
 #ekran-startu #sterowanie-menu { font-size: 14px; opacity: 0.75; border-color: rgba(232, 210, 160, 0.25); background: rgba(10, 8, 6, 0.55); }
 #ekran-startu #sterowanie-menu:hover { opacity: 1; }
 /* v211: prolog na tle leśnego traktu (Ati), powoli się przybliża */
@@ -488,14 +491,14 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 <!-- v209/v211 (Patryk, Ati): „Rzemiosło miecza”: karta sterowania na tle prologu, po „Zacznij przygodę” oraz z menu i pauzy -->
 <div class="ekran" id="ekran-klawiszy" hidden>
-  <div class="klawiszologia">
+  <div class="pergamin"><div class="klawiszologia">
     <h2>Rzemiosło miecza</h2>
     <div class="kolumny">
       <div class="kolumna">
         <h3>Walka</h3>
         <p><span class="kl">W</span><span class="kl">A</span><span class="kl">S</span><span class="kl">D</span><span class="co">chodzenie (albo strzałki)</span></p>
-        <p><span class="kl mysz">LPM</span><span class="co">cięcie w stronę myszy; przytrzymaj i puść: mocny cios</span></p>
-        <p><span class="kl mysz">PPM</span><span class="kl">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
+        <p><span class="kl mysz lpm" title="lewy przycisk myszy"></span><span class="co">cięcie; przytrzymaj i puść: mocny cios</span></p>
+        <p><span class="kl mysz ppm" title="prawy przycisk myszy"></span><span class="kl">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
         <p><span class="kl szeroki">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
         <p><span class="kl szeroki">Shift</span><span class="co">sprint, póki starczy sił</span></p>
         <p><span class="kl">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
@@ -513,7 +516,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     </div>
     <p class="rada">Miecz ma wagę: zamach, cięcie, powrót. Kolejne cięcia nabierają rozpędu. Po ranie masz chwilę, żeby cięciami odzyskać krew.</p>
     <button type="button" class="glowny" id="ruszam">Ruszam <span class="podp">(Enter)</span></button>
-  </div>
+  </div></div>
 </div>
 
 <div class="ekran" id="ekran-wyboru" hidden>
