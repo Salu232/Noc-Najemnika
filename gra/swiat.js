@@ -70,7 +70,8 @@ CHATA.ploty = [
 CHATA.plotBok = [[170, 690], [80, 735], [50, 790], [100, 893], [60, 900], [15, 820], [15, 640], [100, 500], [168, 470]].map(([x, y]) => zObrazu(x, y));
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
-export const OGNISKO = BAGNO ? { x: 1600, y: 1120, promien: 30 } : { ...zObrazu(455, 1030), promien: 28 };
+// v197 (Patryk, 1 XII: „za blisko furtki chaty”): na polanie ognisko z kręgiem 140 niżej, na otwartym placyku
+export const OGNISKO = BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
 export const STOS_DREWNA = BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
@@ -302,7 +303,11 @@ export const DROGA = (() => {
   const furtka = { x: CHATA.x + 455 * CHATA.skala, y: CHATA.y + 860 * CHATA.skala };
   // na bagnie to grobla: od południowego brzegu mapy na środkową wyspę, do kotła
   const P = BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
-    : [{ x: 820, y: WYS + 60 }, { x: 980, y: 2080 }, { x: 1180, y: 1760 }, { x: 1330, y: 1480 }, { x: 1470, y: 1290 }, { x: furtka.x - 40, y: furtka.y + 40 }, { x: furtka.x, y: furtka.y - 10 }];
+    // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
+    // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
+    : [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
+      { x: 2050, y: 1110 }, { x: 2090, y: 900 }, { x: 2120, y: 640 }, { x: 2095, y: 390 }, { x: 2140, y: 160 }, { x: 2165, y: -60 }];
+  void furtka;
   return gladka(P);
 })();
 // Rysunek drogi na bagnie sięga dalej niż grobla: aż pod ognisko, a ostatnie DROGA_ZANIK jednostek koleiny i brzegi gasną w ubitej ziemi
@@ -319,14 +324,9 @@ export const DROGA_RYS = BAGNO ? (() => {
 // Droga na północ (30 XI, Patryk: „tak się droga łączy”, zrzut z liniami): odnoga zaczyna się w samej głównej drodze,
 // przez ~120 jednostek biegnie po jej osi (te same punkty, ta sama faza kafla, więc koleiny pokrywają się co do piksela),
 // a potem łagodnie skręca w prawo: koleiny wyginają się z głównych, prawy brzeg przechodzi w prawy brzeg odnogi.
-const ROZWIDLENIE = { od: 90, do: 101 };
-export const DROGA_POLNOC = BAGNO ? [] : (() => {
-  const D = DROGA, g = gladka([D[ROZWIDLENIE.do - 4], D[ROZWIDLENIE.do], { x: 1447, y: 1350 }, { x: 1540, y: 1298 }, { x: 1660, y: 1257 }, { x: 1780, y: 1215 }, { x: 1960, y: 1110 }, { x: 2050, y: 980 }, { x: 2090, y: 860 }, { x: 2130, y: 620 }, { x: 2090, y: 380 }, { x: 2150, y: 160 }, { x: 2170, y: -60 }]);
-  const a = D[ROZWIDLENIE.do - 4], b = D[ROZWIDLENIE.do], pierwszy = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12));   // tyle punktów gladka daje na odcinek a→b
-  return [...D.slice(ROZWIDLENIE.od, ROZWIDLENIE.do), ...g.slice(pierwszy)];
-})();
-// faza kafla na początku odnogi: długość głównej drogi do punktu, w którym odnoga się zaczyna
-export const DROGA_POLNOC_V0 = BAGNO ? 0 : DROGA.slice(1, ROZWIDLENIE.od + 1).reduce((s, p, i) => s + Math.hypot(p.x - DROGA[i].x, p.y - DROGA[i].y), 0);
+// v197: rozwidlenia już nie ma. Droga na bagno to dalsza część tej samej drogi: od miejsca na wysokości chaty w górę mapy.
+export const DROGA_POLNOC = BAGNO ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
+export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
@@ -342,8 +342,11 @@ if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; i
 // Handlarz stoi przy drodze, po lewej idąc ku chacie, kawałek przed ogniskiem.
 // Na bagnie (Patryk, 28 XI 11:43: „handlarz w innym miejscu musi stać”: stał w zwalonej kłodzie) przy końcu grobli, po lewej, na czystej ziemi.
 export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : (() => {
-  const i = Math.round(0.7 * (DROGA.length - 1)), p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
-  return { x: p.x + dy / d * 78, y: p.y - dx / d * 78 };
+  // v197: przy drodze tam, gdzie mija placyk z ogniskiem, po stronie placyku
+  let i = 0; for (let k = 1; k < DROGA.length - 1; k++) if (Math.hypot(DROGA[k].x - OGNISKO.x - 120, DROGA[k].y - OGNISKO.y - 170) < Math.hypot(DROGA[i].x - OGNISKO.x - 120, DROGA[i].y - OGNISKO.y - 170)) i = k;
+  const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+  const a = { x: p.x + dy / d * 80, y: p.y - dx / d * 80 }, b = { x: p.x - dy / d * 80, y: p.y + dx / d * 80 };
+  return Math.hypot(a.x - OGNISKO.x, a.y - OGNISKO.y) < Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) ? a : b;
 })();
 // Na bagnie (28 XI 02:50): miejsca „stos” i „wóz” były tylko napisem, bez rysunku i bez zderzeń. Stos to rysunek drewna;
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
@@ -352,11 +355,13 @@ export const RZECZY = BAGNO ? [
   { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
   { rys: 'beczka', x: 737, y: 1034, szer: 36, promien: 15, lustro: true },
 ] : [
-  { rys: 'drewno', f: 0.52, bok: 1, od: 82, szer: 78, promien: 22 },
-  { rys: 'beczka', f: 0.86, bok: -1, od: 82, szer: 40, promien: 17 },
-  { rys: 'beczka', f: 0.835, bok: -1, od: 112, szer: 38, promien: 16, lustro: true },
-  { rys: 'pochodnia', f: 0.93, bok: -1, od: 58, szer: 30, promien: 0, swiatlo: true },
+  { rys: 'drewno', f: 0.3, bok: 1, od: 82, szer: 78, promien: 22 },
+  // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
+  { rys: 'beczka', x: OGNISKO.x - 150, y: OGNISKO.y - 30, szer: 40, promien: 17 },
+  { rys: 'beczka', x: OGNISKO.x - 176, y: OGNISKO.y - 8, szer: 38, promien: 16, lustro: true },
+  { rys: 'pochodnia', x: zObrazu(455, 860).x - 62, y: zObrazu(455, 860).y + 48, szer: 30, promien: 0, swiatlo: true },
 ].map(r => {
+  if (r.x != null) return r;
   const i = Math.min(DROGA.length - 2, Math.round(r.f * (DROGA.length - 1))), p = DROGA[i], q = DROGA[i + 1];
   const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
   return { ...r, x: p.x - dy / d * r.od * r.bok, y: p.y + dx / d * r.od * r.bok };
@@ -387,6 +392,22 @@ export const OZDOBY = [];
     OZDOBY.push({ x, y, rys, odst, lustro: los2() < 0.5, skala: 0.8 + los2() * 0.45, plaskie: PLASKIE.test(rys), stoi: /^krzak/.test(rys) });
   }
 })();
+
+// v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi na polanie, nierówno, raz gęściej, raz rzadziej
+if (!BAGNO) {
+  const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
+  for (let i = 2; i < DROGA.length - 1; i += 3) {
+    const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+    for (const str of [-1, 1]) {
+      if (los2() < 0.45) continue;
+      const w = DROGA_SZER * (0.42 + los2() * 0.2) * str, x = p.x + nx * w + (los2() - 0.5) * 14, y = p.y + ny * w + (los2() - 0.5) * 10;
+      if (x < 20 || x > SZER - 20 || y < 20 || y > WYS - 20) continue;
+      if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 130) continue;
+      if (OZDOBY.some(z => Math.hypot(z.x - x, z.y - y) < 26)) continue;
+      OZDOBY.push({ x, y, rys: TR[(los2() * TR.length) | 0], odst: 26, lustro: los2() < 0.5, skala: 0.55 + los2() * 0.35, plaskie: false, stoi: true, kepa: true });
+    }
+  }
+}
 
 // v191b (Antigravity: „nic nie dotyka chaty ani płotka”): kępy trawy wrośnięte w podstawę płotu i ścian chaty, stoją jak krzaki (sortowane po y)
 if (!BAGNO) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_f'], [102, 860, 'trawa_d'], [150, 926, 'trawa_a'], [300, 930, 'trawa_e'], [560, 926, 'trawa_c'],

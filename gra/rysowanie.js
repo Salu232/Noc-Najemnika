@@ -209,7 +209,7 @@ void main() {
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
   // polana: główna droga i odnoga na północ złożone w jeden obraz (polaczDrogi), żeby koleiny łączyły się w skrzyżowaniu
-  const DROGI = DROGA_POLNOC.length
+  const DROGI = false   // v197: na polanie jedna droga łukiem, bez rozwidlenia (dawniej: DROGA_POLNOC.length)
     ? O.polaczDrogi(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, 0, DROGA_POLNOC.slice(14)), O.RAMKA_DROGI,
         O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0), O.ramkaDrogi(DROGA_POLNOC))
     : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };

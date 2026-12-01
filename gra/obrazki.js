@@ -1,7 +1,7 @@
 // Obrazki rysowane kodem, dopóki nie ma grafik z Gemini: ziemia, sosny, ghule, kolos, światło, mgła.
 // Wszystko jest w kolorach dnia. Noc dokłada silnik (ciemność z wyciętym światłem), tak jak ustaliliśmy w Próbie chaty.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DROGA_RYS as DROGA_GLOWNA, DROGA_SZER, DROGA_ZANIK } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DROGA_RYS as DROGA_GLOWNA, DROGA_SZER, DROGA_ZANIK, BAGNO } from './swiat.js';
 
 const TAU = Math.PI * 2;
 export const PX = 2;                       // ile pikseli obrazka na jednostkę świata
@@ -111,6 +111,25 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     ctx.beginPath(); ctx.arc(S.x, S.y, dl + 160, 0, TAU); ctx.fill(); ctx.restore();
   };
   const RAMKA_DROGI = ramkaDrogi(DROGA);
+  // v197 (Patryk, 1 XII): polana: brzegi poszarpane (szerokość drogi skacze), koleiny przerywane zamiast dwóch ciągłych szyn
+  const poszarpana = !BAGNO && DROGA === DROGA_GLOWNA, rb = losowe(ziarno + 31);
+  const brzegNierowny = (ctx, pol) => {
+    ctx.fillStyle = '#fff'; let fa = rb() * 9, fb = rb() * 9;
+    for (let i = 0; i < DROGA.length; i++) {
+      const p = DROGA[i], w = pol * (1 + 0.13 * Math.sin(i * 0.31 + fa) + 0.08 * Math.sin(i * 0.83 + fb) + (rb() - 0.5) * 0.12);
+      ctx.beginPath(); ctx.ellipse(p.x + (rb() - 0.5) * 8, p.y + (rb() - 0.5) * 6, w, w * 0.92, 0, 0, TAU); ctx.fill();
+      if (rb() < 0.18) { const a = rb() * TAU; ctx.beginPath(); ctx.ellipse(p.x + Math.cos(a) * pol * 0.9, p.y + Math.sin(a) * pol * 0.8, pol * (0.25 + rb() * 0.2), pol * 0.18, a, 0, TAU); ctx.fill(); }
+    }
+    // wcięcia trawy w brzeg
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+    for (let i = 1; i < DROGA.length - 1; i++) {
+      if (rb() > 0.22) continue;
+      const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, str = rb() < 0.5 ? -1 : 1;
+      const r0 = pol * (0.3 + rb() * 0.35), x = p.x + nx * str * pol * 1.12, y = p.y + ny * str * pol * 1.12;
+      ctx.beginPath(); ctx.ellipse(x, y, r0 * 1.6, r0, Math.atan2(dy, dx), 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  };
   const s = SKALA_DROGI, c = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), r = losowe(ziarno);
   let g = c.getContext('2d');
   g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
@@ -124,7 +143,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     });
     g.stroke();
   };
-  g.filter = 'blur(20px)'; linia(0, DROGA_SZER * 1.5, 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
+  g.filter = 'blur(20px)'; linia(0, DROGA_SZER * (poszarpana ? 1.25 : 1.5), 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
   gumka(g, zanik * 0.45, -50);                                           // ubita ziemia sięga dalej niż koleiny i rozmywa się pod ogniskiem
   if (inna) {                                                            // ciemny pas odnogi nie brudzi nawierzchni drogi, z której wyrasta
     g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(8px)'; g.strokeStyle = '#000'; g.lineWidth = DROGA_SZER * 1.1; g.beginPath();
@@ -135,7 +154,8 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     // obróconymi w jej kierunku, a wysokość kafla odmierzamy długością przebytej drogi. Potem miękko przycinamy do kształtu.
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
-    g.filter = 'blur(10px)'; linia(0, DROGA_SZER * 1.08, '#fff'); g.filter = 'none';
+    if (poszarpana) { g.filter = 'blur(5px)'; brzegNierowny(g, DROGA_SZER * 0.54); } else { g.filter = 'blur(10px)'; linia(0, DROGA_SZER * 1.08, '#fff'); }
+    g.filter = 'none';
     gumka(g, zanik, 25);                                                 // koleiny gasną przed ogniskiem
     gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
@@ -152,6 +172,30 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
         zrobione += ile;
       }
       gw.restore(); v += d;
+    }
+    if (poszarpana) {
+      // przerywane koleiny: w kafle biegną ciągiem (na 25% i 78% szerokości kafla), więc co kawałek zasypujemy je
+      // łatą wyciętą ze środka kafla (sama nawierzchnia, bez kolein), z miękkimi brzegami
+      gw.setTransform(1, 0, 0, 1, 0, 0); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);
+      const KOL = [(0.25 - 0.5) * szerK, (0.78 - 0.5) * szerK], lw = 34, lh = 90, lat = plotno(lw, lh), gl = lat.getContext('2d');
+      let dl = 0, nast = 40 + rb() * 60;
+      for (let i = 1; i < DROGA.length - 1; i++) {
+        const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        dl += Math.hypot(p.x - o.x, p.y - o.y); if (dl < nast) continue;
+        dl = 0; nast = 55 + rb() * 110;
+        for (const off of KOL) {
+          if (rb() < 0.25) continue;
+          const dlug = 30 + rb() * 55, x = p.x - nx * off, y = p.y - ny * off;
+          gl.globalCompositeOperation = 'source-over'; gl.clearRect(0, 0, lw, lh);
+          gl.drawImage(kafel, kafel.width * (0.4 + rb() * 0.1), rb() * kafel.height * 0.7, kafel.width * 0.12, kafel.height * 0.3, 0, 0, lw, lh);
+          const gr = gl.createRadialGradient(lw / 2, lh / 2, 0, lw / 2, lh / 2, lh / 2);
+          gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          gl.globalCompositeOperation = 'destination-in'; gl.save(); gl.translate(lw / 2, lh / 2); gl.scale(lw / lh, 1); gl.translate(-lw / 2, -lh / 2);
+          gl.fillStyle = gr; gl.fillRect(0, 0, lh * 2, lh); gl.restore();
+          gw.save(); gw.translate(x, y); gw.rotate(Math.atan2(dy, dx) - Math.PI / 2);
+          gw.drawImage(lat, -9, -dlug / 2, 18, dlug); gw.restore();
+        }
+      }
     }
     gw.setTransform(1, 0, 0, 1, 0, 0); gw.globalCompositeOperation = 'destination-in'; gw.drawImage(maska, 0, 0);
     g = glowne; g.filter = 'none';

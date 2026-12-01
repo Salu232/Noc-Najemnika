@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v197 | Ognisko na placyku, droga jednym łukiem | Patryk | Ognisko z kręgiem 140 niżej, na otwartym placyku (było za blisko furtki). Zamiast rozwidlenia V jedna droga łagodnym łukiem na wschód od placyku i chaty, dalej na północ (na bagno). Poszarpane brzegi z kępami trawy, koleiny przerywane. Beczki i pochodnia przy placyku | do oceny |
 | v196 | Sprzęt u starca, olej, odtrutka, pakty, talizmany (kroki 4–8) | Claude, Antigravity i Patryk (dokument oceny polany 4 i bagna 4) | Kowal u starca: ostrze, pancerz, pas po 3 poziomy za monety i łup, przechodzą na bagno. Olej na ostrze (12 monet + 2 ziela / 2 pazury), odtrutka z bandażem pod F. Po fali 2 zwykłe karty (z 5 mechanikami Antigravity) i fioletowy pakt (+10% przemiany). Talizmany rycerza i wiedźmy zostają między grami, 2 miejsca. Ikonki sprzętu na pasku | do oceny |
 | v195d | Fale w rzutach, portale zapadają się od razu | Antigravity przez Patryka | Portal: grupka 3–4 co 0,65 s, potem zapada się w 0,45 s. Drugi rzut fali rusza, gdy z pierwszego zostaną najwyżej 3. Polana: 9 (z bestią) / 14 w dwóch rzutach / 16 z kolosem i obstawą w drugim rzucie. Bagno: 8 (z pełzaczem) / 14 / 15 z utopcem i obstawą | do oceny |
 | v195c | Wydeptany krąg pod ogniskiem | Antigravity (grafika ognisko_krag_ziemia.png) | Krąg błota i popiołu pod ogniskiem na polanie i bagnie; ikony sklepu (ikony-sklep.webp) czekają na sprzęt u starca | gotowe |
