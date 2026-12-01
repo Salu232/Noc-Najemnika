@@ -564,6 +564,9 @@ void main() {
     if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); } else { sp.alpha = o.plaskie ? 0.75 : 1; ozdoby.addChild(sp); }
     ozdobyS.push([sp, o]);
   }
+  // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
+  { const krag = P.Sprite.from(new URL('../grafika/ognisko-krag.webp', import.meta.url).href); krag.anchor.set(0.5, 0.52);
+    krag.position.set(OGNISKO.x, OGNISKO.y - 4); krag.scale.set(270 / 640); krag.alpha = 0.8; ozdoby.addChildAt(krag, 0); }
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
   if (R) for (const r of RZECZY) {
