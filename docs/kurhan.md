@@ -1,0 +1,35 @@
+# Rozdział 3: Kurhan (fabuła, ustalenia z 1 XII 2026)
+
+Spisane z wiadomości Patryka (1 XII, 21:02–21:27), z uwagami Claude'a i Antigravity. To plan, nic z tego nie jest jeszcze w kodzie.
+
+## Droga przez rozdziały
+1. Polana: dowiadujemy się, że jesteśmy przeklęci. Rycerz (pierwszy boss) też był przeklęty od dziecka i szukał lekarstwa.
+2. Bagno: wiedźma daje wskazówkę („klątwa siedzi w tym, kto ją rzucił”, kurhan na północy).
+3. Kurhan: stare grobowce, zniszczone budowle, ruiny dawnego miasta. Boss to wędrowiec, którego poznajemy na początku mapy.
+4. Potem dwie nowe lokacje, które prowadzą do tego samego celu, ale mają inne przeszkody (później).
+
+## Wędrowiec (boss)
+- Nowa postać, nie handlarz. Handlarz z latarnią zostaje stałym sklepem i kowalem między mapami (Antigravity).
+- Spotykamy go na ścieżce. Prosi o pomoc: ktoś napadł na karawanę kupiecką, trzeba ratować bezbronnego. Przy okazji wypytuje, kim albo czym jesteśmy.
+- Przyjaźń do ostatniej chwili (Patryk) i prawdziwa: wędrowiec naprawdę lubi bohatera, ale klątwa w nim jest silniejsza.
+- Pomysł: w nocach 1–3 walczy u boku bohatera, a w 4. nocy przeciwko niemu tymi samymi ruchami (Antigravity, Claude).
+- Motyw, poznawany dopiero na końcu: też jest przeklęty i umiera. Klątwa żywi się świeżą energią życiową, więc karawanę napadł on sam, a bohatera prowadzi do kurhanu, żeby przenieść na niego klątwę.
+- W kurhanie: „Połóż dłoń na kamieniu. Tak zdejmuje się klątwę. Zaufaj mi.” Kamień przenosi klątwę, a nie ją zdejmuje.
+
+## Kwestie (ustalone przez Patryka, 1 XII 21:27)
+- Otwarcie zdrady: „Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.”
+- Ostatni oddech: „Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.”
+
+## Tajemnica ojca
+Ojca klątwa wyniszczała od środka. Poznał jej tajemnice, w tym sposób na pozbycie się jej: przenieść na noworodka, bo przeklęte siły żywią się świeżą energią życiową. Przeniósł ją na syna. Bohater tego nie pamięta. Wędrowiec zdradza tylko tę jedną rzecz i nic o tym, gdzie szukać dalej.
+
+## Wskazówki przed zdradą (do wyboru)
+- Zna imię bohatera, choć ten mu go nie podał.
+- Przy ognisku siedzi tyłem do ognia i nigdy nie je.
+- Rany kupców pasują do jego broni; świeże ślady jego butów prowadzą z kurhanu, a nie ze ścieżki.
+- Ocalały z karawany krzyczy na jego widok.
+- Pyta o znak na ręce trochę za często.
+- Wcześniej mówi: „Znałem kiedyś człowieka z takim samym znakiem” (to był ojciec).
+
+## Menu (do przerobienia)
+Mniej sztywne niż „Graj”. Propozycja: ognisko w nocy i głos „Cześć, najemniku. Ruszamy?”, wybory „Ruszam” i „Jeszcze chwila”.
