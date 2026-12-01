@@ -328,6 +328,8 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #ekran-startu #od-bagna { font-size: 13px; opacity: 0.55; border-color: transparent; padding: 4px 2px; }
 #ekran-startu #od-bagna:hover { opacity: 0.9; }
 #ekran-startu .przycisk-bohater { display: none; }
+#menu-iskry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ekran-startu .karta { position: relative; }
 #ekran-startu #ladowanie { color: #e8d2a0; text-shadow: 0 2px 8px #000; }
 /* v205: przejście z polany na bagno bez ekranu startu: czarno aż do prologu bagna */
 html.przejscie #ekran-startu { display: none !important; }
@@ -397,6 +399,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 <div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">dotknij albo naciśnij spację</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
 <div class="ekran" id="ekran-startu">
+  <canvas id="menu-iskry" aria-hidden="true"></canvas>
   <div class="karta">
     <p class="tytul-gry">Noc najemnika</p>
     <img class="portret" src="grafika/portret.webp" alt="Twarz najemnika w deszczu, w nocnym lesie" width="1040" height="400">

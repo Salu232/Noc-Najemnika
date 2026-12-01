@@ -98,6 +98,40 @@ async function start() {
   $('ladowanie').hidden = true;
   pokaz('zacznij', true);
   if (!BAGNO) pokaz('od-bagna', true);
+  // v208 (Ati): w menu iskry unoszą się znad ogniska z obrazu, a po lewej płynie mgła. Działa tylko, gdy menu jest widać.
+  (() => {
+    const ekr = document.getElementById('ekran-startu'), cv = document.getElementById('menu-iskry');
+    if (!cv || document.documentElement.classList.contains('przejscie')) return;
+    const c = cv.getContext('2d'), IW = 1376, IH = 768, OG = { x: 690, y: 640 };
+    const iskry = [], mgla = Array.from({ length: 5 }, (_, i) => ({ x: Math.random(), y: 0.55 + i * 0.09, r: 0.25 + Math.random() * 0.2, v: 0.006 + Math.random() * 0.01 }));
+    let ost = performance.now();
+    const klatka = (t) => {
+      if (ekr.hidden) return;
+      const dt = Math.min(0.05, (t - ost) / 1000); ost = t;
+      const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      const sk = Math.max(W / IW, H / IH), ox = (W - IW * sk) * 0.7, oy = (H - IH * sk) * 0.5;
+      const fx = ox + OG.x * sk, fy = oy + OG.y * sk;
+      for (const m of mgla) {
+        m.x += m.v * dt; if (m.x > 0.75) m.x = -0.25;
+        const g = c.createRadialGradient(m.x * W, m.y * H, 0, m.x * W, m.y * H, m.r * W);
+        g.addColorStop(0, 'rgba(150, 160, 175, 0.10)'); g.addColorStop(1, 'rgba(150, 160, 175, 0)');
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+      }
+      if (iskry.length < 40 && Math.random() < dt * 14) iskry.push({ x: fx + (Math.random() - 0.5) * 60 * sk, y: fy - 30 * sk, vx: (Math.random() - 0.5) * 18, vy: -(40 + Math.random() * 60), z: 0, d: 1.6 + Math.random() * 2, r: 0.8 + Math.random() * 1.4 });
+      c.globalCompositeOperation = 'lighter';
+      for (let i = iskry.length - 1; i >= 0; i--) {
+        const p = iskry[i]; p.z += dt; if (p.z > p.d) { iskry.splice(i, 1); continue; }
+        p.vx += Math.sin(t / 400 + i) * 12 * dt; p.x += p.vx * dt * sk * 1.5; p.y += p.vy * dt * sk * 1.5;
+        const a = 1 - p.z / p.d;
+        c.fillStyle = `rgba(255, ${150 + 80 * a | 0}, 70, ${a * 0.9})`; c.beginPath(); c.arc(p.x, p.y, p.r * sk * 1.4, 0, 7); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(klatka);
+    };
+    requestAnimationFrame(klatka);
+  })();
   // v207 (Patryk): głos w menu „Zacznij przygodę, mroczny najemniku” (dzwiek/glos/menu.mp3, gdy będzie nagrany).
   // Przeglądarka zwykle nie puści dźwięku bez kliknięcia, więc jeśli się nie da od razu, gra przy pierwszym kliknięciu obok przycisku albo klawiszu.
   if (!document.documentElement.classList.contains('przejscie') && !document.getElementById('ekran-startu').hidden) {

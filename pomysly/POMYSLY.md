@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v208 | Iskry i mgła w menu; dziennik nie miga „7% życia” po pokonaniu wiedźmy | Ati (TABLICA_ZESPOLU.md) | canvas #menu-iskry w gra/main.js; gra/dziennik.js bierze żywego bossa, przy klęczącej wiedźmie od razu „Porozmawiaj z nią” | do oceny |
 | v207 | Menu główne: najemnik przy ognisku i jeden przycisk | Patryk (obraz) | grafika/menu-ognisko.webp, tytuł „Noc najemnika”, przycisk „Zacznij przygodę, mroczny najemniku”, małe „Zacznij od bagna”; sterowanie zostaje w pauzie; głos menu czeka na nagranie dzwiek/glos/menu.mp3 | do oceny |
 | v206 | Wiedźma mówi, że klątwa siedzi w bohaterze | Patryk | ROZMOWA_WIEDZMY[2] w gra/dane.js: „Klątwa siedzi w tobie dłużej, niż pamiętasz…” zamiast „nie jest w tobie” | do oceny |
 | v205 | Przejście na bagno bez menu i lżejsze menu startu | Patryk („jak przechodzimy na bagno nie może nas wywalać do menu”, menu „żeby nie było zbyt sztywne”) | Z polany na bagno: czarno, od razu prolog bagna i gra, bez ekranu startu i „Zacznij” (dźwięk rusza po pierwszym kliknięciu albo klawiszu; bez głosu prolog czeka na przeczytanie). Menu: „Cześć, najemniku. Chcesz zacząć swoją przygodę?”, przycisk „Ruszam”, sterowanie i zasady schowane pod rozwijanym „Sterowanie i zasady” | do oceny |
