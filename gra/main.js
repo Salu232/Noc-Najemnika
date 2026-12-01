@@ -133,17 +133,25 @@ async function start() {
     };
     requestAnimationFrame(klatka);
   })();
-  // v207 (Patryk): głos w menu „Zacznij przygodę, mroczny najemniku” (dzwiek/glos/menu.mp3, gdy będzie nagrany).
-  // Przeglądarka zwykle nie puści dźwięku bez kliknięcia, więc jeśli się nie da od razu, gra przy pierwszym kliknięciu obok przycisku albo klawiszu.
-  if (!document.documentElement.classList.contains('przejscie') && !document.getElementById('ekran-startu').hidden) {
-    const g = new Audio('dzwiek/glos/menu.mp3'); g.volume = 0.9; let byl = false;
-    const graj = () => { if (byl || document.getElementById('ekran-startu').hidden) return; byl = true; g.play().catch(() => { byl = false; }); };
-    const klik = (e) => { if (e.target && e.target.closest && e.target.closest('button')) return; graj(); if (byl) { removeEventListener('pointerdown', klik, true); removeEventListener('keydown', klik, true); } };
-    g.addEventListener('error', () => { byl = true; });
-    addEventListener('pointerdown', klik, true); addEventListener('keydown', klik, true);
-    graj();
-    $('zacznij').addEventListener('click', () => { try { g.pause(); } catch (e) { /* */ } byl = true; });
+  // v207/v210 (Patryk): głos w menu „Zacznij przygodę, mroczny najemniku” (dzwiek/glos/menu.mp3, gdy będzie nagrany).
+  // Przed menu czarna brama: kliknięcie albo klawisz otwiera menu i puszcza głos (przeglądarka pozwala na dźwięk dopiero po kliknięciu).
+  {
+    const brama = document.getElementById('brama');
+    if (document.documentElement.classList.contains('przejscie') || document.getElementById('ekran-startu').hidden || navigator.webdriver) brama.remove();   // boty testowe bez bramy
+    else {
+      const g = new Audio('dzwiek/glos/menu.mp3'); g.volume = 0.9; g.preload = 'auto';
+      const wejdz = (e) => {
+        if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+        removeEventListener('keydown', wejdz, true); brama.removeEventListener('pointerdown', wejdz);
+        brama.classList.add('znika'); setTimeout(() => brama.remove(), 1300);
+        obudzDzwiek();
+        setTimeout(() => { if (!document.getElementById('ekran-startu').hidden) g.play().catch(() => {}); }, 500);
+      };
+      brama.addEventListener('pointerdown', wejdz); addEventListener('keydown', wejdz, true);
+      $('zacznij').addEventListener('click', () => { try { g.pause(); } catch (e) { /* */ } });
+    }
   }
+
 
   function wznow() {
     obudzDzwiek();

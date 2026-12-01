@@ -346,6 +346,13 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .klawiszologia .rada { margin: 0; color: #bfae8a; font-style: italic; text-align: center; max-width: 640px; }
 .klawiszologia .podp { font-size: 13px; opacity: 0.6; font-family: Georgia, serif; }
 @media (max-width: 500px) { .klawiszologia .kolumny { grid-template-columns: 1fr; } }
+/* v210: brama przed menu */
+#brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
+#brama p { margin: 0; font-family: var(--font-tytul); font-size: clamp(28px, 3.4vw, 44px); letter-spacing: 0.08em; color: #e8d2a0; animation: bramaTlo 3s ease-in-out infinite alternate; }
+#brama span { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 210, 160, 0.45); }
+#brama.znika { opacity: 0; pointer-events: none; }
+html.przejscie #brama { display: none; }
+@keyframes bramaTlo { from { opacity: 0.55; text-shadow: 0 0 0 transparent; } to { opacity: 1; text-shadow: 0 0 18px rgba(224, 140, 60, 0.45); } }
 /* v205: przejście z polany na bagno bez ekranu startu: czarno aż do prologu bagna */
 html.przejscie #ekran-startu { display: none !important; }
 html.przejscie body { background: #000; }
@@ -413,6 +420,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="drazek" id="cel-galka" hidden></div>
 
 <div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">dotknij albo naciśnij spację</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
+<!-- v210 (Patryk: „klik wejściem na stronę”): czarna brama przed menu; to kliknięcie pozwala przeglądarce puścić głos menu -->
+<div id="brama" role="button" tabindex="0" aria-label="Wejdź do gry"><p>Noc zapada…</p><span>kliknij albo naciśnij klawisz</span></div>
 <div class="ekran" id="ekran-startu">
   <canvas id="menu-iskry" aria-hidden="true"></canvas>
   <div class="karta">
