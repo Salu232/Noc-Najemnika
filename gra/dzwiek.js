@@ -42,8 +42,9 @@ export function zagraj(z) {
       const n = ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3'][(Math.random() * 3) | 0];
       if (probki[n]) { ostatnio.kwestia = t; probka(n, 1, 0); }
     }
-    if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 1.6)) return;   // nie wchodzi w słowa
-    if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 2.5) { ostatnio.kwestia = t; probka(z.n, 1, 0); } return; }
+    if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 5)) return;   // nie wchodzi w słowa
+    // v194c (Antigravity, bagno 4: „Powstańcie z mułu” 7 razy w 2 minuty): ta sama kwestia najwyżej co 30 s, inna co 6 s
+    if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 6 && t - (ostatnio['k:' + z.n] ?? -99) > 30) { ostatnio.kwestia = t; ostatnio['k:' + z.n] = t; probka(z.n, 1, 0); } return; }
     if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
     if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
   }

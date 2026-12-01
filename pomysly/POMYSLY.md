@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v194c | Wiedźma nie powtarza okrzyków | Antigravity, bagno 4: „Powstańcie z mułu” 7 razy w 2 minuty, jęki nakładają się | Ta sama kwestia najwyżej co 30 s, dowolne dwie co najmniej 6 s od siebie, jęk najwyżej co 5 s | gotowe |
 | v194b | Wejście i „dusza” wiedźmy głosem Gacrux | Patryk, 2 nagrania | „Kolejny przeklęty. Chodź tu, nakarmię tobą bagno” na wejście i „Straciłeś swoją duszę, najemniku” po śmierci bohatera, ta sama obróbka co okrzyki | gotowe |
 | v194 | Okrzyki wiedźmy głosem Gacrux | Patryk, 8 nagrań z Gemini | Przy czarze czasem: „Głupcze”, „Gnij w zgniliźnie!”, „Bagno cię pochłonie” (co najmniej 7 s przerwy); wezwanie topielców: „Powstańcie z mułu! Rozszarpcie go!”; ucieczka we mgłę: „Ty… robaku!”; druga faza: „Dość zabawy, zobaczysz prawdziwą klątwę”; śmierć: „Nie! Moja moc!”; jęk „O!”. Drżenie i echo jak w rozmowie (wersja D). Stare: dusza i wejście | gotowe |
 | v193e | Chata wiedźmy nie zmienia rozmiaru przy wejściu | Patryk, film: „wchodzisz to się zmniejsza, wychodzisz to się zwiększa” | Pochylenie perspektywy (v190) gasło w izbie, więc góra chaty wracała do prostej i ściany skakały; teraz pochylenie jest stałe także w środku | gotowe |
