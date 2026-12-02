@@ -3,7 +3,7 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, HANDLARZ, BOHATER } from './dane.js';
-import { MIEJSCA, BAGNO, KURHAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START } from './swiat.js';
+import { NOC_KURHANU, OBOZY, MIEJSCA, BAGNO, KURHAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -24,7 +24,7 @@ export function dziennik(gra, dotyk = false) {
   const b = gra.bohater, E = dotyk ? 'dotknij napisu na dole ekranu' : 'naciśnij E';
   const zadania = [], zrobione = [];
   const dodaj = (tekst, opis, gdzie, extra = {}) => zadania.push({ tekst, opis, gdzie: gdzie ? { x: gdzie.x, y: gdzie.y } : null, kierunek: gdzie ? kierunek(b, gdzie) : '', ...extra });
-  const rozdzial = KURHAN ? 'Rozdział III · Kurhan (podgląd mapy)' : BAGNO ? 'Rozdział II · Bagno wiedźmy' : 'Rozdział I · Polana we mgle';
+  const rozdzial = KURHAN ? `Rozdział III · Kurhan · noc ${NOC_KURHANU} z 4` : BAGNO ? 'Rozdział II · Bagno wiedźmy' : 'Rozdział I · Polana we mgle';
   let tytul = '', cel = '';
 
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
@@ -50,7 +50,7 @@ export function dziennik(gra, dotyk = false) {
       const gotowy = gra.kartki >= 1 && reszta.every(m => gra.odkryte.includes(m.id));
       dodaj(`Na koniec: obejrzyj ${totem.nazwa}`, gotowy ? `${totem.wsk || WSTEP.wskazowki.totem} Na miejscu ${E}. Dotknięcie budzi noc, więc przygotuj się do walki.` : 'Czeka, aż obejrzysz resztę i przeczytasz pierwszą kartkę. Jego dotknięcie budzi noc.', totem, { czeka: !gotowy });
     }
-    if (!zadania.length) cel = KURHAN ? 'Przy drodze wszystko obejrzane. Noce Kurhanu jeszcze powstają; mapa jest twoja.' : 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.';
+    if (!zadania.length) cel = KURHAN ? 'Obóz obejrzany. Zaraz zapadnie noc: trzymaj się ognia.' : 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.';
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
     tytul = `Noc ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;
@@ -86,9 +86,11 @@ export function dziennik(gra, dotyk = false) {
     if (BAGNO && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
-    tytul = 'Ranek'; cel = 'Idź na bagno: drogą na północ, przez las.';
+    if (KURHAN) { const c = OBOZY[NOC_KURHANU], gdzie = ['', 'do ruin miasta, na zachód od drogi', 'do grobowca, na wschód, za ruinami', 'pod kopiec, ostatni obóz przy drodze na północy'][NOC_KURHANU];
+      tytul = 'Dzień'; cel = 'Idź ' + gdzie + '. Tam rozbijesz obóz na noc.'; dodaj('Idź do następnego obozu', 'Rozbij obóz ' + gdzie + '.', c); }
+    else { tytul = 'Ranek'; cel = 'Idź na bagno: drogą na północ, przez las.';
     const kon = DROGA_POLNOC.length ? DROGA_POLNOC[DROGA_POLNOC.length - 2] : null;
-    dodaj('Idź drogą na bagna', 'Za chatą, po prawej, droga skręca na północ przez las. Idź nią do górnego skraju mapy.', kon);
+    dodaj('Idź drogą na bagna', 'Za chatą, po prawej, droga skręca na północ przez las. Idź nią do górnego skraju mapy.', kon); }
   }
   // najbliższe najpierw (to, co czeka na resztę, zawsze na końcu)
   const odl = z => (z.czeka ? 1e9 : 0) + (z.gdzie ? Math.hypot(z.gdzie.x - b.x, z.gdzie.y - b.y) : -1);

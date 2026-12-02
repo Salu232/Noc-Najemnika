@@ -206,7 +206,7 @@ void main() {
     for (const n in REKWIZYTY) { const f = REKWIZYTY[n]; R[n] = { ...f, t: new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, f.h)) }; }
     // v224: martwe drzewa Kurhanu od Ati (arkusz 3×2, grafika/kurhan/drzewa.webp): kd_0…kd_5, podstawa pnia na dole komórki
     if (obrazyKurhanu.drzewa) { const bk = P.BaseTexture.from(obrazyKurhanu.drzewa);
-      [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.445], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v230b: tylko pochylone (kd_3) bez korzeni, ax = środek pnia przy ziemi
+      [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
   }
   const rysunek = (n, x, y, szer, lustro) => {         // sprite rysunku z arkusza, postawiony podstawą w (x, y), szeroki na szer

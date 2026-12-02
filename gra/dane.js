@@ -1,6 +1,6 @@
 // Dane gry. Tu zmieniamy liczby bez dotykania silnika (decyzja 002, punkt 5).
 // Czas jest w sekundach, odległości w jednostkach świata (bohater ma około 80 jednostek wzrostu).
-import { BAGNO } from './swiat.js';
+import { BAGNO, KURHAN, NOC_KURHANU } from './swiat.js';
 
 export const BOHATER = {
   zycie: 100,
@@ -393,6 +393,29 @@ if (BAGNO) {
     ],
   };
 }
+// v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): Kurhan to cztery noce, każda w innym obozie. Na razie potwory
+// zastępcze z polany (ghul za umarlaka, wiedźma za upiora, kolos za ożywiony posąg), bo filmy potworów Kurhanu jeszcze nie przyszły.
+// Fale wzięte z polany (sprawdzone w grze), krótsze noce: 2, 2, 2 i 3 fale; noc 4 bez bossa, wędrowiec dojdzie z filmami.
+if (KURHAN) {
+  const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
+  const kolosy = { ...p3, nazwa: 'Kamienie wstają', mysl: 'Ziemia drży. Coś ciężkiego idzie od kopca.', przerwa: 26,
+    przed: ['Wszystko, co tu pochowano, wstaje.', 'Jeszcze jedna fala. Wytrzymaj do świtu.', 'Ręka płonie tak, że ledwo trzymam miecz.'],
+    grupy: [{ typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 0.7 }, { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 4 }, { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 8 },
+      { typ: 'kolos', ile: 1, z: ['zachod'], co: 0, gdy: 2 }, { typ: 'ghul', ile: 6, z: ['poludnie', 'wschod'], co: 0.6, od: 1, gdy: 2 }, { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2, od: 3, gdy: 2 }] };
+  const NOCE = [
+    [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.' },
+     { ...p2, nazwa: 'Więcej', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'] }],
+    [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.' },
+     { ...p3, nazwa: 'Miasto wstaje', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Idą z każdej bramy naraz.'] }],
+    [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.' },
+     { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.' }],
+    [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.' },
+     { ...p3, przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'] },
+     { ...kolosy }],
+  ];
+  ETAPY.length = 0; ETAPY.push(...NOCE[NOC_KURHANU - 1]);
+}
+
 // Rozmowa z pokonaną wiedźmą (Patryk, 27 XI 17:37: „coś o klątwie zdradzi, (…) o jakimś specjalnym ataku”).
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.
 export const ROZMOWA_WIEDZMY = [
@@ -501,7 +524,9 @@ export const WSTEP = {
   zmierzch: 0.3,          // jak ciemno przy przyjściu (noc to NOC.mroczek)
   zasieg: 70,             // jak blisko podejść, żeby obejrzeć
   przyjscie: 'Polana. Chata, ognisko i nikogo. Rozejrzę się, zanim zajdzie słońce.',
-  przyjscieKurhan: 'Rozbita karawana i ciepłe jeszcze ognisko. Droga idzie na północ, do kopca. Ale wokół jest więcej, niż widać z drogi.',   // v222, propozycja Claude'a
+  przyjscieKurhan: 'Rozbita karawana i ciepłe jeszcze ognisko. Droga idzie na północ, do kopca. Ale wokół jest więcej, niż widać z drogi.',
+  przyjscieKurhanNoce: [null, null, 'Ruiny. Rozbiję obóz między murami, zanim zajdzie słońce.', 'Grobowiec. Nie tu chciałem spać, ale nie ma gdzie indziej.', 'Kamień ze znakiem, a za nim kopiec. Dalej nie ma już drogi.'],   // v231
+  nocKurhan: ['Słońce zaszło. Pod plandeką coś skrzypi. Trzymaj się ognia.', 'Ciemno. Mury rzucają cienie, które się ruszają.', 'Noc. Drzwi grobowca stoją szerzej niż za dnia.', 'Ostatnia noc. Kamień świeci, kopiec czeka.'],   // v231   // v222, propozycja Claude'a
   noc: 'Słońce zaszło. Z lasu coś patrzy. Trzymaj się ognia.',
   // bagno (27 XI): drugi rozdział, ten sam bohater dzień po polanie
   prologBagno: [

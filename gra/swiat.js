@@ -21,6 +21,15 @@ export const BAGNO = MAPA === 'bagno';
 // Kurhan (rozdział 3, Patryk 2 XII: „o wiele większa mapa”; docs/kurhan.md): 4× polana, droga z bagna od południa na północ do kurhanu,
 // każda noc w innym obozie. Etap 1: mapa do chodzenia (ziemia, droga, kurhan, kamień rytualny, ognisko pierwszego obozu).
 export const KURHAN = MAPA === 'kurhan';
+// v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): która noc Kurhanu (1–4), każda w innym obozie. Niesie ją stan
+// przejścia (window.name / pamięć, jak przejście z polany na bagno); do prób ?noc=N w adresie.
+export const NOC_KURHANU = KURHAN ? (() => {
+  let n = 0;
+  try { n = +new URLSearchParams(location.search).get('noc') || 0; } catch (e) { /* */ }
+  if (!n) try { const m = /noc-stan=([^;]*)/.exec(globalThis.__nocStan || ''); if (m) n = +JSON.parse(decodeURIComponent(m[1])).nocKurhanu || 0; } catch (e) { /* */ }
+  if (!n) try { const z = localStorage.getItem('noc-stan'); if (z) n = +JSON.parse(z).nocKurhanu || 0; } catch (e) { /* */ }
+  return Math.max(1, Math.min(4, n || 1));
+})() : 0;
 export const SZER = KURHAN ? 6400 : 3200, WYS = KURHAN ? 4800 : 2400;
 
 // Chata z Gemini (grafika/chata.webp, 951×951) w skali świata.
@@ -76,7 +85,7 @@ CHATA.plotBok = [[170, 690], [80, 735], [50, 790], [100, 893], [60, 900], [15, 8
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
 // v197 (Patryk, 1 XII: „za blisko furtki chaty”): na polanie ognisko z kręgiem 140 niżej, na otwartym placyku
 // Kurhan: cztery obozy na cztery noce, coraz bliżej kurhanu (docs/kurhan.md). Na razie ognisko stoi w pierwszym.
-export const OBOZY = KURHAN ? [{ x: 3300, y: 3900, nazwa: 'karawana' }, { x: 2250, y: 2600, nazwa: 'ruiny' }, { x: 4700, y: 2300, nazwa: 'grobowiec' }, { x: 3200, y: 1700, nazwa: 'kamień' }] : [];
+export const OBOZY = KURHAN ? [{ x: 3300, y: 3900, nazwa: 'karawana' }, { x: 2250, y: 2600, nazwa: 'ruiny' }, { x: 4700, y: 2420, nazwa: 'grobowiec' }, { x: 3450, y: 1660, nazwa: 'kamień' }] : [];   // v231: grobowiec i kamień: ognisko odsunięte od ściany i z drogi
 // Kopiec kurhanu (grafika/kurhan/kurhan.webp 1600×1100, podstawa wejścia w ~0,9 wysokości) i kamień rytualny przed nim.
 // v222 (Patryk, 2 XII: „żeby zobaczyć coś mapy, a nie tylko skupiać się na drodze… trochę eksploracji”): zakątki z dala od drogi.
 // Nic do nich nie prowadzi i nic ich nie wskazuje z daleka; złote błyski widać dopiero z bliska. Kształty rysowane kodem, do czasu grafik Ati.
@@ -113,7 +122,7 @@ export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
   menhiry: [[2780, 892, 34], [3620, 892, 34], [2593, 640, 30], [3780, 590, 30], [2955, 450, 28], [3500, 420, 28]] } : null;
 export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x: 3200, y: 1278, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
-export const OGNISKO = KURHAN ? { x: OBOZY[0].x, y: OBOZY[0].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
+export const OGNISKO = KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
 export const STOS_DREWNA = KURHAN ? { x: OGNISKO.x - 30, y: OGNISKO.y + 125 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
@@ -135,6 +144,8 @@ export const MGLY = KURHAN ? {
 // jako znak dawnego mieszkańca (wstęp: „Kość i pióra na palu”). Rogi, obelisk i kamień zdjęte.
 export const TOTEMY = BAGNO ? [
   { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
+] : KURHAN ? [
+  { mgla: 'zachod', rys: 'totem_czaszka', x: 2300, y: 3800, wys: 175, promien: 30 },   // v231: słup stoi przy karawanie, nie wędruje z obozem
 ] : [
   { mgla: 'zachod', rys: 'totem_czaszka', x: MGLY.zachod.x, y: MGLY.zachod.y, wys: 175, promien: 30 },
 ];
@@ -755,3 +766,14 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'palenisko', nazwa: 'palenisko', x: CHATA.palenisko.x, y: CHATA.palenisko.y + 55, mysl: 'Żar jeszcze ciepły. Wyszedł najwyżej wczoraj.' },
   { id: 'poslanie', nazwa: 'posłanie', x: CHATA.poslanie.x + 20, y: CHATA.poslanie.y, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
 ];
+// v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
+if (KURHAN) {
+  const NOC_MIEJSC = { woz: 1, slup: 1, brama: 2, grobowiec: 3, kamien: 4, kopiec: 4 };
+  const OGN = [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'];
+  const STOS = [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'];
+  for (const m of MIEJSCA) {
+    if (m.id in NOC_MIEJSC) m.opcja = NOC_MIEJSC[m.id] !== NOC_KURHANU;
+    if (m.id === 'ognisko' && OGN[NOC_KURHANU]) m.mysl = OGN[NOC_KURHANU];
+    if (m.id === 'stos' && STOS[NOC_KURHANU]) m.mysl = STOS[NOC_KURHANU];
+  }
+}

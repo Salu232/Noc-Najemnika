@@ -7,7 +7,7 @@ import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { OGNISKO, BAGNO, KURHAN } from './swiat.js';
+import { OGNISKO, BAGNO, KURHAN, NOC_KURHANU } from './swiat.js';
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
 const PIXI_ADRESY = [
@@ -278,21 +278,28 @@ async function start() {
     if (cp) cp.textContent = 'E: drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
     if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
   }
+  // v231: kolejna noc Kurhanu: rzeczy z poprzedniego obozu i od razu w grze, bez ekranu startu
+  if (KURHAN && NOC_KURHANU > 1) {
+    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
+    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
+    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
+    if (stanZPolany) { przeniesStan(gra, stanZPolany); zPolany = true; }
+  }
   // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
   // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
   if (zPolany) {
     pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
     const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
     addEventListener('pointerdown', budz, true); addEventListener('keydown', budz, true);
-    prolog(wznow);
+    if (KURHAN) setTimeout(wznow, 0); else prolog(wznow);   // v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
   } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
   $('na-bagno').addEventListener('click', () => { ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });
-  function odejdzNaBagno() {
+  function odejdzNaBagno(dokad = 'bagno') {   // v231: też do następnego obozu Kurhanu (kolejna noc)
     const z = document.createElement('div');
     z.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;z-index:50;pointer-events:none';
     document.body.append(z); requestAnimationFrame(() => requestAnimationFrame(() => { z.style.opacity = '1'; }));
-    setTimeout(() => przejdz('bagno', stanDoPrzeniesienia(gra)), 1800);
+    setTimeout(() => przejdz(dokad, dokad === 'kurhan' ? { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } : stanDoPrzeniesienia(gra)), 1800);
   }
   // skrót do prób, póki bagno się buduje: w pauzie, nie na ekranie startu
   $('przeskocz-mapa').textContent = BAGNO ? 'Próba: wróć na polanę' : 'Próba: przeskocz na bagno';
@@ -318,7 +325,7 @@ async function start() {
   });
   $('jeszcze-raz').addEventListener('click', () => {
     const dary = { ...gra.dary };                                       // dar wiedźmy zostaje na kolejne podejście do bagna
-    gra = nowaGra(bron); if (BAGNO) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
+    gra = nowaGra(bron); if (BAGNO || (KURHAN && stanZPolany)) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
   });
 
   function pokazKoniec() {
@@ -376,7 +383,7 @@ async function start() {
     const zat0 = gra.zatrzymanie;
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
-    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); }
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'kurhan-dalej') odejdzNaBagno('kurhan'); }
     { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka';   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.etap >= 3 ? 'wedrowiec' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : KURHAN && Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v223: na Kurhanie przy ognisku gra „Friendly Stranger”
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);

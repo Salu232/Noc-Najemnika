@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN } from './swiat.js';
+import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
 const BRODZI = 0.62, BRODZI_WROG = 0.72;
@@ -73,8 +73,9 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   // (Patryk, 26 XI 12:27: „jeszcze dalej od chaty”): na drodze przy skraju lasu, chata daleko przed nim
   const p = DROGA[Math.round(DROGA.length * 0.2)], q = DROGA[Math.round(DROGA.length * 0.2) + 3];
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
+  if (NOC_KURHANU > 1) { const s0 = { x: START.x + 60, y: START.y + 160 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y; gra.bohater.kat = -Math.PI / 2; }   // v231: kolejna noc Kurhanu: bohater dochodzi do obozu
   gra.podpowiedzZa = WSTEP.pierwszaPodpowiedz;
-  powiedz(gra, KURHAN ? WSTEP.przyjscieKurhan : BAGNO ? WSTEP.przyjscieBagno : WSTEP.przyjscie, 6);
+  powiedz(gra, KURHAN ? (WSTEP.przyjscieKurhanNoce[NOC_KURHANU] || WSTEP.przyjscieKurhan) : BAGNO ? WSTEP.przyjscieBagno : WSTEP.przyjscie, 6);
   return gra;
 }
 
@@ -1330,7 +1331,7 @@ function odkrywanie(gra, w, dt) {
   if (gra.podpowiedzZa <= 0 && gra.mysl.czas <= 0) {
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
     const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemGotowy));
-    if (KURHAN && !zostalo.length) return;                              // v222: Kurhan bez kartki i bez nocy (etap 1)
+    if (KURHAN && !zostalo.length) return;                              // v222: Kurhan bez kartki
     if (gra.odkryte.length === 0 && !zostalo.some(m => Math.hypot(m.x - b.x, m.y - b.y) < 500)) powiedz(gra, BAGNO ? 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).' : KURHAN ? 'Droga prowadzi na północ, ku kopcowi. Tam, gdzie coś błyszczy, warto się zatrzymać (E).' : 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', 5);
     else if (zostalo.length) {
       const m = zostalo.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a);
@@ -1346,9 +1347,8 @@ const WYMAGANE = MIEJSCA.filter(m => !m.opcja);   // miejsca i pierwsza kartka
 // ---------- etapy nocy ----------
 function aktualizujEtapy(gra, dt) {
   if (gra.faza === 'wstep') {
-    if (KURHAN) return;                                                 // v222: etap 1 Kurhanu to sama mapa do zwiedzania, noce przyjdą później
-    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && gra.kartki >= 1 && gra.mysl.czas < 1) {
-      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, BAGNO ? WSTEP.nocBagno : WSTEP.noc, NOC.przerwa);
+    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (KURHAN || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
+      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, KURHAN ? WSTEP.nocKurhan[NOC_KURHANU - 1] : BAGNO ? WSTEP.nocBagno : WSTEP.noc, NOC.przerwa);
       rozsiejZiola(gra);
     }
     return;
@@ -1378,7 +1378,7 @@ function aktualizujEtapy(gra, dt) {
       // Przeklęty przyciąga przeklęte. Druga wersja po teście Patryka (27 XI 10:35: „muszą znikać, jak już wyrzucą potwory”):
       // każdy portal otwiera się tuż przed swoją grupką (najwyżej 4 potwory w krótkim odstępie), tam gdzie bohater stoi w tej chwili,
       // i zrasta się zaraz po ostatnim. Kolejna grupka to nowy portal w innym miejscu.
-      const kt = gra.etap > 0 && KARTKI[gra.etap];
+      const kt = !KURHAN && gra.etap > 0 && KARTKI[gra.etap];
       if (kt && !gra.kartka) { const p = { x: OGNISKO.x + kt.gdzie.dx, y: OGNISKO.y + kt.gdzie.dy }; zderzenia(p, 22); gra.kartka = { nr: gra.etap, x: p.x, y: p.y }; }
       const grupy = ETAPY[gra.etap].grupy.slice();
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
@@ -1499,7 +1499,11 @@ function aktualizujEtapy(gra, dt) {
     // Droga na bagno (Patryk, 27 XI: „będzie się szło drogą i później, jak w typowych grach, zmienia się mapa”):
     // rano bohater idzie drogą na północ (za chatą, przez las); na górnym skraju mapy zmienia się mapa (17:19).
     const b = gra.bohater; gra.wedrowkaT = (gra.wedrowkaT || 0) + dt;
-    if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
+    if (KURHAN) {   // v231: dojście do następnego obozu Kurhanu: o zmierzchu nowa noc (przejście jak na bagno)
+      const c = gra.celObozu;
+      if (c && Math.hypot(b.x - c.x, b.y - c.y) < 320) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
+      else if (gra.wedrowkaT > 25 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
+    } else if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
     else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', 4); }
   } else if (gra.faza === 'swit') {
     // Świt po rycerzu (Patryk, 26 XI 0:56): słońce nad pokonanym, klątwa schodzi z polany, ale to dopiero pierwszy etap.
@@ -1525,6 +1529,9 @@ function aktualizujEtapy(gra, dt) {
     if (gra.fazaCzas <= 0 && BAGNO && gra.kleczy && !gra.porozmawiano) {   // koniec bagna dopiero po rozmowie z wiedźmą
       gra.fazaCzas = 0; gra.czekaT = (gra.czekaT || 0) + dt;
       if (gra.czekaT > 9 && gra.mysl.czas <= 0) { gra.czekaT = 0; powiedz(gra, 'Wiedźma czeka. Podejdź do niej.', 4); }
+    } else if (gra.fazaCzas <= 0 && KURHAN && NOC_KURHANU < 4) {   // v231: rano dalej na północ, do następnego obozu
+      const cel = OBOZY[NOC_KURHANU]; gra.faza = 'wedrowka'; gra.wedrowkaT = 0; gra.celObozu = cel;
+      powiedz(gra, ['', 'Dzień. Dalej na północ. Na zachód od drogi widać mury: tam rozbiję następny obóz.', 'Dzień. Za ruinami droga skręca. Na wschodzie, wśród grobów, stoi kamienny grobowiec.', 'Ostatni dzień. Kopiec jest już blisko, na północy przy drodze.'][NOC_KURHANU], 6);
     } else if (gra.fazaCzas <= 0) { gra.faza = 'koniec'; gra.zdarzenia.push({ typ: 'koniec' }); }
   }
 }
@@ -1671,7 +1678,7 @@ function bagno(gra, dt, w) {
 }
 
 export function etapNazwa(gra) {
-  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return 'Ranek · droga na bagno';
+  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU] : 'Ranek · droga na bagno';
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + Math.min(1, gra.kartki)} z ${ileOdkryc()}`;
   return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;

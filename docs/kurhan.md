@@ -80,3 +80,6 @@ Droga to tylko kierunek do kurhanu; mapa ma nagradzać zbaczanie. Bez strzałek 
 ## Głębia 2,5D (Patryk, 2 XII 5:20: najważniejsze)
 Zasady dla grafik i kodu: `docs/kurhan-grafiki-ati.md`, sekcja „Głębia 2,5D”. Jeden kąt kamery (~45°), bryły z grubością, światło z lewej góry, podstawa na dole obrazu, budowle do wejścia w dwóch warstwach (tył/przód), skala do bohatera.
 Muzyka i głosy: `docs/kurhan-muzyka.md`.
+
+## Noce etapami (v231, 2 XII 14:50)
+NOC_KURHANU (swiat.js) z przejścia (stan.nocKurhanu) albo ?noc=N. OGNISKO = OBOZY[noc-1] (grobowiec i kamień przesunięte: 4700,2420 i 3450,1660). Do nocy wymagane tylko ognisko, drewno i miejsca obozu (woz+slup / brama / grobowiec / kamien+kopiec), reszta to opcja. Fale w dane.js (blok KURHAN): polana 1–3 i „kolosy”, bez bossa. Po świcie faza wedrowka do OBOZY[noc], w 320 j. od celu przejście (przejdz('kurhan', {...stan, nocKurhanu})). Do zrobienia: potwory Kurhanu, wędrowiec jako sojusznik i boss nocy 4, ekran końca rozdziału, ślady starych obozów (zgaszone ogniska).

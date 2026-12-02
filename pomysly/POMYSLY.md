@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v231 | Patryk | Kurhan etapami: 4 noce w 4 obozach (karawana, ruiny, grobowiec, kamień). Do nocy obejrzeć tylko swój obóz; po świcie przejście do następnego obozu, rzeczy idą z bohaterem. Fale z potworami zastępczymi z polany (2, 2, 2 i 3 fale). Drzewa v2 od Atiego | zrobione | 2 XII |
 | v230b | Patryk, Ati | Kamień ze znakiem: zderzenie na całą płytę (bohater nie staje w połowie na krawędzi), bez krzaków na płycie, oglądanie sprzed płyty | zrobione | 2 XII |
 | v230 | Patryk | Martwe drzewa Kurhanu bez korzeni: rozłożyste korzenie ucięte, pień wchodzi prosto w ziemię i w niej się rozmywa (korzenie „oka nie oszukasz”) | zrobione | 2 XII |
 | v229d | Ati | Nowy arkusz martwych drzew od Atiego z cieniami kontaktowymi pod korzeniami (zamiast mojego wygaszania korzeni z v228) | zrobione | 2 XII |
