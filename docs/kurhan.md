@@ -90,3 +90,7 @@ Przy ognisku każdego obozu dwa posłania: najemnika i wędrowca (podróżują r
 ## Potwory z filmów (v232)
 
 Filmy Patryka (C:\sal\animacja\animacja, 2 XII) wycięte `narzedzia/wytnij-z-filmow.py umarlak posag upior szermierz`. W falach Kurhanu podmiana: ghul → umarlak, kolos → posąg, wiedźma → upiór, bestia → Szermierz (`KURHAN_TYP` w `gra/dane.js`). Umarlak, posąg i upiór przy wyjściu z portalu grają film `wstaje` (wstaje z ziemi, budzi się, zjawia). Upiór jest półprzezroczysty i gęstnieje do ciosu (wtedy miecz go rani). Niewykorzystane: `seria` i `stoi` Szermierza (na później, np. seria cięć), filmy wędrowca (ciecie, siedzi, trafienie, smierc).
+
+## Ruiny miasta (v233)
+
+Patryk: „4 obiekty na krzyż”. Ati dorobił `ruiny-dom`, `ruiny-dom-2` i kafel `bruk-ruin` (grafika/kurhan/). W `gra/swiat.js`: `MIASTO` (elipsa bruku, środek 1930,2620, 800×430) i `wMiescie()`; na placu nie rosną drzewa, a krzaków jest 5 razy mniej. Bruk rysowany w `rysowanie.js` (brukC pod drogą): kafel 0,45 jak ziemia, postrzępiony brzeg i 26 wyrw. Domy w BUDOWLE, do tego powtórzona ściana z oknem (ruiny-1) i kolumna (ruiny-2). Zderzenia domów z `narzedzia/kola-budowli.py` (głębokość 150 i 115).

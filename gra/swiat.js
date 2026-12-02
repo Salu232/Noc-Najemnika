@@ -116,8 +116,16 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
   { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
+  // v233 (Patryk: „4 obiekty na krzyż, gdzie to na porzucone miasto wygląda”): dwa zawalone domy od Ati i powtórzone ruiny na bruku
+  { rys: 'ruiny-dom', x: 1560, y: 2500, szer: 380, h: 948 / 922 },
+  { rys: 'ruiny-dom-2', x: 1700, y: 2960, szer: 290, h: 973 / 672 },
+  { rys: 'ruiny-1', x: 1220, y: 2470, szer: 300, h: 992 / 867 },
+  { rys: 'ruiny-2', x: 2330, y: 2250, szer: 260, h: 990 / 885 },
   { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
 ] : [];
+// v233: bruk dawnego miasta przy obozie w ruinach (bruk-ruin od Ati): elipsa z postrzępionym brzegiem, bez drzew
+export const MIASTO = KURHAN ? { x: 1930, y: 2620, rx: 800, ry: 430 } : null;
+export const wMiescie = (x, y, m = 1) => !!MIASTO && ((x - MIASTO.x) / (MIASTO.rx * m)) ** 2 + ((y - MIASTO.y) / (MIASTO.ry * m)) ** 2 < 1;
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
   menhiry: [[2780, 892, 34], [3620, 892, 34], [2593, 640, 30], [3780, 590, 30], [2955, 450, 28], [3500, 420, 28]] } : null;
@@ -311,6 +319,7 @@ export const DRZEWA = [];
       if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
       if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
+      if (wMiescie(x, y, 1.12)) continue;
       if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
       if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
       DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
@@ -467,6 +476,7 @@ export const OZDOBY = [];
     const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
+    if (KURHAN && wMiescie(x, y, 0.9) && los2() < 0.8) continue;   // v233: na bruku tylko pojedyncze chwasty
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
     if (KURHAN && Math.hypot((x - 3200) / 175, (y - 1290) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej

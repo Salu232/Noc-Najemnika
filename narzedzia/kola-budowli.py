@@ -1,6 +1,6 @@
 from PIL import Image
 import numpy as np, json
-B={'karawana':(380,85),'karawana-skrzynie':(200,40),'karawana-kon':(220,50),'ruiny-1':(300,30),'ruiny-3':(270,30),'ruiny-2':(260,45),'ruiny-4':(300,120)}
+B={'karawana':(380,85),'karawana-skrzynie':(200,40),'karawana-kon':(220,50),'ruiny-1':(300,30),'ruiny-3':(270,30),'ruiny-2':(260,45),'ruiny-4':(300,120),'ruiny-dom':(380,150),'ruiny-dom-2':(290,115)}
 out={}
 for n,(szer,D) in B.items():
   im=np.array(Image.open(f'grafika/kurhan/{n}.webp').convert('RGBA'))[:,:,3]>110

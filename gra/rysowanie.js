@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -314,6 +314,27 @@ void main() {
   const ziemia = obrazZiemi ? new P.TilingSprite(P.Texture.from(obrazZiemi), SZER, WYS) : new P.TilingSprite(T.ziemia, SZER, WYS);
   if (obrazZiemi) ziemia.tileScale.set(0.45);
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
+  // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
+  const brukC = new P.Container();
+  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {
+    const M = MIASTO, S = 0.5, W = Math.ceil(M.rx * 2.2 * S), H = Math.ceil(M.ry * 2.2 * S), im = obrazyKurhanu['bruk-ruin'];
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const tw = im.width * 0.45 * S;
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw, tw);
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const gm = m.getContext('2d');
+    let q = 233; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    const f = [l() * 6, l() * 6, l() * 6];
+    gm.fillStyle = '#fff'; gm.beginPath();
+    for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = 1 - 0.1 - 0.07 * Math.sin(a * 3 + f[0]) - 0.05 * Math.sin(a * 7 + f[1]) - 0.04 * Math.sin(a * 13 + f[2]);
+      const x = W / 2 + Math.cos(a) * M.rx * S * r, y = H / 2 + Math.sin(a) * M.ry * S * r; i ? gm.lineTo(x, y) : gm.moveTo(x, y); }
+    gm.fill(); gm.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 26; i++) {                                             // wyrwy w bruku: tam stoi ziemia i chwasty
+      const a = l() * Math.PI * 2, d = Math.sqrt(l()) * 0.85, x = W / 2 + Math.cos(a) * M.rx * S * d, y = H / 2 + Math.sin(a) * M.ry * S * d, r = (18 + l() * 46) * S * 2;
+      gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()); k ? gm.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6) : gm.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6); } gm.fill();
+    }
+    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(9px)'; g.drawImage(m, 0, 0); g.filter = 'none';
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(M.x - W / 2 / S, M.y - H / 2 / S); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
+  } catch (e) { /* bez bruku */ }
   const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
@@ -417,7 +438,7 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
