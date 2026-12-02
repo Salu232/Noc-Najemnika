@@ -59,7 +59,10 @@ async function start() {
     if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy'].map(n =>
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
-    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'ruiny-1', 'ruiny-2', 'ruiny-3', 'ruiny-4', 'grobowiec', 'ruiny-dom', 'ruiny-dom-2', 'bruk-ruin'];
+    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'ruiny-1', 'ruiny-2', 'ruiny-3', 'ruiny-4', 'grobowiec', 'ruiny-dom', 'ruiny-dom-2', 'bruk-ruin',
+      'studnia', 'mur-poziomy', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity', 'kraweznik',   // v235
+      'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
+      ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1))];
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));

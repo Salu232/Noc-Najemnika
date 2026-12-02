@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v235 | Patryk, Ati | Grafiki Patryka (Gemini) obrobione przez Atiego: miasto otoczone murami (mur poziomy, baszta, narożnik, wyrwy), studnia na skrzyżowaniu, wózek, beczki, skrzynie, szyld, gruz, belki, rozbity posąg; zakątki z grafik: kopalnia, ruina wieży, wisielcze drzewo z krukami, łódź na dnie jeziora, cmentarz z 8 rodzajami nagrobków, krąg menhirów; 190 detali ziemi (trawa, ciernie, krzaki, kamienie, czaszki, trzciny, korzenie); nowy leżący koń | zrobione | 2 XII |
 | v234 | Patryk | Porządne miasto w ruinach przy drugim obozie: 1700×1300 jednostek od lasu po drogę, ulica główna i poprzeczna, dwie uliczki, plac z ogniskiem, 10 domów (odbite w lustrze, różne rozmiary), mury północne, kolumny i łuki; bruk na ulicach, placu i podwórkach. Nowe budynki od Atiego po 6 XII (limit generatora) | zrobione | 2 XII |
 | v233 | Patryk | Ruiny dawnego miasta przy drugim obozie: bruk od Atiego pod całym placem (postrzępiony brzeg, wyrwy z ziemią), dwa zawalone domy od Atiego, druga ściana z oknem i druga kolumna, bez drzew na placu. Zderzenia domów policzone z obrazów | zrobione | 2 XII |
 | v232 | Patryk | Potwory Kurhanu z filmów: umarlak (wstaje z ziemi), upiór (mgła, gęstnieje do ciosu), ożywiony posąg (ciężki jak kolos), Upadły Szermierz (elita z doskokiem). Zastępują ghule, wiedźmy, kolosy i bestie w 4 nocach Kurhanu | zrobione | 2 XII |

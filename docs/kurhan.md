@@ -98,3 +98,7 @@ Patryk: „4 obiekty na krzyż”. Ati dorobił `ruiny-dom`, `ruiny-dom-2` i kaf
 ## Miasto (v234)
 
 Patryk 19:08: „miasto to musi być, ale porządne”. `MIASTO` w `gra/swiat.js`: ramka x 900–2640, y 1900–3240 (bez lasu), `ulice` [x1, y1, x2, y2, szerokość] i `place`. Bruk rysuje się na ulicach, placu i pod każdym domem. Budowle mogą mieć `lustro: true` (odbicie) i dowolną szerokość; koła zderzeń skalują się według `SZER_KOL` w `gra/kola-budowli.js`. Ati ma limit generatora do 6 XII 23:13; do tego czasu prośba o warianty (spalony, omszały) i wycinki z obecnych grafik, potem mury miejskie, studnia, drobne rzeczy i nowe domy (tablica 2 XII 19:20).
+
+## Grafiki z 2 XII wieczorem (v235)
+
+Patryk wygenerował w Gemini z list, Ati wyciął (tablica 20:07). Arkusze pocięte do `grafika/kurhan/` (mur-*, studnia, wozek, beczki, skrzynie, szyld, gruz, belki, posag-rozbity, kraweznik, kopalnia, wieza-ruina, wisielec, lodz, menhir-*, nagrobek-1..8, k-* detale). Wszystkie bryły w `BUDOWLE` (`plaskie: true` leży pod postaciami), zderzenia z `narzedzia/kola-budowli.py` (tabela: szerokość, głębokość, lift, niski). Cmentarz rysuje nagrobki z grafik w miejscu dawnych kamieni. Kopalnia przesunięta na x 480 (stykała się z murem miasta). `DETALE` w `swiat.js`: 190 detali ziemi poza drogą, obozami i miastem. Nie użyte jeszcze: `kartka-kurhan` (Kurhan nie ma kartek).

@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -631,17 +631,28 @@ void main() {
   };
   if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
   const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
+  const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   for (const bd of BUDOWLE) {
     const im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
+      const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
+      sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp); continue;
+    }
     const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro); budowle.push([pl, bd]);
     for (const sp of pl.lista) sp.tint = 0xbcbcc6;                                // v227: przygaszone do nocy jak reszta mapy
     // v227 (Patryk: „koń wygląda jak wklejony”): cień kontaktowy idzie wzdłuż całego dołu bryły (z pasków), a nie w kilku kółkach
-    const c = new P.Graphics(); c.beginFill(0x000000, 0.5);
+    const c = cienieBud; c.beginFill(0x000000, 0.5);
     for (const [sx, sy, sw] of pl.stopy) c.drawEllipse(sx, sy - 5, sw * 0.9, Math.max(9, bd.szer * 0.045));
     if (bd.lezy) { c.beginFill(0x000000, 0.55); c.drawEllipse(bd.x + bd.szer * 0.04, bd.y - bd.szer * bd.h * 0.3, bd.szer * 0.46, bd.szer * bd.h * 0.34); }   // leżący koń: cień pod całym ciałem
     if (bd.elipsa) { c.beginFill(0x000000, 0.35); c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25); }
-    c.endFill(); try { c.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(c);
+    c.endFill();
   }
+  for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
+    const im = obrazyKurhanu[d.rys]; if (!im) continue;
+    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = 0xb4b4be;
+    if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); } else ozdoby.addChild(sp);
+  }
+  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud);
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
     sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
@@ -657,13 +668,20 @@ void main() {
       for (let i = 0; i < 60; i++) { let x = (l() - 0.5) * z.r * 1.5, y = (l() - 0.5) * z.r * 0.8; g.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (l() - 0.5) * 70; y += (l() - 0.5) * 40; g.lineTo(x, y); } }
       ozdoby.addChildAt(g, 0);
     }
-    if (z.id === 'kopalnia') {
+    if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
       const g = new P.Graphics(); g.position.set(z.x, z.y); g.zIndex = z.y - 2;
       g.beginFill(0x000000, 0.35); g.drawEllipse(0, 4, 120, 26); g.endFill();
       g.beginFill(0x050403); g.drawRoundedRect(-55, -100, 110, 100, 10); g.endFill();
       g.lineStyle(3, 0x0a0806); g.beginFill(0x33261a); g.drawRect(-98, -122, 196, 24); g.endFill();       // nadproże
       g.lineStyle(5, 0x2a1e14); g.moveTo(-45, -96); g.lineTo(40, -8); g.moveTo(42, -96); g.lineTo(-40, -6);   // deski na krzyż
       aktorzy.addChild(g);
+    }
+    if (z.id === 'cmentarz' && obrazyKurhanu['nagrobek-1']) {                // v235: nagrobki z grafiki (8 rodzajów), zamiast rysowanych kodem
+      z.kamienie.forEach((k, i) => { const im = obrazyKurhanu['nagrobek-' + (1 + (i * 5 + (k.krzyz ? 3 : 0)) % 8)]; if (!im) return;
+        const sp = new P.Sprite(P.Texture.from(im)), sk = (k.h * 1.15 + 40) / im.height; sp.anchor.set(0.5, 0.97); sp.scale.set(i % 3 ? sk : -sk, sk);
+        sp.position.set(z.x + k.dx, z.y + k.dy); sp.zIndex = z.y + k.dy; sp.tint = 0xbcbcc6; aktorzy.addChild(sp);
+        cienieBud.beginFill(0x000000, 0.45); cienieBud.drawEllipse(z.x + k.dx, z.y + k.dy - 3, im.width * sk * 0.45, 8); cienieBud.endFill(); });
+      continue;
     }
     for (const k of z.kamienie) {
       const g = new P.Graphics(), x = z.x + k.dx, y = z.y + k.dy; g.position.set(x, y); g.zIndex = y;
