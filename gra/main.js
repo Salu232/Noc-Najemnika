@@ -5,7 +5,7 @@ import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
-import { obudzDzwiek, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
+import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO } from './swiat.js';
 
@@ -220,7 +220,9 @@ async function start() {
   const zatrzymaj = () => { if (zaczeta && !pauza && gra.faza !== 'koniec') { pauza = true; pokaz('ekran-pauzy', true); } };
   $('przycisk-pauza').addEventListener('click', zatrzymaj);
   // v179: pełny ekran przyciskiem albo klawiszem P (drugi raz wraca do okna)
-  const pelnyEkran = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
+  // v216: w ramce nowej mapy pełnym ekranem rządzi strona, która ją otworzyła
+  const dokEkranu = () => { try { if (window.parent !== window && window.parent.__nocOdeszla) return window.parent.document; } catch (e) { /* */ } return document; };
+  const pelnyEkran = () => { const d = dokEkranu(); try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
   $('przycisk-ekran').addEventListener('click', e => { pelnyEkran(); e.currentTarget.blur(); });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'p' && !e.repeat) pelnyEkran(); });
   addEventListener('keydown', e => { if (dziennikOtwarty && e.key === 'Escape') { przelaczDziennik(false); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { if (dziennikOtwarty) return; if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); } });
@@ -235,6 +237,17 @@ async function start() {
     if (stan) n += ';noc-stan=' + encodeURIComponent(JSON.stringify(stan));
     try { window.name = n; } catch (e) { /* */ }
     try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
+    // v216 (Patryk: „nie może mnie wywalać z dużego ekranu”): przeładowanie strony zawsze zamyka pełny ekran, więc na pełnym ekranie
+    // nowa mapa wczytuje się w ramce na tej samej stronie; stara gra staje i milknie, a pełny ekran zostaje.
+    if (document.fullscreenElement) {
+      const f = document.createElement('iframe');
+      f.name = n; f.src = location.href.split('#')[0]; f.allow = 'fullscreen; autoplay'; f.title = 'Noc najemnika';
+      f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#000';
+      window.__nocOdeszla = true; wyciszWszystko();
+      document.body.append(f);
+      f.addEventListener('load', () => { for (const el of [...document.body.children]) if (el !== f) el.remove(); try { f.contentWindow.focus(); } catch (e) { /* */ } });
+      return;
+    }
     location.reload();
   }
   const STAN_TESTOWY = { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
@@ -332,6 +345,7 @@ async function start() {
   let ostatni = performance.now(), zamrozenie = 0, zwol = null, odZamrozenia = 9;
   const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
   function klatka(teraz) {
+    if (window.__nocOdeszla) return;                                     // v216: gra poszła dalej w ramce
     requestAnimationFrame(klatka);
     const dtR = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
     // Zamrożenie przy trafieniu (v167, „czucie ciosu”): na ułamek sekundy świat prawie staje, cios ma wagę. ?bezobrobki wyłącza.

@@ -939,7 +939,7 @@ function rzucKule(gra, e, kat) {
   gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: !!e.typ.czary });
 }
 // Topielce z głębokiej wody najbliżej bohatera, z dala od płonących pochodni (te same zasady co w falach).
-const POMOCNICY_BOSSA = 2;
+const POMOCNICY_BOSSA = 3;   // v216 (Patryk: boss za łatwy): było 2
 // Portale dla potworów z kolejki: grupka najwyżej PORTAL.naraz, wychodzących blisko siebie; kolejna grupka to nowy portal.
 function przydzielPortale(gra, lista) {
   lista.sort((a, b) => a.t - b.t); const nowe = [];

@@ -16,6 +16,8 @@ export function obudzDzwiek() {
 
 export function przelaczDzwiek() { wlaczony = !wlaczony; if (!wlaczony) uciszGlos(); return wlaczony; }
 export const dzwiekWlaczony = () => wlaczony;
+// v216: gra przeszła na nową mapę w ramce (pełny ekran zostaje), więc stara strona milknie na dobre
+export function wyciszWszystko() { wlaczony = false; uciszGlos(); try { if (ac) ac.suspend(); } catch (e) { /* */ } }
 
 function obwiednia(g, t, szczyt, atak, zanik) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(szczyt, t + atak); g.gain.exponentialRampToValueAtTime(0.0001, t + atak + zanik);

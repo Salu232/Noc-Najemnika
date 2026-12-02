@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v216 | Pełny ekran zostaje przy przejściu na bagno; mocniejsze fale 1–3 i boss polany | Patryk (nagranie „walka polana 6”) | nowa mapa ładuje się w ramce w tej samej stronie, więc przeglądarka nie zrzuca pełnego ekranu (gra/main.js, dzwiek.js); fala 1: 8 ghuli + bestia i drugi rzut (3 ghule + bestia); fala 2 i 3: dodatkowe bestie i 5 ghuli w drugim rzucie, wyższa złość; boss: złość wyżej i 3 pomocników zamiast 2 (dane.js, walka.js). Bot bez kowala: ok. 4 upadki zamiast 2 | do oceny |
 | v215b | Na karcie „Rzemiosło miecza” cisza | Patryk | myśl bohatera („przyjście”) czytała się głosem, gdy znikało menu, czyli już na karcie klawiszy; teraz czeka, aż karta zniknie (gra/hud.js) | do oceny |
 | v215 | Prolog bagna na tle kładki i chaty wiedźmy; pierwsze kafle Kurhanu w repo | Ati (prolog_bagno_16x9.jpg, ziemia_kurhan_1024, droga_kurhan_1024) | grafika/prolog-bagno.webp działa od razu; grafika/kurhan/ziemia.webp i droga.webp czekają na mapę Kurhanu | do oceny |
 | v214 | „Rzemiosło miecza” na pergaminie przy świecy, kute klawisze i mysz | Ati (klawisze_tlo_16x9.jpg, klawisz_pusty, klawisz_szeroki, mysz_lpm, mysz_ppm) | grafika/klawisze-tlo.webp, grafika/ui/*.webp; karta skaluje się z oknem (16:9, jednostki cqw) | do oceny |

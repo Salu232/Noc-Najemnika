@@ -309,9 +309,10 @@ export const ETAPY = [
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
     // pierwsza fala uczy (27 XI 19:33, Przemek: godzina bez przejścia pierwszej rundy): było szybkosc 1.05, odpoczynek 0.95, zycie 1, co 1.6 s
     // v195b (Patryk 1 XII: „1 i 2 fala są strasznie słabe, 3 to już inny poziom”): było 5 ghuli co 2,4 s, złość 0.95/1.2/0.75/0.85
-    zlosc: { szybkosc: 1.0, odpoczynek: 1.05, zycie: 0.9, obrazenia: 0.95 },
-    // v195d (Antigravity): dwa portale naraz, 9 potworów, od razu jedna bestia, żeby od pierwszej nocy trzeba było robić unik
-    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 0.3 }, { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 9 }],
+    // v216 (Patryk, polana 6: „1, 2 i 3 fala są słabe”): było 0.9/0.95 i 9 potworów; teraz 13 w dwóch rzutach i dwie bestie
+    zlosc: { szybkosc: 1.08, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.05 },
+    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 0.3 }, { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 7 },
+      { typ: 'ghul', ile: 3, z: ['poludnie', 'zachod'], co: 0.65, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 2, gdy: 3 }],
   },
   {
     nazwa: 'Kilku',
@@ -320,20 +321,22 @@ export const ETAPY = [
     przerwa: 26,
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
     // v195b: było 9 ghuli co 0,9 s + 1 wiedźma + 1 bestia, złość 1.12/0.8/1.2/1.15
-    zlosc: { szybkosc: 1.15, odpoczynek: 0.74, zycie: 1.3, obrazenia: 1.22 },
+    zlosc: { szybkosc: 1.22, odpoczynek: 0.66, zycie: 1.45, obrazenia: 1.3 },   // v216: było 1.15/0.74/1.3/1.22
     // v195d (Antigravity): 14 w dwóch rzutach; drugi rusza, gdy z pierwszego zostaną najwyżej 3
     grupy: [{ typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65 }, { typ: 'ghul', ile: 3, z: ['zachod'], co: 0.65, od: 2.5 }, { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 4 },
-      { typ: 'ghul', ile: 4, z: ['poludnie'], co: 0.65, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 1.5, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 }],
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 8 },
+      { typ: 'ghul', ile: 5, z: ['poludnie', 'wschod'], co: 0.6, gdy: 3 }, { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2, od: 1.5, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 }],   // v216: +1 bestia w 1. rzucie, w 2. o ghula i bestię więcej
   },
   {
     nazwa: 'Horda',
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.2, odpoczynek: 0.66, zycie: 1.4, obrazenia: 1.3 },
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.55, obrazenia: 1.4 },   // v216: było 1.2/0.66/1.4/1.3
     // v195d (Antigravity): próba przed bossem: 15 zwykłych w dwóch rzutach, w drugim kolos z obstawą (było 16 ghuli naraz + 2 wiedźmy + 3 bestie)
     grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 2 }, { typ: 'bestia', ile: 2, z: ['poludnie', 'zachod'], co: 3, od: 5 }, { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 7 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 3 }, { typ: 'ghul', ile: 3, z: ['poludnie'], co: 0.65, od: 1, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 5, gdy: 3 }],
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 3 }, { typ: 'ghul', ile: 5, z: ['poludnie', 'wschod'], co: 0.6, od: 1, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 3, gdy: 3 },   // v216: było 3 ghule bez bestii
+      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 5, gdy: 3 }],
   },
   {
     // Ostatnia noc: rycerz z kartek czeka przy ogniu (25 XI wieczorem; wcześniej tu były dwa kolosy i 18 ghuli).
@@ -342,7 +345,7 @@ export const ETAPY = [
     mysl: 'Przy drodze ktoś stoi. Nie oddycha jak człowiek.',
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
-    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.5, obrazenia: 1.45 },
+    zlosc: { szybkosc: 1.32, odpoczynek: 0.5, zycie: 1.6, obrazenia: 1.5 },   // v216 (Patryk: „boss nie był specjalnie ciężki”): było 1.28/0.55/1.5/1.45
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 4 },
       { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 30 },
