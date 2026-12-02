@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v228 | Patryk | Drzewa Kurhanu wrośnięte w ziemię: końce korzeni wygaszone, plamy ziemi i mchu pod korzeniami, kępy trawy przed pniem | zrobione | 2 XII |
 | v227b | Patryk | Koń i budowle nie wyglądają na wklejone: cień wzdłuż całego dołu bryły, cień pod całym leżącym koniem, przygaszone do nocy, krzaki nie wchodzą na budowle | zrobione | |
 | v227 | Patryk (zrzut) | Kurhan: drzewa nie wiszą w powietrzu (ciemna plama pod całym splotem korzeni, trzy warstwy), drzew mniej (270 zamiast 420) | zrobione | |
 | v226 | Patryk (film „poprawki głębia”) | Głębia 2,5D: kopiec i budowle cięte na pionowe paski, każdy sortuje się po własnej podstawie (schody, mur, wóz, kolumna zasłaniają tylko tam, gdzie stoją przed bohaterem). Kopiec: zderzenie po całej podstawie, boczne zbocza i menhiry, nie da się wejść na stok | zrobione | |

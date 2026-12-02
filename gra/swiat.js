@@ -465,6 +465,20 @@ export const OZDOBY = [];
   }
 })();
 
+// v228 (Patryk: „to dalej ma wrażenie latania, musi być wrośnięte w ziemię”): pod każdym drzewem Kurhanu plama ziemi i mchu
+// na splocie korzeni, a przed korzeniami 2–4 kępy suchej trawy, które je przykrywają (sortują się przed pniem).
+if (KURHAN) for (const d of DRZEWA) {
+  if (!/^kd_/.test(d.rys)) continue;
+  const r = d.h * 0.17;
+  OZDOBY.push({ x: d.x + (los2() - 0.5) * 10, y: d.y - 4, rys: los2() < 0.5 ? 'ziemia_d' : 'mech_d', odst: 0, lustro: los2() < 0.5, skala: d.h / 150, plaskie: true, stoi: false });
+  OZDOBY.push({ x: d.x + (los2() - 0.5) * 30, y: d.y - 8, rys: los2() < 0.5 ? 'mech_a' : 'mech_c', odst: 0, lustro: los2() < 0.5, skala: d.h / 210, plaskie: true, stoi: false });
+  const n = 2 + ((los2() * 3) | 0);
+  for (let k = 0; k < n; k++) {
+    const a = (k / n - 0.5) * 2.4 + (los2() - 0.5) * 0.5;
+    OZDOBY.push({ x: d.x + Math.sin(a) * r, y: d.y + 3 + Math.cos(a) * r * 0.25, rys: ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f'][(los2() * 5) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.55 + los2() * 0.3, plaskie: false, stoi: true, kepa: true });
+  }
+}
+
 // v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi na polanie, nierówno, raz gęściej, raz rzadziej
 if (!BAGNO) {
   const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
