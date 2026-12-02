@@ -310,7 +310,7 @@ export function otoczenie(s) {
 
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
-export const GLOSY = new Set(['prolog-1', 'prolog-2', 'prolog-3', 'prolog-4', 'bagno-1', 'bagno-2', 'bagno-3', 'bagno-4', 'wiedzma-1', 'wiedzma-2', 'wiedzma-3', 'wiedzma-4', 'wiedzma-5', 'mysl-1', 'mysl-2', 'mysl-3', 'mysl-4', 'mysl-5', 'mysl-6', 'mysl-7', 'mysl-8', 'mysl-9', 'mysl-10', 'mysl-11', 'mysl-12', 'mysl-13', 'mysl-14', 'mysl-15', 'mysl-16', 'mysl-17']);
+export const GLOSY = new Set(['prolog-1', 'prolog-2', 'prolog-3', 'prolog-4', 'bagno-1', 'bagno-2', 'bagno-3', 'bagno-4', 'wiedzma-1', 'wiedzma-2', 'wiedzma-3', 'wiedzma-4', 'wiedzma-5', 'mysl-1', 'mysl-2', 'mysl-3', 'mysl-4', 'mysl-5', 'mysl-6', 'mysl-7', 'mysl-8', 'mysl-9', 'mysl-10', 'mysl-11', 'mysl-12', 'mysl-13', 'mysl-14', 'mysl-15', 'mysl-16', 'mysl-17', 'mysl-18', 'mysl-19', 'mysl-20', 'mysl-21', 'mysl-22', 'mysl-23', 'mysl-24', 'mysl-25', 'mysl-26', 'mysl-27', 'mysl-28']);
 let glosTeraz = null;
 export const aktualnyGlos = () => glosTeraz;
 export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = null; } }

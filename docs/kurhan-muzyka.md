@@ -26,7 +26,7 @@ Gotowe pliki wrzuć do `C:\sal\muzyka\` (nazwa z tabeli).
 8. Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.
 9. Tu była woda. Łódź została, ryby nie. Wyschło w jedną noc, jak wszystko wokół kopca.
 10. Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.
-11. Belki podparte od środka. Nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.
+11. Belki podparte od środka. Oni nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.
 
 (Teksty to propozycje Claude'a; jeśli Patryk coś zmieni, nagrać po zmianie.)
 

@@ -101,7 +101,7 @@ export const ZAKATKI = KURHAN ? (() => {
 export const BUDOWLE = KURHAN ? [
   { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
   { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]] },
+  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]], zderzenieE: { x: 2878, y: 3836, rx: 112, ry: 40 } },   // v229 (Patryk: „stoję na głowie konia”): elipsa pod całym koniem, z głową i kopytami
   { rys: 'ruiny-1', x: 2020, y: 2470, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
@@ -340,7 +340,13 @@ for (let i = 0; i < DRZEWA.length; i++) {
   // v203 (Patryk 1 XII, tester zginął dwa razy na pniaku w ucieczce): drobne przeszkody mają małe kółko w środku, kłoda niżej
   if (d.rys === 'pien') { d.promien = 5; d.niski = true; }
   if (d.rys === 'kloda') d.promien = 0;
+  // v229 (Patryk: bohater „stoi na” złamanym pniu): martwe drzewa Kurhanu mają szeroki rozłożysty pień; większe koło, żeby nie wejść w korzenie
+  if (/^kd_/.test(d.rys)) d.promien = Math.round(d.h * 0.085);
 }
+// v229: za pniem drugie koło (rzut z góry pod kątem: pień zasłania pas ziemi za sobą), żeby bohater nie wchodził w dół pnia od tyłu
+// Złamany pień (kd_2) jest niski i szeroki: blokuje głębiej, żeby stopy bohatera za nim wypadały nad jego szczytem, a nie „w” nim.
+const PNIE_TYL = KURHAN ? DRZEWA.filter(d => /^kd_/.test(d.rys)).flatMap(d => [{ x: d.x, y: d.y - d.promien * 1.7, promien: d.promien },
+  ...(d.rys === 'kd_2' ? [{ x: d.x, y: d.y - d.h * 0.42, promien: Math.round(d.h * 0.16) }] : [])]) : [];
 
 // Kępy trawy, mchu, ziemi i liści na ziemi (bez zderzeń): gęściej w lesie, rzadziej na polanie,
 // nie w chacie, na podwórku ani przy ognisku.
@@ -538,7 +544,7 @@ const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y 
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
 const BUD_KOLA = BUDOWLE.flatMap(b => (b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + dx, y: b.y + dy, promien: r, niski: !!niski })));
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
-for (const d of [...DRZEWA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
@@ -623,7 +629,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
-  if (KURHAN) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, KAMIEN_RYT.zderzenie, ...BUDOWLE.filter(b => b.elipsa).map(b => b.elipsa)]) {   // kopiec i kamień: elipsy na ziemi
+  if (KURHAN) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, KAMIEN_RYT.zderzenie, ...BUDOWLE.filter(b => b.elipsa).map(b => b.elipsa), ...BUDOWLE.filter(b => b.zderzenieE).map(b => b.zderzenieE)]) {   // kopiec i kamień: elipsy na ziemi
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
@@ -729,7 +735,7 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 5550 - 60, y: 3750 + 95, mysl: 'Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.' },
   { id: 'jezioro', opcja: true, nazwa: 'wyschnięte jezioro', x: 1150, y: 1350 + 60, mysl: 'Tu była woda. Łódź została, ryby nie. Wyschło w jedną noc, jak wszystko wokół kopca.' },
   { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', x: 5450, y: 1150 + 40, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
-  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', x: 620, y: 2350 + 40, mysl: 'Belki podparte od środka. Nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.' },
+  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', x: 620, y: 2350 + 40, mysl: 'Belki podparte od środka. Oni nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.' },
 ] : BAGNO ? [
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
   { id: 'kociol', nazwa: 'kocioł', x: CHATA_WIEDZMY.kociol.x, y: CHATA_WIEDZMY.kociol.y + 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
