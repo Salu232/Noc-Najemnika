@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 3 XII 0:58 | Patryk | Po nagraniach Kurhanu: sprawdzić dokładnie, czy głos bohatera brzmi tak samo jak na polanie i bagnie (barwa, głośność, tempo), i czy głos wędrowca pasuje do jego postaci | do zrobienia, gdy przyjdą mp3 od Atiego | porównać z dzwiek/glos/ polany i bagna |
 | v243 | Patryk | Prolog Kurhanu: 4 zdania na tle od Patryka (trakt przez martwą równinę, zrujnowane miasto na wzgórzu, kopiec z menhirami i fioletowa poświata). Głos `dzwiek/glos/kurhan-prolog-1..4.mp3` podepnie się sam, gdy pliki będą | zrobione | 3 XII 0:54 |
 | 3 XII 0:37 | Patryk | Umiejętność po rozdziale to ma być nowy atak z własną animacją, nie tylko dopisek do klątwy. Wir z bagna: osobny atak pod klawiszem 1 (bohater wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha), kolejne umiejętności pod 2, 3. Film bohatera do wygenerowania (polecenie w wątku 3 XII 0:40). Na razie w Kurhanie od startu działa stary wir przy klątwie (v242) | do zrobienia | czeka na film |
 | 3 XII 0:27 | Patryk | Każda nowa mapa ma swój portal i po każdym rozdziale nowa umiejętność (jak „Wir z bagna” po bagnie). Kurhan: własny portal (np. grób rozkopujący się od środka albo pęknięta płyta z runą, fioletowa mgła, ręce umarłych) i dar po wędrowcu (np. jego doskok z cięciem) + talizman wędrowca. Posąg: Patryk jeszcze przemyśli | do zrobienia, etap 3 (portal) i 7 (dar, talizman) | stała zasada dla kolejnych rozdziałów |
