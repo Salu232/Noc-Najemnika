@@ -79,3 +79,4 @@ Droga to tylko kierunek do kurhanu; mapa ma nagradzać zbaczanie. Bez strzałek 
 
 ## Głębia 2,5D (Patryk, 2 XII 5:20: najważniejsze)
 Zasady dla grafik i kodu: `docs/kurhan-grafiki-ati.md`, sekcja „Głębia 2,5D”. Jeden kąt kamery (~45°), bryły z grubością, światło z lewej góry, podstawa na dole obrazu, budowle do wejścia w dwóch warstwach (tył/przód), skala do bohatera.
+Muzyka i głosy: `docs/kurhan-muzyka.md`.
