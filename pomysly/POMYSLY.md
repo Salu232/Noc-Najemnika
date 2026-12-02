@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v218 | Ciepło ogniska powoli leczy | Patryk | do 190 px od ognia życie wraca 1,6 na sekundę przy pełnym ogniu (mniej, gdy przygasa), także w walce, poza chatą; za pierwszym razem myśl „Ciepło ognia. Rany przestają tak piec.” (dane.js LECZENIE_OGNIA, walka.js) | do oceny |
 | v217 | Uwagi Ati do polany po „walka polana 6” | Ati i Patryk | fala 1: ghule szybsze (1.18), dwa wilki od 3,5 s; Ręka bestii +35% zamiast +50%; kule magów 310 zamiast 250; kolos 30 życia zamiast 22 i zamach 0,8 s; rycerz 70 życia zamiast 56, w 1. fazie doskok z cięciem na bohatera ładującego cios z dystansu, w 2. fazie odpoczynek ×0,5 zamiast ×0,65, kolos nie przychodzi do rycerza wcale | do oceny |
 | v216 | Pełny ekran zostaje przy przejściu na bagno; mocniejsze fale 1–3 i boss polany | Patryk (nagranie „walka polana 6”) | nowa mapa ładuje się w ramce w tej samej stronie, więc przeglądarka nie zrzuca pełnego ekranu (gra/main.js, dzwiek.js); fala 1: 8 ghuli + bestia i drugi rzut (3 ghule + bestia); fala 2 i 3: dodatkowe bestie i 5 ghuli w drugim rzucie, wyższa złość; boss: złość wyżej i 3 pomocników zamiast 2 (dane.js, walka.js). Bot bez kowala: ok. 4 upadki zamiast 2 | do oceny |
 | v215b | Na karcie „Rzemiosło miecza” cisza | Patryk | myśl bohatera („przyjście”) czytała się głosem, gdy znikało menu, czyli już na karcie klawiszy; teraz czeka, aż karta zniknie (gra/hud.js) | do oceny |

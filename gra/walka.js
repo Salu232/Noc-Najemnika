@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, LECZENIE_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -1545,6 +1545,13 @@ function aktualizujCele(gra, dt, w) {
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
   if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
+  { // v218: ciepło ognia goi rany (pełny ogień 1,6 życia na sekundę, przygasły mniej)
+    const bo = gra.bohater;
+    if ((gra.faza === 'walka' || gra.faza === 'przerwa') && !bo.wChacie && bo.stan !== 'upadl' && bo.zycie > 0 && bo.zycie < bo.zycieMax && Math.hypot(bo.x - OGNISKO.x, bo.y - OGNISKO.y) < LECZENIE_OGNIA.zasieg) {
+      ulecz(bo, LECZENIE_OGNIA.zaSekunde * gra.ogien * dt);
+      if (!gra.ogienLeczyl && gra.faza === 'walka') { gra.ogienLeczyl = true; powiedz(gra, 'Ciepło ognia. Rany przestają tak piec.', 3); }
+    }
+  }
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (BAGNO) bagno(gra, dt, w);

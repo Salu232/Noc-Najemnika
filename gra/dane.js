@@ -432,6 +432,8 @@ export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.07, szansaKolos
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
 export const OGIEN = { czas: 140, minimum: 0.15, polano: 0.55, przygasa: 0.3 };
+// v218 (Patryk, 2 XII: „przy ognisku lekko hp się odnawia”): blisko ognia życie wraca powoli, także w walce; im mocniej płonie, tym szybciej.
+export const LECZENIE_OGNIA = { zasieg: 190, zaSekunde: 1.6 };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
 export const ULEPSZENIA = [
