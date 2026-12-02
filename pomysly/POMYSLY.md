@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v227b | Patryk | Koń i budowle nie wyglądają na wklejone: cień wzdłuż całego dołu bryły, cień pod całym leżącym koniem, przygaszone do nocy, krzaki nie wchodzą na budowle | zrobione | |
 | v227 | Patryk (zrzut) | Kurhan: drzewa nie wiszą w powietrzu (ciemna plama pod całym splotem korzeni, trzy warstwy), drzew mniej (270 zamiast 420) | zrobione | |
 | v226 | Patryk (film „poprawki głębia”) | Głębia 2,5D: kopiec i budowle cięte na pionowe paski, każdy sortuje się po własnej podstawie (schody, mur, wóz, kolumna zasłaniają tylko tam, gdzie stoją przed bohaterem). Kopiec: zderzenie po całej podstawie, boczne zbocza i menhiry, nie da się wejść na stok | zrobione | |
 | v225 | Patryk (zrzut) | Kurhan, głębia: drzewa nie stoją na drodze (odstęp 140), szersze cienie pod koronami i korzeniami, drzewa przygaszone do nocy; drewno na opał przy ognisku zamiast na drodze | zrobione | |

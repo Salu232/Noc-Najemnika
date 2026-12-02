@@ -101,7 +101,7 @@ export const ZAKATKI = KURHAN ? (() => {
 export const BUDOWLE = KURHAN ? [
   { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
   { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-  { rys: 'karawana-kon', x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]] },
+  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]] },
   { rys: 'ruiny-1', x: 2020, y: 2470, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
@@ -449,6 +449,7 @@ export const OZDOBY = [];
     const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
+    if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;

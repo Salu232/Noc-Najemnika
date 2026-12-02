@@ -588,24 +588,27 @@ void main() {
   const plastry = (im, x, y, szer, ax, ay, dz) => {
     const k = szer / im.width, W = im.width, H = im.height, cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
     const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); const A = g2.getImageData(0, 0, W, H).data;
-    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [];
+    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [];
     for (let x0 = 0; x0 < W; x0 += krok) {
       const w = Math.min(krok, W - x0); let dol = -1;
       for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
       if (dol < 0) continue;
       const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, H))); sp.scale.set(k);
-      sp.position.set(x + (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp);
+      sp.position.set(x + (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp); stopy.push([x + (x0 + w / 2 - ax * W) * k, y + (dol - ay * H) * k, w * k]);
     }
-    return { lista, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
+    return { lista, stopy, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
   if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
   const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
   for (const bd of BUDOWLE) {
     const im = obrazyKurhanu[bd.rys]; if (!im) continue;
-    budowle.push([plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6), bd]);
-    const c = new P.Graphics(); c.beginFill(0x000000, 0.38);                      // miękki cień kontaktowy pod bryłą (głębia 2,5D)
-    if (bd.elipsa) c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25);
-    else for (const [dx, dy, r] of bd.kola || []) c.drawEllipse(bd.x + dx, bd.y + dy + 6, r * 1.5, r * 0.7);
+    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6); budowle.push([pl, bd]);
+    for (const sp of pl.lista) sp.tint = 0xbcbcc6;                                // v227: przygaszone do nocy jak reszta mapy
+    // v227 (Patryk: „koń wygląda jak wklejony”): cień kontaktowy idzie wzdłuż całego dołu bryły (z pasków), a nie w kilku kółkach
+    const c = new P.Graphics(); c.beginFill(0x000000, 0.5);
+    for (const [sx, sy, sw] of pl.stopy) c.drawEllipse(sx, sy - 5, sw * 0.9, Math.max(9, bd.szer * 0.045));
+    if (bd.lezy) { c.beginFill(0x000000, 0.55); c.drawEllipse(bd.x + bd.szer * 0.04, bd.y - bd.szer * bd.h * 0.3, bd.szer * 0.46, bd.szer * bd.h * 0.34); }   // leżący koń: cień pod całym ciałem
+    if (bd.elipsa) { c.beginFill(0x000000, 0.35); c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25); }
     c.endFill(); try { c.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(c);
   }
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
