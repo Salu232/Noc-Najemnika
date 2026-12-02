@@ -116,42 +116,38 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
   { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
-  // v234 (Patryk: „miasto to musi być, ale porządne, jest dużo miejsca”): miasto od lasu na zachodzie po drogę na wschodzie.
-  // Ulica główna (y 2620) z placem i ogniskiem, poprzeczna (x 1450), dwie uliczki (y 2340 i 3040). Domy od Ati, część odbita (lustro)
-  // i w różnych rozmiarach; mury północne z ruin-1, kolumny i schody powtórzone. Zderzenia z kola-budowli.js, skalowane do szerokości.
-  { rys: 'ruiny-dom', x: 1150, y: 2490, szer: 340, h: 948 / 922 },
-  { rys: 'ruiny-dom-2', x: 1250, y: 2210, szer: 250, h: 973 / 672, lustro: true },
-  { rys: 'ruiny-dom-2', x: 1610, y: 2490, szer: 260, h: 973 / 672 },
-  { rys: 'ruiny-dom', x: 1770, y: 2230, szer: 330, h: 948 / 922, lustro: true },
-  { rys: 'ruiny-dom', x: 2130, y: 2240, szer: 320, h: 948 / 922 },
-  { rys: 'ruiny-dom-2', x: 1110, y: 2960, szer: 260, h: 973 / 672, lustro: true },
-  { rys: 'ruiny-dom', x: 1200, y: 3190, szer: 340, h: 948 / 922 },
-  { rys: 'ruiny-dom-2', x: 1700, y: 2960, szer: 290, h: 973 / 672 },
-  { rys: 'ruiny-dom', x: 1790, y: 3190, szer: 320, h: 948 / 922, lustro: true },
-  { rys: 'ruiny-dom', x: 2250, y: 3170, szer: 340, h: 948 / 922 },
-  { rys: 'ruiny-2', x: 2440, y: 2250, szer: 260, h: 990 / 885, lustro: true },
-  { rys: 'ruiny-2', x: 960, y: 2400, szer: 240, h: 990 / 885 },
-  { rys: 'ruiny-3', x: 2560, y: 3060, szer: 270, h: 992 / 863, lustro: true },
+  // v236 (Patryk: „nie chcę, żeby się powtarzały”): 13 różnych budynków od Patryka i Atiego, każdy raz. Kościółek stoi za murem przy cmentarzu.
+  // Rzędy: północny (y 2300), przy ulicy głównej (2520 i 2930), południowy (3200). Zaułek na y 2340 i uliczka na y 3040.
+  { rys: 'ruiny-kamienica', x: 1130, y: 2250, szer: 330, h: 1152 / 874 },
+  { rys: 'ruiny-katedra', x: 1830, y: 2230, szer: 500, h: 958 / 1104 },
+  { rys: 'ruiny-dom-2-omszaly', x: 2215, y: 2290, szer: 240, h: 973 / 672, lustro: true },
+  { rys: 'ruiny-karczma', x: 2490, y: 2300, szer: 280, h: 973 / 808 },
+  { rys: 'ruiny-karczma-duza', x: 1140, y: 2520, szer: 440, h: 1081 / 1104 },
+  { rys: 'ruiny-piekarnia', x: 1700, y: 2520, szer: 380, h: 1037 / 1104, lustro: true },
+  { rys: 'ruiny-ratusz', x: 1150, y: 2930, szer: 460, h: 1086 / 1104 },
+  { rys: 'ruiny-kuznia-duza', x: 1730, y: 2930, szer: 400, h: 1078 / 1104, lustro: true },
+  { rys: 'ruiny-dom-spalony', x: 1150, y: 3200, szer: 340, h: 948 / 922, lustro: true },
+  { rys: 'ruiny-dom', x: 1720, y: 3200, szer: 340, h: 948 / 922, lustro: true },
+  { rys: 'ruiny-dom-2', x: 2150, y: 3190, szer: 260, h: 973 / 672 },
+  { rys: 'ruiny-kuznia', x: 2470, y: 3200, szer: 300, h: 973 / 800 },
+  { rys: 'ruiny-kosciol', x: 1380, y: 3520, szer: 260, h: 973 / 609 },
   // v235: grafiki Patryka i Atiego (2 XII wieczorem): mury miejskie dookoła, studnia na skrzyżowaniu, rzeczy na ulicach, zakątki
   { rys: 'mur-poziomy', x: 1250, y: 1960, szer: 700, h: 246 / 1155 },
   { rys: 'mur-poziomy', x: 1950, y: 1960, szer: 700, h: 246 / 1155, lustro: true },
   { rys: 'mur-baszta', x: 2480, y: 1990, szer: 340, h: 463 / 603 },
-  { rys: 'mur-naroznik', x: 850, y: 2040, szer: 340, h: 463 / 590 },
-  { rys: 'mur-prosty', x: 870, y: 2330, szer: 300, h: 463 / 447, lustro: true },
-  { rys: 'mur-wyrwa', x: 870, y: 2930, szer: 300, h: 463 / 479 },
+  { rys: 'mur-naroznik', x: 790, y: 2040, szer: 340, h: 463 / 590 },
+  { rys: 'mur-prosty', x: 780, y: 2330, szer: 300, h: 463 / 447, lustro: true },
+  { rys: 'mur-wyrwa', x: 780, y: 2930, szer: 300, h: 463 / 479 },
   { rys: 'mur-wyrwa', x: 1520, y: 3300, szer: 300, h: 463 / 479, lustro: true },
   { rys: 'mur-poziomy', x: 2080, y: 3310, szer: 700, h: 246 / 1155 },
   { rys: 'studnia', x: 1450, y: 2690, szer: 170, h: 720 / 581 },
   { rys: 'wozek', x: 1880, y: 2700, szer: 170, h: 403 / 461 },
-  { rys: 'beczki', x: 1370, y: 2480, szer: 120, h: 338 / 461 },
+  { rys: 'beczki', x: 1420, y: 2440, szer: 110, h: 338 / 461 },
   { rys: 'skrzynie', x: 1580, y: 2730, szer: 120, h: 453 / 461 },
-  { rys: 'szyld', x: 1010, y: 2575, szer: 70, h: 461 / 274 },
   { rys: 'gruz', x: 2030, y: 3010, szer: 200, h: 344 / 461 },
-  { rys: 'gruz', x: 1060, y: 2770, szer: 180, h: 344 / 461, lustro: true },
   { rys: 'belki', x: 1290, y: 3080, szer: 150, h: 319 / 461 },
   { rys: 'posag-rozbity', x: 2140, y: 2880, szer: 170, h: 293 / 461 },
   { rys: 'beczki', x: 2420, y: 2380, szer: 110, h: 338 / 461, lustro: true },
-  { rys: 'skrzynie', x: 1890, y: 2400, szer: 110, h: 453 / 461, lustro: true },
   { rys: 'kraweznik', plaskie: true, x: 1700, y: 2560, szer: 130, h: 302 / 461 },
   { rys: 'kraweznik', plaskie: true, x: 1180, y: 2690, szer: 130, h: 302 / 461, lustro: true },
   { rys: 'kopalnia', x: 480, y: 2370, szer: 400, h: 830 / 841 },
@@ -167,8 +163,8 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
 ] : [];
 // v234: bruk miasta (bruk-ruin od Ati): ulice [x1, y1, x2, y2, szerokość], place (elipsy); ramka: tu nie rośnie las
-export const MIASTO = KURHAN ? { ramka: { x0: 900, y0: 1900, x1: 2640, y1: 3240 },
-  ulice: [[900, 2620, 2660, 2600, 170], [1450, 1930, 1450, 3240, 150], [930, 2340, 2380, 2350, 110], [930, 3050, 2560, 3040, 110], [2560, 2620, 2680, 2470, 150]],
+export const MIASTO = KURHAN ? { ramka: { x0: 820, y0: 1900, x1: 2640, y1: 3240 },
+  ulice: [[900, 2620, 2660, 2600, 170], [1450, 1930, 1450, 3240, 150], [930, 2345, 2640, 2345, 80], [930, 3045, 2620, 3045, 90], [2560, 2620, 2680, 2470, 150]],
   place: [{ x: 2270, y: 2620, rx: 390, ry: 300 }] } : null;
 export const wMiescie = (x, y, m = 0) => !!MIASTO && x > MIASTO.ramka.x0 - m && x < MIASTO.ramka.x1 + m && y > MIASTO.ramka.y0 - m && y < MIASTO.ramka.y1 + m;
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)

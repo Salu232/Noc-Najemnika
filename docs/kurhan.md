@@ -102,3 +102,7 @@ Patryk 19:08: „miasto to musi być, ale porządne”. `MIASTO` w `gra/swiat.js
 ## Grafiki z 2 XII wieczorem (v235)
 
 Patryk wygenerował w Gemini z list, Ati wyciął (tablica 20:07). Arkusze pocięte do `grafika/kurhan/` (mur-*, studnia, wozek, beczki, skrzynie, szyld, gruz, belki, posag-rozbity, kraweznik, kopalnia, wieza-ruina, wisielec, lodz, menhir-*, nagrobek-1..8, k-* detale). Wszystkie bryły w `BUDOWLE` (`plaskie: true` leży pod postaciami), zderzenia z `narzedzia/kola-budowli.py` (tabela: szerokość, głębokość, lift, niski). Cmentarz rysuje nagrobki z grafik w miejscu dawnych kamieni. Kopalnia przesunięta na x 480 (stykała się z murem miasta). `DETALE` w `swiat.js`: 190 detali ziemi poza drogą, obozami i miastem. Nie użyte jeszcze: `kartka-kurhan` (Kurhan nie ma kartek).
+
+## Miasto bez powtórek (v236)
+
+Patryk 21:23: „nie chcę, żeby się powtarzały”. Budynki od Patryka (Gemini) i Atiego (obróbka): `ruiny-kamienica`, `-katedra`, `-ratusz`, `-karczma-duza`, `-karczma`, `-piekarnia`, `-kuznia-duza`, `-kuznia`, `-dom-spalony`, `-dom-2-omszaly`, `-kosciol`, do tego `ruiny-dom` i `ruiny-dom-2`, każdy raz. Kościółek za południowym murem przy cmentarzu. Ulice z `ulica-ruin` (koleiny), plac i podwórka z `bruk-ruin`. Mury zachodnie przesunięte na x 780. Czekają z listy `MIASTO_DOMY.md`: dom kupca, stajnia, zbrojownia, młyn, chata.

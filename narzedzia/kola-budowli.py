@@ -4,6 +4,7 @@ import numpy as np, json, sys
 B={'karawana':(380,85),'karawana-skrzynie':(200,40),'karawana-kon':(240,55),'ruiny-1':(300,30),'ruiny-3':(270,30),'ruiny-2':(260,45),'ruiny-4':(300,120),'ruiny-dom':(380,150),'ruiny-dom-2':(290,115),
   'studnia':(170,80),'mur-prosty':(300,35),'mur-wyrwa':(300,35),'mur-naroznik':(340,40),'mur-baszta':(340,60),'mur-poziomy':(700,35),'wieza-ruina':(420,170),'kopalnia':(400,110),
 'lodz':(220,70,None,True),'gruz':(200,60,None,True),'wozek':(170,50),'beczki':(120,45),'belki':(150,40,None,True),'posag-rozbity':(170,40,None,True),'skrzynie':(120,50),'szyld':(70,15,20),
+  'ruiny-kamienica':(330,150),'ruiny-katedra':(500,190),'ruiny-dom-2-omszaly':(240,110),'ruiny-karczma':(280,130),'ruiny-karczma-duza':(440,170),'ruiny-piekarnia':(380,160),'ruiny-ratusz':(460,180),'ruiny-kuznia-duza':(400,160),'ruiny-dom-spalony':(340,140),'ruiny-kuznia':(300,130),'ruiny-kosciol':(260,120),
   'k-kamienie':(90,40,None,True),'menhir-lezy':(120,30,None,True),
   'nagrobek-1':(52,20),'nagrobek-2':(53,20),'nagrobek-3':(77,20),'nagrobek-4':(76,20),'nagrobek-5':(62,20),'nagrobek-6':(91,20),'nagrobek-7':(90,20),'nagrobek-8':(71,20),'menhir-1':(77,30),'menhir-2':(71,30),'menhir-3':(76,30)}
 out={}

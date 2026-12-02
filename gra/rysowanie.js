@@ -316,29 +316,34 @@ void main() {
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
-  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {   // v234: ulice i plac miasta, pod każdym domem łata bruku
-    const R = MIASTO.ramka, S = 0.5, X0 = R.x0 - 120, Y0 = R.y0 - 120, W = Math.ceil((R.x1 - R.x0 + 240) * S), H = Math.ceil((R.y1 - R.y0 + 240) * S), im = obrazyKurhanu['bruk-ruin'];
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    const tw = im.width * 0.45 * S;
-    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw, tw);
-    const m = document.createElement('canvas'); m.width = W; m.height = H; const gm = m.getContext('2d');
+  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {   // v234: plac i podwórka z bruk-ruin; v236: ulice z ciemniejszego ulica-ruin (koleiny) od Atiego
+    const R = MIASTO.ramka, S = 0.5, X0 = R.x0 - 120, Y0 = R.y0 - 120, W = Math.ceil((R.x1 - R.x0 + 240) * S), H = Math.ceil((R.y1 - R.y0 + 240) * S);
     let q = 233; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     const px = x => (x - X0) * S, py = y => (y - Y0) * S;
-    gm.fillStyle = gm.strokeStyle = '#fff'; gm.lineCap = 'round';
-    for (const [x1, y1, x2, y2, w] of MIASTO.ulice) {                           // ulica z falującym brzegiem: kilka przesuniętych kresek
-      for (let k = 0; k < 3; k++) { gm.lineWidth = w * S * (0.8 + 0.25 * l()); gm.beginPath(); gm.moveTo(px(x1 + (l() - 0.5) * 30), py(y1 + (l() - 0.5) * 30));
-        const n = 6; for (let i = 1; i <= n; i++) gm.lineTo(px(x1 + (x2 - x1) * i / n + (l() - 0.5) * 40), py(y1 + (y2 - y1) * i / n + (l() - 0.5) * 40)); gm.stroke(); }
-    }
-    for (const p of MIASTO.place) { gm.beginPath(); gm.ellipse(px(p.x), py(p.y), p.rx * S, p.ry * S, 0, 0, Math.PI * 2); gm.fill(); }
-    for (const b of BUDOWLE) if (b.x > R.x0 - 50 && b.x < R.x1 + 50 && b.y > R.y0 - 50 && b.y < R.y1 + 50) {   // podwórko domu
-      gm.beginPath(); gm.ellipse(px(b.x), py(b.y - b.szer * 0.28), b.szer * 0.62 * S, b.szer * 0.42 * S, 0, 0, Math.PI * 2); gm.fill(); }
-    gm.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 70; i++) {                                             // wyrwy w bruku: tam stoi ziemia i chwasty
-      const x = l() * W, y = l() * H, r = (14 + l() * 40) * S * 2;
-      gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()); k ? gm.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6) : gm.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6); } gm.fill();
-    }
-    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(8px)'; g.drawImage(m, 0, 0); g.filter = 'none';
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
+    const warstwa = (im, maska) => {                                            // kafel w masce z rozmytym brzegiem
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), tw = im.width * 0.45 * S;
+      for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw, tw);
+      const m = document.createElement('canvas'); m.width = W; m.height = H; const gm = m.getContext('2d'); gm.fillStyle = gm.strokeStyle = '#fff'; gm.lineCap = 'round';
+      maska(gm); gm.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 35; i++) {                                           // wyrwy: tam stoi ziemia i chwasty
+        const x = l() * W, y = l() * H, r = (14 + l() * 40) * S * 2;
+        gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()); k ? gm.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6) : gm.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6); } gm.fill();
+      }
+      g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(8px)'; g.drawImage(m, 0, 0); g.filter = 'none';
+      const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
+    };
+    warstwa(obrazyKurhanu['bruk-ruin'], gm => {
+      for (const p of MIASTO.place) { gm.beginPath(); gm.ellipse(px(p.x), py(p.y), p.rx * S, p.ry * S, 0, 0, Math.PI * 2); gm.fill(); }
+      for (const b of BUDOWLE) if (b.x > R.x0 - 50 && b.x < R.x1 + 50 && b.y > R.y0 - 50 && b.y < R.y1 + 50) {   // podwórko domu
+        gm.beginPath(); gm.ellipse(px(b.x), py(b.y - b.szer * 0.28), b.szer * 0.62 * S, b.szer * 0.42 * S, 0, 0, Math.PI * 2); gm.fill(); }
+      if (!obrazyKurhanu['ulica-ruin']) for (const [x1, y1, x2, y2, w] of MIASTO.ulice) { gm.lineWidth = w * S; gm.beginPath(); gm.moveTo(px(x1), py(y1)); gm.lineTo(px(x2), py(y2)); gm.stroke(); }
+    });
+    if (obrazyKurhanu['ulica-ruin']) warstwa(obrazyKurhanu['ulica-ruin'], gm => {
+      for (const [x1, y1, x2, y2, w] of MIASTO.ulice) {                         // ulica z falującym brzegiem: kilka przesuniętych kresek
+        for (let k = 0; k < 3; k++) { gm.lineWidth = w * S * (0.8 + 0.25 * l()); gm.beginPath(); gm.moveTo(px(x1 + (l() - 0.5) * 30), py(y1 + (l() - 0.5) * 30));
+          const n = 6; for (let i = 1; i <= n; i++) gm.lineTo(px(x1 + (x2 - x1) * i / n + (l() - 0.5) * 40), py(y1 + (y2 - y1) * i / n + (l() - 0.5) * 40)); gm.stroke(); }
+      }
+    });
   } catch (e) { /* bez bruku */ }
   const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
