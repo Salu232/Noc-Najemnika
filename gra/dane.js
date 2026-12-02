@@ -241,6 +241,16 @@ export const WROGOWIE = {
     zycie: [12, 14], szybkosc: [112, 128], promien: 15, skala: 1.3, zasiegAtaku: 190,
     zamach: 0.55, skok: 0.4, obrazenia: 20, odpoczynek: 1.4, ciezki: false, doskok: true,
   },
+  // v240: wędrowiec (filmy Patryka z Flow, 2 XII). Trzy noce walczy u boku bohatera (WEDROWIEC niżej), w czwartej zdradza
+  // i walczy „tymi samymi ruchami”: doskok z cięciem jak Szermierz, a część ciosów bohatera paruje szablą (paruje: szansa).
+  wedrowiec: {
+    nazwa: 'wedrowiec',
+    boss: true, doskok: true, paruje: 0.3,
+    zycie: [64, 64], szybkosc: [118, 130], promien: 16, skala: 1.3, zasiegAtaku: 200,
+    zamach: 0.5, skok: 0.4, obrazenia: 22, odpoczynek: 1.0, ciezki: false,
+    wejscie: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.',
+    padl: 'Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.',
+  },
   // Wiedźma, boss bagna (Patryk, 27 XI 17:37: „boss tej lokalizacji i jak się ją pokona, wtedy będzie można z nią porozmawiać”).
   // Walczy z daleka jak wiedźmy z polany, ale ma czary: kula, wachlarz kul, topielce z wody i mgła (znika i staje gdzie indziej).
   // W połowie życia wrzeszczy (przemiana): woda wrze, wychodzą topielce, czary szybsze. Nie umiera: pada na kolana (poddaje).
@@ -412,7 +422,7 @@ if (BAGNO) {
 }
 // v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): Kurhan to cztery noce, każda w innym obozie. Na razie potwory
 // zastępcze z polany (ghul za umarlaka, wiedźma za upiora, kolos za ożywiony posąg), bo filmy potworów Kurhanu jeszcze nie przyszły.
-// Fale wzięte z polany (sprawdzone w grze), krótsze noce: 2, 2, 2 i 3 fale; noc 4 bez bossa, wędrowiec dojdzie z filmami.
+// Fale wzięte z polany (sprawdzone w grze), krótsze noce: 2, 2, 2 i 3 fale; v240: trzecia fala nocy 4 to zdrada wędrowca (boss).
 if (KURHAN) {
   const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
   const kolosy = { ...p3, nazwa: 'Kamienie wstają', mysl: 'Ziemia drży. Coś ciężkiego idzie od kopca.', przerwa: 26,
@@ -429,7 +439,10 @@ if (KURHAN) {
      { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Groby wokół rozkopane od środka.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Jeszcze jedna fala. Wytrzymaj do świtu.'] }],
     [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [] },
      { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'] },
-     { ...kolosy, przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wszystko, co tu pochowano, wstaje.', 'Ręka płonie tak, że ledwo trzymam miecz.'] }],
+     // v240: trzecia fala czwartej nocy to zdrada wędrowca (boss), z garścią umarlaków
+     { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
+       przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
+       grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }, { typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 1.4, od: 8 }, { typ: 'ghul', ile: 4, z: ['poludnie'], co: 1.4, od: 2, gdy: 2 }] }],
   ];
   // v232: filmy potworów Kurhanu przyszły (2 XII): podmiana zastępczych z polany
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
@@ -469,7 +482,7 @@ export const TOTEM = { zycie: 24, zaKlatwe: 6 };
 // 27 XI 13:06 (Patryk: „trochę mniej tego złota”): było ghul 2, bestia 3, wiedźma 4, kolos 8.
 // zaFale: monety za odpartą falę (27 XI 17:28, Patryk: „przy polanie zwiększyć te monety, bo ciężko przy 3 fali”).
 // Tylko po pierwszej i drugiej fali, żeby przed rycerzem nie było znów stać na wszystko (Patryk, 27 XI rano).
-export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, rycerz: 0, czarownica: 0, upior: 2, pelzacz: 2, utopiec: 4, umarlak: 1, posag: 5, szermierz: 4, zaFale: [8, 12, 0, 0] };
+export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, rycerz: 0, czarownica: 0, upior: 2, pelzacz: 2, utopiec: 4, umarlak: 1, posag: 5, szermierz: 4, wedrowiec: 20, zaFale: [8, 12, 0, 0] };
 // Bagno (27 XI 20:54): zioła na wyspach i pochodnie na palach (docs/bagno.md, punkt 8).
 // ZIOLA: ile wyrasta przed każdą falą, najwięcej naraz na ziemi, ile wiązek na miksturę w kotle.
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
@@ -487,6 +500,15 @@ export const OGIEN = { czas: 140, minimum: 0.15, polano: 0.55, przygasa: 0.3 };
 export const OSLONA_OGNIA = { min: 120, max: 225, slabsze: 0.35, odpoczynek: 0.4, parzy: 0.5,   // v221 (Patryk: „nie pomogło mi w walce”): było slabsze 0.22, min 110, max 215; doszło dłuższe zbieranie się po ataku i odskok przy wejściu w blask
   gromada: 3, waha: 2.6, odwaga: 8, cios: 0.025, cialo: 0.035, ciezki: 0.15,
   slabe: ['ghul', 'topielec', 'utopiec', 'pelzacz', 'umarlak'] };
+
+// v240: wędrowiec jako towarzysz (noce Kurhanu 1–3 i początek 4.). Siedzi przy ognisku, w walce biegnie do najbliższego potwora
+// koło bohatera i tnie szablą (zamach, cięcie, chwila oddechu). Potwory go nie biorą na cel. Rani słabo, żeby walka była dalej twoja.
+export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35, odpoczynek: 0.8, obrazenia: 3, szuka: 430, przyBohaterze: 130, siedzi: { dx: -78, dy: -12 },
+  // co mówi przy ognisku, kiedy podejdziesz (raz na noc); w drugiej i trzeciej nocy wskazówki przed zdradą (docs/kurhan.md)
+  kwestie: ['Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.',
+    'Znałem kiedyś człowieka z takim samym znakiem na ręce. Dawno temu.',
+    'Umarli mnie nie ruszają. Za długo chodzę po tej ziemi. Pokaż jeszcze raz tę rękę.',
+    'Jutro będzie po wszystkim. Położysz dłoń na kamieniu i klątwa zejdzie. Zaufaj mi.'] };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
 export const ULEPSZENIA = [

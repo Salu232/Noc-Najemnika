@@ -3,7 +3,7 @@
 
 import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+import { WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -20,7 +20,7 @@ const OB = 0x0b0a09;           // kolor obrysu
 const ogr = (v, a, b) => Math.max(a, Math.min(b, v));
 const losuj = (a, b) => a + Math.random() * (b - a);
 
-const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22, umarlak: 17, posag: 30, upior: 17, szermierz: 18 };   // na jakiej wysokości miecz przecina ciało wroga
+const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22, umarlak: 17, posag: 30, upior: 17, szermierz: 18, wedrowiec: 18 };   // na jakiej wysokości miecz przecina ciało wroga
 // Potwory z filmów Przemka (narzedzia/wytnij-z-filmow.py): ghul ma 72 jednostki wzrostu, kolos 165.
 const FILM_WROGA = {
   ghul: { ciecie: 30, droga: 75, smierc: 1.0, trafienie: 0.3, oko: { x: 30, y: -62 }, cien: 3.6 },    // droga: ile jednostek na pełny cykl chodu
@@ -35,6 +35,7 @@ const FILM_WROGA = {
   posag: { ciecie: 66, droga: 110, smierc: 1.6, trafienie: 0.35, oko: { x: 40, y: -132 }, cien: 3.4 },
   upior: { ciecie: 40, droga: 60, smierc: 1.4, trafienie: 0.3, oko: { x: 30, y: -80 }, cien: 2.6 },
   szermierz: { ciecie: 40, droga: 120, smierc: 1.5, trafienie: 0.3, oko: { x: 22, y: -78 }, cien: 3.2 },
+  wedrowiec: { ciecie: 40, droga: 95, smierc: 1.6, trafienie: 0.3, oko: { x: 12, y: -80 }, cien: 3.2 },   // v240: wędrowiec (boss nocy 4; towarzysz rysowany rysujWedrowca)
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
@@ -1528,6 +1529,22 @@ void main() {
     return l[st];
   }
   let dtKl = 1 / 60;
+  // v240: wędrowiec jako towarzysz (walka.js wedrowiec): siedzi przy ognisku, chodzi za bohaterem, tnie potwory
+  function rysujWedrowca(w, fw) {
+    const W = WEDROWIEC; let k;
+    if (w.stan === 'siada') k = klatkaW(fw, 'siada', Math.min(0.999, w.t / 1.2));
+    else if (w.stan === 'wstaje') k = klatkaW(fw, 'siada', Math.max(0, 1 - w.t / 0.7));
+    else if (w.stan === 'siedzi') k = klatkaPetliW(fw, 'siedzi', w.anim * 0.18);
+    else if (w.stan === 'zamach') k = klatkaW(fw, 'zamach', w.t / W.zamach);
+    else if (w.stan === 'ciecie') k = klatkaW(fw, 'skok', w.t / W.ciecie);
+    else if (w.stan === 'odpoczynek') k = klatkaW(fw, 'odpoczynek', w.t / W.odpoczynek);
+    else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / 80);
+    else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
+    const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn, fw.skala); sp.rotation = 0;
+    sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = 0xffffff;
+    const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = 1;
+  }
   function rysujWrogaZFilmu(e, fw, b, gra) {
     const typ = e.typ;
     const sx = Math.cos(typ.pancerz && e.kier !== undefined ? e.kier : e.stan === 'idzie' || e.stan === 'wynurza' || e.stan === 'przemiana' || (e.stan === 'odpoczynek' && !typ.boss) ? Math.atan2(b.y - e.y, b.x - e.x) : e.kat) >= 0 ? 1 : -1;   // pełzacz patrzy tam, gdzie się obrócił
@@ -1539,6 +1556,7 @@ void main() {
     const trafA = typ.boss && e.faza === 2 && !typ.czary ? null : 'trafienie';             // po przemianie nie ma filmu trafienia: zostaje błysk
     if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
+    else if (typ.paruje && fw.anim.parowanie && gra.czas - (e.parujeOd ?? -9) < 0.6) k = klatkaW(fw, 'parowanie', (gra.czas - e.parujeOd) / 0.6);   // v240
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
@@ -1811,6 +1829,7 @@ void main() {
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
+      else if (z.typ === 'iskry_w') blysk('iskry_wybuch', z.x, z.y, null, 110, 0.3, true);   // v240: wędrowiec paruje cios
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
@@ -2244,6 +2263,7 @@ void main() {
 
     // wrogowie
     pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start();
+    if (gra.wedr && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
     for (const e of gra.wrogowie) {
       if (e.x < L - 100 || e.x > Pr + 100 || e.y < G || e.y > D) continue;
       if (filmW[e.typ.nazwa]) { rysujWrogaZFilmu(e, filmW[e.typ.nazwa], b, gra); continue; }

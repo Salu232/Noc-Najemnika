@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -46,6 +46,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     czas: 0, zatrzymanie: 0, wstrzas: 0, mroczek: WSTEP.zmierzch,
     bohater: null, wrogowie: [], pociski: [], krew: [], iskry: [], slady: [], zdarzenia: [],
     etap: 0, faza: 'wstep', fazaCzas: NOC.przerwa, walkaCzas: 0, kolejka: [],
+    wedr: KURHAN ? { x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y + WEDROWIEC.siedzi.dy, stan: 'siedzi', t: 2, anim: 0, droga: 0, strona: 1, cel: null } : null,   // v240
     odkryte: [], odkryj: null,                                           // wstęp: obejrzane miejsca (swiat.js, MIEJSCA)
     mysl: { tekst: '', czas: 0 },
     drzwi: { otwarte: false, o: 0 }, drzwiW: { otwarte: false, o: 0 },   // drzwiW: chata wiedźmy na bagnie   // drzwi chaty: czy otwarte i jak daleko obrócone (0 zamknięte, 1 otwarte)
@@ -204,7 +205,7 @@ function handlarz(gra, dt, w) {
   }
 }
 
-export function powiedz(gra, tekst, czas = 3.5) { gra.mysl.tekst = tekst; gra.mysl.czas = czas; }
+export function powiedz(gra, tekst, czas = 3.5, kto = null) { gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto; }   // kto: 'wedrowiec' (v240) zmienia portret
 
 // Zmiana miecza w trakcie gry (z menu pauzy): działa od następnego ciosu.
 export function ustawBron(gra, klucz) {
@@ -292,6 +293,7 @@ export function aktualizuj(gra, dt, w) {
     }
   }
   handlarz(gra, dt, w);
+  if (gra.wedr) wedrowiec(gra, dt);
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
@@ -824,6 +826,61 @@ function upadek(gra) {
 // ---------- wrogowie ----------
 // zlosc: z każdym etapem nocy potwory są szybsze i krócej odpoczywają po ataku (Patryk, 24 XI 18:06),
 // od 25 XI także mocniej biją i mają więcej życia (Patryk, 25 XI 13:12: „potwory trudniejsze”)
+// v240: wędrowiec u boku bohatera (dane.js WEDROWIEC). Stany: siedzi, siada, wstaje (to samo co siada od tyłu), idzie, zamach, ciecie, odpoczynek.
+function wedrowiec(gra, dt) {
+  const w = gra.wedr, b = gra.bohater, W = WEDROWIEC; w.t += dt; w.anim += dt;
+  const walka = gra.faza === 'walka';
+  if (!w.powiedzial && gra.faza === 'wstep' && Math.hypot(b.x - w.x, b.y - w.y) < 120 && gra.mysl.czas <= 0) {   // zagaduje przy ognisku, raz na noc
+    w.powiedzial = true; powiedz(gra, WEDROWIEC.kwestie[NOC_KURHANU - 1] || WEDROWIEC.kwestie[0], 5.5, 'wedrowiec');
+  }
+  if (w.stan === 'zamach' || w.stan === 'ciecie' || w.stan === 'odpoczynek') {
+    if (w.stan === 'zamach' && w.t >= W.zamach) {
+      w.stan = 'ciecie'; w.t = 0;
+      for (const e of gra.wrogowie) {                                       // cięcie przed sobą
+        if (e.stan === 'martwy' || e.stan === 'wynurza' || e.typ.boss) continue;
+        const dx = e.x - w.x, dy = e.y - w.y;
+        if (dx * w.strona > -12 && Math.abs(dx) < W.zasieg + e.promien && Math.abs(dy) < 46) zranWroga(gra, e, W.obrazenia, Math.atan2(dy, dx), 150, true, false, true);
+      }
+      gra.zdarzenia.push({ typ: 'zamach' });
+    } else if (w.stan === 'ciecie' && w.t >= W.ciecie) { w.stan = 'odpoczynek'; w.t = 0; }
+    else if (w.stan === 'odpoczynek' && w.t >= W.odpoczynek) { w.stan = 'stoi'; w.t = 0; }
+    return;
+  }
+  // cel: najbliższy potwór niedaleko bohatera
+  let cel = null, cd = Infinity;
+  if (walka) for (const e of gra.wrogowie) {
+    if (e.stan === 'martwy' || e.stan === 'wynurza' || e.typ.boss || e.typ.duch && e.stan === 'mgla') continue;
+    const d = Math.hypot(e.x - w.x, e.y - w.y);
+    if (d < cd && Math.hypot(e.x - b.x, e.y - b.y) < W.szuka) { cd = d; cel = e; }
+  }
+  let doc = null;
+  if (cel) doc = { x: cel.x - Math.sign(cel.x - w.x || 1) * (W.zasieg * 0.7), y: cel.y };
+  else if (walka || gra.faza === 'wedrowka' || gra.faza === 'odchodzi') { if (Math.hypot(b.x - w.x, b.y - w.y) > W.przyBohaterze) doc = { x: b.x - (b.strona || 1) * 70, y: b.y - 20 }; }
+  else doc = { x: OGNISKO.x + W.siedzi.dx, y: OGNISKO.y + W.siedzi.dy };   // przed walką i w przerwie: do ogniska
+  if (w.stan === 'siedzi' || w.stan === 'siada') {
+    const wstac = cel || (doc && Math.hypot(doc.x - w.x, doc.y - w.y) > 12);
+    if (w.stan === 'siada' && w.t > 1.2) { w.stan = 'siedzi'; w.t = 0; }
+    if (wstac) { w.stan = 'wstaje'; w.t = 0; }
+    return;
+  }
+  if (w.stan === 'wstaje') { if (w.t > 0.7) { w.stan = 'stoi'; w.t = 0; } return; }
+  if (cel && cd < W.zasieg + cel.promien) { w.strona = cel.x >= w.x ? 1 : -1; w.stan = 'zamach'; w.t = 0; return; }
+  if (doc) {
+    const dx = doc.x - w.x, dy = doc.y - w.y, d = Math.hypot(dx, dy);
+    if (d < 8) {
+      if (!walka && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi') { w.stan = 'siada'; w.t = 0; w.strona = OGNISKO.x >= w.x ? 1 : -1; }
+      else w.stan = 'stoi';
+      return;
+    }
+    const v = Math.min(d / dt, cel || d > 200 ? W.szybkosc : W.szybkosc * 0.6);
+    w.biegnie = v > W.szybkosc * 0.8;
+    const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; zderzenia(p, 14);
+    w.droga += Math.hypot(p.x - w.x, p.y - w.y); w.x = p.x; w.y = p.y;
+    if (Math.abs(dx) > 4) w.strona = dx > 0 ? 1 : -1;
+    w.stan = 'idzie';
+  } else { w.stan = 'stoi'; if (cel) w.strona = cel.x >= w.x ? 1 : -1; }
+}
+
 function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
   const typ = WROGOWIE[typNazwa];
   return {
@@ -837,6 +894,10 @@ function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
 // przecina: cios, który zabija, rozcina ciało na dwie części (mocny cios albo wielki miecz)
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
+  if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > 1.2 && Math.random() < e.typ.paruje) {
+    e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
+    gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (gra.bohater.x > e.x ? 18 : -18), y: e.y - 50 }); return;
+  }
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
   if (e.typ.czary) gra.zdarzenia.push({ typ: 'jek', wiedzma: true });   // wiedźma jęczy (dźwięk z jej filmu, najwyżej co 1,6 s)
@@ -922,7 +983,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
       gra.bossPadl = { x: e.x, y: e.y };
-      powiedz(gra, 'Upadł. Klątwa schodzi z niego jak dym.', 4.5);
+      powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
       zdobadzTalizman(gra, e.typ.nazwa);
     }
@@ -1449,6 +1510,12 @@ function aktualizujEtapy(gra, dt) {
         gra.zdarzenia.push({ typ: 'boss' }, { typ: 'glos', n: 'wiedzma-wejscie', wiedzma: true });
         continue;
       }
+      if (q.z === 'boss' && q.typ === 'wedrowiec') {                                  // v240: zdrada: wędrowiec staje tam, gdzie był, już jako wróg
+        const w = gra.wedr || { x: OGNISKO.x + 60, y: OGNISKO.y + 80 }, p = { x: w.x, y: w.y }; zderzenia(p, 30);
+        const e = nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc); e.stan = 'odpoczynek'; e.t = 0; e.widac = 1; gra.wrogowie.push(e); gra.wedr = null;
+        powiedz(gra, e.typ.wejscie, 5, 'wedrowiec'); gra.zdarzenia.push({ typ: 'boss' });
+        continue;
+      }
       if (q.z === 'boss') {                                                            // rycerz wychodzi z drogi na południe od ogniska
         const p = { x: OGNISKO.x + 30, y: OGNISKO.y + 360 }; zderzenia(p, 30);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));
@@ -1513,7 +1580,12 @@ function aktualizujEtapy(gra, dt) {
     gra.mroczek = Math.max(dlugi ? 0 : 0.12, NOC.mroczek * (1 - gra.slonce));
     if (dlugi) {
       const zar = gra.przemiana >= PRZEMIANA.prog;
-      const kwestie = BAGNO ? (gra.porozmawiano ? [] : [
+      const kwestie = KURHAN ? [                                         // v240: świt po wędrowcu
+        [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],
+        [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
+        [13.5, zar ? 'Ręka pali mocniej niż kiedykolwiek.' : 'Żar przygasa. Ale teraz wiem, skąd się wziął.'],
+        [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
+      ] : BAGNO ? (gra.porozmawiano ? [] : [
         [4.5, 'Świt. Mgła schodzi z wody.'],
         [9, 'Wiedźma klęczy w błocie. Nie ucieka.'],
         [13.5, zar ? 'Ręka dalej pali. Ona coś o tym wie.' : 'Żar w ręce przygasa. Ona coś o tym wie.'],

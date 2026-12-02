@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v240 | Patryk | Wędrowiec z filmów Patryka: w nocach 1–3 siedzi przy ognisku, zagaduje (wskazówki przed zdradą) i walczy u boku; w 4. nocy trzecia fala to zdrada: boss z doskokiem, paruje część ciosów, kwestie z jego portretem, świt i koniec Kurhanu po nim | zrobione | 2 XII |
 | v239 | Patryk | Miasto z planem ulic: trzy rzędy domów frontem do swoich ulic (Północna, trakt, Południowa) i ulica Kościelna; ulice z bruku drogi, poszarpane, z wyrwami i luźnymi kamieniami; dróżki do drzwi; rynek z obozem i studnią; brama z łukiem na trakcie, karczma za bramą; mur południowy odsunięty, wyłom do kościoła i cmentarza | zrobione | 2 XII |
 | v238 | Patryk | Myśli nocy Kurhanu własne (wcześniej część była z polany, np. o karczmarce); lista 47 kwestii do nagrania (docs/KURHAN_GLOSY_3.md) i polecenie do Flow na muzykę walki pod grobowce i martwe miasto (docs/KURHAN_MUZYKA.md) | zrobione | 2 XII |
 | v237 | Patryk | Zabity umarlak i Upadły Szermierz leżą (filmy śmierci na końcu wracały do pierwszej klatki, więc trup stał); upiór w mgle lepiej widoczny (przezroczystość 0,68 zamiast 0,4) | zrobione | 2 XII |

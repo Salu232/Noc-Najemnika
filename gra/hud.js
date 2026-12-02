@@ -43,7 +43,7 @@ export function przygotujHud() {
     ustaw('boss', !!boss, v => { if (el.boss) el.boss.hidden = !v; });
     if (boss && el.boss) {
       ustaw('bossZycie', (Math.max(0, boss.zycie) / boss.zycieMax * 100).toFixed(1), v => { el.bossZycie.style.width = v + '%'; });
-      ustaw('bossNazwa', boss.typ.czary ? (boss.faza === 2 ? 'Wiedźma, wściekła' : 'Wiedźma z bagna') : boss.faza === 2 ? 'To, co zostało z rycerza' : 'Rycerz, który czekał przy ogniu', v => { el.bossNazwa.textContent = v; });
+      ustaw('bossNazwa', boss.typ.nazwa === 'wedrowiec' ? 'Wędrowiec' : boss.typ.czary ? (boss.faza === 2 ? 'Wiedźma, wściekła' : 'Wiedźma z bagna') : boss.faza === 2 ? 'To, co zostało z rycerza' : 'Rycerz, który czekał przy ogniu', v => { el.bossNazwa.textContent = v; });
       ustaw('bossFaza', boss.faza, v => el.boss.classList.toggle('druga', v === 2));
     }
     // myśl z głosem (30 XI): zostaje na ekranie, póki głos mówi, a słowa podświetlają się jak w prologu.
@@ -55,7 +55,7 @@ export function przygotujHud() {
     if ((glosMysli || czekaGlos) && gra.mysl.czas < 1) gra.mysl.czas = 1;
     const pokazMysl = gra.mysl.czas > 0 ? gra.mysl.tekst : '';
     ustaw('mysl', pokazMysl, v => {
-      el.mysl.textContent = ''; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
+      el.mysl.textContent = ''; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec');   // v240: mówi wędrowiec el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
       const nazwa = v && GLOSY_MYSLI[v], kiedy = nazwa && SLOWA_GLOSU[nazwa], wyrazy = v.split(' ');
       czekaGlos = nazwa && GLOSY.has(nazwa) ? nazwa : null; tekstGlosu = v;
       if (czekaGlos && kiedy && kiedy.length === wyrazy.length) {
