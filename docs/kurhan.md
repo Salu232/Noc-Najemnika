@@ -46,3 +46,9 @@ Grafiki i filmy robi Ati. Mechanika w nawiasach to propozycja Claude'a do sprawd
 - `materialy/kurhan/wedrowiec_flow_baza_1280x720.png`: klatka startowa pod filmy Flow (z boku w prawo, szabla). Fioletowy żar przy prawej dłoni: **on też nosi klątwę**, wskazówka przed zdradą.
 - `grafika/kurhan/kurhan.webp` (1600×1100, alfa): kopiec z wejściem z dolmenu i stojącymi kamieniami.
 - `grafika/kurhan/kamien-swiecacy.webp` i `kamien-zgaszony.webp` (700×700, alfa): płyta z gwiaździstym znakiem, ten sam kształt co znak na ręce bohatera.
+
+## Szkic układu mapy (Claude, 2 XII 04:55): `docs/kurhan-szkic-mapy.jpg`
+Mapa 3200×2400 jak polana. Droga z bagna od południa prosto na północ. Ognisko na drodze w środku południowej połowy,
+kamień rytualny przed kurhanem, kurhan na północy (wejście dolmenem to finał nocy 4). Ruiny miasta na zachodzie,
+rozbita karawana na wschodzie (wskazówki przed zdradą), grobowiec na północnym wschodzie, nagrobki rozsiane (z nich wstają umarlaki).
+Uwaga do kafla `ziemia.webp`: przy skali 0,45 płyty bruku powtarzają się za równo; przydałby się drugi wariant albo rzadsze płyty.
