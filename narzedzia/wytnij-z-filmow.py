@@ -298,7 +298,7 @@ POSTACIE = {
             'odpoczynek': ('umarlak-atak', [43, 47, 51, 55, 59, 63, 67]),
             'trafienie':  ('umarlak-trafienie', list(range(10, 56, 3))),
             'smierc':     ('umarlak-smierc', list(range(16, 71, 3))),
-            'trup':       ('umarlak-smierc', [72]),
+            'trup':       ('umarlak-smierc', [70]),   # v237: film na końcu wraca do pierwszej klatki (stoi), ostatnia leżąca to 70
             'wstaje':     ('umarlak-wstaje', list(range(4, 71, 3))),
         },
     },
@@ -339,8 +339,8 @@ POSTACIE = {
             'skok':       ('szermierz-doskok', [22, 25, 28, 31, 34, 37]),
             'odpoczynek': ('szermierz-doskok', [40, 45, 50, 55, 60, 65, 70]),
             'trafienie':  ('szermierz-trafienie', list(range(13, 56, 3))),
-            'smierc':     ('szermierz-smierc', list(range(19, 71, 3))),
-            'trup':       ('szermierz-smierc', [72]),
+            'smierc':     ('szermierz-smierc', list(range(19, 69, 3))),
+            'trup':       ('szermierz-smierc', [68]),   # v237: od 69 film wraca do stania
             'stoi':       ('szermierz-stoi', list(range(1, 72, 4))),
             'seria':      ('szermierz-seria', list(range(4, 70, 3))),
         },
