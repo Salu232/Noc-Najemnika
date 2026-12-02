@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v229b | Ati, Patryk | Zderzenia budowli Kurhanu liczone z obrazów: mur z oknem, schody, kolumna z bębnem, łuk (środkiem dalej się przechodzi), wóz, skrzynie, koń; grobowiec blokuje prostokątem ścian; koń nie przygasa | zrobione | 2 XII |
 | v229 | Patryk | Kurhan: 11 myśli bohatera z głosem (mysl-18..28); koń z zderzeniem całego ciała; martwe drzewa z szerszym pniem i blokadą za pniem, bez przygasania | zrobione | 2 XII |
 | v228 | Patryk | Drzewa Kurhanu wrośnięte w ziemię: końce korzeni wygaszone, plamy ziemi i mchu pod korzeniami, kępy trawy przed pniem | zrobione | 2 XII |
 | v227b | Patryk | Koń i budowle nie wyglądają na wklejone: cień wzdłuż całego dołu bryły, cień pod całym leżącym koniem, przygaszone do nocy, krzaki nie wchodzą na budowle | zrobione | |

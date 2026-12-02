@@ -1,5 +1,6 @@
 // Świat polany: las, chata, ognisko, mgły i wszystko, o co można się zderzyć.
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
+import { KOLA_BUDOWLI } from './kola-budowli.js';
 
 
 // Która mapa (27 XI, początek bagna): ?mapa=bagno w adresie. Bez tego zawsze polana, tak jak dotąd.
@@ -101,12 +102,12 @@ export const ZAKATKI = KURHAN ? (() => {
 export const BUDOWLE = KURHAN ? [
   { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
   { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]], zderzenieE: { x: 2878, y: 3836, rx: 112, ry: 40 } },   // v229 (Patryk: „stoję na głowie konia”): elipsa pod całym koniem, z głową i kopytami
+  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]] },   // v229 (Patryk: „stoję na głowie konia”): zderzenie całego ciała z kola-budowli.js
   { rys: 'ruiny-1', x: 2020, y: 2470, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
   { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
-  { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 } },
+  { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
 ] : [];
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
@@ -542,7 +543,7 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
-const BUD_KOLA = BUDOWLE.flatMap(b => (b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + dx, y: b.y + dy, promien: r, niski: !!niski })));
+const BUD_KOLA = BUDOWLE.flatMap(b => (KOLA_BUDOWLI[b.rys] || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + dx, y: b.y + dy, promien: r, niski: !!niski })));
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
 for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
@@ -582,6 +583,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   for (let k = 0; k < 2; k++) {                                       // dwa razy: w rogu dwie ściany pchają naraz
     for (const q of CHATA.sciany) odepchnijOdProstokata(p, q, r);
     for (const q of CHATA.sprzety) odepchnijOdProstokata(p, q, r);
+    for (const b of BUDOWLE) if (b.prost) odepchnijOdProstokata(p, b.prost, r);   // v229: grobowiec
     if (!CHATA.drzwiOtwarte) {                                        // zamknięte drzwi: bohater w izbie zostaje w izbie, reszta na zewnątrz
       const q = CHATA.przejscie;                                       // (wcześniej wypychały zawsze na zewnątrz, więc z izby przechodziło się przez nie)
       if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r) p.y = p.wChacie ? q.y0 - r : q.y1 + r;
@@ -629,7 +631,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
-  if (KURHAN) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, KAMIEN_RYT.zderzenie, ...BUDOWLE.filter(b => b.elipsa).map(b => b.elipsa), ...BUDOWLE.filter(b => b.zderzenieE).map(b => b.zderzenieE)]) {   // kopiec i kamień: elipsy na ziemi
+  if (KURHAN) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, KAMIEN_RYT.zderzenie]) {   // kopiec i kamień: elipsy na ziemi
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
