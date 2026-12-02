@@ -3,7 +3,7 @@
 Ta lista zastępuje `KURHAN_GLOSY_3.md`. Są tu wszystkie zdania z Kurhanu, które w grze nie mają jeszcze głosu, w kolejności, w jakiej padają w grze. Zdania, które już mają głos (np. „Ten sam znak co na mojej ręce…”, „Polano pod pachą…”), są pominięte.
 
 Dwa głosy:
-- **Bohater (B)**: ten sam głos co dotąd. 52 zdania.
+- **Bohater (B)**: ten sam głos co dotąd. 52 zdania w grze i 4 zdania prologu (P1–P4).
 - **Wędrowiec (W)**: nowy głos. Starszy, spokojny, ciepły, ale z czymś zimnym pod spodem. W nocy 4 ten sam człowiek mówi już bez udawania. 6 zdań.
 
 Nagrywaj w tej kolejności, z przerwą około 1 s między zdaniami. Najwygodniej jedno nagranie na noc dla bohatera i jedno nagranie dla wędrowca. Pliki wrzuć do `C:\sal\audio głosy\` albo prosto do wątku, a ja potnę i podepnę.
@@ -11,6 +11,15 @@ Nagrywaj w tej kolejności, z przerwą około 1 s między zdaniami. Najwygodniej
 Z poprzedniej listy wypadły 3 zdania, których już nie ma w grze (stara fala „Kamienie wstają” w nocy 4): „Ziemia drży…”, „Wszystko, co tu pochowano, wstaje.” i „Ręka płonie tak, że ledwo trzymam miecz.”
 
 ---
+
+## Prolog Kurhanu (przed wejściem, na czarnym tle z obrazem)
+
+P1. B: Wiedźma mówiła, że klątwę ktoś mi dał, kiedy nie umiałem jeszcze krzyczeć. I że zaczęło się w kurhanie.
+P2. B: Za bagnem droga szła na północ przez martwe wsie. Nikt nie chciał mówić o kopcu.
+P3. B: Ręka paliła tym mocniej, im dalej szedłem. Jakby wiedziała, dokąd idę.
+P4. B: Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana, a przy niej ogień.
+
+*(spokojnie, wolniej niż w walce, jak wspomnienie)*
 
 ## Noc 1: karawana
 
