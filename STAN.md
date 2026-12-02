@@ -43,3 +43,5 @@ Teraz (Patryk, 24 XI): **chata jako obiekt**, czyli naprawa błędów ze zdjęć
 - Przejrzenie i scalenie pull requesta nr 1 z fundamentami i grą.
 - Obrazy z Gemini według poleceń z [docs/grafika.md](docs/grafika.md).
 - Fabuła: kto zdradził i dlaczego, oraz pozostałe pytania z końca [fabula/zarys.md](fabula/zarys.md).
+
+**Przed wydaniem (v229c, 2 XII):** `for f in gra/*.js; do node --input-type=module --check < $f 2>&1 | grep -q . && echo BAD $f; done` (zwykłe `node --check` przepuściło błąd, przez który gra się nie uruchamiała).
