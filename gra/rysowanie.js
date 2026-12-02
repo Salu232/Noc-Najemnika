@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -204,6 +204,10 @@ void main() {
   if (obrazRekwizytow) {
     const baza = new P.BaseTexture(obrazRekwizytow); baza.mipmap = P.MIPMAP_MODES.ON; R = {};
     for (const n in REKWIZYTY) { const f = REKWIZYTY[n]; R[n] = { ...f, t: new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, f.h)) }; }
+    // v224: martwe drzewa Kurhanu od Ati (arkusz 3×2, grafika/kurhan/drzewa.webp): kd_0…kd_5, podstawa pnia na dole komórki
+    if (obrazyKurhanu.drzewa) { const bk = P.BaseTexture.from(obrazyKurhanu.drzewa);
+      [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.405], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]
+        .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
   }
   const rysunek = (n, x, y, szer, lustro) => {         // sprite rysunku z arkusza, postawiony podstawą w (x, y), szeroki na szer
     const f = R[n], sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay); sp.position.set(x, y);
@@ -581,6 +585,16 @@ void main() {
   if (KOPIEC && obrazyKurhanu.kopiec) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kopiec)); sp.anchor.set(0.5, 996 / 1100);
     sp.scale.set(KOPIEC.szer / 1568); sp.position.set(KOPIEC.x, KOPIEC.y); sp.zIndex = KOPIEC.zderzenie.y; aktorzy.addChild(sp);   // v222c: bohater przed kopcem zawsze na wierzchu (stał na trawie u stóp i znikał za obrazkiem)
+  }
+  const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
+  for (const bd of BUDOWLE) {
+    const im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set(bd.szer / im.width);
+    sp.position.set(bd.x, bd.y); sp.zIndex = bd.y; aktorzy.addChild(sp); budowle.push([sp, bd]);
+    const c = new P.Graphics(); c.beginFill(0x000000, 0.38);                      // miękki cień kontaktowy pod bryłą (głębia 2,5D)
+    if (bd.elipsa) c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25);
+    else for (const [dx, dy, r] of bd.kola || []) c.drawEllipse(bd.x + dx, bd.y + dy + 6, r * 1.5, r * 0.7);
+    c.endFill(); try { c.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(c);
   }
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
@@ -1935,6 +1949,7 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50), 0.38);
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
+    for (const [sp, bd] of budowle) przygas(sp, zaslania(sp, bd.y, bd.szer * bd.h * 1.05, 40), 0.45);
     duchS.visible = false;
     if (zasloniety && b.stan !== 'upadl') {
       if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }

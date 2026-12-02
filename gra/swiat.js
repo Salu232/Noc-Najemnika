@@ -95,6 +95,19 @@ export const ZAKATKI = KURHAN ? (() => {
     { id: 'kopalnia', x: 620, y: 2350, r: 200, kamienie: [{ dx: -70, dy: 0, w: 40, h: 110, mur: true }, { dx: 70, dy: 0, w: 40, h: 110, mur: true }] },
   ];
 })() : [];
+// v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
+// względem szerokości. kola: zderzenia [dx, dy, promień, niski] od podstawy; elipsa: zderzenie całej bryły. Sortowanie po y (głębia 2,5D),
+// a gdy bohater stoi za budowlą, ta przygasa jak drzewo.
+export const BUDOWLE = KURHAN ? [
+  { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
+  { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
+  { rys: 'karawana-kon', x: 2880, y: 3870, szer: 220, h: 438 / 768, kola: [[0, -28, 45, true]] },
+  { rys: 'ruiny-1', x: 2020, y: 2470, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
+  { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
+  { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
+  { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
+  { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 } },
+] : [];
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 720, rx: 620, ry: 250 } } : null;
 export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x: 3200, y: 1265, rx: 110, ry: 48 } } : null;
 export const OGNISKO = KURHAN ? { x: OBOZY[0].x, y: OBOZY[0].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
@@ -283,6 +296,7 @@ export const DRZEWA = [];
       const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
       if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
+      if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
       if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
       if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
       DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
@@ -309,11 +323,11 @@ export const DRZEWA = [];
 let ziarno2 = 29;
 const los2 = () => { ziarno2 = (ziarno2 + 0x6D2B79F5) | 0; let t = Math.imul(ziarno2 ^ (ziarno2 >>> 15), 1 | ziarno2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const LAS = KURHAN
-  ? [['swierk_b', 18], ['swierk_c', 10], ['martwe_a', 22], ['martwe_b', 20], ['zlamane', 14], ['mszyste', 6], ['pien', 5], ['kloda', 5]]   // kurhan: pustkowie, martwe drzewa i ciemne świerki
+  ? [['kd_0', 15], ['kd_1', 14], ['kd_2', 10], ['kd_3', 16], ['kd_4', 16], ['kd_5', 16], ['pien', 7], ['kloda', 6]]   // v224: martwe drzewa Kurhanu od Ati (grafika/kurhan/drzewa.webp); kurhan: pustkowie, martwe drzewa i ciemne świerki
   : BAGNO
   ? [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]]   // bagno: martwy las
   : [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]];   // v186: dąb, brzoza, trzeci świerk (Gemini)   // v182–v184 (Patryk): suche, poskręcane i złamane drzewa tylko na bagnie
-const WYS_RYSUNKU = { pien: 0.3, kloda: 0.34, sosna: 0.8, mszyste: 0.8, zlamane: 0.85, martwe_a: 0.9, martwe_b: 0.85, dab: 0.95, brzoza: 0.9 };
+const WYS_RYSUNKU = { kd_2: 0.75, pien: 0.3, kloda: 0.34, sosna: 0.8, mszyste: 0.8, zlamane: 0.85, martwe_a: 0.9, martwe_b: 0.85, dab: 0.95, brzoza: 0.9 };
 for (let i = 0; i < DRZEWA.length; i++) {
   const d = DRZEWA[i];
   if (!BAGNO && !KURHAN && i >= DRZEWA.length - 5) { d.rys = ['dab', 'brzoza', 'swierk_c', 'brzoza', 'dab'][i - DRZEWA.length + 5]; }  // samotne na skraju
@@ -400,8 +414,6 @@ export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : (() => {
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
 export const RZECZY = KURHAN ? [
   { rys: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, szer: 78, promien: 22 },
-  { rys: 'beczka', x: OGNISKO.x + 260, y: OGNISKO.y - 60, szer: 40, promien: 17 },
-  { rys: 'beczka', x: OGNISKO.x + 286, y: OGNISKO.y - 38, szer: 38, promien: 16, lustro: true },
   { rys: 'martwe_a', x: 5450, y: 1150, szer: 260, promien: 0, sznur: true },          // wisielcze drzewo (zakątek)
   { rys: 'kloda', x: 1180, y: 1370, szer: 150, promien: 0 },                            // na dnie wyschniętego jeziora: zbutwiała łódź (na razie kłoda)
   { rys: 'beczka', x: 720, y: 2420, szer: 36, promien: 15 },                            // przed kopalnią
@@ -506,8 +518,9 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 // Krzaki (28 XI, Patryk: „każdy obiekt ma być fizyczny a nie grafika”): przechodziło się przez nie. Kółko w dolnej części krzaka,
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
+const BUD_KOLA = BUDOWLE.flatMap(b => (b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + dx, y: b.y + dy, promien: r, niski: !!niski })));
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
-for (const d of [...DRZEWA, ...KLODY, ...KRZAKI, ...GLAZY]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
@@ -592,7 +605,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
-  if (KURHAN) for (const z of [KOPIEC.zderzenie, KAMIEN_RYT.zderzenie]) {   // kopiec i kamień: elipsy na ziemi
+  if (KURHAN) for (const z of [KOPIEC.zderzenie, KAMIEN_RYT.zderzenie, ...BUDOWLE.filter(b => b.elipsa).map(b => b.elipsa)]) {   // kopiec i kamień: elipsy na ziemi
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
@@ -690,6 +703,9 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 40, mysl: 'Ten sam znak co na mojej ręce. Wyryty w kamieniu, zanim się urodziłem.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
   { id: 'kopiec', nazwa: 'kurhan', x: KOPIEC.x, y: KOPIEC.y + 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra, jak na polanie. Ktoś szedł tą samą drogą co ja.' },
+  { id: 'woz', nazwa: 'wóz', x: 3530, y: 3850, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
+  { id: 'brama', opcja: true, nazwa: 'bramę', x: 2420, y: 2500, mysl: 'Brama, a miasta nie ma. Mury stoją, jakby ludzie wyszli w pół zdania.' },
+  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', x: 4700, y: 2290, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
   // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
   { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 1000, y: 3450 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
   { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 5550 - 60, y: 3750 + 95, mysl: 'Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.' },

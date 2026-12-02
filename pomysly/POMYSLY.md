@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v224 | Ati (grafiki) | Kurhan: martwe drzewa Ati, nowy kafel ziemi (bez płyt), karawana z koniem i skrzyniami przy ognisku, 4 ruiny w obozie 2, grobowiec w obozie 3; zderzenia, sortowanie po podstawie, przygasanie gdy bohater za nimi, cienie kontaktowe. Nowe miejsca: wóz (herb z kołem), brama, grobowiec | zrobione | |
 | v223b | Patryk (Flow Music) | Własny zmierzch Kurhanu: „Burial Land at Dusk” (zwiedzanie, przejście), pętla od 18 s | zrobione | |
 | v223 | Patryk (Flow Music) | Muzyka Kurhanu: „Barrow-Wight March” (noce 1–3), „Broken Oath Duel” (wędrowiec), „Friendly Stranger” przy ognisku (w podglądzie gra, gdy stoisz przy ogniu). Pętle bez szwu, −14,7 LUFS, wczytywane tylko na Kurhanie | zrobione | kurhan-zmierzch to ten sam plik co „Dusk Before the Dark” z polany |
 | v222c | Patryk (zrzut) | Kurhan: bohater u stóp kopca znikał za obrazkiem; droga kończy się na kamieniu zamiast sterczącego kawałka bruku | zrobione | |
