@@ -52,3 +52,13 @@ Mapa 3200×2400 jak polana. Droga z bagna od południa prosto na północ. Ognis
 kamień rytualny przed kurhanem, kurhan na północy (wejście dolmenem to finał nocy 4). Ruiny miasta na zachodzie,
 rozbita karawana na wschodzie (wskazówki przed zdradą), grobowiec na północnym wschodzie, nagrobki rozsiane (z nich wstają umarlaki).
 Uwaga do kafla `ziemia.webp`: przy skali 0,45 płyty bruku powtarzają się za równo; przydałby się drugi wariant albo rzadsze płyty.
+
+## Duża mapa i noce w podróży (Patryk, 2 XII 04:51: „oczywiście dobry plan”)
+Szkic: `docs/kurhan-szkic-mapy-duzej.jpg`. Mapa 6400×4800 (4× polana). Droga z bagna od południa wije się na północ do kurhanu.
+Każda noc w innym obozie, coraz bliżej kurhanu; w dzień przejście z wędrowcem na północ, mapa odkrywa się po drodze.
+1. Noc 1: rozbita karawana (południe), poznajemy wędrowca.
+2. Noc 2: ruiny dawnego miasta (zachód).
+3. Noc 3: grobowiec (północny wschód).
+4. Noc 4: kamień rytualny pod kurhanem; zdrada i walka z wędrowcem.
+Każdy obóz ma własne ognisko (krąg blasku). Kolejność budowy: (1) mapa do chodzenia z podglądem z menu pauzy,
+(2) noce w obozach i przejście dzienne, (3) wędrowiec jako sojusznik, gdy będą filmy, (4) potwory Kurhanu.
