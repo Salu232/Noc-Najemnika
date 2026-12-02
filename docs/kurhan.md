@@ -76,3 +76,6 @@ Droga to tylko kierunek do kurhanu; mapa ma nagradzać zbaczanie. Bez strzałek 
 - Zakątki (teraz rysowane kodem): nagrobki i krzyże, gruz strażnicy, wejście do kopalni, łódź na dnie jeziora, wisielcze drzewo ze sznurem.
 - Rozbita karawana (obóz 1), grobowiec (obóz 3).
 - Drugi wariant kafla ziemi (płyty powtarzają się za równo).
+
+## Głębia 2,5D (Patryk, 2 XII 5:20: najważniejsze)
+Zasady dla grafik i kodu: `docs/kurhan-grafiki-ati.md`, sekcja „Głębia 2,5D”. Jeden kąt kamery (~45°), bryły z grubością, światło z lewej góry, podstawa na dole obrazu, budowle do wejścia w dwóch warstwach (tył/przód), skala do bohatera.

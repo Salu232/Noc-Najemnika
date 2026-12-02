@@ -13,6 +13,17 @@ Kolejność = ważność. Zrób najpierw grupę A: bez niej mapa wygląda jak po
 - Pliki wrzucaj jak dotąd do `C:\sal\grafika_test\` z nazwą z tabeli. Wstawiam je od razu po wrzuceniu.
 - Masz już w planie po 08:00: `Upadły Szermierz`, `grobowiec` (1200×900), `ruiny-1..4`, `karawana` z herbem. Pasują do grupy B: ruiny-1..4 mogą być kawałkami murów z B2/B3, nie trzeba robić dwa razy.
 
+## Głębia 2,5D (Patryk, 2 XII 5:20: „najważniejszy aspekt, na tym punkcie jestem najbardziej uczulony”)
+Każda grafika musi trzymać tę samą głębię co chata, kopiec i kamień. Bez tego mapa robi się płaska i nic do siebie nie pasuje.
+1. **Jeden kąt kamery dla wszystkiego:** lekko z góry, około 45°. Widać przednią ścianę i trochę wierzchu (górę muru, czubek nagrobka), nigdy sam bok ani sam dach z lotu ptaka.
+2. **Bryła, nie płaska naklejka:** mury mają grubość (widać ich wierzch), nagrobki mają bok, wóz ma oś i koła z dwóch stron, drzewa mają korzenie wchodzące w ziemię.
+3. **Jedno światło:** z lewej góry (jak na kopcu), ciemniejsza prawa i dolna strona każdej bryły. Cienia na ziemi nie rysuj, gra kładzie go sama.
+4. **Podstawa na dole obrazu, płasko:** tam gdzie rzecz dotyka ziemi. Po tej linii gra liczy, co jest przed bohaterem, a co za nim.
+5. **Rzeczy, do których się wchodzi, w dwóch warstwach:** zawalony dom, grobowiec, ruina wieży: osobno tył (tylne ściany i wnętrze) i osobno przód (przednia ściana / próg), te same wymiary i położenie co do piksela, jak `kamien-zgaszony` i `kamien-swiecacy`. Wtedy bohater może stanąć w środku i przednia ściana go zasłoni.
+6. **Skala jak w grze:** bohater ma ok. 110 px wysokości przy szerokości kopca 1400; drzwi i okna muszą pasować do człowieka tej wielkości, nagrobek sięga mu do pasa, mur ruin od kolan do 2× jego wzrostu.
+
+Po stronie gry (Claude): wszystko sortowane po podstawie, wysokie rzeczy przygasają, gdy bohater jest za nimi (jak drzewa), dwuwarstwowe budowle przód/tył, cienie pod bryłami. Zastępcze kształty rysowane teraz kodem (nagrobki, gruz, kopalnia) znikną, gdy przyjdą grafiki.
+
 Wspólna końcówka polecenia (dopisz do każdego w grupach A–D):
 > In exactly the hand-drawn ink style of the attached image: dark fantasy, muted cold colours, bold ink outlines, night. Seen from slightly above at an angle, like in a top-down 2D game. Transparent background (or pure white if transparency is not possible), no ground, no shadow, no text, no frame, no people.
 
