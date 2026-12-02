@@ -1,6 +1,6 @@
 // Świat polany: las, chata, ognisko, mgły i wszystko, o co można się zderzyć.
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
-import { KOLA_BUDOWLI } from './kola-budowli.js';
+import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
 
 
 // Która mapa (27 XI, początek bagna): ?mapa=bagno w adresie. Bez tego zawsze polana, tak jak dotąd.
@@ -116,16 +116,32 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
   { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
   { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
-  // v233 (Patryk: „4 obiekty na krzyż, gdzie to na porzucone miasto wygląda”): dwa zawalone domy od Ati i powtórzone ruiny na bruku
-  { rys: 'ruiny-dom', x: 1560, y: 2500, szer: 380, h: 948 / 922 },
+  // v234 (Patryk: „miasto to musi być, ale porządne, jest dużo miejsca”): miasto od lasu na zachodzie po drogę na wschodzie.
+  // Ulica główna (y 2620) z placem i ogniskiem, poprzeczna (x 1450), dwie uliczki (y 2340 i 3040). Domy od Ati, część odbita (lustro)
+  // i w różnych rozmiarach; mury północne z ruin-1, kolumny i schody powtórzone. Zderzenia z kola-budowli.js, skalowane do szerokości.
+  { rys: 'ruiny-dom', x: 1150, y: 2490, szer: 340, h: 948 / 922 },
+  { rys: 'ruiny-dom-2', x: 1250, y: 2210, szer: 250, h: 973 / 672, lustro: true },
+  { rys: 'ruiny-dom-2', x: 1610, y: 2490, szer: 260, h: 973 / 672 },
+  { rys: 'ruiny-dom', x: 1770, y: 2230, szer: 330, h: 948 / 922, lustro: true },
+  { rys: 'ruiny-dom', x: 2130, y: 2240, szer: 320, h: 948 / 922 },
+  { rys: 'ruiny-dom-2', x: 1110, y: 2960, szer: 260, h: 973 / 672, lustro: true },
+  { rys: 'ruiny-dom', x: 1200, y: 3190, szer: 340, h: 948 / 922 },
   { rys: 'ruiny-dom-2', x: 1700, y: 2960, szer: 290, h: 973 / 672 },
-  { rys: 'ruiny-1', x: 1220, y: 2470, szer: 300, h: 992 / 867 },
-  { rys: 'ruiny-2', x: 2330, y: 2250, szer: 260, h: 990 / 885 },
+  { rys: 'ruiny-dom', x: 1790, y: 3190, szer: 320, h: 948 / 922, lustro: true },
+  { rys: 'ruiny-dom', x: 2250, y: 3170, szer: 340, h: 948 / 922 },
+  { rys: 'ruiny-1', x: 1130, y: 1990, szer: 300, h: 992 / 867 },
+  { rys: 'ruiny-1', x: 1700, y: 1980, szer: 300, h: 992 / 867, lustro: true },
+  { rys: 'ruiny-1', x: 2280, y: 2000, szer: 300, h: 992 / 867 },
+  { rys: 'ruiny-2', x: 2440, y: 2250, szer: 260, h: 990 / 885, lustro: true },
+  { rys: 'ruiny-2', x: 960, y: 2400, szer: 240, h: 990 / 885 },
+  { rys: 'ruiny-3', x: 2560, y: 3060, szer: 270, h: 992 / 863, lustro: true },
   { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
 ] : [];
-// v233: bruk dawnego miasta przy obozie w ruinach (bruk-ruin od Ati): elipsa z postrzępionym brzegiem, bez drzew
-export const MIASTO = KURHAN ? { x: 1930, y: 2620, rx: 800, ry: 430 } : null;
-export const wMiescie = (x, y, m = 1) => !!MIASTO && ((x - MIASTO.x) / (MIASTO.rx * m)) ** 2 + ((y - MIASTO.y) / (MIASTO.ry * m)) ** 2 < 1;
+// v234: bruk miasta (bruk-ruin od Ati): ulice [x1, y1, x2, y2, szerokość], place (elipsy); ramka: tu nie rośnie las
+export const MIASTO = KURHAN ? { ramka: { x0: 900, y0: 1900, x1: 2640, y1: 3240 },
+  ulice: [[900, 2620, 2660, 2600, 170], [1450, 1930, 1450, 3240, 150], [930, 2340, 2380, 2350, 110], [930, 3050, 2560, 3040, 110], [2560, 2620, 2680, 2470, 150]],
+  place: [{ x: 2270, y: 2620, rx: 390, ry: 300 }] } : null;
+export const wMiescie = (x, y, m = 0) => !!MIASTO && x > MIASTO.ramka.x0 - m && x < MIASTO.ramka.x1 + m && y > MIASTO.ramka.y0 - m && y < MIASTO.ramka.y1 + m;
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
   menhiry: [[2780, 892, 34], [3620, 892, 34], [2593, 640, 30], [3780, 590, 30], [2955, 450, 28], [3500, 420, 28]] } : null;
@@ -319,7 +335,7 @@ export const DRZEWA = [];
       if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
       if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
-      if (wMiescie(x, y, 1.12)) continue;
+      if (wMiescie(x, y, 90)) continue;
       if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
       if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
       DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
@@ -476,7 +492,7 @@ export const OZDOBY = [];
     const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
-    if (KURHAN && wMiescie(x, y, 0.9) && los2() < 0.8) continue;   // v233: na bruku tylko pojedyncze chwasty
+    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.8) continue;   // v233: na bruku tylko pojedyncze chwasty
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
     if (KURHAN && Math.hypot((x - 3200) / 175, (y - 1290) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
@@ -565,7 +581,8 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
-const BUD_KOLA = BUDOWLE.flatMap(b => (KOLA_BUDOWLI[b.rys] || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + dx, y: b.y + dy, promien: r, niski: !!niski })));
+const BUD_KOLA = BUDOWLE.flatMap(b => { const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
+  return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski })); });
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
 for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 

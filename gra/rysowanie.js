@@ -316,24 +316,29 @@ void main() {
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
-  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {
-    const M = MIASTO, S = 0.5, W = Math.ceil(M.rx * 2.2 * S), H = Math.ceil(M.ry * 2.2 * S), im = obrazyKurhanu['bruk-ruin'];
+  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {   // v234: ulice i plac miasta, pod każdym domem łata bruku
+    const R = MIASTO.ramka, S = 0.5, X0 = R.x0 - 120, Y0 = R.y0 - 120, W = Math.ceil((R.x1 - R.x0 + 240) * S), H = Math.ceil((R.y1 - R.y0 + 240) * S), im = obrazyKurhanu['bruk-ruin'];
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     const tw = im.width * 0.45 * S;
     for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw, tw);
     const m = document.createElement('canvas'); m.width = W; m.height = H; const gm = m.getContext('2d');
     let q = 233; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-    const f = [l() * 6, l() * 6, l() * 6];
-    gm.fillStyle = '#fff'; gm.beginPath();
-    for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = 1 - 0.1 - 0.07 * Math.sin(a * 3 + f[0]) - 0.05 * Math.sin(a * 7 + f[1]) - 0.04 * Math.sin(a * 13 + f[2]);
-      const x = W / 2 + Math.cos(a) * M.rx * S * r, y = H / 2 + Math.sin(a) * M.ry * S * r; i ? gm.lineTo(x, y) : gm.moveTo(x, y); }
-    gm.fill(); gm.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 26; i++) {                                             // wyrwy w bruku: tam stoi ziemia i chwasty
-      const a = l() * Math.PI * 2, d = Math.sqrt(l()) * 0.85, x = W / 2 + Math.cos(a) * M.rx * S * d, y = H / 2 + Math.sin(a) * M.ry * S * d, r = (18 + l() * 46) * S * 2;
+    const px = x => (x - X0) * S, py = y => (y - Y0) * S;
+    gm.fillStyle = gm.strokeStyle = '#fff'; gm.lineCap = 'round';
+    for (const [x1, y1, x2, y2, w] of MIASTO.ulice) {                           // ulica z falującym brzegiem: kilka przesuniętych kresek
+      for (let k = 0; k < 3; k++) { gm.lineWidth = w * S * (0.8 + 0.25 * l()); gm.beginPath(); gm.moveTo(px(x1 + (l() - 0.5) * 30), py(y1 + (l() - 0.5) * 30));
+        const n = 6; for (let i = 1; i <= n; i++) gm.lineTo(px(x1 + (x2 - x1) * i / n + (l() - 0.5) * 40), py(y1 + (y2 - y1) * i / n + (l() - 0.5) * 40)); gm.stroke(); }
+    }
+    for (const p of MIASTO.place) { gm.beginPath(); gm.ellipse(px(p.x), py(p.y), p.rx * S, p.ry * S, 0, 0, Math.PI * 2); gm.fill(); }
+    for (const b of BUDOWLE) if (b.x > R.x0 - 50 && b.x < R.x1 + 50 && b.y > R.y0 - 50 && b.y < R.y1 + 50) {   // podwórko domu
+      gm.beginPath(); gm.ellipse(px(b.x), py(b.y - b.szer * 0.28), b.szer * 0.62 * S, b.szer * 0.42 * S, 0, 0, Math.PI * 2); gm.fill(); }
+    gm.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 70; i++) {                                             // wyrwy w bruku: tam stoi ziemia i chwasty
+      const x = l() * W, y = l() * H, r = (14 + l() * 40) * S * 2;
       gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()); k ? gm.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6) : gm.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6); } gm.fill();
     }
-    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(9px)'; g.drawImage(m, 0, 0); g.filter = 'none';
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(M.x - W / 2 / S, M.y - H / 2 / S); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
+    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(8px)'; g.drawImage(m, 0, 0); g.filter = 'none';
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
   } catch (e) { /* bez bruku */ }
   const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
@@ -610,7 +615,8 @@ void main() {
   // v226 (Patryk, „poprawki głebia”: bohater za schodami, kolumną i bokiem kopca rysował się źle): duże bryły są cięte na pionowe
   // paski, a każdy pasek sortuje się po własnej podstawie (najniższy nieprzezroczysty piksel w tym pasku). Ukośny mur, schody
   // i wóz zasłaniają bohatera tylko tam, gdzie naprawdę stoją przed nim. dz: o ile wyżej od dołu obrazu leży „stopa” bryły.
-  const plastry = (im, x, y, szer, ax, ay, dz) => {
+  const plastry = (im, x, y, szer, ax, ay, dz, lustro = false) => {   // v234: lustro odbija bryłę w poziomie (miasto z kilku domów)
+    const L = lustro ? -1 : 1;
     const k = szer / im.width, W = im.width, H = im.height, cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
     const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); const A = g2.getImageData(0, 0, W, H).data;
     const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [];
@@ -618,8 +624,8 @@ void main() {
       const w = Math.min(krok, W - x0); let dol = -1;
       for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
       if (dol < 0) continue;
-      const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, H))); sp.scale.set(k);
-      sp.position.set(x + (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp); stopy.push([x + (x0 + w / 2 - ax * W) * k, y + (dol - ay * H) * k, w * k]);
+      const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, H))); sp.scale.set(k * L, k);
+      sp.position.set(x + L * (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp); stopy.push([x + L * (x0 + w / 2 - ax * W) * k, y + (dol - ay * H) * k, w * k]);
     }
     return { lista, stopy, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
@@ -627,7 +633,7 @@ void main() {
   const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
   for (const bd of BUDOWLE) {
     const im = obrazyKurhanu[bd.rys]; if (!im) continue;
-    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6); budowle.push([pl, bd]);
+    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro); budowle.push([pl, bd]);
     for (const sp of pl.lista) sp.tint = 0xbcbcc6;                                // v227: przygaszone do nocy jak reszta mapy
     // v227 (Patryk: „koń wygląda jak wklejony”): cień kontaktowy idzie wzdłuż całego dołu bryły (z pasków), a nie w kilku kółkach
     const c = new P.Graphics(); c.beginFill(0x000000, 0.5);

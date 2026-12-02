@@ -94,3 +94,7 @@ Filmy Patryka (C:\sal\animacja\animacja, 2 XII) wycięte `narzedzia/wytnij-z-fil
 ## Ruiny miasta (v233)
 
 Patryk: „4 obiekty na krzyż”. Ati dorobił `ruiny-dom`, `ruiny-dom-2` i kafel `bruk-ruin` (grafika/kurhan/). W `gra/swiat.js`: `MIASTO` (elipsa bruku, środek 1930,2620, 800×430) i `wMiescie()`; na placu nie rosną drzewa, a krzaków jest 5 razy mniej. Bruk rysowany w `rysowanie.js` (brukC pod drogą): kafel 0,45 jak ziemia, postrzępiony brzeg i 26 wyrw. Domy w BUDOWLE, do tego powtórzona ściana z oknem (ruiny-1) i kolumna (ruiny-2). Zderzenia domów z `narzedzia/kola-budowli.py` (głębokość 150 i 115).
+
+## Miasto (v234)
+
+Patryk 19:08: „miasto to musi być, ale porządne”. `MIASTO` w `gra/swiat.js`: ramka x 900–2640, y 1900–3240 (bez lasu), `ulice` [x1, y1, x2, y2, szerokość] i `place`. Bruk rysuje się na ulicach, placu i pod każdym domem. Budowle mogą mieć `lustro: true` (odbicie) i dowolną szerokość; koła zderzeń skalują się według `SZER_KOL` w `gra/kola-budowli.js`. Ati ma limit generatora do 6 XII 23:13; do tego czasu prośba o warianty (spalony, omszały) i wycinki z obecnych grafik, potem mury miejskie, studnia, drobne rzeczy i nowe domy (tablica 2 XII 19:20).

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v234 | Patryk | Porządne miasto w ruinach przy drugim obozie: 1700×1300 jednostek od lasu po drogę, ulica główna i poprzeczna, dwie uliczki, plac z ogniskiem, 10 domów (odbite w lustrze, różne rozmiary), mury północne, kolumny i łuki; bruk na ulicach, placu i podwórkach. Nowe budynki od Atiego po 6 XII (limit generatora) | zrobione | 2 XII |
 | v233 | Patryk | Ruiny dawnego miasta przy drugim obozie: bruk od Atiego pod całym placem (postrzępiony brzeg, wyrwy z ziemią), dwa zawalone domy od Atiego, druga ściana z oknem i druga kolumna, bez drzew na placu. Zderzenia domów policzone z obrazów | zrobione | 2 XII |
 | v232 | Patryk | Potwory Kurhanu z filmów: umarlak (wstaje z ziemi), upiór (mgła, gęstnieje do ciosu), ożywiony posąg (ciężki jak kolos), Upadły Szermierz (elita z doskokiem). Zastępują ghule, wiedźmy, kolosy i bestie w 4 nocach Kurhanu | zrobione | 2 XII |
 | v231 | Patryk | Kurhan etapami: 4 noce w 4 obozach (karawana, ruiny, grobowiec, kamień). Do nocy obejrzeć tylko swój obóz; po świcie przejście do następnego obozu, rzeczy idą z bohaterem. Fale z potworami zastępczymi z polany (2, 2, 2 i 3 fale). Drzewa v2 od Atiego | zrobione | 2 XII |
