@@ -432,8 +432,12 @@ export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.07, szansaKolos
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
 export const OGIEN = { czas: 140, minimum: 0.15, polano: 0.55, przygasa: 0.3 };
-// v218 (Patryk, 2 XII: „przy ognisku lekko hp się odnawia”): blisko ognia życie wraca powoli, także w walce; im mocniej płonie, tym szybciej.
-export const LECZENIE_OGNIA = { zasieg: 190, zaSekunde: 1.6 };
+// v219 (Patryk z Ati, 2 XII: zamiast leczenia z v218 „ogień ich trochę osłabia, więc trzymają się z dala”, ale bez kampienia).
+// Krąg blasku: promień od min (ogień przygasły) do max (pełny). Słabe potwory (slabe) w kręgu są wolniejsze i biją lżej o slabsze × siła ognia.
+// Na skraju się wahają i krążą, aż zbierze się ich gromada albo minie waha s; wtedy wpadają razem i przez odwaga s nie zważają na ogień.
+// Wiedźmy, wilki, kolos i rycerz się nie boją. Walka w kręgu zjada paliwo: cios potwora (cios), ciało (cialo), ciężkie uderzenie (ciezki).
+export const OSLONA_OGNIA = { min: 110, max: 215, slabsze: 0.22, gromada: 3, waha: 2.6, odwaga: 8, cios: 0.025, cialo: 0.035, ciezki: 0.15,
+  slabe: ['ghul', 'topielec', 'utopiec', 'pelzacz', 'umarlak'] };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
 export const ULEPSZENIA = [

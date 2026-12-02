@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, LECZENIE_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -724,6 +724,17 @@ function tnij(gra, dt) {
 }
 
 // v196: Żar ogniska (karta): bohater blisko płonącego ogniska
+// v219: krąg ognia (dane.js, OSLONA_OGNIA). s: siła ognia od 0 (przygasły) do 1 (pełny).
+export function oslonaOgnia(gra) {
+  const og = gra.ogien == null ? 1 : gra.ogien, s = Math.max(0, Math.min(1, (og - OGIEN.minimum) / (1 - OGIEN.minimum)));
+  return { r: OSLONA_OGNIA.min + (OSLONA_OGNIA.max - OSLONA_OGNIA.min) * s, s };
+}
+const wKregu = (gra, p, o = oslonaOgnia(gra)) => Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y) < o.r;
+function zjedzOgien(gra, ile) {
+  if (gra.ogien == null || gra.ogien <= OGIEN.minimum) return;
+  gra.ogien = Math.max(OGIEN.minimum, gra.ogien - ile);
+  if (gra.czas - (gra.dymOgniaT ?? -9) > 0.35) { gra.dymOgniaT = gra.czas; gra.zdarzenia.push({ typ: 'ogienDusi', x: OGNISKO.x, y: OGNISKO.y }); }
+}
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
 function mnoznikCiosu(gra, wrog, c) {
@@ -765,7 +776,8 @@ function trafBohatera(gra, e) {
   if (b.spi) return;
   if (b.nietykalny > 0) { gra.zdarzenia.push({ typ: 'unikniety' }); return; }
   const katDoWroga = Math.atan2(e.y - b.y, e.x - b.x), odWroga = katDoWroga + Math.PI;
-  const ciezki = !!e.typ.ciezki, ob = e.obrazenia * (e.at ? e.at.obrazenia : 1);   // boss: każdy atak bije inaczej
+  const ciezki = !!e.typ.ciezki, ob = e.obrazenia * (e.at ? e.at.obrazenia : 1) * (1 - OSLONA_OGNIA.slabsze * (e.wOgniu || 0));   // boss: każdy atak bije inaczej; v219: w blasku ognia słabsi biją lżej
+  if (wKregu(gra, b)) zjedzOgien(gra, OSLONA_OGNIA.cios);   // v219: walka przy ogniu go dusi
   if (b.blok && Math.abs(rozn(katDoWroga, b.kat)) < BOHATER.blok.kat) {
     if (!ciezki && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1)) {
       // parowanie: wróg odsłonięty, następny cios zadaje podwójne obrażenia
@@ -905,6 +917,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.zycie <= 0) {
     e.stan = 'martwy';
     gra.statystyki.zabici++;
+    if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
       gra.bossPadl = { x: e.x, y: e.y };
       powiedz(gra, 'Upadł. Klątwa schodzi z niego jak dym.', 4.5);
@@ -992,6 +1005,7 @@ function miejsceWiedzmy(gra, e) {
 const KOM = 48, siatka = new Map();
 function aktualizujWrogow(gra, dt) {
   const b = gra.bohater, zywi = gra.wrogowie;
+  const oslona = oslonaOgnia(gra), bohWKregu = !b.wChacie && wKregu(gra, b, oslona);
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
@@ -1004,6 +1018,10 @@ function aktualizujWrogow(gra, dt) {
     let ax = 0, ay = 0, szyb = e.szybkosc;
     if (BAGNO && wPlytkiej(e)) szyb *= typ.wodny ? 1.25 : BRODZI_WROG;
     else if (BAGNO && wGlebokiej(e)) szyb *= typ.wodny ? 1.1 : 0.45;
+    // v219: słabe potwory w blasku ognia zwalniają (i biją lżej, trafBohatera)
+    const slaby = OSLONA_OGNIA.slabe.includes(typ.nazwa), dOgnia = Math.hypot(e.x - OGNISKO.x, e.y - OGNISKO.y);
+    e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r ? oslona.s : 0;
+    szyb *= 1 - OSLONA_OGNIA.slabsze * e.wOgniu;
     e.t += e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : dt;   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
 
     if (typ.pancerz) {                                                    // pełzacz obraca się wolno, a w ataku wcale: da się go obejść
@@ -1074,6 +1092,18 @@ function aktualizujWrogow(gra, dt) {
           }
           ax += sx * szyb * 1.3; ay += sy * szyb * 1.3;
         }
+        // v219 (Ati i Claude): słabe potwory wahają się na skraju blasku i krążą, aż zbierze się gromada (albo minie chwila); potem wpadają razem
+        if (e.odwazny != null && gra.czas - e.odwazny > OSLONA_OGNIA.odwaga) { e.odwazny = null; e.wahaOd = null; }
+        if (slaby && bohWKregu && oslona.s > 0.15 && e.odwazny == null && dOgnia > oslona.r - 8 && dOgnia < oslona.r + 50) {
+          if (e.wahaOd == null) e.wahaOd = gra.czas;
+          const czeka = gra.wrogowie.filter(o => o.wahaOd != null && o.odwazny == null && o.stan !== 'martwy').length;
+          if (czeka >= OSLONA_OGNIA.gromada || gra.czas - e.wahaOd > OSLONA_OGNIA.waha) { for (const o of gra.wrogowie) if (o.wahaOd != null && o.odwazny == null) o.odwazny = gra.czas; }
+          else {
+            const kx = e.x - OGNISKO.x, ky = e.y - OGNISKO.y, kd = dOgnia || 1, st = e.bok || 1;
+            ax = -ky / kd * szyb * 0.5 * st; ay = kx / kd * szyb * 0.5 * st;
+            if (dOgnia < oslona.r + 18) { ax += kx / kd * szyb * 0.6; ay += ky / kd * szyb * 0.6; }
+          }
+        } else if (e.odwazny == null) e.wahaOd = null;
         if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
           // wściekłość (Patryk, 26 XI 0:56): poniżej 25% życia krócej odpoczywa, poniżej 10% jeszcze krócej; doskok częściej, ale nie dwa razy pod rząd
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
@@ -1147,6 +1177,7 @@ function aktualizujWrogow(gra, dt) {
       }
       if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
+        if (e.cel && Math.hypot(e.cel.x - OGNISKO.x, e.cel.y - OGNISKO.y) < oslonaOgnia(gra).r + (e.at || typ).strefa * 0.5) zjedzOgien(gra, OSLONA_OGNIA.ciezki);   // v219 (Ati): kolos i rycerz rozrzucają żar
         if (e.cel && Math.hypot(b.x - e.cel.x, b.y - e.cel.y) < (e.at || typ).strefa + b.promien) trafBohatera(gra, e);
       } else if (!e.trafil && !typ.ciezki && !typ.pocisk && e.t >= 0.03 && (!typ.doskok || e.t < typ.skok * 0.85) && d < e.promien + b.promien + (typ.doskok ? 14 : 22)) {
         e.trafil = true; trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera
@@ -1545,13 +1576,6 @@ function aktualizujCele(gra, dt, w) {
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
   if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
-  { // v218: ciepło ognia goi rany (pełny ogień 1,6 życia na sekundę, przygasły mniej)
-    const bo = gra.bohater;
-    if ((gra.faza === 'walka' || gra.faza === 'przerwa') && !bo.wChacie && bo.stan !== 'upadl' && bo.zycie > 0 && bo.zycie < bo.zycieMax && Math.hypot(bo.x - OGNISKO.x, bo.y - OGNISKO.y) < LECZENIE_OGNIA.zasieg) {
-      ulecz(bo, LECZENIE_OGNIA.zaSekunde * gra.ogien * dt);
-      if (!gra.ogienLeczyl && gra.faza === 'walka') { gra.ogienLeczyl = true; powiedz(gra, 'Ciepło ognia. Rany przestają tak piec.', 3); }
-    }
-  }
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (BAGNO) bagno(gra, dt, w);
