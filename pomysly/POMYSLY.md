@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v223 | Patryk (Flow Music) | Muzyka Kurhanu: „Barrow-Wight March” (noce 1–3), „Broken Oath Duel” (wędrowiec), „Friendly Stranger” przy ognisku (w podglądzie gra, gdy stoisz przy ogniu). Pętle bez szwu, −14,7 LUFS, wczytywane tylko na Kurhanie | zrobione | kurhan-zmierzch to ten sam plik co „Dusk Before the Dark” z polany |
 | v222c | Patryk (zrzut) | Kurhan: bohater u stóp kopca znikał za obrazkiem; droga kończy się na kamieniu zamiast sterczącego kawałka bruku | zrobione | |
 | v222b | Patryk | Bagno: fale 1 i 2 mocniejsze. Fala 1: 9 topielców, drugi rzut 5 topielców i 2 pełzacze z dwóch stron, złość 1.1/0.9/1.15/1.15. Fala 2: 4 wiedźmy zamiast 2, 6 topielców w drugim rzucie, złość 1.19/0.69/1.4/1.27 | zrobione | bot: fala 1 hp min 75–83%, fala 2 zwykle bez upadku, raz spirala |
 | v222 | Patryk | Kurhan, etap 1: duża mapa (4× polana) do zwiedzania, przycisk w menu pauzy. Zakątki z dala od drogi (cmentarz, ruiny wieży, wyschnięte jezioro, wisielcze drzewo, kopalnia), błyski dopiero z bliska, dziennik o nich milczy | zrobione | rysowane kodem do czasu grafik Ati |

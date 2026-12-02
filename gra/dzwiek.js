@@ -1,3 +1,4 @@
+import { KURHAN } from './swiat.js';
 // Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
 let ac = null, glosnosc = null, szumBufor = null, wlaczony = true;
 
@@ -137,7 +138,11 @@ let utwor = null, granie = null;
 // Utwory z Flow Music (30 XI, Patryk, z poleceń Claude'a): „Swamp at Night” na noce 1–3 bagna i „Dusk Before the Dark”
 // na zmierzch, kiedy bohater ogląda miejsca. Koniec każdego pliku przenika w miejsce startu pętli (3 s), więc pętla
 // wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
-const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 } };
+// v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
+// z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy). Zmierzch Kurhanu to ten sam „Dusk Before the Dark”. Wczytywane tylko na Kurhanie.
+const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 },
+  kurhan: { plik: 'kurhan-walka', od: 3, kurhan: true }, wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true } };
+const NA_KURHANIE = KURHAN;
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
 // Wycięte z dźwięku filmów Veo do dzwiek/wiedzma-*.mp3. Jeśli się nie wczytają, zostają dźwięki z kodu.
@@ -158,11 +163,11 @@ function probka(n, glos = 0.8, odstep = 0.3) {
 function wczytajUtwor() {
   fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utwor = b; }).catch(() => { /* zostaje muzyka z kodu */ });
-  for (const k in UTWORY) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+  for (const k in UTWORY) if (!UTWORY[k].kurhan || NA_KURHANIE) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
 }
 function muzykaUtworu(moc, rodzaj) {
-  const t = ac.currentTime, bufor = bufory[rodzaj] || (rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
+  const t = ac.currentTime, bufor = bufory[rodzaj] || (rodzaj === 'ognisko' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
   if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
   }
@@ -175,7 +180,7 @@ function muzykaUtworu(moc, rodzaj) {
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(rodzaj === 'zmierzch' ? 0.3 : moc > 1 ? 0.6 : 0.46, t, rodzaj === 'zmierzch' ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(rodzaj === 'zmierzch' || rodzaj === 'ognisko' ? 0.3 : moc > 1 ? 0.6 : 0.46, t, rodzaj === 'zmierzch' || rodzaj === 'ognisko' ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;
