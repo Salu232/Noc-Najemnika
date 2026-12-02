@@ -730,7 +730,7 @@ function mnoznikCiosu(gra, wrog, c) {
   let m = 1 + 0.15 * poz(gra, 'ostrze');
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
-  if (c.mocny && ma(gra, 'reka')) m *= 1.5;
+  if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.poUniku) m *= 1.5;
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
@@ -1084,6 +1084,7 @@ function aktualizujWrogow(gra, dt) {
           const dopada = e.daleko > (e.faza === 2 ? 1.8 : 2.2);
           if (dopada && e.faza === 2) { const dsk = typ.ataki[2].find(a => a.leci); if (dsk && e.ostatni !== dsk) e.nast = dsk; }
           if (dopada && e.faza === 1 && !droga) { ax *= 2.3; ay *= 2.3; e.szarza = true; if (Math.random() < dt * 10) gra.zdarzenia.push({ typ: 'kurzBossa', x: e.x, y: e.y }); } else e.szarza = false;
+          if (e.faza === 1 && typ.pchniecie && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && d > 130 && d < typ.pchniecie.zasieg && e.ostatni !== typ.pchniecie) e.nast = typ.pchniecie;   // v217: kara za ładowanie ciosu z dystansu
           if (!e.nast) {
             // nigdy ten sam atak dwa razy pod rząd (Patryk, 26 XI 11:35: „4 skoki pod rząd niezbyt dobrze wygląda”)
             const l = typ.ataki[e.faza].filter(a => a !== e.ostatni), dsk = l.find(a => a.leci);
@@ -1372,7 +1373,7 @@ function aktualizujEtapy(gra, dt) {
       q.z = 'czeka';
     };
     if (bossZ) {
-      if (bossZ.faza === 2 && !bossZ.typ.czary) gra.kolejka = gra.kolejka.filter(q => { if (q.typ !== 'kolos') return true; odepnij(q); return false; });
+      if (!bossZ.typ.czary) gra.kolejka   /* v217 (Ati): kolos nie przychodzi do rycerza także w 1. fazie */ = gra.kolejka.filter(q => { if (q.typ !== 'kolos') return true; odepnij(q); return false; });
       const pomocnicy = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length;
       let wolne = POMOCNICY_BOSSA - pomocnicy - gra.kolejka.filter(q => typeof q.z === 'number' && q.t <= gra.walkaCzas + PORTAL.otwarcie).length;
       for (const q of gra.kolejka) {

@@ -141,12 +141,12 @@ export const WROGOWIE = {
   },
   kolos: {
     nazwa: 'kolos',
-    zycie: [22, 22],     // 27 XI 13:06: było 16, rano 8
+    zycie: [30, 30],     // v217 (Ati: kolos w fali 3 padł w 20 s): było 22; 27 XI 13:06: było 16, rano 8
     szybkosc: [42, 48],
     promien: 30,
     skala: 2.3,
     zasiegAtaku: 100,
-    zamach: 0.95,
+    zamach: 0.8,           // v217: było 0.95
     skok: 0.25,
     obrazenia: 34,        // 27 XI 13:06: było 30
     odpoczynek: 1.7,
@@ -169,7 +169,7 @@ export const WROGOWIE = {
     obrazenia: 15,        // 27 XI 13:06: było 13
     odpoczynek: 1.2,
     ciezki: false,
-    pocisk: { szybkosc: 250, promien: 11, zycie: 2.4 },
+    pocisk: { szybkosc: 310, promien: 11, zycie: 2.1 },   // v217 (Ati: pociski omija się zwykłym chodem): było 250 i 2,4 s
   },
   // Bestia (Patryk, 26 XI: „4-nożny stwór, co doskakuje i musisz unikać”; filmy z Omni Flash). Biega szybko,
   // z daleka przysiada (zamach) i skacze tam, gdzie bohater stał w chwili skoku. Trzeba odskoczyć albo odbić tarczą.
@@ -266,7 +266,7 @@ export const WROGOWIE = {
   rycerz: {
     nazwa: 'rycerz',
     boss: true,
-    zycie: [56, 56],      // razy 1,5 z ostatniej nocy: 84, przemiana w połowie (27 XI 13:06, Patryk: „o wiele mocniejszy”: było 36; rano 26; 25 XI: 18)
+    zycie: [70, 70],      // v217 (Ati: 1. faza pękła w 34 s): było 56. Razy 1,5 z ostatniej nocy: 84, przemiana w połowie (27 XI 13:06, Patryk: „o wiele mocniejszy”: było 36; rano 26; 25 XI: 18)
     szybkosc: [58, 64],
     promien: 26,
     skala: 2.0,
@@ -276,10 +276,12 @@ export const WROGOWIE = {
     odpoczynek: 1.1,
     ciezki: true,
     strefa: 80,
-    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.65, zycie2: 1.7 },   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
+    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.5, zycie2: 1.7 },   // v217 (Ati: w 2. fazie za długie pauzy): odpoczynek był 0.65   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
     dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię
     dookola: { nazwa: 'wbicie', zasieg: 150, cel: 0, strefa: 150, zamach: 0.85, skok: 0.45, odpoczynek: 1.5, obrazenia: 1.0, dookola: true },
+    // v217 (Ati, polana 6: rycerz nie karze ładowania ciosu z dystansu): gdy bohater ładuje cios 130–280 px od niego, doskakuje z cięciem
+    pchniecie: { nazwa: 'ciecie', zasieg: 280, cel: 0, strefa: 75, zamach: 0.45, skok: 0.4, odpoczynek: 1.3, obrazenia: 1.1, leci: true, trafW: 0.85 },
     ataki: {
       1: [
         { nazwa: 'ciecie', zasieg: 105, cel: 55, strefa: 85, zamach: 0.75, skok: 0.55, odpoczynek: 1.4, obrazenia: 1 },      // szerokie cięcie przed sobą
@@ -310,8 +312,8 @@ export const ETAPY = [
     // pierwsza fala uczy (27 XI 19:33, Przemek: godzina bez przejścia pierwszej rundy): było szybkosc 1.05, odpoczynek 0.95, zycie 1, co 1.6 s
     // v195b (Patryk 1 XII: „1 i 2 fala są strasznie słabe, 3 to już inny poziom”): było 5 ghuli co 2,4 s, złość 0.95/1.2/0.75/0.85
     // v216 (Patryk, polana 6: „1, 2 i 3 fala są słabe”): było 0.9/0.95 i 9 potworów; teraz 13 w dwóch rzutach i dwie bestie
-    zlosc: { szybkosc: 1.08, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.05 },
-    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 0.3 }, { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 7 },
+    zlosc: { szybkosc: 1.18, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.05 },   // v217 (Ati, polana 6: ghule za wolne, jedno cięcie ścina 3): szybkość była 1.08
+    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 0.3 }, { typ: 'bestia', ile: 2, z: ['poludnie', 'zachod'], co: 1.5, od: 3.5 },   // v217 (Ati): dwa wilki wcześniej, rozbijają ładowanie ciosu
       { typ: 'ghul', ile: 3, z: ['poludnie', 'zachod'], co: 0.65, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 2, gdy: 3 }],
   },
   {
@@ -594,7 +596,7 @@ export const SPRZET = {
 export const PAKT = { przemiana: 0.1 };
 export const PAKTY = [
   { id: 'krewZaKrew', nazwa: 'Krew za krew', opis: 'Każde zabicie leczy 3 życia.' },
-  { id: 'reka', nazwa: 'Ręka bestii', opis: 'Mocny cios rani o 50% mocniej i odrzuca dalej.' },
+  { id: 'reka', nazwa: 'Ręka bestii', opis: 'Mocny cios rani o 35% mocniej i odrzuca dalej.' },
   { id: 'skora', nazwa: 'Skóra bestii', opis: 'Rany od potworów są o 25% lżejsze.' },
   { id: 'wilk', nazwa: 'Wilczy bieg', opis: 'Chodzisz o 12% szybciej, siły wracają o 40% szybciej.' },
 ];
