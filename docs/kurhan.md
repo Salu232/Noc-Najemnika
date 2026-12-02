@@ -86,3 +86,7 @@ NOC_KURHANU (swiat.js) z przejścia (stan.nocKurhanu) albo ?noc=N. OGNISKO = OBO
 
 ## Posłania w obozach (Patryk, 2 XII 15:46)
 Przy ognisku każdego obozu dwa posłania: najemnika i wędrowca (podróżują razem). Grafika `poslania.png` zamówiona u Ati na tablicy; wstawić przy OGNISKO w każdym obozie, płasko na ziemi.
+
+## Potwory z filmów (v232)
+
+Filmy Patryka (C:\sal\animacja\animacja, 2 XII) wycięte `narzedzia/wytnij-z-filmow.py umarlak posag upior szermierz`. W falach Kurhanu podmiana: ghul → umarlak, kolos → posąg, wiedźma → upiór, bestia → Szermierz (`KURHAN_TYP` w `gra/dane.js`). Umarlak, posąg i upiór przy wyjściu z portalu grają film `wstaje` (wstaje z ziemi, budzi się, zjawia). Upiór jest półprzezroczysty i gęstnieje do ciosu (wtedy miecz go rani). Niewykorzystane: `seria` i `stoi` Szermierza (na później, np. seria cięć), filmy wędrowca (ciecie, siedzi, trafienie, smierc).

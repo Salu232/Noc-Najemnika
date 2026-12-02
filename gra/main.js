@@ -73,7 +73,10 @@ async function start() {
   let wyglad = 'gemini';
   try { if (localStorage.getItem('noc-bohater') === 'rysowany') wyglad = 'rysowany'; } catch (e) { /* bez pamięci */ }
   if (/bohater=rysowany/.test(location.search)) wyglad = 'rysowany';
-  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu }); }
+  const obrazyKurhanuW = {};
+  if (KURHAN) { const N = ['umarlak', 'posag', 'upior', 'szermierz'];   // v232: potwory Kurhanu z filmów Patryka
+    (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
+  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu }); }
   catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
 
   const wejscie = przygotujWejscie(cv, {

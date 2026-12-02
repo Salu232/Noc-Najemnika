@@ -224,6 +224,23 @@ export const WROGOWIE = {
     okno: 0.9,
     ciezki: false,
   },
+  // v232: potwory Kurhanu z filmów Patryka (2 XII). Umarlak: wolniejszy ghul, wstaje z ziemi. Posąg: ożywiony kamień, ciężki jak kolos.
+  // Upadły Szermierz: elita, biega i doskakuje z mieczem jak bestia, twardszy. Upiór (wyżej) dostał własny film.
+  umarlak: {
+    nazwa: 'umarlak',
+    zycie: [5, 6], szybkosc: [64, 82], promien: 13, skala: 1.25, zasiegAtaku: 70,
+    zamach: 0.5, skok: 0.24, obrazenia: 14, odpoczynek: 1.2, ciezki: false,
+  },
+  posag: {
+    nazwa: 'posag',
+    zycie: [26, 28], szybkosc: [38, 44], promien: 28, skala: 2.1, zasiegAtaku: 96,
+    zamach: 0.85, skok: 0.25, obrazenia: 32, odpoczynek: 1.8, ciezki: true, strefa: 74,
+  },
+  szermierz: {
+    nazwa: 'szermierz',
+    zycie: [12, 14], szybkosc: [112, 128], promien: 15, skala: 1.3, zasiegAtaku: 190,
+    zamach: 0.55, skok: 0.4, obrazenia: 20, odpoczynek: 1.4, ciezki: false, doskok: true,
+  },
   // Wiedźma, boss bagna (Patryk, 27 XI 17:37: „boss tej lokalizacji i jak się ją pokona, wtedy będzie można z nią porozmawiać”).
   // Walczy z daleka jak wiedźmy z polany, ale ma czary: kula, wachlarz kul, topielce z wody i mgła (znika i staje gdzie indziej).
   // W połowie życia wrzeszczy (przemiana): woda wrze, wychodzą topielce, czary szybsze. Nie umiera: pada na kolana (poddaje).
@@ -413,6 +430,9 @@ if (KURHAN) {
      { ...p3, przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'] },
      { ...kolosy }],
   ];
+  // v232: filmy potworów Kurhanu przyszły (2 XII): podmiana zastępczych z polany
+  const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
+  for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
   ETAPY.length = 0; ETAPY.push(...NOCE[NOC_KURHANU - 1]);
 }
 
@@ -448,7 +468,7 @@ export const TOTEM = { zycie: 24, zaKlatwe: 6 };
 // 27 XI 13:06 (Patryk: „trochę mniej tego złota”): było ghul 2, bestia 3, wiedźma 4, kolos 8.
 // zaFale: monety za odpartą falę (27 XI 17:28, Patryk: „przy polanie zwiększyć te monety, bo ciężko przy 3 fali”).
 // Tylko po pierwszej i drugiej fali, żeby przed rycerzem nie było znów stać na wszystko (Patryk, 27 XI rano).
-export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, rycerz: 0, czarownica: 0, upior: 2, pelzacz: 2, utopiec: 4, zaFale: [8, 12, 0, 0] };
+export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, rycerz: 0, czarownica: 0, upior: 2, pelzacz: 2, utopiec: 4, umarlak: 1, posag: 5, szermierz: 4, zaFale: [8, 12, 0, 0] };
 // Bagno (27 XI 20:54): zioła na wyspach i pochodnie na palach (docs/bagno.md, punkt 8).
 // ZIOLA: ile wyrasta przed każdą falą, najwięcej naraz na ziemi, ile wiązek na miksturę w kotle.
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v232 | Potwory Kurhanu z filmów Patryka: umarlak (wstaje z ziemi), upiór (mgła, gęstnieje do ciosu), ożywiony posąg (ciężki jak kolos), Upadły Szermierz (elita z doskokiem). Zastępują ghule, wiedźmy, kolosy i bestie w 4 nocach Kurhanu. | Patryk 2 XII | zrobione | gra/dane.js, gra/rysowanie.js, gra/main.js, grafika/{umarlak,posag,upior,szermierz}.webp |
 | v231 | Patryk | Kurhan etapami: 4 noce w 4 obozach (karawana, ruiny, grobowiec, kamień). Do nocy obejrzeć tylko swój obóz; po świcie przejście do następnego obozu, rzeczy idą z bohaterem. Fale z potworami zastępczymi z polany (2, 2, 2 i 3 fale). Drzewa v2 od Atiego | zrobione | 2 XII |
 | v230b | Patryk, Ati | Kamień ze znakiem: zderzenie na całą płytę (bohater nie staje w połowie na krawędzi), bez krzaków na płycie, oglądanie sprzed płyty | zrobione | 2 XII |
 | v230 | Patryk | Martwe drzewa Kurhanu bez korzeni: rozłożyste korzenie ucięte, pień wchodzi prosto w ziemię i w niej się rozmywa (korzenie „oka nie oszukasz”) | zrobione | 2 XII |

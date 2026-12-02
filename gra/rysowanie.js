@@ -20,7 +20,7 @@ const OB = 0x0b0a09;           // kolor obrysu
 const ogr = (v, a, b) => Math.max(a, Math.min(b, v));
 const losuj = (a, b) => a + Math.random() * (b - a);
 
-const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22 };   // na jakiej wysokości miecz przecina ciało wroga
+const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22, umarlak: 17, posag: 30, upior: 17, szermierz: 18 };   // na jakiej wysokości miecz przecina ciało wroga
 // Potwory z filmów Przemka (narzedzia/wytnij-z-filmow.py): ghul ma 72 jednostki wzrostu, kolos 165.
 const FILM_WROGA = {
   ghul: { ciecie: 30, droga: 75, smierc: 1.0, trafienie: 0.3, oko: { x: 30, y: -62 }, cien: 3.6 },    // droga: ile jednostek na pełny cykl chodu
@@ -31,6 +31,10 @@ const FILM_WROGA = {
   pelzacz: { ciecie: 22, droga: 120, smierc: 1.4, trafienie: 0.35, oko: { x: 50, y: -46 }, cien: 4.2 },   // z filmów Przemka (26 XI), na bagnie od 27 XI 22:40
   czarownica: { ciecie: 55, droga: 80, smierc: 2, trafienie: 0.4, oko: { x: 8, y: -108 }, cien: 3.0 },   // wiedźma, boss bagna, z filmów Patryka (27 XI 21:58); nie umiera, klęka
   bestia: { ciecie: 32, droga: 330, smierc: 1.4, trafienie: 0.3, oko: { x: 48, y: -66 }, cien: 3.0 },   // czworonożny skoczek z filmów Patryka (26 XI)
+  umarlak: { ciecie: 34, droga: 70, smierc: 1.2, trafienie: 0.3, oko: { x: 26, y: -69 }, cien: 3.4 },   // v232: potwory Kurhanu z filmów Patryka (2 XII)
+  posag: { ciecie: 66, droga: 110, smierc: 1.6, trafienie: 0.35, oko: { x: 40, y: -132 }, cien: 3.4 },
+  upior: { ciecie: 40, droga: 60, smierc: 1.4, trafienie: 0.3, oko: { x: 30, y: -80 }, cien: 2.6 },
+  szermierz: { ciecie: 40, droga: 120, smierc: 1.5, trafienie: 0.3, oko: { x: 22, y: -78 }, cien: 3.2 },
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
@@ -1467,7 +1471,8 @@ void main() {
     let k, oczy = false;
     const at = e.at ? '_' + e.at.nazwa : '', czasy = e.at || e.czar || typ;            // boss: każdy atak ma własne klatki (zamach_ciecie, skok_pazur…)
     const trafA = typ.boss && e.faza === 2 && !typ.czary ? null : 'trafienie';             // po przemianie nie ma filmu trafienia: zostaje błysk
-    if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
+    if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
+    else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
@@ -1498,7 +1503,8 @@ void main() {
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
-    sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
+    sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
+    if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.4 + 0.55 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js)
     sp.tint = fw.zastepczy || 0xffffff;
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
