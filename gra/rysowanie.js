@@ -582,15 +582,27 @@ void main() {
     if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * R[r.rys].ay * 0.86 });
   }
   // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
-  if (KOPIEC && obrazyKurhanu.kopiec) {
-    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kopiec)); sp.anchor.set(0.5, 996 / 1100);
-    sp.scale.set(KOPIEC.szer / 1568); sp.position.set(KOPIEC.x, KOPIEC.y); sp.zIndex = KOPIEC.zderzenie.y; aktorzy.addChild(sp);   // v222c: bohater przed kopcem zawsze na wierzchu (stał na trawie u stóp i znikał za obrazkiem)
-  }
+  // v226 (Patryk, „poprawki głebia”: bohater za schodami, kolumną i bokiem kopca rysował się źle): duże bryły są cięte na pionowe
+  // paski, a każdy pasek sortuje się po własnej podstawie (najniższy nieprzezroczysty piksel w tym pasku). Ukośny mur, schody
+  // i wóz zasłaniają bohatera tylko tam, gdzie naprawdę stoją przed nim. dz: o ile wyżej od dołu obrazu leży „stopa” bryły.
+  const plastry = (im, x, y, szer, ax, ay, dz) => {
+    const k = szer / im.width, W = im.width, H = im.height, cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
+    const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); const A = g2.getImageData(0, 0, W, H).data;
+    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [];
+    for (let x0 = 0; x0 < W; x0 += krok) {
+      const w = Math.min(krok, W - x0); let dol = -1;
+      for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
+      if (dol < 0) continue;
+      const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, H))); sp.scale.set(k);
+      sp.position.set(x + (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp);
+    }
+    return { lista, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
+  };
+  if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
   const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
   for (const bd of BUDOWLE) {
     const im = obrazyKurhanu[bd.rys]; if (!im) continue;
-    const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set(bd.szer / im.width);
-    sp.position.set(bd.x, bd.y); sp.zIndex = bd.y; aktorzy.addChild(sp); budowle.push([sp, bd]);
+    budowle.push([plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6), bd]);
     const c = new P.Graphics(); c.beginFill(0x000000, 0.38);                      // miękki cień kontaktowy pod bryłą (głębia 2,5D)
     if (bd.elipsa) c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25);
     else for (const [dx, dy, r] of bd.kola || []) c.drawEllipse(bd.x + dx, bd.y + dy + 6, r * 1.5, r * 0.7);
@@ -1949,7 +1961,7 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50), 0.38);
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
-    for (const [sp, bd] of budowle) przygas(sp, zaslania(sp, bd.y, bd.szer * bd.h * 1.05, 40), 0.45);
+    for (const [pl, bd] of budowle) { const z = zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40); for (const sp of pl.lista) przygas(sp, z, 0.45); }
     duchS.visible = false;
     if (zasloniety && b.stan !== 'upadl') {
       if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }
