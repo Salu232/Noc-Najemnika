@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 3 XII 0:25 | Patryk | Posąg: ma się budzić przez klątwę (stoi jak kamień, pęka, fioletowa poświata, dopiero potem rusza), a nie wchodzić z portalu jak reszta. Zamach ataku nie dochodzi nawet do połowy, źle wygląda. Za łatwy: przebalansować | do zrobienia, etap 3 planu | film „posag-budzi” już jest w atlasie (wstaje); zamach to klatki 10–31 filmu ataku, sprawdzić całe uderzenie |
 | 3 XII 0:17 | Patryk | Prolog Kurhanu: własny tekst (4 zdania, szkic w planie do akceptacji), głos i tło 16:9 od Atiego (trakt na północ, kopiec na horyzoncie, zmierzch). Teraz Kurhan pokazuje prolog polany | do zrobienia, etap 1 planu | czeka na tekst od Patryka i tło od Atiego |
 | 3 XII 0:08 | Patryk | Mapa Kurhanu od nowa z myślą o eksploracji: ruiny miasta dużo dalej od startu (nie zaraz na początku), droga prowadzi przez miasto i dalej do grobowca (do każdego obozu idzie się drogą), kopiec bardziej po prawej, na końcu mapy. Kolejne rozdziały po Kurhanie (najpierw wnętrze kopca) połączymy później, ale zawsze z odczuciem odkrywania | do zrobienia, etap 4 planu („Kurhan: plan kolejnych etapów”) | najpierw szkic mapy do akceptacji |
 | 2 XII 23:58 | Patryk | Wędrowiec jako prawdziwy towarzysz: potwory też go atakują, a on się broni (paruje, odskakuje, może oberwać); dopiero wtedy mocniejsze fale. Dopieścić tak jak polanę i bagno, ma być grywalne | na później, nic nie zmieniać teraz | następne etapy |
