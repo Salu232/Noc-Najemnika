@@ -10,7 +10,8 @@ Kolejność = ważność. Zrób najpierw grupę A: bez niej mapa wygląda jak po
 - **Kafle ziemi:** kwadrat, powtarzalne bez szwów, równe światło.
 - Bez tekstu, bez ramek, bez postaci (chyba że napisano inaczej).
 - Rozmiar: najlepiej 1024 px lub więcej po dłuższym boku; zmniejszę sam.
-- Pliki wrzuć do `C:\sal\grafiki-kurhan\` z nazwą z tabeli. Wstawiam je od razu po wrzuceniu.
+- Pliki wrzucaj jak dotąd do `C:\sal\grafika_test\` z nazwą z tabeli. Wstawiam je od razu po wrzuceniu.
+- Masz już w planie po 08:00: `Upadły Szermierz`, `grobowiec` (1200×900), `ruiny-1..4`, `karawana` z herbem. Pasują do grupy B: ruiny-1..4 mogą być kawałkami murów z B2/B3, nie trzeba robić dwa razy.
 
 Wspólna końcówka polecenia (dopisz do każdego w grupach A–D):
 > In exactly the hand-drawn ink style of the attached image: dark fantasy, muted cold colours, bold ink outlines, night. Seen from slightly above at an angle, like in a top-down 2D game. Transparent background (or pure white if transparency is not possible), no ground, no shadow, no text, no frame, no people.
