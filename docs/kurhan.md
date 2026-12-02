@@ -69,3 +69,10 @@ Droga to tylko kierunek do kurhanu; mapa ma nagradzać zbaczanie. Bez strzałek 
 - Znaleziska: strony dziennika poprzednich najemników (po kawałku historia kurhanu), drewno, drobne łupy.
 - Boczne ścieżki bez połączenia z drogą; ukryte zakątki trzeba wypatrzeć samemu.
 - Im dalej od drogi, tym groźniej (później: więcej umarlaków przy grobach).
+
+## Grafiki do zrobienia (Patryk, 2 XII 5:15: „inny styl drzew… pod styl ruin… grafiki z ruinami miasta”)
+- Drzewa w stylu Kurhanu (inne niż las polany): martwe, poskręcane, pasujące do kamienia i ruin.
+- Ruiny miasta (obóz 2 na zachodzie): fragmenty murów, łuki, zawalone domy, bruk.
+- Zakątki (teraz rysowane kodem): nagrobki i krzyże, gruz strażnicy, wejście do kopalni, łódź na dnie jeziora, wisielcze drzewo ze sznurem.
+- Rozbita karawana (obóz 1), grobowiec (obóz 3).
+- Drugi wariant kafla ziemi (płyty powtarzają się za równo).
