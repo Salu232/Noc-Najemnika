@@ -65,7 +65,7 @@ export function przygotujHud() {
       } else el.mysl.textContent = v;
     });
     if (czekaGlos && gra.mysl.tekst !== tekstGlosu) czekaGlos = null;
-    if (czekaGlos && document.getElementById('prolog').hidden && document.getElementById('ekran-startu').hidden) {
+    if (czekaGlos && document.getElementById('prolog').hidden && document.getElementById('ekran-startu').hidden && document.getElementById('ekran-klawiszy').hidden) {   // v215b: nie na karcie klawiszy (Patryk)
       const inny = aktualnyGlos();
       if (!inny || inny.ended || inny.paused) { glosMysli = glos(czekaGlos); czekaGlos = null; if (!glosMysli) slowaMysli && slowaMysli.sl.forEach(x => x.classList.add('padlo')); }
     }
