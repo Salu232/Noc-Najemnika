@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v227 | Patryk (zrzut) | Kurhan: drzewa nie wiszą w powietrzu (ciemna plama pod całym splotem korzeni, trzy warstwy), drzew mniej (270 zamiast 420) | zrobione | |
 | v226 | Patryk (film „poprawki głębia”) | Głębia 2,5D: kopiec i budowle cięte na pionowe paski, każdy sortuje się po własnej podstawie (schody, mur, wóz, kolumna zasłaniają tylko tam, gdzie stoją przed bohaterem). Kopiec: zderzenie po całej podstawie, boczne zbocza i menhiry, nie da się wejść na stok | zrobione | |
 | v225 | Patryk (zrzut) | Kurhan, głębia: drzewa nie stoją na drodze (odstęp 140), szersze cienie pod koronami i korzeniami, drzewa przygaszone do nocy; drewno na opał przy ognisku zamiast na drodze | zrobione | |
 | v224 | Ati (grafiki) | Kurhan: martwe drzewa Ati, nowy kafel ziemi (bez płyt), karawana z koniem i skrzyniami przy ognisku, 4 ruiny w obozie 2, grobowiec w obozie 3; zderzenia, sortowanie po podstawie, przygasanie gdy bohater za nimi, cienie kontaktowe. Nowe miejsca: wóz (herb z kołem), brama, grobowiec | zrobione | |

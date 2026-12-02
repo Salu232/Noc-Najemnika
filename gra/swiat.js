@@ -294,7 +294,7 @@ export const DRZEWA = [];
     return;
   }
   if (KURHAN) {                                                  // kurhan: rzadkie martwe drzewa i świerki na pustkowiu; wolne obozy, kopiec i kamień
-    for (let i = 0; i < 20000 && DRZEWA.length < 420; i++) {
+    for (let i = 0; i < 20000 && DRZEWA.length < 270; i++) {   // v227: było 420 (Patryk: „jest ich sporo”)
       const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
       if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;

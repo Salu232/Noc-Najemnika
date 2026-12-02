@@ -958,6 +958,10 @@ void main() {
     // v188 (Antigravity przez Patryka: „osadzić” rzeczy w ziemi): ciasny, ciemny cień kontaktowy tuż przy podstawie pni, beczek,
     // drewna, totemów i pali; na bagnie cień pomostu na wodzie, cień pod kładkami i mokra ciemna plama przy każdym słupie chaty.
     const kont = [];
+    // v227 (Patryk: „drzewa latają w powietrzu”): drzewa Kurhanu mają szeroko rozłożone korzenie, więc ciemna plama leży pod całym
+    // splotem korzeni (od podstawy pnia w dół), dwie warstwy jedna na drugiej, a nie tylko kółko przy pniu.
+    for (const d of DRZEWA) if (KURHAN && /^kd_/.test(d.rys)) kont.push({ typ: 'cien', x: d.x, y: d.y - d.h * 0.05, w: d.h * 0.62, h: d.h * 0.2, alfa: 1 },
+      { typ: 'cien', x: d.x, y: d.y - d.h * 0.05, w: d.h * 0.42, h: d.h * 0.13, alfa: 1 }, { typ: 'cien', x: d.x, y: d.y - d.h * 0.06, w: d.h * 0.2, h: d.h * 0.07, alfa: 1 });
     for (const d of DRZEWA) { const p = KURHAN && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15; kont.push({ typ: 'cien', x: d.x + 3, y: d.y + 2, w: p * 5.2, h: p * 1.7, alfa: 1 }, { typ: 'cien', x: d.x + 2, y: d.y + 1, w: p * 2.8, h: p * 0.95, alfa: 1 }); }
     for (const r of RZECZY) if (r.szer) kont.push({ typ: 'cien', x: r.x + 2, y: r.y + 2, w: r.szer * 1.05, h: r.szer * 0.32, alfa: 1 });
     for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
