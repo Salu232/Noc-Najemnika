@@ -195,7 +195,8 @@ async function start() {
   $('sterowanie-pauza').addEventListener('click', () => { pokaz('ekran-pauzy', false); otworzKarte('ekran-pauzy'); });
   addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
-  const PROLOG = BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
+  const PROLOG = KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
+  if (KURHAN) $('prolog').classList.add('kurhan');   // v243: tło prologu Kurhanu
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
     let i = 0, czekaj = null, koniec = false;
@@ -206,7 +207,7 @@ async function start() {
       for (const p of tekst.children) p.classList.add('minione');
       const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
       // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
-      const nazwaGlosu = (BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
+      const nazwaGlosu = (KURHAN ? 'kurhan-prolog-' : BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
       if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });
       else p.textContent = zdanie;
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));

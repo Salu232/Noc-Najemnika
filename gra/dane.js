@@ -582,6 +582,13 @@ export const WSTEP = {
     'Szedłem cały dzień, aż las zrobił się martwy, a droga zamieniła się w groblę.',
     'Wiedźma z bagien. Rycerz pisał, że ona wie, co dalej.',
   ],
+  // v243 (Patryk, 3 XII 0:17): Kurhan ma własny prolog (tło grafika/prolog-kurhan.webp, głos dzwiek/glos/kurhan-prolog-N.mp3)
+  prologKurhan: [
+    'Wiedźma mówiła, że klątwę ktoś mi dał, kiedy nie umiałem jeszcze krzyczeć. I że zaczęło się w kurhanie.',
+    'Za bagnem droga szła na północ przez martwe wsie. Nikt nie chciał mówić o kopcu.',
+    'Ręka paliła tym mocniej, im dalej szedłem. Jakby wiedziała, dokąd idę.',
+    'Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana, a przy niej ogień.',
+  ],
   przyjscieBagno: 'Bagno. Chata na palach, kocioł jeszcze ciepły. Wiedźmy nie ma. Rozejrzę się, zanim zrobi się ciemno.',
   nocBagno: 'Ciemno. Woda się rusza, choć nie ma wiatru. Nie schodź z wysp.',
   // Patryk, 26 XI 12:28: „nie takie zbyt proste … jak cię samo prowadzi, to żadna frajda”: rzadko i zagadką, bez wskazywania palcem.
