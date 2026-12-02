@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v222 | Patryk | Kurhan, etap 1: duża mapa (4× polana) do zwiedzania, przycisk w menu pauzy. Zakątki z dala od drogi (cmentarz, ruiny wieży, wyschnięte jezioro, wisielcze drzewo, kopalnia), błyski dopiero z bliska, dziennik o nich milczy | zrobione | rysowane kodem do czasu grafik Ati |
 | v221b | Bagno łagodniej niż v221 | Patryk („mało miejsca do manewrowania”) | środek między v195d a v221: fala 1 12 potworów, złość 1.06/0.98/1.0/1.0; fala 2 17, złość 1.17/0.72/1.35/1.24; fala 3 17, złość 1.22/0.64/1.45/1.32 (dane.js) | do oceny |
 | v221 | Mocniejsze fale bagna; ognisko czuć w walce | Patryk (bagno walka 7: fale 1–3 za łatwe; „ognisko nie pomogło mi w walce”) | bagno: fala 1 14 potworów zamiast 8 (drugi rzut), fala 2 19 zamiast 14, fala 3 20 zamiast 15, złość jak na polanie. Ognisko: słabsze o 35% zamiast 22%, w blasku dłużej zbierają się po ataku, przy wejściu w blask odskakują sparzone (żar, dym, myśl „Ogień je parzy”), krąg wyraźnie widać (dane.js, walka.js, rysowanie.js) | do oceny |
 | v220 | Dym rano, wiedźmy przy chacie, portal w kręgu ognia | Patryk (zrzut z drogi na bagno, uwagi z polany) | rano (droga na bagno) komin już nie dymi; wiedźma za ścianą obchodzi chatę drogą jak ghul i wtedy nie rzuca, a gdy utknie na 0,9 s, zmienia stronę i przez 1,5 s się nie cofa; portal nigdy w kręgu blasku ogniska (walka.js, rysowanie.js) | do oceny |

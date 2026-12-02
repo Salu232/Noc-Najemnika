@@ -500,6 +500,7 @@ export const WSTEP = {
   zmierzch: 0.3,          // jak ciemno przy przyjściu (noc to NOC.mroczek)
   zasieg: 70,             // jak blisko podejść, żeby obejrzeć
   przyjscie: 'Polana. Chata, ognisko i nikogo. Rozejrzę się, zanim zajdzie słońce.',
+  przyjscieKurhan: 'Rozbita karawana i ciepłe jeszcze ognisko. Droga idzie na północ, do kopca. Ale wokół jest więcej, niż widać z drogi.',   // v222, propozycja Claude'a
   noc: 'Słońce zaszło. Z lasu coś patrzy. Trzymaj się ognia.',
   // bagno (27 XI): drugi rozdział, ten sam bohater dzień po polanie
   prologBagno: [

@@ -62,3 +62,10 @@ Każda noc w innym obozie, coraz bliżej kurhanu; w dzień przejście z wędrowc
 4. Noc 4: kamień rytualny pod kurhanem; zdrada i walka z wędrowcem.
 Każdy obóz ma własne ognisko (krąg blasku). Kolejność budowy: (1) mapa do chodzenia z podglądem z menu pauzy,
 (2) noce w obozach i przejście dzienne, (3) wędrowiec jako sojusznik, gdy będą filmy, (4) potwory Kurhanu.
+
+## Eksploracja (Patryk, 2 XII: „żeby zobaczyć coś mapy, a nie tylko skupiać się na drodze… trochę eksploracji”)
+Droga to tylko kierunek do kurhanu; mapa ma nagradzać zbaczanie. Bez strzałek i znaczników (wyzwanie, nie prowadzenie za rękę).
+- Miejsca na uboczu, każde z myślą bohatera przy pierwszym podejściu: stary cmentarz, wieża strażnicza (ruina), wyschnięte jezioro z łodzią, zapadnięta kopalnia, wisielcze drzewo, ołtarz w lesie.
+- Znaleziska: strony dziennika poprzednich najemników (po kawałku historia kurhanu), drewno, drobne łupy.
+- Boczne ścieżki bez połączenia z drogą; ukryte zakątki trzeba wypatrzeć samemu.
+- Im dalej od drogi, tym groźniej (później: więcej umarlaków przy grobach).

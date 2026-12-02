@@ -3,7 +3,7 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, HANDLARZ, BOHATER } from './dane.js';
-import { MIEJSCA, BAGNO, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START } from './swiat.js';
+import { MIEJSCA, BAGNO, KURHAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -24,7 +24,7 @@ export function dziennik(gra, dotyk = false) {
   const b = gra.bohater, E = dotyk ? 'dotknij napisu na dole ekranu' : 'naciśnij E';
   const zadania = [], zrobione = [];
   const dodaj = (tekst, opis, gdzie, extra = {}) => zadania.push({ tekst, opis, gdzie: gdzie ? { x: gdzie.x, y: gdzie.y } : null, kierunek: gdzie ? kierunek(b, gdzie) : '', ...extra });
-  const rozdzial = BAGNO ? 'Rozdział II · Bagno wiedźmy' : 'Rozdział I · Polana we mgle';
+  const rozdzial = KURHAN ? 'Rozdział III · Kurhan (podgląd mapy)' : BAGNO ? 'Rozdział II · Bagno wiedźmy' : 'Rozdział I · Polana we mgle';
   let tytul = '', cel = '';
 
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
@@ -34,15 +34,15 @@ export function dziennik(gra, dotyk = false) {
 
   if (gra.faza === 'wstep') {
     const totem = MIEJSCA.find(m => m.id === 'totem');
-    const reszta = MIEJSCA.filter(m => m !== totem);
-    const ile = gra.odkryte.length + Math.min(1, gra.kartki), wszystkie = MIEJSCA.length + 1;
+    const reszta = MIEJSCA.filter(m => m !== totem && !m.opcja);              // v222: zakątki Kurhanu dziennik przemilcza
+    const ile = gra.odkryte.filter(id => reszta.some(m => m.id === id) || id === 'totem').length + (KURHAN ? 0 : Math.min(1, gra.kartki)), wszystkie = reszta.length + (totem ? 1 : 0) + (KURHAN ? 0 : 1);
     tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
     for (const m of reszta) {
       if (gra.odkryte.includes(m.id)) continue;
       const zagadka = m.wsk || WSTEP.wskazowki[m.id] || '';
       dodaj(`Obejrzyj ${m.nazwa}`, [zagadka, wIzbie(m.id, dotyk), `Na miejscu ${E}.`].filter(Boolean).join(' '), m);
     }
-    if (gra.kartki < 1) {
+    if (gra.kartki < 1 && !KURHAN) {
       const k = gra.kartka || KARTKA_START || CHATA.palenisko;
       dodaj('Znajdź pierwszą kartkę', BAGNO ? `Leży w izbie wiedźmy, przy stole. Otwórz drzwi na pomoście (${dotyk ? 'napis na dole' : 'E'}), wejdź i podejdź do niej, podniesie się sama.` : `Leży na podłodze w izbie chaty. Otwórz drzwi (${dotyk ? 'napis na dole' : 'E'}), wejdź i podejdź do niej, podniesie się sama.`, k);
     }
@@ -50,7 +50,7 @@ export function dziennik(gra, dotyk = false) {
       const gotowy = gra.kartki >= 1 && reszta.every(m => gra.odkryte.includes(m.id));
       dodaj(`Na koniec: obejrzyj ${totem.nazwa}`, gotowy ? `${totem.wsk || WSTEP.wskazowki.totem} Na miejscu ${E}. Dotknięcie budzi noc, więc przygotuj się do walki.` : 'Czeka, aż obejrzysz resztę i przeczytasz pierwszą kartkę. Jego dotknięcie budzi noc.', totem, { czeka: !gotowy });
     }
-    if (!zadania.length) cel = 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.';
+    if (!zadania.length) cel = KURHAN ? 'Przy drodze wszystko obejrzane. Noce Kurhanu jeszcze powstają; mapa jest twoja.' : 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.';
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
     tytul = `Noc ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;

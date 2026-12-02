@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -34,7 +34,7 @@ const FILM_WROGA = {
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
-export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null } = {}) {
+export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {} } = {}) {
   const P = window.PIXI;
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
@@ -576,6 +576,60 @@ void main() {
     if (!R[r.rys]) continue;
     const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y; aktorzy.addChild(sp);
     if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * R[r.rys].ay * 0.86 });
+  }
+  // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
+  if (KOPIEC && obrazyKurhanu.kopiec) {
+    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kopiec)); sp.anchor.set(0.5, 996 / 1100);
+    sp.scale.set(KOPIEC.szer / 1568); sp.position.set(KOPIEC.x, KOPIEC.y); sp.zIndex = KOPIEC.y; aktorzy.addChild(sp);
+  }
+  if (KAMIEN_RYT && obrazyKurhanu.kamien) {
+    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
+    sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
+  }
+  // v222: zakątki Kurhanu (swiat.js ZAKATKI), rysowane kodem do czasu grafik Ati: nagrobki, gruz wieży, wejście do kopalni, dno jeziora, sznur
+  for (const z of ZAKATKI) {
+    if (z.id === 'jezioro') {
+      const g = new P.Graphics(); g.position.set(z.x, z.y);
+      g.beginFill(0x2a241c, 0.55); g.drawEllipse(0, 0, z.r, z.r * 0.58); g.endFill();
+      g.beginFill(0x4a4032, 0.45); g.drawEllipse(-20, 10, z.r * 0.78, z.r * 0.42); g.endFill();
+      let q = 11; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      g.lineStyle(2, 0x1a140e, 0.6);
+      for (let i = 0; i < 60; i++) { let x = (l() - 0.5) * z.r * 1.5, y = (l() - 0.5) * z.r * 0.8; g.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (l() - 0.5) * 70; y += (l() - 0.5) * 40; g.lineTo(x, y); } }
+      ozdoby.addChildAt(g, 0);
+    }
+    if (z.id === 'kopalnia') {
+      const g = new P.Graphics(); g.position.set(z.x, z.y); g.zIndex = z.y - 2;
+      g.beginFill(0x000000, 0.35); g.drawEllipse(0, 4, 120, 26); g.endFill();
+      g.beginFill(0x050403); g.drawRoundedRect(-55, -100, 110, 100, 10); g.endFill();
+      g.lineStyle(3, 0x0a0806); g.beginFill(0x33261a); g.drawRect(-98, -122, 196, 24); g.endFill();       // nadproże
+      g.lineStyle(5, 0x2a1e14); g.moveTo(-45, -96); g.lineTo(40, -8); g.moveTo(42, -96); g.lineTo(-40, -6);   // deski na krzyż
+      aktorzy.addChild(g);
+    }
+    for (const k of z.kamienie) {
+      const g = new P.Graphics(), x = z.x + k.dx, y = z.y + k.dy; g.position.set(x, y); g.zIndex = y;
+      g.beginFill(0x000000, 0.35); g.drawEllipse(0, 2, k.w * 0.7, k.w * 0.22); g.endFill();
+      if (k.mur && z.id === 'kopalnia') { g.lineStyle(3, 0x0a0806); g.beginFill(0x3a2a1e); g.drawRect(-k.w / 2 + 14, -k.h, k.w - 28, k.h); g.endFill(); }
+      else if (k.mur) {
+        g.lineStyle(2.5, 0x0a0806); g.beginFill(0x3e3b35);
+        const n = 4, pts = [-k.w / 2, 0, k.w / 2, 0];
+        for (let i = n; i >= 0; i--) pts.push(-k.w / 2 + k.w * i / n, -k.h * (0.75 + ((i * 37 + k.h) % 10) / 40));
+        g.drawPolygon(pts); g.endFill();
+        g.lineStyle(1.5, 0x1e1c18, 0.8); for (let yy = -14; yy > -k.h * 0.7; yy -= 16) { g.moveTo(-k.w / 2 + 3, yy); g.lineTo(k.w / 2 - 3, yy); }
+      } else if (k.krzyz) {
+        g.rotation = k.krzywy * 0.6; g.lineStyle(2.5, 0x0a0806); g.beginFill(0x45423b);
+        g.drawRect(-5, -k.h - 10, 10, k.h + 10); g.drawRect(-k.w * 0.45, -k.h + 6, k.w * 0.9, 9); g.endFill();
+      } else {
+        g.rotation = k.krzywy * 0.4; g.lineStyle(2.5, 0x0a0806); g.beginFill(0x45423b);
+        g.moveTo(-k.w / 2, 0); g.lineTo(-k.w / 2, -k.h + k.w / 2); g.arc(0, -k.h + k.w / 2, k.w / 2, Math.PI, 0); g.lineTo(k.w / 2, 0); g.closePath(); g.endFill();
+        g.lineStyle(1.5, 0x1e1c18, 0.9); g.moveTo(-k.w * 0.25, -k.h * 0.55); g.lineTo(k.w * 0.25, -k.h * 0.55); g.moveTo(-k.w * 0.2, -k.h * 0.42); g.lineTo(k.w * 0.15, -k.h * 0.42);
+      }
+      aktorzy.addChild(g);
+    }
+  }
+  for (const r of RZECZY) if (r.sznur) {                                         // wisielcze drzewo: przecięty sznur na gałęzi
+    const g = new P.Graphics(); g.zIndex = r.y + 0.01; g.lineStyle(4, 0x6a5236);
+    g.moveTo(r.x + 70, r.y - 134); g.quadraticCurveTo(r.x + 73, r.y - 104, r.x + 68, r.y - 76); g.moveTo(r.x + 62, r.y - 79); g.lineTo(r.x + 75, r.y - 72);
+    aktorzy.addChild(g);
   }
   // Pochodnie na palach na bagnie (27 XI): zapalona to pełny rysunek pochodni z płomieniem; zgaszona to sam osmalony kosz (rysunek ucięty nad koszem).
   const latarnieS = R && R.pochodnia ? LATARNIE.map(l => {
@@ -2373,6 +2427,7 @@ void main() {
     if (gra.faza === 'wstep') for (const m of MIEJSCA) {
       const wsk = gra.wskazane === m.id;                                // wskazane w podpowiedzi błyska mocniej
       if (gra.odkryte.includes(m.id) || Math.random() > dt * (wsk ? 5 : 2.5)) continue;
+      if (m.opcja && Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 380) continue;   // v222: zakątek błyska dopiero z bliska
       obloczek(m.x + losuj(-18, 18), m.y - losuj(10, 40), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     }
     // Z ciała rycerza schodzi klątwa: najpierw gęsty czarny dym i żar, z każdą sekundą słabszy; o świcie złote drobiny.
