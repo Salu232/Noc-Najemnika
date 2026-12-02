@@ -98,7 +98,7 @@ export const ZAKATKI = KURHAN ? (() => {
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; if (i % 5 === 3) continue; wieza.push({ dx: Math.cos(a) * 120, dy: Math.sin(a) * 70, w: 46 + l() * 20, h: i % 3 ? 30 + l() * 40 : 90 + l() * 70, mur: true }); }
   for (let i = 0; i < 7; i++) wieza.push({ dx: 150 + l() * 120, dy: (l() - 0.5) * 160, w: 24 + l() * 16, h: 14 + l() * 10, mur: true });
   return [
-    { id: 'cmentarz', x: 1000, y: 3450, r: 260, kamienie: cmentarz },
+    { id: 'cmentarz', x: 1000, y: 3960, r: 260, kamienie: cmentarz },   // v239: za odsuniętym murem,
     { id: 'wieza', x: 5550, y: 3750, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina)
     { id: 'jezioro', x: 1150, y: 1350, r: 420, kamienie: [] },
     { id: 'wisielec', x: 5450, y: 1150, r: 200, kamienie: [] },
@@ -112,44 +112,53 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
   { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
   { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 240, h: 467 / 704, kola: [[0, -28, 45, true]] },   // v229 (Patryk: „stoję na głowie konia”): zderzenie całego ciała z kola-budowli.js
-  { rys: 'ruiny-1', x: 2020, y: 2470, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
-  { rys: 'ruiny-3', x: 2420, y: 2470, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },
-  { rys: 'ruiny-2', x: 2010, y: 2800, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },
-  { rys: 'ruiny-4', x: 2520, y: 2800, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },
-  // v236 (Patryk: „nie chcę, żeby się powtarzały”): 13 różnych budynków od Patryka i Atiego, każdy raz. Kościółek stoi za murem przy cmentarzu.
-  // Rzędy: północny (y 2300), przy ulicy głównej (2520 i 2930), południowy (3200). Zaułek na y 2340 i uliczka na y 3040.
-  { rys: 'ruiny-kamienica', x: 1130, y: 2250, szer: 330, h: 1152 / 874 },
-  { rys: 'ruiny-katedra', x: 1830, y: 2230, szer: 500, h: 958 / 1104 },
-  { rys: 'ruiny-dom-2-omszaly', x: 2215, y: 2290, szer: 240, h: 973 / 672, lustro: true },
-  { rys: 'ruiny-karczma', x: 2490, y: 2300, szer: 280, h: 973 / 808 },
-  { rys: 'ruiny-karczma-duza', x: 1140, y: 2520, szer: 440, h: 1081 / 1104 },
-  { rys: 'ruiny-piekarnia', x: 1700, y: 2520, szer: 380, h: 1037 / 1104, lustro: true },
-  { rys: 'ruiny-ratusz', x: 1150, y: 2930, szer: 460, h: 1086 / 1104 },
-  { rys: 'ruiny-kuznia-duza', x: 1730, y: 2930, szer: 400, h: 1078 / 1104, lustro: true },
-  { rys: 'ruiny-dom-spalony', x: 1150, y: 3200, szer: 340, h: 948 / 922, lustro: true },
-  { rys: 'ruiny-dom', x: 1720, y: 3200, szer: 340, h: 948 / 922, lustro: true },
-  { rys: 'ruiny-dom-2', x: 2150, y: 3190, szer: 260, h: 973 / 672 },
-  { rys: 'ruiny-kuznia', x: 2470, y: 3200, szer: 300, h: 973 / 800 },
-  { rys: 'ruiny-kosciol', x: 1380, y: 3520, szer: 260, h: 973 / 609 },
-  // v235: grafiki Patryka i Atiego (2 XII wieczorem): mury miejskie dookoła, studnia na skrzyżowaniu, rzeczy na ulicach, zakątki
+  // v239 (Patryk: „rozplanować, jakby te budynki stały, gdyby to miasto nie zostało opuszczone, i tak rozłożyć z drogami”):
+  // trzy rzędy domów, każdy frontem (drzwi na lewej ścianie) do swojej ulicy, a między rzędami tyle miejsca, żeby ulicy nie zasłaniał dom przed nią.
+  // Rząd północny przy ulicy Północnej (y 2395): kamienica, katedra, ratusz naprzeciw rynku. Rząd środkowy przy trakcie (y 2910): karczma,
+  // piekarnia, a na wschodzie rynek z obozem i studnią. Rząd południowy przy ulicy Południowej (y 3420): kuźnie i domy rzemieślników.
+  // Ulica Kościelna (x 1340) łączy wszystkie trzy i wychodzi wyrwą w murze do kościoła i cmentarza. Karczma stoi za bramą, przy drodze.
+  { rys: 'ruiny-kamienica', x: 1060, y: 2330, szer: 330, h: 1152 / 874 },
+  { rys: 'ruiny-katedra', x: 1700, y: 2330, szer: 500, h: 958 / 1104 },
+  { rys: 'ruiny-ratusz', x: 2250, y: 2335, szer: 460, h: 1086 / 1104 },
+  { rys: 'ruiny-karczma-duza', x: 1075, y: 2850, szer: 440, h: 1081 / 1104 },
+  { rys: 'ruiny-piekarnia', x: 1600, y: 2850, szer: 380, h: 1037 / 1104, lustro: true },
+  { rys: 'ruiny-kuznia-duza', x: 1080, y: 3360, szer: 400, h: 1078 / 1104 },
+  { rys: 'ruiny-dom-spalony', x: 1580, y: 3360, szer: 340, h: 948 / 922 },
+  { rys: 'ruiny-dom', x: 1950, y: 3360, szer: 340, h: 948 / 922, lustro: true },
+  { rys: 'ruiny-dom-2', x: 2265, y: 3355, szer: 260, h: 973 / 672 },
+  { rys: 'ruiny-kuznia', x: 2550, y: 3360, szer: 300, h: 973 / 800 },
+  { rys: 'ruiny-karczma', x: 2900, y: 2850, szer: 280, h: 973 / 808 },                       // karczma za bramą, przy trakcie
+  { rys: 'ruiny-kosciol', x: 1330, y: 3960, szer: 260, h: 973 / 609 },                       // za murem, przy cmentarzu
+  { rys: 'ruiny-dom-2-omszaly', x: 1640, y: 3980, szer: 240, h: 973 / 672, lustro: true },   // kaplica cmentarna
+  // resztki na rynku i przy bramie
+  { rys: 'ruiny-3', x: 2700, y: 2985, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },   // brama: trakt przechodzi pod łukiem
+  { rys: 'ruiny-1', x: 2560, y: 2660, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
+  { rys: 'ruiny-2', x: 2440, y: 2820, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },   // kolumna, pręgierz na rynku
+  { rys: 'ruiny-4', x: 620, y: 3120, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },          // schody za murem
+  // mury: północny i zachodni jak były, południowy odsunięty za trzeci rząd
   { rys: 'mur-poziomy', x: 1250, y: 1960, szer: 700, h: 246 / 1155 },
   { rys: 'mur-poziomy', x: 1950, y: 1960, szer: 700, h: 246 / 1155, lustro: true },
   { rys: 'mur-baszta', x: 2480, y: 1990, szer: 340, h: 463 / 603 },
   { rys: 'mur-naroznik', x: 790, y: 2040, szer: 340, h: 463 / 590 },
   { rys: 'mur-prosty', x: 780, y: 2330, szer: 300, h: 463 / 447, lustro: true },
-  { rys: 'mur-wyrwa', x: 780, y: 2930, szer: 300, h: 463 / 479 },
-  { rys: 'mur-wyrwa', x: 1520, y: 3300, szer: 300, h: 463 / 479, lustro: true },
-  { rys: 'mur-poziomy', x: 2080, y: 3310, szer: 700, h: 246 / 1155 },
-  { rys: 'studnia', x: 1450, y: 2690, szer: 170, h: 720 / 581 },
-  { rys: 'wozek', x: 1880, y: 2700, szer: 170, h: 403 / 461 },
-  { rys: 'beczki', x: 1420, y: 2440, szer: 110, h: 338 / 461 },
-  { rys: 'skrzynie', x: 1580, y: 2730, szer: 120, h: 453 / 461 },
-  { rys: 'gruz', x: 2030, y: 3010, szer: 200, h: 344 / 461 },
-  { rys: 'belki', x: 1290, y: 3080, szer: 150, h: 319 / 461 },
-  { rys: 'posag-rozbity', x: 2140, y: 2880, szer: 170, h: 293 / 461 },
-  { rys: 'beczki', x: 2420, y: 2380, szer: 110, h: 338 / 461, lustro: true },
-  { rys: 'kraweznik', plaskie: true, x: 1700, y: 2560, szer: 130, h: 302 / 461 },
-  { rys: 'kraweznik', plaskie: true, x: 1180, y: 2690, szer: 130, h: 302 / 461, lustro: true },
+  { rys: 'mur-wyrwa', x: 780, y: 2840, szer: 300, h: 463 / 479 },                             // trakt wychodzi tą wyrwą do kopalni
+  { rys: 'mur-prosty', x: 780, y: 3400, szer: 300, h: 463 / 447, lustro: true },
+  { rys: 'mur-poziomy', x: 1270, y: 3660, szer: 700, h: 246 / 1155, wylom: [1290, 1390] },                        // Kościelna wychodzi wyłomem w tym murze do kościoła
+  { rys: 'mur-poziomy', x: 1970, y: 3660, szer: 700, h: 246 / 1155, lustro: true, wylom: [1850, 1930] },
+  { rys: 'mur-poziomy', x: 2480, y: 3660, szer: 340, h: 246 / 1155 },
+  // rynek i ulice
+  { rys: 'studnia', x: 1960, y: 2600, szer: 170, h: 720 / 581 },
+  { rys: 'posag-rozbity', x: 2470, y: 2480, szer: 170, h: 293 / 461 },
+  { rys: 'wozek', x: 1190, y: 2985, szer: 170, h: 403 / 461 },                                 // porzucony na trakcie
+  { rys: 'beczki', x: 2560, y: 2340, szer: 110, h: 338 / 461 },
+  { rys: 'beczki', x: 2760, y: 2830, szer: 110, h: 338 / 461, lustro: true },                  // pod karczmą
+  { rys: 'skrzynie', x: 1830, y: 2850, szer: 120, h: 453 / 461 },                             // przed piekarnią
+  { rys: 'szyld', x: 3010, y: 2880, szer: 90, h: 461 / 274 },
+  { rys: 'gruz', x: 2120, y: 3330, szer: 200, h: 344 / 461 },
+  { rys: 'belki', x: 1330, y: 3150, szer: 150, h: 319 / 461 },                               // zwalone na Kościelną
+  { rys: 'kraweznik', plaskie: true, x: 1720, y: 2960, szer: 130, h: 302 / 461 },
+  { rys: 'kraweznik', plaskie: true, x: 2050, y: 3465, szer: 130, h: 302 / 461, lustro: true },
+  { rys: 'kraweznik', plaskie: true, x: 900, y: 2440, szer: 130, h: 302 / 461 },
   { rys: 'kopalnia', x: 480, y: 2370, szer: 400, h: 830 / 841 },
   { rys: 'wieza-ruina', x: 5550, y: 3790, szer: 420, h: 905 / 922 },
   { rys: 'wisielec', x: 5548, y: 1170, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
@@ -163,9 +172,36 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
 ] : [];
 // v234: bruk miasta (bruk-ruin od Ati): ulice [x1, y1, x2, y2, szerokość], place (elipsy); ramka: tu nie rośnie las
-export const MIASTO = KURHAN ? { ramka: { x0: 820, y0: 1900, x1: 2640, y1: 3240 },
-  ulice: [[900, 2620, 2660, 2600, 170], [1450, 1930, 1450, 3240, 150], [930, 2345, 2640, 2345, 80], [930, 3045, 2620, 3045, 90], [2560, 2620, 2680, 2470, 150]],
-  place: [{ x: 2270, y: 2620, rx: 390, ry: 300 }] } : null;
+// v239 (Patryk: „porozwalane drogi, co prowadzą do budynków… jakby to miasto nie zostało kiedyś opuszczone”): miasto z planem ulic.
+// Trakt kupiecki wchodzi od drogi na wschodzie, przez rynek (obóz) i plac ze studnią, wychodzi wyrwą na zachodzie do kopalni.
+// Ulica Kościelna z północy na południe: od placu przed katedrą, przez studnię, wyrwą w murze do kościoła za miastem.
+// Dwie boczne uliczki (pod murem północnym i za ratuszem) wpadają we wschodnią drogę; do drzwi domów prowadzą wąskie dróżki.
+// ulice: p punkty osi, w szerokość (DROGA_SZER = 74); place: elipsy z bruku (rynek, studnia, katedra). Rysunek: rysowanie.js (bruk miasta).
+export const MIASTO = KURHAN ? { ramka: { x0: 820, y0: 1900, x1: 2660, y1: 3680 },
+  ulice: [
+    { nazwa: 'polnocna', w: 80, p: [[880, 2400], [1340, 2398], [1800, 2402], [2250, 2398], [2560, 2402], [2700, 2378]] },
+    { nazwa: 'poludniowa', w: 80, p: [[880, 3425], [1340, 3422], [1800, 3428], [2300, 3420], [2750, 3415], [3150, 3405], [3500, 3445]] },
+    { nazwa: 'koscielna', w: 80, p: [[1340, 2330], [1340, 2398], [1345, 2700], [1340, 2912], [1338, 3200], [1340, 3422], [1335, 3640], [1300, 3800], [1310, 3930]] },
+    { nazwa: 'trakt', w: 108, p: [[3300, 2900], [2950, 2908], [2700, 2912], [2400, 2905], [2000, 2918], [1700, 2912], [1340, 2914], [1000, 2908], [800, 2918], [640, 2800], [560, 2620], [520, 2440]] },
+    // dróżki od drzwi do ulicy (drzwi na lewej ścianie, w lustrze na prawej) i ścieżka na cmentarz
+    { w: 50, p: [[1600, 2290], [1560, 2350], [1560, 2400]] },
+    { w: 50, p: [[2150, 2300], [2120, 2360], [2120, 2400]] },
+    { w: 46, p: [[985, 2300], [970, 2400]] },
+    { w: 50, p: [[990, 2810], [975, 2912]] },
+    { w: 46, p: [[1680, 2815], [1690, 2912]] },
+    { w: 46, p: [[990, 3320], [990, 3422]] },
+    { w: 46, p: [[1505, 3325], [1495, 3422]] },
+    { w: 46, p: [[2025, 3325], [2030, 3422]] },
+    { w: 46, p: [[2205, 3325], [2200, 3420]] },
+    { w: 46, p: [[2485, 3325], [2480, 3418]] },
+    { w: 50, p: [[2840, 2815], [2830, 2908]] },
+    { w: 44, p: [[1310, 3880], [1150, 3930], [1000, 3960]] },
+  ].map(u => ({ ...u, pkt: gladka(u.p.map(([x, y]) => ({ x, y }))) })),
+  // rynek z obozem, plac przed katedrą, placyk przed kościołem
+  place: [{ x: 2230, y: 2660, rx: 360, ry: 225 }, { x: 1560, y: 2430, rx: 200, ry: 70 }, { x: 1320, y: 3965, rx: 130, ry: 60 }] } : null;
+// v239: czy punkt leży na ulicy albo placu miasta (chwasty i detale omijają bruk)
+export const naUlicy = (x, y, m = 0) => !!MIASTO && (MIASTO.place.some(p => ((x - p.x) / (p.rx + m)) ** 2 + ((y - p.y) / (p.ry + m)) ** 2 < 1)
+  || MIASTO.ulice.some(u => u.pkt.some(p => Math.hypot(p.x - x, p.y - y) < u.w / 2 + m)));
 export const wMiescie = (x, y, m = 0) => !!MIASTO && x > MIASTO.ramka.x0 - m && x < MIASTO.ramka.x1 + m && y > MIASTO.ramka.y0 - m && y < MIASTO.ramka.y1 + m;
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
@@ -361,6 +397,7 @@ export const DRZEWA = [];
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
       if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
       if (wMiescie(x, y, 90) || Math.hypot(x - 2210, (y - 1500) * 1.3) < 330) continue;   // v235: miasto i krąg menhirów bez drzew
+      if (naUlicy(x, y, 70)) continue;                                                  // v239: ulice za murem (trakt do kopalni, ścieżka na cmentarz)
       if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
       if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
       DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
@@ -532,7 +569,8 @@ export const OZDOBY = [];
     const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
-    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.8) continue;   // v233: na bruku tylko pojedyncze chwasty
+    if (KURHAN && naUlicy(x, y, 6)) continue;                                            // v239: na ulicach i placach nic nie rośnie
+    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.45) continue;   // v233: w mieście rzadziej (między ulicami ziemia i chwasty)
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
     if (KURHAN && Math.hypot((x - 3200) / 175, (y - 1290) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
@@ -622,7 +660,8 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
 const BUD_KOLA = BUDOWLE.flatMap(b => { const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
-  return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski })); });
+  return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski }))
+    .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
 const DETALE_KOLA = DETALE.filter(d => d.niski).map(d => ({ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }));   // v235
 for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
@@ -810,10 +849,10 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'kopiec', nazwa: 'kurhan', x: KOPIEC.x, y: KOPIEC.y + 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra, jak na polanie. Ktoś szedł tą samą drogą co ja.' },
   { id: 'woz', nazwa: 'wóz', x: 3530, y: 3850, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
-  { id: 'brama', opcja: true, nazwa: 'bramę', x: 2420, y: 2500, mysl: 'Brama, a miasta nie ma. Mury stoją, jakby ludzie wyszli w pół zdania.' },
+  { id: 'brama', opcja: true, nazwa: 'bramę', x: 2700, y: 2975, mysl: 'Brama, a miasta nie ma. Mury stoją, jakby ludzie wyszli w pół zdania.' },
   { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', x: 4700, y: 2290, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
   // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
-  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 1000, y: 3450 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
+  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 1000, y: 3960 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
   { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 5550 - 60, y: 3750 + 95, mysl: 'Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.' },
   { id: 'jezioro', opcja: true, nazwa: 'wyschnięte jezioro', x: 1150, y: 1350 + 60, mysl: 'Tu była woda. Łódź została, ryby nie. Wyschło w jedną noc, jak wszystko wokół kopca.' },
   { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', x: 5450, y: 1150 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },

@@ -84,7 +84,8 @@ export const RAMKA_DROGI = ramkaDrogi(DROGA_GLOWNA);
 // pod losowymi kątami, żeby się nie powtarzała jak kafel, i przycinana miękko do kształtu drogi. Bez niej: sama farba.
 // zanikPoczatku: odgałęzienie (30 XI, droga na północ od głównej): koleiny i brzegi wchodzą w główną drogę stopniowo
 // przez tyle jednostek od początku, zamiast leżeć na niej z własnym zaokrąglonym końcem.
-export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0, zanikPoczatku = 0, inna = null, v0 = 0) {
+export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziarno = 7, zanik = DROGA === DROGA_GLOWNA ? DROGA_ZANIK : 0, zanikPoczatku = 0, inna = null, v0 = 0, op = {}) {
+  const SZ = op.szer || DROGA_SZER;   // v239: ulice miasta Kurhanu mają własną szerokość (op.szer) i zawsze poszarpane brzegi (op.poszarpana)
   // inna: oś drogi, z której ta wyrasta (rozwidlenie). Tam, gdzie odnoga leży na niej, nie ma własnych brzegów,
   // ciemnego pasa ani kresek tuszem, tylko nawierzchnię z koleinami; v0: faza kafla zgodna z tamtą drogą.
   const wInnej = (x, y, w) => { if (!inna) return false; for (const p of inna) if ((p.x - x) ** 2 + (p.y - y) ** 2 < w * w) return true; return false; };
@@ -112,7 +113,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   };
   const RAMKA_DROGI = ramkaDrogi(DROGA);
   // v197 (Patryk, 1 XII): polana: brzegi poszarpane (szerokość drogi skacze), koleiny przerywane zamiast dwóch ciągłych szyn
-  const poszarpana = !BAGNO && DROGA === DROGA_GLOWNA, rb = losowe(ziarno + 31);
+  const poszarpana = op.poszarpana ?? (!BAGNO && DROGA === DROGA_GLOWNA), rb = losowe(ziarno + 31);
   const brzegNierowny = (ctx, pol) => {
     ctx.fillStyle = '#fff'; let fa = rb() * 9, fb = rb() * 9;
     for (let i = 0; i < DROGA.length; i++) {
@@ -143,10 +144,10 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     });
     g.stroke();
   };
-  g.filter = 'blur(20px)'; linia(0, DROGA_SZER * (poszarpana ? 1.25 : 1.5), 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
+  g.filter = 'blur(20px)'; linia(0, SZ * (poszarpana ? 1.25 : 1.5), 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
   gumka(g, zanik * 0.45, -50);                                           // ubita ziemia sięga dalej niż koleiny i rozmywa się pod ogniskiem
   if (inna) {                                                            // ciemny pas odnogi nie brudzi nawierzchni drogi, z której wyrasta
-    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(8px)'; g.strokeStyle = '#000'; g.lineWidth = DROGA_SZER * 1.1; g.beginPath();
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(8px)'; g.strokeStyle = '#000'; g.lineWidth = SZ * 1.1; g.beginPath();
     inna.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.restore();
   }
   if (kafel) {
@@ -154,12 +155,12 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     // obróconymi w jej kierunku, a wysokość kafla odmierzamy długością przebytej drogi. Potem miękko przycinamy do kształtu.
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
-    if (poszarpana) { g.filter = 'blur(5px)'; brzegNierowny(g, DROGA_SZER * 0.54); } else { g.filter = 'blur(10px)'; linia(0, DROGA_SZER * 1.08, '#fff'); }
+    if (poszarpana) { g.filter = 'blur(5px)'; brzegNierowny(g, SZ * 0.54); } else { g.filter = 'blur(10px)'; linia(0, SZ * 1.08, '#fff'); }
     g.filter = 'none';
     gumka(g, zanik, 25);                                                 // koleiny gasną przed ogniskiem
     gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
-    const szerK = DROGA_SZER * 1.35, k = szerK / kafel.width, wysK = kafel.height * k;
+    const szerK = SZ * 1.35, k = szerK / kafel.width, wysK = kafel.height * k;
     let v = v0;
     for (let i = 0; i < DROGA.length - 1; i++) {
       const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
@@ -203,7 +204,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   } else if (lata) {
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
-    g.filter = 'blur(12px)'; linia(0, DROGA_SZER * 1.12, '#fff'); g.filter = 'none';
+    g.filter = 'blur(12px)'; linia(0, SZ * 1.12, '#fff'); g.filter = 'none';
     gumka(g, zanik, 25); gumkaPoczatku(g, zanikPoczatku);
     const gw = w.getContext('2d'); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y); 
     const sk = 0.36;
@@ -216,9 +217,9 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     gw.setTransform(1, 0, 0, 1, 0, 0); gw.globalCompositeOperation = 'destination-in'; gw.drawImage(maska, 0, 0);
     g = glowne; g.filter = 'none';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(w, 0, 0); g.restore();
-  } else { g.filter = 'blur(6px)'; linia(0, DROGA_SZER, 'rgba(104,86,64,0.62)'); }
+  } else { g.filter = 'blur(6px)'; linia(0, SZ, 'rgba(104,86,64,0.62)'); }
   g.filter = 'none';
-  if (!kafel) for (const strona of [-1, 1]) linia(strona * DROGA_SZER * 0.22, 7, lata ? 'rgba(30,24,20,0.28)' : 'rgba(38,30,24,0.42)');   // koleiny (kafel ma własne)
+  if (!kafel) for (const strona of [-1, 1]) linia(strona * SZ * 0.22, 7, lata ? 'rgba(30,24,20,0.28)' : 'rgba(38,30,24,0.42)');   // koleiny (kafel ma własne)
   // kreski tuszem przy brzegach i w poprzek, kamyki
   g.strokeStyle = 'rgba(18,14,12,0.55)'; g.lineWidth = 1.4;
   for (let i = 1; i < DROGA.length - 1; i++) {
@@ -226,15 +227,15 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     if (zanik && doKonca[i] < zanik && r() > doKonca[i] / zanik * 0.9) continue;   // przy końcu kresek ubywa
     if (zanikPoczatku && odPoczatku[i] < zanikPoczatku * 1.1) continue;  // w rozwidleniu brzegi odgałęzienia znikają w głównej drodze
     for (const strona of [-1, 1]) if (r() < 0.8) {
-      const w = DROGA_SZER * (0.46 + r() * 0.12) * strona, x = p.x + nx * w, y = p.y + ny * w, dl = 6 + r() * 12;
-      if (wInnej(x, y, DROGA_SZER * 0.62)) continue;                     // brzeg odnogi wewnątrz drugiej drogi: bez kreski
+      const w = SZ * (0.46 + r() * 0.12) * strona, x = p.x + nx * w, y = p.y + ny * w, dl = 6 + r() * 12;
+      if (wInnej(x, y, SZ * 0.62)) continue;                     // brzeg odnogi wewnątrz drugiej drogi: bez kreski
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx / d * dl + nx * strona * 3, y + dy / d * dl + ny * strona * 3); g.stroke();
     }
-    if (!kafel && r() < 0.35) { const w = (r() - 0.5) * DROGA_SZER * 0.8, x = p.x + nx * w, y = p.y + ny * w, rr = 2 + r() * 4;
+    if (!kafel && r() < 0.35) { const w = (r() - 0.5) * SZ * 0.8, x = p.x + nx * w, y = p.y + ny * w, rr = 2 + r() * 4;
       g.fillStyle = 'rgba(120,112,100,0.8)'; g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, 0, 0, TAU); g.fill(); g.stroke(); }
   }
   if (inna) {   // 30 XI 16:51, Patryk na zrzucie: w środku głównej drogi odnoga nie ma własnych kolein; jej koleiny zaczynają się od prawej koleiny głównej (V)
-    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(3px)'; g.strokeStyle = '#000'; g.lineWidth = DROGA_SZER * 0.72; g.lineCap = 'round'; g.beginPath();
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(3px)'; g.strokeStyle = '#000'; g.lineWidth = SZ * 0.72; g.lineCap = 'round'; g.beginPath();
     inna.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.restore();
   }
   return c;

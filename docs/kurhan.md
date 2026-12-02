@@ -106,3 +106,7 @@ Patryk wygenerował w Gemini z list, Ati wyciął (tablica 20:07). Arkusze poci�
 ## Miasto bez powtórek (v236)
 
 Patryk 21:23: „nie chcę, żeby się powtarzały”. Budynki od Patryka (Gemini) i Atiego (obróbka): `ruiny-kamienica`, `-katedra`, `-ratusz`, `-karczma-duza`, `-karczma`, `-piekarnia`, `-kuznia-duza`, `-kuznia`, `-dom-spalony`, `-dom-2-omszaly`, `-kosciol`, do tego `ruiny-dom` i `ruiny-dom-2`, każdy raz. Kościółek za południowym murem przy cmentarzu. Ulice z `ulica-ruin` (koleiny), plac i podwórka z `bruk-ruin`. Mury zachodnie przesunięte na x 780. Czekają z listy `MIASTO_DOMY.md`: dom kupca, stajnia, zbrojownia, młyn, chata.
+
+
+## v239: plan ulic miasta (Patryk, 2 XII 22:42)
+„Porozwalane drogi, co prowadzą do budynków… jakby to miasto nie zostało opuszczone.” Trzy rzędy domów, każdy frontem (drzwi na lewej ścianie) do swojej ulicy, z odstępem, żeby ulicy nie zasłaniał dom przed nią: Północna y 2400 (kamienica, katedra, ratusz), trakt y 2910 (karczma duża, piekarnia, rynek z obozem), Południowa y 3420 (kuźnie, domy). Kościelna x 1340 łączy rzędy i wychodzi wyłomem w murze (`wylom` w BUDOWLE wycina zderzenia) do kościoła i cmentarza (przeniesione na y ~3960). Trakt wchodzi od drogi pod łukiem (ruiny-3, „brama”), karczma za bramą, na zachodzie wyrwą do kopalni. Ulice: `MIASTO.ulice` (p, w), rysowane `obrazDrogi` z kafla drogi Kurhanu (opcje szer i poszarpana), skrzyżowania „darken”, wyrwy i luźne kamienie; place z bruk-ruin. `naUlicy()` trzyma drzewa i chwasty z dala od bruku.

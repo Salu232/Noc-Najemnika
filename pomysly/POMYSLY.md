@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v239 | Patryk | Miasto z planem ulic: trzy rzędy domów frontem do swoich ulic (Północna, trakt, Południowa) i ulica Kościelna; ulice z bruku drogi, poszarpane, z wyrwami i luźnymi kamieniami; dróżki do drzwi; rynek z obozem i studnią; brama z łukiem na trakcie, karczma za bramą; mur południowy odsunięty, wyłom do kościoła i cmentarza | zrobione | 2 XII |
 | v238 | Patryk | Myśli nocy Kurhanu własne (wcześniej część była z polany, np. o karczmarce); lista 47 kwestii do nagrania (docs/KURHAN_GLOSY_3.md) i polecenie do Flow na muzykę walki pod grobowce i martwe miasto (docs/KURHAN_MUZYKA.md) | zrobione | 2 XII |
 | v237 | Patryk | Zabity umarlak i Upadły Szermierz leżą (filmy śmierci na końcu wracały do pierwszej klatki, więc trup stał); upiór w mgle lepiej widoczny (przezroczystość 0,68 zamiast 0,4) | zrobione | 2 XII |
 | v236 | Patryk, Ati | Miasto bez powtórek: 13 różnych budynków (kamienica, katedra, ratusz z wieżą zegarową, duża i mała karczma, piekarnia z piecem, duża i mała kuźnia, spalony i omszały dom, dwa dawne domy), kościółek za murem przy cmentarzu; ulice z ciemniejszego bruku z koleinami (ulica-ruin), plac i podwórka z jaśniejszego | zrobione | 2 XII |
