@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v222c | Patryk (zrzut) | Kurhan: bohater u stóp kopca znikał za obrazkiem; droga kończy się na kamieniu zamiast sterczącego kawałka bruku | zrobione | |
 | v222b | Patryk | Bagno: fale 1 i 2 mocniejsze. Fala 1: 9 topielców, drugi rzut 5 topielców i 2 pełzacze z dwóch stron, złość 1.1/0.9/1.15/1.15. Fala 2: 4 wiedźmy zamiast 2, 6 topielców w drugim rzucie, złość 1.19/0.69/1.4/1.27 | zrobione | bot: fala 1 hp min 75–83%, fala 2 zwykle bez upadku, raz spirala |
 | v222 | Patryk | Kurhan, etap 1: duża mapa (4× polana) do zwiedzania, przycisk w menu pauzy. Zakątki z dala od drogi (cmentarz, ruiny wieży, wyschnięte jezioro, wisielcze drzewo, kopalnia), błyski dopiero z bliska, dziennik o nich milczy | zrobione | rysowane kodem do czasu grafik Ati |
 | v221b | Bagno łagodniej niż v221 | Patryk („mało miejsca do manewrowania”) | środek między v195d a v221: fala 1 12 potworów, złość 1.06/0.98/1.0/1.0; fala 2 17, złość 1.17/0.72/1.35/1.24; fala 3 17, złość 1.22/0.64/1.45/1.32 (dane.js) | do oceny |

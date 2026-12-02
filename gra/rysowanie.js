@@ -580,7 +580,7 @@ void main() {
   // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
   if (KOPIEC && obrazyKurhanu.kopiec) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kopiec)); sp.anchor.set(0.5, 996 / 1100);
-    sp.scale.set(KOPIEC.szer / 1568); sp.position.set(KOPIEC.x, KOPIEC.y); sp.zIndex = KOPIEC.y; aktorzy.addChild(sp);
+    sp.scale.set(KOPIEC.szer / 1568); sp.position.set(KOPIEC.x, KOPIEC.y); sp.zIndex = KOPIEC.zderzenie.y; aktorzy.addChild(sp);   // v222c: bohater przed kopcem zawsze na wierzchu (stał na trawie u stóp i znikał za obrazkiem)
   }
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
