@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 2 XII 23:58 | Patryk | Wędrowiec jako prawdziwy towarzysz: potwory też go atakują, a on się broni (paruje, odskakuje, może oberwać); dopiero wtedy mocniejsze fale. Dopieścić tak jak polanę i bagno, ma być grywalne | na później, nic nie zmieniać teraz | następne etapy |
 | v241 | Patryk | Kurhan: bez 6–10 s czarnego ekranu między obozami. Kolejna noc zaczyna się w tej samej grze, bez przeładowania strony: obóz (ognisko, drewno, mgły, handlarz, miejsca do obejrzenia, fale) przenosi się do następnego miejsca, z dnia powoli zmierzcha, na chwilę napis „Noc 2 z 4 · Ruiny miasta” | zrobione | 2 XII 23:35, do sprawdzenia w grze |
 | v240 | Patryk | Wędrowiec z filmów Patryka: w nocach 1–3 siedzi przy ognisku, zagaduje (wskazówki przed zdradą) i walczy u boku; w 4. nocy trzecia fala to zdrada: boss z doskokiem, paruje część ciosów, kwestie z jego portretem, świt i koniec Kurhanu po nim | zrobione | 2 XII |
 | v239 | Patryk | Miasto z planem ulic: trzy rzędy domów frontem do swoich ulic (Północna, trakt, Południowa) i ulica Kościelna; ulice z bruku drogi, poszarpane, z wyrwami i luźnymi kamieniami; dróżki do drzwi; rynek z obozem i studnią; brama z łukiem na trakcie, karczma za bramą; mur południowy odsunięty, wyłom do kościoła i cmentarza | zrobione | 2 XII |
