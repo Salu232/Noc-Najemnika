@@ -1021,9 +1021,16 @@ function aktualizujWrogow(gra, dt) {
     else if (BAGNO && wGlebokiej(e)) szyb *= typ.wodny ? 1.1 : 0.45;
     // v219: słabe potwory w blasku ognia zwalniają (i biją lżej, trafBohatera)
     const slaby = OSLONA_OGNIA.slabe.includes(typ.nazwa), dOgnia = Math.hypot(e.x - OGNISKO.x, e.y - OGNISKO.y);
-    e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r ? oslona.s : 0;
+    e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r && e.stan !== 'wynurza' ? oslona.s : 0;
     szyb *= 1 - OSLONA_OGNIA.slabsze * e.wOgniu;
-    e.t += e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : dt;   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
+    // v221: wchodząc w blask, potwór odskakuje sparzony (krótko stoi i cofa się od ognia); widać, że ogień działa
+    if (e.wOgniu > 0.1 && !e.bylWOgniu && e.stan === 'idzie' && gra.faza === 'walka' && gra.czas - (e.parzyT ?? -99) > 6) {
+      e.parzy = OSLONA_OGNIA.parzy; e.parzyT = gra.czas; const kx = e.x - OGNISKO.x, ky = e.y - OGNISKO.y, kd = dOgnia || 1; e.kx = (e.kx || 0) + kx / kd * 160; e.ky = (e.ky || 0) + ky / kd * 160;
+      gra.zdarzenia.push({ typ: 'parzy', x: e.x, y: e.y });
+      if (!gra.ogienParzyl) { gra.ogienParzyl = true; powiedz(gra, 'Ogień je parzy. Przy nim są wolniejsze.', 3.5); }
+    }
+    e.bylWOgniu = e.wOgniu > 0;
+    e.t += e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : e.stan === 'odpoczynek' && e.wOgniu ? dt * (1 - OSLONA_OGNIA.odpoczynek * e.wOgniu) : dt;   // v221: w blasku dłużej zbiera się po ataku   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
 
     if (typ.pancerz) {                                                    // pełzacz obraca się wolno, a w ataku wcale: da się go obejść
       if (e.kier === undefined) e.kier = doBoh;
@@ -1232,6 +1239,7 @@ function aktualizujWrogow(gra, dt) {
       }
     }
 
+    if (e.parzy > 0) { e.parzy -= dt; if (e.stan === 'idzie') { ax *= 0.1; ay *= 0.1; } e.drzy = (Math.random() - 0.5) * 3; }   // v221: sparzony
     const k = Math.min(1, dt * (e.stan === 'skok' ? 1 : 6));
     if (e.stan !== 'skok') { e.vx += (ax - e.vx) * k; e.vy += (ay - e.vy) * k; }
     else { e.vx *= Math.max(0, 1 - dt * 5); e.vy *= Math.max(0, 1 - dt * 5); }

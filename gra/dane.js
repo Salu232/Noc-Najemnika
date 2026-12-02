@@ -364,17 +364,20 @@ export const ETAPY = [
 if (BAGNO) {
   const W = ['zachod', 'wschod', 'poludnie'];
   ETAPY[0] = { ...ETAPY[0], nazwa: 'Coś w wodzie', mysl: 'Woda bulgocze. Coś pod nią idzie.',
-    zlosc: { szybkosc: 1.0, odpoczynek: 1.05, zycie: 0.9, obrazenia: 0.95 },
-    grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 1.6, od: 2 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 9 }] };   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
+    // v221 (Patryk, bagno walka 7: fale 1–3 za łatwe, fala 1 trwała 30 s): było 1.0/1.05/0.9/0.95, 7 topielców i pełzacz
+    zlosc: { szybkosc: 1.12, odpoczynek: 0.9, zycie: 1.05, obrazenia: 1.05 },
+    grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 3, od: 6 },
+      { typ: 'topielec', ile: 4, z: ['woda'], co: 0.8, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }] };   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
   ETAPY[1] = { ...ETAPY[1], nazwa: 'Wiedźmy', mysl: 'We mgle ktoś śpiewa. Kilka głosów naraz.',
     przed: ['Bagno oddycha. Słyszę je pod deskami.', 'Topielce wracają do wody, ale nie odpływają.', 'Pochodnie. Póki płoną, woda jest spokojniejsza.'],
-    zlosc: { szybkosc: 1.15, odpoczynek: 0.74, zycie: 1.3, obrazenia: 1.22 },
-    grupy: [{ typ: 'topielec', ile: 6, z: ['woda'], co: 1.4, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 8 },
-      { typ: 'topielec', ile: 4, z: ['woda'], co: 0.9, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }] };   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
+    zlosc: { szybkosc: 1.22, odpoczynek: 0.66, zycie: 1.45, obrazenia: 1.3 },   // v221: było 1.15/0.74/1.3/1.22, 14 potworów; teraz 19
+    grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 7 },
+      { typ: 'topielec', ile: 6, z: ['woda'], co: 0.7, gdy: 3 }, { typ: 'pelzacz', ile: 2, z: W, co: 2, od: 1.5, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 4, gdy: 3 }] };   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
   ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęło, idzie po mnie.',
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w wodzie, zanim wyjdą.', 'Z chaty patrzy światło. Ona na to czeka.'],
-    grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 1.2, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 5, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 8 },
-      { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, gdy: 3 }, { typ: 'topielec', ile: 3, z: ['woda'], co: 0.9, od: 1, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 5, gdy: 3 }] };   // v195d: mini-boss utopiec z obstawą w drugim rzucie
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.55, obrazenia: 1.4 },   // v221: jawnie jak 3. fala polany; 20 potworów zamiast 15
+    grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.0, od: 2 }, { typ: 'pelzacz', ile: 3, z: W, co: 3, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 7 },
+      { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, gdy: 3 }, { typ: 'topielec', ile: 5, z: ['woda'], co: 0.7, od: 1, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 3, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 4, gdy: 3 }] };   // v195d: mini-boss utopiec z obstawą w drugim rzucie
   ETAPY[3] = {
     nazwa: 'Wiedźma',
     mysl: 'Mgła przed chatą gęstnieje. Ktoś w niej stoi.',
@@ -436,7 +439,8 @@ export const OGIEN = { czas: 140, minimum: 0.15, polano: 0.55, przygasa: 0.3 };
 // Krąg blasku: promień od min (ogień przygasły) do max (pełny). Słabe potwory (slabe) w kręgu są wolniejsze i biją lżej o slabsze × siła ognia.
 // Na skraju się wahają i krążą, aż zbierze się ich gromada albo minie waha s; wtedy wpadają razem i przez odwaga s nie zważają na ogień.
 // Wiedźmy, wilki, kolos i rycerz się nie boją. Walka w kręgu zjada paliwo: cios potwora (cios), ciało (cialo), ciężkie uderzenie (ciezki).
-export const OSLONA_OGNIA = { min: 110, max: 215, slabsze: 0.22, gromada: 3, waha: 2.6, odwaga: 8, cios: 0.025, cialo: 0.035, ciezki: 0.15,
+export const OSLONA_OGNIA = { min: 120, max: 225, slabsze: 0.35, odpoczynek: 0.4, parzy: 0.5,   // v221 (Patryk: „nie pomogło mi w walce”): było slabsze 0.22, min 110, max 215; doszło dłuższe zbieranie się po ataku i odskok przy wejściu w blask
+  gromada: 3, waha: 2.6, odwaga: 8, cios: 0.025, cialo: 0.035, ciezki: 0.15,
   slabe: ['ghul', 'topielec', 'utopiec', 'pelzacz', 'umarlak'] };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.

@@ -1413,7 +1413,7 @@ void main() {
     const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
     sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     sp.tint = fw.zastepczy || 0xffffff;
-    if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xffa060, 0.55 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
+    if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot;
       s2.position.copyFrom(sp.position); s2.zIndex = e.y + 0.005; s2.alpha = przenik; sp.alpha = 1 - 0.6 * przenik;
@@ -1649,6 +1649,7 @@ void main() {
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
       else if (z.typ === 'mikstura') { napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
       else if (z.typ === 'podniesione') napis(z.rzecz ? PRZEDMIOTY[z.rzecz].nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
+      else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
@@ -1891,9 +1892,10 @@ void main() {
     if (gra.ogien != null && (gra.faza === 'walka' || gra.faza === 'przerwa')) {   // v219 (Ati): ciepły krąg blasku na ziemi, kurczy się z paliwem
       const os = oslonaOgnia(gra);
       if (os.s > 0.02) {
-        const pul = 0.75 + 0.25 * Math.sin(czasRys * 2.3), a = (0.1 + 0.12 * os.s) * pul;
-        znakiZiemia.lineStyle(10, 0xff8a30, a * 0.35); znakiZiemia.drawEllipse(OGNISKO.x, OGNISKO.y, os.r, os.r * PERSP);
-        znakiZiemia.lineStyle(2, 0xffb060, a); znakiZiemia.drawEllipse(OGNISKO.x, OGNISKO.y, os.r, os.r * PERSP); znakiZiemia.lineStyle(0);
+        const pul = 0.75 + 0.25 * Math.sin(czasRys * 2.3), a = (0.22 + 0.25 * os.s) * pul;   // v221: wyraźniej (było 0.1 + 0.12)
+        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0xff8a30, a * 0.12); znakiZiemia.drawEllipse(OGNISKO.x, OGNISKO.y, os.r, os.r * PERSP); znakiZiemia.endFill();
+        znakiZiemia.lineStyle(16, 0xff8a30, a * 0.35); znakiZiemia.drawEllipse(OGNISKO.x, OGNISKO.y, os.r, os.r * PERSP);
+        znakiZiemia.lineStyle(3, 0xffb060, a); znakiZiemia.drawEllipse(OGNISKO.x, OGNISKO.y, os.r, os.r * PERSP); znakiZiemia.lineStyle(0);
       }
     }
     if (gra.kaluze) for (const k of gra.kaluze) {                          // v191: kałuże wiedźmy: zapowiedź, potem trujące błoto
