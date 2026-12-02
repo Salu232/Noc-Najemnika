@@ -40,3 +40,9 @@ Grafiki i filmy robi Ati. Mechanika w nawiasach to propozycja Claude'a do sprawd
 2. **Upiór** (słaby, ale trudny do trafienia). (Co chwilę rozmywa się w mgłę i przenika przez miecz; trafić da się tylko, gdy zmaterializuje się do ataku, więc trzeba czekać na jego cios albo parować.)
 3. **Ożywiony posąg** (wytrzymały, powolny): ożywiony przez klątwę bohatera i wibracje potężnego wroga. (Kamień: zwykłe cięcia odbija, mocny cios albo klątwa go kruszy; po trafieniu odpada z niego kawałek.)
 4. **Elita: Upadły Szermierz** (szybkość i zaciekłość, ciągła presja; wybór Patryka z propozycji Ati, B): dawny strażnik karawany z dwiema pękniętymi szablami i znakiem karawany na pancerzu (wskazówka, że to wędrowiec ją napadł); rozgrzewka pod tempo walki z wędrowcem w nocy 4. (Seria szybkich ciosów bez przerwy, doskok z daleka; okno na kontrę dopiero po serii.)
+
+## Grafiki od Ati (2 XII nocą)
+- `grafika/wedrowiec-portret.webp` (1040×400): uśmiechnięty starzec w kapturze, ręka na sercu; na dłoni fioletowy znak. Tło: kurhan z dolmenami.
+- `materialy/kurhan/wedrowiec_flow_baza_1280x720.png`: klatka startowa pod filmy Flow (z boku w prawo, szabla). Fioletowy żar przy prawej dłoni: **on też nosi klątwę**, wskazówka przed zdradą.
+- `grafika/kurhan/kurhan.webp` (1600×1100, alfa): kopiec z wejściem z dolmenu i stojącymi kamieniami.
+- `grafika/kurhan/kamien-swiecacy.webp` i `kamien-zgaszony.webp` (700×700, alfa): płyta z gwiaździstym znakiem, ten sam kształt co znak na ręce bohatera.
