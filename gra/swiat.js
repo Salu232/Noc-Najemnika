@@ -112,7 +112,7 @@ export const BUDOWLE = KURHAN ? [
 export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
   menhiry: [[2780, 892, 34], [3620, 892, 34], [2593, 640, 30], [3780, 590, 30], [2955, 450, 28], [3500, 420, 28]] } : null;
-export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x: 3200, y: 1265, rx: 110, ry: 48 } } : null;
+export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x: 3200, y: 1278, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
 export const OGNISKO = KURHAN ? { x: OBOZY[0].x, y: OBOZY[0].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
@@ -457,6 +457,7 @@ export const OZDOBY = [];
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
+    if (KURHAN && Math.hypot((x - 3200) / 175, (y - 1290) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;
@@ -726,7 +727,7 @@ export const KARTKA_START = BAGNO ? { x: 1640, y: 705 } : null;   // pierwsza ka
 export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do zmiany przez Patryka
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.' },
   { id: 'stos', nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Połamane deski z wozu. Spalę je, wozu i tak nikt już nie naprawi.' },
-  { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 40, mysl: 'Ten sam znak co na mojej ręce. Wyryty w kamieniu, zanim się urodziłem.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
+  { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 85, mysl: 'Ten sam znak co na mojej ręce. Wyryty w kamieniu, zanim się urodziłem.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
   { id: 'kopiec', nazwa: 'kurhan', x: KOPIEC.x, y: KOPIEC.y + 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra, jak na polanie. Ktoś szedł tą samą drogą co ja.' },
   { id: 'woz', nazwa: 'wóz', x: 3530, y: 3850, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },

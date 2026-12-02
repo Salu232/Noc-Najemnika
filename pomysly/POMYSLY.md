@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v230b | Patryk, Ati | Kamień ze znakiem: zderzenie na całą płytę (bohater nie staje w połowie na krawędzi), bez krzaków na płycie, oglądanie sprzed płyty | zrobione | 2 XII |
 | v230 | Patryk | Martwe drzewa Kurhanu bez korzeni: rozłożyste korzenie ucięte, pień wchodzi prosto w ziemię i w niej się rozmywa (korzenie „oka nie oszukasz”) | zrobione | 2 XII |
 | v229d | Ati | Nowy arkusz martwych drzew od Atiego z cieniami kontaktowymi pod korzeniami (zamiast mojego wygaszania korzeni z v228) | zrobione | 2 XII |
 | v229b | Ati, Patryk | Zderzenia budowli Kurhanu liczone z obrazów: mur z oknem, schody, kolumna z bębnem, łuk (środkiem dalej się przechodzi), wóz, skrzynie, koń; grobowiec blokuje prostokątem ścian; koń nie przygasa | zrobione | 2 XII |
