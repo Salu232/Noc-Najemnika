@@ -624,13 +624,13 @@ void main() {
     ozdobyS.push([sp, o]);
   }
   // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
-  { const krag = P.Sprite.from(new URL('../grafika/ognisko-krag.webp', import.meta.url).href); krag.anchor.set(0.5, 0.52);
-    krag.position.set(OGNISKO.x, OGNISKO.y - 4); krag.scale.set(270 / 640); krag.alpha = 0.8; ozdoby.addChildAt(krag, 0); }
+  const kragOgnia = P.Sprite.from(new URL('../grafika/ognisko-krag.webp', import.meta.url).href); kragOgnia.anchor.set(0.5, 0.52);
+  kragOgnia.position.set(OGNISKO.x, OGNISKO.y - 4); kragOgnia.scale.set(270 / 640); kragOgnia.alpha = 0.8; ozdoby.addChildAt(kragOgnia, 0);
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
   if (R) for (const r of RZECZY) {
     if (!R[r.rys]) continue;
-    const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y; aktorzy.addChild(sp);
+    const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y; aktorzy.addChild(sp); r.sp = sp;
     if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * R[r.rys].ay * 0.86 });
   }
   // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
@@ -2801,8 +2801,16 @@ void main() {
     renderer.render(scena);
   }
 
+  // v241: następna noc Kurhanu w tej samej grze: ognisko, krąg i drewno idą do nowego obozu, ozdoby z jego miejsca znikają
+  function przestawObozy({ dx = 0, dy = 0 } = {}) {
+    for (const s of [kamienie, ogien, ogienBlask, kragOgnia]) if (s) { s.x += dx; s.y += dy; }
+    kamienie.zIndex = OGNISKO.y - 1; if (ogien) ogien.zIndex = OGNISKO.y; if (ogienBlask) ogienBlask.zIndex = OGNISKO.y + 0.4; plomienie.zIndex = OGNISKO.y + 0.5;
+    for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { r.sp.x += dx; r.sp.y += dy; r.sp.zIndex = r.y; }
+    for (const [sp, o] of ozdobyS) if (o.ukryta) sp.visible = false;
+  }
+
   return {
-    rysuj, rozmiar, wyczysc, ekranNaSwiat, swiatNaEkran, karta,
+    rysuj, rozmiar, wyczysc, ekranNaSwiat, swiatNaEkran, karta, przestawObozy,
     get bohater() { return trybBohatera; },
     ustawBohatera(t) { trybBohatera = t === 'gemini' && maObraz ? 'gemini' : 'rysowany'; return trybBohatera; },
     maBohateraZGemini: maObraz,

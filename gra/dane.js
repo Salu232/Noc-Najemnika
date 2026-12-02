@@ -423,6 +423,7 @@ if (BAGNO) {
 // v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): Kurhan to cztery noce, każda w innym obozie. Na razie potwory
 // zastępcze z polany (ghul za umarlaka, wiedźma za upiora, kolos za ożywiony posąg), bo filmy potworów Kurhanu jeszcze nie przyszły.
 // Fale wzięte z polany (sprawdzone w grze), krótsze noce: 2, 2, 2 i 3 fale; v240: trzecia fala nocy 4 to zdrada wędrowca (boss).
+let NOCE_KURHANU = null;
 if (KURHAN) {
   const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
   const kolosy = { ...p3, nazwa: 'Kamienie wstają', mysl: 'Ziemia drży. Coś ciężkiego idzie od kopca.', przerwa: 26,
@@ -447,8 +448,11 @@ if (KURHAN) {
   // v232: filmy potworów Kurhanu przyszły (2 XII): podmiana zastępczych z polany
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
   for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
+  NOCE_KURHANU = NOCE;
   ETAPY.length = 0; ETAPY.push(...NOCE[NOC_KURHANU - 1]);
 }
+// v241: kolejna noc Kurhanu bez przeładowania strony (swiat.js, ustawNocKurhanu)
+export function ustawEtapyKurhanu(n) { if (NOCE_KURHANU) { ETAPY.length = 0; ETAPY.push(...NOCE_KURHANU[n - 1]); } }
 
 // Rozmowa z pokonaną wiedźmą (Patryk, 27 XI 17:37: „coś o klątwie zdradzi, (…) o jakimś specjalnym ataku”).
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.

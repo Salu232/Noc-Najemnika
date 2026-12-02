@@ -1404,10 +1404,12 @@ function odkrywanie(gra, w, dt) {
 export const ileOdkryc = () => WYMAGANE.length + (KURHAN ? 0 : 1);   // miejsca i pierwsza kartka (v222: zakątki to opcja)
 // v222: zakątki Kurhanu (opcja) nie są potrzebne do nocy i nie liczą się do „obejrzane x z y”
 const WYMAGANE = MIEJSCA.filter(m => !m.opcja);   // miejsca i pierwsza kartka
+export function odswiezWymagane() { WYMAGANE.length = 0; WYMAGANE.push(...MIEJSCA.filter(m => !m.opcja)); }   // v241: po zmianie nocy Kurhanu
 
 // ---------- etapy nocy ----------
 function aktualizujEtapy(gra, dt) {
   if (gra.faza === 'wstep') {
+    if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (KURHAN || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
       gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, KURHAN ? WSTEP.nocKurhan[NOC_KURHANU - 1] : BAGNO ? WSTEP.nocBagno : WSTEP.noc, NOC.przerwa);
       rozsiejZiola(gra);

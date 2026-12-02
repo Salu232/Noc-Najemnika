@@ -23,7 +23,7 @@ export const BAGNO = MAPA === 'bagno';
 export const KURHAN = MAPA === 'kurhan';
 // v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): która noc Kurhanu (1–4), każda w innym obozie. Niesie ją stan
 // przejścia (window.name / pamięć, jak przejście z polany na bagno); do prób ?noc=N w adresie.
-export const NOC_KURHANU = KURHAN ? (() => {
+export let NOC_KURHANU = KURHAN ? (() => {
   let n = 0;
   try { n = +new URLSearchParams(location.search).get('noc') || 0; } catch (e) { /* */ }
   if (!n) try { const m = /noc-stan=([^;]*)/.exec(globalThis.__nocStan || ''); if (m) n = +JSON.parse(decodeURIComponent(m[1])).nocKurhanu || 0; } catch (e) { /* */ }
@@ -527,13 +527,14 @@ if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; i
 // promien: zderzenie (0 = przechodzi się przez nie).
 // Handlarz stoi przy drodze, po lewej idąc ku chacie, kawałek przed ogniskiem.
 // Na bagnie (Patryk, 28 XI 11:43: „handlarz w innym miejscu musi stać”: stał w zwalonej kłodzie) przy końcu grobli, po lewej, na czystej ziemi.
-export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : (() => {
+const liczHandlarza = () => {
   // v197: przy drodze tam, gdzie mija placyk z ogniskiem, po stronie placyku
   let i = 0; for (let k = 1; k < DROGA.length - 1; k++) if (Math.hypot(DROGA[k].x - OGNISKO.x - 120, DROGA[k].y - OGNISKO.y - 170) < Math.hypot(DROGA[i].x - OGNISKO.x - 120, DROGA[i].y - OGNISKO.y - 170)) i = k;
   const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
   const a = { x: p.x + dy / d * 80, y: p.y - dx / d * 80 }, b = { x: p.x - dy / d * 80, y: p.y + dx / d * 80 };
   return Math.hypot(a.x - OGNISKO.x, a.y - OGNISKO.y) < Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) ? a : b;
-})();
+};
+export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : liczHandlarza();
 // Na bagnie (28 XI 02:50): miejsca „stos” i „wóz” były tylko napisem, bez rysunku i bez zderzeń. Stos to rysunek drewna;
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
 export const RZECZY = KURHAN ? [
@@ -874,7 +875,7 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'poslanie', nazwa: 'posłanie', x: CHATA.poslanie.x + 20, y: CHATA.poslanie.y, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
 ];
 // v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
-if (KURHAN) {
+function miejscaNocy() {
   const NOC_MIEJSC = { woz: 1, slup: 1, brama: 2, grobowiec: 3, kamien: 4, kopiec: 4 };
   const OGN = [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'];
   const STOS = [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'];
@@ -882,5 +883,28 @@ if (KURHAN) {
     if (m.id in NOC_MIEJSC) m.opcja = NOC_MIEJSC[m.id] !== NOC_KURHANU;
     if (m.id === 'ognisko' && OGN[NOC_KURHANU]) m.mysl = OGN[NOC_KURHANU];
     if (m.id === 'stos' && STOS[NOC_KURHANU]) m.mysl = STOS[NOC_KURHANU];
+    if (m.id === 'ognisko') { m.x = OGNISKO.x; m.y = OGNISKO.y + 20; }
+    if (m.id === 'stos') { m.x = STOS_DREWNA.x; m.y = STOS_DREWNA.y; }
   }
+}
+if (KURHAN) miejscaNocy();
+// v241 (Patryk, 2 XII 23:35: „6–10 s czarnego ekranu przy przejściach między obozami, tak nie może być”): kolejna noc Kurhanu
+// zaczyna się w tej samej grze, bez przeładowania strony. Obóz (ognisko, drewno, mgły, handlarz, miejsca do obejrzenia)
+// przenosi się do następnego miejsca z OBOZY; świat i grafiki zostają. Zwraca przesunięcie ogniska (dla rysowania).
+export function ustawNocKurhanu(n) {
+  if (!KURHAN) return { dx: 0, dy: 0 };
+  NOC_KURHANU = Math.max(1, Math.min(4, n));
+  const o = OBOZY[NOC_KURHANU - 1], dx = o.x - OGNISKO.x, dy = o.y - OGNISKO.y;
+  OGNISKO.x = o.x; OGNISKO.y = o.y;
+  START.x += dx; START.y += dy; STOS_DREWNA.x += dx; STOS_DREWNA.y += dy;
+  for (const k in MGLY) { MGLY[k].x += dx; MGLY[k].y += dy; }
+  const d = RZECZY.find(r => r.rys === 'drewno'); if (d) { d.x = STOS_DREWNA.x; d.y = STOS_DREWNA.y; }
+  Object.assign(MIEJSCE_HANDLARZA, liczHandlarza());
+  miejscaNocy();
+  // przy nowym ognisku i drewnie nic nie rośnie (przy starcie strony pomijało je losowanie ozdób)
+  const wolne = (x, y) => Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 130 || Math.hypot(x - STOS_DREWNA.x, y - STOS_DREWNA.y) < 50;
+  for (const l of siatka.values()) for (let i = l.length - 1; i >= 0; i--) if (l[i].niski && KRZAKI.includes(l[i]) && wolne(l[i].x, l[i].y)) l.splice(i, 1);
+  for (const z of OZDOBY) if (wolne(z.x, z.y)) z.ukryta = true;
+  dojscie = null;
+  return { dx, dy, wolne };
 }
