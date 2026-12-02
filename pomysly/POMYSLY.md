@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| 3 XII 0:17 | Patryk | Prolog Kurhanu: własny tekst (4 zdania, szkic w planie do akceptacji), głos i tło 16:9 od Atiego (trakt na północ, kopiec na horyzoncie, zmierzch). Teraz Kurhan pokazuje prolog polany | do zrobienia, etap 1 planu | czeka na tekst od Patryka i tło od Atiego |
 | 3 XII 0:08 | Patryk | Mapa Kurhanu od nowa z myślą o eksploracji: ruiny miasta dużo dalej od startu (nie zaraz na początku), droga prowadzi przez miasto i dalej do grobowca (do każdego obozu idzie się drogą), kopiec bardziej po prawej, na końcu mapy. Kolejne rozdziały po Kurhanie (najpierw wnętrze kopca) połączymy później, ale zawsze z odczuciem odkrywania | do zrobienia, etap 4 planu („Kurhan: plan kolejnych etapów”) | najpierw szkic mapy do akceptacji |
 | 2 XII 23:58 | Patryk | Wędrowiec jako prawdziwy towarzysz: potwory też go atakują, a on się broni (paruje, odskakuje, może oberwać); dopiero wtedy mocniejsze fale. Dopieścić tak jak polanę i bagno, ma być grywalne | na później, nic nie zmieniać teraz | następne etapy |
 | v241 | Patryk | Kurhan: bez 6–10 s czarnego ekranu między obozami. Kolejna noc zaczyna się w tej samej grze, bez przeładowania strony: obóz (ognisko, drewno, mgły, handlarz, miejsca do obejrzenia, fale) przenosi się do następnego miejsca, z dnia powoli zmierzcha, na chwilę napis „Noc 2 z 4 · Ruiny miasta” | zrobione | 2 XII 23:35, do sprawdzenia w grze |
