@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v222b | Patryk | Bagno: fale 1 i 2 mocniejsze. Fala 1: 9 topielców, drugi rzut 5 topielców i 2 pełzacze z dwóch stron, złość 1.1/0.9/1.15/1.15. Fala 2: 4 wiedźmy zamiast 2, 6 topielców w drugim rzucie, złość 1.19/0.69/1.4/1.27 | zrobione | bot: fala 1 hp min 75–83%, fala 2 zwykle bez upadku, raz spirala |
 | v222 | Patryk | Kurhan, etap 1: duża mapa (4× polana) do zwiedzania, przycisk w menu pauzy. Zakątki z dala od drogi (cmentarz, ruiny wieży, wyschnięte jezioro, wisielcze drzewo, kopalnia), błyski dopiero z bliska, dziennik o nich milczy | zrobione | rysowane kodem do czasu grafik Ati |
 | v221b | Bagno łagodniej niż v221 | Patryk („mało miejsca do manewrowania”) | środek między v195d a v221: fala 1 12 potworów, złość 1.06/0.98/1.0/1.0; fala 2 17, złość 1.17/0.72/1.35/1.24; fala 3 17, złość 1.22/0.64/1.45/1.32 (dane.js) | do oceny |
 | v221 | Mocniejsze fale bagna; ognisko czuć w walce | Patryk (bagno walka 7: fale 1–3 za łatwe; „ognisko nie pomogło mi w walce”) | bagno: fala 1 14 potworów zamiast 8 (drugi rzut), fala 2 19 zamiast 14, fala 3 20 zamiast 15, złość jak na polanie. Ognisko: słabsze o 35% zamiast 22%, w blasku dłużej zbierają się po ataku, przy wejściu w blask odskakują sparzone (żar, dym, myśl „Ogień je parzy”), krąg wyraźnie widać (dane.js, walka.js, rysowanie.js) | do oceny |
