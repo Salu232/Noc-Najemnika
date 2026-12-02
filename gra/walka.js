@@ -244,12 +244,13 @@ export function wybierzUlepszenie(gra, id) {
 function otworzPortal(gra, p) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
   let naj = null, najOdl = -Infinity;   // v203: było -1, więc gdy wszystkie miejsca były złe (np. same wysepki), naj zostawał pusty i gra się sypała
-  for (let k = 0; k < (BAGNO ? 16 : 8); k++) {
+  for (let k = 0; k < (BAGNO ? 16 : 12); k++) {
     const a = Math.random() * Math.PI * 2, d = PORTAL.od + Math.random() * (PORTAL.do - PORTAL.od);
     const c = { x: sr.x + Math.cos(a) * d, y: sr.y + Math.sin(a) * d * 0.75 }; zderzenia(c, 40);
     let m = 9999; for (const o of gra.portale) if (o.otwarty) m = Math.min(m, Math.hypot(o.x - c.x, o.y - c.y));
     if (BAGNO && wPlytkiej(c)) m -= 500;                               // na bagnie portal woli suchy ląd
     if (BAGNO && !dlaBohatera(c)) m -= 5000;                           // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
+    if (Math.hypot(c.x - OGNISKO.x, c.y - OGNISKO.y) < oslonaOgnia(gra).r + 40) m -= 8000;   // v220 (Patryk: portal w środku kręgu ogniska): nigdy w kręgu blasku
     if (wIzbie(c) || (BAGNO && wIzbieWiedzmy(c))) m -= 20000;          // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
     if (m > najOdl) { najOdl = m; naj = c; }
   }
@@ -1065,12 +1066,20 @@ function aktualizujWrogow(gra, dt) {
       // wiedźma: podchodzi na odległość rzutu, za blisko cofa się wolno, z dystansu zaczyna zbierać klątwę
       if (bohaterZywy) {
         if (!e.strona) e.strona = Math.random() < 0.5 ? -1 : 1;
-        if (d > typ.zasiegAtaku) { ax = dx / d * szyb; ay = dy / d * szyb; }
+        // v220 (Patryk, 2 XII: „słabe wiedźmy dalej na wejściu do chatki się bugują”): gdy ściana zasłania bohatera, wiedźma obchodzi ją drogą
+        // jak inne potwory, zamiast krążyć i cofać się w ścianę; a gdy mimo ruchu stoi w miejscu, zmienia stronę i przez chwilę się nie cofa
+        const droga = typ.czary ? null : drogaPotwora(e, b);
+        e.wPoDrodze = !!droga;   // za ścianą nie rzuca (kula i tak rozbiłaby się o chatę)
+        if (droga) { const ux = droga.x - e.x, uy = droga.y - e.y, ud = Math.hypot(ux, uy) || 1; ax = ux / ud * szyb; ay = uy / ud * szyb; }
+        else if (d > typ.zasiegAtaku) { ax = dx / d * szyb; ay = dy / d * szyb; }
         else {                                                             // w zasięgu krąży bokiem, za blisko odskakuje
           ax = -dy / d * szyb * 0.8 * e.strona; ay = dx / d * szyb * 0.8 * e.strona;
-          if (d < typ.dystans) { ax -= dx / d * szyb * 0.7; ay -= dy / d * szyb * 0.7; }
+          if (d < typ.dystans && !(e.bezCofania > gra.czas)) { ax -= dx / d * szyb * 0.7; ay -= dy / d * szyb * 0.7; }
         }
-        if (d <= typ.zasiegAtaku && e.t > 0.7) { e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.strona = -e.strona; if (typ.czary) wybierzCzar(gra, e); }
+        if (e.ostPoz && Math.hypot(e.x - e.ostPoz.x, e.y - e.ostPoz.y) < 6) {
+          if (gra.czas - e.ostPoz.t > 0.9) { e.strona = -e.strona; e.bezCofania = gra.czas + 1.5; e.ostPoz = { x: e.x, y: e.y, t: gra.czas }; }
+        } else e.ostPoz = { x: e.x, y: e.y, t: gra.czas };
+        if (d <= typ.zasiegAtaku && e.t > 0.7 && !e.wPoDrodze) { e.ostPoz = null; e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.strona = -e.strona; if (typ.czary) wybierzCzar(gra, e); }
       }
     } else if (e.stan === 'idzie') {
       if (bohaterZywy) {

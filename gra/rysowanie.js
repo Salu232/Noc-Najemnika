@@ -2218,7 +2218,7 @@ void main() {
     {
       const dtr = Math.min(0.05, dt);
       dymNa -= dtr;
-      if (dymNa <= 0) { dymNa = losuj(0.09, 0.15); if (dymy.length < 70) dymy.push({ x: KOMIN.x + losuj(-4, 4), y: KOMIN.y, vx: losuj(4, 10), vy: losuj(-34, -26), r: losuj(5, 7), t: 0, czas: losuj(4.5, 6), f: losuj(0, TAU) }); }
+      if (dymNa <= 0) { dymNa = losuj(0.09, 0.15); if (dymy.length < 70 && gra.faza !== 'wedrowka')   /* v220 (Patryk: rano dym wisiał jak plama z grafiki): rano w chacie już nie pali się */ dymy.push({ x: KOMIN.x + losuj(-4, 4), y: KOMIN.y, vx: losuj(4, 10), vy: losuj(-34, -26), r: losuj(5, 7), t: 0, czas: losuj(4.5, 6), f: losuj(0, TAU) }); }
       dymK.clear();
       const wid = 1 - 0.8 * stanRys.bezDachu;                    // w izbie dach znika, dym zostaje, ale cichszy
       for (let i = dymy.length - 1; i >= 0; i--) {
