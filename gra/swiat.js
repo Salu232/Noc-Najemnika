@@ -113,7 +113,7 @@ export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x
 export const OGNISKO = KURHAN ? { x: OBOZY[0].x, y: OBOZY[0].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = KURHAN ? { x: OGNISKO.x - 200, y: OGNISKO.y + 10 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
+export const STOS_DREWNA = KURHAN ? { x: OGNISKO.x - 30, y: OGNISKO.y + 125 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
 export const MGLY = KURHAN ? {
@@ -392,7 +392,7 @@ export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
-for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * 0.75) DRZEWA.splice(i, 1);
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * (KURHAN ? 1.9 : 0.75)) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 DROGA_GOTOWA = true;
 if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < 60)) DRZEWA.splice(i, 1); }
 
