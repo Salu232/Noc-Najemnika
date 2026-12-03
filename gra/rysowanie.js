@@ -1441,6 +1441,11 @@ void main() {
     }
     if (b.stan === 'upadl') return klatkaZ('upadek', (czas - stanRys.upadlOd) / 1.4);   // osuwa się na kolana i pada na bok
     if (b.stan === 'zachwiany') return klatkaZ('rana', 0.15 + 0.8 * Math.min(1, b.t / Math.max(0.01, b.trwanie)));
+    // v266: rzut bombą i nożami (do czasu filmu z rzutem): ręka z pierwszych klatek klątwy (bez fioletu) w zamachu, wypuszczenie i powrót
+    if (b.rzut && b.stan === 'wolny' && A.klatwa_lad) {
+      const r = b.rzut, R = A.klatwa_lad.slice(0, 2), k = r.t < r.wypusc * 0.45 ? 0 : r.t < r.wypusc + 0.08 ? 1 : 0;   // trzecia klatka ma już fiolet klątwy
+      return R[k];
+    }
     if (b.stan === 'cios' && b.cios) {
       const c = b.cios, g = c.finisz && A.zamach_f ? '_f' : cieciezGory(c) ? '_g' : '';   // v202: finisz (co trzeci cios) ma własny film z Flow            // co drugie cięcie w serii z góry (Patryk, 30 XI: „jak z góry mieczem tnie”)
       if (c.faza === 'zamach') return klatkaZ('zamach' + g, c.t / Math.max(0.001, c.czasZamachu));

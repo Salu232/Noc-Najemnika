@@ -214,3 +214,8 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 ## v265: staw przy łodzi (3 XII)
 - ZAKATKI `jezioro` (2860, 3900, r 400): zamiast suchego dna staw rysowany na płótnie (rysowanie.js): poszarpany owal brzegu z `dno-jeziora.webp` (Ati, 512), w nim woda z `woda-staw.webp` (woda-bagno rozjaśniona i odbarwiona, szaroniebieska nakładka), głębiej w środku, ciemny pas pod brzegiem, zmarszczki, linia brzegu tuszem. Sprite w kontenerze drogi pod strumykiem.
 - Strumyk kończy się na brzegu stawu obok łodzi (2880, 3780), zanik 110.
+
+## v266: animacja rzutu (3 XII)
+- walka.js: `b.rzut` {id, t, czas, wypusc, puszczony}; `RZUT` bomba 0,5 s (wypuszcza w 0,26), noże 0,32 s (w 0,14). Na początku `celujRzut` obraca bohatera do celu, w trakcie kierunek się nie zmienia, ruch ×0,35. `rzuc` (zużycie i pocisk) dopiero przy wypuszczeniu; stan inny niż wolny (cios, unik, rana) przerywa rzut bez straty.
+- rysowanie.js: do czasu filmów klatki 0–1 `klatwa_lad` (ręka unosi się bez fioletu; od klatki 2 jest już fiolet klątwy).
+- Filmy dla Flow (Patryk, 23:06): rzut bombą spod ręki lewą ręką i rzut nożem znad głowy, z `bohater-miecz-klatka.png` jako pierwszą i ostatnią klatką. Po nadejściu: wyciąć `narzedzia/wytnij-z-filmow.py`, animacje `rzut_bomba` i `rzut_noz`, wypuszczenie w klatce, gdzie ręka jest najdalej.
