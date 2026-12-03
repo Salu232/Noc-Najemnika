@@ -1598,7 +1598,7 @@ void main() {
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
-    sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
+    sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.tint = fw.zastepczy || 0xffffff;
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
@@ -1840,7 +1840,12 @@ void main() {
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
-      else if (z.typ === 'iskry_w') blysk('iskry_wybuch', z.x, z.y, null, 110, 0.3, true);   // v240: wędrowiec paruje cios
+      else if (z.typ === 'iskry_w') {   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
+        blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
+        pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
+      }
+      else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
+      else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
@@ -2275,6 +2280,21 @@ void main() {
     // wrogowie
     pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start();
     if (gra.wedr && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
+    // v251: posągi w obozie: nieruchoma szara klatka; budzony pulsuje fioletem, drży i sypie kamiennym pyłem
+    if (gra.posagi && filmW.posag) for (const st of gra.posagi) {
+      if ((st.stan !== 'spi' && st.stan !== 'budzi') || st.x < L - 100 || st.x > Pr + 100 || st.y < G || st.y > D) continue;
+      const fw = filmW.posag, k = klatkaW(fw, 'wstaje', 0), q = st.stan === 'budzi' ? Math.min(1, st.t / 2.5) : 0, drz = q ? Math.sin(czas * 55) * 2.5 * q : 0;
+      const ust = (sp) => { sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (st.strona === fw.patrzy ? 1 : -1), fw.skala); sp.rotation = 0; sp.position.set(st.x + drz, st.y); sp.zIndex = st.y; };
+      const sp = pulaWrogow.wez(); ust(sp); sp.alpha = 1; sp.tint = 0x8c8a88;
+      const cs = pulaCieni.wez(); cs.position.set(st.x, st.y + 1); cs.width = 28 * fw.cien; cs.height = 28 * 1.3; cs.alpha = 1;
+      if (q) {
+        const puls = 0.5 + 0.5 * Math.sin(czas * (8 + 10 * q));
+        const s2 = pulaWrogow.wez(); ust(s2); s2.zIndex = st.y + 0.01; s2.tint = 0xb060ff; s2.alpha = (0.25 + 0.45 * q) * (0.5 + 0.5 * puls);
+        if (Math.random() < dtKl * 18 * q) obloczek(st.x + losuj(-25, 25), st.y - losuj(10, 120), losuj(-20, 20), losuj(-10, 25), 2, losuj(6, 12), losuj(0.5, 0.9), 0.6, Math.random() < 0.5 ? 0x9a40ff : 0x8a8580, false);
+        if (Math.random() < dtKl * 3 * q) pierscienie.push({ x: st.x, y: st.y, r0: 20, r1: 80, t: 0, czas: 0.5, kolor: 0x9a40ff, ziemia: true, gr: 2, alfa: 0.6 });
+        gra.wstrzas = Math.max(gra.wstrzas, 1.5 * q);
+      }
+    }
     for (const e of gra.wrogowie) {
       if (e.x < L - 100 || e.x > Pr + 100 || e.y < G || e.y > D) continue;
       if (filmW[e.typ.nazwa]) { rysujWrogaZFilmu(e, filmW[e.typ.nazwa], b, gra); continue; }
@@ -2621,7 +2641,7 @@ void main() {
       }
     };
     {
-      const otwarte = (gra.portale || []).filter(p => p.otwarty);
+      const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
       for (let i = 0; i < NPORT; i++) {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
         bl.visible = g.visible = !!p; portaleZ[i].visible = portaleS[i].visible = portaleSB[i].visible = false;

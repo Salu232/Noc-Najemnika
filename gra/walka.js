@@ -266,7 +266,8 @@ function otworzPortal(gra, p) {
     if (m > najOdl) { najOdl = m; naj = c; }
   }
   p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
-  gra.zdarzenia.push({ typ: 'portal', x: p.x, y: p.y });
+  p.ukryty = KURHAN && NOC_KURHANU < 4;   // v251 (Ati i Patryk): w nocach 1–3 Kurhanu bez portali; umarli wstają z ziemi, upiory z mgły
+  if (!p.ukryty) gra.zdarzenia.push({ typ: 'portal', x: p.x, y: p.y });
 }
 
 // ---------- jedna klatka ----------
@@ -891,7 +892,7 @@ function wedrowiec(gra, dt) {
         const wCelu = e === c && Math.abs(dx) < W.zasieg + e.promien + 30 && Math.abs(dy) < 70;
         if (wCelu || (dx * w.strona > -12 && Math.abs(dx) < W.zasieg + e.promien && Math.abs(dy) < 50)) {
           zranWroga(gra, e, W.obrazenia, Math.atan2(dy, dx), 150, true, false, true); traf++;
-          if (!e.typ.pocisk && Math.random() < 0.6) e.naWedr = true;        // oberwał od niego, to idzie na niego
+          if (!e.typ.pocisk && !e.typ.duch && Math.random() < 0.6) e.naWedr = true;        // oberwał od niego, to idzie na niego
         }
       }
       gra.ciosWedr = false;
@@ -1468,7 +1469,20 @@ const WYMAGANE = MIEJSCA.filter(m => !m.opcja);   // miejsca i pierwsza kartka
 export function odswiezWymagane() { WYMAGANE.length = 0; WYMAGANE.push(...MIEJSCA.filter(m => !m.opcja)); }   // v241: po zmianie nocy Kurhanu
 
 // ---------- etapy nocy ----------
+const POSAG_BUDZI = 2.5;
+// v251 (Patryk: „posągi nie mogą się tak z dupy pokazywać”): w obozach nocy 2–4 stoją nieruchome posągi; klątwa budzi tylko niektóre
+function rozstawPosagi() {
+  const ile = [0, 0, 3, 4, 2][NOC_KURHANU] || 0, l = [];
+  for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
+    const a = (i + Math.random() * 0.6) / ile * Math.PI * 2 + 0.4, d = 330 + Math.random() * 90;
+    const p = { x: OGNISKO.x + Math.cos(a) * d, y: OGNISKO.y + Math.sin(a) * d * 0.75 }; zderzenia(p, 30);
+    if (l.some(o => Math.hypot(o.x - p.x, o.y - p.y) < 160) || Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y) < 260) continue;
+    l.push({ x: p.x, y: p.y, stan: 'spi', t: 0, strona: p.x > OGNISKO.x ? -1 : 1 }); i++;
+  }
+  return l;
+}
 function aktualizujEtapy(gra, dt) {
+  if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (KURHAN || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
@@ -1588,16 +1602,37 @@ function aktualizujEtapy(gra, dt) {
         continue;
       }
       if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
-      const pt = gra.portale[q.z], ka = Math.random() * Math.PI * 2, kd = Math.random() * 18;
-      const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 }; zderzenia(pw, 14);
+      const pt = gra.portale[q.z];
+      // v251: posąg nie wychodzi z portalu, tylko budzi się jeden z rozstawionych w obozie (2,5 s fioletowego pękania, potem wstaje)
+      if (q.typ === 'posag' && KURHAN) {
+        const spia = (gra.posagi || []).filter(st => st.stan === 'spi'), b = gra.bohater;
+        if (spia.length) {
+          spia.sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y));
+          const st = spia[Math.min(spia.length - 1, (Math.random() * 2) | 0)]; st.stan = 'budzi'; st.t = 0; st.zlosc = ETAPY[gra.etap].zlosc;
+          gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.8 }, { typ: 'posag_budzi', x: st.x, y: st.y });
+          if (--pt.zostalo <= 0) { pt.zamyka = 0.001; if (!pt.ukryty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
+          continue;
+        }
+      }
+      const ka = Math.random() * Math.PI * 2, kd = Math.random() * (pt.ukryty ? 70 : 18);
+      const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 };
+      if (pt.ukryty && q.typ === 'szermierz') {          // v251: szermierz wybiega z ciemności, spoza światła
+        const b = gra.bohater, ux = pw.x - b.x, uy = pw.y - b.y, ud = Math.hypot(ux, uy) || 1; pw.x += ux / ud * 240; pw.y += uy / ud * 240;
+      }
+      zderzenia(pw, 14);
       gra.wrogowie.push(nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc));
-      if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250
+      if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
+      if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });
       if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });
       if (q.typ === 'umarlak') gra.zdarzenia.push({ typ: 'probka', n: 'umarlak', glos: 0.55, odstep: 2.5, szansa: 0.6 });   // v249: charczenie, nie przy każdym z grupki
       if (q.typ === 'upior') gra.zdarzenia.push({ typ: 'probka', n: 'upior-krzyk', glos: 0.6, odstep: 3 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
-      if (--pt.zostalo <= 0) { pt.zamyka = 0.001; gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
+      if (--pt.zostalo <= 0) { pt.zamyka = 0.001; if (!pt.ukryty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
     }
-    if (!gra.kolejka.length && !gra.wrogowie.length) {
+    for (const st of gra.posagi || []) if (st.stan === 'budzi') {          // v251: przebudzony posąg schodzi z cokołu
+      st.t += dt;
+      if (st.t >= POSAG_BUDZI) { st.stan = 'pusty'; const e = nowyWrog('posag', { x: st.x, y: st.y }, st.zlosc); e.strona = st.strona; e.zPosagu = true; gra.wrogowie.push(e); gra.wstrzas = Math.max(gra.wstrzas, 6); }
+    }
+    if (!gra.kolejka.length && !gra.wrogowie.length && !(gra.posagi || []).some(st => st.stan === 'budzi')) {
       { const n = (GROSZE.zaFale || [])[gra.etap] || 0, b = gra.bohater;   // nagroda za odpartą falę (Patryk, 27 XI 17:28: przed trzecią falą za mało na zakupy)
         if (n) { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: b.x, y: b.y - 40 }); } }
       gra.etap++; gra.napoj = null;                                     // wywary handlarza działają jedną falę

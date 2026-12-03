@@ -431,19 +431,32 @@ if (KURHAN) {
     grupy: [{ typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 0.7 }, { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 4 }, { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 8 },
       { typ: 'kolos', ile: 1, z: ['zachod'], co: 0, gdy: 2 }, { typ: 'ghul', ile: 6, z: ['poludnie', 'wschod'], co: 0.6, od: 1, gdy: 2 }, { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2, od: 3, gdy: 2 }] };
   // v238: wszystkie myśli nocy Kurhanu własne (wcześniej część przechodziła z polany, np. o karczmarce), lista do nagrania: KURHAN_GLOSY_3.md
+  // v251 (Ati i Claude, Patryk 3 XII: „miacie całkowitą racje”): mocniej, ale nie grubiej. Więcej słabych umarlaków naraz z 2–3 stron
+  // (padają od 1–2 cięć: życie najwyżej ×1,15), mało ciężkich. Przyrost z nocą: ok. +20%, +30%, +40%. Typy już kurhanowe.
+  const U = (ile, od = 0, co = 0.5, gdy) => ({ typ: 'umarlak', ile, z: ['zachod', 'wschod', 'poludnie'], co, od, ...(gdy != null ? { gdy } : {}) });
+  const J = (typ, ile = 1, od = 0, co = 0, gdy) => ({ typ, ile, z: ['poludnie'], co, od, ...(gdy != null ? { gdy } : {}) });
+  const N = (sz, odp, zy, ob) => ({ szybkosc: sz, odpoczynek: odp, zycie: zy, obrazenia: ob });
   const NOCE = [
-    [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [] },
-     { ...p2, nazwa: 'Więcej', mysl: 'Woźnice wstają spod wozu. Trzymaj się ognia.', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'] }],
-    [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [] },
-     { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Dzwon w katedrze. Nikt go nie ciągnie.'] }],
-    [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [] },
-     { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Groby wokół rozkopane od środka.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Jeszcze jedna fala. Wytrzymaj do świtu.'] }],
-    [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [] },
-     { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'] },
-     // v240: trzecia fala czwartej nocy to zdrada wędrowca (boss), z garścią umarlaków
+    [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [], zlosc: N(1.22, 0.8, 1.0, 1.15),
+       grupy: [U(6, 0, 0.4), U(6, 0.3, 0.4), U(6, 0, 0.45, 3), J('szermierz', 1, 3, 0, 3)] },
+     { ...p2, nazwa: 'Więcej', mysl: 'Woźnice wstają spod wozu. Trzymaj się ognia.', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'],
+       zlosc: N(1.25, 0.75, 1.05, 1.2), grupy: [U(7, 0, 0.4), U(7, 0.25, 0.45), J('upior', 1, 6), J('szermierz', 1, 9), U(6, 0, 0.5, 4), J('szermierz', 1, 3, 0, 4)] }],
+    [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.26, 0.74, 1.05, 1.2),
+       grupy: [U(5), U(5, 0.2), U(5, 0.4), J('upior', 1, 4), U(6, 0, 0.5, 4), J('upior', 1, 2, 0, 4)] },
+     { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Dzwon w katedrze. Nikt go nie ciągnie.'],
+       zlosc: N(1.22, 0.75, 1.1, 1.18), grupy: [U(6), U(6, 0.2), U(6, 0.4), J('upior', 2, 3, 3), J('posag', 1, 0, 0, 4), J('szermierz', 1, 3, 0, 4), U(6, 1, 0.5, 4)] }],
+    [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [], zlosc: N(1.28, 0.68, 1.12, 1.28),
+       grupy: [U(6), U(6, 0.2), U(6, 0.4), J('upior', 1, 4), J('szermierz', 1, 8), U(7, 0, 0.45, 4), J('upior', 1, 2, 0, 4)] },
+     { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Groby wokół rozkopane od środka.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Jeszcze jedna fala. Wytrzymaj do świtu.'],
+       zlosc: N(1.3, 0.66, 1.15, 1.3), grupy: [U(6), U(6, 0.3), J('posag', 1, 3), J('posag', 1, 8), J('upior', 2, 5, 3), U(8, 0, 0.45, 4), J('szermierz', 1, 3, 0, 4)] }],
+    [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.24, 0.72, 1.12, 1.22),
+       grupy: [U(5), U(5, 0.3), J('upior', 1, 4), U(6, 0, 0.5, 3), J('szermierz', 1, 2, 0, 3)] },
+     { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'],
+       zlosc: N(1.28, 0.68, 1.15, 1.28), grupy: [U(6), U(6, 0.2), U(6, 0.4), J('posag', 1, 3), J('upior', 2, 5, 3), U(7, 0, 0.45, 4), J('posag', 1, 0, 0, 4), J('szermierz', 1, 3, 0, 4)] },
+     // v240: trzecia fala czwartej nocy to zdrada wędrowca (boss); v251: czysty pojedynek, umarli cofają się w ciemność (walka.js)
      { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
        przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
-       grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }, { typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 1.4, od: 8 }, { typ: 'ghul', ile: 4, z: ['poludnie'], co: 1.4, od: 2, gdy: 2 }] }],
+       grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }] }],
   ];
   // v232: filmy potworów Kurhanu przyszły (2 XII): podmiana zastępczych z polany
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
