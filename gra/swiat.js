@@ -188,7 +188,8 @@ export const BUDOWLE = KURHAN ? [
   dom('studnia', 0.37, 0.37, 170),
   ...MURY_MIASTA,
   // rynek i aleje
-  { rys: 'posag-rozbity', ...ROMB.pt(0.63, 0.37), szer: 170, h: 293 / 461 },
+  { rys: 'posag-rozbity', ...ROMB.pt(0.60, 0.42),   // v256: z drogi do kościoła (było 0,63, 0,37)
+    szer: 170, h: 293 / 461 },
   { rys: 'wozek', ...ROMB.pt(0.10, 0.45), szer: 170, h: 403 / 461 },                     // porzucony za bramą SW
   { rys: 'beczki', ...ROMB.pt(0.30, 0.43), szer: 110, h: 338 / 461, lustro: true },      // pod karczmą
   { rys: 'skrzynie', ...ROMB.pt(0.58, 0.72), szer: 120, h: 453 / 461 },                  // przed kupcem
@@ -252,7 +253,7 @@ export const BUDOWLE = KURHAN ? [
 // v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).
 // v254: sekrety Kurhanu: co daje E przy skrzyni, kapliczce, ołtarzu i szkielecie (walka.js sekrety)
 export const SEKRETY = BUDOWLE.filter(b => b.sekret);
-export const MIASTO = KURHAN ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: 0.06, rynek: 0.2 } : null;
+export const MIASTO = KURHAN ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: 0.06, rynek: 0.16 } : null;   // v256: rynek mniejszy (było 0,2), żeby od niego rozchodziły się widoczne uliczki
 // czy punkt leży na alei albo rynku (nic tam nie rośnie) i czy w rombie miasta (m: zapas w jednostkach świata, ujemny: w głąb)
 export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s; return u > -z && u < 1 + z && v > -z && v < 1 + z; };
 // v253 (Ati i Patryk, 3 XII 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): ulice w osiach rombu (45°),
@@ -265,17 +266,17 @@ export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ścian
   'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.55], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
   'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.6], 'dom-chata': [1, 0.35],
 };
-const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia'];
+const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia', 'dom-kamienica', 'dom-spalony'];   // v256: każdy dom (Patryk: i kamienica, i spalony)
 const naOdcinku = (s, u, v, z = 0) => s.u0 === s.u1
   ? Math.abs(u - s.u0) < s.pol + z && v > Math.min(s.v0, s.v1) - z && v < Math.max(s.v0, s.v1) + z
   : Math.abs(v - s.v0) < s.pol + z && u > Math.min(s.u0, s.u1) - z && u < Math.max(s.u0, s.u1) + z;
 const wWielUV = (w, u, v) => { let zn = 0; for (let i = 0; i < w.length; i++) { const a = w[i], b = w[(i + 1) % w.length], k = (b.u - a.u) * (v - a.v) - (b.v - a.v) * (u - a.u); if (k) { if (zn && Math.sign(k) !== zn) return false; zn = Math.sign(k); } } return true; };
 export const ULICE = KURHAN ? (() => {
   const A = MIASTO.aleja, L = [
-    { u0: -0.03, v0: 0.5, u1: 0.31, v1: 0.5, pol: A, rodzaj: 'glowna' },        // od bramy SW do rynku
-    { u0: 0.5, v0: 0.69, u1: 0.5, v1: 1.03, pol: A, rodzaj: 'glowna' },         // od rynku do bramy SE
-    { u0: 0.5, v0: 0.02, u1: 0.5, v1: 0.31, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NW
-    { u0: 0.69, v0: 0.5, u1: 0.98, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NE
+    { u0: -0.03, v0: 0.5, u1: 0.5, v1: 0.5, pol: A, rodzaj: 'glowna' },        // od bramy SW do rynku
+    { u0: 0.5, v0: 0.5, u1: 0.5, v1: 1.03, pol: A, rodzaj: 'glowna' },         // od rynku do bramy SE
+    { u0: 0.5, v0: 0.02, u1: 0.5, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NW
+    { u0: 0.5, v0: 0.5, u1: 0.98, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NE
   ];
   const wSiatce = (u, v) => (Math.abs(u - 0.5) < MIASTO.rynek && Math.abs(v - 0.5) < MIASTO.rynek) || L.some(s => s.rodzaj !== 'dojscie' && naOdcinku(s, u, v));
   const domy = BUDOWLE.filter(b => b.podst && !b.mur && wMiescie(b.x, b.y, 100)).map(b => ({ b, w: swiatPodstawy(b)[0].map(p => ROMB.uv(p.x, p.y)) }));
@@ -289,7 +290,7 @@ export const ULICE = KURHAN ? (() => {
     }
     return null;
   };
-  const odc = (u0, v0, u1, v1, dom) => ({ u0, v0, u1, v1, pol: 0.026, rodzaj: 'dojscie', dom });
+  const odc = (u0, v0, u1, v1, dom) => ({ u0, v0, u1, v1, pol: 0.034, rodzaj: 'dojscie', dom });   // v256: pol 0,026 → 0,034 (szersze, widać je)
   for (const { b, w } of domy.filter(d => DOJSCIA_DO.includes(d.b.rys))) {
     const c = { u: w.reduce((s, p) => s + p.u, 0) / w.length, v: w.reduce((s, p) => s + p.v, 0) / w.length }, recz = DRZWI[b.rys], kand = [], z = 0.014;   // z: zakładka pod ścianę i w ulicę
     for (let e = 0; e < w.length; e++) for (const t of recz ? [recz[1]] : [0.5, 0.3, 0.7]) {   // środek ściany, a gdy zasłania inny dom, bliżej rogu
@@ -313,6 +314,22 @@ export const ULICE = KURHAN ? (() => {
     if (k) L.push(...k.s);
   }
   return L;
+})() : [];
+// v256 (Patryk 3 XII 17:59: „nie ma dróg, co prowadzą do kościoła albo piekarni, w mieście idzie tylko jedna droga”): wydeptane, błotniste
+// ścieżki po bruku od ulicy pod drzwi każdego domu i środkiem bocznych ulic od rynku pod mur. Rysowane kaflem tropu (rysowanie.js).
+export const TRAKTY_MIASTA = KURHAN ? (() => {
+  const T = [], pt = (u, v) => ROMB.pt(u, v), domy = [...new Set(ULICE.filter(s => s.dom).map(s => s.dom))];
+  for (const d of domy) {
+    const S = ULICE.filter(s => s.dom === d), P = [];                       // odcinki od drzwi do ulicy; ślad od ulicy pod drzwi
+    for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (i === S.length - 1) P.push(pt(s.u1, s.v1)); P.push(pt(s.u0, s.v0)); }
+    const L = P.length === 2 ? [P[0], { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 }, P[1]] : P;
+    T.push({ pkt: gladka(L), szer: 44, dom: d });
+  }
+  for (const s of ULICE.filter(s => s.rodzaj === 'boczna')) {               // od rynku (tam gaśnie) pod mur
+    const [a, z] = s.u0 === 0.5 && s.v0 === 0.5 ? [[s.u0, s.v0], [s.u1, s.v1]] : [[s.u1, s.v1], [s.u0, s.v0]];
+    T.push({ pkt: gladka([pt(...a), pt((a[0] + z[0]) / 2, (a[1] + z[1]) / 2), pt(...z)]), szer: 60 });
+  }
+  return T;
 })() : [];
 export const naUlicy = (x, y, m = 0) => { if (!ROMB || !wMiescie(x, y, m)) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s, r = MIASTO.rynek + z;
   return (Math.abs(u - 0.5) < r && Math.abs(v - 0.5) < r) || ULICE.some(s => naOdcinku(s, u, v, z)); };

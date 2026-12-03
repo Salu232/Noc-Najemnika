@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, NOC_KURHANU } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -385,6 +385,15 @@ void main() {
     g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(12 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
     g.globalCompositeOperation = 'source-atop';
     const gr = g.createRadialGradient(...px(sr), 40 * S, ...px(sr), 1500 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.28)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // v256 (Patryk 3 XII 17:59: „drogi do kościoła, piekarni… w mieście idzie tylko jedna droga, lepszy efekt”): każda ulica czytelna z daleka.
+    // Brzegi bruku ciemniej (kamienie toną w błocie), środek wydeptany jaśniej wzdłuż osi aż pod drzwi, pod brzegiem cień (bruk leży wyżej niż podwórko).
+    { const inv = nowe(), gi = inv.getContext('2d'); gi.fillStyle = '#000'; gi.fillRect(0, 0, W, H); gi.globalCompositeOperation = 'destination-out'; gi.filter = `blur(${Math.round(12 * S)}px)`; gi.drawImage(m, 0, 0); gi.filter = 'none';
+      g.globalAlpha = 0.55; g.drawImage(inv, 0, 0); g.globalAlpha = 1; }
+    g.lineCap = 'round'; g.filter = `blur(${Math.round(14 * S)}px)`;
+    for (const s of ULICE) { const [x0, y0] = pu(s.u0, s.v0), [x1, y1] = pu(s.u1, s.v1); g.strokeStyle = s.rodzaj === 'dojscie' ? 'rgba(225,210,180,0.3)' : 'rgba(225,210,180,0.22)'; g.lineWidth = s.pol * 1500 * (s.rodzaj === 'dojscie' ? 0.9 : 0.7) * S; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+    g.filter = 'none';
+    { const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(7 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.65)'; gc.fillRect(0, 0, W, H);
+      const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 9); brukC.addChild(spC); }
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xd4d4dc; brukC.addChild(sp);
   } catch (e) { /* bez bruku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
@@ -395,6 +404,9 @@ void main() {
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true })));
     sp.tint = t.kolor; sp.alpha = 0.85; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });
   SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true }))); sp.tint = 0xb4ab9c; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
+  // v256: wydeptane ścieżki po bruku od ulicy pod drzwi każdego domu i środkiem bocznych ulic (TRAKTY_MIASTA): błoto z koleinami po butach
+  TRAKTY_MIASTA.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 81 + i, 0, 70, DROGA, 0, { szer: t.szer, poszarpana: true })));
+    sp.tint = 0xb09c80; sp.alpha = 0.95; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez śladu */ } });
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
   // v192b (Patryk 1 XII, zrzut: „próg dalej linia ucięta”): bez dachu podwórko też jest z obrazu wnętrza, inaczej na linii ścian
