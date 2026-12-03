@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, NOC_KURHANU } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -715,7 +715,7 @@ void main() {
     return { lista, stopy, paski, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
   if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
-  const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
+  const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   for (const bd of BUDOWLE) {
     const im = obrazyKurhanu[bd.rys]; if (!im) continue;
@@ -725,7 +725,12 @@ void main() {
     }
     const wiel = bd.podst ? swiatPodstawy(bd) : null;
     const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
-    for (const sp of pl.lista) sp.tint = 0xbcbcc6;                                // v227: przygaszone do nocy jak reszta mapy
+    for (const sp of pl.lista) sp.tint = 0xbcbcc6;
+    if (bd.otwarta && obrazyKurhanu[bd.otwarta]) {                               // v254: skrzynia: drugi rysunek (otwarta), widoczny po otwarciu
+      const pl2 = plastry(obrazyKurhanu[bd.otwarta], bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null);
+      for (const sp of pl2.lista) { sp.tint = 0xbcbcc6; sp.visible = false; }
+      skrzynieS.push({ bd, zam: pl.lista, otw: pl2.lista, otwarta: false });
+    }                                // v227: przygaszone do nocy jak reszta mapy
     const c = cienieBud;
     if (wiel) {   // v253 (Ati, zasada 3: księżyc z NW): cień rzucony w prawo-dół, podstawa przeciągnięta o część wysokości bryły
       const hb = Math.max(...pl.paski.map(q => q.z - q.gora), 40) * (bd.mur ? 0.42 : 0.5), dx = hb * 0.62, dy = hb * 0.3;
@@ -908,6 +913,9 @@ void main() {
   poswiata.tint = WARIANT_POSWIATY === 2 ? 0x9fb8ff : 0xffb060; swiat.addChildAt(poswiata, swiat.getChildIndex(aktorzy));
   const blaskBoh = new P.Sprite(T.cieplo); blaskBoh.anchor.set(0.5); blaskBoh.blendMode = P.BLEND_MODES.ADD; blaski.addChild(blaskBoh);
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
+  // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
+  const latarnieWOW = BUDOWLE.filter(b => b.swieci).map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s); return { b, s, f: i * 2.3 }; });
+  const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka' || b.rodzaj === 'oltarz').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
   // portale klątwy (27 XI): czarna rana w ziemi z fioletowym brzegiem i wirem, blask nad ciemnością, światło wycięte w mroku
   const portaleG = new P.Graphics(); swiat.addChildAt(portaleG, swiat.getChildIndex(aktorzy));
@@ -969,6 +977,7 @@ void main() {
   const swiatlaPochodni = plomienieRzeczy.map(() => stempel());
   const swiatlaLatarni = latarnieS.map(() => stempel());
   const swiatloKotla = BAGNO ? stempel() : null;
+  const swiatlaWOW = latarnieWOW.map(() => stempel());   // v254
   swiatloBoh.texture = T.stempelBoh;
   ciemnoscC.addChild(ciemnoscG, kreski, stemple);
   let ciemnoscRT = null; const ciemnosc = new P.Sprite();
@@ -2850,6 +2859,12 @@ void main() {
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
     });
     mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)); });   // v253
+    { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
+      latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f), y = l.b.y - l.b.szer * l.b.h * 0.78;
+        l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, 210 * m, 0.25 + 0.55 * n); });
+      for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
+        q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n; }
+      for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
     for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];

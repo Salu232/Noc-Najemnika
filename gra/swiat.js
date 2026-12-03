@@ -211,8 +211,47 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'menhir-2', x: 5580, y: 2620, szer: 71, h: 589 / 262, lustro: true },
   { rys: 'menhir-lezy', x: 5760, y: 2680, szer: 120, h: 237 / 461 },
   budPodst('grobowiec', 4300, 3075, 440),
+  // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
+  // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
+  { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40]], wow: true },
+  { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40]], wow: true },
+  { rys: 'latarnia', x: 1845, y: 2250, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'latarnia', x: 2745, y: 2371, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'latarnia', x: 3180, y: 2380, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'latarnia', x: 2430, y: 2380, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'latarnia', x: 2370, y: 1719, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'pregierz', x: 2700, y: 2050, szer: 150, h: 400/308, kola: [[0, -22, 45]] },
+  { rys: 'stragan', x: 2010, y: 1963, szer: 180, h: 400/335, kola: [[0, -28, 62]] },
+  { rys: 'woz-przewrocony', x: 2850, y: 2398, szer: 200, h: 323/400, kola: [[0, -28, 60]] },
+  { rys: 'beczki-karczma', x: 1600, y: 2330, szer: 170, h: 321/400, kola: [[0, -28, 60]] },
+  { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
+  { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
+  { rys: 'drogowskaz', x: 1500, y: 2700, szer: 100, h: 400/212, kola: [[0, -6, 10]] },
+  { rys: 'drogowskaz', x: 4700, y: 3560, szer: 100, h: 400/212, kola: [[0, -6, 10]] },
+  { rys: 'pal-czaszki', x: 4980, y: 3820, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+  { rys: 'pal-czaszki', x: 1100, y: 2560, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+  { rys: 'kamien-milowy', x: 850, y: 3380, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
+  { rys: 'kamien-milowy', x: 4420, y: 1090, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
+  { rys: 'skaly', x: 3700, y: 800, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+  { rys: 'skaly', x: 250, y: 700, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+  { rys: 'skaly', x: 6150, y: 3400, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+  { rys: 'grzbiet', x: 4600, y: 1550, szer: 320, h: 224/400, kola: [[0, -35, 120, true]] },
+  { rys: 'pien', x: 2600, y: 3300, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+  { rys: 'pien', x: 4800, y: 2000, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+  { rys: 'kaluza', x: 3420, y: 3470, szer: 190, h: 400/372, plaskie: true },
+  { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
+  { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 4010, y: 1000, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 560, y: 3260, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 3180, y: 3800, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
+  { rys: 'kapliczka', x: 3760, y: 3040, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+  { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -28, 52]], sekret: 'oltarz', rodzaj: 'oltarz' },
+  { rys: 'szkielet', x: 4250, y: 1080, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
 ] : [];
 // v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).
+// v254: sekrety Kurhanu: co daje E przy skrzyni, kapliczce, ołtarzu i szkielecie (walka.js sekrety)
+export const SEKRETY = BUDOWLE.filter(b => b.sekret);
 export const MIASTO = KURHAN ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: 0.06, rynek: 0.2 } : null;
 // czy punkt leży na alei albo rynku (nic tam nie rośnie) i czy w rombie miasta (m: zapas w jednostkach świata, ujemny: w głąb)
 export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s; return u > -z && u < 1 + z && v > -z && v < 1 + z; };

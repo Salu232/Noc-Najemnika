@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY } from './swiat.js';
+import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -58,7 +58,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     lup: [], ogien: 1, ogienPrzygasl: false, wybor: null, ulepszenia: [], portale: [],
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
-    dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0,   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
+    dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -1122,6 +1122,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (przecina) for (let i = 0; i < 10; i++) gra.krew.push({ x: e.x, y: e.y, z: 18 * e.typ.skala, vx: losuj(-60, 60), vy: losuj(-40, 40), vz: losuj(160, 300), r: losuj(1.5, 3.2) });
     gra.slady.push({ typ: 'kaluza', x: e.x, y: e.y, duza: true });
     gra.zdarzenia.push({ typ: 'smierc', ciezki: !!e.typ.ciezki });
+    if (e.typ.nazwa === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-rozpad', glos: 0.8, odstep: 0.5 });   // v254: posąg rozsypuje się w gruz
     // v172 (Patryk 30 XI): ostatni zabity w fali pada w zwolnionym tempie
     if (gra.faza === 'walka' && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) gra.zdarzenia.push({ typ: 'zwolnij' });
   }
@@ -1689,8 +1690,8 @@ function aktualizujEtapy(gra, dt) {
       if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
       if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });
       if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });
-      if (q.typ === 'umarlak') gra.zdarzenia.push({ typ: 'probka', n: 'umarlak', glos: 0.55, odstep: 2.5, szansa: 0.6 });   // v249: charczenie, nie przy każdym z grupki
-      if (q.typ === 'upior') gra.zdarzenia.push({ typ: 'probka', n: 'upior-krzyk', glos: 0.6, odstep: 3 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
+      if (q.typ === 'umarlak') gra.zdarzenia.push({ typ: 'probka', n: Math.random() < 0.5 ? 'umarlak-jek' : 'umarlak', glos: 0.55, odstep: 2.5, szansa: 0.6 });   // v254: jęk od Atiego na zmianę z charczeniem   // v249: charczenie, nie przy każdym z grupki
+      if (q.typ === 'upior') gra.zdarzenia.push({ typ: 'probka', n: Math.random() < 0.5 ? 'upior-syk' : 'upior-krzyk', glos: 0.6, odstep: 3 });   // v254: syk z echem na zmianę z krzykiem   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
       if (--pt.zostalo <= 0) { pt.zamyka = 0.001; if (!pt.ukryty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
     }
     for (const st of gra.posagi || []) if (st.stan === 'budzi') {          // v251: przebudzony posąg schodzi z cokołu
@@ -1851,6 +1852,7 @@ function aktualizujCele(gra, dt, w) {
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (BAGNO) bagno(gra, dt, w);
+  if (KURHAN) sekrety(gra, w);
   if (b.stan !== 'wolny' || gra.akcja || b.wChacie) return;
   if (!b.drewno && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70) {
     gra.akcja = 'drewno';
@@ -1858,6 +1860,39 @@ function aktualizujCele(gra, dt, w) {
   } else if (b.drewno && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < 95) {
     gra.akcja = 'dorzuc';
     if (w.akcja) { b.drewno = false; w.akcja = false; gra.ogien = Math.min(1, gra.ogien + OGIEN.polano); gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }); }
+  }
+}
+
+// ---------- v254: sekrety Kurhanu (pakiet WOW od Atiego): skrzynie, kapliczki, ołtarz, poległy najemnik ----------
+// Skrzynia i szkielet raz na całą grę (srebro, czasem mikstura), kapliczka i ołtarz raz na noc. Poza walką, z bliska, E.
+const SEKRET_NAPIS = { skrzynia: 'skrzynia', kapliczka: 'kapliczka', oltarz: 'oltarz', szkielet: 'szkielet' };
+function sekrety(gra, w) {
+  const b = gra.bohater; if (b.stan !== 'wolny' || b.spi || gra.akcja) return;
+  for (const s of SEKRETY) {
+    if (Math.hypot(s.x - b.x, (s.y - b.y) * 1.2) > 95) continue;
+    const raz = s.rodzaj === 'skrzynia' || s.rodzaj === 'szkielet', uzyty = raz ? !!gra.sekrety[s.sekret] : gra.sekrety[s.sekret] === NOC_KURHANU;
+    if (uzyty) continue;
+    if (gra.faza === 'walka') { gra.akcja = 'sekretWalka'; return; }
+    gra.akcja = SEKRET_NAPIS[s.rodzaj];
+    if (!w.akcja) return;
+    w.akcja = false; gra.sekrety[s.sekret] = NOC_KURHANU;
+    const srebro = (n) => { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: s.x, y: s.y - 40 }); };
+    if (s.rodzaj === 'skrzynia') {
+      const n = 18 + ((Math.random() * 16) | 0); srebro(n);
+      const mik = b.mikstury < maxMikstur(gra) && Math.random() < 0.5; if (mik) b.mikstury++;
+      gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
+      powiedz(gra, mik ? `Srebro, ${n} monet, i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `Srebro, ${n} monet. Ktoś to schował i już po to nie wrócił.`, 3);
+    } else if (s.rodzaj === 'szkielet') {
+      srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 });
+      powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Dwanaście monet. Tobie już się nie przydadzą, bracie.', 4.5);
+    } else if (s.rodzaj === 'kapliczka') {
+      ulecz(b, b.zycieMax); gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.75, odstep: 0.5 }, { typ: 'mikstura' });
+      powiedz(gra, 'Świece jeszcze ciepłe. Rany się zasklepiają, jakby ktoś nade mną czuwał.', 3.5);
+    } else if (s.rodzaj === 'oltarz') {
+      gra.wirOdnowa = 0; ulecz(b, b.zycieMax * 0.35); gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.6, odstep: 0.5 });
+      powiedz(gra, 'Runa odpowiada na znak na mojej ręce. Wir gotowy.', 3.5);
+    }
+    return;
   }
 }
 

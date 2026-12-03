@@ -645,6 +645,11 @@ export const PRZEDMIOTY = {
   helm: { nazwa: 'Przyłbica rycerza', opis: 'Okopcona, z dwoma rogami. W pęknięciach jeszcze tli się żar.', kolor: '#8a2a18', z: 'rycerz', szansa: 1, cena: 12 },
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 1 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
   amulet: { nazwa: 'Amulet rycerza', opis: 'Srebro na zerwanym łańcuszku. Wyryte trzciny i półksiężyc: znak bagien. Pierwszy ślad.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
+  // v254: trofea Kurhanu (ikony z arkusza ikonki-kurhan od Atiego): starzec je skupuje
+  kosc: { nazwa: 'Kość umarlaka', opis: 'Sucha, poznaczona zębami. Czymś ją ogryzano, zanim wstała.', kolor: '#d8d0b8', z: 'umarlak', szansa: 0.06, cena: 2 },
+  mgla: { nazwa: 'Mgła upiora', opis: 'Zamknięta w fiolce. Kłębi się, choć nikt nią nie potrząsa. Zimna jak lód.', kolor: '#a8c0d8', z: 'upior', szansa: 0.3, cena: 4 },
+  runa: { nazwa: 'Odłamek runy', opis: 'Kawałek kamienia z posągu, z resztką świecącego znaku. Ręka mrowi, kiedy go trzymasz.', kolor: '#8a7aa8', z: 'posag', szansa: 1, cena: 8 },
+  medalion: { nazwa: 'Medalion karawany', opis: 'Złote koło na czerwonym, pęknięte. Znak kupców z południa, którzy już nie wrócą.', kolor: '#c8a040', z: 'szermierz', szansa: 0.6, cena: 6 },
 };
 
 // Stół w izbie (26 XI, Patryk: „teraz je wykorzystać”): między falami przerabiasz rzeczy z plecaka na trwałe ulepszenia.

@@ -51,6 +51,9 @@ export function zagraj(z) {
     if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
     if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
   }
+  // v254: handel i kartka z plików od Atiego; bez pliku zostaje dźwięk z kodu
+  if (z.typ === 'grosze' && probka('monety-handel', 0.7, 0.25)) return;
+  if (z.typ === 'kartka' && probka('notatka-papier', 1, 0.5)) return;
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
@@ -167,7 +170,9 @@ function wczytajProbki() {
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry). v248: Patryk wybrał uchem: dzwon_1 i dzwon_4, drzwi #3, nowy posąg (pęka, jęk, klątwa)
   if (NA_KURHANIE) for (const n of ['dzwon-1', 'dzwon-2', 'grobowiec-drzwi', 'posag-budzi', 'kurhan-noc-zapada', 'portal-kurhan', 'posag-uderzenie', 'umarlak', 'upior-krzyk',
-    'wedrowiec-ciecie-1', 'wedrowiec-ciecie-2', 'wedrowiec-ciecie-3', 'wedrowiec-ciecie-4', 'wedrowiec-trafiony-1', 'wedrowiec-trafiony-2', 'wedrowiec-przyklek'])
+    'wedrowiec-ciecie-1', 'wedrowiec-ciecie-2', 'wedrowiec-ciecie-3', 'wedrowiec-ciecie-4', 'wedrowiec-trafiony-1', 'wedrowiec-trafiony-2', 'wedrowiec-przyklek',
+    // v254: pakiet WOW (Ati i Patryk, 3 XII): świat, sekrety, potwory, handel
+    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier'])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }
@@ -317,8 +322,18 @@ export function otoczenie(s) {
   oto.dzG.gain.setTargetAtTime(s.wIzbie ? 0.13 : (s.walka ? 0.055 : 0.085), t, 0.3);   // 27 XI 12:00: deszcz minimalnie ciszej
   oto.wiG.gain.setTargetAtTime(s.wIzbie ? 0.02 : 0.07, t, 0.4);
   oto.ogG.gain.setTargetAtTime(0.0001 + 0.3 * s.ogien, t, 0.3);
+  // v254 (Ati: wiatr-ruiny cicho w pętli, trzask ogniska, kruk co 25–45 s poza walką)
+  if (NA_KURHANIE) {
+    for (const [n, cel] of [['wiatr-ruiny', s.wIzbie ? 0 : s.walka ? 0.35 : 0.6], ['ognisko-trzask', 1.4 * s.ogien]]) {
+      if (!probki[n]) continue;
+      let p = oto[n];
+      if (!p) { const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = probki[n]; zr.loop = true; g.gain.value = 0.0001; zr.connect(g); g.connect(glosnosc); zr.start(t, Math.random() * probki[n].duration); p = oto[n] = { zr, g }; }
+      p.g.gain.setTargetAtTime(on ? Math.max(0.0001, cel) : 0.0001, t, 0.8);
+    }
+    if (on && !s.walka && !s.wIzbie && probki['kruk-krakanie']) { if (oto.kruk === undefined) oto.kruk = t + 12 + Math.random() * 15; if (t >= oto.kruk) { probka('kruk-krakanie', 0.3 + Math.random() * 0.15, 20); oto.kruk = t + 25 + Math.random() * 20; } }
+  }
   if (!on) return;
-  if (Math.random() < s.ogien * 0.35) trzask(t + Math.random() * 0.05, s.ogien);
+  if (Math.random() < s.ogien * (NA_KURHANIE && probki['ognisko-trzask'] ? 0.12 : 0.35)) trzask(t + Math.random() * 0.05, s.ogien);
   if (t >= oto.nastepne) {
     if (!s.walka && !s.wIzbie || Math.random() < 0.3) zLasu(t, s.napiecie > 0.5);
     oto.nastepne = t + (s.napiecie > 0.5 ? 5 + Math.random() * 6 : 12 + Math.random() * 18);
