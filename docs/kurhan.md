@@ -176,3 +176,6 @@ Patryk (17:59): „nie ma dróg, co prowadzą do kościoła lub piekarni, w mie�
 - Uliczki (rysowanie.js, blok bruku): `bruk-uliczka.webp` (z `bruk-uliczka-pattern.png` Atiego, 1024, w fazie z `bruk-ruin-izo`) kafelkowany jak bruk, przycięty maską pasów wzdłuż `TRAKTY_MIASTA`: cień `rgba(6,8,12,0.38)` szer w+28 (rozmyty 8), brzeg alfa 0,45 szer w+14, środek szer w; w = 80 (dojścia), 120 (boczne). Tint jak bruk 0xd4d4dc. Błotne ślady z v256 usunięte.
 - Posąg: `posag-rozbity.webp` z `ruiny-drobne.png` (wiersz 1, kolumna 0), bez łaty ziemi, 371×271; szer 170 → 137 (sam posąg tej samej wielkości), `SZER_KOL['posag-rozbity']` w kola-budowli.js też 137, żeby koła zderzeń zostały te same (narzedzia/kola-budowli.py ma jeszcze 170).
 - Boczne drogi poza miastem (TROPY, SCIEZKI): czekają na nowy `sciezka-lesna.png` Atiego z line-artem (Patryk 18:28).
+
+## v258: posągi przy bramach (3 XII)
+Patryk (18:34): „posągi rozstawić, żeby miały sens, np. po prawej i lewej stronie wejścia do miasta”. walka.js `rozstawPosagi`: w nocy 2 zamiast 3 losowych wokół obozu na rynku stoją 4 posągi `POSAGI_BRAM` = ROMB.pt(−0,07, 0,38), (−0,07, 0,62) przed bramą SW i (0,38, 1,07), (0,62, 1,07) przed bramą SE, po obu stronach drogi, `strona` przodem do pary. Klątwa budzi je jak dotąd (przebudzony idzie przez bramę do bohatera). Bot noc 2: etap 1 49 s, 0 upadków.

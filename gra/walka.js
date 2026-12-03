@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY } from './swiat.js';
+import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY, ROMB } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -1550,7 +1550,12 @@ export function odswiezWymagane() { WYMAGANE.length = 0; WYMAGANE.push(...MIEJSC
 // ---------- etapy nocy ----------
 const POSAG_BUDZI = 2.5;
 // v251 (Patryk: „posągi nie mogą się tak z dupy pokazywać”): w obozach nocy 2–4 stoją nieruchome posągi; klątwa budzi tylko niektóre
+// v258 (Patryk 3 XII 18:34: „posągi rozstawić, żeby miały sens, np. po prawej i lewej stronie wejścia do miasta”): w nocy 2 (miasto)
+// cztery posągi strzegą obu bram, po obu stronach drogi tuż za murem, przodem do siebie; w nocach 3–4 jak dotąd wokół obozu.
+const POSAGI_BRAM = ROMB ? [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]].map(([u, v]) => ROMB.pt(u, v)) : [];
 function rozstawPosagi() {
+  if (NOC_KURHANU === 2 && POSAGI_BRAM.length) return POSAGI_BRAM.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
+    const para = POSAGI_BRAM[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });
   const ile = [0, 0, 3, 4, 2][NOC_KURHANU] || 0, l = [];
   for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
     const a = (i + Math.random() * 0.6) / ile * Math.PI * 2 + 0.4, d = 330 + Math.random() * 90;
