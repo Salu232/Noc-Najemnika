@@ -197,3 +197,9 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - walka.js: `gra.rzuty` {id: ile}, `gra.lecace` (w locie). `rzuc` wybiera najbliższego żywego wroga w stożku ±60° od `b.kat` w zasięgu (bez celu prosto, bomba na 0,8 zasięgu). `aktualizujRzuty`: bomba leci łukiem (z do 110), po locie i loncie wybuch jak Wir (zranWroga z `zKlatwy`, ogłuszenie poza bossami, zdarzenie `wir_wybuch` z `bomba: true`); nóż leci prosto, gaśnie na przeszkodzie (`zderzenia`) albo w pierwszym wrogu. `mozeKupicRzut`/`kupRzut`. Rzuty przechodzą w `stanDoPrzeniesienia`/`przeniesStan`.
 - wejscie.js: klawisze 2 i 3, przyciski `#przycisk-bomba`, `#przycisk-noze` (nad odtrutką, schowane, gdy 0). hud.js: ikony z licznikiem. main.js: towary w zakładce Kupujesz, pozycje w plecaku. rysowanie.js: bomba (czarna kula z iskrą lontu, cień), nóż (ostrze, rękojeść, smuga), `wybuchBomby` (pomarańczowy błysk, dym, fala). dzwiek.js: `rzut` (świst), wybuch bomby.
 - Test: noże i bomba zabijają umarlaki (zabici 1 → 4 po bombie), zakup noży 300 → 288 monet. Bot noc 2 bez zmian (75 s, 1 upadek).
+
+## v263: drzwi i łuk na rynku (3 XII)
+- Łuk na rynku: kafle polnej drogi (rysowanie.js, `kafleDrogi`) wycinały romb miasta na płótnie, które zostawało ze skalą i przesunięciem z `obrazDrogi`, więc wycięcie lądowało obok. Teraz `setTransform(1, 0, 0, 1, 0, 0)` przed wycięciem: polna droga gaśnie w bramach.
+- `DRZWI` zmierzone na obrazach (dół otworu rzutowany wzdłuż osi rombu na krawędź podstawy): kościół [0, 0,45] (łuk z dzwonem, było 0,78 = róg), chata [1, 0,65] (było 0,35), młyn [1, 0,5], kamienica [1, 0,55] (nowe, było: dziura w boku), spalony [0, 0,3] (nowe).
+- `SCIEZKI` (młyn, chata): normalna ściany liczona w (u, v) rombu, nie na ekranie (szła stromo w dół i ścieżka trafiała w róg podmurówki).
+- Spalony ma drzwi od strony muru, więc uliczka ręczna (`RECZNE` w ULICE): od progu w lewo, między nim a stajnią i do ulicy głównej.

@@ -237,7 +237,7 @@ void main() {
       const ramka = { x: x0 - Z, y: y0 - Z, w: w + 2 * Z, h: h + 2 * Z };
       const c = O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, undefined, undefined, undefined, { ramka });
       const g = c.getContext('2d'), pk = (p) => [(p.x - ramka.x) / S, (p.y - ramka.y) / S];
-      g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${Math.round(18 / S)}px)`; g.beginPath();
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${Math.round(18 / S)}px)`; g.beginPath();   // v263: płótno drogi zostaje ze skalą i przesunięciem z obrazDrogi, więc romb wycinało się nie tam (łuk drogi na rynku)
       romb.forEach((p, i) => { const [x, y] = pk(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.restore();
       const wyn = O.plotno(w / S, h / S); wyn.getContext('2d').drawImage(c, -Z / S, -Z / S);
       kafleDrogi.push({ c: wyn, x: x0, y: y0 });

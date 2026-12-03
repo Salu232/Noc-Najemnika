@@ -263,9 +263,13 @@ export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v
 // najbliższej ulicy, { rys: [ściana, gdzie] }: ściana podstawy 0 L–P (lewa przednia na obrazie bez odbicia), 1 P–R (prawa przednia),
 // 2 R–T, 3 T–L; gdzie: 0..1 od pierwszego rogu ściany.
 export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ściana bez odbicia
-  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.78], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
-  'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.6], 'dom-chata': [1, 0.35],
+  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.45], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
+  'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.5], 'dom-chata': [1, 0.65],
+  'dom-kamienica': [1, 0.55], 'dom-spalony': [0, 0.3],
 };
+// v263 (Patryk 22:22–22:27: „ścieżka do chaty i bruk do kościoła idą w róg budynku, sprawdź dokładnie”): każde wejście zmierzone na obrazie:
+// dół otworu drzwi rzutowany wzdłuż osi rombu na krawędź podstawy. Kościół: łuk z dzwonem w szczycie (było 0,78, róg), chata: drzwi między
+// słupami po prawej (było 0,35), młyn: otwór za skrzydłami, kamienica: drzwi w prawej ścianie (było: dziura w boku), spalony: osmalone drzwi w lewej.
 const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia', 'dom-kamienica', 'dom-spalony'];   // v256: każdy dom (Patryk: i kamienica, i spalony)
 const naOdcinku = (s, u, v, z = 0) => s.u0 === s.u1
   ? Math.abs(u - s.u0) < s.pol + z && v > Math.min(s.v0, s.v1) - z && v < Math.max(s.v0, s.v1) + z
@@ -291,7 +295,14 @@ export const ULICE = KURHAN ? (() => {
     return null;
   };
   const odc = (u0, v0, u1, v1, dom) => ({ u0, v0, u1, v1, pol: 0.034, rodzaj: 'dojscie', dom });   // v256: pol 0,026 → 0,034 (szersze, widać je)
-  for (const { b, w } of domy.filter(d => DOJSCIA_DO.includes(d.b.rys))) {
+  // v263: spalony ma drzwi od strony muru (lewa ściana), więc uliczka obchodzi jego przedni róg: od progu w lewo, w górę między nim
+  // a stajnią i prosto do ulicy głównej. Punkty w (u, v) rombu, od progu.
+  const RECZNE = { 'dom-spalony': [[0.248, 0.813], [0.2, 0.813], [0.2, 0.749], [0.5, 0.749]] }, zr = 0.014;
+  for (const [rys, P] of Object.entries(RECZNE)) for (let i = 0; i < P.length - 1; i++) {
+    const [u0, v0] = P[i], [u1, v1] = P[i + 1], du = Math.sign(u1 - u0), dv = Math.sign(v1 - v0);
+    L.push(odc(u0 - (i ? du * zr : 0), v0 - (i ? dv * zr : 0), u1 + du * zr, v1 + dv * zr, rys));
+  }
+  for (const { b, w } of domy.filter(d => DOJSCIA_DO.includes(d.b.rys) && !RECZNE[d.b.rys])) {
     const c = { u: w.reduce((s, p) => s + p.u, 0) / w.length, v: w.reduce((s, p) => s + p.v, 0) / w.length }, recz = DRZWI[b.rys], kand = [], z = 0.014;   // z: zakładka pod ścianę i w ulicę
     for (let e = 0; e < w.length; e++) for (const t of recz ? [recz[1]] : [0.5, 0.3, 0.7]) {   // środek ściany, a gdy zasłania inny dom, bliżej rogu
       if (recz && recz[0] !== e) continue;
@@ -654,7 +665,10 @@ export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: 
   const b = BUDOWLE.find(o => o.rys === n); if (!b) return null;
   const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
   const [e, t] = DRZWI[n], A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
-  let nx = -(B.y - A.y), ny = B.x - A.x; const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
+  // v263 (Patryk 22:22, zrzut chaty: ścieżka wchodziła w róg, a drzwi są w połowie ściany): normalna w rzucie izometrycznym (prostopadła w (u, v)
+  // rombu), a nie na ekranie, bo ta szła stromo w dół i ścieżka trafiała w róg podmurówki
+  const wu = ((B.x - A.x) / 1500 - (B.y - A.y) / 870) / 2, wv = ((B.x - A.x) / 1500 + (B.y - A.y) / 870) / 2;
+  let nx = 1500 * (wu - wv), ny = 870 * (wu + wv); const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
   if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }              // normalna na zewnątrz ściany
   const przed = { x: m.x + nx * 110, y: m.y + ny * 110 };
   const [p0, p1] = odnogaPrzed(przed);
