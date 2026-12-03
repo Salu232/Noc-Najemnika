@@ -170,3 +170,9 @@ Patryk (17:59): „nie ma dróg, co prowadzą do kościoła lub piekarni, w mie�
 - `TRAKTY_MIASTA`: dla każdego domu ślad od ulicy pod drzwi (po odcinkach dojścia, z rogiem przy L, wygładzony `gladka`), szer 44; środkiem bocznych ulic od rynku pod mur, szer 60.
 - rysowanie.js: trakty kaflem tropu (`sciezka-lesna`), tint 0xb09c80, zanik na początku 70 (wchodzą w ulicę), poszarpane. Bruk: brzegi ciemniej (odwrócona, rozmyta maska, 0,55), środek każdej ulicy jaśniej (rozmyta kreska wzdłuż osi), pod bruk cień maski przesunięty o 9 w dół (bruk leży wyżej niż podwórko).
 - Piekarnia: drzwi patrzą w uliczkę między karczmą a murem, więc jej ścieżka idzie tą uliczką do głównej ulicy przy bramie SW.
+
+## v257: skrzynie schowane, uliczki Atiego (3 XII)
+- Skrzynie (swiat.js BUDOWLE, sekrety): skrzynia-1 bez zmian (2475, 1397: za kościołem, przy murze N), skrzynia-2 (4010, 1000) → (3930, 690) za wieżą-ruiną (tył kolizji wieży ok. y 715), skrzynia-3 (560, 3260) → (400, 3050) za kopalnią, skrzynia-4 (3180, 3800) → (3060, 3715) za łodzią. Sprawdzone zrzutami: z drogi niewidoczne, od tyłu „E: Otwórz skrzynię”.
+- Uliczki (rysowanie.js, blok bruku): `bruk-uliczka.webp` (z `bruk-uliczka-pattern.png` Atiego, 1024, w fazie z `bruk-ruin-izo`) kafelkowany jak bruk, przycięty maską pasów wzdłuż `TRAKTY_MIASTA`: cień `rgba(6,8,12,0.38)` szer w+28 (rozmyty 8), brzeg alfa 0,45 szer w+14, środek szer w; w = 80 (dojścia), 120 (boczne). Tint jak bruk 0xd4d4dc. Błotne ślady z v256 usunięte.
+- Posąg: `posag-rozbity.webp` z `ruiny-drobne.png` (wiersz 1, kolumna 0), bez łaty ziemi, 371×271; szer 170 → 137 (sam posąg tej samej wielkości), `SZER_KOL['posag-rozbity']` w kola-budowli.js też 137, żeby koła zderzeń zostały te same (narzedzia/kola-budowli.py ma jeszcze 170).
+- Boczne drogi poza miastem (TROPY, SCIEZKI): czekają na nowy `sciezka-lesna.png` Atiego z line-artem (Patryk 18:28).

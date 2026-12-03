@@ -188,8 +188,8 @@ export const BUDOWLE = KURHAN ? [
   dom('studnia', 0.37, 0.37, 170),
   ...MURY_MIASTA,
   // rynek i aleje
-  { rys: 'posag-rozbity', ...ROMB.pt(0.60, 0.42),   // v256: z drogi do kościoła (było 0,63, 0,37)
-    szer: 170, h: 293 / 461 },
+  { rys: 'posag-rozbity', ...ROMB.pt(0.60, 0.42),   // v256: z drogi do kościoła (było 0,63, 0,37); v257: bez łaty ziemi (Ati), węższy obraz
+    szer: 137, h: 271 / 371 },
   { rys: 'wozek', ...ROMB.pt(0.10, 0.45), szer: 170, h: 403 / 461 },                     // porzucony za bramą SW
   { rys: 'beczki', ...ROMB.pt(0.30, 0.43), szer: 110, h: 338 / 461, lustro: true },      // pod karczmą
   { rys: 'skrzynie', ...ROMB.pt(0.58, 0.72), szer: 120, h: 453 / 461 },                  // przed kupcem
@@ -242,9 +242,9 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'kaluza', x: 3420, y: 3470, szer: 190, h: 400/372, plaskie: true },
   { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
   { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-  { rys: 'skrzynia-zamknieta', x: 4010, y: 1000, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-  { rys: 'skrzynia-zamknieta', x: 560, y: 3260, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-  { rys: 'skrzynia-zamknieta', x: 3180, y: 3800, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 400, y: 3050, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+  { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
   { rys: 'kapliczka', x: 3760, y: 3040, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
   { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -28, 52]], sekret: 'oltarz', rodzaj: 'oltarz' },

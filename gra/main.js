@@ -61,7 +61,7 @@ async function start() {
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
     // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie
-    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo',
+    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
       'studnia', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',   // v235
       'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
       ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),

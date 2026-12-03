@@ -395,6 +395,25 @@ void main() {
     { const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(7 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.65)'; gc.fillRect(0, 0, W, H);
       const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 9); brukC.addChild(spC); }
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xd4d4dc; brukC.addChild(sp);
+    // v257 (Ati 3 XII 18:29, bruk-uliczka-pattern: jaśniejszy, wytarty kamień w fazie z brukiem): uliczki pod drzwi i środkiem bocznych ulic
+    // (TRAKTY_MIASTA) jako płynne pasy wzoru w trzech warstwach: miękki cień obrzeża, półprzezroczysty brzeg, pełny środek. Zamiast błotnych śladów z v256.
+    const kafelUliczki = obrazyKurhanu['bruk-uliczka'];
+    if (kafelUliczki && TRAKTY_MIASTA.length) {
+      const sciezka = (gx, t) => { gx.beginPath(); t.pkt.forEach((p, i) => { const [x, y] = px(p); if (i) gx.lineTo(x, y); else gx.moveTo(x, y); }); };
+      const szer = (t) => (t.dom ? 80 : 120) * S;
+      const u = nowe(), gu = u.getContext('2d'); gu.lineCap = gu.lineJoin = 'round';
+      gu.filter = `blur(${Math.round(8 * S)}px)`; gu.strokeStyle = 'rgba(6,8,12,0.38)';
+      for (const t of TRAKTY_MIASTA) { sciezka(gu, t); gu.lineWidth = szer(t) + 28 * S; gu.stroke(); }
+      gu.filter = 'none';
+      const mk = nowe(), gk = mk.getContext('2d'); gk.lineCap = gk.lineJoin = 'round';
+      gk.strokeStyle = 'rgba(255,255,255,0.45)'; for (const t of TRAKTY_MIASTA) { sciezka(gk, t); gk.lineWidth = szer(t) + 14 * S; gk.stroke(); }
+      gk.strokeStyle = '#fff'; for (const t of TRAKTY_MIASTA) { sciezka(gk, t); gk.lineWidth = szer(t); gk.stroke(); }
+      const pc = nowe(), gp = pc.getContext('2d');
+      for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) gp.drawImage(kafelUliczki, x, y, tw, tw);
+      gp.globalCompositeOperation = 'destination-in'; gp.drawImage(mk, 0, 0);
+      gu.drawImage(pc, 0, 0);
+      const spU = new P.Sprite(tx(u)); spU.scale.set(1 / S); spU.position.set(X0, Y0); spU.tint = 0xd4d4dc; brukC.addChild(spU);
+    }
   } catch (e) { /* bez bruku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
@@ -404,9 +423,7 @@ void main() {
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true })));
     sp.tint = t.kolor; sp.alpha = 0.85; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });
   SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true }))); sp.tint = 0xb4ab9c; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
-  // v256: wydeptane ścieżki po bruku od ulicy pod drzwi każdego domu i środkiem bocznych ulic (TRAKTY_MIASTA): błoto z koleinami po butach
-  TRAKTY_MIASTA.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 81 + i, 0, 70, DROGA, 0, { szer: t.szer, poszarpana: true })));
-    sp.tint = 0xb09c80; sp.alpha = 0.95; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez śladu */ } });
+  // v256: błotne ślady TRAKTY_MIASTA kaflem tropu; v257: zamiast nich uliczki z bruk-uliczka (wyżej, przy bruku)
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
   // v192b (Patryk 1 XII, zrzut: „próg dalej linia ucięta”): bez dachu podwórko też jest z obrazu wnętrza, inaczej na linii ścian
