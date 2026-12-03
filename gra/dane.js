@@ -675,7 +675,9 @@ export const HANDLARZ = {
     { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 16, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
     { id: 'oddech', nazwa: 'Napar z kory dębu', cena: 14, opis: 'Do końca następnej fali siły wracają o 30% szybciej: więcej uników i bloków.', napoj: true },
     // v196 (krok 5, Antigravity): olej na ostrze przed bossem, za monety i łup. Na bagnie z ziela, na polanie z pazurów.
-    { id: 'olej', nazwa: 'Olej na ostrze', cena: 12, lup: BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
+    // v255: Kurhan (ikony Atiego): woda święcona na upiory i posągi
+    ...(KURHAN ? [{ id: 'woda', nazwa: 'Woda święcona', cena: 14, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }] : []),
+    { id: 'olej', nazwa: 'Olej na ostrze', cena: 12, lup: KURHAN ? { kosc: 2 } : BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
   ],
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
@@ -701,16 +703,20 @@ export const SPRZET = {
   ostrze: { nazwa: 'Ostrze', poziomy: [
     { cena: 20, opis: 'Naostrzone osełką: cięcia ranią o 15% mocniej.' },
     // v204 (Antigravity i Claude): na bagnie nie ma ghuli ani rycerza, więc te same poziomy robi się z bagiennego łupu za więcej monet
-    BAGNO ? { cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }
+    KURHAN ? { cena: 40, lup: { kosc: 4 }, opis: 'Szlifowane kośćmi umarlaków: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }   // v255: w Kurhanie z jego łupu
+      : BAGNO ? { cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }
       : { cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
-    BAGNO ? { cena: 85, lup: { krew: 1, ziele: 3 }, opis: 'Hartowane we krwi wiedźmy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
+    KURHAN ? { cena: 70, lup: { runa: 1, kosc: 2 }, opis: 'Hartowane w odłamku runy z posągu: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
+      : BAGNO ? { cena: 85, lup: { krew: 1, ziele: 3 }, opis: 'Hartowane we krwi wiedźmy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
       : { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
   ] },
   pancerz: { nazwa: 'Pancerz', poziomy: [
     { cena: 20, opis: 'Skórzane naramienniki: +25 życia.' },
-    BAGNO ? { cena: 50, lup: { ziele: 3 }, opis: 'Kolczuga przeplatana zielem: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
+    KURHAN ? { cena: 40, lup: { mgla: 2 }, opis: 'Kolczuga hartowana mgłą upiora: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
+      : BAGNO ? { cena: 50, lup: { ziele: 3 }, opis: 'Kolczuga przeplatana zielem: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
       : { cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
-    { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' },
+    KURHAN ? { cena: 70, lup: { medalion: 1, mgla: 1 }, opis: 'Kolczuga z płytkami z medalionów karawany: +25 życia, chwyt topielca trwa o połowę krócej.' }
+      : { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' },
   ] },
   pas: { nazwa: 'Pas', poziomy: [
     { cena: 15, opis: 'Pas na fiolki: uniesiesz jedną miksturę więcej.' },
@@ -736,4 +742,12 @@ export const TALIZMANY = {
   rycerz: { nazwa: 'Talizman rycerza', opis: 'Srebrny półksiężyc z trzciną. Ognisko gaśnie o 30% wolniej, pochodnie płoną o połowę dłużej.', boss: 'rycerz' },
   wiedzma: { nazwa: 'Kieł wiedźmy', opis: 'Kieł w oplocie z fioletowym kamieniem. Chwyt topielca o 40% krótszy, trucizna rani o 30% słabiej.', boss: 'czarownica' },
 };
+// v255: talizmany do kupienia u starca w Kurhanie (ikony od Atiego): zostają jak te z bossów, dwa miejsca na wszystkie
+export const TALIZMANY_KURHANU = {
+  pierscien: { nazwa: 'Żelazny pierścień', opis: 'Ciężki, zimny, z rysą na obręczy. +20 życia.', cena: 45, lup: { kosc: 3 } },
+  pioro: { nazwa: 'Pióro kruka', opis: 'Czarne, lśniące, przewiązane rzemykiem. Unik kosztuje o 25% mniej sił.', cena: 40, lup: { mgla: 1 } },
+  serce: { nazwa: 'Kamienne serce', opis: 'Pęknięty kamień ciepły jak żywy. Rany od potworów o 12% lżejsze.', cena: 55, lup: { runa: 1 } },
+  krzyz: { nazwa: 'Srebrny medalion z krzyżem', opis: 'Stary, wytarty od palców. Klątwa ładuje się o 30% szybciej.', cena: 50, lup: { medalion: 1 } },
+};
+for (const id in TALIZMANY_KURHANU) TALIZMANY[id] = TALIZMANY_KURHANU[id];
 export const MIEJSCA_TALIZMANOW = 2;

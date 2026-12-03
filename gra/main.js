@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, wczytajTalizmany, zalozTalizman } from './walka.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman } from './walka.js';
 import { BRONIE, DOMYSLNA_BRON, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -626,6 +626,15 @@ async function start() {
         const k = { cena: t.cena, lup: t.lup };
         lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }
+      if (KURHAN) {                                                       // v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
+        const ma = wczytajTalizmany().ma;
+        for (const id in TALIZMANY) {
+          const t = TALIZMANY[id]; if (!t.cena) continue;
+          const ik = document.createElement('img'); ik.src = `grafika/przedmioty/tal-${id}.webp`; ik.alt = '';
+          const juz = ma.includes(id), k = { cena: t.cena, lup: t.lup };
+          lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, juz ? 'Już masz. Talizmany zmieniasz w plecaku (I).' : `Talizman. ${t.opis} ${brakuje(k)}`.trim(), juz ? 'Masz' : 'Kup', mozeKupicTalizman(gra, id), () => kupTalizman(gra, id)));
+        }
+      }
     } else if (zakladka === 'kowal') {
       const gora = document.createElement('div'); gora.className = 'kowal-gora';
       const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą w kolejnych rozdziałach. Każdy poziom widać na tobie.';
@@ -639,12 +648,12 @@ async function start() {
       }
     } else {
       let cos = false;
-      for (const id of ['pazur', 'kiel', 'krew', 'helm', 'ziele']) {
+      for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny)) {   // v255: także trofea Kurhanu
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
         lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Kowal też to bierze na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
       }
-      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
+      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = KURHAN ? 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' : 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
     }
   }
   $('odejdz-od-handlarza').addEventListener('click', () => odejdzOdHandlarza(gra));

@@ -613,6 +613,26 @@ export const DROGA_RYS = BAGNO ? (() => {
 // v197: rozwidlenia już nie ma. Droga na bagno to dalsza część tej samej drogi: od miejsca na wysokości chaty w górę mapy.
 // v253 (Ati i Patryk, 3 XII 14:47): przed bramą SW krótka polna ścieżka od drogi pod młyn i pod chatę. Wejście: środek ściany
 // zwróconej do drogi; ścieżka od najbliższego punktu drogi łagodnym łukiem. Tylko rysunek (chodzi się wszędzie).
+// v255 (Patryk, 3 XII 17:55: „drogi bardziej z sensem i efektowniej”): odnoga odchodzi od drogi pod kątem ok. 45°, w kierunku jazdy,
+// i wtapia się w nią stycznie (jak wydeptany skrót), zamiast wychodzić prostopadle z najbliższego punktu.
+function odnoga(cel) {
+  let naj = null;
+  for (let i = 2; i < DROGA.length - 2; i++) {
+    const p = DROGA[i], q = DROGA[i + 2], o = DROGA[i - 2], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
+    const dx = cel.x - p.x, dy = cel.y - p.y, d = Math.hypot(dx, dy) || 1, cos = (tx * dx + ty * dy) / tl / d, kat = Math.acos(Math.min(1, Math.abs(cos)));
+    const ocena = d * (1 + 1.6 * Math.abs(kat - Math.PI / 4) / (Math.PI / 4));
+    if (!naj || ocena < naj.ocena) { const zn = cos >= 0 ? 1 : -1; naj = { ocena, p, t: { x: zn * tx / tl, y: zn * ty / tl } }; }
+  }
+  const { p, t } = naj;
+  return [p, { x: p.x + t.x * 70, y: p.y + t.y * 70 }];
+}
+// dla domów tuż przy drodze (młyn, chata): rozwidlenie trochę przed domem (od strony karawany), skąd idzie się łukiem pod próg
+function odnogaPrzed(cel) {
+  let i0 = 0, d0 = 1e9; DROGA.forEach((p, i) => { const d = Math.hypot(p.x - cel.x, p.y - cel.y); if (d < d0) { d0 = d; i0 = i; } });
+  let i = i0, dl = 0; while (i > 2 && dl < Math.max(90, d0 * 0.75)) { dl += Math.hypot(DROGA[i].x - DROGA[i - 1].x, DROGA[i].y - DROGA[i - 1].y); i--; }
+  const p = DROGA[i], q = DROGA[Math.min(DROGA.length - 1, i + 2)], o = DROGA[Math.max(0, i - 2)], tl = Math.hypot(q.x - o.x, q.y - o.y) || 1, t = { x: (q.x - o.x) / tl, y: (q.y - o.y) / tl };
+  return [p, { x: p.x + t.x * 55, y: p.y + t.y * 55 }];
+}
 export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: do drzwi (DRZWI), od najbliższego punktu drogi
   const b = BUDOWLE.find(o => o.rys === n); if (!b) return null;
   const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
@@ -620,8 +640,8 @@ export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: 
   let nx = -(B.y - A.y), ny = B.x - A.x; const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
   if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }              // normalna na zewnątrz ściany
   const przed = { x: m.x + nx * 110, y: m.y + ny * 110 };
-  let dp = DROGA[0], dd = 1e9; for (const p of DROGA) { const d = Math.hypot(p.x - przed.x, p.y - przed.y); if (d < dd) { dd = d; dp = p; } }
-  return gladka([dp, { x: (dp.x + przed.x) / 2, y: (dp.y + przed.y) / 2 }, przed, { x: m.x + nx * 35, y: m.y + ny * 35 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
+  const [p0, p1] = odnogaPrzed(przed);
+  return gladka([p0, p1, { x: (p1.x + przed.x) / 2 + nx * 20, y: (p1.y + przed.y) / 2 + ny * 20 }, przed, { x: m.x + nx * 35, y: m.y + ny * 35 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
 }).filter(Boolean) : [];
 // v253 (Ati, 3 XII 16:42: „stare, zarośnięte ścieżki do miejsc”): od drogi do kopalni, strażnicy, grobowca, cmentarza, łodzi i wisielca,
 // rysowane kaflem sciezka-lesna (rysowanie.js), każda w swoim odcieniu. przez: punkty po drodze (omijają mury i kopiec).
@@ -634,10 +654,9 @@ export const TROPY = KURHAN ? [
   { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
   { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
 ].map(t => {
-  const pierwszy = t.przez[0] || t.cel; let dp = DROGA[0], dd = 1e9;
-  for (const p of DROGA) { const d = Math.hypot(p.x - pierwszy.x, p.y - pierwszy.y); if (d < dd) { dd = d; dp = p; } }
+  const [dp, dp1] = odnoga(t.przez[0] || t.cel);
   let z = (t.cel.x * 7 + t.cel.y) % 2147483646 + 1; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
-  const P = [dp, ...t.przez, t.cel], G = [P[0]];
+  const P = [dp1, ...t.przez, t.cel], G = [dp, dp1];
   for (let i = 1; i < P.length; i++) {                                              // co ~260 jednostek punkt odchylony w bok
     const A = P[i - 1], B = P[i], d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.max(1, Math.round(d / 260)), nx = -(B.y - A.y) / d, ny = (B.x - A.x) / d;
     for (let k = 1; k < n; k++) { const o = (l() - 0.5) * 70; G.push({ x: A.x + (B.x - A.x) * k / n + nx * o, y: A.y + (B.y - A.y) * k / n + ny * o }); }

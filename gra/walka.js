@@ -18,7 +18,7 @@ const CISZA_LECZENIE = 2;
 const poz = (gra, id) => (gra.sprzet && gra.sprzet[id]) || 0;
 const ma = (gra, id) => gra.ulepszenia.includes(id);
 const tal = (gra, id) => !!(gra.talizmany && gra.talizmany.includes(id));
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0); }
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -29,7 +29,9 @@ export function zalozTalizman(gra, id) {
   const t = wczytajTalizmany(); if (!t.ma.includes(id)) return false;
   if (t.zalozone.includes(id)) t.zalozone = t.zalozone.filter(x => x !== id);
   else if (t.zalozone.length < MIEJSCA_TALIZMANOW) t.zalozone.push(id); else return false;
-  zapiszTalizmany(t); gra.talizmany = t.zalozone.slice(); return true;
+  zapiszTalizmany(t); gra.talizmany = t.zalozone.slice();
+  if (gra.bohater) { const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0)); }   // v255: pierścień
+  return true;
 }
 function zdobadzTalizman(gra, bossNazwa) {
   const id = Object.keys(TALIZMANY).find(k => TALIZMANY[k].boss === bossNazwa); if (!id) return;
@@ -164,6 +166,20 @@ export function kupSprzet(gra, id) {
   gra.sprzet[id]++; zastosujBron(gra);
   const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie += b.zycieMax - m0;
   gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'sprzet' }); return true;
+}
+// v255: talizmany Kurhanu u starca (dane.js TALIZMANY_KURHANU): kupiony zostaje jak talizman z bossa, zakłada się sam, gdy jest wolne miejsce
+export function mozeKupicTalizman(gra, id) {
+  const t = TALIZMANY[id]; if (!t || !t.cena || gra.grosze < t.cena || wczytajTalizmany().ma.includes(id)) return false;
+  for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false; return true;
+}
+export function kupTalizman(gra, id) {
+  if (!mozeKupicTalizman(gra, id)) return false;
+  const t = TALIZMANY[id], b = gra.bohater; gra.grosze -= t.cena; gra.handlarz.liczy = 3;
+  for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
+  const z = wczytajTalizmany(); z.ma.push(id); if (z.zalozone.length < MIEJSCA_TALIZMANOW) z.zalozone.push(id);
+  zapiszTalizmany(z); gra.talizmany = z.zalozone.slice();
+  const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie += b.zycieMax - m0;
+  gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'talizman' }); return true;
 }
 export function mozeKupicOdtrutke(gra) { return gra.grosze >= HANDLARZ.odtrutka.cena && (gra.odtrutki || 0) < HANDLARZ.odtrutka.max; }
 export function kupOdtrutke(gra) {
@@ -661,7 +677,7 @@ function zacznijUnik(gra, rx, ry, rl) {
 }
 export function kosztUniku(gra, b) {
   const u = BOHATER.unik, seria = gra.czas - (b.ostatniUnik ?? -9) < u.seriaCzas ? (b.seriaUnikow || 0) : 0;
-  return u.koszt * (1 + u.seria * seria);
+  return u.koszt * (1 + u.seria * seria) * (tal(gra, 'pioro') ? 0.75 : 1);   // v255: pióro kruka
 }
 
 // Branie zamachu. Cios zadany zaraz po poprzednim ma rozpęd i idzie w drugą stronę.
@@ -747,7 +763,7 @@ function tnij(gra, dt) {
     zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
     nowe++; c.trafienia++;
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
-    b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa);
+    b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa * (tal(gra, 'krzyz') ? 1.3 : 1));
     if (wrog.typ.ciezki && !wrog.typ.boss && wrog.zycie > 0 && !bron.przecinaCiezkich && !c.mocny) {   // w bossie miecz nie grzęźnie: bot „słaby” utykał 136 razy na noc
       c.utknal = true;
       gra.zatrzymanie = Math.max(gra.zatrzymanie, BOHATER.miecz.zatrzymanieGrzeznie);
@@ -804,6 +820,7 @@ function mnoznikCiosu(gra, wrog, c) {
   let m = 1 + 0.15 * poz(gra, 'ostrze');
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
+  if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.poUniku) m *= 1.5;
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
@@ -820,7 +837,7 @@ function krewZaKrew(b) {
 
 function zranBohatera(gra, ile, odKata, ciezki) {
   const b = gra.bohater;
-  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1);
+  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1) * (tal(gra, 'serce') ? 0.88 : 1);   // v255: kamienne serce
   if (b.pije) b.pije = null;                                              // v191: rana wytrąca miksturę od ust
   b.zycie -= ile; b.flash = 0.25;
   b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + ile);
@@ -1108,7 +1125,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     }
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     const gr = GROSZE[e.typ.nazwa] || 0; if (gr) { gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr; gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }); }
-    if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa);
+    if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa * (tal(gra, 'krzyz') ? 1.3 : 1));   // v255: medalion z krzyżem
     if (gra.lup.filter(l => l.typ === 'mikstura').length < LUP.naZiemiMax && Math.random() < (e.typ.ciezki ? LUP.szansaKolos : LUP.szansaGhul)) gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
     // rzeczy do plecaka (26 XI): pazur z ghula, kieł z kolosa, krew z wiedźmy, z rycerza przyłbica i amulet (te nie znikają)
     for (const id in PRZEDMIOTY) {
