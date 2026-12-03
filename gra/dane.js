@@ -650,6 +650,11 @@ export const PRZEDMIOTY = {
   mgla: { nazwa: 'Mgła upiora', opis: 'Zamknięta w fiolce. Kłębi się, choć nikt nią nie potrząsa. Zimna jak lód.', kolor: '#a8c0d8', z: 'upior', szansa: 0.3, cena: 4 },
   runa: { nazwa: 'Odłamek runy', opis: 'Kawałek kamienia z posągu, z resztką świecącego znaku. Ręka mrowi, kiedy go trzymasz.', kolor: '#8a7aa8', z: 'posag', szansa: 1, cena: 8 },
   medalion: { nazwa: 'Medalion karawany', opis: 'Złote koło na czerwonym, pęknięte. Znak kupców z południa, którzy już nie wrócą.', kolor: '#c8a040', z: 'szermierz', szansa: 0.6, cena: 6 },
+  // v260: skarby ze schowanych skrzyń (po jednym w każdej, ikony z arkusza ikonek Atiego): starzec je skupuje
+  tabliczka: { nazwa: 'Czarna tabliczka', opis: 'Kamień z wyrytą ośmioramienną gwiazdą. Schowana za kościołem, jakby ksiądz bał się jej trzymać w środku.', kolor: '#8a8a90', cena: 15 },
+  rekojesc: { nazwa: 'Rękojeść rycerskiego miecza', opis: 'Klinga dawno odpadła. Skórzany owijacz wytarty dłonią, która ściskała go do końca.', kolor: '#8a3a30', cena: 12 },
+  naszyjnik: { nazwa: 'Naszyjnik z kłem', opis: 'Kieł wilka na rzemieniu. Górnicy nosili takie, żeby ziemia ich nie zasypała. Temu nie pomógł.', kolor: '#d8ccb0', cena: 10 },
+  sygnet: { nazwa: 'Sygnet kupiecki', opis: 'Złoty, z wielbłądem na czerwonym laku. Ten sam znak co na medalionach karawany.', kolor: '#c8a040', cena: 18 },
 };
 
 // Stół w izbie (26 XI, Patryk: „teraz je wykorzystać”): między falami przerabiasz rzeczy z plecaka na trwałe ulepszenia.

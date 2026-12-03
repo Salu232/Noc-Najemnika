@@ -1888,6 +1888,7 @@ function aktualizujCele(gra, dt, w) {
 // ---------- v254: sekrety Kurhanu (pakiet WOW od Atiego): skrzynie, kapliczki, ołtarz, poległy najemnik ----------
 // Skrzynia i szkielet raz na całą grę (srebro, czasem mikstura), kapliczka i ołtarz raz na noc. Poza walką, z bliska, E.
 const SEKRET_NAPIS = { skrzynia: 'skrzynia', kapliczka: 'kapliczka', oltarz: 'oltarz', szkielet: 'szkielet' };
+const SKARB_SKRZYNI = { 'skrzynia-1': 'tabliczka', 'skrzynia-2': 'rekojesc', 'skrzynia-3': 'naszyjnik', 'skrzynia-4': 'sygnet' };   // v260
 function sekrety(gra, w) {
   const b = gra.bohater; if (b.stan !== 'wolny' || b.spi || gra.akcja) return;
   for (const s of SEKRETY) {
@@ -1900,10 +1901,13 @@ function sekrety(gra, w) {
     w.akcja = false; gra.sekrety[s.sekret] = NOC_KURHANU;
     const srebro = (n) => { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: s.x, y: s.y - 40 }); };
     if (s.rodzaj === 'skrzynia') {
-      const n = 18 + ((Math.random() * 16) | 0); srebro(n);
+      // v260: w każdej skrzyni jeden skarb (SKARB_SKRZYNI) do sprzedania starcowi, mniej srebra (było 18–33)
+      const n = 10 + ((Math.random() * 9) | 0); srebro(n);
       const mik = b.mikstury < maxMikstur(gra) && Math.random() < 0.5; if (mik) b.mikstury++;
+      const sk = SKARB_SKRZYNI[s.sekret]; if (sk) gra.plecak[sk] = (gra.plecak[sk] || 0) + 1;
       gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
-      powiedz(gra, mik ? `Srebro, ${n} monet, i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `Srebro, ${n} monet. Ktoś to schował i już po to nie wrócił.`, 3);
+      const co = sk ? `${PRZEDMIOTY[sk].nazwa.toLowerCase()}, ${n} monet` : `${n} monet`;
+      powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
     } else if (s.rodzaj === 'szkielet') {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 });
       powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Dwanaście monet. Tobie już się nie przydadzą, bracie.', 4.5);

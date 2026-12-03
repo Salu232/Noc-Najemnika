@@ -182,3 +182,6 @@ Patryk (18:34): „posągi rozstawić, żeby miały sens, np. po prawej i lewej 
 
 ## v259: brukowana główna ulica (3 XII)
 Patryk (18:48): polna droga z koleinami biegła przez miasto jak za murami. rysowanie.js: kafle drogi Kurhanu są wycinane w całym rombie miasta (u, v 0,01–0,99, rozmyte), nie tylko na rynku, więc droga gaśnie w bramach. Główna ulica (ULICE `glowna`, od u −0,05 do v 1,05, czyli trochę za bramy) idzie w pasach bruku uliczek razem z `TRAKTY_MIASTA`, szerokość 150 (lokalna tablica `pasy`, TRAKTY_MIASTA bez zmian).
+
+## v260: skarby w skrzyniach (3 XII)
+dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18), bez `z` (nie wypadają z potworów), ikony `grafika/przedmioty/*.webp` z arkusza `ikonki-kurhan-4x4` (wiersz 2: naszyjnik, rękojeść; wiersz 3: sygnet, tabliczka). walka.js `SKARB_SKRZYNI`: skrzynia-1 → tabliczka, -2 → rękojeść, -3 → naszyjnik, -4 → sygnet; skarb trafia do plecaka, starzec skupuje go jak trofea. Srebro w skrzyni 10–18 (było 18–33). Test: skrzynia za kopalnią daje naszyjnik i monety, myśl „W środku naszyjnik z kłem, 15 monet…”. Bomba, noże i trucizna z arkusza czekają na przedmioty.
