@@ -66,6 +66,7 @@ async function start() {
       'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
       ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
       'ruiny-dom-2-omszaly', 'ruiny-kosciol',   // v236
+      'sciezka-lesna', 'mgla-warstwa',   // v253: tropy do miejsc i mgła warstwowa (Ati, 3 XII)
       ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina

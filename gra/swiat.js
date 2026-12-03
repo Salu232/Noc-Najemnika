@@ -183,8 +183,8 @@ export const BUDOWLE = KURHAN ? [
   dom('dom-zbrojownia', 0.86, 0.86, 420),
   dom('dom-stajnia', 0.18, 0.66, 440),
   dom('dom-spalony', 0.30, 0.84, 380),
-  budPodst('dom-mlyn', 1880, 3080, 400),
-  budPodst('dom-chata', 1130, 3020, 400, true),
+  budPodst('dom-mlyn', 1880, 3080, 400, true),     // v253: odbity, żeby wejście patrzyło ku drodze (było bez odbicia)
+  budPodst('dom-chata', 1130, 3020, 400),          // v253: bez odbicia, drzwi ku drodze (było odbite)
   dom('studnia', 0.37, 0.37, 170),
   ...MURY_MIASTA,
   // rynek i aleje
@@ -222,7 +222,10 @@ export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v
 // Poza ulicami i rynkiem podwórka: ciemna ziemia, chwasty i gruz (rysowanie.js). DRZWI: gdzie wejście nie leży na środku ściany
 // najbliższej ulicy, { rys: [ściana, gdzie] }: ściana podstawy 0 L–P (lewa przednia na obrazie bez odbicia), 1 P–R (prawa przednia),
 // 2 R–T, 3 T–L; gdzie: 0..1 od pierwszego rogu ściany.
-export const DRZWI = {};
+export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ściana bez odbicia
+  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.55], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
+  'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.6], 'dom-chata': [1, 0.35],
+};
 const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia'];
 const naOdcinku = (s, u, v, z = 0) => s.u0 === s.u1
   ? Math.abs(u - s.u0) < s.pol + z && v > Math.min(s.v0, s.v1) - z && v < Math.max(s.v0, s.v1) + z
@@ -237,24 +240,38 @@ export const ULICE = KURHAN ? (() => {
   ];
   const wSiatce = (u, v) => (Math.abs(u - 0.5) < MIASTO.rynek && Math.abs(v - 0.5) < MIASTO.rynek) || L.some(s => s.rodzaj !== 'dojscie' && naOdcinku(s, u, v));
   const domy = BUDOWLE.filter(b => b.podst && !b.mur && wMiescie(b.x, b.y, 100)).map(b => ({ b, w: swiatPodstawy(b)[0].map(p => ROMB.uv(p.x, p.y)) }));
+  // idź od (u, v) w kierunku (du, dv) aż do rynku albo ulicy; null, gdy po drodze mur albo inny dom (albo własny, gdy wlasny)
+  const idz = (b, u0, v0, du, dv, wlasny) => {
+    for (let d = 0; d < 0.7; d += 0.004) {
+      const u = u0 + du * d, v = v0 + dv * d;
+      if (u < 0.015 || u > 0.985 || v < 0.015 || v > 0.985) return null;            // w mur
+      if (d > 0.02 && domy.some(o => (o.b !== b || wlasny) && wWielUV(o.w, u, v))) return null;   // przez dom
+      if (wSiatce(u, v)) return d;
+    }
+    return null;
+  };
+  const odc = (u0, v0, u1, v1, dom) => ({ u0, v0, u1, v1, pol: 0.026, rodzaj: 'dojscie', dom });
   for (const { b, w } of domy.filter(d => DOJSCIA_DO.includes(d.b.rys))) {
-    const c = { u: w.reduce((s, p) => s + p.u, 0) / w.length, v: w.reduce((s, p) => s + p.v, 0) / w.length }, recz = DRZWI[b.rys], kand = [];
+    const c = { u: w.reduce((s, p) => s + p.u, 0) / w.length, v: w.reduce((s, p) => s + p.v, 0) / w.length }, recz = DRZWI[b.rys], kand = [], z = 0.014;   // z: zakładka pod ścianę i w ulicę
     for (let e = 0; e < w.length; e++) for (const t of recz ? [recz[1]] : [0.5, 0.3, 0.7]) {   // środek ściany, a gdy zasłania inny dom, bliżej rogu
       if (recz && recz[0] !== e) continue;
       const P0 = w[e], P1 = w[(e + 1) % w.length], m = { u: P0.u + (P1.u - P0.u) * t, v: P0.v + (P1.v - P0.v) * t };
       const poU = Math.abs(P1.u - P0.u) > Math.abs(P1.v - P0.v), kier = poU ? Math.sign(m.v - c.v) : Math.sign(m.u - c.u);   // ściana wzdłuż u: dojście wzdłuż v
-      let d = 0, traf = false;
-      for (; d < 0.7; d += 0.004) {
-        const u = poU ? m.u : m.u + kier * d, v = poU ? m.v + kier * d : m.v;
-        if (u < 0.015 || u > 0.985 || v < 0.015 || v > 0.985) break;            // w mur
-        if (d > 0.02 && domy.some(o => o.b !== b && wWielUV(o.w, u, v))) break;  // przez inny dom
-        if (wSiatce(u, v)) { traf = true; break; }
+      const du = poU ? 0 : kier, dv = poU ? kier : 0, kara = (e > 1 && !recz ? 0.05 : 0) + (t !== 0.5 && !recz ? 0.03 : 0);   // przednie ściany (widać drzwi) i środek ściany lepsze
+      const d = idz(b, m.u, m.v, du, dv, false);
+      if (d !== null) { kand.push({ koszt: d + kara, s: [odc(m.u - du * z, m.v - dv * z, m.u + du * (d + z), m.v + dv * (d + z), b.rys)] }); continue; }
+      // v253 (drzwi nie patrzą na ulicę, np. stajnia ku murowi): kawałek od progu, potem skręt wzdłuż ściany do ulicy (L)
+      for (let d1 = 0.03; d1 <= 0.12; d1 += 0.01) {
+        const u1 = m.u + du * d1, v1 = m.v + dv * d1;
+        if (idz(b, m.u + du * 0.021, m.v + dv * 0.021, du, dv, true) === null && [...Array(Math.round((d1 - 0.021) / 0.004))].some((_, i) => { const uu = m.u + du * (0.021 + i * 0.004), vv = m.v + dv * (0.021 + i * 0.004); return uu < 0.015 || uu > 0.985 || vv < 0.015 || vv > 0.985 || domy.some(o => wWielUV(o.w, uu, vv)); })) break;
+        for (const s of [-1, 1]) {
+          const d2 = idz(b, u1, v1, dv * s, du * s, true);
+          if (d2 !== null) kand.push({ koszt: d1 + d2 + 0.04 + kara, s: [odc(m.u - du * z, m.v - dv * z, u1 + du * z, v1 + dv * z, b.rys), odc(u1 - dv * s * z, v1 - du * s * z, u1 + dv * s * (d2 + z), v1 + du * s * (d2 + z), b.rys)] });
+        }
       }
-      if (traf) kand.push({ d, m, poU, kier, koszt: d + (e > 1 ? 0.05 : 0) + (t !== 0.5 ? 0.03 : 0) });   // przednie ściany (widać drzwi) i środek ściany lepsze
     }
-    const k = kand.sort((a, b) => a.koszt - b.koszt)[0], z = 0.014;                     // z: zakładka pod ścianę i w ulicę
-    if (k) L.push(k.poU ? { u0: k.m.u, v0: k.m.v - k.kier * z, u1: k.m.u, v1: k.m.v + k.kier * (k.d + z), pol: 0.026, rodzaj: 'dojscie', dom: b.rys }
-      : { u0: k.m.u - k.kier * z, v0: k.m.v, u1: k.m.u + k.kier * (k.d + z), v1: k.m.v, pol: 0.026, rodzaj: 'dojscie', dom: b.rys });
+    const k = kand.sort((a, b) => a.koszt - b.koszt)[0];
+    if (k) L.push(...k.s);
   }
   return L;
 })() : [];
@@ -557,28 +574,45 @@ export const DROGA_RYS = BAGNO ? (() => {
 // v197: rozwidlenia już nie ma. Droga na bagno to dalsza część tej samej drogi: od miejsca na wysokości chaty w górę mapy.
 // v253 (Ati i Patryk, 3 XII 14:47): przed bramą SW krótka polna ścieżka od drogi pod młyn i pod chatę. Wejście: środek ściany
 // zwróconej do drogi; ścieżka od najbliższego punktu drogi łagodnym łukiem. Tylko rysunek (chodzi się wszędzie).
-export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {
+export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: do drzwi (DRZWI), od najbliższego punktu drogi
   const b = BUDOWLE.find(o => o.rys === n); if (!b) return null;
   const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
-  let naj = null;
-  for (let e = 0; e < w.length; e++) {
-    const A = w[e], B = w[(e + 1) % w.length], m = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
-    let dp = DROGA[0], dd = 1e9; for (const p of DROGA) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < dd) { dd = d; dp = p; } }
-    let nx = -(B.y - A.y), ny = B.x - A.x; const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
-    if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }          // normalna na zewnątrz ściany
-    if (nx * (dp.x - m.x) + ny * (dp.y - m.y) <= 0) continue;                        // droga musi leżeć przed ścianą
-    if (!naj || dd < naj.dd) naj = { m, dp, dd, nx, ny };
-  }
-  if (!naj) return null;
-  const { m, dp, nx, ny } = naj;
-  return gladka([dp, { x: m.x + nx * 90, y: m.y + ny * 90 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
+  const [e, t] = DRZWI[n], A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+  let nx = -(B.y - A.y), ny = B.x - A.x; const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
+  if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }              // normalna na zewnątrz ściany
+  const przed = { x: m.x + nx * 110, y: m.y + ny * 110 };
+  let dp = DROGA[0], dd = 1e9; for (const p of DROGA) { const d = Math.hypot(p.x - przed.x, p.y - przed.y); if (d < dd) { dd = d; dp = p; } }
+  return gladka([dp, { x: (dp.x + przed.x) / 2, y: (dp.y + przed.y) / 2 }, przed, { x: m.x + nx * 35, y: m.y + ny * 35 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
 }).filter(Boolean) : [];
+// v253 (Ati, 3 XII 16:42: „stare, zarośnięte ścieżki do miejsc”): od drogi do kopalni, strażnicy, grobowca, cmentarza, łodzi i wisielca,
+// rysowane kaflem sciezka-lesna (rysowanie.js), każda w swoim odcieniu. przez: punkty po drodze (omijają mury i kopiec).
+// Od najbliższego punktu drogi, z lekkim falowaniem. Tylko rysunek (chodzi się wszędzie); drzewa z nich zdejmujemy niżej.
+export const TROPY = KURHAN ? [
+  { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
+  { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
+  { id: 'grobowiec', cel: { x: 4300, y: 3215 }, przez: [], kolor: 0xa0a0a8, szer: 50 },                        // aleja do wrót grobowca
+  { id: 'cmentarz', cel: { x: 5080, y: 3930 }, przez: [{ x: 4800, y: 3760 }], kolor: 0xa0a0a8, szer: 46 },
+  { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
+  { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
+].map(t => {
+  const pierwszy = t.przez[0] || t.cel; let dp = DROGA[0], dd = 1e9;
+  for (const p of DROGA) { const d = Math.hypot(p.x - pierwszy.x, p.y - pierwszy.y); if (d < dd) { dd = d; dp = p; } }
+  let z = (t.cel.x * 7 + t.cel.y) % 2147483646 + 1; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+  const P = [dp, ...t.przez, t.cel], G = [P[0]];
+  for (let i = 1; i < P.length; i++) {                                              // co ~260 jednostek punkt odchylony w bok
+    const A = P[i - 1], B = P[i], d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.max(1, Math.round(d / 260)), nx = -(B.y - A.y) / d, ny = (B.x - A.x) / d;
+    for (let k = 1; k < n; k++) { const o = (l() - 0.5) * 70; G.push({ x: A.x + (B.x - A.x) * k / n + nx * o, y: A.y + (B.y - A.y) * k / n + ny * o }); }
+    G.push(B);
+  }
+  return { ...t, pkt: gladka(G) };
+}) : [];
 export const DROGA_POLNOC = BAGNO || KURHAN ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
 export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * (KURHAN ? 1.9 : 0.75)) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.

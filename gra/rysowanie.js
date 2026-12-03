@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -364,14 +364,14 @@ void main() {
     gm.globalCompositeOperation = 'destination-out';                          // wyrwy: brak kamieni, wyłazi ziemia
     const wyrwa = (u, v, r) => { const [x, y] = pu(u, v); gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()), X = x + Math.cos(b) * rr * 1.3, Y = y + Math.sin(b) * rr * 0.7; if (k) gm.lineTo(X, Y); else gm.moveTo(X, Y); } gm.fill(); };
     for (const s of ULICE) {
-      const dl = Math.hypot(s.u1 - s.u0, s.v1 - s.v0), n = Math.round(dl * (s.rodzaj === 'dojscie' ? 28 : s.rodzaj === 'boczna' ? 36 : 20));
+      const dl = Math.hypot(s.u1 - s.u0, s.v1 - s.v0), n = Math.round(dl * (s.rodzaj === 'dojscie' ? 14 : s.rodzaj === 'boczna' ? 30 : 20));
       for (let i = 0; i < n; i++) { const t = l(), j = (l() - 0.5) * 2 * s.pol, pion = s.u0 === s.u1;
         wyrwa(s.u0 + (s.u1 - s.u0) * t + (pion ? j : 0), s.v0 + (s.v1 - s.v0) * t + (pion ? 0 : j), (s.rodzaj === 'glowna' ? 12 + l() * 18 : 10 + l() * 22) * S); }
     }
     for (let i = 0; i < 6; i++) wyrwa(0.5 + (l() - 0.5) * 1.8 * R, 0.5 + (l() - 0.5) * 1.8 * R, (14 + l() * 20) * S);
     // podwórka: ciemna, nierówna ziemia w rombie poza bruk (także w wyrwach)
     const d = nowe(), gd = d.getContext('2d');
-    gd.fillStyle = 'rgba(15,12,8,0.6)'; gd.beginPath(); [ROMB.W, ROMB.N, ROMB.E, ROMB.S].forEach((p, i) => { const [x, y] = px(wg(p, 0.995)); if (i) gd.lineTo(x, y); else gd.moveTo(x, y); }); gd.closePath(); gd.fill();
+    gd.fillStyle = 'rgba(14,11,7,0.68)'; gd.beginPath(); [ROMB.W, ROMB.N, ROMB.E, ROMB.S].forEach((p, i) => { const [x, y] = px(wg(p, 0.995)); if (i) gd.lineTo(x, y); else gd.moveTo(x, y); }); gd.closePath(); gd.fill();
     gd.globalCompositeOperation = 'source-atop';
     for (let i = 0; i < 170; i++) { const [x, y] = pu(l(), l()), r = (30 + l() * 90) * S, gr = gd.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, l() < 0.55 ? `rgba(0,0,0,${0.12 + l() * 0.22})` : `rgba(70,56,36,${0.08 + l() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); gd.fillStyle = gr; gd.fillRect(x - r, y - r, 2 * r, 2 * r); }
@@ -379,16 +379,22 @@ void main() {
     const spD = new P.Sprite(tx(d)); spD.scale.set(1 / S); spD.position.set(X0, Y0); brukC.addChild(spD);
     // bruk: kafel przycięty maską ulic, przy murach ciemniej, na rynku jaśniej (wydeptany)
     const c = nowe(), g = c.getContext('2d'), tw = kafelBruku.width * 0.45 * S;
-    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kafelBruku, x, y, tw, tw);
+    const kb = document.createElement('canvas'); kb.width = kafelBruku.width; kb.height = kafelBruku.height;   // jaśniejszy kafel (jeden filtr na kafel, nie na płótno)
+    { const gk = kb.getContext('2d'); gk.filter = 'brightness(1.55) contrast(1.12)'; gk.drawImage(kafelBruku, 0, 0); }
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kb, x, y, tw, tw);
     g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(12 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
     g.globalCompositeOperation = 'source-atop';
     const gr = g.createRadialGradient(...px(sr), 40 * S, ...px(sr), 1500 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.28)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xc2c2ca; brukC.addChild(sp);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xd4d4dc; brukC.addChild(sp);
   } catch (e) { /* bez bruku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
   for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); droga.addChild(sp); }
-  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, null, sc, 41 + i, 0, 0, DROGA, 0, { szer: 44, poszarpana: false }))); sp.tint = 0x9c968c; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
+  // v253: stare, zarośnięte tropy do miejsc (TROPY) na kaflu sciezka-lesna od Atiego; koniec gaśnie w trawie
+  const kafelTropu = obrazyKurhanu['sciezka-lesna'] || null;
+  TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 0, DROGA, 0, { szer: t.szer, poszarpana: false })));
+    sp.tint = t.kolor; sp.alpha = 0.85; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });
+  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 0, DROGA, 0, { szer: 44, poszarpana: false }))); sp.tint = 0x8e8a82; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
   // v192b (Patryk 1 XII, zrzut: „próg dalej linia ucięta”): bez dachu podwórko też jest z obrazu wnętrza, inaczej na linii ścian
@@ -813,9 +819,19 @@ void main() {
 
   // v253 (Ati, zasada 5: mgła nad gruntem, ale pod górami budynków): płaty mgły leżą na ziemi i sortują się jak postacie (zIndex to ich
   // środek), więc płat przed domem zakrywa jego dół, a płat za domem chowa się za ścianą. Płyną powoli. Przy obozach rzadziej (walka).
+  // v253 (Ati, 3 XII 16:42: mgla-warstwa, bezszwowa): jedna warstwa mgły na całej mapie, nad ziemią i drogami, pod domami,
+  // drzewami i postaciami. Płynie dwiema warstwami w różne strony, gęstnieje nocą.
+  const mglaW = [];
+  if (KURHAN && obrazyKurhanu['mgla-warstwa']) {
+    const tm = P.Texture.from(obrazyKurhanu['mgla-warstwa']);
+    for (const [sk, a, tint] of [[2.6, 0.2, 0xb4bccc], [1.7, 0.13, 0xc8cedc]]) {
+      const t = new P.TilingSprite(tm, SZER, WYS); t.tileScale.set(sk, sk * 0.62); t.tint = tint; t.alpha = 0;
+      swiat.addChildAt(t, swiat.getChildIndex(aktorzy)); mglaW.push({ t, a, sk });
+    }
+  }
   const mglyZiemi = [];
   if (KURHAN) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-    for (let i = 0, n = 0; i < 400 && n < 64; i++) {
+    for (let i = 0, n = 0; i < 400 && n < (mglaW.length ? 36 : 64); i++) {
       const x = l() * SZER, y = 220 + l() * (WYS - 280), w = 520 + l() * 560, przyObozie = OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.4) < 420);
       if (przyObozie && l() < 0.8) continue;
       const sp = new P.Sprite(T.mgla[n % 3]); sp.anchor.set(0.5, 0.6); sp.width = w; sp.height = w * 0.24; sp.tint = 0xa8b2c4; sp.alpha = 0; sp.zIndex = y;
@@ -2833,6 +2849,7 @@ void main() {
       stawStempel(swiatlaTotemow[i], t.x, t.y - 50, 150 * puls * (1 + 1.5 * bud), jest ? 0.3 + 0.6 * bud : 0);   // już tylko znak, nie brama: słabsze światło
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
     });
+    mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)); });   // v253
     for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
