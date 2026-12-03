@@ -203,3 +203,10 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - `DRZWI` zmierzone na obrazach (dół otworu rzutowany wzdłuż osi rombu na krawędź podstawy): kościół [0, 0,45] (łuk z dzwonem, było 0,78 = róg), chata [1, 0,65] (było 0,35), młyn [1, 0,5], kamienica [1, 0,55] (nowe, było: dziura w boku), spalony [0, 0,3] (nowe).
 - `SCIEZKI` (młyn, chata): normalna ściany liczona w (u, v) rombu, nie na ekranie (szła stromo w dół i ścieżka trafiała w róg podmurówki).
 - Spalony ma drzwi od strony muru, więc uliczka ręczna (`RECZNE` w ULICE): od progu w lewo, między nim a stajnią i do ulicy głównej.
+
+## v264: strumyk, mostek, progi, błoto (3 XII)
+- swiat.js: `STRUMYK` (gladka od skał (4560, 2290) przez `MOSTEK_SRODEK` (3600, 2860) do (3040, 3650) przy łodzi), `STRUMYK_SZER` 150, `odStrumyka`. Droga za bramą SE ma prosty odcinek po osi mostka (3435, 2786) → (3765, 2934). Drzewa i detale ziemi z dala od strumyka.
+- BUDOWLE: `mostek` (płaski, 330 szer., pod postaciami), `skaly` u źródła; kapliczka-2 przeniesiona na (3935, 2950), bo stała na drodze przy moście.
+- rysowanie.js: strumyk kaflem `strumyk.webp` (Ati, 512×1024, bezszwowy w pionie) przez `obrazDrogi` z `wlasneBrzegi`, nad drogą (droga kończy się na brzegach), początek i koniec gasną.
+- `PROGI`: próg z kamienia (prog-lewy, gdy drzwi patrzą na SW, prog-prawy na SE) 22 jednostki przed drzwiami z `DRZWI`; `BLOTA`: placek błota w połowie pierwszych punktów każdego tropu i ścieżki. Obie warstwy w kontenerze drogi.
+- Do zrobienia: brodzenie w strumyku (woda Kurhanu nie spowalnia), cien-prop pod skrzyniami, schody pod kopcem.

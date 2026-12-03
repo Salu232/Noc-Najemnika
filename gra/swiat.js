@@ -240,13 +240,15 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'pien', x: 2600, y: 3300, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
   { rys: 'pien', x: 4800, y: 2000, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
   { rys: 'kaluza', x: 3420, y: 3470, szer: 190, h: 400/372, plaskie: true },
+  { rys: 'mostek', x: 3600, y: 2860 + 128, szer: 330, h: 343 / 400, plaskie: true, mostek: true },   // v264: na strumyku, deska w osi drogi (środek pokładu 115 nad dołem obrazu)
+  { rys: 'skaly', x: 4610, y: 2300, szer: 280, h: 400/369, kola: [[0, -45, 105]] },                  // v264: źródło strumyka spod skał
   { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
   { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'skrzynia-zamknieta', x: 400, y: 3050, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-  { rys: 'kapliczka', x: 3760, y: 3040, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+  { rys: 'kapliczka', x: 3935, y: 2950, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
   { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -28, 52]], sekret: 'oltarz', rodzaj: 'oltarz' },
   { rys: 'szkielet', x: 4250, y: 1080, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
 ] : [];
@@ -594,6 +596,10 @@ const PNIE_TYL = KURHAN ? DRZEWA.filter(d => /^kd_/.test(d.rys)).flatMap(d => [{
 // Droga do chaty (Patryk, 25 XI 13:12: „żeby jakaś droga prowadziła do tej chatki”): z lasu na południowym zachodzie,
 // między totemem z czaszką a totemami na południu, łukiem obok ogniska pod samą furtkę. Punkty to oś drogi, gęsto co ~12 jednostek.
 export const DROGA_SZER = 74;
+// v264 (Ati 19:03 i 19:09: strumyk.png pod mostek): strumyk od skał na wschód od miasta w poprzek drogi z bramy SE do grobowca,
+// do starorzecza przy łodzi. Droga przechodzi przez niego prostym odcinkiem po osi mostka (MOSTEK_SRODEK, kierunek 0,91 : 0,41).
+// Tylko rysunek: chodzi się wszędzie (woda Kurhanu nie spowalnia, to nie bagno).
+const MOSTEK_SRODEK = { x: 3600, y: 2860 };
 function gladka(P) {                                                         // Catmull-Rom przez punkty, gęsto co ~12 jednostek
   const wyn = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -613,7 +619,7 @@ export const DROGA = (() => {
   // na bagnie to grobla: od południowego brzegu mapy na środkową wyspę, do kotła
   // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia
   const P = KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
-      { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), { x: 3420, y: 2720 }, { x: 3720, y: 3080 },
+      { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), { x: 3360, y: 2690 }, { x: 3435, y: 2786 }, MOSTEK_SRODEK, { x: 3765, y: 2934 }, { x: 3930, y: 3130 },
       { x: 4020, y: 3430 }, { x: 4350, y: 3560 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
     : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
@@ -695,6 +701,23 @@ export const TROPY = KURHAN ? [
   }
   return { ...t, pkt: gladka(G) };
 }) : [];
+export const STRUMYK = KURHAN ? gladka([{ x: 4560, y: 2290 }, { x: 4250, y: 2470 }, { x: 3920, y: 2680 }, MOSTEK_SRODEK, { x: 3330, y: 2990 },
+  { x: 3170, y: 3230 }, { x: 3080, y: 3480 }, { x: 3040, y: 3650 }]) : [];
+export const STRUMYK_SZER = 150;
+export const odStrumyka = (x, y) => { let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
+export const MOSTEK = KURHAN ? MOSTEK_SRODEK : null;
+// v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
+// i placki błota na rozwidleniach tropów i ścieżek od drogi. Drzwi z DRZWI (te same co ścieżki), próg wysunięty przed podmurówkę.
+export const PROGI = KURHAN ? ['dom-chata', 'dom-kamienica', 'dom-stajnia', 'dom-kupiec', 'dom-spalony', 'dom-mlyn', 'dom-kosciol'].map(n => {
+  const b = BUDOWLE.find(o => o.rys === n), d = DRZWI[n]; if (!b || !d) return null;
+  const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
+  const [e, t] = d, A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+  const wu = ((B.x - A.x) / 1500 - (B.y - A.y) / 870) / 2, wv = ((B.x - A.x) / 1500 + (B.y - A.y) / 870) / 2;
+  let nx = 1500 * (wu - wv), ny = 870 * (wu + wv); const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
+  if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
+  return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0 };
+}).filter(Boolean) : [];
+export const BLOTA = KURHAN ? [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; }) : [];
 export const DROGA_POLNOC = BAGNO || KURHAN ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
 export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
@@ -702,6 +725,7 @@ export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_PO
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * (KURHAN ? 1.9 : 0.75)) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);   // v264: strumyk wolny od drzew
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.
@@ -711,7 +735,7 @@ export const DETALE = KURHAN ? (() => {
   let z = 235; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
   for (let i = 0; i < 6000 && wyn.length < 190; i++) {
     const x = 80 + l() * (SZER - 160), y = 120 + l() * (WYS - 180), t = pula[(l() * pula.length) | 0], lu = l() < 0.5;
-    if (odDrogi(x, y) < DROGA_SZER * 1.6 || wMiescie(x, y, 60)) continue;
+    if (odDrogi(x, y) < DROGA_SZER * 1.6 || wMiescie(x, y, 60) || odStrumyka(x, y) < STRUMYK_SZER * 0.75) continue;
     if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 470) || ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r)) continue;
     if (Math.abs(x - KOPIEC.x) < 900 && y < 1500) continue;
     if (BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.7 && y < o.y + 60 && y > o.y - o.szer * o.h)) continue;
