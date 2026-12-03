@@ -121,3 +121,6 @@ Było: po dojściu do następnego obozu 1,8 s ściemniania i przeładowanie cał
 
 ## v242–v243 (3 XII)
 v242: `nowaGra` daje w Kurhanie `dary.wir` (Kurhan jest po bagnie); docelowo umiejętności to osobne ataki pod 1, 2, 3 z własnymi filmami. v243: `WSTEP.prologKurhan` (4 zdania), tło `grafika/prolog-kurhan.webp` (źródło `grafika/zrodla/prolog_kurhan_16x9.jpg`, od Patryka), klasa `#prolog.kurhan`, głos `kurhan-prolog-N`.
+
+## v244: głosy Kurhanu (3 XII)
+Nagrania Patryka (`C:\sal\audio głosy\kurhan`, WAV 24 kHz) pocięte na 62 kwestie z `docs/KURHAN_GLOSY_4.md`. Uwaga: te WAV-y źle znoszą szukanie przed wejściem (`ffmpeg -ss … -i`), ciąć trzeba filtrem `atrim`. Granice zdań wzięte z ciszy (silencedetect -38 dB, 0,4 s), słowa z faster-whisper na każdym kawałku osobno. Głośność wyrównana do ok. -16,8 LUFS (jak `mysl-1..28`), mp3 24 kHz mono 96 kb/s. Pliki: `mysl-29..80` (bohater), `kurhan-prolog-1..4`, `wedrowiec-1..6`; wędrowiec idzie przez `GLOSY_MYSLI` po tekście, tak jak bohater. Okrzyki wędrowca (`wędrowiec_ciecia`, `wędrowiec_walka`) czekają na etap 2.
