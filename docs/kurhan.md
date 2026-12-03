@@ -179,3 +179,6 @@ Patryk (17:59): „nie ma dróg, co prowadzą do kościoła lub piekarni, w mie�
 
 ## v258: posągi przy bramach (3 XII)
 Patryk (18:34): „posągi rozstawić, żeby miały sens, np. po prawej i lewej stronie wejścia do miasta”. walka.js `rozstawPosagi`: w nocy 2 zamiast 3 losowych wokół obozu na rynku stoją 4 posągi `POSAGI_BRAM` = ROMB.pt(−0,07, 0,38), (−0,07, 0,62) przed bramą SW i (0,38, 1,07), (0,62, 1,07) przed bramą SE, po obu stronach drogi, `strona` przodem do pary. Klątwa budzi je jak dotąd (przebudzony idzie przez bramę do bohatera). Bot noc 2: etap 1 49 s, 0 upadków.
+
+## v259: brukowana główna ulica (3 XII)
+Patryk (18:48): polna droga z koleinami biegła przez miasto jak za murami. rysowanie.js: kafle drogi Kurhanu są wycinane w całym rombie miasta (u, v 0,01–0,99, rozmyte), nie tylko na rynku, więc droga gaśnie w bramach. Główna ulica (ULICE `glowna`, od u −0,05 do v 1,05, czyli trochę za bramy) idzie w pasach bruku uliczek razem z `TRAKTY_MIASTA`, szerokość 150 (lokalna tablica `pasy`, TRAKTY_MIASTA bez zmian).

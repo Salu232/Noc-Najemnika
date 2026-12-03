@@ -229,7 +229,7 @@ void main() {
   const kafleDrogi = [];
   if (KURHAN) {
     const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
-    const romb = [[0.5 - 0.16, 0.5 - 0.16], [0.5 + 0.16, 0.5 - 0.16], [0.5 + 0.16, 0.5 + 0.16], [0.5 - 0.16, 0.5 + 0.16]].map(([u, v]) => ROMB.pt(u, v));   // rynek: tam droga gaśnie
+    const romb = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]].map(([u, v]) => ROMB.pt(u, v));   // v259 (Patryk 18:48: „droga jak za miastem, a w mieście?”): polna droga gaśnie w bramach, w murach jest brukowana ulica (było: gasła dopiero na rynku)
     const X0 = Math.floor(R.x), Y0 = Math.floor(R.y);
     for (let y0 = Y0; y0 < R.y + R.h; y0 += K) for (let x0 = X0; x0 < R.x + R.w; x0 += K) {
       const w = Math.min(K, Math.ceil(R.x + R.w - x0)), h = Math.min(K, Math.ceil(R.y + R.h - y0));
@@ -400,14 +400,17 @@ void main() {
     const kafelUliczki = obrazyKurhanu['bruk-uliczka'];
     if (kafelUliczki && TRAKTY_MIASTA.length) {
       const sciezka = (gx, t) => { gx.beginPath(); t.pkt.forEach((p, i) => { const [x, y] = px(p); if (i) gx.lineTo(x, y); else gx.moveTo(x, y); }); };
-      const szer = (t) => (t.dom ? 80 : 120) * S;
+      // v259: główna ulica (brama SW → rynek → brama SE) też z bruku uliczek, 150 szerokości, wychodzi trochę za bramy pod polną drogę
+      const glowne = ULICE.filter(s => s.rodzaj === 'glowna').map(s => ({ pkt: [ROMB.pt(s.u0 === -0.03 ? -0.05 : s.u0, s.v0), ROMB.pt(s.u1, s.v1 === 1.03 ? 1.05 : s.v1)], glowna: true }));
+      const pasy = [...glowne, ...TRAKTY_MIASTA];
+      const szer = (t) => (t.glowna ? 150 : t.dom ? 80 : 120) * S;
       const u = nowe(), gu = u.getContext('2d'); gu.lineCap = gu.lineJoin = 'round';
       gu.filter = `blur(${Math.round(8 * S)}px)`; gu.strokeStyle = 'rgba(6,8,12,0.38)';
-      for (const t of TRAKTY_MIASTA) { sciezka(gu, t); gu.lineWidth = szer(t) + 28 * S; gu.stroke(); }
+      for (const t of pasy) { sciezka(gu, t); gu.lineWidth = szer(t) + 28 * S; gu.stroke(); }
       gu.filter = 'none';
       const mk = nowe(), gk = mk.getContext('2d'); gk.lineCap = gk.lineJoin = 'round';
-      gk.strokeStyle = 'rgba(255,255,255,0.45)'; for (const t of TRAKTY_MIASTA) { sciezka(gk, t); gk.lineWidth = szer(t) + 14 * S; gk.stroke(); }
-      gk.strokeStyle = '#fff'; for (const t of TRAKTY_MIASTA) { sciezka(gk, t); gk.lineWidth = szer(t); gk.stroke(); }
+      gk.strokeStyle = 'rgba(255,255,255,0.45)'; for (const t of pasy) { sciezka(gk, t); gk.lineWidth = szer(t) + 14 * S; gk.stroke(); }
+      gk.strokeStyle = '#fff'; for (const t of pasy) { sciezka(gk, t); gk.lineWidth = szer(t); gk.stroke(); }
       const pc = nowe(), gp = pc.getContext('2d');
       for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) gp.drawImage(kafelUliczki, x, y, tw, tw);
       gp.globalCompositeOperation = 'destination-in'; gp.drawImage(mk, 0, 0);
