@@ -127,3 +127,6 @@ Nagrania Patryka (`C:\sal\audio głosy\kurhan`, WAV 24 kHz) pocięte na 62 kwest
 
 ## v245: dźwięki Kurhanu (3 XII)
 Z `C:\sal\dzwięki` (po 4 wersje): `dzwiek/dzwon-1/2.mp3` (dzwon_1, dzwon_2; o 4 półtony niżej, echo 180/370/610 ms, ok. 5,4 s), `grobowiec-drzwi.mp3` (Heavy_stone_crypt_do #4), `posag-budzi.mp3` (Ancient_stone_statue #4). `walka.js DZWIEKI_MYSLI`: myśl o dzwonie i o drzwiach grobowca wysyła zdarzenie `probka`; posąg z portalu wysyła `posag-budzi`. `dzwiek.js probka()` ma teraz opóźnienie `po`.
+
+## v246: „noc zapada” (3 XII)
+`dzwiek/kurhan-noc-zapada.mp3` (Short_dark_fantasy_m #1, -17,5 LUFS) gra przez zdarzenie `probka` w chwili, gdy faza `wstep` przechodzi w `przerwa` (zapada noc). Zapasowa wersja: #4 (trzy uderzenia bębna).
