@@ -46,7 +46,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     czas: 0, zatrzymanie: 0, wstrzas: 0, mroczek: WSTEP.zmierzch,
     bohater: null, wrogowie: [], pociski: [], krew: [], iskry: [], slady: [], zdarzenia: [],
     etap: 0, faza: 'wstep', fazaCzas: NOC.przerwa, walkaCzas: 0, kolejka: [],
-    wedr: KURHAN ? { x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y + WEDROWIEC.siedzi.dy, stan: 'siedzi', t: 2, anim: 0, droga: 0, strona: 1, cel: null } : null,   // v240
+    wedr: KURHAN ? { x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y + WEDROWIEC.siedzi.dy, stan: 'siedzi', t: 2, anim: 0, droga: 0, strona: 1, cel: null, zycie: WEDROWIEC.zycie, promien: WEDROWIEC.promien } : null,   // v240, v250: życie
     odkryte: [], odkryj: null,                                           // wstęp: obejrzane miejsca (swiat.js, MIEJSCA)
     mysl: { tekst: '', czas: 0 },
     drzwi: { otwarte: false, o: 0 }, drzwiW: { otwarte: false, o: 0 },   // drzwiW: chata wiedźmy na bagnie   // drzwi chaty: czy otwarte i jak daleko obrócone (0 zamknięte, 1 otwarte)
@@ -783,6 +783,29 @@ function zranBohatera(gra, ile, odKata, ciezki) {
   if (b.zycie <= 0) upadek(gra);
 }
 
+// v250: potwór dosięgnął wędrowca. Paruje albo odskakuje, inaczej dostaje ranę; przy zerze przyklęka (nie ginie, jest potrzebny w nocy 4).
+function trafWedrowca(gra, e) {
+  const w = gra.wedr, W = WEDROWIEC; if (!w) return;
+  if (['paruje', 'odskok', 'przyklek', 'kleczy', 'wstaje_k'].includes(w.stan)) return;
+  const ciezki = !!e.typ.ciezki, r = Math.random(), mozeBronic = w.stan !== 'zamach' && w.stan !== 'ciecie';
+  w.strona = e.x >= w.x ? 1 : -1;
+  if (mozeBronic && !ciezki && r < W.paruje) {
+    w.stan = 'paruje'; w.t = 0; const k = Math.atan2(e.y - w.y, e.x - w.x);
+    e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = 0.7; e.vx = Math.cos(k) * 220; e.vy = Math.sin(k) * 220;
+    gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: w.x + w.strona * 18, y: w.y - 50 }); return;
+  }
+  if (mozeBronic && r < W.paruje + W.odskok) { w.stan = 'odskok'; w.t = 0; w.odskokKier = e.x >= w.x ? -1 : 1; gra.zdarzenia.push({ typ: 'unikniety' }); return; }
+  w.zycie -= e.obrazenia * (e.at ? e.at.obrazenia : 1) * W.przyjmuje;
+  if (w.zycie <= 0) {
+    w.zycie = 0; w.stan = 'przyklek'; w.t = 0;
+    for (const o of gra.wrogowie) o.naWedr = false;                       // klęczy: potwory wracają do bohatera
+    gra.zdarzenia.push({ typ: 'probka', n: 'wedrowiec-przyklek', glos: 0.7, odstep: 3 });
+  } else {
+    w.stan = 'trafiony'; w.t = 0;
+    gra.zdarzenia.push({ typ: 'probka', n: 'wedrowiec-trafiony-' + (1 + ((Math.random() * 2) | 0)), glos: 0.6, odstep: 1.2 });
+  }
+}
+
 function trafBohatera(gra, e) {
   const b = gra.bohater;
   if (b.stan === 'upadl') return;
@@ -842,15 +865,39 @@ function wedrowiec(gra, dt) {
   if (!w.powiedzial && gra.faza === 'wstep' && Math.hypot(b.x - w.x, b.y - w.y) < 120 && gra.mysl.czas <= 0) {   // zagaduje przy ognisku, raz na noc
     w.powiedzial = true; powiedz(gra, WEDROWIEC.kwestie[NOC_KURHANU - 1] || WEDROWIEC.kwestie[0], 5.5, 'wedrowiec');
   }
+  // v250: obrona i przyklęknięcie (trafWedrowca). W tych stanach nie atakuje i nie chodzi.
+  if (w.stan === 'paruje' || w.stan === 'trafiony' || w.stan === 'odskok' || w.stan === 'przyklek' || w.stan === 'kleczy' || w.stan === 'wstaje_k') {
+    if (w.stan === 'odskok' && w.t < 0.45) { const p = { x: w.x + w.odskokKier * 190 * dt, y: w.y }; zderzenia(p, 14); w.x = p.x; w.y = p.y; }
+    if (w.stan === 'paruje' && w.t >= 0.5) { w.stan = 'stoi'; w.t = 0; }
+    else if (w.stan === 'trafiony' && w.t >= 0.45) { w.stan = 'stoi'; w.t = 0; }
+    else if (w.stan === 'odskok' && w.t >= 0.75) { w.stan = 'stoi'; w.t = 0; }
+    else if (w.stan === 'przyklek' && w.t >= 0.6) { w.stan = 'kleczy'; w.t = 0; }
+    else if (w.stan === 'kleczy' && (w.t >= W.kleczy || !walka && w.t >= 2)) { w.stan = 'wstaje_k'; w.t = 0; }
+    else if (w.stan === 'wstaje_k' && w.t >= 0.9) { w.stan = 'stoi'; w.t = 0; w.zycie = Math.max(w.zycie, W.zycie * 0.5); }
+    return;
+  }
+  if (!walka && w.zycie < W.zycie) w.zycie = Math.min(W.zycie, w.zycie + W.leczy * dt);   // między falami odpoczywa
   if (w.stan === 'zamach' || w.stan === 'ciecie' || w.stan === 'odpoczynek') {
+    const c = w.cel && w.cel.stan !== 'martwy' ? w.cel : null;
+    if (w.stan === 'zamach' && c) { w.strona = c.x >= w.x ? 1 : -1; const dy = c.y - w.y; w.y += Math.sign(dy) * Math.min(Math.abs(dy), 90 * dt); }   // v250: w zamachu obraca się i dosuwa do celu
     if (w.stan === 'zamach' && w.t >= W.zamach) {
-      w.stan = 'ciecie'; w.t = 0;
+      w.stan = 'ciecie'; w.t = 0; let traf = 0;
+      gra.ciosWedr = true;
       for (const e of gra.wrogowie) {                                       // cięcie przed sobą
         if (e.stan === 'martwy' || e.stan === 'wynurza' || e.typ.boss) continue;
         const dx = e.x - w.x, dy = e.y - w.y;
-        if (dx * w.strona > -12 && Math.abs(dx) < W.zasieg + e.promien && Math.abs(dy) < 46) zranWroga(gra, e, W.obrazenia, Math.atan2(dy, dx), 150, true, false, true);
+        // v250 (Patryk: „latał za potworami, a trafić nie umiał, tylko w powietrze bił”): cel, na który się zamachnął, dostaje,
+        // jeśli w ogóle jest blisko; inni tylko w łuku przed nim
+        const wCelu = e === c && Math.abs(dx) < W.zasieg + e.promien + 30 && Math.abs(dy) < 70;
+        if (wCelu || (dx * w.strona > -12 && Math.abs(dx) < W.zasieg + e.promien && Math.abs(dy) < 50)) {
+          zranWroga(gra, e, W.obrazenia, Math.atan2(dy, dx), 150, true, false, true); traf++;
+          if (!e.typ.pocisk && Math.random() < 0.6) e.naWedr = true;        // oberwał od niego, to idzie na niego
+        }
       }
+      gra.ciosWedr = false;
+      const sw = gra.statWedr || (gra.statWedr = { ciecia: 0, trafione: 0 }); sw.ciecia++; if (traf) sw.trafione++;   // do testów: ile cięć trafia
       gra.zdarzenia.push({ typ: 'zamach' });
+      if (traf) gra.zdarzenia.push({ typ: 'probka', n: 'wedrowiec-ciecie-' + (1 + ((Math.random() * 4) | 0)), glos: 0.5, odstep: 1.6, szansa: 0.5 });
     } else if (w.stan === 'ciecie' && w.t >= W.ciecie) { w.stan = 'odpoczynek'; w.t = 0; }
     else if (w.stan === 'odpoczynek' && w.t >= W.odpoczynek) { w.stan = 'stoi'; w.t = 0; }
     return;
@@ -860,7 +907,8 @@ function wedrowiec(gra, dt) {
   if (walka) for (const e of gra.wrogowie) {
     if (e.stan === 'martwy' || e.stan === 'wynurza' || e.typ.boss || e.typ.duch && e.stan === 'mgla') continue;
     const d = Math.hypot(e.x - w.x, e.y - w.y);
-    if (d < cd && Math.hypot(e.x - b.x, e.y - b.y) < W.szuka) { cd = d; cel = e; }
+    const dd = d * (e.naWedr ? 0.6 : 1);                                  // v250: najpierw ci, co idą na niego
+    if (dd < cd && Math.hypot(e.x - b.x, e.y - b.y) < W.szuka) { cd = dd; cel = e; }
   }
   let doc = null;
   if (cel) doc = { x: cel.x - Math.sign(cel.x - w.x || 1) * (W.zasieg * 0.7), y: cel.y };
@@ -873,7 +921,7 @@ function wedrowiec(gra, dt) {
     return;
   }
   if (w.stan === 'wstaje') { if (w.t > 0.7) { w.stan = 'stoi'; w.t = 0; } return; }
-  if (cel && cd < W.zasieg + cel.promien) { w.strona = cel.x >= w.x ? 1 : -1; w.stan = 'zamach'; w.t = 0; return; }
+  if (cel && Math.abs(cel.x - w.x) < W.zasieg + cel.promien - 6 && Math.abs(cel.y - w.y) < 36) { w.strona = cel.x >= w.x ? 1 : -1; w.stan = 'zamach'; w.t = 0; w.cel = cel; return; }   // v250: zamach dopiero, gdy cel naprawdę w zasięgu
   if (doc) {
     const dx = doc.x - w.x, dy = doc.y - w.y, d = Math.hypot(dx, dy);
     if (d < 8) {
@@ -903,6 +951,7 @@ function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
 // przecina: cios, który zabija, rozcina ciało na dwie części (mocny cios albo wielki miecz)
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
+  if (!gra.ciosWedr && e.naWedr && Math.random() < 0.5) e.naWedr = false;   // v250: bohater go rani, to część wraca do bohatera
   if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > 1.2 && Math.random() < e.typ.paruje) {
     e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
     gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (gra.bohater.x > e.x ? 18 : -18), y: e.y - 50 }); return;
@@ -1076,13 +1125,16 @@ function miejsceWiedzmy(gra, e) {
 
 const KOM = 48, siatka = new Map();
 function aktualizujWrogow(gra, dt) {
-  const b = gra.bohater, zywi = gra.wrogowie;
-  const oslona = oslonaOgnia(gra), bohWKregu = !b.wChacie && wKregu(gra, b, oslona);
+  const boh = gra.bohater, zywi = gra.wrogowie;
+  const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
+  const wd = gra.wedr, wedrCelem = wd && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
   for (const e of zywi) {
     const typ = e.typ;
+    if (e.naWedr && (!wedrCelem || typ.boss || e.wciaga > 0)) { if (!wd || ['kleczy', 'przyklek'].includes(wd.stan)) e.naWedr = false; }
+    const b = e.naWedr && wedrCelem && !typ.boss && !(e.wciaga > 0) ? wd : boh;   // v250: część potworów idzie na wędrowca
     e.flash = Math.max(0, e.flash - dt);
     const dx = b.x - e.x, dy = b.y - e.y, d = Math.hypot(dx, dy) || 1;
     const doBoh = Math.atan2(dy, dx);
@@ -1265,9 +1317,9 @@ function aktualizujWrogow(gra, dt) {
       if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
         if (e.cel && Math.hypot(e.cel.x - OGNISKO.x, e.cel.y - OGNISKO.y) < oslonaOgnia(gra).r + (e.at || typ).strefa * 0.5) zjedzOgien(gra, OSLONA_OGNIA.ciezki);   // v219 (Ati): kolos i rycerz rozrzucają żar
-        if (e.cel && Math.hypot(b.x - e.cel.x, b.y - e.cel.y) < (e.at || typ).strefa + b.promien) trafBohatera(gra, e);
+        if (e.cel && Math.hypot(b.x - e.cel.x, b.y - e.cel.y) < (e.at || typ).strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
       } else if (!e.trafil && !typ.ciezki && !typ.pocisk && e.t >= 0.03 && (!typ.doskok || e.t < typ.skok * 0.85) && d < e.promien + b.promien + (typ.doskok ? 14 : 22)) {
-        e.trafil = true; trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera
+        e.trafil = true; if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera (v250: albo wędrowca)
       }
       if (typ.doskok && e.lot) { e.vx = e.lot.vx; e.vy = e.lot.vy; }       // leci równo do celu, ściany chaty go zatrzymują
       if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; } }
@@ -1539,6 +1591,7 @@ function aktualizujEtapy(gra, dt) {
       const pt = gra.portale[q.z], ka = Math.random() * Math.PI * 2, kd = Math.random() * 18;
       const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 }; zderzenia(pw, 14);
       gra.wrogowie.push(nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc));
+      if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250
       if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });
       if (q.typ === 'umarlak') gra.zdarzenia.push({ typ: 'probka', n: 'umarlak', glos: 0.55, odstep: 2.5, szansa: 0.6 });   // v249: charczenie, nie przy każdym z grupki
       if (q.typ === 'upior') gra.zdarzenia.push({ typ: 'probka', n: 'upior-krzyk', glos: 0.6, odstep: 3 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)

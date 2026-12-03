@@ -1538,12 +1538,23 @@ void main() {
     else if (w.stan === 'zamach') k = klatkaW(fw, 'zamach', w.t / W.zamach);
     else if (w.stan === 'ciecie') k = klatkaW(fw, 'skok', w.t / W.ciecie);
     else if (w.stan === 'odpoczynek') k = klatkaW(fw, 'odpoczynek', w.t / W.odpoczynek);
+    else if (w.stan === 'paruje') k = klatkaW(fw, 'parowanie', Math.min(0.999, w.t / 0.5));   // v250: obrona i przyklęknięcie
+    else if (w.stan === 'trafiony') k = klatkaW(fw, 'trafienie', Math.min(0.999, 0.45 * w.t / 0.45));
+    else if (w.stan === 'odskok') k = fw.anim.odskok ? klatkaW(fw, 'odskok', Math.min(0.999, w.t / 0.75)) : klatkaPetliW(fw, 'stoi', w.anim * 0.22);
+    else if (w.stan === 'przyklek') k = fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, w.t / 0.6)) : klatkaW(fw, 'trafienie', 0.9);
+    else if (w.stan === 'kleczy') k = fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', w.anim * 0.25) : klatkaW(fw, 'trafienie', 0.9);
+    else if (w.stan === 'wstaje_k') k = fw.anim.wstaje_k ? klatkaW(fw, 'wstaje_k', Math.min(0.999, w.t / 0.9)) : klatkaPetliW(fw, 'stoi', 0);
     else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / 80);
     else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn, fw.skala); sp.rotation = 0;
     sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = 0xffffff;
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = 1;
+    if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
+      const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
+      znaki.beginFill(0x000000, 0.55).drawRect(x0 - 1, y0 - 1, 46, 6).endFill();
+      znaki.beginFill(w.stan === 'kleczy' ? 0x8a8a8a : 0xb84a3a, 0.9).drawRect(x0, y0, 44 * (w.stan === 'kleczy' ? Math.min(1, w.t / W.kleczy) : q), 4).endFill();
+    }
   }
   function rysujWrogaZFilmu(e, fw, b, gra) {
     const typ = e.typ;

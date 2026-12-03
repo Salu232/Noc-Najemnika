@@ -508,6 +508,9 @@ export const OSLONA_OGNIA = { min: 120, max: 225, slabsze: 0.35, odpoczynek: 0.4
 // v240: wędrowiec jako towarzysz (noce Kurhanu 1–3 i początek 4.). Siedzi przy ognisku, w walce biegnie do najbliższego potwora
 // koło bohatera i tnie szablą (zamach, cięcie, chwila oddechu). Potwory go nie biorą na cel. Rani słabo, żeby walka była dalej twoja.
 export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35, odpoczynek: 0.8, obrazenia: 3, szuka: 430, przyBohaterze: 130, siedzi: { dx: -78, dy: -12 },
+  // v250 (Patryk, 3 XII: „jego też muszą atakować i musi się bronić”): towarzysz z życiem. Część potworów idzie na niego (naNiego) i ci, których rani.
+  // Paruje (szansa paruje) i odskakuje (odskok); reszta ciosów rani go (przyjmuje: część obrażeń). Przy zerze przyklęka na kleczy s, potem wstaje z połową życia.
+  zycie: 70, promien: 16, naNiego: 0.3, paruje: 0.4, odskok: 0.2, przyjmuje: 0.45, kleczy: 9, leczy: 5,
   // co mówi przy ognisku, kiedy podejdziesz (raz na noc); w drugiej i trzeciej nocy wskazówki przed zdradą (docs/kurhan.md)
   kwestie: ['Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.',
     'Znałem kiedyś człowieka z takim samym znakiem na ręce. Dawno temu.',

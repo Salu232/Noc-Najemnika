@@ -362,6 +362,12 @@ POSTACIE = {
             'trup':       ('wedrowiec-smierc', [64]),
             'siada':      ('wedrowiec-siedzi', list(range(13, 50, 3))),
             'siedzi':     ('wedrowiec-siedzi', list(range(49, 71, 3))),
+            # v250 (filmy Patryka, 3 XII): odskok z mieczem nad głową; przyklęk (pierwsza sekunda z dziwnym kopnięciem pominięta),
+            # klęczenie w pętli i wstawanie
+            'odskok':     ('wedrowiec-odskok', list(range(21, 58, 2))),
+            'przyklek':   ('wedrowiec-przyklek', list(range(29, 42, 2))),
+            'kleczy':     ('wedrowiec-przyklek', list(range(45, 70, 4))),
+            'wstaje_k':   ('wedrowiec-przyklek', list(range(71, 94, 3))),
         },
     },
     'bestia': {   # czworonożny skoczek (Patryk z Omni Flash, 26 XI): biegnie, przysiada i skacze na bohatera
