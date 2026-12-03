@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
 import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -441,43 +441,104 @@ async function start() {
     img.onerror = () => { const d = document.createElement('span'); d.className = 'zastepcza'; d.style.color = kolor; d.style.background = kolor; img.replaceWith(d); };
     return img;
   };
-  function pole(ikona, nazwa, ile, opis, naKlik) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pole';
-    const n = document.createElement('span'); n.textContent = nazwa; b.append(ikona, n);
+  // v269 (Patryk 23:29: „lepsze menu do plecaka (…) ten z menu na atrybuty”): po lewej najemnik w sprzęcie, atrybuty i dary nocy,
+  // po prawej pola plecaka jak w skrzyni (puste też widać), kartki i pudło z opisem wybranej rzeczy.
+  const POL_PLECAKA = 15;
+  function opisz(ikona, nazwa, opis) {
+    const im = $('opis-ikona'); if (ikona && ikona.src) { im.src = ikona.src; im.hidden = false; } else im.hidden = true;
+    $('opis-nazwa').textContent = nazwa || ''; $('opis-rzeczy').textContent = opis;
+  }
+  function zaznacz(el) { for (const x of $('ekran-plecaka').querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === el)); }
+  function pole(ikona, nazwa, ile, opis, naKlik, klawisz) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pole'; b.title = nazwa; b.setAttribute('aria-label', nazwa); b.setAttribute('aria-pressed', 'false');
+    b.append(ikona);
     if (ile > 1) { const c = document.createElement('b'); c.textContent = '×' + ile; b.append(c); }
-    b.addEventListener('click', () => { for (const x of $('pola-plecaka').children) x.setAttribute('aria-pressed', String(x === b)); $('opis-rzeczy').textContent = opis; if (naKlik) naKlik(); });
+    if (klawisz && !gra.dotyk) { const k = document.createElement('i'); k.textContent = klawisz; b.append(k); }
+    b.addEventListener('click', () => { zaznacz(b); opisz(ikona, nazwa, opis); if (naKlik) naKlik(); });
     return b;
+  }
+  const pustePole = () => { const d = document.createElement('div'); d.className = 'pole puste'; d.setAttribute('aria-hidden', 'true'); return d; };
+  function slotSprzetu(id) {
+    const L = SPRZET[id], poz = gra.sprzet[id] || 0, nast = L.poziomy[poz];
+    const opis = (poz ? L.poziomy.slice(0, poz).map(x => x.opis).join(' ') : 'Jeszcze nic.') + (nast ? ` Następny u kowala starca: ${nast.opis}` : ' Najlepsze, jakie kowal umie zrobić.');
+    const b = pole(ikonaPrzedmiotu(id, '#888'), `${L.nazwa} ${poz}/${L.poziomy.length}`, 0, opis);
+    if (!poz) b.classList.add('nieznana');
+    const st = document.createElement('div'); st.className = 'stopnie';
+    for (let k = 0; k < L.poziomy.length; k++) { const p = document.createElement('span'); if (k < poz) p.className = 'jest'; st.append(p); }
+    b.append(st); return b;
+  }
+  function slotTalizmanu(id, t) {
+    if (!id) { const b = pole(ikonaPrzedmiotu('tal-rycerz', '#aaa'), 'Miejsce na talizman', 0, t.ma.length ? 'Wolne miejsce. Talizman z plecaka zakładasz, dotykając go dwa razy.' : 'Talizmany zostają z bossów i od starca. Noszą się między grami.'); b.classList.add('nieznana'); return b; }
+    const tl = TALIZMANY[id], b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), `${tl.nazwa} (założony)`, 0, `${tl.opis} Dotknij jeszcze raz, żeby zdjąć.`);
+    b.classList.add('zalozony'); let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
+    return b;
+  }
+  function atrybuty() {
+    const b = gra.bohater, dl = $('atrybuty'); dl.textContent = '';
+    const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
+    const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1)) * 100);
+    const wiersze = [
+      ['mikstura', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
+      ['oddech', 'Siły', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
+      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, ostrze ? `+${15 * ostrze}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['pancerz', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
+      ['mikstura', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
+      ['krew', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
+      ['moneta', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
+      ['kosc', 'Zabite', `${gra.statystyki.zabici}`, '', 'Potwory, które padły od Twojej ręki tej nocy.'],
+    ];
+    for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
+      const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      im.className = 'znak'; im.alt = ''; im.src = `grafika/przedmioty/${ik}.webp`; dt.textContent = nazwa; dd.textContent = war;
+      if (plus) { const sm = document.createElement('small'); sm.textContent = plus; dd.append(sm); }
+      d.append(im, dt, dd); d.title = opis;
+      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; ps.append(sp); d.append(ps); }
+      d.addEventListener('click', () => { zaznacz(null); opisz(im, nazwa, opis); });
+      dl.append(d);
+    }
+    const dary = $('dary-nocy'); dary.textContent = '';
+    const ile = {}; for (const id of gra.ulepszenia) ile[id] = (ile[id] || 0) + 1;
+    const lista = [...Object.keys(gra.dary || {}).filter(id => gra.dary[id] && DARY[id]).map(id => [DARY[id], 1, false]),
+      ...Object.keys(ile).map(id => [ULEPSZENIA.find(u => u.id === id) || PAKTY.find(u => u.id === id), ile[id], !!PAKTY.find(u => u.id === id)]).filter(x => x[0])];
+    for (const [u, n, pakt] of lista) {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'dar' + (pakt ? ' pakt' : ''); c.textContent = u.nazwa + (n > 1 ? ` ×${n}` : ''); c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('click', () => { zaznacz(c); opisz(null, u.nazwa, u.opis); }); dary.append(c);
+    }
+    $('naglowek-darow').hidden = dary.hidden = !lista.length;
   }
   function pokazPlecak() {
     const lista = $('pola-plecaka'); lista.textContent = '';
-    { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } } $('opis-rzeczy').textContent = 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.';
+    { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } }
+    opisz(null, '', 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.');
+    const t = wczytajTalizmany();                                       // v196: talizmany od bossów, dwa miejsca, zostają między grami
+    $('sloty-lewe').replaceChildren(slotSprzetu('ostrze'), slotTalizmanu(t.zalozone[0], t));
+    $('sloty-prawe').replaceChildren(slotSprzetu('pancerz'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[1], t));
+    atrybuty();
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
-    lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu (Q). Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`));
-    for (const id of ['amulet', 'helm', 'kiel', 'krew', 'pazur']) {
+    if (gra.bohater.mikstury) lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, null, 'Q'));
+    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`, null, 'F'));
+    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : HANDLARZ.rzuty[id].klawisz}: ${HANDLARZ.rzuty[id].opis}`, null, HANDLARZ.rzuty[id].klawisz));   // v262
+    for (const id in PRZEDMIOTY) {                                      // łup z potworów (v269: też trofea Kurhanu i bagna)
       const ile = gra.plecak[id] || 0; if (!ile) continue;
-      const pr = PRZEDMIOTY[id]; lista.append(pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis));
+      const pr = PRZEDMIOTY[id]; lista.append(pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : '')));
     }
-    for (const id in SPRZET) {                                          // v196: sprzęt od kowala
-      const poz = gra.sprzet[id] || 0; if (!poz) continue;
-      lista.append(pole(ikonaPrzedmiotu(id, '#888'), `${SPRZET[id].nazwa} ${poz}/${SPRZET[id].poziomy.length}`, 0, SPRZET[id].poziomy.slice(0, poz).map(x => x.opis).join(' ')));
+    for (const id of t.ma) if (!t.zalozone.includes(id)) {
+      const tl = TALIZMANY[id];
+      const b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), tl.nazwa, 0, `${tl.opis} ${t.zalozone.length < MIEJSCA_TALIZMANOW ? 'Dotknij jeszcze raz, żeby założyć.' : `Masz już ${MIEJSCA_TALIZMANOW} założone. Zdejmij któryś.`}`);
+      let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
+      lista.append(b);
     }
-    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`));
-    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : HANDLARZ.rzuty[id].klawisz}: ${HANDLARZ.rzuty[id].opis}`));   // v262
-    { const t = wczytajTalizmany();                                     // v196: talizmany od bossów, dwa miejsca, zostają między grami
-      for (const id of t.ma) {
-        const z = t.zalozone.includes(id), tl = TALIZMANY[id];
-        const b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), `${tl.nazwa}${z ? ' (założony)' : ''}`, 0, `${tl.opis} ${z ? 'Dotknij jeszcze raz, żeby zdjąć.' : t.zalozone.length < MIEJSCA_TALIZMANOW ? 'Dotknij jeszcze raz, żeby założyć.' : `Masz już ${MIEJSCA_TALIZMANOW} założone. Zdejmij któryś.`}`);
-        let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
-        if (z) b.classList.add('zalozony'); lista.append(b);
-      } }
+    while (lista.children.length < POL_PLECAKA || lista.children.length % 5) lista.append(pustePole());
+    const kartki = $('pola-kartek'); kartki.textContent = '';
     for (let i = 0; i < KARTKI.length; i++) {
       const czytal = i < gra.kartki;
       const ki = document.createElement('img'); ki.className = 'ikona'; ki.alt = ''; ki.src = 'grafika/kartka.webp';
       const nowa = (gra.nowe || []).includes(i);
-      const b = pole(ki, `Kartka ${i + 1}`, 0, nowa ? 'Nowa, jeszcze nieprzeczytana.' : czytal ? 'Kartka z dziennika rycerza.' : 'Tej kartki jeszcze nie znalazłeś.', czytal ? () => { kartkaZPlecaka = true; gra.nowe = (gra.nowe || []).filter(n => n !== i); gra.czytana = i; pokazKartke(); } : null);
+      const b = pole(ki, `Kartka ${i + 1}`, 0, nowa ? 'Nowa, jeszcze nieprzeczytana.' : czytal ? 'Kartka z dziennika rycerza.' : 'Tej kartki jeszcze nie znalazłeś.',
+        czytal ? () => { kartkaZPlecaka = true; gra.nowe = (gra.nowe || []).filter(n => n !== i); gra.czytana = i; pokazKartke(); } : null);
       if (nowa) b.classList.add('nowa');
-      if (!czytal) b.classList.add('puste');
-      lista.append(b);
+      if (!czytal) b.classList.add('nieznana');
+      kartki.append(b);
     }
   }
   function przelaczPlecak(otworz = !plecakOtwarty) {
@@ -487,6 +548,8 @@ async function start() {
   }
   $('przycisk-plecak').addEventListener('click', () => przelaczPlecak(true));
   $('zamknij-plecak').addEventListener('click', () => przelaczPlecak(false));
+  $('zamknij-plecak-x').addEventListener('click', () => przelaczPlecak(false));
+  $('ekran-plecaka').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczPlecak(false); });   // v269: dotknięcie obok okna zamyka
   addEventListener('keydown', e => {
     if (e.key.toLowerCase() !== 'i' || gra.czytana !== null) return;
     if (pauza && !plecakOtwarty) return; przelaczPlecak();

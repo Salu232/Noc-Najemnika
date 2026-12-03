@@ -273,14 +273,64 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-ekran { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 96px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 20px; line-height: 1; padding: 0; }
 #przycisk-plecak.nowa::after { content: ''; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #d9a441; box-shadow: 0 0 6px #d9a441; }
 .pole.nowa { outline: 1px solid #d9a441; }
-.pola-plecaka { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
-.pole { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 4px 6px; border: 1px solid var(--linia); border-radius: 4px; background: rgba(0, 0, 0, 0.35); font: inherit; color: inherit; font-size: 12px; line-height: 1.2; text-align: center; cursor: pointer; }
-.pole[aria-pressed="true"] { border-color: #c89a5a; background: rgba(200, 154, 90, 0.12); }
-.pole.puste { opacity: 0.35; cursor: default; }
-.pole .ikona { width: 46px; height: 46px; object-fit: contain; }
-.pole .zastepcza { width: 34px; height: 34px; margin: 6px; border-radius: 50%; box-shadow: 0 0 12px currentColor, inset 0 0 8px rgba(0,0,0,0.6); }
-.pole b { position: absolute; top: 4px; right: 6px; font-size: 12px; color: #e8c890; }
-#opis-rzeczy { min-height: 3em; margin: 0; color: var(--przygaszony); font-size: 14px; }
+.pole { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 1px solid #4a3a28; border-radius: 3px; font: inherit; color: inherit; cursor: pointer;
+  background: radial-gradient(circle at 50% 42%, rgba(70, 54, 38, 0.5), rgba(9, 7, 6, 0.92) 72%); box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 220, 160, 0.07); transition: border-color 0.15s, box-shadow 0.15s; }
+.pole:hover, .pole:focus-visible { border-color: #8a6a40; box-shadow: inset 0 0 14px #000, 0 0 8px rgba(217, 164, 65, 0.25); outline: none; }
+.pole[aria-pressed="true"] { border-color: #d9a441; box-shadow: inset 0 0 14px #000, 0 0 10px rgba(217, 164, 65, 0.45); }
+.pole.puste { cursor: default; } .pole.puste:hover { border-color: #4a3a28; box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.85); }
+.pole.nieznana .ikona { opacity: 0.28; filter: grayscale(1); }
+.pole .ikona { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 2px 3px #000); }
+.pole .zastepcza { width: 50%; height: 50%; border-radius: 50%; box-shadow: 0 0 12px currentColor, inset 0 0 8px rgba(0,0,0,0.6); }
+.pole b { position: absolute; bottom: 2px; right: 5px; font-size: 13px; color: #f0d4a0; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.pole i { position: absolute; top: 3px; left: 4px; min-width: 14px; padding: 0 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(232, 200, 144, 0.35); font: 600 10px/14px var(--font-tekst); color: #e8c890; font-style: normal; }
+.pole .stopnie { position: absolute; bottom: 3px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
+.pole .stopnie span { width: 6px; height: 6px; border-radius: 50%; background: #2a221a; border: 1px solid #6a5238; }
+.pole .stopnie span.jest { background: #e0a055; border-color: #f0c890; box-shadow: 0 0 4px rgba(224, 160, 85, 0.8); }
+/* v269 (Patryk 23:29: „lepsze menu do plecaka (…) ten z menu na atrybuty”): karta postaci i plecak w ramie z czaszkami */
+#ekran-plecaka .karta { position: relative; box-sizing: border-box; width: min(900px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; background: none; border: none; border-radius: 0; padding: 0 8px 4px;
+  border-style: solid; border-width: 54px 54px 60px 54px; border-image: url("grafika/panel-wyboru.webp") 120 120 132 120 fill / 54px 54px 60px 54px stretch; }
+#ekran-plecaka h2 { margin: 0 0 6px; color: #f0c890; text-shadow: 0 2px 4px #000; font-size: 22px; letter-spacing: 0.04em; }
+#ekran-plecaka .podtytul { margin: 10px 0 6px; font: 600 12px var(--font-tekst); letter-spacing: 0.14em; text-transform: uppercase; color: #a89070; display: flex; align-items: center; gap: 8px; }
+#ekran-plecaka .podtytul::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200, 154, 90, 0.4), transparent); }
+#ekran-plecaka .zamknij-x { margin: -6px -6px -30px 0; }
+.plecak-kolumny { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 22px; }
+.plecak-kolumny > section { min-width: 0; }
+.kolumna-postaci { padding-right: 22px; border-right: 1px solid rgba(200, 154, 90, 0.2); }
+.postac-sprzet { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; justify-items: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(224, 160, 85, 0.12), transparent 65%); }
+.sloty-boczne { display: grid; gap: 8px; width: 64px; }
+#ekran-plecaka #sylwetka-plecaka { width: 132px; height: 198px; }
+.atrybuty { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 10px 0 0; }
+.atrybuty > div { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(235, 227, 213, 0.07); font-size: 13px; }
+.atrybuty dt { color: var(--przygaszony); margin: 0; } .atrybuty dd { margin: 0; color: #f0dcb8; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.atrybuty dd small { font-weight: 400; color: #9fc07a; margin-left: 3px; }
+.atrybuty .znak { width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+.atrybuty .pasek-atr { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: #1a1410; overflow: hidden; margin-top: -2px; }
+.atrybuty .pasek-atr span { display: block; height: 100%; background: linear-gradient(90deg, #8a1c1e, #e8676a); }
+.dary-nocy { display: flex; flex-wrap: wrap; gap: 6px; }
+.dar { padding: 3px 9px; border-radius: 12px; border: 1px solid rgba(200, 154, 90, 0.35); background: rgba(40, 28, 18, 0.7); color: #e8d0a8; font: 12px var(--font-tekst); cursor: pointer; }
+.dar.pakt { border-color: rgba(180, 90, 220, 0.45); color: #d8b8f0; background: rgba(40, 18, 50, 0.6); }
+.dar[aria-pressed="true"] { border-color: #d9a441; box-shadow: 0 0 6px rgba(217, 164, 65, 0.45); }
+.pola-plecaka { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pola-kartek { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-width: 320px; }
+.pola-kartek .pole .ikona { width: 70%; height: 70%; }
+.opis-rzeczy { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin-top: 12px; padding: 10px 12px; min-height: 76px; border: 1px solid rgba(200, 154, 90, 0.25); border-radius: 4px; background: rgba(8, 6, 5, 0.55); }
+.opis-rzeczy img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 4px #000); }
+.opis-rzeczy img[hidden] { display: none; }
+.opis-rzeczy strong { display: block; font-family: var(--font-tytul); font-size: 17px; color: #f0c890; margin-bottom: 2px; }
+#opis-rzeczy { margin: 0; color: #cfc3b0; font-size: 14px; line-height: 1.4; }
+@media (max-width: 720px) {
+  .plecak-kolumny { grid-template-columns: 1fr; gap: 12px; }
+  .kolumna-postaci { padding-right: 0; border-right: none; padding-bottom: 12px; border-bottom: 1px solid rgba(200, 154, 90, 0.2); }
+  #ekran-plecaka .karta { border-width: 40px 34px 44px 34px; border-image-width: 40px 34px 44px 34px; }
+}
+@media (max-height: 560px) and (min-width: 721px) {
+  #ekran-plecaka .karta { border-width: 36px 40px 40px 40px; border-image-width: 36px 40px 40px 40px; }
+  #ekran-plecaka #sylwetka-plecaka { width: 96px; height: 144px; } .postac-sprzet { grid-template-columns: 52px 1fr 52px; } .sloty-boczne { width: 52px; gap: 6px; }
+  .opis-rzeczy { min-height: 0; margin-top: 8px; } #ekran-plecaka h2 { font-size: 18px; }
+  .pola-plecaka { grid-template-columns: repeat(5, 56px); } .pola-kartek { grid-template-columns: repeat(auto-fill, 40px); }
+  .atrybuty > div { padding: 2px 0; font-size: 12px; } .opis-rzeczy img { width: 40px; height: 40px; }
+}
 /* stół w izbie (26 XI): przepisy z kosztem w łupach */
 .przepisy { display: grid; gap: 8px; }
 .przepis { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--linia); border-radius: 4px; background: rgba(0, 0, 0, 0.35); }
@@ -569,9 +619,27 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 <div class="ekran" id="ekran-plecaka" hidden>
   <div class="karta">
-    <h2>Plecak</h2>
-    <div class="plecak-uklad"><div id="sylwetka-plecaka"></div><div class="pola-plecaka" id="pola-plecaka"></div></div>
-    <p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p>
+    <button type="button" class="zamknij-x" id="zamknij-plecak-x" aria-label="Zamknij plecak">×</button>
+    <div class="plecak-kolumny">
+      <section class="kolumna-postaci" aria-label="Postać">
+        <h2>Najemnik</h2>
+        <div class="postac-sprzet">
+          <div class="sloty-boczne" id="sloty-lewe"></div>
+          <div id="sylwetka-plecaka"></div>
+          <div class="sloty-boczne" id="sloty-prawe"></div>
+        </div>
+        <dl class="atrybuty" id="atrybuty"></dl>
+        <h3 class="podtytul" id="naglowek-darow">Dary nocy</h3>
+        <div class="dary-nocy" id="dary-nocy"></div>
+      </section>
+      <section class="kolumna-plecaka" aria-label="Plecak">
+        <h2>Plecak</h2>
+        <div class="pola-plecaka" id="pola-plecaka"></div>
+        <h3 class="podtytul">Kartki dziennika</h3>
+        <div class="pola-kartek" id="pola-kartek"></div>
+        <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p></div></div>
+      </section>
+    </div>
     <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>
   </div>
 </div>
