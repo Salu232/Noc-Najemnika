@@ -124,3 +124,6 @@ v242: `nowaGra` daje w Kurhanie `dary.wir` (Kurhan jest po bagnie); docelowo umi
 
 ## v244: głosy Kurhanu (3 XII)
 Nagrania Patryka (`C:\sal\audio głosy\kurhan`, WAV 24 kHz) pocięte na 62 kwestie z `docs/KURHAN_GLOSY_4.md`. Uwaga: te WAV-y źle znoszą szukanie przed wejściem (`ffmpeg -ss … -i`), ciąć trzeba filtrem `atrim`. Granice zdań wzięte z ciszy (silencedetect -38 dB, 0,4 s), słowa z faster-whisper na każdym kawałku osobno. Głośność wyrównana do ok. -16,8 LUFS (jak `mysl-1..28`), mp3 24 kHz mono 96 kb/s. Pliki: `mysl-29..80` (bohater), `kurhan-prolog-1..4`, `wedrowiec-1..6`; wędrowiec idzie przez `GLOSY_MYSLI` po tekście, tak jak bohater. Okrzyki wędrowca (`wędrowiec_ciecia`, `wędrowiec_walka`) czekają na etap 2.
+
+## v245: dźwięki Kurhanu (3 XII)
+Z `C:\sal\dzwięki` (po 4 wersje): `dzwiek/dzwon-1/2.mp3` (dzwon_1, dzwon_2; o 4 półtony niżej, echo 180/370/610 ms, ok. 5,4 s), `grobowiec-drzwi.mp3` (Heavy_stone_crypt_do #4), `posag-budzi.mp3` (Ancient_stone_statue #4). `walka.js DZWIEKI_MYSLI`: myśl o dzwonie i o drzwiach grobowca wysyła zdarzenie `probka`; posąg z portalu wysyła `posag-budzi`. `dzwiek.js probka()` ma teraz opóźnienie `po`.

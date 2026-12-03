@@ -206,7 +206,15 @@ function handlarz(gra, dt, w) {
   }
 }
 
-export function powiedz(gra, tekst, czas = 3.5, kto = null) { gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto; }   // kto: 'wedrowiec' (v240) zmienia portret
+// v245 (Patryk, 3 XII: dźwięki do Kurhanu): przy tych myślach gra dźwięk z miejsca. Dzwon bije dwa razy, drugi raz ciszej.
+const DZWIEKI_MYSLI = {
+  'Dzwon w katedrze. Nikt go nie ciągnie.': [{ n: 'dzwon-1', glos: 0.9 }, { n: 'dzwon-2', glos: 0.6, po: 2.6 }],
+  'Drzwi grobowca zgrzytnęły. Same.': [{ n: 'grobowiec-drzwi', glos: 0.9 }],
+};
+export function powiedz(gra, tekst, czas = 3.5, kto = null) {
+  gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
+  for (const d of DZWIEKI_MYSLI[tekst] || []) gra.zdarzenia.push({ typ: 'probka', ...d });
+}   // kto: 'wedrowiec' (v240) zmienia portret
 
 // Zmiana miecza w trakcie gry (z menu pauzy): działa od następnego ciosu.
 export function ustawBron(gra, klucz) {
@@ -1530,6 +1538,7 @@ function aktualizujEtapy(gra, dt) {
       const pt = gra.portale[q.z], ka = Math.random() * Math.PI * 2, kd = Math.random() * 18;
       const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 }; zderzenia(pw, 14);
       gra.wrogowie.push(nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc));
+      if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
       if (--pt.zostalo <= 0) { pt.zamyka = 0.001; gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
     }
     if (!gra.kolejka.length && !gra.wrogowie.length) {

@@ -51,6 +51,7 @@ export function zagraj(z) {
     if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
     if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
   }
+  if (z.typ === 'probka') { probka(z.n, z.glos ?? 0.8, 1, z.po || 0); return; }   // v245: dźwięk z pliku (dzwon, drzwi grobowca, posąg)
   switch (z.typ) {
     case 'zamach':
       if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
@@ -153,12 +154,16 @@ function wczytajProbki() {
   for (const n of ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3', 'wiedzma-jek', 'wiedzma-upadek', 'wiedzma-dusza', 'wiedzma-wejscie', 'wiedzma-wrzask', 'wiedzma-robaku', 'wiedzma-wezwanie'])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry)
+  if (NA_KURHANIE) for (const n of ['dzwon-1', 'dzwon-2', 'grobowiec-drzwi', 'posag-budzi'])
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }
 // Zwraca true, gdy próbka zagrała. odstep: najkrótszy czas między dwoma odtworzeniami tej samej próbki.
-function probka(n, glos = 0.8, odstep = 0.3) {
+function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   const b = probki[n], t = ac.currentTime; if (!b || t - (ostatnio[n] ?? -9) < odstep) return !!b;
   ostatnio[n] = t;
-  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t);
+  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
   return true;
 }
 function wczytajUtwor() {
