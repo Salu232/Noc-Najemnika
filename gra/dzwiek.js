@@ -209,12 +209,12 @@ function muzykaUtworu(moc, rodzaj) {
     const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true;
     if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5500;   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : 5500;   // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
     zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t);
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(SPOKOJNE.includes(rodzaj) ? 0.3 : moc > 1 ? 0.6 : 0.46, t, SPOKOJNE.includes(rodzaj) ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(SPOKOJNE.includes(rodzaj) ? 0.3 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5, t, SPOKOJNE.includes(rodzaj) ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;

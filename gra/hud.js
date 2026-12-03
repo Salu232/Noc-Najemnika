@@ -1,5 +1,6 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
 import { BOHATER } from './dane.js';
+import { KURHAN } from './swiat.js';
 import { etapNazwa, kosztUniku } from './walka.js';
 import { dziennik } from './dziennik.js';
 import { glos, aktualnyGlos, uciszGlos, GLOSY } from './dzwiek.js';
@@ -104,13 +105,16 @@ export function przygotujHud() {
     // czynność w chacie (posłanie) albo zamknięte drzwi w walce; ekran snu
     const dotyk = matchMedia && matchMedia('(pointer: coarse)').matches;
     const otwarte = gra.faza === 'przerwa' || gra.faza === 'swit' || gra.faza === 'wstep';
-    const napisAkcji = gra.akcja === 'wejdz' ? (otwarte ? 'Wejdź do chaty' : '!Nie teraz, potwory blisko') : ({ otworz: 'Otwórz drzwi', zamknij: 'Zamknij drzwi', odpocznij: 'Odpocznij na posłaniu', wstan: 'Wstań', drewno: 'Weź polano', dorzuc: 'Dorzuć do ognia', obejrzyj: 'Obejrzyj ' + (gra.odkryj ? gra.odkryj.nazwa : ''), stol: 'Stół: przerób łupy', handlarz: 'Pohandluj ze starcem', latarnia: 'Zapal pochodnię', kociol: 'Kocioł: uwarz miksturę (3 ziela)', kociolMalo: '!Kocioł: potrzeba 3 wiązek ziela', kociolPelne: '!Kocioł: fiolki pełne', kociolWalka: '!Nie teraz, potwory blisko', rozmowa: 'Porozmawiaj z wiedźmą', skrzynia: 'Otwórz skrzynię', kapliczka: 'Pomódl się przy kapliczce', oltarz: 'Dotknij runy na ołtarzu', szkielet: 'Przeszukaj poległego', sekretWalka: '!Nie teraz, potwory blisko' }[gra.akcja] || '');
+    const napisAkcji = gra.akcja === 'wejdz' ? (otwarte ? 'Wejdź do chaty' : '!Nie teraz, potwory blisko') : ({ otworz: 'Otwórz drzwi', zamknij: 'Zamknij drzwi', odpocznij: 'Odpocznij na posłaniu', usiadz: 'Usiądź przy ognisku', wstan: 'Wstań', drewno: 'Weź polano', dorzuc: 'Dorzuć do ognia', obejrzyj: 'Obejrzyj ' + (gra.odkryj ? gra.odkryj.nazwa : ''), stol: 'Stół: przerób łupy', handlarz: 'Pohandluj ze starcem', latarnia: 'Zapal pochodnię', kociol: 'Kocioł: uwarz miksturę (3 ziela)', kociolMalo: '!Kocioł: potrzeba 3 wiązek ziela', kociolPelne: '!Kocioł: fiolki pełne', kociolWalka: '!Nie teraz, potwory blisko', rozmowa: 'Porozmawiaj z wiedźmą', skrzynia: 'Otwórz skrzynię', kapliczka: 'Pomódl się przy kapliczce', oltarz: 'Dotknij runy na ołtarzu', szkielet: 'Przeszukaj poległego', sekretWalka: '!Nie teraz, potwory blisko' }[gra.akcja] || '');
     ustaw('akcja', napisAkcji, v => {                                  // „!” na początku: czynność teraz niedostępna
       const zamkniete = v.startsWith('!'), t = zamkniete ? v.slice(1) : v;
       el.akcja.hidden = !v; el.akcja.classList.toggle('zamkniete', zamkniete);
       el.akcja.textContent = !v ? '' : (dotyk || zamkniete ? t : `E: ${t}`);
     });
-    ustaw('wnetrze', !!b.spi, v => el.wnetrze.classList.toggle('widac', v));   // sen: izba gaśnie
+    ustaw('wnetrze', !!b.spi, v => {                                   // sen: izba gaśnie; v270: w obozie Kurhanu lżej, bohater leży na posłaniu
+      if (v && KURHAN && !el.wnetrze.classList.contains('oboz')) { el.wnetrze.classList.add('oboz'); const [a, c] = el.wnetrze.querySelectorAll('p'); a.textContent = 'Śpisz przy ognisku.'; c.textContent = 'Rany się goją. Noc poczeka, aż wstaniesz.'; }
+      el.wnetrze.classList.toggle('widac', v);
+    });
 
     klatki++; odliczanie += dt;
     if (odliczanie >= 1) { fps = Math.round(klatki / odliczanie); klatki = 0; odliczanie = 0; el.info.textContent = `${fps} kl./s · ${opisRysowania}`; }

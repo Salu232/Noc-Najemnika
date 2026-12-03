@@ -385,6 +385,7 @@ function aktualizujBohatera(gra, dt, w) {
   gra.akcja = null;
   if (b.stan === 'upadl') return;
   if (wChacie(gra, dt, w)) return;
+  if (KURHAN && odpoczynekWObozie(gra, dt, w)) return;   // v270: siedzi przy ogniu albo śpi na posłaniu
   b.flash = Math.max(0, b.flash - dt);
   b.nietykalny = Math.max(0, b.nietykalny - dt);
 
@@ -1215,6 +1216,80 @@ function miejsceWiedzmy(gra, e) {
 }
 
 const KOM = 48, siatka = new Map();
+// v270 (Patryk, 4 XII 0:21: „musimy zrobić siadanie do ogniska, tak samo nie ma posłania”): w obozie Kurhanu leżą dwa posłania
+// od Atiego (bohatera z wilczą skórą i wędrowca z płaszczem). Przy ogniu E: bohater wbija miecz w ziemię i klęka, rany goją się
+// wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
+export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -100, dy: -86, obrot: 1.0, szer: 104 } };
+export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.5 }, spi: { leczy: 9 } };
+function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
+function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
+  const b = gra.bohater;
+  if (b.wstajeZOgnia > 0) { b.wstajeZOgnia -= dt; b.idzie = false; return true; }
+  if (!b.siedzi && !b.spi) return false;
+  const ruch = Math.hypot(w.ruchX, w.ruchY) > 0.3, za = gra.czas - (b.spiOd ?? b.siedziOd ?? 0) > 0.8;
+  b.idzie = false; b.blok = false; b.sila = BOHATER.sila; b.siedziT = (b.siedziT || 0) + dt;
+  b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
+  gra.akcja = 'wstan';
+  if (gra.faza === 'walka' || w.akcja || (ruch && za)) {
+    if (w.akcja) w.akcja = false;
+    if (b.siedzi) b.wstajeZOgnia = OBOZ.siedzi.wstaje;
+    b.siedzi = false; b.spi = false; powiedz(gra, 'Wstajesz.', 1.2);
+  }
+  return true;
+}
+function obozowisko(gra, w) {                                          // E przy ogniu albo przy posłaniu (aktualizujCele, gdy nic innego nie czeka)
+  const b = gra.bohater; if (!KURHAN || gra.faza === 'walka' || b.siedzi || b.spi || b.drewno) return;
+  const p = poslanieBohatera();
+  if (Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r) {
+    gra.akcja = 'odpocznij';
+    if (w.akcja) { w.akcja = false; b.spi = true; b.spiOd = gra.czas; b.siedziT = 0; b.x = p.x; b.y = p.y + 4; b.kat = 0; powiedz(gra, 'Wilcza skóra, ziemia zimna. Śpisz.', 3); }
+  } else if (Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r) {
+    gra.akcja = 'usiadz';
+    if (w.akcja) { w.akcja = false; b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x); powiedz(gra, gra.wedr && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5); }
+  }
+}
+
+// v270 (Patryk, 4 XII 0:21: „trzeba dorobić bossowi z 2 ataki jakieś”): wędrowiec jako boss ma poza doskokiem dwa ataki.
+// Noże z płaszcza: z dystansu (od..do) zatrzymuje się, celuje i rzuca wachlarz trzech noży tam, gdzie stoi bohater; unik w bok albo blok.
+// Wezwanie umarłych: przy 60% i 30% życia klęka, z ziemi wokół bohatera wstają umarlaki. W tym czasie stoi i można go ciąć.
+export const WEDR_BOSS = {
+  noze: { od: 230, do: 560, zamach: 0.45, koniec: 0.85, ile: 3, rozrzut: 0.2, szybkosc: 640, obrazenia: 9, promien: 9, co: [5, 8], pierwszy: 4 },
+  wezwanie: { progi: [0.6, 0.3], ile: 3, odl: 175, wstaje: 0.55, czas: 1.7 },
+};
+function specjalWedrowca(gra, e, d, doBoh, dt) {
+  const W = WEDR_BOSS;
+  if (e.nozeZa === undefined) { e.nozeZa = W.noze.pierwszy; e.wezwan = 0; }
+  e.nozeZa -= dt;
+  if (e.stan === 'idzie' || (e.stan === 'odpoczynek' && e.t > 0.3)) {
+    if (e.wezwan < W.wezwanie.progi.length && e.zycie / e.zycieMax < W.wezwanie.progi[e.wezwan]) {
+      e.wezwan++; e.stan = 'wezwanie'; e.t = 0; e.wezwal = false; e.kat = doBoh; e.vx = e.vy = 0;
+      powiedz(gra, e.wezwan === 1 ? 'Wstańcie. Jeszcze mi służycie.' : 'Ziemia pamięta, komu przysięgała.', 3, 'wedrowiec');
+      gra.zdarzenia.push({ typ: 'posag_budzi', x: e.x, y: e.y });
+      return;
+    }
+    if (e.nozeZa <= 0 && d > W.noze.od && d < W.noze.do) { e.stan = 'rzutNozy'; e.t = 0; e.rzucil = false; e.kat = doBoh; e.vx = e.vy = 0; e.nozeZa = losuj(W.noze.co[0], W.noze.co[1]); return; }
+  }
+  if (e.stan === 'rzutNozy') {
+    if (!e.rzucil) e.kat = doBoh;                                          // celuje do samego wyrzutu
+    if (!e.rzucil && e.t >= W.noze.zamach) {
+      e.rzucil = true; const N = W.noze;
+      for (let i = 0; i < N.ile; i++) { const k = e.kat + (i - (N.ile - 1) / 2) * N.rozrzut; gra.pociski.push({ noz: true, x: e.x + Math.cos(k) * 20, y: e.y, z: 70, vx: Math.cos(k) * N.szybkosc, vy: Math.sin(k) * N.szybkosc, t: 0, zycie: 1.1, promien: N.promien, obrazenia: N.obrazenia }); }
+      gra.zdarzenia.push({ typ: 'rzut', id: 'noze', x: e.x, y: e.y });
+    }
+    if (e.t >= W.noze.koniec) { e.stan = 'odpoczynek'; e.t = 0; e.odpoczynek = 0.5; e.at = null; }
+  } else if (e.stan === 'wezwanie') {
+    if (!e.wezwal && e.t >= W.wezwanie.wstaje) {
+      e.wezwal = true; const b = gra.bohater, Z = W.wezwanie, a0 = Math.random() * TAU;
+      for (let i = 0; i < Z.ile; i++) {
+        const a = a0 + i * TAU / Z.ile, p = { x: b.x + Math.cos(a) * Z.odl, y: b.y + Math.sin(a) * Z.odl * 0.75 }; zderzenia(p, 18);
+        gra.wrogowie.push(nowyWrog('umarlak', p, ETAPY[Math.min(gra.etap, ETAPY.length - 1)].zlosc)); gra.zdarzenia.push({ typ: 'wynurza', x: p.x, y: p.y });
+      }
+      gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'tapniecie' });
+    }
+    if (e.t >= W.wezwanie.czas) { e.stan = 'odpoczynek'; e.t = 0; e.odpoczynek = 0.6; e.at = null; }
+  }
+}
+
 function aktualizujWrogow(gra, dt) {
   const boh = gra.bohater, zywi = gra.wrogowie;
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
@@ -1284,6 +1359,7 @@ function aktualizujWrogow(gra, dt) {
       if (e.seria.za <= 0) { e.seria.ile--; e.seria.za = e.seria.co; rzucKule(gra, e, doBoh); }
     }
 
+    if (typ.nazwa === 'wedrowiec' && bohaterZywy && b === boh) specjalWedrowca(gra, e, d, doBoh, dt);   // v270: noże z płaszcza i wezwanie umarłych
     if (e.stan === 'wynurza') {
       e.widac = Math.min(1, e.t / 1.2);
       ax = dx / d * szyb * 0.3; ay = dy / d * szyb * 0.3;
@@ -1437,6 +1513,8 @@ function aktualizujWrogow(gra, dt) {
         }
       }
       if (e.stan === 'odpoczynek' && e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; e.obrocil = false; }
+    } else if (e.stan === 'rzutNozy' || e.stan === 'wezwanie') {            // v270: stoi w miejscu (specjalWedrowca prowadzi resztę)
+      ax = 0; ay = 0;
     } else if (e.stan === 'przemiana') {
       e.drzy = (Math.random() - 0.5) * 3 * (1 - e.t / typ.przemiana.czas);
       if (e.t >= typ.przemiana.czas) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
@@ -1543,13 +1621,13 @@ function aktualizujPociski(gra, dt) {
     p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += (45 - p.z) * Math.min(1, dt * 3);
     if (p.t > p.zycie) { p.zgas = true; continue; }
     const q = { x: p.x, y: p.y }; zderzenia(q, 2, true);   // true: nad głęboką wodą leci dalej (28 XI: gasła nad każdym rozlewiskiem)
-    if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z }); continue; }
+    if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz }); continue; }
     if (b.stan !== 'upadl' && Math.hypot(b.x - p.x, b.y - p.y) < b.promien + p.promien) {
       if (b.nietykalny > 0) continue;                                      // unik: kula przelatuje
       p.zgas = true;
       const k = Math.atan2(p.vy, p.vx);
       trafBohatera(gra, { x: b.x - Math.cos(k) * 30, y: b.y - Math.sin(k) * 30, typ: { ciezki: false }, obrazenia: p.obrazenia, vx: 0, vy: 0, stan: 'pocisk' });
-      gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z });
+      gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz });
     }
   }
   gra.pociski = gra.pociski.filter(p => !p.zgas);
@@ -1672,7 +1750,7 @@ function aktualizujEtapy(gra, dt) {
       gra.zdarzenia.push({ typ: 'ostrzezenie', boss: gra.etap >= ETAPY.length - 1 });
     }
     if (gra.pominCisze) { gra.pominCisze = false; gra.kwestie = []; gra.fazaCzas = Math.min(gra.fazaCzas, NOC.ostrzezenie + 0.3); }   // gracz wzywa falę (przycisk albo N)
-    gra.fazaCzas -= dt * (gra.bohater.wChacie ? CHATA_ODPOCZYNEK.tempoCiszy : 1);   // w chacie cisza stoi
+    gra.fazaCzas -= dt * (gra.bohater.wChacie || gra.bohater.siedzi || (KURHAN && gra.bohater.spi) ? CHATA_ODPOCZYNEK.tempoCiszy : 1);   // v270: przy ogniu i na posłaniu też   // w chacie cisza stoi
     if (gra.fazaCzas <= 0) {
       gra.faza = 'walka'; gra.walkaCzas = 0; gra.kolejka = []; gra.ostrzezono = false;
       gra.groszePrzedFala = gra.grosze;                                   // do upadku: połowa monet z przegranej fali przepada
@@ -1977,6 +2055,7 @@ function aktualizujCele(gra, dt, w) {
     gra.akcja = 'dorzuc';
     if (w.akcja) { b.drewno = false; w.akcja = false; gra.ogien = Math.min(1, gra.ogien + OGIEN.polano); gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }); }
   }
+  if (!gra.akcja) obozowisko(gra, w);   // v270
 }
 
 // ---------- v254: sekrety Kurhanu (pakiet WOW od Atiego): skrzynie, kapliczki, ołtarz, poległy najemnik ----------

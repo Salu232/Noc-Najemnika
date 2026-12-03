@@ -11,7 +11,7 @@ import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: 
 import { WROGOWIE_FILM } from './klatki-wrogow.js';
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia } from './walka.js';
+import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ } from './walka.js';
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
 
 const TAU = Math.PI * 2;
@@ -696,6 +696,13 @@ void main() {
   // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
   const kragOgnia = P.Sprite.from(new URL('../grafika/ognisko-krag.webp', import.meta.url).href); kragOgnia.anchor.set(0.5, 0.52);
   kragOgnia.position.set(OGNISKO.x, OGNISKO.y - 4); kragOgnia.scale.set(270 / 640); kragOgnia.alpha = 0.8; ozdoby.addChildAt(kragOgnia, 0);
+  // v270: posłania od Atiego (widok z góry), obrócone wzdłuż ukosu mapy i spłaszczone jak ziemia; idą z ogniskiem do kolejnego obozu
+  const poslania = [];
+  if (KURHAN) for (const [plik, d, w0] of [['poslanie-bohater', POSLANIA.bohater, 291], ['poslanie-wedrowiec', POSLANIA.wedrowiec, 273]]) {
+    const c = new P.Container(), sp = P.Sprite.from(new URL(`../grafika/kurhan/${plik}.webp`, import.meta.url).href);
+    sp.anchor.set(0.5); sp.rotation = d.obrot; sp.scale.set(d.szer / w0); c.addChild(sp); c.scale.y = 0.62;
+    c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); ozdoby.addChild(c); poslania.push(c);
+  }
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
   if (R) for (const r of RZECZY) {
@@ -1426,6 +1433,10 @@ void main() {
   // Cięcie z góry (filmy Patryka z Flow, 30 XI): drugie cięcie w serii, to idące „w drugą stronę” (kier -1), gdy jest film.
   const cieciezGory = c => c && c.kier < 0 && !!A.zamach_g;
   function klatkaBohatera(b, tUp) {
+    // v270: obóz Kurhanu. Przy ogniu wbija miecz w ziemię i klęczy na nim (klatki wiru, bez wiru), na posłaniu leży (ostatnia klatka upadku)
+    if (KURHAN && b.spi && A.upadek) return A.upadek[A.upadek.length - 1];
+    if (b.siedzi && A.wir_lad) { const t = b.siedziT || 0; return t < 0.7 ? klatkaZ('wir_lad', t / 0.7) : A.wir_trzyma[Math.floor((t - 0.7) * 3) % A.wir_trzyma.length]; }
+    if (b.wstajeZOgnia > 0 && A.wir_wstaje) return klatkaZ('wir_wstaje', 1 - b.wstajeZOgnia / OBOZ.siedzi.wstaje);
     if (b.stan === 'wir') {                                               // v252: Wir z bagna: wbija miecz, klęczy na nim, wyrywa ostrze
       const W = WIR, t = b.t, tr = W.wciaga + W.wybuch;
       if (!A.wir_lad) return t < W.wbija ? klatkaZ('klatwa_lad', t / W.wbija) : t < W.wbija + tr ? klatkaZ('klatwa_uderz', 1) : klatkaZ('klatwa_wstaje', (t - W.wbija - tr) / W.wstaje);
@@ -1627,7 +1638,7 @@ void main() {
       const t = bl.tint; if (!bl.visible || bl.alpha < 0.05 || (t & 255) < ((t >> 16) & 255) * 0.8) continue;   // ciepłe blaski już są wyżej
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
-    for (const p of gra.pociski || []) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
+    for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     for (const sp of lista) {                                          // v181: cień od dwóch najmocniejszych źródeł
@@ -1789,6 +1800,8 @@ void main() {
     if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
     else if (typ.paruje && fw.anim.parowanie && gra.czas - (e.parujeOd ?? -9) < 0.6) k = klatkaW(fw, 'parowanie', (gra.czas - e.parujeOd) / 0.6);   // v240
+    else if (e.stan === 'rzutNozy') { const N = WEDR_BOSS.noze; k = e.t < N.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / N.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - N.zamach) / (N.koniec - N.zamach))); oczy = true; }   // v270: noże z płaszcza
+    else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
@@ -2026,6 +2039,7 @@ void main() {
       else if (z.typ === 'przemiana') { fala({ x: z.x, y: z.y, czas: 0.9, r0: 20, r1: 340, szer1: 90, sila: 26, blask: 0.4, kolor: KOLOR_FALI.przemiana }); ekranFala = 1; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
       else if (z.typ === 'bossPadl') { bossTrup = { x: z.x, y: z.y, od: czas }; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 300, t: 0, czas: 1.1, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 60, r0: 10, r1: 160, t: 0, czas: 0.7, kolor: 0x2a1410 }); }
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
+      else if (z.typ === 'pocisk_zgasl' && z.noz) blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.2, true);   // v270: nóż odbity
       else if (z.typ === 'pocisk_zgasl') { fala({ x: z.x, y: z.y, czas: 0.3, r0: 6, r1: 70, szer0: 14, szer1: 26, sila: 12, blask: 0.5, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: 0xb070ff }); }
       else if (z.typ === 'naladowany') pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.22, kolor: 0xffd890, ziemia: true });
       else if (z.typ === 'zamach' && z.mocny) pierscienie.push({ x: b.x, y: b.y, r0: 30, r1: gra.bron.zasieg * 1.1, t: 0, czas: 0.3, kolor: 0xffe8c0, ziemia: true });
@@ -2175,7 +2189,7 @@ void main() {
     const zarR = Math.round(255 - 30 * (gra.przemiana || 0)), zarG = Math.round(255 - 95 * (gra.przemiana || 0)), zarB = Math.round(255 - 120 * (gra.przemiana || 0));
     const tint = b.flash > 0 ? 0xff8080 : (pz.blask > 0.05 ? 0xffe6c0 : (zarR << 16) | (zarG << 8) | zarB);
     const gem = trybBohatera === 'gemini' && maObraz;
-    bohG.visible = !gem && !b.spi; bohS.visible = gem && !b.spi; bohCien.visible = !b.spi;   // śpiącego na posłaniu nie widać
+    const ukryty = b.spi && !KURHAN; bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi;   // v270: na posłaniu Kurhanu leży i go widać   // śpiącego na posłaniu nie widać
     // chód: klatki biegną z przebytą drogą. W filmie bohater idzie w bok i trochę do nas, więc idąc tyłem
     // (od celu albo w górę ekranu) film leci wstecz. Rusza i staje w chwili, gdy nogi się mijają, bez przeskoku.
     if (stanRys.px === null) { stanRys.px = b.x; stanRys.py = b.y; }
@@ -2391,6 +2405,14 @@ void main() {
       }
     }
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
+      if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
+        const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;
+        smugi.lineStyle(0); smugi.beginFill(0x000000, 0.3); smugi.drawEllipse(p.x, p.y, 8, 3.5); smugi.endFill();
+        smugi.lineStyle(2, 0xffd0a0, 0.3); smugi.moveTo(p.x - ux * 60, y - uy * 60); smugi.lineTo(p.x - ux * 16, y - uy * 16);
+        smugi.lineStyle(4.5, 0xd0d4de, 1); smugi.moveTo(p.x - ux * 5, y - uy * 5); smugi.lineTo(p.x + ux * 22, y + uy * 22);
+        smugi.lineStyle(5, 0x2a1810, 1); smugi.moveTo(p.x - ux * 16, y - uy * 16); smugi.lineTo(p.x - ux * 5, y - uy * 5);
+        smugi.lineStyle(0); continue;
+      }
       const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d, puls = 1 + 0.15 * Math.sin(czas * 30 + p.t * 7);
       smugi.lineStyle(0);
       for (let i = 4; i >= 1; i--) { smugi.beginFill(0x9a50ff, 0.12 * (5 - i)); smugi.drawCircle(p.x - ux * i * 9, y - uy * i * 9 * PERSP, p.promien * (1 - i * 0.15)); smugi.endFill(); }
@@ -3092,7 +3114,7 @@ void main() {
       let nb = 0;
       const babel = (x, y, r, sila) => { if (nb >= 6) return; const e = swiatNaEkran(x, y); u.uBable[nb * 4] = e.x; u.uBable[nb * 4 + 1] = e.y; u.uBable[nb * 4 + 2] = r * zz; u.uBable[nb * 4 + 3] = sila * zz; nb++; };
       if (lad > 0) babel(b.x, b.y - 55, 150, 5 * lad);                     // ręka unosi klątwę
-      for (const p of gra.pociski || []) babel(p.x, p.y - p.z, 56, 5);   // kula wiedźmy w locie
+      for (const p of gra.pociski || []) if (!p.noz) babel(p.x, p.y - p.z, 56, 5);   // kula wiedźmy w locie
       for (let i = nb; i < 6; i++) u.uBable[i * 4 + 3] = 0;
       u.uEkran[0] = 6 * zz * ekranFala * ekranFala; u.uEkran[1] = czas; u.uCzas = czas;
       falaAktywna = !!(ostatnie.length || nb || ekranFala > 0);
@@ -3109,7 +3131,7 @@ void main() {
 
   // v241: następna noc Kurhanu w tej samej grze: ognisko, krąg i drewno idą do nowego obozu, ozdoby z jego miejsca znikają
   function przestawObozy({ dx = 0, dy = 0 } = {}) {
-    for (const s of [kamienie, ogien, ogienBlask, kragOgnia]) if (s) { s.x += dx; s.y += dy; }
+    for (const s of [kamienie, ogien, ogienBlask, kragOgnia, ...poslania]) if (s) { s.x += dx; s.y += dy; }
     kamienie.zIndex = OGNISKO.y - 1; if (ogien) ogien.zIndex = OGNISKO.y; if (ogienBlask) ogienBlask.zIndex = OGNISKO.y + 0.4; plomienie.zIndex = OGNISKO.y + 0.5;
     for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { r.sp.x += dx; r.sp.y += dy; r.sp.zIndex = r.y; }
     for (const [sp, o] of ozdobyS) if (o.ukryta) sp.visible = false;
