@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman } from './walka.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut } from './walka.js';
 import { BRONIE, DOMYSLNA_BRON, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -91,7 +91,7 @@ async function start() {
 
   const wejscie = przygotujWejscie(cv, {
     ekranNaSwiat: rys.ekranNaSwiat,
-    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
+    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), bomba: $('przycisk-bomba'), noze: $('przycisk-noze'), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
   });
   const hud = przygotujHud();
 
@@ -461,6 +461,7 @@ async function start() {
       lista.append(pole(ikonaPrzedmiotu(id, '#888'), `${SPRZET[id].nazwa} ${poz}/${SPRZET[id].poziomy.length}`, 0, SPRZET[id].poziomy.slice(0, poz).map(x => x.opis).join(' ')));
     }
     if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`));
+    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : HANDLARZ.rzuty[id].klawisz}: ${HANDLARZ.rzuty[id].opis}`));   // v262
     { const t = wczytajTalizmany();                                     // v196: talizmany od bossów, dwa miejsca, zostają między grami
       for (const id of t.ma) {
         const z = t.zalozone.includes(id), tl = TALIZMANY[id];
@@ -620,6 +621,11 @@ async function start() {
       lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (Q). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
       lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
+        const R = HANDLARZ.rzuty[id], ma = (gra.rzuty && gra.rzuty[id]) || 0, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${id}.webp`; ik.alt = '';
+        const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : R.klawisz;
+        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(R.cena)}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
+      }
       for (const t of HANDLARZ.towary) {
         const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)

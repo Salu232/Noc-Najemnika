@@ -1652,6 +1652,17 @@ void main() {
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 2.2, sila: 34, kolor: KOLOR_FALI.wir });
     napis('Wir z bagna', z.x, z.y - 110, 0x9ef0a0);
   }
+  // v262: bomba z prochem: pomarańczowy błysk, ziemia i dym w górę, fala jak po przemianie
+  function wybuchBomby(z) {
+    pierscienie.push({ x: z.x, y: z.y, r0: 16, r1: z.zasieg * 1.3, t: 0, czas: 0.45, kolor: 0xff9a40, ziemia: true, gr: 4 });
+    pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: z.zasieg * 0.8, t: 0, czas: 0.2, kolor: 0xfff0c0, ziemia: true });
+    for (let i = 0; i < 26; i++) { const a = losuj(0, TAU), v = losuj(160, 380); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(40, 120), 2, losuj(4, 9), losuj(0.35, 0.7), 0.9, Math.random() < 0.6 ? 0x2a2018 : 0xff8a30, false); }
+    for (let i = 0; i < 12; i++) { const a = losuj(0, TAU); obloczek(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, Math.cos(a) * 40, -losuj(40, 90), 6, losuj(26, 44), losuj(0.9, 1.5), 0.55, 0x2a2622, false); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kurz(z.x + Math.cos(a) * 16, z.y + Math.sin(a) * 8, a, 1, 2.4); }
+    blysk('iskry_wybuch', z.x, z.y - 30, null, 220, 0.45, true);
+    stanRys.kop.y += 6;
+    fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.zasieg * 2, sila: 28, kolor: KOLOR_FALI.przemiana });
+  }
   function uderzenieKlatwy(z) {
     pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg * 1.15, t: 0, czas: 0.45, kolor: 0xb070ff, ziemia: true });
     pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: z.zasieg * 0.7, t: 0, czas: 0.22, kolor: 0xf0dcff, ziemia: true });
@@ -2027,7 +2038,7 @@ void main() {
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg }; pierscienie.push({ x: z.x, y: z.y, r0: z.zasieg, r1: 30, t: 0, czas: WIR.wciaga, kolor: 0x7adf7a, ziemia: true, gr: 3, alfa: 0.7 }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
-      else if (z.typ === 'wir_wybuch') wybuchWiru(z);
+      else if (z.typ === 'wir_wybuch') { if (z.bomba) wybuchBomby(z); else wybuchWiru(z); }
     }
     stanRys.zadyszka = ogr(stanRys.zadyszka - dt * 0.05, 0, 1);
     stanRys.oddech += dt * (2 + 2.8 * stanRys.zadyszka);
@@ -2311,6 +2322,23 @@ void main() {
         if (f > 0.01) { znaki.lineStyle(3.5, puls > 0 ? 0xff5030 : kol, (0.85 + 0.15 * puls) * a); znaki.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + f * TAU); }
         if (puls > 0) { znaki.lineStyle(2, 0xff5030, puls * a); znaki.drawCircle(x, y, r + 6 + (1 - puls) * 10); }
         znaki.lineStyle(0);
+      }
+    }
+    for (const r of gra.lecace || []) {                                  // v262: bomba (łukiem, lont iskrzy) i noże (lecą ostrzem naprzód)
+      smugi.lineStyle(0);
+      smugi.beginFill(0x000000, 0.3); smugi.drawEllipse(r.x, r.y, 9, 4); smugi.endFill();
+      const y = r.y - r.z;
+      if (r.id === 'bomba') {
+        smugi.beginFill(0x15151a, 1); smugi.drawCircle(r.x, y, 9); smugi.endFill();
+        smugi.beginFill(0x6a6a78, 0.8); smugi.drawCircle(r.x - 3, y - 3, 3); smugi.endFill();
+        const isk = 2.5 + Math.random() * 2.5; smugi.beginFill(0xffc050, 0.95); smugi.drawCircle(r.x + 6, y - 9, isk); smugi.endFill();
+        smugi.beginFill(0xff6a20, 0.35); smugi.drawCircle(r.x + 6, y - 9, isk * 2.4); smugi.endFill();
+      } else {
+        const ux = Math.cos(r.kat), uy = Math.sin(r.kat) * PERSP;
+        smugi.lineStyle(1.5, 0xffffff, 0.18); smugi.moveTo(r.x - ux * 40, y - uy * 40); smugi.lineTo(r.x - ux * 12, y - uy * 12);
+        smugi.lineStyle(3, 0xd8dce6, 1); smugi.moveTo(r.x - ux * 4, y - uy * 4); smugi.lineTo(r.x + ux * 14, y + uy * 14);
+        smugi.lineStyle(3.5, 0x5a3020, 1); smugi.moveTo(r.x - ux * 12, y - uy * 12); smugi.lineTo(r.x - ux * 4, y - uy * 4);
+        smugi.lineStyle(0);
       }
     }
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon

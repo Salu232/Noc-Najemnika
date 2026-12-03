@@ -86,16 +86,17 @@ export function przygotujHud() {
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};
     const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', nap.olej && 'olej:',
-      gra.odtrutki && `odtrutka:${gra.odtrutki}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
+      gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
-      const OPIS = { ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
+      const OPIS = { bomba: 'Bomba z prochem (2)', noze: 'Noże do rzucania (3)', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
-        im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(id === 'odtrutka' ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);
+        im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);
       }
     });
+    for (const id of ['bomba', 'noze']) ustaw(`rzut-${id}`, (gra.rzuty && gra.rzuty[id]) || 0, v => { const e = document.getElementById(`przycisk-${id}`); if (e) { e.classList.toggle('pusta', !v); const c = e.querySelector('b'); if (c) c.textContent = v; } });   // v262
     ustaw('odtrutki', gra.odtrutki || 0, v => { const e = document.getElementById('przycisk-odtrutka'); if (e) { e.classList.toggle('pusta', !v); const c = e.querySelector('b'); if (c) c.textContent = v; } });
     ustaw('drewno', !!b.drewno, v => { if (el.drewno) el.drewno.hidden = !v; });
     ustaw('rana', b.flash > 0.15, v => { el.pasekZycia.classList.toggle('rana', v); if (el.portret) el.portret.classList.toggle('rana', v); });

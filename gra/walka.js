@@ -64,7 +64,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
-    sprzet: { ostrze: 0, pancerz: 0, pas: 0 }, odtrutki: 0, talizmany: wczytajTalizmany().zalozone,   // v196
+    sprzet: { ostrze: 0, pancerz: 0, pas: 0 }, odtrutki: 0, rzuty: {}, lecace: [], talizmany: wczytajTalizmany().zalozone,   // v196
   };
   gra.trwale = {};
   zapiszPlecak(gra);                                                          // zdejmuje stare zapisy plecaka z przeglądarki
@@ -107,7 +107,7 @@ export function ruszajNaBagno(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, dary: { ...gra.dary } };
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary } };
 }
 export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
@@ -116,6 +116,7 @@ export function przeniesStan(gra, s) {
   if (s.sprzet && typeof s.sprzet === 'object') for (const id in SPRZET) gra.sprzet[id] = Math.min(SPRZET[id].poziomy.length, liczba(s.sprzet[id]));
   if (s.pas && !gra.sprzet.pas) gra.sprzet.pas = 1;                       // stary zapis: pas na fiolki to pierwszy poziom pasa
   gra.odtrutki = Math.min(HANDLARZ.odtrutka.max, liczba(s.odtrutki));
+  if (s.rzuty && typeof s.rzuty === 'object') for (const id in HANDLARZ.rzuty) { const n = Math.min(HANDLARZ.rzuty[id].max, liczba(s.rzuty[id])); if (n) gra.rzuty[id] = n; }   // v262
   { const b = gra.bohater; b.zycieMax = maxZycia(gra); b.zycie = b.zycieMax; }
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
@@ -180,6 +181,13 @@ export function kupTalizman(gra, id) {
   zapiszTalizmany(z); gra.talizmany = z.zalozone.slice();
   const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie += b.zycieMax - m0;
   gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'talizman' }); return true;
+}
+// v262: bomby i noże u starca (HANDLARZ.rzuty)
+export function mozeKupicRzut(gra, id) { const R = HANDLARZ.rzuty[id]; return !!R && gra.grosze >= R.cena && ((gra.rzuty && gra.rzuty[id]) || 0) + R.paczka <= R.max; }
+export function kupRzut(gra, id) {
+  if (!mozeKupicRzut(gra, id)) return false;
+  const R = HANDLARZ.rzuty[id]; gra.grosze -= R.cena; gra.rzuty = gra.rzuty || {}; gra.rzuty[id] = (gra.rzuty[id] || 0) + R.paczka;
+  gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 export function mozeKupicOdtrutke(gra) { return gra.grosze >= HANDLARZ.odtrutka.cena && (gra.odtrutki || 0) < HANDLARZ.odtrutka.max; }
 export function kupOdtrutke(gra) {
@@ -333,6 +341,7 @@ export function aktualizuj(gra, dt, w) {
   aktualizujCele(gra, dt, w);
   aktualizujWrogow(gra, dt);
   aktualizujPociski(gra, dt);
+  aktualizujRzuty(gra, dt);
   aktualizujKrew(gra, dt);
   aktualizujEtapy(gra, dt);
 }
@@ -1102,7 +1111,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     e.stan = 'martwy'; gra.statystyki.zabici++;
     gra.bossPadl = { x: e.x, y: e.y };
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
-    gra.kolejka = []; gra.pociski = []; gra.kaluze = [];
+    gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
     gra.zdarzenia.push({ typ: 'zwolnij', mocno: true });                // v172: pokonanie bossa w zwolnionym tempie
     for (const o of gra.wrogowie) if (o !== e && o.stan !== 'martwy') { o.stan = 'martwy'; gra.slady.push({ typ: 'kaluza', x: o.x, y: o.y }); gra.zdarzenia.push({ typ: 'wynurza', x: o.x, y: o.y }); }
     for (const p of gra.portale || []) if (p.otwarty) gra.zdarzenia.push({ typ: 'portal_zamkniety', x: p.x, y: p.y });
@@ -1460,6 +1469,54 @@ function aktualizujWrogow(gra, dt) {
   gra.wrogowie = zywi.filter(e => e.stan !== 'martwy');
 }
 
+// v262: rzuty bohatera. Cel: najbliższy żywy wróg w stożku ±60° przed bohaterem w zasięgu; bez celu prosto przed siebie.
+function rzuc(gra, id) {
+  const b = gra.bohater, R = HANDLARZ.rzuty[id]; if (!R) return;
+  gra.rzuty[id]--;
+  let kat = b.kat ?? 0, cel = null, dmin = R.zasieg;
+  for (const e of gra.wrogowie) {
+    if (nieDoTrafienia(e) || e.zycie <= 0) continue;
+    const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy);
+    if (d < dmin && Math.abs(roznicaKata(Math.atan2(dy, dx), kat)) < 1.05) { dmin = d; cel = e; }
+  }
+  if (cel) kat = Math.atan2(cel.y - b.y, cel.x - b.x);
+  b.kat = kat; gra.lecace = gra.lecace || [];
+  if (id === 'bomba') { const d = cel ? dmin : R.zasieg * 0.8; gra.lecace.push({ id, x: b.x, y: b.y, x0: b.x, y0: b.y, x1: b.x + Math.cos(kat) * d, y1: b.y + Math.sin(kat) * d, z: 40, t: 0 }); }
+  else gra.lecace.push({ id, x: b.x + Math.cos(kat) * 22, y: b.y + Math.sin(kat) * 22, vx: Math.cos(kat) * R.szybkosc, vy: Math.sin(kat) * R.szybkosc, z: 48, t: 0, kat });
+  gra.zdarzenia.push({ typ: 'rzut', id });
+}
+function aktualizujRzuty(gra, dt) {
+  if (!gra.lecace || !gra.lecace.length) return;
+  for (const r of gra.lecace) {
+    const R = HANDLARZ.rzuty[r.id]; r.t += dt;
+    if (r.id === 'bomba') {
+      const p = Math.min(1, r.t / R.lot); r.x = r.x0 + (r.x1 - r.x0) * p; r.y = r.y0 + (r.y1 - r.y0) * p; r.z = 8 + Math.sin(p * Math.PI) * 110 * (1 - 0.3 * p);
+      if (r.t < R.lot + R.lont) continue;
+      r.zgas = true; let ile = 0;
+      for (const e of gra.wrogowie) {
+        if (nieDoTrafienia(e)) continue;
+        const dx = e.x - r.x, dy = e.y - r.y, d = Math.hypot(dx, dy) - e.promien;
+        if (d > R.promien) continue;
+        zranWroga(gra, e, R.obrazenia, Math.atan2(dy, dx), R.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / R.promien)), true, false, true);
+        if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = R.ogluszenie; e.widac = 1; }
+        ile++;
+      }
+      gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.08); gra.wstrzas = Math.max(gra.wstrzas, 14);
+      gra.zdarzenia.push({ typ: 'wir_wybuch', x: r.x, y: r.y, zasieg: R.promien, ile, bomba: true });
+    } else {
+      r.x += r.vx * dt; r.y += r.vy * dt;
+      if (r.t > R.zasieg / R.szybkosc) { r.zgas = true; continue; }
+      const q = { x: r.x, y: r.y }; zderzenia(q, 2, true);
+      if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', x: r.x, y: r.y - r.z }); continue; }
+      for (const e of gra.wrogowie) {
+        if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - r.x, e.y - r.y) > e.promien + 12) continue;
+        r.zgas = true; zranWroga(gra, e, R.obrazenia, r.kat, R.odrzut, true, false, true); break;
+      }
+    }
+  }
+  gra.lecace = gra.lecace.filter(r => !r.zgas);
+}
+
 // Kule klątwy wiedźmy: lecą prosto, opadają do wysokości piersi, trafiają bohatera jak cios (blok i parowanie działają,
 // unik przepuszcza), giną na drzewach, chacie i po czasie.
 function aktualizujPociski(gra, dt) {
@@ -1749,7 +1806,7 @@ function aktualizujEtapy(gra, dt) {
     gra.fazaCzas -= dt;
     if (gra.fazaCzas <= 0) {
       postawBohatera(gra);
-      gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = [];
+      gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
       // Upadek (Patryk, 27 XI 14:17: „ty jakbyś zrobił”): połowa monet zebranych w przegranej fali przepada.
       // Druga połowa zostaje, żeby słabszy gracz miał za co kupić mikstury przed kolejną próbą.
       const strata = gra.groszePrzedFala != null ? Math.max(0, Math.ceil((gra.grosze - gra.groszePrzedFala) / 2)) : 0;
@@ -1849,6 +1906,7 @@ function aktualizujCele(gra, dt, w) {
     if (b.chwyt > 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
     gra.zdarzenia.push({ typ: 'mikstura' }, { typ: 'odtrutka', x: b.x, y: b.y });
   }
+  for (const id of ['bomba', 'noze']) if (w[id] && gra.rzuty && gra.rzuty[id] > 0 && b.stan === 'wolny' && !b.pije && !b.wChacie) rzuc(gra, id);   // v262
   if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < b.zycieMax && !b.pije && b.stan === 'wolny') {
     b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) };
     gra.zdarzenia.push({ typ: 'mikstura' });

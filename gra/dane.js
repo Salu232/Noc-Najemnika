@@ -687,6 +687,13 @@ export const HANDLARZ = {
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
   odtrutka: { cena: 8, max: 2, leczy: 15, chroni: 4 },
+  // v262 (ikony Atiego z arkusza Kurhanu, Patryk 19:06: „działaj dalej z innymi rzeczami”): rzucane u starca w Kurhanie.
+  // Bomba (2): leci łukiem do najbliższego wroga przed tobą (albo kilka kroków przed siebie), po chwili wybucha: rani i ogłusza wokół.
+  // Noże (3): lecą prosto do najbliższego wroga przed tobą, wbijają się w pierwszego na drodze. Kupuje się pęk trzech.
+  rzuty: KURHAN ? {
+    bomba: { nazwa: 'Bomba z prochem', klawisz: '2', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
+    noze: { nazwa: 'Noże do rzucania', klawisz: '3', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
+  } : {},
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',
     'Znowu żyjesz? To dobrze. Martwi nie płacą.',
