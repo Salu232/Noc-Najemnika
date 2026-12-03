@@ -111,10 +111,13 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.filter = 'none'; ctx.fillStyle = gr;
     ctx.beginPath(); ctx.arc(S.x, S.y, dl + 160, 0, TAU); ctx.fill(); ctx.restore();
   };
-  const RAMKA_DROGI = ramkaDrogi(DROGA);
+  const RAMKA_DROGI = op.ramka || ramkaDrogi(DROGA);   // v253: op.ramka: kafel drogi (Kurhan rysuje drogę kaflami, rysowanie.js)
   // v197 (Patryk, 1 XII): polana: brzegi poszarpane (szerokość drogi skacze), koleiny przerywane zamiast dwóch ciągłych szyn
   const poszarpana = op.poszarpana ?? (!BAGNO && DROGA === DROGA_GLOWNA), rb = losowe(ziarno + 31);
-  const brzegNierowny = (ctx, pol) => {
+  // v253: kształty rysujemy bez filtra na osobnym płótnie i rozmywamy raz całość. Filtr przy każdej elipsie kosztuje
+  // tyle, co rozmycie całego płótna (pomiar: 100 elips na 4000×4000 to 23 s), a droga Kurhanu ma ich ponad 700.
+  const brzegNierowny = (cel, pol, rozmycie = 0) => {
+    const tmp = plotno(cel.canvas.width, cel.canvas.height), ctx = tmp.getContext('2d'); ctx.setTransform(cel.getTransform());
     ctx.fillStyle = '#fff'; let fa = rb() * 9, fb = rb() * 9;
     for (let i = 0; i < DROGA.length; i++) {
       const p = DROGA[i], w = pol * (1 + 0.13 * Math.sin(i * 0.31 + fa) + 0.08 * Math.sin(i * 0.83 + fb) + (rb() - 0.5) * 0.12);
@@ -130,6 +133,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
       ctx.beginPath(); ctx.ellipse(x, y, r0 * 1.6, r0, Math.atan2(dy, dx), 0, TAU); ctx.fill();
     }
     ctx.restore();
+    cel.save(); cel.setTransform(1, 0, 0, 1, 0, 0); cel.filter = rozmycie ? `blur(${rozmycie}px)` : 'none'; cel.drawImage(tmp, 0, 0); cel.restore();
   };
   const s = SKALA_DROGI, c = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), r = losowe(ziarno);
   let g = c.getContext('2d');
@@ -155,7 +159,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     // obróconymi w jej kierunku, a wysokość kafla odmierzamy długością przebytej drogi. Potem miękko przycinamy do kształtu.
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
-    if (poszarpana) { g.filter = 'blur(5px)'; brzegNierowny(g, SZ * 0.54); } else { g.filter = 'blur(10px)'; linia(0, SZ * 1.08, '#fff'); }
+    if (poszarpana) { g.filter = 'none'; brzegNierowny(g, SZ * 0.54, 5); } else { g.filter = 'blur(10px)'; linia(0, SZ * 1.08, '#fff'); }
     g.filter = 'none';
     gumka(g, zanik, 25);                                                 // koleiny gasną przed ogniskiem
     gumkaPoczatku(g, zanikPoczatku);

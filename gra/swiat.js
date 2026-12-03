@@ -1,6 +1,7 @@
 // Świat polany: las, chata, ognisko, mgły i wszystko, o co można się zderzyć.
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
 import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
+import { PODSTAWY } from './podstawy-budowli.js';
 
 
 // Która mapa (27 XI, początek bagna): ?mapa=bagno w adresie. Bez tego zawsze polana, tak jak dotąd.
@@ -85,7 +86,15 @@ CHATA.plotBok = [[170, 690], [80, 735], [50, 790], [100, 893], [60, 900], [15, 8
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
 // v197 (Patryk, 1 XII: „za blisko furtki chaty”): na polanie ognisko z kręgiem 140 niżej, na otwartym placyku
 // Kurhan: cztery obozy na cztery noce, coraz bliżej kurhanu (docs/kurhan.md). Na razie ognisko stoi w pierwszym.
-export const OBOZY = KURHAN ? [{ x: 3300, y: 3900, nazwa: 'karawana' }, { x: 2250, y: 2600, nazwa: 'ruiny' }, { x: 4700, y: 2420, nazwa: 'grobowiec' }, { x: 3450, y: 1660, nazwa: 'kamień' }] : [];   // v231: grobowiec i kamień: ognisko odsunięte od ściany i z drogi
+// v253: miasto Kurhanu to romb izometryczny jak fundamenty domów i mury Atiego (ich boki mają nachylenie 0,53–0,61).
+// pt(u, v): u wzdłuż boku W→N („/”), v wzdłuż boku W→S („\”), oba 0–1; uv(x, y) odwrotnie. Aleja A (v = 0,5) od bramy SW przez rynek,
+// aleja B (u = 0,5) przez rynek do bramy SE. Rynek z obozem nocy 2 w środku rombu.
+export const ISO = 0.58;
+export const ROMB = KURHAN ? (() => {
+  const W = { x: 900, y: 2050 }, s = 1500, pt = (u, v) => ({ x: W.x + (u + v) * s, y: W.y + (v - u) * s * ISO });
+  return { W, s, pt, N: pt(1, 0), E: pt(1, 1), S: pt(0, 1), srodek: pt(0.5, 0.5), uv: (x, y) => { const a = (x - W.x) / s, b = (y - W.y) / (s * ISO); return { u: (a - b) / 2, v: (a + b) / 2 }; } };
+})() : null;
+export const OBOZY = KURHAN ? [{ x: 1250, y: 4000, nazwa: 'karawana' }, { x: ROMB.srodek.x, y: ROMB.srodek.y, nazwa: 'ruiny' }, { x: 4300, y: 3370, nazwa: 'grobowiec' }, { x: 5250, y: 1610, nazwa: 'kamień' }] : [];   // v253: nowy układ mapy
 // Kopiec kurhanu (grafika/kurhan/kurhan.webp 1600×1100, podstawa wejścia w ~0,9 wysokości) i kamień rytualny przed nim.
 // v222 (Patryk, 2 XII: „żeby zobaczyć coś mapy, a nie tylko skupiać się na drodze… trochę eksploracji”): zakątki z dala od drogi.
 // Nic do nich nie prowadzi i nic ich nie wskazuje z daleka; złote błyski widać dopiero z bliska. Kształty rysowane kodem, do czasu grafik Ati.
@@ -98,115 +107,164 @@ export const ZAKATKI = KURHAN ? (() => {
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; if (i % 5 === 3) continue; wieza.push({ dx: Math.cos(a) * 120, dy: Math.sin(a) * 70, w: 46 + l() * 20, h: i % 3 ? 30 + l() * 40 : 90 + l() * 70, mur: true }); }
   for (let i = 0; i < 7; i++) wieza.push({ dx: 150 + l() * 120, dy: (l() - 0.5) * 160, w: 24 + l() * 16, h: 14 + l() * 10, mur: true });
   return [
-    { id: 'cmentarz', x: 1000, y: 3960, r: 260, kamienie: cmentarz },   // v239: za odsuniętym murem,
-    { id: 'wieza', x: 5550, y: 3750, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina)
-    { id: 'jezioro', x: 1150, y: 1350, r: 420, kamienie: [] },
-    { id: 'wisielec', x: 5450, y: 1150, r: 200, kamienie: [] },
-    { id: 'kopalnia', x: 480, y: 2350, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
+    { id: 'cmentarz', x: 4950, y: 3950, r: 260, kamienie: cmentarz },   // v253: przy grobowcu, z kościołem i kaplicą
+    { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
+    { id: 'jezioro', x: 2950, y: 3850, r: 420, kamienie: [] },
+    { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
+    { id: 'kopalnia', x: 450, y: 3150, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
   ];
 })() : [];
 // v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
-// względem szerokości. kola: zderzenia [dx, dy, promień, niski] od podstawy; elipsa: zderzenie całej bryły. Sortowanie po y (głębia 2,5D),
-// a gdy bohater stoi za budowlą, ta przygasa jak drzewo.
+// względem szerokości. kola: zderzenia [dx, dy, promień, niski] od podstawy. Bez podstawy: sortowanie po najniższym pikselu paska.
+// v253 (Patryk, 3 XII: „mapa i miasto 2.5D … ma mapa być cała brana pod 2.5D”; ustalenia z Atim na tablicy zespołu, docs/kurhan.md):
+// cała mapa według szkicu kurhan-uklad-mapy-szkic.png (Ati: 10/10). Karawana na dole po lewej, droga zygzakiem do bramy SW miasta,
+// przez rynek (obóz nocy 2) bramą SE w dół do grobowca, dalej na północ do kamienia i kopca. Zakątki z boku drogi.
+// Budowle z podstawą (gra/podstawy-budowli.js, narzedzia/podstawy-budowli.py): zderzenia po wielokątach podstawy, głębia każdego
+// paska obrazu z przedniej krawędzi podstawy, a co w obrazie leży poniżej tej krawędzi, leży na ziemi (rysowanie.js).
+// budPodst: środek podstawy stoi w (X, Y). dom: to samo w rombie miasta (u, v). mur: przednia krawędź obrazu od a do b
+// („/” bez odbicia, „\” z odbiciem), baszta i narożnik tak samo, po krawędzi swojego muru.
+const budPodst = (rys, X, Y, szer, lustro = false, inne = {}) => {
+  const P = PODSTAWY[rys], k = szer / P.w, Lm = lustro ? -1 : 1, w = P.p[0], cx = w.reduce((s, q) => s + q[0], 0) / w.length, cy = w.reduce((s, q) => s + q[1], 0) / w.length;
+  return { rys, x: X - Lm * (cx - P.w / 2) * k, y: Y - (cy - P.h) * k, szer, h: P.h / P.w, lustro, podst: true, ...inne };
+};
+const dom = (rys, u, v, szer, lustro = false) => { const p = ROMB.pt(u, v); return budPodst(rys, p.x, p.y, szer, lustro); };
+// podstawa budowli w świecie: wielokąty z PODSTAWY przeniesione na miejsce budowli (z odbiciem)
+export const swiatPodstawy = (b) => { const P = PODSTAWY[b.rys], k = b.szer / P.w, Lm = b.lustro ? -1 : 1;
+  return P.p.map(w => w.map(([x, y]) => ({ x: b.x + Lm * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }))); };
+const KRAWEDZ_MURU = { 'mur-prosty': [[0, 0], [0, 1]], 'mur-wyrwa': [[0, 0], [1, 1]] };
+const mur = (rys, a, b) => {
+  const P = PODSTAWY[rys], [[i, j], [m, n]] = KRAWEDZ_MURU[rys], A = P.p[i][j], B = P.p[m][n], lustro = b.y > a.y;
+  const k = (b.x - a.x) / (B[0] - A[0]), dol = lustro ? b : a;   // dolny koniec krawędzi obrazu (A) leży na dolnym końcu odcinka
+  return { rys, x: dol.x - (lustro ? -1 : 1) * (A[0] - P.w / 2) * k, y: dol.y - (A[1] - P.h) * k, szer: P.w * k, h: P.h / P.w, lustro, podst: true, mur: true };
+};
+// odcinek boku miasta od a do b wypełniony kawałkami muru (co trzeci z wyrwą; przez gruz wyrwy da się przejść), bez przerw
+const bokMuru = (a, b, n, wzor = ['mur-prosty', 'mur-prosty', 'mur-wyrwa'], od = 0) => Array.from({ length: n }, (_, i) => {
+  const p = { x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }, q = { x: a.x + (b.x - a.x) * (i + 1) / n, y: a.y + (b.y - a.y) * (i + 1) / n };
+  return mur(wzor[(i + od) % wzor.length], p, q);
+});
+// baszta: środek wieży w c; jej mur idzie w prawo w górę („/”), z odbiciem w lewo w górę („\”). koniec: gdzie kończy się jej mur.
+const baszta = (c, lustro = false) => {
+  const P = PODSTAWY['mur-baszta'], w = P.p[0], cx = (w[0][0] + w[2][0]) / 2, cy = (w[0][1] + w[2][1]) / 2, Lm = lustro ? -1 : 1, k = 340 / P.w;
+  return { rys: 'mur-baszta', x: c.x - Lm * (cx - P.w / 2) * k, y: c.y - (cy - P.h) * k, szer: 340, h: P.h / P.w, lustro, podst: true, mur: true,
+    koniec: { x: c.x + Lm * (P.p[1][1][0] - cx) * k, y: c.y + (P.p[1][1][1] - cy) * k } };
+};
+// Mury miasta: boki „/” (NW, SE) z obrazów, boki „\” (NE, SW) z odbić. Narożnik S to mur-naroznik, przy W i E baszty,
+// w N mury po prostu się schodzą (z tyłu, za ratuszem). Bramy to przerwy w murze z basztą po górnej stronie:
+// SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi).
+const MURY_MIASTA = KURHAN ? (() => {
+  const R = ROMB, naNW = (u) => R.pt(u, 0), naSE = (u) => R.pt(u, 1), naSW = (v) => R.pt(0, v), naNE = (v) => R.pt(1, v), L = [];
+  const nar = PODSTAWY['mur-naroznik'], kN = 340 / nar.w, pN = nar.p[0][1];
+  L.push({ rys: 'mur-naroznik', x: R.S.x - (pN[0] - nar.w / 2) * kN, y: R.S.y - (pN[1] - nar.h) * kN, szer: 340, h: nar.h / nar.w, podst: true, mur: true });
+  const nL = { x: R.S.x + (nar.p[0][0][0] - pN[0]) * kN, y: R.S.y + (nar.p[0][0][1] - pN[1]) * kN }, nR = { x: R.S.x + (nar.p[1][1][0] - pN[0]) * kN, y: R.S.y + (nar.p[1][1][1] - pN[1]) * kN };
+  const naLinii = (p, a, b) => ({ x: p.x, y: a.y + (b.y - a.y) * (p.x - a.x) / (b.x - a.x) });
+  const bW = baszta(R.W), bE = baszta(R.E, true);
+  L.push(bW, bE);
+  L.push(...bokMuru(naLinii(bW.koniec, R.W, R.N), R.N, 5));                                  // NW
+  L.push(...bokMuru(R.N, naLinii(bE.koniec, R.N, R.E), 5, undefined, 1));                    // NE
+  const bSE = baszta(naSE(0.56 + 0.087));                                                    // SE: brama u 0,44–0,56
+  L.push(...bokMuru(nR, naSE(0.44), 2, ['mur-prosty', 'mur-wyrwa']), bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(0.93), 1));
+  const bSW = baszta(naSW(0.44 - 0.087), true);                                              // SW: brama v 0,44–0,56
+  L.push(...bokMuru(naSW(0.08), naLinii(bSW.koniec, R.W, R.S), 1), bSW, ...bokMuru(naSW(0.56), nL, 2, ['mur-wyrwa', 'mur-prosty']));
+  return L;
+})() : [];
+// domy miasta (12 od Atiego): ratusz i kościół przy północnym narożniku, w rogu W karczma, kamienica i piekarnia (odbite: drzwi do alei A),
+// w rogu E kupiec, kuźnia i zbrojownia (drzwi do alei B), z przodu (róg S) niskie: stajnia i spalony dom. Młyn i chata przed bramą SW.
 export const BUDOWLE = KURHAN ? [
-  { rys: 'karawana', x: 3570, y: 3820, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
-  { rys: 'karawana-skrzynie', x: 3660, y: 3975, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-  { rys: 'karawana-kon', lezy: true, x: 2880, y: 3870, szer: 240, h: 467 / 704, kola: [[0, -28, 45, true]] },   // v229 (Patryk: „stoję na głowie konia”): zderzenie całego ciała z kola-budowli.js
-  // v239 (Patryk: „rozplanować, jakby te budynki stały, gdyby to miasto nie zostało opuszczone, i tak rozłożyć z drogami”):
-  // trzy rzędy domów, każdy frontem (drzwi na lewej ścianie) do swojej ulicy, a między rzędami tyle miejsca, żeby ulicy nie zasłaniał dom przed nią.
-  // Rząd północny przy ulicy Północnej (y 2395): kamienica, katedra, ratusz naprzeciw rynku. Rząd środkowy przy trakcie (y 2910): karczma,
-  // piekarnia, a na wschodzie rynek z obozem i studnią. Rząd południowy przy ulicy Południowej (y 3420): kuźnie i domy rzemieślników.
-  // Ulica Kościelna (x 1340) łączy wszystkie trzy i wychodzi wyrwą w murze do kościoła i cmentarza. Karczma stoi za bramą, przy drodze.
-  { rys: 'ruiny-kamienica', x: 1060, y: 2330, szer: 330, h: 1152 / 874 },
-  { rys: 'ruiny-katedra', x: 1700, y: 2330, szer: 500, h: 958 / 1104 },
-  { rys: 'ruiny-ratusz', x: 2250, y: 2335, szer: 460, h: 1086 / 1104 },
-  { rys: 'ruiny-karczma-duza', x: 1075, y: 2850, szer: 440, h: 1081 / 1104 },
-  { rys: 'ruiny-piekarnia', x: 1600, y: 2850, szer: 380, h: 1037 / 1104, lustro: true },
-  { rys: 'ruiny-kuznia-duza', x: 1080, y: 3360, szer: 400, h: 1078 / 1104 },
-  { rys: 'ruiny-dom-spalony', x: 1580, y: 3360, szer: 340, h: 948 / 922 },
-  { rys: 'ruiny-dom', x: 1950, y: 3360, szer: 340, h: 948 / 922, lustro: true },
-  { rys: 'ruiny-dom-2', x: 2265, y: 3355, szer: 260, h: 973 / 672 },
-  { rys: 'ruiny-kuznia', x: 2550, y: 3360, szer: 300, h: 973 / 800 },
-  { rys: 'ruiny-karczma', x: 2900, y: 2850, szer: 280, h: 973 / 808 },                       // karczma za bramą, przy trakcie
-  { rys: 'ruiny-kosciol', x: 1330, y: 3960, szer: 260, h: 973 / 609 },                       // za murem, przy cmentarzu
-  { rys: 'ruiny-dom-2-omszaly', x: 1640, y: 3980, szer: 240, h: 973 / 672, lustro: true },   // kaplica cmentarna
-  // resztki na rynku i przy bramie
-  { rys: 'ruiny-3', x: 2700, y: 2985, szer: 270, h: 992 / 863, kola: [[-96, -20, 32], [96, -20, 32]] },   // brama: trakt przechodzi pod łukiem
-  { rys: 'ruiny-1', x: 2560, y: 2660, szer: 300, h: 992 / 867, kola: [[-100, -20, 34], [-30, -26, 34], [40, -30, 34], [108, -16, 28]] },
-  { rys: 'ruiny-2', x: 2440, y: 2820, szer: 260, h: 990 / 885, kola: [[-48, -32, 46], [62, -36, 40, true]] },   // kolumna, pręgierz na rynku
-  { rys: 'ruiny-4', x: 620, y: 3120, szer: 300, h: 992 / 957, kola: [[-20, -50, 70], [70, -70, 55]] },          // schody za murem
-  // mury: północny i zachodni jak były, południowy odsunięty za trzeci rząd
-  { rys: 'mur-poziomy', x: 1250, y: 1960, szer: 700, h: 246 / 1155 },
-  { rys: 'mur-poziomy', x: 1950, y: 1960, szer: 700, h: 246 / 1155, lustro: true },
-  { rys: 'mur-baszta', x: 2480, y: 1990, szer: 340, h: 463 / 603 },
-  { rys: 'mur-naroznik', x: 790, y: 2040, szer: 340, h: 463 / 590 },
-  { rys: 'mur-prosty', x: 780, y: 2330, szer: 300, h: 463 / 447, lustro: true },
-  { rys: 'mur-wyrwa', x: 780, y: 2840, szer: 300, h: 463 / 479 },                             // trakt wychodzi tą wyrwą do kopalni
-  { rys: 'mur-prosty', x: 780, y: 3400, szer: 300, h: 463 / 447, lustro: true },
-  { rys: 'mur-poziomy', x: 1270, y: 3660, szer: 700, h: 246 / 1155, wylom: [1290, 1390] },                        // Kościelna wychodzi wyłomem w tym murze do kościoła
-  { rys: 'mur-poziomy', x: 1970, y: 3660, szer: 700, h: 246 / 1155, lustro: true, wylom: [1850, 1930] },
-  { rys: 'mur-poziomy', x: 2480, y: 3660, szer: 340, h: 246 / 1155 },
-  // rynek i ulice
-  { rys: 'studnia', x: 1960, y: 2600, szer: 170, h: 720 / 581 },
-  { rys: 'posag-rozbity', x: 2470, y: 2480, szer: 170, h: 293 / 461 },
-  { rys: 'wozek', x: 1190, y: 2985, szer: 170, h: 403 / 461 },                                 // porzucony na trakcie
-  { rys: 'beczki', x: 2560, y: 2340, szer: 110, h: 338 / 461 },
-  { rys: 'beczki', x: 2760, y: 2830, szer: 110, h: 338 / 461, lustro: true },                  // pod karczmą
-  { rys: 'skrzynie', x: 1830, y: 2850, szer: 120, h: 453 / 461 },                             // przed piekarnią
-  { rys: 'szyld', x: 3010, y: 2880, szer: 90, h: 461 / 274 },
-  { rys: 'gruz', x: 2120, y: 3330, szer: 200, h: 344 / 461 },
-  { rys: 'belki', x: 1330, y: 3150, szer: 150, h: 319 / 461 },                               // zwalone na Kościelną
-  { rys: 'kraweznik', plaskie: true, x: 1720, y: 2960, szer: 130, h: 302 / 461 },
-  { rys: 'kraweznik', plaskie: true, x: 2050, y: 3465, szer: 130, h: 302 / 461, lustro: true },
-  { rys: 'kraweznik', plaskie: true, x: 900, y: 2440, szer: 130, h: 302 / 461 },
-  { rys: 'kopalnia', x: 480, y: 2370, szer: 400, h: 830 / 841 },
-  { rys: 'wieza-ruina', x: 5550, y: 3790, szer: 420, h: 905 / 922 },
-  { rys: 'wisielec', x: 5548, y: 1170, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
-  { rys: 'lodz', x: 1250, y: 1330, szer: 220, h: 901 / 852 },
-  { rys: 'menhir-1', x: 2050, y: 1420, szer: 77, h: 589 / 285 },
-  { rys: 'menhir-2', x: 2210, y: 1360, szer: 71, h: 589 / 262 },
-  { rys: 'menhir-3', x: 2370, y: 1420, szer: 76, h: 589 / 280 },
-  { rys: 'menhir-1', x: 2380, y: 1560, szer: 77, h: 589 / 285, lustro: true },
-  { rys: 'menhir-2', x: 2040, y: 1570, szer: 71, h: 589 / 262, lustro: true },
-  { rys: 'menhir-lezy', x: 2220, y: 1630, szer: 120, h: 237 / 461 },
-  { rys: 'grobowiec', x: 4700, y: 2250, szer: 440, h: 868 / 1134, elipsa: { x: 4700, y: 2135, rx: 205, ry: 95 }, prost: { x0: 4500, x1: 4900, y0: 2050, y1: 2242 } },   // v229 (Ati: wchodził w prawą przednią ścianę): prostokąt pod ścianami; elipsa zostaje tylko na cień
+  { rys: 'karawana', x: 1520, y: 3920, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
+  { rys: 'karawana-skrzynie', x: 1610, y: 4075, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
+  { rys: 'karawana-kon', lezy: true, x: 830, y: 3970, szer: 240, h: 467 / 704, kola: [[0, -28, 45, true]] },
+  dom('dom-ratusz', 0.70, 0.17, 620),
+  dom('dom-kosciol', 0.85, 0.32, 600),
+  dom('dom-karczma', 0.22, 0.33, 480, true),
+  dom('dom-kamienica', 0.38, 0.17, 360, true),
+  dom('dom-piekarnia', 0.16, 0.14, 420, true),
+  dom('dom-kupiec', 0.68, 0.80, 400),
+  dom('dom-kuznia', 0.84, 0.66, 440),
+  dom('dom-zbrojownia', 0.86, 0.86, 420),
+  dom('dom-stajnia', 0.18, 0.66, 440),
+  dom('dom-spalony', 0.30, 0.84, 380),
+  budPodst('dom-mlyn', 1880, 3080, 400),
+  budPodst('dom-chata', 1130, 3020, 400, true),
+  dom('studnia', 0.37, 0.37, 170),
+  ...MURY_MIASTA,
+  // rynek i aleje
+  { rys: 'posag-rozbity', ...ROMB.pt(0.63, 0.37), szer: 170, h: 293 / 461 },
+  { rys: 'wozek', ...ROMB.pt(0.10, 0.45), szer: 170, h: 403 / 461 },                     // porzucony za bramą SW
+  { rys: 'beczki', ...ROMB.pt(0.30, 0.43), szer: 110, h: 338 / 461, lustro: true },      // pod karczmą
+  { rys: 'skrzynie', ...ROMB.pt(0.58, 0.72), szer: 120, h: 453 / 461 },                  // przed kupcem
+  { rys: 'szyld', ...ROMB.pt(0.31, 0.44), szer: 90, h: 461 / 274 },
+  { rys: 'gruz', ...ROMB.pt(0.12, 0.84), szer: 200, h: 344 / 461 },
+  { rys: 'belki', ...ROMB.pt(0.40, 0.70), szer: 150, h: 319 / 461 },
+  { rys: 'beczki', ...ROMB.pt(0.75, 0.58), szer: 110, h: 338 / 461 },
+  // zakątki
+  { rys: 'kopalnia', x: 450, y: 3170, szer: 400, h: 830 / 841 },
+  { rys: 'wieza-ruina', x: 3900, y: 940, szer: 420, h: 905 / 922 },
+  { rys: 'wisielec', x: 698, y: 1520, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
+  { rys: 'lodz', x: 3050, y: 3830, szer: 220, h: 901 / 852 },
+  budPodst('ruiny-kosciol', 5300, 3880, 260),                                             // przy cmentarzu, obok grobowca
+  budPodst('ruiny-dom-2-omszaly', 5560, 3990, 240, true),                                 // kaplica cmentarna
+  // krąg menhirów między grobowcem a kamieniem (kamienie-stojace od Atiego)
+  { rys: 'menhir-1', x: 5590, y: 2470, szer: 77, h: 589 / 285 },
+  { rys: 'menhir-2', x: 5750, y: 2410, szer: 71, h: 589 / 262 },
+  { rys: 'menhir-3', x: 5910, y: 2470, szer: 76, h: 589 / 280 },
+  { rys: 'menhir-1', x: 5920, y: 2610, szer: 77, h: 589 / 285, lustro: true },
+  { rys: 'menhir-2', x: 5580, y: 2620, szer: 71, h: 589 / 262, lustro: true },
+  { rys: 'menhir-lezy', x: 5760, y: 2680, szer: 120, h: 237 / 461 },
+  budPodst('grobowiec', 4300, 3075, 440),
 ] : [];
-// v234: bruk miasta (bruk-ruin od Ati): ulice [x1, y1, x2, y2, szerokość], place (elipsy); ramka: tu nie rośnie las
-// v239 (Patryk: „porozwalane drogi, co prowadzą do budynków… jakby to miasto nie zostało kiedyś opuszczone”): miasto z planem ulic.
-// Trakt kupiecki wchodzi od drogi na wschodzie, przez rynek (obóz) i plac ze studnią, wychodzi wyrwą na zachodzie do kopalni.
-// Ulica Kościelna z północy na południe: od placu przed katedrą, przez studnię, wyrwą w murze do kościoła za miastem.
-// Dwie boczne uliczki (pod murem północnym i za ratuszem) wpadają we wschodnią drogę; do drzwi domów prowadzą wąskie dróżki.
-// ulice: p punkty osi, w szerokość (DROGA_SZER = 74); place: elipsy z bruku (rynek, studnia, katedra). Rysunek: rysowanie.js (bruk miasta).
-export const MIASTO = KURHAN ? { ramka: { x0: 820, y0: 1900, x1: 2660, y1: 3680 },
-  ulice: [
-    { nazwa: 'polnocna', w: 80, p: [[880, 2400], [1340, 2398], [1800, 2402], [2250, 2398], [2560, 2402], [2700, 2378]] },
-    { nazwa: 'poludniowa', w: 80, p: [[880, 3425], [1340, 3422], [1800, 3428], [2300, 3420], [2750, 3415], [3150, 3405], [3500, 3445]] },
-    { nazwa: 'koscielna', w: 80, p: [[1340, 2330], [1340, 2398], [1345, 2700], [1340, 2912], [1338, 3200], [1340, 3422], [1335, 3640], [1300, 3800], [1310, 3930]] },
-    { nazwa: 'trakt', w: 108, p: [[3300, 2900], [2950, 2908], [2700, 2912], [2400, 2905], [2000, 2918], [1700, 2912], [1340, 2914], [1000, 2908], [800, 2918], [640, 2800], [560, 2620], [520, 2440]] },
-    // dróżki od drzwi do ulicy (drzwi na lewej ścianie, w lustrze na prawej) i ścieżka na cmentarz
-    { w: 50, p: [[1600, 2290], [1560, 2350], [1560, 2400]] },
-    { w: 50, p: [[2150, 2300], [2120, 2360], [2120, 2400]] },
-    { w: 46, p: [[985, 2300], [970, 2400]] },
-    { w: 50, p: [[990, 2810], [975, 2912]] },
-    { w: 46, p: [[1680, 2815], [1690, 2912]] },
-    { w: 46, p: [[990, 3320], [990, 3422]] },
-    { w: 46, p: [[1505, 3325], [1495, 3422]] },
-    { w: 46, p: [[2025, 3325], [2030, 3422]] },
-    { w: 46, p: [[2205, 3325], [2200, 3420]] },
-    { w: 46, p: [[2485, 3325], [2480, 3418]] },
-    { w: 50, p: [[2840, 2815], [2830, 2908]] },
-    { w: 44, p: [[1310, 3880], [1150, 3930], [1000, 3960]] },
-  ].map(u => ({ ...u, pkt: gladka(u.p.map(([x, y]) => ({ x, y }))) })),
-  // rynek z obozem, plac przed katedrą, placyk przed kościołem
-  place: [{ x: 2230, y: 2660, rx: 360, ry: 225 }, { x: 1560, y: 2430, rx: 200, ry: 70 }, { x: 1320, y: 3965, rx: 130, ry: 60 }] } : null;
-// v239: czy punkt leży na ulicy albo placu miasta (chwasty i detale omijają bruk)
-export const naUlicy = (x, y, m = 0) => !!MIASTO && (MIASTO.place.some(p => ((x - p.x) / (p.rx + m)) ** 2 + ((y - p.y) / (p.ry + m)) ** 2 < 1)
-  || MIASTO.ulice.some(u => u.pkt.some(p => Math.hypot(p.x - x, p.y - y) < u.w / 2 + m)));
-export const wMiescie = (x, y, m = 0) => !!MIASTO && x > MIASTO.ramka.x0 - m && x < MIASTO.ramka.x1 + m && y > MIASTO.ramka.y0 - m && y < MIASTO.ramka.y1 + m;
-export const KOPIEC = KURHAN ? { x: 3200, y: 1000, szer: 1400, zderzenie: { x: 3200, y: 611, rx: 610, ry: 295 },   // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
-  boki: [{ x: 2670, y: 760, rx: 150, ry: 150 }, { x: 3745, y: 720, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
-  menhiry: [[2780, 892, 34], [3620, 892, 34], [2593, 640, 30], [3780, 590, 30], [2955, 450, 28], [3500, 420, 28]] } : null;
-export const KAMIEN_RYT = KURHAN ? { x: 3200, y: 1330, szer: 300, zderzenie: { x: 3200, y: 1278, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
+// v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).
+export const MIASTO = KURHAN ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: 0.06, rynek: 0.2 } : null;
+// czy punkt leży na alei albo rynku (nic tam nie rośnie) i czy w rombie miasta (m: zapas w jednostkach świata, ujemny: w głąb)
+export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s; return u > -z && u < 1 + z && v > -z && v < 1 + z; };
+// v253 (Ati i Patryk, 3 XII 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): ulice w osiach rombu (45°),
+// odcinki w (u, v) z połową szerokości (pol). Główna: brama SW → rynek → brama SE, po niej biegnie droga z koleinami. Boczne: ramiona
+// alej od rynku do murów NW i NE (węższe, bardziej zniszczone). Dojścia: z rynku albo ulicy pod ścianę 8 domów, prostopadle do niej.
+// Poza ulicami i rynkiem podwórka: ciemna ziemia, chwasty i gruz (rysowanie.js). DRZWI: gdzie wejście nie leży na środku ściany
+// najbliższej ulicy, { rys: [ściana, gdzie] }: ściana podstawy 0 L–P (lewa przednia na obrazie bez odbicia), 1 P–R (prawa przednia),
+// 2 R–T, 3 T–L; gdzie: 0..1 od pierwszego rogu ściany.
+export const DRZWI = {};
+const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia'];
+const naOdcinku = (s, u, v, z = 0) => s.u0 === s.u1
+  ? Math.abs(u - s.u0) < s.pol + z && v > Math.min(s.v0, s.v1) - z && v < Math.max(s.v0, s.v1) + z
+  : Math.abs(v - s.v0) < s.pol + z && u > Math.min(s.u0, s.u1) - z && u < Math.max(s.u0, s.u1) + z;
+const wWielUV = (w, u, v) => { let zn = 0; for (let i = 0; i < w.length; i++) { const a = w[i], b = w[(i + 1) % w.length], k = (b.u - a.u) * (v - a.v) - (b.v - a.v) * (u - a.u); if (k) { if (zn && Math.sign(k) !== zn) return false; zn = Math.sign(k); } } return true; };
+export const ULICE = KURHAN ? (() => {
+  const A = MIASTO.aleja, L = [
+    { u0: -0.03, v0: 0.5, u1: 0.31, v1: 0.5, pol: A, rodzaj: 'glowna' },        // od bramy SW do rynku
+    { u0: 0.5, v0: 0.69, u1: 0.5, v1: 1.03, pol: A, rodzaj: 'glowna' },         // od rynku do bramy SE
+    { u0: 0.5, v0: 0.02, u1: 0.5, v1: 0.31, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NW
+    { u0: 0.69, v0: 0.5, u1: 0.98, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NE
+  ];
+  const wSiatce = (u, v) => (Math.abs(u - 0.5) < MIASTO.rynek && Math.abs(v - 0.5) < MIASTO.rynek) || L.some(s => s.rodzaj !== 'dojscie' && naOdcinku(s, u, v));
+  const domy = BUDOWLE.filter(b => b.podst && !b.mur && wMiescie(b.x, b.y, 100)).map(b => ({ b, w: swiatPodstawy(b)[0].map(p => ROMB.uv(p.x, p.y)) }));
+  for (const { b, w } of domy.filter(d => DOJSCIA_DO.includes(d.b.rys))) {
+    const c = { u: w.reduce((s, p) => s + p.u, 0) / w.length, v: w.reduce((s, p) => s + p.v, 0) / w.length }, recz = DRZWI[b.rys], kand = [];
+    for (let e = 0; e < w.length; e++) for (const t of recz ? [recz[1]] : [0.5, 0.3, 0.7]) {   // środek ściany, a gdy zasłania inny dom, bliżej rogu
+      if (recz && recz[0] !== e) continue;
+      const P0 = w[e], P1 = w[(e + 1) % w.length], m = { u: P0.u + (P1.u - P0.u) * t, v: P0.v + (P1.v - P0.v) * t };
+      const poU = Math.abs(P1.u - P0.u) > Math.abs(P1.v - P0.v), kier = poU ? Math.sign(m.v - c.v) : Math.sign(m.u - c.u);   // ściana wzdłuż u: dojście wzdłuż v
+      let d = 0, traf = false;
+      for (; d < 0.7; d += 0.004) {
+        const u = poU ? m.u : m.u + kier * d, v = poU ? m.v + kier * d : m.v;
+        if (u < 0.015 || u > 0.985 || v < 0.015 || v > 0.985) break;            // w mur
+        if (d > 0.02 && domy.some(o => o.b !== b && wWielUV(o.w, u, v))) break;  // przez inny dom
+        if (wSiatce(u, v)) { traf = true; break; }
+      }
+      if (traf) kand.push({ d, m, poU, kier, koszt: d + (e > 1 ? 0.05 : 0) + (t !== 0.5 ? 0.03 : 0) });   // przednie ściany (widać drzwi) i środek ściany lepsze
+    }
+    const k = kand.sort((a, b) => a.koszt - b.koszt)[0], z = 0.014;                     // z: zakładka pod ścianę i w ulicę
+    if (k) L.push(k.poU ? { u0: k.m.u, v0: k.m.v - k.kier * z, u1: k.m.u, v1: k.m.v + k.kier * (k.d + z), pol: 0.026, rodzaj: 'dojscie', dom: b.rys }
+      : { u0: k.m.u - k.kier * z, v0: k.m.v, u1: k.m.u + k.kier * (k.d + z), v1: k.m.v, pol: 0.026, rodzaj: 'dojscie', dom: b.rys });
+  }
+  return L;
+})() : [];
+export const naUlicy = (x, y, m = 0) => { if (!ROMB || !wMiescie(x, y, m)) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s, r = MIASTO.rynek + z;
+  return (Math.abs(u - 0.5) < r && Math.abs(v - 0.5) < r) || ULICE.some(s => naOdcinku(s, u, v, z)); };
+export const KOPIEC = KURHAN ? { x: 5000, y: 950, szer: 1400, zderzenie: { x: 5000, y: 561, rx: 610, ry: 295 },   // v253: w prawym górnym rogu (było x 3200, y 1000)
+    // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
+  boki: [{ x: 4470, y: 710, rx: 150, ry: 150 }, { x: 5545, y: 670, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
+  menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] } : null;
+export const KAMIEN_RYT = KURHAN ? { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
 export const OGNISKO = KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
@@ -230,7 +288,7 @@ export const MGLY = KURHAN ? {
 export const TOTEMY = BAGNO ? [
   { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
 ] : KURHAN ? [
-  { mgla: 'zachod', rys: 'totem_czaszka', x: 2300, y: 3800, wys: 175, promien: 30 },   // v231: słup stoi przy karawanie, nie wędruje z obozem
+  { mgla: 'zachod', rys: 'totem_czaszka', x: 300, y: 3880, wys: 175, promien: 30 },   // v231: słup stoi przy karawanie, nie wędruje z obozem (v253: karawana po lewej)
 ] : [
   { mgla: 'zachod', rys: 'totem_czaszka', x: MGLY.zachod.x, y: MGLY.zachod.y, wys: 175, promien: 30 },
 ];
@@ -396,7 +454,7 @@ export const DRZEWA = [];
       if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
       if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
       if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
-      if (wMiescie(x, y, 90) || Math.hypot(x - 2210, (y - 1500) * 1.3) < 330) continue;   // v235: miasto i krąg menhirów bez drzew
+      if (wMiescie(x, y, 90) || Math.hypot(x - 5750, (y - 2550) * 1.3) < 330) continue;   // v235: miasto i krąg menhirów bez drzew (v253: krąg przy drodze do kamienia)
       if (naUlicy(x, y, 70)) continue;                                                  // v239: ulice za murem (trakt do kopalni, ścieżka na cmentarz)
       if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
       if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
@@ -469,8 +527,11 @@ function gladka(P) {                                                         // 
 export const DROGA = (() => {
   const furtka = { x: CHATA.x + 455 * CHATA.skala, y: CHATA.y + 860 * CHATA.skala };
   // na bagnie to grobla: od południowego brzegu mapy na środkową wyspę, do kotła
-  const P = KURHAN ? [{ x: 3200, y: WYS + 60 }, { x: 3050, y: 4300 }, { x: 3100, y: 3950 }, { x: 3500, y: 3450 }, { x: 3550, y: 3100 }, { x: 3100, y: 2750 },
-      { x: 2650, y: 2450 }, { x: 2750, y: 2100 }, { x: 3250, y: 1850 }, { x: 3200, y: 1600 }, { x: 3200, y: 1420 }]   // v222c: droga kończy się na kamieniu (dalej sterczał kawałek bruku)
+  // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia
+  const P = KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
+      { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), { x: 3420, y: 2720 }, { x: 3720, y: 3080 },
+      { x: 4020, y: 3430 }, { x: 4350, y: 3560 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
+      { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
     : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
     // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
     // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
@@ -494,6 +555,24 @@ export const DROGA_RYS = BAGNO ? (() => {
 // przez ~120 jednostek biegnie po jej osi (te same punkty, ta sama faza kafla, więc koleiny pokrywają się co do piksela),
 // a potem łagodnie skręca w prawo: koleiny wyginają się z głównych, prawy brzeg przechodzi w prawy brzeg odnogi.
 // v197: rozwidlenia już nie ma. Droga na bagno to dalsza część tej samej drogi: od miejsca na wysokości chaty w górę mapy.
+// v253 (Ati i Patryk, 3 XII 14:47): przed bramą SW krótka polna ścieżka od drogi pod młyn i pod chatę. Wejście: środek ściany
+// zwróconej do drogi; ścieżka od najbliższego punktu drogi łagodnym łukiem. Tylko rysunek (chodzi się wszędzie).
+export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {
+  const b = BUDOWLE.find(o => o.rys === n); if (!b) return null;
+  const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
+  let naj = null;
+  for (let e = 0; e < w.length; e++) {
+    const A = w[e], B = w[(e + 1) % w.length], m = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    let dp = DROGA[0], dd = 1e9; for (const p of DROGA) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < dd) { dd = d; dp = p; } }
+    let nx = -(B.y - A.y), ny = B.x - A.x; const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
+    if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }          // normalna na zewnątrz ściany
+    if (nx * (dp.x - m.x) + ny * (dp.y - m.y) <= 0) continue;                        // droga musi leżeć przed ścianą
+    if (!naj || dd < naj.dd) naj = { m, dp, dd, nx, ny };
+  }
+  if (!naj) return null;
+  const { m, dp, nx, ny } = naj;
+  return gladka([dp, { x: m.x + nx * 90, y: m.y + ny * 90 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
+}).filter(Boolean) : [];
 export const DROGA_POLNOC = BAGNO || KURHAN ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
 export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
@@ -555,7 +634,7 @@ export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : liczHandlarza();
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
 export const RZECZY = KURHAN ? [
   { rys: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, szer: 78, promien: 22 },
-  { rys: 'beczka', x: 580, y: 2420, szer: 36, promien: 15 },                            // przed kopalnią
+  { rys: 'beczka', x: 550, y: 3220, szer: 36, promien: 15 },                            // przed kopalnią
 ] : BAGNO ? [
   { rys: 'drewno', x: 1395, y: 1085, szer: 78, promien: 22 },
   { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
@@ -587,9 +666,9 @@ export const OZDOBY = [];
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
     if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
     if (KURHAN && naUlicy(x, y, 6)) continue;                                            // v239: na ulicach i placach nic nie rośnie
-    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.45) continue;   // v233: w mieście rzadziej (między ulicami ziemia i chwasty)
+    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.3) continue;   // v233: w mieście rzadziej; v253: podwórka między ulicami zarośnięte (Ati: chwasty i gruz)
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
-    if (KURHAN && Math.hypot((x - 3200) / 175, (y - 1290) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
+    if (KURHAN && Math.hypot((x - KAMIEN_RYT.x) / 175, (y - KAMIEN_RYT.y + 40) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
     if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;
@@ -676,9 +755,11 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
-const BUD_KOLA = BUDOWLE.flatMap(b => { const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
+const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
   return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski }))
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
+// v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
+export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
 const DETALE_KOLA = DETALE.filter(d => d.niski).map(d => ({ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }));   // v235
 for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
@@ -691,6 +772,13 @@ function odepchnijOdProstokata(p, s, r) {
   if (dd > 0.0001) { p.x = nx + ex / dd * r; p.y = ny + ey / dd * r; return; }
   const g = p.y - s.y0, dl = s.y1 - p.y, l = p.x - s.x0, pr = s.x1 - p.x, m = Math.min(g, dl, l, pr);
   if (m === g) p.y = s.y0 - r; else if (m === dl) p.y = s.y1 + r; else if (m === l) p.x = s.x0 - r; else p.x = s.x1 + r;
+}
+
+// v253: wypycha koło o promieniu r z wypukłego wielokąta (także gdy środek jest w środku: na najbliższy brzeg)
+function odepchnijOdWielokata(p, w, r) {
+  const wSrodku = wWielokacie(p.x, p.y, w), n = najblizszyNaBrzegu(p, w);
+  if (wSrodku) { const dx = n.x - p.x, dy = n.y - p.y, d = Math.hypot(dx, dy) || 1; p.x = n.x + dx / d * r; p.y = n.y + dy / d * r; }
+  else if (n.d < r && n.d > 0.0001) { p.x = n.x + (p.x - n.x) / n.d * r; p.y = n.y + (p.y - n.y) / n.d * r; }
 }
 
 export const wIzbie = (p) => p.x > CHATA.izba.x0 && p.x < CHATA.izba.x1 && p.y > CHATA.izba.y0 && p.y < CHATA.izba.y1 + 4;
@@ -720,6 +808,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
     for (const q of CHATA.sciany) odepchnijOdProstokata(p, q, r);
     for (const q of CHATA.sprzety) odepchnijOdProstokata(p, q, r);
     for (const b of BUDOWLE) if (b.prost) odepchnijOdProstokata(p, b.prost, r);   // v229: grobowiec
+    for (const q of BUD_WIEL) if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r && !(p.przeskok && q.niski)) odepchnijOdWielokata(p, q.w, r);   // v253: podstawy budowli
     if (!CHATA.drzwiOtwarte) {                                        // zamknięte drzwi: bohater w izbie zostaje w izbie, reszta na zewnątrz
       const q = CHATA.przejscie;                                       // (wcześniej wypychały zawsze na zewnątrz, więc z izby przechodziło się przez nie)
       if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r) p.y = p.wChacie ? q.y0 - r : q.y1 + r;
@@ -865,15 +954,15 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 85, mysl: 'Ten sam znak co na mojej ręce. Wyryty w kamieniu, zanim się urodziłem.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
   { id: 'kopiec', nazwa: 'kurhan', x: KOPIEC.x, y: KOPIEC.y + 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra, jak na polanie. Ktoś szedł tą samą drogą co ja.' },
-  { id: 'woz', nazwa: 'wóz', x: 3530, y: 3850, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
-  { id: 'brama', opcja: true, nazwa: 'bramę', x: 2700, y: 2975, mysl: 'Brama, a miasta nie ma. Mury stoją, jakby ludzie wyszli w pół zdania.' },
-  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', x: 4700, y: 2290, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+  { id: 'woz', nazwa: 'wóz', x: 1480, y: 3950, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
+  { id: 'brama', opcja: true, nazwa: 'bramę', x: ROMB.pt(0, 0.5).x - 50, y: ROMB.pt(0, 0.5).y + 70, mysl: 'Brama, a miasta nie ma. Mury stoją, jakby ludzie wyszli w pół zdania.' },
+  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', x: 4300, y: 3130, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
   // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
-  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 1000, y: 3960 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
-  { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 5550 - 60, y: 3750 + 95, mysl: 'Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.' },
-  { id: 'jezioro', opcja: true, nazwa: 'wyschnięte jezioro', x: 1150, y: 1350 + 60, mysl: 'Tu była woda. Łódź została, ryby nie. Wyschło w jedną noc, jak wszystko wokół kopca.' },
-  { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', x: 5450, y: 1150 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
-  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', x: 480, y: 2350 + 40, mysl: 'Belki podparte od środka. Oni nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.' },
+  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 4950, y: 3950 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
+  { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 3900 - 60, y: 900 + 95, mysl: 'Strażnica. Pilnowali drogi do kopca, nie od niego. Ktoś tu bardzo nie chciał, żeby ludzie tam chodzili.' },
+  { id: 'jezioro', opcja: true, nazwa: 'wyschnięte jezioro', x: 2950, y: 3850 + 60, mysl: 'Tu była woda. Łódź została, ryby nie. Wyschło w jedną noc, jak wszystko wokół kopca.' },
+  { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', x: 600, y: 1500 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
+  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', x: 450, y: 3150 + 40, mysl: 'Belki podparte od środka. Oni nie zasypali jej, oni ją zamknęli. Z dołu słychać kapanie i coś jeszcze.' },
 ] : BAGNO ? [
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
   { id: 'kociol', nazwa: 'kocioł', x: CHATA_WIEDZMY.kociol.x, y: CHATA_WIEDZMY.kociol.y + 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },

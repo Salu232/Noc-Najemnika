@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -219,12 +219,32 @@ void main() {
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
   // polana: główna droga i odnoga na północ złożone w jeden obraz (polaczDrogi), żeby koleiny łączyły się w skrzyżowaniu
-  const DROGI = false   // v197: na polanie jedna droga łukiem, bez rozwidlenia (dawniej: DROGA_POLNOC.length)
+  const DROGI = KURHAN ? null : false   // v197: na polanie jedna droga łukiem, bez rozwidlenia (dawniej: DROGA_POLNOC.length)
     ? O.polaczDrogi(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, 0, DROGA_POLNOC.slice(14)), O.RAMKA_DROGI,
         O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0), O.ramkaDrogi(DROGA_POLNOC))
     : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
+  // v253: droga Kurhanu biegnie od karawany przez miasto do grobowca i kamienia. Jedno płótno miałoby 4,8 × 3,7 tys. pikseli
+  // (ponad limit tekstur starszych telefonów, 4096, i 70 MB pamięci), więc rysujemy ją kaflami 1024 z zakładką na rozmycia,
+  // tylko tam, gdzie biegnie. W mieście droga jest główną ulicą (Ati i Patryk 14:47: wydeptany pas z koleinami) i gaśnie dopiero na rynku.
+  const kafleDrogi = [];
+  if (KURHAN) {
+    const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
+    const romb = [[0.5 - 0.16, 0.5 - 0.16], [0.5 + 0.16, 0.5 - 0.16], [0.5 + 0.16, 0.5 + 0.16], [0.5 - 0.16, 0.5 + 0.16]].map(([u, v]) => ROMB.pt(u, v));   // rynek: tam droga gaśnie
+    const X0 = Math.floor(R.x), Y0 = Math.floor(R.y);
+    for (let y0 = Y0; y0 < R.y + R.h; y0 += K) for (let x0 = X0; x0 < R.x + R.w; x0 += K) {
+      const w = Math.min(K, Math.ceil(R.x + R.w - x0)), h = Math.min(K, Math.ceil(R.y + R.h - y0));
+      if (!DROGA.some(p => p.x > x0 - m && p.x < x0 + w + m && p.y > y0 - m && p.y < y0 + h + m)) continue;
+      const ramka = { x: x0 - Z, y: y0 - Z, w: w + 2 * Z, h: h + 2 * Z };
+      const c = O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, undefined, undefined, undefined, { ramka });
+      const g = c.getContext('2d'), pk = (p) => [(p.x - ramka.x) / S, (p.y - ramka.y) / S];
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${Math.round(18 / S)}px)`; g.beginPath();
+      romb.forEach((p, i) => { const [x, y] = pk(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.restore();
+      const wyn = O.plotno(w / S, h / S); wyn.getContext('2d').drawImage(c, -Z / S, -Z / S);
+      kafleDrogi.push({ c: wyn, x: x0, y: y0 });
+    }
+  }
   const T = {
-    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: tx(DROGI.c),
+    ziemia: tx(O.kafelZiemi()), plamy: tx(O.plamyZiemi()), droga: DROGI ? tx(DROGI.c) : P.Texture.EMPTY,
     drzewa: [0, 1, 2, 3].map(w => { const d = O.obrazDrzewa(w); return { t: tx(d.canvas), ax: d.ox / d.w, ay: d.oy / d.h }; }),
     chata: tx(plotnoChaty), podworko: tx(plotnoPodworka),
     cien: tx(O.cien()), kreski: tx(O.kreskowanie()), mgla: [0, 1, 2].map(w => tx(O.mgielka(w))),
@@ -314,55 +334,61 @@ void main() {
   // a bez niego dawny kafel rysowany kodem. Jeden kafel to około 460 jednostek świata, czyli prawie pięć wzrostów bohatera.
   const ziemia = obrazZiemi ? new P.TilingSprite(P.Texture.from(obrazZiemi), SZER, WYS) : new P.TilingSprite(T.ziemia, SZER, WYS);
   if (obrazZiemi) ziemia.tileScale.set(0.45);
+  if (KURHAN) ziemia.tint = 0xcccccc;   // v253 (Ati, zasada 2): grunt ciemniejszy o 20%, bryły wychodzą do przodu
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
-  if (MIASTO && obrazyKurhanu['bruk-ruin']) try {   // v234: plac i podwórka z bruk-ruin; v236: ulice z ciemniejszego ulica-ruin (koleiny) od Atiego
-    const R = MIASTO.ramka, S = 0.5, PL = MIASTO.place, X0 = Math.min(...PL.map(p => p.x - p.rx)) - 120, Y0 = Math.min(...PL.map(p => p.y - p.ry)) - 120;   // v239: płótno na place (kościół jest za murem)
-    const W = Math.ceil((Math.max(...PL.map(p => p.x + p.rx)) + 120 - X0) * S), H = Math.ceil((Math.max(...PL.map(p => p.y + p.ry)) + 120 - Y0) * S);
-    let q = 233; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-    const px = x => (x - X0) * S, py = y => (y - Y0) * S;
-    const warstwa = (im, maska) => {                                            // kafel w masce z rozmytym brzegiem
-      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), tw = im.width * 0.45 * S;
-      for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw, tw);
-      const m = document.createElement('canvas'); m.width = W; m.height = H; const gm = m.getContext('2d'); gm.fillStyle = gm.strokeStyle = '#fff'; gm.lineCap = 'round';
-      maska(gm); gm.globalCompositeOperation = 'destination-out';
-      for (let i = 0; i < 14; i++) {                                           // wyrwy: tam stoi ziemia i chwasty
-        const x = l() * W, y = l() * H, r = (14 + l() * 40) * S * 2;
-        gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()); k ? gm.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6) : gm.moveTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr * 0.6); } gm.fill();
+  // v253 (Ati, 3 XII: bruk-ruin-izo; Ati i Patryk 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): bruk tylko
+  // na rynku i ulicach (ULICE: główna, boczne, dojścia pod domy), z poszarpanym brzegiem i wyrwami (najwięcej w dojściach i bocznych).
+  // Poza nimi podwórka: ciemniejsza, nierówna ziemia (warstwa pod brukiem), na niej chwasty (OZDOBY). Kafel jak ziemia (0,45).
+  const kafelBruku = obrazyKurhanu['bruk-ruin-izo'] || obrazyKurhanu['bruk-ruin'];
+  if (ROMB && kafelBruku) try {
+    const S = 0.5, M = 70, X0 = ROMB.W.x - M, Y0 = ROMB.N.y - M, W = Math.ceil((ROMB.E.x - ROMB.W.x + 2 * M) * S), H = Math.ceil((ROMB.S.y - ROMB.N.y + 2 * M) * S);
+    let q = 253; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    const px = (p) => [(p.x - X0) * S, (p.y - Y0) * S], pu = (u, v) => px(ROMB.pt(u, v)), sr = ROMB.srodek, wg = (p, f) => ({ x: sr.x + (p.x - sr.x) * f, y: sr.y + (p.y - sr.y) * f });
+    const nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const m = nowe(), gm = m.getContext('2d'); gm.fillStyle = '#fff';
+    const szarpany = (pts, szarp) => {                                       // wielokąt w (u, v), boki dzielone co 0,015 i szarpane w poprzek
+      gm.beginPath(); let pierwszy = true;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], dl = Math.hypot(b.u - a.u, b.v - a.v) || 1, n = Math.max(1, Math.ceil(dl / 0.015)), nu = -(b.v - a.v) / dl, nv = (b.u - a.u) / dl;
+        for (let k = 0; k < n; k++) { const t = k / n, j = (l() - 0.5) * szarp, [x, y] = pu(a.u + (b.u - a.u) * t + nu * j, a.v + (b.v - a.v) * t + nv * j); if (pierwszy) gm.moveTo(x, y); else gm.lineTo(x, y); pierwszy = false; }
       }
-      g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(8px)'; g.drawImage(m, 0, 0); g.filter = 'none';
-      const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xb4b4bc; sp.alpha = 0.95; brukC.addChild(sp);
+      gm.closePath(); gm.fill();
     };
-    // v239: ulice z kafla drogi Kurhanu (jak droga za miastem), poszarpane, z wyrwami; skrzyżowania „darken” jak polaczDrogi
-    if (obrazKaflaDrogi) {
-      const wsz = MIASTO.ulice.flatMap(u => u.pkt), SU = 0.75;
-      const UX = Math.min(...wsz.map(p => p.x)) - 140, UY = Math.min(...wsz.map(p => p.y)) - 140;
-      const UW = Math.ceil((Math.max(...wsz.map(p => p.x)) + 140 - UX) * SU), UH = Math.ceil((Math.max(...wsz.map(p => p.y)) + 140 - UY) * SU);
-      const c = document.createElement('canvas'); c.width = UW; c.height = UH; const g = c.getContext('2d');
-      MIASTO.ulice.forEach((u, i) => {
-        const r = O.ramkaDrogi(u.pkt), d = O.obrazDrogi(null, obrazKaflaDrogi, u.pkt, 300 + i * 7, 0, 0, null, i * 37, { szer: u.w, poszarpana: true });
-        g.globalCompositeOperation = i ? 'darken' : 'source-over'; g.drawImage(d, (r.x - UX) * SU, (r.y - UY) * SU, r.w * SU, r.h * SU);
-      });
-      // wyrwy: brakujące kamienie, spod których wyłazi ziemia; przy nich luźne kamienie
-      const luzne = [];
-      g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(2px)'; g.fillStyle = '#000';
-      for (const u of MIASTO.ulice) for (let i = 2; i < u.pkt.length - 2; i += 5) {
-        if (l() > 0.42) continue;
-        const p = u.pkt[i], q = u.pkt[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / d, ny = (q.x - p.x) / d;
-        const o = (l() - 0.5) * u.w * 0.8, x = p.x + nx * o, y = p.y + ny * o, r = u.w * (0.12 + l() * 0.22);
-        g.beginPath(); for (let k = 0; k <= 9; k++) { const b = k / 9 * Math.PI * 2, rr = r * (0.55 + 0.45 * l()); const X = (x - UX + Math.cos(b) * rr * 1.3) * SU, Y = (y - UY + Math.sin(b) * rr * 0.8) * SU; k ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.fill();
-        for (let k = 0, n = 1 + (l() * 3 | 0); k < n; k++) luzne.push([x + (l() - 0.5) * r * 3.2, y + (l() - 0.5) * r * 2, 2.5 + l() * 4]);
-      }
-      g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.lineWidth = 1.2 * SU; g.strokeStyle = 'rgba(14,12,12,0.8)';
-      for (const [x, y, r] of luzne) { g.fillStyle = `rgb(${88 + l() * 30 | 0},${90 + l() * 30 | 0},${98 + l() * 30 | 0})`; g.beginPath(); g.ellipse((x - UX) * SU, (y - UY) * SU, r * 1.3 * SU, r * SU, l() * 3, 0, Math.PI * 2); g.fill(); g.stroke(); }
-      const sp = new P.Sprite(tx(c)); sp.scale.set(1 / SU); sp.position.set(UX, UY); brukC.addChild(sp);
+    const R = MIASTO.rynek, prost = (s) => { const p = s.pol; return s.u0 === s.u1
+      ? [{ u: s.u0 - p, v: s.v0 }, { u: s.u0 + p, v: s.v0 }, { u: s.u1 + p, v: s.v1 }, { u: s.u1 - p, v: s.v1 }]
+      : [{ u: s.u0, v: s.v0 - p }, { u: s.u1, v: s.v1 - p }, { u: s.u1, v: s.v1 + p }, { u: s.u0, v: s.v0 + p }]; };
+    szarpany([{ u: 0.5 - R, v: 0.5 - R }, { u: 0.5 + R, v: 0.5 - R }, { u: 0.5 + R, v: 0.5 + R }, { u: 0.5 - R, v: 0.5 + R }], 0.014);
+    for (const s of ULICE) szarpany(prost(s), s.rodzaj === 'glowna' ? 0.01 : 0.016);
+    gm.globalCompositeOperation = 'destination-out';                          // wyrwy: brak kamieni, wyłazi ziemia
+    const wyrwa = (u, v, r) => { const [x, y] = pu(u, v); gm.beginPath(); for (let k = 0; k <= 10; k++) { const b = k / 10 * Math.PI * 2, rr = r * (0.6 + 0.4 * l()), X = x + Math.cos(b) * rr * 1.3, Y = y + Math.sin(b) * rr * 0.7; if (k) gm.lineTo(X, Y); else gm.moveTo(X, Y); } gm.fill(); };
+    for (const s of ULICE) {
+      const dl = Math.hypot(s.u1 - s.u0, s.v1 - s.v0), n = Math.round(dl * (s.rodzaj === 'dojscie' ? 28 : s.rodzaj === 'boczna' ? 36 : 20));
+      for (let i = 0; i < n; i++) { const t = l(), j = (l() - 0.5) * 2 * s.pol, pion = s.u0 === s.u1;
+        wyrwa(s.u0 + (s.u1 - s.u0) * t + (pion ? j : 0), s.v0 + (s.v1 - s.v0) * t + (pion ? 0 : j), (s.rodzaj === 'glowna' ? 12 + l() * 18 : 10 + l() * 22) * S); }
     }
-    warstwa(obrazyKurhanu['bruk-ruin'], gm => {                                // place: rynek, studnia, przed katedrą (przykrywają skrzyżowania)
-      for (const p of MIASTO.place) { gm.beginPath(); gm.ellipse(px(p.x), py(p.y), p.rx * S, p.ry * S, 0, 0, Math.PI * 2); gm.fill(); }
-    });
+    for (let i = 0; i < 6; i++) wyrwa(0.5 + (l() - 0.5) * 1.8 * R, 0.5 + (l() - 0.5) * 1.8 * R, (14 + l() * 20) * S);
+    // podwórka: ciemna, nierówna ziemia w rombie poza bruk (także w wyrwach)
+    const d = nowe(), gd = d.getContext('2d');
+    gd.fillStyle = 'rgba(15,12,8,0.6)'; gd.beginPath(); [ROMB.W, ROMB.N, ROMB.E, ROMB.S].forEach((p, i) => { const [x, y] = px(wg(p, 0.995)); if (i) gd.lineTo(x, y); else gd.moveTo(x, y); }); gd.closePath(); gd.fill();
+    gd.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 170; i++) { const [x, y] = pu(l(), l()), r = (30 + l() * 90) * S, gr = gd.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, l() < 0.55 ? `rgba(0,0,0,${0.12 + l() * 0.22})` : `rgba(70,56,36,${0.08 + l() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); gd.fillStyle = gr; gd.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    gd.globalCompositeOperation = 'destination-out'; gd.filter = `blur(${Math.round(18 * S)}px)`; gd.drawImage(m, 0, 0); gd.filter = 'none';
+    const spD = new P.Sprite(tx(d)); spD.scale.set(1 / S); spD.position.set(X0, Y0); brukC.addChild(spD);
+    // bruk: kafel przycięty maską ulic, przy murach ciemniej, na rynku jaśniej (wydeptany)
+    const c = nowe(), g = c.getContext('2d'), tw = kafelBruku.width * 0.45 * S;
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kafelBruku, x, y, tw, tw);
+    g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(12 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
+    g.globalCompositeOperation = 'source-atop';
+    const gr = g.createRadialGradient(...px(sr), 40 * S, ...px(sr), 1500 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.28)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xc2c2ca; brukC.addChild(sp);
   } catch (e) { /* bez bruku */ }
-  const droga = new P.Sprite(T.droga); droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y);
+  const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
+  if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
+  for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); droga.addChild(sp); }
+  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, null, sc, 41 + i, 0, 0, DROGA, 0, { szer: 44, poszarpana: false }))); sp.tint = 0x9c968c; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);
   // v192b (Patryk 1 XII, zrzut: „próg dalej linia ucięta”): bez dachu podwórko też jest z obrazu wnętrza, inaczej na linii ścian
@@ -637,19 +663,50 @@ void main() {
   // v226 (Patryk, „poprawki głebia”: bohater za schodami, kolumną i bokiem kopca rysował się źle): duże bryły są cięte na pionowe
   // paski, a każdy pasek sortuje się po własnej podstawie (najniższy nieprzezroczysty piksel w tym pasku). Ukośny mur, schody
   // i wóz zasłaniają bohatera tylko tam, gdzie naprawdę stoją przed nim. dz: o ile wyżej od dołu obrazu leży „stopa” bryły.
-  const plastry = (im, x, y, szer, ax, ay, dz, lustro = false) => {   // v234: lustro odbija bryłę w poziomie (miasto z kilku domów)
+  // v253 (mapa w 2.5D, ustalenia z Atim): budowla z podstawą (wiel: wielokąty podstawy w świecie, swiat.js swiatPodstawy) bierze głębię
+  // paska z przedniej krawędzi podstawy w miejscu paska, a nie z najniższego piksela. Część paska poniżej tej krawędzi (przód płyty
+  // fundamentu, upieczony cień, leżące deski) idzie na ziemię (podlogaC), pod postacie: postać przed domem nie ma kawałka domu na nogach.
+  const otoczka = (pk) => {                                                       // otoczka wypukła (cień rzucony)
+    const p = [...pk].sort((a, b) => a.x - b.x || a.y - b.y), kr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), d = [], g = [];
+    for (const q of p) { while (d.length > 1 && kr(d[d.length - 2], d[d.length - 1], q) <= 0) d.pop(); d.push(q); }
+    for (const q of [...p].reverse()) { while (g.length > 1 && kr(g[g.length - 2], g[g.length - 1], q) <= 0) g.pop(); g.push(q); }
+    return d.slice(0, -1).concat(g.slice(0, -1));
+  };
+  const krawedzPrzod = (wiel, x) => {
+    let x0 = Infinity, x1 = -Infinity; for (const w of wiel) for (const q of w) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); }
+    x = Math.max(x0 + 0.01, Math.min(x1 - 0.01, x)); let y = -Infinity;
+    for (const w of wiel) for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[j], b = w[i]; if ((a.x - x) * (b.x - x) <= 0 && a.x !== b.x) y = Math.max(y, a.y + (x - a.x) / (b.x - a.x) * (b.y - a.y)); }
+    return y;
+  };
+  const podlogaC = new P.Container();
+  const alfaObrazu = new Map();
+  const plastry = (im, x, y, szer, ax, ay, dz, lustro = false, wiel = null) => {   // v234: lustro odbija bryłę w poziomie (miasto z kilku domów)
     const L = lustro ? -1 : 1;
-    const k = szer / im.width, W = im.width, H = im.height, cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
-    const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); const A = g2.getImageData(0, 0, W, H).data;
-    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [];
+    const k = szer / im.width, W = im.width, H = im.height;
+    let A = alfaObrazu.get(im);                                                 // v253: ten sam obraz (kawałki muru) czytany raz
+    if (!A) { const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H; const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); A = g2.getImageData(0, 0, W, H).data; alfaObrazu.set(im, A); }
+    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [], paski = [];
     for (let x0 = 0; x0 < W; x0 += krok) {
-      const w = Math.min(krok, W - x0); let dol = -1;
+      const w = Math.min(krok, W - x0); let dol = -1, gora = -1;
       for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
       if (dol < 0) continue;
-      const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, H))); sp.scale.set(k * L, k);
-      sp.position.set(x + L * (x0 - ax * W) * k, y - ay * H * k); sp.zIndex = y + (dol - ay * H) * k - dz; aktorzy.addChild(sp); lista.push(sp); stopy.push([x + L * (x0 + w / 2 - ax * W) * k, y + (dol - ay * H) * k, w * k]);
+      for (let yy = 0; yy < H && gora < 0; yy++) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { gora = yy; break; }
+      const xa = x + L * (x0 - ax * W) * k, xb = x + L * (x0 + w - ax * W) * k, xs = (xa + xb) / 2, Y0 = y - ay * H * k;
+      let ciecie = H, z = y + (dol - ay * H) * k - dz;
+      if (wiel) {
+        const ka = krawedzPrzod(wiel, xa), kb = krawedzPrzod(wiel, xb); z = krawedzPrzod(wiel, xs) - 2;
+        ciecie = Math.max(0, Math.min(H, Math.round((Math.min(ka, kb) - Y0) / k)));
+        if (ciecie < H && ciecie <= dol) {                                       // część paska pod krawędzią: na ziemi
+          const sd = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, ciecie, w, H - ciecie))); sd.scale.set(k * L, k);
+          sd.position.set(xa, Y0 + ciecie * k); podlogaC.addChild(sd); lista.push(sd);
+        }
+        if (ciecie <= gora) continue;
+      }
+      const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, ciecie))); sp.scale.set(k * L, k);
+      sp.position.set(xa, Y0); sp.zIndex = z; aktorzy.addChild(sp); lista.push(sp); stopy.push([xs, y + (dol - ay * H) * k, w * k]);
+      paski.push({ sp, x0: Math.min(xa, xb), x1: Math.max(xa, xb), z, gora: Y0 + gora * k, dol: Y0 + Math.min(ciecie, dol) * k });
     }
-    return { lista, stopy, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
+    return { lista, stopy, paski, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
   if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
   const budowle = [];                                                            // v224: budowle obozów (swiat.js BUDOWLE)
@@ -660,10 +717,19 @@ void main() {
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
       sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp); continue;
     }
-    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro); budowle.push([pl, bd]);
+    const wiel = bd.podst ? swiatPodstawy(bd) : null;
+    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
     for (const sp of pl.lista) sp.tint = 0xbcbcc6;                                // v227: przygaszone do nocy jak reszta mapy
+    const c = cienieBud;
+    if (wiel) {   // v253 (Ati, zasada 3: księżyc z NW): cień rzucony w prawo-dół, podstawa przeciągnięta o część wysokości bryły
+      const hb = Math.max(...pl.paski.map(q => q.z - q.gora), 40) * (bd.mur ? 0.42 : 0.5), dx = hb * 0.62, dy = hb * 0.3;
+      c.beginFill(0x000000, bd.mur ? 0.3 : 0.34);
+      for (const w of wiel) c.drawPolygon(otoczka([...w, ...w.map(q => ({ x: q.x + dx, y: q.y + dy }))]).flatMap(q => [q.x, q.y]));
+      c.beginFill(0x000000, 0.4); for (const w of wiel) c.drawPolygon(w.flatMap(q => [q.x, q.y]));   // ciemniej tuż przy fundamencie (styk z ziemią)
+      c.endFill(); continue;
+    }
     // v227 (Patryk: „koń wygląda jak wklejony”): cień kontaktowy idzie wzdłuż całego dołu bryły (z pasków), a nie w kilku kółkach
-    const c = cienieBud; c.beginFill(0x000000, 0.5);
+    c.beginFill(0x000000, 0.5);
     for (const [sx, sy, sw] of pl.stopy) c.drawEllipse(sx, sy - 5, sw * 0.9, Math.max(9, bd.szer * 0.045));
     if (bd.lezy) { c.beginFill(0x000000, 0.55); c.drawEllipse(bd.x + bd.szer * 0.04, bd.y - bd.szer * bd.h * 0.3, bd.szer * 0.46, bd.szer * bd.h * 0.34); }   // leżący koń: cień pod całym ciałem
     if (bd.elipsa) { c.beginFill(0x000000, 0.35); c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25); }
@@ -674,7 +740,7 @@ void main() {
     const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = 0xb4b4be;
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); } else ozdoby.addChild(sp);
   }
-  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud);
+  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud, podlogaC);
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
     sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
@@ -745,6 +811,17 @@ void main() {
     totemyS.push({ sp, t, i, faza: i * 7 });
   });
 
+  // v253 (Ati, zasada 5: mgła nad gruntem, ale pod górami budynków): płaty mgły leżą na ziemi i sortują się jak postacie (zIndex to ich
+  // środek), więc płat przed domem zakrywa jego dół, a płat za domem chowa się za ścianą. Płyną powoli. Przy obozach rzadziej (walka).
+  const mglyZiemi = [];
+  if (KURHAN) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    for (let i = 0, n = 0; i < 400 && n < 64; i++) {
+      const x = l() * SZER, y = 220 + l() * (WYS - 280), w = 520 + l() * 560, przyObozie = OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.4) < 420);
+      if (przyObozie && l() < 0.8) continue;
+      const sp = new P.Sprite(T.mgla[n % 3]); sp.anchor.set(0.5, 0.6); sp.width = w; sp.height = w * 0.24; sp.tint = 0xa8b2c4; sp.alpha = 0; sp.zIndex = y;
+      aktorzy.addChild(sp); mglyZiemi.push({ sp, x, y, a: (przyObozie ? 0.07 : 0.1) + l() * 0.1, f: l() * 6.28 }); n++;
+    }
+  }
   // bohater: obraz z Gemini (bohS) albo grafika rysowana kodem co klatkę (bohG)
   const bohG = new P.Graphics(); aktorzy.addChild(bohG);
   // v187 (Patryk: postacie „naklejone”, świat narysowany tuszem, a postacie są filmowe): filtr „tuszu” na postaciach. Ciemna kreska
@@ -2111,6 +2188,7 @@ void main() {
     // v195 (Antigravity, polana 4: za gęstym świerkiem nie widać ani bohatera, ani zapowiedzi ciosu bossa): to samo dla bossa
     // i dla stojących krzaków; liczą się bohater i żywi bossowie.
     const kryci = [b.stan !== 'upadl' ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
+    const kryciDomy = KURHAN && gra.wedr ? [...kryci, gra.wedr] : kryci;   // v253: za domem przygasa też to, co zasłania wędrowca
     const zaslania = (sp, dy, dh, minW) => kryci.some(p => {
       if (!(dy > p.y && dy - p.y < dh)) return false;
       const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
@@ -2120,7 +2198,17 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], !KURHAN && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
-    for (const [pl, bd] of budowle) { const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40); for (const sp of pl.lista) przygas(sp, z, 0.45); }   // v229 (Ati): leżący koń nie przygasa
+    for (const [pl, bd] of budowle) {
+      if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
+        for (const q of pl.paski) {
+          let cel = 1;
+          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? 0.42 : d < 120 ? 0.42 + (d - 45) / 75 * 0.58 : 1); }
+          const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
+        }
+        continue;
+      }
+      const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40); for (const sp of pl.lista) przygas(sp, z, 0.45);
+    }   // v229 (Ati): leżący koń nie przygasa
     duchS.visible = false;
     if (zasloniety && b.stan !== 'upadl') {
       if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }
@@ -2745,6 +2833,7 @@ void main() {
       stawStempel(swiatlaTotemow[i], t.x, t.y - 50, 150 * puls * (1 + 1.5 * bud), jest ? 0.3 + 0.6 * bud : 0);   // już tylko znak, nie brama: słabsze światło
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
     });
+    for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
       if (st && st.zniszczony) {                                          // rozbity: przewrócony, szary, bez dymu

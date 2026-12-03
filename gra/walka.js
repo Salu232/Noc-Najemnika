@@ -1,6 +1,7 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY } from './swiat.js';
+import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
 const BRODZI = 0.62, BRODZI_WROG = 0.72;
@@ -197,7 +198,12 @@ function handlarz(gra, dt, w) {
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
   const d = Math.hypot(b.x - m.x, b.y - m.y);
-  if (jest && !h.zobaczyl && d < 420 && !b.wChacie) { h.zobaczyl = true; powiedz(gra, HANDLARZ.zobaczyl, 4); }
+  if (jest && !h.zobaczyl && d < 420 && !b.wChacie) {
+    h.zobaczyl = true;
+    // v253: nie w pół rozmowy z wędrowcem ani w pół innej kwestii (nagrana by się urwała): staje w kolejce zaraz po rozmowie
+    if (gra.kwestie && (gra.kwestie.length || gra.przerwaT < (gra.kwestieZa ?? 0))) { const i = gra.kwestie.findIndex(k => !(k && k.rozmowa)); gra.kwestie.splice(i < 0 ? gra.kwestie.length : i, 0, { tekst: HANDLARZ.zobaczyl, kto: null }); gra.fazaCzas += 4.6; }
+    else powiedz(gra, HANDLARZ.zobaczyl, 4);
+  }
   if (d < HANDLARZ.pokaz && !h.blisko) { h.blisko = true; }   // fiolkę wyjmuje dopiero po zakupie (Patryk, 27 XI 11:18: „po zakupionym towarze, a nie cały czas”)
   else if (d > HANDLARZ.pokaz + 60) h.blisko = false;
   if (!gra.akcja && jest && h.widac > 0.9 && b.stan === 'wolny' && !b.spi && !b.wChacie && d < HANDLARZ.zasieg + b.promien) {
@@ -941,7 +947,7 @@ function wedrowiec(gra, dt) {
       gra.ciosWedr = false;
       const sw = gra.statWedr || (gra.statWedr = { ciecia: 0, trafione: 0 }); sw.ciecia++; if (traf) sw.trafione++;   // do testów: ile cięć trafia
       gra.zdarzenia.push({ typ: 'zamach' });
-      if (traf) gra.zdarzenia.push({ typ: 'probka', n: 'wedrowiec-ciecie-' + (1 + ((Math.random() * 4) | 0)), glos: 0.5, odstep: 1.6, szansa: 0.5 });
+      if (traf) gra.zdarzenia.push({ typ: 'probka', n: 'wedrowiec-ciecie-' + (1 + ((Math.random() * 4) | 0)), glos: 0.3, odstep: 3.5, szansa: 0.35 });   // v253 (Patryk: okrzyki przy ataku irytują): ciszej i rzadziej, pliki wyrównane do -19 LUFS
     } else if (w.stan === 'ciecie' && w.t >= W.ciecie) { w.stan = 'odpoczynek'; w.t = 0; }
     else if (w.stan === 'odpoczynek' && w.t >= W.odpoczynek) { w.stan = 'stoi'; w.t = 0; }
     return;
@@ -1560,7 +1566,7 @@ function aktualizujEtapy(gra, dt) {
     if (gra.kwestie && gra.kwestie.length && gra.przerwaT >= (gra.kwestieZa ?? 1.2) && gra.fazaCzas > NOC.ostrzezenie + 1) {
       const k = gra.kwestie.shift();   // v252: myśl bohatera (tekst) albo kwestia rozmowy z wędrowcem ({ tekst, kto })
       if (typeof k === 'string') { powiedz(gra, k, 5); gra.kwestieZa = gra.przerwaT + 5.5; }
-      else { powiedz(gra, k.tekst, 4.4, k.kto); gra.kwestieZa = gra.przerwaT + 4.6; }
+      else { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[k.tekst]]; powiedz(gra, k.tekst, d ? d + 0.6 : 4.4, k.kto); gra.kwestieZa = gra.przerwaT + (d ? Math.max(2.8, d + 0.8) : 4.6); }   // v253: nagrana kwestia wybrzmiewa do końca, potem krótka pauza
     }
     if (!gra.ostrzezono && gra.fazaCzas <= NOC.ostrzezenie) {
       gra.ostrzezono = true; gra.kwestie = [];
@@ -1705,7 +1711,7 @@ function aktualizujEtapy(gra, dt) {
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
         if (KURHAN && gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali
           const r = WEDROWIEC.rozmowy[NOC_KURHANU];
-          gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t })).concat(gra.kwestie); gra.fazaCzas += r.length * 4.6;
+          gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t, rozmowa: true })).concat(gra.kwestie); gra.fazaCzas += r.reduce((a, [, t]) => { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[t]]; return a + (d ? Math.max(2.8, d + 0.8) : 4.6); }, 0);
         }
         if (!gra.kwestie.length) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
         // v196 (krok 6): dwie zwykłe karty i jeden fioletowy pakt (gdy zostały jeszcze jakieś pakty)

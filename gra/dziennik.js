@@ -86,7 +86,7 @@ export function dziennik(gra, dotyk = false) {
     if (BAGNO && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
-    if (KURHAN) { const c = OBOZY[NOC_KURHANU], gdzie = ['', 'do ruin miasta, na zachód od drogi', 'do grobowca, na wschód, za ruinami', 'pod kopiec, ostatni obóz przy drodze na północy'][NOC_KURHANU];
+    if (KURHAN) { const c = OBOZY[NOC_KURHANU], gdzie = ['', 'do ruin miasta, droga wchodzi w jego bramę', 'do grobowca, na wschód, za ruinami', 'pod kopiec, ostatni obóz przy drodze na północy'][NOC_KURHANU];
       tytul = 'Dzień'; cel = 'Idź ' + gdzie + '. Tam rozbijesz obóz na noc.'; dodaj('Idź do następnego obozu', 'Rozbij obóz ' + gdzie + '.', c); }
     else { tytul = 'Ranek'; cel = 'Idź na bagno: drogą na północ, przez las.';
     const kon = DROGA_POLNOC.length ? DROGA_POLNOC[DROGA_POLNOC.length - 2] : null;
