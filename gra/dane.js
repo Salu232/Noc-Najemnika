@@ -693,6 +693,9 @@ export const HANDLARZ = {
   rzuty: KURHAN ? {
     bomba: { nazwa: 'Bomba z prochem', klawisz: '2', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
     noze: { nazwa: 'Noże do rzucania', klawisz: '3', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
+    // v267 (Ati 19:03: „trucizna na ostrze, zielonkawa poświata, kamienne posągi odporne”): smarujesz miecz na 30 s, każdy cios zatruwa:
+    // 1 rany co sekundę przez 3 s (kolejny cios odświeża, nie sumuje). Posągi z kamienia nie czują trucizny.
+    trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '4', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
   } : {},
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',

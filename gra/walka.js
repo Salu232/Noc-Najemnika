@@ -771,6 +771,7 @@ function tnij(gra, dt) {
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
     zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
+    if (b.trucizna > 0 && wrog.zycie > 0 && wrog.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; wrog.zatruty = { t: T.trwa, tik: T.co }; }   // v267
     nowe++; c.trafienia++;
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
     b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa * (tal(gra, 'krzyz') ? 1.3 : 1));
@@ -1225,6 +1226,11 @@ function aktualizujWrogow(gra, dt) {
     if (e.naWedr && (!wedrCelem || typ.boss || e.wciaga > 0)) { if (!wd || ['kleczy', 'przyklek'].includes(wd.stan)) e.naWedr = false; }
     const b = e.naWedr && wedrCelem && !typ.boss && !(e.wciaga > 0) ? wd : boh;   // v250: część potworów idzie na wędrowca
     e.flash = Math.max(0, e.flash - dt);
+    if (e.zatruty && e.zycie > 0 && e.stan !== 'martwy') {               // v267: trucizna z ostrza: rana co sekundę, bez odrzutu i bez przerywania
+      const Z = e.zatruty; Z.t -= dt; Z.tik -= dt;
+      if (Z.tik <= 0) { Z.tik += HANDLARZ.rzuty.trucizna.co; zranWroga(gra, e, HANDLARZ.rzuty.trucizna.obrazenia, 0, 0, false, false, true); gra.zdarzenia.push({ typ: 'trucizna_tik', x: e.x, y: e.y - 30 * e.typ.skala }); }
+      if (Z.t <= 0) e.zatruty = null;
+    }
     const dx = b.x - e.x, dy = b.y - e.y, d = Math.hypot(dx, dy) || 1;
     const doBoh = Math.atan2(dy, dx);
     const bohaterZywy = b.stan !== 'upadl';
@@ -1922,6 +1928,12 @@ function aktualizujCele(gra, dt, w) {
   for (const id of ['bomba', 'noze']) if (w[id] && gra.rzuty && gra.rzuty[id] > 0 && b.stan === 'wolny' && !b.pije && !b.wChacie && !b.rzut) {
     const R = RZUT[id]; b.rzut = { id, t: 0, czas: R.czas, wypusc: R.wypusc, puszczony: false }; celujRzut(gra, id);
   }
+  // v267: trucizna na ostrze (4): smarowanie od razu, działa RZUTY.trucizna.czas sekund
+  if (w.trucizna && gra.rzuty && gra.rzuty.trucizna > 0 && b.stan === 'wolny' && !b.wChacie && !(b.trucizna > 1)) {
+    gra.rzuty.trucizna--; b.trucizna = HANDLARZ.rzuty.trucizna.czas; gra.zdarzenia.push({ typ: 'trucizna_ostrze', x: b.x, y: b.y });
+    powiedz(gra, 'Ostrze ocieka zielenią. Pół minuty.', 2.5);
+  }
+  if (b.trucizna > 0) b.trucizna = Math.max(0, b.trucizna - dt);
   if (b.rzut) {
     if (b.stan !== 'wolny' || b.wChacie) b.rzut = null;
     else {

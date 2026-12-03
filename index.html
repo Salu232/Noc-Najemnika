@@ -198,11 +198,12 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-odtrutka.pusta { opacity: 0.2; }
 #przycisk-odtrutka b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #3a5a2a; font-size: 10px; line-height: 16px; }
 /* v262: bomba i noże (Kurhan) nad odtrutką; bez nich schowane */
-#przycisk-bomba, #przycisk-noze { bottom: 150px; width: 44px; height: 44px; font-size: 0; color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#przycisk-bomba, #przycisk-noze, #przycisk-trucizna { bottom: 150px; width: 44px; height: 44px; font-size: 0; color: #f3ead8; text-shadow: 0 1px 2px #000; }
 #przycisk-bomba { right: 190px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/bomba.webp) center / 80% no-repeat; }
 #przycisk-noze { right: 240px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/noze.webp) center / 80% no-repeat; }
-#przycisk-bomba.pusta, #przycisk-noze.pusta { display: none; }
-#przycisk-bomba b, #przycisk-noze b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #5a3a2a; font-size: 10px; line-height: 16px; }
+#przycisk-trucizna { right: 290px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/trucizna.webp) center / 80% no-repeat; }
+#przycisk-bomba.pusta, #przycisk-noze.pusta, #przycisk-trucizna.pusta { display: none; }
+#przycisk-bomba b, #przycisk-noze b, #przycisk-trucizna b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #5a3a2a; font-size: 10px; line-height: 16px; }
 /* v196: zakładki u starca i fioletowy pakt */
 .zakladki { display: flex; gap: 6px; margin-bottom: 4px; }
 /* v199: sylwetka bohatera ze sprzętem (warstwy 512 × 768) */
@@ -443,6 +444,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   <button type="button" class="kciuk pusta" id="przycisk-odtrutka" aria-label="Odtrutka">Odtrutka <b>0</b></button>
   <button type="button" class="kciuk pusta" id="przycisk-bomba" aria-label="Bomba">Bomba <b>0</b></button>
   <button type="button" class="kciuk pusta" id="przycisk-noze" aria-label="Noże">Noże <b>0</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-trucizna" aria-label="Trucizna">Trucizna <b>0</b></button>
 </div>
 <div class="drazek" id="drazek-tlo" hidden></div>
 <div class="drazek" id="drazek-galka" hidden></div>
@@ -525,7 +527,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <h3>Ekwipunek</h3>
         <p><span class="kl">Q</span><span class="co">mikstura leczy rany</span></p>
         <p><span class="kl">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
-        <p><span class="kl">2</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl">3</span><span class="co">nóż do rzucania</span></p>
+        <p><span class="kl">2</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl">3</span><span class="co">nóż do rzucania</span><span class="kl">4</span><span class="co">trucizna na ostrze (30 s)</span></p>
         <p><span class="kl">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
         <p><span class="kl">I</span><span class="co">plecak i kartki dziennika</span></p>
         <p><span class="kl">L</span><span class="co">dziennik zadań: co i gdzie</span></p>

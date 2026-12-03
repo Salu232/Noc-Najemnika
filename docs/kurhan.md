@@ -219,3 +219,10 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - walka.js: `b.rzut` {id, t, czas, wypusc, puszczony}; `RZUT` bomba 0,5 s (wypuszcza w 0,26), noże 0,32 s (w 0,14). Na początku `celujRzut` obraca bohatera do celu, w trakcie kierunek się nie zmienia, ruch ×0,35. `rzuc` (zużycie i pocisk) dopiero przy wypuszczeniu; stan inny niż wolny (cios, unik, rana) przerywa rzut bez straty.
 - rysowanie.js: do czasu filmów klatki 0–1 `klatwa_lad` (ręka unosi się bez fioletu; od klatki 2 jest już fiolet klątwy).
 - Filmy dla Flow (Patryk, 23:06): rzut bombą spod ręki lewą ręką i rzut nożem znad głowy, z `bohater-miecz-klatka.png` jako pierwszą i ostatnią klatką. Po nadejściu: wyciąć `narzedzia/wytnij-z-filmow.py`, animacje `rzut_bomba` i `rzut_noz`, wypuszczenie w klatce, gdzie ręka jest najdalej.
+
+## v267: trucizna na ostrze (3 XII)
+- dane.js: `HANDLARZ.rzuty.trucizna` {klawisz '4', cena 14, paczka 1, max 2, naOstrze, czas 30, obrazenia 1, co 1, trwa 3}. Sklep i zapis biorą ją z pętli po `HANDLARZ.rzuty`.
+- walka.js: `w.trucizna` (wolny, poza chatą, nie gdy zostało >1 s) zdejmuje sztukę i ustawia `b.trucizna = 30`, zdarzenie `trucizna_ostrze`. Cięcie mieczem przy `b.trucizna > 0` daje `wrog.zatruty = {t: 3, tik: 1}` (posąg pominięty). W `aktualizujWrogow` co sekundę `zranWroga(..., 1, bez odrzutu)` i zdarzenie `trucizna_tik`. Pętla bomba/noże jej nie dotyka.
+- wejscie.js, hud.js, index.html: klawisz 4, `#przycisk-trucizna` (right 290px), wpis w plecaku. Ikona `grafika/przedmioty/trucizna.webp` wycięta z `ikonki-kurhan-4x4` Atiego, pole [1,1].
+- rysowanie.js i dzwiek.js: zielony obłok i pierścień przy smarowaniu, zielone krople z ostrza, gdy trucizna działa, dymek nad wrogiem przy każdej ranie od trucizny, mlaśnięcie i cichy syk.
+- Test: smarowanie 1→0, b.trucizna 30. Cięcie umarlaka 30→28, potem trzy rany od trucizny 28→25 i `zatruty` znika.

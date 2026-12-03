@@ -98,6 +98,8 @@ export function zagraj(z) {
     // v252: Wir z bagna: miecz wbity w ziemię, wir szumi i ssie, potem wybucha błotem
     case 'wir_laduje': ton(t + 0.3, 0.25, 'sine', 140, 45, 0.6); szum(t + 0.3, 0.2, 'lowpass', 2200, 300, 0.4); break;
     case 'wir_wciaga': szum(t, 1.0, 'bandpass', 180, 900, 0.45, 2); ton(t, 1.0, 'sawtooth', 38, 70, 0.12); szum(t + 0.2, 0.8, 'lowpass', 500, 1600, 0.25); break;
+    case 'trucizna_ostrze': szum(t, 0.35, 'bandpass', 500, 1400, 0.2, 3); ton(t, 0.3, 'sine', 300, 180, 0.08); break;   // v267: mlaśnięcie trucizny na ostrzu
+    case 'trucizna_tik': szum(t, 0.12, 'bandpass', 1800, 900, 0.06, 4); break;   // v267: cichy syk
     case 'rzut': szum(t, z.id === 'bomba' ? 0.22 : 0.14, 'bandpass', z.id === 'bomba' ? 700 : 2400, z.id === 'bomba' ? 300 : 1200, 0.3, 2); break;   // v262: świst rzutu
     case 'wir_wybuch': if (z.bomba) { ton(t, 0.7, 'sine', 90, 28, 1); szum(t, 0.7, 'lowpass', 3200, 150, 0.9); szum(t, 0.12, 'highpass', 4000, 2000, 0.3); break; }
       ton(t, 0.9, 'sine', 70, 22, 1); szum(t, 0.6, 'lowpass', 1800, 120, 0.8); szum(t + 0.05, 0.5, 'bandpass', 900, 250, 0.4, 2); break;
