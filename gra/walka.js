@@ -1254,7 +1254,7 @@ function aktualizujWrogow(gra, dt) {
         else if (typ.pocisk) rzucKule(gra, e, doBoh);                      // rzuca kulę tam, gdzie bohater stoi teraz
         else if (typ.doskok) { e.vx = e.lot.vx; e.vy = e.lot.vy; }
         else if (!typ.ciezki) { const v = typ.pancerz ? typ.pancerz.rzut : 400; e.vx = Math.cos(e.kat) * v; e.vy = Math.sin(e.kat) * v; }
-        else { gra.wstrzas = Math.max(gra.wstrzas, 10); gra.zdarzenia.push({ typ: 'tapniecie' }); }
+        else { gra.wstrzas = Math.max(gra.wstrzas, 10); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa }); }
       }
     } else if (e.stan === 'skok') {
       if (e.at && e.at.leci && e.cel && e.skokOd) {                    // doskok: leci łukiem i ląduje tuż przed kręgiem
@@ -1539,7 +1539,9 @@ function aktualizujEtapy(gra, dt) {
       const pt = gra.portale[q.z], ka = Math.random() * Math.PI * 2, kd = Math.random() * 18;
       const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 }; zderzenia(pw, 14);
       gra.wrogowie.push(nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc));
-      if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
+      if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });
+      if (q.typ === 'umarlak') gra.zdarzenia.push({ typ: 'probka', n: 'umarlak', glos: 0.55, odstep: 2.5, szansa: 0.6 });   // v249: charczenie, nie przy każdym z grupki
+      if (q.typ === 'upior') gra.zdarzenia.push({ typ: 'probka', n: 'upior-krzyk', glos: 0.6, odstep: 3 });   // v245: kamień trzeszczy, posąg się budzi (dźwięk od Patryka, 3 XII)
       if (--pt.zostalo <= 0) { pt.zamyka = 0.001; gra.zdarzenia.push({ typ: 'portal_zamkniety', x: pt.x, y: pt.y }); }
     }
     if (!gra.kolejka.length && !gra.wrogowie.length) {
