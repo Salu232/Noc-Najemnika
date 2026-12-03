@@ -130,3 +130,6 @@ Z `C:\sal\dzwięki` (po 4 wersje): `dzwiek/dzwon-1/2.mp3` (dzwon_1, dzwon_2; o 4
 
 ## v246: „noc zapada” (3 XII)
 `dzwiek/kurhan-noc-zapada.mp3` (Short_dark_fantasy_m #1, -17,5 LUFS) gra przez zdarzenie `probka` w chwili, gdy faza `wstep` przechodzi w `przerwa` (zapada noc). Zapasowa wersja: #4 (trzy uderzenia bębna).
+
+## v247: muzyka walka 2, dzień, świt (3 XII)
+Z `C:\sal\muzyka`: `khuran_walka2.m4a` → `dzwiek/kurhan-walka2.mp3` (ucięte przed wyciszeniem na 174,5 s, pętla od 16 s, ok. 81 uderzeń na minutę, ciemniejsza od starej). `kurhan_dzien.mp3` → `kurhan-dzien.mp3` (ucięte na 168,5 s, pętla od 20,5 s, po cichym miejscu). `kurhan_świt.mp3` → `kurhan-swit.mp3`. Wszystkie ok. -14,7 LUFS. `dzwiek.js`: `SPOKOJNE` (ciche tło 0,3), `UTWORY.dzienKurhan`, `UTWORY.switKurhan`; `main.js`: w Kurhanie faza `wedrowka` i krótki świt grają dzień, świt po wędrowcu (`bossPadl`) gra świt. Stara walka `kurhan-walka.mp3` zostaje w repo.

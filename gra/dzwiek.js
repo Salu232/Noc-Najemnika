@@ -142,8 +142,12 @@ let utwor = null, granie = null;
 // v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
 const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 },
-  kurhan: { plik: 'kurhan-walka', od: 3, kurhan: true }, wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
-  zmierzchKurhan: { plik: 'kurhan-zmierzch', od: 18, kurhan: true } };   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+  kurhan: { plik: 'kurhan-walka2', od: 16, kurhan: true }, wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
+  zmierzchKurhan: { plik: 'kurhan-zmierzch', od: 18, kurhan: true },
+  // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
+  // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
+  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'kurhan-swit', od: 0, kurhan: true } };
+const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
 const NA_KURHANIE = KURHAN;
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
@@ -173,7 +177,7 @@ function wczytajUtwor() {
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
 }
 function muzykaUtworu(moc, rodzaj) {
-  const t = ac.currentTime, bufor = bufory[rodzaj] || (rodzaj === 'ognisko' || rodzaj === 'zmierzchKurhan' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
+  const t = ac.currentTime, bufor = bufory[rodzaj] || (SPOKOJNE.includes(rodzaj) && rodzaj !== 'zmierzch' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
   if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
   }
@@ -186,7 +190,7 @@ function muzykaUtworu(moc, rodzaj) {
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(rodzaj === 'zmierzch' || rodzaj === 'ognisko' || rodzaj === 'zmierzchKurhan' ? 0.3 : moc > 1 ? 0.6 : 0.46, t, rodzaj === 'zmierzch' || rodzaj === 'ognisko' || rodzaj === 'zmierzchKurhan' ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(SPOKOJNE.includes(rodzaj) ? 0.3 : moc > 1 ? 0.6 : 0.46, t, SPOKOJNE.includes(rodzaj) ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;
@@ -197,7 +201,7 @@ function muzykaUtworu(moc, rodzaj) {
 export function muzyka(moc, rodzaj = 'walka') {
   if (!ac || ac.state !== 'running') return;
   if (utwor) { muzykaUtworu(moc, rodzaj); return; }
-  if (['zmierzch', 'ognisko', 'zmierzchKurhan'].includes(rodzaj)) moc = 0;                                  // bez plików zmierzch jest cichy, muzyka z kodu tylko do walki
+  if (SPOKOJNE.includes(rodzaj)) moc = 0;                                  // bez plików zmierzch jest cichy, muzyka z kodu tylko do walki
   if (!muz) { const g = ac.createGain(); g.gain.value = 0.0001; g.connect(glosnosc); g.connect(poglos()); muz = { g, nast: ac.currentTime + 0.1, krok: 0 }; }
   const cel = wlaczony && moc > 0 ? (moc > 1 ? 0.62 : 0.5) : 0.0001;
   muz.g.gain.setTargetAtTime(cel, ac.currentTime, moc > 0 ? 0.6 : 1.4);
