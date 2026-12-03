@@ -92,6 +92,10 @@ export function zagraj(z) {
     case 'grosze': ton(t, 0.09, 'triangle', 2400, 2300, 0.12); ton(t + 0.06, 0.12, 'triangle', 3100, 2900, 0.1); ton(t + 0.13, 0.1, 'triangle', 2700, 2600, 0.07); break;   // brzęk monet u handlarza (27 XI)
     case 'grosze_z': ton(t + 0.05, 0.07, 'triangle', 2600, 2500, 0.05); ton(t + 0.1, 0.09, 'triangle', 3300, 3100, 0.04); break;   // grosz z potwora, cicho
     case 'handel': szum(t, 0.25, 'bandpass', 700, 400, 0.15, 2); break;   // szelest plecaka starca
+    // v252: Wir z bagna: miecz wbity w ziemię, wir szumi i ssie, potem wybucha błotem
+    case 'wir_laduje': ton(t + 0.3, 0.25, 'sine', 140, 45, 0.6); szum(t + 0.3, 0.2, 'lowpass', 2200, 300, 0.4); break;
+    case 'wir_wciaga': szum(t, 1.0, 'bandpass', 180, 900, 0.45, 2); ton(t, 1.0, 'sawtooth', 38, 70, 0.12); szum(t + 0.2, 0.8, 'lowpass', 500, 1600, 0.25); break;
+    case 'wir_wybuch': ton(t, 0.9, 'sine', 70, 22, 1); szum(t, 0.6, 'lowpass', 1800, 120, 0.8); szum(t + 0.05, 0.5, 'bandpass', 900, 250, 0.4, 2); break;
     case 'klatwa': ton(t, 0.8, 'sine', 62, 24, 1); szum(t, 0.5, 'lowpass', 1400, 90, 0.7); szum(t, 0.25, 'highpass', 5000, 2500, 0.18); break;
   }
 }

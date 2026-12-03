@@ -89,6 +89,11 @@ POSTACIE = {
             'klatwa_lad':    ('film-magia', [4, 8, 12, 16, 19, 22, 25, 28]),
             'klatwa_uderz':  ('film-magia', [64, 67, 70]),
             'klatwa_wstaje': ('film-magia', [73, 76, 79, 82, 85, 88, 91]),
+            # Wir z bagna pod klawiszem 1 (Patryk z Flow, 3 XII, z klatki 88 filmu cięcia): unosi miecz oburącz, wbija go
+            # w ziemię przed sobą (klatki 17–20), klęczy na nim, gdy wir wciąga potwory, potem wyrywa ostrze i wraca do gardy.
+            'wir_lad':     ('bohater-wir', [2, 5, 8, 11, 13, 15, 16, 17, 18, 19, 20]),
+            'wir_trzyma':  ('bohater-wir', [21, 24, 27, 30, 33, 36, 38]),
+            'wir_wstaje':  ('bohater-wir', [41, 43, 45, 47, 49, 51, 54, 57, 60, 63, 66, 69, 72]),
         },
         # W przewrocie bohater przesuwa się w kadrze o pół swojego wzrostu. W grze drogę przewrotu robi sam ruch,
         # więc stopy tych klatek idą za środkiem ciała: ciało zostaje tam, gdzie gra je stawia.
@@ -307,9 +312,11 @@ POSTACIE = {
         'stopy': (322, 349), 'wys_film': 330, 'wys_swiat': 150, 'skala_obrazu': 0.6,
         'animacje': {
             'chod':       ('posag-chod', list(range(1, 72, 3))),
-            'zamach':     ('posag-atak', [10, 13, 16, 19, 22, 25, 28, 31]),
-            'skok':       ('posag-atak', [34, 37, 40, 43]),
-            'odpoczynek': ('posag-atak', [46, 50, 54, 58, 62, 66, 70]),
+            # v252: nowy film ataku (Patryk z Flow, 3 XII, posag-atak2): unosi miecz oburącz wysoko nad głowę, trzyma,
+            # rąbie z góry w ziemię (klatki 37–43), ostrze zostaje wbite w kurzu, potem je wyrywa. Stary: posag-atak 10–70.
+            'zamach':     ('posag-atak2', [5, 9, 13, 17, 20, 23, 26, 29, 31, 33, 35, 36]),
+            'skok':       ('posag-atak2', [37, 38, 39, 40, 41, 42, 43]),
+            'odpoczynek': ('posag-atak2', [44, 46, 48, 51, 54, 57, 60, 64, 68, 72, 76, 80, 84, 88, 92]),
             'trafienie':  ('posag-trafienie', list(range(13, 59, 3))),
             'smierc':     ('posag-smierc', list(range(37, 71, 3))),
             'trup':       ('posag-smierc', [72]),

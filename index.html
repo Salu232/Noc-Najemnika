@@ -222,6 +222,7 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #zapas-napoju img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
 #zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
 #zapasy { display: flex; gap: 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
+#zapas-wiru { color: #9aa894; } #zapas-wiru.gotowy { color: #a6f0a0; text-shadow: 0 0 6px rgba(90, 207, 106, 0.8), 0 1px 3px #000; }
 #zapas-mikstur::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; border-radius: 50%; background: url(grafika/ikona-mikstura.webp) center / cover; }
 /* wybór ulepszenia w ramie z czaszkami i pasami (Patryk, 24 XI 19:06): border-image, więc rogi się nie rozciągają */
 #ekran-wyboru .karta {
@@ -413,7 +414,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     </div>
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
-  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="zapas-napoju" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
+  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
@@ -510,6 +511,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <p><span class="kl szeroki">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
         <p><span class="kl szeroki">Shift</span><span class="co">sprint, póki starczy sił</span></p>
         <p><span class="kl">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
+        <p><span class="kl">1</span><span class="co">Wir z bagna (dar wiedźmy): wbijasz miecz w ziemię, wir wciąga potwory i wybucha; wraca po 14 s</span></p>
       </div>
       <div class="kolumna">
         <h3>Ekwipunek</h3>

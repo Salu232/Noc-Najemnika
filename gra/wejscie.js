@@ -9,8 +9,8 @@ const CELOWANIE = 16;    // od ilu pikseli przeciągnięcia palec celuje, a nie 
 
 export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   const klawisze = new Set();
-  const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false, unikTrzyma: false, sprint: false, klatwa: false, akcja: false, mikstura: false, odtrutka: false };
-  const jednorazowe = { atak: false, unik: false, klatwa: false, akcja: false, mikstura: false, odtrutka: false };
+  const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false, unikTrzyma: false, sprint: false, klatwa: false, wir: false, akcja: false, mikstura: false, odtrutka: false };
+  const jednorazowe = { atak: false, unik: false, klatwa: false, wir: false, akcja: false, mikstura: false, odtrutka: false };
   const mysz = { x: 0, y: 0, jest: false, blok: false, atak: false };
   const drazek = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
   const atak = { id: null, ox: 0, oy: 0, x: 0, y: 0, celuje: false };
@@ -29,6 +29,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     if (k === ' ') jednorazowe.unik = true;
     if (k === 'j') jednorazowe.atak = true;
     if (k === 'r') jednorazowe.klatwa = true;
+    if (k === '1') jednorazowe.wir = true;                     // v252: Wir z bagna
     if (k === 'e') jednorazowe.akcja = true;
     if (k === 'q') jednorazowe.mikstura = true;                // mikstura z łupu
     if (k === 'f') jednorazowe.odtrutka = true;                // v196: odtrutka z bandażem
@@ -190,7 +191,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('k');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
     w.unikTrzyma = unikPrzyciskiem || klawisze.has(' ');
     w.sprint = klawisze.has('shift') || klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
-    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false;
+    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false;
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;
   }

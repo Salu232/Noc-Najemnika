@@ -234,7 +234,8 @@ export const WROGOWIE = {
   posag: {
     nazwa: 'posag',
     zycie: [26, 28], szybkosc: [38, 44], promien: 28, skala: 2.1, zasiegAtaku: 96,
-    zamach: 0.85, skok: 0.25, obrazenia: 32, odpoczynek: 1.8, ciezki: true, strefa: 74,
+    zamach: 1.0, skok: 0.22, obrazenia: 32, odpoczynek: 1.8, ciezki: true, strefa: 74,
+    odpAnim: 1.3,   // v252: nowy film ataku: miecz zostaje wbity w ziemię ok. 1,3 s, wtedy stoi w miejscu i można go bić (zamach był 0,85 s)
   },
   szermierz: {
     nazwa: 'szermierz',
@@ -436,23 +437,26 @@ if (KURHAN) {
   const U = (ile, od = 0, co = 0.5, gdy) => ({ typ: 'umarlak', ile, z: ['zachod', 'wschod', 'poludnie'], co, od, ...(gdy != null ? { gdy } : {}) });
   const J = (typ, ile = 1, od = 0, co = 0, gdy) => ({ typ, ile, z: ['poludnie'], co, od, ...(gdy != null ? { gdy } : {}) });
   const N = (sz, odp, zy, ob) => ({ szybkosc: sz, odpoczynek: odp, zycie: zy, obrazenia: ob });
+  // v252 (Patryk, 3 XII po teście: „te fale faktycznie słabe”): wszystko mocniej. Więcej umarlaków naraz (co 0,35 s),
+  // szermierze wracają w każdej fali, szybsze i częstsze ciosy. Życie dalej najwyżej ×1,15 (1–2 cięcia).
+  const S = (ile = 1, od = 0, co = 3, gdy) => J('szermierz', ile, od, co, gdy);
   const NOCE = [
-    [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [], zlosc: N(1.22, 0.8, 1.0, 1.15),
-       grupy: [U(6, 0, 0.4), U(6, 0.3, 0.4), U(6, 0, 0.45, 3), J('szermierz', 1, 3, 0, 3)] },
+    [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [], zlosc: N(1.3, 0.7, 1.05, 1.3),
+       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), S(1, 6), U(7, 0, 0.4, 4), S(1, 2, 0, 4)] },
      { ...p2, nazwa: 'Więcej', mysl: 'Woźnice wstają spod wozu. Trzymaj się ognia.', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'],
-       zlosc: N(1.25, 0.75, 1.05, 1.2), grupy: [U(7, 0, 0.4), U(7, 0.25, 0.45), J('upior', 1, 6), J('szermierz', 1, 9), U(6, 0, 0.5, 4), J('szermierz', 1, 3, 0, 4)] }],
-    [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.26, 0.74, 1.05, 1.2),
-       grupy: [U(5), U(5, 0.2), U(5, 0.4), J('upior', 1, 4), U(6, 0, 0.5, 4), J('upior', 1, 2, 0, 4)] },
+       zlosc: N(1.32, 0.66, 1.1, 1.35), grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('upior', 1, 4), S(1, 7), U(7, 0, 0.35, 5), S(2, 2, 3, 5)] }],
+    [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.33, 0.64, 1.1, 1.38),
+       grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 4, 0, 5)] },
      { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Dzwon w katedrze. Nikt go nie ciągnie.'],
-       zlosc: N(1.22, 0.75, 1.1, 1.18), grupy: [U(6), U(6, 0.2), U(6, 0.4), J('upior', 2, 3, 3), J('posag', 1, 0, 0, 4), J('szermierz', 1, 3, 0, 4), U(6, 1, 0.5, 4)] }],
-    [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [], zlosc: N(1.28, 0.68, 1.12, 1.28),
-       grupy: [U(6), U(6, 0.2), U(6, 0.4), J('upior', 1, 4), J('szermierz', 1, 8), U(7, 0, 0.45, 4), J('upior', 1, 2, 0, 4)] },
+       zlosc: N(1.35, 0.62, 1.12, 1.42), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 3, 3), S(1, 6), J('posag', 1, 0, 0, 5), S(1, 3, 0, 5), U(8, 1, 0.35, 5)] }],
+    [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
+       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 4, 3), S(1, 6), U(8, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 3, 0, 5)] },
      { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Groby wokół rozkopane od środka.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Jeszcze jedna fala. Wytrzymaj do świtu.'],
-       zlosc: N(1.3, 0.66, 1.15, 1.3), grupy: [U(6), U(6, 0.3), J('posag', 1, 3), J('posag', 1, 8), J('upior', 2, 5, 3), U(8, 0, 0.45, 4), J('szermierz', 1, 3, 0, 4)] }],
-    [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.24, 0.72, 1.12, 1.22),
-       grupy: [U(5), U(5, 0.3), J('upior', 1, 4), U(6, 0, 0.5, 3), J('szermierz', 1, 2, 0, 3)] },
+       zlosc: N(1.4, 0.58, 1.15, 1.5), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('posag', 1, 8), J('upior', 2, 5, 3), S(1, 10), U(8, 0, 0.35, 5), S(1, 3, 0, 5)] }],
+    [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
+       grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 4), S(1, 2, 0, 4)] },
      { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'],
-       zlosc: N(1.28, 0.68, 1.15, 1.28), grupy: [U(6), U(6, 0.2), U(6, 0.4), J('posag', 1, 3), J('upior', 2, 5, 3), U(7, 0, 0.45, 4), J('posag', 1, 0, 0, 4), J('szermierz', 1, 3, 0, 4)] },
+       zlosc: N(1.42, 0.56, 1.15, 1.52), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), U(8, 0, 0.35, 5), J('posag', 1, 0, 0, 5), S(2, 3, 3, 5)] },
      // v240: trzecia fala czwartej nocy to zdrada wędrowca (boss); v251: czysty pojedynek, umarli cofają się w ciemność (walka.js)
      { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
        przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
@@ -477,8 +481,11 @@ export const ROZMOWA_WIEDZMY = [
   'Weź to, zanim zmienię zdanie. Bagno słucha tych, którzy je przeżyli.',
 ];
 export const DARY = {
-  wir: { nazwa: 'Wir z bagna', opis: 'Klątwa najpierw wciąga do ciebie potwory z daleka, dopiero potem uderza.', zasieg: 1.9 },   // zasięg wciągania razy zasięg klątwy
+  wir: { nazwa: 'Wir z bagna', opis: 'Klawisz 1: wbijasz miecz w ziemię, wir z bagna wciąga potwory i wybucha.', zasieg: 1.9 },
 };
+// v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
+// Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
+export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 14, zasieg: 340, zasiegWybuchu: 150, obrazenia: 7, odrzut: 560, ogluszenie: 1.6 };
 
 export const NOC = {
   ostrzezenie: 5,          // tyle sekund przed falą słychać róg i bohater mówi, co idzie (27 XI)
@@ -520,7 +527,8 @@ export const OSLONA_OGNIA = { min: 120, max: 225, slabsze: 0.35, odpoczynek: 0.4
 
 // v240: wędrowiec jako towarzysz (noce Kurhanu 1–3 i początek 4.). Siedzi przy ognisku, w walce biegnie do najbliższego potwora
 // koło bohatera i tnie szablą (zamach, cięcie, chwila oddechu). Potwory go nie biorą na cel. Rani słabo, żeby walka była dalej twoja.
-export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35, odpoczynek: 0.8, obrazenia: 3, szuka: 430, przyBohaterze: 130, siedzi: { dx: -78, dy: -12 },
+export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35, odpoczynek: 1.15, obrazenia: 3,   // v252: odpoczynek był 0,8 (Ati i Patryk: noce za lekkie przez wędrowca)
+  szuka: 430, przyBohaterze: 130, siedzi: { dx: -78, dy: -12 },
   // v250 (Patryk, 3 XII: „jego też muszą atakować i musi się bronić”): towarzysz z życiem. Część potworów idzie na niego (naNiego) i ci, których rani.
   // Paruje (szansa paruje) i odskakuje (odskok); reszta ciosów rani go (przyjmuje: część obrażeń). Przy zerze przyklęka na kleczy s, potem wstaje z połową życia.
   zycie: 70, promien: 16, naNiego: 0.3, paruje: 0.4, odskok: 0.2, przyjmuje: 0.45, kleczy: 9, leczy: 5,
@@ -528,7 +536,15 @@ export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35
   kwestie: ['Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.',
     'Znałem kiedyś człowieka z takim samym znakiem na ręce. Dawno temu.',
     'Umarli mnie nie ruszają. Za długo chodzę po tej ziemi. Pokaż jeszcze raz tę rękę.',
-    'Jutro będzie po wszystkim. Położysz dłoń na kamieniu i klątwa zejdzie. Zaufaj mi.'] };
+    'Jutro będzie po wszystkim. Położysz dłoń na kamieniu i klątwa zejdzie. Zaufaj mi.'],
+  // v252 (Patryk, 3 XII: „musi być też jakaś rozmowa między nimi, jak się kończy fala”): po pierwszej fali każdej nocy
+  // krótka rozmowa przy ogniu ('w' wędrowiec, 'b' bohater). Z każdą nocą wędrowiec mówi mniej, a wskazówki są wyraźniejsze.
+  rozmowy: {
+    1: [['w', 'Dobrze tniesz. Kto cię tego uczył?'], ['b', 'Nikt. Sam się nauczyłem, kiedy trzeba było przeżyć.'], ['w', 'Widać. Bijesz jak ktoś, kto nie ma nic do stracenia.']],
+    2: [['b', 'Znasz tę drogę. Tu nikt nie chodzi od lat.'], ['w', 'Kiedyś chodzili tu wszyscy. Szedłem nią, zanim to miasto umarło.'], ['b', 'To miasto umarło sto lat temu.'], ['w', 'Pilnuj lewej strony. Idą znowu.']],
+    3: [['b', 'Nic nie jesz. Od trzech dni.'], ['w', 'Jem, kiedy śpisz. Nie lubię, jak ktoś patrzy.'], ['b', 'Ja prawie nie śpię.']],
+    4: [['w', 'Jeszcze jedna fala. Potem kamień i będzie po wszystkim.'], ['b', 'Dla mnie czy dla ciebie?'], ['w', 'Dla nas obu, chłopcze.']],
+  } };
 
 // Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
 export const ULEPSZENIA = [

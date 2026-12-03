@@ -32,6 +32,7 @@ export function przygotujHud() {
     ustaw('slaby', b.sila < gra.bron.koszt, v => el.sila.classList.toggle('pusta', v));
     ustaw('brakTchu', b.sila < kosztUniku(gra, b), v => { const u = document.getElementById('przycisk-unik'); if (u) u.classList.toggle('brak', v); });
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
+    ustaw('wir', !gra.dary || !gra.dary.wir ? '' : gra.wirOdnowa > 0 ? `Wir (1): ${Math.ceil(gra.wirOdnowa)} s` : 'Wir (1) gotowy', v => { const e = document.getElementById('zapas-wiru'); if (e) { e.hidden = !v; e.textContent = v; e.classList.toggle('gotowy', v.endsWith('gotowy')); } });   // v252
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę

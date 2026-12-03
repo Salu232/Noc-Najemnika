@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY } from './swiat.js';
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -57,7 +57,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     lup: [], ogien: 1, ogienPrzygasl: false, wybor: null, ulepszenia: [], portale: [],
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
-    dary: KURHAN ? { wir: true } : {}, kleczy: null,   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
+    dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0,   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -405,6 +405,11 @@ function aktualizujBohatera(gra, dt, w) {
 
   // klątwa: z wolnego stanu albo w trakcie brania zamachu, gdy pasek jest pełny
   if (w.klatwa && b.klatwa >= 1 && (b.stan === 'wolny' || (b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')))) zacznijKlatwe(gra);
+  if (gra.wirOdnowa > 0) gra.wirOdnowa = Math.max(0, gra.wirOdnowa - dt);   // v252: Wir z bagna
+  if (w.wir && gra.dary.wir) {
+    if (gra.wirOdnowa <= 0 && (b.stan === 'wolny' || (b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')))) zacznijWir(gra);
+    else if (gra.wirOdnowa > 0 && gra.mysl.czas < 0.5) powiedz(gra, `Wir jeszcze nie wrócił. ${Math.ceil(gra.wirOdnowa)} s.`, 1.2);
+  }
 
   if (b.stan === 'wolny') {
     if (mozeUnik) zacznijUnik(gra, rx, ry, rl);
@@ -454,6 +459,11 @@ function aktualizujBohatera(gra, dt, w) {
   } else if (b.stan === 'zachwiany') {
     b.t += dt; if (b.t >= b.trwanie) b.stan = 'wolny';
     else if (mozeUnik && b.t >= b.trwanie * 0.5) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }   // z drugiej połowy zachwiania da się wyturlać
+  } else if (b.stan === 'wir') {
+    b.t += dt;
+    if (!b.wirWciaga && b.t >= WIR.wbija) wciagnijWirem(gra);
+    if (!b.wirWybuchl && b.t >= WIR.wbija + WIR.wciaga) wybuchWiru(gra);
+    if (b.t >= WIR.wbija + WIR.wciaga + WIR.wybuch + WIR.wstaje) { b.stan = 'wolny'; b.kolejkaAtaku = false; b.atakChce = null; }
   } else if (b.stan === 'klatwa') {
     b.t += dt;
     if (!b.klatwaUderzyla && b.t >= KLATWA.ladowanie) uderzKlatwa(gra);
@@ -510,6 +520,9 @@ function aktualizujBohatera(gra, dt, w) {
     if (naj) { b.x = naj.x; b.y = naj.y; }
   }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
 
+  // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
+  { const wd = gra.wedr; if (wd && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;
+      if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
   else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
@@ -524,12 +537,7 @@ function zacznijKlatwe(gra) {
   b.klatwa = 0; b.klatwaUderzyla = false;
   gra.przemiana = Math.min(1, gra.przemiana + PRZEMIANA.zaKlatwe);   // cena klątwy
   b.nietykalny = KLATWA.ladowanie + KLATWA.uderzenie + KLATWA.wstawanie;
-  if (gra.dary.wir) for (const e of gra.wrogowie) {                    // Wir z bagna (dar wiedźmy): zanim ręka uderzy, wciąga potwory z daleka
-    if (e.typ.boss || nieDoTrafienia(e)) continue;
-    const d = Math.hypot(e.x - b.x, e.y - b.y);
-    if (d > KLATWA.zasieg * 0.55 && d < KLATWA.zasieg * DARY.wir.zasieg) { e.wciaga = KLATWA.ladowanie; if (e.stan === 'zamach' || e.stan === 'skok') { e.stan = 'odpoczynek'; e.t = 0; } }
-  }
-  gra.zdarzenia.push({ typ: 'klatwa_laduje', wir: !!gra.dary.wir });
+  gra.zdarzenia.push({ typ: 'klatwa_laduje' });   // v252: Wir z bagna to już osobny atak (klawisz 1), nie dopisek do klątwy
 }
 
 function uderzKlatwa(gra) {
@@ -549,7 +557,42 @@ function uderzKlatwa(gra) {
   for (const t of gra.totemy) if (!t.zniszczony && Math.hypot(t.x - b.x, t.y - b.y) - t.promien < KLATWA.zasieg) zranTotem(gra, t, TOTEM.zaKlatwe);
   if (ma(gra, 'glod') && ile) ulecz(b, Math.min(20, 4 * ile));          // v196: Głód klątwy
   gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.12); gra.wstrzas = Math.max(gra.wstrzas, 16);
-  gra.zdarzenia.push({ typ: 'klatwa', x: b.x, y: b.y, zasieg: KLATWA.zasieg, ile, wir: !!gra.dary.wir });
+  gra.zdarzenia.push({ typ: 'klatwa', x: b.x, y: b.y, zasieg: KLATWA.zasieg, ile });
+}
+
+// v252: Wir z bagna (klawisz 1): wbija miecz w ziemię, wir wciąga potwory z daleka i wybucha pod nim
+function zacznijWir(gra) {
+  const b = gra.bohater;
+  b.stan = 'wir'; b.t = 0; b.cios = null; b.blok = false; b.kolejkaAtaku = false; b.atakChce = null; b.rozped = 0;
+  b.wirWciaga = false; b.wirWybuchl = false; gra.wirOdnowa = WIR.odnowa;
+  b.nietykalny = WIR.wbija + WIR.wciaga + WIR.wybuch + WIR.wstaje * 0.5;
+  gra.zdarzenia.push({ typ: 'wir_laduje', x: b.x, y: b.y });
+}
+function wciagnijWirem(gra) {
+  const b = gra.bohater; b.wirWciaga = true; let ile = 0;
+  for (const e of gra.wrogowie) {
+    if (e.typ.boss || nieDoTrafienia(e)) continue;
+    if (Math.hypot(e.x - b.x, e.y - b.y) > WIR.zasieg) continue;
+    e.wciaga = WIR.wciaga; e.naWedr = false; ile++;
+    if (e.stan === 'zamach' || e.stan === 'skok') { e.stan = 'odpoczynek'; e.t = 0; }
+  }
+  gra.wstrzas = Math.max(gra.wstrzas, 5);
+  gra.zdarzenia.push({ typ: 'wir_wciaga', x: b.x, y: b.y, zasieg: WIR.zasieg, ile });
+}
+function wybuchWiru(gra) {
+  const b = gra.bohater; b.wirWybuchl = true; let ile = 0;
+  for (const e of gra.wrogowie) {
+    if (nieDoTrafienia(e)) continue;
+    const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) - e.promien;
+    if (d > WIR.zasiegWybuchu) continue;
+    e.wciaga = 0;
+    zranWroga(gra, e, WIR.obrazenia, Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), true, false, true);
+    if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = WIR.ogluszenie; e.widac = 1; }
+    ile++;
+  }
+  for (const t of gra.totemy) if (!t.zniszczony && Math.hypot(t.x - b.x, t.y - b.y) - t.promien < WIR.zasiegWybuchu) zranTotem(gra, t, TOTEM.zaKlatwe);
+  gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.12); gra.wstrzas = Math.max(gra.wstrzas, 18);
+  gra.zdarzenia.push({ typ: 'wir_wybuch', x: b.x, y: b.y, zasieg: WIR.zasiegWybuchu, ile });
 }
 
 // Chata jak w Tibii (Patryk, 24 XI; docs/chata.md): wchodzi się drzwiami na tej samej mapie, dach znika (rysowanie.js).
@@ -924,13 +967,24 @@ function wedrowiec(gra, dt) {
   if (w.stan === 'wstaje') { if (w.t > 0.7) { w.stan = 'stoi'; w.t = 0; } return; }
   if (cel && Math.abs(cel.x - w.x) < W.zasieg + cel.promien - 6 && Math.abs(cel.y - w.y) < 36) { w.strona = cel.x >= w.x ? 1 : -1; w.stan = 'zamach'; w.t = 0; w.cel = cel; return; }   // v250: zamach dopiero, gdy cel naprawdę w zasięgu
   if (doc) {
-    const dx = doc.x - w.x, dy = doc.y - w.y, d = Math.hypot(dx, dy);
-    if (d < 8) {
+    const dDoc = Math.hypot(doc.x - w.x, doc.y - w.y);
+    if (dDoc < 8) {
       if (!walka && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi') { w.stan = 'siada'; w.t = 0; w.strona = OGNISKO.x >= w.x ? 1 : -1; }
       else w.stan = 'stoi';
       return;
     }
-    const v = Math.min(d / dt, cel || d > 200 ? W.szybkosc : W.szybkosc * 0.6);
+    // v252 (Patryk, 3 XII: wędrowiec utknął przy budynku w ruinach): co 0,5 s sprawdza, czy idzie; poza walką obchodzi ściany
+    // drogą potworów, w walce tylko gdy stoi w miejscu; gdy mimo to stoi 4 s poza walką, staje od razu u celu
+    w.drogaT = (w.drogaT || 0) - dt;
+    if (w.drogaT <= 0) {
+      w.drogaT = 0.5; const ruszyl = w.ostP ? Math.hypot(w.x - w.ostP.x, w.y - w.ostP.y) : 99; w.ostP = { x: w.x, y: w.y };
+      w.objazd = (!walka || ruszyl < 20) && dDoc > 30 ? drogaPotwora(w, doc) : null;
+      w.stoiT = ruszyl < 10 && dDoc > 30 ? (w.stoiT || 0) + 0.5 : 0;
+      if (w.stoiT >= 4 && !walka) { const p = { x: doc.x, y: doc.y }; zderzenia(p, 14); w.x = p.x; w.y = p.y; w.stoiT = 0; w.objazd = null; return; }
+    }
+    const cel2 = w.objazd && Math.hypot(w.objazd.x - w.x, w.objazd.y - w.y) > 10 ? w.objazd : doc;
+    const dx = cel2.x - w.x, dy = cel2.y - w.y, d = Math.hypot(dx, dy) || 1;
+    const v = Math.min(dDoc / dt, cel || dDoc > 200 ? W.szybkosc : W.szybkosc * 0.6);
     w.biegnie = v > W.szybkosc * 0.8;
     const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; zderzenia(p, 14);
     w.droga += Math.hypot(p.x - w.x, p.y - w.y); w.x = p.x; w.y = p.y;
@@ -1325,7 +1379,8 @@ function aktualizujWrogow(gra, dt) {
       if (typ.doskok && e.lot) { e.vx = e.lot.vx; e.vy = e.lot.vy; }       // leci równo do celu, ściany chaty go zatrzymują
       if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; } }
     } else if (e.stan === 'odpoczynek') {
-      ax = dx / d * szyb * 0.35; ay = dy / d * szyb * 0.35;
+      const utkwil = typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
+      ax = utkwil ? 0 : dx / d * szyb * 0.35; ay = utkwil ? 0 : dy / d * szyb * 0.35;
       // v177: rycerz nie daje się obchodzić. Kto stoi mu za plecami albo z boku blisko, dostaje szybki obrót z cięciem
       // (zamach o 40% krótszy) już po 0,35 s odpoczynku; po zwykłym ciosie czasem dokłada drugi od razu (seria).
       if (typ.boss && typ.ataki && !e.at?.leci && e.t > 0.35 && !e.obrocil) {
@@ -1502,7 +1557,11 @@ function aktualizujEtapy(gra, dt) {
     }
     // myśli w ciszy po fali, co kilka sekund; na koniec róg i zapowiedź tego, co idzie (27 XI)
     gra.przerwaT = (gra.przerwaT || 0) + dt;
-    if (gra.kwestie && gra.kwestie.length && gra.przerwaT >= 1.2 + (3 - gra.kwestie.length) * 5.5 && gra.fazaCzas > NOC.ostrzezenie + 1) powiedz(gra, gra.kwestie.shift(), 5);
+    if (gra.kwestie && gra.kwestie.length && gra.przerwaT >= (gra.kwestieZa ?? 1.2) && gra.fazaCzas > NOC.ostrzezenie + 1) {
+      const k = gra.kwestie.shift();   // v252: myśl bohatera (tekst) albo kwestia rozmowy z wędrowcem ({ tekst, kto })
+      if (typeof k === 'string') { powiedz(gra, k, 5); gra.kwestieZa = gra.przerwaT + 5.5; }
+      else { powiedz(gra, k.tekst, 4.4, k.kto); gra.kwestieZa = gra.przerwaT + 4.6; }
+    }
     if (!gra.ostrzezono && gra.fazaCzas <= NOC.ostrzezenie) {
       gra.ostrzezono = true; gra.kwestie = [];
       if (ETAPY[gra.etap]) powiedz(gra, ETAPY[gra.etap].mysl, NOC.ostrzezenie);
@@ -1643,7 +1702,11 @@ function aktualizujEtapy(gra, dt) {
       }
       else {
         rozsiejZiola(gra);
-        gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
+        gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
+        if (KURHAN && gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali
+          const r = WEDROWIEC.rozmowy[NOC_KURHANU];
+          gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t })).concat(gra.kwestie); gra.fazaCzas += r.length * 4.6;
+        }
         if (!gra.kwestie.length) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
         // v196 (krok 6): dwie zwykłe karty i jeden fioletowy pakt (gdy zostały jeszcze jakieś pakty)
         const wolne = ULEPSZENIA.map(u => u.id).filter(id => id === 'mikstura' || !gra.ulepszenia.includes(id));

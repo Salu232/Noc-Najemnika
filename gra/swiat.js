@@ -530,6 +530,22 @@ if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; i
 const liczHandlarza = () => {
   // v197: przy drodze tam, gdzie mija placyk z ogniskiem, po stronie placyku
   let i = 0; for (let k = 1; k < DROGA.length - 1; k++) if (Math.hypot(DROGA[k].x - OGNISKO.x - 120, DROGA[k].y - OGNISKO.y - 170) < Math.hypot(DROGA[i].x - OGNISKO.x - 120, DROGA[i].y - OGNISKO.y - 170)) i = k;
+  if (KURHAN) {   // v252 (Patryk, 3 XII: „handlarz pojawia się na wędrowcu”): przy drodze, ale z dala od miejsca wędrowca przy ogniu (WEDROWIEC.siedzi)
+    const s = { x: OGNISKO.x - 78, y: OGNISKO.y - 12 }; let naj = null, nw = -1e9;
+    for (let k = 0; k < DROGA.length - 1; k++) for (const st of [1, -1]) {
+      const p = DROGA[k], q = DROGA[k + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+      const c = { x: p.x + st * dy / d * 80, y: p.y - st * dx / d * 80 }, dO = Math.hypot(c.x - OGNISKO.x, c.y - OGNISKO.y);
+      if (dO < 170 || dO > 320) continue;
+      const w = Math.min(Math.hypot(c.x - s.x, c.y - s.y), 220) - Math.abs(dO - 230) * 0.6;
+      if (w > nw) { nw = w; naj = c; }
+    }
+    if (!naj) for (let k = 0; k < 18; k++) {   // obóz z dala od drogi (grobowiec): na okręgu wokół ogniska, jak najdalej od wędrowca, na wolnym miejscu
+      const a = k / 18 * Math.PI * 2, c = { x: OGNISKO.x + Math.cos(a) * 230, y: OGNISKO.y + Math.sin(a) * 230 * 0.75 }, c0 = { ...c }; try { zderzenia(c, 20); } catch (e) { /* przy wczytywaniu modułu siatki zderzeń jeszcze nie ma; poprawka na końcu pliku */ }
+      const w = Math.min(Math.hypot(c.x - s.x, c.y - s.y), 260) - Math.hypot(c.x - c0.x, c.y - c0.y) * 3;
+      if (w > nw) { nw = w; naj = c; }
+    }
+    if (naj) return naj;
+  }
   const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
   const a = { x: p.x + dy / d * 80, y: p.y - dx / d * 80 }, b = { x: p.x - dy / d * 80, y: p.y + dx / d * 80 };
   return Math.hypot(a.x - OGNISKO.x, a.y - OGNISKO.y) < Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) ? a : b;
@@ -908,3 +924,5 @@ export function ustawNocKurhanu(n) {
   dojscie = null;
   return { dx, dy, wolne };
 }
+// v252: handlarz Kurhanu liczony jeszcze raz, kiedy siatka zderzeń już jest (obóz z dala od drogi stawia go na okręgu wokół ognia)
+if (KURHAN) Object.assign(MIEJSCE_HANDLARZA, liczHandlarza());

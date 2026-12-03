@@ -3,7 +3,7 @@
 
 import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -161,7 +161,7 @@ void main() {
   }
   // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
-  const KOLOR_FALI = { klatwa: [0.5, 0.25, 1.0], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.5, 0.25, 1.0], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
   let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
@@ -841,6 +841,15 @@ void main() {
     }
     const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (BAGNO) s.tint = 0x9cb48c; portalZiemiaC.addChild(s); return s;
   });
+  // v252: wir pod bohaterem przy Wirze z bagna (ten sam obraz co portal bagna, kręcony w spłaszczonym kole)
+  const wirSp = (() => {
+    const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
+    const tw = P.Texture.from(new URL('../grafika/portal-wir.webp', import.meta.url).href);
+    const baza = new P.Sprite(tw); baza.anchor.set(0.505, 0.485); baza.alpha = 0.5; baza.tint = 0x9cb48c; k.addChild(baza);
+    const sp = new P.Container(); k.addChild(sp);
+    const obr = new P.Sprite(tw); obr.anchor.set(0.505, 0.485); obr.alpha = 0.85; sp.addChild(obr);
+    k.baza = baza; k.sp = sp; k.obr = obr; return k;
+  })();
   const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (BAGNO) s.tint = 0xb8ffb0; aktorzy.addChild(s); return s; });
   const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = BAGNO ? 0x4cff6a : 0x9a40ff; aktorzy.addChild(s); return s; });   // żarząca się obwódka
   if (BAGNO) for (const b of blaskiPortali) b.tint = 0x50e070;
@@ -1227,6 +1236,8 @@ void main() {
       p.przysiad = 0.84 + 0.16 * q; p.wykrok = 0.8 * (1 - q);
     } else if (b.stan === 'zachwiany') {
       p.a = b.kat + 1.35 * sx; p.lift = 24; p.drgaj = 2.2; p.pochyl = -0.22; p.przysiad = 0.93;
+    } else if (b.stan === 'wir') {
+      p.drgaj = b.wirWciaga && !b.wirWybuchl ? 0.9 : 0;
     } else if (b.stan === 'klatwa') {                                    // klątwa: drży, gdy unosi rękę, potem przykuca z pięścią w ziemi
       const L = KLATWA.ladowanie, U = KLATWA.uderzenie;
       if (b.t < L) { const w = b.t / L; p.drgaj = 0.7 * w; p.przysiad = 1 - 0.04 * w; p.pochyl = -0.06 * w; }
@@ -1244,6 +1255,13 @@ void main() {
   // Cięcie z góry (filmy Patryka z Flow, 30 XI): drugie cięcie w serii, to idące „w drugą stronę” (kier -1), gdy jest film.
   const cieciezGory = c => c && c.kier < 0 && !!A.zamach_g;
   function klatkaBohatera(b, tUp) {
+    if (b.stan === 'wir') {                                               // v252: Wir z bagna: wbija miecz, klęczy na nim, wyrywa ostrze
+      const W = WIR, t = b.t, tr = W.wciaga + W.wybuch;
+      if (!A.wir_lad) return t < W.wbija ? klatkaZ('klatwa_lad', t / W.wbija) : t < W.wbija + tr ? klatkaZ('klatwa_uderz', 1) : klatkaZ('klatwa_wstaje', (t - W.wbija - tr) / W.wstaje);
+      if (t < W.wbija) return klatkaZ('wir_lad', t / W.wbija);
+      if (t < W.wbija + tr) return klatkaZ('wir_trzyma', (t - W.wbija) / tr);
+      return klatkaZ('wir_wstaje', (t - W.wbija - tr) / W.wstaje);
+    }
     if (b.stan === 'klatwa') {
       const L = KLATWA.ladowanie, U = KLATWA.uderzenie;
       if (b.t < L) return klatkaZ('klatwa_lad', b.t / L);
@@ -1488,6 +1506,18 @@ void main() {
   const krople = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.6, d: 0.6 + Math.random() * 0.8 }));
 
   // Uderzenie klątwy: fala po ziemi, pioruny w górę, odłamki, pęknięcia zostają na ziemi.
+  // v252: wybuch Wiru z bagna: zielono-czarna fala błota, bryzgi i pęknięcia jak po klątwie, ale w kolorach bagna
+  function wybuchWiru(z) {
+    pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg * 1.5, t: 0, czas: 0.5, kolor: 0x5acf6a, ziemia: true, gr: 4 });
+    pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: z.zasieg, t: 0, czas: 0.25, kolor: 0xd8ffd0, ziemia: true });
+    for (let i = 0; i < 26; i++) { const a = losuj(0, TAU), v = losuj(140, 340); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(20, 90), 2, losuj(4, 9), losuj(0.35, 0.7), 0.9, Math.random() < 0.6 ? 0x1c2a18 : 0x4a7a40, false); }
+    for (let i = 0; i < 12; i++) { const a = losuj(0, TAU); obloczek(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, Math.cos(a) * 40, -losuj(30, 70), 6, losuj(26, 44), losuj(0.8, 1.3), 0.5, 0x2a4a2c, false); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kurz(z.x + Math.cos(a) * 16, z.y + Math.sin(a) * 8, a, 1, 2.4); }
+    blysk('iskry_wybuch', z.x, z.y - 30, null, 200, 0.4, true);
+    stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.wir = null;
+    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 2.2, sila: 34, kolor: KOLOR_FALI.wir });
+    napis('Wir z bagna', z.x, z.y - 110, 0x9ef0a0);
+  }
   function uderzenieKlatwy(z) {
     pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg * 1.15, t: 0, czas: 0.45, kolor: 0xb070ff, ziemia: true });
     pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: z.zasieg * 0.7, t: 0, czas: 0.22, kolor: 0xf0dcff, ziemia: true });
@@ -1512,7 +1542,7 @@ void main() {
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
     stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.fiolet = 1; stanRys.zadyszka += 0.15;
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
-    napis(z.wir ? 'Wir z bagna' : 'Klątwa', z.x, z.y - 110, 0xc8a0ff);
+    napis('Klątwa', z.x, z.y - 110, 0xc8a0ff);
   }
 
   // ---------- potwory z filmów Przemka ----------
@@ -1571,9 +1601,9 @@ void main() {
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
-    else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek')) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
+    else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek') && !(typ.odpAnim && e.stan === 'odpoczynek' && e.t < typ.odpAnim)) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
     else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
-    else if (e.stan === 'odpoczynek' && e.t < 0.6 && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / 0.6);
+    else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
     let rot = 0, skx = 1, sky = 1;
@@ -1861,6 +1891,9 @@ void main() {
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
       else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x9a5cff, ziemia: true });
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
+      else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
+      else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg }; pierscienie.push({ x: z.x, y: z.y, r0: z.zasieg, r1: 30, t: 0, czas: WIR.wciaga, kolor: 0x7adf7a, ziemia: true, gr: 3, alfa: 0.7 }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
+      else if (z.typ === 'wir_wybuch') wybuchWiru(z);
     }
     stanRys.zadyszka = ogr(stanRys.zadyszka - dt * 0.05, 0, 1);
     stanRys.oddech += dt * (2 + 2.8 * stanRys.zadyszka);
@@ -2027,6 +2060,18 @@ void main() {
     // ciepły blask, gdy ładuje mocny cios
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = 150; blaskBoh.alpha = upadl ? 0 : pz.blask * 0.75;
+    // v252: wir z bagna pod bohaterem: obraz wiru z portalu bagna kręci się i rośnie, wciąga mgłę i błoto
+    {
+      const wr = stanRys.wir, k = wirSp;
+      if (wr && b.stan === 'wir' && !b.wirWybuchl) {
+        const q = Math.min(1, (czas - wr.od) / WIR.wciaga), tw = k.obr.texture;
+        if (tw.valid) { const W = tw.width, H = tw.height, sk = (wr.R * 2.1) / W; k.sp.scale.y = H / W; k.obr.scale.set(sk, sk * W / H); k.baza.scale.set(sk); }
+        k.visible = true; k.position.set(wr.x, wr.y); k.alpha = Math.min(1, q * 3) * 0.72; k.scale.set(0.35 + 0.6 * Math.sqrt(q));
+        k.obr.rotation = -(czas - wr.od) * (2 + 6 * q);
+        if (Math.random() < dt * 30) { const a = Math.random() * TAU, d = wr.R * losuj(0.6, 1), x0 = wr.x + Math.cos(a) * d, y0 = wr.y + Math.sin(a) * d * PERSP;
+          obloczek(x0, y0, (wr.x - x0) * 1.6 - Math.sin(a) * 120, (wr.y - y0) * 1.6 + Math.cos(a) * 60, 3, 1, 0.6, 0.6, Math.random() < 0.5 ? 0x2a4a2c : 0x7adf7a, true); }
+      } else if (k.visible) { k.alpha -= dt * 4; if (k.alpha <= 0) k.visible = false; }
+    }
     // fioletowy żar przeklętej ręki: rośnie, gdy ją unosi, przy uderzeniu przechodzi w ziemię
     stanRys.fiolet = Math.max(0, stanRys.fiolet - dt * 2.5);
     if (b.stan === 'klatwa' && b.t < KLATWA.ladowanie) {
