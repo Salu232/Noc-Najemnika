@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v248 | Patryk | Dźwięki wybrane przez Patryka na ucho: dzwon_1 i dzwon_4 (dalej niżej o 4 półtony z echem katedry), drzwi grobowca #3, nowy posąg budzący się (pękanie, jęk z kamienia, klątwa; wpływ podpowiedzi ok. 60%), bo stary brzmiał jak drzwi | zrobione | Na przyszłość: Patryk odsłuchuje i wrzuca jedną wersję do C:\sal\dzwięki\wybrane |
 | v247 | Patryk | Muzyka Kurhanu: walka 2 (wolniejsza i ciemniejsza, klimat grobowców i ruin; stara zostaje w dzwiek/kurhan-walka.mp3 do powrotu), dzień w drodze między obozami (kurhan-dzien, także na krótkim świcie po nocach 1–3), świt po wędrowcu (kurhan-swit) | do odsłuchu przez Patryka | Walka 2: pętla od 16 s (cichy wstęp gra raz). Dzień: pętla od 20,5 s |
 | v246 | Patryk | Krótka muzyka „noc zapada” w Kurhanie (z 4 wersji #1: narasta i uderza po ok. 2 s, potem gaśnie), gra, kiedy po obejrzeniu obozu zapada noc | zrobione | Zapas: #4 (trzy uderzenia bębna) |
 | v245 | Patryk | Dźwięki Kurhanu (po 4 wersje z generatora, C:\sal\dzwięki): dzwon = dzwon_1 i dzwon_2, obniżone o 4 półtony, z pogłosem katedry, biją dwa razy przy myśli „Dzwon w katedrze”; drzwi grobowca = wersja 4 (zgrzyt z uderzeniami kamienia) przy „Drzwi grobowca zgrzytnęły”; posąg = wersja 4 (pękanie kamienia), gra przy każdym posągu wychodzącym z portalu | zrobione | Gdy wymyślimy budzenie posągu przez klątwę, ten sam dźwięk pójdzie pod animację „wstaje” |
