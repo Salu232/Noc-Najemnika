@@ -422,7 +422,7 @@ void main() {
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
   for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); droga.addChild(sp); }
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
-  if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 160, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
+  if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
   // v253: stare, zarośnięte tropy do miejsc (TROPY) na kaflu sciezka-lesna od Atiego; koniec gaśnie w trawie
   const kafelTropu = obrazyKurhanu['sciezka-lesna'] || null;
@@ -796,6 +796,37 @@ void main() {
   }
   // v222: zakątki Kurhanu (swiat.js ZAKATKI), rysowane kodem do czasu grafik Ati: nagrobki, gruz wieży, wejście do kopalni, dno jeziora, sznur
   for (const z of ZAKATKI) {
+    if (z.id === 'jezioro' && obrazyKurhanu['woda-staw'] && obrazyKurhanu['dno-jeziora']) try {
+      // v264b (Patryk 22:42: „strumyk prowadzi do wyschniętego jeziora, nielogiczne”, „o właśnie staw”): staw z wodą, do którego wpada strumyk.
+      // Błotny brzeg (dno-jeziora Atiego) w poszarpanym owalu, w nim woda (woda-bagno w chłodnym odcieniu) z ciemnym brzegiem i zmarszczkami.
+      const S = 0.5, RX = z.r * 0.95, RY = z.r * 0.95 * 0.55, M = 90, W = Math.ceil((RX + M) * 2 * S), H = Math.ceil((RY + M) * 2 * S);
+      const nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+      let q = 29; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      const fazy = [l() * 6, l() * 6, l() * 6];
+      const ksztalt = (gx, f) => { gx.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 1 + 0.07 * Math.sin(a * 3 + fazy[0]) + 0.05 * Math.sin(a * 5 + fazy[1]) + 0.03 * Math.sin(a * 9 + fazy[2]);
+        const x = W / 2 + Math.cos(a) * RX * f * r * S, y = H / 2 + Math.sin(a) * RY * f * r * S; if (i) gx.lineTo(x, y); else gx.moveTo(x, y); } gx.closePath(); };
+      const wzor = (gx, im, k) => { const t = im.width * k * S; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) gx.drawImage(im, x, y, t, t); };
+      const c = nowe(), g = c.getContext('2d');
+      g.filter = 'brightness(1.25)'; wzor(g, obrazyKurhanu['dno-jeziora'], 0.7); g.filter = 'none';                                        // brzeg: błoto i kamienie
+      const mb = nowe(), gb = mb.getContext('2d'); gb.filter = `blur(${Math.round(26 * S)}px)`; gb.fillStyle = '#fff'; ksztalt(gb, 1.12); gb.fill();
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(mb, 0, 0); g.globalCompositeOperation = 'source-over';
+      const w = nowe(), gw = w.getContext('2d');                                         // woda
+      gw.filter = 'brightness(1.9) saturate(0.45)'; wzor(gw, obrazyKurhanu['woda-staw'], 0.9); gw.filter = 'none';
+      gw.fillStyle = 'rgba(70,95,120,0.38)'; gw.fillRect(0, 0, W, H);                  // chłodna, szaroniebieska toń
+      const gr = gw.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, RX * S); gr.addColorStop(0, 'rgba(10,16,24,0.22)'); gr.addColorStop(1, 'rgba(10,16,24,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, W, H);   // głębiej w środku
+      gw.strokeStyle = 'rgba(200,215,230,0.35)'; gw.lineWidth = 2;                       // zmarszczki
+      for (let i = 0; i < 26; i++) { const a = l() * Math.PI * 2, rr = Math.sqrt(l()) * 0.75, x = W / 2 + Math.cos(a) * RX * rr * S, y = H / 2 + Math.sin(a) * RY * rr * S, d = (14 + l() * 26) * S;
+        gw.beginPath(); gw.ellipse(x, y, d, d * 0.35, 0, Math.PI * 1.1, Math.PI * 1.9); gw.stroke(); }
+      const mw = nowe(), gmw = mw.getContext('2d'); gmw.filter = `blur(${Math.round(6 * S)}px)`; gmw.fillStyle = '#fff'; ksztalt(gmw, 0.86); gmw.fill();
+      gw.globalCompositeOperation = 'destination-in'; gw.drawImage(mw, 0, 0);
+      const cien = nowe(), gc = cien.getContext('2d'); gc.fillStyle = 'rgba(0,0,0,0.55)'; gc.fillRect(0, 0, W, H);   // ciemny pas pod brzegiem (woda niżej niż ląd)
+      gc.globalCompositeOperation = 'destination-out'; gc.filter = `blur(${Math.round(16 * S)}px)`; gc.translate(0, 10 * S); ksztalt(gc, 0.8); gc.fill();
+      gw.globalCompositeOperation = 'source-atop'; gw.drawImage(cien, 0, 0);
+      g.drawImage(w, 0, 0);
+      g.globalCompositeOperation = 'source-atop'; g.strokeStyle = 'rgba(20,16,12,0.8)'; g.lineWidth = 3; ksztalt(g, 0.86); g.stroke();   // linia brzegu tuszem
+      const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.anchor.set(0.5); sp.position.set(z.x, z.y); sp.tint = 0xe4e4ec; droga.addChildAt(sp, 0);   // pod strumykiem: wpada przez brzeg do wody
+      continue;
+    } catch (e) { /* bez stawu: dno jak dawniej */ }
     if (z.id === 'jezioro') {
       const g = new P.Graphics(); g.position.set(z.x, z.y);
       g.beginFill(0x2a241c, 0.55); g.drawEllipse(0, 0, z.r, z.r * 0.58); g.endFill();

@@ -210,3 +210,7 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - rysowanie.js: strumyk kaflem `strumyk.webp` (Ati, 512×1024, bezszwowy w pionie) przez `obrazDrogi` z `wlasneBrzegi`, nad drogą (droga kończy się na brzegach), początek i koniec gasną.
 - `PROGI`: próg z kamienia (prog-lewy, gdy drzwi patrzą na SW, prog-prawy na SE) 22 jednostki przed drzwiami z `DRZWI`; `BLOTA`: placek błota w połowie pierwszych punktów każdego tropu i ścieżki. Obie warstwy w kontenerze drogi.
 - Do zrobienia: brodzenie w strumyku (woda Kurhanu nie spowalnia), cien-prop pod skrzyniami, schody pod kopcem.
+
+## v265: staw przy łodzi (3 XII)
+- ZAKATKI `jezioro` (2860, 3900, r 400): zamiast suchego dna staw rysowany na płótnie (rysowanie.js): poszarpany owal brzegu z `dno-jeziora.webp` (Ati, 512), w nim woda z `woda-staw.webp` (woda-bagno rozjaśniona i odbarwiona, szaroniebieska nakładka), głębiej w środku, ciemny pas pod brzegiem, zmarszczki, linia brzegu tuszem. Sprite w kontenerze drogi pod strumykiem.
+- Strumyk kończy się na brzegu stawu obok łodzi (2880, 3780), zanik 110.

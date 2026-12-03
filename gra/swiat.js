@@ -109,7 +109,7 @@ export const ZAKATKI = KURHAN ? (() => {
   return [
     { id: 'cmentarz', x: 4950, y: 3950, r: 260, kamienie: cmentarz },   // v253: przy grobowcu, z kościołem i kaplicą
     { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
-    { id: 'jezioro', x: 2950, y: 3850, r: 420, kamienie: [] },
+    { id: 'jezioro', x: 2860, y: 3900, r: 400, kamienie: [] },   // v264b: staw z wodą (było suche dno w 2950, 3850, r 420), łódź przy brzegu
     { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
     { id: 'kopalnia', x: 450, y: 3150, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
   ];
@@ -702,7 +702,7 @@ export const TROPY = KURHAN ? [
   return { ...t, pkt: gladka(G) };
 }) : [];
 export const STRUMYK = KURHAN ? gladka([{ x: 4560, y: 2290 }, { x: 4250, y: 2470 }, { x: 3920, y: 2680 }, MOSTEK_SRODEK, { x: 3330, y: 2990 },
-  { x: 3170, y: 3230 }, { x: 3080, y: 3480 }, { x: 3040, y: 3650 }]) : [];
+  { x: 3170, y: 3230 }, { x: 3060, y: 3480 }, { x: 2960, y: 3640 }, { x: 2880, y: 3780 }]) : [];   // v264b: koniec w stawie (staw go przykrywa)
 export const STRUMYK_SZER = 150;
 export const odStrumyka = (x, y) => { let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
 export const MOSTEK = KURHAN ? MOSTEK_SRODEK : null;
