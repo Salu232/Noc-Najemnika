@@ -54,6 +54,9 @@ export function zagraj(z) {
   // v254: handel i kartka z plików od Atiego; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'grosze' && probka('monety-handel', 0.7, 0.25)) return;
   if (z.typ === 'kartka' && probka('notatka-papier', 1, 0.5)) return;
+  if (z.typ === 'wir_wybuch' && z.bomba && probka('bomba-wybuch', 1, 0.1)) return;   // v268: pliki Patryka
+  if (z.typ === 'rzut' && z.id && probka('noz-rzut', z.id === 'bomba' ? 0.6 : 0.8, 0.05)) return;   // jeden świst do noży i bomby
+  if (z.typ === 'trucizna_ostrze' && probka('trucizna-naloz', 0.9, 0.3)) return;
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
@@ -170,6 +173,10 @@ const probki = {}, ostatnio = {};
 function wczytajProbki() {
   // kwestie wiedźmy (dusza, wejscie, wrzask) czekają na filmy Patryka: bez pliku po prostu ich nie słychać
   for (const n of ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3', 'wiedzma-jek', 'wiedzma-upadek', 'wiedzma-dusza', 'wiedzma-wejscie', 'wiedzma-wrzask', 'wiedzma-robaku', 'wiedzma-wezwanie'])
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  // v268 (Patryk, 3 XII): wybuch bomby, świst noża i trucizna na ostrze, na każdej mapie
+  for (const n of ['bomba-wybuch', 'noz-rzut', 'trucizna-naloz'])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry). v248: Patryk wybrał uchem: dzwon_1 i dzwon_4, drzwi #3, nowy posąg (pęka, jęk, klątwa)

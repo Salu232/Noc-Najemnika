@@ -94,6 +94,10 @@ POSTACIE = {
             'wir_lad':     ('bohater-wir', [2, 5, 8, 11, 13, 15, 16, 17, 18, 19, 20]),
             'wir_trzyma':  ('bohater-wir', [21, 24, 27, 30, 33, 36, 38]),
             'wir_wstaje':  ('bohater-wir', [41, 43, 45, 47, 49, 51, 54, 57, 60, 63, 66, 69, 72]),
+            # Rzut bombą i nożami (Patryk z Flow, 3 XII 23:19, wybór Atiego: „bohater rzuca.mp4”): miecz przechodzi do lewej ręki
+            # (8–17), prawa się cofa (18–32), wyrzut w 33–36 (lecący kamień Flow zdejmuje JEDNA_SKLADOWA; klatka 34 pominięta, bo kamień jest jeszcze w pięści), ręka wyciągnięta
+            # (37–52), miecz wraca do gardy (53–70). Gra wypuszcza bombę albo nóż na klatce 35.
+            'rzut':        ('bohater-rzut', [3, 7, 10, 13, 16, 19, 22, 25, 28, 31, 33, 35, 36, 37, 39, 42, 46, 50, 53, 56, 59, 62, 66, 70]),
         },
         # W przewrocie bohater przesuwa się w kadrze o pół swojego wzrostu. W grze drogę przewrotu robi sam ruch,
         # więc stopy tych klatek idą za środkiem ciała: ciało zostaje tam, gdzie gra je stawia.
@@ -505,6 +509,17 @@ def srodek(rgba):
     return float(np.nonzero(a)[1].mean())
 
 
+# Filmy, w których Flow dorysował coś lecącego obok postaci (kamień z rzutu): zostaje tylko największa spójna część obrazu.
+JEDNA_SKLADOWA = {'bohater-rzut'}
+
+
+def najwieksza(rgba):
+    a = np.asarray(rgba).copy(); m = a[..., 3] > 20
+    lab, n = ndimage.label(m, structure=np.ones((3, 3)))
+    if n > 1: a[..., 3] = np.where(lab == np.argmax(ndimage.sum(m, lab, range(1, n + 1))) + 1, a[..., 3], 0)
+    return Image.fromarray(a, 'RGBA')
+
+
 def zrob(nazwa, cfg):
     animacje = cfg['animacje']
     potrzebne = {}                                   # każdy film czytamy raz: wszystkie potrzebne klatki razem z dawcami łat
@@ -519,6 +534,7 @@ def zrob(nazwa, cfg):
             for k, obr in zip(numery, klatki_filmu(film, numery, kat)):
                 kluczowane[(film, k)] = zdejmij_ziemie(kluczuj(obr), obr) if (film, k) in ZIEMIA else kluczuj(obr)
                 if film.startswith('boss/'): kluczowane[(film, k)] = odbiel(kluczowane[(film, k)])
+                if film in JEDNA_SKLADOWA: kluczowane[(film, k)] = najwieksza(kluczowane[(film, k)])
         for an, (film, numery) in animacje.items():
             anim[an] = []
             sledz = an in cfg.get('sledz', ())

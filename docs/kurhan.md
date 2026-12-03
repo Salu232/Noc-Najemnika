@@ -226,3 +226,10 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - wejscie.js, hud.js, index.html: klawisz 4, `#przycisk-trucizna` (right 290px), wpis w plecaku. Ikona `grafika/przedmioty/trucizna.webp` wycięta z `ikonki-kurhan-4x4` Atiego, pole [1,1].
 - rysowanie.js i dzwiek.js: zielony obłok i pierścień przy smarowaniu, zielone krople z ostrza, gdy trucizna działa, dymek nad wrogiem przy każdej ranie od trucizny, mlaśnięcie i cichy syk.
 - Test: smarowanie 1→0, b.trucizna 30. Cięcie umarlaka 30→28, potem trzy rany od trucizny 28→25 i `zatruty` znika.
+
+## v268: film rzutu i dźwięki przedmiotów (3 XII)
+- Film `C:\sal\animacja\bohater rzuca.mp4` (wybór Atiego z tablicy, 23:19) → `grafika/zrodla/bohater-rzut.mp4`. W `narzedzia/wytnij-z-filmow.py` animacja `rzut` (klatki 3–70, bez 34) i `JEDNA_SKLADOWA` / `najwieksza()`: z klatek tego filmu zostaje tylko największa spójna część, więc kamień, który Flow dorysował w locie, znika. Stare klatki bohatera bez zmian (sprawdzone porównaniem KLATKI).
+- walka.js `RZUT`: bomba 0,75 s (wypuszcza w 0,3), noże 0,55 s (w 0,18, od klatki 4). Spowolnienie tylko do wypuszczenia +0,15 s; potem ruch albo bieg ucina powrót do gardy, a kolejny rzut może ruszyć od razu (`!b.rzut || b.rzut.puszczony`).
+- rysowanie.js: klatka 11 animacji `rzut` (klatka 35 filmu) to wyrzut; zamach od `r.od` do 11 w czasie `wypusc`, potem reszta do końca. Bez animacji zostaje stara prowizorka z `klatwa_lad`.
+- dzwiek.js: `bomba-wybuch`, `noz-rzut` (też przy bombie, ciszej), `trucizna-naloz` z `C:\sal\dzwięki` (wariant wybrany przez Atiego), cisza z brzegów ucięta. Wczytywane na każdej mapie; bez pliku zostaje dźwięk z kodu.
+- Test: bomba zabiła 7 umarlaków, noże zdejmują sztukę przy wypuszczeniu.

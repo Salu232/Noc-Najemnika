@@ -1441,10 +1441,14 @@ void main() {
     }
     if (b.stan === 'upadl') return klatkaZ('upadek', (czas - stanRys.upadlOd) / 1.4);   // osuwa się na kolana i pada na bok
     if (b.stan === 'zachwiany') return klatkaZ('rana', 0.15 + 0.8 * Math.min(1, b.t / Math.max(0.01, b.trwanie)));
-    // v266: rzut bombą i nożami (do czasu filmu z rzutem): ręka z pierwszych klatek klątwy (bez fioletu) w zamachu, wypuszczenie i powrót
-    if (b.rzut && b.stan === 'wolny' && A.klatwa_lad) {
-      const r = b.rzut, R = A.klatwa_lad.slice(0, 2), k = r.t < r.wypusc * 0.45 ? 0 : r.t < r.wypusc + 0.08 ? 1 : 0;   // trzecia klatka ma już fiolet klątwy
-      return R[k];
+    // v266: rzut bombą i nożami; v268: film rzutu z Flow (Patryk, wybór Atiego). Klatka 11 animacji to wyrzut: do niej zamach
+    // (noże zaczynają od klatki r.od, miecz już w lewej ręce), po niej ręka wyciągnięta i miecz wraca do gardy.
+    if (b.rzut && b.stan === 'wolny' && (A.rzut || A.klatwa_lad)) {
+      const r = b.rzut;
+      if (!A.rzut) return A.klatwa_lad[r.t < r.wypusc * 0.45 ? 0 : r.t < r.wypusc + 0.08 ? 1 : 0];
+      const L = A.rzut, W = 11, od = Math.min(r.od || 0, W);
+      const i = r.t < r.wypusc ? od + Math.floor((W - od) * r.t / r.wypusc) : W + Math.floor((L.length - 1 - W) * Math.min(1, (r.t - r.wypusc) / Math.max(0.01, r.czas - r.wypusc)));
+      return L[Math.min(L.length - 1, i)];
     }
     if (b.stan === 'cios' && b.cios) {
       const c = b.cios, g = c.finisz && A.zamach_f ? '_f' : cieciezGory(c) ? '_g' : '';   // v202: finisz (co trzeci cios) ma własny film z Flow            // co drugie cięcie w serii z góry (Patryk, 30 XI: „jak z góry mieczem tnie”)

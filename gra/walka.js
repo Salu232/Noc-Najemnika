@@ -518,7 +518,8 @@ function aktualizujBohatera(gra, dt, w) {
   else if (b.stan === 'cios') v = BOHATER.szybkosc * (b.cios.faza === 'laduje' ? MOCNY.ruchLadowania : bron.ruch);
   // schyla się po rzecz z ziemi (27 XI, Patryk: „nie widzę, jak zbiera”): chwila postoju; cios, blok albo unik ją przerywa
   if (b.pije && b.stan === 'wolny') { v *= LUP.piciePowoli; b.biegnie = false; }   // v191: pije, idzie wolno
-  if (b.rzut && b.stan === 'wolny') { v *= 0.35; b.biegnie = false; }   // v266: w zamachu prawie stoi
+  if (b.rzut && b.stan === 'wolny' && b.rzut.t < b.rzut.wypusc + 0.15) { v *= 0.35; b.biegnie = false; }   // v266: w zamachu prawie stoi; v268: po wypuszczeniu wolno już iść
+  else if (b.rzut && b.stan === 'wolny' && (rl > 0.3 || b.biegnie)) b.rzut = null;   // ruszył: powrót do gardy ucięty
   if (b.schyla > 0) { b.schyla -= dt; if (b.stan === 'wolny' && !b.blok) v = 0; else b.schyla = 0; }
   if (BAGNO) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
@@ -1477,7 +1478,7 @@ function aktualizujWrogow(gra, dt) {
 }
 
 // v262: rzuty bohatera. Cel: najbliższy żywy wróg w stożku ±60° przed bohaterem w zasięgu; bez celu prosto przed siebie.
-const RZUT = { bomba: { czas: 0.5, wypusc: 0.26 }, noze: { czas: 0.32, wypusc: 0.14 } };   // v266: zamach i wypuszczenie (s)
+const RZUT = { bomba: { czas: 0.75, wypusc: 0.3, od: 0 }, noze: { czas: 0.55, wypusc: 0.18, od: 4 } };   // v266: zamach i wypuszczenie (s); v268: film rzutu, noże zaczynają od klatki 4 (miecz już w lewej ręce)
 function celujRzut(gra, id) {                                          // na początku zamachu bohater obraca się do celu
   const b = gra.bohater, R = HANDLARZ.rzuty[id]; let kat = b.kat ?? 0, dmin = R.zasieg, cel = null;
   for (const e of gra.wrogowie) {
@@ -1925,8 +1926,8 @@ function aktualizujCele(gra, dt, w) {
   }
   // v266 (Patryk 23:02: „animacje rzucania bomby i noży”): rzut trwa chwilę: zamach ręką (bohater staje przodem do celu), wypuszczenie
   // w RZUT.wypusc, powrót. Bomba albo nóż wylatuje dopiero przy wypuszczeniu; cios, unik albo rana przerywa rzut, zanim wyleci (nic nie przepada).
-  for (const id of ['bomba', 'noze']) if (w[id] && gra.rzuty && gra.rzuty[id] > 0 && b.stan === 'wolny' && !b.pije && !b.wChacie && !b.rzut) {
-    const R = RZUT[id]; b.rzut = { id, t: 0, czas: R.czas, wypusc: R.wypusc, puszczony: false }; celujRzut(gra, id);
+  for (const id of ['bomba', 'noze']) if (w[id] && gra.rzuty && gra.rzuty[id] > 0 && b.stan === 'wolny' && !b.pije && !b.wChacie && (!b.rzut || b.rzut.puszczony)) {   // v268: po wypuszczeniu można rzucić znowu
+    const R = RZUT[id]; b.rzut = { id, t: 0, czas: R.czas, wypusc: R.wypusc, od: R.od, puszczony: false }; celujRzut(gra, id);
   }
   // v267: trucizna na ostrze (4): smarowanie od razu, działa RZUTY.trucizna.czas sekund
   if (w.trucizna && gra.rzuty && gra.rzuty.trucizna > 0 && b.stan === 'wolny' && !b.wChacie && !(b.trucizna > 1)) {
