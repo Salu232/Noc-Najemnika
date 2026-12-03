@@ -423,9 +423,9 @@ void main() {
   for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); droga.addChild(sp); }
   // v253: stare, zarośnięte tropy do miejsc (TROPY) na kaflu sciezka-lesna od Atiego; koniec gaśnie w trawie
   const kafelTropu = obrazyKurhanu['sciezka-lesna'] || null;
-  TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true })));
-    sp.tint = t.kolor; sp.alpha = 0.85; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });
-  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true }))); sp.tint = 0xb4ab9c; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
+  TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true, wlasneBrzegi: true })));
+    sp.tint = 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });   // v261: kafel v2 Atiego ma własny kolor i pobocze tuszem (było: odcień t.kolor, alfa 0,85)
+  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = 0xffffff; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
   // v256: błotne ślady TRAKTY_MIASTA kaflem tropu; v257: zamiast nich uliczki z bruk-uliczka (wyżej, przy bruku)
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
   const podworko = new P.Sprite(T.podworko); podworko.position.set(CHATA.x, CHATA.y); podworko.scale.set(CHATA.skala);

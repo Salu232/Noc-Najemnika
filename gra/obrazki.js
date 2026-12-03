@@ -148,7 +148,10 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     });
     g.stroke();
   };
-  g.filter = 'blur(20px)'; linia(0, SZ * (poszarpana ? 1.25 : 1.5), 'rgba(70,58,44,0.45)');      // miękki pas wydeptanej ziemi
+  // v261 (op.wlasneBrzegi): kafel ma własne, rysowane tuszem pobocze (sciezka-lesna v2 od Atiego): bez rozmytego brązowego pasa,
+  // bez przycinania brzegów i bez łat na koleinach, tylko miękkie końce
+  const wlasne = !!op.wlasneBrzegi;
+  if (!wlasne) { g.filter = 'blur(20px)'; linia(0, SZ * (poszarpana ? 1.25 : 1.5), 'rgba(70,58,44,0.45)'); }      // miękki pas wydeptanej ziemi
   gumka(g, zanik * 0.45, -50);                                           // ubita ziemia sięga dalej niż koleiny i rozmywa się pod ogniskiem
   if (inna) {                                                            // ciemny pas odnogi nie brudzi nawierzchni drogi, z której wyrasta
     g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(8px)'; g.strokeStyle = '#000'; g.lineWidth = SZ * 1.1; g.beginPath();
@@ -159,7 +162,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
     // obróconymi w jej kierunku, a wysokość kafla odmierzamy długością przebytej drogi. Potem miękko przycinamy do kształtu.
     const glowne = g, w = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s), maska = plotno(RAMKA_DROGI.w / s, RAMKA_DROGI.h / s);
     g = maska.getContext('2d'); g.scale(1 / s, 1 / s); g.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);  g.lineCap = 'round'; g.lineJoin = 'round';
-    if (poszarpana) { g.filter = 'none'; brzegNierowny(g, SZ * 0.54, 5); } else { g.filter = 'blur(10px)'; linia(0, SZ * 1.08, '#fff'); }
+    if (wlasne) { g.filter = 'blur(4px)'; linia(0, SZ * 1.33, '#fff'); } else if (poszarpana) { g.filter = 'none'; brzegNierowny(g, SZ * 0.54, 5); } else { g.filter = 'blur(10px)'; linia(0, SZ * 1.08, '#fff'); }
     g.filter = 'none';
     gumka(g, zanik, 25);                                                 // koleiny gasną przed ogniskiem
     gumkaPoczatku(g, zanikPoczatku);
@@ -178,7 +181,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
       }
       gw.restore(); v += d;
     }
-    if (poszarpana) {
+    if (poszarpana && !wlasne) {
       // przerywane koleiny: w kafle biegną ciągiem (na 25% i 78% szerokości kafla), więc co kawałek zasypujemy je
       // łatą wyciętą ze środka kafla (sama nawierzchnia, bez kolein), z miękkimi brzegami
       gw.setTransform(1, 0, 0, 1, 0, 0); gw.scale(1 / s, 1 / s); gw.translate(-RAMKA_DROGI.x, -RAMKA_DROGI.y);

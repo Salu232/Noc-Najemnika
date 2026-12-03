@@ -185,3 +185,9 @@ Patryk (18:48): polna droga z koleinami biegła przez miasto jak za murami. ryso
 
 ## v260: skarby w skrzyniach (3 XII)
 dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18), bez `z` (nie wypadają z potworów), ikony `grafika/przedmioty/*.webp` z arkusza `ikonki-kurhan-4x4` (wiersz 2: naszyjnik, rękojeść; wiersz 3: sygnet, tabliczka). walka.js `SKARB_SKRZYNI`: skrzynia-1 → tabliczka, -2 → rękojeść, -3 → naszyjnik, -4 → sygnet; skarb trafia do plecaka, starzec skupuje go jak trofea. Srebro w skrzyni 10–18 (było 18–33). Test: skrzynia za kopalnią daje naszyjnik i monety, myśl „W środku naszyjnik z kłem, 15 monet…”. Bomba, noże i trucizna z arkusza czekają na przedmioty.
+
+## v261: boczne drogi z kafla Atiego v2 (3 XII)
+- `grafika/kurhan/sciezka-lesna.webp` z nowego `sciezka-lesna.png` Atiego (512×1024 → 256×512 jak dotąd, jasność ×1,3; stary był rozjaśniony ×1,9).
+- obrazki.js `obrazDrogi`, nowa opcja `op.wlasneBrzegi`: kafel ma własne pobocze tuszem, więc nie ma rozmytego brązowego pasa pod drogą, maska to pas 1,33·SZ (cały kafel, rozmycie 4) zamiast poszarpanego brzegu 1,08·SZ, bez łat zasypujących koleiny. TROPY i SCIEZKI w rysowanie.js z `wlasneBrzegi: true`, tint biały, alfa 1 (było: odcień `t.kolor`, 0,85; ścieżki 0xb4ab9c).
+- `DRZWI['dom-kosciol']` [0, 0,55] → [0, 0,78]: dojście kończy się pod łukiem z dzwonem (Ati). Posąg z (0,60, 0,42) na (0,39, 0,62), dolna ćwiartka rynku między ulicami.
+- Bot noce 1 i 3 bez zmian względem v254 (noc 3: 17 upadków, v254: 16).

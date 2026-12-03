@@ -188,7 +188,7 @@ export const BUDOWLE = KURHAN ? [
   dom('studnia', 0.37, 0.37, 170),
   ...MURY_MIASTA,
   // rynek i aleje
-  { rys: 'posag-rozbity', ...ROMB.pt(0.60, 0.42),   // v256: z drogi do kościoła (było 0,63, 0,37); v257: bez łaty ziemi (Ati), węższy obraz
+  { rys: 'posag-rozbity', ...ROMB.pt(0.39, 0.62),   // v256: z drogi do kościoła (było 0,63, 0,37); v261: w dolną ćwiartkę rynku, między ulicami (było 0,60, 0,42), bo droga do kościoła celuje w łuk z dzwonem; v257: bez łaty ziemi (Ati), węższy obraz
     szer: 137, h: 271 / 371 },
   { rys: 'wozek', ...ROMB.pt(0.10, 0.45), szer: 170, h: 403 / 461 },                     // porzucony za bramą SW
   { rys: 'beczki', ...ROMB.pt(0.30, 0.43), szer: 110, h: 338 / 461, lustro: true },      // pod karczmą
@@ -263,7 +263,7 @@ export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v
 // najbliższej ulicy, { rys: [ściana, gdzie] }: ściana podstawy 0 L–P (lewa przednia na obrazie bez odbicia), 1 P–R (prawa przednia),
 // 2 R–T, 3 T–L; gdzie: 0..1 od pierwszego rogu ściany.
 export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ściana bez odbicia
-  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.55], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
+  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.78], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
   'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.6], 'dom-chata': [1, 0.35],
 };
 const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia', 'dom-kamienica', 'dom-spalony'];   // v256: każdy dom (Patryk: i kamienica, i spalony)
