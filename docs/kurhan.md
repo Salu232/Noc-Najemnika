@@ -255,3 +255,15 @@ Patryk, 0:43: „otworzyłem skrzynkę ale nic nie dostałem, musi coś wypadać
 - rysowanie.js `wypadnij()` / `ruszWypady()`: ikony na warstwie nad ciemnością (`wypadyC`, nazwy w `wypadyN`), skarb ląduje z boku skrzyni z dala od bohatera, monety (do 9) rozsypują się wokół; potem lecą łukiem do piersi bohatera i gasną iskrą.
 - main.js: przycisk plecaka mruga (`.wpada`) przy `do_plecaka` i ma złotą kropkę, skarb w plecaku ma obwódkę nowej rzeczy do zamknięcia plecaka. dzwiek.js: `do_plecaka` (głuchy stuk i dźwięk w górę).
 - Test: skrzynia 1 dała czarną tabliczkę i 18 monet, zrzuty w locie, na ziemi z nazwą i w locie do bohatera.
+
+
+## v272: poprawki z nagrania, strumyk, droga z bagna, wypad i młynek (4 XII)
+
+Patryk 10:31 („tak rób”) zatwierdził plan; lista Atiego z nagrania 28 min (tablica 00:31) i uwagi Sala z 1:06.
+- walka.js: `p.ukryty = KURHAN` (bez portali też w nocy 4). `rozstawPosagi`: odrzuca miejsca bliżej niż DROGA_SZER/2+55 od drogi i 230 od `KAMIEN_RYT`. Wskazówka w wędrówce tylko dalej niż 1500 od obozu. „Ogień przygasa” w Kurhanie i na bagnie mówi o stosie przy ognisku. Kwestie świtu czekają na `DLUGOSC_GLOSU` + 0,8 s, a koniec czeka na ostatnią.
+- glosy-slowa.js: `DLUGOSC_GLOSU` ma też myśli `mysl-*` (ffprobe).
+- main.js: „Jeszcze raz” po wędrowcu ustawia noc 1 (`ustawNocKurhanu(1)`). Sklep: X (`zamknij-handlarza-x`), pasek z „Odejdź” przyklejony do dołu, `contextmenu` zablokowane w całym oknie.
+- Strumyk: `nurt` w rysowanie.js (90 smug `T.cieplo` płynie wzdłuż `STRUMYK` 38–68/s, gaśnie przy źródle i stawie). walka.js `wStrumyku` (do 46 od osi, poza mostkiem) i `BRODZI_STRUMYK` 0,77; kręgi przy nogach co 0,28 s.
+- Bagno: `ruszajDoKurhanu()`, przycisk końca „Ruszaj do Kurhanu” (po rozmowie z wiedźmą), wędrówka groblą do dolnego skraju (y > WYS−170) daje `do-kurhanu` → `odejdzNaBagno('kurhan')` (noc 1).
+- Wędrowiec: `WEDR_BOSS.wypad` (150–340 px, celuje 0,35 s, zamach 0,6 s, lot 0,2 s na 260 px, 16 ran, co 6–9 s, pierwszy po 7 s) z fioletową linią na ziemi i smugą; `WEDR_BOSS.mlynek` (poniżej 50% życia, zasięg 150, zamach 0,55, obrót 0,55, 14 ran, co 7–10 s) z fioletowym kręgiem i łukiem. Oba przez `trafBohatera`, więc blok i parowanie działają. Dźwięk `zamach_bossa`.
+- Test: wypad trafił (60 → 44), młynek zrobiony, zrzuty zapowiedzi; strumyk spowalnia, na mostku nie; z bagna po teleporcie na grobli faza `odchodzi`.

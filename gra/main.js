@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut } from './walka.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut } from './walka.js';
 import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -309,7 +309,7 @@ async function start() {
     if (KURHAN) setTimeout(wznow, 0); else prolog(wznow);   // v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
   } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
-  $('na-bagno').addEventListener('click', () => { ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });
+  $('na-bagno').addEventListener('click', () => { if (BAGNO) ruszajDoKurhanu(gra); else ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu
   // v241 (Patryk, 2 XII 23:35: „6–10 s czarnego ekranu przy przejściach między obozami, tak nie może być”): kolejna noc Kurhanu
   // w tej samej grze. Bez ściemnienia i bez przeładowania: obóz przenosi się pod bohatera, który właśnie doszedł, słońce zachodzi
   // na żywo i na chwilę pojawia się napis nocy. Rzeczy przechodzą jak dotąd (stanDoPrzeniesienia).
@@ -357,6 +357,9 @@ async function start() {
   });
   $('jeszcze-raz').addEventListener('click', () => {
     const dary = { ...gra.dary };                                       // dar wiedźmy zostaje na kolejne podejście do bagna
+    if (KURHAN && gra.bossPadl && NOC_KURHANU > 1) {   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
+      const przes = ustawNocKurhanu(1); ustawEtapyKurhanu(1); odswiezWymagane(); rys.przestawObozy(przes);
+    }
     gra = nowaGra(bron); if (BAGNO || (KURHAN && stanZPolany)) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
   });
 
@@ -382,10 +385,12 @@ async function start() {
       : zar
         ? 'Mgła cofa się do lasu, ale żar pod skórą już nie gaśnie. Ręka pali, kiedy nie tniesz. Rycerz pisał, że domek szuka następcy.'
         : 'Mgła cofa się do lasu, a żar pod skórą przygasa. Nie sięgałeś po klątwę bez potrzeby. Może jednak da się ją zdjąć.';
-    $('dalej-konca').hidden = !boss || BAGNO || KURHAN;
-    $('na-bagno').hidden = !boss || BAGNO || KURHAN;
+    const dalejBagno = BAGNO && boss && gra.porozmawiano;   // v272: po wiedźmie dalej drogą do Kurhanu
+    $('dalej-konca').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
+    $('na-bagno').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
+    $('na-bagno').textContent = BAGNO ? 'Ruszaj do Kurhanu' : 'Ruszaj na bagno';
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
-    $('dalej-konca').textContent = 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
+    $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach na wschodzie, gdzie to wszystko się zaczęło.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
     for (const [co, ile] of [['Zabite potwory', s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
     }
@@ -418,7 +423,7 @@ async function start() {
     const zat0 = gra.zatrzymanie;
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
-    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit');   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.wrogowie.some(e => e.typ.nazwa === 'wedrowiec') ? 'wedrowiec' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : KURHAN && gra.faza === 'swit' ? (gra.bossPadl ? 'switKurhan' : 'dzienKurhan') : KURHAN && gra.faza === 'wedrowka' ? 'dzienKurhan' : KURHAN && Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
@@ -730,6 +735,8 @@ async function start() {
     }
   }
   $('odejdz-od-handlarza').addEventListener('click', () => odejdzOdHandlarza(gra));
+  $('zamknij-handlarza-x').addEventListener('click', () => odejdzOdHandlarza(gra));   // v272
+  addEventListener('contextmenu', e => e.preventDefault());   // v272 (Ati z nagrania 03:57): prawy przycisk nigdzie w grze nie otwiera menu przeglądarki
   addEventListener('keydown', e => { if (gra.handel && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); odejdzOdHandlarza(gra); } }, true);
 
   // rzeczy zostają między grami: zapis, gdy coś przybędzie

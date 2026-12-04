@@ -1,10 +1,12 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogiPolnoc, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY, ROMB } from './swiat.js';
+import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY, ROMB } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
-const BRODZI = 0.62, BRODZI_WROG = 0.72;
+const BRODZI = 0.62, BRODZI_WROG = 0.72, BRODZI_STRUMYK = 0.77;
+// v272: w strumyku Kurhanu (koryto ok. 90 szerokie), ale nie na mostku (droga ok. 120 od środka mostka)
+export const wStrumyku = (p) => KURHAN && STRUMYK.length > 0 && odStrumyka(p.x, p.y) < 46 && !(MOSTEK && Math.hypot(p.x - MOSTEK.x, p.y - MOSTEK.y) < 125 && odDrogi(p.x, p.y) < DROGA_SZER / 2 + 14);
 
 const TAU = Math.PI * 2;
 const rozn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -100,6 +102,12 @@ function postawBohatera(gra) {
 }
 
 // Do 26 XI plecak i ulepszenia ze stołu zostawały między grami. Teraz trwają jedną grę; zapis postaci przyjdzie, gdy gra urośnie.
+// v272 (Patryk 4 XII 1:06: „po pokonaniu pójść drogą tak jak było w polanie”, Ati: Bagno → drogą → Kurhan): po wiedźmie bohater
+// wraca groblą na południe, na suchy ląd; na dolnym skraju mapy zmienia się mapa na Kurhan (pierwsza noc, przy karawanie).
+export function ruszajDoKurhanu(gra) {
+  gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
+  powiedz(gra, 'Wiedźma mówiła o kopcach na wschodzie. Groblą wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.', 5);
+}
 export function ruszajNaBagno(gra) {
   gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
   powiedz(gra, 'Bagna wiedźmy są na północy. Za chatą zaczyna się droga przez las.', 5);
@@ -296,7 +304,7 @@ function otworzPortal(gra, p) {
     if (m > najOdl) { najOdl = m; naj = c; }
   }
   p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
-  p.ukryty = KURHAN && NOC_KURHANU < 4;   // v251 (Ati i Patryk): w nocach 1–3 Kurhanu bez portali; umarli wstają z ziemi, upiory z mgły
+  p.ukryty = KURHAN;   // v251 (Ati i Patryk): w Kurhanie bez portali; umarli wstają z ziemi, upiory z mgły. v272 (Ati z nagrania, 20:49): noc 4 też (było NOC_KURHANU < 4)
   if (!p.ukryty) gra.zdarzenia.push({ typ: 'portal', x: p.x, y: p.y });
 }
 
@@ -523,6 +531,7 @@ function aktualizujBohatera(gra, dt, w) {
   else if (b.rzut && b.stan === 'wolny' && (rl > 0.3 || b.biegnie)) b.rzut = null;   // ruszył: powrót do gardy ucięty
   if (b.schyla > 0) { b.schyla -= dt; if (b.stan === 'wolny' && !b.blok) v = 0; else b.schyla = 0; }
   if (BAGNO) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
+  else if (KURHAN && STRUMYK.length) { b.brodzi = wStrumyku(b); if (b.brodzi) v *= BRODZI_STRUMYK; }   // v272 (Ati: „brodzenie 20–25%”): przez strumyk wolniej, mostkiem szybko
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
@@ -1255,11 +1264,16 @@ function obozowisko(gra, w) {                                          // E przy
 export const WEDR_BOSS = {
   noze: { od: 230, do: 560, zamach: 0.45, koniec: 0.85, ile: 3, rozrzut: 0.2, szybkosc: 640, obrazenia: 9, promien: 9, co: [5, 8], pierwszy: 4 },
   wezwanie: { progi: [0.6, 0.3], ile: 3, odl: 175, wstaje: 0.55, czas: 1.7 },
+  // v272 (Ati z nagrania: „Przeszywający Wypad” i „Obrotowe Cięcie 360° od 50% życia”). Wypad: celuje (linia na ziemi, ostatnie 0,25 s
+  // już nie skręca), potem 260 px w 0,2 s ze smugą; parowanie albo unik w bok. Młynek: krąg na ziemi, potem obrót z mieczem wokół siebie.
+  wypad: { od: 150, do: 340, zamach: 0.6, celujeDo: 0.35, lot: 0.2, dl: 260, szer: 34, obrazenia: 16, odpoczynek: 0.8, co: [6, 9], pierwszy: 7 },
+  mlynek: { prog: 0.5, zasieg: 150, zamach: 0.55, obrot: 0.55, obrazenia: 14, odpoczynek: 0.95, co: [7, 10] },
 };
 function specjalWedrowca(gra, e, d, doBoh, dt) {
   const W = WEDR_BOSS;
-  if (e.nozeZa === undefined) { e.nozeZa = W.noze.pierwszy; e.wezwan = 0; }
-  e.nozeZa -= dt;
+  if (e.nozeZa === undefined) { e.nozeZa = W.noze.pierwszy; e.wezwan = 0; e.wypadZa = W.wypad.pierwszy; e.mlynekZa = 0; }
+  e.nozeZa -= dt; e.wypadZa -= dt; e.mlynekZa -= dt;
+  const boh = gra.bohater, uderz = (ob) => { const at = e.at; e.at = { nazwa: '', obrazenia: ob / (e.obrazenia || 1) }; trafBohatera(gra, e); if (e.stan !== 'ogluszony') e.at = at; else e.at = null; };
   if (e.stan === 'idzie' || (e.stan === 'odpoczynek' && e.t > 0.3)) {
     if (e.wezwan < W.wezwanie.progi.length && e.zycie / e.zycieMax < W.wezwanie.progi[e.wezwan]) {
       e.wezwan++; e.stan = 'wezwanie'; e.t = 0; e.wezwal = false; e.kat = doBoh; e.vx = e.vy = 0;
@@ -1267,7 +1281,31 @@ function specjalWedrowca(gra, e, d, doBoh, dt) {
       gra.zdarzenia.push({ typ: 'posag_budzi', x: e.x, y: e.y });
       return;
     }
+    if (e.zycie / e.zycieMax < W.mlynek.prog && e.mlynekZa <= 0 && d < W.mlynek.zasieg + 20) { e.stan = 'mlynek'; e.t = 0; e.trafil = false; e.vx = e.vy = 0; e.mlynekZa = losuj(W.mlynek.co[0], W.mlynek.co[1]); return; }
+    if (e.wypadZa <= 0 && d > W.wypad.od && d < W.wypad.do) { e.stan = 'wypad'; e.t = 0; e.trafil = false; e.kat = doBoh; e.vx = e.vy = 0; e.wypadOd = { x: e.x, y: e.y }; e.wypadZa = losuj(W.wypad.co[0], W.wypad.co[1]); return; }
     if (e.nozeZa <= 0 && d > W.noze.od && d < W.noze.do) { e.stan = 'rzutNozy'; e.t = 0; e.rzucil = false; e.kat = doBoh; e.vx = e.vy = 0; e.nozeZa = losuj(W.noze.co[0], W.noze.co[1]); return; }
+  }
+  if (e.stan === 'wypad') {
+    const Y = W.wypad;
+    if (e.t < Y.celujeDo) { e.kat = doBoh; e.wypadOd = { x: e.x, y: e.y }; }
+    else if (e.t >= Y.zamach) {
+      if (!e.swist) { e.swist = true; gra.zdarzenia.push({ typ: 'zamach_bossa', x: e.x, y: e.y }); }
+      const q = Math.min(1, (e.t - Y.zamach) / Y.lot), o = e.wypadOd;
+      const p = { x: o.x + Math.cos(e.kat) * Y.dl * q, y: o.y + Math.sin(e.kat) * Y.dl * q }; zderzenia(p, e.typ.promien || 16); e.x = p.x; e.y = p.y; e.vx = e.vy = 0;
+      if (!e.trafil && boh.stan !== 'upadl') {                            // odległość bohatera od przebytego odcinka
+        const ux = Math.cos(e.kat), uy = Math.sin(e.kat), t2 = Math.max(0, Math.min(Y.dl * q, (boh.x - o.x) * ux + (boh.y - o.y) * uy));
+        if (Math.hypot(boh.x - (o.x + ux * t2), boh.y - (o.y + uy * t2)) < Y.szer + boh.promien) { e.trafil = true; uderz(Y.obrazenia); }
+      }
+      if (q >= 1 && e.stan === 'wypad') { e.stan = 'odpoczynek'; e.t = 0; e.odpoczynek = Y.odpoczynek; e.at = null; e.swist = false; }
+    }
+    return;
+  }
+  if (e.stan === 'mlynek') {
+    const M = W.mlynek;
+    if (e.t >= M.zamach && !e.trafil && boh.stan !== 'upadl' && Math.hypot(boh.x - e.x, boh.y - e.y) < M.zasieg + boh.promien) { e.trafil = true; uderz(M.obrazenia); }
+    if (e.t >= M.zamach && !e.swist) { e.swist = true; gra.zdarzenia.push({ typ: 'zamach_bossa', x: e.x, y: e.y }); }
+    if (e.t >= M.zamach + M.obrot && e.stan === 'mlynek') { e.stan = 'odpoczynek'; e.t = 0; e.odpoczynek = M.odpoczynek; e.at = null; e.swist = false; }
+    return;
   }
   if (e.stan === 'rzutNozy') {
     if (!e.rzucil) e.kat = doBoh;                                          // celuje do samego wyrzutu
@@ -1513,7 +1551,7 @@ function aktualizujWrogow(gra, dt) {
         }
       }
       if (e.stan === 'odpoczynek' && e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; e.obrocil = false; }
-    } else if (e.stan === 'rzutNozy' || e.stan === 'wezwanie') {            // v270: stoi w miejscu (specjalWedrowca prowadzi resztę)
+    } else if (e.stan === 'rzutNozy' || e.stan === 'wezwanie' || e.stan === 'wypad' || e.stan === 'mlynek') {   // v270, v272: specjalWedrowca prowadzi resztę
       ax = 0; ay = 0;
     } else if (e.stan === 'przemiana') {
       e.drzy = (Math.random() - 0.5) * 3 * (1 - e.t / typ.przemiana.czas);
@@ -1714,6 +1752,8 @@ function rozstawPosagi() {
     const a = (i + Math.random() * 0.6) / ile * Math.PI * 2 + 0.4, d = 330 + Math.random() * 90;
     const p = { x: OGNISKO.x + Math.cos(a) * d, y: OGNISKO.y + Math.sin(a) * d * 0.75 }; zderzenia(p, 30);
     if (l.some(o => Math.hypot(o.x - p.x, o.y - p.y) < 160) || Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y) < 260) continue;
+    // v272 (Ati z nagrania Sala, 12:08 i 28:05): nie na bruku drogi przy grobowcu i nie na kamieniu ze znakiem pod kopcem
+    if (proby < 50 && (odDrogi(p.x, p.y) < DROGA_SZER / 2 + 55 || (KAMIEN_RYT && Math.hypot(p.x - KAMIEN_RYT.x, (p.y - KAMIEN_RYT.y) * 1.3) < 230))) continue;
     l.push({ x: p.x, y: p.y, stan: 'spi', t: 0, strona: p.x > OGNISKO.x ? -1 : 1 }); i++;
   }
   return l;
@@ -1917,7 +1957,11 @@ function aktualizujEtapy(gra, dt) {
     if (KURHAN) {   // v231: dojście do następnego obozu Kurhanu: o zmierzchu nowa noc (przejście jak na bagno)
       const c = gra.celObozu;
       if (c && Math.hypot(b.x - c.x, b.y - c.y) < 320) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
-      else if (gra.wedrowkaT > 25 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
+      else if (gra.wedrowkaT > 25 && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < 1500)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
+        gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
+    } else if (BAGNO) {
+      if (b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'do-kurhanu' }); }
+      else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd do Kurhanu.', 4); }
     } else if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
     else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', 4); }
   } else if (gra.faza === 'swit') {
@@ -1944,7 +1988,10 @@ function aktualizujEtapy(gra, dt) {
         [13.5, zar ? 'Ze mnie nie zeszła. Ręka dalej pali.' : 'Ze mnie jeszcze nie. Ale żar przygasa.'],
         [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
       ];
-      for (const [t, tekst] of kwestie) if (gra.switT >= t && gra.switT - dt < t) powiedz(gra, tekst, 4.6);
+      // v272 (Ati z nagrania 27:35: „Ojciec. Przeniósł ją na mnie…” ucięta): następna kwestia czeka, aż poprzednia wybrzmi, plus 0,8 s
+      let od = 0; for (const [t0, tekst] of kwestie) { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]] || 3.8, t = Math.max(t0, od);
+        if (gra.switT >= t && gra.switT - dt < t) powiedz(gra, tekst, Math.max(4.6, d + 0.6)); od = t + d + 0.8; }
+      if (gra.switT < od && gra.fazaCzas < 0.5) gra.fazaCzas = 0.5;   // koniec dopiero po ostatniej kwestii
     }
     if (gra.fazaCzas <= 0 && BAGNO && gra.kleczy && !gra.porozmawiano) {   // koniec bagna dopiero po rozmowie z wiedźmą
       gra.fazaCzas = 0; gra.czekaT = (gra.czekaT || 0) + dt;
@@ -2044,7 +2091,7 @@ function aktualizujCele(gra, dt, w) {
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
   if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
-  if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }
+  if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, KURHAN || BAGNO ? 'Ogień przygasa. Drewno leży na stosie przy ognisku.' : 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }   // v272 (Ati z nagrania 16:07): w Kurhanie nie ma chaty
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (BAGNO) bagno(gra, dt, w);
   if (KURHAN) sekrety(gra, w);

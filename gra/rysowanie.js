@@ -424,6 +424,26 @@ void main() {
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
+  // v272 (Patryk 4 XII 1:06: „żeby ta rzeczka płynęła”, Ati: smugi wzdłuż koryta w stronę stawu): jasne, miękkie smugi płyną z nurtem
+  // po wodzie strumyka, pod mostkiem (warstwa drogi). Gasną przy źródle pod skałami i przy ujściu do stawu.
+  const nurt = (() => {
+    if (!STRUMYK.length) return null;
+    const C = new P.Container(); droga.addChild(C);
+    const dl = [0]; for (let i = 1; i < STRUMYK.length; i++) dl.push(dl[i - 1] + Math.hypot(STRUMYK[i].x - STRUMYK[i - 1].x, STRUMYK[i].y - STRUMYK[i - 1].y));
+    const L = dl[dl.length - 1], smugi = [];
+    for (let i = 0; i < 90; i++) { const sp = new P.Sprite(T.cieplo); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; sp.tint = 0xcfe4ff; C.addChild(sp);
+      smugi.push({ sp, s: Math.random() * L, off: (Math.random() * 2 - 1) * 34, v: 38 + Math.random() * 30, dlug: 26 + Math.random() * 34, a: 0.1 + Math.random() * 0.14, faza: Math.random() * TAU }); }
+    let j = 0;
+    const punkt = (s2) => { if (s2 < dl[j]) j = 0; while (j < dl.length - 2 && dl[j + 1] < s2) j++; const a = STRUMYK[j], b2 = STRUMYK[j + 1], q = (s2 - dl[j]) / ((dl[j + 1] - dl[j]) || 1); return { x: a.x + (b2.x - a.x) * q, y: a.y + (b2.y - a.y) * q, kat: Math.atan2(b2.y - a.y, b2.x - a.x) }; };
+    return (dt, t) => {
+      for (const m of smugi) {
+        m.s += m.v * dt; if (m.s > L) { m.s -= L; m.off = (Math.random() * 2 - 1) * 34; }
+        const p2 = punkt(m.s), nx = -Math.sin(p2.kat), ny = Math.cos(p2.kat), kr = Math.min(1, m.s / 260, (L - m.s) / 380);
+        m.sp.position.set(p2.x + nx * m.off, p2.y + ny * m.off * 0.6); m.sp.rotation = p2.kat;
+        m.sp.width = m.dlug; m.sp.height = 5 + m.dlug * 0.08; m.sp.alpha = Math.max(0, kr) * m.a * (0.65 + 0.35 * Math.sin(t * 1.7 + m.faza));
+      }
+    };
+  })();
   // v253: stare, zarośnięte tropy do miejsc (TROPY) na kaflu sciezka-lesna od Atiego; koniec gaśnie w trawie
   const kafelTropu = obrazyKurhanu['sciezka-lesna'] || null;
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true, wlasneBrzegi: true })));
@@ -1847,6 +1867,14 @@ void main() {
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
     else if (typ.paruje && fw.anim.parowanie && gra.czas - (e.parujeOd ?? -9) < 0.6) k = klatkaW(fw, 'parowanie', (gra.czas - e.parujeOd) / 0.6);   // v240
     else if (e.stan === 'rzutNozy') { const N = WEDR_BOSS.noze; k = e.t < N.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / N.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - N.zamach) / (N.koniec - N.zamach))); oczy = true; }   // v270: noże z płaszcza
+    else if (e.stan === 'wypad') { const Y = WEDR_BOSS.wypad; k = e.t < Y.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / Y.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - Y.zamach) / Y.lot)); oczy = true;   // v272: przeszywający wypad
+      const o = e.wypadOd || e, ux = Math.cos(e.kat), uy = Math.sin(e.kat);
+      if (e.t < Y.zamach) { const q = e.t / Y.zamach; const mig = 0.75 + 0.25 * Math.sin(czas * 30); znakiZiemia.lineStyle(Y.szer * 1.5, 0xb050ff, (0.3 + 0.45 * q) * mig); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(4, 0xf4dcff, 0.25 + 0.6 * q); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(0); }
+      else { znakiZiemia.lineStyle(14, 0xe8e0ff, 0.45); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(e.x, e.y); znakiZiemia.lineStyle(0); } }
+    else if (e.stan === 'mlynek') { const M = WEDR_BOSS.mlynek; oczy = true;   // v272: obrotowe cięcie wokół siebie
+      if (e.t < M.zamach) { const q = e.t / M.zamach; k = klatkaW(fw, 'zamach', Math.min(0.999, q)); znakiZiemia.lineStyle(6, 0xc060ff, 0.4 + 0.5 * q); znakiZiemia.beginFill(0xb050ff, 0.1 + 0.2 * q); znakiZiemia.drawEllipse(e.x, e.y, M.zasieg, M.zasieg * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0); }
+      else { const q = Math.min(0.999, (e.t - M.zamach) / M.obrot); k = fw.anim.seria ? klatkaW(fw, 'seria', q) : klatkaW(fw, 'skok', q);
+        znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
@@ -2826,6 +2854,10 @@ void main() {
       if (n.czas > 1) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
     }
     ruszWypady(dt, b);   // v271
+    if (nurt) nurt(dt, czas);   // v272: strumyk płynie
+    if (KURHAN && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
+      stanRys.plusk = 0.28; pierscienie.push({ x: b.x + losuj(-6, 6), y: b.y + 2, r0: 6, r1: 34, t: 0, czas: 0.55, kolor: 0xcfe0f0, ziemia: true, gr: 2, alfa: 0.55 });
+    }
 
     // mgła płynie powoli wokół swoich miejsc
     for (const k of kleby) {
