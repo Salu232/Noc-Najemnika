@@ -77,6 +77,7 @@ export function zagraj(z) {
     case 'totem_rozbity': ton(t, 0.7, 'sine', 90, 30, 0.9); szum(t, 0.6, 'lowpass', 1800, 120, 0.7); ton(t, 0.6, 'sawtooth', 220, 60, 0.08); break;
     case 'mikstura': ton(t, 0.3, 'sine', 420, 760, 0.2); break;
     case 'podniesione': ton(t, 0.12, 'sine', 880, 1200, 0.12); break;
+    case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
     case 'dorzucone': szum(t, 0.5, 'bandpass', 900, 300, 0.35, 1); ton(t, 0.2, 'sine', 120, 70, 0.3); break;
     case 'przemiana': ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza

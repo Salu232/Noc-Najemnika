@@ -246,3 +246,12 @@ dane.js `PRZEDMIOTY`: tabliczka (15), rekojesc (12), naszyjnik (10), sygnet (18)
 - walka.js `WEDR_BOSS`, `specjalWedrowca()`: noże z płaszcza (dystans 230–560, zamach 0,45 s, 3 noże co 0,2 rad, 640/s, 9 ran, co 5–8 s, pierwszy po 4 s) jako `gra.pociski` z `noz: true` (rysowane jak noże bohatera, bez fioletowego światła); wezwanie umarłych przy 60% i 30% życia (klęka `przyklek` → `kleczy`, po 0,55 s 3 umarlaki wstają 175 jednostek od bohatera, 1,7 s stoi i można go ciąć).
 - dzwiek.js: muzyka pojedynku z wędrowcem 0,85 (było 0,6) i filtr 11 kHz (było 5,5 kHz); zwykła walka 0,5 i 0,66 (było 0,46 i 0,6).
 - Test: nóż trafił bohatera (100 → 91), wezwanie przy 54% życia dało 3 umarlaki; siadanie leczy, sen leczy szybciej, zrzuty wszystkich 4 obozów.
+
+
+## v271: łup ze skrzyni widać (4 XII)
+
+Patryk, 0:43: „otworzyłem skrzynkę ale nic nie dostałem, musi coś wypadać i znikać”. Skarb szedł prosto do plecaka, a widać było tylko „+17” i zdanie bohatera.
+- walka.js `WYPAD` (lot 0,5 s, odbicie 0,15, leży 1,0 / monety 0,35, do bohatera 0,4, odstęp 0,14). Skrzynia wysyła zdarzenie `wypad` (monety, rzeczy: skarb i ewentualnie mikstura), sakwa poległego najemnika same monety. `gra.doPlecaka` odlicza do zdarzenia `do_plecaka`. `gra.nowyLup`: skarby świeżo ze skrzyni.
+- rysowanie.js `wypadnij()` / `ruszWypady()`: ikony na warstwie nad ciemnością (`wypadyC`, nazwy w `wypadyN`), skarb ląduje z boku skrzyni z dala od bohatera, monety (do 9) rozsypują się wokół; potem lecą łukiem do piersi bohatera i gasną iskrą.
+- main.js: przycisk plecaka mruga (`.wpada`) przy `do_plecaka` i ma złotą kropkę, skarb w plecaku ma obwódkę nowej rzeczy do zamknięcia plecaka. dzwiek.js: `do_plecaka` (głuchy stuk i dźwięk w górę).
+- Test: skrzynia 1 dała czarną tabliczkę i 18 monet, zrzuty w locie, na ziemi z nazwą i w locie do bohatera.

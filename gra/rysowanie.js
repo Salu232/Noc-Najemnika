@@ -11,7 +11,7 @@ import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: 
 import { WROGOWIE_FILM } from './klatki-wrogow.js';
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ } from './walka.js';
+import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD } from './walka.js';
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
 
 const TAU = Math.PI * 2;
@@ -1038,7 +1038,8 @@ void main() {
   if (blaskKotla) { blaskKotla.anchor.set(0.5); blaskKotla.blendMode = P.BLEND_MODES.ADD; blaskKotla.tint = 0x58ff78; blaski.addChild(blaskKotla); }
   const napisy = new P.Container();
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
-  nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, napisy);
+  const wypadyC = new P.Container(), wypadyN = new P.Container();   // v271: łup wyskakujący ze skrzyni (nad ciemnością) i nazwy nad nim
+  nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, wypadyC, wypadyN, napisy);
   mgla.visible = totemyS.length === 0;           // z totemami mgły nie ma: potwory wychodzą spod totemów
 
   // ciemność z wyciętym światłem (rysowana do osobnej tekstury w połowie rozdzielczości)
@@ -1344,6 +1345,51 @@ void main() {
       t.ikona.texture = ikona; t.ikona.scale.set(26 / 128); t.ikona.position.set(w / 2 + 3, -h / 2); t.ikona.visible = true;   // ikony z arkusza mają 128 px
     } else if (t.ikona) t.ikona.visible = false;
     aktywneNapisy.push({ t, czas: 0, y });
+  }
+
+  // v271 (Patryk 4 XII 0:43: „otworzyłem skrzynkę ale nic nie dostałem, musi coś wypadać i znikać”): łup ze skrzyni i monety z sakwy
+  // wyskakują łukiem, odbijają się od ziemi, leżą chwilę w poświacie (rzecz z nazwą nad sobą) i lecą do bohatera, gdzie gasną iskrą.
+  const wypady = [];
+  const styleWypadu = { fontFamily: 'Alegreya SC, Georgia, serif', fontSize: 19, fontWeight: '700', fill: 0xe8c060, stroke: 0x000000, strokeThickness: 5 };
+  function dodajWypad(id, x0, y0, x1, y1, rozmiar, wys, opozn, lezy, nazwa, kolor, swiatlo = 0.6) {
+    const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = kolor || 0xffd890; bl.visible = false;
+    const sp = new P.Sprite(ikonaRzeczy(id)); sp.anchor.set(0.5, 0.75); sp.visible = false;
+    wypadyC.addChild(bl, sp);
+    let t = null; if (nazwa) { t = new P.Text(nazwa, { ...styleWypadu, fill: kolor || 0xe8c060 }); t.anchor.set(0.5, 1); t.alpha = 0; wypadyN.addChild(t); }
+    wypady.push({ sp, bl, t, x0, y0, x1, y1, rozmiar, wys, lezy, swiatlo, czas: -opozn, obrot: losuj(-1, 1) * 4 });
+  }
+  function wypadnij(z, b) {
+    const rz = z.rzeczy || [], ileM = Math.min(9, Math.ceil((z.monety || 0) / 2)), bok = b && b.x > z.x ? -1 : 1;   // rzeczy lądują z boku skrzyni, z dala od bohatera
+    rz.forEach((r, i) => dodajWypad(r.id, z.x, z.y - 40, z.x + bok * (80 + i * 62) + losuj(-5, 5), z.y + 26 + i * 16, 52, 135, i * WYPAD.odstep, WYPAD.lezy, r.nazwa, r.kolor));
+    for (let i = 0; i < ileM; i++) {
+      const a = losuj(0.2, Math.PI - 0.2), d = losuj(45, 100);
+      dodajWypad('moneta', z.x + losuj(-8, 8), z.y - 40, z.x + Math.cos(a) * d, z.y + 12 + Math.sin(a) * d * 0.5, 22, losuj(70, 115), i * 0.04, WYPAD.lezyMonety + i * 0.05, null, 0xffc050, 0.22);
+    }
+  }
+  function ruszWypady(dt, b) {
+    const L = WYPAD.lot, O = L + WYPAD.odbicie;
+    for (let i = wypady.length - 1; i >= 0; i--) {
+      const w = wypady[i]; w.czas += dt; const c = w.czas;
+      if (c < 0) continue;
+      const Z = O + w.lezy, K = Z + WYPAD.doBohatera, cx = b.x, cy = b.y - 46;
+      let x, y, sk = 1, al = 1, rot = 0, blask = w.swiatlo;
+      if (c < L) { const q = c / L; x = w.x0 + (w.x1 - w.x0) * q; y = w.y0 + (w.y1 - w.y0) * q - w.wys * 4 * q * (1 - q); rot = w.obrot * (1 - q) * q * 4; sk = 0.55 + 0.45 * Math.min(1, q * 2.5); }
+      else if (c < O) { const q = (c - L) / WYPAD.odbicie; x = w.x1; y = w.y1 - w.rozmiar * 0.3 * Math.sin(Math.PI * q); }
+      else if (c < Z) { x = w.x1; y = w.y1 - Math.abs(Math.sin((c - O) * 4)) * 3; blask = w.swiatlo * (1 + 0.4 * Math.sin((c - O) * 7)); }
+      else if (c < K) { const q = (c - Z) / WYPAD.doBohatera, p = q * q; x = w.x1 + (cx - w.x1) * p; y = w.y1 + (cy - w.y1) * p - 46 * Math.sin(Math.PI * q); sk = 1 - 0.7 * p; al = 1 - 0.35 * p; }
+      else {
+        if (w.t) blysk('iskry_gwiazda', cx, cy, null, 80, 0.3, true);
+        w.sp.destroy(); w.bl.destroy(); if (w.t) w.t.destroy(); wypady.splice(i, 1); continue;
+      }
+      const tx = w.sp.texture; w.sp.visible = tx.valid; w.bl.visible = true;
+      if (tx.valid) w.sp.scale.set(w.rozmiar / Math.max(tx.width, tx.height) * sk);
+      w.sp.position.set(x, y); w.sp.rotation = rot; w.sp.alpha = al;
+      w.bl.position.set(x, y - w.rozmiar * 0.25); w.bl.width = w.bl.height = w.rozmiar * (w.t ? 2.4 : 1.6) * sk; w.bl.alpha = blask * al;
+      if (w.t) {
+        w.t.alpha = c >= L && c < Z ? Math.min(1, (c - L) / 0.15) : Math.max(0, w.t.alpha - dt * 8);
+        w.t.position.set(w.x1, w.y1 - w.rozmiar - 6 - Math.min(12, Math.max(0, c - L) * 10)); w.t.scale.set(1 / Math.max(0.8, zoom));
+      }
+    }
   }
 
   // krótkie efekty: pierścienie (parowanie, uderzenie kolosa)
@@ -2014,6 +2060,7 @@ void main() {
 
     // zdarzenia, które widać na obrazie
     for (const z of zdarzenia) {
+      if (z.typ === 'wypad') wypadnij(z, b);   // v271: łup ze skrzyni
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
       if (z.typ === 'mikstura') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
@@ -2778,6 +2825,7 @@ void main() {
       n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1);
       if (n.czas > 1) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
     }
+    ruszWypady(dt, b);   // v271
 
     // mgła płynie powoli wokół swoich miejsc
     for (const k of kleby) {
