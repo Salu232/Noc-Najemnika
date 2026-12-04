@@ -303,3 +303,12 @@ Pierwszy krok planu postaci (dokument „System postaci”, Patryk zatwierdził 
 - main.js: `#ekran-ksiegi` (rozdziały po lewej z „1 punkt”, „od Siły 3”, „pod 2”; po prawej trzy miejsca i opis z „Naucz się” i „Pod 1/2/3”), U i `#przycisk-ksiega` z fioletowym „+N”. HUD: `#zapas-wiru` pokazuje trzy miejsca z sekundami odnowy.
 - Rysowanie: łańcuch zygzakiem na `znakiZiemia`, kręgi ręki umarłych, napisy „Cień” i „Żelazna garda”. Dźwięki `naucz`, `lancuch`, `reka_umarlych`, `cien`.
 - Test: nauka szarży i łańcucha z księgi, Wir pod 1; łańcuch 5 umarlaków po 3 rany i pół klątwy; szarża zraniła trzech w korytarzu; ręka ogłuszyła trzech; grad trafił; rozpłatanie ogłusza; HUD „1 Ręka umarłych 12 s…”.
+
+## v276: wejście do kurhanu (4 XII)
+
+- swiat.js: `WEJSCIE_KOPCA` { x 5010, y 885, płyta x 4904–5114, y 592–838 (otwór między głazami w obrazie kopca) }.
+- rysowanie.js: `kopiecPl` (paski kopca z `plastry`), `plytaG` w `aktorzy` nad paskami w zakresie płyty (zIndex = najwyższy pasek + 1). Płyta z pęknięciami i fioletową gwiazdą; po `gra.kopiec` schodzi w ziemię przez 2,5 s (q², drży, kurz u dołu).
+- walka.js: koniec świtu po wędrowcu (`KURHAN && bossPadl`) zamiast `koniec`: `faza = 'wedrowka'`, `gra.kopiec = { t }`, zdarzenie `kopiec_otwiera`, myśl o płycie. W `aktualizujCele` po 2,5 s i do 140 od wejścia `gra.akcja = 'kurhan'`, E: `faza = 'odchodzi'`, zdarzenie `do-wnetrza`. Wskazówka co 20 s z daleka. `etapNazwa`: „Świt · wejście do kurhanu”.
+- main.js: `zejdzDoWnetrza()` zapisuje `stanDoPrzeniesienia` w `localStorage['noc-wnetrze']` i pokazuje `#ekran-rozdzialu` („Rozdział 4, Wnętrze kurhanu, wkrótce”); przycisk robi to samo co „Jeszcze raz” po wędrowcu (Kurhan od nocy 1).
+- dziennik.js: „Wejdź do kurhanu” ze wskazaniem wejścia. HUD: „E: Wejdź do kurhanu”. Dźwięk `kopiec_otwiera`.
+- Test: noc 4, płyta zamknięta w ramie głazów; po świcie z bossem płyta schodzi; przy wejściu napis E; E zapisuje stan i pokazuje planszę.

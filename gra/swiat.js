@@ -350,6 +350,7 @@ export const KOPIEC = KURHAN ? { x: 5000, y: 950, szer: 1400, zderzenie: { x: 50
     // v226: elipsa po podstawie kopca (było y 720, ry 250: dało się wejść na boki)
   boki: [{ x: 4470, y: 710, rx: 150, ry: 150 }, { x: 5545, y: 670, rx: 160, ry: 160 }],   // v226: boczne zbocza (nie da się wejść na stok)
   menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] } : null;
+export const WEJSCIE_KOPCA = KURHAN ? { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } } : null;   // v276: wejście do kurhanu (płyta w ramie z trzech głazów)
 export const KAMIEN_RYT = KURHAN ? { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
 export const OGNISKO = KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };

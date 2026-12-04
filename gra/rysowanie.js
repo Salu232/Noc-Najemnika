@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -779,7 +779,10 @@ void main() {
     }
     return { lista, stopy, paski, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
-  if (KOPIEC && obrazyKurhanu.kopiec) plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85);
+  const kopiecPl = KOPIEC && obrazyKurhanu.kopiec ? plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85) : null;
+  // v276: płyta w wejściu kopca (do nocy 4 zamknięte; po wędrowcu schodzi w ziemię). Leży nad paskami kopca, pod głazami ramy nie wychodzi.
+  const plytaG = new P.Graphics();
+  if (kopiecPl && WEJSCIE_KOPCA) { const Pq = WEJSCIE_KOPCA.plyta; let z = 0; for (const q of kopiecPl.paski) if (q.x1 > Pq.x0 && q.x0 < Pq.x1) z = Math.max(z, q.z); plytaG.zIndex = z + 1; aktorzy.addChild(plytaG); }
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   for (const bd of BUDOWLE) {
@@ -2430,6 +2433,22 @@ void main() {
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
+    if (plytaG.parent) {                                                  // v276: płyta kopca
+      plytaG.clear(); const Pq = WEJSCIE_KOPCA.plyta, q = gra.kopiec ? Math.min(1, gra.kopiec.t / 2.5) : 0;
+      if (q < 1) {
+        const h = Pq.y1 - Pq.y0, top = Pq.y0 + h * q * q, drg = gra.kopiec && q < 1 ? losuj(-1.5, 1.5) : 0;
+        plytaG.beginFill(0x45464d, 1); plytaG.lineStyle(4, 0x1c1c22, 1); plytaG.drawRect(Pq.x0 + drg, top, Pq.x1 - Pq.x0, Pq.y1 - top); plytaG.endFill();
+        plytaG.lineStyle(2, 0x3a3c44, 0.9);
+        for (const [x0, y0, x1, y1] of [[0.2, 0.15, 0.35, 0.6], [0.35, 0.6, 0.3, 0.95], [0.7, 0.1, 0.62, 0.45], [0.62, 0.45, 0.8, 0.8]]) {
+          const a = Pq.y0 + h * y0, c = Pq.y0 + h * y1; if (c < top) continue;
+          plytaG.moveTo(Pq.x0 + (Pq.x1 - Pq.x0) * x0 + drg, Math.max(top, a)); plytaG.lineTo(Pq.x0 + (Pq.x1 - Pq.x0) * x1 + drg, c);
+        }
+        const sx = (Pq.x0 + Pq.x1) / 2, sy = Pq.y0 + h * 0.5;   // znak jak na kamieniu: gwiazda wyryta w płycie
+        if (sy > top) { plytaG.lineStyle(3, 0x7a5aa8, 0.85); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; plytaG.moveTo(sx - Math.cos(a) * 26, Math.max(top, sy - Math.sin(a) * 26)); plytaG.lineTo(sx + Math.cos(a) * 26, Math.max(top, sy + Math.sin(a) * 26)); } }
+        plytaG.lineStyle(0);
+        if (gra.kopiec && Math.random() < dt * 30) obloczek(losuj(Pq.x0, Pq.x1), Pq.y1 + 4, losuj(-30, 30), losuj(-40, -15), 2.2, 4, 1.2, 0.7, 0xa09888, false);
+      }
+    }
     for (let i = lancuchy.length - 1; i >= 0; i--) {                     // v275: łańcuch klątwy, zygzak gaśnie w 0,35 s
       const L = lancuchy[i]; L.t += dt; if (L.t > 0.35) { lancuchy.splice(i, 1); continue; } const al = 1 - L.t / 0.35;
       for (const [gr, kol, a] of [[14, 0x9a40ff, 0.45], [4, 0xf6e6ff, 1]]) {
