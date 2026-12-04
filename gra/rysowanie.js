@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -424,6 +424,8 @@ void main() {
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
+  if (UJSCIE.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(UJSCIE), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, UJSCIE, 93, 110, 120, null, 0, { szer: STRUMYK_SZER * 0.9, poszarpana: true, wlasneBrzegi: true })));
+    sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez ujścia */ }   // v299: rzeczka ze stawu za mapę
   // v272 (Patryk 4 XII 1:06: „żeby ta rzeczka płynęła”, Ati: smugi wzdłuż koryta w stronę stawu): jasne, miękkie smugi płyną z nurtem
   // po wodzie strumyka, pod mostkiem (warstwa drogi). Gasną przy źródle pod skałami i przy ujściu do stawu.
   const nurt = (() => {
