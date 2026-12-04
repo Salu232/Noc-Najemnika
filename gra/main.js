@@ -33,7 +33,7 @@ function pokaz(id, widac) { $(id).hidden = !widac; }
 
 async function start() {
   const cv = $('gra');
-  const obrazyKurhanu = {};
+  const obrazyKurhanu = {}, obrazyVfx = {};
   let obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazTopielca = null, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazCzarownicy = null, obrazPelzacza = null, obrazUtopca = null;
   try {
     [, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza] = await Promise.all([
@@ -73,6 +73,9 @@ async function start() {
       ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
+    // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
+    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim'];
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/vfx/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyVfx[N[i]] = im; }); }
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
   } catch (e) {
     $('ladowanie').textContent = 'Nie udało się wczytać gry: ' + e.message + '. Odśwież stronę.';
@@ -87,7 +90,7 @@ async function start() {
   const obrazyKurhanuW = {};
   if (KURHAN) { const N = ['umarlak', 'posag', 'upior', 'szermierz', 'wedrowiec'];   // v232: potwory Kurhanu z filmów Patryka
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
-  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu }); }
+  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
   catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
 
   const wejscie = przygotujWejscie(cv, {

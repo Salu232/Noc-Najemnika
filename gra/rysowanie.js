@@ -39,7 +39,7 @@ const FILM_WROGA = {
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
-export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {} } = {}) {
+export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {}, obrazyVfx = {} } = {}) {
   const P = window.PIXI;
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
@@ -558,7 +558,8 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK);
+  const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
+  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
@@ -1243,10 +1244,11 @@ void main() {
     c.destroy({ children: true });
     lista.length = 0;
   }
-  const blyski = []; let czasRys = 0;            // iskry i rozbryzgi z arkusza (etap B, niżej)
+  const blyski = [], vfxL = []; let czasRys = 0;            // iskry i rozbryzgi z arkusza (etap B, niżej)
   function wyczysc() {
     padajace.length = 0; ciecia.length = 0; obloczki.length = 0; smugiKlL.length = 0; kropleWody.length = 0; iskryKlatwy.length = 0; pioruny.length = 0; bossTrup = null;
     for (const f of blyski) f.sp.destroy(); blyski.length = 0;
+    for (const f of vfxL) f.c.destroy({ children: true }); vfxL.length = 0;
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
     for (const z of krewZ) z.sp.destroy(); krewZ.length = 0;
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
@@ -1287,6 +1289,43 @@ void main() {
       const k = f.k * (0.7 + 0.45 * Math.sqrt(q)); f.sp.scale.set(k, Math.abs(k)); f.sp.alpha = q < 0.4 ? 1 : 1 - (q - 0.4) / 0.6;
     }
   }
+  // ---------- v289: efekty z gifów Gemini (Ati, 4 XII 20:03, plan 3.7, 3.13–3.15, 3.17) ----------
+  // Arkusz „-anim” to 8 klatek w jednym rzędzie; zwykły obraz to jedna klatka. vfx() puszcza efekt raz (albo w pętli przez czas),
+  // vfxStaly() daje obraz na tę jedną klatkę (telegrafy i krąg pod stopami), chowany na początku następnej.
+  const VT = {};
+  for (const [n, im] of Object.entries(obrazyVfx)) {
+    if (!im) continue; const bt = P.BaseTexture.from(im), N = /-anim$/.test(n) ? 8 : 1, w = bt.width / N;
+    VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
+  }
+  function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
+    const T = VT[n]; if (!T) return null;
+    const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(0.5, o.ay ?? 0.5); c.addChild(sp);
+    const k = (o.szer || 150) / T[0].width; sp.scale.set(k * (o.flip ? -1 : 1), k); if (o.kat != null) sp.rotation = o.kat;
+    if (o.ziemia) c.scale.y = PERSP;
+    if (o.add !== false) sp.blendMode = P.BLEND_MODES.ADD;
+    (o.gdzie === 'ziemia' ? vfxZiemia : o.gdzie === 'aktorzy' ? aktorzy : blyskiC).addChild(c);
+    c.position.set(x, y); const f = { c, sp, n, t: 0, czas: o.czas || 0.5, fps: o.fps || 0, za: o.za || null, dy: o.dy || 0, alfa: o.alfa ?? 1, rosnie: o.rosnie || 0, k, obrot: o.obrot || 0 };
+    vfxL.push(f); ruszJedenVfx(f, 0); return f;
+  }
+  function ruszJedenVfx(f, dt) {
+    f.t += dt; const q = f.t / f.czas, T = VT[f.n];
+    f.sp.texture = T[f.fps ? Math.floor(f.t * f.fps) % T.length : Math.min(T.length - 1, Math.floor(q * T.length))];
+    if (f.za) { f.c.position.set(f.za.x, f.za.y + f.dy); if (f.c.parent === aktorzy) f.c.zIndex = f.za.y + 3; }
+    if (f.obrot) f.sp.rotation += f.obrot * dt;
+    const wej = f.rosnie ? Math.min(1, f.t / f.rosnie) : 1, wyj = f.fps ? Math.min(1, (f.czas - f.t) / 0.3) : q < 0.6 ? 1 : (1 - q) / 0.4;
+    f.c.alpha = f.alfa * Math.max(0, Math.min(wej * 1.5, wyj)); if (f.rosnie) f.sp.scale.y = f.k * (0.2 + 0.8 * wej);
+    return q >= 1;
+  }
+  function ruszVfx(dt) { for (let i = vfxL.length - 1; i >= 0; i--) if (ruszJedenVfx(vfxL[i], dt)) { vfxL[i].c.destroy({ children: true }); vfxL.splice(i, 1); } }
+  const vfxPule = {};
+  function vfxStaly(n, rodzic) {
+    if (!VT[n]) return null; const p = vfxPule[n + (rodzic === vfxZiemia ? 'z' : 'n')] ||= { l: [], i: 0 };
+    if (p.i >= p.l.length) { const c = new P.Container(), sp = new P.Sprite(VT[n][0]); sp.anchor.set(0.5); c.addChild(sp); rodzic.addChild(c); p.l.push({ c, sp }); }
+    const o = p.l[p.i++]; o.c.visible = true; return o;
+  }
+  const UMIETNOSCI_REKA_CZAS = () => UMIEJETNOSCI.reka.czas;
+  function vfxPuleSchowaj() { for (const p of Object.values(vfxPule)) { for (const o of p.l) o.c.visible = false; p.i = 0; } }
+
   // krąg z kolcami pod uderzeniem kolosa: jeden na kolosa, chowany co klatkę, jeśli nikt go nie użył
   const kregi = []; let kregiUzyte = 0;
   function krag(x, y, r, q) {
@@ -1833,6 +1872,7 @@ void main() {
     }
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
     stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.fiolet = 1; stanRys.zadyszka += 0.15;
+    vfx('vfx-klatwa-anim', z.x, z.y, { szer: z.zasieg * 2.3, czas: 0.75, ziemia: true, obrot: 0.6, alfa: 0.5 }); vfx('vfx-klatwa-anim', z.x, z.y - 60, { szer: 170, czas: 0.45, alfa: 0.4 });   // v289 (plan 3.13): wybuch run z gifa
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
     napis('Klątwa', z.x, z.y - 110, 0xc8a0ff);
   }
@@ -1893,7 +1933,10 @@ void main() {
     else if (e.stan === 'rzutNozy') { const N = WEDR_BOSS.noze; k = e.t < N.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / N.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - N.zamach) / (N.koniec - N.zamach))); oczy = true; }   // v270: noże z płaszcza
     else if (e.stan === 'wypad') { const Y = WEDR_BOSS.wypad; k = e.t < Y.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / Y.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - Y.zamach) / Y.lot)); oczy = true;   // v272: przeszywający wypad
       const o = e.wypadOd || e, ux = Math.cos(e.kat), uy = Math.sin(e.kat);
-      if (e.t < Y.zamach) { const q = e.t / Y.zamach; const mig = 0.75 + 0.25 * Math.sin(czas * 30); znakiZiemia.lineStyle(Y.szer * 1.5, 0xb050ff, (0.3 + 0.45 * q) * mig); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(4, 0xf4dcff, 0.25 + 0.6 * q); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(0); }
+      const fw2 = e.t < Y.zamach ? vfxStaly('vfx-fala-wedrowca-anim', blyskiC) : null;   // v289 (plan 3.15): pas dymu z runami z gifa zamiast prostokąta
+      if (fw2) { const q = e.t / Y.zamach, T = VT['vfx-fala-wedrowca-anim']; fw2.sp.texture = T[Math.floor(czas * 12) % T.length]; fw2.sp.anchor.set(0.04, 0.5); fw2.sp.blendMode = P.BLEND_MODES.ADD;
+        fw2.c.position.set(o.x, o.y); fw2.c.scale.set(1, 1); fw2.sp.rotation = Math.atan2(uy, ux); fw2.sp.scale.set(Y.dl * 1.08 / T[0].width, Y.szer * 3.2 / T[0].height); fw2.c.alpha = (0.45 + 0.55 * q) * (0.85 + 0.15 * Math.sin(czas * 30)); }
+      else if (e.t < Y.zamach) { const q = e.t / Y.zamach; const mig = 0.75 + 0.25 * Math.sin(czas * 30); znakiZiemia.lineStyle(Y.szer * 1.5, 0xb050ff, (0.3 + 0.45 * q) * mig); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(4, 0xf4dcff, 0.25 + 0.6 * q); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(o.x + ux * Y.dl, o.y + uy * Y.dl); znakiZiemia.lineStyle(0); }
       else { znakiZiemia.lineStyle(14, 0xe8e0ff, 0.45); znakiZiemia.moveTo(o.x, o.y); znakiZiemia.lineTo(e.x, e.y); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'mlynek') { const M = WEDR_BOSS.mlynek; oczy = true;   // v272: obrotowe cięcie wokół siebie
       if (e.t < M.zamach) { const q = e.t / M.zamach; k = klatkaW(fw, fw.anim.mlynek_z ? 'mlynek_z' : 'zamach', Math.min(0.999, q)); znakiZiemia.lineStyle(6, 0xc060ff, 0.4 + 0.5 * q); znakiZiemia.beginFill(0xb050ff, 0.1 + 0.2 * q); znakiZiemia.drawEllipse(e.x, e.y, M.zasieg, M.zasieg * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0); }
@@ -2114,6 +2157,8 @@ void main() {
     // zdarzenia, które widać na obrazie
     for (const z of zdarzenia) {
       if (z.typ === 'wypad') wypadnij(z, b);   // v271: łup ze skrzyni
+      if (z.typ === 'umiejetnosc' && z.id === 'rozplatanie') { const sx = Math.cos(b.kat) >= 0 ? 1 : -1;   // v289 (plan 3.14): ognisto-krwawy zamach z gifa
+        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 62, { szer: 300, czas: 0.42, flip: sx < 0 }); }
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
       if (z.typ === 'mikstura') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
@@ -2123,7 +2168,12 @@ void main() {
       if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 });
         if (z.x != null) { blysk('iskry_gwiazda', z.x, z.y, null, 120, 0.3, true); pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.2, kolor: 0xffd860 }); } }   // v198: złoto-biały rozbłysk stali
       else if (z.typ === 'lancuch') lancuchy.push({ pkt: z.pkt, t: 0 });   // v275
-      else if (z.typ === 'reka_umarlych') { for (let i = 0; i < 3; i++) pierscienie.push({ x: z.x, y: z.y, r0: 20 + i * 30, r1: z.zasieg + i * 20, t: 0, czas: 0.5 + i * 0.2, kolor: 0x8aa080, ziemia: true, gr: 3, alfa: 0.7 }); napis('Ręka umarłych', b.x - 40, b.y - 110, 0xb8d0a8); }
+      else if (z.typ === 'reka_umarlych') {   // v289 (plan 3.14): kościane ręce z gifa wychodzą spod każdego złapanego potwora i trzymają go
+        const cz = UMIETNOSCI_REKA_CZAS(); let ile = 0;
+        for (const e of gra.wrogowie) if (e.stan === 'ogluszony' && e.t < 0.1 && !e.typ.boss && Math.hypot(e.x - z.x, e.y - z.y) - (e.promien || 20) <= z.zasieg) { ile++;
+          vfx('reka-umarlych-anim', e.x, e.y, { szer: 130 + (e.promien || 20) * 2.2, czas: cz, fps: 9, gdzie: 'aktorzy', za: e, dy: 6, add: false, ay: 0.72, rosnie: 0.25 }); }
+        if (!ile) vfx('reka-umarlych-anim', z.x + Math.cos(b.kat) * 70, z.y + Math.sin(b.kat) * 40, { szer: 170, czas: 0.9, fps: 9, gdzie: 'aktorzy', add: false, ay: 0.72, rosnie: 0.2 });
+        pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg, t: 0, czas: 0.5, kolor: 0x8aa080, ziemia: true, gr: 2, alfa: 0.4 }); napis('Ręka umarłych', b.x - 40, b.y - 110, 0xb8d0a8); }
       else if (z.typ === 'cien') { napis('Cień', b.x - 10, b.y - 110, 0xc8c0ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 80, t: 0, czas: 0.4, kolor: 0x9090c0 }); }
       else if (z.typ === 'garda_mocny') napis('Żelazna garda', b.x - 40, b.y - 110, 0xf0d8a0);
       else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
@@ -2190,7 +2240,7 @@ void main() {
       }
       else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
-      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
+      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { if (!vfx('vfx-blok-anim', z.x, z.y, { szer: 190, czas: 0.5, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
@@ -2454,7 +2504,7 @@ void main() {
     }
 
     // smuga cięcia i garda
-    smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
+    smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear(); vfxPuleSchowaj();
     if (plytaG.parent) {                                                  // v276: płyta kopca
       plytaG.clear(); const Pq = WEJSCIE_KOPCA.plyta, q = gra.kopiec ? Math.min(1, gra.kopiec.t / (kopiecOtw ? 1.2 : 2.5)) : 0;
       if (kopiecOtw && (q >= 1) !== kopiecOtwarty) {                    // v280: podmiana na otwarty kopiec, kurz zasłania przejście
@@ -2576,7 +2626,7 @@ void main() {
       for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
-    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt);
+    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
     // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
     // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.
@@ -2606,7 +2656,13 @@ void main() {
       }
       if (lad) { const n = b.cios.naladowanie, tx = b.x - pz.sx * 26, ty = b.y - 78, pl = 0.5 + 0.5 * Math.sin(czas * (n >= 1 ? 14 : 6));
         smugiKl.lineStyle(0);
-        for (let k = 3; k >= 1; k--) { smugiKl.beginFill(n >= 1 ? 0xffc870 : 0x9a50ff, (0.03 + 0.05 * n) * (0.7 + 0.3 * pl) * (k === 1 ? 1.5 : 1)); smugiKl.drawEllipse(tx, ty, 5 + 8 * n * k / 2, (5 + 8 * n * k / 2) * 0.8); smugiKl.endFill(); } }
+        for (let k = 3; k >= 1; k--) { smugiKl.beginFill(n >= 1 ? 0xffc870 : 0x9a50ff, (0.03 + 0.05 * n) * (0.7 + 0.3 * pl) * (k === 1 ? 1.5 : 1)); smugiKl.drawEllipse(tx, ty, 5 + 8 * n * k / 2, (5 + 8 * n * k / 2) * 0.8); smugiKl.endFill(); }
+        // v289 (plan 3.17): krąg run z gifa pod stopami: rośnie, obraca się szybciej i jaśnieje z ładowaniem; przy pełnym złoty błysk przy ostrzu
+        const kr = vfxStaly('vfx-klatwa', blyskiC);   // nad ciemnością: pod nią noc gasiła pół kręgu
+        if (kr) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1, PERSP); kr.sp.scale.set((70 + 60 * n) * 2.3 / kr.sp.texture.width);
+          kr.sp.rotation = czas * (0.6 + 1.8 * n); kr.c.alpha = (0.35 + 0.65 * n) * (0.85 + 0.15 * pl); kr.sp.tint = n >= 1 ? 0xffe2b0 : 0xffffff; }
+        if (n >= 1 && !stanRys.pelneLad) { stanRys.pelneLad = true; vfx('vfx-blok-anim', tx, ty, { szer: 110, czas: 0.4, alfa: 0.75 }); } }
+      if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
