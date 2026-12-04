@@ -80,6 +80,13 @@ body {
 #boss.druga #boss-zycie { background: linear-gradient(#d0521e, #7a1d08); box-shadow: 0 0 10px #ff6a2a; }
 #boss.druga #boss-nazwa { color: #ffb070; }
 /* telefon: wąski pasek przy górnej krawędzi, pod nazwą nocy (Patryk, 26 XI 0:38: na środku ekranu „bardzo przeszkadza”) */
+/* v291 (plan 3.10, Ati): pasek bossa w cierniowej żelaznej ramie z czaszkami; czerwień leży w okienku ramy, kreski to progi faz */
+#boss { width: min(600px, calc(100vw - 32px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+#boss .boss-belka { position: relative; height: auto; aspect-ratio: 1200 / 183; border: none; background: none; box-shadow: none; filter: drop-shadow(0 3px 8px #000); }
+#boss .boss-belka::after { content: ""; position: absolute; inset: 0; background: url("grafika/ui/pasek-bossa.webp") center / 100% 100% no-repeat; pointer-events: none; }
+#boss .boss-okno { position: absolute; left: 6.1%; right: 6.1%; top: 34%; bottom: 34%; background: #120c0a; overflow: hidden; }
+#boss-znaki i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(240, 220, 180, 0.55); box-shadow: 0 0 3px #000; }
+#boss-nazwa { font-size: 17px; margin-bottom: -2px; }
 @media (pointer: coarse) { #boss { bottom: auto; top: calc(32px + env(safe-area-inset-top, 0px)); width: min(36vw, 300px); } #boss-nazwa { font-size: 11px; margin-bottom: 3px; } #boss .boss-belka { height: 7px; } }
 
 /* etap i myśl */
@@ -535,6 +542,25 @@ dl#wynik { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 1
 dl#wynik dt { color: var(--przygaszony); }
 dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* v280: grafiki od Atiego. Plecak na skórze w ramie z nitami (plecak-tlo, 9 kawałków), pola w żelaznej ramce, księga na pergaminie. */
+/* v291 (plan 2.14, Ati): pauza w tej samej ramie co plecak, każdy przycisk w drewniano-żelaznej ramce */
+#ekran-pauzy .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
+#ekran-pauzy h2 { text-align: center; letter-spacing: 0.08em; }
+#ekran-pauzy .akcje { display: grid; gap: 8px; }
+#ekran-pauzy .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); letter-spacing: 0.04em; box-shadow: none; }
+#ekran-pauzy .akcje button:hover, #ekran-pauzy .akcje button:focus-visible { filter: brightness(1.25); color: #fff2d0; }
+#ekran-pauzy .akcje button.glowny { color: #f4d58a; }
+/* v291 (plan 2.8, Ati): handlarz na szerokiej drewnianej tablicy z latarenkami; okno stałej wielkości, przewija się tylko lista */
+#ekran-handlarza .karta { box-sizing: border-box; width: min(980px, 100%); height: min(720px, calc(100vh - 24px)); max-height: none; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; border-style: solid; border-width: 58px 74px 58px 74px; border-image: url("grafika/ui/handlarz-tlo.webp") 150 210 150 210 fill / 58px 74px 58px 74px stretch; background: none; border-radius: 0; padding: 6px 10px; }
+#ekran-handlarza #towary { overflow-y: auto; min-height: 0; padding-right: 6px; }
+#ekran-handlarza .akcje { position: static; background: none; padding: 8px 0 0; margin: 0; }
+#ekran-handlarza .zamknij-x { position: absolute; top: 4px; right: 6px; float: none; margin: 0; }
+/* v291 (plan 2.6, Ati): kartka dziennika na postarzanym pergaminie, ciemny atrament */
+#ekran-kartki .karta.kartka-dziennika { max-width: 620px; width: min(620px, 100%); border: none; border-radius: 0; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; padding: 9% 11% 8%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.7)); }
+#ekran-kartki .kartka-dziennika img { display: none; }
+#ekran-kartki .kartka-dziennika p.nr { color: #6a4a2a; }
+#ekran-kartki .kartka-dziennika p.wstep { color: #2e1f12; font-size: 1.06rem; }
+#ekran-kartki .akcje { display: flex; justify-content: center; }
+#ekran-kartki .akcje button.glowny { background: #3a2614; color: #f4e2b8; border-color: #6a4a2a; }
 #ekran-plecaka .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; }
 .pole::after { content: ""; position: absolute; inset: -3px; background: url("grafika/pole-ramka.webp") center / 100% 100% no-repeat; pointer-events: none; opacity: 0.9; }
 .pole.rzadkosc::after { opacity: 0.55; }
@@ -590,7 +616,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
-<div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div id="boss-zycie"></div></div></div>
+<div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
 <p id="info"></p>
 <div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>

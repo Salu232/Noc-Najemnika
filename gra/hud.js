@@ -64,6 +64,7 @@ export function przygotujHud() {
       ustaw('bossZycie', (Math.max(0, boss.zycie) / boss.zycieMax * 100).toFixed(1), v => { el.bossZycie.style.width = v + '%'; });
       ustaw('bossNazwa', boss.typ.nazwa === 'wedrowiec' ? 'Wędrowiec' : boss.typ.czary ? (boss.faza === 2 ? 'Wiedźma, wściekła' : 'Wiedźma z bagna') : boss.faza === 2 ? 'To, co zostało z rycerza' : 'Rycerz, który czekał przy ogniu', v => { el.bossNazwa.textContent = v; });
       ustaw('bossFaza', boss.faza, v => el.boss.classList.toggle('druga', v === 2));
+      ustaw('bossZnaki', boss.typ.nazwa, v => { const z = document.getElementById('boss-znaki'); if (z) z.innerHTML = (v === 'wedrowiec' ? [60, 50, 30] : []).map(p => `<i style="left:${p}%"></i>`).join(''); });   // v291 (plan 3.10): progi wezwania umarłych (60%, 30%) i młynka (50%)
     }
     // myśl z głosem (30 XI): zostaje na ekranie, póki głos mówi, a słowa podświetlają się jak w prologu.
     // Głos rusza dopiero, gdy nic innego nie mówi (prolog, wiedźma), bo myśl przyjścia pada jeszcze pod prologiem.
