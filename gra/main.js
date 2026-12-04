@@ -456,7 +456,8 @@ async function start() {
     $('na-bagno').textContent = BAGNO ? 'Ruszaj do Kurhanu' : 'Ruszaj na bagno';
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
     $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
-    for (const [co, ile] of [['Zabite potwory', s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
+    const razemZ = statystykiRazem(gra).zabici;
+    for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
     }
     pokaz('ekran-konca', true);

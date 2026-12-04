@@ -168,13 +168,16 @@ export function przekuj(gra) {
   if (!mozePrzekuc(gra)) return false; const k = LUP_SPRZETU.przekuj;
   gra.plecak[k.lup]--; gra.grosze -= k.cena; dodajSprzet(gra, k.w); gra.zdarzenia.push({ typ: 'ulepszenie', id: 'przekuj' }); return true;
 }
+// v298 (plan 3.1, Sal 4 XII 21:04): punkty księgi rzadziej: co drugi pasek, za bossa i za obejrzenie okolicy przed nocą
+export function punktKsiegi(gra, za) { gra.dosw.wolneKsiegi++; const b = gra.bohater; gra.zdarzenia.push({ typ: 'punkt_ksiegi', za, x: b.x, y: b.y }); }
 export const progPaska = gra => DOSWIADCZENIE.prog + DOSWIADCZENIE.przyrost * ((gra.dosw && gra.dosw.napelnienia) || 0);
 export function dodajDosw(gra, ile, x, y) {
   if (!ile) return; const d = gra.dosw;
   d.pkt += ile; gra.statystyki.dosw = (gra.statystyki.dosw || 0) + ile;
   while (d.pkt >= progPaska(gra)) {
-    d.pkt -= progPaska(gra); d.napelnienia++; d.wolne += DOSWIADCZENIE.punkty; d.wolneKsiegi += DOSWIADCZENIE.punktyKsiegi;
-    const b = gra.bohater; gra.zdarzenia.push({ typ: 'pasek_pekl', x: b.x, y: b.y, poziom: d.napelnienia + 1 });   // bez myśli: nie przerywa kwestii bossa
+    d.pkt -= progPaska(gra); d.napelnienia++; d.wolne += DOSWIADCZENIE.punkty;
+    const kp = d.napelnienia % 2 === 0 ? DOSWIADCZENIE.punktyKsiegi : 0; d.wolneKsiegi += kp;   // v298 (plan 3.1, Sal): punkt księgi co drugi pełny pasek
+    const b = gra.bohater; gra.zdarzenia.push({ typ: 'pasek_pekl', x: b.x, y: b.y, poziom: d.napelnienia + 1, ksiega: kp });   // bez myśli: nie przerywa kwestii bossa
   }
 }
 // dodaje punkt atrybutu albo go zdejmuje (cofanie w plecaku, póki okno otwarte)
@@ -1385,7 +1388,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.25);
     powiedz(gra, 'Pada na kolana. Reszta wraca w muł.', 4.5);
     gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y, wiedzma: true });
-    zdobadzTalizman(gra, e.typ.nazwa);
+    zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
     dodajDosw(gra, DOSWIADCZENIE.za[e.typ.nazwa] || 0, e.x, e.y);   // v273
     return;
   }
@@ -1397,7 +1400,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.bossPadl = { x: e.x, y: e.y };
       powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
-      zdobadzTalizman(gra, e.typ.nazwa);
+      zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
       if (e.typ.nazwa === 'wedrowiec' && !gra.dary.doskok) { gra.dary.doskok = true; gra.zdarzenia.push({ typ: 'dar', id: 'doskok' }); }   // v280: dar po wędrowcu
     }
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
@@ -1974,6 +1977,7 @@ function odkrywanie(gra, w, dt) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
     powiedz(gra, m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
     if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
+    if ((!KURHAN || NOC_KURHANU <= 1) && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1)
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
   }
   // Podpowiedź dla kogoś, kto gra pierwszy raz (Patryk, 26 XI 12:27): po chwili bez odkrycia bohater mówi,

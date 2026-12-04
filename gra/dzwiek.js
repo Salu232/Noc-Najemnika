@@ -89,6 +89,7 @@ export function zagraj(z) {
     case 'cien': ton(t, 0.4, 'sine', 600, 200, 0.08); break;   // v275
     case 'kruk_leci': probka('kruk-krakanie', 0.5, 1.5); break;   // v290 (plan 7.15)
     case 'kopiec_otwiera': if (probka('kopiec-otwarcie', 1.0, 2)) break; for (let i = 0; i < 6; i++) ton(t + i * 0.35, 0.5, 'sawtooth', 70 + i * 3, 55, 0.1); ton(t + 2.3, 0.8, 'sine', 50, 35, 0.2); break;   // v276: kamień zgrzyta i osiada
+    case 'punkt_ksiegi':
     case 'pasek_pekl': ton(t, 0.18, 'sine', 392, 392, 0.12); ton(t + 0.12, 0.2, 'sine', 523, 523, 0.12); ton(t + 0.24, 0.35, 'sine', 784, 784, 0.12); ton(t + 0.24, 0.5, 'triangle', 1568, 1568, 0.04); break;   // v273: pełny pasek doświadczenia
     case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
