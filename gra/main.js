@@ -57,7 +57,7 @@ async function start() {
     if (BAGNO) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all(['chata-wiedzmy', 'chata-wiedzmy-wnetrze', 'woda-bagno', 'topielec', 'kladka', 'czarownica', 'pelzacz', 'utopiec', 'chata-wiedzmy-noc', 'chata-wiedzmy-wnetrze-noc'].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v222: Kurhan (grafiki Ati, 2 XII): kopiec z dolmenem i kamień ze znakiem
-    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci, obrazyKurhanu.kopiecOtw] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy', 'kurhan/kopiec-otwarty'].map(n =>
+    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci, obrazyKurhanu.kopiecOtw, obrazyKurhanu.plyta] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy', 'kurhan/kopiec-otwarty', 'kurhan/kopiec-plyta'].map(n =>
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
     // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie

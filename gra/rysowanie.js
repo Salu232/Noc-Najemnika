@@ -475,6 +475,9 @@ void main() {
   const powietrze = new P.Container();           // krew w locie
   const znakiZiemia = new P.Graphics();          // zapowiedź uderzenia kolosa i fala po nim: leżą na ziemi
   const para = new P.Graphics();                 // oddech w zimnej nocy
+  // v286 (Patryk 4 XII 18:55, film „fioletowe”: „fioletowe kółka kiepsko wyglądają”): przy ładowaniu mocnego ciosu zamiast płaskich
+  // fioletowych kół lecą miękkie smugi z ogonem (rysowane jaśniej, mieszanie ADD), a przy ostrzu rośnie poświata.
+  const smugiKl = new P.Graphics(); smugiKl.blendMode = P.BLEND_MODES.ADD; const smugiKlL = [];
   // Dym z komina i iskry z paleniska w izbie: chata ma wyglądać na zamieszkaną (Patryk, 25 XI 20:40, „dym z komina … jest w miejscu”).
   // Dym był namalowany na obrazie chaty i stał; teraz obłoki wychodzą z wylotu, rosną, płyną z wiatrem i bledną.
   const dymK = new P.Graphics(), dymy = [], iskryIzby = [];
@@ -555,7 +558,7 @@ void main() {
       for (const q of [k.a, k.b]) for (const sgn of [-1, 1]) { dod.beginFill(0x2a2018); dod.drawCircle(q.x + nx * sz * sgn, q.y + ny * sz * sgn, 4); dod.endFill(); }
     }
   }
-  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, dymK);
+  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
@@ -786,7 +789,11 @@ void main() {
   const kopiecOtw = kopiecPl && obrazyKurhanu.kopiecOtw ? plastry(obrazyKurhanu.kopiecOtw, KOPIEC.x, KOPIEC.y, 1484, 691 / 1400, 868 / 900, 85) : null;
   if (kopiecOtw) for (const sp of kopiecOtw.lista) sp.visible = false;
   let kopiecOtwarty = false;
-  if (kopiecPl && WEJSCIE_KOPCA) { const Pq = WEJSCIE_KOPCA.plyta; let z = 0; for (const q of kopiecPl.paski) if (q.x1 > Pq.x0 && q.x0 < Pq.x1) z = Math.max(z, q.z); plytaG.zIndex = z + 1; aktorzy.addChild(plytaG); }
+  // v286 (Ati 4 XII 18:49, plan 6.10): płyta z obrazu (spękany monolit z runą) zamiast prostokąta z kodu; schodzi w ziemię pod maską wnęki
+  const plytaS = obrazyKurhanu.plyta && WEJSCIE_KOPCA ? new P.Sprite(P.Texture.from(obrazyKurhanu.plyta)) : null, plytaM = plytaS ? new P.Graphics() : null;
+  if (kopiecPl && WEJSCIE_KOPCA) { const Pq = WEJSCIE_KOPCA.plyta; let z = 0; for (const q of kopiecPl.paski) if (q.x1 > Pq.x0 && q.x0 < Pq.x1) z = Math.max(z, q.z); plytaG.zIndex = z + 1; aktorzy.addChild(plytaG);
+    if (plytaS) { plytaS.width = Pq.x1 - Pq.x0; plytaS.height = Pq.y1 - Pq.y0; plytaS.position.set(Pq.x0, Pq.y0); plytaS.zIndex = z + 1; plytaS.tint = 0xc8c8d0;
+      plytaM.beginFill(0xffffff); plytaM.drawRect(Pq.x0 - 4, Pq.y0 - 4, Pq.x1 - Pq.x0 + 8, Pq.y1 - Pq.y0 + 4); plytaM.endFill(); plytaS.mask = plytaM; aktorzy.addChild(plytaS, plytaM); } }
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   for (const bd of BUDOWLE) {
@@ -1238,7 +1245,7 @@ void main() {
   }
   const blyski = []; let czasRys = 0;            // iskry i rozbryzgi z arkusza (etap B, niżej)
   function wyczysc() {
-    padajace.length = 0; ciecia.length = 0; obloczki.length = 0; kropleWody.length = 0; iskryKlatwy.length = 0; pioruny.length = 0; bossTrup = null;
+    padajace.length = 0; ciecia.length = 0; obloczki.length = 0; smugiKlL.length = 0; kropleWody.length = 0; iskryKlatwy.length = 0; pioruny.length = 0; bossTrup = null;
     for (const f of blyski) f.sp.destroy(); blyski.length = 0;
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
     for (const z of krewZ) z.sp.destroy(); krewZ.length = 0;
@@ -1508,6 +1515,9 @@ void main() {
   function klatkaBohatera(b, tUp) {
     // v270: obóz Kurhanu. Przy ogniu wbija miecz w ziemię i klęczy na nim (klatki wiru, bez wiru), na posłaniu leży (ostatnia klatka upadku)
     if (KURHAN && b.spi && A.upadek) return A.upadek[A.upadek.length - 1];
+    // v286 (Ati z Flow, plan 5.10, Patryk: „siadanie normalnie, a nie że wbija miecz”): siada na ziemi, miecz kładzie obok, potem wstaje
+    if (b.siedzi && A.siada) { const t = b.siedziT || 0; return t < 1.0 ? klatkaZ('siada', t) : A.siedzi[Math.floor((t - 1.0) * 6) % A.siedzi.length]; }
+    if (b.wstajeZOgnia > 0 && A.wstaje_o) return klatkaZ('wstaje_o', 1 - b.wstajeZOgnia / OBOZ.siedzi.wstaje);
     if (b.siedzi && A.wir_lad) { const t = b.siedziT || 0; return t < 0.7 ? klatkaZ('wir_lad', t / 0.7) : A.wir_trzyma[Math.floor((t - 0.7) * 3) % A.wir_trzyma.length]; }
     if (b.wstajeZOgnia > 0 && A.wir_wstaje) return klatkaZ('wir_wstaje', 1 - b.wstajeZOgnia / OBOZ.siedzi.wstaje);
     if (b.stan === 'wir') {                                               // v252: Wir z bagna: wbija miecz, klęczy na nim, wyrywa ostrze
@@ -2451,7 +2461,9 @@ void main() {
         kopiecOtwarty = q >= 1; for (const sp of kopiecPl.lista) sp.visible = !kopiecOtwarty; for (const sp of kopiecOtw.lista) sp.visible = kopiecOtwarty;
         if (kopiecOtwarty) for (let i = 0; i < 70; i++) obloczek(losuj(Pq.x0 - 160, Pq.x1 + 160), losuj(Pq.y0 + 40, Pq.y1 + 90), losuj(-70, 70), losuj(-60, -10), losuj(2.5, 4), losuj(5, 9), 1.6, 0.85, 0xa09888, false);
       }
-      if (q < 1) {
+      if (plytaS) { const h = Pq.y1 - Pq.y0, drg = gra.kopiec && q < 1 ? losuj(-1.5, 1.5) : 0; plytaS.visible = q < 1; plytaS.position.set(Pq.x0 + drg, Pq.y0 + h * q * q);
+        if (q < 1 && gra.kopiec && Math.random() < dt * 30) obloczek(losuj(Pq.x0, Pq.x1), Pq.y1 + 4, losuj(-30, 30), losuj(-40, -15), 2.2, 4, 1.2, 0.7, 0xa09888, false); }
+      else if (q < 1) {
         const h = Pq.y1 - Pq.y0, top = Pq.y0 + h * q * q, drg = gra.kopiec && q < 1 ? losuj(-1.5, 1.5) : 0;
         plytaG.beginFill(0x45464d, 1); plytaG.lineStyle(4, 0x1c1c22, 1); plytaG.drawRect(Pq.x0 + drg, top, Pq.x1 - Pq.x0, Pq.y1 - top); plytaG.endFill();
         plytaG.lineStyle(2, 0x3a3c44, 0.9);
@@ -2573,7 +2585,28 @@ void main() {
     // v198 (Antigravity: „fioletowo-czarne smugi klątwy wciągają się w ostrze”): przy ładowaniu mocnego ciosu dym klątwy płynie do miecza
     if (b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && pz && Math.random() < dt * (18 + 40 * b.cios.naladowanie)) {
       const tx = b.x - pz.sx * 26, ty = b.y - 78, a = Math.random() * TAU, r = losuj(60, 110), x0 = tx + Math.cos(a) * r, y0 = ty + Math.sin(a) * r * 0.6, cz = losuj(0.32, 0.45);
-      obloczek(x0, y0, (tx - x0) / cz * 1.5, (ty - y0) / cz * 1.5, losuj(10, 15), 3, cz, 0.7, Math.random() < 0.6 ? 0x8a4ad0 : 0x2a1040, false);
+      if (smugiKlL.length < 40) smugiKlL.push({ x: x0, y: y0, a, r, cel: { x: tx, y: ty }, t: 0, czas: cz * 1.4, sl: [], kol: Math.random() < 0.7 ? 0xa060ff : 0x6a30c0 });
+    }
+    // smugi: krążą spiralą do ostrza i zostawiają gasnący ogon; przy ostrzu miękka poświata rośnie z naładowaniem
+    smugiKl.clear();
+    { const lad = b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && pz;
+      for (let i = smugiKlL.length - 1; i >= 0; i--) {
+        const m = smugiKlL[i]; m.t += dt; const q = Math.min(1, m.t / m.czas);
+        if (lad) { m.cel.x = b.x - pz.sx * 26; m.cel.y = b.y - 78; }
+        const rr = m.r * (1 - q * q), aa = m.a + q * 2.2;
+        m.x = m.cel.x + Math.cos(aa) * rr; m.y = m.cel.y + Math.sin(aa) * rr * 0.6;
+        m.sl.unshift({ x: m.x, y: m.y }); if (m.sl.length > 9) m.sl.pop();
+        if (q >= 1 && m.sl.length < 2) { smugiKlL.splice(i, 1); continue; }
+        if (q >= 1) { m.sl.pop(); m.sl.pop(); }
+        for (let j = 1; j < m.sl.length; j++) {
+          const f = 1 - j / m.sl.length;
+          smugiKl.lineStyle(1 + 4 * f, m.kol, 0.55 * f * Math.min(1, m.t * 6)); smugiKl.moveTo(m.sl[j - 1].x, m.sl[j - 1].y); smugiKl.lineTo(m.sl[j].x, m.sl[j].y);
+        }
+        if (m.sl.length) { smugiKl.lineStyle(0); smugiKl.beginFill(0xe8d0ff, 0.5 * (1 - q * 0.5)); smugiKl.drawCircle(m.sl[0].x, m.sl[0].y, 1.6); smugiKl.endFill(); }
+      }
+      if (lad) { const n = b.cios.naladowanie, tx = b.x - pz.sx * 26, ty = b.y - 78, pl = 0.5 + 0.5 * Math.sin(czas * (n >= 1 ? 14 : 6));
+        smugiKl.lineStyle(0);
+        for (let k = 3; k >= 1; k--) { smugiKl.beginFill(n >= 1 ? 0xffc870 : 0x9a50ff, (0.03 + 0.05 * n) * (0.7 + 0.3 * pl) * (k === 1 ? 1.5 : 1)); smugiKl.drawEllipse(tx, ty, 5 + 8 * n * k / 2, (5 + 8 * n * k / 2) * 0.8); smugiKl.endFill(); } }
     }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;

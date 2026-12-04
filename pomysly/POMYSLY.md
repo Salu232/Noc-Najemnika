@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v286 | Ati (4 XII 18:49) i Patryk (18:55, film „fioletowe”) | Siadanie przy ognisku z filmu Atiego: bohater siada na ziemi, kładzie miecz obok, dłoń na rękojeści, potem wstaje (zamiast wbijania miecza). Płyta kopca z obrazu Atiego (spękany monolit z runą) zamiast prostokąta z kodu, schodzi w ziemię jak dotąd. Ładowanie mocnego ciosu: zamiast płaskich fioletowych kółek miękkie smugi z ogonem, które spiralą wpływają w ostrze, i poświata przy ostrzu. | zrobione | plan 5.10, 6.10, 3.17 (część) |
 | v285 | Patryk (4 XII 18:54) | Liczba na każdym pasku przy portrecie: życie „64/100”, kondycja „85”, klątwa „45%”. Paski trochę wyższe, kondycja i klątwa równe. | zrobione | plan 2.19 |
 | v284 | Patryk (4 XII 18:49) | Liczby przy pasku zdrowia: na czerwonym pasku „64/100”, pod paskiem doświadczenia „Kondycja 85” i „Klątwa 45%”. | zrobione | plan 2.19 |
 | v283 | Patryk (4 XII 18:45) | W statystykach plecaka liczby, które dają atrybuty: przy Sile „cios +X%, życie +Y”, przy Zwinności „unik −X%, zamach +Y%”, przy Intelekcie „klątwa +X%, Wir +Y%”, i nowy wiersz Klątwa: ile paska teraz (fioletowy pasek) i o ile szybciej się ładuje. Życie z paskiem było. | zrobione | plan 2.19 |

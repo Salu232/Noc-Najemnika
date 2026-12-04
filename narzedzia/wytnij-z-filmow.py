@@ -105,6 +105,11 @@ POSTACIE = {
             'doskok_l':    ('bohater-doskok', [29, 30, 31, 32, 33, 34, 35, 36, 37]),
             'doskok_o':    ('bohater-doskok', [38, 40, 42, 44, 46, 48, 50, 52, 54, 56]),
             'doskok_k':    ('bohater-doskok', [58, 60, 62, 64, 66, 68, 70, 72]),
+            # v286: siadanie przy ognisku (Ati z Flow, 4 XII 18:49, plan 5.10): siada na ziemi, kładzie miecz płasko obok, dłoń na rękojeści
+            # (1–33), siedzi (pętla tam i z powrotem 35–53), podnosi miecz i wstaje do gardy (58–94). Kadr ten sam co w filmie cięcia.
+            'siada':       ('bohater-siada', [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 33]),
+            'siedzi':      ('bohater-siada', [35, 38, 41, 44, 47, 50, 53, 50, 47, 44, 41, 38]),
+            'wstaje_o':    ('bohater-siada', [58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]),
         },
         # W przewrocie bohater przesuwa się w kadrze o pół swojego wzrostu. W grze drogę przewrotu robi sam ruch,
         # więc stopy tych klatek idą za środkiem ciała: ciało zostaje tam, gdzie gra je stawia.

@@ -1480,7 +1480,7 @@ const KOM = 48, siatka = new Map();
 // od Atiego (bohatera z wilczą skórą i wędrowca z płaszczem). Przy ogniu E: bohater wbija miecz w ziemię i klęka, rany goją się
 // wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
 export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -100, dy: -86, obrot: 1.0, szer: 104 } };
-export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.5 }, spi: { leczy: 9 } };
+export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
   const b = gra.bohater;
