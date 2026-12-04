@@ -107,9 +107,10 @@ POSTACIE = {
             'doskok_k':    ('bohater-doskok', [58, 60, 62, 64, 66, 68, 70, 72]),
             # v286: siadanie przy ognisku (Ati z Flow, 4 XII 18:49, plan 5.10): siada na ziemi, kładzie miecz płasko obok, dłoń na rękojeści
             # (1–33), siedzi (pętla tam i z powrotem 35–53), podnosi miecz i wstaje do gardy (58–94). Kadr ten sam co w filmie cięcia.
-            'siada':       ('bohater-siada', [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 33]),
-            'siedzi':      ('bohater-siada', [35, 38, 41, 44, 47, 50, 53, 50, 47, 44, 41, 38]),
-            'wstaje_o':    ('bohater-siada', [58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]),
+            # v288 (Patryk: „żeby on siedział, a nie podnosił kolano i miecz”): pętla tylko z klatek, gdzie miecz już leży, a on siedzi (41–44; w 40 miecz ucięty)
+            'siada':       ('bohater-siada', [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 41]),
+            'siedzi':      ('bohater-siada', [41, 42, 43, 44, 44, 43, 42, 42]),
+            'wstaje_o':    ('bohater-siada', [46, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90, 94]),
         },
         # W przewrocie bohater przesuwa się w kadrze o pół swojego wzrostu. W grze drogę przewrotu robi sam ruch,
         # więc stopy tych klatek idą za środkiem ciała: ciało zostaje tam, gdzie gra je stawia.
@@ -315,7 +316,7 @@ POSTACIE = {
         'animacje': {
             'chod':       ('umarlak-chod', list(range(1, 72, 3))),
             'zamach':     ('umarlak-atak', [7, 10, 13, 16, 19, 22, 25]),
-            'skok':       ('umarlak-atak', [28, 31, 34, 37, 40]),
+            'skok':       ('umarlak-atak', [28, 31, 34, 37, 41]),
             'odpoczynek': ('umarlak-atak', [43, 47, 51, 55, 59, 63, 67]),
             'trafienie':  ('umarlak-trafienie', list(range(10, 56, 3))),
             'smierc':     ('umarlak-smierc', list(range(16, 71, 3))),

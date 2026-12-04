@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v288 | Patryk (4 XII 19:09, film „siedzi”) | Siedzenie przy ognisku bez ruchów: pętla tylko z klatek, gdzie miecz już leży, a bohater spokojnie siedzi (bez podnoszenia kolana i miecza). Wstawanie zaczyna się od tej samej pozy. | ✅ | Plan 5.10 |
 | v287 | Patryk (4 XII 19:03) | Siadanie przy ognisku także na Polanie i Bagnie (E przy ogniu, poza walką): leczy 3 życia na sekundę, E albo ruch, żeby wstać. Posłanie zostaje tylko w obozie Kurhanu, na Polanie śpi się w chacie. | ✅ | Plan 5.10 |
 | v286 | Ati (4 XII 18:49) i Patryk (18:55, film „fioletowe”) | Siadanie przy ognisku z filmu Atiego: bohater siada na ziemi, kładzie miecz obok, dłoń na rękojeści, potem wstaje (zamiast wbijania miecza). Płyta kopca z obrazu Atiego (spękany monolit z runą) zamiast prostokąta z kodu, schodzi w ziemię jak dotąd. Ładowanie mocnego ciosu: zamiast płaskich fioletowych kółek miękkie smugi z ogonem, które spiralą wpływają w ostrze, i poświata przy ostrzu. | zrobione | plan 5.10, 6.10, 3.17 (część) |
 | v285 | Patryk (4 XII 18:54) | Liczba na każdym pasku przy portrecie: życie „64/100”, kondycja „85”, klątwa „45%”. Paski trochę wyższe, kondycja i klątwa równe. | zrobione | plan 2.19 |
