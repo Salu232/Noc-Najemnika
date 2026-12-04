@@ -204,6 +204,15 @@ async function start() {
   $('ruszam').addEventListener('click', ruszaj);
   $('sterowanie-menu').addEventListener('click', () => { pokaz('ekran-startu', false); otworzKarte('ekran-startu'); });
   $('sterowanie-pauza').addEventListener('click', () => { pokaz('ekran-pauzy', false); otworzKarte('ekran-pauzy'); });
+  // v300 (Patryk 4 XII 21:25): wielkość paska umiejętności i paska życia z portretem, suwaki w pauzie, zapis w przeglądarce
+  { const KL = 'noc-wielkosci-v1'; let z = {}; try { z = JSON.parse(localStorage.getItem(KL) || '{}') || {}; } catch (e) { /* */ }
+    for (const id of ['skala-um', 'skala-hud']) {
+      const s = $(id), o = $(id + '-w'), ustaw = v => { v = Math.min(160, Math.max(60, +v || 100)); s.value = v; o.textContent = v + '%'; document.documentElement.style.setProperty('--' + id, v / 100); };
+      ustaw(z[id]);
+      s.addEventListener('input', () => { ustaw(s.value); z[id] = +s.value; try { localStorage.setItem(KL, JSON.stringify(z)); } catch (e) { /* */ } });
+      s.addEventListener('keydown', e => e.stopPropagation());
+    }
+  }
   // v296 (plan 2.5, Patryk: „mechanizm całej klawiatury”): ekran zmiany klawiszy z pauzy i z Rzemiosła miecza
   { let klZ = null, czeka = null;
     const lista = $('lista-klawiszy'), kom = $('kl-komunikat');
