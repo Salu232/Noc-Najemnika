@@ -28,9 +28,9 @@ export function przygotujHud() {
     const b = gra.bohater, max = b.zycieMax || BOHATER.zycie;
     const z = Math.max(0, b.zycie) / max * 100, s = b.smuga / max * 100;
     ustaw('zycie', z.toFixed(1), v => { el.zycie.style.width = v + '%'; });
-    ustaw('liczbaZycia', `${Math.ceil(Math.max(0, b.zycie))}/${max}`, v => { for (const id of ['liczba-zycia', 'liczba-zycia2']) { const e = document.getElementById(id); if (e) e.textContent = id === 'liczba-zycia' ? v : `Życie ${v}`; } });   // v284
-    ustaw('liczbaKondycji', Math.floor(b.sila), v => { const e = document.getElementById('liczba-kondycji'); if (e) e.textContent = `Kondycja ${v}`; });
-    ustaw('liczbaKlatwy', Math.floor(b.klatwa * 100), v => { const e = document.getElementById('liczba-klatwy'); if (e) e.textContent = `Klątwa ${v}%`; });
+    ustaw('liczbaZycia', `${Math.ceil(Math.max(0, b.zycie))}/${max}`, v => { const e = document.getElementById('liczba-zycia'); if (e) e.textContent = v; });   // v284
+    ustaw('liczbaKondycji', Math.floor(b.sila), v => { const e = document.getElementById('liczba-kondycji'); if (e) e.textContent = v; });
+    ustaw('liczbaKlatwy', Math.floor(b.klatwa * 100), v => { const e = document.getElementById('liczba-klatwy'); if (e) e.textContent = v + '%'; });
     ustaw('smuga', `${z.toFixed(1)}|${s.toFixed(1)}`, () => { el.smuga.style.left = z + '%'; el.smuga.style.width = s + '%'; });
     ustaw('smugaZyje', b.smugaCzas > 0 && b.smuga > 0, v => el.smuga.classList.toggle('zywa', v));
     ustaw('sila', (b.sila / BOHATER.sila * 100).toFixed(0), v => { el.sila.style.width = v + '%'; });

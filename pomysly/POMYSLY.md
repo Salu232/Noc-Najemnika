@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v285 | Patryk (4 XII 18:54) | Liczba na każdym pasku przy portrecie: życie „64/100”, kondycja „85”, klątwa „45%”. Paski trochę wyższe, kondycja i klątwa równe. | zrobione | plan 2.19 |
 | v284 | Patryk (4 XII 18:49) | Liczby przy pasku zdrowia: na czerwonym pasku „64/100”, pod paskiem doświadczenia „Kondycja 85” i „Klątwa 45%”. | zrobione | plan 2.19 |
 | v283 | Patryk (4 XII 18:45) | W statystykach plecaka liczby, które dają atrybuty: przy Sile „cios +X%, życie +Y”, przy Zwinności „unik −X%, zamach +Y%”, przy Intelekcie „klątwa +X%, Wir +Y%”, i nowy wiersz Klątwa: ile paska teraz (fioletowy pasek) i o ile szybciej się ładuje. Życie z paskiem było. | zrobione | plan 2.19 |
 | v282 | Patryk (4 XII 18:11) i plan poprawek, etap 2 | Atrybuty przeniesione do księgi (U), na prawą stronę pergaminu: przy każdym „Teraz” i co da następny punkt (bez białych dymków). Rozdane punkty czekają na „Zatwierdź”, „Cofnij” je zwraca, zamknięcie księgi bez zatwierdzenia też (z napisem). Plecak (I) to sprzęt i statystyki: Siła, Zwinność, Intelekt do podglądu, Zabite: tej nocy i razem w całej podróży. Znaczek punktów na przycisku „Księga (U)”. Dziennik: „Za tobą: N” zwinięte. | zrobione | |
