@@ -1396,7 +1396,7 @@ void main() {
     precision highp float;
     varying vec2 vTextureCoord; uniform sampler2D uSampler; uniform vec4 inputPixel; uniform vec4 inputClamp;
     uniform vec2 uDir; uniform vec3 uKolor; uniform float uTlo; uniform float uCien;
-    float al(vec2 p) { return texture2D(uSampler, p).a; }
+    float al(vec2 p) { if (any(lessThan(p, inputClamp.xy)) || any(greaterThan(p, inputClamp.zw))) return 0.0; return texture2D(uSampler, p).a; }   // v303: poza klatką nic (bez tego karta czytała stare piksele i rysowała kreski)
     void main() {
       float a = texture2D(uSampler, vTextureCoord).a;
       if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
@@ -1417,7 +1417,7 @@ void main() {
   // v181 (Patryk 30 XI: „zakryć efekt 2D”): cienie rzucane od ognia, pochodni i magii. Ta sama klatka co postać, czarna,
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
-  if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.filters.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; } catch (e) { /* bez rozmycia */ }
+  if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.filters.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
