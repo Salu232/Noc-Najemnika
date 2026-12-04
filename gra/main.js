@@ -543,6 +543,9 @@ async function start() {
     const b = gra.bohater, dl = $('atrybuty'); dl.textContent = '';
     const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
     const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'))) * 100);
+    const ladKl = Math.round((ATRYBUTY.intelekt.klatwa * gra.atr.intelekt + cecha(gra, 'klatwa')) * 100);
+    const efektAtr = id => { const n = gra.atr[id]; if (!n) return ''; const A = ATRYBUTY[id];
+      return id === 'sila' ? `cios +${Math.round(A.cios * n * 100)}%, życie +${A.zycie * n}` : id === 'zwinnosc' ? `unik −${Math.round(A.koszt * n * 100)}%, zamach +${String(Math.round(A.zamach * n * 1000) / 10).replace('.', ',')}%` : `klątwa +${Math.round(A.klatwa * n * 100)}%, Wir +${Math.round(A.wir * n * 100)}%`; };
     const wiersze = [
       ['karta-zycie', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
       ['karta-sily', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
@@ -552,14 +555,16 @@ async function start() {
       ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
-      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, '', `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (U).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
+      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (U).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
+      // v282 (Patryk 18:45: „ile ma się życia, ile zwinności, ile klątwy”): liczby, które z tego wychodzą
+      ['karta-klatwa', 'Klątwa', `${Math.round(b.klatwa * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Fioletowy pasek. Pełny: R odrzuca wszystko wokół. Ładują go trafienia i zabici, szybciej z Intelektem i sprzętem.', b.klatwa],
     ];
     for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
       const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
       im.className = 'znak'; im.alt = ''; im.src = `grafika/przedmioty/${ik}.webp`; dt.textContent = nazwa; dd.textContent = war;
       if (plus) { const sm = document.createElement('small'); sm.textContent = plus; dd.append(sm); }
       d.append(im, dt, dd); d.title = opis;
-      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; ps.append(sp); d.append(ps); }
+      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; if (nazwa === 'Klątwa') sp.style.background = 'linear-gradient(90deg, #4a1c7a, #b070ff)'; ps.append(sp); d.append(ps); }
       d.addEventListener('click', () => { zaznacz(null); opisz(im, nazwa, opis); });
       dl.append(d);
     }
