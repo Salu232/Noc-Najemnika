@@ -1335,7 +1335,7 @@ void main() {
   // ---------- v290 (plan 7.15, Ati 4 XII 20:03): kruki na drzewach ----------
   // Siedzą na kilku drzewach; kiedy bohater podejdzie, zrywają się z krakaniem i odlatują od niego, a po ziemi sunie ich cień.
   // Po minucie siada nowy kruk na innym drzewie, daleko od bohatera.
-  const KRUK = { ile: 3, plosz: 240, szer: 72, szerLot: 115, v: 300, vz: 150, wraca: [40, 70] };
+  const KRUK = { ile: 7, plosz: 240, szer: 72, szerLot: 115, v: 300, vz: 150, wraca: [30, 55] };
   const kruki = [], krukC = new P.Container(), krukCienie = [];
   const drzewaKruka = DRZEWA.filter(d => (d.h || 0) > 120 && d.x > 150 && d.x < SZER - 150 && d.y > 250);
   function posadzKruka(b) {

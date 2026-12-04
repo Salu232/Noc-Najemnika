@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v301 | Patryk (4 XII 21:41) | Z obrazu chaty na polanie zdjęty namalowany biały dym nad kominem (stał w miejscu; ruchomy dym z gry zostaje). Kruków 7 zamiast 3 i szybciej wracają na drzewa. | ✅ | |
 | v300 | Patryk (4 XII 21:25) | W pauzie dwa suwaki 60–160%: wielkość paska umiejętności i paska życia z portretem. Myśli i pasek bossa przesuwają się nad większym paskiem. Zapis w przeglądarce. | ✅ | |
 | v299 | Sal przez Atiego (4 XII 21:04) | Kurhan: większy staw, strumyk dochodzi do wody, a ze stawu rzeczka uchodzi na południe za mapę. Łódź leży na brzegu („łódź nad rozlewiskiem”: ktoś przypłynął z zewnątrz, omijając bagno). Ślady historii miejsc bez zdradzania ojca: kamień ze znakiem (pieczęć albo klucz do kopca), brama miasta (umarło, gdy obudził się kopiec; stare cięcia), kopalnia (znak ciągnie w szyb), strażnica (najemnik o krok od wejścia), kładka na bagnie (zatopiona łódka), palenisko na polanie (spalone kartki). | ✅ | Plan 5.2, 5.3 (częściowo) |
 | v298 | Sal przez Atiego (4 XII 21:04) | Punkty księgi rzadziej (3.1): co drugi pełny pasek, +1 za bossa, +1 za obejrzenie okolicy przed nocą (w Kurhanie tylko pierwsza noc). Atrybuty dalej 2 za każdy pasek. Okno świtu (2.15) w ramie jak pauza, zabite na górze, w podróży także suma. | ✅ | Plan 3.1, 2.15 |
