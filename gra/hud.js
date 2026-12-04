@@ -3,6 +3,7 @@ import { BOHATER, UMIEJETNOSCI } from './dane.js';
 import { KURHAN } from './swiat.js';
 import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
+import { etykieta } from './klawisze.js';
 import { glos, aktualnyGlos, uciszGlos, GLOSY } from './dzwiek.js';
 import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
 
@@ -106,7 +107,7 @@ export function przygotujHud() {
     }
     ustaw('krew', b.smugaCzas > 0 && b.smuga > 0 && b.stan !== 'upadl', v => el.krew.classList.toggle('widac', v));
     ustaw('mikstury', b.mikstury, v => {
-      if (el.mikstury) el.mikstury.textContent = dotykHud ? '' : `${v} × mikstura (Q)`;
+      if (el.mikstury) el.mikstury.textContent = dotykHud ? '' : `${v} × mikstura (${etykieta('mikstura')})`;
       if (el.ileMikstur) el.ileMikstur.textContent = v;
       if (el.przyciskMikstury) el.przyciskMikstury.classList.toggle('pusta', !v);
     });
@@ -118,7 +119,7 @@ export function przygotujHud() {
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
-      const OPIS = { bomba: 'Bomba z prochem (4)', noze: 'Noże do rzucania (5)', trucizna: 'Trucizna na ostrze (6)', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
+      const OPIS = { bomba: `Bomba z prochem (${etykieta('bomba')})`, noze: `Noże do rzucania (${etykieta('noze')})`, trucizna: `Trucizna na ostrze (${etykieta('trucizna')})`, ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
         im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze', 'trucizna'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);
@@ -136,7 +137,7 @@ export function przygotujHud() {
     ustaw('akcja', napisAkcji, v => {                                  // „!” na początku: czynność teraz niedostępna
       const zamkniete = v.startsWith('!'), t = zamkniete ? v.slice(1) : v;
       el.akcja.hidden = !v; el.akcja.classList.toggle('zamkniete', zamkniete);
-      el.akcja.textContent = !v ? '' : (dotyk || zamkniete ? t : `E: ${t}`);
+      el.akcja.textContent = !v ? '' : (dotyk || zamkniete ? t : `${etykieta('akcja')}: ${t}`);
     });
     ustaw('wnetrze', !!b.spi, v => {                                   // sen: izba gaśnie; v270: w obozie Kurhanu lżej, bohater leży na posłaniu
       if (v && KURHAN && !el.wnetrze.classList.contains('oboz')) { el.wnetrze.classList.add('oboz'); const [a, c] = el.wnetrze.querySelectorAll('p'); a.textContent = 'Śpisz przy ognisku.'; c.textContent = 'Rany się goją. Noc poczeka, aż wstaniesz.'; }

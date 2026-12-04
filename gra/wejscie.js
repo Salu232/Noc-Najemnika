@@ -5,6 +5,8 @@
 //   Stuknięcie tnie najbliższego wroga, przeciągnięcie celuje, a przytrzymanie ładuje mocny cios.
 //   Przyciski Blok, Unik i Klątwa są obok.
 
+import { kodZ, akcjeKlawisza, klawiszeAkcji } from './klawisze.js';
+
 const CELOWANIE = 16;    // od ilu pikseli przeciągnięcia palec celuje, a nie tylko stuka
 
 export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
@@ -20,24 +22,21 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   try { if (matchMedia('(pointer: coarse)').matches) pokazDotyk(); } catch (e) { /* stara przeglądarka */ }
 
   // ---------- klawiatura ----------
-  const RUCH = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'];
+  // v296 (plan 2.5): klawisze z mapy w klawisze.js, każdy da się zmienić w pauzie
+  const RAZ = { unik: 'unik', atak: 'atak', klatwa: 'klatwa', akcja: 'akcja', mikstura: 'mikstura', odtrutka: 'odtrutka', bomba: 'bomba', noze: 'noze', trucizna: 'trucizna' };
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    if (RUCH.includes(k) || k === ' ' || k === 'shift' || k === 'k' || k === 'j') e.preventDefault();
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k = kodZ(e), ak = akcjeKlawisza(k);
+    if (ak.length && !((e.ctrlKey || e.metaKey) && !/^(Control|Meta)$/.test(k))) e.preventDefault();
     if (e.repeat) return;
     klawisze.add(k);
-    if (k === ' ') jednorazowe.unik = true;
-    if (k === 'j') jednorazowe.atak = true;
-    if (k === 'r') jednorazowe.klatwa = true;
-    if (k === '1' || k === '2' || k === '3') jednorazowe.um = +k - 1;   // v275: umiejętności z księgi (Wir z bagna też)
-    if (k === 'e') jednorazowe.akcja = true;
-    if (k === 'q') jednorazowe.mikstura = true;                // mikstura z łupu
-    if (k === 'f') jednorazowe.odtrutka = true;                // v196: odtrutka z bandażem
-    if (k === '4') jednorazowe.bomba = true;                   // v262: bomba; v275: z 2 na 4
-    if (k === '5') jednorazowe.noze = true;                    // v262: nóż; v275: z 3 na 5
-    if (k === '6') jednorazowe.trucizna = true;                // v267: trucizna na ostrze; v275: z 4 na 6
+    for (const a of ak) {
+      if (RAZ[a]) jednorazowe[RAZ[a]] = true;
+      else if (a === 'um1' || a === 'um2' || a === 'um3') jednorazowe.um = +a[2] - 1;   // v275: umiejętności z księgi
+    }
   });
-  addEventListener('keyup', e => klawisze.delete(e.key.toLowerCase()));
+  addEventListener('keyup', e => klawisze.delete(kodZ(e)));
+  const trzyma = id => klawiszeAkcji(id).some(k => klawisze.has(k));
   addEventListener('blur', () => { klawisze.clear(); mysz.blok = mysz.atak = false; blokPrzyciskiem = false; unikPrzyciskiem = false; drazek.id = null; atak.id = null; pokazDrazki(); });
 
   // ---------- atak palcem: wspólne dla przycisku Tnij i prawej strony ekranu ----------
@@ -181,10 +180,10 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   // ---------- odczyt raz na klatkę ----------
   function odczytaj(gra) {
     let ix = 0, iy = 0;
-    if (klawisze.has('arrowleft') || klawisze.has('a')) ix -= 1;
-    if (klawisze.has('arrowright') || klawisze.has('d')) ix += 1;
-    if (klawisze.has('arrowup') || klawisze.has('w')) iy -= 1;
-    if (klawisze.has('arrowdown') || klawisze.has('s')) iy += 1;
+    if (trzyma('lewo')) ix -= 1;
+    if (trzyma('prawo')) ix += 1;
+    if (trzyma('gora')) iy -= 1;
+    if (trzyma('dol')) iy += 1;
     if (drazek.id !== null) {
       const dx = drazek.x - drazek.ox, dy = drazek.y - drazek.oy, d = Math.hypot(dx, dy);
       if (d > 8) { const m = Math.min(1, d / 50); ix = dx / d * m; iy = dy / d * m; }
@@ -196,10 +195,10 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
       w.kat = Math.atan2(p.y - (b.y - 30), p.x - b.x);
     }
     w.atakKat = atak.id !== null && atak.celuje ? Math.atan2(atak.y - atak.oy, atak.x - atak.ox) : null;
-    w.atakTrzyma = mysz.atak || atak.id !== null || klawisze.has('j');
-    w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('k');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
-    w.unikTrzyma = unikPrzyciskiem || klawisze.has(' ');
-    w.sprint = klawisze.has('shift') || klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
+    w.atakTrzyma = mysz.atak || atak.id !== null || trzyma('atak');
+    w.blok = mysz.blok || blokPrzyciskiem || trzyma('blok');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
+    w.unikTrzyma = unikPrzyciskiem || trzyma('unik');
+    w.sprint = trzyma('sprint');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
     w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.um = jednorazowe.um ?? null; jednorazowe.um = null; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false; w.bomba = jednorazowe.bomba; w.noze = jednorazowe.noze; w.trucizna = jednorazowe.trucizna; jednorazowe.bomba = jednorazowe.noze = jednorazowe.trucizna = false;
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;

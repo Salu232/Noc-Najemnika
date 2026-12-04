@@ -5,6 +5,7 @@ import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
+import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO, KURHAN, NOC_KURHANU, ustawNocKurhanu } from './swiat.js';
@@ -203,6 +204,54 @@ async function start() {
   $('ruszam').addEventListener('click', ruszaj);
   $('sterowanie-menu').addEventListener('click', () => { pokaz('ekran-startu', false); otworzKarte('ekran-startu'); });
   $('sterowanie-pauza').addEventListener('click', () => { pokaz('ekran-pauzy', false); otworzKarte('ekran-pauzy'); });
+  // v296 (plan 2.5, Patryk: „mechanizm całej klawiatury”): ekran zmiany klawiszy z pauzy i z Rzemiosła miecza
+  { let klZ = null, czeka = null;
+    const lista = $('lista-klawiszy'), kom = $('kl-komunikat');
+    const rysuj = () => {
+      lista.replaceChildren(); let grupa = null;
+      for (const a of AKCJE) {
+        if (a.grupa !== grupa) { grupa = a.grupa; const h = document.createElement('h3'); h.textContent = grupa; lista.append(h); }
+        const k = klawiszeAkcji(a.id), w = document.createElement('div'); w.className = 'wiersz' + (k.length ? '' : ' brak');
+        const n = document.createElement('span'); n.textContent = a.nazwa; w.append(n);
+        for (const m of [0, 1]) {
+          const kod = k[m] || null, b = document.createElement('button'); b.type = 'button'; b.className = 'kpole' + (kod ? '' : ' puste');
+          b.textContent = czeka && czeka.id === a.id && czeka.m === m ? 'naciśnij…' : kod ? nazwaKlawisza(kod) : (m ? 'zapasowy' : 'brak');
+          if (czeka && czeka.id === a.id && czeka.m === m) b.classList.add('czeka');
+          b.addEventListener('click', ev => { if (ev.target.classList.contains('usun')) return; czeka = { id: a.id, m: Math.min(m, k.length) }; kom.textContent = `${a.nazwa}: naciśnij klawisz (Esc anuluje).`; rysuj(); });
+          if (m === 1 && kod) { const x = document.createElement('i'); x.className = 'usun'; x.textContent = '×'; x.title = 'usuń zapasowy'; x.addEventListener('click', ev => { ev.stopPropagation(); czeka = null; przypisz(a.id, 1, null); kom.textContent = ''; }); b.append(x); }
+          w.append(b);
+        }
+        lista.append(w);
+      }
+    };
+    const otworz = skad => { klZ = skad; czeka = null; kom.textContent = ''; pokaz(skad, false); rysuj(); pokaz('ekran-zmiany-klawiszy', true); };
+    const zamknij = () => { czeka = null; pokaz('ekran-zmiany-klawiszy', false); if (klZ) pokaz(klZ, true); if (klZ === 'ekran-klawiszy') $('ruszam').focus(); klZ = null; };
+    $('klawisze-pauza').addEventListener('click', () => otworz('ekran-pauzy'));
+    $('klawisze-karta').addEventListener('click', () => otworz('ekran-klawiszy'));
+    $('kl-wroc').addEventListener('click', zamknij);
+    $('kl-domyslne').addEventListener('click', () => { czeka = null; przywrocDomyslne(); kom.textContent = 'Przywrócono domyślne klawisze.'; });
+    addEventListener('keydown', e => {
+      if ($('ekran-zmiany-klawiszy').hidden) return;
+      if (!czeka) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zamknij(); } else if (!['Enter', 'Tab', ' '].includes(e.key)) e.stopImmediatePropagation(); return; }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.key === 'Escape') { czeka = null; kom.textContent = ''; rysuj(); return; }
+      const kod = kodZ(e), c = czeka; czeka = null;
+      if (STALE.includes(kod)) { kom.textContent = 'Esc zostaje pod pauzą.'; rysuj(); return; }
+      const zabrane = przypisz(c.id, c.m, kod).filter(x => x !== c.id);
+      kom.textContent = `${nazwaAkcji(c.id)}: ${nazwaKlawisza(kod)}.` + (zabrane.length ? ` Zabrany z: ${zabrane.map(nazwaAkcji).join(', ')}, przypisz tam inny.` : '');
+    }, true);
+    addEventListener('keyup', e => { if (!$('ekran-zmiany-klawiszy').hidden && e.key !== ' ' && e.key !== 'Enter') e.stopImmediatePropagation(); }, true);
+    // podpisy klawiszy w grze: Rzemiosło miecza, pauza, pasek umiejętności
+    przyZmianie(() => {
+      for (const el of document.querySelectorAll('[data-ak]')) el.textContent = etykieta(el.dataset.ak);
+      $('naglowek-klawisz').textContent = `Dziennik · ${etykieta('dziennik')}`; $('przycisk-ksiega').textContent = `Księga (${etykieta('ksiega')})`;
+      $('zamknij-plecak').textContent = `Zamknij (${etykieta('plecak')})`; $('zamknij-ksiege').textContent = `Zamknij (${etykieta('ksiega')})`; $('zamknij-dziennik').textContent = `Zamknij (${etykieta('dziennik')})`;
+      ['um1', 'um2', 'um3', 'bomba', 'noze', 'trucizna'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
+      const ruch = ['gora', 'lewo', 'dol', 'prawo'].map(etykieta).join('');
+      $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3'].map(etykieta).join(' ')} umiejętności, ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pelnyEkran')} przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść. Wszystko zmienisz w „Klawisze”.`;
+      if (!$('ekran-zmiany-klawiszy').hidden) rysuj();
+    });
+  }
   addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
   const PROLOG = KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
@@ -253,7 +302,7 @@ async function start() {
   const zablokujEsc = () => { try { const k = navigator.keyboard; if (k && k.lock) k.lock(['Escape']).catch(() => {}); } catch (e) { /* */ } };
   const pelnyEkran = () => { const d = dokEkranu(); try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().then(zablokujEsc).catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
   $('przycisk-ekran').addEventListener('click', e => { pelnyEkran(); e.currentTarget.blur(); });
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'p' && !e.repeat) pelnyEkran(); });
+  addEventListener('keydown', e => { if (to(e, 'pelnyEkran') && !e.repeat && $('ekran-zmiany-klawiszy').hidden) pelnyEkran(); });
   addEventListener('keydown', e => { if (dziennikOtwarty && e.key === 'Escape') { przelaczDziennik(false); return; } if (e.key === 'Escape' && !e.repeat) { if (dziennikOtwarty) return; if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) zatrzymaj(); });
   // v281 (plan 1.9–1.11): przyciski prób, wybór bohatera i licznik klatek tylko pod adresem z ?test. Napisy tylko dla urządzenia, na którym grasz.
@@ -300,7 +349,7 @@ async function start() {
       : 'Rozdział drugi, na czas testów od razu tutaj, z rzeczami jak po polanie (25 monet, pas, 3 mikstury, amulet i przyłbica). Topielce chwytają: tnij, żeby puściły. Pełzacza bij z boku albo w plecy.';
     // na bagnie nie ma posłania (28 XI): opis chaty z polany mylił
     const cp = document.getElementById('chata-pc'), ct = document.getElementById('chata-tel');
-    if (cp) cp.textContent = 'E: drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
+    if (cp) cp.textContent = etykieta('akcja') + ': drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
     if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
   }
   // v231: kolejna noc Kurhanu: rzeczy z poprzedniego obozu i od razu w grze, bez ekranu startu
@@ -560,7 +609,7 @@ async function start() {
       ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
-      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (U).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
+      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
       // v282 (Patryk 18:45: „ile ma się życia, ile zwinności, ile klątwy”): liczby, które z tego wychodzą
       ['karta-klatwa', 'Klątwa', `${Math.round(b.klatwa * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Fioletowy pasek. Pełny: R odrzuca wszystko wokół. Ładują go trafienia i zabici, szybciej z Intelektem i sprzętem.', b.klatwa],
     ];
@@ -635,9 +684,9 @@ async function start() {
     $('sloty-prawe').replaceChildren(slotEkw('bron'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[0], t), slotTalizmanu(t.zalozone[1], t));
     atrybuty();
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
-    if (gra.bohater.mikstury) lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, null, 'Q'));
-    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`, null, 'F'));
-    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : HANDLARZ.rzuty[id].klawisz}: ${HANDLARZ.rzuty[id].opis}`, null, HANDLARZ.rzuty[id].klawisz));   // v262
+    if (gra.bohater.mikstury) lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, null, etykieta('mikstura')));
+    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`, null, etykieta('odtrutka')));
+    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : etykieta(id)}: ${HANDLARZ.rzuty[id].opis}`, null, etykieta(id)));   // v262
     for (const id in PRZEDMIOTY) {                                      // łup z potworów (v269: też trofea Kurhanu i bagna)
       const ile = gra.plecak[id] || 0; if (!ile) continue;
       const pr = PRZEDMIOTY[id], b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.skladnik ? ' ' + pr.skladnik : '') + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''));
@@ -682,7 +731,7 @@ async function start() {
   $('zamknij-plecak-x').addEventListener('click', () => przelaczPlecak(false));
   $('ekran-plecaka').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczPlecak(false); });   // v269: dotknięcie obok okna zamyka
   addEventListener('keydown', e => {
-    if (e.key.toLowerCase() !== 'i' || gra.czytana !== null) return;
+    if (!to(e, 'plecak') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
     if (pauza && !plecakOtwarty) return; przelaczPlecak();
   });
   // v275: księga umiejętności (U albo przycisk obok plecaka). Gra stoi. Po lewej rozdziały, po prawej trzy miejsca pod klawisze i opis.
@@ -730,7 +779,7 @@ async function start() {
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
-    if (!otworz && punktyCzekaja()) { cofnijPunkty(); powiedz(gra, 'Punkty wróciły do rozdania. Zatwierdź je w księdze (U).', 3); }
+    if (!otworz && punktyCzekaja()) { cofnijPunkty(); powiedz(gra, `Punkty wróciły do rozdania. Zatwierdź je w księdze (${etykieta('ksiega')}).`, 3); }
     ksiegaOtwarta = otworz; pokaz('ekran-ksiegi', otworz); pauza = otworz;
     if (otworz) { atrPrzyOtwarciu = { ...gra.atr }; pokazKsiege(); }
   }
@@ -762,7 +811,7 @@ async function start() {
   $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
   $('ekran-ksiegi').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczKsiege(false); });
   addEventListener('keydown', e => {
-    if (e.key.toLowerCase() !== 'u' || gra.czytana !== null) return;
+    if (!to(e, 'ksiega') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
     if (pauza && !ksiegaOtwarta) return; przelaczKsiege();
   });
   const ikonaPlecaka = new Image(); ikonaPlecaka.onload = () => { $('przycisk-plecak').style.backgroundImage = 'url(grafika/przedmioty/plecak.webp)'; $('przycisk-plecak').classList.add('ma-ikone'); }; ikonaPlecaka.src = 'grafika/przedmioty/plecak.webp';
@@ -800,7 +849,7 @@ async function start() {
     $('ekran-dziennika').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczDziennik(false); });   // dotknięcie obok okna zamyka
   }
   addEventListener('keydown', e => {
-    if (e.key.toLowerCase() !== 'l' || e.repeat) return;
+    if (!to(e, 'dziennik') || e.repeat || !$('ekran-zmiany-klawiszy').hidden) return;
     if (dziennikOtwarty) przelaczDziennik(false); else przelaczDziennik(true);
   });
   // Stół w izbie (26 XI): przerabianie łupów na trwałe ulepszenia; gra stoi, dopóki nie odejdziesz.
@@ -904,12 +953,12 @@ async function start() {
       }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
-      lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (Q). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
-      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : 'F'}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
       for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
         const R = HANDLARZ.rzuty[id], ma = (gra.rzuty && gra.rzuty[id]) || 0, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${id}.webp`; ik.alt = '';
-        const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : R.klawisz;
+        const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : etykieta(id);
         lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(R.cena)}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
       }
       for (const t of HANDLARZ.towary) {
@@ -924,7 +973,7 @@ async function start() {
           const t = TALIZMANY[id]; if (!t.cena) continue;
           const ik = document.createElement('img'); ik.src = `grafika/przedmioty/tal-${id}.webp`; ik.alt = '';
           const juz = ma.includes(id), k = { cena: t.cena, lup: t.lup };
-          lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, juz ? 'Już masz. Talizmany zmieniasz w plecaku (I).' : `Talizman. ${t.opis} ${brakuje(k)}`.trim(), juz ? 'Masz' : 'Kup', mozeKupicTalizman(gra, id), () => kupTalizman(gra, id)));
+          lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, juz ? `Już masz. Talizmany zmieniasz w plecaku (${etykieta('plecak')}).` : `Talizman. ${t.opis} ${brakuje(k)}`.trim(), juz ? 'Masz' : 'Kup', mozeKupicTalizman(gra, id), () => kupTalizman(gra, id)));
         }
       }
     } else if (zakladka === 'kowal') {
@@ -984,13 +1033,13 @@ async function start() {
   const schowaj = () => { zamknijKartke(gra); pokazKartke(); if (kartkaZPlecaka) { kartkaZPlecaka = false; pokaz('ekran-plecaka', true); } };
   $('schowaj-kartke').addEventListener('click', schowaj);
   addEventListener('keydown', e => {
-    if (gra.czytana === null || !['e', 'enter', ' ', 'escape'].includes(e.key.toLowerCase())) return;
+    if (gra.czytana === null || !(['e', 'enter', ' ', 'escape'].includes(e.key.toLowerCase()) || to(e, 'akcja'))) return;
     e.preventDefault(); e.stopImmediatePropagation(); schowaj();
   }, true);
   // Wezwij falę teraz (28 XI, Jozz: „opcja skipnięcia czekania na falę”): cisza skraca się do rogu, 5 s przed falą
   const pominCisze = () => { if ($('pomin-cisze').hidden) return; gra.pominCisze = true; pokaz('pomin-cisze', false); };
   $('pomin-cisze').addEventListener('click', e => { e.stopPropagation(); pominCisze(); $('pomin-cisze').blur(); });
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'n' && !e.repeat) pominCisze(); });
+  addEventListener('keydown', e => { if (to(e, 'fala') && !e.repeat) pominCisze(); });
   // Wybór ulepszenia po fali: trzy karty, gra stoi, dopóki nie wybierzesz (walka.js, wybierzUlepszenie).
   let wyborPokazany = null;
   const BLOKADA_WYBORU = 1200;

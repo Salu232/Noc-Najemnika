@@ -563,6 +563,25 @@ dl#wynik dt { color: var(--przygaszony); }
 dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* v280: grafiki od Atiego. Plecak na skórze w ramie z nitami (plecak-tlo, 9 kawałków), pola w żelaznej ramce, księga na pergaminie. */
 /* v291 (plan 2.14, Ati): pauza w tej samej ramie co plecak, każdy przycisk w drewniano-żelaznej ramce */
+/* v296 (plan 2.5): zmiana klawiszy */
+#ekran-zmiany-klawiszy .karta { width: min(640px, 100%); box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; border-width: 46px 46px 50px 46px; border-style: solid; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
+#ekran-zmiany-klawiszy h2 { text-align: center; letter-spacing: 0.08em; margin: 0; }
+#ekran-zmiany-klawiszy .rada-kl { font-size: 0.85rem; opacity: 0.85; margin: 0; }
+#lista-klawiszy h3 { font-family: var(--font-tytul); font-size: 0.95rem; color: #f4d58a; margin: 10px 0 4px; letter-spacing: 0.05em; }
+#lista-klawiszy .wiersz { display: grid; grid-template-columns: 1fr 92px 92px; gap: 6px; align-items: center; padding: 2px 0; border-bottom: 1px solid rgba(232, 210, 160, 0.1); }
+#lista-klawiszy .wiersz span { font-size: 0.9rem; }
+#lista-klawiszy .kpole { position: relative; margin: 0; padding-right: 16px !important; font: 700 0.85rem/1 var(--font-tytul); color: #e8d6b0; background: rgba(20, 12, 6, 0.65); border: 1px solid rgba(232, 210, 160, 0.35); border-radius: 4px; padding: 6px 4px; cursor: pointer; min-height: 28px; }
+#lista-klawiszy .kpole:hover, #lista-klawiszy .kpole:focus-visible { border-color: #f4d58a; color: #fff2d0; }
+#lista-klawiszy .kpole.puste { color: rgba(232, 214, 176, 0.35); }
+#lista-klawiszy .wiersz.brak .kpole:first-of-type { border-color: #b0442c; }
+#lista-klawiszy .kpole.czeka { border-color: #f4d58a; background: rgba(110, 36, 24, 0.7); animation: kl-mrug 0.8s ease-in-out infinite; }
+#lista-klawiszy .kpole .usun { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; opacity: 0.6; padding: 0 3px; }
+#lista-klawiszy .kpole .usun:hover { opacity: 1; color: #ff9c80; }
+@keyframes kl-mrug { 50% { filter: brightness(1.4); } }
+#kl-komunikat { min-height: 1.2em; margin: 0; font-size: 0.85rem; color: #f4d58a; }
+#ekran-zmiany-klawiszy .akcje { display: flex; gap: 8px; justify-content: space-between; }
+#ekran-zmiany-klawiszy .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); box-shadow: none; }
+#ekran-zmiany-klawiszy .akcje button:hover { filter: brightness(1.25); }
 #ekran-pauzy .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
 #ekran-pauzy h2 { text-align: center; letter-spacing: 0.08em; }
 #ekran-pauzy .akcje { display: grid; gap: 8px; }
@@ -747,27 +766,28 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <div class="kolumny">
       <div class="kolumna">
         <h3>Walka</h3>
-        <p><span class="kl">W</span><span class="kl">A</span><span class="kl">S</span><span class="kl">D</span><span class="co">chodzenie (albo strzałki)</span></p>
+        <p><span class="kl" data-ak="gora">W</span><span class="kl" data-ak="lewo">A</span><span class="kl" data-ak="dol">S</span><span class="kl" data-ak="prawo">D</span><span class="co">chodzenie (albo strzałki)</span></p>
         <p><span class="kl mysz lpm" title="lewy przycisk myszy"></span><span class="co">cięcie; przytrzymaj i puść: mocny cios</span></p>
-        <p><span class="kl mysz ppm" title="prawy przycisk myszy"></span><span class="kl">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
-        <p><span class="kl szeroki">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
-        <p><span class="kl szeroki">Shift</span><span class="co">sprint, póki starczy sił</span></p>
-        <p><span class="kl">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
-        <p><span class="kl">1 2 3</span><span class="co">umiejętności z księgi (U), na start Wir z bagna pod 1: wbijasz miecz w ziemię, wir wciąga potwory i wybucha</span></p>
+        <p><span class="kl mysz ppm" title="prawy przycisk myszy"></span><span class="kl" data-ak="blok">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
+        <p><span class="kl szeroki" data-ak="unik">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
+        <p><span class="kl szeroki" data-ak="sprint">Shift</span><span class="co">sprint, póki starczy sił</span></p>
+        <p><span class="kl" data-ak="klatwa">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
+        <p><span class="kl" data-ak="um1">1</span><span class="kl" data-ak="um2">2</span><span class="kl" data-ak="um3">3</span><span class="co">umiejętności z księgi (U), na start Wir z bagna pod 1: wbijasz miecz w ziemię, wir wciąga potwory i wybucha</span></p>
       </div>
       <div class="kolumna">
         <h3>Ekwipunek</h3>
-        <p><span class="kl">Q</span><span class="co">mikstura leczy rany</span></p>
-        <p><span class="kl">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
-        <p><span class="kl">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl">5</span><span class="co">nóż do rzucania</span><span class="kl">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
-        <p><span class="kl">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
-        <p><span class="kl">I</span><span class="co">plecak i kartki dziennika</span></p>
-        <p><span class="kl">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
-        <p><span class="kl">N</span><span class="co">wezwij falę od razu</span></p>
-        <p><span class="kl szeroki">Esc</span><span class="co">pauza</span><span class="kl">P</span><span class="co">pełny ekran</span></p>
+        <p><span class="kl" data-ak="mikstura">Q</span><span class="co">mikstura leczy rany</span></p>
+        <p><span class="kl" data-ak="odtrutka">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
+        <p><span class="kl" data-ak="bomba">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl" data-ak="noze">5</span><span class="co">nóż do rzucania</span><span class="kl" data-ak="trucizna">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
+        <p><span class="kl" data-ak="akcja">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
+        <p><span class="kl" data-ak="plecak">I</span><span class="co">plecak</span><span class="kl" data-ak="ksiega">U</span><span class="co">księga umiejętności i kartki dziennika</span></p>
+        <p><span class="kl" data-ak="dziennik">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
+        <p><span class="kl" data-ak="fala">N</span><span class="co">wezwij falę od razu</span></p>
+        <p><span class="kl szeroki">Esc</span><span class="co">pauza</span><span class="kl" data-ak="pelnyEkran">P</span><span class="co">pełny ekran</span></p>
       </div>
     </div>
     <p class="rada">Miecz ma wagę: zamach, cięcie, powrót. Kolejne cięcia nabierają rozpędu. Po ranie masz chwilę, żeby cięciami odzyskać krew.</p>
+    <button type="button" class="drugi tylko-pc" id="klawisze-karta">Zmień klawisze</button>
     <button type="button" class="glowny" id="ruszam">Ruszam <span class="podp">(Enter)</span></button>
   </div></div>
 </div>
@@ -780,10 +800,20 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   </div>
 </div>
 
+<div class="ekran" id="ekran-zmiany-klawiszy" hidden>
+  <div class="karta">
+    <h2>Klawisze</h2>
+    <p class="rada-kl">Kliknij pole i naciśnij dowolny klawisz. Każda czynność ma klawisz główny i zapasowy. Esc anuluje, a w zapasowym <b>×</b> usuwa klawisz. Esc (pauza) i mysz zostają na stałe.</p>
+    <div id="lista-klawiszy"></div>
+    <p id="kl-komunikat" aria-live="polite"></p>
+    <div class="akcje"><button type="button" class="drugi" id="kl-domyslne">Przywróć domyślne</button><button type="button" class="glowny" id="kl-wroc">Wróć</button></div>
+  </div>
+</div>
+
 <div class="ekran" id="ekran-pauzy" hidden>
   <div class="karta">
     <h2>Pauza</h2>
-    <p class="tylko-pc">WASD chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, spacja to unik (trzymana dłużej: bieg), Shift trzymany to sprint, R to klątwa, 1–3 umiejętności, L dziennik, U księga, I plecak. P przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść.</p>
+    <p class="tylko-pc" id="pauza-klawisze"></p>
     <p class="tylko-dotyk">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
     <p class="etykieta">Miecz</p>
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
@@ -791,6 +821,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <div class="akcje">
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
       <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
+      <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
       <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
