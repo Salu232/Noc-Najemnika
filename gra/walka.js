@@ -1472,7 +1472,8 @@ export const WEDR_BOSS = {
   // v272 (Ati z nagrania: „Przeszywający Wypad” i „Obrotowe Cięcie 360° od 50% życia”). Wypad: celuje (linia na ziemi, ostatnie 0,25 s
   // już nie skręca), potem 260 px w 0,2 s ze smugą; parowanie albo unik w bok. Młynek: krąg na ziemi, potem obrót z mieczem wokół siebie.
   wypad: { od: 150, do: 340, zamach: 0.6, celujeDo: 0.35, lot: 0.2, dl: 260, szer: 34, obrazenia: 16, odpoczynek: 0.8, co: [6, 9], pierwszy: 7 },
-  mlynek: { prog: 0.5, zasieg: 150, zamach: 0.55, obrot: 0.55, obrazenia: 14, odpoczynek: 0.95, co: [7, 10] },
+  mlynek: { prog: 0.5, zasieg: 150, zamach: 0.7, obrot: 0.6,   // v279: film młynka, przysiad dłuższy (0,55 → 0,7), żeby dało się odskoczyć
+    obrazenia: 14, odpoczynek: 0.95, co: [7, 10] },
 };
 function specjalWedrowca(gra, e, d, doBoh, dt) {
   const W = WEDR_BOSS;
@@ -1509,7 +1510,7 @@ function specjalWedrowca(gra, e, d, doBoh, dt) {
     const M = W.mlynek;
     if (e.t >= M.zamach && !e.trafil && boh.stan !== 'upadl' && Math.hypot(boh.x - e.x, boh.y - e.y) < M.zasieg + boh.promien) { e.trafil = true; uderz(M.obrazenia); }
     if (e.t >= M.zamach && !e.swist) { e.swist = true; gra.zdarzenia.push({ typ: 'zamach_bossa', x: e.x, y: e.y }); }
-    if (e.t >= M.zamach + M.obrot && e.stan === 'mlynek') { e.stan = 'odpoczynek'; e.t = 0; e.odpoczynek = M.odpoczynek; e.at = null; e.swist = false; }
+    if (e.t >= M.zamach + M.obrot && e.stan === 'mlynek') { e.stan = 'odpoczynek'; e.t = 0; e.poMlynku = gra.czas; e.odpoczynek = M.odpoczynek; e.at = null; e.swist = false; }
     return;
   }
   if (e.stan === 'rzutNozy') {

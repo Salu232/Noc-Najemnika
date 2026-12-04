@@ -379,6 +379,10 @@ POSTACIE = {
             'przyklek':   ('wedrowiec-przyklek', list(range(29, 42, 2))),
             'kleczy':     ('wedrowiec-przyklek', list(range(45, 70, 4))),
             'wstaje_k':   ('wedrowiec-przyklek', list(range(71, 94, 3))),
+            # v279 (film Patryka z Flow, 4 XII): młynek. Przysiad z mieczem za plecami, obrót z fioletowym wirem, powrót do postawy.
+            'mlynek_z':   ('wedrowiec-mlynek', list(range(5, 30, 3))),
+            'mlynek':     ('wedrowiec-mlynek', list(range(30, 54, 2))),
+            'mlynek_k':   ('wedrowiec-mlynek', list(range(54, 73, 3))),
         },
     },
     'bestia': {   # czworonożny skoczek (Patryk z Omni Flash, 26 XI): biegnie, przysiada i skacze na bohatera
