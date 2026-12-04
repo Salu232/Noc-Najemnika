@@ -282,6 +282,11 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-plecak[data-punkty]::before { content: '+' attr(data-punkty); position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: #d9a441; color: #1a1008; font: 700 11px/15px var(--font-tekst); box-shadow: 0 0 6px #d9a441; }   /* v273: punkty do rozdania */
 #przycisk-plecak.nowa::after { content: ''; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #d9a441; box-shadow: 0 0 6px #d9a441; }
 .pole.nowa { outline: 1px solid #d9a441; }
+/* v274: sprzęt w kolorze rzadkości (zielony, niebieski, fioletowy, złoty); za ciężki przygaszony */
+.pole.rzadkosc { border-color: var(--rz) !important; box-shadow: inset 0 0 10px color-mix(in srgb, var(--rz) 45%, transparent), 0 0 6px color-mix(in srgb, var(--rz) 50%, transparent); }
+.pole.za-ciezki img { filter: grayscale(0.7) brightness(0.6); }
+.przepis.rzadkosc { border-left: 3px solid var(--rz); }
+.przepis.rzadkosc strong { color: var(--rz); }
 .pole { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 1px solid #4a3a28; border-radius: 3px; font: inherit; color: inherit; cursor: pointer;
   background: radial-gradient(circle at 50% 42%, rgba(70, 54, 38, 0.5), rgba(9, 7, 6, 0.92) 72%); box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 220, 160, 0.07); transition: border-color 0.15s, box-shadow 0.15s; }
 .pole:hover, .pole:focus-visible { border-color: #8a6a40; box-shadow: inset 0 0 14px #000, 0 0 8px rgba(217, 164, 65, 0.25); outline: none; }

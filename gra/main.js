@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX } from './dane.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -474,6 +474,48 @@ async function start() {
     for (let k = 0; k < L.poziomy.length; k++) { const p = document.createElement('span'); if (k < poz) p.className = 'jest'; st.append(p); }
     b.append(st); return b;
   }
+  // v274: osiem slotów. Sprzęt z łupu ma kolor rzadkości; kowal (Ostrze, Pancerz) działa na każdy założony miecz i napierśnik.
+  const IKONA_SLOTU = { helm: 'helm', napiersnik: 'pancerz', rekawice: 'pas', buty: 'oddech', bron: 'ostrze' };
+  const procent = x => `${Math.round(x * 100)}%`;
+  function opisCech(E) {
+    const c = E.cechy, o = [];
+    if (c.ciecie) o.push(`cięcie +${procent(c.ciecie)}`);
+    if (c.zycie) o.push(`+${c.zycie} życia`);
+    if (c.rany) o.push(`rany o ${procent(c.rany)} lżejsze`);
+    if (c.blok) o.push(`blok o ${procent(c.blok)} tańszy`);
+    if (c.zamach) o.push(`zamach i powrót o ${procent(c.zamach)} krótsze`);
+    if (c.ladowanie) o.push(`mocny cios ładuje się o ${procent(c.ladowanie)} szybciej`);
+    if (c.unik) o.push(`unik o ${procent(c.unik)} tańszy`);
+    if (c.unikCzas) o.push(`unik chroni o ${String(c.unikCzas).replace('.', ',')} s dłużej`);
+    if (c.bieg) o.push(`bieg o ${procent(c.bieg)} szybszy`);
+    if (c.klatwa) o.push(`klątwa ładuje się o ${procent(c.klatwa)} szybciej`);
+    if (c.kat) o.push(`zwykły potwór poniżej ${procent(c.kat)} życia pada od cięcia`);
+    if (c.widmo) o.push('co trzecie cięcie serii puszcza widmowe ostrze');
+    const t = o.join(', '); return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  const opisSprzetu = E => `${RZADKOSC[E.rz].nazwa}${E.slot === 'bron' ? (E.rodzaj === 'wielki' ? ', dwuręczny' : ', miecz') : ''}. ${opisCech(E)}.${E.wymaga ? ` Wymaga: ${wymogTekst(Object.keys(EKWIPUNEK).find(k => EKWIPUNEK[k] === E))}.` : ''} ${E.opis}`;
+  function porownanie(E) {
+    const teraz = gra.ekw[E.slot];
+    return teraz ? `Teraz nosisz: ${EKWIPUNEK[teraz].nazwa} (${opisCech(EKWIPUNEK[teraz]).toLowerCase()}).` : E.slot === 'bron' ? `Teraz: ${BRONIE[gra.bronStart || gra.bronKlucz].nazwa.toLowerCase()} z początku drogi, bez cech.` : `${SLOTY[E.slot]}: puste miejsce.`;
+  }
+  const barwa = (b, E) => { b.classList.add('rzadkosc'); b.style.setProperty('--rz', RZADKOSC[E.rz].kolor); return b; };
+  function slotEkw(sl) {
+    const id = gra.ekw[sl], kow = sl === 'bron' ? 'ostrze' : sl === 'napiersnik' ? 'pancerz' : null;
+    const L = kow && SPRZET[kow], poz = kow ? gra.sprzet[kow] || 0 : 0;
+    const kowTxt = kow ? ` Kowal: ${L.nazwa.toLowerCase()} ${poz}/${L.poziomy.length}${poz ? `, ${L.poziomy.slice(0, poz).map(x => x.opis).join(' ')}` : '.'}` : '';
+    let b;
+    if (id) {
+      const E = EKWIPUNEK[id]; b = barwa(pole(ikonaPrzedmiotu(E.ikona, '#888'), `${E.nazwa} (założony)`, 0, `${opisSprzetu(E)}${kowTxt} Dotknij jeszcze raz, żeby zdjąć.`), E);
+      let raz = false; b.addEventListener('click', () => { if (raz) { zdejmijSprzet(gra, sl); pokazPlecak(); } raz = true; });
+    } else {
+      const bron = sl === 'bron';
+      b = pole(ikonaPrzedmiotu(IKONA_SLOTU[sl], '#888'), bron ? `${BRONIE[gra.bronKlucz].nazwa} z początku drogi` : `${SLOTY[sl]}: puste`, 0,
+        (bron ? 'Twój miecz z początku drogi. Lepsze wypadają z potworów, leżą w skrzyniach i ma je starzec.' : 'Puste miejsce. Sprzęt wypada z potworów, leży w skrzyniach i ma go starzec.') + kowTxt);
+      if (!bron) b.classList.add('nieznana');
+    }
+    if (kow) { const st = document.createElement('div'); st.className = 'stopnie'; for (let k = 0; k < L.poziomy.length; k++) { const q = document.createElement('span'); if (k < poz) q.className = 'jest'; st.append(q); } b.append(st); }
+    return b;
+  }
   function slotTalizmanu(id, t) {
     if (!id) { const b = pole(ikonaPrzedmiotu('tal-rycerz', '#aaa'), 'Miejsce na talizman', 0, t.ma.length ? 'Wolne miejsce. Talizman z plecaka zakładasz, dotykając go dwa razy.' : 'Talizmany zostają z bossów i od starca. Noszą się między grami.'); b.classList.add('nieznana'); return b; }
     const tl = TALIZMANY[id], b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), `${tl.nazwa} (założony)`, 0, `${tl.opis} Dotknij jeszcze raz, żeby zdjąć.`);
@@ -483,11 +525,11 @@ async function start() {
   function atrybuty() {
     const b = gra.bohater, dl = $('atrybuty'); dl.textContent = '';
     const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
-    const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1)) * 100);
+    const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'))) * 100);
     const wiersze = [
       ['mikstura', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
       ['oddech', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
-      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
       ['pancerz', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
       ['mikstura', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
       ['krew', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
@@ -518,7 +560,7 @@ async function start() {
   function rozwoj() {
     const r = $('rozwoj'), d = gra.dosw, a = gra.atr, prog = progPaska(gra); r.textContent = '';
     const nag = document.createElement('div'); nag.className = 'poziom';
-    nag.innerHTML = `<span>Poziom <b>${d.napelnienia + 1}</b></span><span>${d.pkt} / ${prog} doświadczenia</span>`;
+    nag.innerHTML = `<span>Doświadczenie${d.napelnienia ? ` <b>· pełne paski: ${d.napelnienia}</b>` : ''}</span><span>${d.pkt} / ${prog}</span>`;
     const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-dosw'; sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
     r.append(nag, ps);
     if (d.wolne > 0) { const w = document.createElement('div'); w.className = 'wolne'; w.textContent = `Do rozdania: ${d.wolne} ${d.wolne === 1 ? 'punkt' : d.wolne < 5 ? 'punkty' : 'punktów'}`; r.append(w); }
@@ -550,8 +592,8 @@ async function start() {
     { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } }
     opisz(null, '', 'Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.');
     const t = wczytajTalizmany();                                       // v196: talizmany od bossów, dwa miejsca, zostają między grami
-    $('sloty-lewe').replaceChildren(slotSprzetu('ostrze'), slotTalizmanu(t.zalozone[0], t));
-    $('sloty-prawe').replaceChildren(slotSprzetu('pancerz'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[1], t));
+    $('sloty-lewe').replaceChildren(slotEkw('helm'), slotEkw('napiersnik'), slotEkw('rekawice'), slotEkw('buty'));   // v274: osiem slotów
+    $('sloty-prawe').replaceChildren(slotEkw('bron'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[0], t), slotTalizmanu(t.zalozone[1], t));
     atrybuty();
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
     if (gra.bohater.mikstury) lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, null, 'Q'));
@@ -561,6 +603,14 @@ async function start() {
       const ile = gra.plecak[id] || 0; if (!ile) continue;
       const pr = PRZEDMIOTY[id], b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''));
       if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');   // v271: świeżo ze skrzyni
+      lista.append(b);
+    }
+    for (const id of gra.rzeczy) {                                     // v274: sprzęt w plecaku: dwa dotknięcia zakładają
+      const E = EKWIPUNEK[id], moze = spelniaWymog(gra, id);
+      const b = barwa(pole(ikonaPrzedmiotu(E.ikona, '#888'), E.nazwa, 0, `${opisSprzetu(E)} ${porownanie(E)} ${moze ? 'Dotknij jeszcze raz, żeby założyć.' : `Za mało: ${wymogTekst(id)}. Dodaj punkty w Rozwoju.`}`), E);
+      if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');
+      if (!moze) b.classList.add('za-ciezki');
+      let raz = false; b.addEventListener('click', () => { if (raz && zalozSprzet(gra, id)) { zagraj({ typ: 'zalozone' }); pokazPlecak(); } raz = true; });
       lista.append(b);
     }
     for (const id of t.ma) if (!t.zalozone.includes(id)) {
@@ -721,6 +771,11 @@ async function start() {
     }
     lista.append(pasek);
     if (zakladka === 'kup') {
+      for (const id of KURHAN ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc
+        const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
+        const d = towar(ik, `${E.nazwa}: ${grosze(cenaSprzetu(id))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
+        d.classList.add('rzadkosc'); d.style.setProperty('--rz', RZADKOSC[E.rz].kolor); lista.append(d);
+      }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
       lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (Q). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
@@ -756,6 +811,11 @@ async function start() {
         const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
         const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej nie zrobi.`;
         lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
+      }
+      if (KURHAN) {                                                       // v274: rękojeść ze skrzyni → miecz rycerza
+        const P2 = LUP_SPRZETU.przekuj, E = EKWIPUNEK[P2.w], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${P2.lup}.webp`; ik.alt = '';
+        const ma = (gra.plecak[P2.lup] || 0) > 0, juz = gra.rzeczy.includes(P2.w) || Object.values(gra.ekw).includes(P2.w);
+        lista.append(towar(ik, `Przekuj w ${E.nazwa}: ${grosze(P2.cena)} i rękojeść`, juz ? 'Już go masz.' : `${opisSprzetu(E)} ${ma ? '' : 'Potrzebna rękojeść rycerskiego miecza (leży w jednej ze skrzyń).'}`.trim(), juz ? 'Masz' : 'Przekuj', mozePrzekuc(gra), () => przekuj(gra)));
       }
     } else {
       let cos = false;

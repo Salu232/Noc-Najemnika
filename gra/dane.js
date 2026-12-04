@@ -780,3 +780,44 @@ export const ATRYBUTY = {
   intelekt: { nazwa: 'Intelekt', ikona: 'runa', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
 };
 export const ATRYBUT_MAX = 10;
+
+// v274 (plan postaci, „Sprzęt i łup”): 8 miejsc wokół sylwetki. Lewa kolumna: hełm, napierśnik, rękawice, buty.
+// Prawa: broń, pas (kowal) i dwa talizmany. Kowal dalej działa: Ostrze 1–3 na każdy miecz, Pancerz 1–3 na każdy napierśnik.
+export const RZADKOSC = {
+  zwykly: { nazwa: 'Zwykły', kolor: '#c8c0b4', szansa: 60, cena: 30 },
+  dobry: { nazwa: 'Dobry', kolor: '#7cd060', szansa: 28, cena: 45 },
+  rzadki: { nazwa: 'Rzadki', kolor: '#5a9cf0', szansa: 10, cena: 70 },
+  przeklety: { nazwa: 'Przeklęty', kolor: '#b868f8', szansa: 2, cena: 80 },
+  boss: { nazwa: 'Z bossa', kolor: '#f0c040', szansa: 0, cena: 0 },
+};
+export const SLOTY = { helm: 'Hełm', napiersnik: 'Napierśnik', rekawice: 'Rękawice', buty: 'Buty', bron: 'Broń' };
+// cechy: ciecie (+ran), zycie, rany (lżejsze), blok (tańszy), zamach (krótszy), ladowanie (mocny cios szybciej), unik (tańszy),
+// unikCzas (dłużej chroni), bieg (szybszy), klatwa (szybciej się ładuje), kat (zwykły potwór poniżej 20% pada), widmo (finisz puszcza ostrze)
+export const EKWIPUNEK = {
+  'miecz-kupca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz kupca', rz: 'dobry', ikona: 'ostrze', cechy: { ciecie: 0.10 }, opis: 'Porządna kuźnia, choć rękojeść owinięta tanią skórą.' },
+  'miecz-rycerza': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz rycerza', rz: 'rzadki', ikona: 'rekojesc', cechy: { ciecie: 0.20, ladowanie: 0.20 }, wymaga: { sila: 3 }, opis: 'Kowal osadził starą rękojeść na nowej klindze.' },
+  'dwureczny-kata': { slot: 'bron', rodzaj: 'wielki', nazwa: 'Dwuręczny kata', rz: 'rzadki', ikona: 'ostrze', cechy: { ciecie: 0.20, kat: 0.20 }, wymaga: { sila: 5 }, opis: 'Szeroki, ciężki, bez szpica. Nie do pojedynków.' },
+  'klinga-z-kopca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Klinga z kopca', rz: 'przeklety', ikona: 'ostrze', cechy: { ciecie: 0.40 }, opis: 'Fioletowy żar pod rdzą. Co noc dokłada 5% żaru klątwy.' },
+  'miecz-wedrowca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz wędrowca', rz: 'boss', ikona: 'ostrze', cechy: { ciecie: 0.30, widmo: 1 }, opis: 'Co trzecie cięcie serii puszcza przed siebie widmowe ostrze na 200 kroków.' },
+  'kaptur-woznicy': { slot: 'helm', nazwa: 'Kaptur woźnicy', rz: 'zwykly', ikona: 'helm', cechy: { zycie: 8 }, opis: 'Gruby filc, pachnie końmi.' },
+  'przylbica-rycerza': { slot: 'helm', nazwa: 'Przyłbica rycerza', rz: 'rzadki', ikona: 'helm', cechy: { zycie: 15, klatwa: 0.10 }, opis: 'W szczelinach jeszcze tli się jego klątwa.' },
+  'kolczuga-z-karawany': { slot: 'napiersnik', nazwa: 'Kolczuga z karawany', rz: 'dobry', ikona: 'pancerz', cechy: { rany: 0.08 }, opis: 'Kilka ogniw załatanych drutem.' },
+  'zbroja-straznika': { slot: 'napiersnik', nazwa: 'Zbroja strażnika grobu', rz: 'rzadki', ikona: 'pancerz', cechy: { rany: 0.12, zycie: 10 }, wymaga: { sila: 4 }, opis: 'Kamienny pył w każdym zgięciu.' },
+  'rekawice-woznicy': { slot: 'rekawice', nazwa: 'Rękawice woźnicy', rz: 'zwykly', ikona: 'pas', cechy: { blok: 0.08 }, opis: 'Twarda skóra na wnętrzu dłoni.' },
+  'karwasze-szermierza': { slot: 'rekawice', nazwa: 'Karwasze szermierza', rz: 'dobry', ikona: 'pas', cechy: { zamach: 0.06 }, opis: 'Lekkie, nie krępują nadgarstka.' },
+  'buty-kuriera': { slot: 'buty', nazwa: 'Buty kuriera', rz: 'dobry', ikona: 'oddech', cechy: { unik: 0.10 }, opis: 'Miękka podeszwa, zdarte obcasy.' },
+  'buty-upiora': { slot: 'buty', nazwa: 'Buty upiora', rz: 'rzadki', ikona: 'mgla', cechy: { unikCzas: 0.06, bieg: 0.10 }, wymaga: { zwinnosc: 4 }, opis: 'Mgła snuje się przy kostkach.' },
+};
+// szansa na przedmiot z potwora i z czego może być; bossowie zawsze swój unikat
+export const LUP_SPRZETU = {
+  szansa: { umarlak: 0.01, upior: 0.06, szermierz: 0.10, posag: 0.25 },
+  z: {
+    umarlak: ['kaptur-woznicy', 'rekawice-woznicy'],
+    upior: ['buty-kuriera', 'buty-upiora', 'kaptur-woznicy'],
+    szermierz: ['miecz-kupca', 'kolczuga-z-karawany', 'karwasze-szermierza', 'rekawice-woznicy'],
+    posag: ['zbroja-straznika', 'dwureczny-kata', 'kolczuga-z-karawany', 'klinga-z-kopca'],
+  },
+  boss: { wedrowiec: 'miecz-wedrowca', rycerz: 'przylbica-rycerza' },
+  starzecNaNoc: 2, przekuj: { lup: 'rekojesc', cena: 40, w: 'miecz-rycerza' },
+  przemianaZaNoc: 0.05,
+};

@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, OBOZY, SEKRETY, ROMB } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
@@ -22,8 +22,69 @@ const ma = (gra, id) => gra.ulepszenia.includes(id);
 const tal = (gra, id) => !!(gra.talizmany && gra.talizmany.includes(id));
 // v273: atrybuty postaci (dane.js, ATRYBUTY): punkty w sile, zwinności i intelekcie
 const atr = (gra, id) => (gra.atr && gra.atr[id]) || 0;
-const zaKlatwe = gra => 1 + ATRYBUTY.intelekt.klatwa * atr(gra, 'intelekt');
+// v274: cechy założonego sprzętu (dane.js, EKWIPUNEK), sumowane po slotach
+export const cecha = (gra, k) => { let s = 0; const e = gra.ekw; if (e) for (const sl in e) { const p = e[sl] && EKWIPUNEK[e[sl]]; if (p && p.cechy[k]) s += p.cechy[k]; } return s; };
+const zaKlatwe = gra => 1 + ATRYBUTY.intelekt.klatwa * atr(gra, 'intelekt') + cecha(gra, 'klatwa');
 export const lekkosc = gra => 1 - ATRYBUTY.zwinnosc.koszt * atr(gra, 'zwinnosc');
+export function spelniaWymog(gra, id) { const w = EKWIPUNEK[id] && EKWIPUNEK[id].wymaga; if (w) for (const a in w) if (atr(gra, a) < w[a]) return false; return true; }
+export const wymogTekst = id => { const w = EKWIPUNEK[id].wymaga; return w ? Object.keys(w).map(a => `${ATRYBUTY[a].nazwa} ${w[a]}`).join(', ') : ''; };
+const posiada = (gra, id) => gra.rzeczy.includes(id) || Object.values(gra.ekw).includes(id);
+function poSprzecie(gra) {
+  if (gra.bronStart == null) gra.bronStart = gra.bronKlucz;
+  const br = gra.ekw.bron && EKWIPUNEK[gra.ekw.bron], k = br ? br.rodzaj : gra.bronStart;
+  if (k !== gra.bronKlucz) ustawBron(gra, k); else zastosujBron(gra);
+  const b = gra.bohater; if (b) { const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0)); }
+}
+// z plecaka na slot (to, co było na slocie, wraca do plecaka)
+export function zalozSprzet(gra, id) {
+  const p = EKWIPUNEK[id], i = gra.rzeczy.indexOf(id); if (!p || i < 0 || !spelniaWymog(gra, id)) return false;
+  gra.rzeczy.splice(i, 1); const stary = gra.ekw[p.slot]; if (stary) gra.rzeczy.push(stary);
+  gra.ekw[p.slot] = id; poSprzecie(gra); gra.zdarzenia.push({ typ: 'zalozone', id }); return true;
+}
+export function zdejmijSprzet(gra, slot) { const id = gra.ekw[slot]; if (!id) return false; gra.ekw[slot] = null; gra.rzeczy.push(id); poSprzecie(gra); return true; }
+// nowy przedmiot: do plecaka, a do pustego slotu zakłada się sam. Zwraca 'zalozony', 'slaby' (wymaga atrybutu) albo 'plecak'.
+function dodajSprzet(gra, id) {
+  const p = EKWIPUNEK[id]; gra.rzeczy.push(id); gra.nowyLup = [...new Set([...(gra.nowyLup || []), id])];
+  if (!gra.ekw[p.slot]) return zalozSprzet(gra, id) ? 'zalozony' : 'slaby';
+  return 'plecak';
+}
+function losujSprzet(gra, lista) {
+  const l = lista.filter(id => EKWIPUNEK[id] && !posiada(gra, id) && (id !== 'klinga-z-kopca' || NOC_KURHANU >= 4)); if (!l.length) return null;
+  let suma = 0; for (const id of l) suma += RZADKOSC[EKWIPUNEK[id].rz].szansa || 1;
+  let x = Math.random() * suma; for (const id of l) { x -= RZADKOSC[EKWIPUNEK[id].rz].szansa || 1; if (x <= 0) return id; } return l[l.length - 1];
+}
+function wypadSprzetu(gra, e) {
+  const n = e.typ.nazwa, L = LUP_SPRZETU;
+  const id = L.boss[n] ? (posiada(gra, L.boss[n]) ? null : L.boss[n]) : (L.z[n] && Math.random() < (L.szansa[n] || 0) ? losujSprzet(gra, L.z[n]) : null);
+  if (id) { const q = { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
+}
+function podniesSprzet(gra, l) {
+  const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
+  const co = dodajSprzet(gra, l.id); gra.bohater.schyla = 0.9;
+  gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.id }, { typ: 'do_plecaka' });
+  powiedz(gra, `${p.nazwa} (${R.nazwa.toLowerCase()}). ${co === 'zalozony' ? 'Od razu na mnie.' : co === 'slaby' ? `Jeszcze za ciężki: ${wymogTekst(l.id)}. Do plecaka.` : 'Do plecaka (I), porównam z tym, co noszę.'}`, 3);
+}
+// starzec: co noc dwa przedmioty (te same przy każdej wizycie tej nocy)
+function towarySprzetu() {
+  if (!KURHAN) return [];
+  let z = NOC_KURHANU * 7919 + 13; const los = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+  const l = Object.keys(EKWIPUNEK).filter(id => EKWIPUNEK[id].rz !== 'boss' && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'), w = [];
+  while (w.length < LUP_SPRZETU.starzecNaNoc && l.length) w.push(l.splice(Math.floor(los() * l.length), 1)[0]);
+  return w;
+}
+export const cenaSprzetu = id => RZADKOSC[EKWIPUNEK[id].rz].cena;
+export function mozeKupicSprzetStarca(gra, id) { return gra.sklepSprzet.includes(id) && !posiada(gra, id) && gra.grosze >= cenaSprzetu(id); }
+export function kupSprzetStarca(gra, id) {
+  if (!mozeKupicSprzetStarca(gra, id)) return false;
+  gra.grosze -= cenaSprzetu(id); gra.sklepSprzet = gra.sklepSprzet.filter(x => x !== id); dodajSprzet(gra, id);
+  gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
+// kowal przekuwa rękojeść rycerskiego miecza ze skrzyni w miecz rycerza
+export function mozePrzekuc(gra) { const k = LUP_SPRZETU.przekuj; return (gra.plecak[k.lup] || 0) > 0 && gra.grosze >= k.cena && !posiada(gra, k.w); }
+export function przekuj(gra) {
+  if (!mozePrzekuc(gra)) return false; const k = LUP_SPRZETU.przekuj;
+  gra.plecak[k.lup]--; gra.grosze -= k.cena; dodajSprzet(gra, k.w); gra.zdarzenia.push({ typ: 'ulepszenie', id: 'przekuj' }); return true;
+}
 export const progPaska = gra => DOSWIADCZENIE.prog + DOSWIADCZENIE.przyrost * ((gra.dosw && gra.dosw.napelnienia) || 0);
 export function dodajDosw(gra, ile, x, y) {
   if (!ile) return; const d = gra.dosw;
@@ -38,12 +99,13 @@ export function zmienAtrybut(gra, id, o) {
   const a = gra.atr, d = gra.dosw; if (!ATRYBUTY[id]) return false;
   if (o > 0 && (d.wolne <= 0 || a[id] >= ATRYBUT_MAX)) return false;
   if (o < 0 && a[id] <= 0) return false;
+  if (o < 0 && Object.values(gra.ekw).some(x => x && EKWIPUNEK[x].wymaga && EKWIPUNEK[x].wymaga[id] > a[id] - 1)) return false;   // v274: założony sprzęt tego wymaga
   a[id] += o; d.wolne -= o;
   zastosujBron(gra);
   const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
   return true;
 }
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + ATRYBUTY.sila.zycie * atr(gra, 'sila'); }   // v255: żelazny pierścień
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + ATRYBUTY.sila.zycie * atr(gra, 'sila') + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -85,6 +147,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     lup: [], ogien: 1, ogienPrzygasl: false, wybor: null, ulepszenia: [], portale: [],
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
+    ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
@@ -139,7 +202,7 @@ export function ruszajNaBagno(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr } };
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy] };
 }
 export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
@@ -151,6 +214,10 @@ export function przeniesStan(gra, s) {
   if (s.rzuty && typeof s.rzuty === 'object') for (const id in HANDLARZ.rzuty) { const n = Math.min(HANDLARZ.rzuty[id].max, liczba(s.rzuty[id])); if (n) gra.rzuty[id] = n; }   // v262
   if (s.dosw && typeof s.dosw === 'object') for (const k in gra.dosw) gra.dosw[k] = liczba(s.dosw[k]);   // v273
   if (s.atr && typeof s.atr === 'object') for (const k in gra.atr) gra.atr[k] = Math.min(ATRYBUT_MAX, liczba(s.atr[k]));
+  if (Array.isArray(s.rzeczy)) gra.rzeczy = s.rzeczy.filter(id => EKWIPUNEK[id]);   // v274: sprzęt idzie z mapy na mapę
+  if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
+  poSprzecie(gra);
+  { const n = Object.values(gra.ekw).filter(id => id && EKWIPUNEK[id].rz === 'przeklety').length; if (n) gra.przemiana = Math.min(1, (gra.przemiana || 0) + LUP_SPRZETU.przemianaZaNoc * n); }   // przeklęty: żar co noc
   { const b = gra.bohater; b.zycieMax = maxZycia(gra); b.zycie = b.zycieMax; }
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
@@ -290,8 +357,8 @@ export function ustawBron(gra, klucz) {
 // Miecz z ulepszeniami: kopia danych broni, żeby ulepszenia nie zmieniały wspólnych liczb.
 function zastosujBron(gra) {
   const m = gra.mod, z = BRONIE[gra.bronKlucz];
-  const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1) * (1 - ATRYBUTY.zwinnosc.zamach * atr(gra, 'zwinnosc'));   // v273: zwinność   // v196: ostrze 2. poziomu
-  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz };
+  const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1) * (1 - ATRYBUTY.zwinnosc.zamach * atr(gra, 'zwinnosc')) * (1 - cecha(gra, 'zamach'));   // v196: ostrze 2. poziomu, v273: zwinność, v274: karwasze
+  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz, ladowanie: z.ladowanie * (1 - cecha(gra, 'ladowanie')) };
 }
 
 // Wybór ulepszenia po fali: gra stoi, dopóki gracz nie wybierze (HUD pokazuje trzy karty).
@@ -546,7 +613,7 @@ function aktualizujBohatera(gra, dt, w) {
   if (!(w.unikTrzyma || w.sprint) || b.stan !== 'wolny' || b.blok || rl < 0.3 || b.chwyt > 0 || b.bezTchuBieg) b.biegnie = false;
   else if (!b.biegnie && b.sila >= sp.min) b.biegnie = true;
   if (b.biegnie) { zuzyjSile(b, sp.koszt * lekkosc(gra) * dt); if (b.sila <= 0) { b.biegnie = false; b.bezTchuBieg = true; gra.zdarzenia.push({ typ: 'brak_tchu' }); } }
-  if (b.stan === 'wolny') v = BOHATER.szybkosc * (ma(gra, 'wilk') ? 1.12 : 1) * (b.blok ? BOHATER.blok.spowolnienie : b.biegnie ? sp.szybciej : 1);
+  if (b.stan === 'wolny') v = BOHATER.szybkosc * (ma(gra, 'wilk') ? 1.12 : 1) * (b.blok ? BOHATER.blok.spowolnienie : b.biegnie ? sp.szybciej * (1 + cecha(gra, 'bieg')) : 1);
   // W bloku nie sunie po mapie (Patryk, 24 XI 19:09: „jak blokuje to jeździ po mapie”), tylko drobi krótkie kroki w gardzie:
   // prędkość idzie falą, krok i chwila postoju. Rysowanie dokłada do tego lekkie ugięcie kolan.
   if (b.stan === 'wolny' && b.blok && rl > 0.05) { b.krokGardy = (b.krokGardy || 0) + dt * TAU * BOHATER.blok.krokiNaSekunde; v *= 1 - (gra.bronKlucz === 'wielki' ? 1 : 0.6) * Math.cos(b.krokGardy); }   // krok i postój pod filmy cofania; zwykły miecz łagodniej (Patryk, 25 XI 15:34: „przeskakuje”)
@@ -715,7 +782,7 @@ function zacznijUnik(gra, rx, ry, rl) {
   b.unikKat = rl > 0.2 ? Math.atan2(ry, rx) : b.kat + Math.PI;     // bez kierunku: odskok do tyłu
   const u = BOHATER.unik, pion = Math.abs(Math.sin(b.unikKat)) > 0.7;   // w górę i w dół pełny przewrót przez głowę: wolniej i krócej
   b.unikCzas = pion ? u.czasPion : u.czas; b.unikDystans = pion ? u.dystansPion : u.dystans;
-  b.nietykalny = pion ? u.nietykalnyPion : u.nietykalny;
+  b.nietykalny = (pion ? u.nietykalnyPion : u.nietykalny) + cecha(gra, 'unikCzas');
   b.kolejkaAtaku = false; b.atakChce = null; b.rozped = 0;
   zuzyjSile(b, kosztUniku(gra, b));
   b.seriaUnikow = gra.czas - (b.ostatniUnik ?? -9) < BOHATER.unik.seriaCzas ? (b.seriaUnikow || 0) + 1 : 1; b.ostatniUnik = gra.czas;
@@ -724,7 +791,7 @@ function zacznijUnik(gra, rx, ry, rl) {
 }
 export function kosztUniku(gra, b) {
   const u = BOHATER.unik, seria = gra.czas - (b.ostatniUnik ?? -9) < u.seriaCzas ? (b.seriaUnikow || 0) : 0;
-  return u.koszt * (1 + u.seria * seria) * (tal(gra, 'pioro') ? 0.75 : 1) * lekkosc(gra);   // v255: pióro kruka
+  return u.koszt * (1 + u.seria * seria) * (tal(gra, 'pioro') ? 0.75 : 1) * lekkosc(gra) * (1 - cecha(gra, 'unik'));   // v255: pióro kruka
 }
 
 // Branie zamachu. Cios zadany zaraz po poprzednim ma rozpęd i idzie w drugą stronę.
@@ -762,6 +829,18 @@ function zacznijCiecie(gra, mocny) {
   const krok = bron.krok * 5 * (c.finisz && !mocny ? 2.4 : 1);           // v198: finisz serii: wyraźny krok do przodu
   b.odrzutX += Math.cos(c.kat) * krok; b.odrzutY += Math.sin(c.kat) * krok;   // krok za ciosem
   gra.zdarzenia.push({ typ: 'zamach', ciezki: mocny || c.finisz || bron.obrazenia >= 3, mocny, finisz: c.finisz && !mocny });
+  if (c.finisz && !mocny && cecha(gra, 'widmo')) widmoweOstrze(gra, c.kat);   // v274: miecz wędrowca
+}
+// v274: widmowe ostrze z miecza wędrowca: leci prosto przed siebie 200 dalej niż sięga miecz i rani każdego na drodze
+export function widmoweOstrze(gra, kat) {
+  const b = gra.bohater, bron = gra.bron, dl = bron.zasieg + 200, ux = Math.cos(kat), uy = Math.sin(kat);
+  for (const e of gra.wrogowie) {
+    if (nieDoTrafienia(e) || !gesty(e)) continue;
+    const dx = e.x - b.x, dy = e.y - b.y, wzd = dx * ux + dy * uy, wpop = Math.abs(-dx * uy + dy * ux);
+    if (wzd < 20 || wzd > dl + e.promien || wpop > 34 + e.promien) continue;
+    zranWroga(gra, e, Math.max(1, Math.round(bron.obrazenia * mnoznikCiosu(gra, e, {}))), kat, 180, false, false);
+  }
+  gra.zdarzenia.push({ typ: 'widmo', x: b.x, y: b.y, kat, dl });
 }
 
 // Ostrze przechodzi po łuku i trafia wrogów po kolei, tak jak ich mija.
@@ -805,6 +884,7 @@ function tnij(gra, dt) {
     // wywar, sprzęt, olej i karty: mnożnik z losowym zaokrągleniem (ceil z 2 dawał 3, czyli +50%)
     const mn = mnoznikCiosu(gra, wrog, c); let obrW = mn > 1 ? Math.floor(obr * mn + Math.random()) : obr;
     if (ma(gra, 'dobicie') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * 0.25)) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // Dobicie
+    if (cecha(gra, 'kat') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * cecha(gra, 'kat'))) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // v274: dwuręczny kata
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
     zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
@@ -865,7 +945,7 @@ function zjedzOgien(gra, ile) {
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
 function mnoznikCiosu(gra, wrog, c) {
-  let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila'));   // v273: siła
+  let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
@@ -885,7 +965,7 @@ function krewZaKrew(b) {
 
 function zranBohatera(gra, ile, odKata, ciezki) {
   const b = gra.bohater;
-  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1) * (tal(gra, 'serce') ? 0.88 : 1);   // v255: kamienne serce
+  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1) * (tal(gra, 'serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'));   // v255: kamienne serce, v274: napierśnik
   if (b.pije) b.pije = null;                                              // v191: rana wytrąca miksturę od ust
   b.zycie -= ile; b.flash = 0.25;
   b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + ile);
@@ -940,7 +1020,7 @@ function trafBohatera(gra, e) {
       gra.zdarzenia.push({ typ: 'parowanie', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2 - 40, kat: katDoWroga });
       return;
     }
-    zuzyjSile(b, BOHATER.blok.kosztNaCios * gra.mod.garda * (ciezki ? BOHATER.blok.mnoznikCiezki : 1));
+    zuzyjSile(b, BOHATER.blok.kosztNaCios * gra.mod.garda * (1 - cecha(gra, 'blok')) * (ciezki ? BOHATER.blok.mnoznikCiezki : 1));
     iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 10);
     e.vx += Math.cos(katDoWroga) * BOHATER.blok.odrzut; e.vy += Math.sin(katDoWroga) * BOHATER.blok.odrzut;
     if (!ciezki) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; }      // odbity ghul musi się zebrać: okazja do cięcia
@@ -1064,7 +1144,7 @@ function wedrowiec(gra, dt) {
   } else { w.stan = 'stoi'; if (cel) w.strona = cel.x >= w.x ? 1 : -1; }
 }
 
-function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
+export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
   const typ = WROGOWIE[typNazwa];
   return {
     typ, x: punkt.x, y: punkt.y, vx: 0, vy: 0, promien: typ.promien, odpoczynek: typ.odpoczynek * zlosc.odpoczynek,
@@ -1182,6 +1262,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       const pr = PRZEDMIOTY[id];
       if (pr.z === e.typ.nazwa && Math.random() < pr.szansa) gra.lup.push({ typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
     }
+    wypadSprzetu(gra, e);   // v274: miecze i zbroje z potworów i bossów
     // ciało pada od bohatera (rysowanie najpierw pokazuje upadek, potem zostawia ślad na ziemi)
     const odBoh = Math.cos(kat) >= 0 ? 1 : -1;
     if (e.typ.duch) { gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }, { typ: 'smierc', ciezki: false }); return; }   // upiór nie zostawia ciała: rozwiewa się
@@ -2056,6 +2137,7 @@ function aktualizujCele(gra, dt, w) {
   // łup: podnosi się sam, gdy bohater przejdzie obok
   for (let i = gra.lup.length - 1; i >= 0; i--) {
     const l = gra.lup[i]; l.t += dt;
+    if (l.typ === 'sprzet') continue;                                    // v274: sprzęt podnosi się E
     if (l.typ !== 'mikstura' && l.t > LUP.znika && !l.trwa) { gra.lup.splice(i, 1); continue; }
     if (l.typ !== 'mikstura') {                                            // rzecz do plecaka: bez limitu
       if (b.stan !== 'upadl' && Math.hypot(l.x - b.x, l.y - b.y) < LUP.zasiegPodniesienia + b.promien) {
@@ -2122,6 +2204,10 @@ function aktualizujCele(gra, dt, w) {
   if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, KURHAN || BAGNO ? 'Ogień przygasa. Drewno leży na stosie przy ognisku.' : 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }   // v272 (Ati z nagrania 16:07): w Kurhanie nie ma chaty
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
+  if (b.stan === 'wolny' && !gra.akcja && !b.wChacie) {               // v274: przedmiot w snopie światła, E podnosi
+    const l = gra.lup.find(q => q.typ === 'sprzet' && Math.hypot(q.x - b.x, q.y - b.y) < 70);
+    if (l) { gra.akcja = 'podnies'; gra.podnies = EKWIPUNEK[l.id]; if (w.akcja) { w.akcja = false; podniesSprzet(gra, l); } }
+  }
   if (BAGNO) bagno(gra, dt, w);
   if (KURHAN) sekrety(gra, w);
   if (b.stan !== 'wolny' || gra.akcja || b.wChacie) return;
@@ -2160,10 +2246,12 @@ function sekrety(gra, w) {
       const mik = b.mikstury < maxMikstur(gra) && Math.random() < 0.5; if (mik) b.mikstury++;
       const sk = SKARB_SKRZYNI[s.sekret]; if (sk) { gra.plecak[sk] = (gra.plecak[sk] || 0) + 1; gra.nowyLup = [...new Set([...(gra.nowyLup || []), sk])]; }
       gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
-      const rzeczy = [sk && { id: sk, nazwa: PRZEDMIOTY[sk].nazwa, kolor: 0xe8c060 }, mik && { id: 'mikstura', nazwa: 'Mikstura', kolor: 0xf0a090 }].filter(Boolean);   // v271
+      const sid = losujSprzet(gra, Object.keys(EKWIPUNEK).filter(id => ['dobry', 'rzadki'].includes(EKWIPUNEK[id].rz) && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'));   // v274: w skrzyni przedmiot co najmniej dobry
+      if (sid) dodajSprzet(gra, sid);
+      const rzeczy = [sid && { id: EKWIPUNEK[sid].ikona, nazwa: EKWIPUNEK[sid].nazwa, kolor: parseInt(RZADKOSC[EKWIPUNEK[sid].rz].kolor.slice(1), 16) }, sk && { id: sk, nazwa: PRZEDMIOTY[sk].nazwa, kolor: 0xe8c060 }, mik && { id: 'mikstura', nazwa: 'Mikstura', kolor: 0xf0a090 }].filter(Boolean);   // v271
       gra.zdarzenia.push({ typ: 'wypad', x: s.x, y: s.y, monety: n, rzeczy });
       gra.doPlecaka = WYPAD.lot + WYPAD.odbicie + WYPAD.lezy + WYPAD.doBohatera + WYPAD.odstep * Math.max(0, rzeczy.length - 1);
-      const co = sk ? `${PRZEDMIOTY[sk].nazwa.toLowerCase()}, ${n} monet` : `${n} monet`;
+      const co = (sid ? `${EKWIPUNEK[sid].nazwa.toLowerCase()}, ` : '') + (sk ? `${PRZEDMIOTY[sk].nazwa.toLowerCase()}, ${n} monet` : `${n} monet`);
       powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
     } else if (s.rodzaj === 'szkielet') {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 }, { typ: 'wypad', x: s.x, y: s.y, monety: 12, rzeczy: [] });   // v271: monety wyskakują z sakwy

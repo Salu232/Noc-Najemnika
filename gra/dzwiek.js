@@ -79,6 +79,9 @@ export function zagraj(z) {
     case 'mikstura': ton(t, 0.3, 'sine', 420, 760, 0.2); break;
     case 'podniesione': ton(t, 0.12, 'sine', 880, 1200, 0.12); break;
     case 'punkt_atr': ton(t, 0.08, 'sine', 660, 880, 0.1); ton(t + 0.05, 0.12, 'triangle', 1320, 1320, 0.04); break;   // v273: punkt w atrybut
+    case 'zalozone': ton(t, 0.06, 'square', 220, 180, 0.05); ton(t + 0.04, 0.1, 'triangle', 1400, 1100, 0.05); break;   // v274: sprzęt na slot
+    case 'sprzet_wypadl': ton(t, 0.25, 'sine', 523, 523, 0.07); ton(t + 0.1, 0.3, 'sine', 784, 784, 0.07); ton(t + 0.2, 0.5, 'triangle', 1568, 1568, 0.03); break;   // v274: przedmiot w snopie światła
+    case 'widmo': ton(t, 0.25, 'sawtooth', 900, 300, 0.04); ton(t, 0.3, 'sine', 1800, 600, 0.05); break;   // v274: widmowe ostrze
     case 'pasek_pekl': ton(t, 0.18, 'sine', 392, 392, 0.12); ton(t + 0.12, 0.2, 'sine', 523, 523, 0.12); ton(t + 0.24, 0.35, 'sine', 784, 784, 0.12); ton(t + 0.24, 0.5, 'triangle', 1568, 1568, 0.04); break;   // v273: pełny pasek doświadczenia
     case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;

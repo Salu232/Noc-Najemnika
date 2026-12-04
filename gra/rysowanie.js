@@ -3,7 +3,7 @@
 
 import { SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+import { EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -1413,7 +1413,7 @@ void main() {
   }
 
   // krótkie efekty: pierścienie (parowanie, uderzenie kolosa)
-  const pierscienie = [];
+  const pierscienie = [], widma = [];   // v274: widmowe ostrza miecza wędrowca
 
   // ---------- bohater ----------
   // Miecz (Patryk, 24 XI 13:27: wyciągania „nie widać”, chowanie „za szybkie”): wyciąga przez 1 s, chowa przez 1,3 s,
@@ -2097,7 +2097,9 @@ void main() {
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
       if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 });
         if (z.x != null) { blysk('iskry_gwiazda', z.x, z.y, null, 120, 0.3, true); pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.2, kolor: 0xffd860 }); } }   // v198: złoto-biały rozbłysk stali
-      else if (z.typ === 'pasek_pekl') { napis(`Poziom ${z.poziom}! +3 punkty`, b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
+      else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
+      else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); napis(EKWIPUNEK[z.id].nazwa, z.x - 30, z.y - 80, k); }
+      else if (z.typ === 'pasek_pekl') { napis('Pasek pełny! +3 punkty', b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
@@ -2147,7 +2149,7 @@ void main() {
       }
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
       else if (z.typ === 'mikstura') { napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
-      else if (z.typ === 'podniesione') napis(z.rzecz ? PRZEDMIOTY[z.rzecz].nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
+      else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'trucizna_ostrze') { for (let i = 0; i < 12; i++) obloczek(b.x + losuj(-16, 16), b.y - losuj(30, 60), losuj(-30, 30), losuj(-60, -20), 3, losuj(8, 14), losuj(0.5, 0.9), 0.6, 0x6fd04a, false); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.4, kolor: 0x7adf5a, ziemia: true }); }   // v267: miecz zatruty
@@ -2424,6 +2426,12 @@ void main() {
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
+    for (let i = widma.length - 1; i >= 0; i--) {                        // v274: widmowe ostrze leci 0,3 s, ogon gaśnie za nim
+      const wd = widma[i]; wd.t += dt; const q = wd.t / 0.3; if (q >= 1.4) { widma.splice(i, 1); continue; }
+      const ux = Math.cos(wd.kat), uy = Math.sin(wd.kat), g = Math.min(1, q) * wd.dl, o = Math.max(0, q - 0.4) * wd.dl, al = q < 1 ? 1 : 1 - (q - 1) / 0.4;
+      znakiZiemia.lineStyle(26, 0xf0c860, 0.22 * al); znakiZiemia.moveTo(wd.x + ux * o, wd.y + uy * o); znakiZiemia.lineTo(wd.x + ux * g, wd.y + uy * g);
+      znakiZiemia.lineStyle(8, 0xfff4d8, 0.8 * al); znakiZiemia.moveTo(wd.x + ux * o, wd.y + uy * o); znakiZiemia.lineTo(wd.x + ux * g, wd.y + uy * g); znakiZiemia.lineStyle(0);
+    }
     if (gra.ogien != null && (gra.faza === 'walka' || gra.faza === 'przerwa')) {   // v219 (Ati): ciepły krąg blasku na ziemi, kurczy się z paliwem
       const os = oslonaOgnia(gra);
       if (os.s > 0.02) {
@@ -2529,7 +2537,8 @@ void main() {
           : (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
         // v198 (Antigravity: ulepszenia widoczne na śladzie cięcia): kolor smugi zależy od ostrza u kowala i oleju
         const poz = (gra.sprzet && gra.sprzet.ostrze) || 0, olej = !!(gra.napoj && gra.napoj.olej);
-        const zwykly = olej ? [0xf0e0b0, 0xd8b060, 0xffb040, 0xfff0c0] : poz >= 3 ? [0xffe0c0, 0xff9a50, 0xff6a20, 0xffd8a0] : poz >= 2 ? [0xd8e6f4, 0x8fb0d8, 0x5f8cd0, 0xe8f2ff] : [0xe6ecf2, 0xb8d0ff, 0x7fb0ff, 0xe0f0ff];
+        const rzB = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz, KR = { dobry: [0xe4fadc, 0x9ae080, 0x60c040, 0xeaffe0], rzadki: [0xe0ecff, 0x80a8ff, 0x4f7cf0, 0xe8f0ff], przeklety: [0xf2e2ff, 0xc888ff, 0x9a40ff, 0xf4e6ff], boss: [0xfff2c8, 0xf0c860, 0xe0a020, 0xfff4d8] };   // v274: miecz barwi smugę na kolor rzadkości
+        const zwykly = olej ? [0xf0e0b0, 0xd8b060, 0xffb040, 0xfff0c0] : KR[rzB] ? KR[rzB] : poz >= 3 ? [0xffe0c0, 0xff9a50, 0xff6a20, 0xffd8a0] : poz >= 2 ? [0xd8e6f4, 0x8fb0d8, 0x5f8cd0, 0xe8f2ff] : [0xe6ecf2, 0xb8d0ff, 0x7fb0ff, 0xe0f0ff];
         const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny && !s.finisz ? 0xfff0d0 : zwykly[0]), kolP = s.utknal ? 0xff9a40 : (s.mocny && !s.finisz ? 0xffd890 : zwykly[1]);
         const moc = (s.mocny ? 0.6 : 0.48) * s.alfa;
         const kat = f => ogon + (glowa - ogon) * f;                       // f = 0 ogon, 1 głowa (przy ostrzu)
@@ -3097,6 +3106,16 @@ void main() {
     pulaLupu.start();
     for (const l of gra.lup || []) {
       const sp = pulaLupu.wez(), f = R && R.mikstura;
+      if (l.typ === 'sprzet') {                                           // v274: sprzęt leży w snopie światła w kolorze rzadkości
+        const E = EKWIPUNEK[l.id], kol = parseInt(RZADKOSC[E.rz].kolor.slice(1), 16), pl = 0.8 + 0.2 * Math.sin(czas * 3 + l.x);
+        const sn = pulaLupu.wez(); sn.texture = T.iskra; sn.anchor.set(0.5, 0.92); sn.blendMode = P.BLEND_MODES.ADD; sn.tint = kol; sn.width = 34; sn.height = 230 * pl; sn.alpha = 0.55; sn.position.set(l.x, l.y + 4); sn.zIndex = l.y - 1;
+        const pd = pulaLupu.wez(); pd.texture = T.iskra; pd.anchor.set(0.5); pd.blendMode = P.BLEND_MODES.ADD; pd.tint = kol; pd.width = 110 * pl; pd.height = 40 * pl; pd.alpha = 0.6; pd.position.set(l.x, l.y); pd.zIndex = l.y - 2;
+        const tx = ikonaRzeczy(E.ikona); sp.blendMode = P.BLEND_MODES.NORMAL; sp.tint = 0xffffff; sp.alpha = 1;
+        if (tx.valid) { sp.texture = tx; sp.anchor.set(0.5, 0.85); sp.width = sp.height = 38; } else { sp.texture = T.iskra; sp.anchor.set(0.5); sp.width = sp.height = 26; sp.tint = kol; }
+        sp.position.set(l.x, l.y - 6 - Math.abs(Math.sin(czas * 2.2 + l.x)) * 6); sp.zIndex = l.y;
+        if (Math.random() < dt * 5) obloczek(l.x + losuj(-12, 12), l.y - 10, 0, losuj(-60, -30), 1.4, 2.2, 0.9, 0.9, kol, true);
+        continue;
+      }
       if (l.typ !== 'mikstura') {                                         // rzecz do plecaka: ikona z arkusza Gemini (26 XI), lekko podskakuje
         const pr = PRZEDMIOTY[l.typ], tx = ikonaRzeczy(l.typ);
         if (tx.valid) { sp.texture = tx; sp.anchor.set(0.5, 0.85); sp.blendMode = P.BLEND_MODES.NORMAL; sp.tint = 0xffffff; sp.width = sp.height = pr.z === 'rycerz' ? 40 : 30; }
