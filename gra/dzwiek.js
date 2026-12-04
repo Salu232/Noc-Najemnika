@@ -62,6 +62,7 @@ export function zagraj(z) {
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
   if (z.typ === 'tapniecie' && z.kto === 'posag' && probki['posag-uderzenie']) { probka('posag-uderzenie', 0.9, 0.3); return; }   // v245: dźwięk z pliku (dzwon, drzwi grobowca, posąg)
   switch (z.typ) {
+    case 'doskok_obrot': szum(t, 0.35, 'bandpass', 260, 1300, 0.5, 1); szum(t + 0.12, 0.3, 'bandpass', 380, 1700, 0.35, 1); ton(t, 0.2, 'sine', 90, 50, 0.12); break;   // v280: Doskok wędrowca
     case 'zamach_bossa': szum(t, 0.4, 'bandpass', 220, 1000, 0.55, 1); szum(t + 0.15, 0.3, 'bandpass', 300, 1400, 0.4, 1); ton(t, 0.3, 'sawtooth', 100, 55, 0.08); break;   // v272: młynek i wypad wędrowca
     case 'zamach':
       if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
@@ -195,7 +196,7 @@ function wczytajProbki() {
   if (NA_KURHANIE) for (const n of ['dzwon-1', 'dzwon-2', 'grobowiec-drzwi', 'posag-budzi', 'kurhan-noc-zapada', 'portal-kurhan', 'posag-uderzenie', 'umarlak', 'upior-krzyk',
     'wedrowiec-ciecie-1', 'wedrowiec-ciecie-2', 'wedrowiec-ciecie-3', 'wedrowiec-ciecie-4', 'wedrowiec-trafiony-1', 'wedrowiec-trafiony-2', 'wedrowiec-przyklek',
     // v254: pakiet WOW (Ati i Patryk, 3 XII): świat, sekrety, potwory, handel
-    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier'])
+    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier', 'woda-plusk'])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }

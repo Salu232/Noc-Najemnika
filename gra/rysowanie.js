@@ -3,7 +3,7 @@
 
 import { WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+import { UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -782,6 +782,10 @@ void main() {
   const kopiecPl = KOPIEC && obrazyKurhanu.kopiec ? plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85) : null;
   // v276: płyta w wejściu kopca (do nocy 4 zamknięte; po wędrowcu schodzi w ziemię). Leży nad paskami kopca, pod głazami ramy nie wychodzi.
   const plytaG = new P.Graphics();
+  // v280: otwarty kopiec od Atiego (schody na południe, płyta odsunięta na bok). Pokazuje się, gdy płyta zejdzie w ziemię (1,2 s), w chmurze kurzu.
+  const kopiecOtw = kopiecPl && obrazyKurhanu.kopiecOtw ? plastry(obrazyKurhanu.kopiecOtw, KOPIEC.x, KOPIEC.y, 1484, 691 / 1400, 868 / 900, 85) : null;
+  if (kopiecOtw) for (const sp of kopiecOtw.lista) sp.visible = false;
+  let kopiecOtwarty = false;
   if (kopiecPl && WEJSCIE_KOPCA) { const Pq = WEJSCIE_KOPCA.plyta; let z = 0; for (const q of kopiecPl.paski) if (q.x1 > Pq.x0 && q.x0 < Pq.x1) z = Math.max(z, q.z); plytaG.zIndex = z + 1; aktorzy.addChild(plytaG); }
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
@@ -1512,6 +1516,13 @@ void main() {
       if (t < W.wbija) return klatkaZ('wir_lad', t / W.wbija);
       if (t < W.wbija + tr) return klatkaZ('wir_trzyma', (t - W.wbija) / tr);
       return klatkaZ('wir_wstaje', (t - W.wbija - tr) / W.wstaje);
+    }
+    if (b.stan === 'doskok' && A.doskok_o) {                              // v280: Doskok wędrowca (dar po wędrowcu)
+      const U = UMIEJETNOSCI.doskok, t = b.t;
+      if (t < U.przysiad) return klatkaZ('doskok_z', t / U.przysiad);
+      if (t < U.przysiad + U.lot) return klatkaZ('doskok_l', (t - U.przysiad) / U.lot);
+      if (t < U.przysiad + U.lot + U.obrot) return klatkaZ('doskok_o', (t - U.przysiad - U.lot) / U.obrot);
+      return klatkaZ('doskok_k', (t - U.przysiad - U.lot - U.obrot) / U.wstaje);
     }
     if (b.stan === 'klatwa') {
       const L = KLATWA.ladowanie, U = KLATWA.uderzenie;
@@ -2435,7 +2446,11 @@ void main() {
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
     if (plytaG.parent) {                                                  // v276: płyta kopca
-      plytaG.clear(); const Pq = WEJSCIE_KOPCA.plyta, q = gra.kopiec ? Math.min(1, gra.kopiec.t / 2.5) : 0;
+      plytaG.clear(); const Pq = WEJSCIE_KOPCA.plyta, q = gra.kopiec ? Math.min(1, gra.kopiec.t / (kopiecOtw ? 1.2 : 2.5)) : 0;
+      if (kopiecOtw && (q >= 1) !== kopiecOtwarty) {                    // v280: podmiana na otwarty kopiec, kurz zasłania przejście
+        kopiecOtwarty = q >= 1; for (const sp of kopiecPl.lista) sp.visible = !kopiecOtwarty; for (const sp of kopiecOtw.lista) sp.visible = kopiecOtwarty;
+        if (kopiecOtwarty) for (let i = 0; i < 70; i++) obloczek(losuj(Pq.x0 - 160, Pq.x1 + 160), losuj(Pq.y0 + 40, Pq.y1 + 90), losuj(-70, 70), losuj(-60, -10), losuj(2.5, 4), losuj(5, 9), 1.6, 0.85, 0xa09888, false);
+      }
       if (q < 1) {
         const h = Pq.y1 - Pq.y0, top = Pq.y0 + h * q * q, drg = gra.kopiec && q < 1 ? losuj(-1.5, 1.5) : 0;
         plytaG.beginFill(0x45464d, 1); plytaG.lineStyle(4, 0x1c1c22, 1); plytaG.drawRect(Pq.x0 + drg, top, Pq.x1 - Pq.x0, Pq.y1 - top); plytaG.endFill();
@@ -2449,6 +2464,10 @@ void main() {
         plytaG.lineStyle(0);
         if (gra.kopiec && Math.random() < dt * 30) obloczek(losuj(Pq.x0, Pq.x1), Pq.y1 + 4, losuj(-30, 30), losuj(-40, -15), 2.2, 4, 1.2, 0.7, 0xa09888, false);
       }
+    }
+    if (gra.bohater.stan === 'doskok') {                                  // v280: smuga obrotu Doskoku na ziemi
+      const U = UMIEJETNOSCI.doskok, b = gra.bohater, q = (b.t - U.przysiad - U.lot) / U.obrot;
+      if (q > 0 && q < 1) { for (const [gr, kol, a] of [[16, 0xe8dcc0, 0.35], [5, 0xfff6e0, 0.8]]) { const r0 = U.krag * 0.85, a0 = q * TAU * 1.2 - 2.4; znakiZiemia.lineStyle(gr, kol, a * (1 - q * 0.6)); znakiZiemia.moveTo(b.x + Math.cos(a0) * r0, b.y + Math.sin(a0) * r0); znakiZiemia.arc(b.x, b.y, r0, a0, a0 + 2.4); } znakiZiemia.lineStyle(0); }
     }
     for (let i = lancuchy.length - 1; i >= 0; i--) {                     // v275: łańcuch klątwy, zygzak gaśnie w 0,35 s
       const L = lancuchy[i]; L.t += dt; if (L.t > 0.35) { lancuchy.splice(i, 1); continue; } const al = 1 - L.t / 0.35;

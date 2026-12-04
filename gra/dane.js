@@ -482,6 +482,7 @@ export const ROZMOWA_WIEDZMY = [
 ];
 export const DARY = {
   wir: { nazwa: 'Wir z bagna', opis: 'Klawisz 1: wbijasz miecz w ziemię, wir z bagna wciąga potwory i wybucha.', zasieg: 1.9 },
+  doskok: { nazwa: 'Doskok wędrowca', opis: 'Dar po wędrowcu: skok do najbliższego wroga i obrót z mieczem (księga, klawisze 1–3).' },
 };
 // v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
 // Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
@@ -755,6 +756,7 @@ export const ZAR_OGNISKA = { zasieg: 330, cios: 1.25, oddech: 1.25 };
 // Talizmany (krok 8): pokonany boss zostawia talizman, który zostaje w tej przeglądarce między grami. Dwa miejsca.
 export const TALIZMANY = {
   rycerz: { nazwa: 'Talizman rycerza', opis: 'Srebrny półksiężyc z trzciną. Ognisko gaśnie o 30% wolniej, pochodnie płoną o połowę dłużej.', boss: 'rycerz' },
+  plaszcz: { nazwa: 'Płaszcz wędrowca', opis: 'Szary, postrzępiony, pachnie dymem. Przez 1 s po uniku potwory tracą cię z oczu: ich ciosy chybiają.', boss: 'wedrowiec' },   // v280
   wiedzma: { nazwa: 'Kieł wiedźmy', opis: 'Kieł w oplocie z fioletowym kamieniem. Chwyt topielca o 40% krótszy, trucizna rani o 30% słabiej.', boss: 'czarownica' },
 };
 // v255: talizmany do kupienia u starca w Kurhanie (ikony od Atiego): zostają jak te z bossów, dwa miejsca na wszystkie
@@ -775,9 +777,9 @@ export const DOSWIADCZENIE = {
 };
 // Trzy atrybuty, każdy do 10 punktów. Liczby na punkt.
 export const ATRYBUTY = {
-  sila: { nazwa: 'Siła', ikona: 'sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia mocniejsze o 4% i 3 życia więcej.' },
-  zwinnosc: { nazwa: 'Zwinność', ikona: 'tal-pioro', koszt: 0.03, zamach: 0.015, opis: 'Każdy punkt: unik i bieg tańsze o 3%, zamach i powrót miecza szybsze o 1,5%.' },
-  intelekt: { nazwa: 'Intelekt', ikona: 'runa', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
+  sila: { nazwa: 'Siła', ikona: 'atr-sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia mocniejsze o 4% i 3 życia więcej.' },
+  zwinnosc: { nazwa: 'Zwinność', ikona: 'atr-zwinnosc', koszt: 0.03, zamach: 0.015, opis: 'Każdy punkt: unik i bieg tańsze o 3%, zamach i powrót miecza szybsze o 1,5%.' },
+  intelekt: { nazwa: 'Intelekt', ikona: 'atr-intelekt', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
 };
 export const ATRYBUT_MAX = 10;
 
@@ -794,19 +796,19 @@ export const SLOTY = { helm: 'Hełm', napiersnik: 'Napierśnik', rekawice: 'Ręk
 // cechy: ciecie (+ran), zycie, rany (lżejsze), blok (tańszy), zamach (krótszy), ladowanie (mocny cios szybciej), unik (tańszy),
 // unikCzas (dłużej chroni), bieg (szybszy), klatwa (szybciej się ładuje), kat (zwykły potwór poniżej 20% pada), widmo (finisz puszcza ostrze)
 export const EKWIPUNEK = {
-  'miecz-kupca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz kupca', rz: 'dobry', ikona: 'ostrze', cechy: { ciecie: 0.10 }, opis: 'Porządna kuźnia, choć rękojeść owinięta tanią skórą.' },
-  'miecz-rycerza': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz rycerza', rz: 'rzadki', ikona: 'rekojesc', cechy: { ciecie: 0.20, ladowanie: 0.20 }, wymaga: { sila: 3 }, opis: 'Kowal osadził starą rękojeść na nowej klindze.' },
-  'dwureczny-kata': { slot: 'bron', rodzaj: 'wielki', nazwa: 'Dwuręczny kata', rz: 'rzadki', ikona: 'ostrze', cechy: { ciecie: 0.20, kat: 0.20 }, wymaga: { sila: 5 }, opis: 'Szeroki, ciężki, bez szpica. Nie do pojedynków.' },
-  'klinga-z-kopca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Klinga z kopca', rz: 'przeklety', ikona: 'ostrze', cechy: { ciecie: 0.40 }, opis: 'Fioletowy żar pod rdzą. Co noc dokłada 5% żaru klątwy.' },
-  'miecz-wedrowca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz wędrowca', rz: 'boss', ikona: 'ostrze', cechy: { ciecie: 0.30, widmo: 1 }, opis: 'Co trzecie cięcie serii puszcza przed siebie widmowe ostrze na 200 kroków.' },
-  'kaptur-woznicy': { slot: 'helm', nazwa: 'Kaptur woźnicy', rz: 'zwykly', ikona: 'helm', cechy: { zycie: 8 }, opis: 'Gruby filc, pachnie końmi.' },
-  'przylbica-rycerza': { slot: 'helm', nazwa: 'Przyłbica rycerza', rz: 'rzadki', ikona: 'helm', cechy: { zycie: 15, klatwa: 0.10 }, opis: 'W szczelinach jeszcze tli się jego klątwa.' },
-  'kolczuga-z-karawany': { slot: 'napiersnik', nazwa: 'Kolczuga z karawany', rz: 'dobry', ikona: 'pancerz', cechy: { rany: 0.08 }, opis: 'Kilka ogniw załatanych drutem.' },
-  'zbroja-straznika': { slot: 'napiersnik', nazwa: 'Zbroja strażnika grobu', rz: 'rzadki', ikona: 'pancerz', cechy: { rany: 0.12, zycie: 10 }, wymaga: { sila: 4 }, opis: 'Kamienny pył w każdym zgięciu.' },
-  'rekawice-woznicy': { slot: 'rekawice', nazwa: 'Rękawice woźnicy', rz: 'zwykly', ikona: 'pas', cechy: { blok: 0.08 }, opis: 'Twarda skóra na wnętrzu dłoni.' },
-  'karwasze-szermierza': { slot: 'rekawice', nazwa: 'Karwasze szermierza', rz: 'dobry', ikona: 'pas', cechy: { zamach: 0.06 }, opis: 'Lekkie, nie krępują nadgarstka.' },
-  'buty-kuriera': { slot: 'buty', nazwa: 'Buty kuriera', rz: 'dobry', ikona: 'oddech', cechy: { unik: 0.10 }, opis: 'Miękka podeszwa, zdarte obcasy.' },
-  'buty-upiora': { slot: 'buty', nazwa: 'Buty upiora', rz: 'rzadki', ikona: 'mgla', cechy: { unikCzas: 0.06, bieg: 0.10 }, wymaga: { zwinnosc: 4 }, opis: 'Mgła snuje się przy kostkach.' },
+  'miecz-kupca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz kupca', rz: 'dobry', ikona: 'miecz-kupca', cechy: { ciecie: 0.10 }, opis: 'Porządna kuźnia, choć rękojeść owinięta tanią skórą.' },
+  'miecz-rycerza': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz rycerza', rz: 'rzadki', ikona: 'miecz-rycerza', cechy: { ciecie: 0.20, ladowanie: 0.20 }, wymaga: { sila: 3 }, opis: 'Kowal osadził starą rękojeść na nowej klindze.' },
+  'dwureczny-kata': { slot: 'bron', rodzaj: 'wielki', nazwa: 'Dwuręczny kata', rz: 'rzadki', ikona: 'dwureczny-kata', cechy: { ciecie: 0.20, kat: 0.20 }, wymaga: { sila: 5 }, opis: 'Szeroki, ciężki, bez szpica. Nie do pojedynków.' },
+  'klinga-z-kopca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Klinga z kopca', rz: 'przeklety', ikona: 'klinga-z-kopca', cechy: { ciecie: 0.40 }, opis: 'Fioletowy żar pod rdzą. Co noc dokłada 5% żaru klątwy.' },
+  'miecz-wedrowca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz wędrowca', rz: 'boss', ikona: 'miecz-wedrowca', cechy: { ciecie: 0.30, widmo: 1 }, opis: 'Co trzecie cięcie serii puszcza przed siebie widmowe ostrze na 200 kroków.' },
+  'kaptur-woznicy': { slot: 'helm', nazwa: 'Kaptur woźnicy', rz: 'zwykly', ikona: 'kaptur-woznicy', cechy: { zycie: 8 }, opis: 'Gruby filc, pachnie końmi.' },
+  'przylbica-rycerza': { slot: 'helm', nazwa: 'Przyłbica rycerza', rz: 'rzadki', ikona: 'przylbica-rycerza', cechy: { zycie: 15, klatwa: 0.10 }, opis: 'W szczelinach jeszcze tli się jego klątwa.' },
+  'kolczuga-z-karawany': { slot: 'napiersnik', nazwa: 'Kolczuga z karawany', rz: 'dobry', ikona: 'kolczuga-z-karawany', cechy: { rany: 0.08 }, opis: 'Kilka ogniw załatanych drutem.' },
+  'zbroja-straznika': { slot: 'napiersnik', nazwa: 'Zbroja strażnika grobu', rz: 'rzadki', ikona: 'zbroja-straznika', cechy: { rany: 0.12, zycie: 10 }, wymaga: { sila: 4 }, opis: 'Kamienny pył w każdym zgięciu.' },
+  'rekawice-woznicy': { slot: 'rekawice', nazwa: 'Rękawice woźnicy', rz: 'zwykly', ikona: 'rekawice-woznicy', cechy: { blok: 0.08 }, opis: 'Twarda skóra na wnętrzu dłoni.' },
+  'karwasze-szermierza': { slot: 'rekawice', nazwa: 'Karwasze szermierza', rz: 'dobry', ikona: 'karwasze-szermierza', cechy: { zamach: 0.06 }, opis: 'Lekkie, nie krępują nadgarstka.' },
+  'buty-kuriera': { slot: 'buty', nazwa: 'Buty kuriera', rz: 'dobry', ikona: 'buty-kuriera', cechy: { unik: 0.10 }, opis: 'Miękka podeszwa, zdarte obcasy.' },
+  'buty-upiora': { slot: 'buty', nazwa: 'Buty upiora', rz: 'rzadki', ikona: 'buty-upiora', cechy: { unikCzas: 0.06, bieg: 0.10 }, wymaga: { zwinnosc: 4 }, opis: 'Mgła snuje się przy kostkach.' },
 };
 // szansa na przedmiot z potwora i z czego może być; bossowie zawsze swój unikat
 export const LUP_SPRZETU = {
@@ -826,15 +828,17 @@ export const LUP_SPRZETU = {
 // druga i trzecia wymagają 3 i 6 punktów w atrybucie rozdziału. Aktywne wkłada się pod klawisze 1, 2 i 3; rzuty przeszły na 4, 5 i 6.
 export const ROZDZIALY = { sila: 'Miecz', zwinnosc: 'Ruch', intelekt: 'Klątwa' };
 export const UMIEJETNOSCI = {
-  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 10, nazwa: 'Szarża', ikona: 'ostrze', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje podwójną ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 2, odrzut: 380 },
-  rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 8, nazwa: 'Rozpłatanie', ikona: 'sila', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
-  garda: { rozdzial: 'sila', prog: 6, aktywna: false, nazwa: 'Żelazna garda', ikona: 'pancerz', opis: 'Stała. Po udanym parowaniu następne cięcie jest mocnym ciosem.' },
-  grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 9, nazwa: 'Grad noży', ikona: 'noze', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22 },
-  cien: { rozdzial: 'zwinnosc', prog: 3, aktywna: false, nazwa: 'Cień', ikona: 'mgla', opis: 'Stała. Unik w ostatniej chwili, gdy cios już leci, zwalnia czas i oddaje 15 kondycji.', kondycja: 15 },
-  taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 10, nazwa: 'Taniec ostrzy', ikona: 'tal-pioro', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
-  reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 14, nazwa: 'Ręka umarłych', ikona: 'kosc', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
-  opanowanie: { rozdzial: 'intelekt', prog: 3, aktywna: false, nazwa: 'Opanowanie', ikona: 'runa', opis: 'Stała. Klątwa przybliża przemianę o połowę mniej.' },
-  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 4, nazwa: 'Łańcuch klątwy', ikona: 'krew', opis: 'Fioletowa błyskawica skacze po 5 wrogach, 3 rany każdemu. Kosztuje pół paska klątwy.', skoki: 5, obrazenia: 3, zasieg: 320, skok: 260, koszt: 0.5 },
-  wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'mgla', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
+  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 10, nazwa: 'Szarża', ikona: 'um-szarza', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje podwójną ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 2, odrzut: 380 },
+  rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 8, nazwa: 'Rozpłatanie', ikona: 'um-rozplatanie', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
+  garda: { rozdzial: 'sila', prog: 6, aktywna: false, nazwa: 'Żelazna garda', ikona: 'um-garda', opis: 'Stała. Po udanym parowaniu następne cięcie jest mocnym ciosem.' },
+  grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 9, nazwa: 'Grad noży', ikona: 'um-grad', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22 },
+  cien: { rozdzial: 'zwinnosc', prog: 3, aktywna: false, nazwa: 'Cień', ikona: 'um-cien', opis: 'Stała. Unik w ostatniej chwili, gdy cios już leci, zwalnia czas i oddaje 15 kondycji.', kondycja: 15 },
+  taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 10, nazwa: 'Taniec ostrzy', ikona: 'um-taniec', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
+  reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 14, nazwa: 'Ręka umarłych', ikona: 'um-reka', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
+  opanowanie: { rozdzial: 'intelekt', prog: 3, aktywna: false, nazwa: 'Opanowanie', ikona: 'um-opanowanie', opis: 'Stała. Klątwa przybliża przemianę o połowę mniej.' },
+  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 4, nazwa: 'Łańcuch klątwy', ikona: 'um-lancuch', opis: 'Fioletowa błyskawica skacze po 5 wrogach, 3 rany każdemu. Kosztuje pół paska klątwy.', skoki: 5, obrazenia: 3, zasieg: 320, skok: 260, koszt: 0.5 },
+  // v280: dar po wędrowcu (film Patryka z Flow): skok do najbliższego wroga i obrót 360°, każdy w kręgu dostaje i chwieje się
+  doskok: { dar: true, aktywna: true, odnowa: 12, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje podwójną ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 2, ogluszenie: 1.2, odrzut: 260 },
+  wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
 };
 export const MIEJSCA_KSIEGI = 3;

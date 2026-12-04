@@ -73,7 +73,7 @@ function towarySprzetu() {
   return w;
 }
 // ---------- v275: księga umiejętności ----------
-export const znaUm = (gra, id) => (gra.ksiega && gra.ksiega.znane.includes(id)) || (id === 'wir' && !!(gra.dary && gra.dary.wir));
+export const znaUm = (gra, id) => (gra.ksiega && gra.ksiega.znane.includes(id)) || (!!UMIEJETNOSCI[id] && !!UMIEJETNOSCI[id].dar && !!(gra.dary && gra.dary[id]));   // v280: dary bossów (Wir, Doskok)
 const odnowaMn = gra => 1 - ATRYBUTY.intelekt.wir * atr(gra, 'intelekt');
 export function mozeNauczyc(gra, id) { const U = UMIEJETNOSCI[id]; return !!U && !U.dar && !znaUm(gra, id) && gra.dosw.wolneKsiegi > 0 && atr(gra, U.rozdzial) >= U.prog; }
 export function naucz(gra, id) {
@@ -124,6 +124,17 @@ function uzyjUmiejetnosci(gra, id, w) {
       gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
     }
     gra.zdarzenia.push({ typ: 'reka_umarlych', x: b.x, y: b.y, zasieg: U.zasieg, ile });
+  } else if (id === 'doskok') {                                          // v280: dar po wędrowcu
+    const kat = celKat(gra, w); let cel = null, ocena = Infinity;
+    for (const e of gra.wrogowie) {                                       // najbliższy w zasięgu, wrogowie przed bohaterem liczą się bliżej
+      if (nieDoTrafienia(e) || e.zycie <= 0) continue; const d = Math.hypot(e.x - b.x, e.y - b.y); if (d > U.zasieg) continue;
+      const o = d * (1.6 - Math.cos(Math.atan2(e.y - b.y, e.x - b.x) - kat) * 0.6); if (o < ocena) { ocena = o; cel = e; }
+    }
+    const kk = cel ? Math.atan2(cel.y - b.y, cel.x - b.x) : kat, dl = cel ? Math.max(0, Math.hypot(cel.x - b.x, cel.y - b.y) - (cel.promien || 16) - 26) : 200;
+    b.stan = 'doskok'; b.t = 0; b.cios = null; b.blok = false; b.kolejkaAtaku = false; b.atakChce = null; b.taniec = null; b.kat = kk;
+    b.doskok = { vx: Math.cos(kk) * dl / U.lot, vy: Math.sin(kk) * dl / U.lot, trafil: false };
+    b.nietykalny = Math.max(b.nietykalny, U.przysiad + U.lot + U.obrot);
+    gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: kk + Math.PI });
   } else if (id === 'lancuch') {
     let z = b; const trafieni = new Set(), pkt = [{ x: b.x, y: b.y - 50 }];
     for (let i = 0; i < U.skoki; i++) {
@@ -272,7 +283,7 @@ export function ruszajNaBagno(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony } };
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony } };
 }
 export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
@@ -289,7 +300,7 @@ export function przeniesStan(gra, s) {
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
     if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2].map(i => { const id = s.ksiega.miejsca[i]; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir') ? id : null; });
-    K.wirUlozony = !!s.ksiega.wirUlozony;
+    K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
   poSprzecie(gra);
   { const n = Object.values(gra.ekw).filter(id => id && EKWIPUNEK[id].rz === 'przeklety').length; if (n) gra.przemiana = Math.min(1, (gra.przemiana || 0) + LUP_SPRZETU.przemianaZaNoc * n); }   // przeklęty: żar co noc
@@ -616,6 +627,7 @@ function aktualizujBohatera(gra, dt, w) {
   if (gra.wirOdnowa > 0) gra.wirOdnowa = Math.max(0, gra.wirOdnowa - dt);   // v252: Wir z bagna
   { const K = gra.ksiega;                                               // v275: klawisze 1–3 z księgi; Wir z bagna sam trafia na pierwsze wolne miejsce
     if (gra.dary.wir && !K.wirUlozony) { K.wirUlozony = true; if (!K.miejsca.includes('wir')) { const i = K.miejsca.indexOf(null); if (i >= 0) K.miejsca[i] = 'wir'; } }
+    if (gra.dary.doskok && !K.doskokUlozony) { K.doskokUlozony = true; if (!K.miejsca.includes('doskok')) { const i = K.miejsca.indexOf(null); if (i >= 0) K.miejsca[i] = 'doskok'; } }   // v280
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }
@@ -680,6 +692,19 @@ function aktualizujBohatera(gra, dt, w) {
   } else if (b.stan === 'zachwiany') {
     b.t += dt; if (b.t >= b.trwanie) b.stan = 'wolny';
     else if (mozeUnik && b.t >= b.trwanie * 0.5) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }   // z drugiej połowy zachwiania da się wyturlać
+  } else if (b.stan === 'doskok') {                                     // v280: przysiad, lot, obrót z mieczem, powrót do gardy
+    const U = UMIEJETNOSCI.doskok, d = b.doskok; b.t += dt;
+    if (b.t > U.przysiad && b.t <= U.przysiad + U.lot) { b.x += d.vx * dt; b.y += d.vy * dt; }
+    if (!d.trafil && b.t >= U.przysiad + U.lot) {
+      d.trafil = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 6);
+      for (const e of gra.wrogowie) {
+        if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - (e.promien || 16) > U.krag) continue;
+        zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, true, false);
+        if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.ogluszenie; e.vx = e.vy = 0; e.widac = 1; }
+      }
+      gra.zdarzenia.push({ typ: 'doskok_obrot', x: b.x, y: b.y, krag: U.krag });
+    }
+    if (b.t >= U.przysiad + U.lot + U.obrot + U.wstaje) { b.stan = 'wolny'; b.doskok = null; b.kolejkaAtaku = false; b.atakChce = null; }
   } else if (b.stan === 'wir') {
     b.t += dt;
     if (!b.wirWciaga && b.t >= WIR.wbija) wciagnijWirem(gra);
@@ -713,6 +738,7 @@ function aktualizujBohatera(gra, dt, w) {
   if (b.schyla > 0) { b.schyla -= dt; if (b.stan === 'wolny' && !b.blok) v = 0; else b.schyla = 0; }
   if (BAGNO) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
   else if (KURHAN && STRUMYK.length) { b.brodzi = wStrumyku(b); if (b.brodzi) v *= BRODZI_STRUMYK; }   // v272 (Ati: „brodzenie 20–25%”): przez strumyk wolniej, mostkiem szybko
+  if (KURHAN && b.brodzi && b.idzie && v > 0) gra.zdarzenia.push({ typ: 'probka', n: 'woda-plusk', glos: 0.45, odstep: 0.42 });   // v280: plusk kroków w strumyku (Ati)
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
@@ -867,6 +893,7 @@ function zuzyjSile(b, ile) { b.sila = Math.max(0, b.sila - ile); b.odnowaZa = BO
 function zacznijUnik(gra, rx, ry, rl) {
   const b = gra.bohater;
   b.stan = 'unik'; b.t = 0; b.cios = null; b.blok = false; b.unikChce = null; b.cienByl = false; b.taniec = null;
+  if (tal(gra, 'plaszcz')) b.plaszczDo = gra.czas + 1;   // v280: Płaszcz wędrowca
   b.unikKat = rl > 0.2 ? Math.atan2(ry, rx) : b.kat + Math.PI;     // bez kierunku: odskok do tyłu
   const u = BOHATER.unik, pion = Math.abs(Math.sin(b.unikKat)) > 0.7;   // w górę i w dół pełny przewrót przez głowę: wolniej i krócej
   b.unikCzas = pion ? u.czasPion : u.czas; b.unikDystans = pion ? u.dystansPion : u.dystans;
@@ -1097,6 +1124,7 @@ function trafBohatera(gra, e) {
   const b = gra.bohater;
   if (b.stan === 'upadl') return;
   if (b.spi) return;
+  if (b.plaszczDo && gra.czas < b.plaszczDo) return;                   // v280: Płaszcz wędrowca: potwory go nie widzą
   if (b.nietykalny > 0) {
     if (b.stan === 'unik' && !b.cienByl && znaUm(gra, 'cien')) { b.cienByl = true; b.sila = Math.min(BOHATER.sila, b.sila + UMIEJETNOSCI.cien.kondycja); gra.zdarzenia.push({ typ: 'zwolnij' }, { typ: 'cien' }); }   // v275: cień
     gra.zdarzenia.push({ typ: 'unikniety' }); return;
@@ -1347,6 +1375,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
       zdobadzTalizman(gra, e.typ.nazwa);
+      if (e.typ.nazwa === 'wedrowiec' && !gra.dary.doskok) { gra.dary.doskok = true; gra.zdarzenia.push({ typ: 'dar', id: 'doskok' }); }   // v280: dar po wędrowcu
     }
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     dodajDosw(gra, DOSWIADCZENIE.za[e.typ.nazwa] || 0, e.x, e.y);   // v273: doświadczenie za każdego zabitego

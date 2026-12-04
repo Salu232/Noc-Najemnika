@@ -98,10 +98,17 @@ POSTACIE = {
             # (8–17), prawa się cofa (18–32), wyrzut w 33–36 (lecący kamień Flow zdejmuje JEDNA_SKLADOWA; klatka 34 pominięta, bo kamień jest jeszcze w pięści), ręka wyciągnięta
             # (37–52), miecz wraca do gardy (53–70). Gra wypuszcza bombę albo nóż na klatce 35.
             'rzut':        ('bohater-rzut', [3, 7, 10, 13, 16, 19, 22, 25, 28, 31, 33, 35, 36, 37, 39, 42, 46, 50, 53, 56, 59, 62, 66, 70]),
+            # v280: Doskok wędrowca, dar po wędrowcu (Patryk z Flow przez Atiego, 4 XII, z klatki 88 filmu cięcia): przysiad,
+            # niski skok w prawo (29–37), obrót 360° ze smugą (38–56), powrót do gardy. Skok i obrót śledzą środek ciała,
+            # bo drogę skoku robi gra.
+            'doskok_z':    ('bohater-doskok', [17, 19, 21, 23, 25, 27]),
+            'doskok_l':    ('bohater-doskok', [29, 30, 31, 32, 33, 34, 35, 36, 37]),
+            'doskok_o':    ('bohater-doskok', [38, 40, 42, 44, 46, 48, 50, 52, 54, 56]),
+            'doskok_k':    ('bohater-doskok', [58, 60, 62, 64, 66, 68, 70, 72]),
         },
         # W przewrocie bohater przesuwa się w kadrze o pół swojego wzrostu. W grze drogę przewrotu robi sam ruch,
         # więc stopy tych klatek idą za środkiem ciała: ciało zostaje tam, gdzie gra je stawia.
-        'sledz': {'przewrot', 'cofa'},
+        'sledz': {'przewrot', 'cofa', 'doskok_l', 'doskok_o', 'doskok_k'},
     },
     # Bohater z mieczem dwuręcznym (Patryk z Flow, 24 XI 19:01, z klatki 88 filmu cięcia): osobny obraz, gra wczytuje go
     # obok zwykłego i bierze z niego te animacje, gdy w walce wybrany jest miecz dwuręczny. Pozostałe animacje zostają zwykłe.

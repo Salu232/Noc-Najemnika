@@ -57,7 +57,7 @@ async function start() {
     if (BAGNO) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all(['chata-wiedzmy', 'chata-wiedzmy-wnetrze', 'woda-bagno', 'topielec', 'kladka', 'czarownica', 'pelzacz', 'utopiec', 'chata-wiedzmy-noc', 'chata-wiedzmy-wnetrze-noc'].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v222: Kurhan (grafiki Ati, 2 XII): kopiec z dolmenem i kamień ze znakiem
-    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy'].map(n =>
+    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci, obrazyKurhanu.kopiecOtw] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy', 'kurhan/kopiec-otwarty'].map(n =>
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
     // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie
@@ -481,7 +481,7 @@ async function start() {
     b.append(st); return b;
   }
   // v274: osiem slotów. Sprzęt z łupu ma kolor rzadkości; kowal (Ostrze, Pancerz) działa na każdy założony miecz i napierśnik.
-  const IKONA_SLOTU = { helm: 'helm', napiersnik: 'pancerz', rekawice: 'pas', buty: 'oddech', bron: 'ostrze' };
+  const IKONA_SLOTU = { helm: 'slot-helm', napiersnik: 'pancerz', rekawice: 'slot-rekawice', buty: 'slot-buty', bron: 'ostrze' };   // v280: blade zarysy od Atiego (napierśnika nie ma w arkuszu)
   const procent = x => `${Math.round(x * 100)}%`;
   function opisCech(E) {
     const c = E.cechy, o = [];
@@ -533,14 +533,14 @@ async function start() {
     const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
     const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'))) * 100);
     const wiersze = [
-      ['mikstura', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
-      ['oddech', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
-      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
-      ['pancerz', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
-      ['mikstura', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
-      ['krew', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
-      ['moneta', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
-      ['kosc', 'Zabite', `${gra.statystyki.zabici}`, '', 'Potwory, które padły od Twojej ręki tej nocy.'],
+      ['karta-zycie', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
+      ['karta-sily', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
+      ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
+      ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
+      ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
+      ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
+      ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, '', 'Potwory, które padły od Twojej ręki tej nocy.'],
     ];
     for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
       const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
