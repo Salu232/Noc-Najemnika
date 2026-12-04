@@ -689,8 +689,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <p id="info"></p>
 <div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>
 <button type="button" id="akcja" hidden></button>
-<button type="button" id="przycisk-pauza" aria-label="Pauza">II</button>
-<button type="button" id="przycisk-ekran" aria-label="Pełny ekran (P)" title="Pełny ekran (P)">⛶</button>
+<button type="button" id="przycisk-pauza" aria-label="Pauza (P)" title="Pauza (P)">II</button>
+<button type="button" id="przycisk-ekran" aria-label="Pełny ekran (Esc)" title="Pełny ekran (Esc)">⛶</button>
 <button type="button" id="przycisk-plecak" aria-label="Plecak (I)">Plecak</button>
 <button type="button" id="przycisk-ksiega" aria-label="Księga (U)">Księga (U)</button>
 
@@ -796,7 +796,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <p><span class="kl" data-ak="plecak">I</span><span class="co">plecak</span><span class="kl" data-ak="ksiega">U</span><span class="co">księga umiejętności i kartki dziennika</span></p>
         <p><span class="kl" data-ak="dziennik">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
         <p><span class="kl" data-ak="fala">N</span><span class="co">wezwij falę od razu</span></p>
-        <p><span class="kl szeroki">Esc</span><span class="co">pauza</span><span class="kl" data-ak="pelnyEkran">P</span><span class="co">pełny ekran</span></p>
+        <p><span class="kl" data-ak="pauza">P</span><span class="co">pauza i menu</span><span class="kl szeroki">Esc</span><span class="co">pełny ekran</span></p>
       </div>
     </div>
     <p class="rada">Miecz ma wagę: zamach, cięcie, powrót. Kolejne cięcia nabierają rozpędu. Po ranie masz chwilę, żeby cięciami odzyskać krew.</p>
@@ -816,7 +816,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="ekran" id="ekran-zmiany-klawiszy" hidden>
   <div class="karta">
     <h2>Klawisze</h2>
-    <p class="rada-kl">Kliknij pole i naciśnij dowolny klawisz. Każda czynność ma klawisz główny i zapasowy. Esc anuluje, a w zapasowym <b>×</b> usuwa klawisz. Esc (pauza) i mysz zostają na stałe.</p>
+    <p class="rada-kl">Kliknij pole i naciśnij dowolny klawisz. Każda czynność ma klawisz główny i zapasowy. Esc anuluje, a w zapasowym <b>×</b> usuwa klawisz. Esc (pełny ekran) i mysz zostają na stałe.</p>
     <div id="lista-klawiszy"></div>
     <p id="kl-komunikat" aria-live="polite"></p>
     <div class="akcje"><button type="button" class="drugi" id="kl-domyslne">Przywróć domyślne</button><button type="button" class="glowny" id="kl-wroc">Wróć</button></div>

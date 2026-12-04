@@ -257,7 +257,7 @@ async function start() {
       $('zamknij-plecak').textContent = `Zamknij (${etykieta('plecak')})`; $('zamknij-ksiege').textContent = `Zamknij (${etykieta('ksiega')})`; $('zamknij-dziennik').textContent = `Zamknij (${etykieta('dziennik')})`;
       ['um1', 'um2', 'um3', 'bomba', 'noze', 'trucizna'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
       const ruch = ['gora', 'lewo', 'dol', 'prawo'].map(etykieta).join('');
-      $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3'].map(etykieta).join(' ')} umiejętności, ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pelnyEkran')} przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść. Wszystko zmienisz w „Klawisze”.`;
+      $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3'].map(etykieta).join(' ')} umiejętności, ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pauza')} to pauza i menu. Esc włącza i wyłącza pełny ekran (zamyka też otwarte okno). Wszystko zmienisz w „Klawisze”.`;
       if (!$('ekran-zmiany-klawiszy').hidden) rysuj();
     });
   }
@@ -309,10 +309,16 @@ async function start() {
   // v281 (plan 1.12, „Esc wychodzi z pełnego ekranu i jednocześnie pauzuje”): w pełnym ekranie Esc zostaje w grze (blokada klawisza w Chrome i Edge):
   // krótkie Esc to pauza, przytrzymane Esc wychodzi z pełnego ekranu. P przełącza pełny ekran i już nie pauzuje.
   const zablokujEsc = () => { try { const k = navigator.keyboard; if (k && k.lock) k.lock(['Escape']).catch(() => {}); } catch (e) { /* */ } };
-  const pelnyEkran = () => { const d = dokEkranu(); try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().then(zablokujEsc).catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
+  const pelnyEkran = () => { const d = dokEkranu(); try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
   $('przycisk-ekran').addEventListener('click', e => { pelnyEkran(); e.currentTarget.blur(); });
   addEventListener('keydown', e => { if (to(e, 'pelnyEkran') && !e.repeat && $('ekran-zmiany-klawiszy').hidden) pelnyEkran(); });
-  addEventListener('keydown', e => { if (dziennikOtwarty && e.key === 'Escape') { przelaczDziennik(false); return; } if (e.key === 'Escape' && !e.repeat) { if (dziennikOtwarty) return; if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); } });
+  // v302 (Patryk 4 XII 21:46: „esc niech tylko wyłącza i włącza tryb ekranu, a do menu co innego”): Esc w grze przełącza pełny ekran
+  // (w pełnym ekranie i tak wyłącza go przeglądarka), otwarte okno zamyka. Pauza i menu pod klawiszem „pauza” (domyślnie P, do zmiany).
+  addEventListener('keydown', e => {
+    if (e.repeat || !$('ekran-zmiany-klawiszy').hidden) return;
+    if (e.key === 'Escape') { if (dziennikOtwarty) { przelaczDziennik(false); return; } if (pauza && zaczeta && gra.faza !== 'koniec' && $('ekran-pauzy').hidden) { wznow(); return; } if (!$('ekran-pauzy').hidden) { wznow(); return; } pelnyEkran(); return; }
+    if (to(e, 'pauza')) { if (dziennikOtwarty) { przelaczDziennik(false); return; } if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); }
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) zatrzymaj(); });
   // v281 (plan 1.9–1.11): przyciski prób, wybór bohatera i licznik klatek tylko pod adresem z ?test. Napisy tylko dla urządzenia, na którym grasz.
   const TEST = new URLSearchParams(location.search).has('test'), DOTYK = matchMedia && matchMedia('(pointer: coarse)').matches;

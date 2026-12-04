@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v302 | Patryk (4 XII 21:46) | Esc tylko od pełnego ekranu (i zamyka otwarte okno), pauza i menu pod P (nowa czynność „Pauza i menu” w Klawiszach). Pełny ekran ma też zapasowe F11. Bez blokady Esc z v281. | ✅ | |
 | v301 | Patryk (4 XII 21:41) | Z obrazu chaty na polanie zdjęty namalowany biały dym nad kominem (stał w miejscu; ruchomy dym z gry zostaje). Kruków 7 zamiast 3 i szybciej wracają na drzewa. | ✅ | |
 | v300 | Patryk (4 XII 21:25) | W pauzie dwa suwaki 60–160%: wielkość paska umiejętności i paska życia z portretem. Myśli i pasek bossa przesuwają się nad większym paskiem. Zapis w przeglądarce. | ✅ | |
 | v299 | Sal przez Atiego (4 XII 21:04) | Kurhan: większy staw, strumyk dochodzi do wody, a ze stawu rzeczka uchodzi na południe za mapę. Łódź leży na brzegu („łódź nad rozlewiskiem”: ktoś przypłynął z zewnątrz, omijając bagno). Ślady historii miejsc bez zdradzania ojca: kamień ze znakiem (pieczęć albo klucz do kopca), brama miasta (umarło, gdy obudził się kopiec; stare cięcia), kopalnia (znak ciągnie w szyb), strażnica (najemnik o krok od wejścia), kładka na bagnie (zatopiona łódka), palenisko na polanie (spalone kartki). | ✅ | Plan 5.2, 5.3 (częściowo) |
