@@ -714,7 +714,7 @@ void main() {
     if (!R[o.rys]) continue;
     const szer = (/^krzak/.test(o.rys) ? 78 : /^(liscie|bloto|ziemia_d)/.test(o.rys) ? 115 : o.plaskie ? 110 : 52) * o.skala;
     const sp = rysunek(o.rys, o.x, o.y, szer, o.lustro);
-    if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); } else { sp.alpha = o.plaskie ? 0.75 : 1; ozdoby.addChild(sp); }
+    if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); } else { sp.alpha = o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8; ozdoby.addChild(sp); }   // v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
     ozdobyS.push([sp, o]);
   }
   // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
@@ -2343,7 +2343,7 @@ void main() {
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
-    if (paral) { const th = paral.texture.height, H = Math.min(vh * 0.17, 200) * zz / zoom, k = H / th;
+    if (paral) { const th = paral.texture.height, H = Math.min(vh * 0.14, 170) * zz / zoom, k = H / th;
       paral.width = vw; paral.height = H; paral.tileScale.set(k); paral.position.set(0, vh - H * 0.85 + Math.min(H * 0.25, Math.max(0, (ky + ph - WYS) * zz * 0.6)));
       paral.tilePosition.x = -(kx * zz * 1.6) + stanRys.kop.x * zz; }
     if (przodRzeczy.length) {

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v297 | Ati (4 XII 20:57, 21:02) | Paralaksa v2 na trzy mapy (miękka górna krawędź, niżej: 14% ekranu), kępy trawy jaśniejsze (cień kontaktowy w kodzie i tak leży tylko pod drzewami, rzeczami, totemami i latarniami), nowa walka Kurhanu bez elektroniki (kurhan-walka-nowa.mp3). | ✅ | Plan 7.1, 4.11 |
 | v296 | Patryk (4 XII 21:06) | Zmiana klawiszy na całej klawiaturze: w pauzie (i w Rzemiośle miecza) przycisk „Klawisze”, każda czynność ma klawisz główny i zapasowy, dowolny klawisz (też numpad, F1–F12, Tab, Ctrl, Alt). Zabrany klawisz znika z innej czynności, „Przywróć domyślne”, zapis w przeglądarce. Podpisy w grze (E: …, pasek 1–6, pauza, plecak, księga) biorą nowe klawisze. Esc i mysz stałe. | ✅ | Plan 2.5 |
 | v295 | Patryk (4 XII 21:00) | Wyjdź do menu w pauzie, „Sprzedaj wszystko” u handlarza, poświata bossa, kartki dziennika w księdze (Polana/Bagno/Kurhan). | ✅ | Plan 2.6, 2.8, 2.14, 3.10 |
 | v294 | Patryk (4 XII 20:55) | Utwór triumfu (świt z lutnią i wiolonczelą) po każdym bossie: rycerzu na Polanie, wiedźmie na Bagnie i wędrowcu w Kurhanie. Walka gaśnie 2 s, potem wchodzi triumf i gra do końca świtu. | ✅ | Plan 4.12 |
