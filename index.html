@@ -481,6 +481,12 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 /* v210: brama przed menu */
 #brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
 #brama p { margin: 0; font-family: var(--font-tytul); font-size: clamp(28px, 3.4vw, 44px); letter-spacing: 0.08em; color: #e8d2a0; animation: bramaTlo 3s ease-in-out infinite alternate; }
+/* v278 (Sal przez Atiego, 4 XII: „gra tylko na PC”): na telefonie i tablecie bez myszy plansza zamiast gry */
+#tylko-pc { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; background: #000 radial-gradient(ellipse at 50% 40%, #1c1410, #000 70%); color: #e8d2a0; }
+#tylko-pc[hidden] { display: none; }
+#tylko-pc h2 { margin: 0; font-family: var(--font-tytul); font-size: clamp(26px, 7vw, 40px); letter-spacing: 0.08em; }
+#tylko-pc p { margin: 0 auto; max-width: 30em; font-size: 16px; line-height: 1.5; color: rgba(232, 210, 160, 0.8); }
+#tylko-pc button { margin: 8px auto 0; background: none; border: 0; color: rgba(232, 210, 160, 0.35); font: 13px var(--font-tekst); text-decoration: underline; cursor: pointer; }
 #brama span { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 210, 160, 0.45); }
 #brama.znika { opacity: 0; pointer-events: none; }
 html.przejscie #brama { display: none; }
@@ -561,6 +567,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 <div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">dotknij albo naciśnij spację</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
 <!-- v210 (Patryk: „klik wejściem na stronę”): czarna brama przed menu; to kliknięcie pozwala przeglądarce puścić głos menu -->
+<div id="tylko-pc" hidden><h2>Noc najemnika</h2><p>Gra jest przeznaczona na komputer. Otwórz ją na PC z myszą i klawiaturą.</p><button type="button" id="tylko-pc-mimo">Mimo to spróbuj tutaj</button></div>
+<script>try { const t = document.getElementById('tylko-pc'); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && !/[?&]telefon/.test(location.search)) { t.hidden = false; document.getElementById('tylko-pc-mimo').onclick = () => { t.hidden = true; }; } } catch (e) { /* */ }</script>
 <div id="brama" role="button" tabindex="0" aria-label="Wejdź do gry"><p>Noc zapada…</p><span>kliknij albo naciśnij klawisz</span></div>
 <div class="ekran" id="ekran-startu">
   <canvas id="menu-iskry" aria-hidden="true"></canvas>
