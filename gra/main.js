@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -435,6 +435,7 @@ async function start() {
     { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
       if (moze !== !$('pomin-cisze').hidden) pokaz('pomin-cisze', moze); }
     $('przycisk-plecak').classList.toggle('nowa', !!(gra.nowe && gra.nowe.length) || !!(gra.nowyLup && gra.nowyLup.length && !(gra.doPlecaka > 0)));
+    if (zd.some(z => z.typ === 'pasek_pekl')) { const e = $('pasek-dosw'); e.classList.remove('pekl'); void e.offsetWidth; e.classList.add('pekl'); }   // v273
     if (zd.some(z => z.typ === 'do_plecaka')) { const p = $('przycisk-plecak'); p.classList.remove('wpada'); void p.offsetWidth; p.classList.add('wpada'); }   // v271: łup ze skrzyni wpadł do plecaka
     if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { $('slowa-handlarza').textContent = HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length]; pokazHandel(); } }
     if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
@@ -485,8 +486,8 @@ async function start() {
     const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1)) * 100);
     const wiersze = [
       ['mikstura', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
-      ['oddech', 'Siły', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
-      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, ostrze ? `+${15 * ostrze}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['oddech', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
+      ['ostrze', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
       ['pancerz', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
       ['mikstura', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
       ['krew', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
@@ -511,7 +512,39 @@ async function start() {
       c.addEventListener('click', () => { zaznacz(c); opisz(null, u.nazwa, u.opis); }); dary.append(c);
     }
     $('naglowek-darow').hidden = dary.hidden = !lista.length;
+    rozwoj();
   }
+  // v273: pasek doświadczenia i trzy atrybuty; punkty dodane przy tym otwarciu plecaka można cofnąć, póki okno jest otwarte
+  function rozwoj() {
+    const r = $('rozwoj'), d = gra.dosw, a = gra.atr, prog = progPaska(gra); r.textContent = '';
+    const nag = document.createElement('div'); nag.className = 'poziom';
+    nag.innerHTML = `<span>Poziom <b>${d.napelnienia + 1}</b></span><span>${d.pkt} / ${prog} doświadczenia</span>`;
+    const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-dosw'; sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
+    r.append(nag, ps);
+    if (d.wolne > 0) { const w = document.createElement('div'); w.className = 'wolne'; w.textContent = `Do rozdania: ${d.wolne} ${d.wolne === 1 ? 'punkt' : d.wolne < 5 ? 'punkty' : 'punktów'}`; r.append(w); }
+    const opisy = {
+      sila: n => `+${Math.round(ATRYBUTY.sila.cios * n * 100)}% cięcia, +${ATRYBUTY.sila.zycie * n} życia`,
+      zwinnosc: n => `−${Math.round(ATRYBUTY.zwinnosc.koszt * n * 100)}% kosztu uniku i biegu, zamach szybszy o ${(ATRYBUTY.zwinnosc.zamach * n * 100).toFixed(1).replace('.0', '').replace('.', ',')}%`,
+      intelekt: n => `+${Math.round(ATRYBUTY.intelekt.klatwa * n * 100)}% ładowania klątwy, Wir prędzej o ${Math.round(ATRYBUTY.intelekt.wir * n * 100)}%`,
+    };
+    for (const id in ATRYBUTY) {
+      const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr'; w.title = A.opis;
+      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${A.ikona}.webp`;
+      const nz = document.createElement('div'); nz.className = 'nazwa'; nz.textContent = A.nazwa;
+      const sm = document.createElement('small'); sm.textContent = a[id] ? opisy[id](a[id]) : A.opis; if (!a[id]) sm.className = 'pusty'; nz.append(sm);
+      const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}/${ATRYBUT_MAX}`;
+      const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Cofnij punkt: ${A.nazwa}`);
+      minus.disabled = !(a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id]));
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', `Dodaj punkt: ${A.nazwa}`);
+      plus.disabled = d.wolne <= 0 || a[id] >= ATRYBUT_MAX;
+      plus.title = plus.disabled ? '' : `Po dodaniu: ${opisy[id](a[id] + 1)}`;
+      minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) atrybuty(); });
+      plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); atrybuty(); } });
+      w.addEventListener('click', () => { zaznacz(null); opisz(im, A.nazwa, `${A.opis} Teraz: ${a[id] ? opisy[id](a[id]) : 'nic'}.`); });
+      w.append(im, nz, ile, minus, plus); r.append(w);
+    }
+  }
+  let atrPrzyOtwarciu = null;
   function pokazPlecak() {
     const lista = $('pola-plecaka'); lista.textContent = '';
     { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } }
@@ -552,7 +585,7 @@ async function start() {
   function przelaczPlecak(otworz = !plecakOtwarty) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor)) return;
     plecakOtwarty = otworz; pokaz('ekran-plecaka', otworz);
-    if (otworz) { pauza = true; pokazPlecak(); } else { pauza = false; gra.nowyLup = []; }   // v271: po obejrzeniu łup ze skrzyni już nie jest nowy
+    if (otworz) { pauza = true; atrPrzyOtwarciu = { ...gra.atr }; pokazPlecak(); } else { pauza = false; gra.nowyLup = []; }   // v271: po obejrzeniu łup ze skrzyni już nie jest nowy
   }
   $('przycisk-plecak').addEventListener('click', () => przelaczPlecak(true));
   $('zamknij-plecak').addEventListener('click', () => przelaczPlecak(false));

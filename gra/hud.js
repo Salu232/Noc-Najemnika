@@ -1,7 +1,7 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
 import { BOHATER } from './dane.js';
 import { KURHAN } from './swiat.js';
-import { etapNazwa, kosztUniku } from './walka.js';
+import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
 import { glos, aktualnyGlos, uciszGlos, GLOSY } from './dzwiek.js';
 import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
@@ -32,6 +32,10 @@ export function przygotujHud() {
     ustaw('sila', (b.sila / BOHATER.sila * 100).toFixed(0), v => { el.sila.style.width = v + '%'; });
     ustaw('slaby', b.sila < gra.bron.koszt, v => el.sila.classList.toggle('pusta', v));
     ustaw('brakTchu', b.sila < kosztUniku(gra, b), v => { const u = document.getElementById('przycisk-unik'); if (u) u.classList.toggle('brak', v); });
+    if (gra.dosw) {   // v273: pasek doświadczenia i punkty do rozdania na przycisku plecaka
+      ustaw('dosw', (gra.dosw.pkt / progPaska(gra) * 100).toFixed(1), v => { const e = document.getElementById('dosw'); if (e) e.style.width = v + '%'; });
+      ustaw('punkty', gra.dosw.wolne, v => { const p = document.getElementById('przycisk-plecak'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } });
+    }
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
     ustaw('wir', !gra.dary || !gra.dary.wir ? '' : gra.wirOdnowa > 0 ? `Wir (1): ${Math.ceil(gra.wirOdnowa)} s` : 'Wir (1) gotowy', v => { const e = document.getElementById('zapas-wiru'); if (e) { e.hidden = !v; e.textContent = v; e.classList.toggle('gotowy', v.endsWith('gotowy')); } });   // v252
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });

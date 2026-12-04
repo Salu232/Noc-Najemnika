@@ -766,3 +766,17 @@ export const TALIZMANY_KURHANU = {
 };
 for (const id in TALIZMANY_KURHANU) TALIZMANY[id] = TALIZMANY_KURHANU[id];
 export const MIEJSCA_TALIZMANOW = 2;
+
+// v273 (plan postaci, Patryk 4 XII 10:31: „tak rób”): doświadczenie za zabite potwory i odparte fale.
+// Pełny pasek daje 3 punkty atrybutów (i 1 do księgi umiejętności, która przyjdzie w v275). Każdy kolejny pasek jest dłuższy.
+export const DOSWIADCZENIE = {
+  za: { ghul: 1, topielec: 1, umarlak: 1, bestia: 2, pelzacz: 2, upior: 3, wiedzma: 3, szermierz: 4, utopiec: 4, kolos: 5, posag: 5, rycerz: 30, czarownica: 30, wedrowiec: 30 },
+  zaFale: 10, prog: 35, przyrost: 15, punkty: 3, punktyKsiegi: 1,
+};
+// Trzy atrybuty, każdy do 10 punktów. Liczby na punkt.
+export const ATRYBUTY = {
+  sila: { nazwa: 'Siła', ikona: 'sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia mocniejsze o 4% i 3 życia więcej.' },
+  zwinnosc: { nazwa: 'Zwinność', ikona: 'tal-pioro', koszt: 0.03, zamach: 0.015, opis: 'Każdy punkt: unik i bieg tańsze o 3%, zamach i powrót miecza szybsze o 1,5%.' },
+  intelekt: { nazwa: 'Intelekt', ikona: 'runa', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
+};
+export const ATRYBUT_MAX = 10;

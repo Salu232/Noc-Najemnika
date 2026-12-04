@@ -267,3 +267,12 @@ Patryk 10:31 („tak rób”) zatwierdził plan; lista Atiego z nagrania 28 min 
 - Bagno: `ruszajDoKurhanu()`, przycisk końca „Ruszaj do Kurhanu” (po rozmowie z wiedźmą), wędrówka groblą do dolnego skraju (y > WYS−170) daje `do-kurhanu` → `odejdzNaBagno('kurhan')` (noc 1).
 - Wędrowiec: `WEDR_BOSS.wypad` (150–340 px, celuje 0,35 s, zamach 0,6 s, lot 0,2 s na 260 px, 16 ran, co 6–9 s, pierwszy po 7 s) z fioletową linią na ziemi i smugą; `WEDR_BOSS.mlynek` (poniżej 50% życia, zasięg 150, zamach 0,55, obrót 0,55, 14 ran, co 7–10 s) z fioletowym kręgiem i łukiem. Oba przez `trafBohatera`, więc blok i parowanie działają. Dźwięk `zamach_bossa`.
 - Test: wypad trafił (60 → 44), młynek zrobiony, zrzuty zapowiedzi; strumyk spowalnia, na mostku nie; z bagna po teleporcie na grobli faza `odchodzi`.
+
+## v273: pasek doświadczenia i atrybuty (4 XII)
+
+Pierwszy krok planu postaci (dokument „System postaci”, Patryk zatwierdził 4 XII 10:31).
+- dane.js: `DOSWIADCZENIE` (`za` na potwora, `zaFale` 10, `prog` 35 + `przyrost` 15 za każdy pełny pasek, `punkty` 3, `punktyKsiegi` 1), `ATRYBUTY` (sila: cios 0,04 i zycie 3; zwinnosc: koszt 0,03 i zamach 0,015; intelekt: klatwa 0,05 i wir 0,03), `ATRYBUT_MAX` 10.
+- walka.js: `gra.dosw {pkt, napelnienia, wolne, wolneKsiegi}`, `gra.atr {sila, zwinnosc, intelekt}`. `dodajDosw()` przy każdym zabitym (też wiedźma i bossowie) i po odpartej fali; pełny pasek daje zdarzenie `pasek_pekl`. `zmienAtrybut(gra, id, ±1)` przelicza broń i życie. Efekty: `mnoznikCiosu`, `maxZycia`, `kosztUniku` i bieg (`lekkosc`), `zastosujBron` (zamach, powrót), ładowanie klątwy (trafienie i zabicie), odnowa Wiru. `stanDoPrzeniesienia`/`przeniesStan` niosą `dosw` i `atr`.
+- HUD: `#pasek-dosw` pod ramą, `data-punkty` na przycisku plecaka („+3”), błysk paska przy `pasek_pekl`. Rysowanie: napis „Poziom N! +3 punkty” i złote kręgi. Dźwięki `pasek_pekl`, `punkt_atr`.
+- Plecak: sekcja „Rozwój” (`#rozwoj`): poziom, pasek, „Do rozdania”, trzy wiersze z „−” i „+”. „−” działa tylko dla punktów dodanych przy tym otwarciu (`atrPrzyOtwarciu`). „Siły” → „Kondycja”.
+- Test: 45 doświadczenia → poziom 2, 3 punkty, 10/50; Siła 2 → życie 106, Zwinność 1 → unik 19,4 zamiast 20, zamach 0,1675; cofnięcie działa, po ponownym otwarciu „−” wyłączone.
