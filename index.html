@@ -83,7 +83,7 @@ body {
 /* telefon: wąski pasek przy górnej krawędzi, pod nazwą nocy (Patryk, 26 XI 0:38: na środku ekranu „bardzo przeszkadza”) */
 /* v293 (plan 2.12, rama Atiego): pasek umiejętności na dole ekranu jak w grach akcji. 1–3 umiejętności z księgi, 4–6 bomba, noże, trucizna.
    Klawisz w rogu, sekundy odnowy na środku, podpis po najechaniu. Myśl i pasek bossa idą wyżej. */
-#pasek-um { position: fixed; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(500px, 52vw); aspect-ratio: 1200 / 216; background: url("grafika/ui/pasek-umiejetnosci.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 8px #000);  scale: var(--skala-um, 1); transform-origin: 50% 100%;}
+#pasek-um { position: fixed; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(500px, 52vw); aspect-ratio: 1200 / 216; background: url("grafika/ui/pasek-umiejetnosci.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 8px #000);  scale: var(--skala-um, 1); transform-origin: 50% 100%;}
 #pasek-um .slot { position: absolute; top: 23.6%; height: 52.8%; background: #0c0908 center / 86% no-repeat; }
 #slot-1 { left: 14.17%; width: 9.58%; }
 #slot-2 { left: 26.50%; width: 9.67%; }
