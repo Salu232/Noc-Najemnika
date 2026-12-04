@@ -643,7 +643,9 @@ export const PRZEDMIOTY = {
   pazur: { nazwa: 'Pazur ghula', opis: 'Czarny, zakrzywiony, wyrwany z korzeniem. Handlarz da za niego parę monet.', kolor: '#3a3430', z: 'ghul', szansa: 0.18, cena: 2 },
   kiel: { nazwa: 'Kieł kolosa', opis: 'Pożółkły i pęknięty. Waży tyle, co sztylet.', kolor: '#c9b98a', z: 'kolos', szansa: 1, cena: 5 },
   krew: { nazwa: 'Krew wiedźmy', opis: 'Mętna, fioletowa, ciepła mimo chłodu. Fiolka lekko świeci.', kolor: '#7a3cc0', z: 'wiedzma', szansa: 0.5, cena: 4 },
-  helm: { nazwa: 'Przyłbica rycerza', opis: 'Okopcona, z dwoma rogami. W pęknięciach jeszcze tli się żar.', kolor: '#8a2a18', z: 'rycerz', szansa: 1, cena: 12 },
+  // v281 (plan 1.5, Patryk: „założoną przyłbicę da się sprzedać i zostaje na głowie”): z rycerza spadają dwie rzeczy: przyłbica do noszenia
+  // (EKWIPUNEK) i ten okruch. Okruch nazywa się inaczej i nie idzie na sprzedaż: to składnik dla kowala i stołu.
+  helm: { nazwa: 'Rogi z przyłbicy rycerza', opis: 'Odłamane od przyłbicy, którą zdjąłeś z rycerza. W pęknięciach jeszcze tli się żar.', kolor: '#8a2a18', z: 'rycerz', szansa: 1, skladnik: 'Kowal hartuje w ich żarze ostrze, a stół w izbie robi z nich wyściółkę (mikstura więcej na noc).' },
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 1 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
   amulet: { nazwa: 'Amulet rycerza', opis: 'Srebro na zerwanym łańcuszku. Wyryte trzciny i półksiężyc: znak bagien. Pierwszy ślad.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
   // v254: trofea Kurhanu (ikony z arkusza ikonki-kurhan od Atiego): starzec je skupuje
@@ -653,7 +655,7 @@ export const PRZEDMIOTY = {
   medalion: { nazwa: 'Medalion karawany', opis: 'Złote koło na czerwonym, pęknięte. Znak kupców z południa, którzy już nie wrócą.', kolor: '#c8a040', z: 'szermierz', szansa: 0.6, cena: 6 },
   // v260: skarby ze schowanych skrzyń (po jednym w każdej, ikony z arkusza ikonek Atiego): starzec je skupuje
   tabliczka: { nazwa: 'Czarna tabliczka', opis: 'Kamień z wyrytą ośmioramienną gwiazdą. Schowana za kościołem, jakby ksiądz bał się jej trzymać w środku.', kolor: '#8a8a90', cena: 15 },
-  rekojesc: { nazwa: 'Rękojeść rycerskiego miecza', opis: 'Klinga dawno odpadła. Skórzany owijacz wytarty dłonią, która ściskała go do końca.', kolor: '#8a3a30', cena: 12 },
+  rekojesc: { nazwa: 'Rękojeść rycerskiego miecza', opis: 'Klinga dawno odpadła. Skórzany owijacz wytarty dłonią, która ściskała go do końca.', kolor: '#8a3a30', skladnik: 'Kowal u starca przekuje ją w Miecz rycerza. Jedyna taka, nie sprzedawaj.' },   // v281 (plan 1.5)
   naszyjnik: { nazwa: 'Naszyjnik z kłem', opis: 'Kieł wilka na rzemieniu. Górnicy nosili takie, żeby ziemia ich nie zasypała. Temu nie pomógł.', kolor: '#d8ccb0', cena: 10 },
   sygnet: { nazwa: 'Sygnet kupiecki', opis: 'Złoty, z wielbłądem na czerwonym laku. Ten sam znak co na medalionach karawany.', kolor: '#c8a040', cena: 18 },
 };
@@ -770,10 +772,10 @@ for (const id in TALIZMANY_KURHANU) TALIZMANY[id] = TALIZMANY_KURHANU[id];
 export const MIEJSCA_TALIZMANOW = 2;
 
 // v273 (plan postaci, Patryk 4 XII 10:31: „tak rób”): doświadczenie za zabite potwory i odparte fale.
-// Pełny pasek daje 3 punkty atrybutów (i 1 do księgi umiejętności, która przyjdzie w v275). Każdy kolejny pasek jest dłuższy.
+// Pełny pasek daje 2 punkty atrybutów (v281, wcześniej 3) (i 1 do księgi umiejętności, która przyjdzie w v275). Każdy kolejny pasek jest dłuższy.
 export const DOSWIADCZENIE = {
   za: { ghul: 1, topielec: 1, umarlak: 1, bestia: 2, pelzacz: 2, upior: 3, wiedzma: 3, szermierz: 4, utopiec: 4, kolos: 5, posag: 5, rycerz: 30, czarownica: 30, wedrowiec: 30 },
-  zaFale: 10, prog: 35, przyrost: 15, punkty: 3, punktyKsiegi: 1,
+  zaFale: 10, prog: 50, przyrost: 22, punkty: 2, punktyKsiegi: 1,   // v281 (Patryk 4 XII 18:11: „cięzej napełnić, pełny pasek 2 punkty”): było prog 35, przyrost 15, punkty 3
 };
 // Trzy atrybuty, każdy do 10 punktów. Liczby na punkt.
 export const ATRYBUTY = {

@@ -3,7 +3,7 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, HANDLARZ, BOHATER } from './dane.js';
-import { WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, BAGNO, KURHAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START } from './swiat.js';
+import { WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, BAGNO, KURHAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -89,6 +89,8 @@ export function dziennik(gra, dotyk = false) {
     if (KURHAN && gra.kopiec) { tytul = 'Świt pod kurhanem'; cel = 'Kopiec stoi otworem. Wejdź do środka.'; dodaj('Wejdź do kurhanu', 'Wejście jest w kopcu, za kamieniem ze znakiem. Punkty z paska rozdaj przed zejściem.', WEJSCIE_KOPCA); }
     else if (KURHAN) { const c = OBOZY[NOC_KURHANU], gdzie = ['', 'do ruin miasta, droga wchodzi w jego bramę', 'do grobowca, na wschód, za ruinami', 'pod kopiec, ostatni obóz przy drodze na północy'][NOC_KURHANU];
       tytul = 'Dzień'; cel = 'Idź ' + gdzie + '. Tam rozbijesz obóz na noc.'; dodaj('Idź do następnego obozu', 'Rozbij obóz ' + gdzie + '.', c); }
+    else if (BAGNO) { tytul = 'Ranek na bagnie'; cel = 'Wróć groblą na południe, na suchy ląd. Stamtąd trakt prowadzi do Kurhanu.';   // v281 (plan 1.1)
+      dodaj('Wróć groblą na południe', 'Grobla zaczyna się przy ognisku i biegnie w dół, do dolnego skraju mapy. Na jej końcu ruszysz do Kurhanu.', KONIEC_GROBLI); }
     else { tytul = 'Ranek'; cel = 'Idź na bagno: drogą na północ, przez las.';
     const kon = DROGA_POLNOC.length ? DROGA_POLNOC[DROGA_POLNOC.length - 2] : null;
     dodaj('Idź drogą na bagna', 'Za chatą, po prawej, droga skręca na północ przez las. Idź nią do górnego skraju mapy.', kon); }

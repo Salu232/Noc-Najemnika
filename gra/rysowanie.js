@@ -3,7 +3,7 @@
 
 import { WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL } from './dane.js';
+import { UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -2118,7 +2118,7 @@ void main() {
       else if (z.typ === 'garda_mocny') napis('Żelazna garda', b.x - 40, b.y - 110, 0xf0d8a0);
       else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
       else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); napis(EKWIPUNEK[z.id].nazwa, z.x - 30, z.y - 80, k); }
-      else if (z.typ === 'pasek_pekl') { napis('Pasek pełny! +3 punkty', b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
+      else if (z.typ === 'pasek_pekl') { napis(`Pasek pełny! +${DOSWIADCZENIE.punkty} punkty`, b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
@@ -3017,6 +3017,8 @@ void main() {
       if (m.opcja && Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 380) continue;   // v222: zakątek błyska dopiero z bliska
       obloczek(m.x + losuj(-18, 18), m.y - losuj(10, 40), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     }
+    // v281 (plan 1.1): rano na bagnie złote błyski na dolnym końcu grobli, tam gdzie się wychodzi do Kurhanu.
+    if (BAGNO && gra.faza === 'wedrowka' && Math.random() < dt * 6) obloczek(1490 + losuj(-40, 40), WYS - losuj(40, 260), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     // Z ciała rycerza schodzi klątwa: najpierw gęsty czarny dym i żar, z każdą sekundą słabszy; o świcie złote drobiny.
     if (bossTrup) {
       const wiek = czas - bossTrup.od, sl = gra.slonce || 0, gestosc = Math.max(0, 1 - wiek / 24);

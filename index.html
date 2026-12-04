@@ -36,8 +36,10 @@ body {
 .pasek {
   position: fixed; z-index: 2;
   top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
-  width: clamp(230px, 46vw, 330px); display: grid; gap: 5px; pointer-events: none;
+  width: clamp(190px, 37vw, 264px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; pointer-events: none;
 }
+/* v281 (plan 1.8, Patryk: „pasek życia jak naciskałem E to się zwiększał i zmniejszał”): długi wiersz zapasów („Niesiesz polano”) rozpychał
+   kolumnę siatki i rama z portretem rosła razem z nim. Kolumna ma teraz stałą szerokość, a zapasy łamią się do drugiej linii. Całość o 20% mniejsza. */
 /* Rama z czaszkami z arkusza Przemka (Patryk, 24 XI 18:20): w kole portret, w belce trzy paski; rama leży nad nimi.
    Miejsca koła i belki to części szerokości i wysokości ramy (zmierzone w narzedzia/wytnij-z-arkuszy.py). */
 .rama { position: relative; aspect-ratio: 660 / 301; margin-left: -4%; }
@@ -84,6 +86,14 @@ body {
   border: 1px solid transparent; border-radius: 6px; background: radial-gradient(ellipse at center, rgba(8, 7, 6, 0.55), rgba(8, 7, 6, 0) 75%); text-shadow: 0 1px 3px #000, 0 0 6px #000; cursor: pointer;
 }
 /* Pominięcie czekania na falę (28 XI, Jozz: „opcja skipnięcia czekania na falę”): pod nagłówkiem, tylko w ciszy między falami */
+#zapas-wiru .mrug, .mrug { animation: mrug-um 0.45s ease-out; }
+@keyframes mrug-um { 0%, 60% { color: #ff8a6a; text-shadow: 0 0 8px #ff6a40; filter: brightness(1.6); } }
+.dotyk .tylko-pc, html:not(.dotyk) .tylko-dotyk { display: none; }
+html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .opis-broni, html:not(.tryb-testu) #ekran-pauzy .etykieta { display: none; }   /* v281: zmiana miecza w pauzie to narzędzie prób (sprzęt zmienia się w plecaku) */
+#strzalka-celu { position: fixed; z-index: 2; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; }
+#strzalka-celu span { position: absolute; inset: 0; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M38 23 14 9l6 14-6 14z' fill='%23f0c070' stroke='%23382010' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.7)); animation: strzalka-celu 1.2s ease-in-out infinite; }
+@keyframes strzalka-celu { 50% { opacity: 0.55; } }
 #pomin-cisze { position: fixed; z-index: 3; top: calc(74px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
   padding: 4px 12px; border: 1px solid rgba(224, 160, 85, 0.45); border-radius: 6px; background: rgba(10, 9, 8, 0.6); color: #f0c890;
   font: 13px/1.3 var(--font-tekst, inherit); text-shadow: 0 1px 2px #000; cursor: pointer; }
@@ -240,7 +250,7 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #zapas-napoju span { display: inline-flex; align-items: center; gap: 2px; }
 #zapas-napoju img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
 #zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
-#zapasy { display: flex; gap: 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
+#zapasy { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
 #zapas-wiru { color: #9aa894; } #zapas-wiru.gotowy { color: #a6f0a0; text-shadow: 0 0 6px rgba(90, 207, 106, 0.8), 0 1px 3px #000; }
 #zapas-mikstur::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; border-radius: 50%; background: url(grafika/ikona-mikstura.webp) center / cover; }
 /* wybór ulepszenia w ramie z czaszkami i pasami (Patryk, 24 XI 19:06): border-image, więc rogi się nie rozciągają */
@@ -370,6 +380,9 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .opis-rzeczy img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 4px #000); }
 .opis-rzeczy img[hidden] { display: none; }
 .opis-rzeczy strong { display: block; font-family: var(--font-tytul); font-size: 17px; color: #f0c890; margin-bottom: 2px; }
+#opis-akcja { margin-top: 8px; padding: 6px 18px; font-size: 15px; }
+.przepis .wymog { color: #e0705a; font-weight: 600; }
+.komunikat-handlu { margin: 4px 0 8px; padding: 8px 12px; border-left: 3px solid #f0c070; background: rgba(240, 192, 112, 0.1); color: #f0dcb0; }
 #opis-rzeczy { margin: 0; color: #cfc3b0; font-size: 14px; line-height: 1.4; }
 @media (max-width: 720px) {
   .plecak-kolumny { grid-template-columns: 1fr; gap: 12px; }
@@ -553,10 +566,11 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     </div>
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
-  <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 3 punkty atrybutów"><div id="dosw"></div></div>
+  <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
   <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
+<div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div id="boss-zycie"></div></div></div>
@@ -588,7 +602,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="drazek" id="cel-tlo" hidden></div>
 <div class="drazek" id="cel-galka" hidden></div>
 
-<div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">dotknij albo naciśnij spację</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
+<div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">naciśnij spację albo kliknij</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
 <!-- v210 (Patryk: „klik wejściem na stronę”): czarna brama przed menu; to kliknięcie pozwala przeglądarce puścić głos menu -->
 <div id="tylko-pc" hidden><h2>Noc najemnika</h2><p>Gra jest przeznaczona na komputer. Otwórz ją na PC z myszą i klawiaturą.</p><button type="button" id="tylko-pc-mimo">Mimo to spróbuj tutaj</button></div>
 <script>try { const t = document.getElementById('tylko-pc'); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && !/[?&]telefon/.test(location.search)) { t.hidden = false; document.getElementById('tylko-pc-mimo').onclick = () => { t.hidden = true; }; } } catch (e) { /* */ }</script>
@@ -690,7 +704,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div class="ekran" id="ekran-pauzy" hidden>
   <div class="karta">
     <h2>Pauza</h2>
-    <p>Komputer: WASD, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, spacja to unik (trzymana dłużej: bieg), Shift trzymany to sprint, R to klątwa, L to dziennik zadań, P to pełny ekran. Telefon: lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
+    <p class="tylko-pc">WASD chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, spacja to unik (trzymana dłużej: bieg), Shift trzymany to sprint, R to klątwa, 1–3 umiejętności, L dziennik, U księga, I plecak. P przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść.</p>
+    <p class="tylko-dotyk">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
     <p class="etykieta">Miecz</p>
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
     <p class="opis-broni"></p>
@@ -728,7 +743,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <div class="pola-plecaka" id="pola-plecaka"></div>
         <h3 class="podtytul">Kartki dziennika</h3>
         <div class="pola-kartek" id="pola-kartek"></div>
-        <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p></div></div>
+        <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p><button type="button" class="glowny" id="opis-akcja" hidden></button></div></div>
       </section>
     </div>
     <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>

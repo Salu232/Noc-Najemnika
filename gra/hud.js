@@ -20,6 +20,7 @@ export function przygotujHud() {
 
   // licznik klatek: średnia z ostatniej sekundy
   let klatki = 0, odliczanie = 0, fps = 0, celZa = 0;
+  const TEST_HUD = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
   let glosMysli = null, tekstGlosu = '', slowaMysli = null, czekaGlos = null;   // głos czytający bieżącą myśl i jej słowa
 
   const dotykHud = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -44,6 +45,9 @@ export function przygotujHud() {
           const id = gra.ksiega && gra.ksiega.miejsca[i], x = (v ? v.split(';') : []).find(y => y.startsWith(`${i + 1}|`)), od = x ? +x.split('|')[2] : 0;
           pb.classList.toggle('pusta', !id); pb.classList.toggle('odnowa', od > 0); pb.querySelector('b').textContent = od > 0 ? od : '';
           if (id) { pb.style.backgroundImage = `url(grafika/przedmioty/${UMIEJETNOSCI[id].ikona}.webp)`; pb.setAttribute('aria-label', UMIEJETNOSCI[id].nazwa); } } });
+      if (gra.mrugUm) { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(gra.mrugUm) : -1; gra.mrugUm = null;   // v281 (plan 1.6)
+        const e = document.getElementById('zapas-wiru'), sp = e && i >= 0 ? [...e.children].find(x => x.textContent.startsWith(`${i + 1} `)) : null, pb = i >= 0 ? document.getElementById(`przycisk-um${i + 1}`) : null;
+        for (const x of [sp, pb]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi, v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
@@ -128,7 +132,7 @@ export function przygotujHud() {
     });
 
     klatki++; odliczanie += dt;
-    if (odliczanie >= 1) { fps = Math.round(klatki / odliczanie); klatki = 0; odliczanie = 0; el.info.textContent = `${fps} kl./s · ${opisRysowania}`; }
+    if (odliczanie >= 1) { fps = Math.round(klatki / odliczanie); klatki = 0; odliczanie = 0; if (TEST_HUD) el.info.textContent = `${fps} kl./s · ${opisRysowania}`; }   // v281 (plan 1.11): licznik klatek tylko z ?test
   }
 
   return { aktualizuj, get fps() { return fps; } };

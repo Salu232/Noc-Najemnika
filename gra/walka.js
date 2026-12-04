@@ -65,10 +65,10 @@ function podniesSprzet(gra, l) {
   powiedz(gra, `${p.nazwa} (${R.nazwa.toLowerCase()}). ${co === 'zalozony' ? 'Od razu na mnie.' : co === 'slaby' ? `Jeszcze za ciężki: ${wymogTekst(l.id)}. Do plecaka.` : 'Do plecaka (I), porównam z tym, co noszę.'}`, 3);
 }
 // starzec: co noc dwa przedmioty (te same przy każdej wizycie tej nocy)
-function towarySprzetu() {
+function towarySprzetu(gra) {
   if (!KURHAN) return [];
   let z = NOC_KURHANU * 7919 + 13; const los = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
-  const l = Object.keys(EKWIPUNEK).filter(id => EKWIPUNEK[id].rz !== 'boss' && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'), w = [];
+  const l = Object.keys(EKWIPUNEK).filter(id => EKWIPUNEK[id].rz !== 'boss' && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza' && !(gra && posiada(gra, id))), w = [];   // v281: bez tego, co już masz
   while (w.length < LUP_SPRZETU.starzecNaNoc && l.length) w.push(l.splice(Math.floor(los() * l.length), 1)[0]);
   return w;
 }
@@ -90,7 +90,7 @@ export function wlozPod(gra, id, i) {
 }
 function uzyjUmiejetnosci(gra, id, w) {
   const U = UMIEJETNOSCI[id], k = gra.ksiega, b = gra.bohater;
-  if ((k.odnowy[id] || 0) > 0) { if (gra.mysl.czas < 0.5) powiedz(gra, `${U.nazwa}: jeszcze ${Math.ceil(k.odnowy[id])} s.`, 1.2); return; }
+  if ((k.odnowy[id] || 0) > 0) { gra.mrugUm = id; return; }   // v281 (plan 1.6): zamiast zdania mruga ikona z sekundami
   if (b.wChacie || b.chwyt > 0 || b.spi) return;
   if (!(b.stan === 'wolny' || (b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')))) { if (!b.umChce) { b.umChce = id; b.umChceT = gra.czas; } return; }   // zajęty: czeka chwilę jak cios
   if (id === 'lancuch' && b.klatwa < U.koszt) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Za mało klątwy. Łańcuch bierze pół paska.', 1.5); return; }
@@ -155,7 +155,11 @@ export const cenaSprzetu = id => RZADKOSC[EKWIPUNEK[id].rz].cena;
 export function mozeKupicSprzetStarca(gra, id) { return gra.sklepSprzet.includes(id) && !posiada(gra, id) && gra.grosze >= cenaSprzetu(id); }
 export function kupSprzetStarca(gra, id) {
   if (!mozeKupicSprzetStarca(gra, id)) return false;
-  gra.grosze -= cenaSprzetu(id); gra.sklepSprzet = gra.sklepSprzet.filter(x => x !== id); dodajSprzet(gra, id);
+  gra.grosze -= cenaSprzetu(id); gra.sklepSprzet = gra.sklepSprzet.filter(x => x !== id);
+  // v281 (plan 1.4, Patryk: „kupione miecze się nie zakładają”): kupione zakłada się od razu, jeśli starcza atrybutów
+  // (stare idzie do plecaka). Za słaby: do plecaka, a handlarz mówi czego brakuje.
+  const w = dodajSprzet(gra, id); if (w === 'plecak' && spelniaWymog(gra, id)) zalozSprzet(gra, id);
+  gra.zakup = { id, zalozony: gra.ekw[EKWIPUNEK[id].slot] === id };
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 // kowal przekuwa rękojeść rycerskiego miecza ze skrzyni w miecz rycerza
@@ -246,7 +250,10 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   const k0 = KARTKA_START || KARTKI[0].gdzie, p0 = { x: k0.x, y: k0.y }; zderzenia(p0, 18); gra.kartka = KURHAN ? null : { nr: 0, x: p0.x, y: p0.y };
   // wstęp: bohater przychodzi drogą z południa o zmierzchu
   // (Patryk, 26 XI 12:27: „jeszcze dalej od chaty”): na drodze przy skraju lasu, chata daleko przed nim
-  const p = DROGA[Math.round(DROGA.length * 0.2)], q = DROGA[Math.round(DROGA.length * 0.2) + 3];
+  // v281 (plan 1.3, Patryk: „nie zaczynałem od początku drogi tylko zaraz koło miasta”): na Kurhanie droga biegnie przez całą mapę,
+  // więc 20% jej długości to już pod murami. Pierwsza noc: bohater wchodzi na mapę z dołu, kawałek przed karawaną.
+  const i0 = KURHAN ? Math.max(0, DROGA.findIndex(t => t.y < WYS - 260)) : Math.round(DROGA.length * 0.2);
+  const p = DROGA[i0], q = DROGA[i0 + 3];
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
   if (NOC_KURHANU > 1) { const s0 = { x: START.x + 60, y: START.y + 160 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y; gra.bohater.kat = -Math.PI / 2; }   // v231: kolejna noc Kurhanu: bohater dochodzi do obozu
   gra.podpowiedzZa = WSTEP.pierwszaPodpowiedz;
@@ -274,7 +281,7 @@ function postawBohatera(gra) {
 // wraca groblą na południe, na suchy ląd; na dolnym skraju mapy zmienia się mapa na Kurhan (pierwsza noc, przy karawanie).
 export function ruszajDoKurhanu(gra) {
   gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
-  powiedz(gra, 'Wiedźma mówiła o kopcach na wschodzie. Groblą wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.', 5);
+  powiedz(gra, 'Wiedźma mówiła o kopcach. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.', 5);
 }
 export function ruszajNaBagno(gra) {
   gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
@@ -283,7 +290,14 @@ export function ruszajNaBagno(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony } };
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra) };   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+}
+// v281: liczniki z całej podróży (poprzednie mapy i noce + ta). Do ramki statystyk (plan 2.x, licznik zabitych).
+export function statystykiRazem(gra) {
+  const r = { ...(gra.razem || {}) }, s = gra.statystyki || {};
+  for (const k of ['zabici', 'upadki', 'parowania', 'czas', 'totemy', 'monety']) r[k] = (r[k] || 0) + (s[k] || 0);
+  return r;
 }
 export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
@@ -299,9 +313,11 @@ export function przeniesStan(gra, s) {
   if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
-    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2].map(i => { const id = s.ksiega.miejsca[i]; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir') ? id : null; });
+    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2].map(i => { const id = s.ksiega.miejsca[i]; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
+  if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
+  if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
   { const n = Object.values(gra.ekw).filter(id => id && EKWIPUNEK[id].rz === 'przeklety').length; if (n) gra.przemiana = Math.min(1, (gra.przemiana || 0) + LUP_SPRZETU.przemianaZaNoc * n); }   // przeklęty: żar co noc
   { const b = gra.bohater; b.zycieMax = maxZycia(gra); b.zycie = b.zycieMax; }
@@ -309,6 +325,7 @@ export function przeniesStan(gra, s) {
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
   zastosujTrwale(gra); zastosujBron(gra);
+  gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
   if (s.mikstury != null) gra.bohater.mikstury = Math.min(maxMikstur(gra), liczba(s.mikstury));
 }
 
@@ -641,7 +658,7 @@ function aktualizujBohatera(gra, dt, w) {
   }
   if (w.wir && gra.dary.wir) {
     if (gra.wirOdnowa <= 0 && (b.stan === 'wolny' || (b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')))) zacznijWir(gra);
-    else if (gra.wirOdnowa > 0 && gra.mysl.czas < 0.5) powiedz(gra, `Wir jeszcze nie wrócił. ${Math.ceil(gra.wirOdnowa)} s.`, 1.2);
+    else if (gra.wirOdnowa > 0) gra.mrugUm = 'wir';   // v281 (plan 1.6, „Wir jeszcze nie wrócił” przy udanym rzucie): tylko mrugnięcie ikony
   }
 
   if (b.stan === 'wolny') {
@@ -2200,7 +2217,7 @@ function aktualizujEtapy(gra, dt) {
         gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
     } else if (BAGNO) {
       if (b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'do-kurhanu' }); }
-      else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd do Kurhanu.', 4); }
+      else if (gra.wedrowkaT > (gra.podpowiedzGrobli ? 60 : 22) && gra.mysl.czas <= 0 && b.y < WYS - 500) { gra.wedrowkaT = 0; gra.podpowiedzGrobli = true; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd do Kurhanu.', 4); }   // v281: raz, potem rzadko i tylko z daleka
     } else if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
     else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', 4); }
   } else if (gra.faza === 'swit') {
@@ -2465,7 +2482,7 @@ function bagno(gra, dt, w) {
 }
 
 export function etapNazwa(gra) {
-  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? (gra.kopiec ? 'Świt · wejście do kurhanu' : 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU]) : 'Ranek · droga na bagno';
+  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? (gra.kopiec ? 'Świt · wejście do kurhanu' : 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU]) : BAGNO ? 'Ranek · groblą na południe' : 'Ranek · droga na bagno';
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + Math.min(1, gra.kartki)} z ${ileOdkryc()}`;
   return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;

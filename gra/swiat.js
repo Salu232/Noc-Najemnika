@@ -634,6 +634,8 @@ export const DROGA = (() => {
 // Rysunek drogi na bagnie sięga dalej niż grobla: aż pod ognisko, a ostatnie DROGA_ZANIK jednostek koleiny i brzegi gasną w ubitej ziemi
 // (Patryk, 28 XI 11:33, zrzut: „tu droga musi się kończyć inaczej”: urywała się prostą krawędzią w pół drogi do ogniska).
 export const DROGA_ZANIK = BAGNO ? 170 : 0;
+// v281 (plan 1.1, nagranie „cała gra 1”): rano na bagnie wyjście jest na dolnym końcu grobli; tam prowadzi strzałka i złote błyski.
+export const KONIEC_GROBLI = BAGNO ? { x: 1490, y: WYS - 120 } : null;
 export const DROGA_RYS = BAGNO ? (() => {
   const a = DROGA[DROGA.length - 1], k = { x: OGNISKO.x + 4, y: OGNISKO.y + 62 }, n = Math.ceil(Math.hypot(k.x - a.x, k.y - a.y) / 12);
   return [...DROGA, ...Array.from({ length: n }, (_, i) => ({ x: a.x + (k.x - a.x) * (i + 1) / n, y: a.y + (k.y - a.y) * (i + 1) / n }))];
