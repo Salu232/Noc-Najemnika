@@ -26,12 +26,11 @@ export const AKCJE = [
   { id: 'ksiega', nazwa: 'Księga umiejętności', grupa: 'Okna', dom: ['KeyU'] },
   { id: 'dziennik', nazwa: 'Dziennik zadań', grupa: 'Okna', dom: ['KeyL'] },
   { id: 'fala', nazwa: 'Wezwij falę od razu', grupa: 'Okna', dom: ['KeyN'] },
-  { id: 'pauza', nazwa: 'Pauza i menu', grupa: 'Okna', dom: ['KeyP'] },
-  { id: 'pelnyEkran', nazwa: 'Pełny ekran (też zawsze Esc)', grupa: 'Okna', dom: ['F11'] },   // v302: P to pauza, Esc pełny ekran
+  { id: 'pelnyEkran', nazwa: 'Pełny ekran', grupa: 'Okna', dom: ['KeyP'] },
 ];
 const PO_ID = Object.fromEntries(AKCJE.map(a => [a.id, a]));
 const SCHOWEK = 'noc-klawisze-v1';
-export const STALE = ['Escape'];   // v302: Esc zostaje pod pełnym ekranem i zamykaniem okien (przeglądarka i tak wyłącza nim pełny ekran)
+export const STALE = ['Escape'];   // pauza zostaje pod Esc, żeby nie dało się zamknąć sobie drogi do menu
 
 let mapa = {};
 function domyslne() { return Object.fromEntries(AKCJE.map(a => [a.id, [a.dom[0] || null, a.dom[1] || null]])); }
@@ -39,7 +38,6 @@ function wczytaj() {
   mapa = domyslne();
   try {
     const z = JSON.parse(localStorage.getItem(SCHOWEK) || 'null');
-    if (z && !z.pauza && z.pelnyEkran) delete z.pelnyEkran;   // v302: zapis sprzed pauzy na P (pełny ekran był na P)
     if (z && typeof z === 'object') for (const id in z) if (PO_ID[id] && Array.isArray(z[id])) mapa[id] = [z[id][0] || null, z[id][1] || null];
   } catch (e) { /* brak schowka: domyślne */ }
 }
