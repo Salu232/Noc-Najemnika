@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v294 | Patryk (4 XII 20:55) | Utwór triumfu (świt z lutnią i wiolonczelą) po każdym bossie: rycerzu na Polanie, wiedźmie na Bagnie i wędrowcu w Kurhanie. Walka gaśnie 2 s, potem wchodzi triumf i gra do końca świtu. | ✅ | Plan 4.12 |
 | v293 | Patryk i Claude (plan 2.12), rama Atiego | Pasek umiejętności na dole ekranu w żelaznej ramie Atiego: 1–3 umiejętności z księgi z ikoną, klawiszem w rogu i sekundami odnowy na środku, 4–6 bomba, noże, trucizna z liczbą. Podpis po najechaniu. Myśl i pasek bossa przesunięte nad niego. | ✅ | Plan 2.12 |
 | v292 | Patryk (4 XII 20:49, zrzut: „kiepsko wygląda od dołu”) | Pierwszy plan przy dolnym brzegu ekranu bez twardej krawędzi: obraz od góry przezroczysty i dopiero przy samym dole pełny, niższy (17% ekranu) i lżejszy. | ✅ | Plan 7.1 |
 | v291 | Ati (4 XII 19:21) | Ramy UI od Atiego: pasek bossa w cierniowej ramie z czaszkami i kreskami progów faz wędrowca (60%, 50%, 30%), pauza w ramie plecaka z przyciskami w drewniano-żelaznych ramkach, handlarz na szerokiej drewnianej tablicy z latarenkami (stała wielkość, przewija się tylko lista), kartka dziennika na postarzanym pergaminie. | ✅ | Plan 3.10, 2.14, 2.8, 2.6 (częściowo) |
