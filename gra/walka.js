@@ -589,7 +589,7 @@ function aktualizujBohatera(gra, dt, w) {
   gra.akcja = null;
   if (b.stan === 'upadl') return;
   if (wChacie(gra, dt, w)) return;
-  if (KURHAN && odpoczynekWObozie(gra, dt, w)) return;   // v270: siedzi przy ogniu albo śpi na posłaniu
+  if (odpoczynekWObozie(gra, dt, w)) return;   // v270: siedzi przy ogniu albo śpi na posłaniu; v287: przy ognisku na każdej mapie
   b.flash = Math.max(0, b.flash - dt);
   b.nietykalny = Math.max(0, b.nietykalny - dt);
 
@@ -1498,9 +1498,9 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   return true;
 }
 function obozowisko(gra, w) {                                          // E przy ogniu albo przy posłaniu (aktualizujCele, gdy nic innego nie czeka)
-  const b = gra.bohater; if (!KURHAN || gra.faza === 'walka' || b.siedzi || b.spi || b.drewno) return;
-  const p = poslanieBohatera();
-  if (Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r) {
+  const b = gra.bohater; if (gra.faza === 'walka' || b.siedzi || b.spi || b.drewno) return;   // v287 (Patryk: „dodaj na polanę z bagnem”)
+  const p = KURHAN ? poslanieBohatera() : null;   // posłanie tylko w obozie Kurhanu, na Polanie śpi się w chacie
+  if (p && Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r) {
     gra.akcja = 'odpocznij';
     if (w.akcja) { w.akcja = false; b.spi = true; b.spiOd = gra.czas; b.siedziT = 0; b.x = p.x; b.y = p.y + 4; b.kat = 0; powiedz(gra, 'Wilcza skóra, ziemia zimna. Śpisz.', 3); }
   } else if (Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r) {
