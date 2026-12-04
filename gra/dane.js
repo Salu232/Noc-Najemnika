@@ -585,6 +585,7 @@ const KARTKI_BAGNA = [
   { gdzie: { dx: 60, dy: 170 }, tekst: 'Wiedźma wróciła. Klątwy nie zdejmie, ale może ją uśpić, jeśli przyniosę jej to, co we mnie rośnie. Nie wiem, czy mówiła o bestii, czy o mnie. Wracam na polanę, do chaty z imionami w belce.' },
 ];
 export const KARTKI = BAGNO ? KARTKI_BAGNA : KARTKI_POLANY;
+export const KARTKI_ROZDZIALOW = { polana: KARTKI_POLANY, bagno: KARTKI_BAGNA, kurhan: [] };   // v295 (plan 2.6): strony dziennika w księdze
 export const KARTKA = { zasieg: 42 };
 
 // Klątwa ma cenę (25 XI): każde jej użycie przybliża bohatera do przemiany. Widać to po żarze na nim,

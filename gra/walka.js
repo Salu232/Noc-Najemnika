@@ -291,8 +291,10 @@ export function ruszajNaBagno(gra) {
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
   return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
-    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra) };   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra) };   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
+export const MAPA_TERAZ = BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana';
+export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
 // v281: liczniki z całej podróży (poprzednie mapy i noce + ta). Do ramki statystyk (plan 2.x, licznik zabitych).
 export function statystykiRazem(gra) {
   const r = { ...(gra.razem || {}) }, s = gra.statystyki || {};
@@ -303,6 +305,7 @@ export function przeniesStan(gra, s) {
   if (!s || typeof s !== 'object') return;
   const liczba = v => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
   gra.grosze = liczba(s.grosze);
+  if (s.kartkiMap && typeof s.kartkiMap === 'object') { gra.kartkiMap = {}; for (const k of ['polana', 'bagno']) if (k !== MAPA_TERAZ) gra.kartkiMap[k] = Math.min(4, liczba(s.kartkiMap[k])); }
   if (s.sprzet && typeof s.sprzet === 'object') for (const id in SPRZET) gra.sprzet[id] = Math.min(SPRZET[id].poziomy.length, liczba(s.sprzet[id]));
   if (s.pas && !gra.sprzet.pas) gra.sprzet.pas = 1;                       // stary zapis: pas na fiolki to pierwszy poziom pasa
   gra.odtrutki = Math.min(HANDLARZ.odtrutka.max, liczba(s.odtrutki));
@@ -353,6 +356,9 @@ export function zrobNaStole(gra, id) {
 }
 
 // Handel (27 XI): sprzedaż jednej rzeczy z plecaka i kupno mikstury.
+// v295 (plan 2.8): sprzedaje cały łup, który starzec kupuje; ziele zostaje (kocioł), składniki kowala i tak nie są na sprzedaż
+export function lupNaSprzedaz(gra) { return Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && x !== 'ziele' && (gra.plecak[x] || 0) > 0); }
+export function sprzedajWszystko(gra) { let n = 0; for (const id of lupNaSprzedaz(gra)) while (gra.plecak[id] > 0 && sprzedaj(gra, id)) n++; return n; }
 export function sprzedaj(gra, id) {
   const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || !(gra.plecak[id] > 0)) return false;
   gra.plecak[id]--; gra.grosze += pr.cena; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;

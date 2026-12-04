@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI } from './dane.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -736,6 +736,29 @@ async function start() {
   }
   $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
   $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
+  // v295 (plan 2.6): kartki dziennika jako strony księgi. Zakładki Polana / Bagno / Kurhan, po lewej lista, po prawej treść.
+  let dzMapa = MAPA_TERAZ, dzKartka = null;
+  function pokazDziennikKsiegi() {
+    const zeb = kartkiZebrane(gra), NAZWY = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' };
+    const zak = $('zakladki-dz'); zak.textContent = '';
+    for (const m of ['polana', 'bagno', 'kurhan']) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(m === dzMapa));
+      const L = KARTKI_ROZDZIALOW[m]; b.textContent = L.length ? `${NAZWY[m]} ${Math.min(zeb[m] || 0, L.length)}/${L.length}` : NAZWY[m];
+      b.addEventListener('click', () => { dzMapa = m; dzKartka = null; pokazDziennikKsiegi(); }); zak.append(b); }
+    const L = KARTKI_ROZDZIALOW[dzMapa], ma = Math.min(zeb[dzMapa] || 0, L.length), lista = $('lista-kartek'); lista.textContent = '';
+    if (dzKartka === null && ma) dzKartka = ma - 1;
+    L.forEach((k, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.disabled = i >= ma;
+      b.textContent = i < ma ? `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…` : `Kartka ${i + 1}: jeszcze nie znaleziona`; b.setAttribute('aria-pressed', String(i === dzKartka));
+      b.addEventListener('click', () => { dzKartka = i; pokazDziennikKsiegi(); }); li.append(b); lista.append(li); });
+    const st = $('strona-kartki'); st.textContent = '';
+    const nr = document.createElement('p'); nr.className = 'nr'; const tx = document.createElement('p');
+    if (!L.length) { nr.textContent = 'Kurhan'; tx.textContent = 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'; }
+    else if (dzKartka === null) { nr.textContent = NAZWY[dzMapa]; tx.textContent = 'Nie masz jeszcze żadnej kartki z tego miejsca.'; }
+    else { nr.textContent = `${NAZWY[dzMapa]} · kartka ${dzKartka + 1} z ${L.length}`; tx.textContent = L[dzKartka].tekst; }
+    st.append(nr, tx);
+  }
+  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden;
+    dz.hidden = !naDz; document.querySelector('#ekran-ksiegi .plecak-kolumny').hidden = naDz; $('ksiega-przelacz').textContent = naDz ? 'Umiejętności' : 'Kartki dziennika';
+    if (naDz) { dzMapa = MAPA_TERAZ; dzKartka = null; pokazDziennikKsiegi(); } });
   $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
   $('ekran-ksiegi').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczKsiege(false); });
   addEventListener('keydown', e => {
@@ -922,6 +945,9 @@ async function start() {
       }
     } else {
       let cos = false;
+      { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + PRZEDMIOTY[id].cena * gra.plecak[id], 0);   // v295 (plan 2.8)
+        if (L.length > 1) { const im = document.createElement('img'); im.src = `grafika/przedmioty/${L[0]}.webp`; im.alt = '';
+          lista.append(towar(im, `Cały łup: ${grosze(suma)}`, 'Sprzedaje wszystko z listy poniżej poza zielem. Składniki kowala zostają.', 'Sprzedaj wszystko', true, () => sprzedajWszystko(gra))); } }
       for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny)) {   // v255: także trofea Kurhanu
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
@@ -935,6 +961,10 @@ async function start() {
       if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = KURHAN ? 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' : 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
     }
   }
+  // v295 (plan 2.14): wyjście do menu z pauzy; drugie kliknięcie potwierdza, bo postęp tej nocy przepada
+  { const b = $('wyjdz-do-menu'); let pewny = 0;
+    if (b) b.addEventListener('click', () => { if (performance.now() - pewny < 4000) { location.reload(); return; } pewny = performance.now(); b.textContent = 'Na pewno? Ta noc przepadnie. Kliknij jeszcze raz';
+      setTimeout(() => { if (performance.now() - pewny >= 3900) b.textContent = 'Wyjdź do menu'; }, 4000); }); }
   $('odejdz-od-handlarza').addEventListener('click', () => odejdzOdHandlarza(gra));
   $('zamknij-handlarza-x').addEventListener('click', () => odejdzOdHandlarza(gra));   // v272
   addEventListener('contextmenu', e => e.preventDefault());   // v272 (Ati z nagrania 03:57): prawy przycisk nigdzie w grze nie otwiera menu przeglądarki

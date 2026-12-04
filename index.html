@@ -602,6 +602,21 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-ksiegi button.glowny, #ekran-ksiegi .opis-um button { background: #4a2e16; border: 1px solid #2a180a; color: #f3e6cc; text-shadow: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
 #ekran-ksiegi button.glowny:disabled, #ekran-ksiegi .opis-um button:disabled { opacity: 0.45; }
 #ekran-ksiegi .zamknij-x { background: #4a2e16; color: #f3e6cc; }
+/* v295 (plan 2.6): kartki dziennika jako strony księgi, zakładki Polana / Bagno / Kurhan */
+#ekran-ksiegi .ksiega-dziennik { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr); gap: 7%; min-height: 340px; }
+#ekran-ksiegi .ksiega-dziennik[hidden] { display: none; }
+#ekran-ksiegi .zakladki { display: flex; gap: 6px; margin: 4px 0 10px; }
+#ekran-ksiegi .zakladki button { padding: 4px 10px; font-size: 13px; background: rgba(120, 90, 50, 0.1); border: 1px solid rgba(90, 60, 30, 0.35); color: #3a2010; border-radius: 4px; }
+#ekran-ksiegi .zakladki button[aria-selected="true"] { background: #4a2e16; color: #f3e6cc; border-color: #2a180a; }
+#ekran-ksiegi .lista-kartek { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#ekran-ksiegi .lista-kartek button { width: 100%; text-align: left; padding: 7px 10px; background: rgba(120, 90, 50, 0.08); border: 1px solid rgba(90, 60, 30, 0.25); color: #2e1f12; border-radius: 4px; font-size: 14px; }
+#ekran-ksiegi .lista-kartek button[aria-pressed="true"] { background: rgba(190, 140, 60, 0.28); border-color: #8a5a10; }
+#ekran-ksiegi .lista-kartek button:disabled { color: #8a7458; font-style: italic; opacity: 0.8; }
+#ekran-ksiegi .strona-kartki { color: #2e1f12; font-family: var(--font-tytul); font-size: 17px; line-height: 1.55; font-style: italic; }
+#ekran-ksiegi .strona-kartki p { color: #2e1f12; margin: 0 0 10px; }
+#ekran-ksiegi .strona-kartki .nr { font-style: normal; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6a4a2a; margin: 0 0 8px; }
+#ekran-ksiegi .akcje { display: flex; gap: 10px; justify-content: flex-end; }
+#ekran-ksiegi .akcje button.drugi { background: transparent; color: #4a2e16; border: 1px solid #4a2e16; }
 /* v281 (plan 2.1–2.2, Patryk 4 XII: „tak przenosimy”): atrybuty w księdze, na pergaminie. Rozdane punkty czekają na „Zatwierdź”. */
 #ekran-ksiegi .rozwoj .poziom, #ekran-ksiegi .rozwoj .atr .ile { color: #2e1f12; } #ekran-ksiegi .rozwoj .poziom b, #ekran-ksiegi .rozwoj .wolne { color: #8a4a10; }
 #ekran-ksiegi .rozwoj .pasek-dosw { background: rgba(90, 60, 30, 0.25); }
@@ -777,6 +792,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
       <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
+      <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>
       <button type="button" class="drugi" id="do-kurhanu">Próba: Kurhan (mapa do zwiedzania)</button>
@@ -829,7 +845,11 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <div class="opis-um" id="opis-um"></div>
       </section>
     </div>
-    <div class="akcje"><button type="button" class="glowny" id="zamknij-ksiege">Zamknij (U)</button></div>
+    <div class="ksiega-dziennik" id="ksiega-dziennik" hidden>
+      <section aria-label="Kartki"><h2>Dziennik rycerza</h2><div class="zakladki" id="zakladki-dz" role="tablist"></div><ol class="lista-kartek" id="lista-kartek"></ol></section>
+      <section class="strona-kartki" id="strona-kartki" aria-live="polite"></section>
+    </div>
+    <div class="akcje"><button type="button" class="drugi" id="ksiega-przelacz">Kartki dziennika</button><button type="button" class="glowny" id="zamknij-ksiege">Zamknij (U)</button></div>
   </div>
 </div>
 
