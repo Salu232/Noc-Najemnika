@@ -1130,7 +1130,7 @@ void main() {
   // v290 (plan 7.1, Ati 4 XII 19:21): ciemny pierwszy plan 2.5D przy dolnym brzegu ekranu (gałęzie i paprocie, trzciny, gruz z cierniami).
   // Przesuwa się 1,6 raza szybciej niż ziemia, więc obraz ma głębię. Obraz jest sklejony z lustrem, żeby powtarzał się bez szwu.
   const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
-  if (paral) paral.alpha = 0.94;
+  if (paral) paral.alpha = 0.8;
   scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), ekran);
 
 
@@ -2343,8 +2343,8 @@ void main() {
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
-    if (paral) { const th = paral.texture.height, H = Math.min(vh * 0.23, 260) * zz / zoom, k = H / th;
-      paral.width = vw; paral.height = H; paral.tileScale.set(k); paral.position.set(0, vh - H * 0.94 + Math.min(H * 0.25, Math.max(0, (ky + ph - WYS) * zz * 0.6)));
+    if (paral) { const th = paral.texture.height, H = Math.min(vh * 0.17, 200) * zz / zoom, k = H / th;
+      paral.width = vw; paral.height = H; paral.tileScale.set(k); paral.position.set(0, vh - H * 0.85 + Math.min(H * 0.25, Math.max(0, (ky + ph - WYS) * zz * 0.6)));
       paral.tilePosition.x = -(kx * zz * 1.6) + stanRys.kop.x * zz; }
     if (przodRzeczy.length) {
       const PZ = 1.4; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
