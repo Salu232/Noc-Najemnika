@@ -35,7 +35,6 @@ export function przygotujHud() {
     ustaw('brakTchu', b.sila < kosztUniku(gra, b), v => { const u = document.getElementById('przycisk-unik'); if (u) u.classList.toggle('brak', v); });
     if (gra.dosw) {   // v273: pasek doświadczenia i punkty do rozdania na przycisku plecaka
       ustaw('dosw', (gra.dosw.pkt / progPaska(gra) * 100).toFixed(1), v => { const e = document.getElementById('dosw'); if (e) e.style.width = v + '%'; });
-      ustaw('punkty', gra.dosw.wolne, v => { const p = document.getElementById('przycisk-plecak'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } });
     }
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
     { const K = gra.ksiega, sl = K ? K.miejsca.map((id, i) => { if (!id) return ''; const U = UMIEJETNOSCI[id], od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${i + 1}|${U.nazwa}|${od > 0 ? Math.ceil(od) : 0}`; }).filter(Boolean).join(';') : '';
@@ -48,7 +47,7 @@ export function przygotujHud() {
       if (gra.mrugUm) { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(gra.mrugUm) : -1; gra.mrugUm = null;   // v281 (plan 1.6)
         const e = document.getElementById('zapas-wiru'), sp = e && i >= 0 ? [...e.children].find(x => x.textContent.startsWith(`${i + 1} `)) : null, pb = i >= 0 ? document.getElementById(`przycisk-um${i + 1}`) : null;
         for (const x of [sp, pb]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
-      if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi, v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
+      if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi + gra.dosw.wolne,   /* v281 (plan 2.1): atrybuty też w księdze */ v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę

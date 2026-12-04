@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -551,7 +551,8 @@ async function start() {
       ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
       ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
-      ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, '', 'Potwory, które padły od Twojej ręki tej nocy.'],
+      ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
+      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, '', `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (U).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
     ];
     for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
       const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -571,7 +572,6 @@ async function start() {
       c.addEventListener('click', () => { zaznacz(c); opisz(null, u.nazwa, u.opis); }); dary.append(c);
     }
     $('naglowek-darow').hidden = dary.hidden = !lista.length;
-    rozwoj();
   }
   // v273: pasek doświadczenia i trzy atrybuty; punkty dodane przy tym otwarciu plecaka można cofnąć, póki okno jest otwarte
   function rozwoj() {
@@ -587,22 +587,34 @@ async function start() {
       intelekt: n => `+${Math.round(ATRYBUTY.intelekt.klatwa * n * 100)}% ładowania klątwy, Wir prędzej o ${Math.round(ATRYBUTY.intelekt.wir * n * 100)}%`,
     };
     for (const id in ATRYBUTY) {
-      const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr'; w.title = A.opis;
+      const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr';
       const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${A.ikona}.webp`;
       const nz = document.createElement('div'); nz.className = 'nazwa'; nz.textContent = A.nazwa;
-      const sm = document.createElement('small'); sm.textContent = a[id] ? opisy[id](a[id]) : A.opis; if (!a[id]) sm.className = 'pusty'; nz.append(sm);
+      const sm = document.createElement('small'); sm.textContent = (a[id] ? `Teraz: ${opisy[id](a[id])}. ` : '') + (a[id] < ATRYBUT_MAX ? `Punkt: ${opisy[id](1)}` : 'Najwyżej.'); if (!a[id]) sm.className = 'pusty'; nz.append(sm);   // v281 (plan 2.1, 2.11): co da następny punkt, bez białego dymka
       const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}/${ATRYBUT_MAX}`;
       const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Cofnij punkt: ${A.nazwa}`);
       minus.disabled = !(a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id]));
       const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', `Dodaj punkt: ${A.nazwa}`);
       plus.disabled = d.wolne <= 0 || a[id] >= ATRYBUT_MAX;
-      plus.title = plus.disabled ? '' : `Po dodaniu: ${opisy[id](a[id] + 1)}`;
-      minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) atrybuty(); });
-      plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); atrybuty(); } });
-      w.addEventListener('click', () => { zaznacz(null); opisz(im, A.nazwa, `${A.opis} Teraz: ${a[id] ? opisy[id](a[id]) : 'nic'}.`); });
+      minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) pokazKsiege(); });
+      plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
+      if (a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id])) w.classList.add('czeka');
       w.append(im, nz, ile, minus, plus); r.append(w);
     }
+    // v281 (plan 2.2, Patryk: „jak już rozdasz to trzeba zaakceptować”): rozdane punkty czekają na „Zatwierdź”; „Cofnij” je zwraca.
+    // Zamknięcie księgi bez zatwierdzenia też je zwraca (napis o tym jest tu, przy przyciskach).
+    if (punktyCzekaja()) {
+      const z = document.createElement('div'); z.className = 'zatwierdz';
+      const inf = document.createElement('span'); inf.textContent = 'Punkty czekają. Zatwierdź, bo zamknięcie księgi je cofnie.';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Zatwierdź';
+      ok.addEventListener('click', () => { atrPrzyOtwarciu = { ...gra.atr }; zagraj({ typ: 'naucz' }); pokazKsiege(); });
+      const cof = document.createElement('button'); cof.type = 'button'; cof.className = 'drugi'; cof.textContent = 'Cofnij';
+      cof.addEventListener('click', () => { cofnijPunkty(); pokazKsiege(); });
+      z.append(inf, ok, cof); r.append(z);
+    }
   }
+  const punktyCzekaja = () => !!atrPrzyOtwarciu && Object.keys(ATRYBUTY).some(id => gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]));
+  function cofnijPunkty() { if (!atrPrzyOtwarciu) return; for (const id in ATRYBUTY) while (gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]) && zmienAtrybut(gra, id, -1)); }
   let atrPrzyOtwarciu = null;
   function pokazPlecak() {
     const lista = $('pola-plecaka'); lista.textContent = '';
@@ -653,7 +665,7 @@ async function start() {
   function przelaczPlecak(otworz = !plecakOtwarty) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor)) return;
     plecakOtwarty = otworz; pokaz('ekran-plecaka', otworz);
-    if (otworz) { pauza = true; atrPrzyOtwarciu = { ...gra.atr }; pokazPlecak(); } else { pauza = false; gra.nowyLup = []; }   // v271: po obejrzeniu łup ze skrzyni już nie jest nowy
+    if (otworz) { pauza = true; pokazPlecak(); } else { pauza = false; gra.nowyLup = []; }   // v271: po obejrzeniu łup ze skrzyni już nie jest nowy
   }
   $('przycisk-plecak').addEventListener('click', () => przelaczPlecak(true));
   $('zamknij-plecak').addEventListener('click', () => przelaczPlecak(false));
@@ -667,6 +679,7 @@ async function start() {
   let ksiegaOtwarta = false, wybranaUm = null;
   const pkt = n => `${n} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów'}`;
   function pokazKsiege() {
+    rozwoj();
     const K = gra.ksiega, wol = gra.dosw.wolneKsiegi;
     $('punkty-ksiegi').textContent = wol ? `Do nauki: ${pkt(wol)}. Każdy pełny pasek doświadczenia daje 1.` : 'Punkty do nauki dają pełne paski doświadczenia, po jednym.';
     const roz = $('rozdzialy'); roz.textContent = '';
@@ -707,8 +720,9 @@ async function start() {
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
+    if (!otworz && punktyCzekaja()) { cofnijPunkty(); powiedz(gra, 'Punkty wróciły do rozdania. Zatwierdź je w księdze (U).', 3); }
     ksiegaOtwarta = otworz; pokaz('ekran-ksiegi', otworz); pauza = otworz;
-    if (otworz) pokazKsiege();
+    if (otworz) { atrPrzyOtwarciu = { ...gra.atr }; pokazKsiege(); }
   }
   $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
   $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
@@ -736,7 +750,7 @@ async function start() {
     $('dziennik-naglowek-zadan').hidden = !d.zadania.length;
     const zr = $('dziennik-zrobione'); zr.textContent = '';
     for (const z of d.zrobione) { const li = document.createElement('li'); li.textContent = z; zr.append(li); }
-    $('dziennik-naglowek-zrobionych').hidden = !d.zrobione.length;
+    $('dziennik-naglowek-zrobionych').hidden = !d.zrobione.length; $('dziennik-ile-zrobionych').textContent = `Za tobą: ${d.zrobione.length}`;
   }
   const duzaLitera = s => s.charAt(0).toUpperCase() + s.slice(1);
   function przelaczDziennik(otworz = !dziennikOtwarty) {

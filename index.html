@@ -90,6 +90,7 @@ body {
 @keyframes mrug-um { 0%, 60% { color: #ff8a6a; text-shadow: 0 0 8px #ff6a40; filter: brightness(1.6); } }
 .dotyk .tylko-pc, html:not(.dotyk) .tylko-dotyk { display: none; }
 html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .opis-broni, html:not(.tryb-testu) #ekran-pauzy .etykieta { display: none; }   /* v281: zmiana miecza w pauzie to narzędzie prób (sprzęt zmienia się w plecaku) */
+#dziennik-naglowek-zrobionych summary { cursor: pointer; }   /* v281 (plan 2.7): zrobione zwinięte */
 #strzalka-celu { position: fixed; z-index: 2; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; }
 #strzalka-celu span { position: absolute; inset: 0; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M38 23 14 9l6 14-6 14z' fill='%23f0c070' stroke='%23382010' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.7)); animation: strzalka-celu 1.2s ease-in-out infinite; }
@@ -551,6 +552,18 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-ksiegi button.glowny, #ekran-ksiegi .opis-um button { background: #4a2e16; border: 1px solid #2a180a; color: #f3e6cc; text-shadow: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
 #ekran-ksiegi button.glowny:disabled, #ekran-ksiegi .opis-um button:disabled { opacity: 0.45; }
 #ekran-ksiegi .zamknij-x { background: #4a2e16; color: #f3e6cc; }
+/* v281 (plan 2.1–2.2, Patryk 4 XII: „tak przenosimy”): atrybuty w księdze, na pergaminie. Rozdane punkty czekają na „Zatwierdź”. */
+#ekran-ksiegi .rozwoj .poziom, #ekran-ksiegi .rozwoj .atr .ile { color: #2e1f12; } #ekran-ksiegi .rozwoj .poziom b, #ekran-ksiegi .rozwoj .wolne { color: #8a4a10; }
+#ekran-ksiegi .rozwoj .pasek-dosw { background: rgba(90, 60, 30, 0.25); }
+#ekran-ksiegi .rozwoj .atr { border-bottom-color: rgba(90, 60, 30, 0.18); } #ekran-ksiegi .rozwoj .atr img { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+#ekran-ksiegi .rozwoj .atr .nazwa small { color: #3f6a1a; } #ekran-ksiegi .rozwoj .atr .nazwa small.pusty { color: #7a6448; }
+#ekran-ksiegi .rozwoj .atr.czeka .ile { color: #a05a10; text-decoration: underline dotted; }
+#ekran-ksiegi .rozwoj .atr button { background: #4a2e16; color: #f3e6cc; border: 1px solid #2a180a; }
+#ekran-ksiegi .rozwoj .atr button.plus:not(:disabled) { background: #b07a20; color: #1a1008; border-color: #6a4010; }
+#ekran-ksiegi .rozwoj .zatwierdz { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#ekran-ksiegi .rozwoj .zatwierdz span { color: #a05a10; font-size: 12px; flex: 1 1 100%; }
+#ekran-ksiegi .rozwoj .zatwierdz button { padding: 5px 14px; font-size: 14px; background: #4a2e16; color: #f3e6cc; border: 1px solid #2a180a; }
+#ekran-ksiegi .rozwoj .zatwierdz button.drugi { background: transparent; color: #4a2e16; }
 @media (max-width: 760px) { #ekran-ksiegi .karta { padding: 6% 9% 8% 18%; } #ekran-ksiegi .plecak-kolumny { grid-template-columns: 1fr; } }
 </style>
 
@@ -581,7 +594,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <button type="button" id="przycisk-pauza" aria-label="Pauza">II</button>
 <button type="button" id="przycisk-ekran" aria-label="Pełny ekran (P)" title="Pełny ekran (P)">⛶</button>
 <button type="button" id="przycisk-plecak" aria-label="Plecak (I)">Plecak</button>
-<button type="button" id="przycisk-ksiega" aria-label="Księga umiejętności (U)" title="Księga umiejętności (U)">Księga</button>
+<button type="button" id="przycisk-ksiega" aria-label="Księga (U)">Księga (U)</button>
 
 <div id="przyciski" hidden>
   <button type="button" class="kciuk" id="przycisk-tnij">Tnij</button>
@@ -733,8 +746,6 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
           <div class="sloty-boczne" id="sloty-prawe"></div>
         </div>
         <dl class="atrybuty" id="atrybuty"></dl>
-        <h3 class="podtytul" id="naglowek-rozwoju">Rozwój</h3>
-        <div class="rozwoj" id="rozwoj"></div>
         <h3 class="podtytul" id="naglowek-darow">Dary nocy</h3>
         <div class="dary-nocy" id="dary-nocy"></div>
       </section>
@@ -755,12 +766,14 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <button type="button" class="zamknij-x" id="zamknij-ksiege-x" aria-label="Zamknij księgę">×</button>
     <div class="plecak-kolumny">
       <section class="kolumna-postaci" aria-label="Rozdziały">
-        <h2>Księga umiejętności</h2>
+        <h2>Umiejętności</h2>
         <p class="punkty-ksiegi" id="punkty-ksiegi"></p>
         <div id="rozdzialy"></div>
       </section>
       <section class="kolumna-plecaka" aria-label="Umiejętność">
-        <h2>Pod klawiszami</h2>
+        <h2>Atrybuty</h2>
+        <div class="rozwoj" id="rozwoj"></div>
+        <h3 class="podtytul">Pod klawiszami</h3>
         <div class="miejsca-ksiegi" id="miejsca-ksiegi"></div>
         <div class="opis-um" id="opis-um"></div>
       </section>
@@ -810,8 +823,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     <p class="cel-teraz" id="dziennik-cel"></p>
     <p class="etykieta" id="dziennik-naglowek-zadan">Do zrobienia</p>
     <ul class="lista-zadan" id="dziennik-zadania"></ul>
-    <p class="etykieta" id="dziennik-naglowek-zrobionych">Za tobą</p>
-    <ul class="lista-zrobionych" id="dziennik-zrobione"></ul>
+    <details id="dziennik-naglowek-zrobionych"><summary class="etykieta" id="dziennik-ile-zrobionych">Za tobą</summary>
+    <ul class="lista-zrobionych" id="dziennik-zrobione"></ul></details>
     <div class="akcje"><button type="button" class="glowny" id="zamknij-dziennik">Zamknij (L)</button></div>
   </div>
 </div>
