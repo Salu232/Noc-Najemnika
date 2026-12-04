@@ -209,6 +209,12 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #przycisk-noze { right: 240px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/noze.webp) center / 80% no-repeat; }
 #przycisk-trucizna { right: 290px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/trucizna.webp) center / 80% no-repeat; }
 #przycisk-bomba.pusta, #przycisk-noze.pusta, #przycisk-trucizna.pusta { display: none; }
+/* v277: umiejętności z księgi na telefonie (klawisze 1–3), rząd nad Unikiem */
+.kciuk.kum { bottom: 206px; width: 52px; height: 52px; font-size: 0; background: rgba(20, 10, 30, 0.55) center / 72% no-repeat; border-color: rgba(168, 104, 255, 0.6); }
+#przycisk-um1 { right: 128px; } #przycisk-um2 { right: 70px; } #przycisk-um3 { right: 12px; }
+.kciuk.kum.pusta { display: none; }
+.kciuk.kum.odnowa { opacity: 0.45; border-color: rgba(235, 227, 213, 0.25); }
+.kciuk.kum b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #f3ead8; text-shadow: 0 1px 3px #000; }
 #przycisk-bomba b, #przycisk-noze b, #przycisk-trucizna b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #5a3a2a; font-size: 10px; line-height: 16px; }
 /* v196: zakładki u starca i fioletowy pakt */
 .zakladki { display: flex; gap: 6px; margin-bottom: 4px; }
@@ -544,6 +550,9 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   <button type="button" class="kciuk pusta" id="przycisk-bomba" aria-label="Bomba">Bomba <b>0</b></button>
   <button type="button" class="kciuk pusta" id="przycisk-noze" aria-label="Noże">Noże <b>0</b></button>
   <button type="button" class="kciuk pusta" id="przycisk-trucizna" aria-label="Trucizna">Trucizna <b>0</b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um1" aria-label="Umiejętność 1"><b></b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um2" aria-label="Umiejętność 2"><b></b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um3" aria-label="Umiejętność 3"><b></b></button>
 </div>
 <div class="drazek" id="drazek-tlo" hidden></div>
 <div class="drazek" id="drazek-galka" hidden></div>

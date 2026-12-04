@@ -312,3 +312,8 @@ Pierwszy krok planu postaci (dokument „System postaci”, Patryk zatwierdził 
 - main.js: `zejdzDoWnetrza()` zapisuje `stanDoPrzeniesienia` w `localStorage['noc-wnetrze']` i pokazuje `#ekran-rozdzialu` („Rozdział 4, Wnętrze kurhanu, wkrótce”); przycisk robi to samo co „Jeszcze raz” po wędrowcu (Kurhan od nocy 1).
 - dziennik.js: „Wejdź do kurhanu” ze wskazaniem wejścia. HUD: „E: Wejdź do kurhanu”. Dźwięk `kopiec_otwiera`.
 - Test: noc 4, płyta zamknięta w ramie głazów; po świcie z bossem płyta schodzi; przy wejściu napis E; E zapisuje stan i pokazuje planszę.
+
+
+## v277: umiejętności na telefonie
+
+Trzy przyciski `#przycisk-um1..3` (klasa `kciuk kum`) w rzędzie nad Unikiem. hud.js ustawia ikonę z `UMIEJETNOSCI[id].ikona`, chowa puste miejsce i przygasza w odnowie (liczba sekund na środku). wejscie.js: pointerdown i „najbliższy przycisk” ustawiają `jednorazowe.um`. Rozdział 4 (wnętrze) wstrzymany: Patryk najpierw pisze fabułę, a Kurhan dopieszczamy w każdym szczególe.

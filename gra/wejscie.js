@@ -104,7 +104,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   // Palec, który trochę chybi (27 XI 19:37, Przemek: „klikam unik, a zamiast uniku daje mi drugi atak”): Unik stoi tuż nad Tnij,
   // a reszta prawej strony ekranu też tnie, więc dotyk obok Uniku był cięciem. Teraz dotyk idzie do przycisku, do którego
   // palcu najbliżej (licząc w promieniach przycisku, więc mały Unik nie przegrywa z dużym Tnij), jeśli jest w 1,75 promienia.
-  const PRZYCISKI = [tnij, unik, blok, klatwa, elementy.mikstura, elementy.odtrutka, elementy.bomba, elementy.noze, elementy.trucizna];
+  const PRZYCISKI = [tnij, unik, blok, klatwa, elementy.mikstura, elementy.odtrutka, elementy.bomba, elementy.noze, elementy.trucizna, ...(elementy.um || [])];   // v277: + umiejętności 1–3
   function najblizszy(x, y, prog = 1.75) {
     let naj = null, ocena = prog;
     for (const p of PRZYCISKI) {
@@ -123,6 +123,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     else if (p === elementy.bomba) jednorazowe.bomba = true;
     else if (p === elementy.noze) jednorazowe.noze = true;
     else if (p === elementy.trucizna) jednorazowe.trucizna = true;
+    else if (elementy.um && elementy.um.includes(p)) jednorazowe.um = elementy.um.indexOf(p);   // v277
     else if (p === klatwa) { jednorazowe.klatwa = true; klatwa.classList.add('wcisniety'); setTimeout(() => klatwa.classList.remove('wcisniety'), 120); }
   }
   tnij.addEventListener('pointerdown', e => {
@@ -159,6 +160,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   klatwa.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.klatwa = true; klatwa.classList.add('wcisniety'); setTimeout(() => klatwa.classList.remove('wcisniety'), 120); });
   if (elementy.odtrutka) elementy.odtrutka.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.odtrutka = true; });
   for (const id of ['bomba', 'noze', 'trucizna']) if (elementy[id]) elementy[id].addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe[id] = true; });   // v262
+  (elementy.um || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.um = i; }));   // v277: umiejętności z księgi
   if (elementy.mikstura) elementy.mikstura.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.mikstura = true; });
   for (const el of [tnij, blok, unik, klatwa]) el.addEventListener('contextmenu', e => e.preventDefault());
   // przycisk czynności (Odpocznij, Wstań) działa i palcem, i myszą

@@ -39,7 +39,11 @@ export function przygotujHud() {
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
     { const K = gra.ksiega, sl = K ? K.miejsca.map((id, i) => { if (!id) return ''; const U = UMIEJETNOSCI[id], od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${i + 1}|${U.nazwa}|${od > 0 ? Math.ceil(od) : 0}`; }).filter(Boolean).join(';') : '';
       ustaw('wir', sl, v => { const e = document.getElementById('zapas-wiru'); if (!e) return; e.hidden = !v; e.textContent = '';   // v252 Wir; v275: trzy miejsca z księgi
-        for (const x of v ? v.split(';') : []) { const [n, nazwa, od] = x.split('|'), sp = document.createElement('span'); sp.textContent = `${n} ${nazwa}${+od ? ` ${od} s` : ''}`; sp.classList.toggle('gotowy', !+od); e.append(sp); } });
+        for (const x of v ? v.split(';') : []) { const [n, nazwa, od] = x.split('|'), sp = document.createElement('span'); sp.textContent = `${n} ${nazwa}${+od ? ` ${od} s` : ''}`; sp.classList.toggle('gotowy', !+od); e.append(sp); }
+        for (let i = 0; i < 3; i++) { const pb = document.getElementById(`przycisk-um${i + 1}`); if (!pb) continue;   // v277: przyciski na telefonie
+          const id = gra.ksiega && gra.ksiega.miejsca[i], x = (v ? v.split(';') : []).find(y => y.startsWith(`${i + 1}|`)), od = x ? +x.split('|')[2] : 0;
+          pb.classList.toggle('pusta', !id); pb.classList.toggle('odnowa', od > 0); pb.querySelector('b').textContent = od > 0 ? od : '';
+          if (id) { pb.style.backgroundImage = `url(grafika/przedmioty/${UMIEJETNOSCI[id].ikona}.webp)`; pb.setAttribute('aria-label', UMIEJETNOSCI[id].nazwa); } } });
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi, v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
