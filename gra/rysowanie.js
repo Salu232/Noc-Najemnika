@@ -1413,7 +1413,7 @@ void main() {
   }
 
   // krótkie efekty: pierścienie (parowanie, uderzenie kolosa)
-  const pierscienie = [], widma = [];   // v274: widmowe ostrza miecza wędrowca
+  const pierscienie = [], widma = [], lancuchy = [];   // v274: widmowe ostrza miecza wędrowca
 
   // ---------- bohater ----------
   // Miecz (Patryk, 24 XI 13:27: wyciągania „nie widać”, chowanie „za szybkie”): wyciąga przez 1 s, chowa przez 1,3 s,
@@ -2097,6 +2097,10 @@ void main() {
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
       if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 });
         if (z.x != null) { blysk('iskry_gwiazda', z.x, z.y, null, 120, 0.3, true); pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.2, kolor: 0xffd860 }); } }   // v198: złoto-biały rozbłysk stali
+      else if (z.typ === 'lancuch') lancuchy.push({ pkt: z.pkt, t: 0 });   // v275
+      else if (z.typ === 'reka_umarlych') { for (let i = 0; i < 3; i++) pierscienie.push({ x: z.x, y: z.y, r0: 20 + i * 30, r1: z.zasieg + i * 20, t: 0, czas: 0.5 + i * 0.2, kolor: 0x8aa080, ziemia: true, gr: 3, alfa: 0.7 }); napis('Ręka umarłych', b.x - 40, b.y - 110, 0xb8d0a8); }
+      else if (z.typ === 'cien') { napis('Cień', b.x - 10, b.y - 110, 0xc8c0ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 80, t: 0, czas: 0.4, kolor: 0x9090c0 }); }
+      else if (z.typ === 'garda_mocny') napis('Żelazna garda', b.x - 40, b.y - 110, 0xf0d8a0);
       else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
       else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); napis(EKWIPUNEK[z.id].nazwa, z.x - 30, z.y - 80, k); }
       else if (z.typ === 'pasek_pekl') { napis('Pasek pełny! +3 punkty', b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
@@ -2426,6 +2430,14 @@ void main() {
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear();
+    for (let i = lancuchy.length - 1; i >= 0; i--) {                     // v275: łańcuch klątwy, zygzak gaśnie w 0,35 s
+      const L = lancuchy[i]; L.t += dt; if (L.t > 0.35) { lancuchy.splice(i, 1); continue; } const al = 1 - L.t / 0.35;
+      for (const [gr, kol, a] of [[14, 0x9a40ff, 0.45], [4, 0xf6e6ff, 1]]) {
+        znakiZiemia.lineStyle(gr, kol, a * al); znakiZiemia.moveTo(L.pkt[0].x, L.pkt[0].y);
+        for (let j = 1; j < L.pkt.length; j++) { const p0 = L.pkt[j - 1], p1 = L.pkt[j]; for (let k = 1; k <= 4; k++) { const q = k / 4, o = k < 4 ? losuj(-14, 14) : 0; znakiZiemia.lineTo(p0.x + (p1.x - p0.x) * q + o, p0.y + (p1.y - p0.y) * q + o); } }
+      }
+      znakiZiemia.lineStyle(0);
+    }
     for (let i = widma.length - 1; i >= 0; i--) {                        // v274: widmowe ostrze leci 0,3 s, ogon gaśnie za nim
       const wd = widma[i]; wd.t += dt; const q = wd.t / 0.3; if (q >= 1.4) { widma.splice(i, 1); continue; }
       const ux = Math.cos(wd.kat), uy = Math.sin(wd.kat), g = Math.min(1, q) * wd.dl, o = Math.max(0, q - 0.4) * wd.dl, al = q < 1 ? 1 : 1 - (q - 1) / 0.4;
@@ -2483,7 +2495,7 @@ void main() {
       } else {
         const ux = Math.cos(r.kat), uy = Math.sin(r.kat) * PERSP;
         smugi.lineStyle(1.5, 0xffffff, 0.18); smugi.moveTo(r.x - ux * 40, y - uy * 40); smugi.lineTo(r.x - ux * 12, y - uy * 12);
-        smugi.lineStyle(3, 0xd8dce6, 1); smugi.moveTo(r.x - ux * 4, y - uy * 4); smugi.lineTo(r.x + ux * 14, y + uy * 14);
+        smugi.lineStyle(3, r.widmo ? 0xc8a8ff : 0xd8dce6, 1); smugi.moveTo(r.x - ux * 4, y - uy * 4); smugi.lineTo(r.x + ux * 14, y + uy * 14);
         smugi.lineStyle(3.5, 0x5a3020, 1); smugi.moveTo(r.x - ux * 12, y - uy * 12); smugi.lineTo(r.x - ux * 4, y - uy * 4);
         smugi.lineStyle(0);
       }

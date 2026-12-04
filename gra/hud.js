@@ -1,5 +1,5 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
-import { BOHATER } from './dane.js';
+import { BOHATER, UMIEJETNOSCI } from './dane.js';
 import { KURHAN } from './swiat.js';
 import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
@@ -37,7 +37,10 @@ export function przygotujHud() {
       ustaw('punkty', gra.dosw.wolne, v => { const p = document.getElementById('przycisk-plecak'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } });
     }
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
-    ustaw('wir', !gra.dary || !gra.dary.wir ? '' : gra.wirOdnowa > 0 ? `Wir (1): ${Math.ceil(gra.wirOdnowa)} s` : 'Wir (1) gotowy', v => { const e = document.getElementById('zapas-wiru'); if (e) { e.hidden = !v; e.textContent = v; e.classList.toggle('gotowy', v.endsWith('gotowy')); } });   // v252
+    { const K = gra.ksiega, sl = K ? K.miejsca.map((id, i) => { if (!id) return ''; const U = UMIEJETNOSCI[id], od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${i + 1}|${U.nazwa}|${od > 0 ? Math.ceil(od) : 0}`; }).filter(Boolean).join(';') : '';
+      ustaw('wir', sl, v => { const e = document.getElementById('zapas-wiru'); if (!e) return; e.hidden = !v; e.textContent = '';   // v252 Wir; v275: trzy miejsca z księgi
+        for (const x of v ? v.split(';') : []) { const [n, nazwa, od] = x.split('|'), sp = document.createElement('span'); sp.textContent = `${n} ${nazwa}${+od ? ` ${od} s` : ''}`; sp.classList.toggle('gotowy', !+od); e.append(sp); } });
+      if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi, v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę
@@ -95,7 +98,7 @@ export function przygotujHud() {
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
-      const OPIS = { bomba: 'Bomba z prochem (2)', noze: 'Noże do rzucania (3)', trucizna: 'Trucizna na ostrze (4)', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
+      const OPIS = { bomba: 'Bomba z prochem (4)', noze: 'Noże do rzucania (5)', trucizna: 'Trucizna na ostrze (6)', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
         im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze', 'trucizna'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);

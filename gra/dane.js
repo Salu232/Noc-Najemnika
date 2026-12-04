@@ -691,11 +691,11 @@ export const HANDLARZ = {
   // Bomba (2): leci łukiem do najbliższego wroga przed tobą (albo kilka kroków przed siebie), po chwili wybucha: rani i ogłusza wokół.
   // Noże (3): lecą prosto do najbliższego wroga przed tobą, wbijają się w pierwszego na drodze. Kupuje się pęk trzech.
   rzuty: KURHAN ? {
-    bomba: { nazwa: 'Bomba z prochem', klawisz: '2', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
-    noze: { nazwa: 'Noże do rzucania', klawisz: '3', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
+    bomba: { nazwa: 'Bomba z prochem', klawisz: '4', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
+    noze: { nazwa: 'Noże do rzucania', klawisz: '5', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
     // v267 (Ati 19:03: „trucizna na ostrze, zielonkawa poświata, kamienne posągi odporne”): smarujesz miecz na 30 s, każdy cios zatruwa:
     // 1 rany co sekundę przez 3 s (kolejny cios odświeża, nie sumuje). Posągi z kamienia nie czują trucizny.
-    trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '4', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
+    trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '6', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
   } : {},
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',
@@ -821,3 +821,20 @@ export const LUP_SPRZETU = {
   starzecNaNoc: 2, przekuj: { lup: 'rekojesc', cena: 40, w: 'miecz-rycerza' },
   przemianaZaNoc: 0.05,
 };
+
+// v275 (plan postaci, „Księga umiejętności”): trzy rozdziały po trzy umiejętności. Każda kosztuje 1 punkt księgi (z pełnego paska),
+// druga i trzecia wymagają 3 i 6 punktów w atrybucie rozdziału. Aktywne wkłada się pod klawisze 1, 2 i 3; rzuty przeszły na 4, 5 i 6.
+export const ROZDZIALY = { sila: 'Miecz', zwinnosc: 'Ruch', intelekt: 'Klątwa' };
+export const UMIEJETNOSCI = {
+  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 10, nazwa: 'Szarża', ikona: 'ostrze', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje podwójną ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 2, odrzut: 380 },
+  rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 8, nazwa: 'Rozpłatanie', ikona: 'sila', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
+  garda: { rozdzial: 'sila', prog: 6, aktywna: false, nazwa: 'Żelazna garda', ikona: 'pancerz', opis: 'Stała. Po udanym parowaniu następne cięcie jest mocnym ciosem.' },
+  grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 9, nazwa: 'Grad noży', ikona: 'noze', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22 },
+  cien: { rozdzial: 'zwinnosc', prog: 3, aktywna: false, nazwa: 'Cień', ikona: 'mgla', opis: 'Stała. Unik w ostatniej chwili, gdy cios już leci, zwalnia czas i oddaje 15 kondycji.', kondycja: 15 },
+  taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 10, nazwa: 'Taniec ostrzy', ikona: 'tal-pioro', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
+  reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 14, nazwa: 'Ręka umarłych', ikona: 'kosc', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
+  opanowanie: { rozdzial: 'intelekt', prog: 3, aktywna: false, nazwa: 'Opanowanie', ikona: 'runa', opis: 'Stała. Klątwa przybliża przemianę o połowę mniej.' },
+  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 4, nazwa: 'Łańcuch klątwy', ikona: 'krew', opis: 'Fioletowa błyskawica skacze po 5 wrogach, 3 rany każdemu. Kosztuje pół paska klątwy.', skoki: 5, obrazenia: 3, zasieg: 320, skok: 260, koszt: 0.5 },
+  wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'mgla', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
+};
+export const MIEJSCA_KSIEGI = 3;

@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj } from './walka.js';
-import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU } from './dane.js';
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, spelniaWymog, wymogTekst, cenaSprzetu, mozeKupicSprzetStarca, kupSprzetStarca, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -644,6 +644,61 @@ async function start() {
   addEventListener('keydown', e => {
     if (e.key.toLowerCase() !== 'i' || gra.czytana !== null) return;
     if (pauza && !plecakOtwarty) return; przelaczPlecak();
+  });
+  // v275: księga umiejętności (U albo przycisk obok plecaka). Gra stoi. Po lewej rozdziały, po prawej trzy miejsca pod klawisze i opis.
+  let ksiegaOtwarta = false, wybranaUm = null;
+  const pkt = n => `${n} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów'}`;
+  function pokazKsiege() {
+    const K = gra.ksiega, wol = gra.dosw.wolneKsiegi;
+    $('punkty-ksiegi').textContent = wol ? `Do nauki: ${pkt(wol)}. Każdy pełny pasek doświadczenia daje 1.` : 'Punkty do nauki dają pełne paski doświadczenia, po jednym.';
+    const roz = $('rozdzialy'); roz.textContent = '';
+    const wiersz = (id) => {
+      const U = UMIEJETNOSCI[id], zna = znaUm(gra, id), moze = mozeNauczyc(gra, id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'um' + (zna ? ' zna' : moze ? ' moze' : (!U.dar && gra.atr[U.rozdzial] < U.prog) ? ' zamknieta' : '');
+      b.setAttribute('aria-pressed', String(wybranaUm === id));
+      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${U.ikona}.webp`;
+      const n = document.createElement('span'); n.textContent = U.nazwa;
+      const st = document.createElement('small'); st.textContent = zna ? (U.aktywna ? (K.miejsca.includes(id) ? `pod ${K.miejsca.indexOf(id) + 1}` : 'znasz') : 'stała, działa') : U.dar ? 'dar bossa' : gra.atr[U.rozdzial] < U.prog ? `od ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog}` : '1 punkt';
+      b.append(im, n, st); b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); }); return b;
+    };
+    for (const r in ROZDZIALY) {
+      const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = `${ROZDZIALY[r]} · ${ATRYBUTY[r].nazwa} ${gra.atr[r]}`; roz.append(h);
+      for (const id in UMIEJETNOSCI) if (UMIEJETNOSCI[id].rozdzial === r) roz.append(wiersz(id));
+    }
+    const dary = Object.keys(UMIEJETNOSCI).filter(id => UMIEJETNOSCI[id].dar && znaUm(gra, id));
+    if (dary.length) { const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = 'Dary bossów'; roz.append(h); for (const id of dary) roz.append(wiersz(id)); }
+    const mj = $('miejsca-ksiegi'); mj.textContent = '';
+    for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
+      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste');
+      const kl = document.createElement('b'); kl.textContent = i + 1; d.append(kl);
+      if (id) { const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${UMIEJETNOSCI[id].ikona}.webp`; const n = document.createElement('span'); n.textContent = UMIEJETNOSCI[id].nazwa; d.append(im, n); }
+      else { const n = document.createElement('span'); n.textContent = 'puste'; d.append(n); }
+      mj.append(d);
+    }
+    const op = $('opis-um'); op.textContent = '';
+    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Wybierz umiejętność z lewej strony. Aktywne wkładasz pod klawisze 1, 2 i 3, stałe działają same.'; op.append(p); return; }
+    const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
+    const t = document.createElement('strong'); t.textContent = U.nazwa;
+    const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * (1 - ATRYBUTY.intelekt.wir * gra.atr.intelekt) * 10) / 10} s.` : '');
+    op.append(t, p);
+    if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
+    const pr = document.createElement('div'); pr.className = 'przyciski-um';
+    if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.textContent = 'Naucz się'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
+    if (zna && U.aktywna) for (let i = 0; i < MIEJSCA_KSIEGI; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${i + 1}` : `Pod ${i + 1}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
+    op.append(pr);
+  }
+  function przelaczKsiege(otworz = !ksiegaOtwarta) {
+    if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
+    ksiegaOtwarta = otworz; pokaz('ekran-ksiegi', otworz); pauza = otworz;
+    if (otworz) pokazKsiege();
+  }
+  $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
+  $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
+  $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
+  $('ekran-ksiegi').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczKsiege(false); });
+  addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 'u' || gra.czytana !== null) return;
+    if (pauza && !ksiegaOtwarta) return; przelaczKsiege();
   });
   const ikonaPlecaka = new Image(); ikonaPlecaka.onload = () => { $('przycisk-plecak').style.backgroundImage = 'url(grafika/przedmioty/plecak.webp)'; $('przycisk-plecak').classList.add('ma-ikone'); }; ikonaPlecaka.src = 'grafika/przedmioty/plecak.webp';
   // Dziennik zadań (Jozz, 28 XI): napis u góry albo L otwiera okno z tym, co do zrobienia teraz, gdzie to jest i co już za tobą. Gra stoi.

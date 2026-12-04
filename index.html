@@ -275,6 +275,23 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 /* plecak (26 XI): przycisk obok pauzy, okno z polami; I albo przycisk otwiera, gra stoi */
 #przycisk-plecak { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 48px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45) center / 70% no-repeat; font-size: 11px; padding: 0; }
 #przycisk-plecak.ma-ikone { font-size: 0; }
+/* v275: księga umiejętności obok plecaka */
+#przycisk-ksiega { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 144px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 10px; padding: 0; color: #f0dcb8; }
+#przycisk-ksiega[data-punkty]::before { content: '+' attr(data-punkty); position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: #a868ff; color: #fff; font: 700 11px/15px var(--font-tekst); box-shadow: 0 0 6px #a868ff; }
+.punkty-ksiegi { margin: 0 0 6px; color: #c8a8ff; font-size: 13px; }
+.um { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; margin: 0 0 4px; text-align: left; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(200, 154, 90, 0.18); border-radius: 3px; font: 13px var(--font-tekst); color: #e8dcc6; cursor: pointer; }
+.um img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+.um small { color: var(--przygaszony); font-size: 11px; }
+.um.zna { border-color: rgba(217, 164, 65, 0.6); } .um.zna small { color: #d9a441; }
+.um.moze small { color: #c8a8ff; } .um.zamknieta { opacity: 0.55; }
+.um[aria-pressed="true"] { background: rgba(217, 164, 65, 0.16); border-color: #d9a441; }
+.miejsca-ksiegi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.miejsce { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; min-height: 74px; background: rgba(0, 0, 0, 0.35); border: 1px solid #4a3a28; border-radius: 3px; font-size: 12px; color: #e8dcc6; text-align: center; }
+.miejsce b { font: 700 15px var(--font-tekst); color: #f0c860; } .miejsce img { width: 30px; height: 30px; object-fit: contain; } .miejsce.puste { color: var(--przygaszony); }
+.opis-um { padding: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(200, 154, 90, 0.2); border-radius: 3px; font-size: 14px; line-height: 1.45; min-height: 120px; }
+.opis-um strong { display: block; color: #f0c890; font-size: 16px; margin-bottom: 4px; } .opis-um p { margin: 0 0 8px; } .opis-um .wymog { color: #c8a8ff; font-size: 13px; }
+.opis-um .przyciski-um { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#zapas-wiru span { margin-right: 8px; opacity: 0.6; } #zapas-wiru span.gotowy { opacity: 1; color: #b8e0a0; }
 /* v179 (Patryk 30 XI: „tryb na całym ekranie”): przycisk pełnego ekranu obok plecaka, klawisz P */
 #przycisk-ekran { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 96px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 20px; line-height: 1; padding: 0; }
 #przycisk-plecak.wpada { animation: wpada 0.7s ease-out; }
@@ -301,12 +318,12 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .pole .stopnie span { width: 6px; height: 6px; border-radius: 50%; background: #2a221a; border: 1px solid #6a5238; }
 .pole .stopnie span.jest { background: #e0a055; border-color: #f0c890; box-shadow: 0 0 4px rgba(224, 160, 85, 0.8); }
 /* v269 (Patryk 23:29: „lepsze menu do plecaka (…) ten z menu na atrybuty”): karta postaci i plecak w ramie z czaszkami */
-#ekran-plecaka .karta { position: relative; box-sizing: border-box; width: min(900px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; background: none; border: none; border-radius: 0; padding: 0 8px 4px;
+#ekran-plecaka .karta, #ekran-ksiegi .karta { position: relative; box-sizing: border-box; width: min(900px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; background: none; border: none; border-radius: 0; padding: 0 8px 4px;
   border-style: solid; border-width: 54px 54px 60px 54px; border-image: url("grafika/panel-wyboru.webp") 120 120 132 120 fill / 54px 54px 60px 54px stretch; }
-#ekran-plecaka h2 { margin: 0 0 6px; color: #f0c890; text-shadow: 0 2px 4px #000; font-size: 22px; letter-spacing: 0.04em; }
-#ekran-plecaka .podtytul { margin: 10px 0 6px; font: 600 12px var(--font-tekst); letter-spacing: 0.14em; text-transform: uppercase; color: #a89070; display: flex; align-items: center; gap: 8px; }
-#ekran-plecaka .podtytul::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200, 154, 90, 0.4), transparent); }
-#ekran-plecaka .zamknij-x { margin: -6px -6px -30px 0; }
+#ekran-plecaka h2, #ekran-ksiegi h2 { margin: 0 0 6px; color: #f0c890; text-shadow: 0 2px 4px #000; font-size: 22px; letter-spacing: 0.04em; }
+#ekran-plecaka .podtytul, #ekran-ksiegi .podtytul { margin: 10px 0 6px; font: 600 12px var(--font-tekst); letter-spacing: 0.14em; text-transform: uppercase; color: #a89070; display: flex; align-items: center; gap: 8px; }
+#ekran-plecaka .podtytul::after, #ekran-ksiegi .podtytul::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200, 154, 90, 0.4), transparent); }
+#ekran-plecaka .zamknij-x, #ekran-ksiegi .zamknij-x { margin: -6px -6px -30px 0; }
 #ekran-handlarza .zamknij-x { float: right; position: sticky; margin: -8px -8px 0 8px; }
 .plecak-kolumny { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 22px; }
 .plecak-kolumny > section { min-width: 0; }
@@ -351,10 +368,10 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 @media (max-width: 720px) {
   .plecak-kolumny { grid-template-columns: 1fr; gap: 12px; }
   .kolumna-postaci { padding-right: 0; border-right: none; padding-bottom: 12px; border-bottom: 1px solid rgba(200, 154, 90, 0.2); }
-  #ekran-plecaka .karta { border-width: 40px 34px 44px 34px; border-image-width: 40px 34px 44px 34px; }
+  #ekran-plecaka .karta, #ekran-ksiegi .karta { border-width: 40px 34px 44px 34px; border-image-width: 40px 34px 44px 34px; }
 }
 @media (max-height: 560px) and (min-width: 721px) {
-  #ekran-plecaka .karta { border-width: 36px 40px 40px 40px; border-image-width: 36px 40px 40px 40px; }
+  #ekran-plecaka .karta, #ekran-ksiegi .karta { border-width: 36px 40px 40px 40px; border-image-width: 36px 40px 40px 40px; }
   #ekran-plecaka #sylwetka-plecaka { width: 96px; height: 144px; } .postac-sprzet { grid-template-columns: 52px 1fr 52px; } .sloty-boczne { width: 52px; gap: 6px; }
   .opis-rzeczy { min-height: 0; margin-top: 8px; } #ekran-plecaka h2 { font-size: 18px; }
   .pola-plecaka { grid-template-columns: repeat(5, 56px); } .pola-kartek { grid-template-columns: repeat(auto-fill, 40px); }
@@ -515,6 +532,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <button type="button" id="przycisk-pauza" aria-label="Pauza">II</button>
 <button type="button" id="przycisk-ekran" aria-label="Pełny ekran (P)" title="Pełny ekran (P)">⛶</button>
 <button type="button" id="przycisk-plecak" aria-label="Plecak (I)">Plecak</button>
+<button type="button" id="przycisk-ksiega" aria-label="Księga umiejętności (U)" title="Księga umiejętności (U)">Księga</button>
 
 <div id="przyciski" hidden>
   <button type="button" class="kciuk" id="przycisk-tnij">Tnij</button>
@@ -602,13 +620,13 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <p><span class="kl szeroki">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
         <p><span class="kl szeroki">Shift</span><span class="co">sprint, póki starczy sił</span></p>
         <p><span class="kl">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
-        <p><span class="kl">1</span><span class="co">Wir z bagna (dar wiedźmy): wbijasz miecz w ziemię, wir wciąga potwory i wybucha; wraca po 14 s</span></p>
+        <p><span class="kl">1 2 3</span><span class="co">umiejętności z księgi (U), na start Wir z bagna pod 1: wbijasz miecz w ziemię, wir wciąga potwory i wybucha</span></p>
       </div>
       <div class="kolumna">
         <h3>Ekwipunek</h3>
         <p><span class="kl">Q</span><span class="co">mikstura leczy rany</span></p>
         <p><span class="kl">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
-        <p><span class="kl">2</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl">3</span><span class="co">nóż do rzucania</span><span class="kl">4</span><span class="co">trucizna na ostrze (30 s)</span></p>
+        <p><span class="kl">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl">5</span><span class="co">nóż do rzucania</span><span class="kl">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
         <p><span class="kl">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
         <p><span class="kl">I</span><span class="co">plecak i kartki dziennika</span></p>
         <p><span class="kl">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
@@ -674,6 +692,25 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
       </section>
     </div>
     <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-ksiegi" hidden>
+  <div class="karta">
+    <button type="button" class="zamknij-x" id="zamknij-ksiege-x" aria-label="Zamknij księgę">×</button>
+    <div class="plecak-kolumny">
+      <section class="kolumna-postaci" aria-label="Rozdziały">
+        <h2>Księga umiejętności</h2>
+        <p class="punkty-ksiegi" id="punkty-ksiegi"></p>
+        <div id="rozdzialy"></div>
+      </section>
+      <section class="kolumna-plecaka" aria-label="Umiejętność">
+        <h2>Pod klawiszami</h2>
+        <div class="miejsca-ksiegi" id="miejsca-ksiegi"></div>
+        <div class="opis-um" id="opis-um"></div>
+      </section>
+    </div>
+    <div class="akcje"><button type="button" class="glowny" id="zamknij-ksiege">Zamknij (U)</button></div>
   </div>
 </div>
 

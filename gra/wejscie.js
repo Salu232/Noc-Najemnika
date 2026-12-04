@@ -29,13 +29,13 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     if (k === ' ') jednorazowe.unik = true;
     if (k === 'j') jednorazowe.atak = true;
     if (k === 'r') jednorazowe.klatwa = true;
-    if (k === '1') jednorazowe.wir = true;                     // v252: Wir z bagna
+    if (k === '1' || k === '2' || k === '3') jednorazowe.um = +k - 1;   // v275: umiejętności z księgi (Wir z bagna też)
     if (k === 'e') jednorazowe.akcja = true;
     if (k === 'q') jednorazowe.mikstura = true;                // mikstura z łupu
     if (k === 'f') jednorazowe.odtrutka = true;                // v196: odtrutka z bandażem
-    if (k === '2') jednorazowe.bomba = true;                   // v262: bomba
-    if (k === '3') jednorazowe.noze = true;                    // v262: nóż
-    if (k === '4') jednorazowe.trucizna = true;                // v267: trucizna na ostrze
+    if (k === '4') jednorazowe.bomba = true;                   // v262: bomba; v275: z 2 na 4
+    if (k === '5') jednorazowe.noze = true;                    // v262: nóż; v275: z 3 na 5
+    if (k === '6') jednorazowe.trucizna = true;                // v267: trucizna na ostrze; v275: z 4 na 6
   });
   addEventListener('keyup', e => klawisze.delete(e.key.toLowerCase()));
   addEventListener('blur', () => { klawisze.clear(); mysz.blok = mysz.atak = false; blokPrzyciskiem = false; unikPrzyciskiem = false; drazek.id = null; atak.id = null; pokazDrazki(); });
@@ -198,7 +198,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     w.blok = mysz.blok || blokPrzyciskiem || klawisze.has('k');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
     w.unikTrzyma = unikPrzyciskiem || klawisze.has(' ');
     w.sprint = klawisze.has('shift') || klawisze.has('f');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
-    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false; w.bomba = jednorazowe.bomba; w.noze = jednorazowe.noze; w.trucizna = jednorazowe.trucizna; jednorazowe.bomba = jednorazowe.noze = jednorazowe.trucizna = false;
+    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.um = jednorazowe.um ?? null; jednorazowe.um = null; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false; w.bomba = jednorazowe.bomba; w.noze = jednorazowe.noze; w.trucizna = jednorazowe.trucizna; jednorazowe.bomba = jednorazowe.noze = jednorazowe.trucizna = false;
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;
   }

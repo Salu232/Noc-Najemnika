@@ -285,3 +285,21 @@ Pierwszy krok planu postaci (dokument „System postaci”, Patryk zatwierdził 
 - Plecak: `slotEkw()` (lewa: helm, napiersnik, rekawice, buty; prawa: bron, pas, 2 talizmany), kropki kowala na broni i napierśniku, przedmioty w siatce z ramką rzadkości (`.pole.rzadkosc`, `--rz`), porównanie z noszonym, dwa dotknięcia zakładają albo zdejmują. Sklep: przedmioty starca na górze „Kupujesz”, przekucie na końcu „Kowala”.
 - Rysowanie: snop światła i poświata w kolorze rzadkości, iskry w górę, napis i krąg przy wypadnięciu, smuga cięcia w kolorze rzadkości miecza, widmowe ostrze na `znakiZiemia`. Dźwięki `zalozone`, `sprzet_wypadl`, `widmo`.
 - Test: E podnosi (napis „E: Podnieś: …”), kolczuga i miecz wędrowca same na slotach, zbroja strażnika do plecaka (Siła 4); widmowe ostrze zraniło dwa umarlaki 230 i 280 przed bohaterem; skrzynia 1 dała buty upiora; sklep z kolorem rzadkości.
+
+## v275: księga umiejętności (4 XII)
+
+- dane.js: `ROZDZIALY` (sila Miecz, zwinnosc Ruch, intelekt Klątwa), `UMIEJETNOSCI` (szarza, rozplatanie, garda, grad, cien, taniec, reka, opanowanie, lancuch i dar wir; prog 0/3/6, odnowy 10/8/–/9/–/10/14/–/4 s), `MIEJSCA_KSIEGI` 3. Rzuty: klawisze bomba 4, noże 5, trucizna 6.
+- walka.js: `gra.ksiega {znane, miejsca[3], odnowy, wirUlozony}`; `znaUm`, `mozeNauczyc`, `naucz` (1 punkt z `dosw.wolneKsiegi`, aktywna od razu na wolne miejsce), `wlozPod` (zamiana miejsc, drugi raz wyjmuje). Klawisze: `w.um` (0–2) → `wir` albo `uzyjUmiejetnosci`. Zajęty bohater: `b.umChce` czeka 0,4 s. Odnowa × (1 − 0,03 × Intelekt).
+  - Szarża: korytarz 260 × 50 przed bohaterem dostaje podwójną ranę i odrzut na bok, bohater przelatuje (`odrzut` 2080, nietykalny 0,4 s) i tnie mocnym ciosem.
+  - Rozpłatanie: mocny cios bez ładowania, `c.rozplata` ogłusza na 1,5 s, posąg ×2.
+  - Żelazna garda: `b.gardaMocny` po parowaniu, następne cięcie mocne.
+  - Grad noży: 3 widmowe noże w `gra.lecace` (`widmo`, fioletowe), bez zużycia.
+  - Cień: trafienie w nietykalny unik: `zwolnij` i +15 kondycji, raz na unik (`b.cienByl`).
+  - Taniec ostrzy: `b.taniec.n` 3 cięcia, każde zaczyna się od razu w powrocie poprzedniego, z krokiem 220.
+  - Ręka umarłych: zwykłe potwory do 200 ogłuszone na 2 s.
+  - Opanowanie: przemiana z klątwy × 0,5.
+  - Łańcuch klątwy: pół paska klątwy, 5 skoków (pierwszy do 320, dalej 260), 3 rany (`zKlatwy`).
+- `zmienAtrybut` nie cofa punktu, którego wymaga nauczona umiejętność. `stanDoPrzeniesienia`/`przeniesStan` niosą księgę.
+- main.js: `#ekran-ksiegi` (rozdziały po lewej z „1 punkt”, „od Siły 3”, „pod 2”; po prawej trzy miejsca i opis z „Naucz się” i „Pod 1/2/3”), U i `#przycisk-ksiega` z fioletowym „+N”. HUD: `#zapas-wiru` pokazuje trzy miejsca z sekundami odnowy.
+- Rysowanie: łańcuch zygzakiem na `znakiZiemia`, kręgi ręki umarłych, napisy „Cień” i „Żelazna garda”. Dźwięki `naucz`, `lancuch`, `reka_umarlych`, `cien`.
+- Test: nauka szarży i łańcucha z księgi, Wir pod 1; łańcuch 5 umarlaków po 3 rany i pół klątwy; szarża zraniła trzech w korytarzu; ręka ogłuszyła trzech; grad trafił; rozpłatanie ogłusza; HUD „1 Ręka umarłych 12 s…”.
