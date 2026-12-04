@@ -80,6 +80,26 @@ body {
 #boss.druga #boss-zycie { background: linear-gradient(#d0521e, #7a1d08); box-shadow: 0 0 10px #ff6a2a; }
 #boss.druga #boss-nazwa { color: #ffb070; }
 /* telefon: wąski pasek przy górnej krawędzi, pod nazwą nocy (Patryk, 26 XI 0:38: na środku ekranu „bardzo przeszkadza”) */
+/* v293 (plan 2.12, rama Atiego): pasek umiejętności na dole ekranu jak w grach akcji. 1–3 umiejętności z księgi, 4–6 bomba, noże, trucizna.
+   Klawisz w rogu, sekundy odnowy na środku, podpis po najechaniu. Myśl i pasek bossa idą wyżej. */
+#pasek-um { position: fixed; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(500px, 52vw); aspect-ratio: 1200 / 216; background: url("grafika/ui/pasek-umiejetnosci.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 8px #000); }
+#pasek-um .slot { position: absolute; top: 23.6%; height: 52.8%; background: #0c0908 center / 86% no-repeat; }
+#slot-1 { left: 14.17%; width: 9.58%; }
+#slot-2 { left: 26.50%; width: 9.67%; }
+#slot-3 { left: 39.00%; width: 9.67%; }
+#slot-4 { left: 51.42%; width: 9.67%; }
+#slot-5 { left: 63.83%; width: 9.58%; }
+#slot-6 { left: 76.33%; width: 9.58%; }
+#pasek-um .slot.pusta { background-image: none !important; }
+#pasek-um .slot.odnowa { filter: grayscale(0.85) brightness(0.45); }
+#pasek-um .slot .klw { position: absolute; left: 3px; top: 1px; font: 700 11px/1 var(--font-tytul); color: #e8d6b0; text-shadow: 0 1px 2px #000, 0 0 4px #000; filter: none; }
+#pasek-um .slot .od { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px/1 var(--font-tytul); color: #fff; text-shadow: 0 0 6px #000, 0 1px 2px #000; }
+#pasek-um .slot .ile { position: absolute; right: 3px; bottom: 1px; font: 700 12px/1 var(--font-tytul); color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#pasek-um .slot.gotowy { box-shadow: inset 0 0 8px rgba(255, 210, 140, 0.35); }
+html:not(.dotyk) #zapas-wiru { display: none !important; }
+html:not(.dotyk) #mysl { bottom: calc(min(500px, 52vw) * 0.18 + 16px); }
+html:not(.dotyk) #boss { bottom: calc(min(500px, 52vw) * 0.18 + 6px); }
+html:not(.dotyk) body:has(#boss:not([hidden])) #mysl { bottom: calc(min(500px, 52vw) * 0.18 + min(600px, 100vw - 32px) * 0.153 + 34px); }
 /* v291 (plan 3.10, Ati): pasek bossa w cierniowej żelaznej ramie z czaszkami; czerwień leży w okienku ramy, kreski to progi faz */
 #boss { width: min(600px, calc(100vw - 32px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 #boss .boss-belka { position: relative; height: auto; aspect-ratio: 1200 / 183; border: none; background: none; box-shadow: none; filter: drop-shadow(0 3px 8px #000); }
@@ -616,6 +636,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
+<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności i przedmioty"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
 <p id="info"></p>

@@ -49,8 +49,17 @@ export function przygotujHud() {
           if (id) { pb.style.backgroundImage = `url(grafika/przedmioty/${UMIEJETNOSCI[id].ikona}.webp)`; pb.setAttribute('aria-label', UMIEJETNOSCI[id].nazwa); } } });
       if (gra.mrugUm) { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(gra.mrugUm) : -1; gra.mrugUm = null;   // v281 (plan 1.6)
         const e = document.getElementById('zapas-wiru'), sp = e && i >= 0 ? [...e.children].find(x => x.textContent.startsWith(`${i + 1} `)) : null, pb = i >= 0 ? document.getElementById(`przycisk-um${i + 1}`) : null;
-        for (const x of [sp, pb]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
+        for (const x of [sp, pb, i >= 0 ? document.getElementById(`slot-${i + 1}`) : null]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi + gra.dosw.wolne,   /* v281 (plan 2.1): atrybuty też w księdze */ v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
+    // v293 (plan 2.12): pasek umiejętności na dole ekranu (PC)
+    { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze' };
+      const opis = [0, 1, 2].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; })
+        .concat(['bomba', 'noze', 'trucizna'].map(id => `${id}:${r[id] || 0}`)).join(',');
+      ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = i < 3;
+        e.classList.toggle('pusta', !id || (!um && !+n)); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
+        e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
+        e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
+        e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę
