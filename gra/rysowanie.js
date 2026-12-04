@@ -1127,7 +1127,11 @@ void main() {
     mg.setTransform(1, 0, 0, 144 / 256 * 1.25, 0, 72 - 72 * 144 / 256 * 1.25); mg.fillStyle = gr; mg.fillRect(0, -200, 256, 600);
     maskaPrzodu.texture = P.Texture.from(mc); przodC.mask = maskaPrzodu;
   }
-  scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ekran);
+  // v290 (plan 7.1, Ati 4 XII 19:21): ciemny pierwszy plan 2.5D przy dolnym brzegu ekranu (gałęzie i paprocie, trzciny, gruz z cierniami).
+  // Przesuwa się 1,6 raza szybciej niż ziemia, więc obraz ma głębię. Obraz jest sklejony z lustrem, żeby powtarzał się bez szwu.
+  const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
+  if (paral) paral.alpha = 0.94;
+  scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), ekran);
 
 
   // ---------- rozmiar i kamera ----------
@@ -1325,6 +1329,41 @@ void main() {
   }
   const UMIETNOSCI_REKA_CZAS = () => UMIEJETNOSCI.reka.czas;
   function vfxPuleSchowaj() { for (const p of Object.values(vfxPule)) { for (const o of p.l) o.c.visible = false; p.i = 0; } }
+
+  // ---------- v290 (plan 7.15, Ati 4 XII 20:03): kruki na drzewach ----------
+  // Siedzą na kilku drzewach; kiedy bohater podejdzie, zrywają się z krakaniem i odlatują od niego, a po ziemi sunie ich cień.
+  // Po minucie siada nowy kruk na innym drzewie, daleko od bohatera.
+  const KRUK = { ile: 3, plosz: 240, szer: 72, szerLot: 115, v: 300, vz: 150, wraca: [40, 70] };
+  const kruki = [], krukC = new P.Container(), krukCienie = [];
+  const drzewaKruka = DRZEWA.filter(d => (d.h || 0) > 120 && d.x > 150 && d.x < SZER - 150 && d.y > 250);
+  function posadzKruka(b) {
+    if (!VT['kruk-siedzi'] || !drzewaKruka.length) return;
+    for (let p = 0; p < 12; p++) { const d = drzewaKruka[(Math.random() * drzewaKruka.length) | 0];
+      if ((b && Math.hypot(d.x - b.x, d.y - b.y) < 700) || kruki.some(k => k.d === d)) continue;
+      const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width, sx = Math.random() < 0.5 ? -1 : 1;
+      sp.scale.set(k * sx, k); sp.tint = KURHAN ? 0xb0b2bc : 0xc8c8d0; aktorzy.addChild(sp);
+      kruki.push({ d, sp, x: d.x + losuj(-0.12, 0.12) * d.h, y: d.y + 2, z: d.h * losuj(0.62, 0.74), lot: null, k }); return; }
+  }
+  nad.addChildAt(krukC, nad.getChildIndex(blyskiC));
+  for (let i = 0; i < KRUK.ile; i++) posadzKruka(null);
+  if (typeof window !== 'undefined') window.__kruki = kruki;   // do testów
+  let krukZa = 0;
+  function ruszKruki(dt, gra) {
+    const b = gra.bohater;
+    for (let i = kruki.length - 1; i >= 0; i--) {
+      const r = kruki[i];
+      if (!r.lot) { r.sp.position.set(r.x, r.y - r.z); r.sp.zIndex = r.y + 1;
+        if (Math.hypot(b.x - r.x, b.y - r.y) < KRUK.plosz || (gra.faza === 'walka' && Math.random() < dt * 0.02)) {
+          const sx = r.x >= b.x ? 1 : -1; r.lot = { t: 0, vx: sx * KRUK.v * losuj(0.8, 1.15), vy: -losuj(30, 90) }; r.sp.parent.removeChild(r.sp); krukC.addChild(r.sp);
+          r.sp.anchor.set(0.5); r.k = KRUK.szerLot / VT['kruk-leci-anim'][0].width; r.sp.scale.set(r.k * sx, r.k); gra.zdarzenia.push({ typ: 'kruk_leci', x: r.x, y: r.y }); }
+        continue; }
+      const L = r.lot; L.t += dt; r.x += L.vx * dt; r.y += L.vy * dt; r.z += KRUK.vz * dt * (1 - Math.min(0.6, L.t * 0.2));
+      r.sp.texture = VT['kruk-leci-anim'][Math.floor(L.t * 13) % 8]; r.sp.position.set(r.x, r.y - r.z);
+      znakiZiemia.beginFill(0x000000, 0.28 * Math.max(0, 1 - r.z / 900)); znakiZiemia.drawEllipse(r.x + r.z * 0.25, r.y, 24, 8); znakiZiemia.endFill();   // cień sunie po ziemi
+      if (L.t > 7 || r.x < -200 || r.x > SZER + 200) { r.sp.destroy(); kruki.splice(i, 1); krukZa = losuj(KRUK.wraca[0], KRUK.wraca[1]); }
+    }
+    if (kruki.length < KRUK.ile && (krukZa -= dt) <= 0) { posadzKruka(b); krukZa = losuj(KRUK.wraca[0], KRUK.wraca[1]); }
+  }
 
   // krąg z kolcami pod uderzeniem kolosa: jeden na kolosa, chowany co klatkę, jeśli nikt go nie użył
   const kregi = []; let kregiUzyte = 0;
@@ -2304,6 +2343,9 @@ void main() {
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
+    if (paral) { const th = paral.texture.height, H = Math.min(vh * 0.23, 260) * zz / zoom, k = H / th;
+      paral.width = vw; paral.height = H; paral.tileScale.set(k); paral.position.set(0, vh - H * 0.94 + Math.min(H * 0.25, Math.max(0, (ky + ph - WYS) * zz * 0.6)));
+      paral.tilePosition.x = -(kx * zz * 1.6) + stanRys.kop.x * zz; }
     if (przodRzeczy.length) {
       const PZ = 1.4; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
       const gest = (BAGNO ? 0.6 : 0.5) * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
@@ -2626,7 +2668,7 @@ void main() {
       for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
-    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
+    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt); ruszKruki(dt, gra);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
     // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
     // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.

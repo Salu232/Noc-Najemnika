@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v290 | Ati i Sal (4 XII 19:21–20:15) | Paralaksa 2.5D: ciemny pierwszy plan przy dolnym brzegu ekranu na każdej mapie (paprocie, trzciny, gruz z cierniami), przesuwa się 1,6 raza szybciej niż ziemia. Kruki na drzewach zrywają się z krakaniem, gdy podejdziesz, cień sunie po ziemi. Zgrzyt płyty kopca, nowa muzyka walki na noce Kurhanu, po wędrowcu walka gaśnie 2 s i wchodzi świt z lutnią i wiolonczelą. | ✅ | Plan 7.1, 7.15, 4.10–4.12 |
 | v289 | Ati (4 XII 20:03, gify z Gemini od Sala) | Efekty walki z gifów: parowanie (złoty łuk i iskry), wybuch klątwy (krąg run na ziemi), Ręka umarłych (kościane ręce trzymają każdego złapanego potwora), Rozpłatanie (ognisty zamach), telegraf wypadu wędrowca (pas dymu z runami), krąg run pod stopami przy ładowaniu ciosu i błysk przy pełnym. | ✅ | Plan 3.7, 3.13–3.15, 3.17 |
 | v288 | Patryk (4 XII 19:09, film „siedzi”) | Siedzenie przy ognisku bez ruchów: pętla tylko z klatek, gdzie miecz już leży, a bohater spokojnie siedzi (bez podnoszenia kolana i miecza). Wstawanie zaczyna się od tej samej pozy. | ✅ | Plan 5.10 |
 | v287 | Patryk (4 XII 19:03) | Siadanie przy ognisku także na Polanie i Bagnie (E przy ogniu, poza walką): leczy 3 życia na sekundę, E albo ruch, żeby wstać. Posłanie zostaje tylko w obozie Kurhanu, na Polanie śpi się w chacie. | ✅ | Plan 5.10 |

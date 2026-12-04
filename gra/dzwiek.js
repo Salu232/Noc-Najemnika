@@ -87,7 +87,8 @@ export function zagraj(z) {
     case 'lancuch': for (let i = 0; i < 5; i++) ton(t + i * 0.04, 0.06, 'sawtooth', 1800 - i * 200, 400, 0.05); break;   // v275: łańcuch klątwy
     case 'reka_umarlych': ton(t, 0.5, 'sawtooth', 90, 60, 0.12); ton(t + 0.05, 0.4, 'triangle', 180, 120, 0.08); break;   // v275
     case 'cien': ton(t, 0.4, 'sine', 600, 200, 0.08); break;   // v275
-    case 'kopiec_otwiera': for (let i = 0; i < 6; i++) ton(t + i * 0.35, 0.5, 'sawtooth', 70 + i * 3, 55, 0.1); ton(t + 2.3, 0.8, 'sine', 50, 35, 0.2); break;   // v276: kamień zgrzyta i osiada
+    case 'kruk_leci': probka('kruk-krakanie', 0.5, 1.5); break;   // v290 (plan 7.15)
+    case 'kopiec_otwiera': if (probka('kopiec-otwarcie', 1.0, 2)) break; for (let i = 0; i < 6; i++) ton(t + i * 0.35, 0.5, 'sawtooth', 70 + i * 3, 55, 0.1); ton(t + 2.3, 0.8, 'sine', 50, 35, 0.2); break;   // v276: kamień zgrzyta i osiada
     case 'pasek_pekl': ton(t, 0.18, 'sine', 392, 392, 0.12); ton(t + 0.12, 0.2, 'sine', 523, 523, 0.12); ton(t + 0.24, 0.35, 'sine', 784, 784, 0.12); ton(t + 0.24, 0.5, 'triangle', 1568, 1568, 0.04); break;   // v273: pełny pasek doświadczenia
     case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
@@ -165,18 +166,19 @@ let muz = null;
 // Fala zaczyna go od początku (cichy wstęp narasta z falą). Przerwa między potworami do 6 s go nie urywa, tylko ścisza.
 // Druga muzyka (Patryk, 28 XI 21:04, Flow Music: „wygenerowałem tak na szybko pod walkę z wiedźmą”): „Starcie z Wiedźmą”, 3:00,
 // gra na ostatniej nocy bagna zamiast utworu z polany. Głośność jak walka.mp3 (oba -14,7 LUFS), więc te same poziomy.
-let utwor = null, granie = null;
+let utwor = null, granie = null, opozn = 0;
 // Utwory z Flow Music (30 XI, Patryk, z poleceń Claude'a): „Swamp at Night” na noce 1–3 bagna i „Dusk Before the Dark”
 // na zmierzch, kiedy bohater ogląda miejsca. Koniec każdego pliku przenika w miejsce startu pętli (3 s), więc pętla
 // wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
 // v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
 const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 },
-  kurhan: { plik: 'kurhan-walka2', od: 16, kurhan: true }, wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
+  kurhan: { plik: 'kurhan-walka3', od: 0, kurhan: true },   // v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
+  wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
   zmierzchKurhan: { plik: 'kurhan-zmierzch', od: 18, kurhan: true },
   // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
   // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
-  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'kurhan-swit', od: 0, kurhan: true } };
+  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0, kurhan: true } };   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
 const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
 const NA_KURHANIE = KURHAN;
 const bufory = {};
@@ -189,14 +191,15 @@ function wczytajProbki() {
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v268 (Patryk, 3 XII): wybuch bomby, świst noża i trucizna na ostrze, na każdej mapie
-  for (const n of ['bomba-wybuch', 'noz-rzut', 'trucizna-naloz'])
+  for (const n of ['bomba-wybuch', 'noz-rzut', 'trucizna-naloz', ...(NA_KURHANIE ? [] : ['kruk-krakanie'])])   // v290: kruk zrywa się z drzewa na każdej mapie
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry). v248: Patryk wybrał uchem: dzwon_1 i dzwon_4, drzwi #3, nowy posąg (pęka, jęk, klątwa)
   if (NA_KURHANIE) for (const n of ['dzwon-1', 'dzwon-2', 'grobowiec-drzwi', 'posag-budzi', 'kurhan-noc-zapada', 'portal-kurhan', 'posag-uderzenie', 'umarlak', 'upior-krzyk',
     'wedrowiec-ciecie-1', 'wedrowiec-ciecie-2', 'wedrowiec-ciecie-3', 'wedrowiec-ciecie-4', 'wedrowiec-trafiony-1', 'wedrowiec-trafiony-2', 'wedrowiec-przyklek',
     // v254: pakiet WOW (Ati i Patryk, 3 XII): świat, sekrety, potwory, handel
-    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier', 'woda-plusk'])
+    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier', 'woda-plusk',
+    'kopiec-otwarcie'])   // v290 (plan 4.10, Sal przez Atiego): zgrzyt płyty kopca
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }
@@ -217,13 +220,14 @@ function muzykaUtworu(moc, rodzaj) {
   const t = ac.currentTime, bufor = bufory[rodzaj] || (SPOKOJNE.includes(rodzaj) && rodzaj !== 'zmierzch' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
   if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
+    opozn = rodzaj === 'switKurhan' ? 2 : 0;   // v290 (plan 4.12): po bossie walka gaśnie 2 s, dopiero potem wchodzi świt
   }
   if (gra_ && !granie) {
-    const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true;
+    const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true; const t0 = t + opozn; opozn = 0;
     if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : 5500;   // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
-    zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t);
+    zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t0);
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
