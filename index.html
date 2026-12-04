@@ -51,6 +51,11 @@ body {
 .rama-obraz { position: absolute; inset: 0; width: 100%; height: 100%; }
 .belka { position: relative; height: 12px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--linia); border-radius: 2px; overflow: hidden; }
 .belka.cienka { height: 7px; }
+/* v284 (Patryk 4 XII 18:49: „żeby było widać tam, gdzie masz pasek zdrowia”): liczby przy paskach. Na pasku życia, a pod ramą życie, kondycja i klątwa. */
+.liczba-paska { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--font-tekst); color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; letter-spacing: 0.03em; z-index: 1; }
+.liczby-paskow { display: flex; gap: 12px; margin: -2px 12% 0 32%; font: 600 11px/1.1 var(--font-tekst); text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+.liczby-paskow .k { color: #e8d090; } .liczby-paskow .klt { color: #c8a0ff; }
+
 #zycie { position: absolute; inset: 0 auto 0 0; background: var(--krew); width: 100%; }
 #smuga { position: absolute; top: 0; bottom: 0; background: rgba(232, 103, 106, 0.35); }
 #smuga.zywa { background: repeating-linear-gradient(135deg, var(--krew-jasna) 0 4px, rgba(232, 103, 106, 0.45) 4px 8px); animation: puls 0.5s ease-in-out infinite alternate; }
@@ -573,13 +578,14 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   <div class="rama">
     <div class="rama-portret" id="rama-portret"></div>
     <div class="rama-paski">
-      <div class="belka" id="pasek-zycia"><div id="zycie"></div><div id="smuga"></div></div>
+      <div class="belka" id="pasek-zycia"><div id="zycie"></div><div id="smuga"></div><span class="liczba-paska" id="liczba-zycia"></span></div>
       <div class="belka cienka"><div id="sila"></div></div>
       <div class="belka cienka" title="Klątwa: R"><div id="klatwa"></div></div>
     </div>
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
   <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
+  <div class="liczby-paskow" id="liczby-paskow"><span class="k" id="liczba-kondycji"></span><span class="klt" id="liczba-klatwy"></span></div>
   <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
