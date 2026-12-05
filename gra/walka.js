@@ -2051,7 +2051,10 @@ function rozstawPosagi() {
   }
   return l;
 }
+const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Martwe miasto', 'Grobowiec', 'Kopiec'];
+function tytulNocy() { return KURHAN ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAZWY_NOCY[NOC_KURHANU - 1]}` : BAGNO ? 'Noc na bagnie' : 'Noc na polanie'; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
+  if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
@@ -2067,7 +2070,13 @@ function aktualizujEtapy(gra, dt) {
   if (gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.mroczek) {
     if (gra.zachod == null || gra.zachod >= 1) gra.zachod = 0;
     const m0 = gra.zachodOd ?? (gra.zachodOd = gra.mroczek);
-    gra.zachod = Math.min(1, gra.zachod + dt / 10); const t = gra.zachod, e = t * t * (3 - 2 * t);
+    const t0 = gra.zachod; gra.zachod = Math.min(1, gra.zachod + dt / 5.5); const t = gra.zachod, e = t * t * (3 - 2 * t);
+    // v324 (Sal i Ati, wariant A „Żywy Zmierzch”, 5 s): miedź i oddalenie kamery, potem granat z mgłą, zwierzętami i wyciem,
+    // rozbłysk ogniska z impulsem klątwy, na końcu tytuł nocy. Rysowanie i dźwięk z gra.zachod i zdarzeń niżej.
+    const prog = (p) => t0 < p && t >= p;
+    if (prog(0.28)) gra.zdarzenia.push({ typ: 'zmierzchZycie' }, { typ: 'probka', n: 'wilk-wycie', glos: 0.3, odstep: 20 });
+    if (prog(0.58)) { gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }, { typ: 'zmierzchOgien' }, { typ: 'probka', n: 'serce-klatwa', glos: 0.5, odstep: 4 }); gra.pietnoBlysk = 1.3; }
+    if (prog(0.82)) gra.tytulNocy = { tekst: tytulNocy(), t: 2.6 };
     gra.mroczek = gra.zachod >= 1 ? NOC.mroczek : Math.max(gra.mroczek, m0 + (NOC.mroczek - m0) * e);
     if (gra.zachod >= 1) { gra.zachodOd = null; gra.zachod = 1; }
   } else if (gra.zachod != null && gra.zachod < 1) { gra.zachod = 1; gra.zachodOd = null; }

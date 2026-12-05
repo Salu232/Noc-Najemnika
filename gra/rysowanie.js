@@ -2497,6 +2497,16 @@ void main() {
       else if (z.typ === 'wypal') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.6, kolor: 0xb070ff, ziemia: true }); }   // v311: piołun w żarze
       else if (z.typ === 'trucizna_ostrze') { for (let i = 0; i < 12; i++) obloczek(b.x + losuj(-16, 16), b.y - losuj(30, 60), losuj(-30, 30), losuj(-60, -20), 3, losuj(8, 14), losuj(0.5, 0.9), 0.6, 0x6fd04a, false); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.4, kolor: 0x7adf5a, ziemia: true }); }   // v267: miecz zatruty
       else if (z.typ === 'trucizna_tik') { vfx('status-trucizna', z.x, z.y - 50, { szer: 80, czas: 0.7, alfa: 0.85 }); /* v306 */ for (let i = 0; i < 5; i++) obloczek(z.x + losuj(-12, 12), z.y + losuj(-8, 8), losuj(-15, 15), losuj(-45, -15), 2, losuj(6, 11), losuj(0.4, 0.7), 0.6, 0x5ac040, false); }   // v267: trucizna gryzie
+      else if (z.typ === 'zmierzchZycie') {   // v324: zmierzch: nietoperze, kruk i niska mgła z brzegów kadru
+        const a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh), H = a1.y - a0.y, W = a1.x - a0.x;
+        for (let i = 0; i < 3; i++) vfx('nietoperz-lot', (i % 2 ? a1.x + 60 : a0.x - 60), a0.y + H * (0.12 + 0.1 * i), { szer: 64, czas: (W + 120) / 210, fps: 14, add: false, flip: !(i % 2), vx: (i % 2 ? -1 : 1) * 210, vy: losuj(-20, 10), alfa: 1, wej: 0.01 });
+        vfx('kruk-leci-anim', a1.x + 70, a0.y + H * 0.3, { szer: 90, czas: (W + 140) / 260, fps: 12, add: false, flip: true, vx: -260, vy: -40, alfa: 1, wej: 0.01 });
+        for (let i = 0; i < 2; i++) vfx('mgla-pelzajaca', i ? a1.x - W * 0.05 : a0.x + W * 0.05, a1.y - H * 0.15, { szer: 520, czas: 9, fps: 5, add: false, alfa: 0.35, gdzie: 'ziemia', vx: i ? -22 : 22, wej: 1.5 });
+      }
+      else if (z.typ === 'zmierzchOgien') {   // v324: ognisko bucha snopem iskier
+        for (let i = 0; i < 26; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 25, losuj(-40, 40), losuj(-220, -110), 2, losuj(3, 6), losuj(0.6, 1.3), 0.9, 0xffb060, false);
+        stanRys.buchOgnia = 1.6;
+      }
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
       else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
@@ -2560,7 +2570,7 @@ void main() {
     if (!kam.gotowa) { kam.x = celX; kam.y = celY; kam.gotowa = true; }
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
-    const zbl = gra.zblizenie || 0, zz = zoom * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl));   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
+    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
@@ -3303,7 +3313,9 @@ void main() {
 
     // ogień
     const ogienSila = gra.ogien == null ? 1 : gra.ogien, ogienSkala = 0.45 + 0.55 * ogienSila;   // ognisko gaśnie (walka.js); drewno je podsyca
-    const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala;
+    if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
+    const buch = stanRys.buchOgnia > 0 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, stanRys.buchOgnia / 1.6)) * (0.85 + 0.15 * Math.sin(czas * 17)) : 1;   // v324: zmierzch: ognisko bucha
+    const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala * buch;
     plomienie.clear();
     const fx = OGNISKO.x, fy = OGNISKO.y;
     // v175 (Antigravity przez Patryka, 30 XI): żar z ogniska. Iskry wolno unoszą się i płyną z wiatrem (w lewo, jak deszcz),
@@ -3627,10 +3639,20 @@ void main() {
       }
     }
     {
-      const t = gra.zachod, on = t != null && t > 0 && t < 1 && !lekko; zachodC.visible = on;
+      const t = gra.zachod, on = t != null && t > 0 && t < 1 && !lekko, sw = gra.faza === 'swit' && (gra.switT || 0) < 5.5 && !lekko; zachodC.visible = on || sw;
+      if (sw && !on) {   // v324: świt odwrotnie: chłodny mleczny błękit (2 s), potem ciepły złoty promień z prawej (1,5 s) i gaśnie
+        const s = gra.switT || 0, ble = Math.max(0, 1 - s / 2.2), zl = Math.max(0, Math.min(1, (s - 1.6) / 1.5)) * Math.max(0, Math.min(1, (5.5 - s) / 1.5)), m = Math.max(vw, vh);
+        zachodW.clear(); zachodW.beginFill(0x9fb2d4, 0.22 * ble); zachodW.drawRect(0, 0, vw, vh); zachodW.endFill(); zachodW.blendMode = P.BLEND_MODES.SCREEN;
+        zachodS.tint = 0xffc070; zachodS.position.set(vw * 1.08, vh * 0.3); zachodS.width = zachodS.height = m * 1.6; zachodS.alpha = 0.55 * zl;
+        for (const p of zachodP) { p.r.tint = 0xffd890; p.r.position.set(vw * 1.08, vh * 0.3); p.r.rotation = -p.kat + 0.03 * Math.sin(czas * 0.12 + p.faza); p.r.width = m * 0.08 * p.szer; p.r.height = m * 1.8; p.r.alpha = 0.3 * zl * (0.7 + 0.3 * Math.sin(czas * 0.35 + p.faza)); }
+      }
       if (on) {
+        zachodS.tint = 0xc8502a; for (const p of zachodP) p.r.tint = 0xd87040;
         const dzw = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.8), m = Math.max(vw, vh);   // szczyt około 40%, potem gaśnie
-        zachodW.clear(); zachodW.beginFill(0xb04a24, 0.3 * dzw); zachodW.drawRect(0, 0, vw, vh); zachodW.endFill(); zachodW.blendMode = P.BLEND_MODES.MULTIPLY;
+        // v324: najpierw miedź (0–0,3), potem stalowy granat (0,3–0,6), który przechodzi w zwykłą noc
+        const mi = Math.min(1, t / 0.3), gr = Math.max(0, Math.min(1, (t - 0.25) / 0.3)) * (1 - Math.max(0, (t - 0.7) / 0.3));
+        const kol = ((r, g, b) => (r << 16) | (g << 8) | b)(Math.round(176 + (40 - 176) * gr), Math.round(74 + (60 - 74) * gr), Math.round(36 + (110 - 36) * gr));
+        zachodW.clear(); zachodW.beginFill(kol, Math.max(0.3 * dzw * (1 - gr), 0.32 * gr) * (0.6 + 0.4 * mi)); zachodW.drawRect(0, 0, vw, vh); zachodW.endFill(); zachodW.blendMode = P.BLEND_MODES.MULTIPLY;
         zachodS.position.set(-vw * 0.08, vh * (0.55 + 0.25 * t)); zachodS.width = zachodS.height = m * (1.9 - 0.6 * t); zachodS.alpha = 0.75 * dzw;   // słońce schodzi
         for (const p of zachodP) {
           const fal = 0.7 + 0.3 * Math.sin(czas * 0.35 + p.faza);

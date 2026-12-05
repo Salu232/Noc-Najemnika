@@ -148,6 +148,13 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
 .wybor-karta:disabled { opacity: 0.5; cursor: default; }
 .wybor-karta { transition: opacity 0.3s ease; }
 #naglowek:hover { border-color: var(--linia); background: rgba(10, 9, 8, 0.45); }
+/* v324 (wariant A „Żywy Zmierzch”): tytuł nocy z cienkimi liniami po bokach, wjeżdża 0,6 s, stoi, gaśnie 0,6 s */
+#tytul-nocy { position: fixed; z-index: 3; left: 50%; top: calc(116px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease;
+  display: flex; align-items: center; gap: 14px; font-family: var(--font-tytul); font-size: 26px; letter-spacing: 0.18em; text-transform: uppercase; color: #e8d6b4; text-shadow: 0 2px 6px #000, 0 0 18px rgba(0,0,0,0.9); white-space: nowrap; }
+#tytul-nocy::before, #tytul-nocy::after { content: ''; width: 90px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224, 180, 110, 0.8)); }
+#tytul-nocy::after { transform: scaleX(-1); }
+#tytul-nocy.widac { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 560px) { #tytul-nocy { font-size: 17px; top: calc(150px + env(safe-area-inset-top, 0px)); } #tytul-nocy::before, #tytul-nocy::after { width: 40px; } }
 #etap { margin: 0; font-family: var(--font-tytul); font-weight: 500; font-size: 15px; letter-spacing: 0.05em; color: var(--przygaszony); white-space: nowrap; }
 #cel { font-size: 13px; color: var(--tekst); line-height: 1.25; text-align: center; }
 #cel:empty { display: none; }
@@ -702,6 +709,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 </div>
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
+<div id="tytul-nocy" aria-live="polite"><span></span></div>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
 <div id="pasek-um" class="tylko-pc" aria-label="Umiejętności i przedmioty"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
