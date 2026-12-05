@@ -95,6 +95,16 @@ P4. B: Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana
 52. **W: Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.** *(zimno, bez udawania)*
 53. **W: Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.** *(umierając, cicho)*
 
+**W trakcie walki z wędrowcem (dopisane 5 XII, pomysł Sala, teksty Atiego)**
+
+53a. **W: Już jesteś mój, chłopcze.** *(przy 80% życia, pewny siebie)*
+53b. **W: Wstańcie. Jeszcze mi służycie.** *(przy 60%, budzi posągi)*
+53c. **W: Jesteś twardy, chłopcze... Może jednak dobrze postąpił.** *(zaraz po 53b, ciszej, jakby do siebie)*
+53d. B: Kto?! O czym ty mówisz?! *(krzyk, w walce)*
+53e. **W: Skup się, chłopcze.** *(krótko, ostro)*
+53f. **W: Ziemia pamięta, komu przysięgała.** *(przy 30%, budzi posągi)*
+53g. **W: Pamiętaj, chłopcze... nigdy nie ustępuj. Walcz do końca!** *(zaraz po 53f, zmęczony, ale z naciskiem)*
+
 **Świt po wędrowcu (koniec Kurhanu)**
 
 54. B: Świt. Wędrowiec leży pod kamieniem. Nie wstanie.
@@ -105,4 +115,4 @@ P4. B: Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana
 
 ---
 
-Razem: 52 zdania bohatera i 6 zdań wędrowca. Do wędrowca przydałby się jeszcze krótki odgłos przy cięciu i przy parowaniu (2–3 sztuki), ale to może poczekać.
+Razem: 53 zdania bohatera i 12 zdań wędrowca (z walką z 5 XII). Do wędrowca przydałby się jeszcze krótki odgłos przy cięciu i przy parowaniu (2–3 sztuki), ale to może poczekać.

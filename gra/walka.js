@@ -548,6 +548,7 @@ export function aktualizuj(gra, dt, w) {
   }
   handlarz(gra, dt, w);
   if (gra.wedr) wedrowiec(gra, dt);
+  for (const e of gra.wrogowie) if (e.typ.nazwa === 'wedrowiec' && e.zycieMax) mowaWedrowca(gra, e, dt);   /* v309 */
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
@@ -1525,12 +1526,25 @@ function obozowisko(gra, w) {                                          // E przy
 export const WEDR_BOSS = {
   noze: { od: 230, do: 560, zamach: 0.45, koniec: 0.85, ile: 3, rozrzut: 0.2, szybkosc: 640, obrazenia: 9, promien: 9, co: [5, 8], pierwszy: 4 },
   wezwanie: { progi: [0.6, 0.3], ile: 3, odl: 175, wstaje: 0.55, czas: 1.7 },
+  mowa: [
+    { prog: 0.8, kwestie: [['w', 'Już jesteś mój, chłopcze.']] },
+    { prog: 0.6, kwestie: [['w', 'Jesteś twardy, chłopcze... Może jednak dobrze postąpił.'], ['b', 'Kto?! O czym ty mówisz?!'], ['w', 'Skup się, chłopcze.']] },
+    { prog: 0.3, kwestie: [['w', 'Pamiętaj, chłopcze... nigdy nie ustępuj. Walcz do końca!']] },
+  ],
   // v272 (Ati z nagrania: „Przeszywający Wypad” i „Obrotowe Cięcie 360° od 50% życia”). Wypad: celuje (linia na ziemi, ostatnie 0,25 s
   // już nie skręca), potem 260 px w 0,2 s ze smugą; parowanie albo unik w bok. Młynek: krąg na ziemi, potem obrót z mieczem wokół siebie.
   wypad: { od: 150, do: 340, zamach: 0.6, celujeDo: 0.35, lot: 0.2, dl: 260, szer: 34, obrazenia: 16, odpoczynek: 0.8, co: [6, 9], pierwszy: 7 },
   mlynek: { prog: 0.5, zasieg: 150, zamach: 0.7, obrot: 0.6,   // v279: film młynka, przysiad dłuższy (0,55 → 0,7), żeby dało się odskoczyć
     obrazenia: 14, odpoczynek: 0.95, co: [7, 10] },
 };
+function mowaWedrowca(gra, e, dt) {
+  /* v309 (Sal, Ati 4 XII 23:00): kwestie w walce przy 80, 60 i 30% życia; czekają, aż skończy się poprzednia */
+  if (e.progMowy === undefined) { e.progMowy = 0; e.mowa = []; }
+  const PM = WEDR_BOSS.mowa;
+  if (e.progMowy < PM.length && e.zycie > 0 && e.zycie / e.zycieMax < PM[e.progMowy].prog) e.mowa.push(...PM[e.progMowy++].kwestie);
+  e.mowaZa = (e.mowaZa || 0) - dt; if (e.mowa.length) e.mowaCzeka = (e.mowaCzeka || 0) + dt; else e.mowaCzeka = 0;
+  if (e.mowa.length && e.mowaZa <= 0 && (gra.mysl.czas <= 0.15 || e.mowaCzeka > 4) && e.zycie > 0) { const [kto, tekst] = e.mowa.shift(), dl = DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]]; powiedz(gra, tekst, dl ? dl + 0.4 : 3.2, kto === 'w' ? 'wedrowiec' : null); e.mowaZa = dl ? dl + 0.6 : 3.4; e.mowaCzeka = 0; }
+}
 function specjalWedrowca(gra, e, d, doBoh, dt) {
   const W = WEDR_BOSS;
   if (e.nozeZa === undefined) { e.nozeZa = W.noze.pierwszy; e.wezwan = 0; e.wypadZa = W.wypad.pierwszy; e.mlynekZa = 0; }

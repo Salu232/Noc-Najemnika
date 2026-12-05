@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v309 | Sal, teksty Ati (4 XII 23:00) | Wędrowiec mówi w walce: przy 80% „Już jesteś mój”, przy 60% krótka wymiana z bohaterem („Kto?! O czym ty mówisz?!”), przy 30% „Walcz do końca!”. Kwestie czekają na poprzednie; dopisane do KURHAN_GLOSY_4 do nagrania | ✅ | Plan 4 |
 | v308 | Ati i Sal (5 XII) | Z gifów: wilk nocą siada na skraju kadru, wyje (z głosem), wstaje i ucieka w las; pulsujący ołtarz; piętno przy portrecie, gdy ciąży klątwa; sakwa błyska przy nowych groszach; kartka przewraca się przy zmianie strony księgi | ✅ | Plan 7 |
 | v307 | Ati i Sal (5 XII) | Żywy świat z gifów: nietoperze nocą, szczury, lis na polanie, liście, krople w kałużach, błyskawice w deszczu, ćmy przy ognisku i pochodniach; na bagnie żaby, ważki, błędne ogniki, kręgi na wodzie, para z kotła; mgła pełzająca na bagnie i Kurhanie | ✅ | Plan 7 |
 | v306 | Ati i Sal (5 XII) | Efekty walki z gifów: smuga przy każdym cięciu (mocne złote), wir powietrza przy ładowaniu, kurz uniku, mikstura, złoty krąg awansu, iskra parowania, gwiazdki ogłuszenia, bąble trucizny, duch ulatujący z ciała, wir przy wejściu i śmierci wędrowca | ✅ | Plan 3 |
