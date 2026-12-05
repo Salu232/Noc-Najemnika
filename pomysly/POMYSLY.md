@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v316 | Patryk (5 XII 03:01) | Pochodnie (przy furtce na polanie i na palach na bagnie) bez namalowanego, stojącego płomienia: rysunek ucięty nad koszem, żywy płomień z gifa pali się w koszu. | zrobione | gra/rysowanie.js |
 | v315 | Patryk (5 XII 02:57) | Usunięty gif przewracanej kartki w księdze. Fioletowa poświata żaru klątwy na brzegach ekranu trochę mocniejsza (0.14 → 0.24, szersza). | zrobione | index.html, gra/main.js |
 | v314 | Patryk (5 XII 02:50) | Przewracana kartka przy zmianie karty księgi jest teraz tak duża jak cała księga. | zrobione | index.html (#strona-ksiegi) |
 | v313 | Ati i Patryk (5 XII 01:30–02:43) | Dym z komina z gifa Patryka, dym piołunu z gifa Atiego. Stanie w miejscu z gifów: posąg, rycerz, szermierz, topielec, umarlak, wędrowiec, wiedźma (ruch i ataki z filmów); wędrowiec przyzywa umarłych z fioletem w dłoni, pokonana wiedźma klęczy z gifa, umarlaki i posągi wychodzą z pękającej ziemi. Kurhan: sztandary na bramach, iskry z kowadła co 2 s, pajęczyny w ruinach i na grobowcu, blask nad zamkniętymi skrzyniami, nurt na stawie. Lis biegnie w jedną stronę i omija dom, szczury tylko w mieście Kurhanu, fiolet żaru dużo słabszy. Efekty w 4 arkuszach (narzedzia/pakuj-vfx.py), bo gra doszła do 512 plików | ✅ | Plan 7 |

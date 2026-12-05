@@ -732,10 +732,18 @@ void main() {
   }
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
+  // v316: namalowany płomień pochodni stał w miejscu pod żywym płomieniem z gifa; rysunek jest ucięty nad koszem, a gif pali się w koszu
+  const BEZ_PLOMIENIA = 0.34;
+  function bezPlomienia(sp, f) {
+    const fr = f.t.frame, sx = sp.scale.x, sy = sp.scale.y;
+    sp.texture = new P.Texture(f.t.baseTexture, new P.Rectangle(fr.x, fr.y + fr.height * BEZ_PLOMIENIA, fr.width, fr.height * (1 - BEZ_PLOMIENIA)));
+    sp.anchor.set(f.ax, (f.ay - BEZ_PLOMIENIA) / (1 - BEZ_PLOMIENIA)); sp.scale.set(sx, sy);
+  }
   if (R) for (const r of RZECZY) {
     if (!R[r.rys]) continue;
     const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y; aktorzy.addChild(sp); r.sp = sp;
-    if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * R[r.rys].ay * 0.86 });
+    if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * (R[r.rys].ay - BEZ_PLOMIENIA) - 8 });
+    if (r.swiatlo) bezPlomienia(sp, R[r.rys]);   // v316 (Patryk: „żeby pod tą pochodnią nie było tego ognia co się nie rusza”)
   }
   // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
   // v226 (Patryk, „poprawki głebia”: bohater za schodami, kolumną i bokiem kopca rysował się źle): duże bryły są cięte na pionowe
@@ -925,9 +933,10 @@ void main() {
   // Pochodnie na palach na bagnie (27 XI): zapalona to pełny rysunek pochodni z płomieniem; zgaszona to sam osmalony kosz (rysunek ucięty nad koszem).
   const latarnieS = R && R.pochodnia ? LATARNIE.map(l => {
     const f = R.pochodnia, pal = rysunek('pochodnia', l.x, l.y, 40); pal.zIndex = l.y; aktorzy.addChild(pal);
+    const wys = Math.abs(pal.height); bezPlomienia(pal, f);   // v316: zapalona też bez stojącego płomienia
     const odc = 0.34, fr = f.t.frame, tz = new P.Texture(f.t.baseTexture, new P.Rectangle(fr.x, fr.y + fr.height * odc, fr.width, fr.height * (1 - odc)));
     const zgas = new P.Sprite(tz); zgas.anchor.set(f.ax, (f.ay - odc) / (1 - odc)); zgas.position.set(l.x, l.y); zgas.scale.copyFrom(pal.scale); zgas.tint = 0x6a6a6a; zgas.zIndex = l.y; aktorzy.addChild(zgas);
-    return { pal, zgas, blask: null, x: l.x + (0.33 - f.ax) * Math.abs(pal.width), y: l.y - Math.abs(pal.height) * f.ay * 0.86 };
+    return { pal, zgas, blask: null, x: l.x + (0.33 - f.ax) * Math.abs(pal.width), y: l.y - wys * (f.ay - BEZ_PLOMIENIA) - 8 };
   }) : [];
   // Totemy z fioletowym dymem: tu wychodzą potwory zamiast z mgły. Każdy zaczyna pętlę w innym miejscu.
   const totemyS = [];
