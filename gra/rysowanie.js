@@ -883,9 +883,14 @@ void main() {
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); } else ozdoby.addChild(sp);
   }
   try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud, podlogaC);
+  let kamienSw = null;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
     sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
+    if (obrazyKurhanu.kamienSwieci) {                                  // v327 (Ati): kopiec budzi się z nocy na noc: runy na kamieniu tlą się coraz mocniej
+      kamienSw = new P.Sprite(P.Texture.from(obrazyKurhanu.kamienSwieci)); kamienSw.anchor.set(0.5, 0.5); kamienSw.scale.set(KAMIEN_RYT.szer / 668);
+      kamienSw.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); kamienSw.alpha = 0; ozdoby.addChild(kamienSw);
+    }
   }
   // v222: zakątki Kurhanu (swiat.js ZAKATKI), rysowane kodem do czasu grafik Ati: nagrobki, gruz wieży, wejście do kopalni, dno jeziora, sznur
   // v264b (Patryk 22:42: „strumyk prowadzi do wyschniętego jeziora, nielogiczne”, „o właśnie staw”): staw z wodą, do którego wpada strumyk.
@@ -1546,7 +1551,7 @@ void main() {
     const lista = []; let n = 0;
     return {
       start() { n = 0; },
-      wez() { let o = lista[n]; if (!o) { o = nowy(); lista.push(o); rodzic.addChild(o); } o.visible = true; n++; return o; },
+      wez() { let o = lista[n]; if (!o) { o = nowy(); lista.push(o); rodzic.addChild(o); } o.visible = true; o.rotation = 0; n++; return o; },   // v327: obrót zerowany (wbity miecz)
       koniec() { for (let i = n; i < lista.length; i++) lista[i].visible = false; },
     };
   }
@@ -2215,6 +2220,7 @@ void main() {
     if (typ.boss && e.at && e.at.leci && e.stan === 'skok') { const kk = Math.min(1, e.t / (czasy.skok * czasy.trafW)); wzlot = 45 * Math.sin(Math.PI * kk); }
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     const sp = pulaWrogow.wez();
+    if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
     let zan = 0;
     if (BAGNO && wzlot <= 0) {
@@ -2502,6 +2508,10 @@ void main() {
         for (let i = 0; i < 3; i++) vfx('nietoperz-lot', (i % 2 ? a1.x + 60 : a0.x - 60), a0.y + H * (0.12 + 0.1 * i), { szer: 64, czas: (W + 120) / 210, fps: 14, add: false, flip: !(i % 2), vx: (i % 2 ? -1 : 1) * 210, vy: losuj(-20, 10), alfa: 1, wej: 0.01 });
         vfx('kruk-leci-anim', a1.x + 70, a0.y + H * 0.3, { szer: 90, czas: (W + 140) / 260, fps: 12, add: false, flip: true, vx: -260, vy: -40, alfa: 1, wej: 0.01 });
         for (let i = 0; i < 2; i++) vfx('mgla-pelzajaca', i ? a1.x - W * 0.05 : a0.x + W * 0.05, a1.y - H * 0.15, { szer: 520, czas: 9, fps: 5, add: false, alfa: 0.35, gdzie: 'ziemia', vx: i ? -22 : 22, wej: 1.5 });
+      }
+      else if (z.typ === 'krukDzwon') {   // v327 (Ati): dzwon w katedrze: kruk zrywa się nad kadrem
+        const a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh), H = a1.y - a0.y, W = a1.x - a0.x;
+        for (let i = 0; i < 2; i++) vfx('kruk-leci-anim', b.x + losuj(-80, 80), b.y - H * 0.35, { szer: 90, czas: (W * 0.6) / 240, fps: 12, add: false, flip: !!i, vx: (i ? -1 : 1) * 240, vy: -70, alfa: 1, wej: 0.01 });
       }
       else if (z.typ === 'zmierzchOgien') {   // v324: ognisko bucha snopem iskier
         for (let i = 0; i < 26; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 25, losuj(-40, 40), losuj(-220, -110), 2, losuj(3, 6), losuj(0.6, 1.3), 0.9, 0xffb060, false);
@@ -3316,6 +3326,12 @@ void main() {
     poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);   // v325: płachta rozwija się wzdłuż, zwinięta jest niesiona
       c.visible = f > 0.01; const sp = c.children[0]; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
+    if (kamienSw) {                                                       // v327: noc 1 uśpiony, 2 słabe tlenie, 3 pulsuje + fioletowa mgła nad kopcem, 4 żywy płomień run
+      const n = NOC_KURHANU, otw = !!gra.kopiec, puls = n >= 4 ? 0.72 + 0.28 * Math.sin(czas * 4.2) : n === 3 ? 0.55 + 0.45 * Math.sin(czas * 2.4) : 0.75 + 0.25 * Math.sin(czas * 1.3);
+      kamienSw.alpha = otw ? 1 : [0, 0, 0.4, 0.75, 1][n] * puls;
+      if (!otw && n >= 3 && Math.random() < dt * (n >= 4 ? 5 : 3)) obloczek(KOPIEC.x + losuj(-480, 480), KOPIEC.y - losuj(120, 380), losuj(-14, 14), losuj(-22, -8), losuj(30, 46), losuj(80, 130), losuj(3, 4.5), n >= 4 ? 0.22 : 0.16, 0x7a3ad0, false);
+      if (!otw && n >= 4 && Math.random() < dt * 4) obloczek(KAMIEN_RYT.x + losuj(-110, 110), KAMIEN_RYT.y - losuj(40, 90), losuj(-8, 8), losuj(-60, -30), 2, 4, losuj(0.8, 1.4), 0.9, 0xc070ff, true);
+    }
     const buch = stanRys.buchOgnia > 0 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, stanRys.buchOgnia / 1.6)) * (0.85 + 0.15 * Math.sin(czas * 17)) : 1;   // v324: zmierzch: ognisko bucha
     const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala * buch;
     plomienie.clear();
@@ -3561,6 +3577,12 @@ void main() {
         const sn = pulaLupu.wez(); sn.texture = T.iskra; sn.anchor.set(0.5, 0.92); sn.blendMode = P.BLEND_MODES.ADD; sn.tint = kol; sn.width = 34; sn.height = 230 * pl; sn.alpha = 0.55; sn.position.set(l.x, l.y + 4); sn.zIndex = l.y - 1;
         const pd = pulaLupu.wez(); pd.texture = T.iskra; pd.anchor.set(0.5); pd.blendMode = P.BLEND_MODES.ADD; pd.tint = kol; pd.width = 110 * pl; pd.height = 40 * pl; pd.alpha = 0.6; pd.position.set(l.x, l.y); pd.zIndex = l.y - 2;
         const tx = ikonaRzeczy(E.ikona); sp.blendMode = P.BLEND_MODES.NORMAL; sp.tint = 0xffffff; sp.alpha = 1;
+        if (l.wbity && tx.valid) {                                         // v327 (Ati): miecz wędrowca wbity w ziemię przy kamieniu, w promieniach świtu
+          sn.tint = 0xffd890; sn.width = 46; sn.height = 300 * pl; sn.alpha = 0.4; pd.tint = 0xffd890; pd.alpha = 0.45;
+          sp.texture = tx; sp.anchor.set(0.84, 0.13); sp.width = sp.height = 118; sp.rotation = 2.36; sp.position.set(l.x, l.y + 2); sp.zIndex = l.y;
+          if (Math.random() < dt * 3) obloczek(l.x + losuj(-10, 10), l.y - losuj(20, 90), 0, losuj(-30, -12), 1.2, 2, 1, 0.8, 0xffe0a0, true);
+          continue;
+        }
         if (tx.valid) { sp.texture = tx; sp.anchor.set(0.5, 0.85); sp.width = sp.height = 38; } else { sp.texture = T.iskra; sp.anchor.set(0.5); sp.width = sp.height = 26; sp.tint = kol; }
         sp.position.set(l.x, l.y - 6 - Math.abs(Math.sin(czas * 2.2 + l.x)) * 6); sp.zIndex = l.y;
         if (Math.random() < dt * 5) obloczek(l.x + losuj(-12, 12), l.y - 10, 0, losuj(-60, -30), 1.4, 2.2, 0.9, 0.9, kol, true);

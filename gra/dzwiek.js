@@ -93,7 +93,9 @@ export function zagraj(z) {
     case 'lancuch': for (let i = 0; i < 5; i++) ton(t + i * 0.04, 0.06, 'sawtooth', 1800 - i * 200, 400, 0.05); break;   // v275: łańcuch klątwy
     case 'reka_umarlych': ton(t, 0.5, 'sawtooth', 90, 60, 0.12); ton(t + 0.05, 0.4, 'triangle', 180, 120, 0.08); break;   // v275
     case 'cien': ton(t, 0.4, 'sine', 600, 200, 0.08); break;   // v275
-    case 'kruk_leci': probka('kruk-krakanie', 0.5, 1.5); break;   // v290 (plan 7.15)
+    case 'kruk_leci': probka('kruk-krakanie', 0.5, 1.5); break;
+    case 'krukDzwon': probka('kruk-krakanie', 0.55, 1); break;   // v327
+    case 'pomruk': for (let i = 0; i < 3; i++) ton(t + i * 0.5, 1.6, 'sawtooth', 46 + i * 2, 34, 0.07); ton(t, 2.4, 'sine', 38, 30, 0.18); break;   // v327: pomruk z głębi kopca (noc 4)   // v290 (plan 7.15)
     case 'kopiec_otwiera': if (probka('kopiec-otwarcie', 1.0, 2)) break; for (let i = 0; i < 6; i++) ton(t + i * 0.35, 0.5, 'sawtooth', 70 + i * 3, 55, 0.1); ton(t + 2.3, 0.8, 'sine', 50, 35, 0.2); break;   // v276: kamień zgrzyta i osiada
     case 'punkt_ksiegi':
     case 'pasek_pekl': ton(t, 0.18, 'sine', 392, 392, 0.12); ton(t + 0.12, 0.2, 'sine', 523, 523, 0.12); ton(t + 0.24, 0.35, 'sine', 784, 784, 0.12); ton(t + 0.24, 0.5, 'triangle', 1568, 1568, 0.04); break;   // v273: pełny pasek doświadczenia

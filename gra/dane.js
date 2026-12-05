@@ -779,6 +779,8 @@ export const TALIZMANY_KURHANU = {
   krzyz: { nazwa: 'Srebrny medalion z krzyżem', opis: 'Stary, wytarty od palców. Klątwa ładuje się o 30% szybciej.', cena: 50, lup: { medalion: 1 } },
 };
 for (const id in TALIZMANY_KURHANU) TALIZMANY[id] = TALIZMANY_KURHANU[id];
+// v327 (Sal i Ati, 5 XII 13:02): amulet ze skrzyni przy kopalni, której pilnuje strażnik (walka.js, straznikKopalni)
+TALIZMANY.kurhan = { nazwa: 'Amulet Kurhanu', opis: 'Fioletowy kamień w srebrze, ciepły jak żywy. Pilnował go strażnik kopalni. +15 życia.' };
 export const MIEJSCA_TALIZMANOW = 2;
 
 // v273 (plan postaci, Patryk 4 XII 10:31: „tak rób”): doświadczenie za zabite potwory i odparte fale.

@@ -56,7 +56,9 @@ function losujSprzet(gra, lista) {
 function wypadSprzetu(gra, e) {
   const n = e.typ.nazwa, L = LUP_SPRZETU;
   const id = L.boss[n] ? (posiada(gra, L.boss[n]) ? null : L.boss[n]) : (L.z[n] && Math.random() < (L.szansa[n] || 0) ? losujSprzet(gra, L.z[n]) : null);
-  if (id) { const q = { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
+  // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków)
+  const wbity = KURHAN && n === 'wedrowiec' && id === 'miecz-wedrowca' && KAMIEN_RYT;
+  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + 215, y: KAMIEN_RYT.y + 70 } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
 }
 function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
@@ -193,7 +195,7 @@ export function zmienAtrybut(gra, id, o) {
   const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
   return true;
 }
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + ATRYBUTY.sila.zycie * atr(gra, 'sila') + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + ATRYBUTY.sila.zycie * atr(gra, 'sila') + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -208,11 +210,12 @@ export function zalozTalizman(gra, id) {
   if (gra.bohater) { const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0)); }   // v255: pierścień
   return true;
 }
-function zdobadzTalizman(gra, bossNazwa) {
-  const id = Object.keys(TALIZMANY).find(k => TALIZMANY[k].boss === bossNazwa); if (!id) return;
+function zdobadzTalizman(gra, bossNazwa, idWprost = null) {
+  const id = idWprost || Object.keys(TALIZMANY).find(k => TALIZMANY[k].boss === bossNazwa); if (!id) return;
   const t = wczytajTalizmany(); if (t.ma.includes(id)) return;
   t.ma.push(id); if (t.zalozone.length < MIEJSCA_TALIZMANOW) t.zalozone.push(id);
   zapiszTalizmany(t); gra.talizmany = t.zalozone.slice(); gra.nowyTalizman = id;
+  { const b = gra.bohater; if (b) { const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.min(b.zycieMax, b.zycie + b.zycieMax - m0); } }
   gra.zdarzenia.push({ typ: 'ulepszenie', id: 'talizman' });
 }   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
 
@@ -295,7 +298,7 @@ export function ruszajNaBagno(gra) {
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
   return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
-    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra) };   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) } };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana';
 export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
@@ -323,6 +326,7 @@ export function przeniesStan(gra, s) {
     if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
+  if (KURHAN && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) gra.sekrety[k] = s.sekrety[k];
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
@@ -461,6 +465,7 @@ const DZWIEKI_MYSLI = {
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
   gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
   for (const d of DZWIEKI_MYSLI[tekst] || []) gra.zdarzenia.push({ typ: 'probka', ...d });
+  if (tekst === 'Dzwon w katedrze. Nikt go nie ciągnie.') { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'krukDzwon' }); }   // v327 (Ati): wstrząs i kruk zrywa się z dachu
 }   // kto: 'wedrowiec' (v240) zmienia portret
 
 // Zmiana miecza w trakcie gry (z menu pauzy): działa od następnego ciosu.
@@ -558,6 +563,7 @@ export function aktualizuj(gra, dt, w) {
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
   }
   aktualizujCele(gra, dt, w);
+  if (KURHAN) straznikKopalni(gra, dt);
   aktualizujWrogow(gra, dt);
   aktualizujPociski(gra, dt);
   aktualizujRzuty(gra, dt);
@@ -1201,6 +1207,7 @@ function trafBohatera(gra, e) {
 function upadek(gra) {
   const b = gra.bohater;
   b.stan = 'upadl'; b.zycie = 0; b.smuga = 0;
+  gra.upadekDzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' ? gra.faza : null;   // v327: w dzień (strażnik kopalni) bez straty nocy
   gra.faza = 'upadek'; gra.fazaCzas = NOC.powrot;
   gra.statystyki.upadki++;
   powiedz(gra, 'Klątwa nie pozwala ci umrzeć.', NOC.powrot);
@@ -1402,6 +1409,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.zycie <= 0) {
     e.stan = 'martwy';
     gra.statystyki.zabici++;
+    if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
       gra.bossPadl = { x: e.x, y: e.y };
@@ -1507,7 +1515,7 @@ function ruszPoslania(gra, dt) {
   if (p.cel === 1 && (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') && d > 450) p.cel = 0;
   p.rozl += Math.sign(p.cel - p.rozl) * Math.min(Math.abs(p.cel - p.rozl), dt / POSLANIE_CZAS);
   if (KURHAN) { const noc = (gra.faza === 'przerwa' && (gra.etap > 0 || (gra.zachod || 0) > 0.3)) || gra.faza === 'walka' || gra.faza === 'upadek' || (gra.faza === 'swit' && (gra.switT || 0) < 3.5);
-    const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl ? 1 : 0; gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
+    const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl && NOC_KURHANU < 4 ? 1 : 0;   /* v327 (Ati): w 4. noc już go nie rozkłada */ gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
 }
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
@@ -1885,6 +1893,9 @@ function aktualizujWrogow(gra, dt) {
     }
 
     if (e.parzy > 0) { e.parzy -= dt; if (e.stan === 'idzie') { ax *= 0.1; ay *= 0.1; } e.drzy = (Math.random() - 0.5) * 3; }   // v221: sparzony
+    if (e.straznik && e.stan === 'idzie' && Math.hypot(boh.x - e.post.x, boh.y - e.post.y) > STRAZNIK.smycz) {   // v327: strażnik nie goni, wraca pod kopalnię
+      const ux = e.post.x - e.x, uy = e.post.y - e.y, ud = Math.hypot(ux, uy); ax = ud > 14 ? ux / ud * szyb * 0.7 : 0; ay = ud > 14 ? uy / ud * szyb * 0.7 : 0;
+    }
     const k = Math.min(1, dt * (e.stan === 'skok' ? 1 : 6));
     if (e.stan !== 'skok') { e.vx += (ax - e.vx) * k; e.vy += (ay - e.vy) * k; }
     else { e.vx *= Math.max(0, 1 - dt * 5); e.vy *= Math.max(0, 1 - dt * 5); }
@@ -2074,6 +2085,8 @@ const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Ruiny miasta',
 function tytulNocy() { return KURHAN ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAZWY_NOCY[NOC_KURHANU - 1]}` : BAGNO ? 'Noc na bagnie' : 'Noc na polanie'; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
   ruszPoslania(gra, dt);
+  if (KURHAN && NOC_KURHANU === 4 && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? 6) - dt) <= 0) {   // v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
+    gra.pomrukZa = 16 + Math.random() * 10; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, 3); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
   if (gra.faza === 'wstep') {
@@ -2271,7 +2284,10 @@ function aktualizujEtapy(gra, dt) {
     }
   } else if (gra.faza === 'upadek') {
     gra.fazaCzas -= dt;
-    if (gra.fazaCzas <= 0) {
+    if (gra.fazaCzas <= 0 && gra.upadekDzien) {                       // v327: padł w dzień przed strażnikiem: wstaje przy ogniu, dzień trwa dalej
+      postawBohatera(gra); gra.wrogowie = []; gra.faza = gra.upadekDzien; gra.upadekDzien = null;
+      powiedz(gra, 'Strażnik kopalni odrzucił mnie jak szczeniaka. Wrócę tam z lepszym planem.', 4.5);
+    } else if (gra.fazaCzas <= 0) {
       postawBohatera(gra);
       gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
       // Upadek (Patryk, 27 XI 14:17: „ty jakbyś zrobił”): połowa monet zebranych w przegranej fali przepada.
@@ -2457,6 +2473,28 @@ function aktualizujCele(gra, dt, w) {
   if (!gra.akcja) obozowisko(gra, w);   // v270
 }
 
+// ---------- v327 (Sal i Ati, 5 XII 13:02): strażnik kopalni ----------
+// W dzień przy wejściu do kopalni stoi elitarny szermierz (większy, mocniejszy). Pilnuje skrzyni przy szybie (skrzynia-3): póki żyje,
+// skrzyni nie da się otworzyć, a w środku leży Amulet Kurhanu (talizman, +15 życia). Nie goni daleko: dalej niż smycz wraca na miejsce
+// i się leczy. O zmroku znika w szybie i wraca następnego dnia, cały. Upadek przed nim nie kończy dnia (upadek, upadekDzien).
+export const STRAZNIK = { x: 540, y: 2935, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' };
+function straznikKopalni(gra, dt) {
+  const b = gra.bohater, dzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (gra.faza === 'upadek' && gra.upadekDzien);
+  const e = gra.wrogowie.find(o => o.straznik);
+  if (!dzien) { if (e) gra.wrogowie.splice(gra.wrogowie.indexOf(e), 1); return; }
+  if (gra.sekrety.straznik) return;
+  if (!e) {
+    if (gra.faza === 'upadek' || Math.hypot(b.x - STRAZNIK.x, b.y - STRAZNIK.y) > STRAZNIK.widzi) return;
+    const p = { x: STRAZNIK.x, y: STRAZNIK.y }; zderzenia(p, 18);
+    const s = nowyWrog('szermierz', p, STRAZNIK.zlosc); s.straznik = true; s.wielki = 1.22; s.post = { x: p.x, y: p.y };
+    gra.wrogowie.push(s); gra.zdarzenia.push({ typ: 'cien', x: p.x, y: p.y });
+    if (!gra.straznikWidziany) { gra.straznikWidziany = true; powiedz(gra, 'Przy szybie ktoś stoi. Nie umarlak. Pilnuje czegoś i nie wpuści mnie po dobroci.', 4.5); }
+    return;
+  }
+  if (e.stan === 'martwy') return;
+  if (Math.hypot(b.x - e.post.x, b.y - e.post.y) > STRAZNIK.smycz && Math.hypot(e.x - e.post.x, e.y - e.post.y) < 60) e.zycie = Math.min(e.zycieMax, e.zycie + e.zycieMax * 0.15 * dt);   // na miejscu się leczy
+}
+
 // ---------- v254: sekrety Kurhanu (pakiet WOW od Atiego): skrzynie, kapliczki, ołtarz, poległy najemnik ----------
 // Skrzynia i szkielet raz na całą grę (srebro, czasem mikstura), kapliczka i ołtarz raz na noc. Poza walką, z bliska, E.
 const SEKRET_NAPIS = { skrzynia: 'skrzynia', kapliczka: 'kapliczka', oltarz: 'oltarz', szkielet: 'szkielet' };
@@ -2472,6 +2510,7 @@ function sekrety(gra, w) {
     const raz = s.rodzaj === 'skrzynia' || s.rodzaj === 'szkielet', uzyty = raz ? !!gra.sekrety[s.sekret] : gra.sekrety[s.sekret] === NOC_KURHANU;
     if (uzyty) continue;
     if (gra.faza === 'walka') { gra.akcja = 'sekretWalka'; return; }
+    if (s.sekret === STRAZNIK.skrzynia && !gra.sekrety.straznik) { gra.akcja = 'strzezona'; if (w.akcja) { w.akcja = false; if (gra.mysl.czas <= 0) powiedz(gra, 'Najpierw strażnik. Póki stoi, nie dotknę tej skrzyni.', 3); } return; }   // v327
     gra.akcja = SEKRET_NAPIS[s.rodzaj];
     if (!w.akcja) return;
     w.akcja = false; gra.sekrety[s.sekret] = NOC_KURHANU;
@@ -2484,11 +2523,13 @@ function sekrety(gra, w) {
       gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
       const sid = losujSprzet(gra, Object.keys(EKWIPUNEK).filter(id => ['dobry', 'rzadki'].includes(EKWIPUNEK[id].rz) && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'));   // v274: w skrzyni przedmiot co najmniej dobry
       if (sid) dodajSprzet(gra, sid);
-      const rzeczy = [sid && { id: EKWIPUNEK[sid].ikona, nazwa: EKWIPUNEK[sid].nazwa, kolor: parseInt(RZADKOSC[EKWIPUNEK[sid].rz].kolor.slice(1), 16) }, sk && { id: sk, nazwa: PRZEDMIOTY[sk].nazwa, kolor: 0xe8c060 }, mik && { id: 'mikstura', nazwa: 'Mikstura', kolor: 0xf0a090 }].filter(Boolean);   // v271
+      const amulet = s.sekret === STRAZNIK.skrzynia && !wczytajTalizmany().ma.includes('kurhan'); if (amulet) zdobadzTalizman(gra, null, 'kurhan');   // v327
+      const rzeczy = [amulet && { id: 'tal-kurhan', nazwa: TALIZMANY.kurhan.nazwa, kolor: 0xb070ff }, sid && { id: EKWIPUNEK[sid].ikona, nazwa: EKWIPUNEK[sid].nazwa, kolor: parseInt(RZADKOSC[EKWIPUNEK[sid].rz].kolor.slice(1), 16) }, sk && { id: sk, nazwa: PRZEDMIOTY[sk].nazwa, kolor: 0xe8c060 }, mik && { id: 'mikstura', nazwa: 'Mikstura', kolor: 0xf0a090 }].filter(Boolean);   // v271
       gra.zdarzenia.push({ typ: 'wypad', x: s.x, y: s.y, monety: n, rzeczy });
       gra.doPlecaka = WYPAD.lot + WYPAD.odbicie + WYPAD.lezy + WYPAD.doBohatera + WYPAD.odstep * Math.max(0, rzeczy.length - 1);
       const co = (sid ? `${EKWIPUNEK[sid].nazwa.toLowerCase()}, ` : '') + (sk ? `${PRZEDMIOTY[sk].nazwa.toLowerCase()}, ${n} monet` : `${n} monet`);
-      if (s.sekret === 'skrzynia-2') powiedz(gra, 'Stara skrzynia schowana za murem. Ktoś tu zostawił broń i srebro... i już po nie nie wrócił.', 4);   // v319: głos B8, skrzynia za murem strażnicy
+      if (amulet) powiedz(gra, `Amulet Kurhanu. Kamień w środku ciepły jak żywe serce. Tego pilnował. Do tego ${co}.`, 5);
+      else if (s.sekret === 'skrzynia-2') powiedz(gra, 'Stara skrzynia schowana za murem. Ktoś tu zostawił broń i srebro... i już po nie nie wrócił.', 4);   // v319: głos B8, skrzynia za murem strażnicy
       else powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
     } else if (s.rodzaj === 'szkielet') {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 }, { typ: 'wypad', x: s.x, y: s.y, monety: 12, rzeczy: [] });   // v271: monety wyskakują z sakwy
