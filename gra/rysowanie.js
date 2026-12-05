@@ -1389,7 +1389,28 @@ void main() {
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = BAGNO && glebia(x, y) > 0;   // deszcz pada zawsze
       vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
     if (BAGNO && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(80, 130), czas: 1.8, add: false, alfa: 0.4, gdzie: 'ziemia' }); break; } } }
+    ruszWilka(dt, gra, a0, a1);
     if (!lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
+  }
+  // v308 (Ati i Sal): wilk. Raz na jakiś czas nocą siada na skraju kadru, wyje, wstaje i ucieka w las, dalej od bohatera.
+  const wilkS = new P.Sprite(); wilkS.anchor.set(0.5, 208 / 256); wilkS.visible = false; aktorzy.addChild(wilkS);
+  let wilk = null, wilkZa = 50; window.__wilk = () => { wilkZa = 0; };   // do testów
+  function ruszWilka(dt, gra, a0, a1) {
+    const b = gra.bohater, TW = VT['wilk-wycie'], TS = VT['wilk-wstaje-anim10'], TB = VT['wilk-bieg'];
+    if (!TW || !TS || !TB || BAGNO) return;
+    if (!wilk) {
+      wilkZa -= dt; if (wilkZa > 0 || (gra.mroczek || 0) < 0.55 || gra.wrogowie.length > 2) return;
+      const zPrawej = Math.random() < 0.5, x = zPrawej ? a1.x - (a1.x - a0.x) * 0.2 : a0.x + (a1.x - a0.x) * 0.2, y = a0.y + (a1.y - a0.y) * (0.3 + Math.random() * 0.25);
+      if (Math.hypot(x - b.x, y - b.y) < 300) { wilkZa = 5; return; }
+      wilkZa = 120 + Math.random() * 120; wilk = { x, y, kier: zPrawej ? 1 : -1, faza: 'wyje', t: 0 }; gra.zdarzenia.push({ typ: 'probka', n: 'wilk-wycie', glos: 0.7, odstep: 5 });
+    }
+    const w = wilk; w.t += dt; let T = TW, k = 0;
+    if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }
+    if (w.faza === 'wstaje') { T = TS; k = Math.min(9, Math.floor(w.t / 0.11)); if (w.t > 1.15) { w.faza = 'biegnie'; w.t = 0; } }
+    if (w.faza === 'biegnie') { T = TB; k = Math.floor(w.t * 14) % 8; w.x += w.kier * 320 * dt; w.y -= 40 * dt;
+      if (w.x < a0.x - 200 || w.x > a1.x + 200) { wilk = null; wilkS.visible = false; return; } }
+    const sk = 125 / 256;   // wilk ok. 125 jednostek świata na klatkę 256 px
+    wilkS.texture = T[k]; wilkS.anchor.set(0.5 + (T === TS ? 0 : 0), 208 / 256); wilkS.scale.set(sk * w.kier, sk); wilkS.position.set(w.x, w.y); wilkS.zIndex = w.y; wilkS.visible = true; wilkS.tint = 0xe8e8f0;
   }
   function cmyVfx(x, y, faza) {   // v307: dwie ćmy krążą przy świetle nocą
     const o = vfxStaly('cma-latarnia', blyskiC); if (!o) return; const T = VT['cma-latarnia'];
@@ -3336,7 +3357,8 @@ void main() {
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f), y = l.b.y - l.b.szer * l.b.h * 0.78;
         l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, 210 * m, 0.25 + 0.55 * n); });
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
-        q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n; }
+        q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
+        if (q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem
       for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
     for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {

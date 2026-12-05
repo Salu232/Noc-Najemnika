@@ -69,6 +69,15 @@ body {
 @keyframes pekl { 0% { box-shadow: 0 0 0 0 #f0c860; } 30% { box-shadow: 0 0 12px 3px #f0c860; } 100% { box-shadow: 0 0 0 0 transparent; } }
 #klatwa { position: absolute; inset: 0 auto 0 0; background: #5b3a86; width: 0; transition: width 0.15s linear; }
 #klatwa.gotowa { background: #a868ff; box-shadow: 0 0 8px #a868ff; }
+/* v308 (gify Atiego): arkusze 8×1 jako animacje w interfejsie */
+.anim8 { background: center / 800% 100% no-repeat; pointer-events: none; }
+@keyframes k8 { from { background-position: 0 0; } to { background-position: 100% 0; } }
+#pietno { position: absolute; left: 262px; top: 8px; width: 58px; height: 58px; background-image: url(grafika/vfx/pietno-puls.webp); animation: k8 1.1s steps(8, jump-none) infinite; filter: drop-shadow(0 0 6px #8a40ff); }
+#sakwa { display: inline-block; width: 30px; height: 30px; margin: -10px 0 -8px 4px; vertical-align: middle; background-image: url(grafika/vfx/monety-sakwa.webp); background-position: 100% 0; }
+#sakwa.graj { animation: k8 0.7s steps(8, jump-none) 1; }
+#strona-ksiegi { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; translate: -50% -50%; background-image: url(grafika/vfx/strona-ksiegi.webp); z-index: 5; opacity: 0; }
+#strona-ksiegi.graj { animation: k8 0.5s steps(8, jump-none) 1, znikaStrona 0.5s 1; }
+@keyframes znikaStrona { 0% { opacity: 0.95; } 80% { opacity: 0.95; } 100% { opacity: 0; } }
 #pasek-zycia.rana { box-shadow: 0 0 0 2px var(--krew-jasna); }
 #krew-podpowiedz { font-size: 13px; color: var(--krew-jasna); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity 0.2s; }
 #krew-podpowiedz.widac { opacity: 1; }
@@ -687,8 +696,9 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     </div>
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
+  <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
   <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
-  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
+  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="sakwa" class="anim8"></span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
@@ -910,6 +920,7 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
       <section aria-label="Kartki"><h2>Dziennik rycerza</h2><div class="zakladki" id="zakladki-dz" role="tablist"></div><ol class="lista-kartek" id="lista-kartek"></ol></section>
       <section class="strona-kartki" id="strona-kartki" aria-live="polite"></section>
     </div>
+    <div id="strona-ksiegi" class="anim8"></div>
     <div class="akcje"><button type="button" class="drugi" id="ksiega-przelacz">Kartki dziennika</button><button type="button" class="glowny" id="zamknij-ksiege">Zamknij (U)</button></div>
   </div>
 </div>

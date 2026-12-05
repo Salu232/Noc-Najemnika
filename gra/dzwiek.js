@@ -1,4 +1,4 @@
-import { KURHAN } from './swiat.js';
+import { KURHAN, BAGNO } from './swiat.js';
 // Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
 let ac = null, glosnosc = null, szumBufor = null, wlaczony = true;
 
@@ -201,6 +201,9 @@ function wczytajProbki() {
     // v254: pakiet WOW (Ati i Patryk, 3 XII): świat, sekrety, potwory, handel
     'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier', 'woda-plusk',
     'kopiec-otwarcie'])   // v290 (plan 4.10, Sal przez Atiego): zgrzyt płyty kopca
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  if (!BAGNO) for (const n of ['wilk-wycie'])   // v308 (Ati i Sal): wilk wyje nocą na polanie i Kurhanie
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }

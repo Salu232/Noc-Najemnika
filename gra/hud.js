@@ -61,7 +61,7 @@ export function przygotujHud() {
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
         e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
         e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
-    ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
+    ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); const p = document.getElementById('pietno'); if (p) p.hidden = !v; });   // v308: piętno pulsuje przy pełnej klątwie
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę
     celZa -= dt;
@@ -111,6 +111,7 @@ export function przygotujHud() {
       if (el.ileMikstur) el.ileMikstur.textContent = v;
       if (el.przyciskMikstury) el.przyciskMikstury.classList.toggle('pusta', !v);
     });
+    { const g = gra.grosze || 0; if (ostatnie.grosze != null && g > ostatnie.grosze) { const s = document.getElementById('sakwa'); if (s) { s.classList.remove('graj'); void s.offsetWidth; s.classList.add('graj'); } } }   // v308: monety wpadają do sakwy
     ustaw('grosze', gra.grosze || 0, v => { const e = document.getElementById('zapas-groszy'); if (e) e.textContent = `${v} ${v === 1 ? 'moneta' : (v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 10 || v % 100 >= 20)) ? 'monety' : 'monet'}`; });
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};

@@ -75,7 +75,7 @@ async function start() {
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
-    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim', 'kruk-siedzi', 'kruk-leci-anim', 'vfx-ogien-anim', 'vfx-bomba-anim', 'vfx-trafienie-anim', 'vfx-runa-anim12', 'vfx-smuga-ciecia-anim', 'vfx-wir-powietrza-anim', 'vfx-kurz-uniku-anim', 'vfx-mikstura-anim', 'vfx-awans-anim', 'parowanie-iskra', 'status-trucizna', 'status-oglusz', 'vfx-wir-wedrowca-anim', 'duch-ulatuje', 'nietoperz-lot', 'cma-latarnia', 'kropla-kaluza', 'szczur-bieg', 'zaba-skok', 'wazka-bagno', 'lis-bieg', 'blyskawica', 'mgla-pelzajaca', 'kociol-para', 'liscie-opad', 'vfx-ogniki-anim', 'woda-kregi'];
+    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim', 'kruk-siedzi', 'kruk-leci-anim', 'vfx-ogien-anim', 'vfx-bomba-anim', 'vfx-trafienie-anim', 'vfx-runa-anim12', 'vfx-smuga-ciecia-anim', 'vfx-wir-powietrza-anim', 'vfx-kurz-uniku-anim', 'vfx-mikstura-anim', 'vfx-awans-anim', 'parowanie-iskra', 'status-trucizna', 'status-oglusz', 'vfx-wir-wedrowca-anim', 'duch-ulatuje', 'nietoperz-lot', 'cma-latarnia', 'kropla-kaluza', 'szczur-bieg', 'zaba-skok', 'wazka-bagno', 'lis-bieg', 'blyskawica', 'mgla-pelzajaca', 'kociol-para', 'liscie-opad', 'vfx-ogniki-anim', 'woda-kregi', 'wilk-wycie', 'wilk-wstaje-anim10', 'wilk-bieg', 'oltarz-puls'];
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/vfx/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyVfx[N[i]] = im; });
       obrazyVfx.paralaksa = await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
@@ -841,7 +841,7 @@ async function start() {
     else { nr.textContent = `${NAZWY[dzMapa]} · kartka ${dzKartka + 1} z ${L.length}`; tx.textContent = L[dzKartka].tekst; }
     st.append(nr, tx);
   }
-  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden;
+  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden; { const s = $('strona-ksiegi'); s.classList.remove('graj'); void s.offsetWidth; s.classList.add('graj'); }   // v308: przewracana strona
     dz.hidden = !naDz; document.querySelector('#ekran-ksiegi .plecak-kolumny').hidden = naDz; $('ksiega-przelacz').textContent = naDz ? 'Umiejętności' : 'Kartki dziennika';
     if (naDz) { dzMapa = MAPA_TERAZ; dzKartka = null; pokazDziennikKsiegi(); } });
   $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
