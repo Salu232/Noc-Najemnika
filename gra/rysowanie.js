@@ -1214,7 +1214,11 @@ void main() {
     if (!lista.length) return;
     const c = new P.Container();
     for (const s of lista) {
-      if (s.typ === 'cialo' && s.pada) { padajace.push(nowyPadajacy(s)); continue; }      // najpierw upadek, ślad później
+      if (s.typ === 'cialo' && s.pada) { padajace.push(nowyPadajacy(s));                // najpierw upadek, ślad później
+        // v306 (gify Atiego): z ciała ulatuje duch; wędrowiec znika w fioletowym wirze
+        if (s.wrog === 'wedrowiec') vfx('vfx-wir-wedrowca-anim', s.x, s.y - 60, { szer: 260, czas: 1.6, fps: 10, add: false, alfa: 0.9 });
+        else vfx('duch-ulatuje', s.x, s.y - 70, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 150 : 110, czas: 1.1, alfa: 0.55 });
+        continue; }
       if (s.typ === 'cialo' && filmW[s.wrog]) {
         const fw = filmW[s.wrog], k = fw.k[fw.anim.trup[0]], sp = new P.Sprite(k.t); sp.anchor.set(k.ax, k.ay);
         const sk = fw.skala * (fw.kaluza || 1); sp.position.set(s.x, s.y); sp.scale.set(sk * (s.sx === fw.patrzy ? 1 : -1), sk); c.addChild(sp);
@@ -1300,7 +1304,7 @@ void main() {
   // vfxStaly() daje obraz na tę jedną klatkę (telegrafy i krąg pod stopami), chowany na początku następnej.
   const VT = {};
   for (const [n, im] of Object.entries(obrazyVfx)) {
-    if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : 1, w = bt.width / N;
+    if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : bt.width === bt.height * 8 ? 8 : 1, w = bt.width / N;
     VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
   }
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
@@ -2042,7 +2046,9 @@ void main() {
       const mocOka = e.stan === 'zamach' ? 1.7 + Math.sin(czas * 40) * 0.3 : 1;
       oko.width = oko.height = (typ.ciezki ? 16 : 11) * mocOka; oko.alpha = sp.alpha * 0.8; oko.tint = typ.pocisk ? 0xc890ff : 0xffffff;   // wiedźma ma fioletowe oczy
     }
-    if (e.stan === 'ogluszony') {                                          // wiruje mu w głowie (i dostaje podwójne obrażenia)
+    const gw = e.stan === 'ogluszony' && VT['status-oglusz'] ? vfxStaly('status-oglusz', blyskiC) : null;   // v306: złote gwiazdki z gifa Atiego
+    if (gw) { const T = VT['status-oglusz']; gw.sp.texture = T[Math.floor(czas * 12 + e.anim * 5) % T.length]; gw.sp.blendMode = P.BLEND_MODES.ADD; gw.sp.anchor.set(0.5); gw.sp.scale.set(78 / T[0].width * 1.6); gw.c.position.set(e.x + sx * fw.oko.x * 0.6, e.y + fw.oko.y - 14); gw.c.alpha = 0.95; }
+    else if (e.stan === 'ogluszony') {                                          // wiruje mu w głowie (i dostaje podwójne obrażenia)
       for (let i = 0; i < 3; i++) {
         const a = czas * 6 + i * TAU / 3, x = e.x + sx * fw.oko.x * 0.6 + Math.cos(a) * 12, y = e.y + fw.oko.y - 16 + Math.sin(a) * 4;
         znaki.lineStyle(0); znaki.beginFill(0xffe2a0, 0.9); znaki.drawCircle(x, y, 2.4); znaki.endFill();
@@ -2227,7 +2233,7 @@ void main() {
       else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
       else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); napis(EKWIPUNEK[z.id].nazwa, z.x - 30, z.y - 80, k); }
       else if (z.typ === 'punkt_ksiegi') { napis(`+1 punkt księgi: ${z.za}`, b.x - 40, b.y - 150, 0xe8c4ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: 0xb98cff }); }   // v298 (3.1)
-      else if (z.typ === 'pasek_pekl') { napis(`Pasek pełny! +${DOSWIADCZENIE.punkty} punkty atrybutów${z.ksiega ? ' i punkt księgi' : ''}`, b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
+      else if (z.typ === 'pasek_pekl') { vfx('vfx-awans-anim', b.x, b.y, { szer: 190, czas: 1.2, za: b, dy: -70, alfa: 0.75 }); /* v306 */ napis(`Pasek pełny! +${DOSWIADCZENIE.punkty} punkty atrybutów${z.ksiega ? ' i punkt księgi' : ''}`, b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
@@ -2254,6 +2260,8 @@ void main() {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;
         const ka = b.cios ? b.cios.kat : b.kat;
         kurz(b.x - Math.cos(ka) * 10, b.y - Math.sin(ka) * 5, ka + Math.PI, z.mocny ? 5 : 2 + gra.bron.obrazenia, z.mocny ? 1.4 : 0.8 + 0.15 * gra.bron.obrazenia);
+        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, sm = vfx('vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * d, b.y - 38 + Math.sin(ka) * d * PERSP, { szer: (z.mocny ? 1.5 : z.finisz ? 1.3 : 1) * zs * 1.7, czas: z.mocny ? 0.34 : 0.24, kat: ka + Math.PI, flip: (stanRys.smugaNr = (stanRys.smugaNr || 0) + 1) % 2 === 0, alfa: z.mocny ? 1 : 0.85 });   // v306 (Sal: gif na każde cięcie)
+          if (sm && z.mocny) sm.sp.tint = 0xffe0a0; }
       } else if (z.typ === 'trafienie') {
         for (const m of z.gdzie || []) {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 95 : 60, 0.32, false);
@@ -2277,24 +2285,25 @@ void main() {
         napis(z.cicha ? 'Totem rozbity' : 'Pękł', z.x, z.y - 190, 0xc9a0ff);
       }
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
-      else if (z.typ === 'mikstura') { napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
+      else if (z.typ === 'mikstura') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 140, czas: 0.8, za: b, dy: -50, alfa: 0.85 });   // v306
+        napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
       else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'trucizna_ostrze') { for (let i = 0; i < 12; i++) obloczek(b.x + losuj(-16, 16), b.y - losuj(30, 60), losuj(-30, 30), losuj(-60, -20), 3, losuj(8, 14), losuj(0.5, 0.9), 0.6, 0x6fd04a, false); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.4, kolor: 0x7adf5a, ziemia: true }); }   // v267: miecz zatruty
-      else if (z.typ === 'trucizna_tik') { for (let i = 0; i < 5; i++) obloczek(z.x + losuj(-12, 12), z.y + losuj(-8, 8), losuj(-15, 15), losuj(-45, -15), 2, losuj(6, 11), losuj(0.4, 0.7), 0.6, 0x5ac040, false); }   // v267: trucizna gryzie
+      else if (z.typ === 'trucizna_tik') { vfx('status-trucizna', z.x, z.y - 50, { szer: 80, czas: 0.7, alfa: 0.85 }); /* v306 */ for (let i = 0; i < 5; i++) obloczek(z.x + losuj(-12, 12), z.y + losuj(-8, 8), losuj(-15, 15), losuj(-45, -15), 2, losuj(6, 11), losuj(0.4, 0.7), 0.6, 0x5ac040, false); }   // v267: trucizna gryzie
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
-      else if (z.typ === 'iskry_w') {   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
+      else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
       else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
-      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { if (!vfx('vfx-blok-anim', z.x, z.y, { szer: 190, czas: 0.5, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
+      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { vfx('parowanie-iskra', z.x, z.y, { szer: 190, czas: 0.38 }); /* v306 */ if (!vfx('vfx-blok-anim', z.x, z.y, { szer: 190, czas: 0.5, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
-        else kurz(z.x, z.y, z.kat, z.ladowanie ? 5 : 4, z.ladowanie ? 1.25 : 1.05);
+        else { kurz(z.x, z.y, z.kat, z.ladowanie ? 5 : 4, z.ladowanie ? 1.25 : 1.05); vfx('vfx-kurz-uniku-anim', z.x, z.y - 8, { szer: z.ladowanie ? 140 : 115, czas: 0.5, add: false, alfa: 0.7, ziemia: true }); }   // v306
       }
       else if (z.typ === 'snop') {                                        // v198 (Antigravity: hit-stop): snop iskier i krwi w linii ostrza
         blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat, z.boss ? 150 : 120, 0.34, true);
@@ -2306,6 +2315,7 @@ void main() {
       else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x9a5cff, ziemia: true });
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
+      else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); }   // v306: wędrowiec wchodzi w wirze
       else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg }; pierscienie.push({ x: z.x, y: z.y, r0: z.zasieg, r1: 30, t: 0, czas: WIR.wciaga, kolor: 0x7adf7a, ziemia: true, gr: 3, alfa: 0.7 }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
       else if (z.typ === 'wir_wybuch') { if (z.bomba) wybuchBomby(z); else wybuchWiru(z); }
     }
@@ -2718,6 +2728,9 @@ void main() {
           kr.sp.scale.set((140 + 80 * n) * 1.22 / TR[0].width); kr.c.alpha = (0.6 + 0.4 * n) * (0.9 + 0.1 * pl); }   // pod bohaterem, na ziemi
         else if (kr) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1, PERSP); kr.sp.scale.set((70 + 60 * n) * 2.3 / kr.sp.texture.width);
           kr.sp.rotation = czas * (0.6 + 1.8 * n); kr.c.alpha = (0.35 + 0.65 * n) * (0.85 + 0.15 * pl); kr.sp.tint = n >= 1 ? 0xffe2b0 : 0xffffff; }
+        { const TW = VT['vfx-wir-powietrza-anim'], wp = TW ? vfxStaly('vfx-wir-powietrza-anim', vfxZiemia) : null;   // v306 (Sal 22:00): powietrze wiruje i zbiera się do bohatera
+          if (wp) { wp.sp.texture = TW[Math.floor(czas * 14) % TW.length]; wp.sp.blendMode = P.BLEND_MODES.ADD; wp.sp.anchor.set(0.5); wp.sp.rotation = -czas * 3;
+            wp.c.position.set(b.x, b.y - 4); wp.c.scale.set(1, PERSP); wp.sp.scale.set((230 - 70 * n) / TW[0].width * 1.15); wp.c.alpha = 0.25 + 0.35 * n; } }
         if (n >= 1 && !stanRys.pelneLad) { stanRys.pelneLad = true; vfx('vfx-blok-anim', tx, ty, { szer: 110, czas: 0.4, alfa: 0.75 }); } }
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }

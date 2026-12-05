@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v306 | Ati i Sal (5 XII) | Efekty walki z gifów: smuga przy każdym cięciu (mocne złote), wir powietrza przy ładowaniu, kurz uniku, mikstura, złoty krąg awansu, iskra parowania, gwiazdki ogłuszenia, bąble trucizny, duch ulatujący z ciała, wir przy wejściu i śmierci wędrowca | ✅ | Plan 3 |
 | v305 | Sal (4 XII 22:25) | Księga: sześć pól paska z klawiszami z ustawień; umiejętności, dary, bomba, noże i trucizna przeciąga się na dowolne pole (albo wybiera i klika), pola zamienia się przeciąganiem, kliknięte się opróżnia. W „Klawisze” są teraz Pole 1–6 paska | ✅ | Plan 2.5 |
 | v304 | Ati (4 XII 21:50) | Efekty z gifów i filmu Atiego: krąg run z filmu pod stopami przy ładowaniu mocnego cięcia (12 klatek, rysuje się z ładowaniem), wybuch bomby, iskry i krew przy trafieniu, żywy płomień na pochodniach | ✅ | Plan 3.17 |
 | v303 | Sal (4 XII) | Dwie cienkie kreski nad i pod bohaterem przy przewrocie w górę i w dół: filtr brzegu postaci nie czyta już pikseli spoza klatki, rozmycie cieni rzucanych liczy się na cały ekran (bez brzegów ramki) | ✅ | Plan 1 |
