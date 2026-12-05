@@ -395,3 +395,16 @@ _Claude:_
 - K1–K3, K5–K7, K9–K11, K13–K15, K17–K18: miejsca do obejrzenia (E przy obiekcie, jak kartki i miejsca w Kurhanie), licznik „obejrzane x z y” na część. K4, K8, K12, K16, K19: przy starcie fali. K20: po bossie, przed myślą „Ten znak nie chce zniknąć…”.
 - K7 („coś siedzi wysoko nad brzegiem”) pasowało do wywalonego Czatownika; może zostać jako zapowiedź Bosakowca/Rzeźnika albo zmienić tekst.
 - K16: Strażnik ma „klucz”, więc po jego śmierci wypada klucz otwierający wrota do Serca (K15).
+
+## MAPA (Claude + Patryk, 5 XII 22:47)
+**Struktura:** 5 osobnych map (jedna na część), łączone schodami/szybem/wrotami z przejściem przez czerń. Każda: obóz z ogniskiem na wejściu (leczenie, zapis), główna droga w dół, 2–3 boczne odnogi (skrzynie, notatki, oglądane miejsca), zasadzki w przewężeniach, na końcu zagadka/fala i zejście niżej.
+**Zasada 2.5D:** wysokie mury tylko na górnych krawędziach sal; dolne krawędzie zamykane niskimi skałkami (dolny rząd arkusza ścian), żeby nie zasłaniały gracza.
+
+### Krypta — szkic v2 (pomysly/krypta-szkic.png, C:\sal\Plany\krypta-szkic.png)
+- **A. Schody i obóz:** K1, ognisko.
+- **B. Sala sarkofagów:** 6 sarkofagów, zasadzka Zębożerów (pękają, gdy bohater podejdzie).
+  - Lewa odnoga, kaplica: K2 ołtarz zalany woskiem + skrzynia. **Straszak:** przy ołtarzu leży „martwy” Woskowy Zmarły, który wstaje dopiero przy otwarciu skrzyni.
+  - Prawa odnoga, zawał: K3 rozbity sarkofag z piołunem + **notatka z kluczem do zagadki** (który symbol urny na który znak).
+- **Przewężenie B→C:** skośne, szersze (~3 bohaterów), 2 Całunniki; do sprawdzenia w testach, czy nie blokują uniku.
+- **C. Grobowiec przodka (zagadka, prosty Sokoban):** 3 urny z symbolami (półksiężyc, gwiazda, dom) w kątach sali, filar pośrodku, 3 znaki w podłodze. Urnę pchasz, idąc w nią. Gdy każda stoi na znaku wg notatki K3, grobowiec odsuwa się z przejściem. Bez notatki da się zgadnąć metodą prób (zła urna na znaku = ciche zgrzytnięcie, nic się nie dzieje). Wyjście w prawym dolnym rogu, oś się łamie.
+- **D. Sala konduktu (fala 1, K4):** 2 pęknięte filary jako osłony. Fala w 2 rzutach: najpierw 4 Zębożery wybiegają, po ~5 s z mroku suną Woskowy + 2 Całunniki. Niebieskie świece. Na dole schody do strumienia.
