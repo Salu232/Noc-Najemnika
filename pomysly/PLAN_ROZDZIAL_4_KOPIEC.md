@@ -341,3 +341,62 @@ _Claude (wykonanie w kodzie):_
 - Tło: kafle i ściany Kopca przyciemnione i z mniejszym kontrastem filtrem, jeśli przyjdą zbyt ostre.
 - Kolory ostrzeżeń: wszystkie kręgi i linie przed ciosami czerwone; aury elit niebiesko-zielone; złoto tylko dla korony i łupu.
 - VFX: smuga cięcia z poszarpaną krawędzią (biel + czarny obrys), kleksy krwi jako stemple tuszu zostające na podłodze (limit np. 60, potem znikają najstarsze), dym jako warstwy postrzępionych plam z kreskowaniem. Ati: przydałby się arkusz 4×2 kleksów tuszu i 4×2 kłębów dymu w tym stylu.
+
+## KWESTIE (Patryk, 5 XII 20:58) — do nagrania
+
+### Sesja 4: Bohater, wnętrze Kopca (eksploracja przed 5 falami)
+Myśli przy oglądaniu miejsc (jak „obejrzane” w Kurhanie) i przy starcie każdej fali.
+
+**Fala 1: Krypta (pierwsze ślady ojca pod ziemią)**
+| plik | miejsce | kwestia |
+|---|---|---|
+| kopiec-k01 | Schody w dół (wejście do Krypty) | Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną. |
+| kopiec-k02 | Ołtarz zalany woskiem | Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej. |
+| kopiec-k03 | Garść spalonego piołunu przy rozbitym sarkofagu | Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej. |
+| kopiec-k04 | Start Fali 1 | Kamienne wieka zgrzytają. Znak obudził kryptę. |
+
+**Fala 2: Podziemny strumień (połączenie z rozlewiskiem z powierzchni)**
+| plik | miejsce | kwestia |
+|---|---|---|
+| kopiec-k05 | Rozbita łódź przy brzegu | Podziemna woda. To tędy wpływały tamte łodzie z rozlewiska. Ktoś szukał drogi do Kopca od dołu… i znalazł tylko dno. |
+| kopiec-k06 | Sieć z czaszkami na kładce | Kości wplątane w zgniłą sieć i głębokie cięcia na belkach. Ktoś się tędy przebijał, zanim woda zmyła krew. |
+| kopiec-k07 | Mokra ściana nad ścieżką | Ze skały kapie równo, jak oddech. Coś siedzi wysoko nad brzegiem i czeka, aż zejdę do wody. |
+| kopiec-k08 | Start Fali 2 | Woda się burzy. Znak pali mocniej. Idą od brzegu. |
+
+**Fala 3: Kryształy i stara kopalnia (połączenie z czarnym szybem)**
+| plik | miejsce | kwestia |
+|---|---|---|
+| kopiec-k09 | Zawalone stemple górnicze | Stare stemple. To tu wychodził tamten czarny szyb z powierzchni. Górnicy przekopali się prosto w ścianę Kopca. |
+| kopiec-k10 | Zwłoki górnika zrośnięte z kryształem | Kryształy rosną prosto z kości. Świecą tym samym światłem co pieczęć na mojej dłoni. To miejsce nie zabija od razu — ono wchłania. |
+| kopiec-k11 | Zardzewiały dzwon zawałowy | Dzwon na zawał i pusta klatka po kanarku. Ktoś tu jeszcze bije na alarm… tylko nie przed zawałem. |
+| kopiec-k12 | Start Fali 3 | Dzwon w głębi szybu. Słyszę kilofy na kamieniu. |
+
+**Fala 4: Sala Strażnika (przysięga, o której mówił Wędrowiec)**
+| plik | miejsce | kwestia |
+|---|---|---|
+| kopiec-k13 | Kamienna tablica przy wejściu | Zatarte runy. Ziemia pamięta, komu przysięgała… Te same słowa, które krzyczał Wędrowiec. |
+| kopiec-k14 | Dymiąca kadzielnica i ślady łańcuchów | Ciężki dym i łańcuchy wytarte do żywego żelaza. Ktoś tu pełni wartę, odkąd zamknęli to miejsce. |
+| kopiec-k15 | Ciężkie wrota do Serca Kopca | Ostatnia pieczęć. Ojciec nie zdołał jej złamać… albo sam ją zamknął, zanim wyniósł klątwę na powierzchnię. |
+| kopiec-k16 | Start Fali 4 | Zbroja pod ścianą drgnęła. Strażnik nie puści klucza za darmo. |
+
+**Fala 5: Serce Kopca (finał przed Zrostem Pokoleń)**
+| plik | miejsce | kwestia |
+|---|---|---|
+| kopiec-k17 | Złamane ostrze przy progu groty | Złamany miecz na samym progu. Doszedł aż tutaj… ale zabrakło mu sił, żeby to skończyć. |
+| kopiec-k18 | Pulsujący korzeń przed rdzeniem | Czarna krew w korzeniach. Znak na mojej dłoni bije w tym samym rytmie. To nie jest zwykły potwór. To zamek, do którego byłem kluczem. |
+| kopiec-k19 | Start Fali 5 (podejście do bossa) | Wiedźma miała rację. Karmiłem to cholerstwo całą drogę tutaj. Czas to wreszcie zamknąć. |
+| kopiec-k20 | Po śmierci Zrostu Pokoleń | Zrost nie żyje. Pierwszy raz od kiedy pamiętam… ręka nie pali. Ale znak został. |
+
+### Sesja 5: Zrost Pokoleń (3 krótkie kwestie do walki)
+Głos głęboki, z lekkim echem / nałożeniem dwóch głosów; spokojny na początku, wściekły w 2. fazie.
+| plik | kiedy | kwestia |
+|---|---|---|
+| zrost-z1 | Intro walki | Klucz wrócił do zamka… Ojciec ukradł cię stąd, kiedy nie umiałeś jeszcze krzyczeć. |
+| zrost-z2 | Po zniszczeniu 1. lub 2. korzenia | Każdy potwór, którego zabiłeś po drodze, tylko mnie budził. Sam mnie tu przyniosłeś. |
+| zrost-z3 | Przejście do fazy 2 (Zerwanie Splotu) | Ojciec uciekł ze strachu! Ty zostaniesz w korzeniach na zawsze! |
+
+_Claude:_
+- K1–K3, K5–K7, K9–K11, K13–K15, K17–K18: miejsca do obejrzenia (E przy obiekcie, jak kartki i miejsca w Kurhanie), licznik „obejrzane x z y” na część. K4, K8, K12, K16, K19: przy starcie fali. K20: po bossie, przed szeptem klątwy.
+- Z1–Z3 dochodzą do scenariusza walki wyżej (zrost-01..10). Do ustalenia: czy Z1 zastępuje intro (zrost-01/02), czy idzie po nim; Z2 po 1. lub 2. korzeniu zamiast albo obok zrost-03/04; Z3 zamiast albo po zrost-06.
+- K7 („coś siedzi wysoko nad brzegiem”) pasowało do wywalonego Czatownika; może zostać jako zapowiedź Bosakowca/Rzeźnika albo zmienić tekst.
+- K16: Strażnik ma „klucz”, więc po jego śmierci wypada klucz otwierający wrota do Serca (K15).
