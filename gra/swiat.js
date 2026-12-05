@@ -109,11 +109,14 @@ export const ZAKATKI = KURHAN ? (() => {
   return [
     { id: 'cmentarz', x: 4950, y: 3950, r: 260, kamienie: cmentarz },   // v253: przy grobowcu, z kościołem i kaplicą
     { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
-    { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },   // v299 (Sal 4 XII 21:04): większy staw z ujściem poza mapę (UJSCIE); v264b: staw z wodą (było suche dno w 2950, 3850, r 420), łódź przy brzegu
+    { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
+    { id: 'jezioro', x: 2740, y: 4470, r: 660, kamienie: [], dalsze: true },   // v317 (Patryk: „powiększyć, żeby było jezioro, i nie będzie wolno chodzić po nim”): zamiast rzeczki na południe staw przechodzi w duże jezioro aż za krawędź mapy   // v299 (Sal 4 XII 21:04): większy staw z ujściem poza mapę (UJSCIE); v264b: staw z wodą (było suche dno w 2950, 3850, r 420), łódź przy brzegu
     { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
     { id: 'kopalnia', x: 450, y: 3150, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
   ];
 })() : [];
+export const JEZIORA = ZAKATKI.filter(z => z.id === 'jezioro');
+export const wJeziorze = (x, y, zap = 0) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + zap), (y - z.y) / (z.r * 0.44 + zap)) < 1);
 // v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
 // względem szerokości. kola: zderzenia [dx, dy, promień, niski] od podstawy. Bez podstawy: sortowanie po najniższym pikselu paska.
 // v253 (Patryk, 3 XII: „mapa i miasto 2.5D … ma mapa być cała brana pod 2.5D”; ustalenia z Atim na tablicy zespołu, docs/kurhan.md):
@@ -708,7 +711,7 @@ export const STRUMYK = KURHAN ? gladka([{ x: 4560, y: 2290 }, { x: 4250, y: 2470
   { x: 3170, y: 3230 }, { x: 3060, y: 3480 }, { x: 2960, y: 3640 }, { x: 2880, y: 3780 }, { x: 2840, y: 3880 }]) : [];   // v264b: koniec w stawie (staw go przykrywa)
 export const STRUMYK_SZER = 150;
 // v299 (Sal: „staw z ujściem poza mapę, wtedy łódź ma sens”): ze stawu wypływa rzeczka na południe, za krawędź mapy
-export const UJSCIE = KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735, y: 4200 }, { x: 2700, y: 4380 }, { x: 2770, y: 4560 }, { x: 2720, y: 4720 }, { x: 2750, y: 4900 }]) : [];
+export const UJSCIE = false && KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735, y: 4200 }, { x: 2700, y: 4380 }, { x: 2770, y: 4560 }, { x: 2720, y: 4720 }, { x: 2750, y: 4900 }]) : [];
 export const odStrumyka = (x, y) => { let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
 export const MOSTEK = KURHAN ? MOSTEK_SRODEK : null;
 // v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
@@ -947,6 +950,14 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // a nie próg głębokiej wody. Potwory dalej brną.
 export const PROG_BOHATERA = BAGNO ? 0.02 : 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
+  if (KURHAN && JEZIORA.length) {   // v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
+    const wWodzie = (x, y) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + r), (y - z.y) / (z.r * 0.44 + r * 0.6)) < 1);
+    if (wWodzie(p.x, p.y)) {                                             // najbliższy brzeg: promienie w 32 strony, krok 6
+      let best = null;
+      for (let d = 6; d < 900 && !best; d += 6) for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; if (!wWodzie(x, y)) { best = { x, y }; break; } }
+      if (best) { p.x = best.x; p.y = best.y; }
+    }
+  }
   const cx = (p.x / KOM) | 0, cy = (p.y / KOM) | 0;
   for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {
     const lista = siatka.get(ix * 1000 + iy); if (!lista) continue;

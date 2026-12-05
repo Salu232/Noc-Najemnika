@@ -848,38 +848,49 @@ void main() {
     sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
   }
   // v222: zakątki Kurhanu (swiat.js ZAKATKI), rysowane kodem do czasu grafik Ati: nagrobki, gruz wieży, wejście do kopalni, dno jeziora, sznur
+  // v264b (Patryk 22:42: „strumyk prowadzi do wyschniętego jeziora, nielogiczne”, „o właśnie staw”): staw z wodą, do którego wpada strumyk.
+  // Błotny brzeg (dno-jeziora Atiego) w poszarpanym owalu, w nim woda (woda-bagno w chłodnym odcieniu) z ciemnym brzegiem i zmarszczkami.
+  // v317 (Patryk: „powiększyć, żeby było jezioro”): stawy z ZAKATKI (id jezioro) rysowane razem jako jeden kształt, więc łączą się w jedno jezioro.
+  let jezioroGotowe = false;
+  const JEZ = ZAKATKI.filter(z => z.id === 'jezioro');
+  if (JEZ.length && obrazyKurhanu['woda-staw'] && obrazyKurhanu['dno-jeziora']) try {
+    const S = 0.5, M = 90, rx = z => z.r * 0.95, ry = z => z.r * 0.95 * 0.55;
+    const X0 = Math.min(...JEZ.map(z => z.x - rx(z))) - M, X1 = Math.max(...JEZ.map(z => z.x + rx(z))) + M;
+    const Y0 = Math.min(...JEZ.map(z => z.y - ry(z))) - M, Y1 = Math.max(...JEZ.map(z => z.y + ry(z))) + M;
+    const W = Math.ceil((X1 - X0) * S), H = Math.ceil((Y1 - Y0) * S);
+    const nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    let q = 29; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    const fazy = JEZ.map(() => [l() * 6, l() * 6, l() * 6]);
+    const ksztalt = (gx, f) => { gx.beginPath(); JEZ.forEach((z, j) => { const fz = fazy[j];
+      for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 1 + 0.07 * Math.sin(a * 3 + fz[0]) + 0.05 * Math.sin(a * 5 + fz[1]) + 0.03 * Math.sin(a * 9 + fz[2]);
+        const x = (z.x - X0 + Math.cos(a) * rx(z) * f * r) * S, y = (z.y - Y0 + Math.sin(a) * ry(z) * f * r) * S; if (i) gx.lineTo(x, y); else gx.moveTo(x, y); } gx.closePath(); }); };
+    const wzor = (gx, im, k) => { const t = im.width * k * S; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) gx.drawImage(im, x, y, t, t); };
+    const c = nowe(), g = c.getContext('2d');
+    g.filter = 'brightness(1.25)'; wzor(g, obrazyKurhanu['dno-jeziora'], 0.7); g.filter = 'none';                                        // brzeg: błoto i kamienie
+    const mb = nowe(), gb = mb.getContext('2d'); gb.filter = `blur(${Math.round(26 * S)}px)`; gb.fillStyle = '#fff'; ksztalt(gb, 1.12); gb.fill('nonzero');
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(mb, 0, 0); g.globalCompositeOperation = 'source-over';
+    const w = nowe(), gw = w.getContext('2d');                                           // woda
+    gw.filter = 'brightness(1.9) saturate(0.45)'; wzor(gw, obrazyKurhanu['woda-staw'], 0.9); gw.filter = 'none';
+    gw.fillStyle = 'rgba(70,95,120,0.38)'; gw.fillRect(0, 0, W, H);                    // chłodna, szaroniebieska toń
+    for (const z of JEZ) { const cx = (z.x - X0) * S, cy = (z.y - Y0) * S, gr = gw.createRadialGradient(cx, cy, 0, cx, cy, rx(z) * S);
+      gr.addColorStop(0, 'rgba(10,16,24,0.22)'); gr.addColorStop(1, 'rgba(10,16,24,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, W, H); }   // głębiej w środku
+    gw.strokeStyle = 'rgba(200,215,230,0.35)'; gw.lineWidth = 2;                         // zmarszczki
+    for (const z of JEZ) for (let i = 0; i < 26 * z.r / 520; i++) { const a = l() * Math.PI * 2, rr = Math.sqrt(l()) * 0.75, x = (z.x - X0 + Math.cos(a) * rx(z) * rr) * S, y = (z.y - Y0 + Math.sin(a) * ry(z) * rr) * S, d = (14 + l() * 26) * S;
+      gw.beginPath(); gw.ellipse(x, y, d, d * 0.35, 0, Math.PI * 1.1, Math.PI * 1.9); gw.stroke(); }
+    const mw = nowe(), gmw = mw.getContext('2d'); gmw.filter = `blur(${Math.round(6 * S)}px)`; gmw.fillStyle = '#fff'; ksztalt(gmw, 0.86); gmw.fill('nonzero');
+    gw.globalCompositeOperation = 'destination-in'; gw.drawImage(mw, 0, 0);
+    const cien = nowe(), gc = cien.getContext('2d'); gc.fillStyle = 'rgba(0,0,0,0.55)'; gc.fillRect(0, 0, W, H);   // ciemny pas pod brzegiem (woda niżej niż ląd)
+    gc.globalCompositeOperation = 'destination-out'; gc.filter = `blur(${Math.round(16 * S)}px)`; gc.translate(0, 10 * S); ksztalt(gc, 0.8); gc.fill('nonzero');
+    gw.globalCompositeOperation = 'source-atop'; gw.drawImage(cien, 0, 0);
+    const lin = nowe(), gl = lin.getContext('2d'); gl.strokeStyle = 'rgba(20,16,12,0.8)'; gl.lineWidth = 3; ksztalt(gl, 0.86); gl.stroke();   // linia brzegu tuszem
+    gl.globalCompositeOperation = 'destination-out'; ksztalt(gl, 0.855); gl.fill('nonzero');                                  // bez łuków w środku, gdzie stawy się łączą
+    gw.globalCompositeOperation = 'source-over'; gw.drawImage(lin, 0, 0);
+    g.drawImage(w, 0, 0);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xe4e4ec; droga.addChildAt(sp, 0);   // pod strumykiem: wpada przez brzeg do wody
+    jezioroGotowe = true;
+  } catch (e) { /* bez stawu: dno jak dawniej */ }
   for (const z of ZAKATKI) {
-    if (z.id === 'jezioro' && obrazyKurhanu['woda-staw'] && obrazyKurhanu['dno-jeziora']) try {
-      // v264b (Patryk 22:42: „strumyk prowadzi do wyschniętego jeziora, nielogiczne”, „o właśnie staw”): staw z wodą, do którego wpada strumyk.
-      // Błotny brzeg (dno-jeziora Atiego) w poszarpanym owalu, w nim woda (woda-bagno w chłodnym odcieniu) z ciemnym brzegiem i zmarszczkami.
-      const S = 0.5, RX = z.r * 0.95, RY = z.r * 0.95 * 0.55, M = 90, W = Math.ceil((RX + M) * 2 * S), H = Math.ceil((RY + M) * 2 * S);
-      const nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-      let q = 29; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-      const fazy = [l() * 6, l() * 6, l() * 6];
-      const ksztalt = (gx, f) => { gx.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 1 + 0.07 * Math.sin(a * 3 + fazy[0]) + 0.05 * Math.sin(a * 5 + fazy[1]) + 0.03 * Math.sin(a * 9 + fazy[2]);
-        const x = W / 2 + Math.cos(a) * RX * f * r * S, y = H / 2 + Math.sin(a) * RY * f * r * S; if (i) gx.lineTo(x, y); else gx.moveTo(x, y); } gx.closePath(); };
-      const wzor = (gx, im, k) => { const t = im.width * k * S; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) gx.drawImage(im, x, y, t, t); };
-      const c = nowe(), g = c.getContext('2d');
-      g.filter = 'brightness(1.25)'; wzor(g, obrazyKurhanu['dno-jeziora'], 0.7); g.filter = 'none';                                        // brzeg: błoto i kamienie
-      const mb = nowe(), gb = mb.getContext('2d'); gb.filter = `blur(${Math.round(26 * S)}px)`; gb.fillStyle = '#fff'; ksztalt(gb, 1.12); gb.fill();
-      g.globalCompositeOperation = 'destination-in'; g.drawImage(mb, 0, 0); g.globalCompositeOperation = 'source-over';
-      const w = nowe(), gw = w.getContext('2d');                                         // woda
-      gw.filter = 'brightness(1.9) saturate(0.45)'; wzor(gw, obrazyKurhanu['woda-staw'], 0.9); gw.filter = 'none';
-      gw.fillStyle = 'rgba(70,95,120,0.38)'; gw.fillRect(0, 0, W, H);                  // chłodna, szaroniebieska toń
-      const gr = gw.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, RX * S); gr.addColorStop(0, 'rgba(10,16,24,0.22)'); gr.addColorStop(1, 'rgba(10,16,24,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, W, H);   // głębiej w środku
-      gw.strokeStyle = 'rgba(200,215,230,0.35)'; gw.lineWidth = 2;                       // zmarszczki
-      for (let i = 0; i < 26; i++) { const a = l() * Math.PI * 2, rr = Math.sqrt(l()) * 0.75, x = W / 2 + Math.cos(a) * RX * rr * S, y = H / 2 + Math.sin(a) * RY * rr * S, d = (14 + l() * 26) * S;
-        gw.beginPath(); gw.ellipse(x, y, d, d * 0.35, 0, Math.PI * 1.1, Math.PI * 1.9); gw.stroke(); }
-      const mw = nowe(), gmw = mw.getContext('2d'); gmw.filter = `blur(${Math.round(6 * S)}px)`; gmw.fillStyle = '#fff'; ksztalt(gmw, 0.86); gmw.fill();
-      gw.globalCompositeOperation = 'destination-in'; gw.drawImage(mw, 0, 0);
-      const cien = nowe(), gc = cien.getContext('2d'); gc.fillStyle = 'rgba(0,0,0,0.55)'; gc.fillRect(0, 0, W, H);   // ciemny pas pod brzegiem (woda niżej niż ląd)
-      gc.globalCompositeOperation = 'destination-out'; gc.filter = `blur(${Math.round(16 * S)}px)`; gc.translate(0, 10 * S); ksztalt(gc, 0.8); gc.fill();
-      gw.globalCompositeOperation = 'source-atop'; gw.drawImage(cien, 0, 0);
-      g.drawImage(w, 0, 0);
-      g.globalCompositeOperation = 'source-atop'; g.strokeStyle = 'rgba(20,16,12,0.8)'; g.lineWidth = 3; ksztalt(g, 0.86); g.stroke();   // linia brzegu tuszem
-      const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.anchor.set(0.5); sp.position.set(z.x, z.y); sp.tint = 0xe4e4ec; droga.addChildAt(sp, 0);   // pod strumykiem: wpada przez brzeg do wody
-      continue;
-    } catch (e) { /* bez stawu: dno jak dawniej */ }
+    if (z.id === 'jezioro' && jezioroGotowe) continue;
     if (z.id === 'jezioro') {
       const g = new P.Graphics(); g.position.set(z.x, z.y);
       g.beginFill(0x2a241c, 0.55); g.drawEllipse(0, 0, z.r, z.r * 0.58); g.endFill();
@@ -1114,7 +1125,14 @@ void main() {
   const slonceS = new P.Sprite(T.cieplo); slonceS.anchor.set(0.5); slonceS.blendMode = P.BLEND_MODES.ADD; slonceS.tint = 0xd8d2c0;   // blade, chłodne światło przez mgłę, nie ciepły zachód (Patryk, 26 XI 11:43: żeby nie zepsuć mrocznego stylu)
   const promienie = [0, 1, 2, 3, 4].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xe6e0cc; return { r, kat: 0.5 + i * 0.13, faza: i * 1.7, szer: 0.6 + (i % 3) * 0.35 }; });
   slonceC.addChild(slonceS, ...promienie.map(p => p.r));
-  ekran.addChild(deszcz, winieta, slonceC, bolG);
+  // v317 (Patryk: „przejście z dnia na noc jest słabe”): zachód. Czerwone, nisko leżące światło z lewej (słońce za lasem), ciepłe
+  // zabarwienie całego obrazu i ukośne promienie; rośnie na początku zapadania nocy i gaśnie, gdy przychodzi ciemność (gra.zachod).
+  const zachodC = new P.Container(); zachodC.visible = false;
+  const zachodS = new P.Sprite(T.cieplo); zachodS.anchor.set(0.5); zachodS.blendMode = P.BLEND_MODES.ADD; zachodS.tint = 0xc8502a;
+  const zachodW = new P.Graphics();
+  const zachodP = [0, 1, 2, 3].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xd87040; return { r, kat: -1.95 - i * 0.16, faza: i * 2.1, szer: 0.7 + (i % 2) * 0.4 }; });
+  zachodC.addChild(zachodW, zachodS, ...zachodP.map(p => p.r));
+  ekran.addChild(deszcz, winieta, slonceC, zachodC, bolG);
   // Głębia (v168, Patryk 30 XI 20:56: z góry korony drzew przed kamerą nie mają sensu): nisko płynąca mgła przed kamerą.
   // Kłęby płyną z wiatrem i przesuwają się 1,4 raza szybciej niż ziemia, więc obraz ma warstwy. Gęstsze przy brzegach ekranu
   // (maska), w środku prawie ich nie ma. ?bezobrobki wyłącza.
@@ -1323,7 +1341,7 @@ void main() {
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
     const T = VT[n]; if (!T) return null;
     const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(0.5, o.ay ?? 0.5); c.addChild(sp);
-    const k = (o.szer || 150) / T[0].width; sp.scale.set(k * (o.flip ? -1 : 1), k); if (o.kat != null) sp.rotation = o.kat;
+    const k = (o.szer || 150) / T[0].width; sp.scale.set(k * (o.flip ? -1 : 1), k * (o.flipY ? -1 : 1)); if (o.kat != null) sp.rotation = o.kat;
     if (o.ziemia) c.scale.y = PERSP;
     if (o.add !== false) sp.blendMode = P.BLEND_MODES.ADD;
     (o.gdzie === 'ziemia' ? vfxZiemia : o.gdzie === 'aktorzy' ? aktorzy : blyskiC).addChild(c);
@@ -2054,14 +2072,18 @@ void main() {
     for (const bd of BUDOWLE) {
       const H = bd.szer * (bd.h || 1);
       if (bd.rys === 'brama-miasta') L.push({ n: 'sztandar-wiatr', x: bd.x + (bd.lustro ? 1 : -1) * bd.szer * 0.34, y: bd.y - H * 0.86, szer: 120, f: bd.x });
-      if (bd.rys === 'kowadlo') L.push({ n: 'kowal-iskry', x: bd.x - 4, y: bd.y - H * 0.6, szer: 115, iskry: true, f: 0 });
+      if (false && bd.rys === 'kowadlo') L.push({ n: 'kowal-iskry', x: bd.x - 4, y: bd.y - H * 0.6, szer: 115, iskry: true, f: 0 });   // v317 (Patryk: „po co to tu jest”): bez iskier na kowadle przy ulicy, nikt tam nie kuje
       if (bd.rys === 'grobowiec' || bd.rys === 'ruiny-kosciol' || bd.rys === 'wieza-ruina') {
         L.push({ n: 'pajeczyna', x: bd.x - bd.szer * 0.36, y: bd.y - H * 0.42, szer: bd.szer * 0.22, f: bd.y, wolno: true });
         L.push({ n: 'pajeczyna', x: bd.x + bd.szer * 0.33, y: bd.y - H * 0.3, szer: bd.szer * 0.18, f: bd.x, wolno: true, lustro: true });
       }
       if (bd.otwarta) L.push({ n: 'vfx-skarb-blask-anim', x: bd.x, y: bd.y - bd.szer * 0.25, szer: bd.szer * 1.3, skrzynia: bd, f: bd.x });
     }
-    for (const z of ZAKATKI) if (z.id === 'jezioro') L.push({ n: 'woda-nurt-anim', x: z.x, y: z.y, szer: z.r * 1.5, nurt: true, f: 0 });
+    // v317 (Patryk: „animacja lepsza”): zamiast jednej rozciągniętej plamy wiele mniejszych płatów nurtu w różnych fazach, po całej wodzie
+    { let q = 5; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      for (const z of ZAKATKI) if (z.id === 'jezioro') for (let y = z.y - z.r * 0.36; y <= z.y + z.r * 0.36; y += 150) for (let x = z.x - z.r * 0.7; x <= z.x + z.r * 0.7; x += 300) {
+        const px = x + (l() - 0.5) * 120, py = y + (l() - 0.5) * 40;
+        if (Math.hypot((px - z.x) / (z.r * 0.7), (py - z.y) / (z.r * 0.36)) < 1) L.push({ n: 'woda-nurt-anim', x: px, y: py, szer: 220 + l() * 90, nurt: true, alfaN: 0.14, f: l() * 8, lustro: l() < 0.5 }); } }
     return L;
   })();
   function ozdobyZGifow(gra) {
@@ -2073,7 +2095,7 @@ void main() {
       if (o.iskry) { const cykl = (czas + o.f) % 2; if (cykl > 1) continue; k = Math.floor(cykl * T.length); rodzic = blyskiC; add = true; }   // uderzenie młota co 2 s
       else k = Math.floor(czas * (o.wolno ? 4 : o.nurt ? 6 : 10) + o.f) % T.length;
       if (o.n === 'vfx-skarb-blask-anim') { rodzic = blyskiC; add = true; alfa = 0.35 + 0.4 * n; }
-      if (o.nurt) { rodzic = vfxZiemia; add = true; alfa = 0.3; }
+      if (o.nurt) { rodzic = vfxZiemia; add = true; alfa = o.alfaN || 0.3; }
       if (o.wolno) alfa = 0.55;
       const s = vfxStaly(o.n, rodzic); if (!s) continue;
       s.sp.texture = T[k]; s.sp.blendMode = add ? P.BLEND_MODES.ADD : P.BLEND_MODES.NORMAL; s.sp.anchor.set(0.5, o.n === 'sztandar-wiatr' ? 0.92 : 0.5);
@@ -2383,7 +2405,7 @@ void main() {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;
         const ka = b.cios ? b.cios.kat : b.kat;
         kurz(b.x - Math.cos(ka) * 10, b.y - Math.sin(ka) * 5, ka + Math.PI, z.mocny ? 5 : 2 + gra.bron.obrazenia, z.mocny ? 1.4 : 0.8 + 0.15 * gra.bron.obrazenia);
-        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, sm = vfx('vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * d, b.y - 38 + Math.sin(ka) * d * PERSP, { szer: (z.mocny ? 1.5 : z.finisz ? 1.3 : 1) * zs * 1.7, czas: z.mocny ? 0.34 : 0.24, kat: ka + Math.PI, flip: (stanRys.smugaNr = (stanRys.smugaNr || 0) + 1) % 2 === 0, alfa: z.mocny ? 1 : 0.85 });   // v306 (Sal: gif na każde cięcie)
+        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, sm = vfx('vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * d, b.y - 38 + Math.sin(ka) * d * PERSP, { szer: (z.mocny ? 1.5 : z.finisz ? 1.3 : 1) * zs * 1.7, czas: z.mocny ? 0.34 : 0.24, kat: ka + Math.PI, flipY: Math.cos(ka) < 0, alfa: z.mocny ? 1 : 0.85 });   // v306 (Sal: gif na każde cięcie); v317 (Patryk: smugi „nie w tą stronę”): łuk zawsze wypukły w stronę ciosu, odbity tylko w pionie, po obu stronach to samo machnięcie
           if (sm && z.mocny) sm.sp.tint = 0xffe0a0; }
       } else if (z.typ === 'trafienie') {
         for (const m of z.gdzie || []) {
@@ -2609,7 +2631,7 @@ void main() {
     }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }
-    bohCien.position.set(b.x, b.y + 1); bohCien.width = kB ? Math.max(40, kB.w * SKALA_B * 0.55) : 40; bohCien.height = 15;
+    bohCien.position.set(b.x, b.y + 1); bohCien.width = kB ? Math.min(62, Math.max(40, kB.w * SKALA_B * 0.55)) : 40; bohCien.height = Math.max(15, bohCien.width * 0.34);   // v317 (Patryk: „kreski dalej są”): przy przewrocie klatka jest szeroka, a cień robił się długi i cienki jak kreska
     // ciepły blask, gdy ładuje mocny cios
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = 150; blaskBoh.alpha = upadl ? 0 : pz.blask * 0.75;
@@ -3534,6 +3556,19 @@ void main() {
           const fal = 0.75 + 0.25 * Math.sin(czas * 0.4 + p.faza);
           p.r.position.set(vw * 0.92, -vh * 0.08); p.r.rotation = p.kat + 0.03 * Math.sin(czas * 0.15 + p.faza);
           p.r.width = m * 0.09 * p.szer; p.r.height = m * 2.2; p.r.alpha = 0.3 * sl * fal;
+        }
+      }
+    }
+    {
+      const t = gra.zachod, on = t != null && t > 0 && t < 1 && !lekko; zachodC.visible = on;
+      if (on) {
+        const dzw = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.8), m = Math.max(vw, vh);   // szczyt około 40%, potem gaśnie
+        zachodW.clear(); zachodW.beginFill(0xb04a24, 0.3 * dzw); zachodW.drawRect(0, 0, vw, vh); zachodW.endFill(); zachodW.blendMode = P.BLEND_MODES.MULTIPLY;
+        zachodS.position.set(-vw * 0.08, vh * (0.55 + 0.25 * t)); zachodS.width = zachodS.height = m * (1.9 - 0.6 * t); zachodS.alpha = 0.75 * dzw;   // słońce schodzi
+        for (const p of zachodP) {
+          const fal = 0.7 + 0.3 * Math.sin(czas * 0.35 + p.faza);
+          p.r.position.set(-vw * 0.08, vh * (0.55 + 0.25 * t)); p.r.rotation = p.kat + 0.03 * Math.sin(czas * 0.12 + p.faza);
+          p.r.width = m * 0.08 * p.szer; p.r.height = m * 1.8; p.r.alpha = 0.38 * dzw * fal;
         }
       }
     }

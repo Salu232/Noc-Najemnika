@@ -2060,7 +2060,15 @@ function aktualizujEtapy(gra, dt) {
     }
     return;
   }
-  if (gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.mroczek) gra.mroczek = Math.min(NOC.mroczek, gra.mroczek + dt * (NOC.mroczek - WSTEP.zmierzch) / 6);   // zapada noc
+  // zapada noc. v317 (Patryk: „przejście z dnia na noc jest słabe”): dłużej (10 s) i płynnie (wolno na początku i na końcu), a rysowanie.js
+  // dokłada zachód: czerwone światło nisko z lewej, które gaśnie, gdy przychodzi ciemność (gra.zachod 0 → 1)
+  if (gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.mroczek) {
+    if (gra.zachod == null || gra.zachod >= 1) gra.zachod = 0;
+    const m0 = gra.zachodOd ?? (gra.zachodOd = gra.mroczek);
+    gra.zachod = Math.min(1, gra.zachod + dt / 10); const t = gra.zachod, e = t * t * (3 - 2 * t);
+    gra.mroczek = gra.zachod >= 1 ? NOC.mroczek : Math.max(gra.mroczek, m0 + (NOC.mroczek - m0) * e);
+    if (gra.zachod >= 1) { gra.zachodOd = null; gra.zachod = 1; }
+  } else if (gra.zachod != null && gra.zachod < 1) { gra.zachod = 1; gra.zachodOd = null; }
   if (gra.faza === 'przerwa') {
     // v163 (Patryk, 30 XI 17:11: „jak jest chwila przerwy, to niech pasek życia się regeneruje”): w ciszy między falami, gdy wokół
     // nie ma żywych potworów, życie wraca samo (CISZA_LECZENIE na sekundę), poza chatą; w chacie leczy się szybciej, jak dotąd.

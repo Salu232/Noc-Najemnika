@@ -423,8 +423,8 @@ export function kropka(rozmiar, kolor) {
 
 export function cien() {
   const c = plotno(64, 26), g = c.getContext('2d');
-  const gr = g.createRadialGradient(32, 13, 4, 32, 13, 32);
-  gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.7, 'rgba(0,0,0,0.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32);   // v317: środek w (32, 32) po ściśnięciu do 26 px wysokości; było (32, 13), więc cień był ucięty z góry prostą kreską
+  gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.4, 'rgba(0,0,0,0.38)'); gr.addColorStop(0.75, 'rgba(0,0,0,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');   // v317: miękki brzeg, bez ostrej kreski
   g.setTransform(1, 0, 0, 13 / 32, 0, 0); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   return c;
 }

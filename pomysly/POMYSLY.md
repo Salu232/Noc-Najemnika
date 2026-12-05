@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v317 | Patryk (5 XII 03:08–04:39) | Kreski przy przewrocie: cień pod stopami (T.cien) miał środek gradientu w złym miejscu i był ucięty z góry prostą linią; teraz miękka elipsa, przy szerokich klatkach nie robi się cienka. Bez iskier na kowadle przy ulicy. Smuga cięcia zawsze wypukła w stronę ciosu (odbita w pionie, nie w poziomie). W Kurhanie zamiast rzeczki ze stawu duże jezioro do krawędzi mapy, nie da się po nim chodzić, nurt w wielu mniejszych płatach. Zachód słońca przy zapadaniu nocy: 10 s płynnie, czerwone światło z lewej i promienie, które gasną w ciemność. | zrobione | gra/obrazki.js, gra/rysowanie.js, gra/swiat.js, gra/walka.js |
 | v316 | Patryk (5 XII 03:01) | Pochodnie (przy furtce na polanie i na palach na bagnie) bez namalowanego, stojącego płomienia: rysunek ucięty nad koszem, żywy płomień z gifa pali się w koszu. | zrobione | gra/rysowanie.js |
 | v315 | Patryk (5 XII 02:57) | Usunięty gif przewracanej kartki w księdze. Fioletowa poświata żaru klątwy na brzegach ekranu trochę mocniejsza (0.14 → 0.24, szersza). | zrobione | index.html, gra/main.js |
 | v314 | Patryk (5 XII 02:50) | Przewracana kartka przy zmianie karty księgi jest teraz tak duża jak cała księga. | zrobione | index.html (#strona-ksiegi) |
