@@ -165,3 +165,17 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 4. **Elita: Rzeźnik z Przeprawy**
    - Walka: ma dwa haki nakładające krwawienie (silniejsze, gdy gracz biegnie) i co chwilę wypuszcza chmurę zimnej mgły, która spowalnia atak i ruch.
    - _Claude (wykonanie):_ większy (jak strażnik kopalni), jeden na część, pilnuje przeprawy. Seria 2 cięć hakami. Krwawienie tyka mocniej przy sprincie, więc lepiej iść niż uciekać. Mgła to krąg wokół niego co ok. 8 s, z którego trzeba wyjść. Z elity wypada lepszy łup.
+
+### Część 3: Kryształy i stara kopalnia
+1. **Krzemienny Górnik**
+   - Walka: wytrzymały wojownik. Powolne, potężne uderzenia kilofem z góry rozbijają ziemię i posyłają stożek ostrych odłamków kryształu.
+   - _Claude (wykonanie):_ długi zamach (ok. 0,9 s) z zaznaczonym stożkiem na ziemi. Unik w bok albo za plecy, bo stożek leci tylko do przodu. Po uderzeniu chwila odsłonięcia na kontrę.
+2. **Geodowy Kleszcz**
+   - Walka: mimik udający zwykłe skupisko kryształów. Ma niemal nieprzebijalny pancerz, a podatny jest dopiero wtedy, gdy unosi skorupę, żeby wypluć serię krystalicznych igieł.
+   - _Claude (wykonanie):_ stoi wśród prawdziwych kryształów i wygląda tak samo (lekko inny błysk dla uważnych). Zamknięty: ciosy odbijają się z iskrą i dźwiękiem metalu. Otwarty ok. 1,5 s: seria 5 igieł w wachlarzu i wtedy bierze pełne obrażenia.
+3. **Dzwonnik Zawałowy**
+   - Walka: jednostka wsparcia. Uderza w dzwon, wzmacniając pobliskich Górników i strącając z sufitu kamienie, które spadają na arenę.
+   - _Claude (wykonanie):_ trzyma się z tyłu. Co ok. 7 s dzwon: górnicy w kręgu dostają szał (szybciej i mocniej, jak wściekłość bossa), a w 4–6 miejscach pokazują się cienie spadających kamieni. Słaby, więc to pierwszy cel (noże, szarża).
+4. **Elita: Krwawy Sztygar**
+   - Walka: co 3. otrzymany cios wyrzuca wokół siebie pierścień odłamków, a jego uderzenie młotem wywołuje opóźniony wybuch kryształów pod stopami gracza.
+   - _Claude (wykonanie):_ licznik trafień widać na nim (kryształy na plecach świecą 1, 2, 3), więc po drugim ciosie trzeba odskoczyć. Młot: pod bohaterem rośnie krąg kryształów i po ok. 1 s wybucha, więc trzeba z niego zejść. Jeden na część.
