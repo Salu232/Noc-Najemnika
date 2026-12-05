@@ -808,8 +808,18 @@ void main() {
       plytaM.beginFill(0xffffff); plytaM.drawRect(Pq.x0 - 4, Pq.y0 - 4, Pq.x1 - Pq.x0 + 8, Pq.y1 - Pq.y0 + 4); plytaM.endFill(); plytaS.mask = plytaM; aktorzy.addChild(plytaS, plytaM); } }
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
+  let linaWisielca = null;
   for (const bd of BUDOWLE) {
-    const im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    let im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    if (bd.rys === 'wisielec' && !bd.lustro) {   // v320 (Ati: „kołysanie 2–3° wokół belki”): sznur wycięty z drzewa i kołysze się osobno
+      const f = im.width / 1067, R = [832 * f, 567 * f, 56 * f, 172 * f], cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+      const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+      const lc = document.createElement('canvas'); lc.width = Math.ceil(R[2]); lc.height = Math.ceil(R[3]); lc.getContext('2d').drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]);
+      cx.clearRect(R[0], R[1], R[2], R[3]);
+      const k = bd.szer / im.width, sp = new P.Sprite(P.Texture.from(lc)); sp.anchor.set((863 * f - R[0]) / R[2], 0); sp.scale.set(k);
+      sp.position.set(bd.x + (863 * f - im.width / 2) * k, bd.y - (im.height - R[1]) * k); sp.tint = 0xbcbcc6; sp.zIndex = bd.y + 1; aktorzy.addChild(sp); linaWisielca = sp;
+      im = cv;
+    }
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
       sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp); continue;
@@ -950,7 +960,7 @@ void main() {
     return { pal, zgas, blask: null, x: l.x + (0.33 - f.ax) * Math.abs(pal.width), y: l.y - wys * (f.ay - BEZ_PLOMIENIA) - 8 };
   }) : [];
   // Totemy z fioletowym dymem: tu wychodzą potwory zamiast z mgły. Każdy zaczyna pętlę w innym miejscu.
-  const totemyS = [];
+  const totemyS = [], PLOMIEN_TOTEMU = { dx: 0, dy: 42 };
   if (R && R.totem_czaszka_00) TOTEMY.forEach((t, i) => {
     const f = R[t.rys + '_00'], sp = rysunek(t.rys + '_00', t.x, t.y, t.wys / (f.h * f.ay) * f.w); sp.zIndex = t.y; aktorzy.addChild(sp);
     totemyS.push({ sp, t, i, faza: i * 7 });
@@ -1247,7 +1257,8 @@ void main() {
         // v306 (gify Atiego): z ciała ulatuje duch; wędrowiec znika w fioletowym wirze
         if (s.wrog === 'wedrowiec') dzwiekiRys.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 });   // v318
         if (s.wrog === 'wedrowiec') vfx('vfx-wir-wedrowca-anim', s.x, s.y - 60, { szer: 260, czas: 1.6, fps: 10, add: false, alfa: 0.9 });
-        else vfx('duch-ulatuje', s.x, s.y - 70, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 150 : 110, czas: 1.1, alfa: 0.55 });
+        else vfx('vfx-smierc-potwora-anim', s.x, s.y - 45, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 240 : 180, czas: 0.8, fps: 10, add: false, alfa: 0.9 });   // v320: popiół i iskry (gif Atiego)
+        if (s.wrog !== 'wedrowiec') vfx('duch-ulatuje', s.x, s.y - 70, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 150 : 110, czas: 1.1, alfa: 0.55 });
         continue; }
       if (s.typ === 'cialo' && filmW[s.wrog]) {
         const fw = filmW[s.wrog], k = fw.k[fw.anim.trup[0]], sp = new P.Sprite(k.t); sp.anchor.set(k.ax, k.ay);
@@ -2094,9 +2105,9 @@ void main() {
     }
     // v317 (Patryk: „animacja lepsza”): zamiast jednej rozciągniętej plamy wiele mniejszych płatów nurtu w różnych fazach, po całej wodzie
     { let q = 5; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-      for (const z of ZAKATKI) if (z.id === 'jezioro') for (let y = z.y - z.r * 0.36; y <= z.y + z.r * 0.36; y += 150) for (let x = z.x - z.r * 0.7; x <= z.x + z.r * 0.7; x += 300) {
+      for (const z of ZAKATKI) if (z.id === 'jezioro') for (let y = z.y - z.r * 0.36; y <= z.y + z.r * 0.36; y += 170) for (let x = z.x - z.r * 0.7; x <= z.x + z.r * 0.7; x += 330) {
         const px = x + (l() - 0.5) * 120, py = y + (l() - 0.5) * 40;
-        if (Math.hypot((px - z.x) / (z.r * 0.7), (py - z.y) / (z.r * 0.36)) < 1) L.push({ n: 'woda-nurt-anim', x: px, y: py, szer: 220 + l() * 90, nurt: true, alfaN: 0.14, f: l() * 8, lustro: l() < 0.5 }); } }
+        if (Math.hypot((px - z.x) / (z.r * 0.7), (py - z.y) / (z.r * 0.36)) < 1) L.push({ n: VT['jezioro-refleksy-anim'] ? 'jezioro-refleksy-anim' : 'woda-nurt-anim', x: px, y: py, szer: 280 + l() * 90, nurt: true, alfaN: 0.3, f: l() * 8, lustro: l() < 0.5 }); } }
     return L;
   })();
   function ozdobyZGifow(gra) {
@@ -2636,6 +2647,10 @@ void main() {
         bohS.position.set(b.x + dj - c * Math.sin(r), b.y - c + c * Math.cos(r));
       }
       bohS.zIndex = b.y; bohS.alpha = alfaB; bohS.tint = tint;
+      if (b.wypala > 0 && VT['bohater-piolun-anim']) {   // v320 (gif Atiego): klęczy przy ogniu i okadza rękę piołunem
+        const T = VT['bohater-piolun-anim'], k = 72 / 222; bohS.texture = T[Math.floor(czas * 7) % T.length]; bohS.anchor.set(0.43, 242 / 256);
+        bohS.scale.set(k * (Math.sign(OGNISKO.x - b.x) || pz.sx), k); bohS.skew.set(0, 0); bohS.rotation = 0; bohS.position.set(b.x, b.y);
+      }
       if (BAGNO || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
@@ -3469,6 +3484,7 @@ void main() {
         if (q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem
       for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
       ozdobyZGifow(gra);
+      if (linaWisielca) linaWisielca.rotation = 0.042 * Math.sin(czas * 1.25) + 0.01 * Math.sin(czas * 3.3);
     for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
@@ -3477,6 +3493,9 @@ void main() {
       }
       const k = Math.floor(czas * TOTEM_FPS + o.faza) % TOTEM_KLATEK; o.sp.texture = R[o.t.rys + '_' + String(k).padStart(2, '0')].t;
       o.sp.rotation = st && st.flash > 0 ? Math.sin(czas * 80) * 0.04 : 0; o.sp.tint = st && st.flash > 0 ? 0xffd0ff : 0xffffff;
+      { const pl = vfxStaly('totem-ogien-anim', blyskiC), T = VT['totem-ogien-anim'];   // v320 (gif Atiego): upiorny płomień na czubku totemu
+        if (pl) { pl.sp.texture = T[Math.floor(czas * 10 + o.faza) % T.length]; pl.sp.blendMode = P.BLEND_MODES.ADD; pl.sp.anchor.set(0.5, 0.66); pl.sp.scale.set(64 / 256 * 1.5);
+          pl.c.position.set(o.t.x + PLOMIEN_TOTEMU.dx, o.t.y - o.t.wys + PLOMIEN_TOTEMU.dy); pl.c.alpha = 0.85; pl.c.zIndex = o.t.y + 1; } }
     }
     // pasek życia totemu, gdy jest naruszony
     if (gra.totemy) for (const t of gra.totemy) {
