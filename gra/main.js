@@ -1,0 +1,1118 @@
+// Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
+import { odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
+import { przygotujRysowanie } from './rysowanie.js';
+import { przygotujWejscie } from './wejscie.js';
+import { przygotujHud } from './hud.js';
+import { dziennik } from './dziennik.js';
+import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
+import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
+import { SLOWA_GLOSU } from './glosy-slowa.js';
+import { OGNISKO, BAGNO, KURHAN, NOC_KURHANU, ustawNocKurhanu } from './swiat.js';
+import { ustawEtapyKurhanu } from './dane.js';
+
+// Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
+const PIXI_ADRESY = [
+  'https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.2/dist/pixi-legacy.min.js',
+  'https://unpkg.com/pixi.js-legacy@7.4.2/dist/pixi-legacy.min.js',
+];
+
+const $ = id => document.getElementById(id);
+
+function zaladujSkrypt(src) {
+  return new Promise((ok, zle) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error(src)); document.head.appendChild(s); });
+}
+async function zaladujPixi() {
+  for (const a of PIXI_ADRESY) { try { await zaladujSkrypt(a); if (window.PIXI) return; } catch (e) { /* następny adres */ } }
+  throw new Error('nie udało się pobrać biblioteki PixiJS');
+}
+function zaladujObraz(url, co) {
+  return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('brak obrazu: ' + co)); i.src = url; });
+}
+
+function pokaz(id, widac) { $(id).hidden = !widac; }
+
+async function start() {
+  const cv = $('gra');
+  const obrazyKurhanu = {}, obrazyVfx = {};
+  let obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazTopielca = null, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazCzarownicy = null, obrazPelzacza = null, obrazUtopca = null;
+  try {
+    [, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza] = await Promise.all([
+      zaladujPixi(), zaladujObraz(new URL('../grafika/chata.webp', import.meta.url).href, 'chata'),
+      zaladujObraz(new URL('../grafika/bohater.webp', import.meta.url).href, 'bohater').catch(() => null),   // bez niego gra rysuje bohatera kodem
+      zaladujObraz(new URL('../grafika/bohater-wielki.webp', import.meta.url).href, 'bohater z dwuręcznym').catch(() => null),   // cięcie, garda, bieg i blok z mieczem dwuręcznym
+      zaladujObraz(new URL('../grafika/ghul.webp', import.meta.url).href, 'ghul').catch(() => null),         // potwory z filmów Przemka; bez nich rysowane kodem
+      zaladujObraz(new URL('../grafika/kolos.webp', import.meta.url).href, 'kolos').catch(() => null),
+      zaladujObraz(new URL('../grafika/wiedzma.webp', import.meta.url).href, 'wiedzma').catch(() => null),
+      zaladujObraz(new URL('../grafika/rycerz.webp', import.meta.url).href, 'rycerz').catch(() => null),   // boss ostatniej nocy
+      zaladujObraz(new URL('../grafika/bestia.webp', import.meta.url).href, 'bestia').catch(() => null),   // czworonożny skoczek (26 XI)
+      zaladujObraz(new URL('../grafika/chata-bez-dachu.webp', import.meta.url).href, 'chata bez dachu').catch(() => null),   // izba jak w Tibii (docs/chata.md)
+      zaladujObraz(new URL('../grafika/chata-drzwi-zamkniete.webp', import.meta.url).href, 'drzwi').catch(() => null),   // zamknięte drzwi widziane z izby
+      zaladujObraz(new URL('../grafika/rekwizyty.webp', import.meta.url).href, 'rekwizyty').catch(() => null),   // drzewa, kępy, krew i ognisko z arkuszy Przemka; bez nich rysowane kodem
+      /ziemia=stara/.test(location.search) ? null : zaladujObraz(new URL(BAGNO ? '../grafika/ziemia-bagno.webp' : KURHAN ? '../grafika/kurhan/ziemia-2.webp' : '../grafika/ziemia.webp', import.meta.url).href, 'ziemia').catch(() => null),   // ziemia z Gemini (Patryk, 25 XI); ?ziemia=stara pokazuje dawny kafel
+      /droga=(farba|kafel)/.test(location.search) ? null : zaladujObraz(new URL('../grafika/droga.webp', import.meta.url).href, 'droga').catch(() => null),   // łata drogi z rysunku ziemi Przemka (v39; ?droga=laty); ?droga=farba pokazuje drogę z v38
+      /droga=(farba|laty)/.test(location.search) ? null : zaladujObraz(new URL(KURHAN ? '../grafika/kurhan/droga.webp' : '../grafika/droga-kafel.webp', import.meta.url).href, 'droga-kafel').catch(() => null),   // kafel drogi z Gemini (Patryk, 25 XI)
+      zaladujObraz(new URL('../grafika/kartka-lezy.webp', import.meta.url).href, 'kartka').catch(() => null),   // kartka z dziennika rycerza na ziemi (Gemini, 25 XI)
+      zaladujObraz(new URL('../grafika/handlarz.webp', import.meta.url).href, 'handlarz').catch(() => null),   // handlarz przy drodze (filmy Patryka, 27 XI)
+    ]);
+    if (BAGNO) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all(['chata-wiedzmy', 'chata-wiedzmy-wnetrze', 'woda-bagno', 'topielec', 'kladka', 'czarownica', 'pelzacz', 'utopiec', 'chata-wiedzmy-noc', 'chata-wiedzmy-wnetrze-noc'].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
+      zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
+    // v222: Kurhan (grafiki Ati, 2 XII): kopiec z dolmenem i kamień ze znakiem
+    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci, obrazyKurhanu.kopiecOtw, obrazyKurhanu.plyta] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy', 'kurhan/kopiec-otwarty', 'kurhan/kopiec-plyta'].map(n =>
+      zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
+    // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
+    // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie
+    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
+      'studnia', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',   // v235
+      'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
+      ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
+      'ruiny-dom-2-omszaly', 'ruiny-kosciol',   // v236
+      'sciezka-lesna', 'mgla-warstwa',   // v253: tropy do miejsc i mgła warstwowa (Ati, 3 XII)
+      'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',   // v254: pakiet WOW
+      'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
+      'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',   // v264: strumyk z mostkiem i naklejki Atiego (3 XII 19:03)
+      ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
+    // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
+    // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
+    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim', 'kruk-siedzi', 'kruk-leci-anim', 'vfx-ogien-anim', 'vfx-bomba-anim', 'vfx-trafienie-anim', 'vfx-runa-anim12', 'vfx-smuga-ciecia-anim', 'vfx-wir-powietrza-anim', 'vfx-kurz-uniku-anim', 'vfx-mikstura-anim', 'vfx-awans-anim', 'parowanie-iskra', 'status-trucizna', 'status-oglusz', 'vfx-wir-wedrowca-anim', 'duch-ulatuje', 'nietoperz-lot', 'cma-latarnia', 'kropla-kaluza', 'szczur-bieg', 'zaba-skok', 'wazka-bagno', 'lis-bieg', 'blyskawica', 'mgla-pelzajaca', 'kociol-para', 'liscie-opad', 'vfx-ogniki-anim', 'woda-kregi', 'wilk-wycie', 'wilk-wstaje-anim10', 'wilk-bieg', 'oltarz-puls'];
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/vfx/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyVfx[N[i]] = im; });
+      obrazyVfx.paralaksa = await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
+    [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
+  } catch (e) {
+    $('ladowanie').textContent = 'Nie udało się wczytać gry: ' + e.message + '. Odśwież stronę.';
+    return;
+  }
+
+  let rys;
+  // bohater: obraz z Gemini albo rysowany kodem; wybór zapamiętany w tej przeglądarce (do porównania)
+  let wyglad = 'gemini';
+  try { if (localStorage.getItem('noc-bohater') === 'rysowany') wyglad = 'rysowany'; } catch (e) { /* bez pamięci */ }
+  if (/bohater=rysowany/.test(location.search)) wyglad = 'rysowany';
+  const obrazyKurhanuW = {};
+  if (KURHAN) { const N = ['umarlak', 'posag', 'upior', 'szermierz', 'wedrowiec'];   // v232: potwory Kurhanu z filmów Patryka
+    (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
+  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
+  catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
+
+  const wejscie = przygotujWejscie(cv, {
+    ekranNaSwiat: rys.ekranNaSwiat,
+    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), bomba: $('przycisk-bomba'), noze: $('przycisk-noze'), trucizna: $('przycisk-trucizna'), um: [$('przycisk-um1'), $('przycisk-um2'), $('przycisk-um3')], akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
+  });
+  const hud = przygotujHud();
+
+  // wybór miecza: waga to gust; zapamiętany w tej przeglądarce
+  let bron = DOMYSLNA_BRON;
+  try { const z = localStorage.getItem('noc-bron'); if (z && BRONIE[z]) bron = z; } catch (e) { /* bez pamięci */ }
+  let gra = nowaGra(bron), pauza = true, zaczeta = false;
+  function pokazBronie() {
+    for (const grupa of document.querySelectorAll('.bronie')) {
+      if (!grupa.children.length) for (const k in BRONIE) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.bron = k; b.textContent = BRONIE[k].nazwa;
+        b.addEventListener('click', () => { bron = k; ustawBron(gra, k); try { localStorage.setItem('noc-bron', k); } catch (e) { /* */ } pokazBronie(); });
+        grupa.appendChild(b);
+      }
+      for (const b of grupa.children) b.setAttribute('aria-pressed', String(b.dataset.bron === bron));
+    }
+    for (const o of document.querySelectorAll('.opis-broni')) o.textContent = `${BRONIE[bron].nazwa}. ${BRONIE[bron].opis}`;
+  }
+  pokazBronie();
+  window.__gra = () => gra;                       // do testów: podgląd stanu z konsoli
+  window.__muzyka = stanMuzyki;
+
+  addEventListener('resize', () => rys.rozmiar());
+  $('ladowanie').hidden = true;
+  pokaz('zacznij', true);
+  // v211 (Ati i Patryk): bez wyboru rozdziału w menu, cała podróż po kolei (bagno do testów: ?mapa=bagno albo pauza)
+  // v208 (Ati): w menu iskry unoszą się znad ogniska z obrazu, a po lewej płynie mgła. Działa tylko, gdy menu jest widać.
+  (() => {
+    const ekr = document.getElementById('ekran-startu'), cv = document.getElementById('menu-iskry');
+    if (!cv || document.documentElement.classList.contains('przejscie')) return;
+    const c = cv.getContext('2d'), IW = 1376, IH = 768, OG = { x: 690, y: 615 };
+    const iskry = [], mgla = Array.from({ length: 5 }, (_, i) => ({ x: Math.random(), y: 0.55 + i * 0.09, r: 0.25 + Math.random() * 0.2, v: 0.006 + Math.random() * 0.01 }));
+    let ost = performance.now();
+    const klatka = (t) => {
+      if (ekr.hidden) return;
+      const dt = Math.max(0, Math.min(0.05, (t - ost) / 1000)); ost = t;
+      const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {   // v209b: także zmiana wysokości (inaczej iskry rozciągało w dół ekranu)
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      const sk = Math.max(W / IW, H / IH), ox = (W - IW * sk) * 0.7, oy = (H - IH * sk) * 0.5;
+      const fx = ox + OG.x * sk, fy = oy + OG.y * sk;
+      for (const m of mgla) {
+        m.x += m.v * dt; if (m.x > 0.75) m.x = -0.25;
+        const g = c.createRadialGradient(m.x * W, m.y * H, 0, m.x * W, m.y * H, m.r * W);
+        g.addColorStop(0, 'rgba(150, 160, 175, 0.10)'); g.addColorStop(1, 'rgba(150, 160, 175, 0)');
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+      }
+      if (iskry.length < 40 && Math.random() < dt * 14) iskry.push({ x: fx + (Math.random() - 0.5) * 60 * sk, y: fy - 30 * sk, vx: (Math.random() - 0.5) * 18, vy: -(40 + Math.random() * 60), z: 0, d: 1.6 + Math.random() * 2, r: 0.8 + Math.random() * 1.4 });
+      c.globalCompositeOperation = 'lighter';
+      for (let i = iskry.length - 1; i >= 0; i--) {
+        const p = iskry[i]; p.z += dt; if (p.z > p.d) { iskry.splice(i, 1); continue; }
+        p.vx += Math.sin(t / 400 + i) * 12 * dt; p.x += p.vx * dt * sk * 1.5; p.y += p.vy * dt * sk * 1.5;
+        const a = 1 - p.z / p.d;
+        c.fillStyle = `rgba(255, ${150 + 80 * a | 0}, 70, ${a * 0.9})`; c.beginPath(); c.arc(p.x, p.y, p.r * sk * 1.4, 0, 7); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(klatka);
+    };
+    requestAnimationFrame(klatka);
+  })();
+  // v207/v210 (Patryk): głos w menu „Zacznij przygodę, mroczny najemniku” (dzwiek/glos/menu.mp3, gdy będzie nagrany).
+  // Przed menu czarna brama: kliknięcie albo klawisz otwiera menu i puszcza głos (przeglądarka pozwala na dźwięk dopiero po kliknięciu).
+  {
+    const brama = document.getElementById('brama');
+    if (document.documentElement.classList.contains('przejscie') || document.getElementById('ekran-startu').hidden || navigator.webdriver) brama.remove();   // boty testowe bez bramy
+    else {
+      const g = new Audio('dzwiek/glos/menu.mp3'); g.volume = 0.9; g.preload = 'auto';
+      const wejdz = (e) => {
+        if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+        removeEventListener('keydown', wejdz, true); brama.removeEventListener('pointerdown', wejdz);
+        brama.classList.add('znika'); setTimeout(() => brama.remove(), 1300);
+        obudzDzwiek();
+        setTimeout(() => { if (!document.getElementById('ekran-startu').hidden) g.play().catch(() => {}); }, 500);
+      };
+      brama.addEventListener('pointerdown', wejdz); addEventListener('keydown', wejdz, true);
+      // v213b (Patryk: „w tabliczce z klawiszami nie powinno być głosu”): głos gra tylko, dopóki widać menu; znika menu, cichnie głos
+      const ucisz = () => { if (document.getElementById('ekran-startu').hidden) { try { g.pause(); g.currentTime = 0; } catch (e) { /* */ } } };
+      g.addEventListener('playing', ucisz);   // głos mógł ruszyć z opóźnieniem (wczytywanie), już po wyjściu z menu
+      new MutationObserver(ucisz).observe(document.getElementById('ekran-startu'), { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+
+  function wznow() {
+    obudzDzwiek();
+    pokaz('ekran-startu', false); pokaz('ekran-pauzy', false); pokaz('ekran-plecaka', false); plecakOtwarty = false;
+    pauza = false; zaczeta = true;
+  }
+  $('zacznij').addEventListener('click', () => {
+    try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
+    obudzDzwiek(); pokaz('ekran-startu', false);
+    // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
+    otworzKarte(null);
+  });
+  // v211: ta sama karta otwiera się z menu i z pauzy; wtedy przycisk wraca tam, skąd przyszedłeś
+  let kartaZ = null;
+  const otworzKarte = (skad) => { kartaZ = skad; $('ruszam').innerHTML = skad ? 'Wróć <span class="podp">(Esc)</span>' : 'Ruszam <span class="podp">(Enter)</span>'; pokaz('ekran-klawiszy', true); $('ruszam').focus(); };
+  const ruszaj = () => {
+    if ($('ekran-klawiszy').hidden) return;
+    pokaz('ekran-klawiszy', false);
+    if (kartaZ) { pokaz(kartaZ, true); kartaZ = null; } else prolog(wznow);
+  };
+  $('ruszam').addEventListener('click', ruszaj);
+  $('sterowanie-menu').addEventListener('click', () => { pokaz('ekran-startu', false); otworzKarte('ekran-startu'); });
+  $('sterowanie-pauza').addEventListener('click', () => { pokaz('ekran-pauzy', false); otworzKarte('ekran-pauzy'); });
+  // v300 (Patryk 4 XII 21:25): wielkość paska umiejętności i paska życia z portretem, suwaki w pauzie, zapis w przeglądarce
+  { const KL = 'noc-wielkosci-v1'; let z = {}; try { z = JSON.parse(localStorage.getItem(KL) || '{}') || {}; } catch (e) { /* */ }
+    for (const id of ['skala-um', 'skala-hud']) {
+      const s = $(id), o = $(id + '-w'), ustaw = v => { v = Math.min(160, Math.max(60, +v || 100)); s.value = v; o.textContent = v + '%'; document.documentElement.style.setProperty('--' + id, v / 100); };
+      ustaw(z[id]);
+      s.addEventListener('input', () => { ustaw(s.value); z[id] = +s.value; try { localStorage.setItem(KL, JSON.stringify(z)); } catch (e) { /* */ } });
+      s.addEventListener('keydown', e => e.stopPropagation());
+    }
+  }
+  // v296 (plan 2.5, Patryk: „mechanizm całej klawiatury”): ekran zmiany klawiszy z pauzy i z Rzemiosła miecza
+  { let klZ = null, czeka = null;
+    const lista = $('lista-klawiszy'), kom = $('kl-komunikat');
+    const rysuj = () => {
+      lista.replaceChildren(); let grupa = null;
+      for (const a of AKCJE) {
+        if (a.grupa !== grupa) { grupa = a.grupa; const h = document.createElement('h3'); h.textContent = grupa; lista.append(h); }
+        const k = klawiszeAkcji(a.id), w = document.createElement('div'); w.className = 'wiersz' + (k.length ? '' : ' brak');
+        const n = document.createElement('span'); n.textContent = a.nazwa; w.append(n);
+        for (const m of [0, 1]) {
+          const kod = k[m] || null, b = document.createElement('button'); b.type = 'button'; b.className = 'kpole' + (kod ? '' : ' puste');
+          b.textContent = czeka && czeka.id === a.id && czeka.m === m ? 'naciśnij…' : kod ? nazwaKlawisza(kod) : (m ? 'zapasowy' : 'brak');
+          if (czeka && czeka.id === a.id && czeka.m === m) b.classList.add('czeka');
+          b.addEventListener('click', ev => { if (ev.target.classList.contains('usun')) return; czeka = { id: a.id, m: Math.min(m, k.length) }; kom.textContent = `${a.nazwa}: naciśnij klawisz (Esc anuluje).`; rysuj(); });
+          if (m === 1 && kod) { const x = document.createElement('i'); x.className = 'usun'; x.textContent = '×'; x.title = 'usuń zapasowy'; x.addEventListener('click', ev => { ev.stopPropagation(); czeka = null; przypisz(a.id, 1, null); kom.textContent = ''; }); b.append(x); }
+          w.append(b);
+        }
+        lista.append(w);
+      }
+    };
+    const otworz = skad => { klZ = skad; czeka = null; kom.textContent = ''; pokaz(skad, false); rysuj(); pokaz('ekran-zmiany-klawiszy', true); };
+    const zamknij = () => { czeka = null; pokaz('ekran-zmiany-klawiszy', false); if (klZ) pokaz(klZ, true); if (klZ === 'ekran-klawiszy') $('ruszam').focus(); klZ = null; };
+    $('klawisze-pauza').addEventListener('click', () => otworz('ekran-pauzy'));
+    $('klawisze-karta').addEventListener('click', () => otworz('ekran-klawiszy'));
+    $('kl-wroc').addEventListener('click', zamknij);
+    $('kl-domyslne').addEventListener('click', () => { czeka = null; przywrocDomyslne(); kom.textContent = 'Przywrócono domyślne klawisze.'; });
+    addEventListener('keydown', e => {
+      if ($('ekran-zmiany-klawiszy').hidden) return;
+      if (!czeka) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zamknij(); } else if (!['Enter', 'Tab', ' '].includes(e.key)) e.stopImmediatePropagation(); return; }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.key === 'Escape') { czeka = null; kom.textContent = ''; rysuj(); return; }
+      const kod = kodZ(e), c = czeka; czeka = null;
+      if (STALE.includes(kod)) { kom.textContent = 'Esc zostaje pod pauzą.'; rysuj(); return; }
+      const zabrane = przypisz(c.id, c.m, kod).filter(x => x !== c.id);
+      kom.textContent = `${nazwaAkcji(c.id)}: ${nazwaKlawisza(kod)}.` + (zabrane.length ? ` Zabrany z: ${zabrane.map(nazwaAkcji).join(', ')}, przypisz tam inny.` : '');
+    }, true);
+    addEventListener('keyup', e => { if (!$('ekran-zmiany-klawiszy').hidden && e.key !== ' ' && e.key !== 'Enter') e.stopImmediatePropagation(); }, true);
+    // podpisy klawiszy w grze: Rzemiosło miecza, pauza, pasek umiejętności
+    przyZmianie(() => {
+      for (const el of document.querySelectorAll('[data-ak]')) el.textContent = etykieta(el.dataset.ak);
+      $('naglowek-klawisz').textContent = `Dziennik · ${etykieta('dziennik')}`; $('przycisk-ksiega').textContent = `Księga (${etykieta('ksiega')})`;
+      $('zamknij-plecak').textContent = `Zamknij (${etykieta('plecak')})`; $('zamknij-ksiege').textContent = `Zamknij (${etykieta('ksiega')})`; $('zamknij-dziennik').textContent = `Zamknij (${etykieta('dziennik')})`;
+      ['um1', 'um2', 'um3', 'um4', 'um5', 'um6'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
+      const ruch = ['gora', 'lewo', 'dol', 'prawo'].map(etykieta).join('');
+      $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3', 'um4', 'um5', 'um6'].map(etykieta).join(' ')} pola paska (co w nich leży, ustawiasz w księdze), ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pelnyEkran')} przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść. Wszystko zmienisz w „Klawisze”.`;
+      if (!$('ekran-zmiany-klawiszy').hidden) rysuj();
+    });
+  }
+  addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
+  // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
+  const PROLOG = KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
+  if (KURHAN) $('prolog').classList.add('kurhan');   // v243: tło prologu Kurhanu
+  function prolog(potem) {
+    const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
+    let i = 0, czekaj = null, koniec = false;
+    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); potem(); };
+    const nastepne = () => {
+      clearTimeout(czekaj);
+      if (i >= PROLOG.length) { zakoncz(); return; }
+      for (const p of tekst.children) p.classList.add('minione');
+      const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
+      // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
+      const nazwaGlosu = (KURHAN ? 'kurhan-prolog-' : BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
+      if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });
+      else p.textContent = zdanie;
+      requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));
+      if (i === 1) { $('prolog-dalej').textContent = DOTYK ? 'dotknij, żeby czytać dalej' : 'naciśnij spację albo kliknij'; setTimeout(() => $('prolog-dalej').classList.add('widac'), 2500); }
+      czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55);
+      // z głosem (dzwiek/glos/prolog-N.mp3 albo bagno-N.mp3) następne zdanie wchodzi chwilę po tym, jak głos skończy
+      const a = glos(nazwaGlosu);
+      if (a && p.children.length) {
+        p.classList.add('z-glosem'); const sl = [...p.children];
+        const krok = () => {
+          if (koniec || a.paused && a.currentTime > 0 && a.ended) { sl.forEach(x => x.classList.add('padlo')); sl.forEach(x => x.classList.remove('teraz')); return; }
+          const t = a.currentTime + 0.05; let n = -1; for (let k = 0; k < kiedy.length; k++) if (kiedy[k] <= t) n = k;
+          sl.forEach((x, k) => { x.classList.toggle('padlo', k < n); x.classList.toggle('teraz', k === n); });
+          if (!a.ended && p.isConnected && !p.classList.contains('minione')) requestAnimationFrame(krok); else sl.forEach(x => { x.classList.add('padlo'); x.classList.remove('teraz'); });
+        };
+        requestAnimationFrame(krok);
+      }
+      if (a) { clearTimeout(czekaj); const nr = i; const dalej = () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 700); } }; a.addEventListener('ended', dalej); a.addEventListener('error', () => { if (!koniec && i === nr) { clearTimeout(czekaj); czekaj = setTimeout(nastepne, 1800 + p.textContent.length * 55); } });   /* v205: bez głosu czas na przeczytanie, nie 0,7 s */ czekaj = setTimeout(nastepne, 30000); }
+    };
+    const klawisz = e => { if ([' ', 'enter', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); nastepne(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zakoncz(); } };
+    el.onclick = e => { if (e.target.id === 'prolog-pomin') zakoncz(); else nastepne(); };
+    addEventListener('keydown', klawisz, true);
+    nastepne();
+  }
+  $('wroc').addEventListener('click', wznow);
+  const zatrzymaj = () => { if (zaczeta && !pauza && gra.faza !== 'koniec') { pauza = true; pokaz('ekran-pauzy', true); } };
+  $('przycisk-pauza').addEventListener('click', zatrzymaj);
+  // v179: pełny ekran przyciskiem albo klawiszem P (drugi raz wraca do okna)
+  // v216: w ramce nowej mapy pełnym ekranem rządzi strona, która ją otworzyła
+  const dokEkranu = () => { try { if (window.parent !== window && window.parent.__nocOdeszla) return window.parent.document; } catch (e) { /* */ } return document; };
+  // v281 (plan 1.12, „Esc wychodzi z pełnego ekranu i jednocześnie pauzuje”): w pełnym ekranie Esc zostaje w grze (blokada klawisza w Chrome i Edge):
+  // krótkie Esc to pauza, przytrzymane Esc wychodzi z pełnego ekranu. P przełącza pełny ekran i już nie pauzuje.
+  const zablokujEsc = () => { try { const k = navigator.keyboard; if (k && k.lock) k.lock(['Escape']).catch(() => {}); } catch (e) { /* */ } };
+  const pelnyEkran = () => { const d = dokEkranu(); try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().then(zablokujEsc).catch(() => {}); } catch (e) { /* bez pełnego ekranu */ } };
+  $('przycisk-ekran').addEventListener('click', e => { pelnyEkran(); e.currentTarget.blur(); });
+  addEventListener('keydown', e => { if (to(e, 'pelnyEkran') && !e.repeat && $('ekran-zmiany-klawiszy').hidden) pelnyEkran(); });
+  addEventListener('keydown', e => { if (dziennikOtwarty && e.key === 'Escape') { przelaczDziennik(false); return; } if (e.key === 'Escape' && !e.repeat) { if (dziennikOtwarty) return; if (pauza && zaczeta && gra.faza !== 'koniec') wznow(); else zatrzymaj(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) zatrzymaj(); });
+  // v281 (plan 1.9–1.11): przyciski prób, wybór bohatera i licznik klatek tylko pod adresem z ?test. Napisy tylko dla urządzenia, na którym grasz.
+  const TEST = new URLSearchParams(location.search).has('test'), DOTYK = matchMedia && matchMedia('(pointer: coarse)').matches;
+  document.documentElement.classList.toggle('tryb-testu', TEST); document.documentElement.classList.toggle('dotyk', !!DOTYK);
+  const napisBohatera = () => { for (const x of document.querySelectorAll('.przycisk-bohater')) { x.hidden = !TEST || !rys.maBohateraZGemini; x.textContent = rys.bohater === 'gemini' ? 'Bohater: z Gemini' : 'Bohater: rysowany kodem'; } };
+  napisBohatera();
+  // Bagno to drugi rozdział (27 XI, Patryk: „musi być połączone ze sobą”): wchodzi się tam tylko po świcie nad polaną,
+  // przyciskiem „Idź na bagno”. Bohater zabiera monety, mikstury, plecak, pas i ulepszenia ze stołu.
+  // Przeładowanie strony niesie mapę i stan w window.name (działa też tam, gdzie przeglądarka nie daje pamięci).
+  function przejdz(mapa, stan) {
+    let n = 'noc-mapa=' + mapa;
+    if (stan) n += ';noc-stan=' + encodeURIComponent(JSON.stringify(stan));
+    try { window.name = n; } catch (e) { /* */ }
+    try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
+    // v216 (Patryk: „nie może mnie wywalać z dużego ekranu”): przeładowanie strony zawsze zamyka pełny ekran, więc na pełnym ekranie
+    // nowa mapa wczytuje się w ramce na tej samej stronie; stara gra staje i milknie, a pełny ekran zostaje.
+    if (document.fullscreenElement) {
+      const f = document.createElement('iframe');
+      f.name = n; f.src = location.href.split('#')[0]; f.allow = 'fullscreen; autoplay'; f.title = 'Noc najemnika';
+      f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#000';
+      window.__nocOdeszla = true; wyciszWszystko();
+      document.body.append(f);
+      f.addEventListener('load', () => { for (const el of [...document.body.children]) if (el !== f) el.remove(); try { f.contentWindow.focus(); } catch (e) { /* */ } });
+      return;
+    }
+    location.reload();
+  }
+  const STAN_TESTOWY = { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
+  let stanZPolany = null, zPolany = false;
+  if (BAGNO) {
+    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
+    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* bez pamięci */ }
+    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
+    const doTestow = !stanZPolany; zPolany = !doTestow;
+    if (doTestow) stanZPolany = STAN_TESTOWY;                            // od razu na bagnie: rzeczy jak po polanie
+    przeniesStan(gra, stanZPolany);
+    document.title = 'Noc najemnika: bagno wiedźmy';
+    document.getElementById('prolog').classList.add('bagno');   // v212: tło przejścia na bagno
+    const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = 'Bagno wiedźmy';
+    const w = h && h.nextElementSibling;
+    if (w) w.textContent = !doTestow
+      ? 'Rozdział drugi. Przyszedłeś z polany z tym, co zostało w plecaku. Woda, martwy las i topielce, które chwytają: tnij, żeby puściły.'
+      : 'Rozdział drugi, na czas testów od razu tutaj, z rzeczami jak po polanie (25 monet, pas, 3 mikstury, amulet i przyłbica). Topielce chwytają: tnij, żeby puściły. Pełzacza bij z boku albo w plecy.';
+    // na bagnie nie ma posłania (28 XI): opis chaty z polany mylił
+    const cp = document.getElementById('chata-pc'), ct = document.getElementById('chata-tel');
+    if (cp) cp.textContent = etykieta('akcja') + ': drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
+    if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
+  }
+  // v231: kolejna noc Kurhanu: rzeczy z poprzedniego obozu i od razu w grze, bez ekranu startu
+  if (KURHAN) {   // v281 (plan 1.2): też pierwsza noc, gdy przychodzi się z bagna (wcześniej rzeczy z bagna przepadały)
+    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
+    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
+    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
+    if (stanZPolany) { przeniesStan(gra, stanZPolany); zPolany = true; }
+  }
+  // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
+  // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
+  if (zPolany) {
+    pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
+    const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
+    addEventListener('pointerdown', budz, true); addEventListener('keydown', budz, true);
+    if (KURHAN && NOC_KURHANU > 1) setTimeout(wznow, 0); else prolog(wznow);   // v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
+  } else document.documentElement.classList.remove('przejscie');
+  // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
+  $('na-bagno').addEventListener('click', () => { if (BAGNO) ruszajDoKurhanu(gra); else ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu
+  // v241 (Patryk, 2 XII 23:35: „6–10 s czarnego ekranu przy przejściach między obozami, tak nie może być”): kolejna noc Kurhanu
+  // w tej samej grze. Bez ściemnienia i bez przeładowania: obóz przenosi się pod bohatera, który właśnie doszedł, słońce zachodzi
+  // na żywo i na chwilę pojawia się napis nocy. Rzeczy przechodzą jak dotąd (stanDoPrzeniesienia).
+  function nastepnaNocKurhanu() {
+    if (!KURHAN || NOC_KURHANU >= 4) return;
+    const stary = gra, b = stary.bohater, stan = stanDoPrzeniesienia(stary);
+    const przes = ustawNocKurhanu(NOC_KURHANU + 1); ustawEtapyKurhanu(NOC_KURHANU); odswiezWymagane(); rys.przestawObozy(przes);
+    gra = nowaGra(bron); przeniesStan(gra, stan); Object.assign(gra.dary, stary.dary);
+    const nb = gra.bohater; nb.x = b.x; nb.y = b.y; nb.kat = b.kat; nb.strona = b.strona;
+    gra.mroczek = Math.min(stary.mroczek ?? 0.12, WSTEP.zmierzch);
+    if (gra.wedr && stary.wedr) { const w = stary.wedr; Object.assign(gra.wedr, { x: w.x, y: w.y, strona: w.strona, stan: 'idzie', t: 0 }); }
+    rys.wyczysc();
+    const nazwa = ['', 'Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'][NOC_KURHANU];
+    const n = document.createElement('div'); n.className = 'napis-nocy';
+    n.innerHTML = `<small>Noc ${NOC_KURHANU} z 4</small><b>${nazwa}</b>`;
+    document.body.append(n); setTimeout(() => n.classList.add('znika'), 3200); setTimeout(() => n.remove(), 5200);
+  }
+  function odejdzNaBagno(dokad = 'bagno') {   // v231: też do następnego obozu Kurhanu (kolejna noc)
+    const z = document.createElement('div');
+    z.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;z-index:50;pointer-events:none';
+    document.body.append(z); requestAnimationFrame(() => requestAnimationFrame(() => { z.style.opacity = '1'; }));
+    setTimeout(() => przejdz(dokad, dokad === 'kurhan' ? { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } : stanDoPrzeniesienia(gra)), 1800);
+  }
+  // skrót do prób, póki bagno się buduje: w pauzie, nie na ekranie startu
+  $('przeskocz-mapa').textContent = BAGNO ? 'Próba: wróć na polanę' : 'Próba: przeskocz na bagno';
+  $('przeskocz-mapa').textContent = KURHAN ? 'Próba: wróć na polanę' : $('przeskocz-mapa').textContent;
+  $('przeskocz-mapa').addEventListener('click', () => przejdz(BAGNO || KURHAN ? 'polana' : 'bagno', null));
+  // v222: podgląd mapy Kurhanu (etap 1: sama mapa do chodzenia, bez nocy)
+  pokaz('do-kurhanu', TEST && !KURHAN); pokaz('przeskocz-mapa', TEST); $('do-kurhanu').addEventListener('click', () => przejdz('kurhan', null));
+  // Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: na bagnie w pauzie skok do ciszy przed ostatnią nocą
+  if (BAGNO) { pokaz('do-wiedzmy', TEST); $('do-wiedzmy').addEventListener('click', () => {
+    Object.assign(gra, { faza: 'przerwa', etap: 3, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
+    gra.mroczek = Math.max(gra.mroczek, 0.75); gra.bohater.zycie = Math.max(gra.bohater.zycie, 100); wznow();
+  }); }
+  // „Zacznij od bagna” (Patryk, 27 XI 23:09: „daj odrazu mape z bagien (…) jak mam testowac to musze mieć to”): od razu na bagno,
+  // z rzeczami, z jakimi zwykle schodzi się z polany (bot, 27 XI: 20–50 monet, pas, 2–3 mikstury, amulet i przyłbica z rycerza).
+  $('od-bagna').addEventListener('click', () => przejdz('bagno', STAN_TESTOWY));
+  for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
+    const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');
+    try { localStorage.setItem('noc-bohater', t); } catch (e) { /* */ }
+    napisBohatera();
+  });
+  for (const b of document.querySelectorAll('.przycisk-dzwiek')) b.addEventListener('click', () => {
+    const wl = przelaczDzwiek(); for (const x of document.querySelectorAll('.przycisk-dzwiek')) x.textContent = wl ? 'Dźwięk: włączony' : 'Dźwięk: wyłączony';
+  });
+  $('jeszcze-raz').addEventListener('click', () => {
+    const dary = { ...gra.dary };                                       // dar wiedźmy zostaje na kolejne podejście do bagna
+    if (KURHAN && gra.bossPadl && NOC_KURHANU > 1) {   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
+      const przes = ustawNocKurhanu(1); ustawEtapyKurhanu(1); odswiezWymagane(); rys.przestawObozy(przes);
+    }
+    gra = nowaGra(bron); if (BAGNO || (KURHAN && stanZPolany)) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
+  });
+
+  // v276: zejście do kurhanu. Postać (atrybuty, księga, sprzęt, monety) zapisuje się w przeglądarce, plansza rozdziału 4 mówi „wkrótce”.
+  function zejdzDoWnetrza() {
+    try { localStorage.setItem('noc-wnetrze', JSON.stringify({ ...stanDoPrzeniesienia(gra), zapisano: Date.now() })); } catch (e) { /* bez pamięci */ }
+    pauza = true; pokaz('ekran-rozdzialu', true);
+  }
+  $('rozdzial-jeszcze').addEventListener('click', () => { pokaz('ekran-rozdzialu', false); $('jeszcze-raz').click(); });   // jak „Jeszcze raz” po wędrowcu: Kurhan od pierwszej nocy
+  function pokazKoniec() {
+    const s = gra.statystyki, min = Math.floor(s.czas / 60), sek = Math.floor(s.czas % 60);
+    $('wynik').innerHTML = '';
+    // dwa zakończenia (25 XI): ile razy sięgnąłeś po klątwę, tyle żaru zostaje pod skórą
+    const zar = gra.przemiana >= PRZEMIANA.prog;
+    // po rycerzu (26 XI, Patryk): słońce nad pokonanym, klątwa zeszła z polany, ale to pierwszy etap jej zdejmowania
+    const boss = !!gra.bossPadl;
+    $('tytul-konca').textContent = BAGNO ? 'Świt na bagnie' : KURHAN && boss ? 'Świt pod kurhanem' : boss ? 'Świt nad polaną' : 'Świt';
+    $('tekst-konca').textContent = KURHAN && boss   // v240: koniec Kurhanu po wędrowcu
+      ? (zar ? 'Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Klątwa w ręce pali jak nigdy. Kopiec stoi otworem.'
+        : 'Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Powiedział jedno: to ojciec przeniósł na Ciebie klątwę. Kopiec stoi otworem.')
+      : BAGNO
+      ? (gra.porozmawiano
+        ? 'Woda się uspokaja, mgła siada na trzcinach. Wiedźma wróciła do chaty, a Ty wiesz, dokąd iść: groblą na południe, a stamtąd traktem do Kurhanu, gdzie zaczęła się klątwa.'
+        : 'Woda się uspokaja, mgła siada na trzcinach. Przetrwałeś noc na bagnie. Wiedźma jeszcze nie wróciła.')
+      : boss
+      ? (zar
+        ? 'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, ale żar pod Twoją skórą już nie gaśnie. Ręka pali, kiedy nie tniesz.'
+        : 'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, a żar pod Twoją skórą przygasa. Nie sięgałeś po nią bez potrzeby.')
+      : zar
+        ? 'Mgła cofa się do lasu, ale żar pod skórą już nie gaśnie. Ręka pali, kiedy nie tniesz. Rycerz pisał, że domek szuka następcy.'
+        : 'Mgła cofa się do lasu, a żar pod skórą przygasa. Nie sięgałeś po klątwę bez potrzeby. Może jednak da się ją zdjąć.';
+    const dalejBagno = BAGNO && boss && gra.porozmawiano;   // v272: po wiedźmie dalej drogą do Kurhanu
+    $('dalej-konca').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
+    $('na-bagno').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
+    $('na-bagno').textContent = BAGNO ? 'Ruszaj do Kurhanu' : 'Ruszaj na bagno';
+    $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
+    $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
+    const razemZ = statystykiRazem(gra).zabici;
+    for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
+      const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
+    }
+    pokaz('ekran-konca', true);
+  }
+
+  // ?tempo=0.25 zwalnia grę czterokrotnie: do oglądania animacji klatka po klatce i do testów
+  const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
+  let ostatni = performance.now(), zamrozenie = 0, zwol = null, odZamrozenia = 9;
+  const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
+  function klatka(teraz) {
+    if (window.__nocOdeszla) return;                                     // v216: gra poszła dalej w ramce
+    requestAnimationFrame(klatka);
+    const dtR = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
+    // Zamrożenie przy trafieniu (v167, „czucie ciosu”): na ułamek sekundy świat prawie staje, cios ma wagę. ?bezobrobki wyłącza.
+    let dt = zamrozenie > 0 ? dtR * 0.06 : dtR; zamrozenie -= dtR; odZamrozenia += dtR;
+    // Zwolnienie (v172, Patryk 30 XI): ostatni zabity w fali i pokonany boss. Czas zwalnia do ćwierci, kamera lekko się przybliża,
+    // potem oba wracają łagodnie. Boss: dłużej i mocniej.
+    gra.zblizenie = 0;
+    if (zwol && !pauza) {
+      zwol.t += dtR; const q = Math.min(1, zwol.t / zwol.czas);
+      dt *= 0.22 + 0.78 * q * q;
+      gra.zblizenie = (q < 0.12 ? q / 0.12 : 1 - (q - 0.12) / 0.88) * (zwol.mocno ? 1 : 0.7);
+      if (q >= 1) zwol = null;
+    }
+    const w = wejscie.odczytaj(gra);
+    gra.dotyk = wejscie.dotyk;                    // telefon: dłuższe zapowiedzi ataków (dane.js, TELEFON)
+    // v185 (nagranie Patryka, 56–60 s: przycięcia przy ciosie w gromadę): zatrzymanie z walki liczy się w prawdziwym czasie,
+    // a nie w zwolnionym. Wcześniej przy zamrożeniu (×0,06) i zwolnieniu (×0,22) 0,1 s zatrzymania trwało nawet pół sekundy.
+    const zat0 = gra.zatrzymanie;
+    if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
+    const zd = gra.zdarzenia.splice(0);
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
+    { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit');   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
+      const triumf = !!gra.bossPadl && (walka || gra.faza === 'swit' || gra.faza === 'walka');   // v294 (Patryk: „do każdego bossa dodaj tą piosenkę triumfu”): po rycerzu, wiedźmie i wędrowcu
+      if (triumf) muzyka(pauza ? 0 : 1, 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.bossPadl ? 'switKurhan' : gra.wrogowie.some(e => e.typ.nazwa === 'wedrowiec') ? 'wedrowiec' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : KURHAN && gra.faza === 'swit' ? (gra.bossPadl ? 'switKurhan' : 'dzienKurhan') : KURHAN && gra.faza === 'wedrowka' ? 'dzienKurhan' : KURHAN && Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”
+    { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
+      otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
+    rys.rysuj(gra, dt, zd);
+    hud.aktualizuj(gra, dt, rys.opis);
+    strzalkaCelu(dtR);
+    pokazWybor();
+    pokazKartke();
+    { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
+      if (moze !== !$('pomin-cisze').hidden) pokaz('pomin-cisze', moze); }
+    $('przycisk-plecak').classList.toggle('nowa', !!(gra.nowe && gra.nowe.length) || !!(gra.nowyLup && gra.nowyLup.length && !(gra.doPlecaka > 0)));
+    if (zd.some(z => z.typ === 'pasek_pekl')) { const e = $('pasek-dosw'); e.classList.remove('pekl'); void e.offsetWidth; e.classList.add('pekl'); }   // v273
+    if (zd.some(z => z.typ === 'do_plecaka')) { const p = $('przycisk-plecak'); p.classList.remove('wpada'); void p.offsetWidth; p.classList.add('wpada'); }   // v271: łup ze skrzyni wpadł do plecaka
+    if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { $('slowa-handlarza').textContent = HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length]; pokazHandel(); } }
+    if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
+    if (!!gra.stol !== stolPokazany) { stolPokazany = !!gra.stol; pokaz('ekran-stolu', stolPokazany); if (stolPokazany) pokazStol(); }
+  }
+  // Plecak (26 XI): I albo przycisk; gra stoi. Pola: mikstury, rzeczy z potworów i łup z rycerza, przeczytane kartki.
+  let plecakOtwarty = false, kartkaZPlecaka = false;
+  const ikonaPrzedmiotu = (id, kolor) => {
+    const img = document.createElement('img'); img.className = 'ikona'; img.alt = ''; img.src = `grafika/przedmioty/${id}.webp`;
+    img.onerror = () => { const d = document.createElement('span'); d.className = 'zastepcza'; d.style.color = kolor; d.style.background = kolor; img.replaceWith(d); };
+    return img;
+  };
+  // v269 (Patryk 23:29: „lepsze menu do plecaka (…) ten z menu na atrybuty”): po lewej najemnik w sprzęcie, atrybuty i dary nocy,
+  // po prawej pola plecaka jak w skrzyni (puste też widać), kartki i pudło z opisem wybranej rzeczy.
+  const POL_PLECAKA = 15;
+  function opisz(ikona, nazwa, opis) {
+    const im = $('opis-ikona'); if (ikona && ikona.src) { im.src = ikona.src; im.hidden = false; } else im.hidden = true;
+    $('opis-nazwa').textContent = nazwa || ''; $('opis-rzeczy').textContent = opis;
+    $('opis-akcja').hidden = true; $('opis-akcja').onclick = null;
+  }
+  // v281 (plan 1.4): duży przycisk pod opisem zaznaczonej rzeczy („Załóż”), zamiast samego drugiego dotknięcia
+  const wymogMasz = id => Object.keys(EKWIPUNEK[id].wymaga || {}).map(a => `${ATRYBUTY[a].nazwa} ${gra.atr[a] || 0}`).join(', ');
+  function akcjaOpisu(tekst, fn) { const a = $('opis-akcja'); a.textContent = tekst; a.hidden = false; a.onclick = () => { fn(); }; }
+  function zaznacz(el) { for (const x of $('ekran-plecaka').querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === el)); }
+  function pole(ikona, nazwa, ile, opis, naKlik, klawisz) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pole'; b.title = nazwa; b.setAttribute('aria-label', nazwa); b.setAttribute('aria-pressed', 'false');
+    b.append(ikona);
+    if (ile > 1) { const c = document.createElement('b'); c.textContent = '×' + ile; b.append(c); }
+    if (klawisz && !gra.dotyk) { const k = document.createElement('i'); k.textContent = klawisz; b.append(k); }
+    b.addEventListener('click', () => { zaznacz(b); opisz(ikona, nazwa, opis); if (naKlik) naKlik(); });
+    return b;
+  }
+  const pustePole = () => { const d = document.createElement('div'); d.className = 'pole puste'; d.setAttribute('aria-hidden', 'true'); return d; };
+  function slotSprzetu(id) {
+    const L = SPRZET[id], poz = gra.sprzet[id] || 0, nast = L.poziomy[poz];
+    const opis = (poz ? L.poziomy.slice(0, poz).map(x => x.opis).join(' ') : 'Jeszcze nic.') + (nast ? ` Następny u kowala starca: ${nast.opis}` : ' Najlepsze, jakie kowal umie zrobić.');
+    const b = pole(ikonaPrzedmiotu(id, '#888'), `${L.nazwa} ${poz}/${L.poziomy.length}`, 0, opis);
+    if (!poz) b.classList.add('nieznana');
+    const st = document.createElement('div'); st.className = 'stopnie';
+    for (let k = 0; k < L.poziomy.length; k++) { const p = document.createElement('span'); if (k < poz) p.className = 'jest'; st.append(p); }
+    b.append(st); return b;
+  }
+  // v274: osiem slotów. Sprzęt z łupu ma kolor rzadkości; kowal (Ostrze, Pancerz) działa na każdy założony miecz i napierśnik.
+  const IKONA_SLOTU = { helm: 'slot-helm', napiersnik: 'pancerz', rekawice: 'slot-rekawice', buty: 'slot-buty', bron: 'ostrze' };   // v280: blade zarysy od Atiego (napierśnika nie ma w arkuszu)
+  const procent = x => `${Math.round(x * 100)}%`;
+  function opisCech(E) {
+    const c = E.cechy, o = [];
+    if (c.ciecie) o.push(`cięcie +${procent(c.ciecie)}`);
+    if (c.zycie) o.push(`+${c.zycie} życia`);
+    if (c.rany) o.push(`rany o ${procent(c.rany)} lżejsze`);
+    if (c.blok) o.push(`blok o ${procent(c.blok)} tańszy`);
+    if (c.zamach) o.push(`zamach i powrót o ${procent(c.zamach)} krótsze`);
+    if (c.ladowanie) o.push(`mocny cios ładuje się o ${procent(c.ladowanie)} szybciej`);
+    if (c.unik) o.push(`unik o ${procent(c.unik)} tańszy`);
+    if (c.unikCzas) o.push(`unik chroni o ${String(c.unikCzas).replace('.', ',')} s dłużej`);
+    if (c.bieg) o.push(`bieg o ${procent(c.bieg)} szybszy`);
+    if (c.klatwa) o.push(`klątwa ładuje się o ${procent(c.klatwa)} szybciej`);
+    if (c.kat) o.push(`zwykły potwór poniżej ${procent(c.kat)} życia pada od cięcia`);
+    if (c.widmo) o.push('co trzecie cięcie serii puszcza widmowe ostrze');
+    const t = o.join(', '); return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  const opisSprzetu = E => `${RZADKOSC[E.rz].nazwa}${E.slot === 'bron' ? (E.rodzaj === 'wielki' ? ', dwuręczny' : ', miecz') : ''}. ${opisCech(E)}.${E.wymaga ? ` Wymaga: ${wymogTekst(Object.keys(EKWIPUNEK).find(k => EKWIPUNEK[k] === E))}.` : ''} ${E.opis}`;
+  function porownanie(E) {
+    const teraz = gra.ekw[E.slot];
+    return teraz ? `Teraz nosisz: ${EKWIPUNEK[teraz].nazwa} (${opisCech(EKWIPUNEK[teraz]).toLowerCase()}).` : E.slot === 'bron' ? `Teraz: ${BRONIE[gra.bronStart || gra.bronKlucz].nazwa.toLowerCase()} z początku drogi, bez cech.` : `${SLOTY[E.slot]}: puste miejsce.`;
+  }
+  const barwa = (b, E) => { b.classList.add('rzadkosc'); b.style.setProperty('--rz', RZADKOSC[E.rz].kolor); return b; };
+  function slotEkw(sl) {
+    const id = gra.ekw[sl], kow = sl === 'bron' ? 'ostrze' : sl === 'napiersnik' ? 'pancerz' : null;
+    const L = kow && SPRZET[kow], poz = kow ? gra.sprzet[kow] || 0 : 0;
+    const kowTxt = kow ? ` Kowal: ${L.nazwa.toLowerCase()} ${poz}/${L.poziomy.length}${poz ? `, ${L.poziomy.slice(0, poz).map(x => x.opis).join(' ')}` : '.'}` : '';
+    let b;
+    if (id) {
+      const E = EKWIPUNEK[id]; b = barwa(pole(ikonaPrzedmiotu(E.ikona, '#888'), `${E.nazwa} (założony)`, 0, `${opisSprzetu(E)}${kowTxt} ${DOTYK ? 'Dotknij' : 'Kliknij'} jeszcze raz, żeby zdjąć.`), E);
+      let raz = false; b.addEventListener('click', () => { if (raz) { zdejmijSprzet(gra, sl); pokazPlecak(); } raz = true; });
+    } else {
+      const bron = sl === 'bron';
+      b = pole(ikonaPrzedmiotu(IKONA_SLOTU[sl], '#888'), bron ? `${BRONIE[gra.bronKlucz].nazwa} z początku drogi` : `${SLOTY[sl]}: puste`, 0,
+        (bron ? 'Twój miecz z początku drogi. Lepsze wypadają z potworów, leżą w skrzyniach i ma je starzec.' : 'Puste miejsce. Sprzęt wypada z potworów, leży w skrzyniach i ma go starzec.') + kowTxt);
+      if (!bron) b.classList.add('nieznana');
+    }
+    if (kow) { const st = document.createElement('div'); st.className = 'stopnie'; for (let k = 0; k < L.poziomy.length; k++) { const q = document.createElement('span'); if (k < poz) q.className = 'jest'; st.append(q); } b.append(st); }
+    return b;
+  }
+  function slotTalizmanu(id, t) {
+    if (!id) { const b = pole(ikonaPrzedmiotu('tal-rycerz', '#aaa'), 'Miejsce na talizman', 0, t.ma.length ? 'Wolne miejsce. Talizman z plecaka zakładasz, dotykając go dwa razy.' : 'Talizmany zostają z bossów i od starca. Noszą się między grami.'); b.classList.add('nieznana'); return b; }
+    const tl = TALIZMANY[id], b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), `${tl.nazwa} (założony)`, 0, `${tl.opis} ${DOTYK ? 'Dotknij' : 'Kliknij'} jeszcze raz, żeby zdjąć.`);
+    b.classList.add('zalozony'); let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
+    return b;
+  }
+  function atrybuty() {
+    const b = gra.bohater, dl = $('atrybuty'); dl.textContent = '';
+    const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
+    const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'))) * 100);
+    const ladKl = Math.round((ATRYBUTY.intelekt.klatwa * gra.atr.intelekt + cecha(gra, 'klatwa')) * 100);
+    const efektAtr = id => { const n = gra.atr[id]; if (!n) return ''; const A = ATRYBUTY[id];
+      return id === 'sila' ? `cios +${Math.round(A.cios * n * 100)}%, życie +${A.zycie * n}` : id === 'zwinnosc' ? `unik −${Math.round(A.koszt * n * 100)}%, zamach +${String(Math.round(A.zamach * n * 1000) / 10).replace('.', ',')}%` : `klątwa +${Math.round(A.klatwa * n * 100)}%, Wir +${Math.round(A.wir * n * 100)}%`; };
+    const wiersze = [
+      ['karta-zycie', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
+      ['karta-sily', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
+      ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
+      ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
+      ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
+      ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
+      ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
+      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
+      // v282 (Patryk 18:45: „ile ma się życia, ile zwinności, ile klątwy”): liczby, które z tego wychodzą
+      ['karta-klatwa', 'Klątwa', `${Math.round(b.klatwa * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Fioletowy pasek. Pełny: R odrzuca wszystko wokół. Ładują go trafienia i zabici, szybciej z Intelektem i sprzętem.', b.klatwa],
+    ];
+    for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
+      const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      im.className = 'znak'; im.alt = ''; im.src = `grafika/przedmioty/${ik}.webp`; dt.textContent = nazwa; dd.textContent = war;
+      if (plus) { const sm = document.createElement('small'); sm.textContent = plus; dd.append(sm); }
+      d.append(im, dt, dd); d.title = opis;
+      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; if (nazwa === 'Klątwa') sp.style.background = 'linear-gradient(90deg, #4a1c7a, #b070ff)'; ps.append(sp); d.append(ps); }
+      d.addEventListener('click', () => { zaznacz(null); opisz(im, nazwa, opis); });
+      dl.append(d);
+    }
+    const dary = $('dary-nocy'); dary.textContent = '';
+    const ile = {}; for (const id of gra.ulepszenia) ile[id] = (ile[id] || 0) + 1;
+    const lista = [...Object.keys(gra.dary || {}).filter(id => gra.dary[id] && DARY[id]).map(id => [DARY[id], 1, false]),
+      ...Object.keys(ile).map(id => [ULEPSZENIA.find(u => u.id === id) || PAKTY.find(u => u.id === id), ile[id], !!PAKTY.find(u => u.id === id)]).filter(x => x[0])];
+    for (const [u, n, pakt] of lista) {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'dar' + (pakt ? ' pakt' : ''); c.textContent = u.nazwa + (n > 1 ? ` ×${n}` : ''); c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('click', () => { zaznacz(c); opisz(null, u.nazwa, u.opis); }); dary.append(c);
+    }
+    $('naglowek-darow').hidden = dary.hidden = !lista.length;
+  }
+  // v273: pasek doświadczenia i trzy atrybuty; punkty dodane przy tym otwarciu plecaka można cofnąć, póki okno jest otwarte
+  function rozwoj() {
+    const r = $('rozwoj'), d = gra.dosw, a = gra.atr, prog = progPaska(gra); r.textContent = '';
+    const nag = document.createElement('div'); nag.className = 'poziom';
+    nag.innerHTML = `<span>Doświadczenie${d.napelnienia ? ` <b>· pełne paski: ${d.napelnienia}</b>` : ''}</span><span>${d.pkt} / ${prog}</span>`;
+    const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-dosw'; sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
+    r.append(nag, ps);
+    if (d.wolne > 0) { const w = document.createElement('div'); w.className = 'wolne'; w.textContent = `Do rozdania: ${d.wolne} ${d.wolne === 1 ? 'punkt' : d.wolne < 5 ? 'punkty' : 'punktów'}`; r.append(w); }
+    const opisy = {
+      sila: n => `+${Math.round(ATRYBUTY.sila.cios * n * 100)}% cięcia, +${ATRYBUTY.sila.zycie * n} życia`,
+      zwinnosc: n => `−${Math.round(ATRYBUTY.zwinnosc.koszt * n * 100)}% kosztu uniku i biegu, zamach szybszy o ${(ATRYBUTY.zwinnosc.zamach * n * 100).toFixed(1).replace('.0', '').replace('.', ',')}%`,
+      intelekt: n => `+${Math.round(ATRYBUTY.intelekt.klatwa * n * 100)}% ładowania klątwy, Wir prędzej o ${Math.round(ATRYBUTY.intelekt.wir * n * 100)}%`,
+    };
+    for (const id in ATRYBUTY) {
+      const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr';
+      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${A.ikona}.webp`;
+      const nz = document.createElement('div'); nz.className = 'nazwa'; nz.textContent = A.nazwa;
+      const sm = document.createElement('small'); sm.textContent = (a[id] ? `Teraz: ${opisy[id](a[id])}. ` : '') + (a[id] < ATRYBUT_MAX ? `Punkt: ${opisy[id](1)}` : 'Najwyżej.'); if (!a[id]) sm.className = 'pusty'; nz.append(sm);   // v281 (plan 2.1, 2.11): co da następny punkt, bez białego dymka
+      const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}/${ATRYBUT_MAX}`;
+      const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Cofnij punkt: ${A.nazwa}`);
+      minus.disabled = !(a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id]));
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', `Dodaj punkt: ${A.nazwa}`);
+      plus.disabled = d.wolne <= 0 || a[id] >= ATRYBUT_MAX;
+      minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) pokazKsiege(); });
+      plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
+      if (a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id])) w.classList.add('czeka');
+      w.append(im, nz, ile, minus, plus); r.append(w);
+    }
+    // v281 (plan 2.2, Patryk: „jak już rozdasz to trzeba zaakceptować”): rozdane punkty czekają na „Zatwierdź”; „Cofnij” je zwraca.
+    // Zamknięcie księgi bez zatwierdzenia też je zwraca (napis o tym jest tu, przy przyciskach).
+    if (punktyCzekaja()) {
+      const z = document.createElement('div'); z.className = 'zatwierdz';
+      const inf = document.createElement('span'); inf.textContent = 'Punkty czekają. Zatwierdź, bo zamknięcie księgi je cofnie.';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Zatwierdź';
+      ok.addEventListener('click', () => { atrPrzyOtwarciu = { ...gra.atr }; zagraj({ typ: 'naucz' }); pokazKsiege(); });
+      const cof = document.createElement('button'); cof.type = 'button'; cof.className = 'drugi'; cof.textContent = 'Cofnij';
+      cof.addEventListener('click', () => { cofnijPunkty(); pokazKsiege(); });
+      z.append(inf, ok, cof); r.append(z);
+    }
+  }
+  const punktyCzekaja = () => !!atrPrzyOtwarciu && Object.keys(ATRYBUTY).some(id => gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]));
+  function cofnijPunkty() { if (!atrPrzyOtwarciu) return; for (const id in ATRYBUTY) while (gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]) && zmienAtrybut(gra, id, -1)); }
+  let atrPrzyOtwarciu = null;
+  function pokazPlecak() {
+    const lista = $('pola-plecaka'); lista.textContent = '';
+    { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } }
+    opisz(null, '', `${DOTYK ? 'Dotknij' : 'Kliknij'} rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.`);
+    const t = wczytajTalizmany();                                       // v196: talizmany od bossów, dwa miejsca, zostają między grami
+    $('sloty-lewe').replaceChildren(slotEkw('helm'), slotEkw('napiersnik'), slotEkw('rekawice'), slotEkw('buty'));   // v274: osiem slotów
+    $('sloty-prawe').replaceChildren(slotEkw('bron'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[0], t), slotTalizmanu(t.zalozone[1], t));
+    atrybuty();
+    const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
+    if (gra.bohater.mikstury) lista.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, null, etykieta('mikstura')));
+    if (gra.odtrutki) lista.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`, null, etykieta('odtrutka')));
+    for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : etykieta(id)}: ${HANDLARZ.rzuty[id].opis}`, null, etykieta(id)));   // v262
+    for (const id in PRZEDMIOTY) {                                      // łup z potworów (v269: też trofea Kurhanu i bagna)
+      const ile = gra.plecak[id] || 0; if (!ile) continue;
+      const pr = PRZEDMIOTY[id], b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.skladnik ? ' ' + pr.skladnik : '') + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''));
+      if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');   // v271: świeżo ze skrzyni
+      lista.append(b);
+    }
+    for (const id of gra.rzeczy) {                                     // v274: sprzęt w plecaku: dwa dotknięcia zakładają
+      const E = EKWIPUNEK[id], moze = spelniaWymog(gra, id);
+      const zaloz = () => { if (zalozSprzet(gra, id)) { zagraj({ typ: 'zalozone' }); pokazPlecak(); opisz(null, 'Założono: ' + E.nazwa, `${opisSprzetu(E)}`); } };
+      const b = barwa(pole(ikonaPrzedmiotu(E.ikona, '#888'), E.nazwa, 0, `${opisSprzetu(E)} ${porownanie(E)} ${moze ? '' : `Za mało: ${wymogTekst(id)} (masz ${wymogMasz(id)}). Dodaj punkty w Rozwoju.`}`, () => { if (moze) akcjaOpisu('Załóż', zaloz); }), E);
+      if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');
+      if (!moze) b.classList.add('za-ciezki');
+      let raz = false; b.addEventListener('click', () => { if (raz && moze) zaloz(); raz = true; });
+      lista.append(b);
+    }
+    for (const id of t.ma) if (!t.zalozone.includes(id)) {
+      const tl = TALIZMANY[id];
+      const b = pole(ikonaPrzedmiotu(`tal-${id}`, '#aaa'), tl.nazwa, 0, `${tl.opis} ${t.zalozone.length < MIEJSCA_TALIZMANOW ? `${DOTYK ? 'Dotknij' : 'Kliknij'} jeszcze raz, żeby założyć.` : `Masz już ${MIEJSCA_TALIZMANOW} założone. Zdejmij któryś.`}`);
+      let raz = false; b.addEventListener('click', () => { if (raz) { zalozTalizman(gra, id); pokazPlecak(); } raz = true; });
+      lista.append(b);
+    }
+    while (lista.children.length < POL_PLECAKA || lista.children.length % 5) lista.append(pustePole());
+    const kartki = $('pola-kartek'); kartki.textContent = '';
+    for (let i = 0; i < KARTKI.length; i++) {
+      const czytal = i < gra.kartki;
+      const ki = document.createElement('img'); ki.className = 'ikona'; ki.alt = ''; ki.src = 'grafika/kartka.webp';
+      const nowa = (gra.nowe || []).includes(i);
+      const b = pole(ki, `Kartka ${i + 1}`, 0, nowa ? 'Nowa, jeszcze nieprzeczytana.' : czytal ? 'Kartka z dziennika rycerza.' : 'Tej kartki jeszcze nie znalazłeś.',
+        czytal ? () => { kartkaZPlecaka = true; gra.nowe = (gra.nowe || []).filter(n => n !== i); gra.czytana = i; pokazKartke(); } : null);
+      if (nowa) b.classList.add('nowa');
+      if (!czytal) b.classList.add('nieznana');
+      kartki.append(b);
+    }
+  }
+  function przelaczPlecak(otworz = !plecakOtwarty) {
+    if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor)) return;
+    plecakOtwarty = otworz; pokaz('ekran-plecaka', otworz);
+    if (otworz) { pauza = true; pokazPlecak(); } else { pauza = false; gra.nowyLup = []; }   // v271: po obejrzeniu łup ze skrzyni już nie jest nowy
+  }
+  $('przycisk-plecak').addEventListener('click', () => przelaczPlecak(true));
+  $('zamknij-plecak').addEventListener('click', () => przelaczPlecak(false));
+  $('zamknij-plecak-x').addEventListener('click', () => przelaczPlecak(false));
+  $('ekran-plecaka').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczPlecak(false); });   // v269: dotknięcie obok okna zamyka
+  addEventListener('keydown', e => {
+    if (!to(e, 'plecak') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
+    if (pauza && !plecakOtwarty) return; przelaczPlecak();
+  });
+  // v275: księga umiejętności (U albo przycisk obok plecaka). Gra stoi. Po lewej rozdziały, po prawej trzy miejsca pod klawisze i opis.
+  let ksiegaOtwarta = false, wybranaUm = null;
+  const pkt = n => `${n} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów'}`;
+  function pokazKsiege() {
+    rozwoj();
+    const K = gra.ksiega, wol = gra.dosw.wolneKsiegi;
+    $('punkty-ksiegi').textContent = wol ? `Do nauki: ${pkt(wol)}. Każdy pełny pasek doświadczenia daje 1.` : 'Punkty do nauki dają pełne paski doświadczenia, po jednym.';
+    const roz = $('rozdzialy'); roz.textContent = '';
+    const wiersz = (id) => {
+      const U = UMIEJETNOSCI[id], zna = znaUm(gra, id), moze = mozeNauczyc(gra, id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'um' + (zna ? ' zna' : moze ? ' moze' : (!U.dar && gra.atr[U.rozdzial] < U.prog) ? ' zamknieta' : '');
+      b.setAttribute('aria-pressed', String(wybranaUm === id));
+      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${U.ikona}.webp`;
+      const n = document.createElement('span'); n.textContent = U.nazwa;
+      const st = document.createElement('small'); st.textContent = zna ? (U.aktywna ? (K.miejsca.includes(id) ? `pod ${etykieta('um' + (K.miejsca.indexOf(id) + 1))}` : 'znasz') : 'stała, działa') : U.dar ? 'dar bossa' : gra.atr[U.rozdzial] < U.prog ? `od ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog}` : '1 punkt';
+      b.append(im, n, st); b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
+      if (zna && U.aktywna) { b.draggable = true; b.title = 'Przeciągnij na pole paska'; b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', 'um:' + id); e.dataTransfer.effectAllowed = 'move'; }); }   // v305
+      return b;
+    };
+    for (const r in ROZDZIALY) {
+      const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = `${ROZDZIALY[r]} · ${ATRYBUTY[r].nazwa} ${gra.atr[r]}`; roz.append(h);
+      for (const id in UMIEJETNOSCI) if (UMIEJETNOSCI[id].rozdzial === r) roz.append(wiersz(id));
+    }
+    const dary = Object.keys(UMIEJETNOSCI).filter(id => UMIEJETNOSCI[id].dar && znaUm(gra, id));
+    if (dary.length) { const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = 'Dary bossów'; roz.append(h); for (const id of dary) roz.append(wiersz(id)); }
+    // v305 (Sal 4 XII 22:25): sześć pól jak pasek na dole, nad każdym klawisz z ustawień. Umiejętność, dar albo rzut przeciąga się
+    // na pole (albo wybiera z lewej i klika pole); pole przeciągnięte na inne zamienia się z nim; kliknięte drugi raz się opróżnia.
+    const mj = $('miejsca-ksiegi'); mj.textContent = '';
+    const NAZWY_RZ = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze' };
+    const nazwaPola = id => !id ? '' : UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].nazwa : NAZWY_RZ[id] || id;
+    const ikonaPola = id => `grafika/przedmioty/${UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].ikona : id}.webp`;
+    const podpis = t => { $('podpis-pola').textContent = t; };
+    const wloz = (id, i) => { if (wlozPod(gra, id, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
+    const ciagnij = (el, dane) => { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', dane); e.dataTransfer.effectAllowed = 'move'; }); };
+    for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
+      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste');
+      const kl = document.createElement('b'); kl.textContent = etykieta('um' + (i + 1)); d.append(kl);
+      if (id) { const im = document.createElement('img'); im.alt = nazwaPola(id); im.src = ikonaPola(id); d.append(im);
+        if (!UMIEJETNOSCI[id]) { const n = (gra.rzuty && gra.rzuty[id]) || 0, s2 = document.createElement('span'); s2.className = 'ile'; s2.textContent = `×${n}`; d.append(s2); if (!n) d.classList.add('zero'); }
+        ciagnij(d, 'pole:' + i); }
+      else { const n = document.createElement('span'); n.textContent = 'puste'; d.append(n); }
+      d.title = id ? `${etykieta('um' + (i + 1))}: ${nazwaPola(id)}` : `${etykieta('um' + (i + 1))}: puste`;
+      d.addEventListener('mouseenter', () => podpis(d.title)); d.addEventListener('mouseleave', () => podpis(''));
+      d.addEventListener('click', () => { const w = wybranaUm; if (w && UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w) && K.miejsca[i] !== w) wloz(w, i); else if (id) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
+      d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('nad'); });
+      d.addEventListener('dragleave', () => d.classList.remove('nad'));
+      d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('nad'); const x = e.dataTransfer.getData('text/plain') || '';
+        if (x.startsWith('pole:')) { const j = +x.slice(5); if (j !== i) { const m = K.miejsca; [m[i], m[j]] = [m[j], m[i]]; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }
+        else if (x.startsWith('um:')) wloz(x.slice(3), i); });
+      mj.append(d);
+    }
+    const rz = $('rzuty-ksiegi'); rz.textContent = '';
+    for (const id of RZUTY_NA_PASKU) if (!K.miejsca.includes(id)) {   // rzuty zdjęte z paska: można je przeciągnąć z powrotem
+      const b = document.createElement('span'); b.className = 'rzut'; const im = document.createElement('img'); im.alt = ''; im.src = ikonaPola(id);
+      b.append(im, `${NAZWY_RZ[id]} ×${(gra.rzuty && gra.rzuty[id]) || 0}`); b.title = 'Przeciągnij na pole paska'; ciagnij(b, 'um:' + id); rz.append(b);
+    }
+    rz.hidden = !rz.children.length;
+    const op = $('opis-um'); op.textContent = '';
+    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Przeciągnij umiejętność albo dar z lewej strony na pole paska (albo wybierz ją i kliknij pole). Pola przeciągasz między sobą, kliknięte pole się opróżnia. Klawisze pól zmienisz w pauzie, w „Klawisze”. Stałe umiejętności działają same.'; op.append(p); return; }
+    const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
+    const t = document.createElement('strong'); t.textContent = U.nazwa;
+    const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * (1 - ATRYBUTY.intelekt.wir * gra.atr.intelekt) * 10) / 10} s.` : '');
+    op.append(t, p);
+    if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
+    const pr = document.createElement('div'); pr.className = 'przyciski-um';
+    if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.textContent = 'Naucz się'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
+    if (zna && U.aktywna) for (let i = 0; i < MIEJSCA_KSIEGI; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${etykieta('um' + (i + 1))}` : `Pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
+    op.append(pr);
+  }
+  function przelaczKsiege(otworz = !ksiegaOtwarta) {
+    if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
+    if (!otworz && punktyCzekaja()) { cofnijPunkty(); powiedz(gra, `Punkty wróciły do rozdania. Zatwierdź je w księdze (${etykieta('ksiega')}).`, 3); }
+    ksiegaOtwarta = otworz; pokaz('ekran-ksiegi', otworz); pauza = otworz;
+    if (otworz) { atrPrzyOtwarciu = { ...gra.atr }; pokazKsiege(); }
+  }
+  $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
+  $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
+  // v295 (plan 2.6): kartki dziennika jako strony księgi. Zakładki Polana / Bagno / Kurhan, po lewej lista, po prawej treść.
+  let dzMapa = MAPA_TERAZ, dzKartka = null;
+  function pokazDziennikKsiegi() {
+    const zeb = kartkiZebrane(gra), NAZWY = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' };
+    const zak = $('zakladki-dz'); zak.textContent = '';
+    for (const m of ['polana', 'bagno', 'kurhan']) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(m === dzMapa));
+      const L = KARTKI_ROZDZIALOW[m]; b.textContent = L.length ? `${NAZWY[m]} ${Math.min(zeb[m] || 0, L.length)}/${L.length}` : NAZWY[m];
+      b.addEventListener('click', () => { dzMapa = m; dzKartka = null; pokazDziennikKsiegi(); }); zak.append(b); }
+    const L = KARTKI_ROZDZIALOW[dzMapa], ma = Math.min(zeb[dzMapa] || 0, L.length), lista = $('lista-kartek'); lista.textContent = '';
+    if (dzKartka === null && ma) dzKartka = ma - 1;
+    L.forEach((k, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.disabled = i >= ma;
+      b.textContent = i < ma ? `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…` : `Kartka ${i + 1}: jeszcze nie znaleziona`; b.setAttribute('aria-pressed', String(i === dzKartka));
+      b.addEventListener('click', () => { dzKartka = i; pokazDziennikKsiegi(); }); li.append(b); lista.append(li); });
+    const st = $('strona-kartki'); st.textContent = '';
+    const nr = document.createElement('p'); nr.className = 'nr'; const tx = document.createElement('p');
+    if (!L.length) { nr.textContent = 'Kurhan'; tx.textContent = 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'; }
+    else if (dzKartka === null) { nr.textContent = NAZWY[dzMapa]; tx.textContent = 'Nie masz jeszcze żadnej kartki z tego miejsca.'; }
+    else { nr.textContent = `${NAZWY[dzMapa]} · kartka ${dzKartka + 1} z ${L.length}`; tx.textContent = L[dzKartka].tekst; }
+    st.append(nr, tx);
+  }
+  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden; { const s = $('strona-ksiegi'); s.classList.remove('graj'); void s.offsetWidth; s.classList.add('graj'); }   // v308: przewracana strona
+    dz.hidden = !naDz; document.querySelector('#ekran-ksiegi .plecak-kolumny').hidden = naDz; $('ksiega-przelacz').textContent = naDz ? 'Umiejętności' : 'Kartki dziennika';
+    if (naDz) { dzMapa = MAPA_TERAZ; dzKartka = null; pokazDziennikKsiegi(); } });
+  $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
+  $('ekran-ksiegi').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczKsiege(false); });
+  addEventListener('keydown', e => {
+    if (!to(e, 'ksiega') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
+    if (pauza && !ksiegaOtwarta) return; przelaczKsiege();
+  });
+  const ikonaPlecaka = new Image(); ikonaPlecaka.onload = () => { $('przycisk-plecak').style.backgroundImage = 'url(grafika/przedmioty/plecak.webp)'; $('przycisk-plecak').classList.add('ma-ikone'); }; ikonaPlecaka.src = 'grafika/przedmioty/plecak.webp';
+  // Dziennik zadań (Jozz, 28 XI): napis u góry albo L otwiera okno z tym, co do zrobienia teraz, gdzie to jest i co już za tobą. Gra stoi.
+  let dziennikOtwarty = false;
+  const dotykGry = matchMedia && matchMedia('(pointer: coarse)').matches;
+  function pokazDziennik() {
+    const d = dziennik(gra, dotykGry);
+    $('dziennik-rozdzial').textContent = d.rozdzial; $('dziennik-tytul').textContent = d.tytul || 'Dziennik'; $('dziennik-cel').textContent = d.cel;
+    const lista = $('dziennik-zadania'); lista.textContent = '';
+    const glowne = d.zadania.filter(z => !z.dodatkowe), dodatkowe = d.zadania.filter(z => z.dodatkowe);
+    for (const z of [...glowne, ...dodatkowe]) {
+      const li = document.createElement('li'); if (z.czeka) li.className = 'czeka'; else if (z.dodatkowe) li.className = 'dodatkowe';
+      const t = document.createElement('strong'), g = document.createElement('span'), o = document.createElement('p');
+      t.textContent = z.tekst; g.className = 'gdzie'; g.textContent = z.kierunek ? duzaLitera(z.kierunek) : ''; o.textContent = z.opis;
+      li.append(t, g, o); lista.append(li);
+    }
+    $('dziennik-naglowek-zadan').hidden = !d.zadania.length;
+    const zr = $('dziennik-zrobione'); zr.textContent = '';
+    for (const z of d.zrobione) { const li = document.createElement('li'); li.textContent = z; zr.append(li); }
+    $('dziennik-naglowek-zrobionych').hidden = !d.zrobione.length; $('dziennik-ile-zrobionych').textContent = `Za tobą: ${d.zrobione.length}`;
+  }
+  const duzaLitera = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function przelaczDziennik(otworz = !dziennikOtwarty) {
+    if (!jestDziennik) return;
+    if (otworz && (!zaczeta || pauza || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || gra.handel || gra.rozmowa || gra.stol)) return;
+    dziennikOtwarty = otworz; pokaz('ekran-dziennika', otworz);
+    if (otworz) { pauza = true; pokazDziennik(); } else pauza = false;
+  }
+  const jestDziennik = !!$('ekran-dziennika');                            // stara strona bez okna dziennika: gra działa dalej, tylko bez niego
+  if (jestDziennik) {
+    $('naglowek').addEventListener('click', () => przelaczDziennik(true));
+    $('zamknij-dziennik').addEventListener('click', () => przelaczDziennik(false));
+    $('zamknij-dziennik-x').addEventListener('click', () => przelaczDziennik(false));
+    $('ekran-dziennika').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczDziennik(false); });   // dotknięcie obok okna zamyka
+  }
+  addEventListener('keydown', e => {
+    if (!to(e, 'dziennik') || e.repeat || !$('ekran-zmiany-klawiszy').hidden) return;
+    if (dziennikOtwarty) przelaczDziennik(false); else przelaczDziennik(true);
+  });
+  // Stół w izbie (26 XI): przerabianie łupów na trwałe ulepszenia; gra stoi, dopóki nie odejdziesz.
+  // Rozmowa z pokonaną wiedźmą (bagno, 27 XI): kwestie po kolei, na końcu dar.
+  let rozmowaPokazana = false;
+  function pokazRozmowe() {
+    if (!gra.rozmowa) return;
+    const k = gra.rozmowa.krok, ostatnia = k >= ROZMOWA_WIEDZMY.length - 1;
+    const el = $('slowa-wiedzmy'), nazwa = 'wiedzma-' + (k + 1), kiedy = SLOWA_GLOSU[nazwa], wyrazy = ROZMOWA_WIEDZMY[k].split(' ');
+    el.textContent = ''; el.classList.remove('z-glosem');
+    // słowa w spanach, jak w prologu: podświetla się to, które wiedźma właśnie mówi (30 XI)
+    if (kiedy && kiedy.length === wyrazy.length) { el.append('„'); wyrazy.forEach((w, i) => { if (i) el.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; el.append(sp); }); el.append('”'); }
+    else el.textContent = '„' + ROZMOWA_WIEDZMY[k] + '”';
+    $('dar-wiedzmy').hidden = !ostatnia;
+    if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
+    $('dalej-rozmowy').textContent = ostatnia ? 'Weź dar' : 'Dalej';
+    const a = glos(nazwa);                                              // głos wiedźmy (dzwiek/glos/wiedzma-N.mp3)
+    if (a && kiedy && el.children.length) {
+      el.classList.add('z-glosem'); const sl = [...el.children];
+      const krok = () => {
+        if (!gra.rozmowa || gra.rozmowa.krok !== k) return;
+        const t = a.currentTime + 0.05; let n = -1; for (let i = 0; i < kiedy.length; i++) if (kiedy[i] <= t) n = i;
+        const po = a.ended; sl.forEach((x, i) => { x.classList.toggle('padlo', po || i < n); x.classList.toggle('teraz', !po && i === n); });
+        if (!po && aktualnyGlos() === a) requestAnimationFrame(krok); else sl.forEach(x => { x.classList.add('padlo'); x.classList.remove('teraz'); });
+      };
+      requestAnimationFrame(krok);
+    }
+    $('dalej-rozmowy').focus();
+  }
+  $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); } else pokazRozmowe(); });
+  { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
+  let stolPokazany = false;
+  function pokazStol() {
+    const lista = $('przepisy'); lista.textContent = '';
+    for (const r of STOL) {
+      const poz = gra.trwale[r.id] || 0, k = kosztStolu(gra, r), d = document.createElement('div'); d.className = 'przepis';
+      const t = document.createElement('strong'); t.textContent = `${r.nazwa}${r.max > 1 ? ` (${poz}/${r.max})` : ''}`;
+      const o = document.createElement('p'); o.className = 'opis'; o.textContent = r.opis;
+      const ko = document.createElement('div'); ko.className = 'koszt';
+      if (poz < r.max) for (const id in k) {
+        const sp = document.createElement('span'), im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
+        const ma = gra.plecak[id] || 0; sp.append(im, `${PRZEDMIOTY[id].nazwa}: ${ma}/${k[id]}`); if (ma < k[id]) sp.classList.add('brak'); ko.append(sp);
+      } else ko.textContent = 'Zrobione do końca.';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = 'Zrób'; b.disabled = !mozeZrobic(gra, r);
+      b.addEventListener('click', () => { if (zrobNaStole(gra, r.id)) pokazStol(); });
+      d.append(t, b, o, ko); lista.append(d);
+    }
+  }
+  $('odejdz-od-stolu').addEventListener('click', () => { gra.stol = false; });
+
+  // Handlarz (27 XI): przy drodze między falami. Gra stoi, dopóki nie odejdziesz.
+  let handelPokazany = false;
+  const grosze = n => `${n} ${n === 1 ? 'moneta' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'monety' : 'monet'}`   // Patryk, 27 XI 12:36: „nie grosze, tylko monety”;
+  function towar(ikona, nazwa, opis, przycisk, mozna, naKlik) {
+    const d = document.createElement('div'); d.className = 'przepis';
+    const t = document.createElement('strong'); t.textContent = nazwa;
+    const o = document.createElement('p'); o.className = 'opis'; o.textContent = opis;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
+    b.addEventListener('click', () => { if (naKlik()) pokazHandel(); });
+    if (ikona) { d.classList.add('towar'); ikona.className = 'obraz'; d.append(ikona); }   // duża ikona po lewej (arkusz Gemini, 27 XI)
+    d.append(t, b, o); return d;
+  }
+  function naglowek(tekst) { const h = document.createElement('p'); h.className = 'naglowek'; h.textContent = tekst; const d = document.createElement('div'); d.className = 'przepis'; d.style.background = 'none'; d.style.border = '0'; d.style.padding = '0'; d.append(h); return d; }
+  // v196 (krok 4–5): zakładki Kupujesz / Kowal / Sprzedajesz. Kowal: trzy linie sprzętu po trzy poziomy, za monety i łup.
+  let zakladka = 'kup';
+  const IKONY_SPRZETU = { ostrze: 'ostrze', pancerz: 'pancerz', pas: 'pas' };
+  function brakuje(k) {
+    const b = []; if (gra.grosze < k.cena) b.push(`${k.cena - gra.grosze} ${k.cena - gra.grosze === 1 ? 'monety' : 'monet'}`);
+    for (const l in k.lup || {}) { const r = k.lup[l] - (gra.plecak[l] || 0); if (r > 0) b.push(`${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${r}`); }
+    return b.length ? `Brakuje: ${b.join(', ')}.` : '';
+  }
+  const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`)].join(' + ');
+  // v199: sylwetka bohatera z warstw od Antigravity (grafika/sylwetka, 512 × 768): baza, pancerz, pas i ostrze według poziomów u kowala
+  function sylwetka() {
+    const d = document.createElement('div'); d.className = 'sylwetka';
+    for (const n of ['baza', ...['pancerz', 'pas', 'ostrze'].map(id => (gra.sprzet[id] ? `${id}-${gra.sprzet[id]}` : null))]) {
+      if (!n) continue; const im = document.createElement('img'); im.src = `grafika/sylwetka/${n}.webp`; im.alt = ''; d.append(im);
+    }
+    return d;
+  }
+  function pokazHandel() {
+    $('grosze').textContent = `W sakiewce: ${grosze(gra.grosze)}`;
+    const lista = $('towary'); lista.textContent = '';
+    const pasek = document.createElement('div'); pasek.className = 'zakladki';
+    for (const [id, nazwa] of [['kup', 'Kupujesz'], ['kowal', 'Kowal'], ['sprzedaj', 'Sprzedajesz']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'zakladka'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
+      b.addEventListener('click', () => { zakladka = id; pokazHandel(); }); pasek.append(b);
+    }
+    lista.append(pasek);
+    if (gra.zakup) {   // v281 (plan 1.4): co się stało z kupionym sprzętem
+      const E = EKWIPUNEK[gra.zakup.id], k = document.createElement('p'); k.className = 'komunikat-handlu';
+      k.textContent = gra.zakup.zalozony ? `Założono: ${E.nazwa}. Poprzednie leży w plecaku.` : `${E.nazwa} w plecaku. Wymaga: ${wymogTekst(gra.zakup.id)} (masz ${wymogMasz(gra.zakup.id)}).`;
+      lista.append(k); gra.zakup = null;
+    }
+    if (zakladka === 'kup') {
+      for (const id of KURHAN ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc
+        const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
+        const d = towar(ik, `${E.nazwa}: ${grosze(cenaSprzetu(id))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
+        if (!spelniaWymog(gra, id)) { const w = document.createElement('p'); w.className = 'opis wymog'; w.textContent = `Wymaga: ${wymogTekst(id)} (masz ${wymogMasz(id)}). Kupione trafi do plecaka, założysz po dodaniu punktów.`; d.append(w); }   // v281 (plan 1.4)
+        d.classList.add('rzadkosc'); d.style.setProperty('--rz', RZADKOSC[E.rz].kolor); lista.append(d);
+      }
+      const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
+      const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
+      lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
+      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
+        const R = HANDLARZ.rzuty[id], ma = (gra.rzuty && gra.rzuty[id]) || 0, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${id}.webp`; ik.alt = '';
+        const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : etykieta(id);
+        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(R.cena)}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
+      }
+      for (const t of HANDLARZ.towary) {
+        const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
+        const k = { cena: t.cena, lup: t.lup };
+        lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
+      }
+      if (KURHAN) {                                                       // v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
+        const ma = wczytajTalizmany().ma;
+        for (const id in TALIZMANY) {
+          const t = TALIZMANY[id]; if (!t.cena) continue;
+          const ik = document.createElement('img'); ik.src = `grafika/przedmioty/tal-${id}.webp`; ik.alt = '';
+          const juz = ma.includes(id), k = { cena: t.cena, lup: t.lup };
+          lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, juz ? `Już masz. Talizmany zmieniasz w plecaku (${etykieta('plecak')}).` : `Talizman. ${t.opis} ${brakuje(k)}`.trim(), juz ? 'Masz' : 'Kup', mozeKupicTalizman(gra, id), () => kupTalizman(gra, id)));
+        }
+      }
+    } else if (zakladka === 'kowal') {
+      const gora = document.createElement('div'); gora.className = 'kowal-gora';
+      const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą w kolejnych rozdziałach. Każdy poziom widać na tobie.';
+      gora.append(sylwetka(), p); lista.append(gora);
+      for (const id in SPRZET) {
+        const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';
+        const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
+        const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej nie zrobi.`;
+        lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
+      }
+      if (KURHAN) {                                                       // v274: rękojeść ze skrzyni → miecz rycerza
+        const P2 = LUP_SPRZETU.przekuj, E = EKWIPUNEK[P2.w], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${P2.lup}.webp`; ik.alt = '';
+        const ma = (gra.plecak[P2.lup] || 0) > 0, juz = gra.rzeczy.includes(P2.w) || Object.values(gra.ekw).includes(P2.w);
+        lista.append(towar(ik, `Przekuj w ${E.nazwa}: ${grosze(P2.cena)} i rękojeść`, juz ? 'Już go masz.' : `${opisSprzetu(E)} ${ma ? '' : 'Potrzebna rękojeść rycerskiego miecza (leży w jednej ze skrzyń).'}`.trim(), juz ? 'Masz' : 'Przekuj', mozePrzekuc(gra), () => przekuj(gra)));
+      }
+    } else {
+      let cos = false;
+      { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + PRZEDMIOTY[id].cena * gra.plecak[id], 0);   // v295 (plan 2.8)
+        if (L.length > 1) { const im = document.createElement('img'); im.src = `grafika/przedmioty/${L[0]}.webp`; im.alt = '';
+          lista.append(towar(im, `Cały łup: ${grosze(suma)}`, 'Sprzedaje wszystko z listy poniżej poza zielem. Składniki kowala zostają.', 'Sprzedaj wszystko', true, () => sprzedajWszystko(gra))); } }
+      for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny)) {   // v255: także trofea Kurhanu
+        const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
+        const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
+        lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Kowal też to bierze na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
+      }
+      const skl = Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].skladnik && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno, bez sprzedaży
+      if (skl.length) {
+        const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Do kowala, nie na sprzedaż. Założonego sprzętu też się nie sprzedaje.'; lista.append(h);
+        for (const id of skl) { const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; lista.append(towar(im, `${pr.nazwa} ×${gra.plecak[id]}`, pr.skladnik, 'Składnik', false, () => false)); }
+      }
+      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = KURHAN ? 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' : 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
+    }
+  }
+  // v295 (plan 2.14): wyjście do menu z pauzy; drugie kliknięcie potwierdza, bo postęp tej nocy przepada
+  { const b = $('wyjdz-do-menu'); let pewny = 0;
+    if (b) b.addEventListener('click', () => { if (performance.now() - pewny < 4000) { location.reload(); return; } pewny = performance.now(); b.textContent = 'Na pewno? Ta noc przepadnie. Kliknij jeszcze raz';
+      setTimeout(() => { if (performance.now() - pewny >= 3900) b.textContent = 'Wyjdź do menu'; }, 4000); }); }
+  $('odejdz-od-handlarza').addEventListener('click', () => odejdzOdHandlarza(gra));
+  $('zamknij-handlarza-x').addEventListener('click', () => odejdzOdHandlarza(gra));   // v272
+  addEventListener('contextmenu', e => e.preventDefault());   // v272 (Ati z nagrania 03:57): prawy przycisk nigdzie w grze nie otwiera menu przeglądarki
+  addEventListener('keydown', e => { if (gra.handel && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); odejdzOdHandlarza(gra); } }, true);
+
+  // rzeczy zostają między grami: zapis, gdy coś przybędzie
+
+  // Kartka z dziennika rycerza: gra stoi, dopóki jej nie schowasz (przycisk, E, Enter, spacja albo Esc).
+  let kartkaPokazana = null;
+  function pokazKartke() {
+    if (gra.czytana === kartkaPokazana) return; kartkaPokazana = gra.czytana;
+    pokaz('ekran-kartki', gra.czytana !== null);
+    if (gra.czytana === null) return;
+    $('tekst-kartki').textContent = KARTKI[gra.czytana].tekst;
+    $('nr-kartki').textContent = `Kartka ${gra.czytana + 1} z ${KARTKI.length}`;
+  }
+  const schowaj = () => { zamknijKartke(gra); pokazKartke(); if (kartkaZPlecaka) { kartkaZPlecaka = false; pokaz('ekran-plecaka', true); } };
+  $('schowaj-kartke').addEventListener('click', schowaj);
+  addEventListener('keydown', e => {
+    if (gra.czytana === null || !(['e', 'enter', ' ', 'escape'].includes(e.key.toLowerCase()) || to(e, 'akcja'))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); schowaj();
+  }, true);
+  // Wezwij falę teraz (28 XI, Jozz: „opcja skipnięcia czekania na falę”): cisza skraca się do rogu, 5 s przed falą
+  const pominCisze = () => { if ($('pomin-cisze').hidden) return; gra.pominCisze = true; pokaz('pomin-cisze', false); };
+  $('pomin-cisze').addEventListener('click', e => { e.stopPropagation(); pominCisze(); $('pomin-cisze').blur(); });
+  addEventListener('keydown', e => { if (to(e, 'fala') && !e.repeat) pominCisze(); });
+  // Wybór ulepszenia po fali: trzy karty, gra stoi, dopóki nie wybierzesz (walka.js, wybierzUlepszenie).
+  let wyborPokazany = null;
+  const BLOKADA_WYBORU = 1200;
+  function pokazWybor() {
+    const klucz = gra.wybor ? gra.wybor.join() : null;
+    if (klucz === wyborPokazany) return; wyborPokazany = klucz;
+    pokaz('ekran-wyboru', !!gra.wybor);
+    if (!gra.wybor) return;
+    const lista = $('karty-wyboru'); lista.textContent = '';
+    for (const id of gra.wybor) {
+      const pakt = PAKTY.find(x => x.id === id), u = pakt || ULEPSZENIA.find(x => x.id === id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'wybor-karta' + (pakt ? ' pakt' : '');
+      const h = document.createElement('strong'); h.textContent = u.nazwa; const p = document.createElement('span'); p.textContent = u.opis;
+      b.append(h, p);
+      if (pakt) { const c = document.createElement('em'); c.textContent = `Pakt z klątwą: +${Math.round(PAKT.przemiana * 100)}% przemiany`; b.append(c); }
+      b.addEventListener('click', () => { if (b.disabled) return; wybierzUlepszenie(gra, id); pokazWybor(); });
+      b.disabled = true; lista.append(b);
+    }
+    // 28 XI (Jozz: „ekran ulepszeń powinien przez sekundę nie przyjmować żadnych kliknięć”; klikał atak tam, gdzie wyskoczyło okno,
+    // i brał ulepszenie w 0,1 s). Przez BLOKADA_WYBORU ms karty są przygaszone i nie da się ich kliknąć.
+    setTimeout(() => { for (const b of lista.querySelectorAll('.wybor-karta')) b.disabled = false; }, BLOKADA_WYBORU);
+  }
+  // v281 (plan 1.1, nagranie „cała gra 1”: bohater nie wiedział, jak wyjść z bagna): w wędrówce, gdy cel zadania jest poza ekranem,
+  // przy krawędzi ekranu świeci strzałka w jego stronę. Cel bierze się z dziennika (pierwsze główne zadanie z miejscem).
+  let celStrzalki = null, celStrzalkiT = 0;
+  function strzalkaCelu(dt) {
+    const el = $('strzalka-celu'), e = window.__ekran;
+    if (pauza || gra.faza !== 'wedrowka' || !e) { el.hidden = true; return; }
+    celStrzalkiT -= dt;
+    if (celStrzalkiT <= 0) { celStrzalkiT = 0.5; const z = dziennik(gra, false).zadania.find(q => !q.dodatkowe && !q.czeka && q.gdzie); celStrzalki = z ? z.gdzie : null; }
+    if (!celStrzalki) { el.hidden = true; return; }
+    const vw = innerWidth, vh = innerHeight, sx = e.ox + celStrzalki.x * e.zz, sy = e.oy + celStrzalki.y * e.zz, m = 60;
+    if (sx > m && sx < vw - m && sy > m && sy < vh - m) { el.hidden = true; return; }
+    const cx = vw / 2, cy = vh / 2, dx = sx - cx, dy = sy - cy, k = Math.min((vw / 2 - m) / Math.abs(dx || 1e-6), (vh / 2 - m) / Math.abs(dy || 1e-6));
+    el.hidden = false; el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px) rotate(${Math.atan2(dy, dx)}rad)`;
+  }
+  requestAnimationFrame(klatka);
+}
+
+start();
