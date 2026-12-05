@@ -14,7 +14,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD } from './walka.js';
+import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku } from './walka.js';
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
 
 const TAU = Math.PI * 2;
@@ -265,6 +265,7 @@ void main() {
     iskra: tx(O.kolo(32, [[0, 'rgba(255,245,210,1)'], [0.4, 'rgba(255,190,90,0.85)'], [1, 'rgba(0,0,0,0)']])),
     krew: ['#8e1418', '#6d0f12', '#a31b1e'].map(k => tx(O.kropka(32, k))),
   };
+  const TEX_CIEN = T.cien;   // dla vfx (tam T to klatki gifa)
   const atlasy = {};
   for (const [nazwa, wzor, rysuj] of [['ghul', O.GHUL, O.rysujGhula], ['kolos', O.KOLOS, O.rysujKolosa]]) {
     const a = O.atlasWroga(wzor, rysuj), baza = new P.BaseTexture(a.canvas), klatki = [];
@@ -600,7 +601,8 @@ void main() {
     const im = obrazyKurhanu[n]; if (!im) continue;
     const sp = new P.Sprite(P.Texture.from(im)), k = szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(lustro ? -k : k, k);
     sp.position.set(KAPLICZKA_POLANY.x + dx, KAPLICZKA_POLANY.y + dy); sp.tint = 0xc4c4cc; sp.zIndex = sp.y;
-    if (n === 'pobojowisko') ozdoby.addChild(sp); else aktorzy.addChild(sp);
+    if (n === 'pobojowisko') ozdoby.addChild(sp); else { aktorzy.addChild(sp);   // głębia 2.5D: kapliczka osadzona miękkim cieniem
+      const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(sp.x, sp.y - 2); c.width = szer * 0.85; c.height = szer * 0.24; c.alpha = 0.8; cienie.addChild(c); }
   }
   if (!BAGNO) {
     const g = new P.Graphics(), w = ([ix, iy]) => [CHATA.x + ix * CHATA.skala, CHATA.y + iy * CHATA.skala];
@@ -610,14 +612,16 @@ void main() {
   }
 
   // drzewa
+  // głębia 2.5D (plan Patryka, 5 XII, C): drzewa na skraju mapy chłodniejsze i mniej kontrastowe, potwory i ciosy na polanie odcinają się mocniej
+  const tintSkraju = (x, y) => { const de = Math.min(x, SZER - x, y, WYS - y), q = Math.max(0, Math.min(1, (520 - de) / 420)), m = (v0, v1) => Math.round(v0 + (v1 - v0) * q); return (m(255, 178) << 16) | (m(255, 184) << 8) | m(255, 196); };
   const drzewa = DRZEWA.map((d, i) => {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
       const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
-      sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0; aktorzy.addChild(sp); return sp;   // v225: drzewa Kurhanu przygaszone do nocy
+      sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0; else sp.tint = tintSkraju(d.x, d.y); aktorzy.addChild(sp); return sp;   // v225: drzewa Kurhanu przygaszone do nocy
     }
     const w = i % 7 === 3 ? 3 : d.wariant, td = T.drzewa[w];
     const s = new P.Sprite(td.t); s.anchor.set(td.ax, td.ay);
-    s.scale.set(d.h / O.DRZEWO_H / O.PX); s.position.set(d.x, d.y); s.zIndex = d.y;
+    s.scale.set(d.h / O.DRZEWO_H / O.PX); s.position.set(d.x, d.y); s.zIndex = d.y; s.tint = tintSkraju(d.x, d.y);
     aktorzy.addChild(s); return s;
   });
 
@@ -754,7 +758,7 @@ void main() {
     if (!R[o.rys]) continue;
     const szer = (/^krzak/.test(o.rys) ? 78 : /^(liscie|bloto|ziemia_d)/.test(o.rys) ? 115 : o.plaskie ? 110 : 52) * o.skala;
     const sp = rysunek(o.rys, o.x, o.y, szer, o.lustro);
-    if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); } else { sp.alpha = o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8; ozdoby.addChild(sp); }   // v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
+    if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(o.x, o.y - 1); c.width = szer * 0.7; c.height = szer * 0.2; c.alpha = 0.6; cienie.addChild(c); } else { sp.alpha = o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8; ozdoby.addChild(sp); }   // głębia 2.5D: stojące krzaki z cieniem. v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
     ozdobyS.push([sp, o]);
   }
   // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
@@ -887,7 +891,7 @@ void main() {
   for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
     const im = obrazyKurhanu[d.rys]; if (!im) continue;
     const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = 0xb4b4be;
-    if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); } else ozdoby.addChild(sp);
+    if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
   try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud, podlogaC);
   let kamienSw = null;
@@ -1213,7 +1217,7 @@ void main() {
   // v290 (plan 7.1, Ati 4 XII 19:21): ciemny pierwszy plan 2.5D przy dolnym brzegu ekranu (gałęzie i paprocie, trzciny, gruz z cierniami).
   // Przesuwa się 1,6 raza szybciej niż ziemia, więc obraz ma głębię. Obraz jest sklejony z lustrem, żeby powtarzał się bez szwu.
   const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
-  if (paral) paral.alpha = 0.8;
+  if (paral) { paral.alpha = 0.8; paral.tint = 0x9a9aa6; }   // głębia 2.5D: pierwszy plan ciemniejszy, nie walczy o uwagę ze środkiem
   scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), ekran);
 
 
@@ -1396,8 +1400,10 @@ void main() {
   }
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
     const T = VT[n]; if (!T) return null;
-    const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(0.5, o.ay ?? 0.5); c.addChild(sp);
-    const k = (o.szer || 150) / T[0].width; sp.scale.set(k * (o.flip ? -1 : 1), k * (o.flipY ? -1 : 1)); if (o.kat != null) sp.rotation = o.kat;
+    const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(0.5, o.ay ?? 0.5);
+    const k = (o.szer || 150) / T[0].width;
+    if (o.cien) { const cs = new P.Sprite(TEX_CIEN); cs.anchor.set(0.5); cs.width = (o.szer || 150) * o.cien; cs.height = cs.width * 0.32; cs.alpha = 0.75; cs.y = T[0].height * k * ((o.ay ?? 0.5) > 0.5 ? 0.02 : 0.4); c.addChild(cs); }   // głębia 2.5D: zwierzę ma cień przy łapach
+    c.addChild(sp); sp.scale.set(k * (o.flip ? -1 : 1), k * (o.flipY ? -1 : 1)); if (o.kat != null) sp.rotation = o.kat;
     if (o.ziemia) c.scale.y = PERSP;
     if (o.add !== false) sp.blendMode = P.BLEND_MODES.ADD;
     (o.gdzie === 'ziemia' ? vfxZiemia : o.gdzie === 'aktorzy' ? aktorzy : blyskiC).addChild(c);
@@ -1467,7 +1473,7 @@ void main() {
         for (let xx = a0.x - szer; xx <= a1.x + szer; xx += 40) { const q = { x: xx, y }; zderzenia(q, 22); if (Math.abs(q.x - xx) > 1 || Math.abs(q.y - y) > 1 || (o.gdzie && !o.wszedzie && CHATA && xx > CHATA.x - 40 && xx < CHATA.x + CHATA.obrazSzer * CHATA.skala + 40 && y > CHATA.y && y < CHATA.podstawa + 30)) { ok = false; break; } } }
         if (!ok) return null; }
       if (o.omin) for (let i = 0; i <= 24; i++) { const t = i / 24; if (o.omin(x + vx * (W + szer * 2) / v * t, y + (o.vy || 0) * (W + szer * 2) / v * t)) return null; }   // v322: tor nie przez chatę wiedźmy
-      const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
+      const f = vfx(n, x, y, { szer, cien: o.ziemia ? 0.62 : 0, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
       if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
     };
     for (const k in zycie) zycie[k] -= dt;
@@ -1480,7 +1486,7 @@ void main() {
     if (KURHAN && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
     if (!BAGNO && !KURHAN && zycie.lis <= 0) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true }); }   /* v312: lis w gifie patrzy w lewo */
     if (BAGNO && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
-      gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
+      gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, cien: 0.5, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
     if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
     if (BAGNO && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
       for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); const cz = rnd(5, 9), vx = rnd(-14, 14), vy = rnd(-6, 6);
@@ -1497,6 +1503,7 @@ void main() {
   }
   // v308 (Ati i Sal): wilk. Raz na jakiś czas nocą siada na skraju kadru, wyje, wstaje i ucieka w las, dalej od bohatera.
   const wilkS = new P.Sprite(); wilkS.anchor.set(0.5, 208 / 256); wilkS.visible = false; aktorzy.addChild(wilkS);
+  const wilkCien = new P.Sprite(T.cien); wilkCien.anchor.set(0.5); wilkCien.visible = false; cienie.addChild(wilkCien);   // głębia 2.5D (plan Patryka, 5 XII): cień pod wilkiem
   let wilk = null, wilkZa = 50; window.__wilk = () => { wilkZa = 0; };   // do testów
   function ruszWilka(dt, gra, a0, a1) {
     const b = gra.bohater, TW = VT['wilk-wycie'], TS = VT['wilk-wstaje-anim10'], TB = VT['wilk-bieg'];
@@ -1519,9 +1526,10 @@ void main() {
     if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }
     if (w.faza === 'wstaje') { T = TS; k = Math.min(9, Math.floor(w.t / 0.11)); if (w.t > 1.15) { w.faza = 'biegnie'; w.t = 0; } }
     if (w.faza === 'biegnie') { T = TB; k = Math.floor(w.t * 14) % 8; w.x += w.kier * 320 * dt; w.y -= 40 * dt;
-      if (w.x < a0.x - 200 || w.x > a1.x + 200) { wilk = null; wilkS.visible = false; return; } }
+      if (w.x < a0.x - 200 || w.x > a1.x + 200) { wilk = null; wilkS.visible = wilkCien.visible = false; return; } }
     const sk = 125 / 256;   // wilk ok. 125 jednostek świata na klatkę 256 px
     wilkS.texture = T[k]; wilkS.anchor.set(0.5 + (T === TS ? 0 : 0), 208 / 256); wilkS.scale.set(sk * w.kier, sk); wilkS.position.set(w.x, w.y); wilkS.zIndex = w.y; wilkS.visible = true; wilkS.tint = 0xe8e8f0;
+    wilkCien.position.set(w.x, w.y + 1); wilkCien.width = w.faza === 'wyje' ? 70 : 95; wilkCien.height = 22; wilkCien.alpha = 0.8; wilkCien.visible = true;
   }
   function cmyVfx(x, y, faza) {   // v307: dwie ćmy krążą przy świetle nocą
     const o = vfxStaly('cma-latarnia', blyskiC); if (!o) return; const T = VT['cma-latarnia'];
@@ -1601,6 +1609,7 @@ void main() {
   const pulaBlyskow = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffd8c8; return s; });   // potwór rozbłyska, gdy dostaje
   const pulaEch = pula(echaS, () => { const s = new P.Sprite(); s.tint = 0x9fb4cc; return s; });
   const pulaLupu = pula(aktorzy, () => { const s = new P.Sprite(); return s; });
+  const pulaCieniLupu = pula(cienie, () => { const s = new P.Sprite(T.cien); s.anchor.set(0.5); return s; });   // głębia 2.5D: łup rzuca cień na ziemię
   const ikonyRzeczy = {};
   const ikonaRzeczy = id => ikonyRzeczy[id] || (ikonyRzeczy[id] = P.Texture.from(new URL(`../grafika/przedmioty/${id}.webp`, import.meta.url).href));
   // kartka z dziennika rycerza leży na ziemi i ciepło się żarzy, żeby było ją widać w ciemności (25 XI)
@@ -1646,8 +1655,9 @@ void main() {
     const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = kolor || 0xffd890; bl.visible = false;
     const sp = new P.Sprite(ikonaRzeczy(id)); sp.anchor.set(0.5, 0.75); sp.visible = false;
     wypadyC.addChild(bl, sp);
+    const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.visible = false; cienie.addChild(cs);   // głębia 2.5D: cień łupu na ziemi, mniejszy, gdy łup leci wysoko
     let t = null; if (nazwa) { t = new P.Text(nazwa, { ...styleWypadu, fill: kolor || 0xe8c060 }); t.anchor.set(0.5, 1); t.alpha = 0; wypadyN.addChild(t); }
-    wypady.push({ sp, bl, t, x0, y0, x1, y1, rozmiar, wys, lezy, swiatlo, czas: -opozn, obrot: losuj(-1, 1) * 4 });
+    wypady.push({ sp, bl, t, cs, x0, y0, x1, y1, rozmiar, wys, lezy, swiatlo, czas: -opozn, obrot: losuj(-1, 1) * 4 });
   }
   function wypadnij(z, b) {
     const rz = z.rzeczy || [], ileM = Math.min(9, Math.ceil((z.monety || 0) / 2)), bok = b && b.x > z.x ? -1 : 1;   // rzeczy lądują z boku skrzyni, z dala od bohatera
@@ -1670,11 +1680,13 @@ void main() {
       else if (c < K) { const q = (c - Z) / WYPAD.doBohatera, p = q * q; x = w.x1 + (cx - w.x1) * p; y = w.y1 + (cy - w.y1) * p - 46 * Math.sin(Math.PI * q); sk = 1 - 0.7 * p; al = 1 - 0.35 * p; }
       else {
         if (w.t) blysk('iskry_gwiazda', cx, cy, null, 80, 0.3, true);
-        w.sp.destroy(); w.bl.destroy(); if (w.t) w.t.destroy(); wypady.splice(i, 1); continue;
+        w.sp.destroy(); w.bl.destroy(); w.cs.destroy(); if (w.t) w.t.destroy(); wypady.splice(i, 1); continue;
       }
       const tx = w.sp.texture; w.sp.visible = tx.valid; w.bl.visible = true;
       if (tx.valid) w.sp.scale.set(w.rozmiar / Math.max(tx.width, tx.height) * sk);
       w.sp.position.set(x, y); w.sp.rotation = rot; w.sp.alpha = al;
+      { const gy = c < L ? (w.y0 + 40) + (w.y1 - w.y0 - 40) * (c / L) : c < Z ? w.y1 : y + 46, wy = Math.max(0, gy - y - w.rozmiar * 0.2), q = Math.max(0.35, 1 - wy / 160);
+        w.cs.visible = c < Z; w.cs.position.set(x, gy + 1); w.cs.width = w.rozmiar * 0.8 * q * sk; w.cs.height = w.rozmiar * 0.28 * q * sk; w.cs.alpha = 0.65 * q * al; }
       w.bl.position.set(x, y - w.rozmiar * 0.25); w.bl.width = w.bl.height = w.rozmiar * (w.t ? 2.4 : 1.6) * sk; w.bl.alpha = blask * al;
       if (w.t) {
         w.t.alpha = c >= L && c < Z ? Math.min(1, (c - L) / 0.15) : Math.max(0, w.t.alpha - dt * 8);
@@ -2239,6 +2251,7 @@ void main() {
       if (e.zWody && e.stan === 'wynurza') zan = Math.max(zan, 0.94 * (1 - e.widac));   // wyłazi spod wody
     }
     if (BAGNO) brodzenie(e, zan);
+    else if (KURHAN && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
     { const kv = Math.hypot(e.kx || 0, e.ky || 0);                      // v176: odrzut, ciało sunie i kurzy spod stóp
       if (kv > 70 && zan < 0.04 && Math.random() < dtKl * 30) kurz(e.x, e.y, Math.atan2(e.ky, e.kx) + Math.PI, 1, Math.min(1.5, kv / 220)); }
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
@@ -2419,7 +2432,7 @@ void main() {
     { const n = Math.min(1, 0.5 + (gra.mroczek || 0) / 0.8), k = (v, m) => Math.round(255 - (255 - v) * m);   // v179: izba ciemniejsza, ciepła (obraz jest jasny jak w dzień)
       // v192c (Patryk: po wejściu przy płocie ciemniej, po wyjściu jasno): nowa chata jest już ciemniejsza (×1,4), więc izba i podwórko
       // bez przyciemnienia, tak samo jasne jak z dachem; bez tego przy wejściu podwórko przeskakiwało, a na linii ścian był szew
-      izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = 0xffffff; void k; void n; }
+      izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = 0xffffff; izbaSpod.tint = 0xd4cdc4; void k; void n; }   // głębia 2.5D: podłoga izby lekko ciemniejsza od podwórka
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
     drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
     drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01;
@@ -3323,7 +3336,9 @@ void main() {
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
-    if (KURHAN && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
+    if ((KURHAN || BAGNO) && b.brodzi) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
+      Z.lineStyle(1.5, 0xc4d0d8, 0.35 * f); Z.beginFill(0x0c1418, 0.2); Z.drawEllipse(b.x, b.y + 1, 30 * f, 30 * f * PERSP); Z.endFill(); Z.lineStyle(0); }
+    if ((KURHAN || BAGNO) && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
       stanRys.plusk = 0.28; pierscienie.push({ x: b.x + losuj(-6, 6), y: b.y + 2, r0: 6, r1: 34, t: 0, czas: 0.55, kolor: 0xcfe0f0, ziemia: true, gr: 2, alfa: 0.55 });
     }
 
@@ -3586,9 +3601,10 @@ void main() {
       znaki.beginFill(0xa868ff, 0.9); znaki.drawRect(x, y, w * q, 5); znaki.endFill();
     }
     // łup na ziemi: mikstury lekko podskakują i świecą
-    pulaLupu.start();
+    pulaLupu.start(); pulaCieniLupu.start();
     for (const l of gra.lup || []) {
       const sp = pulaLupu.wez(), f = R && R.mikstura;
+      if (!l.wbity) { const cl = pulaCieniLupu.wez(), sz = l.typ === 'sprzet' ? 34 : 26, h = Math.abs(Math.sin(czas * (l.typ === 'sprzet' ? 2.2 : 3) + l.x)); cl.position.set(l.x, l.y + 1); cl.width = sz * (1 - 0.2 * h); cl.height = sz * 0.36 * (1 - 0.2 * h); cl.alpha = 0.7 - 0.2 * h; }
       if (l.typ === 'sprzet') {                                           // v274: sprzęt leży w snopie światła w kolorze rzadkości
         const E = EKWIPUNEK[l.id], kol = parseInt(RZADKOSC[E.rz].kolor.slice(1), 16), pl = 0.8 + 0.2 * Math.sin(czas * 3 + l.x);
         const sn = pulaLupu.wez(); sn.texture = T.iskra; sn.anchor.set(0.5, 0.92); sn.blendMode = P.BLEND_MODES.ADD; sn.tint = kol; sn.width = 34; sn.height = 230 * pl; sn.alpha = 0.55; sn.position.set(l.x, l.y + 4); sn.zIndex = l.y - 1;
@@ -3619,7 +3635,7 @@ void main() {
       sp.position.set(l.x, l.y - 4 - Math.abs(Math.sin(czas * 3 + l.x)) * 6); sp.zIndex = l.y;
       sp.alpha = 1;
     }
-    pulaLupu.koniec();
+    pulaLupu.koniec(); pulaCieniLupu.koniec();
     const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk;
     if (kk) {
       kartkaS.position.set(kk.x, kk.y - 2 - Math.abs(Math.sin(czas * 2)) * 3); kartkaS.zIndex = kk.y;
