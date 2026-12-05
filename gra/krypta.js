@@ -1,5 +1,5 @@
 // Rozdział 4, część 1: Krypta pod kopcem (plan: pomysly/PLAN_ROZDZIAL_4_KOPIEC.md, szkic: pomysly/krypta-szkic.png, v2 z 5 XII).
-// Mapa to sale (prostokąty) i korytarze (łamane z szerokością). Chodzić można tylko w nich; poza nimi czarna skała.
+// Mapa to sale (prostokąty) i korytarze (łamane z szerokością, od 5 XII tylko poziomo i pionowo, Patryk: „proste segmenty zamiast ukośnych”). Chodzić można tylko w nich; poza nimi czarna skała.
 // Współrzędne to szkic v2 razy 1,8. Bez dnia i nocy: cała krypta jest w ciemności, świecą świece, ognisko i bohater.
 
 export const KR_SZER = 2700, KR_WYS = 3500;
@@ -16,10 +16,10 @@ export const SALE = [
 ];
 export const KORYTARZE = [
   { id: 'ab', w: 150, pkt: [p(650, 245), p(650, 430)] },
-  { id: 'lewa', w: 130, pkt: [p(410, 640), p(280, 640), p(230, 770)] },
-  { id: 'prawa', w: 130, pkt: [p(890, 560), p(1080, 560), p(1150, 430)] },
-  { id: 'przewezenie', w: 175, pkt: [p(760, 890), p(820, 1000), p(900, 1090)] },
-  { id: 'cd', w: 170, pkt: [p(1140, 1390), p(1060, 1480), p(810, 1520)] },
+  { id: 'lewa', w: 130, pkt: [p(410, 640), p(245, 640), p(245, 775)] },
+  { id: 'prawa', w: 130, pkt: [p(890, 560), p(1150, 560), p(1150, 430)] },
+  { id: 'przewezenie', w: 175, pkt: [p(850, 890), p(850, 1090)] },
+  { id: 'cd', w: 170, pkt: [p(1140, 1390), p(1140, 1520), p(810, 1520)] },
   { id: 'wyjscie', w: 160, pkt: [p(420, 1790), p(420, 1890)] },
 ];
 export const SALA = Object.fromEntries(SALE.map(s => [s.id, s]));
@@ -44,12 +44,12 @@ export const REKWIZYTY_KRYPTY = [
   { rys: 'kopiec-schody-dol', ...p(420, 1905), szer: 210, schody: true },
 ];
 // Świece (światło i ogień): ołtarz, ściany sali konduktu, wejście do sali zagadki
-export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(870, 1095), p(1150, 1095), p(560, 440), p(740, 440)];
+export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(935, 1095), p(1150, 1095), p(560, 440), p(740, 440)];
 
 // Zagadka (C): trzy urny z symbolami w kątach, filar w środku, trzy znaki w podłodze. Urnę pcha się, idąc w nią.
 // Klucz (który symbol na który znak) jest w notatce z prawej odnogi (K3).
 export const URNY = [
-  { sym: 'ksiezyc', ...p(810, 1150) }, { sym: 'gwiazda', ...p(1210, 1150) }, { sym: 'dom', ...p(810, 1360) },
+  { sym: 'ksiezyc', ...p(786, 1112) }, { sym: 'gwiazda', ...p(1210, 1150) }, { sym: 'dom', ...p(810, 1360) },
 ];
 export const ZNAKI = [
   { sym: 'dom', ...p(900, 1230) }, { sym: 'gwiazda', ...p(1120, 1230) }, { sym: 'ksiezyc', ...p(1010, 1330) },   // klucz z notatki: gwiazda na wschodzie (prawo), dom na zachodzie (lewo), księżyc przy grobowcu
@@ -59,7 +59,7 @@ export const URNA_R = 26;
 // Strefy: wejście do nich uruchamia zasadzkę albo falę (raz)
 export const STREFY = {
   sarkofagi: { x0: SALA.sarkofagi.x0 + 60, y0: SALA.sarkofagi.y0 + 200, x1: SALA.sarkofagi.x1 - 60, y1: SALA.sarkofagi.y1 - 40 },
-  przewezenie: { ...p(760, 940), r: 120 },
+  przewezenie: { ...p(850, 960), r: 120 },
   kondukt: { x0: SALA.kondukt.x0 + 80, y0: SALA.kondukt.y0 + 100, x1: SALA.kondukt.x1 - 80, y1: SALA.kondukt.y1 - 60 },
 };
 // Miejsca do obejrzenia (E): K1–K4 i notatka
@@ -75,7 +75,7 @@ export const LEZACY_WOSKOWY = p(150, 990);
 // Krata w wylocie sali zagadki (korytarz cd): podnosi się, gdy urny staną na znakach
 export const KRATA = { ...p(1140, 1405), promien: 96 };
 // Skąd wychodzą potwory: Całunniki w przewężeniu (od strony sali C), kondukt z mroku na dole sali D (dwa rzuty)
-export const SPAWN_PRZEWEZENIE = [p(880, 1075), p(835, 1035)];
+export const SPAWN_PRZEWEZENIE = [p(830, 1060), p(870, 1030)];
 export const SPAWN_KONDUKT_1 = [p(240, 1770), p(360, 1780), p(520, 1780), p(680, 1765)];
 export const SPAWN_KONDUKT_2 = [p(420, 1770), p(300, 1760), p(560, 1760)];
 export const KWESTIA_FALI = { glos: 'kopiec-k04', mysl: 'Kamienne wieka zgrzytają. Znak obudził kryptę.' };
