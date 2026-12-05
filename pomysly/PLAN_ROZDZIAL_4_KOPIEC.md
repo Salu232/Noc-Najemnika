@@ -134,3 +134,11 @@ Da się to zrobić **bardzo czysto i bez 50 kafelków**, na tej samej zasadzie c
 4. **Sala strażnika** — **Strażnik** (np. kamienny/kościany golem-strażnik albo upadły rycerz Kopca), do tego **pokutnicy** jako jego świta.
 5. **Serce Kopca** — **licz / nekromanta**; budzi umarłych z poprzednich komór, w 2. fazie echo/wizja ojca. Po walce trop do R5 i wyjście drugą stroną.
 - Na później / do R5: wampiry (nosferatu), bazyliszek, splugawione bestie.
+
+### Część 1: Krypta — potwory Patryka (5 XII 19:40)
+1. **Kościany Pielgrzym.** Zlepiony z kilku szkieletów, zgięty w pół. Na plecach dźwiga ciężki kamienny nagrobek zamiast pancerza, walczy zardzewiałym krzyżem albo łańcuchem.
+   - _Claude (mechanika):_ nagrobek na plecach odbija cięcia od tyłu, jak pancerz pełzacza, tylko odwrotnie: bić od przodu albo ogłuszyć. Łańcuch to długi zasięg z zamachem.
+2. **Zgnilec Grobowy.** Spuchnięty ożywiony trup o pękającej skórze. Po trafieniu rozpryskuje toksyczny gaz i roje żarłocznych czerwi.
+   - _Claude:_ trafiony zostawia chmurę gazu (trucizna już jest w grze), a przy śmierci wylewają się czerwie: 3–4 małe, szybkie i słabe. Lepiej bić z dystansu albo od razu odskoczyć.
+3. **Płaczka z Katakumb.** Bezoka zjawa w zakrwawionym całunie. Jej zawodzenie wywołuje u żywych krwawienie z oczu i paraliżujący ból głowy.
+   - _Claude:_ zawodzenie ma krąg na ziemi (ostrzeżenie). Kto stoi w kręgu, dostaje krwawienie i spowolnienie, a ekran się rozmazuje na brzegach. Przerywa się ją ciosem albo klątwą. Jest zjawą jak upiór: miecz przechodzi, dopóki nie zawodzi.
