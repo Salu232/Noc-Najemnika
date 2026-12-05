@@ -190,3 +190,15 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 3. **Pomocnik 2: Krwawy Kadzielnik**
    - Walka: trzyma się z tyłu. Wypuszcza chmury ciemnego dymu, które regenerują pancerz Kustosza i ograniczają widoczność gracza.
    - _Claude (wykonanie):_ ucieka, gdy bohater podchodzi. Dym: ciemna plama na ekranie (mniejszy krąg widzenia), a Kustosz stojący w dymie odnawia pancerz. Pierwszy cel albo wyciąganie Kustosza z dymu.
+
+### Część 5: Serce Kopca (główny boss)
+**Zrost Pokoleń (Serce Kurhanu)**
+- Wygląd: na środku ogromnej podziemnej groty zwisa z sufitu i wrasta w podłogę kolosalna, pulsująca struktura jak odwrócone serce, splecione z grubych korzeni, setek zrośniętych ludzkich ciał i wbitych w nie krwawych kryształów. W centrum tkwi zmumifikowany, ukoronowany korpus dawnego wodza, dla którego usypano kopiec. Jego żebra są szeroko rozchylone i tworzą klatkę wokół bijącego, czarnego rdzenia.
+- Wątek klątwy: gdy najemnik wchodzi do sali, jego klątwa zaczyna rezonować z bossem. Zrost przemawia wieloma głosami naraz i kusi obietnicą zdjęcia przekleństwa w zamian za dołączenie do „rodziny” w kopcu.
+- **Faza 1 (Korzenie i Przodkowie):** boss zakotwiczony na środku areny. Atakuje gigantycznymi ramionami ze splątanych ciał i korzeni, wywołuje fale krystalicznych kolców spod ziemi i co jakiś czas wypluwa pełzające resztki dawnych wojowników. Gracz musi niszczyć główne korzenie kotwiczące go w podłodze.
+- **Faza 2 (Zerwanie Splotu):** po zbiciu połowy zdrowia korzenie pękają. Korpus wodza wyrywa się z głównej masy, ciągnąc za sobą pajęczą plątaninę kości, korzeni i żył. Boss staje się mobilny, agresywny i szybki: skacze po arenie, chlapie czarną krwią, która po sekundzie zapala się widmowym ogniem, a w desperacji przyzywa ściany kryształów, żeby odciąć graczowi drogę ucieczki.
+- _Claude (wykonanie):_
+  - Wejście: głosy w kilku warstwach naraz (ten sam tekst nagrany 2–3 razy różnymi głosami, przesunięty), ręka bohatera świeci w rytm pulsu serca, ekran pulsuje razem z rdzeniem. Kuszenie jak u wiedźmy: wybór „dołącz / odmów” (dołącz = złe zakończenie rozdziału albo kara, do decyzji Patryka).
+  - Faza 1: 4 korzenie kotwiczące rozstawione po arenie, każdy z własnym paskiem. Rdzeń jest za żebrami i nie da się go trafić, dopóki stoją korzenie (każdy zbity korzeń = żebra rozchylają się szerzej i boss traci 1/8 życia). Ramię: cień i zamach w strefę, unik w bok. Fala kolców: linia pęknięć idąca od bossa, przewrót w bok. Pełzające resztki: 2–3 słabe co ok. 15 s.
+  - Faza 2: korzenie pękają (wstrząs, kurz z sufitu, krzyk wielu głosów). Korpus wodza jako osobny szybki boss ze skokami (cień lądowania jak u Skrzekacza). Czarna krew: plamy, które po 1 s zapalają się fioletowym ogniem (zejść z nich). Ściany kryształów: 2–3 ściany dzielą arenę na chwilę i trzeba je obejść albo rozbić. Reszta masy serca zostaje na środku jako przeszkoda.
+  - Po walce: rdzeń gaśnie, korona wodza spada, a w niej trop do Rozdziału 5 (zgodnie z decyzją: kopiec to nie finał, tylko punkt zwrotny).
