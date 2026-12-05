@@ -513,7 +513,7 @@ async function start() {
     strzalkaCelu(dtR);
     pokazWybor();
     pokazKartke();
-    { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
+    { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !(gra.zachod > 0 && gra.zachod < 1) && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
       if (moze !== !$('pomin-cisze').hidden) pokaz('pomin-cisze', moze); }
     $('przycisk-plecak').classList.toggle('nowa', !!(gra.nowe && gra.nowe.length) || !!(gra.nowyLup && gra.nowyLup.length && !(gra.doPlecaka > 0)));
     if (zd.some(z => z.typ === 'pasek_pekl')) { const e = $('pasek-dosw'); e.classList.remove('pekl'); void e.offsetWidth; e.classList.add('pekl'); }   // v273

@@ -2070,7 +2070,7 @@ function rozstawPosagi() {
   }
   return l;
 }
-const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Martwe miasto', 'Grobowiec', 'Kopiec'];
+const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'];   // v326: te same nazwy co napis obozu (main.js)
 function tytulNocy() { return KURHAN ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAZWY_NOCY[NOC_KURHANU - 1]}` : BAGNO ? 'Noc na bagnie' : 'Noc na polanie'; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
   ruszPoslania(gra, dt);
@@ -2577,7 +2577,7 @@ function bagno(gra, dt, w) {
 export function etapNazwa(gra) {
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? (gra.kopiec ? 'Świt · wejście do kurhanu' : 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU]) : BAGNO ? 'Ranek · groblą na południe' : 'Ranek · droga na bagno';
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
-  if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + Math.min(1, gra.kartki)} z ${ileOdkryc()}`;
+  if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (KURHAN ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
   return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;
 }
 
