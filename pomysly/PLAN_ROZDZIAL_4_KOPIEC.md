@@ -198,7 +198,62 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 - **Faza 1 (Korzenie i Przodkowie):** boss zakotwiczony na środku areny. Atakuje gigantycznymi ramionami ze splątanych ciał i korzeni, wywołuje fale krystalicznych kolców spod ziemi i co jakiś czas wypluwa pełzające resztki dawnych wojowników. Gracz musi niszczyć główne korzenie kotwiczące go w podłodze.
 - **Faza 2 (Zerwanie Splotu):** po zbiciu połowy zdrowia korzenie pękają. Korpus wodza wyrywa się z głównej masy, ciągnąc za sobą pajęczą plątaninę kości, korzeni i żył. Boss staje się mobilny, agresywny i szybki: skacze po arenie, chlapie czarną krwią, która po sekundzie zapala się widmowym ogniem, a w desperacji przyzywa ściany kryształów, żeby odciąć graczowi drogę ucieczki.
 - _Claude (wykonanie):_
-  - Wejście: głosy w kilku warstwach naraz (ten sam tekst nagrany 2–3 razy różnymi głosami, przesunięty), ręka bohatera świeci w rytm pulsu serca, ekran pulsuje razem z rdzeniem. Kuszenie jak u wiedźmy: wybór „dołącz / odmów” (dołącz = złe zakończenie rozdziału albo kara, do decyzji Patryka).
+  - Wejście: głosy w kilku warstwach naraz (ten sam tekst nagrany 2–3 razy różnymi głosami, przesunięty), ręka bohatera świeci w rytm pulsu serca, ekran pulsuje razem z rdzeniem. Kuszenie bez wyboru: bohater odmawia walką (wg scenariusza Patryka niżej).
   - Faza 1: 4 korzenie kotwiczące rozstawione po arenie, każdy z własnym paskiem. Rdzeń jest za żebrami i nie da się go trafić, dopóki stoją korzenie (każdy zbity korzeń = żebra rozchylają się szerzej i boss traci 1/8 życia). Ramię: cień i zamach w strefę, unik w bok. Fala kolców: linia pęknięć idąca od bossa, przewrót w bok. Pełzające resztki: 2–3 słabe co ok. 15 s.
   - Faza 2: korzenie pękają (wstrząs, kurz z sufitu, krzyk wielu głosów). Korpus wodza jako osobny szybki boss ze skokami (cień lądowania jak u Skrzekacza). Czarna krew: plamy, które po 1 s zapalają się fioletowym ogniem (zejść z nich). Ściany kryształów: 2–3 ściany dzielą arenę na chwilę i trzeba je obejść albo rozbić. Reszta masy serca zostaje na środku jako przeszkoda.
-  - Po walce: rdzeń gaśnie, korona wodza spada, a w niej trop do Rozdziału 5 (zgodnie z decyzją: kopiec to nie finał, tylko punkt zwrotny).
+  - Po walce: wg scenariusza Patryka niżej (klątwa pochłania resztkę mocy serca i wskazuje kolejny cel).
+
+#### Scenariusz walki ze Zrostem Pokoleń (Patryk, 5 XII 20:34)
+
+**1. Wejście na arenę (intro)**
+- Wydarzenie: gdy najemnik przekracza próg groty, krata za nim opada. Na ułamek sekundy ekran lekko ciemnieje na krawędziach, a z bohatera bucha krótka iskra czarnego dymu (reakcja klątwy). Zrost Pokoleń otwiera żebra.
+- Zrost (chór szeptów): „Śmierdzisz starą krwią, najemniku. Nosisz na sobie piętno, które nie daje ci zasnąć.”
+- Wódz (głęboki, zgrzytliwy głos): „Podejdź. W korzeniach nie ma bólu. Zdejmiemy z ciebie ciężar… razem ze skórą.”
+
+**2. Faza 1: niszczenie korzeni (kuszenie i gniew).** Każdy zniszczony korzeń kotwiczący przerywa na chwilę harmonię głosów w bossie.
+- Po 1. korzeniu. Wydarzenie: z przeciętego korzenia zamiast soku tryska czarna, gęsta krew, identyczna jak ta, która towarzyszy klątwie bohatera.
+  Zrost: „Po co tniesz? Przecież przyszedłeś po ratunek. My możemy uciszyć ten głos w twojej głowie.”
+- Po 2. korzeniu. Wydarzenie: kryształy na ścianach areny zaczynają mocniej pulsować.
+  Zrost: „Znamy ten głód. To, co w tobie siedzi, chce wrócić do ziemi. Oddaj nam je!”
+- Po 3. korzeniu. Wydarzenie: głosy zaczynają się na siebie nakładać, słychać panikę i wściekłość.
+  Wódz: „Głupiec! Zabijasz jedyne lekarstwo! Zgnijesz sam, na powierzchni!”
+
+**3. Przejście do fazy 2 (50% życia)**
+- Wydarzenie: ostatni korzeń pęka. Przez 2 sekundy czarna mgła z serca bossa próbuje „wessać” klątwę z najemnika (cienka, ciemna smuga łączy obie postacie), po czym zrywa się z hukiem. Wódz wyrywa się z masy na kościanych odnóżach.
+- Wódz (już sam, bez chóru): „Nie chcesz dołączyć do rodu? To zostaniesz nawozem dla korzeni!”
+
+**4. Faza 2: krótkie okrzyki w trakcie ataków** (losowane przy konkretnych umiejętnościach, z przerwą min. 15–20 s)
+- Przy Krystalicznej Klatce: „Zostaniesz tu. Jak wszyscy przed tobą.”
+- Przy Rozbryzgu Czarnej Krwi: „Twoja krew już należy do kurhanu!”
+- Gdy gracz otrzyma cios: „Czujesz? Klątwa cię zwalnia… chce tu zostać.”
+- Poniżej 15% życia (wydarzenie): korona wodza pęka, a z jego gardła wydobywa się już tylko ludzki, zdesperowany charkot.
+  Wódz: „Nie… nie rozrywaj nas… tam jest tak zimno…”
+
+**5. Śmierć bossa i konsekwencja dla fabuły**
+- Wydarzenie: boss zapada się w siebie, zostawiając pośrodku areny tylko pęknięte, czarne serce i zardzewiałą koronę. Gdy gracz podchodzi i wchodzi w interakcję ze szczątkami, klątwa nie znika, tylko pochłania resztkę mocy z serca kopca.
+- Efekt fabularny: bohater słyszy w głowie ostatni, wyraźny szept (już nie bossa, lecz samej klątwy), który wskazuje mu kolejny cel podróży. Kopiec nie był lekarstwem, tylko pierwszym miejscem, które potwierdziło, że klątwa najemnika jest znacznie starsza i potężniejsza, niż sądził.
+- Myśl bohatera (napis na ekranie): „Zrost miał rację w jednym. To coś we mnie nie chce zniknąć. Ono szuka drogi do domu.”
+
+_Claude (wykonanie scenariusza):_
+- Korzenie: 4 (trzy z kwestią po zniszczeniu, czwarty = przejście do fazy 2).
+- Kwestie idą przez obecny system głosów (napis + plik mp3, jak wiedźma i wędrowiec). Chór Zrostu: ten sam tekst w 2–3 warstwach głosów, lekko przesunięty i z pogłosem.
+- Smuga przy przejściu: linia czarnej mgły bohater → serce, 2 s bez sterowania (jak klęczenie), potem huk, wstrząs i biały błysk.
+- Okrzyki fazy 2: wspólny licznik przerwy 15–20 s, każda kwestia z własnym wyzwalaczem.
+- Szept klątwy na końcu: kolejna kwestia do nagrania (treść = trop do R5, do ustalenia przez Patryka).
+
+**Głosy do nagrania (12) i dźwięki:**
+| plik | kto | tekst |
+|---|---|---|
+| zrost-01 | Zrost (chór) | Śmierdzisz starą krwią, najemniku. Nosisz na sobie piętno, które nie daje ci zasnąć. |
+| zrost-02 | Wódz | Podejdź. W korzeniach nie ma bólu. Zdejmiemy z ciebie ciężar… razem ze skórą. |
+| zrost-03 | Zrost (chór) | Po co tniesz? Przecież przyszedłeś po ratunek. My możemy uciszyć ten głos w twojej głowie. |
+| zrost-04 | Zrost (chór) | Znamy ten głód. To, co w tobie siedzi, chce wrócić do ziemi. Oddaj nam je! |
+| zrost-05 | Wódz (chór w panice) | Głupiec! Zabijasz jedyne lekarstwo! Zgnijesz sam, na powierzchni! |
+| zrost-06 | Wódz (sam) | Nie chcesz dołączyć do rodu? To zostaniesz nawozem dla korzeni! |
+| zrost-07 | Wódz | Zostaniesz tu. Jak wszyscy przed tobą. |
+| zrost-08 | Wódz | Twoja krew już należy do kurhanu! |
+| zrost-09 | Wódz | Czujesz? Klątwa cię zwalnia… chce tu zostać. |
+| zrost-10 | Wódz (ludzki, charkot) | Nie… nie rozrywaj nas… tam jest tak zimno… |
+| klatwa-01 | Klątwa (szept) | (trop do R5, tekst do ustalenia) |
+| mysl-kopiec | Bohater | Zrost miał rację w jednym. To coś we mnie nie chce zniknąć. Ono szuka drogi do domu. |
+| (dźwięk) | — | opadająca krata, pękanie korzenia z chlustem krwi, zerwanie smugi (huk) |
