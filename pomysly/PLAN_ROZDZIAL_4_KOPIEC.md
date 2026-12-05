@@ -315,3 +315,31 @@ W 2.5D elity muszą być od razu widoczne: większy model (+20–25% skali), wyr
 - Afiks **Wstrząs:** uderzenie znad głowy zamiast stożka daje falę uderzeniową, która po 0,8 s wywołuje wtórny wybuch kryształów dokładnie tam, gdzie stał gracz.
 
 _Claude (wykonanie elit):_ elita = ten sam arkusz co zwykły potwór + skala ×1,22 (jak strażnik kopalni) + aura pod stopami (kolor części: niebieski wosk, zielona latarnia, czerwone kryształy) + przyciemnienie/przebarwienie. Detal (korona świec, drugi hak, młot) najlepiej jako osobny GIF, a jak go nie będzie, nakładka rysowana kodem.
+
+## STYL GRAFIKI (Patryk, 5 XII 20:41) — wytyczne dla Atiego i Claude'a
+
+### 1. Hierarchia kreski i kontrastu (żeby potwory nie ginęły na tle)
+- **Podłoga i ściany (tło):** mniej detalu, rzadsze kreskowanie (crosshatching) i niższy kontrast. Tło ciemne, przytłumione i „brudne” (szarości, zgaszony brąz, zgniła zieleń), spokojna baza.
+- **Postacie i potwory (pierwszy plan):** grubszy, agresywny czarny kontur zewnętrzny (heavy ink outline) i gęste, ostre kreskowanie na mięśniach, zbrojach i kościach.
+- **Światło krawędziowe (rim light):** postać zawsze odcina się od mroku. Cienka, jasna krawędź (od pochodni lub księżyca) na górnej części sprite’a, żeby nawet bardzo ciemny potwór był od razu widoczny.
+
+### 2. Paleta: „prawie monochromatyczna” z akcentami
+- **Baza (85% ekranu):** zgaszone, chłodne barwy: popiół, stara kość, zardzewiałe żelazo, mokry kamień, głęboka czerń tuszu.
+- **Akcenty (15% ekranu, tylko to, co ważne dla gracza):**
+  - Krwista czerwień: krew, rany, kryształy w kopalni, ostrzeżenia przed groźnymi ciosami.
+  - Zimny błękit / trupia zieleń: ogień świec Woskowego Zmarłego, aura elit, efekty klątwy.
+  - Stare, matowe złoto: korona wodza w Zroście Pokoleń, cenne łupy (od razu przyciągają wzrok).
+
+### 3. (punkt 3 nie przyszedł — do uzupełnienia, jeśli był)
+
+### 4. Efekty specjalne (VFX) rysowane tuszem
+Zamiast miękkich, świecących cząsteczek z nowoczesnych gier 3D:
+- **Cięcia mieczem:** ostre, poszarpane smugi bieli i czerni (jak linie ruchu w mandze).
+- **Krew i błoto:** ciężkie, kontrastowe kleksy tuszu z czerwonym środkiem, które zostają na podłodze.
+- **Dym i mgła:** warstwowe, lekko postrzępione kształty z delikatnym kreskowaniem zamiast rozmytego gradientu.
+
+_Claude (wykonanie w kodzie):_
+- Rim light: filtr na sprite’ach postaci w Kopcu (jasna krawędź od góry, kolor od najbliższego światła: pochodnia ciepła, kryształ zimny/czerwony). Kontur: ciemna obwódka 2 px wokół sprite’a.
+- Tło: kafle i ściany Kopca przyciemnione i z mniejszym kontrastem filtrem, jeśli przyjdą zbyt ostre.
+- Kolory ostrzeżeń: wszystkie kręgi i linie przed ciosami czerwone; aury elit niebiesko-zielone; złoto tylko dla korony i łupu.
+- VFX: smuga cięcia z poszarpaną krawędzią (biel + czarny obrys), kleksy krwi jako stemple tuszu zostające na podłodze (limit np. 60, potem znikają najstarsze), dym jako warstwy postrzępionych plam z kreskowaniem. Ati: przydałby się arkusz 4×2 kleksów tuszu i 4×2 kłębów dymu w tym stylu.
