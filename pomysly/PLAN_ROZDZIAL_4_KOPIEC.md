@@ -179,3 +179,14 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 4. **Elita: Krwawy Sztygar**
    - Walka: co 3. otrzymany cios wyrzuca wokół siebie pierścień odłamków, a jego uderzenie młotem wywołuje opóźniony wybuch kryształów pod stopami gracza.
    - _Claude (wykonanie):_ licznik trafień widać na nim (kryształy na plecach świecą 1, 2, 3), więc po drugim ciosie trzeba odskoczyć. Młot: pod bohaterem rośnie krąg kryształów i po ok. 1 s wybucha, więc trzeba z niego zejść. Jeden na część.
+
+### Część 4: Sala Strażnika (pierwszy boss)
+1. **Strażnik: Żelazny Kustosz**
+   - Walka: potężny rycerz w pospawanej zbroi. Szerokie zamachy dwuręcznym buzdyganem i szarże, które kończą się wbiciem w filary sali.
+   - _Claude (wykonanie):_ pasek bossa z pancerzem nad życiem (pancerz trzeba zbić, zanim schodzi życie). Zamach: szeroki łuk przed nim, ucieczka za plecy. Szarża: linia ostrzeżenia, a jak trafi w filar, utyka na ok. 2 s, filar pęka i to jest moment na serię ciosów. Po 2–3 szarżach filary się kruszą, więc sala z czasem robi się otwarta.
+2. **Pomocnik 1: Łańcuchowy (Trzymacz)**
+   - Walka: przywiązany łańcuchem do Kustosza. Napina łańcuch (przeszkoda przecinająca salę) albo szarpie Kustosza, zmieniając kierunek jego szarży.
+   - _Claude (wykonanie):_ łańcuch rysowany między nimi. Napięty: rani i blokuje przejście, trzeba przez niego przeskoczyć przewrotem albo obejść. Szarpnięcie skręca szarżę, więc linia ostrzeżenia zmienia kierunek w połowie. Po zabiciu Łańcuchowego Kustosz jest wolny: szarżuje prosto, ale szybciej.
+3. **Pomocnik 2: Krwawy Kadzielnik**
+   - Walka: trzyma się z tyłu. Wypuszcza chmury ciemnego dymu, które regenerują pancerz Kustosza i ograniczają widoczność gracza.
+   - _Claude (wykonanie):_ ucieka, gdy bohater podchodzi. Dym: ciemna plama na ekranie (mniejszy krąg widzenia), a Kustosz stojący w dymie odnawia pancerz. Pierwszy cel albo wyciąganie Kustosza z dymu.
