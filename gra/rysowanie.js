@@ -418,6 +418,30 @@ void main() {
       const spU = new P.Sprite(tx(u)); spU.scale.set(1 / S); spU.position.set(X0, Y0); spU.tint = 0xd4d4dc; brukC.addChild(spU);
     }
   } catch (e) { /* bez bruku */ }
+  // v322 (Sal i Ati, Noc 3: „ścieżki urywają się w trawie”): spójny, spękany kamienny placyk przed wrotami grobowca, z miękkim brzegiem
+  // wtopionym w trawę, i jedna alejka z placyku w dół do drogi. Ognisko obozu stoi na placyku.
+  if (KURHAN && kafelBruku) try {
+    const S = 0.5, X0 = 3900, Y0 = 3120, W = 800 * S, H = 520 * S, cx = 4300, cy = 3335;
+    let q = 322; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    const px = (x, y) => [(x - X0) * S, (y - Y0) * S], nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const m = nowe(), gm = m.getContext('2d'); gm.fillStyle = '#fff'; gm.beginPath();
+    for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2, r = 0.92 + l() * 0.12, [x, y] = px(cx + Math.cos(a) * 300 * r, cy + Math.sin(a) * 175 * r); if (k) gm.lineTo(x, y); else gm.moveTo(x, y); }
+    gm.closePath(); gm.fill();
+    gm.beginPath(); { const [x0, y0] = px(cx - 70, cy + 120), [x1, y1] = px(cx + 70, 3600); gm.moveTo(x0, y0); gm.lineTo(x1 - 140 * S + 10 * S, y0); gm.lineTo(x1 + 6 * S, y1); gm.lineTo(x0 - 8 * S, y1); } gm.closePath(); gm.fill();   // alejka do drogi
+    gm.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 14; i++) { const a = l() * Math.PI * 2, d = 0.55 + l() * 0.4, [x, y] = px(cx + Math.cos(a) * 300 * d, cy + Math.sin(a) * 175 * d), r = (10 + l() * 22) * S;
+      gm.beginPath(); gm.ellipse(x, y, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); gm.fill(); }   // wyrwy w bruku
+    const c = nowe(), g = c.getContext('2d'), tw = kafelBruku.width * 0.45 * S;
+    const kb = document.createElement('canvas'); kb.width = kafelBruku.width; kb.height = kafelBruku.height;
+    { const gk = kb.getContext('2d'); gk.filter = 'brightness(1.45) contrast(1.1)'; gk.drawImage(kafelBruku, 0, 0); }
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kb, x, y, tw, tw);
+    g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(14 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
+    g.globalCompositeOperation = 'source-atop';
+    const gr = g.createRadialGradient(...px(cx, cy - 40), 60 * S, ...px(cx, cy), 340 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.4)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(8 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.5)'; gc.fillRect(0, 0, W, H);
+    const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 7); brukC.addChild(spC);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xc8c8d0; brukC.addChild(sp);
+  } catch (e) { /* bez placyku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
   for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); droga.addChild(sp); }
@@ -1407,6 +1431,8 @@ void main() {
   let krukZa = 0;
   // ---------- v307 (gify Atiego, serie B–D): żywy świat ----------
   // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
+  // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
+  const wChacieW = (x, y) => BAGNO && x > 1270 && x < 1955 && y > 290 && y < 1125;
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
   function ruszZycie(dt, gra) {
     const b = gra.bohater, noc = Math.min(1, (gra.mroczek || 0) / 0.6), a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh);
@@ -1421,6 +1447,7 @@ void main() {
       if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
         for (let xx = a0.x - szer; xx <= a1.x + szer; xx += 40) { const q = { x: xx, y }; zderzenia(q, 22); if (Math.abs(q.x - xx) > 1 || Math.abs(q.y - y) > 1 || (o.gdzie && !o.wszedzie && CHATA && xx > CHATA.x - 40 && xx < CHATA.x + CHATA.obrazSzer * CHATA.skala + 40 && y > CHATA.y && y < CHATA.podstawa + 30)) { ok = false; break; } } }
         if (!ok) return null; }
+      if (o.omin) for (let i = 0; i <= 24; i++) { const t = i / 24; if (o.omin(x + vx * (W + szer * 2) / v * t, y + (o.vy || 0) * (W + szer * 2) / v * t)) return null; }   // v322: tor nie przez chatę wiedźmy
       const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
       if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
     };
@@ -1434,9 +1461,10 @@ void main() {
     if (!BAGNO && !KURHAN && zycie.lis <= 0) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true }); }   /* v312: lis w gifie patrzy w lewo */
     if (BAGNO && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
       gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
-    if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9 }); }
+    if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
     if (BAGNO && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
-      for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.2) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: rnd(5, 9), fps: 7, alfa: 0.8, vx: rnd(-14, 14), vy: rnd(-6, 6), wej: 1 }); if (f) ogniki.push(f); break; } } }
+      for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); const cz = rnd(5, 9), vx = rnd(-14, 14), vy = rnd(-6, 6);
+        if (glebia(x, y) > 0.2 && ![0, 0.5, 1].some(t => wChacieW(x + vx * cz * t, y - 30 + vy * cz * t))) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: cz, fps: 7, alfa: 0.8, vx, vy, wej: 1 }); if (f) ogniki.push(f); break; } } }
     for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
     if (!BAGNO && !KURHAN && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
     if ((BAGNO || KURHAN) && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }

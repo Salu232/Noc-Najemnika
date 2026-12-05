@@ -1495,7 +1495,7 @@ const KOM = 48, siatka = new Map();
 // v270 (Patryk, 4 XII 0:21: „musimy zrobić siadanie do ogniska, tak samo nie ma posłania”): w obozie Kurhanu leżą dwa posłania
 // od Atiego (bohatera z wilczą skórą i wędrowca z płaszczem). Przy ogniu E: bohater wbija miecz w ziemię i klęka, rany goją się
 // wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
-export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -100, dy: -86, obrot: 1.0, szer: 104 } };
+export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 } };   // v322 (Sal: płachta wchodziła pod siedzącego): 30 w lewo, 22 w górę
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
@@ -2038,6 +2038,8 @@ const POSAGI_BRAM = ROMB ? [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1
 function rozstawPosagi() {
   if (NOC_KURHANU === 2 && POSAGI_BRAM.length) return POSAGI_BRAM.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
     const para = POSAGI_BRAM[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });
+  // v322 (Sal i Ati: „posągi asymetrycznie, losowo”): w nocy 3 straż grobowca: dwa po bokach wrót na tej samej wysokości i dwa po bokach alejki, przodem do środka
+  if (NOC_KURHANU === 3) return [[-210, 3250], [210, 3250], [-280, 3470], [280, 3470]].map(([dx, y]) => { const p = { x: 4300 + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1 }; });
   const ile = [0, 0, 3, 4, 2][NOC_KURHANU] || 0, l = [];
   for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
     const a = (i + Math.random() * 0.6) / ile * Math.PI * 2 + 0.4, d = 330 + Math.random() * 90;

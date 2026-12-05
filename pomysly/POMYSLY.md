@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v322 | Bagno: ważki i ogniki omijają chatę wiedźmy. Grobowiec (noc 3): kamienny placyk przed wrotami z alejką do drogi, cztery posągi symetrycznie (przy wrotach i po bokach placyku, przodem do środka), posłanie wędrowca odsunięte od siedzącego, ciemniejsze tło pod górnym napisem | zrobione |
 | v321 | Balans z testu Sala: wędrowiec-boss zacieklejszy (życie 96, częstsze noże, wypady i młynek, 4 umarłych przy wezwaniu, paruje częściej), mniej mikstur (rzadszy łup, skrzynie 30%, droższe u starca), umiejętności słabsze i z dłuższą odnową, w Kurhanie ok. 40% mniej umarlaków naraz, za to szermierz i upiór w każdej fali | zrobione |
 | v320 | Gify Atiego i Sala: upiorny płomień na totemach, popiół i iskry przy śmierci potwora, bohater klęczy i okadza rękę piołunem, sznur na wisielczym drzewie kołysze się, refleksy księżyca na jeziorze Kurhanu | zrobione |
 | v319 | Głosy z tablicy Atiego: 27 nowych kwestii (bohater B1–B9, eksploracja Kurhanu E1–E7 z nowymi miejscami młyn i chata, Polana i Bagno P1–P3, wędrowiec W1–W7, nowa wiedźma-3) pocięte, podpięte z podświetlaniem słów | zrobione |

@@ -692,7 +692,7 @@ export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: 
 export const TROPY = KURHAN ? [
   { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
   { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
-  { id: 'grobowiec', cel: { x: 4300, y: 3215 }, przez: [], kolor: 0xa0a0a8, szer: 50 },                        // aleja do wrót grobowca
+  // v322: aleja do wrót grobowca jest teraz częścią kamiennego placyku (rysowanie.js PLAC_GROBOWCA)
   { id: 'cmentarz', cel: { x: 5080, y: 3930 }, przez: [{ x: 4800, y: 3760 }], kolor: 0xa0a0a8, szer: 46 },
   { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
   { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
