@@ -1367,6 +1367,10 @@ void main() {
   function ruszZycie(dt, gra) {
     const b = gra.bohater, noc = Math.min(1, (gra.mroczek || 0) / 0.6), a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh);
     const W = a1.x - a0.x, H = a1.y - a0.y, rnd = (a, c) => a + Math.random() * (c - a);
+    if (b.wypala > 0) {   /* v311: rytuał piołunu: gorzki szary dym znad żaru i fiolet ulatujący z ręki */
+      if (Math.random() < dt * 14) obloczek(OGNISKO.x + rnd(-18, 18), OGNISKO.y - rnd(10, 30), rnd(-14, 14), rnd(-70, -40), 6, rnd(26, 42), rnd(1.6, 2.4), 0.5, 0x9a96a4, false);
+      if (Math.random() < dt * 8) obloczek(b.x + rnd(-10, 10), b.y - rnd(40, 70), rnd(-20, 20), rnd(-60, -30), 3, rnd(10, 16), rnd(0.6, 1.1), 0.6, 0x9a5ae0, false);
+    }
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
       const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
       const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
@@ -2273,7 +2277,7 @@ void main() {
         vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 62, { szer: 300, czas: 0.42, flip: sx < 0 }); }
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
-      if (z.typ === 'mikstura') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
+      if (z.typ === 'mikstura' || z.typ === 'napar') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
       else if (z.typ === 'podniesione') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
@@ -2348,6 +2352,8 @@ void main() {
       else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
+      else if (z.typ === 'napar') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 130, czas: 0.8, za: b, dy: -50, alfa: 0.7 }); for (let i = 0; i < 10; i++) obloczek(b.x + losuj(-14, 14), b.y - losuj(30, 60), losuj(-25, 25), losuj(-70, -30), 3, losuj(8, 14), losuj(0.6, 1), 0.55, 0x9a5ae0, false); }   // v311: gorzki napar: fiolet ulatuje
+      else if (z.typ === 'wypal') { vfx('kociol-para', z.x, z.y - 10, { szer: 170, czas: 2.4, fps: 8, alfa: 0.5 }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.6, kolor: 0xb070ff, ziemia: true }); }   // v311: piołun w żarze
       else if (z.typ === 'trucizna_ostrze') { for (let i = 0; i < 12; i++) obloczek(b.x + losuj(-16, 16), b.y - losuj(30, 60), losuj(-30, 30), losuj(-60, -20), 3, losuj(8, 14), losuj(0.5, 0.9), 0.6, 0x6fd04a, false); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.4, kolor: 0x7adf5a, ziemia: true }); }   // v267: miecz zatruty
       else if (z.typ === 'trucizna_tik') { vfx('status-trucizna', z.x, z.y - 50, { szer: 80, czas: 0.7, alfa: 0.85 }); /* v306 */ for (let i = 0; i < 5; i++) obloczek(z.x + losuj(-12, 12), z.y + losuj(-8, 8), losuj(-15, 15), losuj(-45, -15), 2, losuj(6, 11), losuj(0.4, 0.7), 0.6, 0x5ac040, false); }   // v267: trucizna gryzie
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }

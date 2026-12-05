@@ -1,5 +1,5 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
-import { BOHATER, UMIEJETNOSCI } from './dane.js';
+import { BOHATER, UMIEJETNOSCI, PIOLUN } from './dane.js';
 import { KURHAN } from './swiat.js';
 import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
@@ -53,7 +53,7 @@ export function przygotujHud() {
         for (const x of [sp, pb, i >= 0 ? document.getElementById(`slot-${i + 1}`) : null]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi + gra.dosw.wolne,   /* v281 (plan 2.1): atrybuty też w księdze */ v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     // v293 (plan 2.12): pasek umiejętności na dole ekranu (PC)
-    { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze' };
+    { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
       // v305: każde z sześciu pól trzyma to, co włożono w księdze: umiejętność (sekundy odnowy) albo rzut (ile sztuk)
       const opis = [0, 1, 2, 3, 4, 5].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${r[id] || 0}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
       ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = !!UMIEJETNOSCI[id];
@@ -61,7 +61,8 @@ export function przygotujHud() {
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
         e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
         e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
-    ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); const p = document.getElementById('pietno'); if (p) p.hidden = !v; });   // v308: piętno pulsuje przy pełnej klątwie
+    ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
+    ustaw('zar', b.klatwa >= PIOLUN.prog, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę
     celZa -= dt;
@@ -116,12 +117,12 @@ export function przygotujHud() {
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};
     const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', nap.olej && 'olej:',
-      gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, gra.rzuty && gra.rzuty.trucizna && `trucizna:${gra.rzuty.trucizna}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
+      gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, gra.rzuty && gra.rzuty.trucizna && `trucizna:${gra.rzuty.trucizna}`, gra.rzuty && gra.rzuty.napar && `napar:${gra.rzuty.napar}`, gra.plecak && gra.plecak.piolun && `piolun:${gra.plecak.piolun}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
       const klR = id => { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(id) : -1; return i >= 0 ? etykieta('um' + (i + 1)) : 'włóż na pasek w księdze'; };   // v305
-      const OPIS = { bomba: `Bomba z prochem (${klR('bomba')})`, noze: `Noże do rzucania (${klR('noze')})`, trucizna: `Trucizna na ostrze (${klR('trucizna')})`, ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
+      const OPIS = { bomba: `Bomba z prochem (${klR('bomba')})`, noze: `Noże do rzucania (${klR('noze')})`, trucizna: `Trucizna na ostrze (${klR('trucizna')})`, napar: `Gorzki napar (${klR('napar')}): żar klątwy o połowę`, piolun: 'Czarny piołun: wypal przy ognisku', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
         im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze', 'trucizna'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);
@@ -135,7 +136,7 @@ export function przygotujHud() {
     // czynność w chacie (posłanie) albo zamknięte drzwi w walce; ekran snu
     const dotyk = matchMedia && matchMedia('(pointer: coarse)').matches;
     const otwarte = gra.faza === 'przerwa' || gra.faza === 'swit' || gra.faza === 'wstep';
-    const napisAkcji = gra.akcja === 'kurhan' ? 'Wejdź do kurhanu' : gra.akcja === 'podnies' ? `Podnieś: ${gra.podnies ? gra.podnies.nazwa : ''}` : gra.akcja === 'wejdz' ? (otwarte ? 'Wejdź do chaty' : '!Nie teraz, potwory blisko') : ({ otworz: 'Otwórz drzwi', zamknij: 'Zamknij drzwi', odpocznij: 'Odpocznij na posłaniu', usiadz: 'Usiądź przy ognisku', wstan: 'Wstań', drewno: 'Weź polano', dorzuc: 'Dorzuć do ognia', obejrzyj: 'Obejrzyj ' + (gra.odkryj ? gra.odkryj.nazwa : ''), stol: 'Stół: przerób łupy', handlarz: 'Pohandluj ze starcem', latarnia: 'Zapal pochodnię', kociol: 'Kocioł: uwarz miksturę (3 ziela)', kociolMalo: '!Kocioł: potrzeba 3 wiązek ziela', kociolPelne: '!Kocioł: fiolki pełne', kociolWalka: '!Nie teraz, potwory blisko', rozmowa: 'Porozmawiaj z wiedźmą', skrzynia: 'Otwórz skrzynię', kapliczka: 'Pomódl się przy kapliczce', oltarz: 'Dotknij runy na ołtarzu', szkielet: 'Przeszukaj poległego', sekretWalka: '!Nie teraz, potwory blisko' }[gra.akcja] || '');
+    const napisAkcji = gra.akcja === 'kurhan' ? 'Wejdź do kurhanu' : gra.akcja === 'podnies' ? `Podnieś: ${gra.podnies ? gra.podnies.nazwa : ''}` : gra.akcja === 'wejdz' ? (otwarte ? 'Wejdź do chaty' : '!Nie teraz, potwory blisko') : ({ otworz: 'Otwórz drzwi', zamknij: 'Zamknij drzwi', odpocznij: 'Odpocznij na posłaniu', usiadz: 'Usiądź przy ognisku', wstan: 'Wstań', wypal: 'Wypal piołun w żarze', drewno: 'Weź polano', dorzuc: 'Dorzuć do ognia', obejrzyj: 'Obejrzyj ' + (gra.odkryj ? gra.odkryj.nazwa : ''), stol: 'Stół: przerób łupy', handlarz: 'Pohandluj ze starcem', latarnia: 'Zapal pochodnię', kociol: 'Kocioł: uwarz miksturę (3 ziela)', kociolMalo: '!Kocioł: potrzeba 3 wiązek ziela', kociolPelne: '!Kocioł: fiolki pełne', kociolWalka: '!Nie teraz, potwory blisko', rozmowa: 'Porozmawiaj z wiedźmą', skrzynia: 'Otwórz skrzynię', kapliczka: 'Pomódl się przy kapliczce', oltarz: 'Dotknij runy na ołtarzu', szkielet: 'Przeszukaj poległego', sekretWalka: '!Nie teraz, potwory blisko' }[gra.akcja] || '');
     ustaw('akcja', napisAkcji, v => {                                  // „!” na początku: czynność teraz niedostępna
       const zamkniete = v.startsWith('!'), t = zamkniete ? v.slice(1) : v;
       el.akcja.hidden = !v; el.akcja.classList.toggle('zamkniete', zamkniete);

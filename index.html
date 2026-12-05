@@ -72,6 +72,8 @@ body {
 /* v308 (gify Atiego): arkusze 8×1 jako animacje w interfejsie */
 .anim8 { background: center / 800% 100% no-repeat; pointer-events: none; }
 @keyframes k8 { from { background-position: 0 0; } to { background-position: 100% 0; } }
+body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 110px 24px rgba(120, 40, 200, 0.42); animation: zarPelza 1.6s ease-in-out infinite; }   /* v311: wysoki żar klątwy: fiolet pełza po brzegach */
+@keyframes zarPelza { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 #pietno { position: absolute; left: 262px; top: 8px; width: 58px; height: 58px; background-image: url(grafika/vfx/pietno-puls.webp); animation: k8 1.1s steps(8, jump-none) infinite; filter: drop-shadow(0 0 6px #8a40ff); }
 #sakwa { display: inline-block; width: 30px; height: 30px; margin: -10px 0 -8px 4px; vertical-align: middle; background-image: url(grafika/vfx/monety-sakwa.webp); background-position: 100% 0; }
 #sakwa.graj { animation: k8 0.7s steps(8, jump-none) 1; }

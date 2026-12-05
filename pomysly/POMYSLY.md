@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v311 | Sal i Ati (5 XII 01:13), Patryk 02:19 | Rytuał piołunu: od 75% żaru cięcia o 15% mocniejsze, ale piętno pulsuje, fiolet pełza po brzegach ekranu, a w walce klątwa wysysa 1 życia na sekundę (nie niżej niż 15). Czarny piołun rośnie czasem na mapie, Gorzki piołun u starca za 15; siedząc przy ognisku E wypala go: syk, dym, żar spada do 25%. Gorzki napar (Kurhan, 12) z paska zbija żar o połowę. Wędrowiec raz rzuca kwestię o piołunie. Ikony zastępcze, dym zastępczy do gifa Patryka | ✅ | Plan 3.13 |
 | v310 | Sal (5 XII 02:03) | Filmy z Flow połączone z gifami Atiego: handlarz stoi i oddycha z gifa (latarnia się kołysze), monety i fiolka zostają z filmu; upiór unosi się z gifa (mgła u dołu), atak, trafienie, pojawienie i śmierć z filmu | ✅ | Plan 7 |
 | v309 | Sal, teksty Ati (4 XII 23:00) | Wędrowiec mówi w walce: przy 80% „Już jesteś mój”, przy 60% krótka wymiana z bohaterem („Kto?! O czym ty mówisz?!”), przy 30% „Walcz do końca!”. Kwestie czekają na poprzednie; dopisane do KURHAN_GLOSY_4 do nagrania | ✅ | Plan 4 |
 | v308 | Ati i Sal (5 XII) | Z gifów: wilk nocą siada na skraju kadru, wyje (z głosem), wstaje i ucieka w las; pulsujący ołtarz; piętno przy portrecie, gdy ciąży klątwa; sakwa błyska przy nowych groszach; kartka przewraca się przy zmianie strony księgi | ✅ | Plan 7 |

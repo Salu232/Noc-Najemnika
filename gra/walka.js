@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
@@ -396,6 +396,9 @@ export function kupTalizman(gra, id) {
   const m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie += b.zycieMax - m0;
   gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'talizman' }); return true;
 }
+// v311: gorzki piołun u starca, do plecaka (rytuał przy ognisku)
+export function mozeKupicPiolun(gra) { return gra.grosze >= PIOLUN.cena && (gra.plecak.piolun || 0) < PIOLUN.max; }
+export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.grosze -= PIOLUN.cena; gra.plecak.piolun = (gra.plecak.piolun || 0) + 1; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true; }
 // v262: bomby i noże u starca (HANDLARZ.rzuty)
 export function mozeKupicRzut(gra, id) { const R = HANDLARZ.rzuty[id]; return !!R && gra.grosze >= R.cena && ((gra.rzuty && gra.rzuty[id]) || 0) + R.paczka <= R.max; }
 export function kupRzut(gra, id) {
@@ -549,6 +552,7 @@ export function aktualizuj(gra, dt, w) {
   handlarz(gra, dt, w);
   if (gra.wedr) wedrowiec(gra, dt);
   for (const e of gra.wrogowie) if (e.typ.nazwa === 'wedrowiec' && e.zycieMax) mowaWedrowca(gra, e, dt);   /* v309 */
+  { const b = gra.bohater; if (gra.faza === 'walka' && b.klatwa >= PIOLUN.prog && b.zycie > PIOLUN.minZycia && b.stan !== 'upadl') b.zycie = Math.max(PIOLUN.minZycia, b.zycie - PIOLUN.ubytek * dt); }   /* v311: wysoki żar wysysa życie w walce */
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
@@ -1094,6 +1098,7 @@ function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.og
 function mnoznikCiosu(gra, wrog, c) {
   let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
+  if (gra.bohater.klatwa >= PIOLUN.prog) m *= PIOLUN.cios;   /* v311: wysoki żar kusi */
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
@@ -1500,7 +1505,16 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   const ruch = Math.hypot(w.ruchX, w.ruchY) > 0.3, za = gra.czas - (b.spiOd ?? b.siedziOd ?? 0) > 0.8;
   b.idzie = false; b.blok = false; b.sila = BOHATER.sila; b.siedziT = (b.siedziT || 0) + dt;
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
-  gra.akcja = 'wstan';
+  if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
+    const k = Math.min(dt / b.wypala, 1); b.klatwa += (Math.min(b.klatwa, PIOLUN.wypalDo) - b.klatwa) * k; b.wypala -= dt; gra.akcja = null;
+    if (b.wypala <= 0) { b.wypala = 0; b.klatwa = Math.min(b.klatwa, PIOLUN.wypalDo);
+      if (gra.wedr && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
+      else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
+    if (gra.faza !== 'walka') return true;
+  }
+  const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && b.klatwa > PIOLUN.wypalDo + 0.05 && gra.faza !== 'walka';
+  gra.akcja = mozeWypalic ? 'wypal' : 'wstan';
+  if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || w.akcja || (ruch && za)) {
     if (w.akcja) w.akcja = false;
     if (b.siedzi) b.wstajeZOgnia = OBOZ.siedzi.wstaje;
@@ -2201,7 +2215,7 @@ function aktualizujEtapy(gra, dt) {
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
       }
       else {
-        rozsiejZiola(gra);
+        rozsiejZiola(gra); rozsiejPiolun(gra);
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
         if (KURHAN && gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali
           const r = WEDROWIEC.rozmowy[NOC_KURHANU];
@@ -2346,6 +2360,10 @@ function aktualizujCele(gra, dt, w) {
     gra.rzuty.trucizna--; b.trucizna = HANDLARZ.rzuty.trucizna.czas; gra.zdarzenia.push({ typ: 'trucizna_ostrze', x: b.x, y: b.y });
     powiedz(gra, 'Ostrze ocieka zielenią. Pół minuty.', 2.5);
   }
+  if (w.napar && gra.rzuty && gra.rzuty.napar > 0 && b.stan !== 'upadl' && !b.wChacie) {   /* v311: gorzki napar z paska */
+    if (b.klatwa < 0.08) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Żar ledwo się tli. Szkoda naparu.', 1.6); }
+    else { gra.rzuty.napar--; b.klatwa *= 0.5; gra.zdarzenia.push({ typ: 'napar', x: b.x, y: b.y }); powiedz(gra, 'Gorzki napar. Żar przygasa.', 2); }
+  }
   if (b.trucizna > 0) b.trucizna = Math.max(0, b.trucizna - dt);
   if (b.rzut) {
     if (b.stan !== 'wolny' || b.wChacie) b.rzut = null;
@@ -2448,6 +2466,16 @@ function sekrety(gra, w) {
 
 // ---------- bagno: zioła i pochodnie (27 XI 20:54, docs/bagno.md, punkt 8) ----------
 // Zioła wyrastają na wyspach przed każdą falą i leżą, dopóki ktoś ich nie zbierze. Trzy wiązki w kotle to mikstura.
+function rozsiejPiolun(gra) {                                          // v311: czarny piołun rośnie czasem w trawie z dala od ognia
+  if (gra.lup.filter(l => l.typ === 'piolun').length >= PIOLUN.naZiemiMax || Math.random() > PIOLUN.szansa) return;
+  for (let proba = 0; proba < 20; proba++) {
+    let p;
+    if (BAGNO) p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));
+    else { const a = Math.random() * Math.PI * 2, r = 260 + Math.random() * 380; p = { x: OGNISKO.x + Math.cos(a) * r, y: OGNISKO.y + Math.sin(a) * r * 0.8 }; zderzenia(p, 18); }
+    if (!p || p.x < 80 || p.y < 80 || p.x > SZER - 80 || p.y > WYS - 80 || (CHATA && CHATA.izba && wIzbie(p))) continue;
+    gra.lup.push({ typ: 'piolun', x: p.x, y: p.y, t: 0, trwa: true }); return;
+  }
+}
 function rozsiejZiola(gra) {
   if (!BAGNO) return;
   let jest = gra.lup.filter(l => l.typ === 'ziele').length;

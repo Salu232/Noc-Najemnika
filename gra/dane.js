@@ -647,6 +647,7 @@ export const PRZEDMIOTY = {
   // v281 (plan 1.5, Patryk: „założoną przyłbicę da się sprzedać i zostaje na głowie”): z rycerza spadają dwie rzeczy: przyłbica do noszenia
   // (EKWIPUNEK) i ten okruch. Okruch nazywa się inaczej i nie idzie na sprzedaż: to składnik dla kowala i stołu.
   helm: { nazwa: 'Rogi z przyłbicy rycerza', opis: 'Odłamane od przyłbicy, którą zdjąłeś z rycerza. W pęknięciach jeszcze tli się żar.', kolor: '#8a2a18', z: 'rycerz', szansa: 1, skladnik: 'Kowal hartuje w ich żarze ostrze, a stół w izbie robi z nich wyściółkę (mikstura więcej na noc).' },
+  piolun: { nazwa: 'Czarny piołun', opis: 'Srebrne, gorzkie łodygi. Wypalony w żarze ogniska ucisza klątwę: usiądź przy ogniu i wciśnij E.', kolor: '#8a8098' },   // v311: rytuał piołunu
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 1 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
   amulet: { nazwa: 'Amulet rycerza', opis: 'Srebro na zerwanym łańcuszku. Wyryte trzciny i półksiężyc: znak bagien. Pierwszy ślad.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
   // v254: trofea Kurhanu (ikony z arkusza ikonki-kurhan od Atiego): starzec je skupuje
@@ -699,6 +700,7 @@ export const HANDLARZ = {
     noze: { nazwa: 'Noże do rzucania', klawisz: '5', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
     // v267 (Ati 19:03: „trucizna na ostrze, zielonkawa poświata, kamienne posągi odporne”): smarujesz miecz na 30 s, każdy cios zatruwa:
     // 1 rany co sekundę przez 3 s (kolejny cios odświeża, nie sumuje). Posągi z kamienia nie czują trucizny.
+    napar: { nazwa: 'Gorzki napar', cena: 12, paczka: 1, max: 2, opis: 'Pijesz jednym haustem w walce: żar klątwy spada o połowę.' },   // v311: awaryjnie, z paska
     trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '6', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
   } : {},
   powitania: [
@@ -845,4 +847,7 @@ export const UMIEJETNOSCI = {
   wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
 };
 export const MIEJSCA_KSIEGI = 6;   // v305: sześć pól paska (1–3 na start puste, 4–6 bomba, noże, trucizna)
-export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna'];
+export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
+// v311 (Sal, Ati 5 XII 01:13, Patryk 02:19: „tak może być”): wysoki żar klątwy kusi i boli; piołun wypalony przy ognisku go ucisza.
+// Powyżej progu cięcia ranią mocniej, ale w walce klątwa wysysa życie (nie niżej niż minZycia). Siedząc przy ogniu z piołunem w plecaku: E wypala.
+export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

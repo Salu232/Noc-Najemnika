@@ -105,6 +105,13 @@ P4. B: Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana
 53f. **W: Ziemia pamięta, komu przysięgała.** *(przy 30%, budzi posągi)*
 53g. **W: Pamiętaj, chłopcze... nigdy nie ustępuj. Walcz do końca!** *(zaraz po 53f, zmęczony, ale z naciskiem)*
 
+**Rytuał piołunu (dopisane 5 XII, na każdej mapie)**
+
+53h. B: Piołun syczy w żarze. Gorzki dym. *(przy ognisku, cicho)*
+53i. B: Ręka stygnie. Na razie.
+53j. **W: Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.** *(siedząc przy ogniu, spokojnie, jakby wiedział więcej)*
+53k. B: Gorzki napar. Żar przygasa. *(w walce, szybko)*
+
 **Świt po wędrowcu (koniec Kurhanu)**
 
 54. B: Świt. Wędrowiec leży pod kamieniem. Nie wstanie.
@@ -115,4 +122,4 @@ P4. B: Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana
 
 ---
 
-Razem: 53 zdania bohatera i 12 zdań wędrowca (z walką z 5 XII). Do wędrowca przydałby się jeszcze krótki odgłos przy cięciu i przy parowaniu (2–3 sztuki), ale to może poczekać.
+Razem: 56 zdań bohatera i 13 zdań wędrowca (z walką i piołunem z 5 XII). Do wędrowca przydałby się jeszcze krótki odgłos przy cięciu i przy parowaniu (2–3 sztuki), ale to może poczekać.
