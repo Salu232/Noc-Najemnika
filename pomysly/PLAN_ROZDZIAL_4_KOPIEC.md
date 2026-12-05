@@ -154,12 +154,14 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 
 ### Część 2: Podziemny strumień (brzeg, kładki, woda)
 1. **Bosakowiec** (brzeg i kładki)
+   - Wygląd (Patryk 21:05): wysoki, wychudzony trup dawnego przemytnika lub rabusia grobowego. Zamiast prawego przedramienia ma wtopiony prosto w kość długi, zardzewiały bosak, a na plecach zgniłą sieć rybacką pełną ludzkich czaszek. (Szkic sylwetki od Patryka już jest: pasek 6 póz, do przerobienia na GIF chodu.)
+   - Rola: „kotwica” i kontrola tłumu z drugiego szeregu. Bardzo duży zasięg; ściąga najemnika do wody, gdzie dopadają go Błotne Mulce.
    - Walka: patroluje wąskie ścieżki. Ma duży zasięg: zahacza gracza bosakiem i przyciąga go do siebie albo ściąga z kładki prosto do spowalniającej wody.
    - _Claude (wykonanie):_ chodzi tam i z powrotem po kładce lub ścieżce. Przed rzutem bosakiem linia ostrzeżenia (ok. 0,6 s), uskok w bok ją mija. Przyciągnięcie ok. 150 px; stojąc na kładce, lądujesz w wodzie. Z bliska słaby.
 2. **Błotny Mulec** (brzeg)
    - Walka: zasadza się jako kopiec błota. Ciska szlamem (mocne spowolnienie) i robi ciężkie zamachy, które odrzucają bohatera do nurtu.
    - _Claude (wykonanie):_ stoi jako kopiec, który wygląda jak dekoracja, i wstaje, kiedy bohater podejdzie (jak umarlak z grobu). Szlam: pocisk z kałużą spowolnienia. Zamach z długim zamachem i mocnym odrzutem w stronę wody.
-3. **Elita: Rzeźnik z Przeprawy**
+3. **Elita: Rzeźnik z Przeprawy** (wariant Bosakowca: dwa ciężkie haki na łańcuchach, zielona latarnia z zimną mgłą)
    - Walka: ma dwa haki nakładające krwawienie (silniejsze, gdy gracz biegnie) i co chwilę wypuszcza chmurę zimnej mgły, która spowalnia atak i ruch.
    - _Claude (wykonanie):_ większy (jak strażnik kopalni), jeden na część, pilnuje przeprawy. Seria 2 cięć hakami. Krwawienie tyka mocniej przy sprincie, więc lepiej iść niż uciekać. Mgła to krąg wokół niego co ok. 8 s, z którego trzeba wyjść. Z elity wypada lepszy łup.
 
