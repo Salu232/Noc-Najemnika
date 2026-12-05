@@ -330,9 +330,7 @@ _Claude (wykonanie elit):_ elita = ten sam arkusz co zwykły potwór + skala ×1
   - Zimny błękit / trupia zieleń: ogień świec Woskowego Zmarłego, aura elit, efekty klątwy.
   - Stare, matowe złoto: korona wodza w Zroście Pokoleń, cenne łupy (od razu przyciągają wzrok).
 
-### 3. (punkt 3 nie przyszedł — do uzupełnienia, jeśli był)
-
-### 4. Efekty specjalne (VFX) rysowane tuszem
+### 3. Efekty specjalne (VFX) rysowane tuszem
 Zamiast miękkich, świecących cząsteczek z nowoczesnych gier 3D:
 - **Cięcia mieczem:** ostre, poszarpane smugi bieli i czerni (jak linie ruchu w mandze).
 - **Krew i błoto:** ciężkie, kontrastowe kleksy tuszu z czerwonym środkiem, które zostają na podłodze.
