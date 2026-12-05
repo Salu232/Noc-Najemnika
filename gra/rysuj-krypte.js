@@ -112,43 +112,40 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return P.Texture.from(c); })();
   const poswiaty = [];
   const detaleC = new P.Container(); swiat.addChildAt(detaleC, swiat.getChildIndex(ziemia) + 1);
-  const plamy = new P.Graphics(), rysy = new P.Graphics(); try { plamy.filters = [new P.filters.BlurFilter(14, 3)]; } catch (e) { /* bez rozmycia */ }
-  detaleC.addChild(plamy, rysy);
+  // Nakładki od Atiego (arkusz kopiec-*, 5 XII): przyciemnione pod mrok sali (tint) i z miękkim cieniem kontaktowym u podstawy.
+  const cienieD = new P.Graphics(); try { cienieD.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ }
+  const naklC = new P.Container(); detaleC.addChild(cienieD, naklC);
   const L2 = (() => { let z = 91; return () => { z = (z * 16807) % 2147483647; return z / 2147483647; }; })();
-  const wSali = (x, y, m) => wKrypcie(x, y, m);
+  const nakl = (n, x, y, szer, o = {}) => {
+    const t = tex(n), sp = new P.Sprite(t); sp.anchor.set(0.5); const sk = szer / (t.width || szer);
+    sp.scale.set(sk * (o.lustro ? -1 : 1), sk * (o.splaszcz || 1)); sp.position.set(x, y); sp.rotation = o.rot || 0;
+    sp.tint = o.tint ?? 0x8e92a0; sp.alpha = o.a ?? 0.9; naklC.addChild(sp);
+    if (o.cien) { const h = (t.height || szer) * sk * (o.splaszcz || 1); cienieD.beginFill(0x000000, o.cien); cienieD.drawEllipse(x + 4, y + h * 0.18, szer * 0.5, h * 0.42); cienieD.endFill(); }
+    return sp;
+  };
+  // gdzie nie kłaść: rekwizyty, urny, znaki, skrzynia, świece
+  const zajete = [...REKWIZYTY_KRYPTY.map(r => ({ x: r.x, y: r.y - 30, r: (r.prost ? r.prost[0] : (r.kolo || 60) * 2) * 0.75 })),
+    ...URNY.map(u => ({ x: u.x, y: u.y, r: 80 })), ...ZNAKI.map(z => ({ x: z.x, y: z.y, r: 95 })), { x: SKRZYNIA_KAPLICY.x, y: SKRZYNIA_KAPLICY.y, r: 90 }];
+  const wolne = (x, y, m) => wKrypcie(x, y, m) && !zajete.some(z => Math.hypot(z.x - x, z.y - y) < z.r + m);
+  const poloz = (n, s, ile, szer, o, gdzie) => { for (let i = 0, prob = 0; i < ile && prob < 60; prob++) {
+    const [x, y] = gdzie(s); if (!wolne(x, y, szer * 0.35)) continue;
+    const sw = szer * (0.8 + L2() * 0.4); nakl(n, x, y, sw, { ...o, lustro: L2() < 0.5, rot: (o.obrot || 0) * (L2() - 0.5) }); zajete.push({ x, y, r: sw * 0.45 }); i++; } };
   for (const s of SALE) {
-    const pole = (s.x1 - s.x0) * (s.y1 - s.y0);
-    for (let i = 0; i < Math.round(pole / 160000); i++) {                     // zacieki wilgoci (częściej przy górnej ścianie)
-      const x = s.x0 + 60 + L2() * (s.x1 - s.x0 - 120), y = s.y0 + 40 + L2() ** 1.8 * (s.y1 - s.y0 - 80);
-      plamy.beginFill(0x05070a, 0.22 + L2() * 0.18); plamy.drawEllipse(x, y, 40 + L2() * 70, 18 + L2() * 30); plamy.endFill();
-    }
-    for (let i = 0; i < Math.round(pole / 110000); i++) {                     // pęknięcia płyt
-      let x = s.x0 + 50 + L2() * (s.x1 - s.x0 - 100), y = s.y0 + 50 + L2() * (s.y1 - s.y0 - 100), a = L2() * 6.28;
-      rysy.lineStyle(1.6, 0x0c0c10, 0.55); rysy.moveTo(x, y);
-      for (let k = 0; k < 4; k++) { a += (L2() - 0.5) * 1.4; x += Math.cos(a) * (14 + L2() * 22); y += Math.sin(a) * (8 + L2() * 14); rysy.lineTo(x, y);
-        if (L2() < 0.35) { rysy.moveTo(x, y); rysy.lineTo(x + Math.cos(a + 1.2) * 14, y + Math.sin(a + 1.2) * 8); rysy.moveTo(x, y); } }
-    }
-    for (let i = 0; i < Math.round((s.x1 - s.x0 + s.y1 - s.y0) / 150); i++) {   // gruz i kości przy murach
-      const brzeg = L2() < 0.55 ? 0 : L2() < 0.5 ? 1 : 2, t = 0.05 + L2() * 0.9;
-      const x = brzeg === 0 ? s.x0 + t * (s.x1 - s.x0) : brzeg === 1 ? s.x0 + 16 + L2() * 20 : s.x1 - 16 - L2() * 20, y = brzeg === 0 ? s.y0 + 14 + L2() * 22 : s.y0 + t * (s.y1 - s.y0);
-      if (!wSali(x, y, 10)) continue;
-      for (let k = 0; k < 3 + L2() * 4; k++) { const gx = x + (L2() - 0.5) * 46, gy = y + (L2() - 0.5) * 18, r = 3 + L2() * 6, c = L2() < 0.5 ? 0x4a4850 : 0x37363c;
-        rysy.lineStyle(1, 0x111114, 0.8); rysy.beginFill(c, 0.95); rysy.drawPolygon([gx - r, gy, gx - r * 0.3, gy - r * 0.8, gx + r, gy - r * 0.2, gx + r * 0.4, gy + r * 0.6]); rysy.endFill(); }
-      if (L2() < 0.4) { const bx = x + (L2() - 0.5) * 30, by = y + 4, a = L2() * 3.14;   // kość
-        rysy.lineStyle(3, 0xb8b0a0, 0.75); rysy.moveTo(bx - Math.cos(a) * 12, by - Math.sin(a) * 5); rysy.lineTo(bx + Math.cos(a) * 12, by + Math.sin(a) * 5);
-        rysy.lineStyle(0); rysy.beginFill(0xc8c0b0, 0.75); rysy.drawCircle(bx - Math.cos(a) * 12, by - Math.sin(a) * 5, 3); rysy.drawCircle(bx + Math.cos(a) * 12, by + Math.sin(a) * 5, 3); rysy.endFill(); }
-    }
+    if (s.id === 'oboz') continue;                                         // przy ognisku czysto
+    const pole = (s.x1 - s.x0) * (s.y1 - s.y0), W = s.x1 - s.x0, H = s.y1 - s.y0;
+    poloz('plama-wilgoci', s, Math.max(1, Math.round(pole / 170000)), 230, { a: 0.55, tint: 0x6a6e7a, splaszcz: 0.7 },   // zacieki: częściej pod górną ścianą
+      () => [s.x0 + 90 + L2() * (W - 180), s.y0 + 70 + L2() ** 1.8 * (H - 140)]);
+    poloz('pekniecie-podlogi', s, Math.max(1, Math.round(pole / 190000)), 150, { a: 0.8, splaszcz: 0.75, obrot: 0.6 },
+      () => [s.x0 + 80 + L2() * (W - 160), s.y0 + 80 + L2() * (H - 160)]);
+    poloz('kosci-gruz', s, Math.max(1, Math.round((W + H) / 420)), 120, { a: 0.95, tint: 0x9a9caa, cien: 0.45 },   // gruz z kośćmi pod murami
+      () => { const b = L2(); return b < 0.5 ? [s.x0 + 70 + L2() * (W - 140), s.y0 + 45] : [b < 0.75 ? s.x0 + 60 : s.x1 - 60, s.y0 + 80 + L2() * (H - 160)]; });
   }
-  { const o = REKWIZYTY_KRYPTY.find(r => r.swieci);                         // pod ołtarzem: stary chodnik, rozlany wosk i niebieska poświata
+  { const o = REKWIZYTY_KRYPTY.find(r => r.swieci);                         // pod ołtarzem: kamienny podest, chodnik przed nim, rozlany wosk i niebieska poświata
     if (o) {
-      const c = new P.Graphics(), w = 230, h = 250, x0 = o.x - w / 2, y0 = o.y - 30;
-      c.beginFill(0x4a1a1c, 0.7); c.drawRect(x0, y0, w, h); c.endFill();
-      c.lineStyle(3, 0x5a2a20, 0.5); c.drawRect(x0 + 14, y0 + 14, w - 28, h - 28); c.lineStyle(0);
-      for (let i = 0; i < 9; i++) { c.beginFill(0x000000, 0.35); c.drawEllipse(x0 + L2() * w, y0 + h - L2() * 30, 10 + L2() * 16, 5 + L2() * 6); c.endFill(); }   // przetarcia
-      for (let i = 0; i < 14; i++) { c.lineStyle(1.5, 0x3a1416, 0.5); const fx = x0 + 8 + i * (w - 16) / 13; c.moveTo(fx, y0 + h); c.lineTo(fx + (L2() - 0.5) * 6, y0 + h + 8 + L2() * 8); }   // frędzle
-      c.lineStyle(0);
-      for (let i = 0; i < 7; i++) { const wx = o.x + (L2() - 0.5) * 220, wy = o.y + 6 + L2() * 50; c.beginFill(0xcfc0a0, 0.35); c.drawEllipse(wx, wy, 8 + L2() * 14, 4 + L2() * 6); c.endFill(); }   // wosk
-      detaleC.addChild(c);
+      nakl('podest-kamienny', o.x, o.y - 22, 290, { a: 1, tint: 0xb8bcc8, cien: 0.6, splaszcz: 0.62 });
+      nakl('dywan-podarty', o.x, o.y + 92, 250, { a: 0.95, tint: 0xc0aeb0, splaszcz: 0.8 });
+      nakl('kaluza-wosku', o.x + 128, o.y + 24, 115, { a: 0.85, tint: 0xb4b2b8, splaszcz: 0.8 });
+      nakl('kaluza-wosku', o.x - 124, o.y + 40, 80, { a: 0.75, tint: 0xa8a6ae, splaszcz: 0.8, lustro: true });
       const p = new P.Sprite(kolo); p.anchor.set(0.5); p.position.set(o.x, o.y + 40); p.width = 560; p.height = 300; p.tint = 0x5a90ff; p.alpha = 0.55; p.blendMode = P.BLEND_MODES.ADD; detaleC.addChild(p);
       poswiaty.push({ sp: p, a: 0.55, f: 3.1 });
     }
