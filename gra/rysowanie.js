@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -1378,14 +1378,17 @@ void main() {
     }
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
       const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
-      const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
+      if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
+        for (let xx = a0.x - szer; xx <= a1.x + szer; xx += 40) { const q = { x: xx, y }; zderzenia(q, 22); if (Math.abs(q.x - xx) > 1 || Math.abs(q.y - y) > 1 || (o.gdzie && !o.wszedzie && CHATA && xx > CHATA.x - 40 && xx < CHATA.x + CHATA.obrazSzer * CHATA.skala + 40 && y > CHATA.y && y < CHATA.podstawa + 30)) { ok = false; break; } } }
+        if (!ok) return null; }
+      const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
       if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
     };
     for (const k in zycie) zycie[k] -= dt;
     if (!BAGNO && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
       for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
-    if (!BAGNO && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16 }); }
-    if (!BAGNO && !KURHAN && zycie.lis <= 0) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 14 }); }
+    if (KURHAN && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
+    if (!BAGNO && !KURHAN && zycie.lis <= 0) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true }); }   /* v312: lis w gifie patrzy w lewo */
     if (BAGNO && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
       const f = vfx('zaba-skok', x, y, { szer: 48, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
     if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9 }); }
@@ -2035,6 +2038,46 @@ void main() {
       znaki.beginFill(w.stan === 'kleczy' ? 0x8a8a8a : 0xb84a3a, 0.9).drawRect(x0, y0, 44 * (w.stan === 'kleczy' ? Math.min(1, w.t / W.kleczy) : q), 4).endFill();
     }
   }
+  // v312 (Ati, 5 XII): ozdoby Kurhanu z gifów: sztandary na bramach i wieży, iskry z kowadła co chwilę, pajęczyny w ruinach,
+  // blask nad zamkniętymi skrzyniami i nurt na stawie. Miejsca liczone z BUDOWLE i ZAKATKI.
+  const OZDOBY_GIF = (() => {
+    const L = []; if (!KURHAN) return L;
+    for (const bd of BUDOWLE) {
+      const H = bd.szer * (bd.h || 1);
+      if (bd.rys === 'brama-miasta') L.push({ n: 'sztandar-wiatr', x: bd.x + (bd.lustro ? 1 : -1) * bd.szer * 0.34, y: bd.y - H * 0.86, szer: 120, f: bd.x });
+      if (bd.rys === 'kowadlo') L.push({ n: 'kowal-iskry', x: bd.x - 4, y: bd.y - H * 0.6, szer: 115, iskry: true, f: 0 });
+      if (bd.rys === 'grobowiec' || bd.rys === 'ruiny-kosciol' || bd.rys === 'wieza-ruina') {
+        L.push({ n: 'pajeczyna', x: bd.x - bd.szer * 0.36, y: bd.y - H * 0.42, szer: bd.szer * 0.22, f: bd.y, wolno: true });
+        L.push({ n: 'pajeczyna', x: bd.x + bd.szer * 0.33, y: bd.y - H * 0.3, szer: bd.szer * 0.18, f: bd.x, wolno: true, lustro: true });
+      }
+      if (bd.otwarta) L.push({ n: 'vfx-skarb-blask-anim', x: bd.x, y: bd.y - bd.szer * 0.25, szer: bd.szer * 1.3, skrzynia: bd, f: bd.x });
+    }
+    for (const z of ZAKATKI) if (z.id === 'jezioro') L.push({ n: 'woda-nurt-anim', x: z.x, y: z.y, szer: z.r * 1.5, nurt: true, f: 0 });
+    return L;
+  })();
+  function ozdobyZGifow(gra) {
+    const n = Math.min(1, (gra.mroczek || 0) / 0.7);
+    for (const o of OZDOBY_GIF) {
+      const T = VT[o.n]; if (!T) continue;
+      if (o.skrzynia && gra.sekrety && gra.sekrety[o.skrzynia.sekret]) continue;   // otwarta: już nie kusi
+      let k, alfa = 1, rodzic = powietrze, add = false;
+      if (o.iskry) { const cykl = (czas + o.f) % 2; if (cykl > 1) continue; k = Math.floor(cykl * T.length); rodzic = blyskiC; add = true; }   // uderzenie młota co 2 s
+      else k = Math.floor(czas * (o.wolno ? 4 : o.nurt ? 6 : 10) + o.f) % T.length;
+      if (o.n === 'vfx-skarb-blask-anim') { rodzic = blyskiC; add = true; alfa = 0.35 + 0.4 * n; }
+      if (o.nurt) { rodzic = vfxZiemia; add = true; alfa = 0.3; }
+      if (o.wolno) alfa = 0.55;
+      const s = vfxStaly(o.n, rodzic); if (!s) continue;
+      s.sp.texture = T[k]; s.sp.blendMode = add ? P.BLEND_MODES.ADD : P.BLEND_MODES.NORMAL; s.sp.anchor.set(0.5, o.n === 'sztandar-wiatr' ? 0.92 : 0.5);
+      const sk = o.szer / T[0].width; s.sp.scale.set(sk * (o.lustro ? -1 : 1), sk * (o.nurt ? PERSP : 1)); s.sp.tint = add ? 0xffffff : 0xb4b4be;
+      s.c.position.set(o.x, o.y); s.c.alpha = alfa; s.c.zIndex = o.y;
+    }
+  }
+  // v312 (Ati, 5 XII): stanie w miejscu z gifów 8×1; s, ax, ay policzone tak, żeby postać miała wzrost i stopy jak w filmie
+  const STOI_GIF = { posag: { n: 'posag-idle-anim', s: 0.8167, ax: 0.5059, ay: 0.9853 }, rycerz: { n: 'rycerz-idle-anim', s: 0.6507, ax: 0.3385, ay: 0.9465 },
+    szermierz: { n: 'szermierz-idle-anim', s: 0.5539, ax: 0.4331, ay: 0.9541 }, topielec: { n: 'topielec-idle-anim', s: 0.5527, ax: 0.3386, ay: 0.9755 },
+    umarlak: { n: 'umarlak-idle-anim', s: 0.5463, ax: 0.4031, ay: 0.9613 }, wedrowiec: { n: 'wedrowiec-idle-anim', s: 0.5475, ax: 0.4625, ay: 0.9574 },
+    wiedzma: { n: 'wiedzma-idle-anim', s: 0.5787, ax: 0.6289, ay: 0.9806 } };
+  STOI_GIF.czarownica = STOI_GIF.wiedzma;
   function rysujWrogaZFilmu(e, fw, b, gra) {
     const typ = e.typ;
     const sx = Math.cos(typ.pancerz && e.kier !== undefined ? e.kier : e.stan === 'idzie' || e.stan === 'wynurza' || e.stan === 'przemiana' || (e.stan === 'odpoczynek' && !typ.boss) ? Math.atan2(b.y - e.y, b.x - e.x) : e.kat) >= 0 ? 1 : -1;   // pełzacz patrzy tam, gdzie się obrócił
@@ -2044,6 +2087,7 @@ void main() {
     let k, oczy = false;
     const at = e.at ? '_' + e.at.nazwa : '', czasy = e.at || e.czar || typ;            // boss: każdy atak ma własne klatki (zamach_ciecie, skok_pazur…)
     const trafA = typ.boss && e.faza === 2 && !typ.czary ? null : 'trafienie';             // po przemianie nie ma filmu trafienia: zostaje błysk
+    if (e.stan === 'wynurza' && (typ.nazwa === 'umarlak' || typ.nazwa === 'posag') && !e._wyszedl && !e.zPosagu) { e._wyszedl = true; vfx('vfx-wyjscie-ziemia-anim', e.x, e.y - 24, { szer: 180, czas: 1.2, alfa: 0.85 }); }   /* v312: ziemia pęka, kurz i dym (Ati) */
     if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
     else if (typ.paruje && fw.anim.parowanie && gra.czas - (e.parujeOd ?? -9) < 0.6) k = klatkaW(fw, 'parowanie', (gra.czas - e.parujeOd) / 0.6);   // v240
@@ -2060,6 +2104,7 @@ void main() {
       else { const q = Math.min(0.999, (e.t - M.zamach) / M.obrot); k = klatkaW(fw, fw.anim.mlynek ? 'mlynek' : fw.anim.seria ? 'seria' : 'skok', q);   // v279: film młynka
         znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
+    else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
@@ -2069,6 +2114,8 @@ void main() {
     else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
     else if (typ.nazwa === 'upior' && VT['upior-idle-anim']) { const T = VT['upior-idle-anim']; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v310 (Sal): upiór unosi się z gifa Atiego (fioletowe oczy, mgła u dołu), atak, trafienie i śmierć zostają z filmu */
       k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; oczy = true; }
+    else if (STOI_GIF[typ.nazwa] && VT[STOI_GIF[typ.nazwa].n] && Math.hypot(e.vx || 0, e.vy || 0) < 14 && !(typ.boss && e.faza === 2)) { const G = STOI_GIF[typ.nazwa], T = VT[G.n]; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v312: stoi w miejscu z gifa Atiego, ruch i ataki z filmu */
+      k = { t: T[Math.floor(czas * 8 + e._gf) % T.length], ax: G.ax, ay: G.ay, s: G.s }; oczy = true; }
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
     let rot = 0, skx = 1, sky = 1;
@@ -2079,7 +2126,7 @@ void main() {
     if (typ.boss && e.at && e.at.leci && e.stan === 'skok') { const kk = Math.min(1, e.t / (czasy.skok * czasy.trafW)); wzlot = 45 * Math.sin(Math.PI * kk); }
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     const sp = pulaWrogow.wez();
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
     let zan = 0;
     if (BAGNO && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
@@ -3002,9 +3049,10 @@ void main() {
     }
     if (gra.kleczy && filmW.czarownica) {                                 // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
       const fw = filmW.czarownica, kl = gra.kleczy; if (kl.od === undefined) kl.od = czas;
-      const k = fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
-      const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1;
-      sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn, fw.skala * (fw.anim.upadek ? 1 : 0.86)); sp.rotation = 0;
+      const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
+      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: 0.5787 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
+      const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1, ks = k.s || 1;
+      sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * ks * zn, fw.skala * ks * (fw.anim.upadek || k.s ? 1 : 0.86)); sp.rotation = 0;
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = 1; sp.tint = fw.zastepczy || 0xffffff;
       const cs = pulaCieni.wez(); cs.position.set(kl.x, kl.y + 1); cs.width = 18 * fw.cien; cs.height = 18 * 1.3; cs.alpha = 0.55;
     }
@@ -3375,6 +3423,7 @@ void main() {
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
         if (q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem
       for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
+      ozdobyZGifow(gra);
     for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
