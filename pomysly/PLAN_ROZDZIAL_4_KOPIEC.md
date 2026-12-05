@@ -159,10 +159,7 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
 2. **Błotny Mulec** (brzeg)
    - Walka: zasadza się jako kopiec błota. Ciska szlamem (mocne spowolnienie) i robi ciężkie zamachy, które odrzucają bohatera do nurtu.
    - _Claude (wykonanie):_ stoi jako kopiec, który wygląda jak dekoracja, i wstaje, kiedy bohater podejdzie (jak umarlak z grobu). Szlam: pocisk z kałużą spowolnienia. Zamach z długim zamachem i mocnym odrzutem w stronę wody.
-3. **Ślepy Nurzec** (woda, opcjonalny)
-   - Walka: pływa tuż pod taflą jako ciemny cień. Wyskakuje z bliska, wgryza się w gracza i leczy się jego kosztem, dopóki nie zostanie strącony.
-   - _Claude (wykonanie):_ widać tylko cień i kręgi na wodzie. Nie da się go trafić pod wodą. Wgryziony wysysa życie co 0,5 s, a strąca się go ciosem albo przewrotem. Nie wychodzi na brzeg.
-4. **Elita: Rzeźnik z Przeprawy**
+3. **Elita: Rzeźnik z Przeprawy**
    - Walka: ma dwa haki nakładające krwawienie (silniejsze, gdy gracz biegnie) i co chwilę wypuszcza chmurę zimnej mgły, która spowalnia atak i ruch.
    - _Claude (wykonanie):_ większy (jak strażnik kopalni), jeden na część, pilnuje przeprawy. Seria 2 cięć hakami. Krwawienie tyka mocniej przy sprincie, więc lepiej iść niż uciekać. Mgła to krąg wokół niego co ok. 8 s, z którego trzeba wyjść. Z elity wypada lepszy łup.
 
@@ -264,7 +261,7 @@ _Claude (wykonanie scenariusza):_
 - **Kładki i półki skalne:** zamiast płaskiego brzegu drewniane, przegniłe pomosty i kamienne schodki schodzące do wody. Gracz idzie górą (widzi, co czai się niżej w nurcie) albo schodzi w płyciznę, gdzie woda zakrywa mu łydki i zostawia kręgi przy każdym kroku.
 - **Światło i odbicia:** klimat robi kontrast. Ciemna, lustrzana tafla strumienia odbija słabe światło pochodni bohatera albo lekko jarzące się kryształy ze ścian, co od razu buduje poczucie przestrzeni.
 - _Claude (wykonanie):_
-  - Dwa poziomy: kładka/półka (wyżej, rysowana nad wodą z cieniem pod spodem) i płycizna. Zejście tylko schodkami albo zepchnięcie (bosak, Mulec). Z kładki widać cienie Nurców i kręgi pijawek.
+  - Dwa poziomy: kładka/półka (wyżej, rysowana nad wodą z cieniem pod spodem) i płycizna. Zejście tylko schodkami albo zepchnięcie (bosak, Mulec).
   - Płycizna: bohater przycięty od łydek w dół (maska wody), kręgi przy każdym kroku, plusk (woda-plusk już jest), lekkie spowolnienie. Głębia: nie da się wejść.
   - Odbicia: tafla jako warstwa z odbiciem pochodni bohatera i kryształów (odwrócony, rozmyty, falujący obraz), jak refleksy jeziora z Kurhanu, tylko ciemniejsza.
   - Grafiki dla Atiego: kładka (2–3 moduły: prosta, zakręt, złamana), schodki skalne, kafel wody ciemnej, krawędź brzegu.
@@ -272,7 +269,6 @@ _Claude (wykonanie scenariusza):_
 ### 2. Potwory strumienia w 2.5D (role)
 - **Bosakowiec (kontrola tłumu / elita):** wysoka, chuda sylwetka dobrze czyta się w izometrii. „Dowódca” małej grupki: stoi za plecami słabszych potworów i wyciąga gracza bosakiem w środek zamieszania albo ściąga go z bezpiecznej kładki prosto do wody.
 - **Błotny Mulec (ciężki „bloker”):** szeroki, niski kształt kontrastuje z chudym Bosakowcem. Wyłania się powoli z błotnistego brzegu (animacja wstawania z ziemi). Zatrzymuje gracza w wąskich przejściach i zmusza do użycia umiejętności obszarowych.
-- **Ślepy Nurzec (zagrożenie w wodzie):** gdy gracz zejdzie do płycizny, Nurce płyną tuż pod powierzchnią jako ciemne, falujące cienie i wyskakują z rozbryzgiem wody dopiero z bliska.
 - _Claude:_ Bosakowiec prowadzi grupę (2–3 słabsze potwory przed nim, on trzyma dystans za nimi), więc trzeba się do niego przebić albo rzucić nożem. Mulec stawiany w przesmykach i na kładkach, dużo życia, odporny na odrzut, wir i bomba biorą go mocniej. Wstawanie Mulca = trzeci GIF (albo kod: wynurzanie z maską błota jak umarlak z grobu).
 
 ### 3. Boss (Zrost Pokoleń) w 2.5D
@@ -289,10 +285,9 @@ _Claude (wykonanie scenariusza):_
 - Priorytet gracza: przebić się do Całunników, zanim zamkną go w pułapce.
 
 **Podziemny strumień: „Zasadzka na Przeprawie”**
-- Skład: 1× Bosakowiec (kotwica) + 2× Błotny Mulec (ściana) + 3× Skalny Czatownik (nękanie).
-- Jak działa: Mulce blokują wąską kładkę lub brzeg. Gdy gracz próbuje ich obejść albo bije się w miejscu, Bosakowiec z drugiego szeregu ściąga go hakiem prosto do wody. Kiedy woda spowalnia najemnika, Czatowniki zeskakują ze ścian.
+- Skład: 1× Bosakowiec (kotwica) + 2× Błotny Mulec (ściana). (Skalny Czatownik i Ślepy Nurzec wywaleni, Patryk 5 XII 20:39.)
+- Jak działa: Mulce blokują wąską kładkę lub brzeg. Gdy gracz próbuje ich obejść albo bije się w miejscu, Bosakowiec z drugiego szeregu ściąga go hakiem prosto do wody. Woda spowalnia najemnika, a Mulce dobijają go zamachami.
 - Priorytet gracza: nie dać się zepchnąć z kładki; wyeliminować Bosakowca jako pierwszego.
-- _Claude:_ **Skalny Czatownik** to nowy potwór (brak opisu wyglądu, czeka na Patryka). Na razie: mały, szybki, siedzi na ścianach/półkach (niewidoczny albo jako cień), zeskakuje, gdy bohater jest w wodzie lub unieruchomiony.
 
 **Kryształy i stara kopalnia: „Szychta Zawałowa”**
 - Skład: 1× Dzwonnik Zawałowy (wsparcie) + 2× Krzemienny Górnik (ciężki front) + 2× Geodowy Kleszcz (pułapki).
