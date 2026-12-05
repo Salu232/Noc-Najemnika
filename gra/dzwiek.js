@@ -183,6 +183,7 @@ let utwor = null, granie = null, opozn = 0;
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
 const UTWORY = { wiedzma: { plik: 'wiedzma-walka', od: 0 }, bagno: { plik: 'bagno-walka', od: 23 }, zmierzch: { plik: 'zmierzch', od: 3 },
   kurhan: { plik: 'kurhan-walka-nowa', od: 0, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
+  kurhan3: { plik: 'kurhan-walka-3', od: 3, kurhan: true },   // v328 (Sal i Ati 5 XII 14:11): biały śpiew, skrzypce i bębny na noce 2–4; koniec przenika w początek (3 s)
   wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
   zmierzchKurhan: { plik: 'kurhan-zmierzch', od: 18, kurhan: true },
   // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
@@ -248,7 +249,9 @@ function muzykaUtworu(moc, rodzaj) {
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime(SPOKOJNE.includes(rodzaj) ? 0.3 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5, t, SPOKOJNE.includes(rodzaj) ? 2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
+  // v328 (Ati): w walce muzyka lekko ustępuje, kiedy bohater albo wędrowiec mówi (ducking)
+  const mowi = !SPOKOJNE.includes(rodzaj) && glosTeraz && !glosTeraz.paused && !glosTeraz.ended ? 0.6 : 1;
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((SPOKOJNE.includes(rodzaj) ? 0.3 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5) * mowi, t, SPOKOJNE.includes(rodzaj) ? 2 : mowi < 1 ? 0.25 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;

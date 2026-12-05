@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v328 | Sal i Ati (5 XII 14:11): nowy kawałek walki Kurhanu (biały śpiew, skrzypce, bębny) na noce 2–4, noc 1 zostaje przy instrumentalnym, wędrowiec przy swoim pojedynku. Pętla bez szwu (koniec przenika w początek). W walce muzyka cichnie o 40%, kiedy ktoś mówi | zrobione | |
 | v327 | Sal i Ati (5 XII 13:02): 5 wisienek Kurhanu. Kamień ze znakiem tli się coraz mocniej z nocy na noc (noc 3: fioletowa mgła nad kopcem, noc 4: żywy płomień run i pomruk z głębi). Strażnik kopalni (większy szermierz) w dzień pilnuje skrzyni za szybem, w niej Amulet Kurhanu (+15 życia); nie goni daleko, o zmroku znika, upadek przed nim nie kończy dnia. W 4. noc wędrowiec nie rozkłada posłania. Dzwon w ruinach: wstrząs i kruki. Miecz wędrowca po walce wbity przy kamieniu w snopie świtu. Otwarte skrzynie zostają otwarte w kolejnych nocach (wcześniej dało się je otwierać co noc) | zrobione | Ikona amuletu zastępcza (przemalowany amulet rycerza) |
 | v326 | Pełne przejście botem (Polana, Bagno, 4 noce Kurhanu, wędrowiec, kopiec) bez błędów. Poprawki: „Wezwij falę” nieaktywne w trakcie zachodu, tytuł nocy Kurhanu z tymi samymi nazwami co napis obozu, licznik „obejrzane x z y” w Kurhanie bez kartki | zrobione |
 | v325 | Posłanie od Polany: E przy ognisku rozkłada, rano E zwija, zapomniane zwija się samo; wędrowiec rozkłada na noc i zwija o świcie | zrobione |
