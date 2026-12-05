@@ -13,12 +13,8 @@ export const AKCJE = [
   { id: 'atak', nazwa: 'Cięcie (obok lewego przycisku myszy)', grupa: 'Walka', dom: ['KeyJ'] },
   { id: 'blok', nazwa: 'Blok (obok prawego przycisku myszy)', grupa: 'Walka', dom: ['KeyK'] },
   { id: 'klatwa', nazwa: 'Klątwa', grupa: 'Walka', dom: ['KeyR'] },
-  { id: 'um1', nazwa: 'Umiejętność 1', grupa: 'Walka', dom: ['Digit1'] },
-  { id: 'um2', nazwa: 'Umiejętność 2', grupa: 'Walka', dom: ['Digit2'] },
-  { id: 'um3', nazwa: 'Umiejętność 3', grupa: 'Walka', dom: ['Digit3'] },
-  { id: 'bomba', nazwa: 'Bomba', grupa: 'Ekwipunek', dom: ['Digit4'] },
-  { id: 'noze', nazwa: 'Nóż do rzucania', grupa: 'Ekwipunek', dom: ['Digit5'] },
-  { id: 'trucizna', nazwa: 'Trucizna na ostrze', grupa: 'Ekwipunek', dom: ['Digit6'] },
+  // v305 (Sal 4 XII 22:25): sześć pól paska na dole; co w którym leży (umiejętność, dar, bomba, noże, trucizna), ustawia się w księdze
+  ...[1, 2, 3, 4, 5, 6].map(i => ({ id: 'um' + i, nazwa: `Pole ${i} na pasku`, grupa: 'Pasek umiejętności', dom: ['Digit' + i] })),
   { id: 'mikstura', nazwa: 'Mikstura', grupa: 'Ekwipunek', dom: ['KeyQ'] },
   { id: 'odtrutka', nazwa: 'Odtrutka', grupa: 'Ekwipunek', dom: ['KeyF'] },
   { id: 'akcja', nazwa: 'Czynność (drzwi, ogień, rozmowa)', grupa: 'Ekwipunek', dom: ['KeyE'] },
@@ -38,7 +34,10 @@ function wczytaj() {
   mapa = domyslne();
   try {
     const z = JSON.parse(localStorage.getItem(SCHOWEK) || 'null');
-    if (z && typeof z === 'object') for (const id in z) if (PO_ID[id] && Array.isArray(z[id])) mapa[id] = [z[id][0] || null, z[id][1] || null];
+    if (z && typeof z === 'object') {
+      for (const [st, nw] of [['bomba', 'um4'], ['noze', 'um5'], ['trucizna', 'um6']]) if (Array.isArray(z[st]) && !z[nw]) z[nw] = z[st];   // v305: dawne klawisze bomby, noży i trucizny przechodzą na pola 4–6
+      for (const id in z) if (PO_ID[id] && Array.isArray(z[id])) mapa[id] = [z[id][0] || null, z[id][1] || null];
+    }
   } catch (e) { /* brak schowka: domyślne */ }
 }
 function zapisz() { try { localStorage.setItem(SCHOWEK, JSON.stringify(mapa)); } catch (e) { /* prywatne okno */ } }

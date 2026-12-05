@@ -32,7 +32,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     klawisze.add(k);
     for (const a of ak) {
       if (RAZ[a]) jednorazowe[RAZ[a]] = true;
-      else if (a === 'um1' || a === 'um2' || a === 'um3') jednorazowe.um = +a[2] - 1;   // v275: umiejętności z księgi
+      else if (/^um[1-6]$/.test(a)) jednorazowe.um = +a[2] - 1;   // v275: umiejętności z księgi; v305: sześć pól paska
     }
   });
   addEventListener('keyup', e => klawisze.delete(kodZ(e)));

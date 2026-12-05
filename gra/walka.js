@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { UMIEJETNOSCI, MIEJSCA_KSIEGI, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB } from './swiat.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
@@ -84,7 +84,8 @@ export function naucz(gra, id) {
 }
 // wkłada aktywną umiejętność pod klawisz i+1; jeśli była pod innym, zamienia je miejscami
 export function wlozPod(gra, id, i) {
-  if (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id) || i < 0 || i >= MIEJSCA_KSIEGI) return false;
+  if (!RZUTY_NA_PASKU.includes(id) && (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id))) return false;   // v305: bomba, noże i trucizna też
+  if (i < 0 || i >= MIEJSCA_KSIEGI) return false;
   const m = gra.ksiega.miejsca, j = m.indexOf(id); if (j === i) { m[i] = null; return true; }   // drugi raz pod ten sam klawisz: wyjmuje
   if (j >= 0) m[j] = m[i]; m[i] = id; return true;
 }
@@ -235,7 +236,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
-    ksiega: { znane: [], miejsca: [null, null, null], odnowy: {}, wirUlozony: false },   // v275
+    ksiega: { znane: [], miejsca: [null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
@@ -319,7 +320,7 @@ export function przeniesStan(gra, s) {
   if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
-    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2].map(i => { const id = s.ksiega.miejsca[i]; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
+    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
@@ -657,7 +658,7 @@ function aktualizujBohatera(gra, dt, w) {
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }
-    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `Pod ${w.um + 1} nic nie ma. Umiejętności są w księdze (U).`, 2); }
+    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
     if (b.taniec && b.stan !== 'wolny' && b.stan !== 'cios') b.taniec = null;
     if (b.taniec && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios.faza === 'powrot'))) {   // taniec ostrzy: następne cięcie od razu
       b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true);

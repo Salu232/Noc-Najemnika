@@ -41,11 +41,11 @@ export function przygotujHud() {
       ustaw('dosw', (gra.dosw.pkt / progPaska(gra) * 100).toFixed(1), v => { const e = document.getElementById('dosw'); if (e) e.style.width = v + '%'; });
     }
     ustaw('klatwa', (b.klatwa * 100).toFixed(0), v => { el.klatwa.style.width = v + '%'; });
-    { const K = gra.ksiega, sl = K ? K.miejsca.map((id, i) => { if (!id) return ''; const U = UMIEJETNOSCI[id], od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${i + 1}|${U.nazwa}|${od > 0 ? Math.ceil(od) : 0}`; }).filter(Boolean).join(';') : '';
+    { const K = gra.ksiega, sl = K ? K.miejsca.map((id, i) => { if (!id || !UMIEJETNOSCI[id]) return ''; const U = UMIEJETNOSCI[id], od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${i + 1}|${U.nazwa}|${od > 0 ? Math.ceil(od) : 0}`; }).filter(Boolean).join(';') : '';
       ustaw('wir', sl, v => { const e = document.getElementById('zapas-wiru'); if (!e) return; e.hidden = !v; e.textContent = '';   // v252 Wir; v275: trzy miejsca z księgi
         for (const x of v ? v.split(';') : []) { const [n, nazwa, od] = x.split('|'), sp = document.createElement('span'); sp.textContent = `${n} ${nazwa}${+od ? ` ${od} s` : ''}`; sp.classList.toggle('gotowy', !+od); e.append(sp); }
         for (let i = 0; i < 3; i++) { const pb = document.getElementById(`przycisk-um${i + 1}`); if (!pb) continue;   // v277: przyciski na telefonie
-          const id = gra.ksiega && gra.ksiega.miejsca[i], x = (v ? v.split(';') : []).find(y => y.startsWith(`${i + 1}|`)), od = x ? +x.split('|')[2] : 0;
+          const id0 = gra.ksiega && gra.ksiega.miejsca[i], id = UMIEJETNOSCI[id0] ? id0 : null, x = (v ? v.split(';') : []).find(y => y.startsWith(`${i + 1}|`)), od = x ? +x.split('|')[2] : 0;
           pb.classList.toggle('pusta', !id); pb.classList.toggle('odnowa', od > 0); pb.querySelector('b').textContent = od > 0 ? od : '';
           if (id) { pb.style.backgroundImage = `url(grafika/przedmioty/${UMIEJETNOSCI[id].ikona}.webp)`; pb.setAttribute('aria-label', UMIEJETNOSCI[id].nazwa); } } });
       if (gra.mrugUm) { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(gra.mrugUm) : -1; gra.mrugUm = null;   // v281 (plan 1.6)
@@ -54,10 +54,10 @@ export function przygotujHud() {
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi + gra.dosw.wolne,   /* v281 (plan 2.1): atrybuty też w księdze */ v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
     // v293 (plan 2.12): pasek umiejętności na dole ekranu (PC)
     { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze' };
-      const opis = [0, 1, 2].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; })
-        .concat(['bomba', 'noze', 'trucizna'].map(id => `${id}:${r[id] || 0}`)).join(',');
-      ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = i < 3;
-        e.classList.toggle('pusta', !id || (!um && !+n)); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
+      // v305: każde z sześciu pól trzyma to, co włożono w księdze: umiejętność (sekundy odnowy) albo rzut (ile sztuk)
+      const opis = [0, 1, 2, 3, 4, 5].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${r[id] || 0}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
+      ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = !!UMIEJETNOSCI[id];
+        e.classList.toggle('pusta', !id); e.classList.toggle('brak', !!id && !um && !+n); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
         e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
         e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
@@ -119,7 +119,8 @@ export function przygotujHud() {
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
-      const OPIS = { bomba: `Bomba z prochem (${etykieta('bomba')})`, noze: `Noże do rzucania (${etykieta('noze')})`, trucizna: `Trucizna na ostrze (${etykieta('trucizna')})`, ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
+      const klR = id => { const i = gra.ksiega ? gra.ksiega.miejsca.indexOf(id) : -1; return i >= 0 ? etykieta('um' + (i + 1)) : 'włóż na pasek w księdze'; };   // v305
+      const OPIS = { bomba: `Bomba z prochem (${klR('bomba')})`, noze: `Noże do rzucania (${klR('noze')})`, trucizna: `Trucizna na ostrze (${klR('trucizna')})`, ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrze: bossowie i ciężcy do końca fali', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
         im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze', 'trucizna'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);

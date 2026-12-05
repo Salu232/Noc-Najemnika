@@ -92,6 +92,7 @@ body {
 #slot-5 { left: 63.83%; width: 9.58%; }
 #slot-6 { left: 76.33%; width: 9.58%; }
 #pasek-um .slot.pusta { background-image: none !important; }
+#pasek-um .slot.brak { filter: grayscale(1) brightness(0.4); opacity: 0.6; }   /* v305: rzut na pasku, ale sztuk 0 */
 #pasek-um .slot.odnowa { filter: grayscale(0.85) brightness(0.45); }
 #pasek-um .slot .klw { position: absolute; left: 3px; top: 1px; font: 700 11px/1 var(--font-tytul); color: #e8d6b0; text-shadow: 0 1px 2px #000, 0 0 4px #000; filter: none; }
 #pasek-um .slot .od { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px/1 var(--font-tytul); color: #fff; text-shadow: 0 0 6px #000, 0 1px 2px #000; }
@@ -628,6 +629,16 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-ksiegi .um.moze small { color: #5a2c8a; } #ekran-ksiegi .um[aria-pressed="true"] { background: rgba(190, 140, 60, 0.28); border-color: #8a5a10; }
 #ekran-ksiegi .miejsce { background: rgba(120, 90, 50, 0.1); border-color: rgba(90, 60, 30, 0.35); color: #2e1f12; } #ekran-ksiegi .miejsce b { color: #8a4a10; } #ekran-ksiegi .miejsce.puste { color: #7a6448; }
 #ekran-ksiegi .miejsce img { width: 38px; height: 38px; }
+/* v305 (Sal 22:25): sześć pól jak pasek na dole, z klawiszami z ustawień; przeciąga się na nie umiejętności, dary i rzuty */
+#ekran-ksiegi .miejsca-ksiegi { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 6px; }
+#ekran-ksiegi .miejsce { position: relative; min-height: 0; aspect-ratio: 1; padding: 0; place-content: center; cursor: pointer; }
+#ekran-ksiegi .miejsce b { position: absolute; left: 3px; top: 1px; font-size: 11px; line-height: 1.1; }
+#ekran-ksiegi .miejsce img { width: 72%; height: 72%; } #ekran-ksiegi .miejsce .ile { position: absolute; right: 3px; bottom: 1px; font: 700 11px var(--font-tekst); color: #5a3a18; }
+#ekran-ksiegi .miejsce.puste span { font-size: 10px; } #ekran-ksiegi .miejsce.nad { border-color: #b07020; background: rgba(210, 150, 60, 0.3); }
+#ekran-ksiegi .miejsce.zero img { filter: grayscale(1); opacity: 0.45; }
+.podpis-pola { margin: 0 0 6px; font-size: 12px; min-height: 1.3em; color: #5a4028; }
+.rzuty-ksiegi { display: flex; gap: 6px; margin: 0 0 10px; } .rzuty-ksiegi .rzut { display: flex; align-items: center; gap: 4px; padding: 3px 6px; font-size: 11px; color: #2e1f12; background: rgba(120, 90, 50, 0.1); border: 1px solid rgba(90, 60, 30, 0.35); border-radius: 3px; cursor: grab; }
+.rzuty-ksiegi .rzut img { width: 20px; height: 20px; } [draggable="true"] { cursor: grab; }
 #ekran-ksiegi .opis-um { background: rgba(120, 90, 50, 0.08); border-color: rgba(90, 60, 30, 0.25); color: #2e1f12; } #ekran-ksiegi .opis-um strong { color: #3a2010; } #ekran-ksiegi .opis-um .wymog { color: #5a2c8a; }
 #ekran-ksiegi .zamknij-x { margin: 0 -4px -30px 0; color: #3a2010; }
 #ekran-ksiegi .opis-um p, #ekran-ksiegi .opis-um { color: #3a2a1a; }
@@ -785,13 +796,13 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <p><span class="kl szeroki" data-ak="unik">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
         <p><span class="kl szeroki" data-ak="sprint">Shift</span><span class="co">sprint, póki starczy sił</span></p>
         <p><span class="kl" data-ak="klatwa">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
-        <p><span class="kl" data-ak="um1">1</span><span class="kl" data-ak="um2">2</span><span class="kl" data-ak="um3">3</span><span class="co">umiejętności z księgi (U), na start Wir z bagna pod 1: wbijasz miecz w ziemię, wir wciąga potwory i wybucha</span></p>
+        <p><span class="kl" data-ak="um1">1</span><span class="kl" data-ak="um2">2</span><span class="kl" data-ak="um3">3</span><span class="co">pola paska: umiejętności i dary z księgi (U), na start Wir z bagna pod 1</span></p>
       </div>
       <div class="kolumna">
         <h3>Ekwipunek</h3>
         <p><span class="kl" data-ak="mikstura">Q</span><span class="co">mikstura leczy rany</span></p>
         <p><span class="kl" data-ak="odtrutka">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
-        <p><span class="kl" data-ak="bomba">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl" data-ak="noze">5</span><span class="co">nóż do rzucania</span><span class="kl" data-ak="trucizna">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
+        <p><span class="kl" data-ak="um4">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl" data-ak="um5">5</span><span class="co">nóż do rzucania</span><span class="kl" data-ak="um6">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
         <p><span class="kl" data-ak="akcja">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
         <p><span class="kl" data-ak="plecak">I</span><span class="co">plecak</span><span class="kl" data-ak="ksiega">U</span><span class="co">księga umiejętności i kartki dziennika</span></p>
         <p><span class="kl" data-ak="dziennik">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
@@ -890,6 +901,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
         <div class="rozwoj" id="rozwoj"></div>
         <h3 class="podtytul">Pod klawiszami</h3>
         <div class="miejsca-ksiegi" id="miejsca-ksiegi"></div>
+        <p class="podpis-pola" id="podpis-pola"></p>
+        <div class="rzuty-ksiegi" id="rzuty-ksiegi"></div>
         <div class="opis-um" id="opis-um"></div>
       </section>
     </div>

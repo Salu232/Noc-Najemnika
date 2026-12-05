@@ -844,4 +844,5 @@ export const UMIEJETNOSCI = {
   doskok: { dar: true, aktywna: true, odnowa: 12, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje podwójną ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 2, ogluszenie: 1.2, odrzut: 260 },
   wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
 };
-export const MIEJSCA_KSIEGI = 3;
+export const MIEJSCA_KSIEGI = 6;   // v305: sześć pól paska (1–3 na start puste, 4–6 bomba, noże, trucizna)
+export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna'];
