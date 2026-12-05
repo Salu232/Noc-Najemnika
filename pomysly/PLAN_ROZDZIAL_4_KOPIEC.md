@@ -83,7 +83,54 @@ Wszystkie systemy już są w grze: posłanie, ognisko, sekrety i skrzynie, kartk
 4. Czy jest powrót na powierzchnię, czy tylko w dół?
 
 ## Pomysły Ati
-_(tu dopisz)_
 
-## Pomysły Patryka (do dopisania po sprzątaniu)
-_(tu dopisz)_
+### 1. Komory, zagadki, wrogowie i boss (ZAKTUALIZOWANE po uwadze Sala: R4 NIE jest finałem gry!)
+- **Klucz fabularny (Sal):** Rozdział 4 **nie kończy gry** — to mocny **punkt zwrotny i wskazówka do dalszej przygody (R5+)**! Bohater schodzi do Kopca **zdradzony i rozdarty od środka** po słowach Wędrowca o ojcu. W kolejnych komorach (przez stare napisy, kartki i echa) jego złość zderza się z nowymi tropami — a w Sercu Kopca zamiast ostatecznego zerwania klątwy odkrywa **prawdziwy kierunek dalszej drogi** (np. dokąd naprawdę poszedł ojciec albo gdzie bije właściwe źródło klątwy).
+- **Boss Komory 4 (Serce Kopca) — Strażnik / Pierwszy Przeklęty (bez zamykania wątku ojca!):**
+  - **Faza 1:** Walka ze **Strażnikiem Kopca / Pierwszym Przeklętym**, który broni komnaty i sekretu pod ziemią.
+  - **Faza 2 (~50% HP):** Z pękającego ołtarza/kamienia przebija się **krótkie echo/wizja ojca** (nie pełna walka z ojcem, tylko bolesny przebłysk przeszłości albo ostrzeżenie), które jeszcze mocniej miesza bohaterowi w głowie!
+  - **Zakończenie R4 (cliffhanger na R5!):** Po pokonaniu Strażnika bohater zdobywa kluczową **wskazówkę / relikt / mapę** pokazującą, że Kopiec był tylko przystankiem, i **wychodzi drugą stroną jaskiń** prosto w dalszą przygodę!
+- **Zagadki — 100% wizualne i bez frustracji:**
+  - **Komora 1 (Krypta):** 3 obracane płyty z runami w posadzce (`E`) — każda dobrze ustawiona zapala się fioletem z kliknięciem kamienia; po 3. sarkofag odsuwa się ze zgrzytem (`kopiec-otwarcie.mp3`), odkrywając schody w dół.
+  - **Komora 2 (Podziemny strumień):** Kamienny kołowrót przy tamie — spuszcza część wody, wodospad rzednie i odsłania ukryte przejście *za kurtyną wody*.
+  - **Komora 3 (Kryształowe korytarze + Kopalnia):** **Żar Klątwy jako kompas** — kryształy pulsują mocniej i cicho dźwięczą w stronę właściwego chodnika; zawalenie za plecami odcina powrót i wymusza przebicie się przez stary chodnik górników.
+- **Nowi wrogowie (ekonomicznie — 2 nowe typy + warianty):**
+  - **Kryształowy Pełzacz / Pająk Jaskiniowy** (szybki, jarzy się w ciemności przed skokiem — mega czytelny w mroku).
+  - **Blady Górnik / Jaskiniowy Topielec** (wariant z kilofem lub kryształowymi kolcami — świetny klimat podziemi przy mniejszym koszcie animacji).
+- **Rytm, czas i powrót:**
+  - Bez cyklu dzień/noc (pod ziemią nie ma słońca) — rytm **Obóz → Eksploracja → Zagadka → Przebudzenie → Zejście**, z pełnym użyciem posłania i wypalania piołunu w obozach.
+  - **8–10 min na komorę** (łącznie mocne ~35–40 min finału). **Tylko w dół** (poczucie braku odwrotu aż do finału!).
+
+### 2. Ściany jaskini widziane z góry (system 2.5D — lekki i organiczny!)
+Da się to zrobić **bardzo czysto i bez 50 kafelków**, na tej samej zasadzie co mury w Kurhanie, tylko w formie organicznych skał (styl „cutaway”):
+1. **Poza jaskinią:** głęboka czerń/granat (`#07090e`) = lita skała.
+2. **Górne ściany (północne — widoczne od przodu):** 3–4 modułowe segmenty pionowego klifu skalnego (`~256×220 px` RGBA z pęknięciami, mchem, niszami i korzeniami) — układane wzdłuż północnych krawędzi korytarzy, natychmiast robią głębię 2.5D!
+3. **Boczne i dolne granice (lewa/prawa/południe):** Zestaw 6–8 nieregularnych głazów granicznych i nawisów nakładanych na styk podłogi z czernią — **zero kwadratowej siatki**, każda komora ma naturalny, poszarpany kształt groty!
+4. **Podłoga (tylko 2 bezszwowe kafle):** spękane płyty krypty (Komora 1 i 4) + wilgotna ziemia/skała z mchem (Komora 2 i 3).
+5. **Paralaksa 1. planu:** ciemne, lekko rozmyte stalaktyty i zwisające korzenie przy górnych rogach ekranu (otwarty środek, jak `paralaksa-kurhan.png`).
+
+### 3. Uwagi do listy grafik (żeby szło szybko i czysto)
+- **Zamiast 40 pojedynczych plików — 5–6 arkuszy `3×2` / `4×2`** (jak w Kurhanie): arkusz krypty (sarkofag zamknięty/otwarty, kolumna, nisza z kośćmi, płyty runiczne), arkusz flory/kryształów (świecące grzyby, kryształy, mchy, korzenie), arkusz kopalni (belki, wózek, zawał, kołowrót), arkusz ścian/głazów skalnych.
+- **4 szybkie GIF-y `8×1` RGBA na czarnym tle:** wodospad (`wodospad-anim.png`), pulsujący kryształ, zarodniki świecących grzybów i pochodnia w uchwycie ściennym.
+- **Zaległa ikona Amuletu Kurhanu** — dorzucę ją jak tylko ruszymy z pierwszą paczką grafik (albo wcześniej, jeszcze pod R3!).
+
+## Pomysły Patryka (5 XII 19:33) — DECYZJE, mają pierwszeństwo przed propozycjami wyżej
+- **5 części zamiast 4.** Kopiec to 5 kolejnych komór albo etapów (jak 5 fal), a ostatnia to **główny boss Kopca**.
+- **Dwóch bossów:**
+  - **Strażnik** (strażnik głównego bossa) — spotykamy go w **3. lub 4. części**.
+  - **Główny boss Kopca** w 5. części. Pomysł: **licz albo nekromanta** (do ustalenia).
+- **Kopiec to nie finał gry** (potwierdzone), a **pod ziemią nie ma dnia i nocy**.
+- **Zostaje:** kryształy, którymi prowadzi klątwa, i kołowrót przy wodzie („też nie taki głupi”).
+- **Wrogowie do wyboru (pula Patryka):**
+  - umarli górnicy, pająki;
+  - ghule albo alghule, golemy, bazyliszek, splugawione bestie;
+  - **płaczki i gargulce z kości — idealne do krypty**;
+  - wampiry (nosferatu), pokutnicy.
+
+### Wstępny podział na 5 części (Claude, z decyzji Patryka — do poprawki)
+1. **Krypta** — obóz, napisy, 3 płyty z runami odsuwają sarkofag. Wrogowie: **płaczki, gargulce z kości**, umarlaki.
+2. **Podziemny strumień** — wodospad, kładka, kołowrót spuszcza wodę. Wrogowie: **ghule / alghule**, pająki.
+3. **Kryształowe korytarze i stara kopalnia** — żar klątwy jako kompas. Wrogowie: **umarli górnicy**, kryształowe pająki, golem.
+4. **Sala strażnika** — **Strażnik** (np. kamienny/kościany golem-strażnik albo upadły rycerz Kopca), do tego **pokutnicy** jako jego świta.
+5. **Serce Kopca** — **licz / nekromanta**; budzi umarłych z poprzednich komór, w 2. fazie echo/wizja ojca. Po walce trop do R5 i wyjście drugą stroną.
+- Na później / do R5: wampiry (nosferatu), bazyliszek, splugawione bestie.
