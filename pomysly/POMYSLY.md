@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v304 | Ati (4 XII 21:50) | Efekty z gifów i filmu Atiego: krąg run z filmu pod stopami przy ładowaniu mocnego cięcia (12 klatek, rysuje się z ładowaniem), wybuch bomby, iskry i krew przy trafieniu, żywy płomień na pochodniach | ✅ | Plan 3.17 |
 | v303 | Sal (4 XII) | Dwie cienkie kreski nad i pod bohaterem przy przewrocie w górę i w dół: filtr brzegu postaci nie czyta już pikseli spoza klatki, rozmycie cieni rzucanych liczy się na cały ekran (bez brzegów ramki) | ✅ | Plan 1 |
 | v301 | Patryk (4 XII 21:41) | Z obrazu chaty na polanie zdjęty namalowany biały dym nad kominem (stał w miejscu; ruchomy dym z gry zostaje). Kruków 7 zamiast 3 i szybciej wracają na drzewa. | ✅ | |
 | v300 | Patryk (4 XII 21:25) | W pauzie dwa suwaki 60–160%: wielkość paska umiejętności i paska życia z portretem. Myśli i pasek bossa przesuwają się nad większym paskiem. Zapis w przeglądarce. | ✅ | |

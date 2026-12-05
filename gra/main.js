@@ -75,7 +75,7 @@ async function start() {
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
-    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim', 'kruk-siedzi', 'kruk-leci-anim'];
+    { const N = ['vfx-blok-anim', 'vfx-klatwa-anim', 'vfx-klatwa', 'vfx-fala-wedrowca-anim', 'vfx-rozplatanie', 'reka-umarlych-anim', 'kruk-siedzi', 'kruk-leci-anim', 'vfx-ogien-anim', 'vfx-bomba-anim', 'vfx-trafienie-anim', 'vfx-runa-anim12'];
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/vfx/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyVfx[N[i]] = im; });
       obrazyVfx.paralaksa = await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));

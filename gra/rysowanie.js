@@ -1300,7 +1300,7 @@ void main() {
   // vfxStaly() daje obraz na tę jedną klatkę (telegrafy i krąg pod stopami), chowany na początku następnej.
   const VT = {};
   for (const [n, im] of Object.entries(obrazyVfx)) {
-    if (!im) continue; const bt = P.BaseTexture.from(im), N = /-anim$/.test(n) ? 8 : 1, w = bt.width / N;
+    if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : 1, w = bt.width / N;
     VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
   }
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
@@ -1331,6 +1331,12 @@ void main() {
   }
   const UMIETNOSCI_REKA_CZAS = () => UMIEJETNOSCI.reka.czas;
   function vfxPuleSchowaj() { for (const p of Object.values(vfxPule)) { for (const o of p.l) o.c.visible = false; p.i = 0; } }
+  // v304 (Ati 21:50, vfx-ogien-anim): żywy płomień z gifa nad namalowanym płomieniem pochodni; każda pochodnia w innej fazie
+  function plomykVfx(x, y, szer, faza, alfa) {
+    const o = vfxStaly('vfx-ogien-anim', blyskiC); if (!o) return;
+    const T = VT['vfx-ogien-anim']; o.sp.texture = T[Math.floor(czas * 11 + faza * 3) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD;
+    o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(szer / T[0].width * 2.4); o.c.position.set(x, y + 4); o.c.alpha = alfa;
+  }
 
   // ---------- v290 (plan 7.15, Ati 4 XII 20:03): kruki na drzewach ----------
   // Siedzą na kilku drzewach; kiedy bohater podejdzie, zrywają się z krakaniem i odlatują od niego, a po ziemi sunie ich cień.
@@ -1886,7 +1892,8 @@ void main() {
     for (let i = 0; i < 26; i++) { const a = losuj(0, TAU), v = losuj(160, 380); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(40, 120), 2, losuj(4, 9), losuj(0.35, 0.7), 0.9, Math.random() < 0.6 ? 0x2a2018 : 0xff8a30, false); }
     for (let i = 0; i < 12; i++) { const a = losuj(0, TAU); obloczek(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, Math.cos(a) * 40, -losuj(40, 90), 6, losuj(26, 44), losuj(0.9, 1.5), 0.55, 0x2a2622, false); }
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kurz(z.x + Math.cos(a) * 16, z.y + Math.sin(a) * 8, a, 1, 2.4); }
-    blysk('iskry_wybuch', z.x, z.y - 30, null, 220, 0.45, true);
+    if (!vfx('vfx-bomba-anim', z.x, z.y - 34, { szer: Math.max(240, z.zasieg * 2.4), czas: 0.95, add: false })) blysk('iskry_wybuch', z.x, z.y - 30, null, 220, 0.45, true);   // v304: wybuch z gifa Atiego
+    else vfx('vfx-bomba-anim', z.x, z.y, { szer: Math.max(200, z.zasieg * 2), czas: 0.6, ziemia: true, alfa: 0.5 });   // i jego odbicie na ziemi
     stanRys.kop.y += 6;
     fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.zasieg * 2, sila: 28, kolor: KOLOR_FALI.przemiana });
   }
@@ -2251,6 +2258,7 @@ void main() {
         for (const m of z.gdzie || []) {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 95 : 60, 0.32, false);
           if (z.mocny) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 90, 0.3, false);
+          vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 160 : 105, czas: z.mocny ? 0.3 : 0.22, kat: losuj(0, TAU), alfa: z.mocny ? 0.95 : 0.75 });   // v304: iskry stali i krew z gifa Atiego
         }
         for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 80 : 46, szer0: 10, szer1: 20, sila: z.mocny ? 14 : 9, blask: z.mocny ? 0.7 : 0.45, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
         for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
@@ -2703,8 +2711,12 @@ void main() {
         smugiKl.lineStyle(0);
         for (let k = 3; k >= 1; k--) { smugiKl.beginFill(n >= 1 ? 0xffc870 : 0x9a50ff, (0.03 + 0.05 * n) * (0.7 + 0.3 * pl) * (k === 1 ? 1.5 : 1)); smugiKl.drawEllipse(tx, ty, 5 + 8 * n * k / 2, (5 + 8 * n * k / 2) * 0.8); smugiKl.endFill(); }
         // v289 (plan 3.17): krąg run z gifa pod stopami: rośnie, obraca się szybciej i jaśnieje z ładowaniem; przy pełnym złoty błysk przy ostrzu
-        const kr = vfxStaly('vfx-klatwa', blyskiC);   // nad ciemnością: pod nią noc gasiła pół kręgu
-        if (kr) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1, PERSP); kr.sp.scale.set((70 + 60 * n) * 2.3 / kr.sp.texture.width);
+        // v304 (Ati 21:50, film vfx_ladowanie_runy): 12 klatek z filmu; krąg rysuje się z ładowaniem, przy pełnym trzaska złotem
+        const TR = VT['vfx-runa-anim12'], kr = vfxStaly(TR ? 'vfx-runa-anim12' : 'vfx-klatwa', TR ? vfxZiemia : blyskiC);   // nad ciemnością: pod nią noc gasiła pół kręgu
+        if (kr && TR) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.sp.anchor.set(0.5, 0.6); kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1); kr.sp.rotation = 0; kr.sp.tint = 0xffffff;
+          kr.sp.texture = TR[n >= 1 ? 7 + (Math.floor(czas * 9) % 2) : Math.min(7, Math.floor(n * 8))];
+          kr.sp.scale.set((140 + 80 * n) * 1.22 / TR[0].width); kr.c.alpha = (0.6 + 0.4 * n) * (0.9 + 0.1 * pl); }   // pod bohaterem, na ziemi
+        else if (kr) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1, PERSP); kr.sp.scale.set((70 + 60 * n) * 2.3 / kr.sp.texture.width);
           kr.sp.rotation = czas * (0.6 + 1.8 * n); kr.c.alpha = (0.35 + 0.65 * n) * (0.85 + 0.15 * pl); kr.sp.tint = n >= 1 ? 0xffe2b0 : 0xffffff; }
         if (n >= 1 && !stanRys.pelneLad) { stanRys.pelneLad = true; vfx('vfx-blok-anim', tx, ty, { szer: 110, czas: 0.4, alfa: 0.75 }); } }
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
@@ -3110,6 +3122,7 @@ void main() {
       const m = 0.9 + Math.sin(czas * 11.3 + i) * 0.06 + Math.sin(czas * 7.1 + 2 * i) * 0.05;
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
+      plomykVfx(p.x, p.y, 46 * m, i, 0.85);
     });
     if (BAGNO && CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
       if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x4a5e50, ziemia: true, gr: 1.5, alfa: 0.2 });   // v193 (Antigravity): ciemniejsze, szarozielone
@@ -3124,6 +3137,7 @@ void main() {
       L.pal.visible = jest; L.zgas.visible = !jest;
       stawStempel(swiatlaLatarni[i], L.x, L.y + 20, LATARNIA.zasieg * m, jest ? 0.85 : 0);
       L.blask.visible = jest; L.blask.position.set(L.x, L.y); L.blask.width = L.blask.height = 150 * m; L.blask.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
+      if (jest) plomykVfx(L.x, L.y, 48 * m, i + 3, 0.85 * Math.min(1, o * 1.5));
     });
     // Przemiana rycerza (Patryk, 25 XI 21:58: „nie widać, żeby dawał takiego efektu”): żar rośnie w nim i rozświetla noc,
     // z ciała bije czarny dym i iskry, po ziemi co chwilę idzie krąg ognia. Po przemianie żar zostaje słabszy.
