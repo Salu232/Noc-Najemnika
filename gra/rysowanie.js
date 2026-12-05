@@ -1,14 +1,17 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { KRYPTA, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
-import { WROGOWIE_FILM } from './klatki-wrogow.js';
+import { WROGOWIE_FILM as WF0 } from './klatki-wrogow.js';
+import { KOPIEC_FILM } from './klatki-kopca.js';
+import { przygotujKrypte } from './rysuj-krypte.js';
+const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
 import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD } from './walka.js';
@@ -20,7 +23,7 @@ const OB = 0x0b0a09;           // kolor obrysu
 const ogr = (v, a, b) => Math.max(a, Math.min(b, v));
 const losuj = (a, b) => a + Math.random() * (b - a);
 
-const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22, umarlak: 17, posag: 30, upior: 17, szermierz: 18, wedrowiec: 18 };   // na jakiej wysokości miecz przecina ciało wroga
+const CIECIE_WYS = { ghul: 17, kolos: 30, wiedzma: 17, rycerz: 32, bestia: 17, topielec: 17, czarownica: 55, pelzacz: 20, utopiec: 22, umarlak: 17, posag: 30, upior: 17, szermierz: 18, wedrowiec: 18, woskowy: 24, calunnik: 20, zebozer: 14, bosakowiec: 22 };   // na jakiej wysokości miecz przecina ciało wroga
 // Potwory z filmów Przemka (narzedzia/wytnij-z-filmow.py): ghul ma 72 jednostki wzrostu, kolos 165.
 const FILM_WROGA = {
   ghul: { ciecie: 30, droga: 75, smierc: 1.0, trafienie: 0.3, oko: { x: 30, y: -62 }, cien: 3.6 },    // droga: ile jednostek na pełny cykl chodu
@@ -36,6 +39,10 @@ const FILM_WROGA = {
   upior: { ciecie: 40, droga: 60, smierc: 1.4, trafienie: 0.3, oko: { x: 30, y: -80 }, cien: 2.6 },
   szermierz: { ciecie: 40, droga: 120, smierc: 1.5, trafienie: 0.3, oko: { x: 22, y: -78 }, cien: 3.2 },
   wedrowiec: { ciecie: 40, droga: 95, smierc: 1.6, trafienie: 0.3, oko: { x: 12, y: -80 }, cien: 3.2 },   // v240: wędrowiec (boss nocy 4; towarzysz rysowany rysujWedrowca)
+  woskowy: { ciecie: 48, droga: 85, smierc: 1.3, trafienie: 0.3, oko: { x: 20, y: -80 }, cien: 3.8 },   // rozdział 4 (paski Atiego, 5 XII)
+  calunnik: { ciecie: 46, droga: 90, smierc: 1.3, trafienie: 0.3, oko: { x: 18, y: -84 }, cien: 3.2 },
+  zebozer: { ciecie: 28, droga: 120, smierc: 1.1, trafienie: 0.3, oko: { x: 40, y: -52 }, cien: 3.8 },
+  bosakowiec: { ciecie: 50, droga: 95, smierc: 1.4, trafienie: 0.3, oko: { x: 16, y: -90 }, cien: 3.4 },
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
@@ -1159,6 +1166,7 @@ void main() {
   const swiatloKotla = BAGNO ? stempel() : null;
   const swiatlaWOW = latarnieWOW.map(() => stempel());   // v254
   swiatloBoh.texture = T.stempelBoh;
+  const kr = KRYPTA ? przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obrazy: obrazyKurhanu || {}, filmW, T }) : null;   // rozdział 4: krypta
   ciemnoscC.addChild(ciemnoscG, kreski, stemple);
   let ciemnoscRT = null; const ciemnosc = new P.Sprite();
 
@@ -1466,6 +1474,7 @@ void main() {
     { const b = gra.bohater;   // v318: serce klątwy przy wysokim żarze w walce, skrzypiąca szubienica przy wisielcu w Kurhanie
       if (gra.faza === 'walka' && (b.klatwa || 0) >= PIOLUN.prog && b.zycie > 0 && Math.random() < dt / 7) gra.zdarzenia.push({ typ: 'probka', n: 'serce-klatwa', glos: 0.6, odstep: 6 });
       if (KURHAN) { const w = ZAKATKI.find(z => z.id === 'wisielec'); if (w && Math.hypot(w.x - b.x, w.y - b.y) < 520 && Math.random() < dt / 9) gra.zdarzenia.push({ typ: 'probka', n: 'szubienica-skrzyp', glos: 0.45, odstep: 7 }); } }
+    if (KRYPTA) return;   // krypta: bez nietoperzy, lisa, liści, deszczu i błyskawic
     if (!BAGNO && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
       gra.zdarzenia.push({ typ: 'probka', n: 'nietoperz-skrzydla', glos: 0.35, odstep: 4 }); for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
     if (KURHAN && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
@@ -2355,6 +2364,7 @@ void main() {
   function rysuj(gra, dt, zdarzenia) {
     dtKl = dt;
     czas += dt;
+    if (kr) kr.klatka(gra, dt, czas, zdarzenia);
     // bagno: deszcz i bąble robią kręgi na głębokiej wodzie
     if (BAGNO && pierscienie.length < 40) for (let i = 0; i < 3; i++) if (Math.random() < dt * 4) {
       const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05) continue;
@@ -2850,6 +2860,12 @@ void main() {
       if (k.t < 0) continue;
       // v195 (Patryk, bagno 4: „neonowe kręgi”): mętna maź z miękkim brzegiem zamiast jasnej obwódki; zapowiedź to ciemniejąca plama
       const Z = znakiZiemia, el = (sk, kol, al, dx = 0, dy = 0) => { Z.beginFill(kol, al); Z.drawEllipse(k.x + dx, k.y + dy, k.r * sk, k.r * PERSP * sk); Z.endFill(); };
+      if (k.wosk) {                                                        // krypta: rozlany wosk Woskowego (blady, gorący środek, zastyga pod koniec)
+        const z = k.t - k.zap, a = k.t < k.zap ? k.t / k.zap : Math.min(1, (k.trwa - z) / 0.8), go = k.t < k.zap ? 1 : Math.max(0, 1 - z / k.trwa);
+        for (const [sk, al] of [[1.05, 0.08], [0.95, 0.1], [0.82, 0.12]]) el(sk, 0xb8a77e, al * a, Math.sin(k.x) * 4, 0);   // miękki, nierówny brzeg
+        el(0.7, 0xd8c79c, 0.16 * a, -3, -1); el(0.45, 0xff9c40, 0.2 * a * go, -4, -2); el(0.22, 0xffe0a0, 0.25 * a * go, -6, -3);
+        continue;
+      }
       if (!k.zyje) { const q = k.t / k.zap;
         Z.lineStyle(1.5, 0x6f8a3a, 0.25 + 0.35 * q); el(1, 0x2a3414, 0.06 + 0.12 * q); Z.lineStyle(0);
         for (const sk of [1, 0.8, 0.6]) el(sk * q, 0x2a3414, 0.16); }
@@ -3372,6 +3388,7 @@ void main() {
     ciemnoscG.clear(); ciemnoscG.beginFill(0x05060b, gra.mroczek * 0.55); ciemnoscG.drawRect(0, 0, vw, vh); ciemnoscG.endFill();
     kreski.alpha = 0;   // ukośne kreskowanie ciemności wyłączone (Patryk, 25 XI 19:10: „usuń je, przeszkadzają”)
     const stawStempel = (s, x, y, r, al) => { s.position.set(ox + x * zz, oy + y * zz); s.width = s.height = r * 2 * zz; s.alpha = al; };
+    if (kr) kr.swiatla(gra, czas, stawStempel, plomykVfx);
     stawStempel(swiatloBoh, b.x, b.y - 30, 360 + 260 * stanRys.fiolet, 1);
     stawStempel(swiatloOgnia, fx, fy - 10, 380 * migotO, 0.95);
     plomienieRzeczy.forEach((p, i) => {                                   // pochodnia przy furtce
@@ -3641,7 +3658,7 @@ void main() {
 
     // ekran: deszcz i czerwony błysk po ranie
     deszcz.clear();
-    if (!lekko) {
+    if (!lekko && !KRYPTA) {
       deszcz.lineStyle(1, 0xbec8d7, 0.22 * (1 - (gra.slonce || 0)));
       for (const kr of krople) {
         kr.y += kr.v * dt * 1.4; kr.x -= kr.v * dt * 0.25;

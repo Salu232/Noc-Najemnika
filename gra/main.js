@@ -8,7 +8,7 @@ import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { OGNISKO, BAGNO, KURHAN, NOC_KURHANU, ustawNocKurhanu } from './swiat.js';
+import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 
@@ -50,7 +50,7 @@ async function start() {
       zaladujObraz(new URL('../grafika/chata-bez-dachu.webp', import.meta.url).href, 'chata bez dachu').catch(() => null),   // izba jak w Tibii (docs/chata.md)
       zaladujObraz(new URL('../grafika/chata-drzwi-zamkniete.webp', import.meta.url).href, 'drzwi').catch(() => null),   // zamknięte drzwi widziane z izby
       zaladujObraz(new URL('../grafika/rekwizyty.webp', import.meta.url).href, 'rekwizyty').catch(() => null),   // drzewa, kępy, krew i ognisko z arkuszy Przemka; bez nich rysowane kodem
-      /ziemia=stara/.test(location.search) ? null : zaladujObraz(new URL(BAGNO ? '../grafika/ziemia-bagno.webp' : KURHAN ? '../grafika/kurhan/ziemia-2.webp' : '../grafika/ziemia.webp', import.meta.url).href, 'ziemia').catch(() => null),   // ziemia z Gemini (Patryk, 25 XI); ?ziemia=stara pokazuje dawny kafel
+      /ziemia=stara/.test(location.search) ? null : zaladujObraz(new URL(KRYPTA ? '../grafika/kopiec/podloga-krypta.webp' : BAGNO ? '../grafika/ziemia-bagno.webp' : KURHAN ? '../grafika/kurhan/ziemia-2.webp' : '../grafika/ziemia.webp', import.meta.url).href, 'ziemia').catch(() => null),   // ziemia z Gemini (Patryk, 25 XI); ?ziemia=stara pokazuje dawny kafel
       /droga=(farba|kafel)/.test(location.search) ? null : zaladujObraz(new URL('../grafika/droga.webp', import.meta.url).href, 'droga').catch(() => null),   // łata drogi z rysunku ziemi Przemka (v39; ?droga=laty); ?droga=farba pokazuje drogę z v38
       /droga=(farba|laty)/.test(location.search) ? null : zaladujObraz(new URL(KURHAN ? '../grafika/kurhan/droga.webp' : '../grafika/droga-kafel.webp', import.meta.url).href, 'droga-kafel').catch(() => null),   // kafel drogi z Gemini (Patryk, 25 XI)
       zaladujObraz(new URL('../grafika/kartka-lezy.webp', import.meta.url).href, 'kartka').catch(() => null),   // kartka z dziennika rycerza na ziemi (Gemini, 25 XI)
@@ -75,13 +75,15 @@ async function start() {
       ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
-    if (!KURHAN && !BAGNO) for (const n of ['kapliczka', 'pobojowisko']) obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
+    if (KRYPTA) { const N = ['kopiec/rekwizyty', 'kurhan/skrzynia-zamknieta', 'kurhan/skrzynia-otwarta'];   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }
+    if (!KURHAN && !BAGNO && !KRYPTA) for (const n of ['kapliczka', 'pobojowisko']) obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */
       const ark = await Promise.all(Array.from({ length: ARKUSZE_VFX }, (_, i) => zaladujObraz(new URL(`../grafika/vfx/pakiet-${i + 1}.webp`, import.meta.url).href, 'pakiet-' + (i + 1)).catch(() => null)));
       for (const [n, [a, x, y, w, h, k]] of Object.entries(PASKI_VFX)) { const im = ark[+a.slice(7) - 1]; if (im) obrazyVfx[n] = { arkusz: im, x, y, w, h, k }; }
-      obrazyVfx.paralaksa = await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
+      obrazyVfx.paralaksa = KRYPTA ? null : await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
   } catch (e) {
     $('ladowanie').textContent = 'Nie udało się wczytać gry: ' + e.message + '. Odśwież stronę.';
@@ -94,6 +96,8 @@ async function start() {
   try { if (localStorage.getItem('noc-bohater') === 'rysowany') wyglad = 'rysowany'; } catch (e) { /* bez pamięci */ }
   if (/bohater=rysowany/.test(location.search)) wyglad = 'rysowany';
   const obrazyKurhanuW = {};
+  if (KRYPTA) { const N = ['woskowy', 'calunnik', 'zebozer', 'bosakowiec'];   // Rozdział 4: potwory kopca z pasków Atiego (narzedzia/kopiec-potwory.py)
+    (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kopiec-${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
   if (KURHAN) { const N = ['umarlak', 'posag', 'upior', 'szermierz', 'wedrowiec'];   // v232: potwory Kurhanu z filmów Patryka
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
   try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
@@ -122,6 +126,7 @@ async function start() {
   }
   pokazBronie();
   window.__gra = () => gra;                       // do testów: podgląd stanu z konsoli
+  window.__kr = () => KRYPTA_STAN;               // do testów krypty: urny i zamknięte przejścia
   window.__muzyka = stanMuzyki;
 
   addEventListener('resize', () => rys.rozmiar());
@@ -267,8 +272,8 @@ async function start() {
   }
   addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
-  const PROLOG = KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
-  if (KURHAN) $('prolog').classList.add('kurhan');   // v243: tło prologu Kurhanu
+  const PROLOG = KRYPTA ? WSTEP.prologKrypta : KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
+  if (KURHAN || KRYPTA) $('prolog').classList.add('kurhan');   // v243: tło prologu Kurhanu
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
     let i = 0, czekaj = null, koniec = false;
@@ -279,7 +284,7 @@ async function start() {
       for (const p of tekst.children) p.classList.add('minione');
       const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
       // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
-      const nazwaGlosu = (KURHAN ? 'kurhan-prolog-' : BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
+      const nazwaGlosu = (KRYPTA ? 'krypta-prolog-' : KURHAN ? 'kurhan-prolog-' : BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
       if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });
       else p.textContent = zdanie;
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));
@@ -366,6 +371,16 @@ async function start() {
     if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
   }
   // v231: kolejna noc Kurhanu: rzeczy z poprzedniego obozu i od razu w grze, bez ekranu startu
+  if (KRYPTA) {   // Rozdział 4: z Kurhanu schodami w dół, z całą postacią; bez stanu (próby) z rzeczami jak po Kurhanie
+    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
+    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
+    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
+    if (stanZPolany) zPolany = true; else stanZPolany = { grosze: 60, mikstury: 3, sprzet: { pas: 2, ostrze: 2, pancerz: 1 }, plecak: {}, trwale: {}, dary: { wir: true, doskok: true }, dosw: { pkt: 0, napelnienia: 4, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 4, zwinnosc: 3, intelekt: 2 } };
+    przeniesStan(gra, stanZPolany);
+    document.title = 'Noc najemnika: krypta pod kopcem';
+    const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = 'Krypta pod kopcem';
+    const w = h && h.nextElementSibling; if (w) w.textContent = 'Rozdział czwarty, część pierwsza. Schody kończą się w ciemności. Sarkofagi, całuny, wosk i zagadka ojca.';
+  }
   if (KURHAN) {   // v281 (plan 1.2): też pierwsza noc, gdy przychodzi się z bagna (wcześniej rzeczy z bagna przepadały)
     try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
     if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
@@ -411,6 +426,7 @@ async function start() {
   $('przeskocz-mapa').addEventListener('click', () => przejdz(BAGNO || KURHAN ? 'polana' : 'bagno', null));
   // v222: podgląd mapy Kurhanu (etap 1: sama mapa do chodzenia, bez nocy)
   pokaz('do-kurhanu', TEST && !KURHAN); pokaz('przeskocz-mapa', TEST); $('do-kurhanu').addEventListener('click', () => przejdz('kurhan', null));
+  if ($('do-krypty')) { pokaz('do-krypty', TEST && !KRYPTA); $('do-krypty').addEventListener('click', () => przejdz('krypta', null)); }
   // Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: na bagnie w pauzie skok do ciszy przed ostatnią nocą
   if (BAGNO) { pokaz('do-wiedzmy', TEST); $('do-wiedzmy').addEventListener('click', () => {
     Object.assign(gra, { faza: 'przerwa', etap: 3, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
@@ -432,14 +448,15 @@ async function start() {
     if (KURHAN && gra.bossPadl && NOC_KURHANU > 1) {   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
       const przes = ustawNocKurhanu(1); ustawEtapyKurhanu(1); odswiezWymagane(); rys.przestawObozy(przes);
     }
-    gra = nowaGra(bron); if (BAGNO || (KURHAN && stanZPolany)) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
+    gra = nowaGra(bron); if (BAGNO || KRYPTA || (KURHAN && stanZPolany)) przeniesStan(gra, stanZPolany); Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
   });
 
   // v276: zejście do kurhanu. Postać (atrybuty, księga, sprzęt, monety) zapisuje się w przeglądarce, plansza rozdziału 4 mówi „wkrótce”.
   function zejdzDoWnetrza() {
     try { localStorage.setItem('noc-wnetrze', JSON.stringify({ ...stanDoPrzeniesienia(gra), zapisano: Date.now() })); } catch (e) { /* bez pamięci */ }
-    pauza = true; pokaz('ekran-rozdzialu', true);
+    odejdzNaBagno('krypta');   // Rozdział 4 (5 XII): schodami w dół do krypty, z całą postacią
   }
+  function koniecKrypty() { pauza = true; pokaz('ekran-rozdzialu', true); }
   $('rozdzial-jeszcze').addEventListener('click', () => { pokaz('ekran-rozdzialu', false); $('jeszcze-raz').click(); });   // jak „Jeszcze raz” po wędrowcu: Kurhan od pierwszej nocy
   function pokazKoniec() {
     const s = gra.statystyki, min = Math.floor(s.czas / 60), sek = Math.floor(s.czas % 60);
@@ -502,12 +519,13 @@ async function start() {
     const zat0 = gra.zatrzymanie;
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
-    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
-    { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
+    for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
+    if (KRYPTA) { const walka = gra.wrogowie.some(e => e.stan !== 'martwy'); muzyka(pauza ? 0 : walka ? 1 : 0.6, walka ? 'kurhan3' : 'zmierzchKurhan'); }   // krypta: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
+    else { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       const triumf = !!gra.bossPadl && (walka || gra.faza === 'swit' || gra.faza === 'walka');   // v294 (Patryk: „do każdego bossa dodaj tą piosenkę triumfu”): po rycerzu, wiedźmie i wędrowcu
       if (triumf) muzyka(pauza ? 0 : 1, 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.bossPadl ? 'switKurhan' : gra.wrogowie.some(e => e.typ.nazwa === 'wedrowiec') ? 'wedrowiec' : NOC_KURHANU >= 2 ? 'kurhan3' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : 'walka') : KURHAN && gra.faza === 'swit' ? (gra.bossPadl ? 'switKurhan' : 'dzienKurhan') : KURHAN && gra.faza === 'wedrowka' ? 'dzienKurhan' : KURHAN && (Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 || gra.zachod > 0.25) ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
-      otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
+      otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || KRYPTA, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
     rys.rysuj(gra, dt, zd);
     hud.aktualizuj(gra, dt, rys.opis);
     strzalkaCelu(dtR);

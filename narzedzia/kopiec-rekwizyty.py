@@ -1,0 +1,25 @@
+# Rekwizyty kopca od Atiego w jednym arkuszu (opublikowana gra ma limit plików): grafika/kopiec/rekwizyty.webp i gra/rekwizyty-kopca.js.
+# Uruchom: python3 narzedzia/kopiec-rekwizyty.py <folder z png>
+import sys, json
+from PIL import Image
+SRC = sys.argv[1]
+N = ['sarkofag-caly', 'sarkofag-rozbity', 'oltarz-wosk', 'kolumna-krypta', 'grobowiec-runa', 'filar-pekniety', 'filar-caly', 'schody-dol',
+     'sciana-klif-1', 'sciana-klif-2', 'sciana-klif-3', 'skala-granica-1', 'skala-granica-2', 'skala-korzenie', 'krata']
+ims = []
+for n in N:
+    im = Image.open(f'{SRC}/kopiec-{n}.png').convert('RGBA'); im = im.crop(im.getbbox())
+    if max(im.size) > 420: s = 420 / max(im.size); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    ims.append((n, im))
+W = 2048; x = y = rh = 0; pos = {}
+for n, im in sorted(ims, key=lambda t: -t[1].height):
+    if x + im.width > W: x = 0; y += rh + 2; rh = 0
+    pos[n] = [x, y, im.width, im.height]; x += im.width + 2; rh = max(rh, im.height)
+H = y + rh
+at = Image.new('RGBA', (W, H))
+for n, im in ims: at.alpha_composite(im, tuple(pos[n][:2]))
+at.save('grafika/kopiec/rekwizyty.webp', quality=88, method=6)
+fl = Image.open(f'{SRC}/kopiec-podloga-krypta.png').convert('RGB').resize((512, 512), Image.LANCZOS); fl.save('grafika/kopiec/podloga-krypta.webp', quality=86)
+with open('gra/rekwizyty-kopca.js', 'w') as o:
+    o.write('// Plik z narzedzia/kopiec-rekwizyty.py. Miejsce rekwizytu w arkuszu grafika/kopiec/rekwizyty.webp: x, y, w, h.\n')
+    o.write('export const ARKUSZ_KOPCA = ' + json.dumps(pos) + ';\n')
+print(W, H)

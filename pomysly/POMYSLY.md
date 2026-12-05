@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v331 | Sal (5 XII, „dobra działaj brat”): Krypta pod kopcem grywalna (rozdział 4, część 1, ?mapa=krypta albo przycisk po kurhanie). Mapa z szkicu v2: obóz z ogniskiem, sala sarkofagów (zasadzka Zębożerów), kaplica (skrzynia, „martwy” Woskowy wstaje), prawa odnoga z notatką ojca, przewężenie (2 Całunniki), grobowiec z zagadką urn (pchanie, krata), sala Konduktu (fala w 2 rzutach), schody niżej. 4 potwory z pasków Atiego (Woskowy: kałuże wosku i wybuch, Całunnik: chwyt, Zębożer: krwawienie i odskok, Bosakowiec czeka), rekwizyty i podłoga Atiego. Urny i znaki rysowane kodem do czasu grafik Patryka | zrobione | |
 | v330 | Sal i Ati (5 XII 19:56): dwa nowe kawałki na Bagno. Fale nocy grają szybkie słowiańskie skrzypce z bębnami (wiedzma_walka), walka z wiedźmą dziki sabat smyczków i piszczałek (wiedzima_boss_walka). Pętle bez szwu, stare utwory zostają w plikach | zrobione | |
 | v329 | Kapliczka na Polanie ma kolizję (nie da się przez nią przejść) | zrobione | |
 | v328 | Sal i Ati (5 XII 14:11): nowy kawałek walki Kurhanu (biały śpiew, skrzypce, bębny) na noce 2–4, noc 1 zostaje przy instrumentalnym, wędrowiec przy swoim pojedynku. Pętla bez szwu (koniec przenika w początek). W walce muzyka cichnie o 40%, kiedy ktoś mówi | zrobione | |

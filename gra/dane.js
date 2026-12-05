@@ -242,6 +242,32 @@ export const WROGOWIE = {
     zycie: [12, 14], szybkosc: [112, 128], promien: 15, skala: 1.3, zasiegAtaku: 190,
     zamach: 0.55, skok: 0.4, obrazenia: 20, odpoczynek: 1.4, ciezki: false, doskok: true,
   },
+  // Rozdział 4, Krypta (paski Atiego, 5 XII; pomysly/PLAN_ROZDZIAL_4_KOPIEC.md). Woskowy: powolny czołg, kałuże gorącego wosku za sobą,
+  // po śmierci knoty świecą chwilę i wybucha. Całunnik: smaga z daleka płótnem, oplata (chwyt) i wysysa wytrzymałość, cofa się przed bohaterem.
+  // Zębożer: szybki, grupami z sarkofagów, ugryzienie krwawi, po ciosie odskakuje w cień. Bosakowiec: na część 2 (strumień).
+  woskowy: {
+    nazwa: 'woskowy',
+    zycie: [16, 18], szybkosc: [44, 54], promien: 20, skala: 1.5, zasiegAtaku: 84,
+    zamach: 0.8, skok: 0.24, obrazenia: 20, odpoczynek: 1.6, ciezki: true, strefa: 70,
+    wosk: { co: 1.5, r: 40, trwa: 6, rani: 10 }, wybuch: { za: 0.8, r: 105, rani: 22 }, swieci: 0x8cc8ff,
+  },
+  calunnik: {
+    nazwa: 'calunnik',
+    zycie: [8, 9], szybkosc: [66, 78], promien: 15, skala: 1.4, zasiegAtaku: 165,
+    zamach: 0.7, skok: 0.3, obrazenia: 8, odpoczynek: 1.5, ciezki: false, strefa: 46,
+    chwyt: 1.2, chwytRani: 0, chwytSila: 30, dystans: 130,
+  },
+  zebozer: {
+    nazwa: 'zebozer',
+    zycie: [4, 5], szybkosc: [118, 138], promien: 14, skala: 1.2, zasiegAtaku: 150,
+    zamach: 0.4, skok: 0.32, obrazenia: 9, odpoczynek: 1.0, ciezki: false, doskok: true,
+    krwawi: { t: 3, rani: 3 }, odskok: 1,
+  },
+  bosakowiec: {
+    nazwa: 'bosakowiec',
+    zycie: [14, 16], szybkosc: [70, 80], promien: 17, skala: 1.5, zasiegAtaku: 180,
+    zamach: 0.75, skok: 0.3, obrazenia: 18, odpoczynek: 1.5, ciezki: false, strefa: 50,
+  },
   // v240: wędrowiec (filmy Patryka z Flow, 2 XII). Trzy noce walczy u boku bohatera (WEDROWIEC niżej), w czwartej zdradza
   // i walczy „tymi samymi ruchami”: doskok z cięciem jak Szermierz, a część ciosów bohatera paruje szablą (paruje: szansa).
   wedrowiec: {
@@ -624,6 +650,11 @@ export const WSTEP = {
     'Wiedźma z bagien. Rycerz pisał, że ona wie, co dalej.',
   ],
   // v243 (Patryk, 3 XII 0:17): Kurhan ma własny prolog (tło grafika/prolog-kurhan.webp, głos dzwiek/glos/kurhan-prolog-N.mp3)
+  prologKrypta: [   // Rozdział 4 (5 XII): propozycja Claude'a, do zmiany przez Patryka; głosy krypta-prolog-N, gdy będą nagrane
+    'Płyta zjechała w ziemię, a pod nią schody. Stare, wydeptane, jakby ktoś chodził tędy co noc.',
+    'Na każdym stopniu zastygły wosk. Ktoś palił tu świece latami.',
+    'Znak na ręce przestał palić. Teraz ciąży. Jakby wracał do domu.',
+  ],
   prologKurhan: [
     'Wiedźma mówiła, że klątwę ktoś mi dał, kiedy nie umiałem jeszcze krzyczeć. I że zaczęło się w kurhanie.',
     'Za bagnem droga szła na północ przez martwe wsie. Nikt nie chciał mówić o kopcu.',

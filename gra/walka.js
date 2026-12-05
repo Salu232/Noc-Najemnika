@@ -1,6 +1,7 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB } from './swiat.js';
+import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA, KRYPTA_STAN } from './swiat.js';
+import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
@@ -259,6 +260,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   // (Patryk, 26 XI 12:27: „jeszcze dalej od chaty”): na drodze przy skraju lasu, chata daleko przed nim
   // v281 (plan 1.3, Patryk: „nie zaczynałem od początku drogi tylko zaraz koło miasta”): na Kurhanie droga biegnie przez całą mapę,
   // więc 20% jej długości to już pod murami. Pierwsza noc: bohater wchodzi na mapę z dołu, kawałek przed karawaną.
+  if (KRYPTA) { startKrypty(gra); return gra; }
   const i0 = KURHAN ? Math.max(0, DROGA.findIndex(t => t.y < WYS - 260)) : Math.round(DROGA.length * 0.2);
   const p = DROGA[i0], q = DROGA[i0 + 3];
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
@@ -545,7 +547,7 @@ export function aktualizuj(gra, dt, w) {
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
 
-  if (gra.faza === 'wstep') odkrywanie(gra, w, dt);
+  if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
   aktualizujBohatera(gra, dt, w);
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
   {                                                                     // stół w izbie: poza walką
@@ -564,6 +566,8 @@ export function aktualizuj(gra, dt, w) {
   }
   aktualizujCele(gra, dt, w);
   if (KURHAN) straznikKopalni(gra, dt);
+  if (KRYPTA) krypta(gra, dt, w);
+  potworyKopca(gra, dt);
   aktualizujWrogow(gra, dt);
   aktualizujPociski(gra, dt);
   aktualizujRzuty(gra, dt);
@@ -780,10 +784,10 @@ function aktualizujBohatera(gra, dt, w) {
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
-    else { v = 0; b.zycie -= (e.typ.chwytRani || 0) * dt; b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + (e.typ.chwytRani || 0) * dt); const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
+    else { v = 0; if (e.typ.chwytSila) zuzyjSile(b, e.typ.chwytSila * dt); b.zycie -= (e.typ.chwytRani || 0) * dt; b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + (e.typ.chwytRani || 0) * dt); const d = Math.hypot(e.x - b.x, e.y - b.y) || 1; if (d > 40) { b.x += (e.x - b.x) / d * 30 * dt; b.y += (e.y - b.y) / d * 30 * dt; } }
   }
   const bx0 = b.x, by0 = b.y;
-  if (v > 0 && rl > 0.05) { b.x += rx * v * dt; b.y += ry * v * dt * PION; b.idzie = true; b.chod += dt * 9 * Math.min(1, rl) * (v / BOHATER.szybkosc + 0.3); }
+  if (v > 0 && rl > 0.05) { b.x += rx * v * dt; b.y += ry * v * dt * PION; b.idzie = true; b.ruchKat = Math.atan2(ry * PION, rx); b.chod += dt * 9 * Math.min(1, rl) * (v / BOHATER.szybkosc + 0.3); }
   else b.idzie = false;
   b.x += b.odrzutX * dt; b.y += b.odrzutY * dt;
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
@@ -1200,14 +1204,17 @@ function trafBohatera(gra, e) {
   if (e.typ.chwyt && b.zycie > 0 && gra.czas - (b.chwytKoniec ?? -9) > 2.5) {   // po puszczeniu 2,5 s spokoju, żeby nie trzymały na zmianę bez końca                                     // topielec chwyta: bohater stoi, dopóki go nie przetnie
     b.chwyt = e.typ.chwyt * (poz(gra, 'pancerz') >= 3 ? 0.5 : 1) * (tal(gra, 'wiedzma') ? 0.6 : 1); b.chwytWrog = e; b.odrzutX = b.odrzutY = 0;
     if (b.stan === 'unik') b.stan = 'wolny';
-    gra.zdarzenia.push({ typ: 'chwyt', x: b.x, y: b.y });
+    gra.zdarzenia.push({ typ: 'chwyt', x: b.x, y: b.y, calun: !!e.typ.chwytSila });
   }
+  if (e.typ.krwawi && b.zycie > 0) { b.krwawi = { t: e.typ.krwawi.t, rani: e.typ.krwawi.rani }; gra.zdarzenia.push({ typ: 'krwawi', x: b.x, y: b.y }); }   // Zębożer: ugryzienie krwawi
+  if (e.typ.odskok) { const k = Math.atan2(e.y - b.y, e.x - b.x); e.vx = Math.cos(k) * 520; e.vy = Math.sin(k) * 520; e.odskokDo = gra.czas + 0.7; }   // i odskakuje w cień
 }
 
 function upadek(gra) {
   const b = gra.bohater;
   b.stan = 'upadl'; b.zycie = 0; b.smuga = 0;
-  gra.upadekDzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' ? gra.faza : null;   // v327: w dzień (strażnik kopalni) bez straty nocy
+  gra.upadekDzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' ? gra.faza : null;
+  if (KRYPTA) gra.upadekDzien = null;   // v327: w dzień (strażnik kopalni) bez straty nocy
   gra.faza = 'upadek'; gra.fazaCzas = NOC.powrot;
   gra.statystyki.upadki++;
   powiedz(gra, 'Klątwa nie pozwala ci umrzeć.', NOC.powrot);
@@ -1409,6 +1416,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.zycie <= 0) {
     e.stan = 'martwy';
     gra.statystyki.zabici++;
+    if (e.typ.wybuch) { (gra.wybuchy || (gra.wybuchy = [])).push({ x: e.x, y: e.y, t: 0, ...e.typ.wybuch }); gra.zdarzenia.push({ typ: 'woskZaraz', x: e.x, y: e.y, r: e.typ.wybuch.r, za: e.typ.wybuch.za }); }
     if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
@@ -1770,6 +1778,7 @@ function aktualizujWrogow(gra, dt) {
             if (dOgnia < oslona.r + 18) { ax += kx / kd * szyb * 0.6; ay += ky / kd * szyb * 0.6; }
           }
         } else if (e.odwazny == null) e.wahaOd = null;
+        if (typ.dystans && !typ.pocisk && d < typ.dystans && !droga) { ax -= dx / d * szyb * 1.3; ay -= dy / d * szyb * 1.3; }   // Całunnik trzyma dystans
         if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
           // wściekłość (Patryk, 26 XI 0:56): poniżej 25% życia krócej odpoczywa, poniżej 10% jeszcze krócej; doskok częściej, ale nie dwa razy pod rząd
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
@@ -2042,6 +2051,7 @@ function odkrywanie(gra, w, dt) {
   // Podpowiedź dla kogoś, kto gra pierwszy raz (Patryk, 26 XI 12:27): po chwili bez odkrycia bohater mówi,
   // rzadko i zagadką, o najbliższym nieobejrzanym miejscu (Patryk, 12:28: bez prowadzenia za rękę). Pierwsza uczy tylko E.
   gra.podpowiedzZa -= dt;
+  if (KRYPTA) return;
   if (gra.podpowiedzZa <= 0 && gra.mysl.czas <= 0) {
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
     const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemGotowy));
@@ -2089,6 +2099,7 @@ function aktualizujEtapy(gra, dt) {
     gra.pomrukZa = 16 + Math.random() * 10; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, 3); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
+  if (KRYPTA && gra.faza !== 'upadek') return;
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (KURHAN || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
@@ -2284,7 +2295,8 @@ function aktualizujEtapy(gra, dt) {
     }
   } else if (gra.faza === 'upadek') {
     gra.fazaCzas -= dt;
-    if (gra.fazaCzas <= 0 && gra.upadekDzien) {                       // v327: padł w dzień przed strażnikiem: wstaje przy ogniu, dzień trwa dalej
+    if (gra.fazaCzas <= 0 && KRYPTA) { postawBohatera(gra); upadekWKrypcie(gra); }
+    else if (gra.fazaCzas <= 0 && gra.upadekDzien) {                       // v327: padł w dzień przed strażnikiem: wstaje przy ogniu, dzień trwa dalej
       postawBohatera(gra); gra.wrogowie = []; gra.faza = gra.upadekDzien; gra.upadekDzien = null;
       powiedz(gra, 'Strażnik kopalni odrzucił mnie jak szczeniaka. Wrócę tam z lepszym planem.', 4.5);
     } else if (gra.fazaCzas <= 0) {
@@ -2478,6 +2490,139 @@ function aktualizujCele(gra, dt, w) {
 // skrzyni nie da się otworzyć, a w środku leży Amulet Kurhanu (talizman, +15 życia). Nie goni daleko: dalej niż smycz wraca na miejsce
 // i się leczy. O zmroku znika w szybie i wraca następnego dnia, cały. Upadek przed nim nie kończy dnia (upadek, upadekDzien).
 export const STRAZNIK = { x: 540, y: 2935, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' };
+// ---------- Rozdział 4, część 1: Krypta pod kopcem (krypta.js, plan: pomysly/PLAN_ROZDZIAL_4_KOPIEC.md) ----------
+// Bez nocy i fal z portali: cała krypta jest ciemna, a potwory wychodzą w miejscach (zasadzka w sarkofagach, Całunniki w przewężeniu,
+// „martwy” Woskowy przy skrzyni, Kondukt w dwóch rzutach w ostatniej sali). Zagadka: trzy urny pchane na znaki według notatki ojca.
+export const MROK_KRYPTY = 1.45;
+function startKrypty(gra) {
+  const b = gra.bohater; b.x = START.x; b.y = START.y; b.kat = Math.PI / 2;
+  gra.faza = 'krypta'; gra.mroczek = MROK_KRYPTY; gra.kartka = null; gra.dary.wir = true;
+  KRYPTA_STAN.urny = URNY.map(u => ({ ...u })); KRYPTA_STAN.zamkniete = [KRATA]; KRYPTA_STAN.ruszone = {};
+  gra.krypta = { strefy: {}, pekniete: [], skrzynia: false, wosk: null, zagadka: false, zle: {}, kondukt: null, schody: false, t: 0 };
+  const k1 = MIEJSCA.find(m => m.id === 'k1'); if (k1) { gra.odkryte.push('k1'); powiedz(gra, k1.mysl, 6); }
+}
+function wrogKrypty(gra, typ, p, opoz = 0) {
+  const q = { x: p.x, y: p.y }; zderzenia(q, 16);
+  const e = nowyWrog(typ, q, { szybkosc: 1, odpoczynek: 1 }); e.t = -opoz; e.krypta = true;
+  gra.wrogowie.push(e); gra.zdarzenia.push({ typ: 'wynurza', x: q.x, y: q.y }); return e;
+}
+const zywiKrypty = (gra, strefa) => gra.wrogowie.filter(e => e.strefa === strefa && e.stan !== 'martwy').length;
+function krypta(gra, dt, w) {
+  const b = gra.bohater, K = gra.krypta; if (!K || b.stan === 'upadl') return;
+  K.t += dt; gra.mroczek = MROK_KRYPTY;
+  const wejdz = (id, f) => { if (!K.strefy[id] && wStrefie(STREFY[id], b.x, b.y)) { K.strefy[id] = 'trwa'; f(); } };
+  // B: zasadzka, pęknięte sarkofagi wypluwają Zębożery
+  wejdz('sarkofagi', () => {
+    for (const s of SARKOFAGI.filter(s => s.pek)) { K.pekniete[s.i] = true; gra.zdarzenia.push({ typ: 'sarkofag', x: s.x, y: s.y }); }
+    gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.8, odstep: 1 });
+    const pek = SARKOFAGI.filter(s => s.pek);
+    for (let i = 0; i < 4; i++) { const s = pek[i % pek.length]; wrogKrypty(gra, 'zebozer', { x: s.x + losuj(-40, 40), y: s.y + 70 }, i * 0.25).strefa = 'sarkofagi'; }
+    gra.wstrzas = Math.max(gra.wstrzas, 9); powiedz(gra, 'Wieka pękają. Coś wyłazi spod kamienia na czworakach!', 3.5);
+  });
+  // przewężenie: dwa Całunniki od strony grobowca
+  wejdz('przewezenie', () => {
+    for (const q of SPAWN_PRZEWEZENIE) wrogKrypty(gra, 'calunnik', q, 0.3).strefa = 'przewezenie';
+    powiedz(gra, 'Płótna. Ktoś owinięty w całun stoi w przejściu. Dwóch.', 3.5);
+  });
+  // D: Kondukt w dwóch rzutach (najpierw Zębożery, po ok. 5 s Woskowy i dwa Całunniki)
+  wejdz('kondukt', () => {
+    K.kondukt = { rzut: 1, t: 0 }; powiedz(gra, KWESTIA_FALI.mysl, 4.5); gra.zdarzenia.push({ typ: 'ostrzezenie', boss: false }, { typ: 'kondukt' }, { typ: 'probka', n: 'dzwon-1', glos: 0.6, odstep: 2 });
+    gra.tytulNocy = { tekst: 'Kondukt Pogrzebowy', t: 2.6 }; gra.wstrzas = Math.max(gra.wstrzas, 8);
+    SPAWN_KONDUKT_1.forEach((q, i) => { wrogKrypty(gra, 'zebozer', q, 0.6 + i * 0.2).strefa = 'kondukt'; });
+  });
+  if (K.kondukt && K.kondukt.rzut === 1 && (K.kondukt.t += dt) > 5) {
+    K.kondukt.rzut = 2; gra.zdarzenia.push({ typ: 'ostrzezenie', boss: false });
+    wrogKrypty(gra, 'woskowy', SPAWN_KONDUKT_2[0], 0.4).strefa = 'kondukt';
+    wrogKrypty(gra, 'calunnik', SPAWN_KONDUKT_2[1], 0.6).strefa = 'kondukt'; wrogKrypty(gra, 'calunnik', SPAWN_KONDUKT_2[2], 0.8).strefa = 'kondukt';
+    powiedz(gra, 'Z mroku suną następni. Wosk i całuny.', 3);
+  }
+  for (const id in K.strefy) if (K.strefy[id] === 'trwa' && !zywiKrypty(gra, id) && (id !== 'kondukt' || K.kondukt.rzut === 2)) {
+    K.strefy[id] = 'po'; dodajDosw(gra, DOSWIADCZENIE.fala || 10, b.x, b.y);
+    if (id === 'kondukt') { K.schody = true; gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Cisza. Na dole sali schody prowadzą niżej. Słychać wodę.', 5); }
+  }
+  // kaplica: skrzynia (E), a „martwy” Woskowy pod ścianą wstaje
+  if (!K.skrzynia && b.stan === 'wolny' && !gra.akcja && Math.hypot(b.x - SKRZYNIA_KAPLICY.x, (b.y - SKRZYNIA_KAPLICY.y) * 1.2) < 95) {
+    gra.akcja = 'skrzynia';
+    if (w.akcja) {
+      w.akcja = false; K.skrzynia = true;
+      const n = 14 + ((Math.random() * 10) | 0); gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n;
+      if (b.mikstury < maxMikstur(gra)) b.mikstury++;
+      const sid = losujSprzet(gra, Object.keys(EKWIPUNEK).filter(id => ['dobry', 'rzadki'].includes(EKWIPUNEK[id].rz))); if (sid) dodajSprzet(gra, sid);
+      const rzeczy = [sid && { id: EKWIPUNEK[sid].ikona, nazwa: EKWIPUNEK[sid].nazwa, kolor: parseInt(RZADKOSC[EKWIPUNEK[sid].rz].kolor.slice(1), 16) }, { id: 'mikstura', nazwa: 'mikstura', kolor: 0xd04040 }].filter(Boolean);
+      gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 }, { typ: 'wypad', x: SKRZYNIA_KAPLICY.x, y: SKRZYNIA_KAPLICY.y, monety: n, rzeczy });
+      gra.doPlecaka = WYPAD.lot + WYPAD.odbicie + WYPAD.lezy + WYPAD.doBohatera + WYPAD.odstep * Math.max(0, rzeczy.length - 1);
+      K.wosk = { za: 1.3 };
+      powiedz(gra, (sid ? `${EKWIPUNEK[sid].nazwa}, ` : '') + `${n} monet i mikstura.`, 2.5);
+    }
+  }
+  if (K.wosk && K.wosk.za > 0 && (K.wosk.za -= dt) <= 0) {
+    const e = wrogKrypty(gra, 'woskowy', LEZACY_WOSKOWY); e.strefa = 'kaplica'; e.wstaje = true; K.strefy.kaplica = 'trwa';
+    gra.wstrzas = Math.max(gra.wstrzas, 6); powiedz(gra, 'Za plecami coś chrupnęło. Ten wosk pod ścianą wstaje!', 3.5);
+  }
+  // C: zagadka, urnę pcha się, idąc w nią
+  if (!K.zagadka) {
+    for (const u of KRYPTA_STAN.urny) {
+      const dx = u.x - b.x, dy = u.y - b.y, d = Math.hypot(dx, dy) || 1;
+      if (b.idzie && b.stan === 'wolny' && d < URNA_R + b.promien + 6 && Math.abs(rozn(Math.atan2(dy, dx), b.ruchKat ?? b.kat)) < 0.9) {
+        const v = 95 * dt, q = { x: u.x + dx / d * v, y: u.y + dy / d * v, urna: u }; zderzenia(q, URNA_R);
+        if (Math.hypot(q.x - u.x, q.y - u.y) > 0.3) { u.x = q.x; u.y = q.y; u.ruch = (u.ruch || 0) + dt; if (u.ruch > 0.35) { u.ruch = 0; gra.zdarzenia.push({ typ: 'urna', x: u.x, y: u.y }, { typ: 'probka', n: 'grobowiec-drzwi', glos: 0.12, odstep: 0.9 }); } }
+      }
+      const z = ZNAKI.find(z => Math.hypot(z.x - u.x, z.y - u.y) < 30);
+      u.naZnaku = z ? z.sym === u.sym : null;
+      if (z && z.sym !== u.sym && !K.zle[u.sym + z.sym]) { K.zle[u.sym + z.sym] = true; gra.zdarzenia.push({ typ: 'zgrzyt', x: u.x, y: u.y }); if (gra.mysl.czas <= 0) powiedz(gra, 'Ciche zgrzytnięcie w posadzce. I nic.', 2.5); }
+      if (z && z.sym === u.sym && Math.hypot(z.x - u.x, z.y - u.y) > 6) { u.x += (z.x - u.x) * Math.min(1, dt * 6); u.y += (z.y - u.y) * Math.min(1, dt * 6); }   // dobra urna sama siada na znak
+    }
+    if (KRYPTA_STAN.urny.every(u => u.naZnaku)) {
+      K.zagadka = true; K.krataT = 0; KRYPTA_STAN.zamkniete = [];
+      gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'zagadka', x: KRATA.x, y: KRATA.y }, { typ: 'probka', n: 'grobowiec-drzwi', glos: 0.9, odstep: 1 });
+      powiedz(gra, 'Znaki zapłonęły. Krata w kącie idzie w górę. Ojciec wiedział, którędy.', 4.5); dodajDosw(gra, 20, b.x, b.y); punktKsiegi(gra, 'zagadka krypty');
+    }
+  } else K.krataT = (K.krataT || 0) + dt;
+  // schody w dół (po Kondukcie): koniec części 1
+  if (K.schody && b.stan === 'wolny' && !gra.akcja && Math.hypot(b.x - KR_SCHODY_DOL.x, b.y - KR_SCHODY_DOL.y) < 120) {
+    gra.akcja = 'schody';
+    if (w.akcja) { w.akcja = false; gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'krypta-koniec' }); }
+  }
+  // za wcześnie przy schodach albo kracie: myśl
+  if (!K.schody && !K.mowilSchody && Math.hypot(b.x - KR_SCHODY_DOL.x, b.y - KR_SCHODY_DOL.y) < 140 && K.kondukt) { K.mowilSchody = true; powiedz(gra, 'Najpierw oni. Nie zejdę niżej z konduktem na plecach.', 3); }
+  if (!K.zagadka && !K.mowilKrata && Math.hypot(b.x - KRATA.x, b.y - KRATA.y) < 170) { K.mowilKrata = true; powiedz(gra, 'Krata. Ani drgnie. Te znaki w posadzce muszą coś otwierać.', 3.5); }
+}
+// Po upadku w krypcie: wstaje przy ognisku, a starcie, którego nie skończył, czeka na niego jeszcze raz
+function upadekWKrypcie(gra) {
+  const K = gra.krypta;
+  gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = []; gra.wybuchy = [];
+  for (const id in K.strefy) if (K.strefy[id] === 'trwa') { delete K.strefy[id]; if (id === 'kondukt') K.kondukt = null; if (id === 'kaplica') { K.wosk = { za: 0.01 }; } }
+  gra.faza = 'krypta'; gra.bohater.zycie = gra.bohater.zycieMax;
+  powiedz(gra, 'Znowu ten ogień. Krypta czeka.', 4);
+}
+// Zachowania potworów kopca (na każdej mapie, gdzie się pojawią): wosk za Woskowym, jego wybuch po śmierci, krwawienie po Zębożerze
+function potworyKopca(gra, dt) {
+  const b = gra.bohater;
+  for (const e of gra.wrogowie) {
+    if (e.typ.wosk && e.stan !== 'martwy' && e.stan !== 'wynurza' && Math.hypot(e.vx || 0, e.vy || 0) > 8 && (e.woskT = (e.woskT || 0) + dt) > e.typ.wosk.co) {
+      e.woskT = 0; const W = e.typ.wosk; (gra.kaluze || (gra.kaluze = [])).push({ x: e.x, y: e.y + 4, r: W.r, t: 0, zap: 0.25, trwa: W.trwa, rani: W.rani, wosk: true });
+    }
+    if (e.odskokDo && gra.czas < e.odskokDo) e.polcien = 1 - (e.odskokDo - gra.czas) / 0.7; else e.polcien = 0;
+  }
+  if (gra.wybuchy && gra.wybuchy.length) {
+    for (const x of gra.wybuchy) {
+      x.t += dt;
+      if (x.t >= x.za && !x.bylo) {
+        x.bylo = true; gra.zdarzenia.push({ typ: 'woskWybuch', x: x.x, y: x.y, r: x.r }, { typ: 'probka', n: 'bomba-wybuch', glos: 0.6, odstep: 0.3 }); gra.wstrzas = Math.max(gra.wstrzas, 7);
+        if (b.zycie > 0 && b.stan !== 'upadl' && Math.hypot(b.x - x.x, (b.y - x.y) / PERSP_K) < x.r + b.promien) {
+          if (b.nietykalny > 0) gra.zdarzenia.push({ typ: 'unikniety' }); else zranBohatera(gra, x.rani, Math.atan2(b.y - x.y, b.x - x.x), true);
+        }
+        for (let i = 0; i < 3; i++) (gra.kaluze || (gra.kaluze = [])).push({ x: x.x + losuj(-50, 50), y: x.y + losuj(-25, 25), r: 44, t: 0, zap: 0.2, trwa: 5, rani: 10, wosk: true });
+      }
+    }
+    gra.wybuchy = gra.wybuchy.filter(x => !x.bylo);
+  }
+  if (b.krwawi) {
+    if (b.zycie > 1 && b.stan !== 'upadl') { const ile = Math.min(b.zycie - 1, b.krwawi.rani * dt); b.zycie -= ile; b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), (b.smuga || 0) + ile); }
+    if ((b.krwawi.t -= dt) <= 0) b.krwawi = null;
+  }
+}
+
 function straznikKopalni(gra, dt) {
   const b = gra.bohater, dzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (gra.faza === 'upadek' && gra.upadekDzien);
   const e = gra.wrogowie.find(o => o.straznik);
@@ -2616,6 +2761,7 @@ function bagno(gra, dt, w) {
 }
 
 export function etapNazwa(gra) {
+  if (KRYPTA && gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? (gra.kopiec ? 'Świt · wejście do kurhanu' : 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU]) : BAGNO ? 'Ranek · groblą na południe' : 'Ranek · droga na bagno';
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (KURHAN ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;

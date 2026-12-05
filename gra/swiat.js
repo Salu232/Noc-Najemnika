@@ -2,6 +2,7 @@
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
 import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
 import { PODSTAWY } from './podstawy-budowli.js';
+import { KR_SZER, KR_WYS, KR_OGNISKO, KR_SCHODY_GORA, MIEJSCA_KRYPTY, REKWIZYTY_KRYPTY, URNA_R, wPrzejsciu } from './krypta.js';
 
 
 // Która mapa (27 XI, początek bagna): ?mapa=bagno w adresie. Bez tego zawsze polana, tak jak dotąd.
@@ -17,11 +18,13 @@ const zNazwy = () => { try { const m = /noc-mapa=(\w+)/.exec(window.name || '');
 // Na czas testów (Patryk, 27 XI 23:09: „daj odrazu mape z bagien”, „jak wszytko bedzie grało to wtedy to zmienimy”): gra otwiera się na bagnie.
 // Polana jest w menu pauzy („Próba: wróć na polanę”). Po testach: false.
 export const START_NA_BAGNIE = false;
-export const MAPA = ((m) => ['bagno', 'kurhan'].includes(m) ? m : 'polana')((globalThis.MAPA_NOCY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || ((n, p) => n || p)(typeof window !== 'undefined' && zNazwy(), zPamieci()) || (START_NA_BAGNIE ? 'bagno' : 'polana')));
+export const MAPA = ((m) => ['bagno', 'kurhan', 'krypta'].includes(m) ? m : 'polana')((globalThis.MAPA_NOCY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || ((n, p) => n || p)(typeof window !== 'undefined' && zNazwy(), zPamieci()) || (START_NA_BAGNIE ? 'bagno' : 'polana')));
 export const BAGNO = MAPA === 'bagno';
 // Kurhan (rozdział 3, Patryk 2 XII: „o wiele większa mapa”; docs/kurhan.md): 4× polana, droga z bagna od południa na północ do kurhanu,
 // każda noc w innym obozie. Etap 1: mapa do chodzenia (ziemia, droga, kurhan, kamień rytualny, ognisko pierwszego obozu).
 export const KURHAN = MAPA === 'kurhan';
+// Rozdział 4, część 1 (5 XII): Krypta pod kopcem. Sale i korytarze w ciemności, gra/krypta.js. Na razie ?mapa=krypta albo zejście z Kurhanu.
+export const KRYPTA = MAPA === 'krypta';
 // v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): która noc Kurhanu (1–4), każda w innym obozie. Niesie ją stan
 // przejścia (window.name / pamięć, jak przejście z polany na bagno); do prób ?noc=N w adresie.
 export let NOC_KURHANU = KURHAN ? (() => {
@@ -31,7 +34,7 @@ export let NOC_KURHANU = KURHAN ? (() => {
   if (!n) try { const z = localStorage.getItem('noc-stan'); if (z) n = +JSON.parse(z).nocKurhanu || 0; } catch (e) { /* */ }
   return Math.max(1, Math.min(4, n || 1));
 })() : 0;
-export const SZER = KURHAN ? 6400 : 3200, WYS = KURHAN ? 4800 : 2400;
+export const SZER = KURHAN ? 6400 : KRYPTA ? KR_SZER : 3200, WYS = KURHAN ? 4800 : KRYPTA ? KR_WYS : 2400;
 
 // Chata z Gemini (grafika/chata.webp, 951×951) w skali świata.
 export const CHATA = { obrazSzer: 951, obrazWys: 951, skala: 0.62 };
@@ -39,7 +42,7 @@ export const KAPLICZKA_POLANY = { x: 750, y: 900 };   // v323: ukryty kąt Polan
 CHATA.x = 1600 - (CHATA.obrazSzer * CHATA.skala) / 2;
 CHATA.y = 1020 - 690 * CHATA.skala;               // podstawa ścian (690 w obrazie) leży na y = 1020
 // Na bagnie chaty z polany nie ma: odsuwamy ją daleko poza mapę, więc jej obraz, ściany, drzwi i izba nikomu nie przeszkadzają.
-if (BAGNO || KURHAN) { CHATA.x = -6000; CHATA.y = -6000; }
+if (BAGNO || KURHAN || KRYPTA) { CHATA.x = -6000; CHATA.y = -6000; }
 const zObrazu = (sx, sy) => ({ x: CHATA.x + sx * CHATA.skala, y: CHATA.y + sy * CHATA.skala });
 CHATA.podstawa = zObrazu(0, 690).y;
 CHATA.okno = zObrazu(597, 567);
@@ -356,13 +359,15 @@ export const KOPIEC = KURHAN ? { x: 5000, y: 950, szer: 1400, zderzenie: { x: 50
   menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] } : null;
 export const WEJSCIE_KOPCA = KURHAN ? { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } } : null;   // v276: wejście do kurhanu (płyta w ramie z trzech głazów)
 export const KAMIEN_RYT = KURHAN ? { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
-export const OGNISKO = KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
-export const START = { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
+export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
+export const START = KRYPTA ? { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 } : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = KURHAN ? { x: OGNISKO.x - 30, y: OGNISKO.y + 125 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
+export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : KURHAN ? { x: OGNISKO.x - 30, y: OGNISKO.y + 125 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
-export const MGLY = KURHAN ? {
+export const MGLY = KRYPTA ? {   // w krypcie potwory nie wychodzą z mgieł (walka.js, krypta), mgły tylko poza mapą
+  zachod: { x: -4000, y: -4000, r: 10 }, wschod: { x: -4000, y: -4100, r: 10 }, poludnie: { x: -4100, y: -4000, r: 10 },
+} : KURHAN ? {
   zachod: { x: OGNISKO.x - 1000, y: OGNISKO.y - 100, r: 280 },
   wschod: { x: OGNISKO.x + 1000, y: OGNISKO.y - 250, r: 280 },
   poludnie: { x: OGNISKO.x + 150, y: OGNISKO.y + 700, r: 300 },
@@ -378,7 +383,7 @@ export const MGLY = KURHAN ? {
 // jako znak dawnego mieszkańca (wstęp: „Kość i pióra na palu”). Rogi, obelisk i kamień zdjęte.
 export const TOTEMY = BAGNO ? [
   { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
-] : KURHAN ? [
+] : KRYPTA ? [] : KURHAN ? [
   { mgla: 'zachod', rys: 'totem_czaszka', x: 300, y: 3880, wys: 175, promien: 30 },   // v231: słup stoi przy karawanie, nie wędruje z obozem (v253: karawana po lewej)
 ] : [
   { mgla: 'zachod', rys: 'totem_czaszka', x: MGLY.zachod.x, y: MGLY.zachod.y, wys: 175, promien: 30 },
@@ -539,6 +544,7 @@ export const DRZEWA = [];
     }
     return;
   }
+  if (KRYPTA) return;                                            // krypta: bez drzew
   if (KURHAN) {                                                  // kurhan: rzadkie martwe drzewa i świerki na pustkowiu; wolne obozy, kopiec i kamień
     for (let i = 0; i < 20000 && DRZEWA.length < 270; i++) {   // v227: było 420 (Patryk: „jest ich sporo”)
       const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
@@ -623,7 +629,8 @@ export const DROGA = (() => {
   const furtka = { x: CHATA.x + 455 * CHATA.skala, y: CHATA.y + 860 * CHATA.skala };
   // na bagnie to grobla: od południowego brzegu mapy na środkową wyspę, do kotła
   // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia
-  const P = KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
+  const P = KRYPTA ? Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 }))   // krypta: drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
+    : KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
       { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), { x: 3360, y: 2690 }, { x: 3435, y: 2786 }, MOSTEK_SRODEK, { x: 3765, y: 2934 }, { x: 3930, y: 3130 },
       { x: 4020, y: 3430 }, { x: 4350, y: 3560 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
@@ -788,7 +795,7 @@ const liczHandlarza = () => {
 export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : liczHandlarza();
 // Na bagnie (28 XI 02:50): miejsca „stos” i „wóz” były tylko napisem, bez rysunku i bez zderzeń. Stos to rysunek drewna;
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
-export const RZECZY = KURHAN ? [
+export const RZECZY = KRYPTA ? [] : KURHAN ? [
   { rys: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, szer: 78, promien: 22 },
   { rys: 'beczka', x: 550, y: 3220, szer: 36, promien: 15 },                            // przed kopalnią
 ] : BAGNO ? [
@@ -816,7 +823,7 @@ export const OZDOBY = [];
     : ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'];
   const PLASKIE = /^(ziemia|mech|bloto|liscie)/;
   const chata = { x0: CHATA.x + 10, x1: CHATA.x + 951 * CHATA.skala, y0: CHATA.y + 330 * CHATA.skala, y1: CHATA.podstawa + 70 };
-  for (let i = 0; i < (KURHAN ? 30000 : 9000) && OZDOBY.length < (KURHAN ? 1300 : 420); i++) {
+  if (!KRYPTA) for (let i = 0; i < (KURHAN ? 30000 : 9000) && OZDOBY.length < (KURHAN ? 1300 : 420); i++) {
     const x = 30 + los2() * (SZER - 60), y = 70 + los2() * (WYS - 100);
     const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
     if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
@@ -855,7 +862,7 @@ if (KURHAN) for (const d of DRZEWA) {
 }
 
 // v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi na polanie, nierówno, raz gęściej, raz rzadziej
-if (!BAGNO) {
+if (!BAGNO && !KRYPTA) {
   const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
   for (let i = 2; i < DROGA.length - 1; i += 3) {
     const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
@@ -871,7 +878,7 @@ if (!BAGNO) {
 }
 
 // v191b (Antigravity: „nic nie dotyka chaty ani płotka”): kępy trawy wrośnięte w podstawę płotu i ścian chaty, stoją jak krzaki (sortowane po y)
-if (!BAGNO) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_f'], [102, 860, 'trawa_d'], [150, 926, 'trawa_a'], [300, 930, 'trawa_e'], [560, 926, 'trawa_c'],
+if (!BAGNO && !KRYPTA) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_f'], [102, 860, 'trawa_d'], [150, 926, 'trawa_a'], [300, 930, 'trawa_e'], [560, 926, 'trawa_c'],
   [690, 928, 'trawa_g'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']]) {
   const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
   OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });   // kepa: bez zderzenia
@@ -918,7 +925,7 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
 const DETALE_KOLA = DETALE.filter(d => d.niski).map(d => ({ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }));   // v235
-const KAPLICZKA_KOLO = !BAGNO && !KURHAN ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
+const KAPLICZKA_KOLO = !BAGNO && !KURHAN && !KRYPTA ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 for (const d of [...DRZEWA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
@@ -952,6 +959,7 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // a nie próg głębokiej wody. Potwory dalej brną.
 export const PROG_BOHATERA = BAGNO ? 0.02 : 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
+  if (KRYPTA) return zderzeniaKrypty(p, r);
   if (KURHAN && JEZIORA.length) {   // v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
     const wWodzie = (x, y) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + r), (y - z.y) / (z.r * 0.44 + r * 0.6)) < 1);
     if (wWodzie(p.x, p.y)) {                                             // najbliższy brzeg: promienie w 32 strony, krok 6
@@ -1028,6 +1036,25 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
+}
+
+// Krypta: chodzi się tylko w salach i korytarzach (krypta.js wPrzejsciu), do tego rekwizyty (prostokąt przy podstawie albo koło),
+// urny zagadki (KRYPTA_STAN.urny, przesuwa je walka.js) i zamknięte przejścia (KRYPTA_STAN.zamkniete: koła, np. grobowiec przed rozwiązaniem).
+export const KRYPTA_STAN = { urny: [], zamkniete: [], ruszone: {} };
+const PROST_KRYPTY = REKWIZYTY_KRYPTY.filter(t => t.prost).map(t => ({ t, x0: t.x - t.prost[0] / 2, x1: t.x + t.prost[0] / 2, y0: t.y - t.prost[1], y1: t.y }));
+const KOLA_KRYPTY = REKWIZYTY_KRYPTY.filter(t => t.kolo).map(t => ({ x: t.x, y: t.y - t.kolo * 0.4, promien: t.kolo }));
+function zderzeniaKrypty(p, r) {
+  for (let k = 0; k < 2; k++) {
+    for (const q of PROST_KRYPTY) { const dx = KRYPTA_STAN.ruszone[q.t.rys + q.t.x] || 0; if (p.x > q.x0 + dx - r && p.x < q.x1 + dx + r && p.y > q.y0 - r && p.y < q.y1 + r) odepchnijOdProstokata(p, { x0: q.x0 + dx, x1: q.x1 + dx, y0: q.y0, y1: q.y1 }, r); }
+    for (const d of [...KOLA_KRYPTY, ...KRYPTA_STAN.zamkniete, ...KRYPTA_STAN.urny.map(u => ({ x: u.x, y: u.y, promien: URNA_R, u }))]) {
+      if (p.urna && d.u === p.urna) continue;
+      const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = r + d.promien;
+      if (q < m && q > 0.001) { p.x = d.x + dx / q * m; p.y = d.y + dy / q * m; }
+    }
+    const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
+    if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
+    const w = wPrzejsciu(p, r); if (w.d > 0) { p.x = w.x; p.y = w.y; }
+  }
 }
 
 // Droga potworów (28 XI, Patryk: „potwory jak debile”, „przez domek przechodzą”): szły prosto na bohatera i stawały pod ścianą,
@@ -1113,7 +1140,7 @@ export function punktWMgle(nazwa, stan = null) {
 
 // Miejsca do obejrzenia we wstępie (dane.js, WSTEP). Ognisko i totem na polanie, reszta w chacie.
 export const KARTKA_START = BAGNO ? { x: 1640, y: 705 } : null;   // pierwsza kartka na bagnie: w izbie wiedźmy, przy stole
-export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do zmiany przez Patryka
+export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'kartkę' : 'to miejsce', ...m })) : KURHAN ? [   // v222: kwestie to propozycja Claude'a, do zmiany przez Patryka
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.' },
   { id: 'stos', nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Połamane deski z wozu. Spalę je, wozu i tak nikt już nie naprawi.' },
   { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 85, mysl: 'Te runy na głazach… układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Klątwa jest pieczęcią. Kluczem do Kopca.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },

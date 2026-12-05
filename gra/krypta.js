@@ -44,7 +44,7 @@ export const REKWIZYTY_KRYPTY = [
   { rys: 'kopiec-schody-dol', ...p(420, 1905), szer: 210, schody: true },
 ];
 // Świece (światło i ogień): ołtarz, ściany sali konduktu, wejście do sali zagadki
-export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(800, 1120), p(1220, 1120), p(560, 470), p(740, 470)];
+export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(870, 1095), p(1150, 1095), p(560, 440), p(740, 440)];
 
 // Zagadka (C): trzy urny z symbolami w kątach, filar w środku, trzy znaki w podłodze. Urnę pcha się, idąc w nią.
 // Klucz (który symbol na który znak) jest w notatce z prawej odnogi (K3).
@@ -52,7 +52,7 @@ export const URNY = [
   { sym: 'ksiezyc', ...p(810, 1150) }, { sym: 'gwiazda', ...p(1210, 1150) }, { sym: 'dom', ...p(810, 1360) },
 ];
 export const ZNAKI = [
-  { sym: 'gwiazda', ...p(900, 1230) }, { sym: 'dom', ...p(1120, 1230) }, { sym: 'ksiezyc', ...p(1010, 1330) },   // znak pod ten symbol (klucz z notatki)
+  { sym: 'dom', ...p(900, 1230) }, { sym: 'gwiazda', ...p(1120, 1230) }, { sym: 'ksiezyc', ...p(1010, 1330) },   // klucz z notatki: gwiazda na wschodzie (prawo), dom na zachodzie (lewo), księżyc przy grobowcu
 ];
 export const URNA_R = 26;
 
@@ -64,11 +64,20 @@ export const STREFY = {
 };
 // Miejsca do obejrzenia (E): K1–K4 i notatka
 export const MIEJSCA_KRYPTY = [
-  { id: 'k1', ...p(650, 125), r: 120, glos: 'kopiec-k01', mysl: 'Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną.', sama: true },
-  { id: 'k2', ...p(245, 860), r: 110, glos: 'kopiec-k02', mysl: 'Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.' },
-  { id: 'k3', ...p(1150, 385), r: 110, glos: 'kopiec-k03', mysl: 'Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej.' },
-  { id: 'notatka', ...p(1230, 395), r: 80, notatka: true, mysl: 'Pod piołunem kartka, pismo ojca: „Księżyc na grób, gwiazda tam, gdzie wschodzi, dom tam, gdzie zachodzi. Kto pomyli, nie zejdzie niżej.”' },
+  { id: 'k1', nazwa: 'schody', ...p(650, 125), r: 120, glos: 'kopiec-k01', mysl: 'Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną.', sama: true },
+  { id: 'k2', nazwa: 'ołtarz', ...p(245, 860), r: 110, glos: 'kopiec-k02', mysl: 'Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.' },
+  { id: 'k3', nazwa: 'rozbity sarkofag', ...p(1150, 385), r: 110, glos: 'kopiec-k03', mysl: 'Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej.' },
+  { id: 'notatka', nazwa: 'kartkę', ...p(1230, 395), r: 80, notatka: true, mysl: 'Pod piołunem kartka, pismo ojca: „Księżyc na grób, gwiazda tam, gdzie wschodzi, dom tam, gdzie zachodzi. Kto pomyli, nie zejdzie niżej.”' },
 ];
+// Kaplica: skrzynia i „martwy” Woskowy pod ścianą (wstaje, kiedy skrzynia się otworzy)
+export const SKRZYNIA_KAPLICY = { ...p(335, 975), r: 26 };
+export const LEZACY_WOSKOWY = p(150, 990);
+// Krata w wylocie sali zagadki (korytarz cd): podnosi się, gdy urny staną na znakach
+export const KRATA = { ...p(1140, 1405), promien: 96 };
+// Skąd wychodzą potwory: Całunniki w przewężeniu (od strony sali C), kondukt z mroku na dole sali D (dwa rzuty)
+export const SPAWN_PRZEWEZENIE = [p(880, 1075), p(835, 1035)];
+export const SPAWN_KONDUKT_1 = [p(240, 1770), p(360, 1780), p(520, 1780), p(680, 1765)];
+export const SPAWN_KONDUKT_2 = [p(420, 1770), p(300, 1760), p(560, 1760)];
 export const KWESTIA_FALI = { glos: 'kopiec-k04', mysl: 'Kamienne wieka zgrzytają. Znak obudził kryptę.' };
 
 // Gdzie można chodzić: sala zwężona o r albo korytarz (odcinek z promieniem w/2 − r).
