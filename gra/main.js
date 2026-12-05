@@ -844,7 +844,7 @@ async function start() {
     else { nr.textContent = `${NAZWY[dzMapa]} · kartka ${dzKartka + 1} z ${L.length}`; tx.textContent = L[dzKartka].tekst; }
     st.append(nr, tx);
   }
-  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden; { const s = $('strona-ksiegi'); s.classList.remove('graj'); void s.offsetWidth; s.classList.add('graj'); }   // v308: przewracana strona
+  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden;
     dz.hidden = !naDz; document.querySelector('#ekran-ksiegi .plecak-kolumny').hidden = naDz; $('ksiega-przelacz').textContent = naDz ? 'Umiejętności' : 'Kartki dziennika';
     if (naDz) { dzMapa = MAPA_TERAZ; dzKartka = null; pokazDziennikKsiegi(); } });
   $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
