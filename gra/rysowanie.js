@@ -1206,7 +1206,7 @@ void main() {
     const tk = P.Texture.from(kc);
     for (let i = 0; i < 120; i++) {
       const sp = new P.Sprite(tk); sp.anchor.set(0.5); const k = 1.6 + los() * 2.2; sp.scale.set(k * (los() < 0.5 ? -1 : 1), k * 0.7);
-      sp.tint = BAGNO ? 0xa8b8a8 : 0xb8c0cc; sp.position.set(los() * SZER, los() * WYS); sp.v = 6 + los() * 10; sp.faza = los() * 6.28;
+      sp.tint = KRYPTA ? 0x08080e : BAGNO ? 0xa8b8a8 : 0xb8c0cc; sp.position.set(los() * SZER, los() * WYS); sp.v = 6 + los() * 10; sp.faza = los() * 6.28;
       przodC.addChild(sp); przodRzeczy.push(sp);
     }
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 144; const mg = mc.getContext('2d');
