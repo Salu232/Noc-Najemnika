@@ -150,3 +150,10 @@ Da się to zrobić **bardzo czysto i bez 50 kafelków**, na tej samej zasadzie c
    - _Claude:_ niewidoczna pod wodą, zdradzają ją tylko kręgi na wodzie. Przyssana wysysa życie i spowalnia, a strząsa się ją unikiem albo ciosem. Nie wychodzi na suchy ląd, więc to kara za brodzenie.
 3. **Szkieletowy Przewoźnik.** Zdeformowany upiór w strzępach łachmanów, brodzi po pas w wodzie i atakuje długim okutym bosakiem, którym haczy o zbroję.
    - _Claude:_ walczy z dystansu bosakiem. Trafienie haczy i przyciąga bohatera do siebie albo do wody, prosto w pijawki. Słaby z bliska, więc trzeba skrócić dystans (doskok, szarża).
+### Część 3: Kryształy i stara kopalnia — potwory Patryka (5 XII 19:46)
+1. **Krystaliczny Skrzekacz.** Zmutowany, gigantyczny nietoperz. Jego błony skrzydłowe i grzbiet przerosły ostrymi jak brzytwa odłamkami minerałów.
+   - _Claude:_ lata ponad przeszkodami, krąży i nurkuje z góry (cień na ziemi ostrzega). Wrzask ogłusza na chwilę i gasi pobliskie kryształy, więc robi się ciemno. Po każdym trafieniu sypie odłamkami dookoła, dlatego bić trzeba w momencie nurkowania, a potem odskoczyć.
+2. **Górnik-Spaczony.** Niegdysiejszy kopacz, w którego ciało wrosły żywe kryształy, rozrywając mu mięśnie i kości. Porusza się nienaturalnie i wymachuje zardzewiałym kilofem.
+   - _Claude:_ chodzi szarpanymi zrywami (stoi, nagły skok, stoi), więc trudno go przewidzieć. Cios kilofem znad głowy ma długi zamach i mocno bije, a chybiony wbija kilof w ziemię i wtedy górnik stoi odsłonięty. Przy śmierci kryształy pękają i rozpryskują odłamki. Przy świecącym krysztale wolno się leczy, więc warto go odciągnąć.
+3. **Pełzacz Żyłowy.** Ślepa, wielonożna larwa wielkości konia, o pancerzu twardym jak skała. Drąży tunele i pluje żrącym kwasem, który rozpuszcza stal.
+   - _Claude:_ zakopuje się i przemieszcza pod ziemią (pęknięcia i drżenie ziemi), a potem wyskakuje tuż obok. Pancerz odbija ciosy od przodu, a miękki odwłok jest z tyłu. Plucie kwasem zostawia kałużę, a trafienie kwasem na chwilę osłabia pancerz bohatera (więcej obrażeń). Jest ślepy, więc reaguje na hałas: kto biegnie, tego słyszy, a kto się skrada, ten przejdzie obok.
