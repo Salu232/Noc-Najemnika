@@ -2058,6 +2058,8 @@ void main() {
     else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek') && !(typ.odpAnim && e.stan === 'odpoczynek' && e.t < typ.odpAnim)) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
     else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
     else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
+    else if (typ.nazwa === 'upior' && VT['upior-idle-anim']) { const T = VT['upior-idle-anim']; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v310 (Sal): upiór unosi się z gifa Atiego (fioletowe oczy, mgła u dołu), atak, trafienie i śmierć zostają z filmu */
+      k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; oczy = true; }
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
     let rot = 0, skx = 1, sky = 1;
@@ -2068,7 +2070,7 @@ void main() {
     if (typ.boss && e.at && e.at.leci && e.stan === 'skok') { const kk = Math.min(1, e.t / (czasy.skok * czasy.trafW)); wzlot = 45 * Math.sin(Math.PI * kk); }
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     const sp = pulaWrogow.wez();
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn * skx, fw.skala * sky); sp.rotation = rot;
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
     let zan = 0;
     if (BAGNO && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
@@ -3420,9 +3422,10 @@ void main() {
         const pok = hs.pokazuje > 0, liczy = hs.liczy > 0, cz = KH.ANIMACJE.czeka;
         let f;
         if (pok || liczy) { const l = pok ? KH.ANIMACJE.pokazuje : cz, q = pok ? 1 - hs.pokazuje / 4 : 1 - hs.liczy / 3; f = handlK[l[Math.min(l.length - 1, Math.floor(q * l.length))]]; }
+        else if (VT['handlarz-idle-anim']) { const T = VT['handlarz-idle-anim']; f = { t: T[Math.floor(czas * 7) % T.length], ax: 0.473, ay: 0.965, s: 164 / 239 }; }   /* v310 (Sal): stoi z gifa Atiego (oddech, latarnia), monety i fiolka z filmu */
         else { const sp = [cz[0], cz[1], cz[2], cz[1]]; f = handlK[sp[Math.floor(czas * 1.5) % sp.length]]; }
         const strona = gra.bohater.x < m.x ? -1 : 1;
-        handlS.texture = f.t; handlS.anchor.set(f.ax, f.ay); handlS.scale.set(KH.SKALA * strona * KH.PATRZY, KH.SKALA);
+        handlS.texture = f.t; handlS.anchor.set(f.ax, f.ay); handlS.scale.set(KH.SKALA * (f.s || 1) * strona * KH.PATRZY, KH.SKALA * (f.s || 1));
         handlS.position.set(m.x, m.y); handlS.zIndex = m.y; handlS.alpha = a;
         handlCien.position.set(m.x, m.y + 1); handlCien.width = 58; handlCien.height = 16; handlCien.alpha = a;
         const lx = m.x - 23 * strona, ly = m.y - 33;
