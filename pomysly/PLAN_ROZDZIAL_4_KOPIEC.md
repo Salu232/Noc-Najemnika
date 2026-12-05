@@ -135,25 +135,19 @@ Da się to zrobić **bardzo czysto i bez 50 kafelków**, na tej samej zasadzie c
 5. **Serce Kopca** — **licz / nekromanta**; budzi umarłych z poprzednich komór, w 2. fazie echo/wizja ojca. Po walce trop do R5 i wyjście drugą stroną.
 - Na później / do R5: wampiry (nosferatu), bazyliszek, splugawione bestie.
 
-### Część 1: Krypta — potwory Patryka (5 XII 19:40)
-1. **Kościany Pielgrzym.** Zlepiony z kilku szkieletów, zgięty w pół. Na plecach dźwiga ciężki kamienny nagrobek zamiast pancerza, walczy zardzewiałym krzyżem albo łańcuchem.
-   - _Claude (mechanika):_ nagrobek na plecach odbija cięcia od tyłu, jak pancerz pełzacza, tylko odwrotnie: bić od przodu albo ogłuszyć. Łańcuch to długi zasięg z zamachem.
-2. **Zgnilec Grobowy.** Spuchnięty ożywiony trup o pękającej skórze. Po trafieniu rozpryskuje toksyczny gaz i roje żarłocznych czerwi.
-   - _Claude:_ trafiony zostawia chmurę gazu (trucizna już jest w grze), a przy śmierci wylewają się czerwie: 3–4 małe, szybkie i słabe. Lepiej bić z dystansu albo od razu odskoczyć.
-3. **Płaczka z Katakumb.** Bezoka zjawa w zakrwawionym całunie. Jej zawodzenie wywołuje u żywych krwawienie z oczu i paraliżujący ból głowy.
-   - _Claude:_ zawodzenie ma krąg na ziemi (ostrzeżenie). Kto stoi w kręgu, dostaje krwawienie i spowolnienie, a ekran się rozmazuje na brzegach. Przerywa się ją ciosem albo klątwą. Jest zjawą jak upiór: miecz przechodzi, dopóki nie zawodzi.
+## POTWORY — LISTA OSTATECZNA (Patryk, 5 XII 20:03: „to co będziemy dodawać”)
+Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y na potwora (chód i atak), Claude łączy je w arkusz; trafienie (mignięcie) i śmierć (rozpad) robi kod.
 
-### Część 2: Podziemny strumień — potwory Patryka (5 XII 19:42)
-1. **Topielec Błotny.** Wyrodzony, oślizgły humanoid o długich pazurach i błoniastych łapach. Czai się w czarnej wodzie, żeby wciągnąć ofiarę pod powierzchnię i utopić w mule.
-   - _Claude:_ wynurza się tylko z wody, jak topielec z bagna. Chwyta i ciągnie bohatera do wody, a uwolnić się można cięciami (chwyt już jest w grze). Na suchym lądzie jest wolny i słabszy.
-2. **Pijawka Otchłani.** Gigantyczny, ślepy pasożyt jak blada kiszka z wieńcem zębów. Przysysa się do nóg śmiałków brodzących w wodzie.
-   - _Claude:_ niewidoczna pod wodą, zdradzają ją tylko kręgi na wodzie. Przyssana wysysa życie i spowalnia, a strząsa się ją unikiem albo ciosem. Nie wychodzi na suchy ląd, więc to kara za brodzenie.
-3. **Szkieletowy Przewoźnik.** Zdeformowany upiór w strzępach łachmanów, brodzi po pas w wodzie i atakuje długim okutym bosakiem, którym haczy o zbroję.
-   - _Claude:_ walczy z dystansu bosakiem. Trafienie haczy i przyciąga bohatera do siebie albo do wody, prosto w pijawki. Słaby z bliska, więc trzeba skrócić dystans (doskok, szarża).
-### Część 3: Kryształy i stara kopalnia — potwory Patryka (5 XII 19:46)
-1. **Krystaliczny Skrzekacz.** Zmutowany, gigantyczny nietoperz. Jego błony skrzydłowe i grzbiet przerosły ostrymi jak brzytwa odłamkami minerałów.
-   - _Claude:_ lata ponad przeszkodami, krąży i nurkuje z góry (cień na ziemi ostrzega). Wrzask ogłusza na chwilę i gasi pobliskie kryształy, więc robi się ciemno. Po każdym trafieniu sypie odłamkami dookoła, dlatego bić trzeba w momencie nurkowania, a potem odskoczyć.
-2. **Górnik-Spaczony.** Niegdysiejszy kopacz, w którego ciało wrosły żywe kryształy, rozrywając mu mięśnie i kości. Porusza się nienaturalnie i wymachuje zardzewiałym kilofem.
-   - _Claude:_ chodzi szarpanymi zrywami (stoi, nagły skok, stoi), więc trudno go przewidzieć. Cios kilofem znad głowy ma długi zamach i mocno bije, a chybiony wbija kilof w ziemię i wtedy górnik stoi odsłonięty. Przy śmierci kryształy pękają i rozpryskują odłamki. Przy świecącym krysztale wolno się leczy, więc warto go odciągnąć.
-3. **Pełzacz Żyłowy.** Ślepa, wielonożna larwa wielkości konia, o pancerzu twardym jak skała. Drąży tunele i pluje żrącym kwasem, który rozpuszcza stal.
-   - _Claude:_ zakopuje się i przemieszcza pod ziemią (pęknięcia i drżenie ziemi), a potem wyskakuje tuż obok. Pancerz odbija ciosy od przodu, a miękki odwłok jest z tyłu. Plucie kwasem zostawia kałużę, a trafienie kwasem na chwilę osłabia pancerz bohatera (więcej obrażeń). Jest ślepy, więc reaguje na hałas: kto biegnie, tego słyszy, a kto się skrada, ten przejdzie obok.
+### Część 1: Krypta (rozkład i stare rytuały)
+1. **Woskowy Zmarły (Świecznikarz)**
+   - Wygląd: stojące zwłoki, górna połowa ciała zalana grubą, zastygłą warstwą łoju z setek grobowych świec. Z oczodołów i barków wystają grube knoty płonące słabym, niebieskawym ogniem.
+   - Walka: powolny „czołg”. Idąc, zostawia kałuże gorącego wosku (spowalniają i parzą), a po śmierci wybucha, więc trzeba szybko odskoczyć.
+   - _Claude (wykonanie):_ dużo życia, wolny, odporny na odrzut. Kałuża co ok. 1,5 s ruchu, znika po ok. 6 s. Śmierć: ok. 0,8 s świecenia knotów, krąg ostrzeżenia na ziemi i wybuch. Niebieskie światło knotów oświetla kryptę wokół niego.
+2. **Całunnik**
+   - Wygląd: wychudzony trup owinięty w nasiąknięte czarną krwią płótna pogrzebowe, które ciągną się za nim jak macki. Szczęka zszyta zardzewiałym drutem, wydaje tylko mokre, zduszone rzężenie.
+   - Walka: trzyma dystans i smaga postrzępionymi pasami całunu. Jeśli trafi, oplata bohatera, na chwilę go unieruchamia i wysysa wytrzymałość.
+   - _Claude (wykonanie):_ cofa się, gdy bohater podchodzi. Smagnięcie: długi, wąski zasięg z zamachem. Oplątanie ok. 1,2 s (cięcia skracają, jak chwyt topielca), wysysa wytrzymałość zamiast życia. Dobry cel dla noży i doskoku.
+3. **Zębożer (Grobowa Hiena)**
+   - Wygląd: bezwłose, blade stworzenie wielkości dużego psa, z nienaturalnie długimi ludzkimi dłońmi zamiast przednich łap. W dziąsłach powbijane dziesiątki skradzionych ludzkich zębów.
+   - Walka: wyskakuje z pękniętych sarkofagów w małych grupach. Szybki, nakłada krwawienie i po ciosie odskakuje w cień.
+   - _Claude (wykonanie):_ grupy po 3–4, mało życia. Sarkofagi pękają, kiedy bohater podejdzie (zasadzka). Ugryzienie daje krwawienie. Po ciosie odskok w tył i chwila półprzezroczystości w ciemności, więc trzeba go łapać, zanim odskoczy.
