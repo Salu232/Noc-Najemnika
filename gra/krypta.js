@@ -1,0 +1,92 @@
+// Rozdział 4, część 1: Krypta pod kopcem (plan: pomysly/PLAN_ROZDZIAL_4_KOPIEC.md, szkic: pomysly/krypta-szkic.png, v2 z 5 XII).
+// Mapa to sale (prostokąty) i korytarze (łamane z szerokością). Chodzić można tylko w nich; poza nimi czarna skała.
+// Współrzędne to szkic v2 razy 1,8. Bez dnia i nocy: cała krypta jest w ciemności, świecą świece, ognisko i bohater.
+
+export const KR_SZER = 2700, KR_WYS = 3500;
+const S = 1.8, p = (x, y) => ({ x: x * S, y: y * S });
+const sala = (id, x0, y0, x1, y1, inne = {}) => ({ id, x0: x0 * S, y0: y0 * S, x1: x1 * S, y1: y1 * S, ...inne });
+
+export const SALE = [
+  sala('oboz', 510, 80, 790, 260),             // A: schody w dół i ognisko
+  sala('sarkofagi', 400, 420, 900, 900),       // B: sala sarkofagów (zasadzka Zębożerów)
+  sala('kaplica', 90, 760, 400, 1050),         // lewa odnoga: ołtarz z woskiem, skrzynia, „martwy” Woskowy
+  sala('zawal', 1010, 250, 1320, 440),         // prawa odnoga: rozbity sarkofag, piołun, notatka z kluczem do zagadki
+  sala('grobowiec', 760, 1080, 1260, 1400),    // C: zagadka z urnami
+  sala('kondukt', 180, 1440, 820, 1800),       // D: fala 1 (Kondukt Pogrzebowy)
+];
+export const KORYTARZE = [
+  { id: 'ab', w: 150, pkt: [p(650, 245), p(650, 430)] },
+  { id: 'lewa', w: 130, pkt: [p(410, 640), p(280, 640), p(230, 770)] },
+  { id: 'prawa', w: 130, pkt: [p(890, 560), p(1080, 560), p(1150, 430)] },
+  { id: 'przewezenie', w: 175, pkt: [p(760, 890), p(820, 1000), p(900, 1090)] },
+  { id: 'cd', w: 170, pkt: [p(1140, 1390), p(1060, 1480), p(810, 1520)] },
+  { id: 'wyjscie', w: 160, pkt: [p(420, 1790), p(420, 1890)] },
+];
+export const SALA = Object.fromEntries(SALE.map(s => [s.id, s]));
+const srodek = (s) => ({ x: (s.x0 + s.x1) / 2, y: (s.y0 + s.y1) / 2 });
+
+export const KR_OGNISKO = { x: p(650, 190).x, y: p(650, 190).y, promien: 28 };
+export const KR_SCHODY_GORA = { ...p(650, 100) };                 // skąd się zeszło (napis, nie przejście)
+export const KR_SCHODY_DOL = { ...p(420, 1860) };                 // zejście do strumienia (po fali)
+
+// Sarkofagi w sali B: 2 rzędy po 3. Każdy jest przeszkodą; z pękniętych wyskakują Zębożery.
+export const SARKOFAGI = [];
+for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) SARKOFAGI.push({ x: p(510 + i * 140, 0).x, y: p(0, 590 + j * 170).y, i: SARKOFAGI.length, pek: (i + j) % 2 === 0 });
+// Rekwizyty: rys = nazwa obrazu (grafika/kopiec/…), szer w jednostkach świata, zd = przeszkoda [promień] albo prostokąt [w, h] przy podstawie
+export const REKWIZYTY_KRYPTY = [
+  ...SARKOFAGI.map(s => ({ rys: s.pek ? 'kopiec-sarkofag-rozbity' : 'kopiec-sarkofag-caly', x: s.x, y: s.y + 40, szer: 150, prost: [118, 70], sarkofag: s.i })),
+  { rys: 'kopiec-oltarz-wosk', ...p(245, 830), szer: 200, prost: [170, 70], swieci: 0x8cc8ff },
+  { rys: 'kopiec-sarkofag-rozbity', ...p(1150, 350), szer: 170, prost: [140, 60] },
+  { rys: 'kopiec-kolumna-krypta', ...p(1010, 1250), szer: 95, kolo: 34 },                    // filar w środku sali zagadki
+  { rys: 'kopiec-grobowiec-runa', ...p(1200, 1340), szer: 190, prost: [170, 80], grobowiec: true },
+  { rys: 'kopiec-filar-pekniety', ...p(380, 1630), szer: 150, kolo: 40 },                    // osłony w sali konduktu
+  { rys: 'kopiec-filar-pekniety', ...p(620, 1630), szer: 150, kolo: 40, lustro: true },
+  { rys: 'kopiec-schody-dol', ...p(420, 1905), szer: 210, schody: true },
+];
+// Świece (światło i ogień): ołtarz, ściany sali konduktu, wejście do sali zagadki
+export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(800, 1120), p(1220, 1120), p(560, 470), p(740, 470)];
+
+// Zagadka (C): trzy urny z symbolami w kątach, filar w środku, trzy znaki w podłodze. Urnę pcha się, idąc w nią.
+// Klucz (który symbol na który znak) jest w notatce z prawej odnogi (K3).
+export const URNY = [
+  { sym: 'ksiezyc', ...p(810, 1150) }, { sym: 'gwiazda', ...p(1210, 1150) }, { sym: 'dom', ...p(810, 1360) },
+];
+export const ZNAKI = [
+  { sym: 'gwiazda', ...p(900, 1230) }, { sym: 'dom', ...p(1120, 1230) }, { sym: 'ksiezyc', ...p(1010, 1330) },   // znak pod ten symbol (klucz z notatki)
+];
+export const URNA_R = 26;
+
+// Strefy: wejście do nich uruchamia zasadzkę albo falę (raz)
+export const STREFY = {
+  sarkofagi: { x0: SALA.sarkofagi.x0 + 60, y0: SALA.sarkofagi.y0 + 200, x1: SALA.sarkofagi.x1 - 60, y1: SALA.sarkofagi.y1 - 40 },
+  przewezenie: { ...p(760, 940), r: 120 },
+  kondukt: { x0: SALA.kondukt.x0 + 80, y0: SALA.kondukt.y0 + 100, x1: SALA.kondukt.x1 - 80, y1: SALA.kondukt.y1 - 60 },
+};
+// Miejsca do obejrzenia (E): K1–K4 i notatka
+export const MIEJSCA_KRYPTY = [
+  { id: 'k1', ...p(650, 125), r: 120, glos: 'kopiec-k01', mysl: 'Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną.', sama: true },
+  { id: 'k2', ...p(245, 860), r: 110, glos: 'kopiec-k02', mysl: 'Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.' },
+  { id: 'k3', ...p(1150, 385), r: 110, glos: 'kopiec-k03', mysl: 'Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej.' },
+  { id: 'notatka', ...p(1230, 395), r: 80, notatka: true, mysl: 'Pod piołunem kartka, pismo ojca: „Księżyc na grób, gwiazda tam, gdzie wschodzi, dom tam, gdzie zachodzi. Kto pomyli, nie zejdzie niżej.”' },
+];
+export const KWESTIA_FALI = { glos: 'kopiec-k04', mysl: 'Kamienne wieka zgrzytają. Znak obudził kryptę.' };
+
+// Gdzie można chodzić: sala zwężona o r albo korytarz (odcinek z promieniem w/2 − r).
+const najblizszyNaOdcinku = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / L)); return { x: a.x + t * dx, y: a.y + t * dy }; };
+// Punkt wewnątrz kształtu najbliższy p (albo p, gdy już w środku) i odległość do niego.
+export function wPrzejsciu(p0, r = 0) {
+  let best = null, bd = Infinity;
+  for (const s of SALE) {
+    const x = Math.max(s.x0 + r, Math.min(s.x1 - r, p0.x)), y = Math.max(s.y0 + r * 0.6, Math.min(s.y1 - r * 0.6, p0.y)), d = Math.hypot(x - p0.x, y - p0.y);
+    if (d < bd) { bd = d; best = { x, y }; } if (d === 0) return { x, y, d: 0 };
+  }
+  for (const k of KORYTARZE) for (let i = 0; i + 1 < k.pkt.length; i++) {
+    const q = najblizszyNaOdcinku(p0.x, p0.y, k.pkt[i], k.pkt[i + 1]), R = Math.max(4, k.w / 2 - r), e = Math.hypot(p0.x - q.x, p0.y - q.y);
+    if (e <= R) return { x: p0.x, y: p0.y, d: 0 };
+    const d = e - R; if (d < bd) { bd = d; best = { x: q.x + (p0.x - q.x) / e * R, y: q.y + (p0.y - q.y) / e * R }; }
+  }
+  return { ...best, d: bd };
+}
+export const wKrypcie = (x, y, r = 0) => wPrzejsciu({ x, y }, r).d === 0;
+export const wStrefie = (s, x, y) => s.r ? Math.hypot(x - s.x, y - s.y) < s.r : x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1;
+export const SRODKI = Object.fromEntries(SALE.map(s => [s.id, srodek(s)]));
