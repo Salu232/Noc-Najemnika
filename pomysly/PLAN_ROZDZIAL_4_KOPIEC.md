@@ -268,3 +268,14 @@ _Claude (wykonanie scenariusza):_
   - Płycizna: bohater przycięty od łydek w dół (maska wody), kręgi przy każdym kroku, plusk (woda-plusk już jest), lekkie spowolnienie. Głębia: nie da się wejść.
   - Odbicia: tafla jako warstwa z odbiciem pochodni bohatera i kryształów (odwrócony, rozmyty, falujący obraz), jak refleksy jeziora z Kurhanu, tylko ciemniejsza.
   - Grafiki dla Atiego: kładka (2–3 moduły: prosta, zakręt, złamana), schodki skalne, kafel wody ciemnej, krawędź brzegu.
+
+### 2. Potwory strumienia w 2.5D (role)
+- **Bosakowiec (kontrola tłumu / elita):** wysoka, chuda sylwetka dobrze czyta się w izometrii. „Dowódca” małej grupki: stoi za plecami słabszych potworów i wyciąga gracza bosakiem w środek zamieszania albo ściąga go z bezpiecznej kładki prosto do wody.
+- **Błotny Mulec (ciężki „bloker”):** szeroki, niski kształt kontrastuje z chudym Bosakowcem. Wyłania się powoli z błotnistego brzegu (animacja wstawania z ziemi). Zatrzymuje gracza w wąskich przejściach i zmusza do użycia umiejętności obszarowych.
+- **Ślepy Nurzec (zagrożenie w wodzie):** gdy gracz zejdzie do płycizny, Nurce płyną tuż pod powierzchnią jako ciemne, falujące cienie i wyskakują z rozbryzgiem wody dopiero z bliska.
+- _Claude:_ Bosakowiec prowadzi grupę (2–3 słabsze potwory przed nim, on trzyma dystans za nimi), więc trzeba się do niego przebić albo rzucić nożem. Mulec stawiany w przesmykach i na kładkach, dużo życia, odporny na odrzut, wir i bomba biorą go mocniej. Wstawanie Mulca = trzeci GIF (albo kod: wynurzanie z maską błota jak umarlak z grobu).
+
+### 3. Boss (Zrost Pokoleń) w 2.5D
+- Pokazać jego wysokość: kolumna korzeni i ciał sięga aż poza górną krawędź ekranu, sala wydaje się ogromna.
+- Faza 2: wódz na pajęczych odnóżach robi **pajęczy skok**: model znika u góry ekranu, a na podłodze rośnie cień w miejscu lądowania. Bardzo czytelne dla gracza.
+- _Claude:_ kolumna Zrostu jako wysoki sprite zakotwiczony w środku areny, kamera w tej sali trochę oddalona i lekko odsunięta w dół, żeby kolumna wchodziła poza kadr. Skok: wódz leci w górę poza ekran (ok. 0,4 s), cień rośnie przez ok. 1 s w miejscu bohatera z chwili skoku, lądowanie = wstrząs, kurz i obrażenia w kręgu. 2–3 skoki pod rząd w szale poniżej 30% życia.
