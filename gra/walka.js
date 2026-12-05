@@ -1497,6 +1497,18 @@ const KOM = 48, siatka = new Map();
 // wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
 export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 } };   // v322 (Sal: płachta wchodziła pod siedzącego): 30 w lewo, 22 w górę
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
+// v325 (Sal i Ati 5 XII: posłanie od Polany): bohater nosi posłanie zwinięte. Przy ognisku E rozkłada je obok ognia, rano E zwija;
+// zapomniane zwija się samo, kiedy bohater odchodzi z obozu. Wędrowiec swoje rozkłada na noc i zwija o świcie, potem niesie dalej.
+// gra.poslanie.rozl i gra.wedrPoslanie: 0 zwinięte (niesione, niewidoczne), 1 rozłożone; rysowanie.js rozwija płachtę wzdłuż.
+export const POSLANIE_CZAS = 0.9;
+const poslanieStan = (gra) => gra.poslanie || (gra.poslanie = { rozl: 0, cel: 0 });
+function ruszPoslania(gra, dt) {
+  const p = poslanieStan(gra), b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
+  if (p.cel === 1 && (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') && d > 450) p.cel = 0;
+  p.rozl += Math.sign(p.cel - p.rozl) * Math.min(Math.abs(p.cel - p.rozl), dt / POSLANIE_CZAS);
+  if (KURHAN) { const noc = (gra.faza === 'przerwa' && (gra.etap > 0 || (gra.zachod || 0) > 0.3)) || gra.faza === 'walka' || gra.faza === 'upadek' || (gra.faza === 'swit' && (gra.switT || 0) < 3.5);
+    const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl ? 1 : 0; gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
+}
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
   const b = gra.bohater;
@@ -1524,8 +1536,15 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
 }
 function obozowisko(gra, w) {                                          // E przy ogniu albo przy posłaniu (aktualizujCele, gdy nic innego nie czeka)
   const b = gra.bohater; if (gra.faza === 'walka' || b.siedzi || b.spi || b.drewno) return;   // v287 (Patryk: „dodaj na polanę z bagnem”)
-  const p = KURHAN ? poslanieBohatera() : null;   // posłanie tylko w obozie Kurhanu, na Polanie śpi się w chacie
-  if (p && Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r) {
+  const p = poslanieBohatera(), pz = poslanieStan(gra), rano = gra.faza === 'swit' || gra.faza === 'wedrowka' || gra.faza === 'koniec';   // v325: posłanie na każdej mapie
+  const przyPosl = Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r, przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r + 50;
+  if (pz.cel === 0 && pz.rozl === 0 && !rano && (przyPosl || przyOgniu)) {
+    gra.akcja = 'rozloz';
+    if (w.akcja) { w.akcja = false; pz.cel = 1; b.schyla = 0.9; b.kat = Math.atan2(p.y - b.y, p.x - b.x); gra.zdarzenia.push({ typ: 'schyla' }, { typ: 'probka', n: 'notatka-papier', glos: 0.5, odstep: 0.5 }); powiedz(gra, 'Rozkładam posłanie przy ogniu.', 2); }
+  } else if (pz.rozl >= 1 && rano && przyPosl) {
+    gra.akcja = 'zwin';
+    if (w.akcja) { w.akcja = false; pz.cel = 0; b.schyla = 0.9; gra.zdarzenia.push({ typ: 'schyla' }, { typ: 'probka', n: 'notatka-papier', glos: 0.5, odstep: 0.5 }); powiedz(gra, 'Zwijam posłanie. Czas ruszać.', 2); }
+  } else if (pz.rozl >= 1 && przyPosl) {
     gra.akcja = 'odpocznij';
     if (w.akcja) { w.akcja = false; b.spi = true; b.spiOd = gra.czas; b.siedziT = 0; b.x = p.x; b.y = p.y + 4; b.kat = 0; powiedz(gra, 'Wilcza skóra, ziemia zimna. Śpisz.', 3); }
   } else if (Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r) {
@@ -2054,6 +2073,7 @@ function rozstawPosagi() {
 const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Martwe miasto', 'Grobowiec', 'Kopiec'];
 function tytulNocy() { return KURHAN ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAZWY_NOCY[NOC_KURHANU - 1]}` : BAGNO ? 'Noc na bagnie' : 'Noc na polanie'; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
+  ruszPoslania(gra, dt);
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
   if (gra.faza === 'wstep') {

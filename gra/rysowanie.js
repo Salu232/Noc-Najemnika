@@ -755,10 +755,10 @@ void main() {
   kragOgnia.position.set(OGNISKO.x, OGNISKO.y - 4); kragOgnia.scale.set(270 / 640); kragOgnia.alpha = 0.8; ozdoby.addChildAt(kragOgnia, 0);
   // v270: posłania od Atiego (widok z góry), obrócone wzdłuż ukosu mapy i spłaszczone jak ziemia; idą z ogniskiem do kolejnego obozu
   const poslania = [];
-  if (KURHAN) for (const [plik, d, w0] of [['poslanie-bohater', POSLANIA.bohater, 291], ['poslanie-wedrowiec', POSLANIA.wedrowiec, 273]]) {
+  for (const [plik, d, w0] of KURHAN ? [['poslanie-bohater', POSLANIA.bohater, 291], ['poslanie-wedrowiec', POSLANIA.wedrowiec, 273]] : [['poslanie-bohater', POSLANIA.bohater, 291]]) {   // v325: posłanie bohatera na każdej mapie
     const c = new P.Container(), sp = P.Sprite.from(new URL(`../grafika/kurhan/${plik}.webp`, import.meta.url).href);
     sp.anchor.set(0.5); sp.rotation = d.obrot; sp.scale.set(d.szer / w0); c.addChild(sp); c.scale.y = 0.62;
-    c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); ozdoby.addChild(c); poslania.push(c);
+    c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
@@ -2420,7 +2420,7 @@ void main() {
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
       if (z.typ === 'mikstura' || z.typ === 'napar') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
-      else if (z.typ === 'podniesione') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
+      else if (z.typ === 'podniesione' || z.typ === 'schyla') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.3, r0: 8, r1: 120, szer0: 16, szer1: 34, sila: 14, blask: 0.7, kolor: KOLOR_FALI.parowanie });
       if (z.typ === 'parowanie') { napis('Sparowane!', b.x, b.y - 96, 0xffe2a0); pierscienie.push({ x: b.x, y: b.y - 40, r0: 20, r1: 90, t: 0, czas: 0.3, kolor: 0xfff0c0 });
         if (z.x != null) { blysk('iskry_gwiazda', z.x, z.y, null, 120, 0.3, true); pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.2, kolor: 0xffd860 }); } }   // v198: złoto-biały rozbłysk stali
@@ -3313,6 +3313,8 @@ void main() {
 
     // ogień
     const ogienSila = gra.ogien == null ? 1 : gra.ogien, ogienSkala = 0.45 + 0.55 * ogienSila;   // ognisko gaśnie (walka.js); drewno je podsyca
+    poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);   // v325: płachta rozwija się wzdłuż, zwinięta jest niesiona
+      c.visible = f > 0.01; const sp = c.children[0]; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
     const buch = stanRys.buchOgnia > 0 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, stanRys.buchOgnia / 1.6)) * (0.85 + 0.15 * Math.sin(czas * 17)) : 1;   // v324: zmierzch: ognisko bucha
     const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala * buch;

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v325 | Posłanie od Polany: E przy ognisku rozkłada, rano E zwija, zapomniane zwija się samo; wędrowiec rozkłada na noc i zwija o świcie | zrobione |
 | v324 | Przejście dzień → noc, wariant A „Żywy Zmierzch” (5,5 s): kamera oddala się o 8%, miedziany zachód przechodzi w stalowy granat, nietoperze, kruk i mgła z brzegów, ciche wycie wilka, muzyka dnia przenika w nocną (Kurhan: ognisko), ognisko bucha iskrami i światłem, impuls piętna z biciem serca, tytuł nocy u góry (np. NOC II — MARTWE MIASTO). Świt odwrotnie: mleczny błękit, potem złoty promień z prawej | zrobione |
 | v323 | Polana: kapliczka i zwalony obóz rycerza w ukrytym kącie na zachód od chaty; tam pada głos P1 (palenisko wraca do starej myśli) | zrobione |
 | v322 | Bagno: ważki i ogniki omijają chatę wiedźmy. Grobowiec (noc 3): kamienny placyk przed wrotami z alejką do drogi, cztery posągi symetrycznie (przy wrotach i po bokach placyku, przodem do środka), posłanie wędrowca odsunięte od siedzącego, ciemniejsze tło pod górnym napisem | zrobione |
