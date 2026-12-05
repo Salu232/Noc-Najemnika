@@ -257,3 +257,14 @@ _Claude (wykonanie scenariusza):_
 | klatwa-01 | Klątwa (szept) | (trop do R5, tekst do ustalenia) |
 | mysl-kopiec | Bohater | Zrost miał rację w jednym. To coś we mnie nie chce zniknąć. Ono szuka drogi do domu. |
 | (dźwięk) | — | opadająca krata, pękanie korzenia z chlustem krwi, zerwanie smugi (huk) |
+
+## TEREN I KLIMAT (Patryk, 5 XII 20:36)
+
+### 1. Wykorzystanie głębi 2.5D w terenie
+- **Kładki i półki skalne:** zamiast płaskiego brzegu drewniane, przegniłe pomosty i kamienne schodki schodzące do wody. Gracz idzie górą (widzi, co czai się niżej w nurcie) albo schodzi w płyciznę, gdzie woda zakrywa mu łydki i zostawia kręgi przy każdym kroku.
+- **Światło i odbicia:** klimat robi kontrast. Ciemna, lustrzana tafla strumienia odbija słabe światło pochodni bohatera albo lekko jarzące się kryształy ze ścian, co od razu buduje poczucie przestrzeni.
+- _Claude (wykonanie):_
+  - Dwa poziomy: kładka/półka (wyżej, rysowana nad wodą z cieniem pod spodem) i płycizna. Zejście tylko schodkami albo zepchnięcie (bosak, Mulec). Z kładki widać cienie Nurców i kręgi pijawek.
+  - Płycizna: bohater przycięty od łydek w dół (maska wody), kręgi przy każdym kroku, plusk (woda-plusk już jest), lekkie spowolnienie. Głębia: nie da się wejść.
+  - Odbicia: tafla jako warstwa z odbiciem pochodni bohatera i kryształów (odwrócony, rozmyty, falujący obraz), jak refleksy jeziora z Kurhanu, tylko ciemniejsza.
+  - Grafiki dla Atiego: kładka (2–3 moduły: prosta, zakręt, złamana), schodki skalne, kafel wody ciemnej, krawędź brzegu.
