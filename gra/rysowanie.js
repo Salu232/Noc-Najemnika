@@ -1454,6 +1454,7 @@ void main() {
           if (Math.hypot(q.x - px, q.y - py) > 1 || (KURHAN && wMiescie(px, py, 150))) wolna = false; }
         if (!wolna) { wilkZa = 8; return; } }
       wilkZa = 120 + Math.random() * 120; wilk = { x, y, kier: zPrawej ? 1 : -1, faza: 'wyje', t: 0 }; gra.zdarzenia.push({ typ: 'probka', n: 'wilk-wycie', glos: 0.7, odstep: 5 });
+      if (!KURHAN && !gra.wilkMysl && gra.mysl.czas <= 0) { gra.wilkMysl = true; Object.assign(gra.mysl, { tekst: 'Wilk. Nawet one uciekają stąd przed nocą.', czas: 4.3, kto: null }); }   // v319: głos P2 (Ati)
     }
     const w = wilk; w.t += dt; let T = TW, k = 0;
     if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }

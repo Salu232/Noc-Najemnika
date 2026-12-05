@@ -1514,7 +1514,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   }
   const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && b.klatwa > PIOLUN.wypalDo + 0.05 && gra.faza !== 'walka';
   gra.akcja = mozeWypalic ? 'wypal' : 'wstan';
-  if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym.', PIOLUN.wypalCzas); return true; }
+  if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || w.akcja || (ruch && za)) {
     if (w.akcja) w.akcja = false;
     if (b.siedzi) b.wstajeZOgnia = OBOZ.siedzi.wstaje;
@@ -2264,7 +2264,7 @@ function aktualizujEtapy(gra, dt) {
         gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
     } else if (BAGNO) {
       if (b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'do-kurhanu' }); }
-      else if (gra.wedrowkaT > (gra.podpowiedzGrobli ? 60 : 22) && gra.mysl.czas <= 0 && b.y < WYS - 500) { gra.wedrowkaT = 0; gra.podpowiedzGrobli = true; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd do Kurhanu.', 4); }   // v281: raz, potem rzadko i tylko z daleka
+      else if (gra.wedrowkaT > (gra.podpowiedzGrobli ? 60 : 22) && gra.mysl.czas <= 0 && b.y < WYS - 500) { gra.wedrowkaT = 0; gra.podpowiedzGrobli = true; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', 4); }   // v281: raz, potem rzadko i tylko z daleka
     } else if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
     else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', 4); }
   } else if (gra.faza === 'swit') {
@@ -2457,10 +2457,11 @@ function sekrety(gra, w) {
       gra.zdarzenia.push({ typ: 'wypad', x: s.x, y: s.y, monety: n, rzeczy });
       gra.doPlecaka = WYPAD.lot + WYPAD.odbicie + WYPAD.lezy + WYPAD.doBohatera + WYPAD.odstep * Math.max(0, rzeczy.length - 1);
       const co = (sid ? `${EKWIPUNEK[sid].nazwa.toLowerCase()}, ` : '') + (sk ? `${PRZEDMIOTY[sk].nazwa.toLowerCase()}, ${n} monet` : `${n} monet`);
-      powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
+      if (s.sekret === 'skrzynia-2') powiedz(gra, 'Stara skrzynia schowana za murem. Ktoś tu zostawił broń i srebro... i już po nie nie wrócił.', 4);   // v319: głos B8, skrzynia za murem strażnicy
+      else powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
     } else if (s.rodzaj === 'szkielet') {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 }, { typ: 'wypad', x: s.x, y: s.y, monety: 12, rzeczy: [] });   // v271: monety wyskakują z sakwy
-      powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Dwanaście monet. Tobie już się nie przydadzą, bracie.', 4.5);
+      powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Tobie już się nie przydadzą, bracie.', 4.5);
     } else if (s.rodzaj === 'kapliczka') {
       ulecz(b, b.zycieMax); gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.75, odstep: 0.5 }, { typ: 'mikstura' });
       powiedz(gra, 'Świece jeszcze ciepłe. Rany się zasklepiają, jakby ktoś nade mną czuwał.', 3.5);
