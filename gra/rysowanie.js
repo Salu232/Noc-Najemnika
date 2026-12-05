@@ -3,7 +3,7 @@
 
 import { UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
+import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
@@ -485,6 +485,7 @@ void main() {
   const dymK = new P.Graphics(), dymy = [], iskryIzby = [];
   const KOMIN = { x: CHATA.x + 768 * CHATA.skala, y: CHATA.y + 146 * CHATA.skala };
   let dymNa = 0, iskraNa = 0;
+  const dymKominS = new P.Sprite(); dymKominS.anchor.set(0.22, 0.96); dymKominS.visible = false;   // v312 (Patryk, 5 XII 02:30): smuga dymu z gifa nad kominem
   const trupyC = new P.Container();              // ciała leżą jako ostre obrazy, aż wsiąkną
   const ozdoby = new P.Container();                // kępy trawy, mchu i liści z arkuszy Przemka: leżą pod krwią
   // Bagno (27 XI): woda wszędzie, ląd to wyspy, grobla i kładki (swiat.js, glebia()). Woda to obraz liczony raz z mapy głębokości
@@ -561,7 +562,7 @@ void main() {
     }
   }
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
-  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK);
+  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   if (!BAGNO) {
@@ -1303,7 +1304,10 @@ void main() {
   // Arkusz „-anim” to 8 klatek w jednym rzędzie; zwykły obraz to jedna klatka. vfx() puszcza efekt raz (albo w pętli przez czas),
   // vfxStaly() daje obraz na tę jedną klatkę (telegrafy i krąg pod stopami), chowany na początku następnej.
   const VT = {};
+  const bazyArkuszy = new Map();
   for (const [n, im] of Object.entries(obrazyVfx)) {
+    if (im && im.arkusz) { let bt = bazyArkuszy.get(im.arkusz); if (!bt) { bt = P.BaseTexture.from(im.arkusz); bazyArkuszy.set(im.arkusz, bt); }   /* v312: pasek z arkusza */
+      const w = im.w / im.k; VT[n] = Array.from({ length: im.k }, (_, i) => new P.Texture(bt, new P.Rectangle(im.x + i * w, im.y, w, im.h))); continue; }
     if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : bt.width === bt.height * 8 ? 8 : 1, w = bt.width / N;
     VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
   }
@@ -1367,7 +1371,8 @@ void main() {
   function ruszZycie(dt, gra) {
     const b = gra.bohater, noc = Math.min(1, (gra.mroczek || 0) / 0.6), a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh);
     const W = a1.x - a0.x, H = a1.y - a0.y, rnd = (a, c) => a + Math.random() * (c - a);
-    if (b.wypala > 0) {   /* v311: rytuał piołunu: gorzki szary dym znad żaru i fiolet ulatujący z ręki */
+    if (b.wypala > 0) {   /* v311: rytuał piołunu: gorzki szary dym znad żaru i fiolet ulatujący z ręki; v312: dym z gifa Atiego */
+      { const o = vfxStaly('vfx-piolun-dym-anim', blyskiC), T = VT['vfx-piolun-dym-anim']; if (o) { const q = Math.min(1, b.wypala / 0.5, (PIOLUN.wypalCzas - b.wypala) / 0.4); o.sp.texture = T[Math.floor(czas * 9) % T.length]; o.sp.blendMode = P.BLEND_MODES.NORMAL; o.sp.anchor.set(0.5, 0.95); o.sp.scale.set(190 / T[0].height); o.c.position.set(OGNISKO.x, OGNISKO.y - 8); o.c.zIndex = OGNISKO.y + 5; o.c.alpha = 0.85 * q; } }
       if (Math.random() < dt * 14) obloczek(OGNISKO.x + rnd(-18, 18), OGNISKO.y - rnd(10, 30), rnd(-14, 14), rnd(-70, -40), 6, rnd(26, 42), rnd(1.6, 2.4), 0.5, 0x9a96a4, false);
       if (Math.random() < dt * 8) obloczek(b.x + rnd(-10, 10), b.y - rnd(40, 70), rnd(-20, 20), rnd(-60, -30), 3, rnd(10, 16), rnd(0.6, 1.1), 0.6, 0x9a5ae0, false);
     }
@@ -2353,7 +2358,7 @@ void main() {
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'napar') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 130, czas: 0.8, za: b, dy: -50, alfa: 0.7 }); for (let i = 0; i < 10; i++) obloczek(b.x + losuj(-14, 14), b.y - losuj(30, 60), losuj(-25, 25), losuj(-70, -30), 3, losuj(8, 14), losuj(0.6, 1), 0.55, 0x9a5ae0, false); }   // v311: gorzki napar: fiolet ulatuje
-      else if (z.typ === 'wypal') { vfx('kociol-para', z.x, z.y - 10, { szer: 170, czas: 2.4, fps: 8, alfa: 0.5 }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.6, kolor: 0xb070ff, ziemia: true }); }   // v311: piołun w żarze
+      else if (z.typ === 'wypal') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.6, kolor: 0xb070ff, ziemia: true }); }   // v311: piołun w żarze
       else if (z.typ === 'trucizna_ostrze') { for (let i = 0; i < 12; i++) obloczek(b.x + losuj(-16, 16), b.y - losuj(30, 60), losuj(-30, 30), losuj(-60, -20), 3, losuj(8, 14), losuj(0.5, 0.9), 0.6, 0x6fd04a, false); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.4, kolor: 0x7adf5a, ziemia: true }); }   // v267: miecz zatruty
       else if (z.typ === 'trucizna_tik') { vfx('status-trucizna', z.x, z.y - 50, { szer: 80, czas: 0.7, alfa: 0.85 }); /* v306 */ for (let i = 0; i < 5; i++) obloczek(z.x + losuj(-12, 12), z.y + losuj(-8, 8), losuj(-15, 15), losuj(-45, -15), 2, losuj(6, 11), losuj(0.4, 0.7), 0.6, 0x5ac040, false); }   // v267: trucizna gryzie
       else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
@@ -3082,13 +3087,15 @@ void main() {
       if (dymNa <= 0) { dymNa = losuj(0.09, 0.15); if (dymy.length < 70 && gra.faza !== 'wedrowka')   /* v220 (Patryk: rano dym wisiał jak plama z grafiki): rano w chacie już nie pali się */ dymy.push({ x: KOMIN.x + losuj(-4, 4), y: KOMIN.y, vx: losuj(4, 10), vy: losuj(-34, -26), r: losuj(5, 7), t: 0, czas: losuj(4.5, 6), f: losuj(0, TAU) }); }
       dymK.clear();
       const wid = 1 - 0.8 * stanRys.bezDachu;                    // w izbie dach znika, dym zostaje, ale cichszy
+      { const T = VT['dym-komin-anim15']; dymKominS.visible = !!T && gra.faza !== 'wedrowka';   /* v312: gif Patryka */
+        if (dymKominS.visible) { dymKominS.texture = T[Math.floor(czas * 6) % T.length]; const s = 170 / T[0].height; dymKominS.scale.set(s); dymKominS.position.set(KOMIN.x + 2, KOMIN.y + 4); dymKominS.alpha = 0.6 * wid; } }
       for (let i = dymy.length - 1; i >= 0; i--) {
         const d = dymy[i]; d.t += dtr; const q = d.t / d.czas;
         if (q >= 1) { dymy.splice(i, 1); continue; }
         d.vx = Math.min(d.vx + (4 + 2 * Math.sin(czas * 0.4)) * dtr, 26);            // wiatr znosi w prawo, raz mocniej, raz słabiej
         d.vy *= Math.exp(-dtr * 0.15);
         d.x += (d.vx + Math.sin(d.f + d.t * 1.3) * 4) * dtr; d.y += d.vy * dtr;
-        const r = d.r + 24 * Math.sqrt(q), al = Math.min(1, q * 25) * Math.pow(1 - q, 1.5) * 0.42 * wid;
+        const r = d.r + 24 * Math.sqrt(q), al = Math.min(1, q * 25) * Math.pow(1 - q, 1.5) * 0.26 * wid;   /* v312: lżejsze obłoki, smugę daje gif */
         dymK.lineStyle(0);
         dymK.beginFill(q < 0.1 ? 0x4a4846 : q < 0.35 ? 0x7c7f84 : 0x9a9fa7, al); dymK.drawEllipse(d.x, d.y, r, r * 0.82); dymK.drawEllipse(d.x + r * 0.45, d.y - r * 0.3, r * 0.6, r * 0.5); dymK.endFill();   // wyżej jaśniejszy, w świetle księżyca
       }
