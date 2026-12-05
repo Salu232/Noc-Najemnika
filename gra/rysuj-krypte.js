@@ -26,75 +26,98 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
   }
   swiat.addChild(maska); ziemia.mask = maska; ziemia.tileScale.set(0.85); ziemia.tint = 0xb8b4ae;
 
-  // Mury (Patryk, 5 XII: „proste, frontalne segmenty ścian zamiast ukośnych”). Jeden obraz liczony raz z kształtu przejść
-  // (sale i korytarze tylko w poziomie i pionie):
-  //  - górna ściana sali i korytarza: prosty mur na wprost z lekkim widokiem z góry, jaśniejsza krawędź wierzchu odcina go od czerni,
-  //  - boczne ściany: wąskie, proste pasy wierzchu muru w dół ekranu,
-  //  - dolna krawędź: tylko niski, cienki murek, nie zasłania podłogi ani bohatera,
-  //  - posadzka przy murze lekko ciemnieje (u stóp górnej ściany mocniej), więc droga czyta się od razu.
+  // Mury (Patryk i Ati, 5 XII: „proste, frontalne segmenty ścian zamiast ukośnych”, arkusz kopiec-mur-*). Obrys przejść (sale i korytarze
+  // tylko w poziomie i pionie) liczony raz z maski co 2 jednostki, z niego odcinki brzegu:
+  //  - góra: prosty mur w jednej linii, co jakiś czas wariant z niszą albo spękany (segmenty równej szerokości na całym odcinku),
+  //  - boki: pionowy pas wierzchu muru, na zewnętrznych rogach narożnik 90° (prawy odbity w X),
+  //  - dół: tylko niski murek obrzeża, nie zasłania posadzki ani bohatera,
+  //  - posadzka lekko ciemnieje przy murze (u stóp górnej ściany mocniej), więc droga czyta się od razu.
+  // Wszystko leży pod postaciami (bohater nigdy nie wchodzi za mur, bo za murem jest skała).
   {
-    const SK = 0.5, W = Math.ceil(KR_SZER * SK), H = Math.ceil(KR_WYS * SK);
-    const FH = 60, CAP = 12, BOK = 11, LIP = 5, AO = 16;   // w pikselach obrazu (×2 = jednostki świata): lico 120, wierzch 24, bok 22, murek 10
+    const SK = 0.5, W = Math.ceil(KR_SZER * SK), H = Math.ceil(KR_WYS * SK), PX = 1 / SK, AO = 16;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.scale(SK, SK); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'butt'; g.lineJoin = 'miter';
     for (const s of SALE) g.fillRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
     for (const k of KORYTARZE) { g.lineWidth = k.w; g.beginPath(); g.moveTo(k.pkt[0].x, k.pkt[0].y); for (const q of k.pkt.slice(1)) g.lineTo(q.x, q.y); g.stroke(); }
     const src = g.getImageData(0, 0, W, H).data, N = W * H, m = new Uint8Array(N);
     for (let i = 0; i < N; i++) m[i] = src[i * 4 + 3] > 127 ? 1 : 0;
-    // dd: pikseli w dół do posadzki (lico nad posadzką), du: w górę do posadzki (murek pod nią), dh: w poziomie (boczne ściany),
-    // di: w posadzce odległość do muru (cień przy ścianie), dn: w posadzce odległość w dół... w górę do muru nad nią (cień u stóp lica)
-    const dd = new Uint16Array(N), du = new Uint16Array(N), dh = new Uint16Array(N), di = new Uint16Array(N), dn = new Uint16Array(N);
-    const MAX = 60000;
-    for (let x = 0; x < W; x++) {
-      let a = MAX; for (let y = H - 1; y >= 0; y--) { const i = y * W + x; a = m[i] ? 0 : Math.min(MAX, a + 1); dd[i] = a; }
-      let b = MAX, c = MAX; for (let y = 0; y < H; y++) { const i = y * W + x; b = m[i] ? 0 : Math.min(MAX, b + 1); du[i] = b; c = m[i] ? Math.min(MAX, c + 1) : 0; dn[i] = c; }
-    }
-    for (let y = 0; y < H; y++) {
-      const r0 = y * W; let a = MAX, c = MAX;
-      for (let x = 0; x < W; x++) { const i = r0 + x; a = m[i] ? 0 : Math.min(MAX, a + 1); dh[i] = a; c = m[i] ? Math.min(MAX, c + 1) : 0; di[i] = c; }
-      a = MAX; c = MAX;
-      for (let x = W - 1; x >= 0; x--) { const i = r0 + x; a = m[i] ? 0 : Math.min(MAX, a + 1); if (a < dh[i]) dh[i] = a; c = m[i] ? Math.min(MAX, c + 1) : 0; if (c < di[i]) di[i] = c; }
-    }
-    const out = g.createImageData(W, H), o = out.data, hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-    const kamien = (x, y, c0) => (c0 + 9 * hash(x >> 3, y >> 3)) * (0.93 + 0.07 * hash(x, y));
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x; let c = 0, a = 0, chl = 1.05;
-      if (m[i]) {                                                     // posadzka: tylko przyciemnienie przy murze
-        const pion = Math.min(dn[i], AO * 2), bok = Math.min(di[i], du[i] < MAX ? MAX : MAX);
-        const sGora = dn[i] <= AO * 2 ? 0.55 * (1 - dn[i] / (AO * 2)) ** 1.6 : 0, sBok = di[i] <= AO ? 0.35 * (1 - di[i] / AO) ** 2 : 0;
-        a = Math.round(255 * Math.max(sGora, sBok)); void pion; void bok;
-        o[i * 4 + 3] = a; continue;
-      }
-      const v = dd[i];
-      if (v <= FH && dh[i] > 0) {                                      // lico górnej ściany: bloki kamienia, równe rzędy
-        const row = Math.floor((v - 1) / 9), off = (row % 2) * 16, col = Math.floor((x + off) / 32), fy = (v - 1) % 9, fx = (x + off) % 32;
-        const spoina = fy === 8 || fx === 0, jas = 0.75 + 0.25 * hash(col, row);
-        c = spoina ? 24 : (66 + 24 * jas) * (0.93 + 0.07 * hash(x, y));
-        if (!spoina && fy === 7) c += 10;                               // dolna krawędź bloku jaśniejsza (światło z dołu, od posadzki)
-        if (!spoina && hash(col * 7, row * 3) < 0.1 && hash(x >> 2, y >> 2) < 0.3) c *= 0.72;   // wykruszenia
-        c *= 0.6 + 0.4 * (1 - v / FH);                                  // im wyżej, tym ciemniej
-        if (v <= 3) c *= 0.55 + 0.15 * v;                               // styk z posadzką
-        a = 255;
-      } else if (v > FH && v <= FH + CAP) {                            // wierzch górnej ściany: jasna krawędź od frontu, dalej ciemniej
-        const q = v - FH; c = kamien(x, y, 44) + (q <= 2 ? 46 - q * 12 : 0) - q * 0.8; a = 255;
-      } else if (dh[i] <= BOK) {                                        // boczna ściana: wąski pas wierzchu muru prosto w dół
-        c = kamien(x, y, 40) + (dh[i] <= 2 ? 34 - dh[i] * 10 : 0) - dh[i] * 0.8; a = 255;
-      } else if (du[i] <= LIP) {                                        // dolna krawędź: niski, cienki murek
-        c = kamien(x, y, 46) + (du[i] <= 1 ? 30 : 0); a = 255;
-      } else if (v <= FH + CAP + 6 || dh[i] <= BOK + 6 || du[i] <= LIP + 6) {   // miękkie przejście w czerń
-        c = 12; a = 150; chl = 1.1;
-      }
-      o[i * 4] = c * 0.97; o[i * 4 + 1] = c * 0.96; o[i * 4 + 2] = c * chl; o[i * 4 + 3] = a;
+    const M = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] === 1;
+    // posadzka przy murze: dn = odległość w dół od muru nad nią, di = w poziomie do muru
+    const dn = new Uint16Array(N), di = new Uint16Array(N);
+    for (let x = 0; x < W; x++) { let c = 0; for (let y = 0; y < H; y++) { const i = y * W + x; c = m[i] ? c + 1 : 0; dn[i] = c; } }
+    for (let y = 0; y < H; y++) { const r0 = y * W; let c = 0; for (let x = 0; x < W; x++) { const i = r0 + x; c = m[i] ? c + 1 : 0; di[i] = c; }
+      c = 0; for (let x = W - 1; x >= 0; x--) { const i = r0 + x; c = m[i] ? c + 1 : 0; if (c < di[i]) di[i] = c; } }
+    const out = g.createImageData(W, H), o = out.data;
+    for (let i = 0; i < N; i++) if (m[i]) {
+      const sG = dn[i] <= AO * 2 ? 0.6 * (1 - dn[i] / (AO * 2)) ** 1.6 : 0, sB = di[i] <= AO ? 0.4 * (1 - di[i] / AO) ** 2 : 0;
+      o[i * 4 + 3] = Math.round(255 * Math.max(sG, sB));
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.putImageData(out, 0, 0);
-    const mury = new P.Sprite(P.Texture.from(cv)); mury.scale.set(1 / SK); swiat.addChildAt(mury, swiat.getChildIndex(ziemia) + 1);
+    const cienMuru = new P.Sprite(P.Texture.from(cv)); cienMuru.scale.set(PX); swiat.addChildAt(cienMuru, swiat.getChildIndex(ziemia) + 1);
+
+    // odcinki brzegu: góra (posadzka pod spodem), dół (posadzka nad), lewo/prawo (posadzka obok)
+    const gora = [], dol = [], lewo = [], prawo = [], MIN = 6;
+    for (let y = 0; y < H; y++) {
+      let a = -1, b = -1;
+      for (let x = 0; x <= W; x++) {
+        const n = x < W && !M(x, y) && M(x, y + 1), sd = x < W && !M(x, y) && M(x, y - 1);
+        if (n && a < 0) a = x; if (!n && a >= 0) { if (x - a >= MIN) gora.push({ x0: a * PX, x1: x * PX, y: (y + 1) * PX }); a = -1; }
+        if (sd && b < 0) b = x; if (!sd && b >= 0) { if (x - b >= MIN) dol.push({ x0: b * PX, x1: x * PX, y: y * PX }); b = -1; }
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let a = -1, b = -1;
+      for (let y = 0; y <= H; y++) {
+        const l = y < H && !M(x, y) && M(x + 1, y), r = y < H && !M(x, y) && M(x - 1, y);
+        if (l && a < 0) a = y; if (!l && a >= 0) { if (y - a >= MIN) lewo.push({ x: (x + 1) * PX, y0: a * PX, y1: y * PX }); a = -1; }
+        if (r && b < 0) b = y; if (!r && b >= 0) { if (y - b >= MIN) prawo.push({ x: x * PX, y0: b * PX, y1: y * PX }); b = -1; }
+      }
+    }
+    const muryC = new P.Container(); swiat.addChildAt(muryC, swiat.getChildIndex(cienMuru) + 1);
+    const TP = tex('mur-prosty'), TN = tex('mur-nisza'), TS = tex('mur-pekniety'), TPion = tex('mur-pionowy'), TR = tex('mur-naroznik'), TD = tex('mur-dolny');
+    const S = 130 / (TP.height || 249), FH = (TP.height || 249) * S, SW = (TPion.width || 55) * S, LIP = 26, TINT = 0xb4b4bc;
+    const kaw = (t, x, y, w, h, o2 = {}) => { const sp = new P.Sprite(t); sp.anchor.set(o2.ax || 0, o2.ay || 0); sp.position.set(x, y); sp.width = w; sp.height = h; if (o2.lustro) sp.scale.x *= -1; sp.tint = TINT; muryC.addChild(sp); return sp; };
+    // pionowy pas: środek wierzchu (bez górnej krawędzi i bez cegieł), kafle po ok. 110 j. łączą się bez szwu
+    const TPionW = TPion.valid ? new P.Texture(TPion.baseTexture, new P.Rectangle(TPion.frame.x, TPion.frame.y + Math.round(TPion.frame.height * 0.12), TPion.frame.width, Math.round(TPion.frame.height * 0.4))) : TPion;
+    const wierzch = (x0, x1, y0, y1, lustro) => { const L = y1 - y0, n = Math.max(1, Math.round(L / 110)), h = L / n; for (let i = 0; i < n; i++) kaw(TPionW, lustro ? x1 : x0, y0 + i * h, x1 - x0, h + 0.5, { lustro }); };
+    const gornyNad = (x, y) => gora.find(q => Math.abs(q.y - y) < 4 && x >= q.x0 - SW - 4 && x <= q.x1 + SW + 4);
+    const dolnyPod = (x, y) => dol.find(q => Math.abs(q.y - y) < 4 && x >= q.x0 - SW - 4 && x <= q.x1 + SW + 4);
+    // murek obrzeża na dole
+    for (const q of dol) { const L = q.x1 - q.x0 + SW * 2, n = Math.max(1, Math.round(L / 215)), w = L / n; for (let i = 0; i < n; i++) kaw(TD, q.x0 - SW + i * w, q.y - 8, w + 0.5, LIP + 14); }
+    // górne ściany: równe segmenty, co kilka wariant (nisza, spękany) wybrany z położenia, więc zawsze ten sam
+    for (const q of gora) {
+      const L = q.x1 - q.x0 + SW * 2, n = Math.max(1, Math.round(L / (445 * S))), w = L / n;
+      for (let i = 0; i < n; i++) { const h = ((q.x0 * 7 + q.y * 3 + i * 13) | 0) % 9, t = n > 1 && h === 4 ? TN : n > 1 && (h === 1 || h === 7) ? TS : TP;
+        kaw(t, q.x0 - SW + i * w, q.y, w + 0.5, FH, { ay: 1 }); }
+    }
+    // boczne pasy: od wierzchu górnej ściany (jeśli jest nad nimi) do murka na dole
+    for (const [lista, lewa] of [[lewo, true], [prawo, false]]) for (const q of lista) {
+      const xs = lewa ? q.x - SW : q.x, y0 = gornyNad(lewa ? q.x - 2 : q.x + 2, q.y0) ? q.y0 - FH : q.y0, y1 = q.y1 + (dolnyPod(lewa ? q.x - 2 : q.x + 2, q.y1) ? LIP : 0);
+      wierzch(xs, xs + SW, y0, y1, !lewa);
+    }
+    // narożniki 90° na zewnętrznych rogach u góry (lewy i odbity prawy)
+    const KX = 55 / (TR.width || 345), KY = (TR.height ? 249 / TR.height : 0.69);
+    for (const q of gora) {
+      if (lewo.some(l => Math.abs(l.x - q.x0) < 5 && Math.abs(l.y0 - q.y) < 5)) kaw(TR, q.x0, q.y, (TR.width || 345) * S, (TR.height || 362) * S, { ax: KX, ay: KY });
+      if (prawo.some(r => Math.abs(r.x - q.x1) < 5 && Math.abs(r.y0 - q.y) < 5)) kaw(TR, q.x1, q.y, (TR.width || 345) * S, (TR.height || 362) * S, { ax: KX, ay: KY, lustro: true });
+    }
   }
+  // pojedyncze skały tylko jako akcenty przy rogach i zawale (Patryk: „korytarz czysty i czytelny”)
+  for (const [n, x, y, szer, lustro] of [['skala-korzenie', 1035, 285, 150, false], ['skala-granica-2', 1295, 300, 120, true], ['skala-granica-2', 412, 445, 110, false], ['skala-granica-1', 200, 1465, 130, false]])
+    rys(n, x * 1.8, y * 1.8, szer, { lustro, tint: 0x8a8a94 });
 
   // rekwizyty z krypta.js
+  const cienieK = new P.Graphics(); try { cienieK.filters = [new P.filters.BlurFilter(9, 3)]; } catch (e) { /* bez rozmycia */ }
+  swiat.addChildAt(cienieK, swiat.getChildIndex(ziemia) + 2);
   const sarkofagi = [], swiecace = [];
   let grobowiec = null;
   for (const r of REKWIZYTY_KRYPTY) {
     const sp = rys(r.rys, r.x, r.y, r.szer, { lustro: r.lustro, z: r.schody ? r.y - 260 : r.y });
+    if (!r.schody) {                                                    // głębia 2.5D (Patryk: „wygląda na wklejony”): cień pod podstawą i krótki cień w prawo-dół
+      const w = r.prost ? r.prost[0] : r.kolo * 2.2, h = r.prost ? r.prost[1] : r.kolo * 0.9, cy = r.y - h * 0.45;
+      cienieK.beginFill(0x000000, 0.5); cienieK.drawEllipse(r.x + w * 0.12, cy + h * 0.22, w * 0.62, h * 0.72);
+      cienieK.beginFill(0x000000, 0.7); cienieK.drawEllipse(r.x, cy + h * 0.1, w * 0.56, h * 0.6); cienieK.endFill();
+    }
     if (r.sarkofag != null) sarkofagi[r.sarkofag] = { sp, r };
     if (r.swieci) swiecace.push({ x: r.x, y: r.y - 60, kolor: r.swieci, s: stempel() });
     if (r.grobowiec) grobowiec = sp;
@@ -107,6 +130,7 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
   const skrzyniaZ = obrazy['skrzynia-zamknieta'], skrzyniaO = obrazy['skrzynia-otwarta'];
   const skrzynia = new P.Sprite(skrzyniaZ ? P.Texture.from(skrzyniaZ) : P.Texture.EMPTY); skrzynia.anchor.set(0.5, 0.85);
   skrzynia.scale.set(95 / (skrzynia.texture.width || 95)); skrzynia.position.set(SKRZYNIA_KAPLICY.x, SKRZYNIA_KAPLICY.y); skrzynia.zIndex = SKRZYNIA_KAPLICY.y; aktorzy.addChild(skrzynia);
+  cienieK.beginFill(0x000000, 0.65); cienieK.drawEllipse(SKRZYNIA_KAPLICY.x + 6, SKRZYNIA_KAPLICY.y - 4, 50, 18); cienieK.endFill();
   const lezy = new P.Sprite(); lezy.visible = false; aktorzy.addChild(lezy);
   const fw = filmW.woskowy;
   if (fw) { const k = fw.k[fw.anim.trup[0]]; lezy.texture = k.t; lezy.anchor.set(k.ax, k.ay); lezy.scale.set(-fw.skala, fw.skala); lezy.position.set(LEZACY_WOSKOWY.x, LEZACY_WOSKOWY.y); lezy.zIndex = LEZACY_WOSKOWY.y; lezy.tint = 0xb0b0b0; lezy.visible = true; }
