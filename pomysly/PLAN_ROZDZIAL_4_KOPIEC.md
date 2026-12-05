@@ -279,3 +279,44 @@ _Claude (wykonanie scenariusza):_
 - Pokazać jego wysokość: kolumna korzeni i ciał sięga aż poza górną krawędź ekranu, sala wydaje się ogromna.
 - Faza 2: wódz na pajęczych odnóżach robi **pajęczy skok**: model znika u góry ekranu, a na podłodze rośnie cień w miejscu lądowania. Bardzo czytelne dla gracza.
 - _Claude:_ kolumna Zrostu jako wysoki sprite zakotwiczony w środku areny, kamera w tej sali trochę oddalona i lekko odsunięta w dół, żeby kolumna wchodziła poza kadr. Skok: wódz leci w górę poza ekran (ok. 0,4 s), cień rośnie przez ok. 1 s w miejscu bohatera z chwili skoku, lądowanie = wstrząs, kurz i obrażenia w kręgu. 2–3 skoki pod rząd w szale poniżej 30% życia.
+
+## GRUPY I ELITY (Patryk, 5 XII 20:38)
+
+### 1. Grupy (gotowe składy fal)
+**Krypta: „Kondukt Pogrzebowy”**
+- Skład: 1× Woskowy Zmarły (front) + 2× Całunnik (tył) + 4× Zębożer (flanki).
+- Jak działa: Zębożery od razu rzucają się na gracza, żeby odwrócić uwagę. W tym czasie Całunniki z dystansu próbują go unieruchomić płótnem. Jeśli im się uda, powolny Woskowy Zmarły podchodzi do uwięzionego bohatera i zalewa go gorącym łojem.
+- Priorytet gracza: przebić się do Całunników, zanim zamkną go w pułapce.
+
+**Podziemny strumień: „Zasadzka na Przeprawie”**
+- Skład: 1× Bosakowiec (kotwica) + 2× Błotny Mulec (ściana) + 3× Skalny Czatownik (nękanie).
+- Jak działa: Mulce blokują wąską kładkę lub brzeg. Gdy gracz próbuje ich obejść albo bije się w miejscu, Bosakowiec z drugiego szeregu ściąga go hakiem prosto do wody. Kiedy woda spowalnia najemnika, Czatowniki zeskakują ze ścian.
+- Priorytet gracza: nie dać się zepchnąć z kładki; wyeliminować Bosakowca jako pierwszego.
+- _Claude:_ **Skalny Czatownik** to nowy potwór (brak opisu wyglądu, czeka na Patryka). Na razie: mały, szybki, siedzi na ścianach/półkach (niewidoczny albo jako cień), zeskakuje, gdy bohater jest w wodzie lub unieruchomiony.
+
+**Kryształy i stara kopalnia: „Szychta Zawałowa”**
+- Skład: 1× Dzwonnik Zawałowy (wsparcie) + 2× Krzemienny Górnik (ciężki front) + 2× Geodowy Kleszcz (pułapki).
+- Jak działa: Dzwonnik stoi z tyłu, bije w dzwon i zmusza gracza do ciągłego biegania (spadające kamienie). Uciekając przed zawałem i ciosami Górników, gracz łatwo wpada na uśpione Kleszcze, które budzą się i otwierają ogień igłami.
+- Priorytet gracza: zabić Dzwonnika, żeby uciszyć zawał i zdjąć wzmocnienie z Górników.
+
+_Claude (wykonanie grup):_ skład grupy jako jeden wpis fali (jak teraz kolejki nocy), z ustawieniem: front bliżej bohatera, tył dalej, flanki z boków. Każda grupa zaczyna w zasadzce (sarkofagi, brzeg, kryształy), a nie z portalu.
+
+### 2. Elity (czempioni z afiksami)
+W 2.5D elity muszą być od razu widoczne: większy model (+20–25% skali), wyraźna aura pod stopami i unikalny detal graficzny.
+
+**1. Ołtarzowy Woskowiec** (elita Krypty, wariant Woskowego Zmarłego)
+- Wygląd: wyższy i szerszy niż zwykła wersja; na głowie zastygła korona z kilkunastu grubych świec, wokół stóp niebieskawa poświata. Zawsze z obstawą 3 zwykłych Zębożerów.
+- Afiks **Płonący Łój:** zostawia długi ślad gorącego wosku, który nie znika przez 5 s (dzieli arenę na strefy).
+- Afiks **Ofiarny Płomień:** gdy zginie któryś z jego sług (Zębożerów), wybucha woskiem tak jak Woskowy Zmarły, więc gracz musi uważać, gdzie dobija mniejsze potwory.
+
+**2. Rzeźnik z Przeprawy** (elita Strumienia, wariant Bosakowca)
+- Wygląd: zamiast jednego bosaka dwa ciężkie haki rzeźnicze na łańcuchach, a przy pasie dynda pęknięta latarnia jarząca się na zgniłozielono.
+- Afiks **Podwójny Hak:** przyciąga gracza z większej odległości; trafienie nakłada mocne krwawienie, które nasila się, gdy bohater biegnie (wymusza krótkie zatrzymanie albo miksturę).
+- Afiks **Zimna Mgła:** co 8 s chmura oparów ze strumienia wokół niego, która obniża szybkość ataku i ruchu gracza w jej obrębie.
+
+**3. Krwawy Sztygar** (elita Kopalni, wariant Krzemiennego Górnika)
+- Wygląd: kryształy z pleców krwistoczerwone i pulsujące światłem. W obu rękach ciężki dwuręczny młot górniczy zamiast kilofa.
+- Afiks **Odpryskujący Pancerz:** co 3. otrzymany cios wyrzuca pierścień 6 drobnych odłamków kryształu (kara za bezmyślne klikanie w miejscu).
+- Afiks **Wstrząs:** uderzenie znad głowy zamiast stożka daje falę uderzeniową, która po 0,8 s wywołuje wtórny wybuch kryształów dokładnie tam, gdzie stał gracz.
+
+_Claude (wykonanie elit):_ elita = ten sam arkusz co zwykły potwór + skala ×1,22 (jak strażnik kopalni) + aura pod stopami (kolor części: niebieski wosk, zielona latarnia, czerwone kryształy) + przyciemnienie/przebarwienie. Detal (korona świec, drugi hak, młot) najlepiej jako osobny GIF, a jak go nie będzie, nakładka rysowana kodem.
