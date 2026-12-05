@@ -74,6 +74,8 @@ async function start() {
       'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',   // v264: strumyk z mostkiem i naklejki Atiego (3 XII 19:03)
       ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
+    // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
+    if (!KURHAN && !BAGNO) for (const n of ['kapliczka', 'pobojowisko']) obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */

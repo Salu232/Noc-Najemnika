@@ -35,6 +35,7 @@ export const SZER = KURHAN ? 6400 : 3200, WYS = KURHAN ? 4800 : 2400;
 
 // Chata z Gemini (grafika/chata.webp, 951×951) w skali świata.
 export const CHATA = { obrazSzer: 951, obrazWys: 951, skala: 0.62 };
+export const KAPLICZKA_POLANY = { x: 750, y: 900 };   // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi
 CHATA.x = 1600 - (CHATA.obrazSzer * CHATA.skala) / 2;
 CHATA.y = 1020 - 690 * CHATA.skala;               // podstawa ścian (690 w obrazie) leży na y = 1020
 // Na bagnie chaty z polany nie ma: odsuwamy ją daleko poza mapę, więc jej obraz, ściany, drzwi i izba nikomu nie przeszkadzają.
@@ -1141,7 +1142,8 @@ export const MIEJSCA = KURHAN ? [   // v222: kwestie to propozycja Claude'a, do 
   { id: 'totem', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.' },
   { id: 'stos', nazwa: 'stos drewna', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Drewna na całą zimę. Nie planował odchodzić.' },
   { id: 'belka', nazwa: 'belkę nad drzwiami', x: CHATA.prog.x, y: CHATA.prog.y - 45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.' },
-  { id: 'palenisko', nazwa: 'palenisko', x: CHATA.palenisko.x, y: CHATA.palenisko.y + 55, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },
+  { id: 'palenisko', nazwa: 'palenisko', x: CHATA.palenisko.x, y: CHATA.palenisko.y + 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.' },
+  { id: 'kapliczka', opcja: true, nazwa: 'kapliczkę', x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y + 40, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },   // v323: głos P1
   { id: 'poslanie', nazwa: 'posłanie', x: CHATA.poslanie.x + 20, y: CHATA.poslanie.y, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
 ];
 // v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
