@@ -426,7 +426,7 @@ async function start() {
   $('przeskocz-mapa').addEventListener('click', () => przejdz(BAGNO || KURHAN ? 'polana' : 'bagno', null));
   // v222: podgląd mapy Kurhanu (etap 1: sama mapa do chodzenia, bez nocy)
   pokaz('do-kurhanu', TEST && !KURHAN); pokaz('przeskocz-mapa', TEST); $('do-kurhanu').addEventListener('click', () => przejdz('kurhan', null));
-  if ($('do-krypty')) { pokaz('do-krypty', TEST && !KRYPTA); $('do-krypty').addEventListener('click', () => przejdz('krypta', null)); }
+  if ($('do-krypty')) { pokaz('do-krypty', !KRYPTA); $('do-krypty').addEventListener('click', () => przejdz('krypta', null)); }
   // Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: na bagnie w pauzie skok do ciszy przed ostatnią nocą
   if (BAGNO) { pokaz('do-wiedzmy', TEST); $('do-wiedzmy').addEventListener('click', () => {
     Object.assign(gra, { faza: 'przerwa', etap: 3, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
