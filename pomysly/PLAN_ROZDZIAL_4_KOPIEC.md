@@ -151,3 +151,17 @@ Wcześniejsze szkice potworów usunięte na prośbę Patryka. Animacje: 2 GIF-y 
    - Wygląd: bezwłose, blade stworzenie wielkości dużego psa, z nienaturalnie długimi ludzkimi dłońmi zamiast przednich łap. W dziąsłach powbijane dziesiątki skradzionych ludzkich zębów.
    - Walka: wyskakuje z pękniętych sarkofagów w małych grupach. Szybki, nakłada krwawienie i po ciosie odskakuje w cień.
    - _Claude (wykonanie):_ grupy po 3–4, mało życia. Sarkofagi pękają, kiedy bohater podejdzie (zasadzka). Ugryzienie daje krwawienie. Po ciosie odskok w tył i chwila półprzezroczystości w ciemności, więc trzeba go łapać, zanim odskoczy.
+
+### Część 2: Podziemny strumień (brzeg, kładki, woda)
+1. **Bosakowiec** (brzeg i kładki)
+   - Walka: patroluje wąskie ścieżki. Ma duży zasięg: zahacza gracza bosakiem i przyciąga go do siebie albo ściąga z kładki prosto do spowalniającej wody.
+   - _Claude (wykonanie):_ chodzi tam i z powrotem po kładce lub ścieżce. Przed rzutem bosakiem linia ostrzeżenia (ok. 0,6 s), uskok w bok ją mija. Przyciągnięcie ok. 150 px; stojąc na kładce, lądujesz w wodzie. Z bliska słaby.
+2. **Błotny Mulec** (brzeg)
+   - Walka: zasadza się jako kopiec błota. Ciska szlamem (mocne spowolnienie) i robi ciężkie zamachy, które odrzucają bohatera do nurtu.
+   - _Claude (wykonanie):_ stoi jako kopiec, który wygląda jak dekoracja, i wstaje, kiedy bohater podejdzie (jak umarlak z grobu). Szlam: pocisk z kałużą spowolnienia. Zamach z długim zamachem i mocnym odrzutem w stronę wody.
+3. **Ślepy Nurzec** (woda, opcjonalny)
+   - Walka: pływa tuż pod taflą jako ciemny cień. Wyskakuje z bliska, wgryza się w gracza i leczy się jego kosztem, dopóki nie zostanie strącony.
+   - _Claude (wykonanie):_ widać tylko cień i kręgi na wodzie. Nie da się go trafić pod wodą. Wgryziony wysysa życie co 0,5 s, a strąca się go ciosem albo przewrotem. Nie wychodzi na brzeg.
+4. **Elita: Rzeźnik z Przeprawy**
+   - Walka: ma dwa haki nakładające krwawienie (silniejsze, gdy gracz biegnie) i co chwilę wypuszcza chmurę zimnej mgły, która spowalnia atak i ruch.
+   - _Claude (wykonanie):_ większy (jak strażnik kopalni), jeden na część, pilnuje przeprawy. Seria 2 cięć hakami. Krwawienie tyka mocniej przy sprincie, więc lepiej iść niż uciekać. Mgła to krąg wokół niego co ok. 8 s, z którego trzeba wyjść. Z elity wypada lepszy łup.
