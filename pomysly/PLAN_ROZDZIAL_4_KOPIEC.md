@@ -142,3 +142,11 @@ Da się to zrobić **bardzo czysto i bez 50 kafelków**, na tej samej zasadzie c
    - _Claude:_ trafiony zostawia chmurę gazu (trucizna już jest w grze), a przy śmierci wylewają się czerwie: 3–4 małe, szybkie i słabe. Lepiej bić z dystansu albo od razu odskoczyć.
 3. **Płaczka z Katakumb.** Bezoka zjawa w zakrwawionym całunie. Jej zawodzenie wywołuje u żywych krwawienie z oczu i paraliżujący ból głowy.
    - _Claude:_ zawodzenie ma krąg na ziemi (ostrzeżenie). Kto stoi w kręgu, dostaje krwawienie i spowolnienie, a ekran się rozmazuje na brzegach. Przerywa się ją ciosem albo klątwą. Jest zjawą jak upiór: miecz przechodzi, dopóki nie zawodzi.
+
+### Część 2: Podziemny strumień — potwory Patryka (5 XII 19:42)
+1. **Topielec Błotny.** Wyrodzony, oślizgły humanoid o długich pazurach i błoniastych łapach. Czai się w czarnej wodzie, żeby wciągnąć ofiarę pod powierzchnię i utopić w mule.
+   - _Claude:_ wynurza się tylko z wody, jak topielec z bagna. Chwyta i ciągnie bohatera do wody, a uwolnić się można cięciami (chwyt już jest w grze). Na suchym lądzie jest wolny i słabszy.
+2. **Pijawka Otchłani.** Gigantyczny, ślepy pasożyt jak blada kiszka z wieńcem zębów. Przysysa się do nóg śmiałków brodzących w wodzie.
+   - _Claude:_ niewidoczna pod wodą, zdradzają ją tylko kręgi na wodzie. Przyssana wysysa życie i spowalnia, a strząsa się ją unikiem albo ciosem. Nie wychodzi na suchy ląd, więc to kara za brodzenie.
+3. **Szkieletowy Przewoźnik.** Zdeformowany upiór w strzępach łachmanów, brodzi po pas w wodzie i atakuje długim okutym bosakiem, którym haczy o zbroję.
+   - _Claude:_ walczy z dystansu bosakiem. Trafienie haczy i przyciąga bohatera do siebie albo do wody, prosto w pijawki. Słaby z bliska, więc trzeba skrócić dystans (doskok, szarża).
