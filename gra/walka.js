@@ -1538,8 +1538,8 @@ function obozowisko(gra, w) {                                          // E przy
 // Noże z płaszcza: z dystansu (od..do) zatrzymuje się, celuje i rzuca wachlarz trzech noży tam, gdzie stoi bohater; unik w bok albo blok.
 // Wezwanie umarłych: przy 60% i 30% życia klęka, z ziemi wokół bohatera wstają umarlaki. W tym czasie stoi i można go ciąć.
 export const WEDR_BOSS = {
-  noze: { od: 230, do: 560, zamach: 0.45, koniec: 0.85, ile: 3, rozrzut: 0.2, szybkosc: 640, obrazenia: 9, promien: 9, co: [5, 8], pierwszy: 4 },
-  wezwanie: { progi: [0.6, 0.3], ile: 3, odl: 175, wstaje: 0.55, czas: 1.7 },
+  noze: { od: 230, do: 560, zamach: 0.45, koniec: 0.85, ile: 4, rozrzut: 0.2, szybkosc: 680, obrazenia: 9, promien: 9, co: [4, 6.5], pierwszy: 3 },   // v321: zacieklej (było 3 noże co 5–8 s)
+  wezwanie: { progi: [0.6, 0.3], ile: 4, odl: 175, wstaje: 0.55, czas: 1.7 },
   mowa: [
     { prog: 0.8, kwestie: [['w', 'Już jesteś mój, chłopcze.']] },
     { prog: 0.6, kwestie: [['w', 'Jesteś twardy, chłopcze... Może jednak dobrze postąpił.'], ['b', 'Kto?! O czym ty mówisz?!'], ['w', 'Skup się, chłopcze.']] },
@@ -1547,9 +1547,9 @@ export const WEDR_BOSS = {
   ],
   // v272 (Ati z nagrania: „Przeszywający Wypad” i „Obrotowe Cięcie 360° od 50% życia”). Wypad: celuje (linia na ziemi, ostatnie 0,25 s
   // już nie skręca), potem 260 px w 0,2 s ze smugą; parowanie albo unik w bok. Młynek: krąg na ziemi, potem obrót z mieczem wokół siebie.
-  wypad: { od: 150, do: 340, zamach: 0.6, celujeDo: 0.35, lot: 0.2, dl: 260, szer: 34, obrazenia: 16, odpoczynek: 0.8, co: [6, 9], pierwszy: 7 },
+  wypad: { od: 150, do: 340, zamach: 0.6, celujeDo: 0.35, lot: 0.2, dl: 260, szer: 34, obrazenia: 18, odpoczynek: 0.65, co: [4.5, 7], pierwszy: 5 },
   mlynek: { prog: 0.5, zasieg: 150, zamach: 0.7, obrot: 0.6,   // v279: film młynka, przysiad dłuższy (0,55 → 0,7), żeby dało się odskoczyć
-    obrazenia: 14, odpoczynek: 0.95, co: [7, 10] },
+    obrazenia: 16, odpoczynek: 0.8, co: [5.5, 8] },
 };
 function mowaWedrowca(gra, e, dt) {
   /* v309 (Sal, Ati 4 XII 23:00): kwestie w walce przy 80, 60 i 30% życia; czekają, aż skończy się poprzednia */
@@ -1934,7 +1934,7 @@ function aktualizujRzuty(gra, dt) {
       if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', x: r.x, y: r.y - r.z }); continue; }
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - r.x, e.y - r.y) > e.promien + 12) continue;
-        r.zgas = true; zranWroga(gra, e, R.obrazenia, r.kat, R.odrzut, true, false, true); break;
+        r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia : R.obrazenia, r.kat, R.odrzut, true, false, true); break;   // v321: widmowe noże słabsze
       }
     }
   }
@@ -2448,7 +2448,7 @@ function sekrety(gra, w) {
     if (s.rodzaj === 'skrzynia') {
       // v260: w każdej skrzyni jeden skarb (SKARB_SKRZYNI) do sprzedania starcowi, mniej srebra (było 18–33)
       const n = 10 + ((Math.random() * 9) | 0); srebro(n);
-      const mik = b.mikstury < maxMikstur(gra) && Math.random() < 0.5; if (mik) b.mikstury++;
+      const mik = b.mikstury < maxMikstur(gra) && Math.random() < 0.3; if (mik) b.mikstury++;
       const sk = SKARB_SKRZYNI[s.sekret]; if (sk) { gra.plecak[sk] = (gra.plecak[sk] || 0) + 1; gra.nowyLup = [...new Set([...(gra.nowyLup || []), sk])]; }
       gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
       const sid = losujSprzet(gra, Object.keys(EKWIPUNEK).filter(id => ['dobry', 'rzadki'].includes(EKWIPUNEK[id].rz) && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'));   // v274: w skrzyni przedmiot co najmniej dobry

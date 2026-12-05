@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v321 | Balans z testu Sala: wędrowiec-boss zacieklejszy (życie 96, częstsze noże, wypady i młynek, 4 umarłych przy wezwaniu, paruje częściej), mniej mikstur (rzadszy łup, skrzynie 30%, droższe u starca), umiejętności słabsze i z dłuższą odnową, w Kurhanie ok. 40% mniej umarlaków naraz, za to szermierz i upiór w każdej fali | zrobione |
 | v320 | Gify Atiego i Sala: upiorny płomień na totemach, popiół i iskry przy śmierci potwora, bohater klęczy i okadza rękę piołunem, sznur na wisielczym drzewie kołysze się, refleksy księżyca na jeziorze Kurhanu | zrobione |
 | v319 | Głosy z tablicy Atiego: 27 nowych kwestii (bohater B1–B9, eksploracja Kurhanu E1–E7 z nowymi miejscami młyn i chata, Polana i Bagno P1–P3, wędrowiec W1–W7, nowa wiedźma-3) pocięte, podpięte z podświetlaniem słów | zrobione |
 | v318 | Ati (5 XII 01:35, 02:35), Patryk (5 XII 11:45) | 12 dźwięków Atiego w grze: grzmot przy błyskawicy, żaba, nietoperze, bulgot kotła wiedźmy, młot kowala przy ulepszeniu, dzwon awansu, wir wędrowca (wejście i śmierć), łyk mikstury i naparu, syk piołunu, serce klątwy przy wysokim żarze w walce, skrzypiąca szubienica przy wisielcu, pisk szczurów. Wilk tylko w lesie: nie przy mieście i tylko tam, gdzie droga ucieczki nie idzie przez budynki, wodę ani drzewa. | zrobione | dzwiek/*.mp3, gra/dzwiek.js, gra/rysowanie.js |

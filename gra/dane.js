@@ -78,7 +78,7 @@ export const TELEFON = { zamach: 1, parowanie: 1 };   // v167 (Patryk, 30 XI: �
 export const KLATWA = {
   // 27 XI 19:34 (Przemek: po klątwie zawsze obrywa): było wstawanie 0,5 s, zasięg 190, ogłuszenie 1,2 s jak po parowaniu
   ladowanie: 0.45, uderzenie: 0.25, wstawanie: 0.3,   // sekundy: unosi rękę, uderza, wstaje
-  ogluszenie: 2, zasieg: 230, obrazenia: 5, odrzut: 620,   // 27 XI: było 3; po podniesieniu życia klątwa dalej rozbija ghule
+  ogluszenie: 2, zasieg: 230, obrazenia: 3.5, odrzut: 620,   // v321: było 5   // 27 XI: było 3; po podniesieniu życia klątwa dalej rozbija ghule
   zaTrafienie: 0.04, zaZabicie: 0.1, start: 1,
 };
 
@@ -246,9 +246,9 @@ export const WROGOWIE = {
   // i walczy „tymi samymi ruchami”: doskok z cięciem jak Szermierz, a część ciosów bohatera paruje szablą (paruje: szansa).
   wedrowiec: {
     nazwa: 'wedrowiec',
-    boss: true, doskok: true, paruje: 0.3,
-    zycie: [64, 64], szybkosc: [118, 130], promien: 16, skala: 1.3, zasiegAtaku: 200,
-    zamach: 0.5, skok: 0.4, obrazenia: 22, odpoczynek: 1.0, ciezki: false,
+    boss: true, doskok: true, paruje: 0.4,   // v321 (Sal: „znacznie bardziej zaciekła”): paruje 0,3 → 0,4, życie 64 → 96, cios 22 → 26, odpoczynek 1,0 → 0,7
+    zycie: [96, 96], szybkosc: [124, 136], promien: 16, skala: 1.3, zasiegAtaku: 200,
+    zamach: 0.5, skok: 0.4, obrazenia: 26, odpoczynek: 0.7, ciezki: false,
     wejscie: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.',
     padl: 'Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.',
   },
@@ -462,6 +462,12 @@ if (KURHAN) {
        przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
        grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }] }],
   ];
+  // v321 (Sal i Ati 5 XII: „mniej potworów naraz, ale mądrzej dobrane”, gra cięła): umarlaków ok. 40% mniej, za to w każdej fali
+  // dochodzi szermierz i upiór, więc trzeba bić się z mieszanką, a nie kosić tłum
+  for (const noc of NOCE) for (const e of noc) if (e.grupy && !e.grupy.some(g => g.typ === 'wedrowiec')) {
+    e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: 0.5 } : g);
+    e.grupy.push(S(1, 4), J('upior', 1, 9));
+  }
   // v232: filmy potworów Kurhanu przyszły (2 XII): podmiana zastępczych z polany
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
   for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
@@ -486,7 +492,8 @@ export const DARY = {
 };
 // v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
 // Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
-export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 14, zasieg: 340, zasiegWybuchu: 150, obrazenia: 7, odrzut: 560, ogluszenie: 1.6 };
+export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 18, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // v321: było odnowa 14, rana 7
+  odrzut: 560, ogluszenie: 1.6 };
 
 export const NOC = {
   ostrzezenie: 5,          // tyle sekund przed falą słychać róg i bohater mówi, co idzie (27 XI)
@@ -513,7 +520,7 @@ export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, r
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.07, szansaKolos: 0.6, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25, naZiemiMax: 4 }; // v201 (gracz Przemka): mikstury nie znikają wcale, za to wypadają rzadziej i leży ich najwyżej 4
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.035, szansaKolos: 0.35, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25, naZiemiMax: 2 };   // v321 (Sal: „pod koniec za dużo mikstur”): było 0,07 / 0,6 / 4 na ziemi // v201 (gracz Przemka): mikstury nie znikają wcale, za to wypadają rzadziej i leży ich najwyżej 4
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
@@ -679,7 +686,7 @@ export const STOL = [
 export const HANDLARZ = {
   zasieg: 62,          // jak blisko podejść, żeby handlować (E)
   pokaz: 170,          // z tej odległości wyjmuje fiolkę
-  mikstura: 10,        // cena mikstury w monetach (27 XI 13:06: było 8)
+  mikstura: 14,        // cena mikstury w monetach (27 XI 13:06: było 8; v321: było 10)
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.
   towary: [
     { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 16, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
@@ -833,17 +840,17 @@ export const LUP_SPRZETU = {
 // druga i trzecia wymagają 3 i 6 punktów w atrybucie rozdziału. Aktywne wkłada się pod klawisze 1, 2 i 3; rzuty przeszły na 4, 5 i 6.
 export const ROZDZIALY = { sila: 'Miecz', zwinnosc: 'Ruch', intelekt: 'Klątwa' };
 export const UMIEJETNOSCI = {
-  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 10, nazwa: 'Szarża', ikona: 'um-szarza', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje podwójną ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 2, odrzut: 380 },
-  rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 8, nazwa: 'Rozpłatanie', ikona: 'um-rozplatanie', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
+  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 13, nazwa: 'Szarża', ikona: 'um-szarza', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 1.2, odrzut: 380 },   // v321 (Sal: mocny nerf umiejętności): rana ×2 → ×1,2
+  rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 10, nazwa: 'Rozpłatanie', ikona: 'um-rozplatanie', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
   garda: { rozdzial: 'sila', prog: 6, aktywna: false, nazwa: 'Żelazna garda', ikona: 'um-garda', opis: 'Stała. Po udanym parowaniu następne cięcie jest mocnym ciosem.' },
-  grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 9, nazwa: 'Grad noży', ikona: 'um-grad', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22 },
+  grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 12, nazwa: 'Grad noży', ikona: 'um-grad', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22, obrazenia: 1.5 },
   cien: { rozdzial: 'zwinnosc', prog: 3, aktywna: false, nazwa: 'Cień', ikona: 'um-cien', opis: 'Stała. Unik w ostatniej chwili, gdy cios już leci, zwalnia czas i oddaje 15 kondycji.', kondycja: 15 },
-  taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 10, nazwa: 'Taniec ostrzy', ikona: 'um-taniec', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
-  reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 14, nazwa: 'Ręka umarłych', ikona: 'um-reka', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
+  taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 13, nazwa: 'Taniec ostrzy', ikona: 'um-taniec', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
+  reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 17, nazwa: 'Ręka umarłych', ikona: 'um-reka', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
   opanowanie: { rozdzial: 'intelekt', prog: 3, aktywna: false, nazwa: 'Opanowanie', ikona: 'um-opanowanie', opis: 'Stała. Klątwa przybliża przemianę o połowę mniej.' },
-  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 4, nazwa: 'Łańcuch klątwy', ikona: 'um-lancuch', opis: 'Fioletowa błyskawica skacze po 5 wrogach, 3 rany każdemu. Kosztuje pół paska klątwy.', skoki: 5, obrazenia: 3, zasieg: 320, skok: 260, koszt: 0.5 },
+  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 8, nazwa: 'Łańcuch klątwy', ikona: 'um-lancuch', opis: 'Fioletowa błyskawica skacze po 4 wrogach, 2 rany każdemu. Kosztuje pół paska klątwy.', skoki: 4, obrazenia: 2, zasieg: 320, skok: 260, koszt: 0.5 },
   // v280: dar po wędrowcu (film Patryka z Flow): skok do najbliższego wroga i obrót 360°, każdy w kręgu dostaje i chwieje się
-  doskok: { dar: true, aktywna: true, odnowa: 12, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje podwójną ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 2, ogluszenie: 1.2, odrzut: 260 },
+  doskok: { dar: true, aktywna: true, odnowa: 15, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 1.2, ogluszenie: 1.2, odrzut: 260 },
   wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
 };
 export const MIEJSCA_KSIEGI = 6;   // v305: sześć pól paska (1–3 na start puste, 4–6 bomba, noże, trucizna)
