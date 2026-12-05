@@ -1314,15 +1314,16 @@ void main() {
     if (o.ziemia) c.scale.y = PERSP;
     if (o.add !== false) sp.blendMode = P.BLEND_MODES.ADD;
     (o.gdzie === 'ziemia' ? vfxZiemia : o.gdzie === 'aktorzy' ? aktorzy : blyskiC).addChild(c);
-    c.position.set(x, y); const f = { c, sp, n, t: 0, czas: o.czas || 0.5, fps: o.fps || 0, za: o.za || null, dy: o.dy || 0, alfa: o.alfa ?? 1, rosnie: o.rosnie || 0, k, obrot: o.obrot || 0 };
+    c.position.set(x, y); const f = { c, sp, n, t: 0, czas: o.czas || 0.5, fps: o.fps || 0, za: o.za || null, vx: o.vx || 0, vy: o.vy || 0, wej: o.wej, dy: o.dy || 0, alfa: o.alfa ?? 1, rosnie: o.rosnie || 0, k, obrot: o.obrot || 0 };
     vfxL.push(f); ruszJedenVfx(f, 0); return f;
   }
   function ruszJedenVfx(f, dt) {
     f.t += dt; const q = f.t / f.czas, T = VT[f.n];
     f.sp.texture = T[f.fps ? Math.floor(f.t * f.fps) % T.length : Math.min(T.length - 1, Math.floor(q * T.length))];
     if (f.za) { f.c.position.set(f.za.x, f.za.y + f.dy); if (f.c.parent === aktorzy) f.c.zIndex = f.za.y + 3; }
+    else if (f.vx || f.vy) { f.c.x += f.vx * dt; f.c.y += f.vy * dt; if (f.c.parent === aktorzy) f.c.zIndex = f.c.y; }   // v307: zwierzęta idą przez ekran
     if (f.obrot) f.sp.rotation += f.obrot * dt;
-    const wej = f.rosnie ? Math.min(1, f.t / f.rosnie) : 1, wyj = f.fps ? Math.min(1, (f.czas - f.t) / 0.3) : q < 0.6 ? 1 : (1 - q) / 0.4;
+    const wej = f.rosnie ? Math.min(1, f.t / f.rosnie) : f.wej ? Math.min(1, f.t / f.wej) : 1, wyj = f.fps ? Math.min(1, (f.czas - f.t) / 0.3) : q < 0.6 ? 1 : (1 - q) / 0.4;
     f.c.alpha = f.alfa * Math.max(0, Math.min(wej * 1.5, wyj)); if (f.rosnie) f.sp.scale.y = f.k * (0.2 + 0.8 * wej);
     return q >= 1;
   }
@@ -1360,6 +1361,40 @@ void main() {
   for (let i = 0; i < KRUK.ile; i++) posadzKruka(null);
   if (typeof window !== 'undefined') window.__kruki = kruki;   // do testów
   let krukZa = 0;
+  // ---------- v307 (gify Atiego, serie B–D): żywy świat ----------
+  // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
+  const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
+  function ruszZycie(dt, gra) {
+    const b = gra.bohater, noc = Math.min(1, (gra.mroczek || 0) / 0.6), a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh);
+    const W = a1.x - a0.x, H = a1.y - a0.y, rnd = (a, c) => a + Math.random() * (c - a);
+    const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
+      const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
+      const f = vfx(n, x, y, { szer, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
+      if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
+    };
+    for (const k in zycie) zycie[k] -= dt;
+    if (!BAGNO && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
+      for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
+    if (!BAGNO && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16 }); }
+    if (!BAGNO && !KURHAN && zycie.lis <= 0) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 14 }); }
+    if (BAGNO && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
+      const f = vfx('zaba-skok', x, y, { szer: 48, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
+    if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9 }); }
+    if (BAGNO && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
+      for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.2) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: rnd(5, 9), fps: 7, alfa: 0.8, vx: rnd(-14, 14), vy: rnd(-6, 6), wej: 1 }); if (f) ogniki.push(f); break; } } }
+    for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
+    if (!BAGNO && !KURHAN && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
+    if ((BAGNO || KURHAN) && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
+    for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
+    if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = BAGNO && glebia(x, y) > 0;   // deszcz pada zawsze
+      vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
+    if (BAGNO && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(80, 130), czas: 1.8, add: false, alfa: 0.4, gdzie: 'ziemia' }); break; } } }
+    if (!lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
+  }
+  function cmyVfx(x, y, faza) {   // v307: dwie ćmy krążą przy świetle nocą
+    const o = vfxStaly('cma-latarnia', blyskiC); if (!o) return; const T = VT['cma-latarnia'];
+    o.sp.texture = T[Math.floor(czas * 12 + faza * 3) % T.length]; o.sp.blendMode = P.BLEND_MODES.NORMAL; o.sp.anchor.set(0.5); o.sp.scale.set(70 / T[0].width * 1.3); o.c.position.set(x + Math.sin(czas * 1.3 + faza) * 10, y + Math.cos(czas * 1.7 + faza) * 6); o.c.alpha = 0.9;
+  }
   function ruszKruki(dt, gra) {
     const b = gra.bohater;
     for (let i = kruki.length - 1; i >= 0; i--) {
@@ -2689,7 +2724,7 @@ void main() {
       for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
-    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt); ruszKruki(dt, gra);
+    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt); ruszKruki(dt, gra); ruszZycie(dt, gra);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
     // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
     // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.
@@ -3119,6 +3154,7 @@ void main() {
       plomienie.quadraticCurveTo(fx + off + szer * 0.4, fy - wys * 0.6, fx + off + szer, fy - 2);
       plomienie.closePath(); plomienie.endFill();
     }
+    if (gra.mroczek > 0.4 && ogienSila > 0.3) cmyVfx(fx + 18, fy - 74, 7);   // v307
     blaskOgnia.position.set(fx, fy - 10); blaskOgnia.width = blaskOgnia.height = 300 * migotO; blaskOgnia.alpha = 0.55 * Math.max(0.3, gra.mroczek / 0.8);
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
     blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
@@ -3135,12 +3171,13 @@ void main() {
       const m = 0.9 + Math.sin(czas * 11.3 + i) * 0.06 + Math.sin(czas * 7.1 + 2 * i) * 0.05;
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
-      plomykVfx(p.x, p.y, 46 * m, i, 0.85);
+      plomykVfx(p.x, p.y, 46 * m, i, 0.85); if (gra.mroczek > 0.4) cmyVfx(p.x, p.y - 34, i);
     });
     if (BAGNO && CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
       if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x4a5e50, ziemia: true, gr: 1.5, alfa: 0.2 });   // v193 (Antigravity): ciemniejsze, szarozielone
     if (blaskKotla) {
       const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
+      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 1.5); kp.c.position.set(k.x, k.y - 8); kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
     }
@@ -3150,7 +3187,7 @@ void main() {
       L.pal.visible = jest; L.zgas.visible = !jest;
       stawStempel(swiatlaLatarni[i], L.x, L.y + 20, LATARNIA.zasieg * m, jest ? 0.85 : 0);
       L.blask.visible = jest; L.blask.position.set(L.x, L.y); L.blask.width = L.blask.height = 150 * m; L.blask.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
-      if (jest) plomykVfx(L.x, L.y, 48 * m, i + 3, 0.85 * Math.min(1, o * 1.5));
+      if (jest) { plomykVfx(L.x, L.y, 48 * m, i + 3, 0.85 * Math.min(1, o * 1.5)); if (gra.mroczek > 0.4) cmyVfx(L.x, L.y - 36, i + 2); }
     });
     // Przemiana rycerza (Patryk, 25 XI 21:58: „nie widać, żeby dawał takiego efektu”): żar rośnie w nim i rozświetla noc,
     // z ciała bije czarny dym i iskry, po ziemi co chwilę idzie krąg ognia. Po przemianie żar zostaje słabszy.
