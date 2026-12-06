@@ -168,7 +168,7 @@ void main() {
   }
   // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
-  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.5, 0.25, 1.0], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.45, 0.05, 0.04], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
   let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
@@ -1407,7 +1407,7 @@ void main() {
   }
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
     const T = VT[n]; if (!T) return null;
-    const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(0.5, o.ay ?? 0.5);
+    const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(o.ax ?? 0.5, o.ay ?? 0.5);
     const k = (o.szer || 150) / T[0].width;
     if (o.cien) { const cs = new P.Sprite(TEX_CIEN); cs.anchor.set(0.5); cs.width = (o.szer || 150) * o.cien; cs.height = cs.width * 0.32; cs.alpha = 0.75; cs.y = T[0].height * k * ((o.ay ?? 0.5) > 0.5 ? 0.02 : 0.4); c.addChild(cs); }   // głębia 2.5D: zwierzę ma cień przy łapach
     c.addChild(sp); sp.scale.set(k * (o.flip ? -1 : 1), k * (o.flipY ? -1 : 1)); if (o.kat != null) sp.rotation = o.kat;
@@ -2098,9 +2098,10 @@ void main() {
     fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.zasieg * 2, sila: 28, kolor: KOLOR_FALI.przemiana });
   }
   function uderzenieKlatwy(z) {
-    pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg * 1.15, t: 0, czas: 0.45, kolor: 0xb070ff, ziemia: true });
-    pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: z.zasieg * 0.7, t: 0, czas: 0.22, kolor: 0xf0dcff, ziemia: true });
-    for (let i = 0; i < 9; i++) {
+    // plan naprawczy (Patryk 6 XII): bez fioletowych kręgów, piorunów i napisu „Klątwa”; tusz i krew z vfx_atak_specjalny_sheet (2×2), wstrząs w klatkach 2–3
+    vfx('vfx-atak-specjalny', z.x, z.y - 30, { szer: z.zasieg * 2.2, czas: 0.72, add: false, alfa: 0.95 });
+    setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 200);
+    for (let i = 0; i < 0; i++) {
       const a = losuj(0, TAU), r = losuj(20, z.zasieg * 0.9), x0 = z.x + Math.cos(a) * r, y0 = z.y + Math.sin(a) * r * PERSP;
       const pkt = [x0, y0], wys = losuj(60, 150), n = 6;
       for (let k = 1; k <= n; k++) pkt.push(x0 + losuj(-14, 14) + (z.x - x0) * 0.15 * k / n, y0 - wys * k / n);
@@ -2119,10 +2120,8 @@ void main() {
       }
     }
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
-    stanRys.kop.y += 10; stanRys.ucisk = 1.4; stanRys.fiolet = 1; stanRys.zadyszka += 0.15;
-    vfx('vfx-klatwa-anim', z.x, z.y, { szer: z.zasieg * 2.3, czas: 0.75, ziemia: true, obrot: 0.6, alfa: 0.5 }); vfx('vfx-klatwa-anim', z.x, z.y - 60, { szer: 170, czas: 0.45, alfa: 0.4 });   // v289 (plan 3.13): wybuch run z gifa
+    stanRys.kop.y += 6; stanRys.zadyszka += 0.15;   // v289 (plan 3.13): wybuch run z gifa
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
-    napis('Klątwa', z.x, z.y - 110, 0xc8a0ff);
   }
 
   // ---------- potwory z filmów Przemka ----------
@@ -2512,13 +2511,14 @@ void main() {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;
         const ka = b.cios ? b.cios.kat : b.kat;
         kurz(b.x - Math.cos(ka) * 10, b.y - Math.sin(ka) * 5, ka + Math.PI, z.mocny ? 5 : 2 + gra.bron.obrazenia, z.mocny ? 1.4 : 0.8 + 0.15 * gra.bron.obrazenia);
-        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, sm = vfx('vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * d, b.y - 38 + Math.sin(ka) * d * PERSP, { szer: (z.mocny ? 1.5 : z.finisz ? 1.3 : 1) * zs * 1.7, czas: z.mocny ? 0.34 : 0.24, kat: ka + Math.PI, flipY: Math.cos(ka) < 0, alfa: z.mocny ? 1 : 0.85 });   // v306 (Sal: gif na każde cięcie); v317 (Patryk: smugi „nie w tą stronę”): łuk zawsze wypukły w stronę ciosu, odbity tylko w pionie, po obu stronach to samo machnięcie
-          if (sm && z.mocny) sm.sp.tint = 0xffe0a0; }
+        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, sm = vfx(VT['vfx-ciecie'] ? 'vfx-ciecie' : 'vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * Math.max(38, d), b.y - 24 + Math.sin(ka) * Math.max(38, d) * PERSP, { szer: (z.mocny ? 1.4 : z.finisz ? 1.2 : 1) * zs * (VT['vfx-ciecie'] ? 0.95 : 1.7), czas: z.mocny ? 0.3 : 0.22, kat: ka + Math.PI, flipY: (gra.statystyki ? (gra.statystyki.ciosy = (gra.statystyki.ciosy || 0) + 1) : 0) % 2 === 1, add: !VT['vfx-ciecie'], alfa: z.mocny ? 1 : 0.9 });   // plan naprawczy: tusz Berserka; kąt stały z celowania, combo tylko odbija w pionie   // v306 (Sal: gif na każde cięcie); v317 (Patryk: smugi „nie w tą stronę”): łuk zawsze wypukły w stronę ciosu, odbity tylko w pionie, po obu stronach to samo machnięcie
+          if (sm && z.mocny && !VT['vfx-ciecie']) sm.sp.tint = 0xffe0a0;
+          if (z.mocny) vfx('vfx-mocny-atak', b.x + Math.cos(ka) * zs * 0.8, b.y + Math.sin(ka) * zs * 0.8 * PERSP, { szer: zs * 1.6, czas: 0.9, add: false, ay: 0.7, gdzie: 'ziemia' }); }
       } else if (z.typ === 'trafienie') {
         for (const m of z.gdzie || []) {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 95 : 60, 0.32, false);
           if (z.mocny) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 90, 0.3, false);
-          vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 160 : 105, czas: z.mocny ? 0.3 : 0.22, kat: losuj(0, TAU), alfa: z.mocny ? 0.95 : 0.75 });   // v304: iskry stali i krew z gifa Atiego
+          if (!vfx('vfx-trafienie-krew', m.x, m.y - Math.max(24, m.wys), { szer: z.mocny ? 190 : 130, czas: z.mocny ? 0.3 : 0.24, kat: Math.atan2(m.y - b.y, m.x - b.x), ax: 0.15, add: false, alfa: 0.95 })) vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 160 : 105, czas: z.mocny ? 0.3 : 0.22, kat: losuj(0, TAU), alfa: z.mocny ? 0.95 : 0.75 });   // v304: iskry stali i krew z gifa Atiego
         }
         for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 80 : 46, szer0: 10, szer1: 20, sila: z.mocny ? 14 : 9, blask: z.mocny ? 0.7 : 0.45, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
         for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
@@ -2568,11 +2568,11 @@ void main() {
       }
       else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
-      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { vfx('parowanie-iskra', z.x, z.y, { szer: 190, czas: 0.38 }); /* v306 */ if (!vfx('vfx-blok-anim', z.x, z.y, { szer: 190, czas: 0.5, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
+      else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) { if (vfx('vfx-parowanie', z.x, z.y, { szer: 170, czas: 0.24, add: false })) { stanRys.kop.x += losuj(-4, 4); stanRys.kop.y += 3; } else vfx('parowanie-iskra', z.x, z.y, { szer: 190, czas: 0.38 }); /* v306 */ if (!VT['vfx-parowanie'] && !vfx('vfx-blok-anim', z.x, z.y, { szer: 190, czas: 0.5, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk('iskry_wybuch', z.x, z.y, null, 130, 0.36, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, z.kat + Math.PI, 105, 0.34, true); } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
-        else { kurz(z.x, z.y, z.kat, z.ladowanie ? 5 : 4, z.ladowanie ? 1.25 : 1.05); vfx('vfx-kurz-uniku-anim', z.x, z.y - 8, { szer: z.ladowanie ? 140 : 115, czas: 0.5, add: false, alfa: 0.7, ziemia: true }); }   // v306
+        else { kurz(z.x, z.y, z.kat, z.ladowanie ? 5 : 4, z.ladowanie ? 1.25 : 1.05); if (z.ladowanie) vfx('vfx-kurz-uniku-anim', z.x, z.y - 8, { szer: z.ladowanie ? 140 : 115, czas: 0.5, add: false, alfa: 0.7, ziemia: true }); }   // v306
       }
       else if (z.typ === 'snop') {                                        // v198 (Antigravity: hit-stop): snop iskier i krwi w linii ostrza
         blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat, z.boss ? 150 : 120, 0.34, true);
@@ -2581,12 +2581,12 @@ void main() {
         stanRys.ucisk = 1;
       }
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
-      else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x9a5cff, ziemia: true });
+      else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x5a0f0c, ziemia: true });
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) { vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); gra.zdarzenia.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 }); } }   // v306: wędrowiec wchodzi w wirze
       else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg }; pierscienie.push({ x: z.x, y: z.y, r0: z.zasieg, r1: 30, t: 0, czas: WIR.wciaga, kolor: 0x7adf7a, ziemia: true, gr: 3, alfa: 0.7 }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
-      else if (z.typ === 'wir_wybuch') { if (z.bomba) wybuchBomby(z); else wybuchWiru(z); }
+      else if (z.typ === 'wir_wybuch') { if (z.bomba) wybuchBomby(z); else { wybuchWiru(z); const f = vfx('vfx-wir', b.x, b.y - 16, { szer: (z.zasieg || 150) * 2.1, czas: 0.32, add: false, alfa: 0.95 }); if (f) f.c.scale.y = 0.75; } }   // plan naprawczy: wir 360° w tuszu, spłaszczony pod 2.5D
     }
     if (b.trucizna > 0 && Math.random() < dt * 9) obloczek(b.x + losuj(-22, 22), b.y - losuj(20, 55), losuj(-6, 6), losuj(10, 30), 1.5, losuj(3, 5), losuj(0.35, 0.6), 0.7, 0x7adf5a, false);   // v267: zielone krople z ostrza
     stanRys.zadyszka = ogr(stanRys.zadyszka - dt * 0.05, 0, 1);
@@ -2750,6 +2750,15 @@ void main() {
         const T = VT['bohater-piolun-anim'], k = 72 / 222; bohS.texture = T[Math.floor(czas * 7) % T.length]; bohS.anchor.set(0.43, 242 / 256);
         bohS.scale.set(k * (Math.sign(OGNISKO.x - b.x) || pz.sx), k); bohS.skew.set(0, 0); bohS.rotation = 0; bohS.position.set(b.x, b.y);
       }
+      // Paczka 5 (plan naprawczy, Patryk 6 XII): poza walką najemnik chodzi z mieczem na plecach i pustymi rękami;
+      // przy ataku, bloku, uniku, ranie albo walce obok wraca od razu zestaw z mieczem w dłoni (miecz chowa się po spokoju, MIECZ.spokojPrzed)
+      else if (VT['bohater-eks-idle'] && stanRys.miecz === 'schowany' && b.stan === 'wolny' && !b.blok && !upadl && !stanRys.jedno && !b.siedzi && !(b.wstajeZOgnia > 0)) {
+        const idzie = b.idzie || stanRys.dochodzi > 0, mx = Math.cos(b.kat), my = Math.sin(b.kat);
+        const n = !idzie ? 'bohater-eks-idle' : Math.abs(my) > Math.abs(mx) * 1.2 ? (my < 0 ? 'bohater-eks-gora' : 'bohater-eks-dol') : 'bohater-eks-bok';
+        const T = VT[n], l = T.length, i = idzie ? Math.floor(czas * (b.biegnie ? 10 : 7)) % l : Math.floor(czas * 2.5) % (2 * l - 2), k = 88 / 256;
+        bohS.texture = T[idzie ? i : i < l ? i : 2 * l - 2 - i]; bohS.anchor.set(0.5, 1);
+        bohS.scale.set(k * (n === 'bohater-eks-bok' ? (mx < 0 ? -1 : 1) : 1), k); bohS.skew.set(0, 0); bohS.rotation = 0; bohS.position.set(b.x, b.y + 2);
+      }
       if (BAGNO || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
@@ -2793,7 +2802,7 @@ void main() {
     // (czas gry, więc w zwolnionym tempie i w pauzie powidoki stoją razem z grą)
     echa.clear();
     const sl = stanRys.slad, ost = sl[sl.length - 1];
-    if (b.stan === 'unik' && (!ost || gra.czas - ost.t > 0.03)) {
+    if (false && b.stan === 'unik' && (!ost || gra.czas - ost.t > 0.03)) {   // plan naprawczy (Patryk 6 XII): przewrót bez smug i ech w powietrzu
       sl.push(gem ? { x: bohS.x, y: bohS.y, t: gra.czas, tex: bohS.texture, ax: bohS.anchor.x, ay: bohS.anchor.y, sx: bohS.scale.x, sy: bohS.scale.y, skx: bohS.skew.x, rot: bohS.rotation } : { x: b.x, y: b.y, t: gra.czas });
     }
     while (sl.length && (gra.czas - sl[0].t > 0.16 || gra.czas < sl[0].t)) sl.shift();
@@ -2971,7 +2980,8 @@ void main() {
       for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
-    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt); ruszKruki(dt, gra); ruszZycie(dt, gra);
+    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
+    { const bb = gra.bohater; if (bb && bb.stan === 'doskok' && stanRys.stanVfx !== 'doskok' && bb.doskok) vfx('vfx-szarza', bb.x, bb.y - 20, { szer: 170, czas: 0.3, add: false, ax: 0.85, kat: Math.atan2(bb.doskok.vy, bb.doskok.vx), za: bb, dy: -20, alfa: 0.9 }); if (bb) stanRys.stanVfx = bb.stan; }   // plan naprawczy: szarża Berserka ruszKruki(dt, gra); ruszZycie(dt, gra);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
     // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
     // Stara smuga szła po ziemi wokół kąta cięcia, więc przy cięciu w górę czy w dół rozjeżdżała się z ostrzem z filmu.
