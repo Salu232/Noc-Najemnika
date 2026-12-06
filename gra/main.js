@@ -1026,7 +1026,7 @@ async function start() {
   const grosze = n => `${n} ${n === 1 ? 'moneta' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'monety' : 'monet'}`   // Patryk, 27 XI 12:36: „nie grosze, tylko monety”;
   function towar(ikona, nazwa, opis, przycisk, mozna, naKlik) {
     const d = document.createElement('div'); d.className = 'przepis';
-    const t = document.createElement('strong'); t.textContent = nazwa;
+    const t = document.createElement('strong'); t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m');   // plan naprawczy (Paczka 2): moneta przy cenie
     const o = document.createElement('p'); o.className = 'opis'; o.textContent = opis;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
     b.addEventListener('click', () => { if (naKlik()) pokazHandel(); });
