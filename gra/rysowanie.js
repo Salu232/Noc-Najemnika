@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { KRYPTA, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { WYSPY, strefaChatyWiedzmy, KRYPTA, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -266,6 +266,14 @@ void main() {
     krew: ['#8e1418', '#6d0f12', '#a31b1e'].map(k => tx(O.kropka(32, k))),
   };
   const TEX_CIEN = T.cien;   // dla vfx (tam T to klatki gifa)
+  const VT = {};
+  const bazyArkuszy = new Map();
+  for (const [n, im] of Object.entries(obrazyVfx)) {
+    if (im && im.arkusz) { let bt = bazyArkuszy.get(im.arkusz); if (!bt) { bt = P.BaseTexture.from(im.arkusz); bazyArkuszy.set(im.arkusz, bt); }   /* v312: pasek z arkusza */
+      const w = im.w / im.k; VT[n] = Array.from({ length: im.k }, (_, i) => new P.Texture(bt, new P.Rectangle(im.x + i * w, im.y, w, im.h))); continue; }
+    if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : bt.width === bt.height * 8 ? 8 : 1, w = bt.width / N;
+    VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
+  }
   const atlasy = {};
   for (const [nazwa, wzor, rysuj] of [['ghul', O.GHUL, O.rysujGhula], ['kolos', O.KOLOS, O.rysujKolosa]]) {
     const a = O.atlasWroga(wzor, rysuj), baza = new P.BaseTexture(a.canvas), klatki = [];
@@ -428,7 +436,7 @@ void main() {
   } catch (e) { /* bez bruku */ }
   // v322 (Sal i Ati, Noc 3: „ścieżki urywają się w trawie”): spójny, spękany kamienny placyk przed wrotami grobowca, z miękkim brzegiem
   // wtopionym w trawę, i jedna alejka z placyku w dół do drogi. Ognisko obozu stoi na placyku.
-  if (KURHAN && kafelBruku) try {
+  if (KURHAN && (kafelBruku || (obrazyVfx['grob-posadzka'] && obrazyVfx['grob-posadzka'].arkusz))) try {
     const S = 0.5, X0 = 3900, Y0 = 3120, W = 800 * S, H = 520 * S, cx = 4300, cy = 3335;
     let q = 322; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     const px = (x, y) => [(x - X0) * S, (y - Y0) * S], nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
@@ -439,16 +447,21 @@ void main() {
     gm.globalCompositeOperation = 'destination-out';
     for (let i = 0; i < 14; i++) { const a = l() * Math.PI * 2, d = 0.55 + l() * 0.4, [x, y] = px(cx + Math.cos(a) * 300 * d, cy + Math.sin(a) * 175 * d), r = (10 + l() * 22) * S;
       gm.beginPath(); gm.ellipse(x, y, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); gm.fill(); }   // wyrwy w bruku
-    const c = nowe(), g = c.getContext('2d'), tw = kafelBruku.width * 0.45 * S;
+    const c = nowe(), g = c.getContext('2d'), PS = obrazyVfx['grob-posadzka'];
+    if (PS && PS.arkusz) {   // plan naprawczy (Paczka 3): zamiast miejskiej kostki spękana posadzka cmentarna, kładziona z zakładką, odbiciem i obrotem
+      const dw = 250 * S, dh = dw * PS.h / PS.w;
+      for (let y = -dh * 0.3; y < H; y += dh * 0.62) for (let x = -dw * 0.3 + ((y / dh) % 2) * dw * 0.3; x < W; x += dw * 0.66) {
+        g.save(); g.translate(x + dw / 2, y + dh / 2); g.rotate((l() - 0.5) * 0.5); g.scale(l() < 0.5 ? -1 : 1, 1); g.drawImage(PS.arkusz, PS.x, PS.y, PS.w, PS.h, -dw / 2, -dh / 2, dw, dh); g.restore(); }
+    } else { const tw = kafelBruku.width * 0.45 * S;
     const kb = document.createElement('canvas'); kb.width = kafelBruku.width; kb.height = kafelBruku.height;
     { const gk = kb.getContext('2d'); gk.filter = 'brightness(1.45) contrast(1.1)'; gk.drawImage(kafelBruku, 0, 0); }
-    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kb, x, y, tw, tw);
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kb, x, y, tw, tw); }
     g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(14 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
     g.globalCompositeOperation = 'source-atop';
     const gr = g.createRadialGradient(...px(cx, cy - 40), 60 * S, ...px(cx, cy), 340 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.4)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(8 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.5)'; gc.fillRect(0, 0, W, H);
     const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 7); brukC.addChild(spC);
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xc8c8d0; brukC.addChild(sp);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = PS && PS.arkusz ? 0xffffff : 0xc8c8d0; brukC.addChild(sp);
   } catch (e) { /* bez placyku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
@@ -777,7 +790,27 @@ void main() {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * 0.95; cs.height = szer * 0.3; cs.alpha = 0.5; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
     c.addChild(cs, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
-  } };
+  }
+    const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
+      cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
+      c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c); return { c, sp, w: T.width * k, h: wys }; };
+    // Paczka 3: latarnie wzdłuż alejki do grobowca, z ciepłym, migoczącym światłem na wysokości płomienia
+    if (KURHAN) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 115, 3485, 128, -lu, 0.88); if (!o) break;
+      const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa040; bl.position.set(4300 + lu * 115 - lu * 26, 3485 - 128 * 0.72); blaski.addChild(bl); latarnieGrob.push(bl); }
+    // Paczka 3: miękkie rozstaje na łączeniach ścieżek z drogą (zakrywają styk dwóch kierunków)
+    if (KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
+      sp.anchor.set(0.5); sp.scale.set(k * (t.id.length % 2 ? -1 : 1), k); sp.alpha = 0.85; sp.position.set(p0.x, p0.y); ozdoby.addChildAt(sp, 0); }
+    // Paczka 3: Bagno — gęsta, mroczna rama z drzew z korzeniami w wodzie (dalszy plan) i trzciny wzdłuż brzegów; środek wysp zostaje wolny do walki
+    if (BAGNO && VT['bagno-drzewo-korzenie']) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      const wolne = (x, y) => !strefaChatyWiedzmy({ x, y }) && Math.hypot(x - OGNISKO.x, y - OGNISKO.y) > 380 && !KLADKI.some(kl => { const dx = kl.b.x - kl.a.x, dy = kl.b.y - kl.a.y, t = Math.max(0, Math.min(1, ((x - kl.a.x) * dx + (y - kl.a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - kl.a.x - dx * t, y - kl.a.y - dy * t) < 70; });
+      for (const w of WYSPY) { const obw = Math.PI * (w.rx + w.ry);
+        for (let i = 0, n = Math.floor(obw / 120); i < n; i++) { const a = i / n * Math.PI * 2 + l() * 0.2, x = w.x + Math.cos(a) * w.rx * (0.97 + l() * 0.08), y = w.y + Math.sin(a) * w.ry * (0.97 + l() * 0.08);
+          if (l() < 0.6 && wolne(x, y)) stoj('bagno-trzciny', x, y, 58 + l() * 26, l() < 0.5 ? -1 : 1, 0.85, 0.35); }
+        for (let i = 0, n = Math.floor(obw / 300); i < n; i++) { const a = i / n * Math.PI * 2 + l() * 0.3; if (Math.sin(a) > 0.35) continue;   // drzewa na dalszym planie i bokach, nie przed walką
+          const x = w.x + Math.cos(a) * w.rx * (1.18 + l() * 0.2), y = w.y + Math.sin(a) * w.ry * (1.18 + l() * 0.2);
+          if (l() < 0.6 && wolne(x, y)) { const o = stoj('bagno-drzewo-korzenie', x, y, 190 + l() * 70, l() < 0.5 ? -1 : 1, 0.82, 0.55); if (o) drzewaBagna.push(o); } } } }
+  };
+  const latarnieGrob = [], drzewaBagna = [];
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
   // v316: namalowany płomień pochodni stał w miejscu pod żywym płomieniem z gifa; rysunek jest ucięty nad koszem, a gif pali się w koszu
@@ -970,6 +1003,16 @@ void main() {
       g.lineStyle(3, 0x0a0806); g.beginFill(0x33261a); g.drawRect(-98, -122, 196, 24); g.endFill();       // nadproże
       g.lineStyle(5, 0x2a1e14); g.moveTo(-45, -96); g.lineTo(40, -8); g.moveTo(42, -96); g.lineTo(-40, -6);   // deski na krzyż
       aktorzy.addChild(g);
+    }
+    if (z.id === 'cmentarz' && VT['grob-mogila-1']) {   // plan naprawczy (Paczka 3): pełne mogiły (kopczyk, płyta, krzyż) naprzemiennie i lustrzanie, z boków kute ogrodzenie
+      z.kamienie.forEach((k, i) => { const T = VT[(i + (k.krzyz ? 1 : 0)) % 2 ? 'grob-mogila-2' : 'grob-mogila-1'][0], sk = 92 / T.width, sp = new P.Sprite(T);
+        sp.anchor.set(0.5, 0.85); sp.scale.set(i % 3 === 1 ? -sk : sk, sk); sp.position.set(z.x + k.dx, z.y + k.dy); sp.zIndex = z.y + k.dy; aktorzy.addChild(sp);
+        cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(z.x + k.dx, z.y + k.dy - 2, 40, 11); cienieBud.endFill(); });
+      const TO = VT['grob-ogrodzenie'] && VT['grob-ogrodzenie'][0];
+      if (TO) for (const [dx, dy, lu] of [[-232, -70, 1], [-232, 40, 1], [232, -70, -1], [232, 40, -1]]) { const sk = 118 / TO.width, sp = new P.Sprite(TO);
+        sp.anchor.set(0.5, 0.85); sp.scale.set(sk * lu, sk); sp.position.set(z.x + dx, z.y + dy); sp.zIndex = z.y + dy; aktorzy.addChild(sp);
+        cienieBud.beginFill(0x000000, 0.45); cienieBud.drawEllipse(z.x + dx, z.y + dy - 2, 55, 9); cienieBud.endFill(); }
+      continue;
     }
     if (z.id === 'cmentarz' && obrazyKurhanu['nagrobek-1']) {                // v235: nagrobki z grafiki (8 rodzajów), zamiast rysowanych kodem
       z.kamienie.forEach((k, i) => { const im = obrazyKurhanu['nagrobek-' + (1 + (i * 5 + (k.krzyz ? 3 : 0)) % 8)]; if (!im) return;
@@ -1404,14 +1447,6 @@ void main() {
   // ---------- v289: efekty z gifów Gemini (Ati, 4 XII 20:03, plan 3.7, 3.13–3.15, 3.17) ----------
   // Arkusz „-anim” to 8 klatek w jednym rzędzie; zwykły obraz to jedna klatka. vfx() puszcza efekt raz (albo w pętli przez czas),
   // vfxStaly() daje obraz na tę jedną klatkę (telegrafy i krąg pod stopami), chowany na początku następnej.
-  const VT = {};
-  const bazyArkuszy = new Map();
-  for (const [n, im] of Object.entries(obrazyVfx)) {
-    if (im && im.arkusz) { let bt = bazyArkuszy.get(im.arkusz); if (!bt) { bt = P.BaseTexture.from(im.arkusz); bazyArkuszy.set(im.arkusz, bt); }   /* v312: pasek z arkusza */
-      const w = im.w / im.k; VT[n] = Array.from({ length: im.k }, (_, i) => new P.Texture(bt, new P.Rectangle(im.x + i * w, im.y, w, im.h))); continue; }
-    if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : bt.width === bt.height * 8 ? 8 : 1, w = bt.width / N;
-    VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
-  }
   function vfx(n, x, y, o = {}) {   // o: szer, czas, fps (pętla), ziemia (spłaszczony), kat, flip, add, gdzie ('nad' | 'ziemia' | 'aktorzy'), za (podąża za), alfa, rosnie
     const T = VT[n]; if (!T) return null;
     const c = new P.Container(), sp = new P.Sprite(T[0]); sp.anchor.set(o.ax ?? 0.5, o.ay ?? 0.5);
@@ -3408,6 +3443,8 @@ void main() {
         const ks = (spi ? 150 : 130) / sp.texture.width; sp.scale.set(ks * (POSLANIA.bohater.dx < 0 ? -1 : 1), ks); }
       else sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (!obozZbudowany) zbudujOboz();
+    for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
+    { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.4 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }
     for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); o.sp.tint = P.utils.rgb2hex([1, 0.86 + 0.1 * q, 0.74 + 0.12 * q]); }
       if (Math.random() < dt * 2.5) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true); }
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
