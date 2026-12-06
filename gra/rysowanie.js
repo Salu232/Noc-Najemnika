@@ -2148,7 +2148,27 @@ void main() {
     // plan naprawczy (Patryk 6 XII): bez fioletowych kręgów, piorunów i napisu „Klątwa”; tusz i krew z vfx_atak_specjalny_sheet (2×2), wstrząs w klatkach 2–3
     vfx('vfx-atak-specjalny', z.x, z.y - 30, { szer: z.zasieg * 2.2, czas: 0.72, add: false, alfa: 0.95 });
     setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 200);
-    stanRys.zadyszka += 0.15;   // tylko arkusz ataku specjalnego i wstrząs: bez kurzu, dymu, pęknięć i fali
+    for (let i = 0; i < 0; i++) {
+      const a = losuj(0, TAU), r = losuj(20, z.zasieg * 0.9), x0 = z.x + Math.cos(a) * r, y0 = z.y + Math.sin(a) * r * PERSP;
+      const pkt = [x0, y0], wys = losuj(60, 150), n = 6;
+      for (let k = 1; k <= n; k++) pkt.push(x0 + losuj(-14, 14) + (z.x - x0) * 0.15 * k / n, y0 - wys * k / n);
+      pioruny.push({ pkt, t: 0, czas: losuj(0.18, 0.34) });
+    }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; kurz(z.x + Math.cos(a) * 14, z.y + Math.sin(a) * 7, a, 1, 2.2); }
+    for (let i = 0; i < 10; i++) { const a = losuj(0, TAU), v = losuj(120, 260); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP, 2, 4, losuj(0.3, 0.5), 0.9, 0x1a0f24, true); }
+    // pęknięcia: rysowane raz do śladów na ziemi
+    const g = new P.Graphics();
+    for (let i = 0; i < 10; i++) {
+      let a = i / 10 * TAU + losuj(-0.25, 0.25), x = z.x, y = z.y; const dl = losuj(50, z.zasieg * 0.85);
+      const pk = [[x, y]];
+      for (let d = 0; d < dl; d += 16) { a += losuj(-0.5, 0.5); x += Math.cos(a) * 16; y += Math.sin(a) * 16 * PERSP; pk.push([x, y]); }
+      for (const [szer, kol, al] of [[4, 0x0b0710, 0.45]]) {      // ślady mają pół rozdzielczości; bez fioletu, bo na stałe wyglądał jak bazgroły (25 XI)
+        g.lineStyle(szer, kol, al); g.moveTo(pk[0][0], pk[0][1]); for (const [px, py] of pk.slice(1)) g.lineTo(px, py);
+      }
+    }
+    renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
+    stanRys.zadyszka += 0.15;
+    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
   }
 
   // ---------- potwory z filmów Przemka ----------
