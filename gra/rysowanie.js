@@ -771,6 +771,13 @@ void main() {
     sp.anchor.set(0.5); sp.rotation = d.obrot; sp.scale.set(d.szer / w0); c.addChild(sp); c.scale.y = 0.62;
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
+  // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
+  const obozRzeczy = []; let obozZbudowany = false;
+  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of KRYPTA ? [] : [['oboz-pien', -190, 60, 78], ['oboz-kociolek', 118, -58, 74]]) {
+    const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
+    cs.anchor.set(0.5); cs.width = szer * 0.95; cs.height = szer * 0.3; cs.alpha = 0.5; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
+    c.addChild(cs, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
+  } };
   // Rzeczy przy drodze (swiat.js RZECZY): stoją i sortują się jak drzewa. Pochodnia ma płomień, który świeci w nocy.
   const plomienieRzeczy = [];
   // v316: namalowany płomień pochodni stał w miejscu pod żywym płomieniem z gifa; rysunek jest ucięty nad koszem, a gif pali się w koszu
@@ -2158,6 +2165,8 @@ void main() {
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn, fw.skala); sp.rotation = 0;
     sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = 0xffffff;
+    if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
+      sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = 1;
     if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
       const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
@@ -2679,7 +2688,7 @@ void main() {
     const zarR = Math.round(255 - 30 * (gra.przemiana || 0)), zarG = Math.round(255 - 95 * (gra.przemiana || 0)), zarB = Math.round(255 - 120 * (gra.przemiana || 0));
     const tint = b.flash > 0 ? 0xff8080 : (pz.blask > 0.05 ? 0xffe6c0 : (zarR << 16) | (zarG << 8) | zarB);
     const gem = trybBohatera === 'gemini' && maObraz;
-    const ukryty = b.spi && !KURHAN; bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi;   // v270: na posłaniu Kurhanu leży i go widać   // śpiącego na posłaniu nie widać
+    const ukryty = b.spi && (!KURHAN || !!VT['oboz-sen']); bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi;   // v270: na posłaniu Kurhanu leży i go widać   // śpiącego na posłaniu nie widać
     // chód: klatki biegną z przebytą drogą. W filmie bohater idzie w bok i trochę do nas, więc idąc tyłem
     // (od celu albo w górę ekranu) film leci wstecz. Rusza i staje w chwili, gdy nogi się mijają, bez przeskoku.
     if (stanRys.px === null) { stanRys.px = b.x; stanRys.py = b.y; }
@@ -3393,7 +3402,14 @@ void main() {
     // ogień
     const ogienSila = gra.ogien == null ? 1 : gra.ogien, ogienSkala = 0.45 + 0.55 * ogienSila;   // ognisko gaśnie (walka.js); drewno je podsyca
     poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);   // v325: płachta rozwija się wzdłuż, zwinięta jest niesiona
-      c.visible = f > 0.01; const sp = c.children[0]; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
+      c.visible = f > 0.01; const sp = c.children[0];
+      const TP = VT['oboz-poslanie'], TS = VT['oboz-sen'];   // Paczka 4: rozkładanie 0→4 (zwijanie wstecz), sen 4 klatki w pętli 2,5 kl./s
+      if (TP && i === 0) { const spi = gra.bohater && gra.bohater.spi && TS; sp.texture = spi ? TS[Math.floor(czas * 2.5) % TS.length] : TP[Math.min(4, Math.round(f * 4))]; sp.rotation = 0; c.scale.y = 1;
+        const ks = (spi ? 150 : 130) / sp.texture.width; sp.scale.set(ks * (POSLANIA.bohater.dx < 0 ? -1 : 1), ks); }
+      else sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
+    if (!obozZbudowany) zbudujOboz();
+    for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); o.sp.tint = P.utils.rgb2hex([1, 0.86 + 0.1 * q, 0.74 + 0.12 * q]); }
+      if (Math.random() < dt * 2.5) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true); }
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
     if (kamienSw) {                                                       // v327: noc 1 uśpiony, 2 słabe tlenie, 3 pulsuje + fioletowa mgła nad kopcem, 4 żywy płomień run
       const n = NOC_KURHANU, otw = !!gra.kopiec, puls = n >= 4 ? 0.72 + 0.28 * Math.sin(czas * 4.2) : n === 3 ? 0.55 + 0.45 * Math.sin(czas * 2.4) : 0.75 + 0.25 * Math.sin(czas * 1.3);
