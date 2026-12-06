@@ -1790,7 +1790,7 @@ void main() {
         p.pochyl = -0.13 * w * waga; p.przysiad = 1 - 0.07 * w; p.wykrok = 0.35 * w;      // bierze zamach: odchyla się i ugina nogi
       } else if (c.faza === 'laduje') {
         p.a = c.od - kier * (cofniecie + 0.2 * c.naladowanie); p.lift = unies * (1 + 0.2 * c.naladowanie);
-        p.drgaj = 0.4 + c.naladowanie * 1.2; p.blask = c.naladowanie;
+        p.drgaj = 0.4 + c.naladowanie * 1.2; p.blask = 0;
         p.pochyl = -(0.15 + 0.07 * c.naladowanie) * waga; p.przysiad = 0.92 - 0.04 * c.naladowanie; p.wykrok = 0.45;
       } else if (c.faza === 'ciecie') {
         const q = Math.min(1, c.t / c.czasCiecia), r = (1 - q) * (1 - q), e = latwo(q);
@@ -1920,6 +1920,10 @@ void main() {
     return klatkaPetli('spoczynek', czas * 8 / A.spoczynek.length);       // oddech jak w filmie: 8 klatek na sekundę
   }
   // ustawia obraz bohatera: stopy w (x, y), pochylenie lx, przysiad sy (szerokość zmienia się odwrotnie, żeby ciało nie traciło masy)
+  // Patryk (6 XII 23:22): jedna stała wysokość sylwetki bohatera dla wszystkich zestawów animacji (walka i przyszła eksploracja z Paczki 5).
+  // Nowy zestaw z wideo skalować tak, żeby stojąca postać miała WYS_SYLWETKI jednostek od podeszew do czubka głowy (bez miecza nad głową),
+  // anchor (0,5; 1,0) na podeszwach. Wtedy przy przełączaniu animacji postać nie zmienia rozmiaru.
+  const WYS_SYLWETKI = 80;
   function ustawPostac(sp, k, sx, x, y, lx, sy, obrot) {
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay);
     sp.scale.set(SKALA_B * (PATRZY_B === sx ? 1 : -1) / Math.sqrt(sy), SKALA_B * sy);
@@ -2144,27 +2148,7 @@ void main() {
     // plan naprawczy (Patryk 6 XII): bez fioletowych kręgów, piorunów i napisu „Klątwa”; tusz i krew z vfx_atak_specjalny_sheet (2×2), wstrząs w klatkach 2–3
     vfx('vfx-atak-specjalny', z.x, z.y - 30, { szer: z.zasieg * 2.2, czas: 0.72, add: false, alfa: 0.95 });
     setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 200);
-    for (let i = 0; i < 0; i++) {
-      const a = losuj(0, TAU), r = losuj(20, z.zasieg * 0.9), x0 = z.x + Math.cos(a) * r, y0 = z.y + Math.sin(a) * r * PERSP;
-      const pkt = [x0, y0], wys = losuj(60, 150), n = 6;
-      for (let k = 1; k <= n; k++) pkt.push(x0 + losuj(-14, 14) + (z.x - x0) * 0.15 * k / n, y0 - wys * k / n);
-      pioruny.push({ pkt, t: 0, czas: losuj(0.18, 0.34) });
-    }
-    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; kurz(z.x + Math.cos(a) * 14, z.y + Math.sin(a) * 7, a, 1, 2.2); }
-    for (let i = 0; i < 10; i++) { const a = losuj(0, TAU), v = losuj(120, 260); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP, 2, 4, losuj(0.3, 0.5), 0.9, 0x1a0f24, true); }
-    // pęknięcia: rysowane raz do śladów na ziemi
-    const g = new P.Graphics();
-    for (let i = 0; i < 10; i++) {
-      let a = i / 10 * TAU + losuj(-0.25, 0.25), x = z.x, y = z.y; const dl = losuj(50, z.zasieg * 0.85);
-      const pk = [[x, y]];
-      for (let d = 0; d < dl; d += 16) { a += losuj(-0.5, 0.5); x += Math.cos(a) * 16; y += Math.sin(a) * 16 * PERSP; pk.push([x, y]); }
-      for (const [szer, kol, al] of [[4, 0x0b0710, 0.45]]) {      // ślady mają pół rozdzielczości; bez fioletu, bo na stałe wyglądał jak bazgroły (25 XI)
-        g.lineStyle(szer, kol, al); g.moveTo(pk[0][0], pk[0][1]); for (const [px, py] of pk.slice(1)) g.lineTo(px, py);
-      }
-    }
-    renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
-    stanRys.kop.y += 6; stanRys.zadyszka += 0.15;   // v289 (plan 3.13): wybuch run z gifa
-    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
+    stanRys.zadyszka += 0.15;   // tylko arkusz ataku specjalnego i wstrząs: bez kurzu, dymu, pęknięć i fali
   }
 
   // ---------- potwory z filmów Przemka ----------
@@ -2549,8 +2533,6 @@ void main() {
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
       else if (z.typ === 'pocisk_zgasl' && z.noz) blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.2, true);   // v270: nóż odbity
       else if (z.typ === 'pocisk_zgasl') { fala({ x: z.x, y: z.y, czas: 0.3, r0: 6, r1: 70, szer0: 14, szer1: 26, sila: 12, blask: 0.5, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: 0xb070ff }); }
-      else if (z.typ === 'naladowany') pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.22, kolor: 0xffd890, ziemia: true });
-      else if (z.typ === 'zamach' && z.mocny) pierscienie.push({ x: b.x, y: b.y, r0: 30, r1: gra.bron.zasieg * 1.1, t: 0, czas: 0.3, kolor: 0xffe8c0, ziemia: true });
       // animacje ciała i uderzenia
       if (z.typ === 'zamach') {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;
@@ -2626,7 +2608,6 @@ void main() {
         stanRys.ucisk = 1;
       }
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
-      else if (z.typ === 'klatwa_laduje') pierscienie.push({ x: b.x, y: b.y, r0: KLATWA.zasieg, r1: 24, t: 0, czas: KLATWA.ladowanie, kolor: 0x5a0f0c, ziemia: true });
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) { vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); gra.zdarzenia.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 }); } }   // v306: wędrowiec wchodzi w wirze
@@ -2795,15 +2776,7 @@ void main() {
         const T = VT['bohater-piolun-anim'], k = 72 / 222; bohS.texture = T[Math.floor(czas * 7) % T.length]; bohS.anchor.set(0.43, 242 / 256);
         bohS.scale.set(k * (Math.sign(OGNISKO.x - b.x) || pz.sx), k); bohS.skew.set(0, 0); bohS.rotation = 0; bohS.position.set(b.x, b.y);
       }
-      // Paczka 5 (plan naprawczy, Patryk 6 XII): poza walką najemnik chodzi z mieczem na plecach i pustymi rękami;
-      // przy ataku, bloku, uniku, ranie albo walce obok wraca od razu zestaw z mieczem w dłoni (miecz chowa się po spokoju, MIECZ.spokojPrzed)
-      else if (VT['bohater-eks-idle'] && stanRys.miecz === 'schowany' && b.stan === 'wolny' && !b.blok && !upadl && !stanRys.jedno && !b.siedzi && !(b.wstajeZOgnia > 0)) {
-        const idzie = b.idzie || stanRys.dochodzi > 0, mx = Math.cos(b.kat), my = Math.sin(b.kat);
-        const n = !idzie ? 'bohater-eks-idle' : Math.abs(my) > Math.abs(mx) * 1.2 ? (my < 0 ? 'bohater-eks-gora' : 'bohater-eks-dol') : 'bohater-eks-bok';
-        const T = VT[n], l = T.length, i = idzie ? Math.floor(czas * (b.biegnie ? 10 : 7)) % l : Math.floor(czas * 2.5) % (2 * l - 2), k = 88 / 256;
-        bohS.texture = T[idzie ? i : i < l ? i : 2 * l - 2 - i]; bohS.anchor.set(0.5, 1);
-        bohS.scale.set(k * (n === 'bohater-eks-bok' ? (mx < 0 ? -1 : 1) : 1), k); bohS.skew.set(0, 0); bohS.rotation = 0; bohS.position.set(b.x, b.y + 2);
-      }
+
       if (BAGNO || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
@@ -2830,6 +2803,7 @@ void main() {
     }
     // fioletowy żar przeklętej ręki: rośnie, gdy ją unosi, przy uderzeniu przechodzi w ziemię
     stanRys.fiolet = Math.max(0, stanRys.fiolet - dt * 2.5);
+    blaskKlatwy.visible = false;   // plan naprawczy (Patryk 6 XII 23:21): bez fioletowego żaru ręki i poświaty przy ataku specjalnym
     if (b.stan === 'klatwa' && b.t < KLATWA.ladowanie) {
       const w = b.t / KLATWA.ladowanie, rk = gem ? wSwiecie(-pz.sx * 16, -68) : wSwiecie(-pz.sx * 10, -48);
       blaskKlatwy.position.set(rk.x, rk.y); blaskKlatwy.width = blaskKlatwy.height = 40 + 90 * w; blaskKlatwy.alpha = 0.35 + 0.55 * w;
@@ -3033,10 +3007,7 @@ void main() {
     // Teraz idzie po tej samej elipsie co czubek ostrza w klatkach (zmierzone w obu filmach, miecz i dwuręczny: z tyłu ok. (-120, -75),
     // z przodu (162, -95) pikseli klatki od stóp) i w tym samym tempie: głowa smugi dochodzi do przodu w pierwszych 18% cięcia.
     // v198 (Antigravity: „fioletowo-czarne smugi klątwy wciągają się w ostrze”): przy ładowaniu mocnego ciosu dym klątwy płynie do miecza
-    if (b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && pz && Math.random() < dt * (18 + 40 * b.cios.naladowanie)) {
-      const tx = b.x - pz.sx * 26, ty = b.y - 78, a = Math.random() * TAU, r = losuj(60, 110), x0 = tx + Math.cos(a) * r, y0 = ty + Math.sin(a) * r * 0.6, cz = losuj(0.32, 0.45);
-      if (smugiKlL.length < 40) smugiKlL.push({ x: x0, y: y0, a, r, cel: { x: tx, y: ty }, t: 0, czas: cz * 1.4, sl: [], kol: Math.random() < 0.7 ? 0xa060ff : 0x6a30c0 });
-    }
+    // plan naprawczy (Patryk 6 XII 23:21): ładowanie bez fioletowych iskier, poświaty, kręgu run i wiru — usunięte całkiem
     // smugi: krążą spiralą do ostrza i zostawiają gasnący ogon; przy ostrzu miękka poświata rośnie z naładowaniem
     smugiKl.clear();
     { const lad = b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && pz;
@@ -3054,21 +3025,6 @@ void main() {
         }
         if (m.sl.length) { smugiKl.lineStyle(0); smugiKl.beginFill(0xe8d0ff, 0.5 * (1 - q * 0.5)); smugiKl.drawCircle(m.sl[0].x, m.sl[0].y, 1.6); smugiKl.endFill(); }
       }
-      if (lad) { const n = b.cios.naladowanie, tx = b.x - pz.sx * 26, ty = b.y - 78, pl = 0.5 + 0.5 * Math.sin(czas * (n >= 1 ? 14 : 6));
-        smugiKl.lineStyle(0);
-        for (let k = 3; k >= 1; k--) { smugiKl.beginFill(n >= 1 ? 0xffc870 : 0x9a50ff, (0.03 + 0.05 * n) * (0.7 + 0.3 * pl) * (k === 1 ? 1.5 : 1)); smugiKl.drawEllipse(tx, ty, 5 + 8 * n * k / 2, (5 + 8 * n * k / 2) * 0.8); smugiKl.endFill(); }
-        // v289 (plan 3.17): krąg run z gifa pod stopami: rośnie, obraca się szybciej i jaśnieje z ładowaniem; przy pełnym złoty błysk przy ostrzu
-        // v304 (Ati 21:50, film vfx_ladowanie_runy): 12 klatek z filmu; krąg rysuje się z ładowaniem, przy pełnym trzaska złotem
-        const TR = VT['vfx-runa-anim12'], kr = vfxStaly(TR ? 'vfx-runa-anim12' : 'vfx-klatwa', TR ? vfxZiemia : blyskiC);   // nad ciemnością: pod nią noc gasiła pół kręgu
-        if (kr && TR) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.sp.anchor.set(0.5, 0.6); kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1); kr.sp.rotation = 0; kr.sp.tint = 0xffffff;
-          kr.sp.texture = TR[n >= 1 ? 7 + (Math.floor(czas * 9) % 2) : Math.min(7, Math.floor(n * 8))];
-          kr.sp.scale.set((140 + 80 * n) * 1.22 / TR[0].width); kr.c.alpha = (0.6 + 0.4 * n) * (0.9 + 0.1 * pl); }   // pod bohaterem, na ziemi
-        else if (kr) { kr.sp.blendMode = P.BLEND_MODES.ADD; kr.c.position.set(b.x, b.y + 4); kr.c.scale.set(1, PERSP); kr.sp.scale.set((70 + 60 * n) * 2.3 / kr.sp.texture.width);
-          kr.sp.rotation = czas * (0.6 + 1.8 * n); kr.c.alpha = (0.35 + 0.65 * n) * (0.85 + 0.15 * pl); kr.sp.tint = n >= 1 ? 0xffe2b0 : 0xffffff; }
-        { const TW = VT['vfx-wir-powietrza-anim'], wp = TW ? vfxStaly('vfx-wir-powietrza-anim', vfxZiemia) : null;   // v306 (Sal 22:00): powietrze wiruje i zbiera się do bohatera
-          if (wp) { wp.sp.texture = TW[Math.floor(czas * 14) % TW.length]; wp.sp.blendMode = P.BLEND_MODES.ADD; wp.sp.anchor.set(0.5); wp.sp.rotation = -czas * 3;
-            wp.c.position.set(b.x, b.y - 4); wp.c.scale.set(1, PERSP); wp.sp.scale.set((230 - 70 * n) / TW[0].width * 1.15); wp.c.alpha = 0.25 + 0.35 * n; } }
-        if (n >= 1 && !stanRys.pelneLad) { stanRys.pelneLad = true; vfx('vfx-blok-anim', tx, ty, { szer: 110, czas: 0.4, alfa: 0.75 }); } }
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
@@ -3174,22 +3130,6 @@ void main() {
       const o = pz.ostrze, p1 = wSwiecie(o.hx, o.hy), p2 = wSwiecie(o.tx, o.ty), x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
       smugi.lineStyle(9, 0xff9a30, 0.28 * pz.blask); smugi.moveTo(x1, y1); smugi.lineTo(x2, y2);
       smugi.lineStyle(3, 0xfff0c8, 0.85 * pz.blask); smugi.moveTo(x1, y1); smugi.lineTo(x2, y2);
-    }
-    // gdzie pójdzie cięcie: łuk na ziemi, dopóki miecz jest w zamachu albo się ładuje
-    if (b.stan === 'cios' && b.cios && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')) {
-      const c = b.cios, pelny = c.naladowanie >= 1;
-      const zas = gra.bron.zasieg * (pelny ? 1.15 : 1), luk = gra.bron.luk + (pelny ? 0.7 : 0);
-      const pts = [], rw = zas * 0.55;                                 // pas na końcu zasięgu, nie klin od stóp (25 XI)
-      for (let i = 0; i <= 16; i++) { const a = c.kat - luk + 2 * luk * i / 16; pts.push(b.x + Math.cos(a) * zas, b.y + Math.sin(a) * zas * PERSP); }
-      for (let i = 16; i >= 0; i--) { const a = c.kat - luk + 2 * luk * i / 16; pts.push(b.x + Math.cos(a) * rw, b.y + Math.sin(a) * rw * PERSP); }
-      znakiZiemia.lineStyle(2.5, pelny ? 0xffd890 : 0xe6ecf2, pelny ? 0.7 : 0.45); znakiZiemia.beginFill(pelny ? 0xffd890 : 0xe6ecf2, pelny ? 0.18 : 0.1);
-      znakiZiemia.drawPolygon(pts); znakiZiemia.endFill();
-      if (c.faza === 'laduje') {                                       // ładowanie: krąg pod stopami zapełnia się
-        znakiZiemia.lineStyle(4, 0x2a2018, 0.6); znakiZiemia.beginFill(0, 0); znakiZiemia.drawEllipse(b.x, b.y, 30, 30 * PERSP); znakiZiemia.endFill();
-        znakiZiemia.lineStyle(4, pelny ? 0xfff0c0 : 0xffb050, pelny ? 0.95 : 0.85);
-        const kon = -Math.PI / 2 + TAU * c.naladowanie;
-        for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + (kon + Math.PI / 2) * i / 24, x = b.x + Math.cos(a) * 30, y = b.y + Math.sin(a) * 30 * PERSP; if (i) znakiZiemia.lineTo(x, y); else znakiZiemia.moveTo(x, y); }
-      }
     }
     if (b.blok) {
       const parowanie = gra.czas - b.blokOd < BOHATER.blok.oknoParowania;
@@ -3823,7 +3763,7 @@ void main() {
         fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
-      const u = falaF.uniforms, lad = b.stan === 'klatwa' && b.t < KLATWA.ladowanie ? b.t / KLATWA.ladowanie : 0;
+      const u = falaF.uniforms, lad = 0;   // plan naprawczy: bez fioletowego falowania ekranu przy ładowaniu ataku specjalnego
       const ostatnie = fale.slice(-4);
       for (let i = 0; i < 4; i++) {
         const f = ostatnie[i];
