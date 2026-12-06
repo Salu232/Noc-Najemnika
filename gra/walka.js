@@ -65,7 +65,7 @@ function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
   const co = dodajSprzet(gra, l.id); gra.bohater.schyla = 0.9;
   gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.id }, { typ: 'do_plecaka' });
-  powiedz(gra, `${p.nazwa} (${R.nazwa.toLowerCase()}). ${co === 'zalozony' ? 'Od razu na mnie.' : co === 'slaby' ? `Jeszcze za ciężki: ${wymogTekst(l.id)}. Do plecaka.` : 'Do plecaka (I), porównam z tym, co noszę.'}`, 3);
+  powiedz(gra, `${p.nazwa} (${R.nazwa.toLowerCase()}). ${co === 'zalozony' ? 'Od razu na mnie.' : co === 'slaby' ? `Jeszcze za ciężki: ${wymogTekst(l.id)}. Do plecaka.` : ((gra.ilePlecak = (gra.ilePlecak || 0) + 1) <= 2 ? 'Do plecaka (I), porównam z tym, co noszę.' : 'Do plecaka.')}`, 3);   // plan 4.4
 }
 // starzec: co noc dwa przedmioty (te same przy każdej wizycie tej nocy)
 function towarySprzetu(gra) {
@@ -440,13 +440,14 @@ export function odejdzOdHandlarza(gra) { gra.handel = false; }
 
 function handlarz(gra, dt, w) {
   const h = gra.handlarz, b = gra.bohater, m = MIEJSCE_HANDLARZA;
-  const jest = gra.faza === 'przerwa' && gra.etap >= 1;              // po pierwszej fali, w ciszy między falami
+  const jest = (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && !gra.kopiec);   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
   h.widac = jest ? Math.min(1, h.widac + dt / 1.6) : Math.max(0, h.widac - dt / 1.2);
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
   const d = Math.hypot(b.x - m.x, b.y - m.y);
+  if (!h.zobaczyl) { try { if (localStorage.getItem('noc-starzec-' + (BAGNO ? 'b' : KURHAN ? 'k' : 'p'))) h.zobaczyl = true; } catch (e) { /* */ } }   // plan 4.4: kwestia o starcu raz na mapę, nie co noc
   if (jest && !h.zobaczyl && d < 420 && !b.wChacie) {
-    h.zobaczyl = true;
+    h.zobaczyl = true; try { localStorage.setItem('noc-starzec-' + (BAGNO ? 'b' : KURHAN ? 'k' : 'p'), '1'); } catch (e) { /* */ }
     // v253: nie w pół rozmowy z wędrowcem ani w pół innej kwestii (nagrana by się urwała): staje w kolejce zaraz po rozmowie
     if (gra.kwestie && (gra.kwestie.length || gra.przerwaT < (gra.kwestieZa ?? 0))) { const i = gra.kwestie.findIndex(k => !(k && k.rozmowa)); gra.kwestie.splice(i < 0 ? gra.kwestie.length : i, 0, { tekst: HANDLARZ.zobaczyl, kto: null }); gra.fazaCzas += 4.6; }
     else powiedz(gra, HANDLARZ.zobaczyl, 4);
@@ -464,7 +465,10 @@ const DZWIEKI_MYSLI = {
   'Dzwon w katedrze. Nikt go nie ciągnie.': [{ n: 'dzwon-1', glos: 0.9 }, { n: 'dzwon-2', glos: 0.6, po: 2.6 }],
   'Drzwi grobowca zgrzytnęły. Same.': [{ n: 'grobowiec-drzwi', glos: 0.9 }],
 };
+// plan 4.4: te same zdania nie w kółko: kwestie z tej listy najwyżej raz na tyle sekund gry
+const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90 };
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
+  if (RZADKIE[tekst]) { gra.rzadkie = gra.rzadkie || {}; if (gra.czas - (gra.rzadkie[tekst] ?? -1e9) < RZADKIE[tekst]) return; gra.rzadkie[tekst] = gra.czas; }
   gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
   for (const d of DZWIEKI_MYSLI[tekst] || []) gra.zdarzenia.push({ typ: 'probka', ...d });
   if (tekst === 'Dzwon w katedrze. Nikt go nie ciągnie.') { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'krukDzwon' }); }   // v327 (Ati): wstrząs i kruk zrywa się z dachu
@@ -741,7 +745,7 @@ function aktualizujBohatera(gra, dt, w) {
       d.trafil = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 6);
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - (e.promien || 16) > U.krag) continue;
-        zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, true, false);
+        zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (e.typ.boss ? 0.5 : 1))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, !e.typ.boss, false);   // plan 3.2–3.3: boss bierze połowę, tylko odepchnięty, zamachu nie przerywa
         if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.ogluszenie; e.vx = e.vy = 0; e.widac = 1; }
       }
       gra.zdarzenia.push({ typ: 'doskok_obrot', x: b.x, y: b.y, krag: U.krag });
@@ -878,7 +882,7 @@ function wybuchWiru(gra) {
     const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) - e.promien;
     if (d > WIR.zasiegWybuchu) continue;
     e.wciaga = 0;
-    zranWroga(gra, e, WIR.obrazenia, Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), true, false, true);
+    zranWroga(gra, e, WIR.obrazenia * (e.typ.boss ? 0.5 : 1), Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), !e.typ.boss, false, true);   // plan 3.2: boss połowa, bez przerwania zamachu
     if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = WIR.ogluszenie; e.widac = 1; }
     ile++;
   }
@@ -1329,12 +1333,13 @@ export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
   if (!gra.ciosWedr && e.naWedr && Math.random() < 0.5) e.naWedr = false;   // v250: bohater go rani, to część wraca do bohatera
-  if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > 1.2 && Math.random() < e.typ.paruje) {
+  if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > (e.zycie < e.zycieMax * 0.5 ? 0.8 : 1.2) && Math.random() < e.typ.paruje + (e.typ.boss && e.zycie < e.zycieMax * 0.5 ? 0.2 : 0)) {   // plan 3.3: w drugiej połowie życia paruje częściej
     e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
     gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (gra.bohater.x > e.x ? 18 : -18), y: e.y - 50 }); return;
   }
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
+  if (ile >= 0.5) gra.zdarzenia.push({ typ: 'liczba', ile: Math.max(1, Math.round(ile)), x: e.x, y: e.y - 62 * (e.typ.skala || 1), k: zKlatwy ? 'klatwa' : ile >= (gra.bron ? gra.bron.obrazenia : 9) * 1.6 ? 'mocny' : '' });   // plan 3.5: liczby obrażeń
   if (e.typ.czary) gra.zdarzenia.push({ typ: 'jek', wiedzma: true });   // wiedźma jęczy (dźwięk z jej filmu, najwyżej co 1,6 s)
   if (gra.bohater.chwytWrog === e) { gra.bohater.chwyt = 0; gra.bohater.chwytWrog = null; gra.bohater.chwytKoniec = gra.czas; }   // cięcie uwalnia z chwytu topielca
   const pm = e.typ.przemiana;
@@ -1786,7 +1791,7 @@ function aktualizujWrogow(gra, dt) {
           // w 1. fazie szarżą (bieg ×2,3 aż do ciosu), w 2. fazie doskokiem z dalszej odległości (do 460 zamiast 330).
           e.kat = doBoh;                                                   // v189: idąc, patrzy na bohatera (plecy to naprawdę plecy)
           e.daleko = d > 200 ? (e.daleko || 0) + dt : 0;
-          const dopada = e.daleko > (e.faza === 2 ? 1.8 : 2.2);
+          const dopada = e.daleko > (typ.nazwa === 'rycerz' ? 1.1 : e.faza === 2 ? 1.8 : 2.2);   // plan 3.4: rycerz szybciej dopada, nie da się go długo wodzić po mapie
           if (dopada && e.faza === 2) { const dsk = typ.ataki[2].find(a => a.leci); if (dsk && e.ostatni !== dsk) e.nast = dsk; }
           if (dopada && e.faza === 1 && !droga) { ax *= 2.3; ay *= 2.3; e.szarza = true; if (Math.random() < dt * 10) gra.zdarzenia.push({ typ: 'kurzBossa', x: e.x, y: e.y }); } else e.szarza = false;
           if (e.faza === 1 && typ.pchniecie && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && d > 130 && d < typ.pchniecie.zasieg && e.ostatni !== typ.pchniecie) e.nast = typ.pchniecie;   // v217: kara za ładowanie ciosu z dystansu
@@ -2043,7 +2048,8 @@ function odkrywanie(gra, w, dt) {
   }
   if (gra.odkryj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
-    powiedz(gra, m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
+    powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });   // plan 4.7: przy wędrowcu inna kwestia
+    if (m.nagroda) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
     if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
     if ((!KURHAN || NOC_KURHANU <= 1) && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1)
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
@@ -2157,7 +2163,7 @@ function aktualizujEtapy(gra, dt) {
       const grupy = ETAPY[gra.etap].grupy.slice();
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
-        const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : null, off = (g.od || 0) + i * g.co;
+        const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : BAGNO && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
         gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off });
       }
       gra.portale = [];
@@ -2400,7 +2406,7 @@ function aktualizujCele(gra, dt, w) {
         const pr = PRZEDMIOTY[l.typ], pierwszy = !gra.plecak[l.typ];
         gra.plecak[l.typ] = (gra.plecak[l.typ] || 0) + 1; gra.lup.splice(i, 1);
         gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.typ }); b.schyla = 0.9;
-        if (pierwszy || pr.wazny) powiedz(gra, pr.wazny ? pr.opis : `${pr.nazwa}. Do plecaka (I).`, pr.wazny ? 5 : 2.5);
+        if (pierwszy || pr.wazny) powiedz(gra, pr.wazny ? pr.opis : `${pr.nazwa}.${(gra.ilePlecak = (gra.ilePlecak || 0) + 1) <= 2 ? ' Do plecaka (I).' : ''}`, pr.wazny ? 5 : 2.5);
       }
       continue;
     }

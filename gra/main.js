@@ -8,7 +8,7 @@ import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu } from './swiat.js';
+import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 
@@ -435,6 +435,12 @@ async function start() {
   // „Zacznij od bagna” (Patryk, 27 XI 23:09: „daj odrazu mape z bagien (…) jak mam testowac to musze mieć to”): od razu na bagno,
   // z rzeczami, z jakimi zwykle schodzi się z polany (bot, 27 XI: 20–50 monet, pas, 2–3 mikstury, amulet i przyłbica z rycerza).
   $('od-bagna').addEventListener('click', () => przejdz('bagno', STAN_TESTOWY));
+  { const b = $('przycisk-liczby'), wl = () => { try { return localStorage.getItem('noc-liczby') !== '0'; } catch (e) { return true; } };   // plan 3.5
+    const napisz = () => { b.textContent = wl() ? 'Liczby obrażeń: włączone' : 'Liczby obrażeń: wyłączone'; }; napisz();
+    b.addEventListener('click', () => { try { localStorage.setItem('noc-liczby', wl() ? '0' : '1'); } catch (e) { /* */ } napisz(); }); }
+  $('menu-konca').addEventListener('click', () => { try { window.name = ''; localStorage.removeItem('noc-przejscie'); } catch (e) { /* */ } location.href = location.href.split('#')[0].split('?')[0]; });
+  { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ }   // plan 2.16: „Kontynuuj” z zapisanej postaci
+    const k = $('kontynuuj'); if (k && z && z.mapa && !BAGNO && !KURHAN && !KRYPTA) { k.hidden = false; k.textContent = `Kontynuuj: ${z.mapa === 'kurhan' ? 'Kurhan' : 'Bagno wiedźmy'}`; k.addEventListener('click', () => przejdz(z.mapa, z.stan)); } }
   for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
     const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');
     try { localStorage.setItem('noc-bohater', t); } catch (e) { /* */ }
@@ -485,6 +491,11 @@ async function start() {
     $('na-bagno').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
     $('na-bagno').textContent = BAGNO ? 'Ruszaj do Kurhanu' : 'Ruszaj na bagno';
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
+    // plan 2.16: po bossie „Zwiedzaj dalej” (dzień na tej mapie, handlarz czeka, droga dalej) i „Menu”; postać zapisana do „Kontynuuj” w menu
+    if (!$('na-bagno').hidden) { $('na-bagno').textContent = 'Zwiedzaj dalej';
+      try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: BAGNO ? 'kurhan' : 'bagno', stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; } }
+    else $('zapis-konca').hidden = true;
+    $('menu-konca').hidden = $('na-bagno').hidden;
     $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
     const razemZ = statystykiRazem(gra).zabici;
     for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
@@ -832,7 +843,7 @@ async function start() {
     op.append(t, p);
     if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
     const pr = document.createElement('div'); pr.className = 'przyciski-um';
-    if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.textContent = 'Naucz się'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
+    if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.textContent = !b.disabled ? 'Naucz się' : U.prog && gra.atr[U.rozdzial] < U.prog ? `Potrzeba: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]})` : 'Brak punktu księgi'; /* plan 2.3 */ b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
     if (zna && U.aktywna) for (let i = 0; i < MIEJSCA_KSIEGI; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${etykieta('um' + (i + 1))}` : `Pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
     op.append(pr);
   }
@@ -900,7 +911,51 @@ async function start() {
     dziennikOtwarty = otworz; pokaz('ekran-dziennika', otworz);
     if (otworz) { pauza = true; pokazDziennik(); } else pauza = false;
   }
-  const jestDziennik = !!$('ekran-dziennika');                            // stara strona bez okna dziennika: gra działa dalej, tylko bez niego
+  const jestDziennik = !!$('ekran-dziennika');
+  // plan 5.6 (Patryk: „można mapę dać”): mapa pod M. Zarys mapy, drogi, obozy, odkryte miejsca, cel; gra stoi, Esc albo M zamyka.
+  let mapaOtwarta = false;
+  const mapaEl = document.createElement('div'); mapaEl.id = 'ekran-mapy'; mapaEl.hidden = true;
+  mapaEl.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)';
+  const mapaC = document.createElement('canvas'); mapaC.style.cssText = 'max-width:94vw;max-height:88vh;border:2px solid #6b5436;border-radius:6px;box-shadow:0 10px 40px #000';
+  mapaEl.append(mapaC); document.body.append(mapaEl); mapaEl.addEventListener('click', () => przelaczMape(false));
+  function rysujMape() {
+    const sk = Math.min(1100 / SZER, 760 / WYS), W = Math.round(SZER * sk), H = Math.round(WYS * sk), m = 34;
+    mapaC.width = W + m * 2; mapaC.height = H + m * 2 + 30; const g = mapaC.getContext('2d'), X = x => m + x * sk, Y = y => m + 30 + y * sk;
+    g.fillStyle = '#2a2116'; g.fillRect(0, 0, mapaC.width, mapaC.height);
+    const gr = g.createRadialGradient(mapaC.width / 2, mapaC.height / 2, 50, mapaC.width / 2, mapaC.height / 2, mapaC.width * 0.7); gr.addColorStop(0, '#cbb488'); gr.addColorStop(1, '#8c7550');
+    g.fillStyle = gr; g.fillRect(m, m + 30, W, H); g.strokeStyle = '#4a3a24'; g.lineWidth = 2; g.strokeRect(m, m + 30, W, H);
+    g.fillStyle = '#e8dcc0'; g.font = '700 20px Alegreya SC, Georgia, serif'; g.textAlign = 'center';
+    g.fillText(KURHAN ? `Kurhan, noc ${NOC_KURHANU}` : BAGNO ? 'Bagno wiedźmy' : 'Polana', mapaC.width / 2, 30);
+    const woda = '#5d6f6a';
+    if (BAGNO) { g.fillStyle = woda; g.fillRect(m, m + 30, W, H); g.fillStyle = '#9c8a5e'; for (const w of WYSPY) { g.beginPath(); g.ellipse(X(w.x), Y(w.y), w.rx * sk, w.ry * sk, 0, 0, 7); g.fill(); }
+      g.strokeStyle = '#4a3420'; g.lineWidth = 3; for (const k of KLADKI) { g.beginPath(); g.moveTo(X(k.a.x), Y(k.a.y)); g.lineTo(X(k.b.x), Y(k.b.y)); g.stroke(); } }
+    for (const j of JEZIORA || []) { g.fillStyle = woda; g.beginPath(); g.ellipse(X(j.x), Y(j.y), j.r * sk, j.r * sk * 0.6, 0, 0, 7); g.fill(); }
+    if (STRUMYK && STRUMYK.length) { g.strokeStyle = woda; g.lineWidth = 4; g.beginPath(); STRUMYK.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
+    if (DROGA && DROGA.length && !KRYPTA) { g.strokeStyle = '#6e5636'; g.lineWidth = 5; g.setLineDash([]); g.beginPath(); DROGA.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
+    if (ROMB) { g.strokeStyle = '#4a3a24'; g.lineWidth = 3; g.beginPath(); for (const p of [ROMB.W, ROMB.N, ROMB.E, ROMB.S, ROMB.W]) g.lineTo(X(p.x), Y(p.y)); g.stroke(); g.fillStyle = 'rgba(70,56,36,.18)'; g.fill(); }
+    const znak = (x, y, kol, r = 6) => { g.fillStyle = kol; g.strokeStyle = '#2a2116'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fill(); g.stroke(); };
+    const podpis = (t, x, y, kol = '#2a2116') => { g.font = '600 13px Alegreya, Georgia, serif'; g.fillStyle = kol; g.textAlign = 'center'; g.fillText(t, X(x), Y(y) - 10); };
+    if (!BAGNO && !KURHAN && CHATA) { g.fillStyle = '#4a3a24'; g.fillRect(X(CHATA.x), Y(CHATA.y + 300 * CHATA.skala), CHATA.obrazSzer * CHATA.skala * sk, 390 * CHATA.skala * sk); podpis('Chata', CHATA.x + CHATA.obrazSzer * CHATA.skala / 2, CHATA.y + 300 * CHATA.skala); }
+    if (KURHAN && KOPIEC) { g.fillStyle = '#5a4a30'; g.beginPath(); g.ellipse(X(KOPIEC.x), Y(KOPIEC.y), 70, 34, 0, 0, 7); g.fill(); g.font = '700 14px Alegreya SC, Georgia, serif'; g.fillStyle = '#2a2116'; g.textAlign = 'center'; g.fillText('Kopiec', X(KOPIEC.x), Y(KOPIEC.y) - 40); }
+    if (KURHAN) OBOZY.forEach((o, i) => { znak(o.x, o.y, i + 1 === NOC_KURHANU ? '#e07a2a' : i + 1 < NOC_KURHANU ? '#7a6a50' : '#b8a27a', 7); podpis(`Obóz ${i + 1}`, o.x, o.y + 34); });
+    else znak(OGNISKO.x, OGNISKO.y, '#e07a2a', 7);
+    for (const q of MIEJSCA) { const ok = gra.odkryte.includes(q.id);
+      if (ok) { znak(q.x, q.y, '#d4a838', 5); podpis(q.nazwa, q.x, q.y); }
+      else if (!q.opcja) { g.font = '700 18px Alegreya SC, Georgia, serif'; g.fillStyle = '#7a1e12'; g.textAlign = 'center'; g.fillText('?', X(q.x) + 14, Y(q.y) + 12); g.strokeStyle = 'rgba(122,30,18,.45)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(q.x) + 10, Y(q.y) + 6, 26, 0, 7); g.stroke(); g.setLineDash([]); } }
+    if (gra.handlarz && gra.handlarz.widac > 0.5) { znak(MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y, '#7ab0d0', 5); podpis('Starzec', MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); }
+    const b = gra.bohater; g.save(); g.translate(X(b.x), Y(b.y)); g.rotate(b.kat || 0); g.fillStyle = '#f4ecd8'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 7); g.lineTo(-3, 0); g.lineTo(-7, -7); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.font = '13px Alegreya, Georgia, serif'; g.fillStyle = '#e8dcc0'; g.textAlign = 'left'; g.fillText('Złoto: obejrzane miejsca.  ?: tu coś czeka (dziennik, L).  M albo Esc zamyka.', m, mapaC.height - 10);
+  }
+  function przelaczMape(otworz = !mapaOtwarta) {
+    if (KRYPTA) return;
+    if (otworz && (!zaczeta || pauza || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || gra.handel || gra.rozmowa || gra.stol)) return;
+    mapaOtwarta = otworz; mapaEl.hidden = !otworz; pauza = otworz; if (otworz) rysujMape();
+  }
+  addEventListener('keydown', e => {
+    if (!$('ekran-zmiany-klawiszy').hidden || e.repeat) return;
+    if (mapaOtwarta && (e.key === 'Escape' || to(e, 'mapa'))) { e.preventDefault(); e.stopImmediatePropagation(); przelaczMape(false); return; }
+    if (to(e, 'mapa')) przelaczMape(true);
+  }, true);                            // stara strona bez okna dziennika: gra działa dalej, tylko bez niego
   if (jestDziennik) {
     $('naglowek').addEventListener('click', () => przelaczDziennik(true));
     $('zamknij-dziennik').addEventListener('click', () => przelaczDziennik(false));
@@ -936,6 +991,12 @@ async function start() {
       };
       requestAnimationFrame(krok);
     }
+    // plan 4.3: kwestie lecą same jedna po drugiej, „Dalej” (spacja) tylko przyspiesza; ostatnia czeka na „Weź dar”
+    if (!ostatnia) { const t0 = performance.now(), min = a ? 0 : 1800 + ROZMOWA_WIEDZMY[k].length * 55;
+      const auto = () => { if (!gra.rozmowa || gra.rozmowa.krok !== k || $('ekran-rozmowy').hidden) return;
+        if ((a ? a.ended || aktualnyGlos() !== a : true) && performance.now() - t0 > min) setTimeout(() => { if (gra.rozmowa && gra.rozmowa.krok === k && !$('ekran-rozmowy').hidden) $('dalej-rozmowy').click(); }, 900);
+        else setTimeout(auto, 200); };
+      setTimeout(auto, 600); }
     $('dalej-rozmowy').focus();
   }
   $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); } else pokazRozmowe(); });
@@ -1141,3 +1202,22 @@ async function start() {
 }
 
 start();
+
+// plan 2.11 (Ati, Patryk): zamiast białych dymków przeglądarki własny ciemny dymek w stylu gry, dla każdego elementu z title
+{
+  const d = document.createElement('div'); d.id = 'dymek-gry'; d.hidden = true;
+  d.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;max-width:320px;padding:6px 10px;background:rgba(14,10,8,.94);border:1px solid #6b5436;border-radius:4px;color:#e8dcc0;font:15px/1.35 Alegreya,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.6)';
+  document.body.append(d); let nad = null;
+  const przenies = el => { if (el.hasAttribute && el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.setAttribute('data-dymek', t); else el.removeAttribute('data-dymek'); if (el === nad && !d.hidden) d.textContent = t; } };
+  for (const el of document.querySelectorAll('[title]')) przenies(el);
+  new MutationObserver(m => { for (const r of m) { if (r.type === 'attributes') przenies(r.target); else for (const n of r.addedNodes) if (n.nodeType === 1) { przenies(n); for (const el of n.querySelectorAll('[title]')) przenies(el); } } })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
+  const pokazD = (el, e) => { const t = el.getAttribute('data-dymek'); if (!t) { d.hidden = true; return; } d.textContent = t; d.hidden = false;
+    const r = d.getBoundingClientRect(); d.style.left = Math.min(innerWidth - r.width - 6, e.clientX + 14) + 'px'; d.style.top = (e.clientY + 18 + r.height > innerHeight ? e.clientY - r.height - 10 : e.clientY + 18) + 'px'; };
+  addEventListener('mouseover', e => { let el = e.target.closest && e.target.closest('[title],[data-dymek]');
+    if (el && el.hasAttribute('title')) { if (el.title) el.setAttribute('data-dymek', el.title); el.removeAttribute('title'); }
+    nad = el; if (el) pokazD(el, e); else d.hidden = true; }, true);
+  addEventListener('mousemove', e => { if (nad && !d.hidden) pokazD(nad, e); }, true);
+  addEventListener('mouseout', e => { if (nad && !nad.contains(e.relatedTarget)) { nad = null; d.hidden = true; } }, true);
+  addEventListener('mousedown', () => { d.hidden = true; }, true);
+}

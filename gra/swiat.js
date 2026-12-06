@@ -1141,29 +1141,29 @@ export function punktWMgle(nazwa, stan = null) {
 // Miejsca do obejrzenia we wstępie (dane.js, WSTEP). Ognisko i totem na polanie, reszta w chacie.
 export const KARTKA_START = BAGNO ? { x: 1640, y: 705 } : null;   // pierwsza kartka na bagnie: w izbie wiedźmy, przy stole
 export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'kartkę' : 'to miejsce', ...m })) : KURHAN ? [   // v222: kwestie to propozycja Claude'a, do zmiany przez Patryka
-  { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.' },
+  { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.', myslWedr: 'Jego ognisko. Rozpalił je, zanim przyszedłem.' },
   { id: 'stos', nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Połamane deski z wozu. Spalę je, wozu i tak nikt już nie naprawi.' },
   { id: 'kamien', nazwa: 'kamień ze znakiem', x: KAMIEN_RYT.x, y: KAMIEN_RYT.y + 85, mysl: 'Te runy na głazach… układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Klątwa jest pieczęcią. Kluczem do Kopca.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
   { id: 'kopiec', nazwa: 'kurhan', x: KOPIEC.x, y: KOPIEC.y + 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
   { id: 'woz', nazwa: 'wóz', x: 1480, y: 3950, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
-  { id: 'brama', opcja: true, nazwa: 'bramę', x: ROMB.pt(0, 0.5).x - 50, y: ROMB.pt(0, 0.5).y + 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
-  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', x: 4300, y: 3130, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+  { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, x: ROMB.pt(0, 0.5).x - 50, y: ROMB.pt(0, 0.5).y + 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
+  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 4300, y: 3130, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
   // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
-  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', x: 4950, y: 3950 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
-  { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', x: 3900 - 60, y: 900 + 95, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
-  { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', x: 3120, y: 3760, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
-  { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', x: 600, y: 1500 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
-  { id: 'mlyn', opcja: true, nazwa: 'stary młyn', x: 1880, y: 3226 + 60, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },   // v319: E1 (Ati)
-  { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', x: 1130, y: 3111 + 60, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },   // v319: E2
-  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', x: 450, y: 3150 + 40, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
+  { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 4950, y: 3950 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
+  { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 3900 - 60, y: 900 + 95, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
+  { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3120, y: 3760, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
+  { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 600, y: 1500 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
+  { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 1880, y: 3226 + 60, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },   // v319: E1 (Ati)
+  { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1130, y: 3111 + 60, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },   // v319: E2
+  { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 450, y: 3150 + 40, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
 ] : BAGNO ? [
-  { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
+  { id: 'ognisko', opcja: true, nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
   { id: 'kociol', nazwa: 'kocioł', x: CHATA_WIEDZMY.kociol.x, y: CHATA_WIEDZMY.kociol.y + 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
   { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?' },
-  { id: 'stos', nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
-  { id: 'kladka', nazwa: 'kładkę', x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.' },
-  { id: 'woz', nazwa: 'beczki', x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.' },
+  { id: 'stos', opcja: true, nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
+  { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.' },
+  { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.' },
   { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.' },
 ] : [
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.' },
@@ -1171,16 +1171,18 @@ export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'k
   { id: 'stos', nazwa: 'stos drewna', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Drewna na całą zimę. Nie planował odchodzić.' },
   { id: 'belka', nazwa: 'belkę nad drzwiami', x: CHATA.prog.x, y: CHATA.prog.y - 45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.' },
   { id: 'palenisko', nazwa: 'palenisko', x: CHATA.palenisko.x, y: CHATA.palenisko.y + 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.' },
-  { id: 'kapliczka', opcja: true, nazwa: 'kapliczkę', x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y + 40, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },   // v323: głos P1
+  { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y + 40, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },   // v323: głos P1
   { id: 'poslanie', nazwa: 'posłanie', x: CHATA.poslanie.x + 20, y: CHATA.poslanie.y, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
 ];
 // v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
 function miejscaNocy() {
-  const NOC_MIEJSC = { woz: 1, slup: 1, brama: 2, grobowiec: 3, kamien: 4, kopiec: 4 };
+  // plan 5.1–5.2: obóz bez „obejrzyj ognisko / drewno”; przed każdą nocą 2–3 miejsca do znalezienia po mapie, z historią i nagrodą
+  const NOC_MIEJSC = { woz: 1, mlyn: 1, chata: 1, brama: 2, wisielec: 2, grobowiec: 3, cmentarz: 3, kamien: 4, kopiec: 4, wieza: 4 };
   const OGN = [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'];
   const STOS = [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'];
   for (const m of MIEJSCA) {
     if (m.id in NOC_MIEJSC) m.opcja = NOC_MIEJSC[m.id] !== NOC_KURHANU;
+    else if (m.id === 'ognisko' || m.id === 'stos' || m.id === 'slup') m.opcja = true;
     if (m.id === 'ognisko' && OGN[NOC_KURHANU]) m.mysl = OGN[NOC_KURHANU];
     if (m.id === 'stos' && STOS[NOC_KURHANU]) m.mysl = STOS[NOC_KURHANU];
     if (m.id === 'ognisko') { m.x = OGNISKO.x; m.y = OGNISKO.y + 20; }

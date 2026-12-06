@@ -1177,6 +1177,10 @@ void main() {
   const deszcz = new P.Graphics();
   const winieta = new P.Sprite();
   const bolG = new P.Graphics();
+  // plan 3.12: czerwień rany i fiolet klątwy tylko na brzegach ekranu (środek czysty)
+  const brzegTx = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 70, 128, 128, 182);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return P.Texture.from(c); })();
+  const brzegRana = new P.Sprite(brzegTx), brzegFiolet = new P.Sprite(brzegTx); brzegRana.tint = 0x9a0000; brzegFiolet.tint = 0x7a30d0;
   // Słońce o świcie (26 XI): ciepła poświata z prawego górnego rogu i kilka ukośnych promieni, nad ciemnością i deszczem.
   const slonceC = new P.Container(); slonceC.visible = false;
   const slonceS = new P.Sprite(T.cieplo); slonceS.anchor.set(0.5); slonceS.blendMode = P.BLEND_MODES.ADD; slonceS.tint = 0xd8d2c0;   // blade, chłodne światło przez mgłę, nie ciepły zachód (Patryk, 26 XI 11:43: żeby nie zepsuć mrocznego stylu)
@@ -1189,7 +1193,7 @@ void main() {
   const zachodW = new P.Graphics();
   const zachodP = [0, 1, 2, 3].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xd87040; return { r, kat: -1.95 - i * 0.16, faza: i * 2.1, szer: 0.7 + (i % 2) * 0.4 }; });
   zachodC.addChild(zachodW, zachodS, ...zachodP.map(p => p.r));
-  ekran.addChild(deszcz, winieta, slonceC, zachodC, bolG);
+  ekran.addChild(deszcz, winieta, slonceC, zachodC, bolG, brzegRana, brzegFiolet);
   // Głębia (v168, Patryk 30 XI 20:56: z góry korony drzew przed kamerą nie mają sensu): nisko płynąca mgła przed kamerą.
   // Kłęby płyną z wiatrem i przesuwają się 1,4 raza szybciej niż ziemia, więc obraz ma warstwy. Gęstsze przy brzegach ekranu
   // (maska), w środku prawie ich nie ma. ?bezobrobki wyłącza.
@@ -1263,7 +1267,7 @@ void main() {
     }
     // za dużo ciał naraz: najstarsze zaczynają wsiąkać od razu, zamiast czekać swoje
     let nad = trupy.length - 30;
-    for (const t of trupy) { if (nad <= 0) break; if (czas - t.od < (t.k.znika || WSIAKA)) { t.k.znika = Math.max(0, czas - t.od); } nad--; }
+    for (const t of trupy) { if (nad <= 0) break; if (t.k.znika >= 1e7) continue; if (czas - t.od < (t.k.znika || WSIAKA)) { t.k.znika = Math.max(0, czas - t.od); } nad--; }
   }
   function obloczek(x, y, vx, vy, r0, r1, czas, alfa, kolor, ziemia) { if (obloczki.length < 80) obloczki.push({ x, y, vx, vy, r0, r1, t: 0, czas, alfa, kolor, ziemia }); }
   function kurz(x, y, kat, ile, moc = 1) {
@@ -1467,6 +1471,7 @@ void main() {
       if (Math.random() < dt * 14) obloczek(OGNISKO.x + rnd(-18, 18), OGNISKO.y - rnd(10, 30), rnd(-14, 14), rnd(-70, -40), 6, rnd(26, 42), rnd(1.6, 2.4), 0.5, 0x9a96a4, false);
       if (Math.random() < dt * 8) obloczek(b.x + rnd(-10, 10), b.y - rnd(40, 70), rnd(-20, 20), rnd(-60, -30), 3, rnd(10, 16), rnd(0.6, 1.1), 0.6, 0x9a5ae0, false);
     }
+    if (!KRYPTA && (gra.ogien ?? 1) > 0.15 && Math.random() < dt * 7 * (gra.ogien ?? 1)) obloczek(OGNISKO.x + rnd(-16, 16), OGNISKO.y - rnd(20, 40), rnd(-18, 18), rnd(-150, -80), 1.6, 2.4, rnd(0.9, 1.7), 0.95, Math.random() < 0.5 ? 0xffc060 : 0xff8a30, false);   // plan 5.12: iskry lecą w górę i gasną
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
       const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
       if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
@@ -1572,7 +1577,7 @@ void main() {
       koniec() { for (let i = n; i < lista.length; i++) lista[i].visible = false; },
     };
   }
-  const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
+  const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; s.tusz = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
   // v184 (Patryk: „zakryć efekt 2D”): bryła postaci z samego kształtu klatki. Shader patrzy, czy obok piksela w stronę światła
   // jest jeszcze postać: jeśli nie, to brzeg zwrócony do światła (świeci w kolorze źródła); po drugiej stronie brzeg w cieniu
   // (przyciemniony). Daje to obwódkę światła od ogniska i ciemniejszy bok, więc postać wygląda na wypukłą, a nie wyciętą z kartki.
@@ -1609,6 +1614,8 @@ void main() {
   const pulaBlyskow = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffd8c8; return s; });   // potwór rozbłyska, gdy dostaje
   const pulaEch = pula(echaS, () => { const s = new P.Sprite(); s.tint = 0x9fb4cc; return s; });
   const pulaLupu = pula(aktorzy, () => { const s = new P.Sprite(); return s; });
+  // plan 2.18 (Ati): każda rzecz na ziemi ma własny podpis, więc po podniesieniu jednej druga dalej mówi, co leży
+  const pulaPodpisow = pula(napisy, () => { const t = new P.Text('', { fontFamily: 'Alegreya SC, Georgia, serif', fontSize: 17, fontWeight: '700', fill: 0xe8c060, stroke: 0x000000, strokeThickness: 4 }); t.anchor.set(0.5, 1); return t; });
   const pulaCieniLupu = pula(cienie, () => { const s = new P.Sprite(T.cien); s.anchor.set(0.5); return s; });   // głębia 2.5D: łup rzuca cień na ziemię
   const ikonyRzeczy = {};
   const ikonaRzeczy = id => ikonyRzeczy[id] || (ikonyRzeczy[id] = P.Texture.from(new URL(`../grafika/przedmioty/${id}.webp`, import.meta.url).href));
@@ -1634,7 +1641,9 @@ void main() {
   // napisy nad głową: „Sparowane!”, „+7”…
   const styleNapisu = { fontFamily: 'Alegreya SC, Georgia, serif', fontSize: 22, fontWeight: '700', fill: 0xf0e6d6, stroke: 0x000000, strokeThickness: 5 };
   const wolneNapisy = [], aktywneNapisy = [];
+  const liczbyObrazen = () => { try { return localStorage.getItem('noc-liczby') !== '0'; } catch (e) { return true; } };   // plan 3.5: wyłączane w pauzie
   function napis(tekst, x, y, kolor = 0xf0e6d6, ikona = null) {
+    for (const n of aktywneNapisy) if (n.czas < 0.55 && Math.abs(n.t.x - x) < 90 && Math.abs(n.y - y) < 24) y = n.y - 26;   // plan 3.6: napisy w kolejce, następny wyżej
     let t = wolneNapisy.pop();
     if (!t) { t = new P.Text(tekst, styleNapisu); t.anchor.set(0.5, 1); napisy.addChild(t); } else t.text = tekst;
     t.style.fill = kolor; t.visible = true; t.position.set(x, y); t.alpha = 1;
@@ -2000,6 +2009,10 @@ void main() {
     for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
+    // plan 3.16 (spadek do 51 kl./s przy 34 potworach): każdy filtr na postaci to osobne przejście karty graficznej. W tłumie
+    // brzegi światła i tusz dostaje tylko 12 postaci najbliżej bohatera, dalsze sam kolor światła
+    const bh = gra.bohater, tlum = lista.length > 14, blisko = new Set(tlum ? lista.slice().sort((a, c) => Math.hypot(a.x - bh.x, a.y - bh.y) - Math.hypot(c.x - bh.x, c.y - bh.y)).slice(0, 12) : lista);
+    for (const sp of lista) if (filtrTuszu && sp.tusz) { const chce = blisko.has(sp); if (chce !== !!(sp.filters && sp.filters.length)) sp.filters = chce ? [filtrTuszu] : null; }
     for (const sp of lista) {                                          // v181: cień od dwóch najmocniejszych źródeł
       let a = null, b2 = null;
       for (const z of zr) {
@@ -2035,6 +2048,7 @@ void main() {
       if (sw) { const dx = -sw.dx, dy = -(sw.dy - hh * 0.6), L = Math.hypot(dx, dy) || 1; lx = dx / L; ly = dy / L; sila = Math.min(1, sw.m * 1.4); }
       { const L = Math.hypot(lx, ly) || 1; lx /= L; ly /= L; }
       const px = 2.4 * (renderer.resolution || 1) * Math.max(0.6, zoom);   // grubość brzegu w pikselach ekranu
+      if (!blisko.has(sp)) continue;   // plan 3.16
       { const c = pulaBocznegoCienia.wez();                               // ciemny bok od strony z dala od światła: zawsze, mocniej przy ogniu
         c.texture = sp.texture; c.anchor.copyFrom(sp.anchor); c.scale.copyFrom(sp.scale); c.skew.copyFrom(sp.skew); c.rotation = sp.rotation;
         c.position.copyFrom(sp.position); c.zIndex = sp.zIndex + 0.001; c.alpha = sp.alpha * (0.28 + 0.32 * sila) * (0.5 + 0.5 * noc);
@@ -2267,7 +2281,10 @@ void main() {
     }
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot;
-      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12;
+      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12; bl.tint = 0xffd8c8;
+    } else if (e.stan === 'zamach' && e.t < 0.22 && !typ.duch) {           // plan 3.9: czerwony błysk tuż przed ciosem
+      const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.tint = 0xff2a18;
+      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
     }
     const cs = pulaCieni.wez(); cs.position.set(e.x, e.y + 1); cs.width = e.promien * fw.cien; cs.height = e.promien * 1.3; cs.alpha = sp.alpha * Math.max(0, 1 - zan * 4);   // w wodzie bez cienia
     const zanY = zan * k.t.frame.height * k.ay * fw.skala;                 // o tyle głowa jest niżej
@@ -2365,10 +2382,10 @@ void main() {
     const kz = fw.kaluza ? 1 - (1 - fw.kaluza) * latwo(ogr((q - 0.5) / 0.35, 0, 1)) : 1, sk = fw.skala * kz;
     const sp = pulaKawalkow.wez(); sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.position.set(x, y); sp.rotation = 0;
     sp.scale.set(sk * zn, sk); sp.zIndex = y; sp.alpha = al;
-    if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.texture = k.t; bl.anchor.set(k.ax, k.ay); bl.scale.copyFrom(sp.scale); bl.rotation = 0; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
+    if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.tint = 0xffd8c8; bl.texture = k.t; bl.anchor.set(k.ax, k.ay); bl.scale.copyFrom(sp.scale); bl.rotation = 0; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
     if (q >= 1 && f.gasnie < 0) {
       const kt = fw.k[fw.anim.trup[0]];
-      zostaw([{ tex: kt.t, ax: kt.ax, ay: kt.ay, x, y, rot: 0, sx: sk * zn, sy: sk, znika: fw.kaluza ? 20 : 0 }]); f.gasnie = 0;
+      zostaw([{ tex: kt.t, ax: kt.ax, ay: kt.ay, x, y, rot: 0, sx: sk * zn, sy: sk, znika: f.s.wrog === 'wedrowiec' ? 1e7 : fw.kaluza ? 20 : 0 }]); f.gasnie = 0;   // plan 4.8: wędrowiec zostaje tam, gdzie padł
       if (f.ciezki) { pierscienie.push({ x: x + zn * 60, y, r0: 20, r1: 110, t: 0, czas: 0.4, kolor: 0xb8a890, ziemia: true }); kurz(x + zn * 60, y, 0, 6, 1.6); kurz(x + zn * 60, y, Math.PI, 6, 1.6); stanRys.kop.y += 6; }
       else kurz(x - zn * 25, y, s.kat, 3, 0.8);
     } else if (f.gasnie >= 0) { f.gasnie += dt; if (f.gasnie > 0.15) padajace.splice(i, 1); }
@@ -2519,6 +2536,7 @@ void main() {
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
       else if (z.typ === 'mikstura') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 140, czas: 0.8, za: b, dy: -50, alfa: 0.85 });   // v306
         napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
+      else if (z.typ === 'liczba') { if (liczbyObrazen()) { napis(String(z.ile), z.x + losuj(-14, 14), z.y, z.k === 'mocny' ? 0xffd24a : z.k === 'klatwa' ? 0xc58cff : 0xf4f0e8); aktywneNapisy[aktywneNapisy.length - 1].skala = z.k === 'mocny' ? 0.95 : 0.7; } }   // plan 3.5
       else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
@@ -2540,7 +2558,7 @@ void main() {
         for (let i = 0; i < 26; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 25, losuj(-40, 40), losuj(-220, -110), 2, losuj(3, 6), losuj(0.6, 1.3), 0.9, 0xffb060, false);
         stanRys.buchOgnia = 1.6;
       }
-      else if (z.typ === 'dorzucone') { for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
+      else if (z.typ === 'dorzucone') { for (let i = 0; i < 16; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 30, losuj(-50, 50), losuj(-240, -120), 1.6, 2.6, losuj(0.8, 1.5), 0.95, 0xffc060, false); for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
       else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
@@ -2791,15 +2809,17 @@ void main() {
     // v195 (Antigravity, polana 4: za gęstym świerkiem nie widać ani bohatera, ani zapowiedzi ciosu bossa): to samo dla bossa
     // i dla stojących krzaków; liczą się bohater i żywi bossowie.
     const kryci = [b.stan !== 'upadl' ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
-    const kryciDomy = KURHAN && gra.wedr ? [...kryci, gra.wedr] : kryci;   // v253: za domem przygasa też to, co zasłania wędrowca
-    const zaslania = (sp, dy, dh, minW) => kryci.some(p => {
+    // plan 6.1: korony i mury przygasają też nad zwykłymi potworami, żeby nie zasłaniały walki
+    const wszyscy = gra.faza === 'walka' ? [...kryci, ...gra.wrogowie.filter(e => !e.typ.boss && e.stan !== 'martwy' && e.zycie > 0).slice(0, 40)] : kryci;
+    const kryciDomy = KURHAN && gra.wedr ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
+    const zaslania = (sp, dy, dh, minW, lista = kryci) => lista.some(p => {
       if (!(dy > p.y && dy - p.y < dh)) return false;
       const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
       const xL = sp.x - ax * w + w * 0.12, xR = sp.x - ax * w + w * 0.88, yT = sp.y - sp.anchor.y * h;
       return p.x > xL && p.x < xR && p.y - minW > yT;
     });
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
-    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], !KURHAN && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
+    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], !KURHAN && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     for (const [pl, bd] of budowle) {
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
@@ -2810,7 +2830,7 @@ void main() {
         }
         continue;
       }
-      const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40); for (const sp of pl.lista) przygas(sp, z, 0.45);
+      const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40, kryciDomy); for (const sp of pl.lista) przygas(sp, z, 0.45);
     }   // v229 (Ati): leżący koń nie przygasa
     duchS.visible = false;
     if (zasloniety && b.stan !== 'upadl') {
@@ -3331,7 +3351,7 @@ void main() {
     // napisy unoszą się i gasną
     for (let i = aktywneNapisy.length - 1; i >= 0; i--) {
       const n = aktywneNapisy[i]; n.czas += dt;
-      n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1);
+      n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1 * (n.skala || 1));
       if (n.czas > 1) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
     }
     ruszWypady(dt, b);   // v271
@@ -3348,7 +3368,8 @@ void main() {
       const x = k.m.x + Math.cos(k.a) * k.r, y = k.m.y + Math.sin(k.a) * k.r * 0.5;
       k.s.position.set(x, y); k.s.rotation = k.obrot + Math.sin(czas * 0.05 + k.faza) * 0.06;
       k.s.width = k.roz * 2 * (1 + Math.sin(czas * 0.11 + k.faza) * 0.08); k.s.height = k.roz * 2 * k.splaszcz;
-      const przyBoh = Math.min(1, Math.hypot(x - b.x, (y - b.y) * 1.6) / (k.roz * 0.9));        // przy bohaterze rzednie
+      const dB = Math.hypot(x - b.x, (y - b.y) * 1.6), qB = Math.min(1, Math.max(0, (dB - 120) / 260));   // plan 3.11: prześwit wokół bohatera, gęsta dalej
+      const przyBoh = Math.min(Math.min(1, dB / (k.roz * 0.9)), 0.12 + 0.88 * qB * qB * (3 - 2 * qB));
       k.s.alpha = k.alfa * (0.75 + Math.sin(czas * 0.3 + k.faza) * 0.25) * (0.45 + 0.55 * przyBoh) * (gra.faza === 'swit' || gra.faza === 'koniec' || gra.faza === 'wedrowka' || gra.faza === 'odchodzi' ? Math.max(0.2, gra.mroczek / 0.8) * (1 - 0.85 * (gra.slonce || 0)) : 1);
     }
 
@@ -3581,7 +3602,7 @@ void main() {
       for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
       ozdobyZGifow(gra);
       if (linaWisielca) linaWisielca.rotation = 0.042 * Math.sin(czas * 1.25) + 0.01 * Math.sin(czas * 3.3);
-    for (const m of mglyZiemi) { m.sp.position.set(m.x + Math.sin(czas * 0.05 + m.f) * 120, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)); }   // v253
+    for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
       if (st && st.zniszczony) {                                          // rozbity: przewrócony, szary, bez dymu
@@ -3601,7 +3622,7 @@ void main() {
       znaki.beginFill(0xa868ff, 0.9); znaki.drawRect(x, y, w * q, 5); znaki.endFill();
     }
     // łup na ziemi: mikstury lekko podskakują i świecą
-    pulaLupu.start(); pulaCieniLupu.start();
+    pulaLupu.start(); pulaCieniLupu.start(); pulaPodpisow.start();
     for (const l of gra.lup || []) {
       const sp = pulaLupu.wez(), f = R && R.mikstura;
       if (!l.wbity) { const cl = pulaCieniLupu.wez(), sz = l.typ === 'sprzet' ? 34 : 26, h = Math.abs(Math.sin(czas * (l.typ === 'sprzet' ? 2.2 : 3) + l.x)); cl.position.set(l.x, l.y + 1); cl.width = sz * (1 - 0.2 * h); cl.height = sz * 0.36 * (1 - 0.2 * h); cl.alpha = 0.7 - 0.2 * h; }
@@ -3618,6 +3639,7 @@ void main() {
         }
         if (tx.valid) { sp.texture = tx; sp.anchor.set(0.5, 0.85); sp.width = sp.height = 38; } else { sp.texture = T.iskra; sp.anchor.set(0.5); sp.width = sp.height = 26; sp.tint = kol; }
         sp.position.set(l.x, l.y - 6 - Math.abs(Math.sin(czas * 2.2 + l.x)) * 6); sp.zIndex = l.y;
+        { const pt = pulaPodpisow.wez(); if (pt.text !== E.nazwa) pt.text = E.nazwa; pt.style.fill = kol; pt.position.set(l.x, l.y - 58); const bb = gra.bohater; pt.alpha = bb && Math.hypot(bb.x - l.x, bb.y - l.y) < 420 ? 1 : 0.6; }
         if (Math.random() < dt * 5) obloczek(l.x + losuj(-12, 12), l.y - 10, 0, losuj(-60, -30), 1.4, 2.2, 0.9, 0.9, kol, true);
         continue;
       }
@@ -3635,7 +3657,7 @@ void main() {
       sp.position.set(l.x, l.y - 4 - Math.abs(Math.sin(czas * 3 + l.x)) * 6); sp.zIndex = l.y;
       sp.alpha = 1;
     }
-    pulaLupu.koniec(); pulaCieniLupu.koniec();
+    pulaLupu.koniec(); pulaCieniLupu.koniec(); pulaPodpisow.koniec();
     const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk;
     if (kk) {
       kartkaS.position.set(kk.x, kk.y - 2 - Math.abs(Math.sin(czas * 2)) * 3); kartkaS.zIndex = kk.y;
@@ -3719,8 +3741,8 @@ void main() {
       }
     }
     bolG.clear();
-    if (b.flash > 0) { bolG.beginFill(0x8a0000, b.flash * 0.9); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
-    if (stanRys.fiolet > 0) { bolG.beginFill(0x6a2cc0, stanRys.fiolet * stanRys.fiolet * 0.35); bolG.drawRect(0, 0, vw, vh); bolG.endFill(); }
+    brzegRana.visible = b.flash > 0; if (b.flash > 0) { brzegRana.width = vw; brzegRana.height = vh; brzegRana.alpha = Math.min(1, b.flash * 2.2); }
+    brzegFiolet.visible = stanRys.fiolet > 0; if (stanRys.fiolet > 0) { brzegFiolet.width = vw; brzegFiolet.height = vh; brzegFiolet.alpha = stanRys.fiolet * stanRys.fiolet * 0.8; }
 
     if (falaF) {                                                         // fale z kodu (opis przy FALA_GLSL)
       for (const f of fale) f.t += dt;

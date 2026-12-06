@@ -21,6 +21,7 @@ export const AKCJE = [
   { id: 'plecak', nazwa: 'Plecak', grupa: 'Okna', dom: ['KeyI'] },
   { id: 'ksiega', nazwa: 'Księga umiejętności', grupa: 'Okna', dom: ['KeyU'] },
   { id: 'dziennik', nazwa: 'Dziennik zadań', grupa: 'Okna', dom: ['KeyL'] },
+  { id: 'mapa', nazwa: 'Mapa', grupa: 'Okna', dom: ['KeyM'] },   // plan 5.6
   { id: 'fala', nazwa: 'Wezwij falę od razu', grupa: 'Okna', dom: ['KeyN'] },
   { id: 'pelnyEkran', nazwa: 'Pełny ekran', grupa: 'Okna', dom: ['KeyP'] },
 ];

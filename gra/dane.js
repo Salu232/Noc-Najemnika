@@ -273,7 +273,7 @@ export const WROGOWIE = {
   wedrowiec: {
     nazwa: 'wedrowiec',
     boss: true, doskok: true, paruje: 0.4,   // v321 (Sal: „znacznie bardziej zaciekła”): paruje 0,3 → 0,4, życie 64 → 96, cios 22 → 26, odpoczynek 1,0 → 0,7
-    zycie: [96, 96], szybkosc: [124, 136], promien: 16, skala: 1.3, zasiegAtaku: 200,
+    zycie: [120, 120], szybkosc: [124, 136], promien: 16, skala: 1.3, zasiegAtaku: 200,
     zamach: 0.5, skok: 0.4, obrazenia: 26, odpoczynek: 0.7, ciezki: false,
     wejscie: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.',
     padl: 'Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.',
@@ -330,7 +330,7 @@ export const WROGOWIE = {
     odpoczynek: 1.1,
     ciezki: true,
     strefa: 80,
-    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.5, zycie2: 1.7 },   // v217 (Ati: w 2. fazie za długie pauzy): odpoczynek był 0.65   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
+    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.5, zycie2: 1.4 },   // plan 3.4: druga faza krótsza (było 1,7)   // v217 (Ati: w 2. fazie za długie pauzy): odpoczynek był 0.65   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
     dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię
     dookola: { nazwa: 'wbicie', zasieg: 150, cel: 0, strefa: 150, zamach: 0.85, skok: 0.45, odpoczynek: 1.5, obrazenia: 1.0, dookola: true },
@@ -518,7 +518,7 @@ export const DARY = {
 };
 // v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
 // Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
-export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 18, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // v321: było odnowa 14, rana 7
+export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 22, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // v321: było odnowa 14, rana 7; plan 3.2: odnowa 22
   odrzut: 560, ogluszenie: 1.6 };
 
 export const NOC = {
