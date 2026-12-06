@@ -535,7 +535,7 @@ export const DRZEWA = [];
   if (BAGNO) {                                                   // martwe drzewa na wyspach i trochę w płytkiej wodzie; nie przy chacie i kotle
     for (let i = 0; i < 8000 && DRZEWA.length < 150; i++) {
       const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110), q = naWyspie(x, y);
-      if (q > 1.25 || (q > 1 && los() < 0.6)) continue;
+      if (q > 0.9) continue;   // v340 (Patryk: „drzewa lewitują”): drzewa tylko na wyspach, żadne w wodzie
       { const B = CHATA_WIEDZMY.bryla; if (x > B.x0 - 40 && x < B.x1 + 40 && y > B.y0 - 60 && y < B.y1 + 260) continue; }   // chata i jej kładka
       const cx = (x - 1600) / 430, cy = (y - 1150) / 260; if (cx * cx + cy * cy < 0.85 * 0.85) continue;   // środkowa wyspa wolna: tu się walczy
       if (LATARNIE.some(l => Math.abs(x - l.x) < 140 && y > l.y - 90 && y < l.y + 280)) continue;   // drzewo nie zasłania pochodni
