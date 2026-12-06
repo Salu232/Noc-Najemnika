@@ -1,7 +1,7 @@
 // Rozdział 4, część 1: rysowanie Krypty pod kopcem (dane w krypta.js, logika w walka.js: krypta()).
 // Podłoga Atiego tylko w salach i korytarzach, dookoła mur z kamiennych bloków (liczony raz z kształtu przejść) i czerń.
 // Świece, ołtarz i knoty Woskowych świecą (stemple w ciemności). Urny i znaki są zastępcze, dopóki Patryk nie przyśle grafik.
-import { KR_SZER, KR_WYS, URNY, SALE, KORYTARZE, wKrypcie, REKWIZYTY_KRYPTY, SWIECE, SARKOFAGI, ZNAKI, URNA_R, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, KR_SCHODY_DOL } from './krypta.js';
+import { KR_SZER, KR_WYS, URNY, SALE, KORYTARZE, wKrypcie, REKWIZYTY_KRYPTY, SWIECE, POCHODNIE, KORZENIE, LANCUCHY, SARKOFAGI, ZNAKI, URNA_R, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, KR_SCHODY_DOL } from './krypta.js';
 import { KRYPTA_STAN } from './swiat.js';
 import { ARKUSZ_KOPCA } from './rekwizyty-kopca.js';
 
@@ -26,6 +26,7 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
   }
   swiat.addChild(maska); ziemia.mask = maska; ziemia.tileScale.set(0.85); ziemia.tint = 0xb8b4ae;
 
+  const nisze = []; let naMurze = null, FHm = 130;   // wnęki w murze (świece) i warstwa rzeczy na murze (pochodnie)
   // Mury (Patryk i Ati, 5 XII: „proste, frontalne segmenty ścian zamiast ukośnych”, arkusz kopiec-mur-*). Obrys przejść (sale i korytarze
   // tylko w poziomie i pionie) liczony raz z maski co 2 jednostki, z niego odcinki brzegu:
   //  - góra: prosty mur w jednej linii, co jakiś czas wariant z niszą albo spękany (segmenty równej szerokości na całym odcinku),
@@ -73,9 +74,9 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
         if (r && b < 0) b = y; if (!r && b >= 0) { if (y - b >= MIN) prawo.push({ x: x * PX, y0: b * PX, y1: y * PX }); b = -1; }
       }
     }
-    const muryC = new P.Container(); swiat.addChildAt(muryC, swiat.getChildIndex(cienMuru) + 1);
+    const muryC = new P.Container(); swiat.addChildAt(muryC, swiat.getChildIndex(cienMuru) + 1); naMurze = new P.Container(); swiat.addChildAt(naMurze, swiat.getChildIndex(muryC) + 1);
     const TP = tex('mur-prosty'), TN = tex('mur-nisza'), TS = tex('mur-pekniety'), TPion = tex('mur-pionowy'), TR = tex('mur-naroznik'), TD = tex('mur-dolny');
-    const S = 130 / (TP.height || 249), FH = (TP.height || 249) * S, SW = (TPion.width || 55) * S, LIP = 26, TINT = 0xb4b4bc;
+    const S = 130 / (TP.height || 249), FH = (TP.height || 249) * S, SW = (TPion.width || 55) * S, LIP = 26, TINT = 0xb4b4bc; FHm = FH;
     const kaw = (t, x, y, w, h, o2 = {}) => { const sp = new P.Sprite(t); sp.anchor.set(o2.ax || 0, o2.ay || 0); sp.position.set(x, y); sp.width = w; sp.height = h; if (o2.lustro) sp.scale.x *= -1; sp.tint = TINT; muryC.addChild(sp); return sp; };
     // pionowy pas: środek wierzchu (bez górnej krawędzi i bez cegieł), kafle po ok. 110 j. łączą się bez szwu
     const TPionW = TPion.valid ? new P.Texture(TPion.baseTexture, new P.Rectangle(TPion.frame.x, TPion.frame.y + Math.round(TPion.frame.height * 0.12), TPion.frame.width, Math.round(TPion.frame.height * 0.4))) : TPion;
@@ -83,17 +84,24 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
     const gornyNad = (x, y) => gora.find(q => Math.abs(q.y - y) < 4 && x >= q.x0 - SW - 4 && x <= q.x1 + SW + 4);
     const dolnyPod = (x, y) => dol.find(q => Math.abs(q.y - y) < 4 && x >= q.x0 - SW - 4 && x <= q.x1 + SW + 4);
     // murek obrzeża na dole
-    for (const q of dol) { const L = q.x1 - q.x0 + SW * 2, n = Math.max(1, Math.round(L / 215)), w = L / n; for (let i = 0; i < n; i++) kaw(TD, q.x0 - SW + i * w, q.y - 8, w + 0.5, LIP + 14); }
+    const murPod = (q) => gora.some(g2 => g2.y > q.y && g2.y - q.y < FH + LIP + 12 && g2.x0 < q.x1 + SW && g2.x1 > q.x0 - SW);   // pod spodem wysoki mur sali: murek zbędny (Patryk: „nie nakładamy murku na mur północny”)
+    for (const q of dol) { if (murPod(q)) continue; const L = q.x1 - q.x0 + SW * 2, n = Math.max(1, Math.round(L / 215)), w = L / n; for (let i = 0; i < n; i++) kaw(TD, q.x0 - SW + i * w, q.y - 8, w + 0.5, LIP + 14); }
     // górne ściany: równe segmenty, co kilka wariant (nisza, spękany) wybrany z położenia, więc zawsze ten sam
     for (const q of gora) {
-      const L = q.x1 - q.x0 + SW * 2, n = Math.max(1, Math.round(L / (445 * S))), w = L / n;
+      // wewnętrzny róg (korytarz z góry wchodzi do sali): ściana kończy się równo z brzegiem korytarza, bez zakładki w przejście
+      const wL = prawo.some(r => Math.abs(r.x - q.x0) < 5 && Math.abs(r.y1 - q.y) < 5) ? 0 : SW, wP = lewo.some(l => Math.abs(l.x - q.x1) < 5 && Math.abs(l.y1 - q.y) < 5) ? 0 : SW;
+      const L = q.x1 - q.x0 + wL + wP, n = Math.max(1, Math.round(L / (445 * S))), w = L / n;
       for (let i = 0; i < n; i++) { const h = ((q.x0 * 7 + q.y * 3 + i * 13) | 0) % 9, t = n > 1 && h === 4 ? TN : n > 1 && (h === 1 || h === 7) ? TS : TP;
-        kaw(t, q.x0 - SW + i * w, q.y, w + 0.5, FH, { ay: 1 }); }
+        kaw(t, q.x0 - wL + i * w, q.y, w + 0.5, FH, { ay: 1 }); if (t === TN) nisze.push({ x: q.x0 - wL + (i + 0.5) * w, y: q.y }); }
     }
     // boczne pasy: od wierzchu górnej ściany (jeśli jest nad nimi) do murka na dole
     for (const [lista, lewa] of [[lewo, true], [prawo, false]]) for (const q of lista) {
-      const xs = lewa ? q.x - SW : q.x, y0 = gornyNad(lewa ? q.x - 2 : q.x + 2, q.y0) ? q.y0 - FH : q.y0, y1 = q.y1 + (dolnyPod(lewa ? q.x - 2 : q.x + 2, q.y1) ? LIP : 0);
-      wierzch(xs, xs + SW, y0, y1, !lewa);
+      // na dole korytarza, który wchodzi do sali od góry, pas kończy się na wierzchu ściany sali (Patryk: „nie może być słup i belka naraz”), więc razem robią róg
+      const wSciane = gora.some(g2 => Math.abs(g2.y - q.y1) < 5 && Math.abs((lewa ? g2.x1 : g2.x0) - q.x) < 5);
+      const xs = lewa ? q.x - SW : q.x, y0 = gornyNad(lewa ? q.x - 2 : q.x + 2, q.y0) ? q.y0 - FH : q.y0;
+      let y1 = wSciane ? q.y1 - FH + 6 : q.y1 + (dolnyPod(lewa ? q.x - 2 : q.x + 2, q.y1) && !murPod({ x0: xs, x1: xs + SW, y: q.y1 }) ? LIP : 0);
+      for (const g2 of gora) if (g2.x0 - SW < xs + SW - 2 && g2.x1 + SW > xs + 2 && g2.y - FH > y0 + 10 && g2.y - FH < y1) y1 = g2.y - FH + 6;   // nie tnie cegieł ściany poziomej
+      if (y1 - y0 > 8) wierzch(xs, xs + SW, y0, y1, !lewa);
     }
     // narożniki 90° na zewnętrznych rogach u góry (lewy i odbity prawy)
     const KX = 55 / (TR.width || 345), KY = (TR.height ? 249 / TR.height : 0.69);
@@ -101,9 +109,20 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
       if (lewo.some(l => Math.abs(l.x - q.x0) < 5 && Math.abs(l.y0 - q.y) < 5)) kaw(TR, q.x0, q.y, (TR.width || 345) * S, (TR.height || 362) * S, { ax: KX, ay: KY });
       if (prawo.some(r => Math.abs(r.x - q.x1) < 5 && Math.abs(r.y0 - q.y) < 5)) kaw(TR, q.x1, q.y, (TR.width || 345) * S, (TR.height || 362) * S, { ax: KX, ay: KY, lustro: true });
     }
+    // pełna czerń poza przejściami i murami (Patryk, 6 XII: „wszystko poza obrysem ścian zalane czernią”), nad ciemnością i mgłą świata
+    const UP = Math.ceil(FH / PX) + 2, DN = Math.ceil((LIP + 8) / PX), BOK = Math.ceil((SW + 3) / PX), A = new Uint8Array(N), B2 = new Uint8Array(N);
+    for (let x = 0; x < W; x++) { let ost = -1e9; for (let y = H - 1; y >= 0; y--) { if (m[y * W + x]) ost = y; if (ost - y <= UP) A[y * W + x] = 1; }
+      ost = -1e9; for (let y = 0; y < H; y++) { if (m[y * W + x]) ost = y; if (y - ost <= DN) A[y * W + x] = 1; } }
+    for (let y = 0; y < H; y++) { const r0 = y * W; let ost = -1e9; for (let x = 0; x < W; x++) { if (A[r0 + x]) ost = x; if (x - ost <= BOK) B2[r0 + x] = 1; }
+      ost = 1e9; for (let x = W - 1; x >= 0; x--) { if (A[r0 + x]) ost = x; if (ost - x <= BOK) B2[r0 + x] = 1; } }
+    const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H; const g3 = cv2.getContext('2d'), sk = g3.createImageData(W, H), sd = sk.data;
+    for (let i = 0; i < N; i++) if (!B2[i]) { sd[i * 4] = sd[i * 4 + 1] = sd[i * 4 + 2] = 0; sd[i * 4 + 3] = 255; }
+    g3.putImageData(sk, 0, 0);
+    const skala = new P.Sprite(P.Texture.from(cv2)); skala.scale.set(PX); skala.tint = 0x000000; nad.addChildAt(skala, 0);
+    const ramka = new P.Graphics(); ramka.beginFill(0x000000).drawRect(-3000, -3000, KR_SZER + 6000, 3000).drawRect(-3000, KR_WYS, KR_SZER + 6000, 3000).drawRect(-3000, 0, 3000, KR_WYS).drawRect(KR_SZER, 0, 3000, KR_WYS).endFill(); nad.addChildAt(ramka, 0);
   }
   // pojedyncze skały tylko jako akcenty przy rogach i zawale (Patryk: „korytarz czysty i czytelny”)
-  for (const [n, x, y, szer, lustro] of [['skala-korzenie', 1035, 285, 150, false], ['skala-granica-2', 1295, 300, 120, true], ['skala-granica-2', 412, 445, 110, false], ['skala-granica-1', 200, 1465, 130, false]])
+  for (const [n, x, y, szer, lustro] of [['skala-granica-2', 1295, 300, 120, true], ['skala-granica-2', 412, 445, 110, false], ['skala-granica-1', 200, 1465, 130, false]])
     rys(n, x * 1.8, y * 1.8, szer, { lustro, tint: 0x8a8a94 });
 
   // Posadzka i światło (Patryk, 5 XII 23:42): poświata ołtarza i świec na posadzce, plamy wilgoci, pęknięcia, gruz i kości
@@ -137,26 +156,27 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
       () => [s.x0 + 90 + L2() * (W - 180), s.y0 + 70 + L2() ** 1.8 * (H - 140)]);
     poloz('pekniecie-podlogi', s, Math.max(1, Math.round(pole / 190000)), 150, { a: 0.8, splaszcz: 0.75, obrot: 0.6 },
       () => [s.x0 + 80 + L2() * (W - 160), s.y0 + 80 + L2() * (H - 160)]);
-    poloz('kosci-gruz', s, Math.max(1, Math.round((W + H) / 420)), 120, { a: 0.95, tint: 0x9a9caa, cien: 0.45 },   // gruz z kośćmi pod murami
+    poloz('kosci-gruz', s, Math.max(1, Math.round((W + H) / 420)), 120, { a: 0.9, tint: 0x7c7e8a, cien: 0.5 },   // gruz z kośćmi pod murami
       () => { const b = L2(); return b < 0.5 ? [s.x0 + 70 + L2() * (W - 140), s.y0 + 45] : [b < 0.75 ? s.x0 + 60 : s.x1 - 60, s.y0 + 80 + L2() * (H - 160)]; });
   }
   { const o = REKWIZYTY_KRYPTY.find(r => r.swieci);                         // pod ołtarzem: kamienny podest, chodnik przed nim, rozlany wosk i niebieska poświata
     if (o) {
-      nakl('podest-kamienny', o.x, o.y - 22, 290, { a: 1, tint: 0xb8bcc8, cien: 0.6, splaszcz: 0.62 });
-      nakl('dywan-podarty', o.x, o.y + 92, 250, { a: 0.95, tint: 0xc0aeb0, splaszcz: 0.8 });
-      nakl('kaluza-wosku', o.x + 128, o.y + 24, 115, { a: 0.85, tint: 0xb4b2b8, splaszcz: 0.8 });
-      nakl('kaluza-wosku', o.x - 124, o.y + 40, 80, { a: 0.75, tint: 0xa8a6ae, splaszcz: 0.8, lustro: true });
-      const p = new P.Sprite(kolo); p.anchor.set(0.5); p.position.set(o.x, o.y + 40); p.width = 560; p.height = 300; p.tint = 0x5a90ff; p.alpha = 0.55; p.blendMode = P.BLEND_MODES.ADD; detaleC.addChild(p);
-      poswiaty.push({ sp: p, a: 0.55, f: 3.1 });
+      cienieD.beginFill(0x000000, 0.55); cienieD.drawEllipse(o.x, o.y - 14, 190, 78); cienieD.endFill();   // szeroki cień okluzji: podest i ołtarz siedzą w posadzce
+      nakl('podest-kamienny', o.x, o.y - 26, 300, { a: 1, tint: 0x9ea2b0, cien: 0.7, splaszcz: 0.62 });
+      nakl('dywan-podarty', o.x, o.y + 88, 240, { a: 0.95, tint: 0xa8989c, splaszcz: 0.8 });
+      nakl('kaluza-wosku', o.x + 128, o.y + 24, 115, { a: 0.72, tint: 0x86848e, splaszcz: 0.8 });
+      nakl('kaluza-wosku', o.x - 124, o.y + 40, 80, { a: 0.65, tint: 0x7e7c86, splaszcz: 0.8, lustro: true });
+      const p = new P.Sprite(kolo); p.anchor.set(0.5); p.position.set(o.x, o.y + 40); p.width = 560; p.height = 300; p.tint = 0x5a90ff; p.alpha = 0.4; p.blendMode = P.BLEND_MODES.ADD; detaleC.addChild(p);
+      poswiaty.push({ sp: p, a: 0.4, f: 3.1 });
     }
   }
   // rekwizyty z krypta.js
   const cienieK = new P.Graphics(); try { cienieK.filters = [new P.filters.BlurFilter(9, 3)]; } catch (e) { /* bez rozmycia */ }
   swiat.addChildAt(cienieK, swiat.getChildIndex(ziemia) + 2);
-  const sarkofagi = [], swiecace = [];
+  const sarkofagi = [], swiecace = [], snopy = [];
   let grobowiec = null;
   for (const r of REKWIZYTY_KRYPTY) {
-    const sp = rys(r.rys, r.x, r.y, r.szer, { lustro: r.lustro, z: r.schody ? r.y - 260 : r.y, tint: r.swieci ? 0xc4c8d4 : 0xa4a8b6 });   // rekwizyty pod mrokiem: chłodny szarogranat (Patryk, plan wyglądu)
+    const sp = rys(r.rys, r.x, r.y, r.szer, { ay: r.ay, lustro: r.lustro, z: r.schody ? r.y - 260 : r.y, tint: r.oltarz ? 0x99a0b0 : 0xa4a8b6 });   // rekwizyty pod mrokiem: chłodny szarogranat (Patryk, plan wyglądu)
     if (!r.schody) {                                                    // głębia 2.5D (Patryk: „wygląda na wklejony”): cień pod podstawą i krótki cień w prawo-dół
       const w = r.prost ? r.prost[0] : r.kolo * 2.2, h = r.prost ? r.prost[1] : r.kolo * 0.9, cy = r.y - h * 0.45;
       cienieK.beginFill(0x000000, 0.5); cienieK.drawEllipse(r.x + w * 0.12, cy + h * 0.22, w * 0.62, h * 0.72);
@@ -165,9 +185,9 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
     if (r.sarkofag != null) sarkofagi[r.sarkofag] = { sp, r };
     if (r.swieci) swiecace.push({ x: r.x, y: r.y - 60, kolor: r.swieci, s: stempel() });
     if (r.grobowiec) grobowiec = sp;
+    if (r.snop) snopy.push({ x: r.x, y: r.y });
   }
-  const texCaly = tex('sarkofag-caly'), texRozbity = tex('sarkofag-rozbity');
-  for (const s of sarkofagi) if (s) s.sp.texture = texCaly;   // na początku wszystkie całe; pęknięte zmieniają się przy zasadzce
+  const texRozbity = tex('sarkofag-uchylony');   // przy zasadzce wieko pękniętych się odsuwa
   // krata w wylocie sali zagadki
   const krata = rys('krata', KRATA.x, KRATA.y + 30, 190, { tint: 0xa0a0a8 });
   // skrzynia w kaplicy i „martwy” Woskowy
@@ -205,13 +225,36 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
     g.lineStyle(0); g.beginFill(0x7a6650, 0.5).drawEllipse(-URNA_R * 0.35, -URNA_R * 1.3, URNA_R * 0.22, URNA_R * 0.6).endFill();
     symbol(g, sym, 0, -URNA_R * 1.25, URNA_R * 0.42, jasna ? 0xffd27a : 0xd8cbb0, jasna ? 1 : 0.85);
   };
-  // świece: kikut wosku i płomień z gifa (plomyk), światło w ciemności
-  const swiece = SWIECE.map((q, i) => {
-    const g = new P.Graphics(); g.beginFill(0xe8dcc0).drawRoundedRect(-4, -18, 8, 18, 2).endFill(); g.beginFill(0xd8ccb0).drawEllipse(0, 0, 9, 4).endFill();
-    g.position.set(q.x, q.y); g.zIndex = q.y; aktorzy.addChild(g);
-    const p = new P.Sprite(kolo); p.anchor.set(0.5); p.position.set(q.x, q.y + 6); p.width = 230; p.height = 120; p.tint = 0xffa860; p.alpha = 0.22; p.blendMode = P.BLEND_MODES.ADD; detaleC.addChild(p); poswiaty.push({ sp: p, a: 0.22, f: 7 + i });   // ciepła plama światła świecy na posadzce
-    return { x: q.x, y: q.y, s: stempel(), faza: i * 1.7 };
-  });
+  // Światła z animacji Atiego (6 XII, instrukcja Patryka): świece z kapiącym woskiem (chłodny błękit) na rogach podestu, w kątach sali konduktu
+  // i we wnękach muru; pochodnie (ciepły akcent) parami na ścianach północnych przy wejściach. Każde zaczyna od innej klatki,
+  // pod każdym miękka plama światła na posadzce (ADD) i ciemny cień u podstawy.
+  const KL_SW = Array.from({ length: 8 }, (_, i) => tex('swieca-' + i)), KL_PO = Array.from({ length: 8 }, (_, i) => tex('pochodnia-' + i));
+  const plama = (x, y, w, h, kol, a, f, gdzie = detaleC) => { const p = new P.Sprite(kolo); p.anchor.set(0.5); p.position.set(x, y); p.width = w; p.height = h; p.tint = kol; p.alpha = a; p.blendMode = P.BLEND_MODES.ADD; gdzie.addChild(p); poswiaty.push({ sp: p, a, f }); return p; };
+  const swiece = [];
+  const dodajSwiece = (x, y, szer, gdzie, z) => {
+    const sp = new P.Sprite(KL_SW[0]); sp.anchor.set(0.5, 0.97); const k = szer / (KL_SW[0].width || 97); sp.scale.set(k); sp.position.set(x, y); sp.zIndex = z ?? y; sp.tint = 0xc8ccd8; gdzie.addChild(sp);
+    if (gdzie === aktorzy) { cienieK.beginFill(0x000000, 0.6); cienieK.drawEllipse(x + 2, y - 2, szer * 0.55, szer * 0.16); cienieK.endFill(); }
+    plama(x, y + 4, szer * 4.2, szer * 2, 0x5a8cff, 0.3, 4 + swiece.length * 0.7);
+    swiece.push({ x, y, sp, k: KL_SW, f0: los() * 8, s: stempel(), r: 150, faza: swiece.length * 1.7 });
+  };
+  for (const q of SWIECE) dodajSwiece(q.x, q.y, 44, aktorzy);
+  for (const n of nisze) dodajSwiece(n.x, n.y - FHm * 0.16, 30, naMurze || aktorzy, n.y);
+  for (const q of POCHODNIE) {
+    const y = q.y - FHm * 0.57, sp = new P.Sprite(KL_PO[0]); sp.anchor.set(0.5, 0.7); const k = 58 / (KL_PO[0].width || 68); sp.scale.set(k); sp.position.set(q.x, y); (naMurze || aktorzy).addChild(sp);
+    plama(q.x, y - 10, 260, 230, 0xff9a48, 0.42, 6.5 + q.x % 3, naMurze || detaleC);   // ciepło na cegłach
+    plama(q.x, q.y + 34, 300, 120, 0xff9a48, 0.26, 6.1 + q.x % 2);                      // i na posadzce pod murem
+    swiece.push({ x: q.x, y: y - 14, sp, k: KL_PO, f0: los() * 8, s: stempel(), r: 250, faza: q.x });
+  }
+  // korzenie przy murze: lekko różna skala i odbicie, miękki cień kontaktowy pod spodem, na murze (zachodzą na cegły)
+  for (const q of KORZENIE) {
+    const t = tex('krypta-korzenie-sciana'), sp = new P.Sprite(t); sp.anchor.set(0.5, 0.62); const k = q.szer / (t.width || 420) * (0.9 + los() * 0.2);
+    sp.scale.set(k * (q.lustro ? -1 : 1), k); sp.position.set(q.x, q.y + 20); sp.tint = 0x8e929e; cienieD.beginFill(0x000000, 0.45); cienieD.drawEllipse(q.x, q.y + 34, q.szer * 0.42, q.szer * 0.16); cienieD.endFill(); (naMurze || detaleC).addChild(sp);
+  }
+  // snopy światła z góry (ADD, słabe, powoli oddychają) na ołtarz i monolit
+  const snopyS = snopy.map((q, i) => { const t = tex('vfx-snop-swiatla'), sp = new P.Sprite(t); sp.anchor.set(0.62, 0.9); const k = 300 / (t.height || 420); sp.scale.set(k); sp.position.set(q.x, q.y + 10); sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0.3; nad.addChild(sp); return { sp, f: 1.3 + i * 0.2 }; });
+  // łańcuchy z całunami na pierwszym planie: nad postaciami, przygasają, gdy bohater stoi pod nimi, ledwo się kołyszą
+  const lancuchy = LANCUCHY.map(q => { const t = tex('krypta-lancuchy-fg'), sp = new P.Sprite(t); sp.anchor.set(0.5, 0); const k = q.szer / (t.width || 335); sp.scale.set(k); sp.position.set(q.x, q.y - FHm); sp.tint = 0x6a6a74; nad.addChild(sp);
+    return { sp, x0: q.x - q.szer / 2, x1: q.x + q.szer / 2, y0: q.y - FHm, y1: q.y - FHm + (t.height || 420) * k + 60, a: 1 }; });
   const woskoweSwiatla = Array.from({ length: 8 }, () => stempel());
   // ostrzeżenia i wybuchy wosku, pył z sarkofagów
   const efektyG = new P.Graphics(); nad.addChild(efektyG);
@@ -258,7 +301,10 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
       void T;
     },
     swiatla(gra, czas, stawStempel, plomyk) {
-      swiece.forEach((s, i) => { const m = 0.9 + 0.08 * Math.sin(czas * 7 + s.faza) + 0.05 * Math.sin(czas * 13.3 + s.faza); stawStempel(s.s, s.x, s.y - 20, 170 * m, 0.8); if (plomyk) plomyk(s.x, s.y - 18, 13, i, 0.9); });
+      for (const z of snopyS) z.sp.alpha = 0.3 + 0.05 * Math.sin(czas * 1.4 + z.f);
+      { const b = gra.bohater; for (const l of lancuchy) { const pod = b.x > l.x0 && b.x < l.x1 && b.y > l.y0 && b.y < l.y1 + 40; l.a += ((pod ? 0.45 : 1) - l.a) * 0.08; l.sp.alpha = l.a; l.sp.rotation = Math.sin(czas * 0.8 + l.x0) * 0.03; } }
+      for (const s of swiece) { const m = 0.9 + 0.08 * Math.sin(czas * 7 + s.faza) + 0.05 * Math.sin(czas * 13.3 + s.faza); stawStempel(s.s, s.x, s.y - 20, s.r * m, 0.8); s.sp.texture = s.k[((czas * 9 + s.f0) | 0) % 8]; }
+      void plomyk;
       for (const p of poswiaty) p.sp.alpha = p.a * (0.88 + 0.12 * Math.sin(czas * p.f + p.a * 40));
       for (const s of swiecace) stawStempel(s.s, s.x, s.y, 210 * (0.94 + 0.06 * Math.sin(czas * 5)), 0.75);
       let i = 0;

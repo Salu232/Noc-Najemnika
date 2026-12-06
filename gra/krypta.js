@@ -9,7 +9,7 @@ const sala = (id, x0, y0, x1, y1, inne = {}) => ({ id, x0: x0 * S, y0: y0 * S, x
 export const SALE = [
   sala('oboz', 510, 80, 790, 260),             // A: schody w dół i ognisko
   sala('sarkofagi', 400, 420, 900, 900),       // B: sala sarkofagów (zasadzka Zębożerów)
-  sala('kaplica', 90, 760, 400, 1050),         // lewa odnoga: ołtarz z woskiem, skrzynia, „martwy” Woskowy
+  sala('kaplica', 90, 760, 365, 1050),         // lewa odnoga: ołtarz z woskiem, skrzynia, „martwy” Woskowy
   sala('zawal', 1010, 250, 1320, 440),         // prawa odnoga: rozbity sarkofag, piołun, notatka z kluczem do zagadki
   sala('grobowiec', 760, 1080, 1260, 1400),    // C: zagadka z urnami
   sala('kondukt', 180, 1440, 820, 1800),       // D: fala 1 (Kondukt Pogrzebowy)
@@ -29,22 +29,29 @@ export const KR_OGNISKO = { x: p(650, 190).x, y: p(650, 190).y, promien: 28 };
 export const KR_SCHODY_GORA = { ...p(650, 100) };                 // skąd się zeszło (napis, nie przejście)
 export const KR_SCHODY_DOL = { ...p(420, 1860) };                 // zejście do strumienia (po fali)
 
-// Sarkofagi w sali B: 2 rzędy po 3. Każdy jest przeszkodą; z pękniętych wyskakują Zębożery.
-export const SARKOFAGI = [];
-for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) SARKOFAGI.push({ x: p(510 + i * 140, 0).x, y: p(0, 590 + j * 170).y, i: SARKOFAGI.length, pek: (i + j) % 2 === 0 });
+// Sarkofagi w sali B (paczka 1 Patryka, 6 XII): bez równej siatki 2×3, pięć sztuk w luźnym układzie, mieszane warianty:
+// zamknięte poziome, pionowy przy lewej ścianie, jeden już rozkopany (uchylony). Z dwóch „pek” przy zasadzce wyłażą Zębożery (wieko się odsuwa).
+export const SARKOFAGI = [
+  { ...p(525, 545), typ: 'poziomy', pek: true }, { ...p(775, 600), typ: 'poziomy', pek: false }, { ...p(610, 770), typ: 'poziomy', pek: true },
+  { ...p(440, 800), typ: 'pionowy', pek: false }, { ...p(845, 470), typ: 'uchylony', pek: false },
+].map((s, i) => ({ ...s, i }));
+const WYMIAR_SARK = { poziomy: { szer: 170, prost: [150, 66] }, uchylony: { szer: 180, prost: [158, 66] }, pionowy: { szer: 92, prost: [78, 120] } };
 // Rekwizyty: rys = nazwa obrazu (grafika/kopiec/…), szer w jednostkach świata, zd = przeszkoda [promień] albo prostokąt [w, h] przy podstawie
 export const REKWIZYTY_KRYPTY = [
-  ...SARKOFAGI.map(s => ({ rys: s.pek ? 'kopiec-sarkofag-rozbity' : 'kopiec-sarkofag-caly', x: s.x, y: s.y + 40, szer: 150, prost: [118, 70], sarkofag: s.i })),
-  { rys: 'kopiec-oltarz-wosk', ...p(245, 830), szer: 200, prost: [170, 70], swieci: 0x8cc8ff },
-  { rys: 'kopiec-sarkofag-rozbity', ...p(1150, 350), szer: 170, prost: [140, 60] },
+  ...SARKOFAGI.map(s => ({ rys: 'kopiec-sarkofag-' + s.typ, x: s.x, y: s.y + 40, ...WYMIAR_SARK[s.typ], sarkofag: s.i })),
+  { rys: 'kopiec-oltarz-front', ...p(228, 915), szer: 215, prost: [185, 66], swieci: 0x8cc8ff, oltarz: true, snop: true },
+  { rys: 'kopiec-sarkofag-uchylony', ...p(1150, 350), szer: 170, prost: [148, 60] },
+  { rys: 'kopiec-krypta-monolit', ...p(1062, 352), szer: 125, kolo: 36, ay: 0.88, snop: true },                // paczka 2: monolit w zawale, snop światła z góry
   { rys: 'kopiec-kolumna-krypta', ...p(1010, 1250), szer: 95, kolo: 34 },                    // filar w środku sali zagadki
   { rys: 'kopiec-grobowiec-runa', ...p(1200, 1340), szer: 190, prost: [170, 80], grobowiec: true },
   { rys: 'kopiec-filar-pekniety', ...p(380, 1630), szer: 150, kolo: 40 },                    // osłony w sali konduktu
   { rys: 'kopiec-filar-pekniety', ...p(620, 1630), szer: 150, kolo: 40, lustro: true },
   { rys: 'kopiec-schody-dol', ...p(420, 1905), szer: 210, schody: true },
 ];
-// Świece (światło i ogień): ołtarz, ściany sali konduktu, wejście do sali zagadki
-export const SWIECE = [p(205, 790), p(255, 785), p(300, 795), p(230, 1540), p(770, 1540), p(230, 1740), p(770, 1740), p(935, 1095), p(1150, 1095), p(560, 440), p(740, 440)];
+// Świece z kapiącym woskiem (animacja Atiego, chłodny błękit): rogi podestu ołtarza i kąty sali konduktu. Wnęki w murze dokłada rysowanie.
+export const SWIECE = [p(160, 935), p(296, 935), p(225, 1490), p(775, 1490), p(225, 1755), p(775, 1755)];
+// Pochodnie ścienne (ciepły akcent): tylko na ścianach północnych, parami przy ważnych wejściach (y = podstawa ściany).
+export const POCHODNIE = [p(565, 420), p(735, 420), p(770, 1080), p(930, 1080), p(1070, 250), p(1260, 250)];
 
 // Zagadka (C): trzy urny z symbolami w kątach, filar w środku, trzy znaki w podłodze. Urnę pcha się, idąc w nią.
 // Klucz (który symbol na który znak) jest w notatce z prawej odnogi (K3).
@@ -65,7 +72,7 @@ export const STREFY = {
 // Miejsca do obejrzenia (E): K1–K4 i notatka
 export const MIEJSCA_KRYPTY = [
   { id: 'k1', nazwa: 'schody', ...p(650, 125), r: 120, glos: 'kopiec-k01', mysl: 'Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną.', sama: true },
-  { id: 'k2', nazwa: 'ołtarz', ...p(245, 860), r: 110, glos: 'kopiec-k02', mysl: 'Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.' },
+  { id: 'k2', nazwa: 'ołtarz', ...p(228, 945), r: 110, glos: 'kopiec-k02', mysl: 'Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.' },
   { id: 'k3', nazwa: 'rozbity sarkofag', ...p(1150, 385), r: 110, glos: 'kopiec-k03', mysl: 'Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej.' },
   { id: 'notatka', nazwa: 'kartkę', ...p(1230, 395), r: 80, notatka: true, mysl: 'Pod piołunem kartka, pismo ojca: „Księżyc na grób, gwiazda tam, gdzie wschodzi, dom tam, gdzie zachodzi. Kto pomyli, nie zejdzie niżej.”' },
 ];
@@ -99,3 +106,10 @@ export function wPrzejsciu(p0, r = 0) {
 export const wKrypcie = (x, y, r = 0) => wPrzejsciu({ x, y }, r).d === 0;
 export const wStrefie = (s, x, y) => s.r ? Math.hypot(x - s.x, y - s.y) < s.r : x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1;
 export const SRODKI = Object.fromEntries(SALE.map(s => [s.id, srodek(s)]));
+
+// Paczka 2 (Patryk, 6 XII): korzenie przy łączeniu muru z posadzką w kątach sal (x, y = podstawa muru), łańcuchy z całunami
+// nad przejściami (pierwszy plan, nad postaciami; y = górna krawędź muru, z którego zwisają)
+export const KORZENIE = [
+  { ...p(215, 1440), szer: 250 }, { ...p(1290, 1080), szer: 230, lustro: true }, { ...p(870, 420), szer: 200, lustro: true }, { ...p(1290, 250), szer: 190, lustro: true },
+];
+export const LANCUCHY = [{ ...p(1140, 1400), szer: 210 }, { ...p(500, 1440), szer: 200 }];
