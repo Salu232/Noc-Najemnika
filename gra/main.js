@@ -505,6 +505,7 @@ async function start() {
   }
 
   // ?tempo=0.25 zwalnia grę czterokrotnie: do oglądania animacji klatka po klatce i do testów
+  let mroczekW = null;
   const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
   let ostatni = performance.now(), zamrozenie = 0, zwol = null, odZamrozenia = 9;
   const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
@@ -537,7 +538,9 @@ async function start() {
       if (triumf) muzyka(pauza ? 0 : 1, 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.bossPadl ? 'switKurhan' : gra.wrogowie.some(e => e.typ.nazwa === 'wedrowiec') ? 'wedrowiec' : NOC_KURHANU >= 2 ? 'kurhan3' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : gra.wrogowie.some(e => e.typ.boss && e.stan !== 'martwy') ? 'polanaBoss' : 'polanaWalka') : KURHAN && gra.faza === 'swit' ? (gra.bossPadl ? 'switKurhan' : 'dzienKurhan') : KURHAN && gra.faza === 'wedrowka' ? 'dzienKurhan' : KURHAN && (Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 || gra.zachod > 0.25) ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
       otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || KRYPTA, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
-    rys.rysuj(gra, dt, zd);
+    { // plan naprawczy 2.4 (29:43): światło dnia i nocy nigdy nie skacze w jednej klatce; obraz goni prawdziwy mrok płynnie (ok. 3–4 s na pełną zmianę)
+      const mR = gra.mroczek || 0; if (mroczekW == null || Math.abs(mR - mroczekW) < 0.002) mroczekW = mR; else mroczekW += (mR - mroczekW) * Math.min(1, dtR / 1.1);
+      gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } }
     hud.aktualizuj(gra, dt, rys.opis);
     strzalkaCelu(dtR);
     pokazWybor();
