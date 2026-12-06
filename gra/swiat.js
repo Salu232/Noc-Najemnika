@@ -490,6 +490,8 @@ const najblizszyNaBrzegu = (p, w) => {                                // najbli�
   return n;
 };
 const odOdcinka = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = ((x - a.x) * dx + (y - a.y) * dy) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a.x - t * dx, y - a.y - t * dy); };
+// plan naprawczy 1.4 (16:46–16:53: zwykła wiedźma weszła pod chatę na palach i na schody): pomost, kładka i pas pod palami nie dla potworów
+export const strefaChatyWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.pomost) || wWielokacie(p.x, p.y, CHATA_WIEDZMY.pod) || odOdcinka(p.x, p.y, CHATA_WIEDZMY.kladka.a, CHATA_WIEDZMY.kladka.b) < CHATA_WIEDZMY.kladka.szer);
 const PAS_PLYTKI = 0.35;                        // szerokość płytkiej wody za brzegiem, jako część promienia wyspy
 function naWyspie(x, y) { let q = 99; for (const w of WYSPY) { const dx = (x - w.x) / w.rx, dy = (y - w.y) / w.ry; q = Math.min(q, Math.sqrt(dx * dx + dy * dy)); } return q; }
 export function glebia(x, y) {

@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA, KRYPTA_STAN } from './swiat.js';
+import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA, KRYPTA_STAN } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
@@ -466,6 +466,7 @@ const DZWIEKI_MYSLI = {
   'Drzwi grobowca zgrzytnęły. Same.': [{ n: 'grobowiec-drzwi', glos: 0.9 }],
 };
 // plan 4.4: te same zdania nie w kółko: kwestie z tej listy najwyżej raz na tyle sekund gry
+const SKAZA = { zaPotwora: 0.003, zaBossa: 0.04 };   // plan naprawczy 1.3: Skaza (gra.przemiana) rośnie powoli od zabijania, klątwy, paktów i przeklętych rzeczy
 const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90 };
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
   if (RZADKIE[tekst]) { gra.rzadkie = gra.rzadkie || {}; if (gra.czas - (gra.rzadkie[tekst] ?? -1e9) < RZADKIE[tekst]) return; gra.rzadkie[tekst] = gra.czas; }
@@ -563,7 +564,7 @@ export function aktualizuj(gra, dt, w) {
   handlarz(gra, dt, w);
   if (gra.wedr) wedrowiec(gra, dt);
   for (const e of gra.wrogowie) if (e.typ.nazwa === 'wedrowiec' && e.zycieMax) mowaWedrowca(gra, e, dt);   /* v309 */
-  { const b = gra.bohater; if (gra.faza === 'walka' && b.klatwa >= PIOLUN.prog && b.zycie > PIOLUN.minZycia && b.stan !== 'upadl') b.zycie = Math.max(PIOLUN.minZycia, b.zycie - PIOLUN.ubytek * dt); }   /* v311: wysoki żar wysysa życie w walce */
+  { const b = gra.bohater; if (gra.faza === 'walka' && (gra.przemiana || 0) >= PIOLUN.prog && b.zycie > PIOLUN.minZycia && b.stan !== 'upadl') b.zycie = Math.max(PIOLUN.minZycia, b.zycie - PIOLUN.ubytek * dt); }   /* v311: wysoki żar wysysa życie w walce */
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
@@ -1112,7 +1113,7 @@ function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.og
 function mnoznikCiosu(gra, wrog, c) {
   let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
-  if (gra.bohater.klatwa >= PIOLUN.prog) m *= PIOLUN.cios;   /* v311: wysoki żar kusi */
+  if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios;   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
   if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
@@ -1403,7 +1404,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const n = e.typ.ciezki ? 6 : 9;
   for (let i = 0; i < n; i++) gra.krew.push({ x: e.x, y: e.y, z: 22 * e.typ.skala, vx: Math.cos(kat) * losuj(40, 170) + losuj(-50, 50), vy: Math.sin(kat) * losuj(40, 170) + losuj(-50, 50), vz: losuj(40, 170), r: losuj(1.3, 2.8) });
   if (e.zycie <= 0 && e.typ.poddaje) {                                    // wiedźma nie umiera: pada na kolana, reszta wraca w muł
-    e.stan = 'martwy'; gra.statystyki.zabici++;
+    e.stan = 'martwy'; gra.statystyki.zabici++; gra.przemiana = Math.min(1, (gra.przemiana || 0) + SKAZA.zaBossa);   // plan naprawczy 1.3: Skaza rośnie od zabijania
     gra.bossPadl = { x: e.x, y: e.y };
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
     gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
@@ -1420,7 +1421,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   }
   if (e.zycie <= 0) {
     e.stan = 'martwy';
-    gra.statystyki.zabici++;
+    gra.statystyki.zabici++; gra.przemiana = Math.min(1, (gra.przemiana || 0) + SKAZA.zaPotwora);
     if (e.typ.wybuch) { (gra.wybuchy || (gra.wybuchy = [])).push({ x: e.x, y: e.y, t: 0, ...e.typ.wybuch }); gra.zdarzenia.push({ typ: 'woskZaraz', x: e.x, y: e.y, r: e.typ.wybuch.r, za: e.typ.wybuch.za }); }
     if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
@@ -1505,7 +1506,7 @@ function miejsceWiedzmy(gra, e) {
   const b = gra.bohater;
   for (let i = 0; i < 30; i++) {
     const a = Math.random() * Math.PI * 2, r = losuj(240, 330), p = { x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r * 0.8 };
-    if (wGlebokiej(p) || wPlytkiej(p) || wIzbieWiedzmy(p)) continue;
+    if (wGlebokiej(p) || wPlytkiej(p) || wIzbieWiedzmy(p) || strefaChatyWiedzmy(p)) continue;
     zderzenia(p, e.promien);
     if (!wGlebokiej(p) && !wPlytkiej(p) && !wIzbieWiedzmy(p) && dlaBohatera(p) && Math.hypot(p.x - b.x, p.y - b.y) > 180) return p;   // nie na wysepkę bez kładki
   }
@@ -1539,13 +1540,13 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   b.idzie = false; b.blok = false; b.sila = BOHATER.sila; b.siedziT = (b.siedziT || 0) + dt;
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
-    const k = Math.min(dt / b.wypala, 1); b.klatwa += (Math.min(b.klatwa, PIOLUN.wypalDo) - b.klatwa) * k; b.wypala -= dt; gra.akcja = null;
-    if (b.wypala <= 0) { b.wypala = 0; b.klatwa = Math.min(b.klatwa, PIOLUN.wypalDo);
+    const k = Math.min(dt / b.wypala, 1); gra.przemiana += (Math.min(gra.przemiana, PIOLUN.wypalDo) - gra.przemiana) * k;   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
+    if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, PIOLUN.wypalDo);
       if (gra.wedr && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
       else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
     if (gra.faza !== 'walka') return true;
   }
-  const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && b.klatwa > PIOLUN.wypalDo + 0.05 && gra.faza !== 'walka';
+  const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && (gra.przemiana || 0) > PIOLUN.wypalDo + 0.05 && gra.faza !== 'walka';
   gra.akcja = mozeWypalic ? 'wypal' : 'wstan';
   if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || w.akcja || (ruch && za)) {
@@ -1921,7 +1922,8 @@ function aktualizujWrogow(gra, dt) {
     if (bohaterZywy && bd < bm && bd > 0.01 && !(typ.pancerz && e.stan === 'skok')) { e.x = b.x + bx / bd * bm; e.y = b.y + by / bd * bm; }
     if (typ.duch) { e.x = Math.max(40, Math.min(SZER - 40, e.x)); e.y = Math.max(40, Math.min(WYS - 40, e.y)); }   // upiór przenika ściany i unosi się nad wodą
     else zderzenia(e, e.promien, BAGNO && (!typ.pocisk || e.brnie));   // na bagnie potwory przechodzą przez głęboką wodę (27 XI 22:40: bez tego stały po drugiej stronie rozlewiska); wiedźmy nie, bo uciekałyby tam, gdzie miecz nie sięga
-    if (typ.czary && wIzbieWiedzmy(e) && !wIzbieWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }   // wiedźma walczy na zewnątrz, nie chowa się w izbie
+    if (typ.czary && wIzbieWiedzmy(e) && !wIzbieWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }
+    if (BAGNO && !typ.duch && strefaChatyWiedzmy(e) && !strefaChatyWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }   // plan naprawczy 1.4   // wiedźma walczy na zewnątrz, nie chowa się w izbie
     e.anim += dt * Math.hypot(e.vx, e.vy) / 70;
   }
   gra.wrogowie = zywi.filter(e => e.stan !== 'martwy');
@@ -2434,8 +2436,8 @@ function aktualizujCele(gra, dt, w) {
     powiedz(gra, 'Ostrze ocieka zielenią. Pół minuty.', 2.5);
   }
   if (w.napar && gra.rzuty && gra.rzuty.napar > 0 && b.stan !== 'upadl' && !b.wChacie) {   /* v311: gorzki napar z paska */
-    if (b.klatwa < 0.08) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Żar ledwo się tli. Szkoda naparu.', 1.6); }
-    else { gra.rzuty.napar--; b.klatwa *= 0.5; gra.zdarzenia.push({ typ: 'napar', x: b.x, y: b.y }); powiedz(gra, 'Gorzki napar. Żar przygasa.', 2); }
+    if ((gra.przemiana || 0) < 0.08) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Żar ledwo się tli. Szkoda naparu.', 1.6); }
+    else { gra.rzuty.napar--; gra.przemiana *= 0.5; gra.zdarzenia.push({ typ: 'napar', x: b.x, y: b.y }); powiedz(gra, 'Gorzki napar. Żar przygasa.', 2); }
   }
   if (b.trucizna > 0) b.trucizna = Math.max(0, b.trucizna - dt);
   if (b.rzut) {

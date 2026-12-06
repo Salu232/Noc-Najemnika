@@ -971,6 +971,7 @@ async function start() {
   let rozmowaPokazana = false;
   function pokazRozmowe() {
     if (!gra.rozmowa) return;
+    document.body.classList.add('w-rozmowie');   // plan naprawczy 1.2: pod rozmową bez podpowiedzi E i myśli
     const k = gra.rozmowa.krok, ostatnia = k >= ROZMOWA_WIEDZMY.length - 1;
     const el = $('slowa-wiedzmy'), nazwa = 'wiedzma-' + (k + 1), kiedy = SLOWA_GLOSU[nazwa], wyrazy = ROZMOWA_WIEDZMY[k].split(' ');
     el.textContent = ''; el.classList.remove('z-glosem');
@@ -994,12 +995,12 @@ async function start() {
     // plan 4.3: kwestie lecą same jedna po drugiej, „Dalej” (spacja) tylko przyspiesza; ostatnia czeka na „Weź dar”
     if (!ostatnia) { const t0 = performance.now(), min = a ? 0 : 1800 + ROZMOWA_WIEDZMY[k].length * 55;
       const auto = () => { if (!gra.rozmowa || gra.rozmowa.krok !== k || $('ekran-rozmowy').hidden) return;
-        if ((a ? a.ended || aktualnyGlos() !== a : true) && performance.now() - t0 > min) setTimeout(() => { if (gra.rozmowa && gra.rozmowa.krok === k && !$('ekran-rozmowy').hidden) $('dalej-rozmowy').click(); }, 900);
+        if ((a ? a.ended || aktualnyGlos() !== a : true) && performance.now() - t0 > min) setTimeout(() => { if (gra.rozmowa && gra.rozmowa.krok === k && !$('ekran-rozmowy').hidden) $('dalej-rozmowy').click(); }, 400);
         else setTimeout(auto, 200); };
       setTimeout(auto, 600); }
     $('dalej-rozmowy').focus();
   }
-  $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); } else pokazRozmowe(); });
+  $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra)) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); document.body.classList.remove('w-rozmowie'); } else pokazRozmowe(); });
   { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
   let stolPokazany = false;
   function pokazStol() {

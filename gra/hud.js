@@ -62,7 +62,8 @@ export function przygotujHud() {
         e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
         e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
-    ustaw('zar', b.klatwa >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
+    ustaw('skaza', ((gra.przemiana || 0) * 100).toFixed(0), v => { const e = document.getElementById('skaza'); if (e) e.style.width = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });   // plan naprawczy 1.3
+    ustaw('zar', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     ustaw('tytulNocy', gra.tytulNocy ? gra.tytulNocy.tekst : '', v => { const t = document.getElementById('tytul-nocy'); if (!t) return; if (v) t.querySelector('span').textContent = v; t.classList.toggle('widac', !!v); });   // v324
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę

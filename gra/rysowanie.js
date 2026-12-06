@@ -1227,6 +1227,9 @@ void main() {
 
   // ---------- rozmiar i kamera ----------
   let vw = 1, vh = 1, zoom = 1;
+  // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,35), płynnie
+  let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(1.35, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
+  if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(1.35, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
   const kam = { x: OGNISKO.x, y: OGNISKO.y, gotowa: false };
   function rozmiar() {
     vw = innerWidth; vh = innerHeight;
@@ -1483,7 +1486,7 @@ void main() {
     };
     for (const k in zycie) zycie[k] -= dt;
     { const b = gra.bohater;   // v318: serce klątwy przy wysokim żarze w walce, skrzypiąca szubienica przy wisielcu w Kurhanie
-      if (gra.faza === 'walka' && (b.klatwa || 0) >= PIOLUN.prog && b.zycie > 0 && Math.random() < dt / 7) gra.zdarzenia.push({ typ: 'probka', n: 'serce-klatwa', glos: 0.6, odstep: 6 });
+      if (gra.faza === 'walka' && (gra.przemiana || 0) >= PIOLUN.prog && b.zycie > 0 && Math.random() < dt / 7) gra.zdarzenia.push({ typ: 'probka', n: 'serce-klatwa', glos: 0.6, odstep: 6 });
       if (KURHAN) { const w = ZAKATKI.find(z => z.id === 'wisielec'); if (w && Math.hypot(w.x - b.x, w.y - b.y) < 520 && Math.random() < dt / 9) gra.zdarzenia.push({ typ: 'probka', n: 'szubienica-skrzyp', glos: 0.45, odstep: 7 }); } }
     if (KRYPTA) return;   // krypta: bez nietoperzy, lisa, liści, deszczu i błyskawic
     if (!BAGNO && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
@@ -1516,7 +1519,7 @@ void main() {
     if (!wilk) {
       wilkZa -= dt; if (wilkZa > 0 || (gra.mroczek || 0) < 0.55 || gra.wrogowie.length > 2) return;
       const zPrawej = Math.random() < 0.5, x = zPrawej ? a1.x - (a1.x - a0.x) * 0.2 : a0.x + (a1.x - a0.x) * 0.2, y = a0.y + (a1.y - a0.y) * (0.3 + Math.random() * 0.25);
-      if (Math.hypot(x - b.x, y - b.y) < 300) { wilkZa = 5; return; }
+      if (Math.hypot(x - b.x, y - b.y) < 300 || Math.hypot(x - OGNISKO.x, y - OGNISKO.y) < 750 || gra.faza === 'walka') { wilkZa = 5; return; }   // plan naprawczy 1.4: wilk tylko na skraju lasu, nigdy przy ognisku ani w walce
       // v318 (Patryk: wilk w mieście „leciał przez całe miasto, jakby nie było budynków”): wilk tylko w lesie, z dala od miasta,
       // i tylko tam, gdzie droga ucieczki (w bok, za ekran) jest wolna od budynków, wody i drzew
       if (KURHAN && (wMiescie(b.x, b.y, 500) || wMiescie(x, y, 400))) { wilkZa = 20; return; }
@@ -1528,12 +1531,12 @@ void main() {
       if (!KURHAN && !gra.wilkMysl && gra.mysl.czas <= 0) { gra.wilkMysl = true; Object.assign(gra.mysl, { tekst: 'Wilk. Nawet one uciekają stąd przed nocą.', czas: 4.3, kto: null }); }   // v319: głos P2 (Ati)
     }
     const w = wilk; w.t += dt; let T = TW, k = 0;
-    if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }
+    if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || gra.wrogowie.length > 0 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }
     if (w.faza === 'wstaje') { T = TS; k = Math.min(9, Math.floor(w.t / 0.11)); if (w.t > 1.15) { w.faza = 'biegnie'; w.t = 0; } }
     if (w.faza === 'biegnie') { T = TB; k = Math.floor(w.t * 14) % 8; w.x += w.kier * 320 * dt; w.y -= 40 * dt;
       if (w.x < a0.x - 200 || w.x > a1.x + 200) { wilk = null; wilkS.visible = wilkCien.visible = false; return; } }
-    const sk = 125 / 256;   // wilk ok. 125 jednostek świata na klatkę 256 px
-    wilkS.texture = T[k]; wilkS.anchor.set(0.5 + (T === TS ? 0 : 0), 208 / 256); wilkS.scale.set(sk * w.kier, sk); wilkS.position.set(w.x, w.y); wilkS.zIndex = w.y; wilkS.visible = true; wilkS.tint = 0xe8e8f0;
+    const sk = 125 / (T[0].orig ? T[0].orig.height : 256);   // plan naprawczy 1.4 (01:59: wilk rósł i malał): skala z wysokości klatki danej animacji, nie stałe 256 px
+    wilkS.texture = T[k]; wilkS.anchor.set(0.5, 208 / 256); wilkS.scale.set(sk * w.kier, sk); wilkS.position.set(w.x, w.y); wilkS.zIndex = w.y; wilkS.visible = true; wilkS.tint = 0xe8e8f0;
     wilkCien.position.set(w.x, w.y + 1); wilkCien.width = w.faza === 'wyje' ? 70 : 95; wilkCien.height = 22; wilkCien.alpha = 0.8; wilkCien.visible = true;
   }
   function cmyVfx(x, y, faza) {   // v307: dwie ćmy krążą przy świetle nocą
@@ -2621,7 +2624,8 @@ void main() {
     if (!kam.gotowa) { kam.x = celX; kam.y = celY; kam.gotowa = true; }
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
-    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
+    kolko += (kolkoCel - kolko) * Math.min(1, dt * 8);
+    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
@@ -3209,14 +3213,17 @@ void main() {
       }
       if (e.stan !== 'skok') e._uderzyl = false;
     }
-    if (gra.kleczy && filmW.czarownica) {                                 // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
+    // plan naprawczy 1.2: po rozmowie wiedźma rozpływa się w bagiennej mgle (2,2 s), zamiast stać jak słup
+    const klZnika = gra.kleczy && gra.porozmawiano ? (gra.kleczy.znika ??= czas) : null, klA = klZnika == null ? 1 : Math.max(0, 1 - (czas - klZnika) / 2.2);
+    if (gra.kleczy && klZnika != null && klA > 0 && Math.random() < dt * 30) obloczek(gra.kleczy.x + losuj(-40, 40), gra.kleczy.y - losuj(0, 90), losuj(-20, 20), losuj(-40, -15), 8, losuj(30, 55), losuj(1.2, 2), 0.45, Math.random() < 0.5 ? 0x8fa49a : 0x6f8a6a, false);
+    if (gra.kleczy && filmW.czarownica && klA > 0) {                      // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
       const fw = filmW.czarownica, kl = gra.kleczy; if (kl.od === undefined) kl.od = czas;
       const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
       const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: 0.5787 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
       const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1, ks = k.s || 1;
       sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * ks * zn, fw.skala * ks * (fw.anim.upadek || k.s ? 1 : 0.86)); sp.rotation = 0;
-      sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = 1; sp.tint = fw.zastepczy || 0xffffff;
-      const cs = pulaCieni.wez(); cs.position.set(kl.x, kl.y + 1); cs.width = 18 * fw.cien; cs.height = 18 * 1.3; cs.alpha = 0.55;
+      sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;
+      const cs = pulaCieni.wez(); cs.position.set(kl.x, kl.y + 1); cs.width = 18 * fw.cien; cs.height = 18 * 1.3; cs.alpha = 0.55 * klA;
     }
     pulaWrogow.koniec(); pulaCieni.koniec(); pulaOczu.koniec(); pulaBlyskow.koniec();
 
@@ -3438,7 +3445,7 @@ void main() {
     if (blaskKotla) {
       const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
       if (Math.hypot(k.x - gra.bohater.x, k.y - gra.bohater.y) < 380 && Math.random() < dt * 0.25) gra.zdarzenia.push({ typ: 'probka', n: 'kociol-bulgot', glos: 0.45, odstep: 4 });   // v318
-      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 1.5); kp.c.position.set(k.x, k.y - 8); kp.c.alpha = 0.8; } }   // v307: bulgocze
+      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.8); kp.sp.scale.y *= 0.55; kp.c.position.set(k.x, k.y - 22);   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
     }
