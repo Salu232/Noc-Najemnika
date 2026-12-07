@@ -767,8 +767,9 @@ export const DETALE = KURHAN ? (() => {
 })() : [];
 // v350: trzciny po brzegach ujścia jeziora (Kurhan) i pal cumowniczy (rysowanie.js, PAL_CUMOWNICZY)
 export const PAL_CUMOWNICZY = KURHAN ? { x: 2330, y: 4555 } : null;
-if (KURHAN) for (const [x, y, sz, lu] of [[2390, 4520, 52, 0], [2085, 4560, 48, 1], [1860, 4655, 50, 0], [1655, 4715, 46, 1], [2250, 4705, 50, 1], [2050, 4790, 44, 0], [1640, 4790, 42, 0], [2300, 4590, 40, 1]])
+if (KURHAN) for (const [x, y, sz, lu] of [[2390, 4520, 52, 0], [1860, 4655, 50, 0], [1655, 4715, 46, 1], [2250, 4705, 50, 1]])
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
+if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > 0.15) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
 if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < 60)) DRZEWA.splice(i, 1); }
 
 
@@ -937,8 +938,10 @@ const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y 
 const DETALE_KOLA = DETALE.filter(d => d.niski).map(d => ({ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }));   // v235
 const KAPLICZKA_KOLO = !BAGNO && !KURHAN && !KRYPTA ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
+// Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
+const GROB_KOLA = KURHAN ? [[4304, 3184, 20], [4285, 3150, 18], [4430, 3135, 20], [4410, 3100, 18]].map(([x, y, promien]) => ({ x, y, promien })) : [];
 export const OBOZ_KOLA = KRYPTA ? [] : [{ x: OGNISKO.x - 190, y: OGNISKO.y + 58, promien: 24, niski: true }, { x: OGNISKO.x + 118, y: OGNISKO.y - 60, promien: 20 }];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...GROB_KOLA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {

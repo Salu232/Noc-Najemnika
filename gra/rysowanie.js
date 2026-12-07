@@ -812,7 +812,7 @@ void main() {
     if (KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
       sp.anchor.set(0.5); sp.scale.set(k * (t.id.length % 2 ? -1 : 1), k); sp.alpha = 0.85; sp.position.set(p0.x, p0.y); ozdoby.addChildAt(sp, 0); }
     // Paczka 3: Bagno — gęsta, mroczna rama z drzew z korzeniami w wodzie (dalszy plan) i trzciny wzdłuż brzegów; środek wysp zostaje wolny do walki
-    if (BAGNO && VT['bagno-drzewo-korzenie']) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    if (false && BAGNO && VT['bagno-drzewo-korzenie']) {   // Etap 1 (Patryk): te same drzewa stały na wodzie obok siebie i przy chacie — wyłączone let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
       const wolne = (x, y) => !strefaChatyWiedzmy({ x, y }) && Math.hypot(x - OGNISKO.x, y - OGNISKO.y) > 380 && !KLADKI.some(kl => { const dx = kl.b.x - kl.a.x, dy = kl.b.y - kl.a.y, t = Math.max(0, Math.min(1, ((x - kl.a.x) * dx + (y - kl.a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - kl.a.x - dx * t, y - kl.a.y - dy * t) < 70; });
       for (const w of WYSPY) { const obw = Math.PI * (w.rx + w.ry);
         for (let i = 0, n = Math.floor(obw / 120); i < n; i++) { const a = i / n * Math.PI * 2 + l() * 0.2, x = w.x + Math.cos(a) * w.rx * (0.97 + l() * 0.08), y = w.y + Math.sin(a) * w.ry * (0.97 + l() * 0.08);
@@ -998,7 +998,7 @@ void main() {
     g.drawImage(w, 0, 0);
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xe4e4ec; droga.addChildAt(sp, 0);   // pod strumykiem: wpada przez brzeg do wody
     jezioroGotowe = true;
-    if (PAL_CUMOWNICZY) {   // v350: pal cumowniczy przy ujściu, z resztką liny (łódka przypłynęła rzeką)
+    if (false && PAL_CUMOWNICZY) {   // Etap 1 (Patryk): kołek z liną w wodzie usunięty   // v350: pal cumowniczy przy ujściu, z resztką liny (łódka przypłynęła rzeką)
       const { x, y } = PAL_CUMOWNICZY, g2 = new P.Graphics();
       g2.beginFill(0x000000, 0.45); g2.drawEllipse(x + 6, y + 2, 20, 6); g2.endFill();
       g2.lineStyle(2, 0x120e0a, 1); g2.beginFill(0x3a2c20); g2.drawPolygon([x - 7, y, x - 6, y - 62, x - 2, y - 68, x + 5, y - 64, x + 7, y]); g2.endFill();
@@ -1178,7 +1178,7 @@ void main() {
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
   const latarnieWOW = BUDOWLE.filter(b => b.swieci).map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s); return { b, s, f: i * 2.3 }; });
-  const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka' || b.rodzaj === 'oltarz').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
+  const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
   // portale klątwy (27 XI): czarna rana w ziemi z fioletowym brzegiem i wirem, blask nad ciemnością, światło wycięte w mroku
   const portaleG = new P.Graphics(); swiat.addChildAt(portaleG, swiat.getChildIndex(aktorzy));
@@ -3663,7 +3663,7 @@ void main() {
         l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, 210 * m, 0.25 + 0.55 * n); });
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
-        if (q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem
+        if (false && q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem
       for (const q of skrzynieS) { const o = !!(gra.sekrety && gra.sekrety[q.bd.sekret]); if (o !== q.otwarta) { q.otwarta = o; for (const sp of q.zam) sp.visible = !o; for (const sp of q.otw) sp.visible = o; } } }
       ozdobyZGifow(gra);
       if (linaWisielca) linaWisielca.rotation = 0.042 * Math.sin(czas * 1.25) + 0.01 * Math.sin(czas * 3.3);
