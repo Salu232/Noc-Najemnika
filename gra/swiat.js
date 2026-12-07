@@ -640,7 +640,7 @@ export const DROGA = (() => {
   const P = KRYPTA ? Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 }))   // krypta: drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
     : KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
       { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), ...OS_MOSTKU,
-      { x: 4020, y: 3430 }, { x: 4350, y: 3560 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
+      { x: 4020, y: 3430 }, { x: 4320, y: 3632 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
     : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
     // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):

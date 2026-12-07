@@ -435,16 +435,18 @@ void main() {
       const spU = new P.Sprite(tx(u)); spU.scale.set(1 / S); spU.position.set(X0, Y0); spU.tint = 0xd4d4dc; brukC.addChild(spU);
     }
   } catch (e) { /* bez bruku */ }
+  let wejsciePlacu = null;
   // v322 (Sal i Ati, Noc 3: „ścieżki urywają się w trawie”): spójny, spękany kamienny placyk przed wrotami grobowca, z miękkim brzegiem
   // wtopionym w trawę, i jedna alejka z placyku w dół do drogi. Ognisko obozu stoi na placyku.
   if (KURHAN && (kafelBruku || (obrazyVfx['grob-posadzka'] && obrazyVfx['grob-posadzka'].arkusz))) try {
-    const S = 0.5, X0 = 3900, Y0 = 3120, W = 800 * S, H = 520 * S, cx = 4300, cy = 3335;
+    const S = 0.5, X0 = 3900, Y0 = 3120, W = 800 * S, H = 560 * S, cx = 4300, cy = 3335;
     let q = 322; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     const px = (x, y) => [(x - X0) * S, (y - Y0) * S], nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
     const m = nowe(), gm = m.getContext('2d'); gm.fillStyle = '#fff'; gm.beginPath();
     for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2, r = 0.92 + l() * 0.12, [x, y] = px(cx + Math.cos(a) * 300 * r, cy + Math.sin(a) * 175 * r); if (k) gm.lineTo(x, y); else gm.moveTo(x, y); }
     gm.closePath(); gm.fill();
-    gm.beginPath(); { const [x0, y0] = px(cx - 70, cy + 120), [x1, y1] = px(cx + 70, 3600); gm.moveTo(x0, y0); gm.lineTo(x1 - 140 * S + 10 * S, y0); gm.lineTo(x1 + 6 * S, y1); gm.lineTo(x0 - 8 * S, y1); } gm.closePath(); gm.fill();   // alejka do drogi
+    // 7 XII (Patryk, 12:42: „plac leży jak wyspa, ścieżka omija go łukiem”): szerokie wejście lejem z placu w dół aż na drogę (zamiast wąskiej alejki)
+    gm.beginPath(); { const P4 = [[cx - 175, cy + 120], [cx + 175, cy + 120], [cx + 120, 3650], [cx - 125, 3650]].map(([x, y]) => px(x, y)); P4.forEach(([x, y], i) => i ? gm.lineTo(x, y) : gm.moveTo(x, y)); } gm.closePath(); gm.fill();
     gm.globalCompositeOperation = 'destination-out';
     for (let i = 0; i < 14; i++) { const a = l() * Math.PI * 2, d = 0.55 + l() * 0.4, [x, y] = px(cx + Math.cos(a) * 300 * d, cy + Math.sin(a) * 175 * d), r = (10 + l() * 22) * S;
       gm.beginPath(); gm.ellipse(x, y, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); gm.fill(); }   // wyrwy w bruku
@@ -463,6 +465,11 @@ void main() {
     const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(8 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.5)'; gc.fillRect(0, 0, W, H);
     const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 7); brukC.addChild(spC);
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = PS && PS.arkusz ? 0xffffff : 0xc8c8d0; brukC.addChild(sp);
+    { // wejście na plac kładzie się na drodze: kostka z placu w miękkiej elipsie nad górnym brzegiem drogi, bez twardego styku (dodane do warstwy drogi niżej)
+      const w = nowe(), gw = w.getContext('2d'); gw.drawImage(c, 0, 0); const [ex, ey] = px(cx + 5, 3592), gr = gw.createRadialGradient(ex, ey, 0, ex, ey, 150 * S);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      gw.globalCompositeOperation = 'destination-in'; gw.save(); gw.translate(ex, ey); gw.scale(1, 0.45); gw.translate(-ex, -ey); gw.fillStyle = gr; gw.fillRect(0, 0, W, H / 0.45); gw.restore();
+      wejsciePlacu = new P.Sprite(tx(w)); wejsciePlacu.scale.set(1 / S); wejsciePlacu.position.set(X0, Y0); wejsciePlacu.tint = sp.tint; }
   } catch (e) { /* bez placyku */ }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
@@ -516,6 +523,7 @@ void main() {
       const q = pk[i], z = pk[0]; latka((q.x + z.x) / 2, (q.y + z.y) / 2, DROGA_SZER * 0.95, DROGA_SZER * 1.35);
     }
   }
+  if (wejsciePlacu) droga.addChild(wejsciePlacu);
   for (const p of PROGI) { const im = obrazyKurhanu[p.prawy ? 'prog-prawy' : 'prog-lewy']; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.47); sp.scale.set(120 / 256); sp.position.set(p.x, p.y); sp.tint = 0xc4c4cc; droga.addChild(sp); }
   // v256: błotne ślady TRAKTY_MIASTA kaflem tropu; v257: zamiast nich uliczki z bruk-uliczka (wyżej, przy bruku)
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
@@ -823,9 +831,9 @@ void main() {
     const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
       c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c); return { c, sp, w: T.width * k, h: wys }; };
-    // Paczka 3: latarnie wzdłuż alejki do grobowca, z ciepłym, migoczącym światłem na wysokości płomienia
-    if (KURHAN) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 115, 3485, 128, -lu, 0.88); if (!o) break;
-      const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa040; bl.position.set(4300 + lu * 115 - lu * 26, 3485 - 128 * 0.72); blaski.addChild(bl); latarnieGrob.push(bl); }
+    // Paczka 3: latarnie wzdłuż alejki do grobowca (7 XII: po obu stronach wejścia z drogi na plac, na jego brzegu), z ciepłym, migoczącym światłem na wysokości płomienia
+    if (KURHAN) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 158, 3476, 128, -lu, 0.88); if (!o) break;
+      const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa040; bl.position.set(4300 + lu * 158 - lu * 26, 3476 - 128 * 0.72); blaski.addChild(bl); latarnieGrob.push(bl); }
     // Paczka 3: miękkie rozstaje na łączeniach ścieżek z drogą (zakrywają styk dwóch kierunków)
     if (false && KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
       sp.anchor.set(0.5); sp.scale.set(k * (t.id.length % 2 ? -1 : 1), k); sp.alpha = 0.85; sp.position.set(p0.x, p0.y); ozdoby.addChildAt(sp, 0); }
