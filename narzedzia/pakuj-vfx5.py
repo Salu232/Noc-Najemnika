@@ -37,6 +37,12 @@ for n,p,(kx,ky),nazwy in wej:
         if n=='oboz-poslanie-bryla':   # brzeg cienia bez jasnej obwódki po szachownicy: półprzezroczyste piksele ciemne
             m=r[...,3]<235; r[m,:3]=np.minimum(r[m,:3],np.array([42,36,32],np.uint8))
         kl=[r[j*ch:(j+1)*ch,i*cw:(i+1)*cw].copy() for j in range(ky) for i in range(kx)]
+        if n=='oboz-sen':   # v351: Najemnik w arkuszu snu przesuwa się o ~14 px na klatkę: wyrównać wszystkie klatki do wspólnego środka sylwetki
+            sr=[np.argwhere(f[...,3]>128).mean(0) for f in kl]; cel=np.mean(sr,0); nowe=[]
+            for f,c in zip(kl,sr):
+                dy,dx=np.round(cel-c).astype(int); g=np.zeros_like(f); H2,W2=f.shape[:2]
+                g[max(0,dy):H2+min(0,dy),max(0,dx):W2+min(0,dx)]=f[max(0,-dy):H2-max(0,dy),max(0,-dx):W2-max(0,dx)]; nowe.append(g)
+            kl=nowe
         if n in TUSZ and kx>1:
             for f in kl: f[:14,:,3]=0;f[-14:,:,3]=0;f[:,:14,3]=0;f[:,-14:,3]=0
     grupy=[kl] if not nazwy else [kl] if len(nazwy)==1 else [kl[j*kx:(j+1)*kx] for j in range(ky)]
