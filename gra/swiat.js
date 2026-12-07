@@ -258,7 +258,7 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
   { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
   { rys: 'kapliczka', x: 3935, y: 2950, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
-  { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -28, 52]], sekret: 'oltarz', rodzaj: 'oltarz' },
+  { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },   // 7 XII (Patryk, 12:42: „bohater wchodzi bokiem w krawędź i nogę”): kolizja na całą podstawę stołu, środek i trzy widoczne nogi
   { rys: 'szkielet', x: 4250, y: 1080, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
 ] : [];
 // v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).

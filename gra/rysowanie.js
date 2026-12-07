@@ -934,7 +934,7 @@ void main() {
     }
     const wiel = bd.podst ? swiatPodstawy(bd) : null;
     const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
-    for (const sp of pl.lista) sp.tint = 0xbcbcc6;
+    for (const sp of pl.lista) sp.tint = bd.rys.startsWith('menhir') ? 0x8c8986 : 0xbcbcc6;   // 7 XII (Patryk, 12:42): menhiry ciemniejsze, nie odstają jasnym niebieskim od błota
     if (bd.otwarta && obrazyKurhanu[bd.otwarta]) {                               // v254: skrzynia: drugi rysunek (otwarta), widoczny po otwarciu
       const pl2 = plastry(obrazyKurhanu[bd.otwarta], bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null);
       for (const sp of pl2.lista) { sp.tint = 0xbcbcc6; sp.visible = false; }
@@ -956,11 +956,15 @@ void main() {
     if ((bd.rys === 'wisielec' || bd.rys === 'pregierz') && bd.kola) for (const [kx, ky, kr] of bd.kola.slice(0, 1)) {   // v350 (plan: szubienica lewituje): mocny cień kontaktowy, słup wrośnięty w ziemię
       const px = bd.x + (bd.lustro ? -kx : kx), py = bd.y + ky + kr * 0.55;
       c.beginFill(0x000000, 0.38); c.drawEllipse(px + kr * 0.5, py + 4, kr * 2.4, kr * 0.75); c.beginFill(0x000000, 0.68); c.drawEllipse(px, py, kr * 1.05, kr * 0.36); }
+    if (bd.rys.startsWith('menhir')) {   // 7 XII (Patryk, 12:42): mocny cień kontaktowy u podstawy menhiru i leżącego głazu, kamień wrośnięty w ziemię
+      const lezy = bd.rys === 'menhir-lezy', rx = bd.szer * (lezy ? 0.58 : 0.72), ry = bd.szer * (lezy ? 0.24 : 0.24);
+      c.beginFill(0x000000, 0.5); c.drawEllipse(bd.x + rx * 0.22, bd.y + 2, rx, ry); c.beginFill(0x000000, 0.75); c.drawEllipse(bd.x + rx * 0.05, bd.y - 1, rx * 0.66, ry * 0.6); }
     c.endFill();
   }
   for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
     const im = obrazyKurhanu[d.rys]; if (!im) continue;
-    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = 0xb4b4be;
+    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : 0xb4b4be;   // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
+    if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
   try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud, podlogaC);
