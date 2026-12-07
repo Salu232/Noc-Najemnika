@@ -3407,10 +3407,13 @@ void main() {
     poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);   // v325: płachta rozwija się wzdłuż, zwinięta jest niesiona
       c.visible = f > 0.01; const sp = c.children[0];
       const TP = VT['oboz-poslanie'], TS = VT['oboz-sen'];   // Paczka 4: rozkładanie 0→4 (zwijanie wstecz), sen 4 klatki w pętli 2,5 kl./s
-      if (TP && i === 0) { const spi = gra.bohater && gra.bohater.spi && TS, TB = VT['oboz-poslanie-bryla'], caly = !spi && TB && f > 0.985;   // paczka wdrożeniowa: rozłożone = poslanie_bryla
-        sp.texture = spi ? TS[Math.floor(czas * 2.5) % TS.length] : caly ? TB[0] : TP[Math.min(4, Math.round(f * 4))]; sp.rotation = 0; c.scale.y = 1;
-        const ks = (spi ? 150 : caly ? 165 : 130) / sp.texture.width; sp.scale.set(ks * (POSLANIA.bohater.dx < 0 ? -1 : 1), ks);
-        sp.anchor.set(0.5, 1); sp.y = sp.texture.height * ks * 0.5; }   // kotwica na dole, w środku podstawy; ten sam środek co dawniej
+      if (TP && i === 0) { const spi = gra.bohater && gra.bohater.spi && TS, TB = VT['oboz-poslanie-bryla'], caly = TB && (spi || f > 0.985);   // paczka wdrożeniowa: rozłożone = poslanie_bryla
+        sp.texture = caly ? TB[0] : spi ? TS[0] : TP[Math.min(4, Math.round(f * 4))]; sp.rotation = 0; c.scale.y = 1;
+        const lu = POSLANIA.bohater.dx < 0 ? -1 : 1, ks = (caly ? 165 : 130) / sp.texture.width; sp.scale.set(ks * lu, ks);
+        sp.anchor.set(0.5, 1); sp.y = sp.texture.height * ks * 0.5;   // kotwica na dole, w środku podstawy; ten sam środek co dawniej
+        // sen (bohater_sen_sheet): sam śpiący Najemnik nałożony na nieruchomą płachtę, wyśrodkowany na niej
+        let sn = c.children[1]; if (!sn && TS) { sn = new P.Sprite(TS[0]); sn.anchor.set(0.5); c.addChild(sn); }
+        if (sn) { sn.visible = !!spi; if (spi) { sn.texture = TS[Math.floor(czas * 2.5) % TS.length]; const kn = 112 / sn.texture.width; sn.scale.set(kn * lu, kn); sn.position.set(0, -6); } } }
       else sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (!obozZbudowany) zbudujOboz();
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }

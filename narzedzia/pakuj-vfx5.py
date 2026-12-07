@@ -5,7 +5,7 @@ wej=[('vfx-atak-specjalny',U+'grafika gemini/vfx_atak_specjalny_sheet.jpg',(2,2)
  ('vfx-parowanie',K+'vfx_parowanie_01.jpg',(5,1),None),('vfx-szarza',K+'vfx_szarza_0.jpg',(5,1),None),
  ('vfx-trafienie-krew',K+'vfx_trafienie_krew_01.jpg',(5,1),None),('vfx-wir',K+'vfx_wir_01.jpg',(5,1),None)]
 P4=U+'grafika gemini/Paczkę 4 (Obóz, Wędrowiec i Posłanie)/'
-wej+=[('oboz-sen',P4+'bohater_sen_poslanie_01.jpg',(4,1),None),('oboz-poslanie',P4+'poslanie_rozkladanie_01.jpg',(5,1),None),('oboz-poslanie-bryla',U+'grafika gemini/poslanie_bryla.jpg',(1,1),['oboz-poslanie-bryla']),
+wej+=[('oboz-sen',P4+'bohater_sen_sheet.jpg',(4,1),None),('oboz-poslanie',P4+'poslanie_rozkladanie_01.jpg',(5,1),None),('oboz-poslanie-bryla',U+'grafika gemini/poslanie_bryla.jpg',(1,1),['oboz-poslanie-bryla']),
  ('oboz-kociolek',P4+'oboz_kociolek_zar_01.png',(1,1),['oboz-kociolek']),('oboz-pien',P4+'oboz_pien_topor_01.png',(1,1),['oboz-pien']),
  ('oboz-wedrowiec-siedzi',[__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/wk/f%02d.png'%i for i in range(1,7)],(6,1),['oboz-wedrowiec-siedzi'])]
 def tusz(path,prog=0.07):   # tusz na jednolitym tle albo szachownicy: alfa z przyciemnienia względem lokalnego tła (dym zostaje półprzezroczysty)
@@ -17,14 +17,25 @@ def tusz(path,prog=0.07):   # tusz na jednolitym tle albo szachownicy: alfa z pr
     A=np.clip((A-prog)/(1-prog),0,1)
     C=np.clip((a-(1-A[...,None])*B)/np.maximum(A[...,None],0.05),0,255)
     return np.dstack([C,A*255]).astype(np.uint8)
+def szachownica(path,tol=16):   # postać szara jak szachownica: tło to spójny obszar obu kolorów kratki połączony z brzegiem
+    from scipy import ndimage
+    a=np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    smp=a[:200,:200].reshape(-1,3); L=smp.mean(1); c0=smp[L<=np.percentile(L,10)].mean(0); c1=smp[L>=np.percentile(L,90)].mean(0)
+    v=c1-c0; t=((a-c0)@v)/np.dot(v,v); B=c0+np.clip(t,0,1)[...,None]*v
+    m=(np.linalg.norm(a-B,axis=2)<tol)&(t>-0.2)&(t<1.2)   # cały pas szarości między kratkami (też rozmyte brzegi kratek)
+    lab,_=ndimage.label(m); brz=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
+    al=(~np.isin(lab,list(brz))).astype(np.float32)
+    al=ndimage.binary_opening(al>0.5,iterations=2).astype(np.float32)   # bez okruchów JPEG na kratce
+    al=ndimage.gaussian_filter(al,1.0); al=np.clip((al-0.2)/0.6,0,1)
+    return np.dstack([a,al*255]).astype(np.uint8)
 TUSZ={'vfx-atak-specjalny','vfx-ladowanie'}
 rzedy=[];meta={}
 for n,p,(kx,ky),nazwy in wej:
     if isinstance(p,list): kl=[tlo(f) for f in p]; ch,cw=kl[0].shape[:2]
     else:
-        r=tusz(p,0.16 if n=='vfx-atak-specjalny' else 0.07) if n in TUSZ else tlo(p,30,50) if n=='oboz-poslanie-bryla' else tlo(p)
+        r=tusz(p,0.16 if n=='vfx-atak-specjalny' else 0.07) if n in TUSZ else szachownica(p) if n=='oboz-sen' else tlo(p,30,50) if n=='oboz-poslanie-bryla' else tlo(p);H,W,_=r.shape;cw,ch=W//kx,H//ky
         if n=='oboz-poslanie-bryla':   # brzeg cienia bez jasnej obwódki po szachownicy: półprzezroczyste piksele ciemne
-            m=r[...,3]<235; r[m,:3]=np.minimum(r[m,:3],np.array([42,36,32],np.uint8));H,W,_=r.shape;cw,ch=W//kx,H//ky
+            m=r[...,3]<235; r[m,:3]=np.minimum(r[m,:3],np.array([42,36,32],np.uint8))
         kl=[r[j*ch:(j+1)*ch,i*cw:(i+1)*cw].copy() for j in range(ky) for i in range(kx)]
         if n in TUSZ and kx>1:
             for f in kl: f[:14,:,3]=0;f[-14:,:,3]=0;f[:,:14,3]=0;f[:,-14:,3]=0
