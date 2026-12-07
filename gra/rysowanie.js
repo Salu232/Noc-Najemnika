@@ -242,7 +242,8 @@ void main() {
       const w = Math.min(K, Math.ceil(R.x + R.w - x0)), h = Math.min(K, Math.ceil(R.y + R.h - y0));
       if (!DROGA.some(p => p.x > x0 - m && p.x < x0 + w + m && p.y > y0 - m && p.y < y0 + h + m)) continue;
       const ramka = { x: x0 - Z, y: y0 - Z, w: w + 2 * Z, h: h + 2 * Z };
-      const c = O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, undefined, undefined, undefined, { ramka });
+      const kafelPolny = obrazyKurhanu['sciezka-lesna'];   // Etap 1 (Patryk: drogi gryzą się stylem): poza miastem jedna nawierzchnia, ubita ziemia jak tropy; bruk tylko w murach
+      const c = kafelPolny ? O.obrazDrogi(null, kafelPolny, undefined, undefined, undefined, undefined, undefined, undefined, { ramka, poszarpana: true, wlasneBrzegi: true }) : O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, undefined, undefined, undefined, { ramka });
       const g = c.getContext('2d'), pk = (p) => [(p.x - ramka.x) / S, (p.y - ramka.y) / S];
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${Math.round(18 / S)}px)`; g.beginPath();   // v263: płótno drogi zostaje ze skalą i przesunięciem z obrazDrogi, więc romb wycinało się nie tam (łuk drogi na rynku)
       romb.forEach((p, i) => { const [x, y] = pk(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.restore();
@@ -809,7 +810,7 @@ void main() {
     if (KURHAN) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 115, 3485, 128, -lu, 0.88); if (!o) break;
       const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa040; bl.position.set(4300 + lu * 115 - lu * 26, 3485 - 128 * 0.72); blaski.addChild(bl); latarnieGrob.push(bl); }
     // Paczka 3: miękkie rozstaje na łączeniach ścieżek z drogą (zakrywają styk dwóch kierunków)
-    if (KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
+    if (false && KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
       sp.anchor.set(0.5); sp.scale.set(k * (t.id.length % 2 ? -1 : 1), k); sp.alpha = 0.85; sp.position.set(p0.x, p0.y); ozdoby.addChildAt(sp, 0); }
     // Paczka 3: Bagno — gęsta, mroczna rama z drzew z korzeniami w wodzie (dalszy plan) i trzciny wzdłuż brzegów; środek wysp zostaje wolny do walki
     if (false && BAGNO && VT['bagno-drzewo-korzenie']) {   // Etap 1 (Patryk): te same drzewa stały na wodzie obok siebie i przy chacie — wyłączone let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
@@ -914,7 +915,18 @@ void main() {
     }
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
-      sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp); continue;
+      sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp);
+      if (bd.mostek && !bd.lustro) {   // Etap 1 (Patryk: most ma być obiektem): przednia barierka w paskach z własną głębią zasłania postać na moście
+        const k = bd.szer / im.width, f = im.width / 400, wiel = [[0, 55], [45, 60], [262, 190], [264, 302], [225, 308], [0, 168]].map(([x, y]) => [x * f, y * f]);
+        for (let x0 = 0; x0 < 264 * f; x0 += 44 * f) {
+          const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+          g.beginPath(); wiel.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.beginPath(); g.rect(x0, 0, 44 * f, im.height); g.clip(); g.drawImage(im, 0, 0);
+          const ps = new P.Sprite(P.Texture.from(cv)); ps.anchor.set(0.5, 1); ps.scale.set(k); ps.position.set(bd.x, bd.y); ps.tint = 0xbcbcc6;
+          const xs = (x0 + 22 * f) / f, yb = 145 + (xs - 25) * (150 / 215);   // podstawa przedniej barierki w pikselach obrazu (25,145)→(240,295)
+          ps.zIndex = bd.y - (343 - yb) * f * k - 6; aktorzy.addChild(ps);
+        }
+      }
+      continue;
     }
     const wiel = bd.podst ? swiatPodstawy(bd) : null;
     const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
