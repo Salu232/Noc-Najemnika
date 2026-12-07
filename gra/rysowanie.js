@@ -3435,7 +3435,7 @@ void main() {
         sp.anchor.set(0.5, 1); sp.y = sp.texture.height * ks * 0.5;   // kotwica na dole, w środku podstawy; ten sam środek co dawniej
         // sen (bohater_sen_sheet): sam śpiący Najemnik nałożony na nieruchomą płachtę, wyśrodkowany na niej
         let sn = c.children[1]; if (!sn && TS) { sn = new P.Sprite(TS[0]); sn.anchor.set(0.5); c.addChild(sn); }
-        if (sn) { sn.visible = !!spi; if (spi) { sn.texture = TS[Math.floor(czas * 2.5) % TS.length]; const kn = 112 / sn.texture.width; sn.scale.set(kn * lu, kn); sn.position.set(0, -6); } } }
+        if (sn) { sn.visible = !!spi; if (spi) { sn.texture = TS[Math.floor(czas * 2.5) % TS.length]; const kn = 95 / sn.texture.width; sn.scale.set(kn * lu, kn); sn.position.set(0, -6); } } }
       else sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (!obozZbudowany) zbudujOboz();
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
