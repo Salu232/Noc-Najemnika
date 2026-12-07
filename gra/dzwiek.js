@@ -1,0 +1,410 @@
+import { KURHAN, BAGNO, KRYPTA } from './swiat.js';
+// Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
+let ac = null, glosnosc = null, szumBufor = null, wlaczony = true;
+
+export function obudzDzwiek() {
+  try {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = new AC(); glosnosc = ac.createGain(); glosnosc.gain.value = 0.55; glosnosc.connect(ac.destination);
+      szumBufor = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate);
+      const d = szumBufor.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      wczytajUtwor(); wczytajProbki();
+    }
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { ac = null; }
+}
+
+export function przelaczDzwiek() { wlaczony = !wlaczony; if (!wlaczony) uciszGlos(); return wlaczony; }
+export const dzwiekWlaczony = () => wlaczony;
+// v216: gra przeszła na nową mapę w ramce (pełny ekran zostaje), więc stara strona milknie na dobre
+export function wyciszWszystko() { wlaczony = false; uciszGlos(); try { if (ac) ac.suspend(); } catch (e) { /* */ } }
+
+function obwiednia(g, t, szczyt, atak, zanik) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(szczyt, t + atak); g.gain.exponentialRampToValueAtTime(0.0001, t + atak + zanik);
+}
+function szum(t, czas, filtr, od, doHz, szczyt, q = 1) {
+  const z = ac.createBufferSource(); z.buffer = szumBufor;
+  const f = ac.createBiquadFilter(); f.type = filtr; f.Q.value = q; f.frequency.setValueAtTime(od, t); f.frequency.exponentialRampToValueAtTime(doHz, t + czas);
+  const g = ac.createGain(); obwiednia(g, t, szczyt, 0.01, czas);
+  z.connect(f); f.connect(g); g.connect(glosnosc); z.start(t, Math.random() * 0.2); z.stop(t + czas + 0.05);
+}
+function ton(t, czas, typ, od, doHz, szczyt) {
+  const o = ac.createOscillator(); o.type = typ; o.frequency.setValueAtTime(od, t); o.frequency.exponentialRampToValueAtTime(doHz, t + czas);
+  const g = ac.createGain(); obwiednia(g, t, szczyt, 0.005, czas);
+  o.connect(g); g.connect(glosnosc); o.start(t); o.stop(t + czas + 0.05);
+}
+
+export function zagraj(z) {
+  if (!ac || !wlaczony || ac.state !== 'running') return;
+  const t = ac.currentTime;
+  if (z.wiedzma) {                                                      // wiedźma bagna: głos z jej filmów
+    // v194 (nagrania Patryka głosem Gacrux, 1 XII): przy czarze czasem pada słowo, co najmniej 7 s przerwy między kwestiami;
+    // poza tym zostaje dźwięk czaru z kodu
+    if (z.typ === 'rzut' && t - (ostatnio.kwestia ?? -9) > 7 && Math.random() < 0.45) {
+      const n = ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3'][(Math.random() * 3) | 0];
+      if (probki[n]) { ostatnio.kwestia = t; probka(n, 1, 0); }
+    }
+    if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 5)) return;   // nie wchodzi w słowa
+    // v194c (Antigravity, bagno 4: „Powstańcie z mułu” 7 razy w 2 minuty): ta sama kwestia najwyżej co 30 s, inna co 6 s
+    if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 6 && t - (ostatnio['k:' + z.n] ?? -99) > 30) { ostatnio.kwestia = t; ostatnio['k:' + z.n] = t; probka(z.n, 1, 0); } return; }
+    if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
+    if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
+  }
+  // v254: handel i kartka z plików od Atiego; bez pliku zostaje dźwięk z kodu
+  if (z.typ === 'grosze' && probka('monety-handel', 0.7, 0.25)) return;
+  if (z.typ === 'kartka' && probka('notatka-papier', 1, 0.5)) return;
+  if (z.typ === 'wir_wybuch' && z.bomba && probka('bomba-wybuch', 1, 0.1)) return;   // v268: pliki Patryka
+  if (z.typ === 'rzut' && z.id && probka('noz-rzut', z.id === 'bomba' ? 0.6 : 0.8, 0.05)) return;   // jeden świst do noży i bomby
+  if (z.typ === 'trucizna_ostrze' && probka('trucizna-naloz', 0.9, 0.3)) return;
+  if (z.typ === 'wypal' && probka('piolun-syk', 1, 0.5)) return;   /* v311: piołun syczy w żarze; v318: syk z pliku Atiego */
+  if (z.typ === 'napar' && probka('mikstura-lyk', 0.7, 0.5)) return;
+  // v318 (dźwięki Atiego pod gify, 5 XII 01:35 i 02:35)
+  if (z.typ === 'mikstura' && probka('mikstura-lyk', 0.85, 0.3)) return;
+  if (z.typ === 'pasek_pekl' && probka('awans-dzwiek', 0.8, 1)) return;
+  if (z.typ === 'ulepszenie' && z.id !== 'talizman' && probka('kowal-mlot', 0.85, 0.3)) { if (probki['monety-handel']) probka('monety-handel', 0.5, 0.25, 0.15); return; }
+  if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
+  // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
+  if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
+  if (z.typ === 'tapniecie' && z.kto === 'posag' && probki['posag-uderzenie']) { probka('posag-uderzenie', 0.9, 0.3); return; }   // v245: dźwięk z pliku (dzwon, drzwi grobowca, posąg)
+  switch (z.typ) {
+    case 'doskok_obrot': szum(t, 0.35, 'bandpass', 260, 1300, 0.5, 1); szum(t + 0.12, 0.3, 'bandpass', 380, 1700, 0.35, 1); ton(t, 0.2, 'sine', 90, 50, 0.12); break;   // v280: Doskok wędrowca
+    case 'zamach_bossa': szum(t, 0.4, 'bandpass', 220, 1000, 0.55, 1); szum(t + 0.15, 0.3, 'bandpass', 300, 1400, 0.4, 1); ton(t, 0.3, 'sawtooth', 100, 55, 0.08); break;   // v272: młynek i wypad wędrowca
+    case 'zamach':
+      if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
+      else if (z.ciezki) szum(t, 0.22, 'bandpass', 350, 1300, 0.35, 1.2); else szum(t, 0.13, 'bandpass', 700, 2200, 0.25, 1.3);
+      break;
+    case 'naladowany': ton(t, 0.2, 'sine', 520, 980, 0.18); break;
+    case 'trafienie': ton(t, 0.12, 'sine', 140, 45, 0.6); szum(t, 0.08, 'lowpass', 2200, 500, 0.35); break;
+    case 'grzeznie': ton(t, 0.18, 'square', 190, 120, 0.12); szum(t, 0.16, 'bandpass', 1800, 900, 0.3, 3); break;
+    case 'blok': ton(t, 0.12, 'triangle', 950, 700, 0.22); szum(t, 0.06, 'highpass', 3000, 2000, 0.2); break;
+    case 'parowanie': ton(t, 0.45, 'sine', 1500, 1350, 0.28); ton(t, 0.35, 'sine', 2250, 2100, 0.12); break;
+    case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
+    case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;
+    case 'totem_traf': ton(t, 0.16, 'triangle', 420, 260, 0.25); szum(t, 0.1, 'bandpass', 1600, 700, 0.25, 2); break;
+    case 'totem_rozbity': ton(t, 0.7, 'sine', 90, 30, 0.9); szum(t, 0.6, 'lowpass', 1800, 120, 0.7); ton(t, 0.6, 'sawtooth', 220, 60, 0.08); break;
+    case 'mikstura': ton(t, 0.3, 'sine', 420, 760, 0.2); break;
+    case 'podniesione': ton(t, 0.12, 'sine', 880, 1200, 0.12); break;
+    case 'punkt_atr': ton(t, 0.08, 'sine', 660, 880, 0.1); ton(t + 0.05, 0.12, 'triangle', 1320, 1320, 0.04); break;   // v273: punkt w atrybut
+    case 'zalozone': ton(t, 0.06, 'square', 220, 180, 0.05); ton(t + 0.04, 0.1, 'triangle', 1400, 1100, 0.05); break;   // v274: sprzęt na slot
+    case 'sprzet_wypadl': ton(t, 0.25, 'sine', 523, 523, 0.07); ton(t + 0.1, 0.3, 'sine', 784, 784, 0.07); ton(t + 0.2, 0.5, 'triangle', 1568, 1568, 0.03); break;   // v274: przedmiot w snopie światła
+    case 'widmo': ton(t, 0.25, 'sawtooth', 900, 300, 0.04); ton(t, 0.3, 'sine', 1800, 600, 0.05); break;   // v274: widmowe ostrze
+    case 'naucz': ton(t, 0.3, 'sine', 330, 660, 0.08); ton(t + 0.15, 0.4, 'triangle', 990, 1320, 0.05); break;   // v275: nowa umiejętność
+    case 'lancuch': for (let i = 0; i < 5; i++) ton(t + i * 0.04, 0.06, 'sawtooth', 1800 - i * 200, 400, 0.05); break;   // v275: łańcuch klątwy
+    case 'reka_umarlych': ton(t, 0.5, 'sawtooth', 90, 60, 0.12); ton(t + 0.05, 0.4, 'triangle', 180, 120, 0.08); break;   // v275
+    case 'cien': ton(t, 0.4, 'sine', 600, 200, 0.08); break;   // v275
+    case 'kruk_leci': probka('kruk-krakanie', 0.5, 1.5); break;
+    case 'krukDzwon': probka('kruk-krakanie', 0.55, 1); break;   // v327
+    case 'pomruk': for (let i = 0; i < 3; i++) ton(t + i * 0.5, 1.6, 'sawtooth', 46 + i * 2, 34, 0.07); ton(t, 2.4, 'sine', 38, 30, 0.18); break;   // v327: pomruk z głębi kopca (noc 4)   // v290 (plan 7.15)
+    case 'kopiec_otwiera': if (probka('kopiec-otwarcie', 1.0, 2)) break; for (let i = 0; i < 6; i++) ton(t + i * 0.35, 0.5, 'sawtooth', 70 + i * 3, 55, 0.1); ton(t + 2.3, 0.8, 'sine', 50, 35, 0.2); break;   // v276: kamień zgrzyta i osiada
+    case 'punkt_ksiegi':
+    case 'pasek_pekl': ton(t, 0.18, 'sine', 392, 392, 0.12); ton(t + 0.12, 0.2, 'sine', 523, 523, 0.12); ton(t + 0.24, 0.35, 'sine', 784, 784, 0.12); ton(t + 0.24, 0.5, 'triangle', 1568, 1568, 0.04); break;   // v273: pełny pasek doświadczenia
+    case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
+    case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
+    case 'dorzucone': szum(t, 0.5, 'bandpass', 900, 300, 0.35, 1); ton(t, 0.2, 'sine', 120, 70, 0.3); break;
+    case 'przemiana': ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza
+    case 'boss': ton(t, 1.2, 'sine', 62, 48, 0.6); ton(t, 1.2, 'triangle', 93, 72, 0.15); break;
+    case 'tapniecie': ton(t, 0.55, 'sine', 70, 28, 0.9); szum(t, 0.35, 'lowpass', 500, 80, 0.5); break;
+    case 'drzwi':                                                          // skrzypnięcie zawiasów, przy zamykaniu głuche stuknięcie
+      ton(t, 0.35, 'sawtooth', z.otwarte ? 210 : 260, z.otwarte ? 320 : 180, 0.05); szum(t, 0.3, 'bandpass', 900, 1400, 0.08, 6);
+      if (!z.otwarte) ton(t + 0.38, 0.14, 'sine', 90, 45, 0.5);
+      break;
+    case 'brak_tchu': szum(t, 0.32, 'bandpass', 900, 350, 0.3, 1.5); ton(t, 0.16, 'square', 130, 95, 0.08); ton(t + 0.12, 0.14, 'square', 105, 80, 0.06); break;   // ciężki wydech i głuche „nie” (27 XI, Przemek)
+    case 'unikniety': szum(t, 0.15, 'bandpass', 1400, 600, 0.15, 2); break;
+    case 'klatwa_laduje': ton(t, 0.45, 'sawtooth', 55, 140, 0.12); szum(t, 0.45, 'bandpass', 300, 1600, 0.12, 4); break;
+    case 'ostrzezenie':                                                    // róg wojenny z lasu przed falą (27 XI, poprawiony po teście Patryka: „słaby”)
+      rog(t, 65, 2.8, 0.9); bum(t, 1);
+      if (z.boss) { rog(t + 3.1, 49, 3.6, 1); bum(t + 3.1, 1.3); rog(t + 3.15, 73.5, 3.5, 0.35); }
+      break;
+    case 'portal': ton(t, 1.4, 'sawtooth', 40, 95, 0.18); szum(t, 1.3, 'bandpass', 200, 2400, 0.3, 5); ton(t + 0.3, 1.1, 'sine', 300, 120, 0.12); szum(t + 1.2, 0.5, 'lowpass', 900, 120, 0.35); break;   // klątwa rozdziera powietrze (27 XI)
+    case 'portal_zamkniety': ton(t, 0.35, 'sine', 220, 50, 0.25); szum(t, 0.3, 'bandpass', 2400, 300, 0.2, 3); break;   // rana w powietrzu zrasta się   // klątwa rozdziera powietrze (27 XI)
+    case 'grosze': ton(t, 0.09, 'triangle', 2400, 2300, 0.12); ton(t + 0.06, 0.12, 'triangle', 3100, 2900, 0.1); ton(t + 0.13, 0.1, 'triangle', 2700, 2600, 0.07); break;   // brzęk monet u handlarza (27 XI)
+    case 'grosze_z': ton(t + 0.05, 0.07, 'triangle', 2600, 2500, 0.05); ton(t + 0.1, 0.09, 'triangle', 3300, 3100, 0.04); break;   // grosz z potwora, cicho
+    case 'handel': szum(t, 0.25, 'bandpass', 700, 400, 0.15, 2); break;   // szelest plecaka starca
+    // v252: Wir z bagna: miecz wbity w ziemię, wir szumi i ssie, potem wybucha błotem
+    case 'wir_laduje': ton(t + 0.3, 0.25, 'sine', 140, 45, 0.6); szum(t + 0.3, 0.2, 'lowpass', 2200, 300, 0.4); break;
+    case 'wir_wciaga': szum(t, 1.0, 'bandpass', 180, 900, 0.45, 2); ton(t, 1.0, 'sawtooth', 38, 70, 0.12); szum(t + 0.2, 0.8, 'lowpass', 500, 1600, 0.25); break;
+    case 'trucizna_ostrze': szum(t, 0.35, 'bandpass', 500, 1400, 0.2, 3); ton(t, 0.3, 'sine', 300, 180, 0.08); break;   // v267: mlaśnięcie trucizny na ostrzu
+    case 'trucizna_tik': szum(t, 0.12, 'bandpass', 1800, 900, 0.06, 4); break;   // v267: cichy syk
+    case 'rzut': szum(t, z.id === 'bomba' ? 0.22 : 0.14, 'bandpass', z.id === 'bomba' ? 700 : 2400, z.id === 'bomba' ? 300 : 1200, 0.3, 2); break;   // v262: świst rzutu
+    case 'wir_wybuch': if (z.bomba) { ton(t, 0.7, 'sine', 90, 28, 1); szum(t, 0.7, 'lowpass', 3200, 150, 0.9); szum(t, 0.12, 'highpass', 4000, 2000, 0.3); break; }
+      ton(t, 0.9, 'sine', 70, 22, 1); szum(t, 0.6, 'lowpass', 1800, 120, 0.8); szum(t + 0.05, 0.5, 'bandpass', 900, 250, 0.4, 2); break;
+    case 'klatwa': ton(t, 0.8, 'sine', 62, 24, 1); szum(t, 0.5, 'lowpass', 1400, 90, 0.7); szum(t, 0.25, 'highpass', 5000, 2500, 0.18); break;
+  }
+}
+
+// Pogłos: wspólny dla rogu i muzyki, z szumu, który wygasa (bez plików).
+let poglosN = null;
+function poglos() {
+  if (poglosN) return poglosN;
+  const n = Math.floor(ac.sampleRate * 3), buf = ac.createBuffer(2, n, ac.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = buf.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); }
+  const c = ac.createConvolver(); c.buffer = buf; const g = ac.createGain(); g.gain.value = 0.55; c.connect(g); g.connect(glosnosc);
+  return (poglosN = c);
+}
+let krzywa = null;
+function przester() {
+  const w = ac.createWaveShaper();
+  if (!krzywa) { krzywa = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; krzywa[i] = Math.tanh(x * 3.2); } }
+  w.curve = krzywa; return w;
+}
+// Róg: kilka rozstrojonych pił przez przester i filtr, który się otwiera; wejście z podciągnięciem tonu, potem drżenie i opadnięcie.
+function rog(t0, f, dl, moc) {
+  const wej = ac.createGain(); wej.gain.value = 0.5;
+  const sh = przester(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.5;
+  lp.frequency.setValueAtTime(250, t0); lp.frequency.linearRampToValueAtTime(1500, t0 + 0.5); lp.frequency.linearRampToValueAtTime(1100, t0 + dl - 0.6); lp.frequency.linearRampToValueAtTime(200, t0 + dl);
+  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.42 * moc, t0 + 0.3); g.gain.setValueAtTime(0.42 * moc, t0 + dl - 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dl);
+  wej.connect(sh); sh.connect(lp); lp.connect(g); g.connect(glosnosc); g.connect(poglos());
+  const vib = ac.createOscillator(), vg = ac.createGain(); vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t0); vg.gain.linearRampToValueAtTime(f * 0.012, t0 + 1.2); vib.connect(vg); vib.start(t0); vib.stop(t0 + dl + 0.1);
+  for (const [m, typ, a] of [[1, 'sawtooth', 0.5], [1.004, 'sawtooth', 0.4], [0.996, 'sawtooth', 0.4], [2, 'square', 0.15], [0.5, 'sine', 0.5]]) {
+    const o = ac.createOscillator(); o.type = typ;
+    o.frequency.setValueAtTime(f * m * 0.78, t0); o.frequency.exponentialRampToValueAtTime(f * m, t0 + 0.22); o.frequency.setValueAtTime(f * m, t0 + dl - 0.5); o.frequency.exponentialRampToValueAtTime(f * m * 0.9, t0 + dl);
+    vg.connect(o.frequency);
+    const og = ac.createGain(); og.gain.value = a; o.connect(og); og.connect(wej); o.start(t0); o.stop(t0 + dl + 0.1);
+  }
+  szum(t0, 0.35, 'bandpass', 500, 1400, 0.12, 2);                     // oddech na początku
+}
+function bum(t, moc) { ton(t, 1.4, 'sine', 62, 28, 0.9 * moc); szum(t, 0.6, 'lowpass', 700, 60, 0.6 * moc); }
+
+// Muzyka walki (27 XI; druga wersja po teście Patryka: „muzyczka taka sobie”). Składana w przeglądarce:
+// bęben wojenny i werbel, galopujący bas na pochodzie d-moll (d, d, B, C), smyczkowe akordy w pogłosie.
+// moc 0 to cisza, 1 zwykła fala, 2 ostatnia noc z rycerzem (szybciej, gęściej i z głosem rogu na początku taktu).
+const POCHOD = [[73.42, [146.8, 174.6, 220]], [73.42, [146.8, 174.6, 220]], [58.27, [116.5, 146.8, 174.6]], [65.41, [130.8, 164.8, 196]]];
+let muz = null;
+// Utwór Patryka do walki (Suno, „Blood on the Frozen River”, 27 XI). Gdy się wczyta, gra go zamiast muzyki składanej w kodzie.
+// Fala zaczyna go od początku (cichy wstęp narasta z falą). Przerwa między potworami do 6 s go nie urywa, tylko ścisza.
+// Druga muzyka (Patryk, 28 XI 21:04, Flow Music: „wygenerowałem tak na szybko pod walkę z wiedźmą”): „Starcie z Wiedźmą”, 3:00,
+// gra na ostatniej nocy bagna zamiast utworu z polany. Głośność jak walka.mp3 (oba -14,7 LUFS), więc te same poziomy.
+let utwor = null, granie = null, opozn = 0;
+// Utwory z Flow Music (30 XI, Patryk, z poleceń Claude'a): „Swamp at Night” na noce 1–3 bagna i „Dusk Before the Dark”
+// na zmierzch, kiedy bohater ogląda miejsca. Koniec każdego pliku przenika w miejsce startu pętli (3 s), więc pętla
+// wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
+// v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
+// z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
+const UTWORY = { wiedzma: { plik: 'wiedzma-boss', od: 3 }, bagno: { plik: 'bagno-walka-3', od: 3 },   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
+  polanaWalka: { plik: 'polana-walka', od: 3 }, polanaBoss: { plik: 'polana-boss', od: 3 },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
+  zmierzch: { plik: BAGNO ? 'bagno-ambient' : 'polana-ambient', od: 3 },   // plan naprawczy: ambient lasu (R1) i bagna (R2) na eksplorację; stary zmierzch.mp3 usunięty w v346
+  kurhan: { plik: 'kurhan-walka-nowa', od: 0, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
+  kurhan3: { plik: 'kurhan-walka-3', od: 3, kurhan: true },   // v328 (Sal i Ati 5 XII 14:11): biały śpiew, skrzypce i bębny na noce 2–4; koniec przenika w początek (3 s)
+  wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
+  zmierzchKurhan: { plik: 'kurhan-ambient', od: 3, kurhan: true },   // plan naprawczy: R3 ambient Kurhanu (był kurhan-zmierzch, od 18)
+  // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
+  // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
+  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 } };   // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
+const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+const NA_KURHANIE = KURHAN || KRYPTA;   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
+const bufory = {};
+// Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
+// Wycięte z dźwięku filmów Veo do dzwiek/wiedzma-*.mp3. Jeśli się nie wczytają, zostają dźwięki z kodu.
+const probki = {}, ostatnio = {};
+function wczytajProbki() {
+  // kwestie wiedźmy (dusza, wejscie, wrzask) czekają na filmy Patryka: bez pliku po prostu ich nie słychać
+  for (const n of ['wiedzma-rzut-1', 'wiedzma-rzut-2', 'wiedzma-rzut-3', 'wiedzma-jek', 'wiedzma-upadek', 'wiedzma-dusza', 'wiedzma-wejscie', 'wiedzma-wrzask', 'wiedzma-robaku', 'wiedzma-wezwanie'])
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  // v268 (Patryk, 3 XII): wybuch bomby, świst noża i trucizna na ostrze, na każdej mapie
+  for (const n of ['bomba-wybuch', 'noz-rzut', 'trucizna-naloz', ...(NA_KURHANIE ? [] : ['kruk-krakanie', 'notatka-papier'])])   // v325: szelest posłania na każdej mapie   // v290: kruk zrywa się z drzewa na każdej mapie
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry). v248: Patryk wybrał uchem: dzwon_1 i dzwon_4, drzwi #3, nowy posąg (pęka, jęk, klątwa)
+  if (NA_KURHANIE) for (const n of ['dzwon-1', 'dzwon-2', 'grobowiec-drzwi', 'posag-budzi', 'kurhan-noc-zapada', 'portal-kurhan', 'posag-uderzenie', 'umarlak', 'upior-krzyk',
+    'wedrowiec-ciecie-1', 'wedrowiec-ciecie-2', 'wedrowiec-ciecie-3', 'wedrowiec-ciecie-4', 'wedrowiec-trafiony-1', 'wedrowiec-trafiony-2', 'wedrowiec-przyklek',
+    // v254: pakiet WOW (Ati i Patryk, 3 XII): świat, sekrety, potwory, handel
+    'kruk-krakanie', 'wiatr-ruiny', 'ognisko-trzask', 'skrzynia-otwarcie', 'kapliczka-blask', 'posag-rozpad', 'upior-syk', 'umarlak-jek', 'monety-handel', 'notatka-papier', 'woda-plusk',
+    'kopiec-otwarcie'])   // v290 (plan 4.10, Sal przez Atiego): zgrzyt płyty kopca
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  // v318: dźwięki Atiego pod gify (grzmot, żaba, nietoperz, kocioł, kowal, awans, wir wędrowca, mikstura, piołun, serce klątwy, szubienica, szczur)
+  for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca',
+    ...(BAGNO ? ['zaba-kumkanie', 'kociol-bulgot'] : []), ...(NA_KURHANIE ? ['szczur-pisk', 'szubienica-skrzyp'] : [])])
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+  if (!BAGNO) for (const n of ['wilk-wycie'])   // v308 (Ati i Sal): wilk wyje nocą na polanie i Kurhanie
+    fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
+}
+// Zwraca true, gdy próbka zagrała. odstep: najkrótszy czas między dwoma odtworzeniami tej samej próbki.
+function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
+  const b = probki[n], t = ac.currentTime; if (!b || t - (ostatnio[n] ?? -9) < odstep) return !!b;
+  ostatnio[n] = t;
+  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
+  return true;
+}
+function wczytajUtwor() {
+  fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utwor = b; }).catch(() => { /* zostaje muzyka z kodu */ });
+  for (const k in UTWORY) if (!UTWORY[k].kurhan || NA_KURHANIE) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
+}
+function muzykaUtworu(moc, rodzaj) {
+  const t = ac.currentTime, bufor = bufory[rodzaj] || (SPOKOJNE.includes(rodzaj) && rodzaj !== 'zmierzch' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
+  if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
+    const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
+    opozn = rodzaj === 'switKurhan' ? 2 : 0;   // v290 (plan 4.12): po bossie walka gaśnie 2 s, dopiero potem wchodzi świt
+  }
+  if (gra_ && !granie) {
+    const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true; const t0 = t + opozn; opozn = 0;
+    if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : 5500;   // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
+    zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t0);
+    granie = { zr, g, ciszaOd: null };
+  }
+  if (!granie) return;
+  // v328 (Ati): w walce muzyka lekko ustępuje, kiedy bohater albo wędrowiec mówi (ducking)
+  const mowi = glosTeraz && !glosTeraz.paused && !glosTeraz.ended ? (SPOKOJNE.includes(rodzaj) ? 0.5 : 0.45) : 1;   // plan naprawczy: ducking do 45–50% pod każdą kwestią, także przy eksploracji
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((SPOKOJNE.includes(rodzaj) ? 0.3 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5) * mowi, t, mowi < 1 ? 0.25 : SPOKOJNE.includes(rodzaj) ? 1.2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
+  if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
+  if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
+    const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;
+  }
+}
+
+// rodzaj: 'walka' (polana), 'bagno' (noce 1–3 bagna), 'wiedzma' (ostatnia noc bagna), 'zmierzch' (oglądanie przed nocą)
+export function muzyka(moc, rodzaj = 'walka') {
+  if (!ac || ac.state !== 'running') return;
+  if (utwor) { muzykaUtworu(moc, rodzaj); return; }
+  if (SPOKOJNE.includes(rodzaj)) moc = 0;                                  // bez plików zmierzch jest cichy, muzyka z kodu tylko do walki
+  if (!muz) { const g = ac.createGain(); g.gain.value = 0.0001; g.connect(glosnosc); g.connect(poglos()); muz = { g, nast: ac.currentTime + 0.1, krok: 0 }; }
+  const cel = wlaczony && moc > 0 ? (moc > 1 ? 0.62 : 0.5) : 0.0001;
+  muz.g.gain.setTargetAtTime(cel, ac.currentTime, moc > 0 ? 0.6 : 1.4);
+  if (moc <= 0) { muz.nast = ac.currentTime + 0.1; muz.krok = 0; return; }
+  const kr = 60 / (moc > 1 ? 132 : 112) / 4;                           // szesnastki
+  const BEBEN = moc > 1 ? [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1] : [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+  const WERBEL = moc > 1 ? [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1] : [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1];
+  const BAS = [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1];             // galop: dłuższa i dwie krótkie
+  while (muz.nast < ac.currentTime + 0.25) {
+    const t = muz.nast, i = muz.krok % 16, takt = Math.floor(muz.krok / 16) % 4, [fb, akord] = POCHOD[takt];
+    const sinus = (f0, f1, cz, a) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + cz);
+      const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(a, t + 0.005); gg.gain.exponentialRampToValueAtTime(0.0001, t + cz);
+      o.connect(gg); gg.connect(muz.g); o.start(t); o.stop(t + cz + 0.05); };
+    const szumek = (typ, f, cz, a, q = 1) => { const z = ac.createBufferSource(); z.buffer = szumBufor; const fl = ac.createBiquadFilter(); fl.type = typ; fl.frequency.value = f; fl.Q.value = q;
+      const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(a, t + 0.004); gg.gain.exponentialRampToValueAtTime(0.0001, t + cz);
+      z.connect(fl); fl.connect(gg); gg.connect(muz.g); z.start(t, Math.random() * 0.3); z.stop(t + cz + 0.05); };
+    if (BEBEN[i]) { sinus(95, 40, 0.45, 1); szumek('lowpass', 400, 0.12, 0.35); }
+    if (WERBEL[i]) { szumek('bandpass', 1500, 0.16, 0.32, 0.8); sinus(200, 150, 0.08, 0.2); }
+    if (i % 2 === 0 || moc > 1) szumek('highpass', 7000, 0.04, i % 4 === 2 ? 0.05 : 0.025);
+    if (BAS[i] && (moc > 1 || i % 4 !== 3)) {                            // bas: krótkie szarpnięcie piły przez filtr
+      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fb * (i === 14 && takt === 3 ? 2 : 1);
+      const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 6; fl.frequency.setValueAtTime(i % 4 === 0 ? 900 : 600, t); fl.frequency.exponentialRampToValueAtTime(120, t + kr * 1.6);
+      const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(i % 4 === 0 ? 0.32 : 0.2, t + 0.006); gg.gain.exponentialRampToValueAtTime(0.0001, t + kr * 1.8);
+      o.connect(fl); fl.connect(gg); gg.connect(muz.g); o.start(t); o.stop(t + kr * 2);
+    }
+    if (i === 0) {                                                      // akord smyczków na cały takt
+      const dl = kr * 16;
+      for (const f of akord) for (const r of [0.997, 1.003]) {
+        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * r;
+        const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(500, t); fl.frequency.linearRampToValueAtTime(moc > 1 ? 1600 : 1100, t + dl * 0.6);
+        const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.linearRampToValueAtTime(0.035, t + dl * 0.35); gg.gain.linearRampToValueAtTime(0.0001, t + dl);
+        o.connect(fl); fl.connect(gg); gg.connect(muz.g); o.start(t); o.stop(t + dl + 0.05);
+      }
+      if (moc > 1 && takt === 0 && wlaczony) rog(t, 73.42, kr * 14, 0.35);
+    }
+    muz.nast += kr; muz.krok++;
+  }
+}
+
+// Dźwięki otoczenia (27 XI, Patryk: „w tle muzyczka czy dźwięki pogody?”; Claude: poza walką bez muzyki, sama noc).
+// Deszcz i wiatr cały czas, trzask ogniska tym głośniej, im bliżej, w izbie deszcz przytłumiony jak o dach.
+// Co kilkanaście sekund coś daleko w lesie: wycie, trzask gałęzi albo sowa; przed falą częściej i bliżej.
+let oto = null;
+function petlaSzumu(sek) {
+  const b = ac.createBuffer(2, Math.floor(ac.sampleRate * sek), ac.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let r = 0; for (let i = 0; i < d.length; i++) { r = 0.97 * r + 0.03 * (Math.random() * 2 - 1); d[i] = (Math.random() * 2 - 1) * 0.6 + r * 4; } }
+  const z = ac.createBufferSource(); z.buffer = b; z.loop = true; z.start(); return z;
+}
+function zbudujOtoczenie() {
+  const wyj = ac.createGain(); wyj.gain.value = 0.0001; wyj.connect(glosnosc);
+  // deszcz: szum przez filtr; na dworze jasny, w izbie stłumiony
+  const dz = petlaSzumu(4), dzF = ac.createBiquadFilter(); dzF.type = 'lowpass'; dzF.frequency.value = 7000;
+  const dzH = ac.createBiquadFilter(); dzH.type = 'highpass'; dzH.frequency.value = 400;
+  const dzG = ac.createGain(); dzG.gain.value = 0.11; dz.connect(dzH); dzH.connect(dzF); dzF.connect(dzG); dzG.connect(wyj);
+  // wiatr: wąskie pasmo, które powoli pływa w górę i w dół
+  const wi = petlaSzumu(5), wiF = ac.createBiquadFilter(); wiF.type = 'bandpass'; wiF.Q.value = 3; wiF.frequency.value = 450;
+  const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = 0.07; lfoG.gain.value = 220; lfo.connect(lfoG); lfoG.connect(wiF.frequency); lfo.start();
+  const lfo2 = ac.createOscillator(), lfo2G = ac.createGain(); lfo2.frequency.value = 0.045; lfo2G.gain.value = 0.05;
+  const wiG = ac.createGain(); wiG.gain.value = 0.07; lfo2.connect(lfo2G); lfo2G.connect(wiG.gain); lfo2.start();
+  wi.connect(wiF); wiF.connect(wiG); wiG.connect(wyj);
+  // ognisko: niski szum płomienia; trzaski dokłada otoczenie() co klatkę
+  const og = petlaSzumu(3), ogF = ac.createBiquadFilter(); ogF.type = 'lowpass'; ogF.frequency.value = 320;
+  const ogG = ac.createGain(); ogG.gain.value = 0.0001; og.connect(ogF); ogF.connect(ogG); ogG.connect(wyj);
+  return { wyj, dzF, dzG, wiG, ogG, ogien: 0, nastepne: ac.currentTime + 8 };
+}
+function trzask(t, moc) {
+  const z = ac.createBufferSource(); z.buffer = szumBufor; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1800 + Math.random() * 2500;
+  const g = ac.createGain(); const a = moc * (0.05 + Math.random() * 0.12); g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.01 + Math.random() * 0.03);
+  z.connect(f); f.connect(g); g.connect(oto.wyj); z.start(t, Math.random() * 0.5); z.stop(t + 0.06);
+}
+function zLasu(t, blisko) {                                           // jedno zdarzenie z ciemności, w pogłosie
+  const g = ac.createGain(); g.gain.value = blisko ? 0.5 : 0.25; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = blisko ? 2400 : 1200;
+  const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; g.connect(pan); pan.connect(lp); } else g.connect(lp);
+  lp.connect(oto.wyj); lp.connect(poglos());
+  const r = Math.random(), los = (a, b) => a + Math.random() * (b - a);
+  if (r < 0.45) {                                                     // wycie: ślizg w górę, drżenie, opadnięcie
+    const f0 = los(330, 420), dl = los(2.2, 3.4);
+    for (const [m, a] of [[1, 0.22], [2.01, 0.05]]) {
+      const o = ac.createOscillator(); o.type = 'sine'; const v = ac.createOscillator(), vg = ac.createGain(); v.frequency.value = 5.5; vg.gain.value = 6 * m; v.connect(vg); vg.connect(o.frequency);
+      o.frequency.setValueAtTime(f0 * 0.75 * m, t); o.frequency.linearRampToValueAtTime(f0 * 1.35 * m, t + dl * 0.35); o.frequency.linearRampToValueAtTime(f0 * 1.25 * m, t + dl * 0.75); o.frequency.linearRampToValueAtTime(f0 * 0.8 * m, t + dl);
+      const og = ac.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(a, t + 0.5); og.gain.setValueAtTime(a, t + dl * 0.7); og.gain.exponentialRampToValueAtTime(0.0001, t + dl);
+      o.connect(og); og.connect(g); o.start(t); v.start(t); o.stop(t + dl + 0.1); v.stop(t + dl + 0.1);
+    }
+  } else if (r < 0.75) {                                              // trzask gałęzi: dwa, trzy suche pęknięcia
+    for (let k = 0, tt = t; k < 2 + (Math.random() * 2 | 0); k++, tt += los(0.06, 0.25)) {
+      const z = ac.createBufferSource(); z.buffer = szumBufor; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = los(700, 1600); f.Q.value = 1.5;
+      const zg = ac.createGain(); zg.gain.setValueAtTime(0.6, tt); zg.gain.exponentialRampToValueAtTime(0.0001, tt + los(0.05, 0.12));
+      z.connect(f); f.connect(zg); zg.connect(g); z.start(tt, Math.random() * 0.4); z.stop(tt + 0.15);
+    }
+  } else {                                                            // sowa: dwa niskie pohukiwania
+    for (const [d, dl] of [[0, 0.35], [0.55, 0.6]]) {
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(390, t + d); o.frequency.linearRampToValueAtTime(350, t + d + dl);
+      const og = ac.createGain(); og.gain.setValueAtTime(0.0001, t + d); og.gain.exponentialRampToValueAtTime(0.18, t + d + 0.06); og.gain.exponentialRampToValueAtTime(0.0001, t + d + dl);
+      o.connect(og); og.connect(g); o.start(t + d); o.stop(t + d + dl + 0.05);
+    }
+  }
+}
+// s: { gra: czy gra trwa (nie pauza), wIzbie, ogien: 0..1 jak blisko i jak mocno pali się ognisko, napiecie: 0..1 przed falą, walka }
+export function otoczenie(s) {
+  if (!ac || ac.state !== 'running') return;
+  if (!oto) oto = zbudujOtoczenie();
+  const t = ac.currentTime, on = wlaczony && s.gra;
+  oto.wyj.gain.setTargetAtTime(on ? 1.3 : 0.0001, t, 0.6);
+  oto.dzF.frequency.setTargetAtTime(s.wIzbie ? 700 : 7000, t, 0.25);
+  oto.dzG.gain.setTargetAtTime(s.wIzbie ? 0.13 : (s.walka ? 0.055 : 0.085), t, 0.3);   // 27 XI 12:00: deszcz minimalnie ciszej
+  oto.wiG.gain.setTargetAtTime(s.wIzbie ? 0.02 : 0.07, t, 0.4);
+  oto.ogG.gain.setTargetAtTime(0.0001 + 0.3 * s.ogien, t, 0.3);
+  // v254 (Ati: wiatr-ruiny cicho w pętli, trzask ogniska, kruk co 25–45 s poza walką)
+  if (NA_KURHANIE) {
+    for (const [n, cel] of [['wiatr-ruiny', s.wIzbie ? 0 : s.walka ? 0.35 : 0.6], ['ognisko-trzask', 1.4 * s.ogien]]) {
+      if (!probki[n]) continue;
+      let p = oto[n];
+      if (!p) { const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = probki[n]; zr.loop = true; g.gain.value = 0.0001; zr.connect(g); g.connect(glosnosc); zr.start(t, Math.random() * probki[n].duration); p = oto[n] = { zr, g }; }
+      p.g.gain.setTargetAtTime(on ? Math.max(0.0001, cel) : 0.0001, t, 0.8);
+    }
+    if (on && !s.walka && !s.wIzbie && probki['kruk-krakanie']) { if (oto.kruk === undefined) oto.kruk = t + 12 + Math.random() * 15; if (t >= oto.kruk) { probka('kruk-krakanie', 0.3 + Math.random() * 0.15, 20); oto.kruk = t + 25 + Math.random() * 20; } }
+  }
+  if (!on) return;
+  if (Math.random() < s.ogien * (NA_KURHANIE && probki['ognisko-trzask'] ? 0.12 : 0.35)) trzask(t + Math.random() * 0.05, s.ogien);
+  if (t >= oto.nastepne) {
+    if (!s.walka && !s.wIzbie || Math.random() < 0.3) zLasu(t, s.napiecie > 0.5);
+    oto.nastepne = t + (s.napiecie > 0.5 ? 5 + Math.random() * 6 : 12 + Math.random() * 18);
+  }
+}
+
+// Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
+// GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
+export const GLOSY = new Set(['kopiec-k01', 'kopiec-k02', 'kopiec-k03', 'kopiec-k04', 'kopiec-k05', 'kopiec-k06', 'kopiec-k07', 'kopiec-k08', 'kopiec-k09', 'kopiec-k10', 'kopiec-k11', 'kopiec-k12', 'kopiec-k13', 'kopiec-k14', 'kopiec-k15', 'kopiec-k16', 'kopiec-k17', 'kopiec-k18', 'kopiec-k19', 'kopiec-k20', 'mysl-kopiec',   // v339: Kopiec
+  'prolog-1', 'prolog-2', 'prolog-3', 'prolog-4', 'bagno-1', 'bagno-2', 'bagno-3', 'bagno-4', 'wiedzma-1', 'wiedzma-2', 'wiedzma-3', 'wiedzma-4', 'wiedzma-5', 'mysl-1', 'mysl-2', 'mysl-3', 'mysl-4', 'mysl-5', 'mysl-6', 'mysl-7', 'mysl-8', 'mysl-9', 'mysl-10', 'mysl-11', 'mysl-12', 'mysl-13', 'mysl-14', 'mysl-15', 'mysl-16', 'mysl-17', 'mysl-18', 'mysl-19', 'mysl-20', 'mysl-21', 'mysl-22', 'mysl-23', 'mysl-24', 'mysl-25', 'mysl-26', 'mysl-27', 'mysl-28',
+  // v244: głosy Kurhanu (nagrania Patryka z 3 XII): myśli bohatera, prolog Kurhanu i wędrowiec.
+  'mysl-29', 'mysl-30', 'mysl-31', 'mysl-32', 'mysl-33', 'mysl-34', 'mysl-35', 'mysl-36', 'mysl-37', 'mysl-38', 'mysl-39', 'mysl-40', 'mysl-41', 'mysl-42', 'mysl-43', 'mysl-44', 'mysl-45', 'mysl-46', 'mysl-47', 'mysl-48', 'mysl-49', 'mysl-50', 'mysl-51', 'mysl-52', 'mysl-53', 'mysl-54', 'mysl-55', 'mysl-56', 'mysl-57', 'mysl-58', 'mysl-59', 'mysl-60', 'mysl-61', 'mysl-62', 'mysl-63', 'mysl-64', 'mysl-65', 'mysl-66', 'mysl-67', 'mysl-68', 'mysl-69', 'mysl-70', 'mysl-71', 'mysl-72', 'mysl-73', 'mysl-74', 'mysl-75', 'mysl-76', 'mysl-77', 'mysl-78', 'mysl-79', 'mysl-80', 'kurhan-prolog-1', 'kurhan-prolog-2', 'kurhan-prolog-3', 'kurhan-prolog-4', 'wedrowiec-1', 'wedrowiec-2', 'wedrowiec-3', 'wedrowiec-4', 'wedrowiec-5', 'wedrowiec-6', 'rozmowa-1', 'rozmowa-2', 'rozmowa-3', 'rozmowa-4', 'rozmowa-5', 'rozmowa-6', 'rozmowa-7', 'rozmowa-8', 'rozmowa-9', 'rozmowa-10', 'rozmowa-11', 'rozmowa-12', 'rozmowa-13', 'mysl-81', 'mysl-82', 'mysl-83', 'mysl-84', 'mysl-85', 'mysl-86', 'mysl-87', 'mysl-88', 'mysl-89', 'mysl-90', 'mysl-91', 'mysl-92', 'mysl-93', 'mysl-94', 'mysl-95', 'mysl-96', 'mysl-97', 'mysl-98', 'mysl-99', 'mysl-100', 'wedrowiec-7', 'wedrowiec-8', 'wedrowiec-9', 'wedrowiec-10', 'wedrowiec-11', 'wedrowiec-12', 'wedrowiec-13']);
+let glosTeraz = null;
+export const aktualnyGlos = () => glosTeraz;
+export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = null; } }
+// Zwraca element audio, gdy głos ruszył (dla 'ended'), albo null.
+export function glos(nazwa) {
+  uciszGlos();
+  if (!wlaczony || !GLOSY.has(nazwa)) return null;
+  const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = 1;
+  a.play().catch(() => a.dispatchEvent(new Event('error'))); glosTeraz = a; return a;   // v205: przeglądarka nie puściła (bez kliknięcia po przejściu na bagno): jak brak głosu
+}
+// do testów: co teraz gra i jak głośno (window.__muzyka w main.js)
+export const stanMuzyki = () => granie && { utwor: Object.keys(bufory).find(k => bufory[k] === granie.zr.buffer) || 'walka', glosnosc: +granie.g.gain.value.toFixed(2) };

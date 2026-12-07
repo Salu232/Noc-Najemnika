@@ -1,0 +1,1042 @@
+<meta charset="utf-8">
+<title>Polana we mgle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap&subset=latin-ext">
+<script>try { if (/noc-stan=/.test(window.name || '') || (localStorage.getItem('noc-przejscie') && localStorage.getItem('noc-stan'))) document.documentElement.classList.add('przejscie'); } catch (e) { /* */ }</script>
+<style>
+/* Gra na cały ekran. Na wierzchu: pasek życia w lewym górnym rogu, etap na środku u góry,
+   myśl bohatera pod nim, przyciski kciuka w prawym dolnym rogu (tylko na telefonie). Jeden, nocny wygląd. */
+:root {
+  --tlo: #0b0b0d;
+  --panel: rgba(14, 12, 11, 0.86);
+  --tekst: #ebe3d5;
+  --przygaszony: #a89f92;
+  --zar: #e0a055;
+  --krew: #b3262a;
+  --krew-jasna: #e8676a;
+  --sila: #c99a4a;
+  --linia: rgba(235, 227, 213, 0.18);
+  --font-tytul: "Alegreya SC", "Palatino Linotype", Georgia, serif;
+  --font-tekst: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--tlo); color: var(--tekst);
+  font-family: var(--font-tekst); font-size: 16px;
+  overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+[hidden] { display: none !important; }
+#gra { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+
+/* pasek życia i wytrzymałości */
+.pasek {
+  position: fixed; z-index: 2;
+  top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: clamp(190px, 37vw, 264px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; pointer-events: none;
+  scale: var(--skala-hud, 1); transform-origin: top left;   /* v300: wielkość z pauzy (Patryk) */
+}
+/* v281 (plan 1.8, Patryk: „pasek życia jak naciskałem E to się zwiększał i zmniejszał”): długi wiersz zapasów („Niesiesz polano”) rozpychał
+   kolumnę siatki i rama z portretem rosła razem z nim. Kolumna ma teraz stałą szerokość, a zapasy łamią się do drugiej linii. Całość o 20% mniejsza. */
+/* Rama z czaszkami z arkusza Przemka (Patryk, 24 XI 18:20): w kole portret, w belce trzy paski; rama leży nad nimi.
+   Miejsca koła i belki to części szerokości i wysokości ramy (zmierzone w narzedzia/wytnij-z-arkuszy.py). */
+.rama { position: relative; aspect-ratio: 660 / 301; margin-left: -4%; }
+.rama-portret { position: absolute; left: 9.5%; top: 19%; width: 23.6%; height: 52%; border-radius: 50%;
+  background: #120c0a url("grafika/portret-maly.webp") center 30% / cover; filter: saturate(0.85); }
+.rama-portret.rana { box-shadow: inset 0 0 18px 6px rgba(200, 30, 30, 0.85); }
+.rama-paski { position: absolute; left: 36.5%; right: 11%; top: 34%; height: 21%; display: grid; grid-template-rows: 1.4fr 1fr 1fr;   /* v284b: każdy pasek z liczbą (Patryk 18:54) */ gap: 1px; background: #050404; }
+.rama-paski .belka, .rama-paski .belka.cienka { height: auto; min-height: 0; border: 0; border-radius: 0; }   /* wysokość daje siatka; 24 XI: cienkie 7 px zjadały pasek życia na wąskim telefonie */
+.rama-obraz { position: absolute; inset: 0; width: 100%; height: 100%; }
+.belka { position: relative; height: 12px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--linia); border-radius: 2px; overflow: hidden; }
+.belka.cienka { height: 7px; }
+/* v284 (Patryk 4 XII 18:49: „żeby było widać tam, gdzie masz pasek zdrowia”): liczby przy paskach. Na pasku życia, a pod ramą życie, kondycja i klątwa. */
+.liczba-paska { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--font-tekst); color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; letter-spacing: 0.03em; z-index: 1; }
+.belka.cienka .liczba-paska { font-size: 7.5px; }
+
+#zycie { position: absolute; inset: 0 auto 0 0; background: var(--krew); width: 100%; }
+#smuga { position: absolute; top: 0; bottom: 0; background: rgba(232, 103, 106, 0.35); }
+#smuga.zywa { background: repeating-linear-gradient(135deg, var(--krew-jasna) 0 4px, rgba(232, 103, 106, 0.45) 4px 8px); animation: puls 0.5s ease-in-out infinite alternate; }
+@keyframes puls { from { opacity: 0.55; } to { opacity: 1; } }
+#sila { position: absolute; inset: 0 auto 0 0; background: var(--sila); width: 100%; transition: width 0.08s linear; }
+#sila.pusta { background: #7a5a3a; }
+/* v273: pasek doświadczenia pod ramą, wąski i złoty; pełny daje punkty atrybutów */
+.belka-skazy { position: relative; height: 7px; margin: 5px 12% 0 32%; background: rgba(0,0,0,.75); border: 1px solid rgba(110,60,120,.5); border-radius: 2px; }
+.belka-skazy b { position: absolute; right: 100%; top: -5px; margin-right: 5px; font: 600 11px Alegreya SC, Georgia, serif; color: #a690ad; text-shadow: 0 1px 2px #000; }
+#skaza { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #240b30, #6a2480); transition: width .4s ease-out; }   /* paczka wdrożeniowa (7 XII): przybrudzony fiolet */
+.belka-skazy.wysoka #skaza { background: linear-gradient(90deg, #2a0a26, #7c2050); animation: zarPelza 2.4s ease-in-out infinite; }
+.belka-dosw { position: relative; height: 4px; margin: -9% 12% 0 32%; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 2px; overflow: hidden; }
+#dosw { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #8a6420, #f0c860); transition: width 0.3s ease-out; }
+.belka-dosw.pekl { animation: pekl 1s ease-out; }
+@keyframes pekl { 0% { box-shadow: 0 0 0 0 #f0c860; } 30% { box-shadow: 0 0 12px 3px #f0c860; } 100% { box-shadow: 0 0 0 0 transparent; } }
+#klatwa { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #120404, #5a0f0c); width: 0; transition: width 0.15s linear; }   /* plan naprawczy: pasek mocy w zakrzepłej krwi, bez neonu */
+#klatwa.gotowa { background: linear-gradient(90deg, #1a0505, #8a1a12); box-shadow: none; animation: mocPuls 1.6s ease-in-out infinite; }
+@keyframes mocPuls { 50% { filter: brightness(1.35); } }
+/* v308 (gify Atiego): arkusze 8×1 jako animacje w interfejsie */
+.anim8 { background: center / 800% 100% no-repeat; pointer-events: none; }
+@keyframes k8 { from { background-position: 0 0; } to { background-position: 100% 0; } }
+body.w-rozmowie #akcja, body.w-rozmowie #mysl, body.w-rozmowie #tytul-nocy, body.w-rozmowie #cel { visibility: hidden; }   /* plan naprawczy 1.2 */
+body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 90px 10px rgba(120, 40, 200, 0.24); animation: zarPelza 2.4s ease-in-out infinite; }   /* v311: wysoki żar klątwy; v312 (Patryk: o wiele słabiej): ledwo pełza po brzegach; v315: trochę mocniej */
+@keyframes zarPelza { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+#pietno { position: absolute; left: 262px; top: 8px; width: 58px; height: 58px; background-image: url(grafika/vfx/pietno-puls.webp); animation: k8 1.1s steps(8, jump-none) infinite; filter: drop-shadow(0 0 6px #8a40ff); }
+#sakwa { display: inline-block; width: 30px; height: 30px; margin: -10px 0 -8px 4px; vertical-align: middle; background-image: url(grafika/vfx/monety-sakwa.webp); background-position: 100% 0; }
+#sakwa.graj { animation: k8 0.7s steps(8, jump-none) 1; }
+#pasek-zycia.rana { box-shadow: 0 0 0 2px var(--krew-jasna); }
+#krew-podpowiedz { font-size: 13px; color: var(--krew-jasna); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity 0.2s; }
+#krew-podpowiedz.widac { opacity: 1; }
+
+/* pasek bossa ostatniej nocy */
+#boss { position: fixed; z-index: 2; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); pointer-events: none; text-align: center; }
+#boss-nazwa { margin: 0 0 5px; font-family: var(--font-tytul); font-size: 15px; letter-spacing: 0.06em; color: #e6d2b0; text-shadow: 0 1px 3px #000; }
+.boss-belka { height: 10px; border: 1px solid #5a4636; background: #120c0a; box-shadow: 0 0 0 1px #000, 0 2px 8px #000; }
+#boss-zycie { height: 100%; width: 100%; background: linear-gradient(#8e1c16, #5a0e0b); transition: width 0.15s; }
+#boss.druga #boss-zycie { background: linear-gradient(#d0521e, #7a1d08); box-shadow: 0 0 10px #ff6a2a; }
+#boss.druga #boss-nazwa { color: #ffb070; }
+/* telefon: wąski pasek przy górnej krawędzi, pod nazwą nocy (Patryk, 26 XI 0:38: na środku ekranu „bardzo przeszkadza”) */
+/* v293 (plan 2.12, rama Atiego): pasek umiejętności na dole ekranu jak w grach akcji. 1–3 umiejętności z księgi, 4–6 bomba, noże, trucizna.
+   Klawisz w rogu, sekundy odnowy na środku, podpis po najechaniu. Myśl i pasek bossa idą wyżej. */
+#pasek-um { position: fixed; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(500px, 52vw); aspect-ratio: 1200 / 216; background: url("grafika/ui/pasek-umiejetnosci.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 8px #000);  scale: var(--skala-um, 1); transform-origin: 50% 100%;}
+#pasek-um .slot { position: absolute; top: 23.6%; height: 52.8%; background: #0c0908 center / 86% no-repeat; }
+#slot-1 { left: 14.17%; width: 9.58%; }
+#slot-2 { left: 26.50%; width: 9.67%; }
+#slot-3 { left: 39.00%; width: 9.67%; }
+#slot-4 { left: 51.42%; width: 9.67%; }
+#slot-5 { left: 63.83%; width: 9.58%; }
+#slot-6 { left: 76.33%; width: 9.58%; }
+#pasek-um .slot.pusta { background-image: none !important; }
+#pasek-um .slot.brak { filter: grayscale(1) brightness(0.4); opacity: 0.6; }   /* v305: rzut na pasku, ale sztuk 0 */
+#pasek-um .slot.odnowa { filter: grayscale(0.85) brightness(0.45); }
+#pasek-um .slot .klw { position: absolute; left: 3px; top: 1px; font: 700 11px/1 var(--font-tytul); color: #e8d6b0; text-shadow: 0 1px 2px #000, 0 0 4px #000; filter: none; }
+#pasek-um .slot .od { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px/1 var(--font-tytul); color: #fff; text-shadow: 0 0 6px #000, 0 1px 2px #000; }
+#pasek-um .slot .ile { position: absolute; right: 3px; bottom: 1px; font: 700 12px/1 var(--font-tytul); color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#pasek-um .slot.gotowy { box-shadow: inset 0 0 8px rgba(255, 210, 140, 0.35); }
+html:not(.dotyk) #zapas-wiru { display: none !important; }
+html:not(.dotyk) #mysl { bottom: calc(min(500px, 52vw) * 0.18 * var(--skala-um, 1) + 16px); }
+html:not(.dotyk) #boss { bottom: calc(min(500px, 52vw) * 0.18 * var(--skala-um, 1) + 6px); }
+html:not(.dotyk) body:has(#boss:not([hidden])) #mysl { bottom: calc(min(500px, 52vw) * 0.18 * var(--skala-um, 1) + min(600px, 100vw - 32px) * 0.153 + 34px); }
+/* v291 (plan 3.10, Ati): pasek bossa w cierniowej żelaznej ramie z czaszkami; czerwień leży w okienku ramy, kreski to progi faz */
+#boss { width: min(600px, calc(100vw - 32px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+#boss .boss-belka { position: relative; height: auto; aspect-ratio: 1200 / 183; border: none; background: none; box-shadow: none; filter: drop-shadow(0 3px 8px #000); }
+#boss .boss-belka::after { content: ""; position: absolute; inset: 0; background: url("grafika/ui/pasek-bossa.webp") center / 100% 100% no-repeat; pointer-events: none; }
+#boss .boss-okno { position: absolute; left: 6.1%; right: 6.1%; top: 34%; bottom: 34%; background: #120c0a; overflow: hidden; }
+#boss-znaki i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(240, 220, 180, 0.55); box-shadow: 0 0 3px #000; }
+#boss-nazwa { font-size: 17px; margin-bottom: -2px; }
+@media (pointer: coarse) { #boss { bottom: auto; top: calc(32px + env(safe-area-inset-top, 0px)); width: min(36vw, 300px); } #boss-nazwa { font-size: 11px; margin-bottom: 3px; } #boss .boss-belka { height: 7px; } }
+
+/* etap i myśl */
+/* Napis u góry to też przycisk dziennika zadań (Jozz, 28 XI): nazwa etapu, pod nią cel na teraz, a dotknięcie albo L otwiera dziennik */
+#naglowek {
+  position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 1px; max-width: min(440px, calc(100vw - 32px)); padding: 4px 12px 5px;
+  border: 1px solid transparent; border-radius: 6px; background: radial-gradient(ellipse 60% 70% at center, rgba(8, 7, 6, 0.82), rgba(8, 7, 6, 0.5) 55%, rgba(8, 7, 6, 0) 100%); padding: 6px 34px 8px; text-shadow: 0 1px 3px #000, 0 0 6px #000; cursor: pointer;   /* v322 (Sal: napis leżał na dachu grobowca): ciemniejsze tło pod napisem */
+}
+/* Pominięcie czekania na falę (28 XI, Jozz: „opcja skipnięcia czekania na falę”): pod nagłówkiem, tylko w ciszy między falami */
+#zapas-wiru .mrug, .mrug { animation: mrug-um 0.45s ease-out; }
+@keyframes mrug-um { 0%, 60% { color: #ff8a6a; text-shadow: 0 0 8px #ff6a40; filter: brightness(1.6); } }
+.dotyk .tylko-pc, html:not(.dotyk) .tylko-dotyk { display: none; }
+html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .opis-broni, html:not(.tryb-testu) #ekran-pauzy .etykieta { display: none; }   /* v281: zmiana miecza w pauzie to narzędzie prób (sprzęt zmienia się w plecaku) */
+#dziennik-naglowek-zrobionych summary { cursor: pointer; }   /* v281 (plan 2.7): zrobione zwinięte */
+#strzalka-celu { position: fixed; z-index: 2; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; }
+#strzalka-celu span { position: absolute; inset: 0; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M38 23 14 9l6 14-6 14z' fill='%23f0c070' stroke='%23382010' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.7)); animation: strzalka-celu 1.2s ease-in-out infinite; }
+@keyframes strzalka-celu { 50% { opacity: 0.55; } }
+#pomin-cisze { position: fixed; z-index: 3; top: calc(74px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  padding: 4px 12px; border: 1px solid rgba(224, 160, 85, 0.45); border-radius: 6px; background: rgba(10, 9, 8, 0.6); color: #f0c890;
+  font: 13px/1.3 var(--font-tekst, inherit); text-shadow: 0 1px 2px #000; cursor: pointer; }
+#pomin-cisze:hover, #pomin-cisze:focus-visible { border-color: var(--zar); background: rgba(40, 28, 16, 0.85); }
+#pomin-cisze .klawisz { font-size: 11px; color: rgba(224, 160, 85, 0.75); margin-left: 4px; }
+@media (pointer: coarse) { #pomin-cisze .klawisz { display: none; } }
+@media (max-height: 500px) { #pomin-cisze { top: calc(128px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); transform: none; } }   /* telefon poziomo: myśli bohatera są u góry */
+@media (max-width: 560px) { #pomin-cisze { top: calc(150px + env(safe-area-inset-top, 0px)); left: auto; right: max(10px, env(safe-area-inset-right, 0px)); transform: none; } }
+/* Okno ulepszeń (28 XI, Jozz: „przez sekundę nie przyjmować żadnych kliknięć”): karty najpierw przygaszone, klikalne po chwili */
+.wybor-karta:disabled { opacity: 0.5; cursor: default; }
+.wybor-karta { transition: opacity 0.3s ease; }
+#naglowek:hover { border-color: var(--linia); background: rgba(10, 9, 8, 0.45); }
+/* v324 (wariant A „Żywy Zmierzch”): tytuł nocy z cienkimi liniami po bokach, wjeżdża 0,6 s, stoi, gaśnie 0,6 s */
+#tytul-nocy { position: fixed; z-index: 3; left: 50%; top: calc(116px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease;
+  display: flex; align-items: center; gap: 14px; font-family: var(--font-tytul); font-size: 26px; letter-spacing: 0.18em; text-transform: uppercase; color: #e8d6b4; text-shadow: 0 2px 6px #000, 0 0 18px rgba(0,0,0,0.9); white-space: nowrap; }
+#tytul-nocy::before, #tytul-nocy::after { content: ''; width: 90px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224, 180, 110, 0.8)); }
+#tytul-nocy::after { transform: scaleX(-1); }
+#tytul-nocy.widac { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 560px) { #tytul-nocy { font-size: 17px; top: calc(150px + env(safe-area-inset-top, 0px)); } #tytul-nocy::before, #tytul-nocy::after { width: 40px; } }
+#etap { margin: 0; font-family: var(--font-tytul); font-weight: 500; font-size: 15px; letter-spacing: 0.05em; color: var(--przygaszony); white-space: nowrap; }
+#cel { font-size: 13px; color: var(--tekst); line-height: 1.25; text-align: center; }
+#cel:empty { display: none; }
+#naglowek .klawisz { font-size: 11px; color: rgba(224, 160, 85, 0.75); letter-spacing: 0.04em; }
+#naglowek.z-bossem #cel { display: none; }   /* w walce z bossem cel mówi pasek bossa, a na telefonie pasek leży tuż pod napisem */
+@media (pointer: coarse) { #naglowek .klawisz { display: none; } #etap::after { content: " ▾"; color: var(--zar); } }
+/* okno dziennika */
+#ekran-dziennika .karta { max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; }
+#ekran-dziennika .karta { position: relative; }
+.zamknij-x { position: sticky; top: 0; justify-self: end; margin: -10px -10px -36px 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(14, 12, 11, 0.95); font-size: 22px; line-height: 1; z-index: 1; }
+#ekran-dziennika .rozdzial { margin: 0; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--zar); }
+#ekran-dziennika .cel-teraz { color: var(--tekst); font-size: 17px; }
+.lista-zadan { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lista-zadan li { padding: 7px 12px; border: 1px solid var(--linia); border-left: 3px solid var(--zar); border-radius: 4px; background: rgba(0, 0, 0, 0.35); display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.lista-zadan li p { grid-column: 1 / -1; }
+.lista-zadan li strong { font-size: 16px; color: #f0dcc0; }
+.lista-zadan li .gdzie { font-size: 13px; color: var(--zar); text-align: right; }
+.lista-zadan li .gdzie:empty { display: none; }
+.lista-zadan li p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--przygaszony); }
+.lista-zadan li.czeka { opacity: 0.55; border-left-color: var(--linia); }
+.lista-zadan li.dodatkowe { border-left-color: #7a8a5a; }
+.lista-zrobionych { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; color: var(--przygaszony); }
+.lista-zrobionych li::before { content: "✓ "; color: #8fb070; }
+.lista-zrobionych li { text-decoration: line-through; text-decoration-color: rgba(168, 159, 146, 0.5); }
+@media (max-height: 500px) { .lista-zadan li { padding: 6px 10px; } .lista-zadan li p { font-size: 13px; } }
+/* v173 (Antigravity przez Patryka, 30 XI): myśli na dole jak napisy w filmie, z ciemnym pasem pod spodem; nie zasłaniają bohatera */
+#mysl {
+  position: fixed; z-index: 2; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(720px, calc(100vw - 32px)); margin: 0; text-align: left; display: flex; align-items: center; gap: 14px;
+  padding: 12px 26px; box-sizing: border-box; border-radius: 40px;
+  background: radial-gradient(ellipse at center, rgba(6, 5, 4, 0.78) 0%, rgba(6, 5, 4, 0.55) 60%, rgba(6, 5, 4, 0) 100%);
+  font-family: var(--font-tytul); font-size: clamp(18px, 4.2vw, 24px); line-height: 1.25; text-wrap: balance;
+  color: var(--tekst); text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none;
+}
+#mysl.widac { opacity: 1; }
+#mysl::before {               /* myśli bohatera mają jego twarz (portret od Przemka) */
+  content: ""; display: block; flex: none; width: 52px; height: 52px; margin: 0; border-radius: 50%;
+  background: url("grafika/portret-maly.webp") center / cover; border: 1px solid var(--linia); box-shadow: 0 2px 10px #000;
+}
+#mysl.wedrowiec::before { background-image: url("grafika/portret-wedrowca.webp"); }   /* v240: kwestie wędrowca z jego twarzą */
+/* v241: napis nowej nocy Kurhanu (bez czarnego ekranu między obozami) */
+.napis-nocy { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 40; pointer-events: none; text-align: center; color: #e6d2b0; text-shadow: 0 2px 10px #000, 0 0 3px #000; animation: napisNocy 1.4s ease both; transition: opacity 2s ease; }
+.napis-nocy small { display: block; font-family: var(--font-tytul); font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #b89a72; }
+.napis-nocy b { display: block; font-family: var(--font-tytul); font-weight: 500; font-size: clamp(28px, 5vw, 44px); letter-spacing: 0.06em; }
+.napis-nocy.znika { opacity: 0; }
+@keyframes napisNocy { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* telefon poziomo (28 XI): trzy wiersze myśli z portretem zasłaniały bohatera na środku ekranu; niżej nagłówka, mniejsze, portret obok tekstu */
+@media (max-height: 500px) {
+  #mysl { top: calc(70px + env(safe-area-inset-top, 0px)); width: min(560px, 58vw); font-size: 16px; line-height: 1.2; display: flex; align-items: center; gap: 10px; text-align: left; }
+  #mysl::before { flex: none; width: 36px; height: 36px; margin: 0; }
+}
+#info { position: fixed; z-index: 2; left: max(10px, env(safe-area-inset-left, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); margin: 0; font-size: 11px; color: rgba(235, 227, 213, 0.45); pointer-events: none; }
+/* Na telefonie pasek mniejszy (Patryk, 25 XI: „trochę za duży”): ok. 70% dawnej szerokości, w pionie i w poziomie. */
+@media (pointer: coarse), (max-width: 560px) { .pasek { width: clamp(160px, min(28vw, 46vh), 230px); top: calc(8px + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 560px) { #naglowek { top: calc(88px + env(safe-area-inset-top, 0px)); left: auto; right: max(10px, env(safe-area-inset-right, 0px)); transform: none; justify-items: end; max-width: 60vw; } #etap { font-size: 13px; } #cel { font-size: 12px; text-align: right; } }
+/* telefon poziomo: pasek zajmuje lewy róg, przyciski prawy; nagłówek zostaje na środku u góry, krótszy */
+@media (pointer: coarse) and (min-width: 561px) { #naglowek { max-width: 40vw; } #cel { font-size: 12px; } }
+
+/* chata: przycisk czynności (posłanie, zamknięte drzwi) i ekran snu */
+#akcja {
+  position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(26% + env(safe-area-inset-bottom, 0px));
+  padding: 10px 18px; border-radius: 22px; border: 1px solid var(--zar); background: rgba(10, 10, 12, 0.72);
+  font-family: var(--font-tytul); font-size: 17px; box-shadow: 0 0 14px rgba(224, 160, 85, 0.35);
+}
+body:has(#mysl.widac) #akcja { bottom: calc(max(26%, 150px) + 84px + env(safe-area-inset-bottom, 0px)); }   /* paczka wdrożeniowa: nie nachodzi na komunikat na dole */
+#akcja.zamkniete { border-color: var(--linia); box-shadow: none; color: var(--przygaszony); }
+#wnetrze {
+  position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(60, 26, 8, 0.45) 0%, rgba(5, 4, 3, 0.82) 70%);
+  opacity: 0; transition: opacity 0.5s; pointer-events: none; text-align: center; padding: 0 24px;
+}
+#wnetrze.widac { opacity: 1; }
+#wnetrze.oboz { justify-content: flex-start; padding-top: 18vh; background: radial-gradient(ellipse at 50% 55%, rgba(60, 26, 8, 0.12) 0%, rgba(5, 4, 3, 0.62) 75%); }   /* v270: sen w obozie: widać bohatera na posłaniu */
+#wnetrze p { margin: 0; font-family: var(--font-tytul); font-size: clamp(20px, 4.8vw, 28px); color: var(--tekst); text-shadow: 0 2px 8px #000; }
+#wnetrze p.male { font-family: var(--font-tekst); font-size: 15px; color: var(--przygaszony); }
+
+/* przyciski */
+button { font: 500 16px/1.2 var(--font-tekst); color: var(--tekst); cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
+#przycisk-pauza {
+  position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 14px; letter-spacing: 1px;
+}
+#przyciski { position: fixed; z-index: 3; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 196px; height: 196px; }
+.kciuk {
+  position: absolute; width: 66px; height: 66px; border-radius: 50%; border: 2px solid rgba(235, 227, 213, 0.35);
+  background: rgba(10, 10, 12, 0.5); font-family: var(--font-tytul); font-weight: 700; font-size: 16px; touch-action: none;
+}
+.kciuk.wcisniety { background: rgba(224, 160, 85, 0.4); border-color: var(--zar); }
+#przycisk-tnij { right: 0; bottom: 0; width: 104px; height: 104px; font-size: 20px; border-color: rgba(224, 160, 85, 0.6); }
+#przycisk-blok { right: 118px; bottom: 6px; }
+#przycisk-unik { right: 10px; bottom: 120px; }
+#przycisk-klatwa { right: 118px; bottom: 96px; width: 58px; height: 58px; font-size: 13px; opacity: 0.45; border-color: rgba(168, 104, 255, 0.5); }
+#przycisk-klatwa.gotowa { opacity: 1; border-color: #a868ff; box-shadow: 0 0 12px rgba(168, 104, 255, 0.6); }
+/* Ikony z arkusza Przemka (etap B, narzedzia/wytnij-z-arkuszy.py); napis zostaje na dole, mały */
+#przycisk-tnij, #przycisk-unik, #przycisk-klatwa { background-size: cover; background-position: center; color: #f3ead8;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+#przycisk-tnij { background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.55)), url(grafika/ikona-tnij.webp); font-size: 15px; padding-bottom: 12px; }
+#przycisk-unik { background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.55)), url(grafika/ikona-unik.webp); font-size: 12px; }
+#przycisk-klatwa { background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.45)), url(grafika/ikona-klatwa.webp); font-size: 11px; }
+.kciuk.wcisniety { filter: brightness(1.35); }
+#przycisk-mikstura { right: 190px; bottom: 30px; width: 54px; height: 54px; font-size: 10px; background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.5)), url(grafika/ikona-mikstura.webp);
+  background-size: cover; background-position: center; color: #f3ead8; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; text-shadow: 0 1px 3px #000; }
+#przycisk-mikstura.pusta { opacity: 0.35; }
+/* v196: odtrutka z bandażem obok mikstury; bez odtrutek prawie niewidoczna */
+#przycisk-odtrutka { right: 190px; bottom: 96px; width: 46px; height: 46px; font-size: 9px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/odtrutka.webp) center / 80% no-repeat; color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#przycisk-odtrutka.pusta { opacity: 0.2; }
+#przycisk-odtrutka b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #3a5a2a; font-size: 10px; line-height: 16px; }
+/* v262: bomba i noże (Kurhan) nad odtrutką; bez nich schowane */
+#przycisk-bomba, #przycisk-noze, #przycisk-trucizna { bottom: 150px; width: 44px; height: 44px; font-size: 0; color: #f3ead8; text-shadow: 0 1px 2px #000; }
+#przycisk-bomba { right: 190px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/bomba.webp) center / 80% no-repeat; }
+#przycisk-noze { right: 240px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/noze.webp) center / 80% no-repeat; }
+#przycisk-trucizna { right: 290px; background: rgba(0,0,0,0.4) url(grafika/przedmioty/trucizna.webp) center / 80% no-repeat; }
+#przycisk-bomba.pusta, #przycisk-noze.pusta, #przycisk-trucizna.pusta { display: none; }
+/* v277: umiejętności z księgi na telefonie (klawisze 1–3), rząd nad Unikiem */
+.kciuk.kum { bottom: 206px; width: 52px; height: 52px; font-size: 0; background: rgba(20, 10, 30, 0.55) center / 72% no-repeat; border-color: rgba(168, 104, 255, 0.6); }
+#przycisk-um1 { right: 128px; } #przycisk-um2 { right: 70px; } #przycisk-um3 { right: 12px; }
+.kciuk.kum.pusta { display: none; }
+.kciuk.kum.odnowa { opacity: 0.45; border-color: rgba(235, 227, 213, 0.25); }
+.kciuk.kum b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #f3ead8; text-shadow: 0 1px 3px #000; }
+#przycisk-bomba b, #przycisk-noze b, #przycisk-trucizna b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: #5a3a2a; font-size: 10px; line-height: 16px; }
+/* v196: zakładki u starca i fioletowy pakt */
+.zakladki { display: flex; gap: 6px; margin-bottom: 4px; }
+/* v199: sylwetka bohatera ze sprzętem (warstwy 512 × 768) */
+.sylwetka, #sylwetka-plecaka { position: relative; width: 112px; height: 168px; flex: none; filter: drop-shadow(0 4px 6px #000); }
+.sylwetka img, #sylwetka-plecaka img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.kowal-gora { display: flex; align-items: center; gap: 14px; }
+.plecak-uklad { display: flex; gap: 14px; align-items: flex-start; }
+.plecak-uklad .pola-plecaka { flex: 1; min-width: 0; }
+@media (max-height: 500px) { .sylwetka, #sylwetka-plecaka { width: 72px; height: 108px; } }
+.zakladka { flex: 1; padding: 6px 4px; font-size: 13px; border-radius: 3px; border: 1px solid rgba(224, 160, 85, 0.35); background: rgba(0,0,0,0.3); color: #d8c8b0; cursor: pointer; }
+.zakladka[aria-pressed="true"] { background: rgba(224, 160, 85, 0.25); color: #f0c890; border-color: rgba(224, 160, 85, 0.8); }
+.wybor-karta.pakt { border-color: #a868ff; background: rgba(34, 14, 48, 0.8); box-shadow: 0 0 14px rgba(168, 104, 255, 0.35); }
+.wybor-karta.pakt strong { color: #d2b0ff; }
+.wybor-karta em { font-style: normal; font-size: 12px; color: #b98cff; }
+.pole.zalozony { border-color: #d9a441 !important; box-shadow: 0 0 8px rgba(217, 164, 65, 0.5); }
+#przycisk-unik.brak { opacity: 0.4; filter: grayscale(1) brightness(0.8); }
+#przycisk-mikstura b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #8e1418; font-size: 11px; line-height: 18px; }
+#zapas-groszy { color: #e8c060; }
+#zapasy > span { white-space: nowrap; }
+#zapas-napoju { display: inline-flex; gap: 8px; align-items: center; }
+#zapas-napoju[hidden] { display: none; }
+#zapas-napoju span { display: inline-flex; align-items: center; gap: 2px; }
+#zapas-napoju img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+#zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
+#zapasy { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
+#zapas-wiru { color: #9aa894; } #zapas-wiru.gotowy { color: #a6f0a0; text-shadow: 0 0 6px rgba(90, 207, 106, 0.8), 0 1px 3px #000; }
+#zapas-mikstur::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; border-radius: 50%; background: url(grafika/ikona-mikstura.webp) center / cover; }
+/* wybór ulepszenia w ramie z czaszkami i pasami (Patryk, 24 XI 19:06): border-image, więc rogi się nie rozciągają */
+#ekran-wyboru .karta {
+  box-sizing: border-box; width: min(560px, 100%); background: none; border: none; border-radius: 0; padding: 4px 10px 6px;
+  border-style: solid; border-width: 60px 60px 66px 60px; border-image: url("grafika/panel-wyboru.webp") 120 120 132 120 fill / 60px 60px 66px 60px stretch;
+}
+#ekran-wyboru h2 { color: #f0c890; text-shadow: 0 2px 4px #000; }
+#ekran-wyboru .karta > p { margin: 0; color: #d8c8b0; }
+@media (max-width: 420px) { #ekran-wyboru .karta { border-width: 44px 40px 48px 40px; border-image-width: 44px 40px 48px 40px; } }
+#karty-wyboru { display: grid; gap: 10px; margin-top: 12px; }
+.wybor-karta { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 4px; border: 1px solid rgba(224, 160, 85, 0.45); background: rgba(16, 12, 9, 0.72); color: inherit; cursor: pointer; }
+.wybor-karta strong { font-family: var(--font-tytul); font-size: 18px; color: #f0c890; }
+.wybor-karta:not(:disabled):hover, .wybor-karta:not(:disabled):focus-visible { border-color: var(--zar); background: rgba(60, 40, 22, 0.95); }
+.drazek { position: fixed; z-index: 2; left: 0; top: 0; border-radius: 50%; pointer-events: none; }
+#drazek-tlo { width: 100px; height: 100px; border: 2px solid rgba(235, 227, 213, 0.3); }
+#drazek-galka { width: 40px; height: 40px; background: rgba(235, 227, 213, 0.3); }
+#cel-tlo { width: 100px; height: 100px; border: 2px solid rgba(224, 160, 85, 0.45); }
+#cel-galka { width: 40px; height: 40px; background: rgba(224, 160, 85, 0.45); }
+.bronie { display: flex; flex-wrap: wrap; gap: 8px; }
+.bronie button { padding: 8px 12px; border-radius: 4px; border: 1px solid var(--linia); background: transparent; font-size: 15px; }
+.bronie button[aria-pressed="true"] { border-color: var(--zar); background: rgba(224, 160, 85, 0.18); }
+.opis-broni { font-size: 14px; min-height: 1.4em; }
+.etykieta { margin: 0; font-size: 14px; font-weight: 700; color: var(--zar); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* prolog (26 XI): zdania pojawiają się jedno po drugim na czarnym tle, dotknięcie albo spacja przyspiesza */
+#prolog { position: fixed; inset: 0; z-index: 30; background: #050507; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; cursor: pointer; }
+#prolog p { max-width: 640px; margin: 0 0 18px; font-family: var(--font-tytul); font-size: clamp(17px, 2.4vw, 23px); line-height: 1.5; color: #d8ccb6; text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 1.4s ease, transform 1.4s ease; }
+#prolog p.widac { opacity: 1; transform: none; }
+#prolog p.minione { opacity: 0.38; }
+/* z głosem: słowa jeszcze niewypowiedziane przygaszone, wypowiadane w kolorze żaru, wypowiedziane zwykłe (28 XI, Patryk) */
+#prolog p.z-glosem .slowo, #slowa-wiedzmy.z-glosem .slowo, #mysl.z-glosem .slowo { opacity: 0.45; transition: opacity 0.25s ease, color 0.25s ease, text-shadow 0.25s ease; }
+#prolog p.z-glosem .slowo.padlo, #slowa-wiedzmy.z-glosem .slowo.padlo, #mysl.z-glosem .slowo.padlo { opacity: 1; }
+#prolog p.z-glosem .slowo.teraz, #slowa-wiedzmy.z-glosem .slowo.teraz, #mysl.z-glosem .slowo.teraz { opacity: 1; color: #f0c890; text-shadow: 0 0 10px rgba(224, 160, 85, 0.55); }
+#prolog .pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+#prolog .dalej { margin-top: 10px; font-size: 13px; color: #7a6e5e; letter-spacing: 0.08em; opacity: 0; transition: opacity 1s; }
+#prolog .dalej.widac { opacity: 1; }
+/* plecak (26 XI): przycisk obok pauzy, okno z polami; I albo przycisk otwiera, gra stoi */
+#przycisk-plecak { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 48px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45) center / 70% no-repeat; font-size: 11px; padding: 0; }
+#przycisk-plecak.ma-ikone { font-size: 0; }
+/* v275: księga umiejętności obok plecaka */
+#przycisk-ksiega { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 144px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 10px; padding: 0; color: #f0dcb8; }
+#przycisk-ksiega[data-punkty]::before { content: '+' attr(data-punkty); position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: #a868ff; color: #fff; font: 700 11px/15px var(--font-tekst); box-shadow: 0 0 6px #a868ff; }
+.punkty-ksiegi { margin: 0 0 6px; color: #c8a8ff; font-size: 13px; }
+.um { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; margin: 0 0 4px; text-align: left; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(200, 154, 90, 0.18); border-radius: 3px; font: 13px var(--font-tekst); color: #e8dcc6; cursor: pointer; }
+.um img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+.um small { color: var(--przygaszony); font-size: 11px; }
+.um.zna { border-color: rgba(217, 164, 65, 0.6); } .um.zna small { color: #d9a441; }
+.um.moze small { color: #c8a8ff; } .um.zamknieta { opacity: 0.55; }
+.um[aria-pressed="true"] { background: rgba(217, 164, 65, 0.16); border-color: #d9a441; }
+.miejsca-ksiegi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.miejsce { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; min-height: 74px; background: rgba(0, 0, 0, 0.35); border: 1px solid #4a3a28; border-radius: 3px; font-size: 12px; color: #e8dcc6; text-align: center; }
+.miejsce b { font: 700 15px var(--font-tekst); color: #f0c860; } .miejsce img { width: 30px; height: 30px; object-fit: contain; } .miejsce.puste { color: var(--przygaszony); }
+.opis-um { padding: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(200, 154, 90, 0.2); border-radius: 3px; font-size: 14px; line-height: 1.45; min-height: 120px; }
+.opis-um strong { display: block; color: #f0c890; font-size: 16px; margin-bottom: 4px; } .opis-um p { margin: 0 0 8px; } .opis-um .wymog { color: #c8a8ff; font-size: 13px; }
+.opis-um .przyciski-um { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#zapas-wiru span { margin-right: 8px; opacity: 0.6; } #zapas-wiru span.gotowy { opacity: 1; color: #b8e0a0; }
+/* v179 (Patryk 30 XI: „tryb na całym ekranie”): przycisk pełnego ekranu obok plecaka, klawisz P */
+#przycisk-ekran { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 96px); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(0, 0, 0, 0.45); font-size: 20px; line-height: 1; padding: 0; }
+#przycisk-plecak.wpada { animation: wpada 0.7s ease-out; }
+@keyframes wpada { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(232, 192, 96, 0); } 30% { transform: scale(1.28); box-shadow: 0 0 18px rgba(232, 192, 96, 0.9); } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(232, 192, 96, 0); } }
+#przycisk-plecak[data-punkty]::before { content: '+' attr(data-punkty); position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: #d9a441; color: #1a1008; font: 700 11px/15px var(--font-tekst); box-shadow: 0 0 6px #d9a441; }   /* v273: punkty do rozdania */
+#przycisk-plecak.nowa::after { content: ''; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #d9a441; box-shadow: 0 0 6px #d9a441; }
+.pole.nowa { outline: 1px solid #d9a441; }
+/* v274: sprzęt w kolorze rzadkości (zielony, niebieski, fioletowy, złoty); za ciężki przygaszony */
+.pole.rzadkosc { border-color: var(--rz) !important; box-shadow: inset 0 0 10px color-mix(in srgb, var(--rz) 45%, transparent), 0 0 6px color-mix(in srgb, var(--rz) 50%, transparent); }
+.pole.za-ciezki img { filter: grayscale(0.7) brightness(0.6); }
+.przepis.rzadkosc { border-left: 3px solid var(--rz); }
+.przepis.rzadkosc strong { color: var(--rz); }
+.pole { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 1px solid #4a3a28; border-radius: 3px; font: inherit; color: inherit; cursor: pointer;
+  background: radial-gradient(circle at 50% 42%, rgba(70, 54, 38, 0.5), rgba(9, 7, 6, 0.92) 72%); box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 220, 160, 0.07); transition: border-color 0.15s, box-shadow 0.15s; }
+.pole:hover, .pole:focus-visible { border-color: #8a6a40; box-shadow: inset 0 0 14px #000, 0 0 8px rgba(217, 164, 65, 0.25); outline: none; }
+.pole[aria-pressed="true"] { border-color: #d9a441; box-shadow: inset 0 0 14px #000, 0 0 10px rgba(217, 164, 65, 0.45); }
+.pole.puste { cursor: default; } .pole.puste:hover { border-color: #4a3a28; box-shadow: inset 0 0 14px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.85); }
+.pole.nieznana .ikona { opacity: 0.28; filter: grayscale(1); }
+.pole .ikona { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 2px 3px #000); }
+.pole .zastepcza { width: 50%; height: 50%; border-radius: 50%; box-shadow: 0 0 12px currentColor, inset 0 0 8px rgba(0,0,0,0.6); }
+.pole b { position: absolute; bottom: 2px; right: 5px; font-size: 13px; color: #f0d4a0; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.pole i { position: absolute; top: 3px; left: 4px; min-width: 14px; padding: 0 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(232, 200, 144, 0.35); font: 600 10px/14px var(--font-tekst); color: #e8c890; font-style: normal; }
+.pole .stopnie { position: absolute; bottom: 3px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
+.pole .stopnie span { width: 6px; height: 6px; border-radius: 50%; background: #2a221a; border: 1px solid #6a5238; }
+.pole .stopnie span.jest { background: #e0a055; border-color: #f0c890; box-shadow: 0 0 4px rgba(224, 160, 85, 0.8); }
+/* v269 (Patryk 23:29: „lepsze menu do plecaka (…) ten z menu na atrybuty”): karta postaci i plecak w ramie z czaszkami */
+#ekran-plecaka .karta, #ekran-ksiegi .karta { position: relative; box-sizing: border-box; width: min(900px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; background: none; border: none; border-radius: 0; padding: 0 8px 4px;
+  border-style: solid; border-width: 54px 54px 60px 54px; border-image: url("grafika/panel-wyboru.webp") 120 120 132 120 fill / 54px 54px 60px 54px stretch; }
+#ekran-plecaka h2, #ekran-ksiegi h2 { margin: 0 0 6px; color: #f0c890; text-shadow: 0 2px 4px #000; font-size: 22px; letter-spacing: 0.04em; }
+#ekran-plecaka .podtytul, #ekran-ksiegi .podtytul { margin: 10px 0 6px; font: 600 12px var(--font-tekst); letter-spacing: 0.14em; text-transform: uppercase; color: #a89070; display: flex; align-items: center; gap: 8px; }
+#ekran-plecaka .podtytul::after, #ekran-ksiegi .podtytul::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200, 154, 90, 0.4), transparent); }
+#ekran-plecaka .zamknij-x, #ekran-ksiegi .zamknij-x { margin: -6px -6px -30px 0; }
+#ekran-handlarza .zamknij-x { float: right; position: sticky; margin: -8px -8px 0 8px; }
+.plecak-kolumny { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 22px; }
+.plecak-kolumny > section { min-width: 0; }
+.kolumna-postaci { padding-right: 22px; border-right: 1px solid rgba(200, 154, 90, 0.2); }
+.postac-sprzet { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; justify-items: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(224, 160, 85, 0.12), transparent 65%); }
+.sloty-boczne { display: grid; gap: 8px; width: 64px; }
+#ekran-plecaka #sylwetka-plecaka { width: 132px; height: 198px; }
+#ekran-plecaka .akcje { position: relative; flex-shrink: 0; margin-top: 16px; clear: both; } #ekran-plecaka .dary-nocy { margin-bottom: 12px; }   /* plan naprawczy 3.3 (23:08): Zamknij (I) nie nachodzi na dary */
+.atrybuty { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 10px 0 0; }
+.atrybuty > div { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(235, 227, 213, 0.07); font-size: 13px; }
+.atrybuty dt { color: var(--przygaszony); margin: 0; } .atrybuty dd { margin: 0; color: #f0dcb8; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.atrybuty dd small { font-weight: 400; color: #9fc07a; margin-left: 3px; }
+.rozwoj { display: grid; gap: 6px; font-size: 13px; }
+.rozwoj .poziom { display: flex; justify-content: space-between; color: #f0dcb8; }
+.rozwoj .poziom b { color: #f0c860; }
+.rozwoj .pasek-dosw { height: 6px; border-radius: 3px; background: #1a1410; overflow: hidden; }
+.rozwoj .pasek-dosw span { display: block; height: 100%; background: linear-gradient(90deg, #8a6420, #f0c860); }
+.rozwoj .atr { display: grid; grid-template-columns: 22px 1fr auto 30px 30px; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(235, 227, 213, 0.07); }
+.rozwoj .atr img { width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+.rozwoj .atr .nazwa small { display: block; color: #9fc07a; font-size: 11px; }
+.rozwoj .atr .nazwa small.pusty { color: var(--przygaszony); }
+.rozwoj .atr .ile { font-weight: 700; color: #f0dcb8; font-variant-numeric: tabular-nums; }
+.rozwoj .atr button { width: 28px; height: 28px; padding: 0; border-radius: 50%; font: 700 17px/1 var(--font-tekst); }
+.rozwoj .atr button.plus:not(:disabled) { background: #d9a441; color: #1a1008; border-color: #f0c860; }
+.rozwoj .atr button:disabled { opacity: 0.25; }
+.rozwoj .wolne { color: #f0c860; font-weight: 600; }
+.atrybuty .znak { width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+.atrybuty .pasek-atr { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: #1a1410; overflow: hidden; margin-top: -2px; }
+.atrybuty .pasek-atr span { display: block; height: 100%; background: linear-gradient(90deg, #8a1c1e, #e8676a); }
+.dary-nocy { display: flex; flex-wrap: wrap; gap: 6px; }
+.dar { padding: 3px 9px; border-radius: 12px; border: 1px solid rgba(200, 154, 90, 0.35); background: rgba(40, 28, 18, 0.7); color: #e8d0a8; font: 12px var(--font-tekst); cursor: pointer; }
+.dar.pakt { border-color: rgba(180, 90, 220, 0.45); color: #d8b8f0; background: rgba(40, 18, 50, 0.6); }
+.dar[aria-pressed="true"] { border-color: #d9a441; box-shadow: 0 0 6px rgba(217, 164, 65, 0.45); }
+.pola-plecaka { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pola-kartek { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-width: 320px; }
+.pola-kartek .pole .ikona { width: 70%; height: 70%; }
+.opis-rzeczy { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin-top: 12px; padding: 10px 12px; min-height: 76px; border: 1px solid rgba(200, 154, 90, 0.25); border-radius: 4px; background: rgba(8, 6, 5, 0.55); }
+.opis-rzeczy img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 4px #000); }
+.opis-rzeczy img[hidden] { display: none; }
+.opis-rzeczy strong { display: block; font-family: var(--font-tytul); font-size: 17px; color: #f0c890; margin-bottom: 2px; }
+#opis-akcja { margin-top: 8px; padding: 6px 18px; font-size: 15px; }
+.przepis .wymog { color: #e0705a; font-weight: 600; }
+.komunikat-handlu { margin: 4px 0 8px; padding: 8px 12px; border-left: 3px solid #f0c070; background: rgba(240, 192, 112, 0.1); color: #f0dcb0; }
+#opis-rzeczy { margin: 0; color: #cfc3b0; font-size: 14px; line-height: 1.4; }
+@media (max-width: 720px) {
+  .plecak-kolumny { grid-template-columns: 1fr; gap: 12px; }
+  .kolumna-postaci { padding-right: 0; border-right: none; padding-bottom: 12px; border-bottom: 1px solid rgba(200, 154, 90, 0.2); }
+  #ekran-plecaka .karta, #ekran-ksiegi .karta { border-width: 40px 34px 44px 34px; border-image-width: 40px 34px 44px 34px; }
+}
+@media (max-height: 560px) and (min-width: 721px) {
+  #ekran-plecaka .karta, #ekran-ksiegi .karta { border-width: 36px 40px 40px 40px; border-image-width: 36px 40px 40px 40px; }
+  #ekran-plecaka #sylwetka-plecaka { width: 96px; height: 144px; } .postac-sprzet { grid-template-columns: 52px 1fr 52px; } .sloty-boczne { width: 52px; gap: 6px; }
+  .opis-rzeczy { min-height: 0; margin-top: 8px; } #ekran-plecaka h2 { font-size: 18px; }
+  .pola-plecaka { grid-template-columns: repeat(5, 56px); } .pola-kartek { grid-template-columns: repeat(auto-fill, 40px); }
+  .atrybuty > div { padding: 2px 0; font-size: 12px; } .opis-rzeczy img { width: 40px; height: 40px; }
+}
+/* stół w izbie (26 XI): przepisy z kosztem w łupach */
+.przepisy { display: grid; gap: 8px; }
+.przepis { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--linia); border-radius: 4px; background: rgba(0, 0, 0, 0.35); }
+.przepis strong { font-size: 15px; }
+.przepis .opis { grid-column: 1; margin: 0; font-size: 13px; color: var(--przygaszony); }
+.przepis .koszt { grid-column: 1; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.przepis .koszt span { display: inline-flex; align-items: center; gap: 3px; }
+.przepis .koszt span.brak { color: #c0574a; }
+.przepis .koszt img { width: 22px; height: 22px; }
+.przepis button { grid-column: 2; grid-row: 1 / span 3; }
+.przepis button:disabled { opacity: 0.35; cursor: default; }
+.przepis.towar { grid-template-columns: 56px 1fr auto; }
+.przepis.towar .obraz { grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 3px #000); }
+.przepis.towar strong, .przepis.towar .opis { grid-column: 2; }
+.przepis.towar button { grid-column: 3; grid-row: 1 / span 2; }
+
+/* handlarz (27 XI): portret, sakiewka, kupno mikstury i sprzedaż łupu */
+#ekran-handlarza .karta { max-height: calc(100vh - 24px); overflow-y: auto; position: relative; }
+#ekran-handlarza .akcje { position: sticky; bottom: -1px; margin-bottom: -1px; padding: 10px 0 4px; background: linear-gradient(transparent, rgba(16, 12, 10, 0.96) 35%); }   /* v272 (Ati z nagrania 09:57): Odejdź zawsze widać */
+.handlarz-glowa { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.handlarz-glowa img { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--linia); flex: none; object-fit: cover; }
+.handlarz-glowa h2 { margin: 0 0 4px; }
+.handlarz-glowa .wstep { margin: 0; font-style: italic; }
+/* telefon poziomo: niski ekran, więc mniejsza głowa handlarza i ikony, żeby towary było widać bez przewijania */
+@media (max-height: 500px) {
+  .handlarz-glowa img { width: 56px; height: 56px; }
+  #ekran-handlarza .handlarz-glowa p.wstep { font-size: 13px; }
+  .grosze { margin: 2px 0 4px; }
+  .przepis.towar { grid-template-columns: 40px 1fr auto; padding: 6px 10px; }
+  .przepis.towar .obraz { width: 40px; height: 40px; }
+}
+.grosze { margin: 4px 0 10px; font-size: 15px; color: #d8b45a; }
+.grosze::before { content: ""; display: inline-block; width: 26px; height: 26px; margin-right: 6px; vertical-align: -7px; background: url(grafika/przedmioty/sakiewka.webp) center / contain no-repeat; }
+.przepis .naglowek { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--przygaszony); }
+.przepisy .pusto { margin: 0; font-size: 13px; color: var(--przygaszony); }
+/* ekrany: start, pauza, koniec */
+#dalej-konca { color: #e8b070; font-style: italic; }
+.ekran {
+  position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(ellipse at center, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.88));
+  overflow-y: auto;
+}
+.karta {
+  width: min(520px, 100%); background: var(--panel); border: 1px solid var(--linia); border-radius: 6px;
+  padding: 22px 22px 20px; display: grid; gap: 12px;
+}
+/* ekran startu: las i twarz bohatera (obrazy od Przemka) */
+/* v205: menu mniej sztywne (Patryk): powitanie zamiast regulaminu, sterowanie schowane pod „Sterowanie i zasady” */
+#ekran-startu .powitanie { font-family: "Alegreya SC", Georgia, serif; font-size: 1.35rem; color: #e8d2a0; text-align: center; margin: 4px 0 2px; }
+#ekran-startu details.zasady { border: 1px solid rgba(232, 210, 160, 0.22); border-radius: 6px; padding: 6px 10px; }
+#ekran-startu details.zasady > summary { cursor: pointer; color: #c9b88e; font-size: 0.95rem; }
+#ekran-startu details.zasady[open] > summary { margin-bottom: 8px; }
+/* v207 (Patryk): menu główne to obraz najemnika przy ognisku i jeden przycisk; reszta karty schowana (sterowanie jest w pauzie) */
+#ekran-startu { background: linear-gradient(90deg, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0) 55%), url("grafika/menu-ognisko.webp") 70% center / cover #050507; place-items: end start; padding: 0 0 12vh 7vw; }
+#ekran-startu .karta { background: none; border: 0; padding: 0; width: auto; gap: 18px; justify-items: start; }
+#ekran-startu .karta > :not(.akcje):not(.tytul-gry) { display: none; }
+#ekran-startu .tytul-gry { margin: 0; font-family: var(--font-tytul); font-weight: 700; font-size: clamp(40px, 6vw, 72px); letter-spacing: 0.05em; color: #f0dcae; text-shadow: 0 3px 18px #000, 0 0 2px #000; }
+#ekran-startu .akcje { flex-direction: column; align-items: flex-start; gap: 12px; }
+#ekran-startu #zacznij { font-size: clamp(20px, 2.2vw, 26px); padding: 14px 28px; background: rgba(20, 12, 6, 0.72); box-shadow: 0 0 24px rgba(224, 160, 85, 0.25); transition: box-shadow .2s, background .2s; }
+#ekran-startu #zacznij:hover, #ekran-startu #zacznij:focus-visible { background: rgba(70, 40, 14, 0.85); box-shadow: 0 0 34px rgba(224, 160, 85, 0.55); }
+#ekran-startu #od-bagna { font-size: 13px; opacity: 0.55; border-color: transparent; padding: 4px 2px; }
+#ekran-startu #od-bagna:hover { opacity: 0.9; }
+#ekran-startu .przycisk-bohater { display: none; }
+#menu-iskry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ekran-startu .karta { position: relative; }
+#ekran-startu #ladowanie { color: #e8d2a0; text-shadow: 0 2px 8px #000; }
+/* v209/v211/v214: karta „Rzemiosło miecza”: pergamin na stole, kute klawisze i mysz (grafiki Ati) */
+#ekran-klawiszy { background: #0b0806; padding: 0; place-items: center; overflow: hidden; }
+.pergamin { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; background: url("grafika/klawisze-tlo.webp") center / 100% 100% no-repeat; container-type: inline-size; }
+.klawiszologia { position: absolute; left: 21.5%; top: 10.5%; width: 57%; height: 77%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1cqw; color: #2b1d12; }
+.klawiszologia h2 { margin: 0; color: #3a2414; font-size: 3.3cqw; letter-spacing: 0.08em; text-shadow: none; }
+.klawiszologia .kolumny { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3cqw; }
+.klawiszologia .kolumna { display: grid; gap: 0.7cqw; align-content: start; }
+.klawiszologia h3 { margin: 0 0 0.3cqw; padding-bottom: 0.35cqw; font-family: var(--font-tytul); font-size: 1.35cqw; color: #7a2a18; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid rgba(58, 36, 20, 0.35); }
+.klawiszologia .kolumna p { margin: 0; display: flex; align-items: center; gap: 0.3cqw; flex-wrap: nowrap; }
+.kl { flex: none; display: inline-grid; place-items: center; width: 2.75cqw; height: 2.75cqw; padding: 0; font: 700 1.05cqw/1 Georgia, serif; color: #efe2c4; text-shadow: 0 1px 2px #000; background: url("grafika/ui/klawisz.webp") center / 100% 100% no-repeat; border: 0; box-shadow: none; filter: drop-shadow(0 0.15cqw 0.2cqw rgba(40, 24, 10, 0.45)); }
+.kl.szeroki { width: 5.5cqw; background-image: url("grafika/ui/klawisz-szeroki.webp"); font-size: 0.95cqw; }
+.kl.mysz { width: 3.1cqw; height: 3.1cqw; background-image: url("grafika/ui/mysz-lpm.webp"); }
+.kl.mysz.ppm { background-image: url("grafika/ui/mysz-ppm.webp"); }
+.klawiszologia .co { color: #2b1d12; margin: 0 0.6cqw 0 0.4cqw; font-size: 1.2cqw; line-height: 1.25; text-shadow: none; }
+.klawiszologia .rada { margin: 0; color: #5a3a22; font-style: italic; text-align: center; font-size: 1.05cqw; max-width: 44cqw; text-shadow: none; }
+#ekran-klawiszy #ruszam { font-size: 1.5cqw; padding: 0.7cqw 2.2cqw; color: #f3e4c4; background: linear-gradient(#6e2418, #4a160e); border: 1px solid #2b0d07; border-radius: 0.4cqw; box-shadow: 0 0.2cqw 0.5cqw rgba(40, 20, 10, 0.45), inset 0 1px 0 rgba(255, 200, 160, 0.2); }
+#ekran-klawiszy #ruszam:hover, #ekran-klawiszy #ruszam:focus-visible { background: linear-gradient(#86301f, #5a1c11); }
+.klawiszologia .podp { font-size: 0.85em; opacity: 0.7; font-family: Georgia, serif; }
+#ekran-startu #sterowanie-menu { font-size: 14px; opacity: 0.75; border-color: rgba(232, 210, 160, 0.25); background: rgba(10, 8, 6, 0.55); }
+#ekran-startu #sterowanie-menu:hover { opacity: 1; }
+/* v211: prolog na tle leśnego traktu (Ati), powoli się przybliża */
+#prolog { background: #050507; overflow: hidden; }
+#prolog::before { content: ""; position: absolute; inset: -4%; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-tlo.webp") center / cover; animation: prologTlo 40s ease-out forwards; z-index: -1; }
+#prolog > * { position: relative; }
+/* v212: na bagnie własne tło przejścia od Ati (grafika/prolog-bagno.webp); dopóki go nie ma, widać leśny trakt pod spodem */
+#prolog.bagno::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-bagno.webp") center / cover, url("grafika/prolog-tlo.webp") center / cover; }
+#prolog.kurhan::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("grafika/prolog-kurhan.webp") center / cover, url("grafika/prolog-tlo.webp") center / cover; }   /* v243 */
+#prolog .pomin { position: absolute; }
+@keyframes prologTlo { from { transform: scale(1); opacity: 0; } 8% { opacity: 1; } to { transform: scale(1.08); opacity: 1; } }
+/* v210: brama przed menu */
+#brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
+#brama p { margin: 0; font-family: var(--font-tytul); font-size: clamp(28px, 3.4vw, 44px); letter-spacing: 0.08em; color: #e8d2a0; animation: bramaTlo 3s ease-in-out infinite alternate; }
+/* v278 (Sal przez Atiego, 4 XII: „gra tylko na PC”): na telefonie i tablecie bez myszy plansza zamiast gry */
+#tylko-pc { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; background: #000 radial-gradient(ellipse at 50% 40%, #1c1410, #000 70%); color: #e8d2a0; }
+#tylko-pc[hidden] { display: none; }
+#tylko-pc h2 { margin: 0; font-family: var(--font-tytul); font-size: clamp(26px, 7vw, 40px); letter-spacing: 0.08em; }
+#tylko-pc p { margin: 0 auto; max-width: 30em; font-size: 16px; line-height: 1.5; color: rgba(232, 210, 160, 0.8); }
+#tylko-pc button { margin: 8px auto 0; background: none; border: 0; color: rgba(232, 210, 160, 0.35); font: 13px var(--font-tekst); text-decoration: underline; cursor: pointer; }
+#brama span { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 210, 160, 0.45); }
+#brama.znika { opacity: 0; pointer-events: none; }
+html.przejscie #brama { display: none; }
+@keyframes bramaTlo { from { opacity: 0.55; text-shadow: 0 0 0 transparent; } to { opacity: 1; text-shadow: 0 0 18px rgba(224, 140, 60, 0.45); } }
+/* v205: przejście z polany na bagno bez ekranu startu: czarno aż do prologu bagna */
+html.przejscie #ekran-startu { display: none !important; }
+html.przejscie body { background: #000; }
+.portret { display: block; width: calc(100% + 44px); margin: -22px -22px 0; height: auto; aspect-ratio: 13 / 5; max-height: 26vh; object-fit: cover; object-position: 50% 30%; border-radius: 6px 6px 0 0; }
+h1, h2 { margin: 0; font-family: var(--font-tytul); font-weight: 700; letter-spacing: 0.04em; text-wrap: balance; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; }
+.karta p { margin: 0; line-height: 1.45; color: var(--przygaszony); }
+.karta p.wstep { color: var(--tekst); font-size: 17px; }
+.kartka-dziennika { text-align: center; max-width: 440px; }
+.kartka-dziennika img { display: block; margin: 0 auto 8px; width: 180px; height: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
+.kartka-dziennika p.nr { margin: 0; font-size: 13px; color: var(--przygaszony); letter-spacing: 0.06em; text-transform: uppercase; }
+.kartka-dziennika p.wstep { font-style: italic; line-height: 1.5; }
+.sterowanie { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+@media (pointer: coarse) { .sterowanie .pc { order: 2; } }
+.sterowanie h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--zar); text-transform: uppercase; letter-spacing: 0.06em; }
+.sterowanie ul { margin: 0; padding-left: 18px; color: var(--przygaszony); line-height: 1.45; font-size: 15px; }
+.akcje { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.glowny { font-family: var(--font-tytul); font-weight: 700; font-size: 19px; padding: 10px 22px; border-radius: 4px; border: 1px solid var(--zar); background: rgba(224, 160, 85, 0.18); }
+.drugi { padding: 9px 14px; border-radius: 4px; border: 1px solid var(--linia); background: transparent; font-size: 15px; }
+#ladowanie { color: var(--przygaszony); }
+.zrodlo { font-size: 13px; }
+/* v298 (plan 2.15, Sal: okienko zabitych zostaje po świcie, w ładnej ramce) */
+#ekran-konca .karta { box-sizing: border-box; width: min(560px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; border-style: solid; border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
+#ekran-konca h2 { text-align: center; letter-spacing: 0.08em; }
+#ekran-konca dl#wynik { padding: 12px 16px; background: rgba(12, 8, 5, 0.55); border: 1px solid rgba(232, 196, 120, 0.35); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6); }
+#ekran-konca dl#wynik dt:first-of-type, #ekran-konca dl#wynik dt:first-of-type + dd { color: #f4d58a; font-size: 19px; }
+#ekran-konca .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); box-shadow: none; }
+#ekran-konca .akcje button.glowny { color: #f4d58a; }
+#ekran-konca .akcje button:hover { filter: brightness(1.25); }
+dl#wynik { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 17px; }
+dl#wynik dt { color: var(--przygaszony); }
+dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* v280: grafiki od Atiego. Plecak na skórze w ramie z nitami (plecak-tlo, 9 kawałków), pola w żelaznej ramce, księga na pergaminie. */
+/* v291 (plan 2.14, Ati): pauza w tej samej ramie co plecak, każdy przycisk w drewniano-żelaznej ramce */
+/* v296 (plan 2.5): zmiana klawiszy */
+#ekran-zmiany-klawiszy .karta { width: min(640px, 100%); box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; border-width: 46px 46px 50px 46px; border-style: solid; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
+#ekran-zmiany-klawiszy h2 { text-align: center; letter-spacing: 0.08em; margin: 0; }
+#ekran-zmiany-klawiszy .rada-kl { font-size: 0.85rem; opacity: 0.85; margin: 0; }
+#lista-klawiszy h3 { font-family: var(--font-tytul); font-size: 0.95rem; color: #f4d58a; margin: 10px 0 4px; letter-spacing: 0.05em; }
+#lista-klawiszy .wiersz { display: grid; grid-template-columns: 1fr 92px 92px; gap: 6px; align-items: center; padding: 2px 0; border-bottom: 1px solid rgba(232, 210, 160, 0.1); }
+#lista-klawiszy .wiersz span { font-size: 0.9rem; }
+#lista-klawiszy .kpole { position: relative; margin: 0; padding-right: 16px !important; font: 700 0.85rem/1 var(--font-tytul); color: #e8d6b0; background: rgba(20, 12, 6, 0.65); border: 1px solid rgba(232, 210, 160, 0.35); border-radius: 4px; padding: 6px 4px; cursor: pointer; min-height: 28px; }
+#lista-klawiszy .kpole:hover, #lista-klawiszy .kpole:focus-visible { border-color: #f4d58a; color: #fff2d0; }
+#lista-klawiszy .kpole.puste { color: rgba(232, 214, 176, 0.35); }
+#lista-klawiszy .wiersz.brak .kpole:first-of-type { border-color: #b0442c; }
+#lista-klawiszy .kpole.czeka { border-color: #f4d58a; background: rgba(110, 36, 24, 0.7); animation: kl-mrug 0.8s ease-in-out infinite; }
+#lista-klawiszy .kpole .usun { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; opacity: 0.6; padding: 0 3px; }
+#lista-klawiszy .kpole .usun:hover { opacity: 1; color: #ff9c80; }
+@keyframes kl-mrug { 50% { filter: brightness(1.4); } }
+#kl-komunikat { min-height: 1.2em; margin: 0; font-size: 0.85rem; color: #f4d58a; }
+#ekran-zmiany-klawiszy .akcje { display: flex; gap: 8px; justify-content: space-between; }
+#ekran-zmiany-klawiszy .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); box-shadow: none; }
+#ekran-zmiany-klawiszy .akcje button:hover { filter: brightness(1.25); }
+#ekran-pauzy .wielkosci { display: grid; gap: 6px; padding: 8px 10px; background: rgba(12, 8, 5, 0.45); border: 1px solid rgba(232, 196, 120, 0.25); }
+#ekran-pauzy .wielkosci label { display: grid; grid-template-columns: 1fr 140px 44px; align-items: center; gap: 8px; font-size: 0.9rem; color: #e8d6b0; }
+#ekran-pauzy .wielkosci input { width: 100%; accent-color: #c9a24a; }
+#ekran-pauzy .wielkosci output { text-align: right; font-variant-numeric: tabular-nums; color: #f4d58a; }
+#ekran-pauzy .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; background: none; border-radius: 0; }
+#ekran-pauzy h2 { text-align: center; letter-spacing: 0.08em; }
+#ekran-pauzy .akcje { display: grid; gap: 8px; }
+#ekran-pauzy .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); letter-spacing: 0.04em; box-shadow: none; }
+#ekran-pauzy .akcje button:hover, #ekran-pauzy .akcje button:focus-visible { filter: brightness(1.25); color: #fff2d0; }
+#ekran-pauzy .akcje button.glowny { color: #f4d58a; }
+/* v291 (plan 2.8, Ati): handlarz na szerokiej drewnianej tablicy z latarenkami; okno stałej wielkości, przewija się tylko lista */
+#ekran-handlarza .karta { box-sizing: border-box; width: min(980px, 100%); height: min(720px, calc(100vh - 24px)); max-height: none; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; border-style: solid; border-width: 58px 74px 58px 74px; border-image: url("grafika/ui/handlarz-tlo.webp") 150 210 150 210 fill / 58px 74px 58px 74px stretch; background: none; border-radius: 0; padding: 6px 10px; }
+#ekran-handlarza #towary { overflow-y: auto; min-height: 0; padding-right: 6px; }
+#ekran-handlarza .akcje { position: static; background: none; padding: 8px 0 0; margin: 0; }
+#ekran-handlarza .zamknij-x { position: absolute; top: 4px; right: 6px; float: none; margin: 0; }
+/* v291 (plan 2.6, Ati): kartka dziennika na postarzanym pergaminie, ciemny atrament */
+#ekran-kartki .karta.kartka-dziennika { max-width: 620px; width: min(620px, 100%); border: none; border-radius: 0; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; padding: 9% 11% 8%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.7)); }
+#ekran-kartki .kartka-dziennika img { display: none; }
+#ekran-kartki .kartka-dziennika p.nr { color: #6a4a2a; }
+#ekran-kartki .kartka-dziennika p.wstep { color: #2e1f12; font-size: 1.06rem; }
+#ekran-kartki .akcje { display: flex; justify-content: center; }
+#ekran-kartki .akcje button.glowny { background: #3a2614; color: #f4e2b8; border-color: #6a4a2a; }
+#ekran-plecaka .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; }
+.pole::after { content: ""; position: absolute; inset: -3px; background: url("grafika/pole-ramka.webp") center / 100% 100% no-repeat; pointer-events: none; opacity: 0.9; }
+.pole.rzadkosc::after { opacity: 0.55; }
+#ekran-ksiegi .karta { width: min(1040px, 100%); border: none; border-image: none; background: url("grafika/ksiega-tlo.webp") center / 100% 100% no-repeat; padding: 3.2% 10.5% 5.5% 19%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.8)); }
+#ekran-ksiegi .plecak-kolumny { grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr); gap: 7%; }
+#ekran-ksiegi .kolumna-postaci { padding-right: 0; border-right: none; }
+#ekran-ksiegi h2 { color: #3a2010; text-shadow: none; font-size: 20px; }
+#ekran-ksiegi .punkty-ksiegi { color: #5a2c8a; font-weight: 600; }
+#ekran-ksiegi .podtytul { color: #6a4a2a; } #ekran-ksiegi .podtytul::after { background: linear-gradient(90deg, rgba(90, 60, 30, 0.45), transparent); }
+#ekran-ksiegi .um { background: rgba(120, 90, 50, 0.08); border-color: rgba(90, 60, 30, 0.25); color: #2e1f12; }
+#ekran-ksiegi .um img { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); width: 26px; height: 26px; }
+#ekran-ksiegi .um small { color: #6a5034; } #ekran-ksiegi .um.zna { border-color: rgba(150, 100, 30, 0.7); background: rgba(190, 140, 60, 0.14); } #ekran-ksiegi .um.zna small { color: #8a5a10; }
+#ekran-ksiegi .um.moze small { color: #5a2c8a; } #ekran-ksiegi .um[aria-pressed="true"] { background: rgba(190, 140, 60, 0.28); border-color: #8a5a10; }
+#ekran-ksiegi .miejsce { background: rgba(120, 90, 50, 0.1); border-color: rgba(90, 60, 30, 0.35); color: #2e1f12; } #ekran-ksiegi .miejsce b { color: #8a4a10; } #ekran-ksiegi .miejsce.puste { color: #7a6448; }
+#ekran-ksiegi .miejsce img { width: 38px; height: 38px; }
+/* v305 (Sal 22:25): sześć pól jak pasek na dole, z klawiszami z ustawień; przeciąga się na nie umiejętności, dary i rzuty */
+#ekran-ksiegi .miejsca-ksiegi { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 6px; }
+#ekran-ksiegi .miejsce { position: relative; min-height: 0; aspect-ratio: 1; padding: 0; place-content: center; cursor: pointer; }
+#ekran-ksiegi .miejsce b { position: absolute; left: 3px; top: 1px; font-size: 11px; line-height: 1.1; }
+#ekran-ksiegi .miejsce img { width: 72%; height: 72%; } #ekran-ksiegi .miejsce .ile { position: absolute; right: 3px; bottom: 1px; font: 700 11px var(--font-tekst); color: #5a3a18; }
+#ekran-ksiegi .miejsce.puste span { font-size: 10px; } #ekran-ksiegi .miejsce.nad { border-color: #b07020; background: rgba(210, 150, 60, 0.3); }
+#ekran-ksiegi .miejsce.zero img { filter: grayscale(1); opacity: 0.45; }
+.podpis-pola { margin: 0 0 6px; font-size: 12px; min-height: 1.3em; color: #5a4028; }
+.rzuty-ksiegi { display: flex; gap: 6px; margin: 0 0 10px; } .rzuty-ksiegi .rzut { display: flex; align-items: center; gap: 4px; padding: 3px 6px; font-size: 11px; color: #2e1f12; background: rgba(120, 90, 50, 0.1); border: 1px solid rgba(90, 60, 30, 0.35); border-radius: 3px; cursor: grab; }
+.rzuty-ksiegi .rzut img { width: 20px; height: 20px; } [draggable="true"] { cursor: grab; }
+#ekran-ksiegi .opis-um { background: rgba(120, 90, 50, 0.08); border-color: rgba(90, 60, 30, 0.25); color: #2e1f12; } #ekran-ksiegi .opis-um strong { color: #3a2010; } #ekran-ksiegi .opis-um .wymog { color: #5a2c8a; }
+#ekran-ksiegi .zamknij-x { margin: 0 -4px -30px 0; color: #3a2010; }
+#ekran-ksiegi .opis-um p, #ekran-ksiegi .opis-um { color: #3a2a1a; }
+#ekran-ksiegi button.glowny, #ekran-ksiegi .opis-um button { background: #4a2e16; border: 1px solid #2a180a; color: #f3e6cc; text-shadow: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+#ekran-ksiegi button.glowny:disabled, #ekran-ksiegi .opis-um button:disabled { opacity: 0.45; }
+#ekran-ksiegi .zamknij-x { background: #4a2e16; color: #f3e6cc; }
+/* v295 (plan 2.6): kartki dziennika jako strony księgi, zakładki Polana / Bagno / Kurhan */
+#ekran-ksiegi .ksiega-dziennik { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr); gap: 7%; min-height: 340px; }
+#ekran-ksiegi .ksiega-dziennik[hidden] { display: none; }
+#ekran-ksiegi .zakladki { display: flex; gap: 6px; margin: 4px 0 10px; }
+#ekran-ksiegi .zakladki button { padding: 4px 10px; font-size: 13px; background: rgba(120, 90, 50, 0.1); border: 1px solid rgba(90, 60, 30, 0.35); color: #3a2010; border-radius: 4px; }
+#ekran-ksiegi .zakladki button[aria-selected="true"] { background: #4a2e16; color: #f3e6cc; border-color: #2a180a; }
+#ekran-ksiegi .lista-kartek { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#ekran-ksiegi .lista-kartek button { width: 100%; text-align: left; padding: 7px 10px; background: rgba(120, 90, 50, 0.08); border: 1px solid rgba(90, 60, 30, 0.25); color: #2e1f12; border-radius: 4px; font-size: 14px; }
+#ekran-ksiegi .lista-kartek button[aria-pressed="true"] { background: rgba(190, 140, 60, 0.28); border-color: #8a5a10; }
+#ekran-ksiegi .lista-kartek button:disabled { color: #8a7458; font-style: italic; opacity: 0.8; }
+#ekran-ksiegi .strona-kartki { color: #2e1f12; font-family: var(--font-tytul); font-size: 17px; line-height: 1.55; font-style: italic; }
+#ekran-ksiegi .strona-kartki p { color: #2e1f12; margin: 0 0 10px; }
+#ekran-ksiegi .strona-kartki .nr { font-style: normal; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6a4a2a; margin: 0 0 8px; }
+#ekran-ksiegi .akcje { display: flex; gap: 10px; justify-content: flex-end; }
+#ekran-ksiegi .akcje button.drugi { background: transparent; color: #4a2e16; border: 1px solid #4a2e16; }
+/* v281 (plan 2.1–2.2, Patryk 4 XII: „tak przenosimy”): atrybuty w księdze, na pergaminie. Rozdane punkty czekają na „Zatwierdź”. */
+#ekran-ksiegi .rozwoj .poziom, #ekran-ksiegi .rozwoj .atr .ile { color: #2e1f12; } #ekran-ksiegi .rozwoj .poziom b, #ekran-ksiegi .rozwoj .wolne { color: #8a4a10; }
+#ekran-ksiegi .rozwoj .pasek-dosw { background: rgba(90, 60, 30, 0.25); }
+#ekran-ksiegi .rozwoj .atr { border-bottom-color: rgba(90, 60, 30, 0.18); } #ekran-ksiegi .rozwoj .atr img { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+#ekran-ksiegi .rozwoj .atr .nazwa small { color: #3f6a1a; } #ekran-ksiegi .rozwoj .atr .nazwa small.pusty { color: #7a6448; }
+#ekran-ksiegi .rozwoj .atr.czeka .ile { color: #a05a10; text-decoration: underline dotted; }
+#ekran-ksiegi .rozwoj .atr button { background: #4a2e16; color: #f3e6cc; border: 1px solid #2a180a; }
+#ekran-ksiegi .rozwoj .atr button.plus:not(:disabled) { background: #b07a20; color: #1a1008; border-color: #6a4010; }
+#ekran-ksiegi .rozwoj .zatwierdz { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#ekran-ksiegi .rozwoj .zatwierdz span { color: #a05a10; font-size: 12px; flex: 1 1 100%; }
+#ekran-ksiegi .rozwoj .zatwierdz button { padding: 5px 14px; font-size: 14px; background: #4a2e16; color: #f3e6cc; border: 1px solid #2a180a; }
+#ekran-ksiegi .rozwoj .zatwierdz button.drugi { background: transparent; color: #4a2e16; }
+@media (max-width: 760px) { #ekran-ksiegi .karta { padding: 6% 9% 8% 18%; } #ekran-ksiegi .plecak-kolumny { grid-template-columns: 1fr; } }
+
+/* plan naprawczy, Paczka 2 (Ati): księga, plecak i lista zadań na ciemnym, przypalonym papierze w tuszowanej ramce (ui-ramka, rogi się nie rozciągają),
+   tekst w złamanej bieli #e6dcc8; sloty w kamiennej ramce z runami; ikona Skazy (czaszka w korzeniach) przy pasku Skazy */
+body #ekran-ksiegi .karta, body #ekran-plecaka .karta, body #ekran-dziennika .karta { background: none; filter: drop-shadow(0 10px 30px rgba(0,0,0,.8)); border-style: solid; border-width: 52px 56px 52px 56px; border-image: url("grafika/ui-ramka.webp") 110 120 fill / 52px 56px 52px 56px stretch; border-radius: 0; color: #e6dcc8; }
+body #ekran-ksiegi .karta { padding: 0 10px 6px; }
+body #ekran-ksiegi h2, body #ekran-ksiegi .um, body #ekran-ksiegi .miejsce, body #ekran-ksiegi .opis-um, body #ekran-ksiegi .opis-um p, body #ekran-ksiegi .zakladki button, body #ekran-ksiegi .lista-kartek button, body #ekran-ksiegi .strona-kartki, body #ekran-ksiegi .strona-kartki p, body #ekran-ksiegi .rozwoj .poziom, body #ekran-ksiegi .rozwoj .atr .ile, body #ekran-ksiegi .akcje button.drugi, body #ekran-ksiegi .rozwoj .zatwierdz button.drugi, body #ekran-ksiegi .zamknij-x { color: #e6dcc8; }
+body #ekran-ksiegi .zakladki button[aria-selected="true"] { color: #f4d58a; }
+body #ekran-ksiegi .podtytul, body #ekran-ksiegi .um small, body .podpis-pola, body #ekran-ksiegi .strona-kartki .nr, body #ekran-ksiegi .lista-kartek button:disabled { color: #b8a684; }
+body #ekran-ksiegi .punkty-ksiegi, body #ekran-ksiegi .um.moze small, body #ekran-ksiegi .lista-kartek button[aria-pressed="true"], body #ekran-ksiegi .rozwoj .atr.czeka .ile, body #ekran-ksiegi .rozwoj .zatwierdz span, body #ekran-ksiegi .rozwoj .atr button.plus:not(:disabled) { color: #e0a85a; }
+body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
+.pole, #ekran-ksiegi .miejsce, #ekran-handlarza .towar .obraz, #pasek-um .slot { background-image: url("data:image/webp;base64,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"); background-size: 100% 100%; background-repeat: no-repeat; }
+#ekran-handlarza .towar .obraz { padding: 8px; box-sizing: border-box; object-fit: contain; }
+.belka-skazy::before { content: ""; position: absolute; left: -26px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; background: url("data:image/webp;base64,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") center / contain no-repeat; filter: drop-shadow(0 0 3px #000); }
+.belka-skazy { position: relative; }
+.cena-m::after, .moneta-ik::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-left: 4px; vertical-align: -4px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
+</style>
+
+<canvas id="gra" aria-label="Polana nocą: chata, ognisko, las i mgła, z której wychodzą potwory"></canvas>
+
+<div class="pasek" aria-label="Życie i siły">
+  <div class="rama">
+    <div class="rama-portret" id="rama-portret"></div>
+    <div class="rama-paski">
+      <div class="belka" id="pasek-zycia"><div id="zycie"></div><div id="smuga"></div><span class="liczba-paska" id="liczba-zycia"></span></div>
+      <div class="belka cienka"><div id="sila"></div><span class="liczba-paska" id="liczba-kondycji"></span></div>
+      <div class="belka cienka"><div id="klatwa"></div><span class="liczba-paska" id="liczba-klatwy"></span></div>
+    </div>
+    <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
+  </div>
+  <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
+  <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku i gorzki napar ją zbijają."><b>Skaza</b><div id="skaza"></div></div>
+  <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
+  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="sakwa" class="anim8"></span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
+  <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
+</div>
+<div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
+<button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
+<div id="tytul-nocy" aria-live="polite"><span></span></div>
+<button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
+<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności i przedmioty"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div></div>
+<div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
+<p id="mysl" aria-live="polite"></p>
+<p id="info"></p>
+<div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>
+<button type="button" id="akcja" hidden></button>
+<button type="button" id="przycisk-pauza" aria-label="Pauza">II</button>
+<button type="button" id="przycisk-ekran" aria-label="Pełny ekran (P)" title="Pełny ekran (P)">⛶</button>
+<button type="button" id="przycisk-plecak" aria-label="Plecak (I)">Plecak</button>
+<button type="button" id="przycisk-ksiega" aria-label="Księga (U)">Księga (U)</button>
+
+<div id="przyciski" hidden>
+  <button type="button" class="kciuk" id="przycisk-tnij">Tnij</button>
+  <button type="button" class="kciuk" id="przycisk-blok">Blok</button>
+  <button type="button" class="kciuk" id="przycisk-unik">Unik</button>
+  <button type="button" class="kciuk" id="przycisk-klatwa">Klątwa</button>
+  <button type="button" class="kciuk" id="przycisk-mikstura">Mikstura <b id="ile-mikstur">1</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-odtrutka" aria-label="Odtrutka">Odtrutka <b>0</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-bomba" aria-label="Bomba">Bomba <b>0</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-noze" aria-label="Noże">Noże <b>0</b></button>
+  <button type="button" class="kciuk pusta" id="przycisk-trucizna" aria-label="Trucizna">Trucizna <b>0</b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um1" aria-label="Umiejętność 1"><b></b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um2" aria-label="Umiejętność 2"><b></b></button>
+  <button type="button" class="kciuk kum pusta" id="przycisk-um3" aria-label="Umiejętność 3"><b></b></button>
+</div>
+<div class="drazek" id="drazek-tlo" hidden></div>
+<div class="drazek" id="drazek-galka" hidden></div>
+<div class="drazek" id="cel-tlo" hidden></div>
+<div class="drazek" id="cel-galka" hidden></div>
+
+<div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">naciśnij spację albo kliknij</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
+<!-- v210 (Patryk: „klik wejściem na stronę”): czarna brama przed menu; to kliknięcie pozwala przeglądarce puścić głos menu -->
+<div id="tylko-pc" hidden><h2>Noc najemnika</h2><p>Gra jest przeznaczona na komputer. Otwórz ją na PC z myszą i klawiaturą.</p><button type="button" id="tylko-pc-mimo">Mimo to spróbuj tutaj</button></div>
+<script>try { const t = document.getElementById('tylko-pc'); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && !/[?&]telefon/.test(location.search)) { t.hidden = false; document.getElementById('tylko-pc-mimo').onclick = () => { t.hidden = true; }; } } catch (e) { /* */ }</script>
+<div id="brama" role="button" tabindex="0" aria-label="Wejdź do gry"><p>Noc zapada…</p><span>kliknij albo naciśnij klawisz</span></div>
+<div class="ekran" id="ekran-startu">
+  <canvas id="menu-iskry" aria-hidden="true"></canvas>
+  <div class="karta">
+    <p class="tytul-gry">Noc najemnika</p>
+    <img class="portret" src="grafika/portret.webp" alt="Twarz najemnika w deszczu, w nocnym lesie" width="1040" height="400">
+    <h1>Polana we mgle</h1>
+    <p class="wstep">Noc przy chacie w lesie. Z mgły na skraju polany wychodzą potwory, najpierw jeden, potem coraz więcej. Dotrwaj do świtu.</p>
+    <p class="powitanie">Cześć, najemniku. Chcesz zacząć swoją przygodę?</p>
+    <details class="zasady"><summary>Sterowanie i zasady</summary>
+    <div class="sterowanie">
+      <div class="pc">
+        <h3>Komputer</h3>
+        <ul>
+          <li>WASD albo strzałki: ruch</li>
+          <li>Mysz: kierunek cięcia</li>
+          <li>Lewy przycisk: cięcie, a przytrzymany: mocny cios po puszczeniu</li>
+          <li>Prawy przycisk albo K: blok</li>
+          <li>Spacja: unik (przewrót); trzymana dłużej: bieg</li>
+          <li>Shift trzymany: sprint (zużywa siły)</li>
+          <li>P: pełny ekran</li>
+          <li id="chata-pc">Chata: wejdź drzwiami, dach zniknie. E przy posłaniu: śpisz i leczysz rany (tylko w ciszy między etapami)</li>
+          <li>R: klątwa, gdy fioletowy pasek jest pełny</li>
+          <li>L albo klik w napis u góry: dziennik zadań (co zrobione, co zostało i gdzie)</li>
+        </ul>
+      </div>
+      <div hidden>   <!-- v167: gra tylko na komputer (Patryk, 30 XI) -->
+        <h3>Telefon</h3>
+        <ul>
+          <li>Lewy kciuk: ruch</li>
+          <li>Tnij, stuknięcie: cięcie w najbliższego</li>
+          <li>Tnij, przeciągnięcie: celujesz, cięcie po puszczeniu</li>
+          <li>Tnij, przytrzymanie: mocny cios po puszczeniu</li>
+          <li>Przyciski Blok i Unik; Klątwa, gdy fioletowy pasek jest pełny</li>
+          <li id="chata-tel">Chata: wejdź drzwiami, a przy posłaniu przycisk Odpocznij (w ciszy między etapami)</li>
+          <li>Napis u góry: dotknij, a otworzy się dziennik zadań (co zrobione, co zostało i gdzie)</li>
+        </ul>
+      </div>
+    </div>
+    <p>Miecz ma wagę: najpierw zamach, potem cięcie po łuku, potem miecz wraca. Cięcia jedno po drugim nabierają rozpędu. Zablokuj tuż przed ciosem potwora, a sparujesz. Po ranie masz chwilę, żeby cięciami odzyskać część krwi. Klątwa w prawej ręce wali w ziemię i odrzuca wszystko wokół; jej pasek napełniają trafienia i zabici.</p>
+    </details>
+    <p class="etykieta">Miecz</p>
+    <div class="bronie" role="group" aria-label="Wybór miecza"></div>
+    <p class="opis-broni"></p>
+    <div class="akcje">
+      <button type="button" class="glowny" id="zacznij" hidden>Zacznij przygodę, mroczny najemniku</button>
+      <button type="button" class="glowny" id="kontynuuj" hidden>Kontynuuj</button>
+      <button type="button" class="drugi" id="sterowanie-menu">Rzemiosło miecza</button>
+      <button type="button" class="drugi" id="od-bagna" hidden>Zacznij od bagna</button>
+      <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
+      <span id="ladowanie">Wczytuję grę…</span>
+    </div>
+    <p class="zrodlo">Próbna wersja walki. Bohater, jego twarz i las w tle: obrazy i filmy z Gemini od Przemka. Chata: obraz z Gemini. Potwory, las na mapie i światło rysuje kod. Bohatera rysowanego kodem włączysz przyciskiem obok.</p>
+  </div>
+</div>
+
+<!-- v209/v211 (Patryk, Ati): „Rzemiosło miecza”: karta sterowania na tle prologu, po „Zacznij przygodę” oraz z menu i pauzy -->
+<div class="ekran" id="ekran-klawiszy" hidden>
+  <div class="pergamin"><div class="klawiszologia">
+    <h2>Rzemiosło miecza</h2>
+    <div class="kolumny">
+      <div class="kolumna">
+        <h3>Walka</h3>
+        <p><span class="kl" data-ak="gora">W</span><span class="kl" data-ak="lewo">A</span><span class="kl" data-ak="dol">S</span><span class="kl" data-ak="prawo">D</span><span class="co">chodzenie (albo strzałki)</span></p>
+        <p><span class="kl mysz lpm" title="lewy przycisk myszy"></span><span class="co">cięcie; przytrzymaj i puść: mocny cios</span></p>
+        <p><span class="kl mysz ppm" title="prawy przycisk myszy"></span><span class="kl" data-ak="blok">K</span><span class="co">blok; tuż przed ciosem to parowanie</span></p>
+        <p><span class="kl szeroki" data-ak="unik">Spacja</span><span class="co">unik, przewrót; trzymana dłużej to bieg</span></p>
+        <p><span class="kl szeroki" data-ak="sprint">Shift</span><span class="co">sprint, póki starczy sił</span></p>
+        <p><span class="kl" data-ak="klatwa">R</span><span class="co">klątwa, gdy fioletowy pasek jest pełny</span></p>
+        <p><span class="kl" data-ak="um1">1</span><span class="kl" data-ak="um2">2</span><span class="kl" data-ak="um3">3</span><span class="co">pola paska: umiejętności i dary z księgi (U), na start Wir z bagna pod 1</span></p>
+      </div>
+      <div class="kolumna">
+        <h3>Ekwipunek</h3>
+        <p><span class="kl" data-ak="mikstura">Q</span><span class="co">mikstura leczy rany</span></p>
+        <p><span class="kl" data-ak="odtrutka">F</span><span class="co">odtrutka zmywa truciznę i wyrywa z chwytu</span></p>
+        <p><span class="kl" data-ak="um4">4</span><span class="co">bomba (Kurhan, od starca): rzut pod nogi wroga, wybuch ogłusza</span><span class="kl" data-ak="um5">5</span><span class="co">nóż do rzucania</span><span class="kl" data-ak="um6">6</span><span class="co">trucizna na ostrze (30 s)</span></p>
+        <p><span class="kl" data-ak="akcja">E</span><span class="co">drzwi, ogień, handlarz, kowal, rozmowa</span></p>
+        <p><span class="kl" data-ak="plecak">I</span><span class="co">plecak</span><span class="kl" data-ak="ksiega">U</span><span class="co">księga umiejętności i kartki dziennika</span></p>
+        <p><span class="kl" data-ak="dziennik">L</span><span class="co">dziennik zadań: co i gdzie</span></p>
+        <p><span class="kl" data-ak="fala">N</span><span class="co">wezwij falę od razu</span></p>
+        <p><span class="kl szeroki">Esc</span><span class="co">pauza</span><span class="kl" data-ak="pelnyEkran">P</span><span class="co">pełny ekran</span></p>
+      </div>
+    </div>
+    <p class="rada">Miecz ma wagę: zamach, cięcie, powrót. Kolejne cięcia nabierają rozpędu. Po ranie masz chwilę, żeby cięciami odzyskać krew.</p>
+    <button type="button" class="drugi tylko-pc" id="klawisze-karta">Zmień klawisze</button>
+    <button type="button" class="glowny" id="ruszam">Ruszam <span class="podp">(Enter)</span></button>
+  </div></div>
+</div>
+
+<div class="ekran" id="ekran-wyboru" hidden>
+  <div class="karta">
+    <h2>Fala odparta</h2>
+    <p>Wybierz jedno ulepszenie na resztę nocy.</p>
+    <div id="karty-wyboru"></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-zmiany-klawiszy" hidden>
+  <div class="karta">
+    <h2>Klawisze</h2>
+    <p class="rada-kl">Kliknij pole i naciśnij dowolny klawisz. Każda czynność ma klawisz główny i zapasowy. Esc anuluje, a w zapasowym <b>×</b> usuwa klawisz. Esc (pauza) i mysz zostają na stałe.</p>
+    <div id="lista-klawiszy"></div>
+    <p id="kl-komunikat" aria-live="polite"></p>
+    <div class="akcje"><button type="button" class="drugi" id="kl-domyslne">Przywróć domyślne</button><button type="button" class="glowny" id="kl-wroc">Wróć</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-pauzy" hidden>
+  <div class="karta">
+    <h2>Pauza</h2>
+    <p class="tylko-pc" id="pauza-klawisze"></p>
+    <div class="tylko-pc wielkosci" role="group" aria-label="Wielkość interfejsu">
+      <label>Pasek umiejętności <input type="range" id="skala-um" min="60" max="160" step="5" value="100"><output id="skala-um-w">100%</output></label>
+      <label>Pasek życia z portretem <input type="range" id="skala-hud" min="60" max="160" step="5" value="100"><output id="skala-hud-w">100%</output></label>
+    </div>
+    <p class="tylko-dotyk">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
+    <p class="etykieta">Miecz</p>
+    <div class="bronie" role="group" aria-label="Wybór miecza"></div>
+    <p class="opis-broni"></p>
+    <div class="akcje">
+      <button type="button" class="glowny" id="wroc">Wróć do gry</button>
+      <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
+      <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
+      <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
+      <button type="button" class="drugi" id="przycisk-liczby">Liczby obrażeń: włączone</button>
+      <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
+      <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
+      <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>
+      <button type="button" class="drugi" id="do-kurhanu">Próba: Kurhan (mapa do zwiedzania)</button>
+      <button type="button" class="drugi" id="do-krypty" hidden>Krypta pod kopcem (rozdział 4, próba)</button>
+      <button type="button" class="drugi" id="do-wiedzmy" hidden>Próba: od razu ostatnia noc (wiedźma)</button>
+    </div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-plecaka" hidden>
+  <div class="karta">
+    <button type="button" class="zamknij-x" id="zamknij-plecak-x" aria-label="Zamknij plecak">×</button>
+    <div class="plecak-kolumny">
+      <section class="kolumna-postaci" aria-label="Postać">
+        <h2>Najemnik</h2>
+        <div class="postac-sprzet">
+          <div class="sloty-boczne" id="sloty-lewe"></div>
+          <div id="sylwetka-plecaka"></div>
+          <div class="sloty-boczne" id="sloty-prawe"></div>
+        </div>
+        <dl class="atrybuty" id="atrybuty"></dl>
+        <h3 class="podtytul" id="naglowek-darow">Dary nocy</h3>
+        <div class="dary-nocy" id="dary-nocy"></div>
+      </section>
+      <section class="kolumna-plecaka" aria-label="Plecak">
+        <h2>Plecak</h2>
+        <div class="pola-plecaka" id="pola-plecaka"></div>
+        <h3 class="podtytul">Kartki dziennika</h3>
+        <div class="pola-kartek" id="pola-kartek"></div>
+        <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p><button type="button" class="glowny" id="opis-akcja" hidden></button></div></div>
+      </section>
+    </div>
+    <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-ksiegi" hidden>
+  <div class="karta">
+    <button type="button" class="zamknij-x" id="zamknij-ksiege-x" aria-label="Zamknij księgę">×</button>
+    <div class="plecak-kolumny">
+      <section class="kolumna-postaci" aria-label="Rozdziały">
+        <h2>Umiejętności</h2>
+        <p class="punkty-ksiegi" id="punkty-ksiegi"></p>
+        <div id="rozdzialy"></div>
+      </section>
+      <section class="kolumna-plecaka" aria-label="Umiejętność">
+        <h2>Atrybuty</h2>
+        <div class="rozwoj" id="rozwoj"></div>
+        <h3 class="podtytul">Pod klawiszami</h3>
+        <div class="miejsca-ksiegi" id="miejsca-ksiegi"></div>
+        <p class="podpis-pola" id="podpis-pola"></p>
+        <div class="rzuty-ksiegi" id="rzuty-ksiegi"></div>
+        <div class="opis-um" id="opis-um"></div>
+      </section>
+    </div>
+    <div class="ksiega-dziennik" id="ksiega-dziennik" hidden>
+      <section aria-label="Kartki"><h2>Dziennik rycerza</h2><div class="zakladki" id="zakladki-dz" role="tablist"></div><ol class="lista-kartek" id="lista-kartek"></ol></section>
+      <section class="strona-kartki" id="strona-kartki" aria-live="polite"></section>
+    </div>
+    <div class="akcje"><button type="button" class="drugi" id="ksiega-przelacz">Kartki dziennika</button><button type="button" class="glowny" id="zamknij-ksiege">Zamknij (U)</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-stolu" hidden>
+  <div class="karta">
+    <h2>Stół w izbie</h2>
+    <p class="wstep">Nóż, szydło i trochę drutu. Z tego, co zostało po potworach, da się coś zrobić. Ulepszenia zostają na następne noce.</p>
+    <div class="przepisy" id="przepisy"></div>
+    <div class="akcje"><button type="button" class="glowny" id="odejdz-od-stolu">Odejdź od stołu</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-handlarza" hidden>
+  <div class="karta">
+    <button type="button" class="zamknij-x" id="zamknij-handlarza-x" aria-label="Odejdź">×</button>
+    <div class="handlarz-glowa">
+      <img src="grafika/handlarz-portret.webp" alt="" width="96" height="96">
+      <div><h2>Handlarz</h2><p class="wstep" id="slowa-handlarza"></p></div>
+    </div>
+    <p class="grosze" id="grosze"></p>
+    <div class="przepisy" id="towary"></div>
+    <div class="akcje"><button type="button" class="glowny" id="odejdz-od-handlarza">Odejdź</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-rozmowy" hidden>
+  <div class="karta">
+    <div class="handlarz-glowa">
+      <img id="portret-wiedzmy" src="grafika/wiedzma-bagna-portret.webp" alt="" width="96" height="96">
+      <div><h2>Wiedźma z bagna</h2><p class="wstep" id="slowa-wiedzmy"></p></div>
+    </div>
+    <p id="dar-wiedzmy" hidden></p>
+    <div class="akcje"><button type="button" class="glowny" id="dalej-rozmowy">Dalej</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-dziennika" hidden>
+  <div class="karta">
+    <button type="button" class="zamknij-x" id="zamknij-dziennik-x" aria-label="Zamknij dziennik">×</button>
+    <p class="rozdzial" id="dziennik-rozdzial"></p>
+    <h2 id="dziennik-tytul">Dziennik</h2>
+    <p class="cel-teraz" id="dziennik-cel"></p>
+    <p class="etykieta" id="dziennik-naglowek-zadan">Do zrobienia</p>
+    <ul class="lista-zadan" id="dziennik-zadania"></ul>
+    <details id="dziennik-naglowek-zrobionych"><summary class="etykieta" id="dziennik-ile-zrobionych">Za tobą</summary>
+    <ul class="lista-zrobionych" id="dziennik-zrobione"></ul></details>
+    <div class="akcje"><button type="button" class="glowny" id="zamknij-dziennik">Zamknij (L)</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-kartki" hidden>
+  <div class="karta kartka-dziennika">
+    <img src="grafika/kartka.webp" alt="" width="180" height="168">
+    <p class="nr" id="nr-kartki"></p>
+    <p class="wstep" id="tekst-kartki"></p>
+    <div class="akcje"><button type="button" class="glowny" id="schowaj-kartke">Schowaj kartkę</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-rozdzialu" hidden>
+  <div class="karta">
+    <p class="wstep dalej">Rozdział 4</p>
+    <h2>Krypta pod kopcem</h2>
+    <p class="wstep">Schody prowadzą niżej. Słychać wodę: podziemny strumień, kładki i ci, którzy na nich czekają.</p>
+    <p class="wstep">Krypta za Tobą. Dalej podziemny strumień, kopalnia, sala Strażnika i Serce Kopca. Wkrótce.</p>
+    <div class="akcje"><button type="button" class="drugi" id="rozdzial-jeszcze">Jeszcze raz</button></div>
+  </div>
+</div>
+
+<div class="ekran" id="ekran-konca" hidden>
+  <div class="karta">
+    <h2 id="tytul-konca">Świt</h2>
+    <p class="wstep" id="tekst-konca">Mgła cofa się do lasu. Przetrwałeś noc.</p>
+    <p class="wstep dalej" id="dalej-konca" hidden></p>
+    <dl id="wynik"></dl>
+    <div class="akcje">
+      <button type="button" class="glowny" id="na-bagno" hidden>Ruszaj na bagno</button>
+      <button type="button" class="drugi" id="jeszcze-raz">Jeszcze raz</button>
+      <button type="button" class="drugi" id="menu-konca" hidden>Menu</button>
+    </div>
+    <p class="wstep dalej" id="zapis-konca" hidden>Postać zapisana.</p>
+  </div>
+</div>
+
+<script type="module" src="gra/main.js"></script>
