@@ -1538,6 +1538,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (!b.siedzi && !b.spi) return false;
   const ruch = Math.hypot(w.ruchX, w.ruchY) > 0.3, za = gra.czas - (b.spiOd ?? b.siedziOd ?? 0) > 0.8;
   b.idzie = false; b.blok = false; b.sila = BOHATER.sila; b.siedziT = (b.siedziT || 0) + dt;
+  if (b.spi) { b.odrzutX = b.odrzutY = 0; if (b.spiX != null) { b.x = b.spiX; b.y = b.spiY; } }   // paczka wdrożeniowa: we śnie zero dryfu w X/Y
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
     const k = Math.min(dt / b.wypala, 1); gra.przemiana += (Math.min(gra.przemiana, PIOLUN.wypalDo) - gra.przemiana) * k;   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
@@ -1568,7 +1569,7 @@ function obozowisko(gra, w) {                                          // E przy
     if (w.akcja) { w.akcja = false; pz.cel = 0; b.schyla = 0.9; gra.zdarzenia.push({ typ: 'schyla' }, { typ: 'probka', n: 'notatka-papier', glos: 0.5, odstep: 0.5 }); powiedz(gra, 'Zwijam posłanie. Czas ruszać.', 2); }
   } else if (pz.rozl >= 1 && przyPosl) {
     gra.akcja = 'odpocznij';
-    if (w.akcja) { w.akcja = false; b.spi = true; b.spiOd = gra.czas; b.siedziT = 0; b.x = p.x; b.y = p.y + 4; b.kat = 0; powiedz(gra, 'Wilcza skóra, ziemia zimna. Śpisz.', 3); }
+    if (w.akcja) { w.akcja = false; b.spi = true; b.spiOd = gra.czas; b.siedziT = 0; b.x = p.x; b.y = p.y + 4; b.kat = 0; b.spiX = b.x; b.spiY = b.y; powiedz(gra, 'Wilcza skóra, ziemia zimna. Śpisz.', 3); }
   } else if (Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r) {
     gra.akcja = 'usiadz';
     if (w.akcja) { w.akcja = false; b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x); powiedz(gra, gra.wedr && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5); }

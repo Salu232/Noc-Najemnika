@@ -63,10 +63,10 @@ body {
 #sila { position: absolute; inset: 0 auto 0 0; background: var(--sila); width: 100%; transition: width 0.08s linear; }
 #sila.pusta { background: #7a5a3a; }
 /* v273: pasek doświadczenia pod ramą, wąski i złoty; pełny daje punkty atrybutów */
-.belka-skazy { position: relative; height: 7px; margin: 5px 12% 0 32%; background: rgba(0,0,0,.75); border: 1px solid rgba(120,140,100,.45); border-radius: 2px; }
-.belka-skazy b { position: absolute; right: 100%; top: -5px; margin-right: 5px; font: 600 11px Alegreya SC, Georgia, serif; color: #9aa888; text-shadow: 0 1px 2px #000; }
-#skaza { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #1e2a18, #5e7448); transition: width .4s ease-out; }
-.belka-skazy.wysoka #skaza { background: linear-gradient(90deg, #2a1a10, #7a3a20); animation: zarPelza 2.4s ease-in-out infinite; }
+.belka-skazy { position: relative; height: 7px; margin: 5px 12% 0 32%; background: rgba(0,0,0,.75); border: 1px solid rgba(110,60,120,.5); border-radius: 2px; }
+.belka-skazy b { position: absolute; right: 100%; top: -5px; margin-right: 5px; font: 600 11px Alegreya SC, Georgia, serif; color: #a690ad; text-shadow: 0 1px 2px #000; }
+#skaza { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #240b30, #6a2480); transition: width .4s ease-out; }   /* paczka wdrożeniowa (7 XII): przybrudzony fiolet */
+.belka-skazy.wysoka #skaza { background: linear-gradient(90deg, #2a0a26, #7c2050); animation: zarPelza 2.4s ease-in-out infinite; }
 .belka-dosw { position: relative; height: 4px; margin: -9% 12% 0 32%; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 2px; overflow: hidden; }
 #dosw { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #8a6420, #f0c860); transition: width 0.3s ease-out; }
 .belka-dosw.pekl { animation: pekl 1s ease-out; }
@@ -225,6 +225,7 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
   padding: 10px 18px; border-radius: 22px; border: 1px solid var(--zar); background: rgba(10, 10, 12, 0.72);
   font-family: var(--font-tytul); font-size: 17px; box-shadow: 0 0 14px rgba(224, 160, 85, 0.35);
 }
+body:has(#mysl.widac) #akcja { bottom: calc(max(26%, 150px) + 84px + env(safe-area-inset-bottom, 0px)); }   /* paczka wdrożeniowa: nie nachodzi na komunikat na dole */
 #akcja.zamkniete { border-color: var(--linia); box-shadow: none; color: var(--przygaszony); }
 #wnetrze {
   position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;

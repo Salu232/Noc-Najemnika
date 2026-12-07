@@ -524,7 +524,7 @@ void main() {
   const para = new P.Graphics();                 // oddech w zimnej nocy
   // v286 (Patryk 4 XII 18:55, film „fioletowe”: „fioletowe kółka kiepsko wyglądają”): przy ładowaniu mocnego ciosu zamiast płaskich
   // fioletowych kół lecą miękkie smugi z ogonem (rysowane jaśniej, mieszanie ADD), a przy ostrzu rośnie poświata.
-  const smugiKl = new P.Graphics(); smugiKl.blendMode = P.BLEND_MODES.ADD; const smugiKlL = [];
+  const smugiKl = new P.Graphics(); smugiKl.blendMode = P.BLEND_MODES.ADD; const smugiKlL = []; let ladSp = null;   // paczka wdrożeniowa (7 XII): vfx_ladowanie_ataku_sheet pod ciężkim ciosem
   // Dym z komina i iskry z paleniska w izbie: chata ma wyglądać na zamieszkaną (Patryk, 25 XI 20:40, „dym z komina … jest w miejscu”).
   // Dym był namalowany na obrazie chaty i stał; teraz obłoki wychodzą z wylotu, rosną, płyną z wiatrem i bledną.
   const dymK = new P.Graphics(), dymy = [], iskryIzby = [];
@@ -788,8 +788,9 @@ void main() {
   const obozRzeczy = []; let obozZbudowany = false;
   const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of KRYPTA ? [] : [['oboz-pien', -190, 60, 78], ['oboz-kociolek', 118, -58, 74]]) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
-    cs.anchor.set(0.5); cs.width = szer * 0.95; cs.height = szer * 0.3; cs.alpha = 0.5; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
-    c.addChild(cs, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
+    cs.anchor.set(0.5); cs.width = szer * 1.05; cs.height = szer * 0.3; cs.alpha = 0.6; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
+    const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.62; cr.height = szer * 0.15; cr.alpha = 0.85; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
+    c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
     const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
@@ -2146,8 +2147,8 @@ void main() {
   }
   function uderzenieKlatwy(z) {
     // plan naprawczy (Patryk 6 XII): bez fioletowych kręgów, piorunów i napisu „Klątwa”; tusz i krew z vfx_atak_specjalny_sheet (2×2), wstrząs w klatkach 2–3
-    vfx('vfx-atak-specjalny', z.x, z.y - 30, { szer: z.zasieg * 2.2, czas: 0.72, add: false, alfa: 0.95 });
-    setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 200);
+    vfx('vfx-atak-specjalny', z.x, z.y, { szer: z.zasieg * 2.4, czas: 1.0, add: false, alfa: 0.95, ay: 0.6, gdzie: 'ziemia' });   // paczka wdrożeniowa (7 XII): leży na ziemi wokół przyklęku, 1→4
+    setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 250);
     for (let i = 0; i < 0; i++) {
       const a = losuj(0, TAU), r = losuj(20, z.zasieg * 0.9), x0 = z.x + Math.cos(a) * r, y0 = z.y + Math.sin(a) * r * PERSP;
       const pkt = [x0, y0], wys = losuj(60, 150), n = 6;
@@ -2873,6 +2874,7 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], !KURHAN && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
+    { const bh = gra.bohater; if (bh) for (const [sp, o] of ozdobyS) if (o.kepa) { const d = Math.hypot(bh.x - o.x, (bh.y - o.y) * 1.6), cel = d < 36 ? (o.x >= bh.x ? -1 : 1) * 0.25 * (1 - d / 36) : 0; if (cel || sp.skew.x) sp.skew.x += (cel - sp.skew.x) * Math.min(1, dt * 8); } }   // kępa ugina się pod krokiem
     for (const [pl, bd] of budowle) {
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         for (const q of pl.paski) {
@@ -3047,6 +3049,11 @@ void main() {
       }
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
+    { const T = VT['vfx-ladowanie'], lad = T && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';   // 1→2→3 przy trzymaniu, pełne: pulsuje 3↔4
+      if (T && !ladSp) { ladSp = new P.Sprite(T[0]); ladSp.anchor.set(0.5, 0.6); vfxZiemia.addChild(ladSp); }
+      if (ladSp) { ladSp.visible = !!lad && !b.spi;
+        if (lad) { const n = Math.max(0, b.cios.naladowanie || 0); ladSp.texture = n >= 1 ? T[2 + (Math.floor(czas * 6) % 2)] : T[Math.min(2, Math.floor(n * 3))];
+          ladSp.position.set(b.x, b.y + 2); ladSp.scale.set(175 / T[0].width); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
       // Z góry (30 XI): czubek idzie łukiem w płaszczyźnie postaci, znad głowy w dół przed nią, a nie po elipsie na ziemi.
@@ -3400,8 +3407,10 @@ void main() {
     poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);   // v325: płachta rozwija się wzdłuż, zwinięta jest niesiona
       c.visible = f > 0.01; const sp = c.children[0];
       const TP = VT['oboz-poslanie'], TS = VT['oboz-sen'];   // Paczka 4: rozkładanie 0→4 (zwijanie wstecz), sen 4 klatki w pętli 2,5 kl./s
-      if (TP && i === 0) { const spi = gra.bohater && gra.bohater.spi && TS; sp.texture = spi ? TS[Math.floor(czas * 2.5) % TS.length] : TP[Math.min(4, Math.round(f * 4))]; sp.rotation = 0; c.scale.y = 1;
-        const ks = (spi ? 150 : 130) / sp.texture.width; sp.scale.set(ks * (POSLANIA.bohater.dx < 0 ? -1 : 1), ks); }
+      if (TP && i === 0) { const spi = gra.bohater && gra.bohater.spi && TS, TB = VT['oboz-poslanie-bryla'], caly = !spi && TB && f > 0.985;   // paczka wdrożeniowa: rozłożone = poslanie_bryla
+        sp.texture = spi ? TS[Math.floor(czas * 2.5) % TS.length] : caly ? TB[0] : TP[Math.min(4, Math.round(f * 4))]; sp.rotation = 0; c.scale.y = 1;
+        const ks = (spi ? 150 : caly ? 165 : 130) / sp.texture.width; sp.scale.set(ks * (POSLANIA.bohater.dx < 0 ? -1 : 1), ks);
+        sp.anchor.set(0.5, 1); sp.y = sp.texture.height * ks * 0.5; }   // kotwica na dole, w środku podstawy; ten sam środek co dawniej
       else sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); });
     if (!obozZbudowany) zbudujOboz();
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }

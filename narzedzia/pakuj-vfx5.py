@@ -1,20 +1,33 @@
 import sys,json,numpy as np;sys.path.insert(0,'.');from tlo import tlo;from PIL import Image
 U='/mnt/user-data/uploads/sal/';K=U+'gify/KOMPLET VFX WALKI (STYL BERSERK)/'
-wej=[('vfx-atak-specjalny',U+'grafika gemini/vfx_atak_specjalny_sheet (2).jpg',(2,2),None),
+wej=[('vfx-atak-specjalny',U+'grafika gemini/vfx_atak_specjalny_sheet.jpg',(2,2),None),('vfx-ladowanie',U+'grafika gemini/vfx_ladowanie_ataku_sheet.jpg',(2,2),None),
  ('vfx-ciecie',K+'vfx_ciecie_01.jpg',(5,1),None),('vfx-mocny-atak',K+'vfx_mocny_atak_01.jpg',(6,1),None),
  ('vfx-parowanie',K+'vfx_parowanie_01.jpg',(5,1),None),('vfx-szarza',K+'vfx_szarza_0.jpg',(5,1),None),
- ('vfx-trafienie-krew',K+'vfx_trafienie_krew_01.jpg',(5,1),None),('vfx-wir',K+'vfx_wir_01.jpg',(5,1),None),
- ('bohater-eksploracja',U+'grafika gemini/Paczka 5/bohater_eksploracja_sheet.jpg',(4,4),['bohater-eks-bok','bohater-eks-gora','bohater-eks-dol','bohater-eks-idle'])]
+ ('vfx-trafienie-krew',K+'vfx_trafienie_krew_01.jpg',(5,1),None),('vfx-wir',K+'vfx_wir_01.jpg',(5,1),None)]
 P4=U+'grafika gemini/Paczkę 4 (Obóz, Wędrowiec i Posłanie)/'
-wej+=[('oboz-sen',P4+'bohater_sen_poslanie_01.jpg',(4,1),None),('oboz-poslanie',P4+'poslanie_rozkladanie_01.jpg',(5,1),None),
+wej+=[('oboz-sen',P4+'bohater_sen_poslanie_01.jpg',(4,1),None),('oboz-poslanie',P4+'poslanie_rozkladanie_01.jpg',(5,1),None),('oboz-poslanie-bryla',U+'grafika gemini/poslanie_bryla.jpg',(1,1),['oboz-poslanie-bryla']),
  ('oboz-kociolek',P4+'oboz_kociolek_zar_01.png',(1,1),['oboz-kociolek']),('oboz-pien',P4+'oboz_pien_topor_01.png',(1,1),['oboz-pien']),
  ('oboz-wedrowiec-siedzi',[__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/wk/f%02d.png'%i for i in range(1,7)],(6,1),['oboz-wedrowiec-siedzi'])]
+def tusz(path,prog=0.07):   # tusz na jednolitym tle albo szachownicy: alfa z przyciemnienia względem lokalnego tła (dym zostaje półprzezroczysty)
+    a=np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    smp=np.concatenate([a[:120,:120].reshape(-1,3),a[:120,-120:].reshape(-1,3),a[-120:,:120].reshape(-1,3),a[-120:,-120:].reshape(-1,3)])
+    L=smp.mean(1); c0=smp[L<=np.percentile(L,8)].mean(0); c1=smp[L>=np.percentile(L,92)].mean(0)
+    v=c1-c0; n=max(np.dot(v,v),1e-3); t=np.clip(((a-c0)@v)/n,0,1); B=c0+t[...,None]*v
+    A=np.max(np.maximum((B-a)/np.maximum(B,1),(a-B)/np.maximum(255-B,60)),2)
+    A=np.clip((A-prog)/(1-prog),0,1)
+    C=np.clip((a-(1-A[...,None])*B)/np.maximum(A[...,None],0.05),0,255)
+    return np.dstack([C,A*255]).astype(np.uint8)
+TUSZ={'vfx-atak-specjalny','vfx-ladowanie'}
 rzedy=[];meta={}
 for n,p,(kx,ky),nazwy in wej:
     if isinstance(p,list): kl=[tlo(f) for f in p]; ch,cw=kl[0].shape[:2]
     else:
-        r=tlo(p);H,W,_=r.shape;cw,ch=W//kx,H//ky
-        kl=[r[j*ch:(j+1)*ch,i*cw:(i+1)*cw] for j in range(ky) for i in range(kx)]
+        r=tusz(p,0.16 if n=='vfx-atak-specjalny' else 0.07) if n in TUSZ else tlo(p,30,50) if n=='oboz-poslanie-bryla' else tlo(p)
+        if n=='oboz-poslanie-bryla':   # brzeg cienia bez jasnej obwódki po szachownicy: półprzezroczyste piksele ciemne
+            m=r[...,3]<235; r[m,:3]=np.minimum(r[m,:3],np.array([42,36,32],np.uint8));H,W,_=r.shape;cw,ch=W//kx,H//ky
+        kl=[r[j*ch:(j+1)*ch,i*cw:(i+1)*cw].copy() for j in range(ky) for i in range(kx)]
+        if n in TUSZ and kx>1:
+            for f in kl: f[:14,:,3]=0;f[-14:,:,3]=0;f[:,:14,3]=0;f[:,-14:,3]=0
     grupy=[kl] if not nazwy else [kl] if len(nazwy)==1 else [kl[j*kx:(j+1)*kx] for j in range(ky)]
     for gi,g in enumerate(grupy):
         al=np.max([f[...,3] for f in g],0)>20
@@ -24,7 +37,7 @@ for n,p,(kx,ky),nazwy in wej:
             m=max(cw//2-x0,x1-cw//2);x0,x1=max(0,cw//2-m),min(cw,cw//2+m)
         else:
             cy,cx=ch//2,cw//2;m=max(cy-y0,y1-cy);y0,y1=max(0,cy-m),min(ch,cy+m);m=max(cx-x0,x1-cx);x0,x1=max(0,cx-m),min(cw,cx+m)
-        h=200 if n.startswith('oboz') else 256;s=h/(y1-y0);w=max(8,round((x1-x0)*s))
+        h=200 if n.startswith('oboz') and n!='oboz-poslanie-bryla' else 260 if n=='oboz-poslanie-bryla' else 384 if n in TUSZ else 256;s=h/(y1-y0);w=max(8,round((x1-x0)*s))
         fr=[Image.fromarray(f[y0:y1,x0:x1],'RGBA').resize((w,h),Image.LANCZOS) for f in g]
         rzedy.append(((nazwy[gi] if nazwy else n),fr,w,h))
 SW=max(len(fr)*w for _,fr,w,h in rzedy);SH=sum(h+4 for *_,h in rzedy)
