@@ -35,7 +35,7 @@ def mury():
     m['mur-naroznik'] = [pas(L, P, 110, -0.61), pas(P, R, 110, 0.59)]
     L, P, R = (2, 323), (224, 459), (466, 309)
     m['mur-baszta'] = [[L, P, R, (L[0] + R[0] - P[0], L[1] + R[1] - P[1])], pas((430, 245), (600, 142), 46, 0.58)]
-    m['grobowiec'] = [[(52, 353), (1082, 353), (1082, 847), (52, 847)]]   # widok z przodu (do czasu grobowca w izometrii od Atiego)
+    m['grobowiec'] = [[(60, 690), (390, 860), (1000, 555), (670, 385)]]   # v350: izometryczna bryła od Atiego, romb ścian bez schodów
     return m
 
 def obrys(n):

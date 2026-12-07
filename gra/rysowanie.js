@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { WYSPY, strefaChatyWiedzmy, KRYPTA, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -592,6 +592,16 @@ void main() {
       try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
+    if (BAGNO && KLADKI[2]) {   // v350 (plan: kładka przy chacie urywa się w czarnej wodzie): wyraźnie zarwana, połamane deski dryfują dalej, sterczą złamane pale
+      const k = KLADKI[2], dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, g3 = new P.Graphics();
+      const deska = (cx, cy, kat, dl, a) => { const c = Math.cos(kat), s2 = Math.sin(kat), h = 5.5, pts = [[-dl, -h], [dl, -h], [dl * 0.92, h], [-dl, h]].map(([u, v]) => [cx + u * c - v * s2, cy + (u * s2 + v * c) * PERSP]);
+        g3.lineStyle(1.5, 0x100c08, a); g3.beginFill(0x4a3a28, a); g3.drawPolygon(pts.flat()); g3.endFill(); g3.lineStyle(0); g3.beginFill(0x0a0e10, 0.35 * a); g3.drawEllipse(cx, cy + 4, dl * 1.05, 4); g3.endFill(); };
+      for (const [t, b, kat, dl, a] of [[22, -10, 0.5, 26, 0.85], [44, 16, -0.35, 22, 0.7], [70, -6, 1.2, 24, 0.55], [96, 20, 0.15, 18, 0.4]]) deska(k.b.x + ux * t + nx * b, k.b.y + uy * t + ny * b, Math.atan2(uy, ux) + Math.PI / 2 + kat, dl, a);
+      for (const [t, b, h] of [[14, -18, 16], [16, 17, 9], [58, -15, 6]]) { const x = k.b.x + ux * t + nx * b, y = k.b.y + uy * t + ny * b;
+        g3.beginFill(0x000000, 0.4); g3.drawEllipse(x + 3, y + 2, 7, 3); g3.endFill(); g3.lineStyle(1.5, 0x100c08, 1); g3.beginFill(0x3a2c20); g3.drawPolygon([x - 4, y, x - 4, y - h, x - 1, y - h - 4, x + 2, y - h + 1, x + 4, y - h - 2, x + 4, y]); g3.endFill(); g3.lineStyle(0);
+        g3.lineStyle(1, 0x9aa8b0, 0.25); g3.drawEllipse(x, y + 1, 9, 3); g3.lineStyle(0); }
+      wodaG.addChild(g3);
+    }
     for (const k of KLADKI) if (texK) {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
       const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
@@ -927,6 +937,9 @@ void main() {
     for (const [sx, sy, sw] of pl.stopy) c.drawEllipse(sx, sy - 5, sw * 0.9, Math.max(9, bd.szer * 0.045));
     if (bd.lezy) { c.beginFill(0x000000, 0.55); c.drawEllipse(bd.x + bd.szer * 0.04, bd.y - bd.szer * bd.h * 0.3, bd.szer * 0.46, bd.szer * bd.h * 0.34); }   // leżący koń: cień pod całym ciałem
     if (bd.elipsa) { c.beginFill(0x000000, 0.35); c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25); }
+    if ((bd.rys === 'wisielec' || bd.rys === 'pregierz') && bd.kola) for (const [kx, ky, kr] of bd.kola.slice(0, 1)) {   // v350 (plan: szubienica lewituje): mocny cień kontaktowy, słup wrośnięty w ziemię
+      const px = bd.x + (bd.lustro ? -kx : kx), py = bd.y + ky + kr * 0.55;
+      c.beginFill(0x000000, 0.38); c.drawEllipse(px + kr * 0.5, py + 4, kr * 2.4, kr * 0.75); c.beginFill(0x000000, 0.68); c.drawEllipse(px, py, kr * 1.05, kr * 0.36); }
     c.endFill();
   }
   for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
@@ -951,7 +964,7 @@ void main() {
   let jezioroGotowe = false;
   const JEZ = ZAKATKI.filter(z => z.id === 'jezioro');
   if (JEZ.length && obrazyKurhanu['woda-staw'] && obrazyKurhanu['dno-jeziora']) try {
-    const S = 0.5, M = 90, rx = z => z.r * 0.95, ry = z => z.r * 0.95 * 0.55;
+    const S = 0.5, M = 260, rx = z => z.r * 0.95, ry = z => z.r * 0.95 * 0.55;
     const X0 = Math.min(...JEZ.map(z => z.x - rx(z))) - M, X1 = Math.max(...JEZ.map(z => z.x + rx(z))) + M;
     const Y0 = Math.min(...JEZ.map(z => z.y - ry(z))) - M, Y1 = Math.max(...JEZ.map(z => z.y + ry(z))) + M;
     const W = Math.ceil((X1 - X0) * S), H = Math.ceil((Y1 - Y0) * S);
@@ -985,6 +998,15 @@ void main() {
     g.drawImage(w, 0, 0);
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xe4e4ec; droga.addChildAt(sp, 0);   // pod strumykiem: wpada przez brzeg do wody
     jezioroGotowe = true;
+    if (PAL_CUMOWNICZY) {   // v350: pal cumowniczy przy ujściu, z resztką liny (łódka przypłynęła rzeką)
+      const { x, y } = PAL_CUMOWNICZY, g2 = new P.Graphics();
+      g2.beginFill(0x000000, 0.45); g2.drawEllipse(x + 6, y + 2, 20, 6); g2.endFill();
+      g2.lineStyle(2, 0x120e0a, 1); g2.beginFill(0x3a2c20); g2.drawPolygon([x - 7, y, x - 6, y - 62, x - 2, y - 68, x + 5, y - 64, x + 7, y]); g2.endFill();
+      g2.lineStyle(0); g2.beginFill(0x2a1f16, 0.9); g2.drawRect(x - 7, y - 40, 14, 3); g2.drawRect(x - 7, y - 26, 14, 2); g2.endFill();
+      g2.lineStyle(2.5, 0x6b5a44, 0.95); g2.drawEllipse(x, y - 48, 9, 4); g2.moveTo(x + 8, y - 47); g2.bezierCurveTo(x + 26, y - 30, x + 34, y - 8, x + 46, y - 2);
+      g2.lineStyle(0); g2.beginFill(0x0c1218, 0.35); g2.drawEllipse(x, y + 1, 14, 4); g2.endFill();
+      g2.zIndex = y; aktorzy.addChild(g2);
+    }
   } catch (e) { /* bez stawu: dno jak dawniej */ }
   for (const z of ZAKATKI) {
     if (z.id === 'jezioro' && jezioroGotowe) continue;

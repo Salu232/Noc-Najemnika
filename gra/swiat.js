@@ -115,6 +115,8 @@ export const ZAKATKI = KURHAN ? (() => {
     { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
     { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
     { id: 'jezioro', x: 2740, y: 4470, r: 660, kamienie: [], dalsze: true },   // v317 (Patryk: „powiększyć, żeby było jezioro, i nie będzie wolno chodzić po nim”): zamiast rzeczki na południe staw przechodzi w duże jezioro aż za krawędź mapy   // v299 (Sal 4 XII 21:04): większy staw z ujściem poza mapę (UJSCIE); v264b: staw z wodą (było suche dno w 2950, 3850, r 420), łódź przy brzegu
+    // v350 (plan naprawczy: „skąd przypłynęła łódka?”): ujście jeziora, wąska rzeka na SW za krawędź mapy (droga do Rozdziału 5)
+    { id: 'jezioro', x: 2190, y: 4600, r: 250, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1970, y: 4700, r: 225, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1760, y: 4790, r: 225, kamienie: [], ujscie: true },
     { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
     { id: 'kopalnia', x: 450, y: 3150, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
   ];
@@ -218,7 +220,7 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'menhir-1', x: 5920, y: 2610, szer: 77, h: 589 / 285, lustro: true },
   { rys: 'menhir-2', x: 5580, y: 2620, szer: 71, h: 589 / 262, lustro: true },
   { rys: 'menhir-lezy', x: 5760, y: 2680, szer: 120, h: 237 / 461 },
-  budPodst('grobowiec', 4300, 3075, 440),
+  budPodst('grobowiec', 4207, 3075, 460),   // v350: nowa bryła izometryczna (Ati), schody drzwi wychodzą na aleję x 4300
   // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
   // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
   { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40]], wow: true },
@@ -743,7 +745,8 @@ export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_PO
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * (KURHAN ? 1.9 : 0.75)) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
-for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);   // v264: strumyk wolny od drzew
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);
+if (KURHAN) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (Math.abs(d.x - 4207) < 300 && d.y < 3110 && d.y > 2780) DRZEWA.splice(i, 1); }   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.
@@ -762,6 +765,10 @@ export const DETALE = KURHAN ? (() => {
   }
   return wyn;
 })() : [];
+// v350: trzciny po brzegach ujścia jeziora (Kurhan) i pal cumowniczy (rysowanie.js, PAL_CUMOWNICZY)
+export const PAL_CUMOWNICZY = KURHAN ? { x: 2330, y: 4555 } : null;
+if (KURHAN) for (const [x, y, sz, lu] of [[2390, 4520, 52, 0], [2085, 4560, 48, 1], [1860, 4655, 50, 0], [1655, 4715, 46, 1], [2250, 4705, 50, 1], [2050, 4790, 44, 0], [1640, 4790, 42, 0], [2300, 4590, 40, 1]])
+  DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
 if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < 60)) DRZEWA.splice(i, 1); }
 
 
@@ -1153,7 +1160,7 @@ export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'k
   { id: 'slup', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
   { id: 'woz', nazwa: 'wóz', x: 1480, y: 3950, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
   { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, x: ROMB.pt(0, 0.5).x - 50, y: ROMB.pt(0, 0.5).y + 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
-  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 4300, y: 3130, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+  { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 4300, y: 3165, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
   // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
   { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 4950, y: 3950 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
   { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 3900 - 60, y: 900 + 95, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },

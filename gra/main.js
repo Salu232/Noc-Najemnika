@@ -1049,8 +1049,12 @@ async function start() {
   // v199: sylwetka bohatera z warstw od Antigravity (grafika/sylwetka, 512 × 768): baza, pancerz, pas i ostrze według poziomów u kowala
   function sylwetka() {
     const d = document.createElement('div'); d.className = 'sylwetka';
-    for (const n of ['baza', ...['pancerz', 'pas', 'ostrze'].map(id => (gra.sprzet[id] ? `${id}-${gra.sprzet[id]}` : null))]) {
-      if (!n) continue; const im = document.createElement('img'); im.src = `grafika/sylwetka/${n}.webp`; im.alt = ''; d.append(im);
+    // v350 (plan naprawczy: widoczny ekwipunek): założony miecz i pancerz też zmieniają podgląd: poziom warstwy = max(kowal, rzadkość rzeczy)
+    const RZ = { dobry: 1, rzadki: 2, przeklety: 3, boss: 3 }, zEkw = sl => { const id = gra.ekw && gra.ekw[sl]; return id && EKWIPUNEK[id] ? RZ[EKWIPUNEK[id].rz] || 1 : 0; };
+    const poz = { pancerz: Math.max(gra.sprzet.pancerz || 0, zEkw('napiersnik')), pas: gra.sprzet.pas || 0, ostrze: Math.max(gra.sprzet.ostrze || 0, zEkw('bron')) };
+    const bron = gra.ekw && gra.ekw.bron, poswiata = bron === 'klinga-z-kopca' ? 'drop-shadow(0 0 6px rgba(150,60,200,.9))' : bron === 'miecz-wedrowca' ? 'drop-shadow(0 0 6px rgba(150,190,230,.85))' : bron === 'dwureczny-kata' ? 'brightness(.8) contrast(1.15)' : '';
+    for (const n of ['baza', ...['pancerz', 'pas', 'ostrze'].map(id => (poz[id] ? `${id}-${Math.min(3, poz[id])}` : null))]) {
+      if (!n) continue; const im = document.createElement('img'); im.src = `grafika/sylwetka/${n}.webp`; im.alt = ''; if (poswiata && n.startsWith('ostrze')) im.style.filter = poswiata; d.append(im);
     }
     return d;
   }
