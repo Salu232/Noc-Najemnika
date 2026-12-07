@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v354 | Patryk (Etap 1: posągi) | Posągi stoją od początku dnia na stałych miejscach (bez losowania przy ognisku w nocy 4) i mają kolizję, póki śpią: nie da się przez nie przejść. |
 | v353 | Patryk (Etap 1: drogi i most) | Drogi Kurhanu poza murami jednym stylem: ubita ziemia z kafla tropów (sciezka-lesna) z poszarpanym poboczem, bruk tylko w mieście. Bez słomianego rozstaju (leżał na bruku i pod posągiem). Mostek: barierki z kolizją (koła co 20 j. wzdłuż obu barierek), przednia barierka w paskach z własną głębią zasłania postać na moście. |
 | v352 | Patryk (7 XII 05:53, Etap 1 listy błędów, część) | Bagno: wyłączone drzewa z korzeniami stawiane na wodzie i zduplikowane, a drzewa z DRZEWA na wodzie usunięte. Jezioro: bez kołka z liną i bez trzcin w wodzie. Ołtarz: bez fioletowego glifu i fioletowej poświaty. Grobowiec: kolizja murków i słupków po bokach schodów. Sen: klatki wyrównane (v351). |
 | v351 | Patryk (7 XII 02:16: „jak leży na posłaniu, dalej pływa”) | Klatki snu wyrównane do wspólnego środka sylwetki (w arkuszu Najemnik przesuwał się o ~14 px na klatkę). |

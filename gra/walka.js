@@ -798,6 +798,7 @@ function aktualizujBohatera(gra, dt, w) {
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
   b.przeskok = b.stan === 'unik';                                       // v204 (Antigravity): w przewrocie niskie przeszkody nie zatrzymują
   zderzenia(b, b.promien, false, PROG_BOHATERA);
+  for (const st of gra.posagi || []) if (st.stan === 'spi' || st.stan === 'budzi') { const dx = b.x - st.x, dy = b.y - st.y, q = Math.hypot(dx, dy), m = b.promien + 30; if (q < m && q > 0.001) { b.x = st.x + dx / q * m; b.y = st.y + dy / q * m; } }   // Etap 1: przez posąg na cokole się nie przechodzi
   if (BAGNO && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
   // v203 (Patryk 1 XII: „płynnie się ześlizgiwał zamiast zatrzymywać”): gdy przeszkoda zjadła większość kroku (np. idzie prosto
   // w pień albo w róg), próbuje kroku skręconego o 35° i 65° w obie strony i bierze ten, który najdalej posuwa go w zamierzoną stronę.
@@ -2091,7 +2092,7 @@ function rozstawPosagi() {
   if (NOC_KURHANU === 3) return [[-210, 3250], [210, 3250], [-280, 3470], [280, 3470]].map(([dx, y]) => { const p = { x: 4300 + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1 }; });
   const ile = [0, 0, 3, 4, 2][NOC_KURHANU] || 0, l = [];
   for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
-    const a = (i + Math.random() * 0.6) / ile * Math.PI * 2 + 0.4, d = 330 + Math.random() * 90;
+    const a = (i + 0.3 + proby * 0.07) / ile * Math.PI * 2 + 0.4, d = 370 + (proby % 3) * 30;   // Etap 1 (Patryk: „stoją przypadkowo”): stałe miejsca zamiast losowania
     const p = { x: OGNISKO.x + Math.cos(a) * d, y: OGNISKO.y + Math.sin(a) * d * 0.75 }; zderzenia(p, 30);
     if (l.some(o => Math.hypot(o.x - p.x, o.y - p.y) < 160) || Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y) < 260) continue;
     // v272 (Ati z nagrania Sala, 12:08 i 28:05): nie na bruku drogi przy grobowcu i nie na kamieniu ze znakiem pod kopcem
@@ -2107,7 +2108,7 @@ function aktualizujEtapy(gra, dt) {
   if (KURHAN && NOC_KURHANU === 4 && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? 6) - dt) <= 0) {   // v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
     gra.pomrukZa = 16 + Math.random() * 10; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, 3); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
-  if (KURHAN && gra.posagiNoc !== NOC_KURHANU && gra.faza !== 'wedrowka') { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }
+  if (KURHAN && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (KRYPTA && gra.faza !== 'upadek') return;
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
