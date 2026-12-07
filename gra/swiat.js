@@ -237,7 +237,7 @@ export const BUDOWLE = KURHAN ? [
   { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
   { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
   { rys: 'drogowskaz', x: 1500, y: 2700, szer: 100, h: 400/212, kola: [[0, -6, 10]] },
-  { rys: 'drogowskaz', x: 4700, y: 3560, szer: 100, h: 400/212, kola: [[0, -6, 10]] },
+  { rys: 'drogowskaz', x: 4662, y: 3618, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // 7 XII (Patryk, 12:42): z środka ścieżki w bok, na trawę w narożniku rozwidlenia
   { rys: 'pal-czaszki', x: 4980, y: 3820, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
   { rys: 'pal-czaszki', x: 1100, y: 2560, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
   { rys: 'kamien-milowy', x: 850, y: 3380, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },

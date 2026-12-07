@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v359 | Patryk (7 XII 12:42, punkt 1: rozwidlenia, drogowskaz) | W ujściu każdej odnogi (tropy, ścieżki do domów) miękka łata nawierzchni ze środka kafla sciezka-lesna (bez pobocza tuszem), alfa gaśnie promieniście: bez poprzecznego szwu, węzeł szerszy. Drogowskaz przy cmentarnym rozwidleniu przeniesiony ze środka ścieżki na trawę w narożnik. |
 | v358 | Patryk (7 XII 12:42, punkt 3) | Kamienny stół w kręgu: kolizja na całą podstawę (środek i trzy nogi), bohater nie wchodzi bokiem w krawędź. Menhiry, leżący menhir i płaski głaz ciemniejsze i mniej niebieskie (tint 0x8c8986), z mocnym miękkim cieniem kontaktowym u podstawy. |
 | v357 | Patryk (7 XII 12:42, punkt 2) | Droga przez mostek przez środki obu końców pomostu (obraz (90,80) i (322,265) px), 7 punktów na prostej, żeby krzywa nie wyginała się przy końcach. Grobowiec: podstawa kolizji przy prawym murku i filarze szersza o ok. 10 j. |
 | v356 | Patryk (7 XII 06:16 i 06:18) | Droga przez mostek po osi środka kładki (5 punktów na prostej z obrazka, kierunek 0,842 : 0,54), wchodzi i wychodzi środkiem końców pomostu. Grobowiec: druga podstawa kolizji obejmuje schody, oba filary i zakątek przed lewą częścią fasady, postać staje przed pierwszym stopniem i przy filarach. |

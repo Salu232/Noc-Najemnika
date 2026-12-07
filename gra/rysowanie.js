@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
+import { WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -499,6 +499,23 @@ void main() {
   // v264: błoto na rozwidleniach (pod tropem) i kamienne progi pod drzwiami (naklejki Atiego)
   if (obrazyKurhanu['bloto-rozwidlenie']) for (const p of BLOTA) { const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(190 / 256); sp.position.set(p.x, p.y); sp.tint = 0xc8c8cc; droga.addChild(sp); }
   SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = 0xffffff; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
+  // 7 XII (Patryk, 12:42: „na skrzyżowaniach jedna wstążka kończy się twardym szwem na boku drugiej”): w ujściu każdej odnogi (tropy, ścieżki)
+  // miękka łata nawierzchni z samego środka kafla (bez pobocza tuszem), z alfą gasnącą promieniście. Zakrywa poprzeczny brzeg drogi i boki odnogi
+  // na drodze, węzeł robi się szerszy i ścieżka wtapia się w drogę zamiast się na niej urywać.
+  if (kafelTropu) {
+    const latka = (x, y, r, szerKafla) => {
+      const S = 2, W = Math.ceil(r * 2 * S), cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
+      const k = szerKafla / kafelTropu.width * S, sw = kafelTropu.width * 0.5, sh = kafelTropu.height, tw = sw * k, th = sh * k;
+      for (let yy = -th; yy < W + th; yy += th * 0.98) for (let xx = -tw * 0.3; xx < W; xx += tw * 0.92) g.drawImage(kafelTropu, kafelTropu.width * 0.25, 0, sw, sh, xx, yy + ((xx / tw) % 2) * th * 0.37, tw, th);
+      const gr = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.95)'); gr.addColorStop(0.78, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = gr; g.fillRect(0, 0, W, W);
+      const sp = new P.Sprite(P.Texture.from(cv)); sp.anchor.set(0.5); sp.scale.set(1 / S, 0.62 / S); sp.position.set(x, y); droga.addChild(sp);
+    };
+    for (const pk of [...TROPY.map(t => t.pkt), ...SCIEZKI]) {
+      const i = pk.findIndex(q => odDrogi(q.x, q.y) > DROGA_SZER * 0.5); if (i < 1) continue;
+      const q = pk[i], z = pk[0]; latka((q.x + z.x) / 2, (q.y + z.y) / 2, DROGA_SZER * 0.95, DROGA_SZER * 1.35);
+    }
+  }
   for (const p of PROGI) { const im = obrazyKurhanu[p.prawy ? 'prog-prawy' : 'prog-lewy']; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.47); sp.scale.set(120 / 256); sp.position.set(p.x, p.y); sp.tint = 0xc4c4cc; droga.addChild(sp); }
   // v256: błotne ślady TRAKTY_MIASTA kaflem tropu; v257: zamiast nich uliczki z bruk-uliczka (wyżej, przy bruku)
   const drogaPolnoc = new P.Container();                 // droga na bagno, na północ od chaty (tylko polana)
