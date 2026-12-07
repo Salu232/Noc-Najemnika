@@ -504,7 +504,8 @@ void main() {
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez tropu */ } });   // v261: kafel v2 Atiego ma własny kolor i pobocze tuszem (było: odcień t.kolor, alfa 0,85)
   // v264: błoto na rozwidleniach (pod tropem) i kamienne progi pod drzwiami (naklejki Atiego)
-  if (obrazyKurhanu['bloto-rozwidlenie']) for (const p of BLOTA) { const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(190 / 256); sp.position.set(p.x, p.y); sp.tint = 0xc8c8cc; droga.addChild(sp); }
+  if (obrazyKurhanu['bloto-rozwidlenie']) for (const p of BLOTA) { if (BUDOWLE.some(b => b.rys === 'brama-miasta' && Math.hypot(b.x - p.x, b.y - p.y) < 260)) continue;   // 7 XII (Patryk): bez wielkiej łaty błota pod progiem bramy
+    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(190 / 256); sp.position.set(p.x, p.y); sp.tint = 0xc8c8cc; droga.addChild(sp); }
   SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = 0xffffff; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); });   // v253: polne ścieżki pod młyn i chatę
   // 7 XII (Patryk, 12:42: „na skrzyżowaniach jedna wstążka kończy się twardym szwem na boku drugiej”): w ujściu każdej odnogi (tropy, ścieżki)
   // miękka łata nawierzchni z samego środka kafla (bez pobocza tuszem), z alfą gasnącą promieniście. Zakrywa poprzeczny brzeg drogi i boki odnogi

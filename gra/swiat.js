@@ -223,8 +223,8 @@ export const BUDOWLE = KURHAN ? [
   budPodst('grobowiec', 4207, 3075, 460),   // v350: nowa bryła izometryczna (Ati), schody drzwi wychodzą na aleję x 4300
   // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
   // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
-  { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40]], wow: true },
-  { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40]], wow: true },
+  { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [-122, -132, 40], [-120, -168, 30]], wow: true },   // 7 XII (Patryk): domknięta szpara między filarem bramy a gruzem baszty (przechodziło się bokiem do miasta)
+  { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [-122, -132, 40], [-120, -168, 30]], wow: true },   // 7 XII (Patryk): domknięta szpara między filarem bramy a gruzem baszty (przechodziło się bokiem do miasta)
   { rys: 'latarnia', x: 1845, y: 2250, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
   { rys: 'latarnia', x: 2745, y: 2371, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
   { rys: 'latarnia', x: 3180, y: 2380, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },

@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v361 | Patryk (7 XII 12:42, punkt 1: brama) | Bez łaty błota (bloto-rozwidlenie) pod progiem bramy SW: droga dochodzi prosto do kostki w bramie. Szpara między filarem bramy a gruzem baszty zamknięta (2 koła przy obu bramach), wcześniej dało się wejść bokiem do miasta; sprawdzone marszem przez 8 s przy obu bramach. |
 | v360 | Patryk (7 XII 12:42, punkt 1: plac i lampy) | Plac przed grobowcem: szerokie wejście lejem z placu w dół na drogę, a kostka z placu kładzie się miękką elipsą na górny brzeg drogi (bez styku). Droga zeszła niżej w łuku (4320, 3632), żeby było miejsce na wejście. Latarnie po obu stronach wejścia, na brzegu placu. |
 | v359 | Patryk (7 XII 12:42, punkt 1: rozwidlenia, drogowskaz) | W ujściu każdej odnogi (tropy, ścieżki do domów) miękka łata nawierzchni ze środka kafla sciezka-lesna (bez pobocza tuszem), alfa gaśnie promieniście: bez poprzecznego szwu, węzeł szerszy. Drogowskaz przy cmentarnym rozwidleniu przeniesiony ze środka ścieżki na trawę w narożnik. |
 | v358 | Patryk (7 XII 12:42, punkt 3) | Kamienny stół w kręgu: kolizja na całą podstawę (środek i trzy nogi), bohater nie wchodzi bokiem w krawędź. Menhiry, leżący menhir i płaski głaz ciemniejsze i mniej niebieskie (tint 0x8c8986), z mocnym miękkim cieniem kontaktowym u podstawy. |
