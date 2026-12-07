@@ -616,9 +616,9 @@ export const DROGA_SZER = 74;
 // Tylko rysunek: chodzi się wszędzie (woda Kurhanu nie spowalnia, to nie bagno).
 const MOSTEK_SRODEK = { x: 3600, y: 2860 };
 // Etap 1 (Patryk, 7 XII 06:16: „ścieżka ma wchodzić i wychodzić dokładnie na osi środka mostu”): oś kładki z obrazka mostek.webp, w połowie
-// między podstawami barierek (przednia (25,145)→(240,295), tylna (150,85)→(370,215)): środek (191,179) px (tam, gdzie końce pomostu stykają się z ziemią), kierunek 0,842 : 0,54. Pięć punktów na tej
+// między podstawami barierek (przednia (25,145)→(240,295), tylna (150,85)→(370,215)): środek 33 j. wyżej niż w połowie linii barierek (zmierzone na zrzucie z bohaterem na obu końcach kładki), kierunek 0,842 : 0,54. Pięć punktów na tej
 // prostej (−250, −140, 0, 140, 250 j.), żeby krzywa drogi biegła po moście prosto, a nie pod barierką i pod rogiem.
-const OS_MOSTKU = [-250, -140, 0, 140, 250].map(t => ({ x: Math.round(3593 + t * 0.842), y: Math.round(2852 + t * 0.54) }));
+const OS_MOSTKU = [-375, -250, -125, 0, 125, 250, 375].map(t => ({ x: Math.round(3605 + t * 0.782), y: Math.round(2847 + t * 0.623) }));   // 7 XII 12:42: przez środki obu końców pomostu, obraz (90,80) i (322,265) px
 function gladka(P) {                                                         // Catmull-Rom przez punkty, gęsto co ~12 jednostek
   const wyn = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -639,7 +639,7 @@ export const DROGA = (() => {
   // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia
   const P = KRYPTA ? Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 }))   // krypta: drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
     : KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
-      { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), ...OS_MOSTKU, { x: 3930, y: 3130 },
+      { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), ...OS_MOSTKU,
       { x: 4020, y: 3430 }, { x: 4350, y: 3560 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
     : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
