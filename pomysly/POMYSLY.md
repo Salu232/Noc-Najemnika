@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v356 | Patryk (7 XII 06:16 i 06:18) | Droga przez mostek po osi środka kładki (5 punktów na prostej z obrazka, kierunek 0,842 : 0,54), wchodzi i wychodzi środkiem końców pomostu. Grobowiec: druga podstawa kolizji obejmuje schody, oba filary i zakątek przed lewą częścią fasady, postać staje przed pierwszym stopniem i przy filarach. |
 | v355 | Patryk (7 XII 06:11: bohater ucięty w połowie na moście) | Mostek: pomost (deski) zawsze pod bohaterem, nad nim osobno tylko przednia poręcz wycięta z obrazu (4 słupki, belka, zastrzał), w paskach z głębią. W v353 pasek obejmował też deski i zasłaniał nogi. |
 | v354 | Patryk (Etap 1: posągi) | Posągi stoją od początku dnia na stałych miejscach (bez losowania przy ognisku w nocy 4) i mają kolizję, póki śpią: nie da się przez nie przejść. |
 | v353 | Patryk (Etap 1: drogi i most) | Drogi Kurhanu poza murami jednym stylem: ubita ziemia z kafla tropów (sciezka-lesna) z poszarpanym poboczem, bruk tylko w mieście. Bez słomianego rozstaju (leżał na bruku i pod posągiem). Mostek: barierki z kolizją (koła co 20 j. wzdłuż obu barierek), przednia barierka w paskach z własną głębią zasłania postać na moście. |
