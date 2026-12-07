@@ -916,13 +916,17 @@ void main() {
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
       sp.position.set(bd.x, bd.y); sp.tint = 0xbcbcc6; ozdoby.addChild(sp);
-      if (bd.mostek && !bd.lustro) {   // Etap 1 (Patryk: most ma być obiektem): przednia barierka w paskach z własną głębią zasłania postać na moście
-        const k = bd.szer / im.width, f = im.width / 400, wiel = [[0, 55], [45, 60], [262, 190], [264, 302], [225, 308], [0, 168]].map(([x, y]) => [x * f, y * f]);
-        for (let x0 = 0; x0 < 264 * f; x0 += 44 * f) {
+      if (bd.mostek && !bd.lustro) {   // Etap 1 (Patryk, 7 XII 06:11): pomost zawsze pod bohaterem (ozdoby), nad nim osobno tylko przednia poręcz: słupki, belka i zastrzał (piksele obrazu 400×343)
+        const k = bd.szer / im.width, f = im.width / 400;
+        const PORECZ = [[[21, 58], [40, 62], [40, 178], [22, 176]], [[5, 61], [10, 64], [250, 210], [250, 227], [5, 78]], [[92, 100], [108, 104], [108, 214], [93, 212]],
+          [[149, 138], [164, 142], [164, 250], [150, 248]], [[160, 170], [172, 168], [236, 258], [226, 268]], [[232, 192], [249, 198], [249, 307], [233, 305]]];
+        for (let x0 = 0; x0 < 252 * f; x0 += 42 * f) {   // paski z własną głębią: postać przed mostem (niżej na ekranie) przykrywa poręcz, na moście jest za nią
           const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
-          g.beginPath(); wiel.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.beginPath(); g.rect(x0, 0, 44 * f, im.height); g.clip(); g.drawImage(im, 0, 0);
+          g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000';
+          g.beginPath(); for (const w of PORECZ) { w.forEach(([x, y], i) => i ? g.lineTo(x * f, y * f) : g.moveTo(x * f, y * f)); g.closePath(); } g.fill();
+          g.globalCompositeOperation = 'destination-in'; g.fillRect(x0, 0, 42 * f, im.height);
           const ps = new P.Sprite(P.Texture.from(cv)); ps.anchor.set(0.5, 1); ps.scale.set(k); ps.position.set(bd.x, bd.y); ps.tint = 0xbcbcc6;
-          const xs = (x0 + 22 * f) / f, yb = 145 + (xs - 25) * (150 / 215);   // podstawa przedniej barierki w pikselach obrazu (25,145)→(240,295)
+          const xs = (x0 + 21 * f) / f, yb = 145 + (xs - 25) * (150 / 215);   // podstawa przedniej barierki w pikselach obrazu (25,145)→(240,295)
           ps.zIndex = bd.y - (343 - yb) * f * k - 6; aktorzy.addChild(ps);
         }
       }
