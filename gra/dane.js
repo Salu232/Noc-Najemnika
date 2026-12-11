@@ -71,9 +71,9 @@ export const DOMYSLNA_BRON = 'poltorareczny';
 // trwającego ciosu klik ataku jest zapamiętywany (0,5 = druga połowa). hitstop: pauza przy pierwszym trafieniu zwykłego cięcia.
 // smugaWygasanie: płynne wygaszanie smugi cięcia.
 export const CIECIA = {
-  zwykle: { zamach: 0.13, ciecie: 0.10, wyhamowanie: 0.22 },   // cios 1 i 2: 450 ms
-  finisz: { zamach: 0.17, ciecie: 0.11, wyhamowanie: 0.32 },   // cios 3: 600 ms
-  lancuch: 0.08, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
+  zwykle: { zamach: 0.12, ciecie: 0.10, wyhamowanie: 0.24 },   // cios 1 i 2: 220 ms zamach+cięcie, 240 ms follow-through
+  finisz: { zamach: 0.15, ciecie: 0.12, wyhamowanie: 0.32 },   // cios 3: 150 ms zamach, 120 ms potężny finisz, 320 ms follow-through (Paczka 1, 11 XII)
+  lancuch: 0.07, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
 };
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
 
@@ -87,8 +87,8 @@ export const TELEFON = { zamach: 1, parowanie: 1 };   // v167 (Patryk, 30 XI: �
 // Wszystko wokół dostaje i odlatuje, ghule zwykle giną, kolos się chwieje. Przez cały czas nikt go nie zrani.
 // Pasek klątwy napełnia się od trafień i zabitych; na początku nocy jest pełny, żeby dało się ją od razu wypróbować.
 export const KLATWA = {
-  // 27 XI 19:34 (Przemek: po klątwie zawsze obrywa): było wstawanie 0,5 s, zasięg 190, ogłuszenie 1,2 s jak po parowaniu
-  ladowanie: 0.45, uderzenie: 0.25, wstawanie: 0.3,   // sekundy: unosi rękę, uderza, wstaje
+  // audyt_v348 (Paczka 1 — Specjal R): 0.44 s zamach (klatki 1–4), impakt dokładnie w klatce 5 (0.44 s), 0.32 s ciężkie wbicie (klatki 5–6), 0.28 s powstanie (klatki 7–8)
+  ladowanie: 0.44, uderzenie: 0.32, wstawanie: 0.28,
   ogluszenie: 2, zasieg: 230, obrazenia: 3.5, odrzut: 620,   // v321: było 5   // 27 XI: było 3; po podniesieniu życia klątwa dalej rozbija ghule
   zaTrafienie: 0.04, zaZabicie: 0.1, start: 1,
 };

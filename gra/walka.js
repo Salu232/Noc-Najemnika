@@ -3,6 +3,15 @@ import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKO
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
+// audyt_v348 (Paczka 1): czytelne stałe czasów combo powiązane z CIECIA (dane.js)
+export const COMBO_CZASY = {
+  buforInputu: 0.28, oknoCombo: 0.25, przejscieCombo: CIECIA.lancuch,
+  cios12Zamach: CIECIA.zwykle.zamach, cios12Ciecie: CIECIA.zwykle.ciecie, cios12Follow: CIECIA.zwykle.wyhamowanie,
+  cios3Zamach: CIECIA.finisz.zamach, cios3Ciecie: CIECIA.finisz.ciecie, cios3Follow: CIECIA.finisz.wyhamowanie,
+  hitstop: CIECIA.hitstop, smugaFadeOut: CIECIA.smugaWygasanie,
+  progLadowania: 0.08,             // Paczka 1 (11 XII, Patryk): po 80 ms trzymania LPM bohater od razu wchodzi w uziemione ładowanie mocnego ciosu
+  krokCiosu: 240, krokFiniszu: 220, // mikrokrok w stronę kursora: 240/8 ≈ 30 px (cios 1 i 2), finisz 220/8 ≈ 28 px (zmierzone w grze: 28–29 px)
+};
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
 const BRODZI = 0.62, BRODZI_WROG = 0.72, BRODZI_STRUMYK = 0.77;
@@ -689,7 +698,8 @@ function aktualizujBohatera(gra, dt, w) {
   // zachwiania albo upadku czekało bez końca i cios wyskakiwał sam, nawet gdy gracz już uciekał. Teraz cios czeka najwyżej
   // BUFOR_CIOSU s od kliknięcia, a ruch w przeciwną stronę niż cios (ucieczka) kasuje go od razu.
   if (w.blok) { b.kolejkaAtaku = false; b.atakChce = null; }               // cios kliknięty przed blokiem nie wyskakuje sam po jego puszczeniu
-  else if (w.atakStart && !(b.stan === 'cios' && postepCiosu(b.cios) < CIECIA.buforOd)) b.atakChce = gra.czas;   // 11 XII: w trwającym ciosie zapamiętuje dopiero klik z drugiej połowy
+  else if (w.atakStart && !(b.stan === 'cios' && b.cios.faza !== 'powrot' && postepCiosu(b.cios) < CIECIA.buforOd)) b.atakChce = gra.czas;   // Paczka 1: cały follow-through (okno combo) buforuje następny cios
+  if (w.atakStart) b.lpmOd = gra.czas; else if (!w.atakTrzyma) b.lpmOd = null;   // Paczka 1: od kiedy LPM jest trzymany (próg ładowania 80 ms)   // 11 XII: w trwającym ciosie zapamiętuje dopiero klik z drugiej połowy
   if (b.atakChce != null && b.stan !== 'wolny' && rl > 0.5 && Math.abs(rozn(Math.atan2(ry, rx), b.kat)) > Math.PI * 0.55) b.atakChce = null;
   b.kolejkaAtaku = b.atakChce != null && (b.stan === 'cios' || gra.czas - b.atakChce <= BUFOR_CIOSU);   // 11 XII: klik zapamiętany w ciosie czeka do jego końca
   // unik zapamiętany na 0,3 s (27 XI 19:04, Przemek: „po raz 10 przyciskam unik”, a postać kończy animację):
@@ -760,7 +770,9 @@ function aktualizujBohatera(gra, dt, w) {
         b.odrzutY += Math.sin(c.kat) * 180 * dt;
       }
       if (mozeUnik) { zacznijUnik(gra, rx, ry, rl); }
-      else if (c.faza === 'zamach' && c.t >= c.czasZamachu) {
+      else if (c.faza === 'zamach' && w.atakTrzyma && b.lpmOd != null && gra.czas - b.lpmOd >= COMBO_CZASY.progLadowania) {
+        c.faza = 'laduje'; c.t = 0;   // Paczka 1 (11 XII): od razu po 80 ms trzymania, bez czekania na koniec zamachu
+      } else if (c.faza === 'zamach' && c.t >= c.czasZamachu) {
         if (w.atakTrzyma) { c.faza = 'laduje'; c.t = 0; }
         else zacznijCiecie(gra, false);
       } else if (c.faza === 'laduje') {
@@ -776,10 +788,14 @@ function aktualizujBohatera(gra, dt, w) {
       }
     } else if (c.faza === 'powrot') {
       const koniec = c.czasPowrotu + (c.utknal ? BOHATER.miecz.grzeznie : 0);
+      if (!b.kolejkaAtaku) c.lancuchOd = null;
       if (mozeUnik) zacznijUnik(gra, rx, ry, rl);                       // unik przerywa powrót miecza, także gdy ostrze utknęło w ciężkim
       // audyt_v348 (Combo): natychmiastowe płynne przejście 1 -> 2 -> 3 z bufora po krótkim follow-through (60 ms) bez powrotu do idle!
-      else if (b.kolejkaAtaku && !w.blok && !c.utknal && c.etap < 3 && c.t >= CIECIA.lancuch) {   // 11 XII: po krótkim follow-through (CIECIA.lancuch)
-        zacznijCios(gra, w, true);
+      else if (b.kolejkaAtaku && !w.blok && !c.utknal && c.etap < 3) {
+        // Paczka 1 (11 XII, Patryk): zbuforowany cios dogrywa follow-through do klatki 8 w CIECIA.lancuch (70 ms) i od razu rusza klatką 1 następnego arkusza
+        if (c.lancuchOd == null) c.lancuchOd = c.t;
+        if (c.t >= c.lancuchOd + CIECIA.lancuch) zacznijCios(gra, w, true);
+        else if (c.t >= koniec) zacznijCios(gra, w, true);
       } else if (c.t >= koniec) {
         b.stan = 'wolny'; b.cios = null; b.seriaCzas = 0.25;
         if (b.kolejkaAtaku && !w.blok) zacznijCios(gra, w, true);
@@ -1034,6 +1050,7 @@ export function kosztUniku(gra, b) {
 }
 
 // 11 XII: ile trwającego ciosu minęło (0–1) po fazach zamach + cięcie + wyhamowanie; ładowanie mocnego ciosu liczy się jak pierwsza połowa
+export const SIADANIE_Z_OGNIA = 0.9, WSTAWANIE_Z_OGNIA = 0.6;   // Paczka 1 (11 XII): siadanie klatki 1->8, wstawanie 8->1 (bohater-nowy-siadanie.png)
 function postepCiosu(c) {
   if (!c) return 1; const cal = c.czasZamachu + c.czasCiecia + c.czasPowrotu;
   const t = c.faza === 'zamach' || c.faza === 'laduje' ? (c.faza === 'laduje' ? 0 : c.t) : c.faza === 'ciecie' ? c.czasZamachu + c.t : c.czasZamachu + c.czasCiecia + c.t;
@@ -1080,7 +1097,7 @@ function zacznijCiecie(gra, mocny) {
   if (mocny) { zuzyjSile(b, bron.koszt * MOCNY.koszt); c.wyskok = true; c.czasCiecia = Math.max(0.14, bron.ciecie * MOCNY.ciecie); c.czasPowrotu = Math.max(0.30, c.czasPowrotu); b.rozped = 0; }
   ustawLuk(gra, c);
   // audyt_v348 (Combo micro-lunge): płynny krok do przodu w stronę ciosu z miękkim wyhamowaniem (bez gwałtownego przeskoku)
-  const krok = (c.finisz || c.wyskok || mocny) ? 155 : 108;
+  const krok = mocny ? 155 : (c.finisz || c.wyskok) ? COMBO_CZASY.krokFiniszu : COMBO_CZASY.krokCiosu;   // Paczka 1: ~30 px płynnego pchnięcia w stronę kursora
   b.odrzutX = b.odrzutX * 0.35 + Math.cos(c.kat) * krok;
   b.odrzutY = b.odrzutY * 0.35 + Math.sin(c.kat) * krok * PION;
   // audyt_v348 (atak wyskok — klatka 5 uderzenia w ziemię): krótki mikro-wstrząs kamery (2–3 px) + lekki odrzut wrogów w małym promieniu przed bohaterem
@@ -1161,6 +1178,7 @@ function tnij(gra, dt) {
     if (c.rozplata && wrog.zycie > 0 && !wrog.typ.boss) { wrog.stan = 'ogluszony'; wrog.t = 0; wrog.ogluszCzas = UMIEJETNOSCI.rozplatanie.ogluszenie; }
     if (b.trucizna > 0 && wrog.zycie > 0 && wrog.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; wrog.zatruty = { t: T.trwa, tik: T.co }; }   // v267
     nowe++; c.trafienia++;
+    gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, COMBO_CZASY.hitstop);   // audyt_v348 (Paczka 1): krótki hitstop 40 ms przy trafieniu wroga
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
     b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1));
     if (wrog.typ.ciezki && !wrog.typ.boss && wrog.zycie > 0 && !bron.przecinaCiezkich && !c.mocny) {   // w bossie miecz nie grzęźnie: bot „słaby” utykał 136 razy na noc
@@ -1706,7 +1724,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || (animSkonczona && (w.akcja || (ruch && za)))) {
     if (w.akcja) w.akcja = false;
-    if (b.siedzi) b.wstajeZOgnia = 0.42;
+    if (b.siedzi) b.wstajeZOgnia = WSTAWANIE_Z_OGNIA;   // Paczka 1: pełne wstawanie klatki 8 -> 1
     else if (b.spi && gra.faza !== 'walka') b.wstajePosl = POSLANIE_WSTAN_CZAS;
     b.siedzi = false; b.spi = false; powiedz(gra, 'Wstajesz.', 1.2);
   }

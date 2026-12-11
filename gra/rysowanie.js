@@ -14,7 +14,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS } from './walka.js';
+import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA } from './walka.js';
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
 
 const TAU = Math.PI * 2;
@@ -781,6 +781,12 @@ void main() {
     ladujStrip('atakPrawo', 'bohater-nowy-atak-prawo.png', 6, 384, 256);
     ladujStrip('poslanieSen', 'bohater-nowy-poslanie-sen.png', 8, 384, 256);
     ladujStrip('wirPiesc', 'bohater-nowy-wir-piesc.png', 8, 320, 256);
+    ladujStrip('specjalR', 'bohater-nowy-specjal-r.png', 8, 320, 256);
+    // Paczka 1 (11 XII, Patryk): 3 osobne arkusze serii cięć + siadanie przy ognisku (stopy: combo y=300/320, siadanie y=228/256)
+    ladujStrip('combo1', 'bohater-nowy-combo-1.png', 8, 384, 320);
+    ladujStrip('combo2', 'bohater-nowy-combo-2.png', 8, 384, 320);
+    ladujStrip('combo3', 'bohater-nowy-combo-3.png', 8, 384, 320);
+    ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
     ladujStrip('wirAnim', 'wir-bagienny-anim.png', 8, 256, 256);
     {
       const imPP = new Image();
@@ -2318,19 +2324,27 @@ void main() {
   // ---------- v290 (plan 7.15, Ati 4 XII 20:03): kruki na drzewach ----------
   // Siedzą na kilku drzewach; kiedy bohater podejdzie, zrywają się z krakaniem i odlatują od niego, a po ziemi sunie ich cień.
   // Po minucie siada nowy kruk na innym drzewie, daleko od bohatera.
+  const KRUK_NA_BECZCE = 0.9;   // kruk na wieku beczki: 90% wysokości rysunku beczki (wieko widziane z góry)
   const KRUK = { ile: 7, plosz: 240, szer: 72, szerLot: 115, v: 300, vz: 150, wraca: [30, 55] };
   const kruki = [], krukC = new P.Container(), krukCienie = [];
-  const drzewaKruka = DRZEWA.filter(d => (d.h || 0) > 120 && d.x > 150 && d.x < SZER - 150 && d.y > 250);
+  const drzewaKruka = DRZEWA.filter(d => (d.h || 0) > 120 && d.x > 150 && d.x < SZER - 150 && d.y > 250 && !/brzoza/.test(d.rys || ''));   // Paczka 1: bez brzóz (cienki pień, kruk wisiał obok w powietrzu)
   function posadzKruka(b) {
     if (!VT['kruk-siedzi'] || !drzewaKruka.length) return;
     for (let p = 0; p < 12; p++) { const d = drzewaKruka[(Math.random() * drzewaKruka.length) | 0];
       if ((b && Math.hypot(d.x - b.x, d.y - b.y) < 700) || kruki.some(k => k.d === d)) continue;
       const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width, sx = Math.random() < 0.5 ? -1 : 1;
       sp.scale.set(k * sx, k); sp.tint = KURHAN ? 0xb0b2bc : 0xc8c8d0; aktorzy.addChild(sp);
-      kruki.push({ d, sp, x: d.x + losuj(-0.12, 0.12) * d.h, y: d.y + 2, z: d.h * losuj(0.62, 0.74), lot: null, k }); return; }
+      kruki.push({ d, sp, x: d.x + losuj(-0.03, 0.03) * d.h, y: d.y + 2, z: d.h * losuj(0.62, 0.72), lot: null, k }); return; }   // Paczka 1: przy pniu, w koronie, nie obok
   }
   nad.addChildAt(krukC, nad.getChildIndex(blyskiC));
   for (let i = 0; i < KRUK.ile; i++) posadzKruka(null);
+  // Paczka 1 (11 XII, Patryk): kruk przy ognisku Polany siedzi na twardym obiekcie: na wieku tylnej beczki przy obozie
+  if (!KURHAN && !BAGNO && !KRYPTA && VT['kruk-siedzi']) {
+    const be = RZECZY.filter(r => r.rys === 'beczka' && Math.hypot(r.x - OGNISKO.x, r.y - OGNISKO.y) < 300).sort((a, c) => a.y - c.y)[0];   // tylna beczka (mniejsze y)
+    if (be) { const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width;
+      sp.scale.set(-k, k); sp.tint = 0xc8c8d0; aktorzy.addChild(sp);
+      kruki.push({ d: null, plosz: 95, sp, x: be.x, y: be.y + 4, z: be.sp ? Math.abs(be.sp.height) * KRUK_NA_BECZCE : (be.szer || 40) * 1.2, lot: null, k }); }
+  }
   // audyt_v348 (02_Bagno Paczka 2.6 #2): 2 pewne kruki na dachu chaty wiedźmy i martwym dębie (zrywają się przy podejściu)
   if (BAGNO && VT['kruk-siedzi']) {
     for (const [kx0, ky0, kz0, sx] of [[1545, 775, 245, 1], [1915, 1020, 155, -1]]) {
@@ -2430,7 +2444,7 @@ void main() {
     for (let i = kruki.length - 1; i >= 0; i--) {
       const r = kruki[i];
       if (!r.lot) { r.sp.position.set(r.x, r.y - r.z); r.sp.zIndex = r.y + 1;
-        if (Math.hypot(b.x - r.x, b.y - r.y) < KRUK.plosz || (gra.faza === 'walka' && Math.random() < dt * 0.02)) {
+        if (Math.hypot(b.x - r.x, b.y - r.y) < (r.plosz || KRUK.plosz) || (gra.faza === 'walka' && Math.random() < dt * 0.02)) {
           const sx = r.x >= b.x ? 1 : -1; r.lot = { t: 0, vx: sx * KRUK.v * losuj(0.8, 1.15), vy: -losuj(30, 90) }; r.sp.parent.removeChild(r.sp); krukC.addChild(r.sp);
           r.sp.anchor.set(0.5); r.k = KRUK.szerLot / VT['kruk-leci-anim'][0].width; r.sp.scale.set(r.k * sx, r.k); gra.zdarzenia.push({ typ: 'kruk_leci', x: r.x, y: r.y }); }
         continue; }
@@ -3413,9 +3427,10 @@ void main() {
         const ka = b.cios ? b.cios.kat : b.kat;
         kurz(b.x - Math.cos(ka) * 10, b.y - Math.sin(ka) * 5, ka + Math.PI, z.mocny ? 5 : 2 + gra.bron.obrazenia, z.mocny ? 1.4 : 0.8 + 0.15 * gra.bron.obrazenia);
         // audyt_v348 (Combo 1-2-3 VFX): cios 1 normalny łuk, cios 2 odwrócony (tam i z powrotem), cios 3 finisz szerszy + płynny fade-out (11 XII: CIECIA.smugaWygasanie 180 ms, smuga 300/360 ms pod wolniejsze wyhamowanie)
-        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, etapC = z.etap || 1, szerM = z.mocny ? 1.32 : etapC === 3 ? 1.22 : 0.96;
+        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, etapC = z.etap || 1, szerM = z.mocny ? 1.32 : etapC === 3 ? 0.96 * 1.25 : 0.96;   // Paczka 1: finisz 1,25× szerszy
           const sm = vfx(VT['vfx-ciecie'] ? 'vfx-ciecie' : 'vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * Math.max(38, d), b.y - 24 + Math.sin(ka) * Math.max(38, d) * PERSP, { szer: szerM * zs * (VT['vfx-ciecie'] ? 0.94 : 1.58), czas: z.mocny ? 0.36 : etapC === 3 ? 0.36 : 0.30, fadeOut: CIECIA.smugaWygasanie, kat: ka + Math.PI, flipY: etapC === 2, add: !VT['vfx-ciecie'], alfa: z.mocny ? 0.70 : etapC === 3 ? 0.66 : 0.58 });
           if (sm && (z.mocny || etapC === 3) && !VT['vfx-ciecie']) sm.sp.tint = 0xffe0a0;
+          if (sm && etapC === 3 && !z.mocny) vfx(VT['vfx-ciecie'] ? 'vfx-ciecie' : 'vfx-smuga-ciecia-anim', sm.c.x, sm.c.y, { szer: szerM * zs * (VT['vfx-ciecie'] ? 1.0 : 1.66), czas: 0.16, fadeOut: 0.12, kat: ka + Math.PI, add: true, alfa: 0.45 });   // Paczka 1: rozbłysk łuku finiszu
           if (z.mocny) vfx('vfx-mocny-atak', b.x + Math.cos(ka) * zs * 0.8, b.y + Math.sin(ka) * zs * 0.8 * PERSP, { szer: zs * 1.45, czas: 0.75, add: false, alfa: 0.42, ay: 0.7, gdzie: 'ziemia' }); }
       } else if (z.typ === 'trafienie') {
         for (const m of z.gdzie || []) {
@@ -3712,7 +3727,16 @@ void main() {
         if (b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0) {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
           const arkSiad = NOWY_BOH.unikDol;
-          if (arkSiad) {
+          if (NOWY_BOH.siadanie) {
+            // Paczka 1 (11 XII, Patryk): bohater-nowy-siadanie.png — siadanie klatki 1->8 (potem oddycha na 6–8), wstawanie 8->1
+            const S8 = NOWY_BOH.siadanie;
+            if (b.wstajeZOgnia > 0) texN = S8[Math.max(0, Math.min(7, Math.floor((b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) * 8)))];
+            else {
+              const sT = b.siedziT || 0;
+              texN = sT < SIADANIE_Z_OGNIA ? S8[Math.min(7, Math.floor(sT / SIADANIE_Z_OGNIA * 8))] : S8[[5, 6, 7, 6][Math.floor((sT - SIADANIE_Z_OGNIA) * 1.6) % 4]];
+            }
+            anchorYN = 231 / 256; skXMult = 1.1473; skYMult = 1.1473; yOff = 0;
+          } else if (arkSiad) {
             if (b.wstajeZOgnia > 0) {
               const pWst = 1 - Math.min(1, b.wstajeZOgnia / 0.42);
               texN = arkSiad[pWst < 0.35 ? 5 : pWst < 0.72 ? 6 : 7];
@@ -3728,6 +3752,22 @@ void main() {
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
           flipX = OGNISKO.x < b.x ? 1 : -1;
+        } else if (b.stan === 'klatwa' && NOWY_BOH.specjalR) {
+          // audyt_v348 (Paczka 1 — Specjal R): 8-klatkowe pionowe wbicie miecza 2H w ziemię (klatki 1–4 zamach, klatka 5 = impakt 0.44 s, klatki 5–6 przytrzymanie ciężaru, klatki 7–8 powstanie)
+          const tR = b.t || 0, tImp = KLATWA.ladowanie, tUdz = tImp + KLATWA.uderzenie;
+          let idxR = 0;
+          if (tR < tImp * 0.25) idxR = 0;
+          else if (tR < tImp * 0.50) idxR = 1;
+          else if (tR < tImp * 0.75) idxR = 2;
+          else if (tR < tImp) idxR = 3;
+          else if (tR < tImp + KLATWA.uderzenie * 0.52) idxR = 4;   // klatka 5: wbicie ostrza w ziemię (zsynchronizowane z uderzKlatwa)
+          else if (tR < tUdz) idxR = 5;                             // klatka 6: ciężkie przytrzymanie w gruncie
+          else if (tR < tUdz + KLATWA.wstawanie * 0.52) idxR = 6;   // klatka 7: wyrywanie miecza
+          else idxR = 7;                                            // klatka 8: powrót do pozycji bojowej
+          texN = NOWY_BOH.specjalR[idxR];
+          anchorYN = 224 / 256;
+          skXMult = 1.4559; skYMult = 1.4559;
+          yOff = 0;
         } else if (b.stan === 'wir' && NOWY_BOH.wirPiesc) {
           // audyt_v348: 8-klatkowy cios pięścią w ziemię (1-2 zamach 10-12 FPS, 3-4 impakt, 5-6 wir błota 8-9 FPS, 7-8 powstanie) — stały pivot na linii stóp (224/256)
           const tW = b.t || 0, tKoniecWciag = WIR.wbija + WIR.wciaga + WIR.wybuch;
@@ -3776,19 +3816,55 @@ void main() {
             yOff = 0;
           }
         } else if (((b.stan === 'cios' && b.cios) || b.stan === 'doskok') && (NOWY_BOH.atakCiecie || NOWY_BOH.atakPrawo || NOWY_BOH.atak)) {
-          // audyt_v348: 8-klatkowy kombo-atak (ciecie + wyskok z góry) + dedykowane kierunki góra/dół (W/S) ze skalą 1:1
+          // audyt_v348 (Paczka 1): uziemione ładowanie mocnego ataku (koniec wiszenia w powietrzu!) + 8-klatkowy kombo-atak 1-2-3
           const katA = (b.cios ? b.cios.kat : b.kat) || 0;
           const cX = Math.cos(katA), sY = Math.sin(katA);
           const wGore = sY < -0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!NOWY_BOH.atakGora;
           const wDol = sY > 0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!NOWY_BOH.atakDol;
-          const jestWyskok = !!(b.cios && (b.cios.wyskok || b.cios.mocny)) && !!NOWY_BOH.atakWyskok;
-          if (jestWyskok) {
-            // Atak 2: 8-klatkowe ciężkie cięcie z wyskoku (klatki 0–3 wyskok, klatka 4 uderzenie w ziemię, klatki 5–7 powrót)
+          const ladujeMocny = !!(b.cios && b.cios.faza === 'laduje');
+          const jestWyskok = !ladujeMocny && !!(b.cios && (b.cios.wyskok || b.cios.mocny)) && !!NOWY_BOH.atakWyskok;
+          if (ladujeMocny && (NOWY_BOH.atakCiecie || NOWY_BOH.cofanieGarda)) {
+            // Faza ładowania: uziemiona klatka zamachu/przykucu (stopy twardo na ziemi) + drżenie + pył/iskry pod stopami
+            const nal = Math.min(1, b.cios.naladowanie || 0);
+            texN = NOWY_BOH.atakCiecie ? NOWY_BOH.atakCiecie[0] : NOWY_BOH.cofanieGarda[0];
+            flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
+            const bazaSk = NOWY_BOH.atakCiecie ? 1.1473 : 1.0;
+            skXMult = bazaSk * (1 + 0.03 * nal);
+            skYMult = bazaSk * (0.95 - 0.04 * nal);
+            yOff = 2;
+            skewN = (Math.random() - 0.5) * (0.018 + 0.03 * nal);
+            if (Math.random() < dt * (10 + 18 * nal)) kurz(b.x + losuj(-14, 14), b.y + 2, losuj(0, TAU), 0.45 + 0.4 * nal, 0.4);
+            if (nal > 0.35 && Math.random() < dt * (8 + 16 * nal) && iskryMiecza.length < 70) {
+              iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xffe49c : 0xffb860 });
+            }
+          } else if (b.stan === 'cios' && b.cios && !b.cios.mocny && !wGore && !wDol && NOWY_BOH['combo' + (b.cios.etap || 1)]) {
+            // Paczka 1 (11 XII, Patryk): seria na 3 osobnych arkuszach (cios 1 z prawej na lewy dół, cios 2 powrotny, cios 3 finisz znad głowy)
+            // zamach: klatki 1–3, cięcie: 4–5, follow-through: 6–8; zbuforowany cios dogrywa 6–8 w CIECIA.lancuch i od razu rusza klatką 1 następnego arkusza
+            const cA = b.cios, fz = cA.faza, ark = NOWY_BOH['combo' + (cA.etap || 1)];
+            let idxK;
+            if (fz === 'zamach') idxK = Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasZamachu)) * 3));
+            else if (fz === 'ciecie') idxK = 3 + Math.min(1, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasCiecia)) * 2));
+            else {
+              const idxN = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu)) * 3));
+              if (cA.lancuchOd != null) { const i0 = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.lancuchOd / Math.max(0.05, cA.czasPowrotu)) * 3)); idxK = Math.min(7, i0 + Math.round((7 - i0) * Math.min(1, (cA.t - cA.lancuchOd) / Math.max(0.02, CIECIA.lancuch)))); }
+              else idxK = idxN;
+            }
+            texN = ark[idxK];
+            flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
+            skXMult = 1.1473; skYMult = 1.1473; anchorYN = 303 / 320;
+          } else if (jestWyskok) {
+            // Atak 3 / mocny po puszczeniu: 8-klatkowe ciężkie cięcie z wyskoku (klatki 0–3 wyskok, klatka 4 uderzenie w ziemię, klatki 5–7 follow-through)
             const cA = b.cios, fz = cA.faza;
             let idxW = 0;
-            if (fz === 'zamach' || fz === 'laduje') idxW = Math.min(3, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasZamachu || 0.23)) * 4));
-            else if (fz === 'ciecie') idxW = 4;
-            else idxW = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu || 0.24)) * 3));
+            if (fz === 'zamach') idxW = Math.min(3, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasZamachu || COMBO_CZASY.cios3Zamach)) * 4));
+            else if (fz === 'ciecie') {
+              // Po puszczeniu naładowanego mocnego ciosu: szybki przeskok przez 2->3->4 (pełny wyskok i uderzenie znad głowy!)
+              const pC = Math.min(0.999, cA.t / Math.max(0.05, cA.czasCiecia || COMBO_CZASY.cios3Ciecie));
+              idxW = cA.mocny ? (pC < 0.25 ? 2 : pC < 0.52 ? 3 : 4) : 4;
+            } else {
+              const pR = Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu || COMBO_CZASY.cios3Follow));
+              idxW = pR < 0.45 ? 5 : pR < 0.82 ? 6 : 7;
+            }
             texN = NOWY_BOH.atakWyskok[idxW];
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
             skXMult = 1.2707; skYMult = 1.2707;
@@ -4484,10 +4560,12 @@ void main() {
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
     { const T = VT['vfx-ladowanie'], lad = T && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';   // 1→2→3 przy trzymaniu, pełne: pulsuje 3↔4
-      if (T && !ladSp) { ladSp = new P.Sprite(T[0]); ladSp.anchor.set(0.5, 0.6); vfxZiemia.addChild(ladSp); }
+      if (T && !ladSp) { ladSp = new P.Sprite(T[0]); ladSp.anchor.set(0.5, 0.74); vfxZiemia.addChild(ladSp); }
       if (ladSp) { ladSp.visible = !!lad && !b.spi;
-        if (lad) { const n = Math.max(0, b.cios.naladowanie || 0); ladSp.texture = n >= 1 ? T[2 + (Math.floor(czas * 6) % 2)] : T[Math.min(2, Math.floor(n * 3))];
-          ladSp.position.set(b.x, b.y + 2); ladSp.scale.set(175 / T[0].width); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
+        if (lad) { const n = Math.max(0, b.cios.naladowanie || 0), iL = n >= 1 ? 2 + (Math.floor(czas * 6) % 2) : Math.min(2, Math.floor(n * 3)); ladSp.texture = T[iL];
+          // Paczka 1 (11 XII): środek pierścienia w każdej klatce dokładnie pod stopami (zmierzone środki elipsy w klatkach 1–4)
+          ladSp.anchor.set([0.5, 0.47, 0.53, 0.5][iL], [0.74, 0.73, 0.62, 0.54][iL]);
+          ladSp.position.set(b.x, b.y); ladSp.scale.set(175 / T[0].width); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
     if (pz && pz.smuga && gem && pz.smuga.qf != null) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
       // Z góry (30 XI): czubek idzie łukiem w płaszczyźnie postaci, znad głowy w dół przed nią, a nie po elipsie na ziemi.
