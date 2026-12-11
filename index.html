@@ -196,6 +196,7 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
   color: var(--tekst); text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none;
 }
 #mysl.widac { opacity: 1; }
+#mysl[hidden], #mysl:empty { display: none !important; }
 #mysl::before {               /* myśli bohatera mają jego twarz (portret od Przemka) */
   content: ""; display: block; flex: none; width: 52px; height: 52px; margin: 0; border-radius: 50%;
   background: url("grafika/portret-maly.webp") center / cover; border: 1px solid var(--linia); box-shadow: 0 2px 10px #000;
@@ -711,6 +712,10 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
 .belka-skazy::before { content: ""; position: absolute; left: -26px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; background: url("data:image/webp;base64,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") center / contain no-repeat; filter: drop-shadow(0 0 3px #000); }
 .belka-skazy { position: relative; }
 .cena-m::after, .moneta-ik::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-left: 4px; vertical-align: -4px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
+/* audyt_v348 (01_Polana Paczka 3 / 3.2): jaśniejsze, czytelniejsze ikony w slotach paska i Księgi */
+#pasek-um .slot { background-size: 84% !important; background-position: center !important; background-repeat: no-repeat !important; }
+#pasek-um .slot:not(.pusta):not(.brak), #miejsca-ksiegi .miejsce img, #rzuty-ksiegi .rzut img { filter: brightness(1.22) contrast(1.08); }
+#rzuty-ksiegi .rzut.wybrana { outline: 2px solid #e6c070; background: rgba(230, 192, 112, 0.16); }
 </style>
 
 <canvas id="gra" aria-label="Polana nocą: chata, ognisko, las i mgła, z której wychodzą potwory"></canvas>
@@ -726,7 +731,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
   <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
-  <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku i gorzki napar ją zbijają."><b>Skaza</b><div id="skaza"></div></div>
+  <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku, z plecaka lub gorzki napar ją zbijają."><b>Skaza</b><div id="skaza"></div><span class="liczba-paska" id="liczba-skazy" style="font-size:9px;line-height:7px;"></span></div>
   <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
   <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="sakwa" class="anim8"></span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>

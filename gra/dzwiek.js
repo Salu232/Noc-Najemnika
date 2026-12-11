@@ -53,7 +53,7 @@ export function zagraj(z) {
   }
   // v254: handel i kartka z plików od Atiego; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'grosze' && probka('monety-handel', 0.7, 0.25)) return;
-  if (z.typ === 'kartka' && probka('notatka-papier', 1, 0.5)) return;
+  if (z.typ === 'kartka' && probka('notatka-papier', 0.42, 0.5)) return;   // audyt_v348 (01_Polana #6): ściszono o ~58%
   if (z.typ === 'wir_wybuch' && z.bomba && probka('bomba-wybuch', 1, 0.1)) return;   // v268: pliki Patryka
   if (z.typ === 'rzut' && z.id && probka('noz-rzut', z.id === 'bomba' ? 0.6 : 0.8, 0.05)) return;   // jeden świst do noży i bomby
   if (z.typ === 'trucizna_ostrze' && probka('trucizna-naloz', 0.9, 0.3)) return;
@@ -130,6 +130,17 @@ export function zagraj(z) {
     case 'wir_wybuch': if (z.bomba) { ton(t, 0.7, 'sine', 90, 28, 1); szum(t, 0.7, 'lowpass', 3200, 150, 0.9); szum(t, 0.12, 'highpass', 4000, 2000, 0.3); break; }
       ton(t, 0.9, 'sine', 70, 22, 1); szum(t, 0.6, 'lowpass', 1800, 120, 0.8); szum(t + 0.05, 0.5, 'bandpass', 900, 250, 0.4, 2); break;
     case 'klatwa': ton(t, 0.8, 'sine', 62, 24, 1); szum(t, 0.5, 'lowpass', 1400, 90, 0.7); szum(t, 0.25, 'highpass', 5000, 2500, 0.18); break;
+    // audyt_v348 (02_Bagno Paczka 2.6 #3): kroki zależne od podłoża — głuche dudnienie mokrych desek vs. mlaskanie mokrego błota
+    case 'krok_bagno':
+      if (z.deski) {
+        const f = 115 + (Math.random() - 0.5) * 18;
+        ton(t, 0.085, 'triangle', f, 58, 0.14);
+        szum(t, 0.055, 'bandpass', 430, 240, 0.11, 1.4);
+      } else {
+        szum(t, 0.085, 'bandpass', 620 + Math.random() * 140, 1450, 0.11, 2.3);
+        ton(t, 0.06, 'sine', 150 + Math.random() * 25, 88, 0.07);
+      }
+      break;
   }
 }
 

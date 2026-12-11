@@ -5,7 +5,7 @@ import { BAGNO, KURHAN, NOC_KURHANU } from './swiat.js';
 export const BOHATER = {
   zycie: 100,
   sila: 100,               // wytrzymałość: ciosy, bloki i uniki ją zużywają
-  szybkosc: 165,
+  szybkosc: 145,           // audyt_v348: ~12% wolniejszy, cięższy krok po błocie/ziemi (było 165)
   promien: 14,
   // 27 XI 19:33 (Przemek: „kondycja bardzo sprawnie to zabija”, Patryk: „lżej dla wszystkich, ciężar zostaje”): było 34 na sekundę i 0,6 s przerwy
   odnowaSily: 44,          // ile wytrzymałości wraca na sekundę
@@ -14,7 +14,7 @@ export const BOHATER = {
   // 27 XI (Patryk): uniki pod rząd męczą coraz bardziej. Każdy kolejny w ciągu `seriaCzas` s kosztuje o `seria` więcej (24, 35, 46…),
   // więc z pełnej wytrzymałości wychodzą dwa, trzeci już nie: zostaje blok.
   // 27 XI 19:33: było koszt 24, seria 0.45 (24, 35, 46…); teraz 20, 26, 32…, z pełnej trzy pod rząd
-  unik: { koszt: 20, seria: 0.3, seriaCzas: 1.6, czas: 0.4, dystans: 150, nietykalny: 0.36, czasPion: 0.6, dystansPion: 135, nietykalnyPion: 0.44 },   // 25 XI 20:54 Patryk: przewroty w górę i w dół „strasznie szybkie” (23 klatki w 0,4 s), więc w pionie 0,6 s
+  unik: { koszt: 20, seria: 0.3, seriaCzas: 1.6, czas: 0.58, dystans: 152, nietykalny: 0.44, czasPion: 0.62, dystansPion: 144, nietykalnyPion: 0.46 },   // audyt_v348: ciężki, czytelny 8-klatkowy przewrót (0.58–0.62 s, łagodne ease-out, i-frames klatki 2–6)
   // 25 XI: 0,36, bo przewrót rusza wolniej z przysiadu; 24 XI: przewrót z filmu, więc trochę dłuższy niż dawny odskok (0,32 s)
   // 24 XI 15:17, Patryk: blok „bardziej efektywniejszy”. Było: koszt 14 (ciężki ×3), parowanie 0,18 s, spowolnienie 0,45, kąt 1,35 rad,
   // odrzut 160, ciężki cios przez blok 50% ran, odnowa siły w bloku 30%. Teraz blok obraca się sam do atakującego (bez myszki),
@@ -22,8 +22,9 @@ export const BOHATER = {
   // 24 XI 19:09, Patryk: w bloku „jeździ po mapie”. Było spowolnienie 0,55 płynnie; teraz 0,3 krótkimi krokami (2,2 na sekundę; 25 XI 1,4, żeby film cofania dwuręcznym nie biegł za szybko),
   // a zablokowany cios cofa go o pół kroku (cofniecie: prędkość odrzutu, ciężki ×2).
   // bieg: unik trzymany po przewrocie (27 XI, Przemek). szybciej: razy zwykła szybkość, koszt: kondycji na sekundę, min: ile trzeba mieć, żeby ruszyć
-  bieg: { szybciej: 1.5, koszt: 20, min: 10 },
-  blok: { kosztNaCios: 9, mnoznikCiezki: 2.2, oknoParowania: 0.25, spowolnienie: 0.3, krokiNaSekunde: 1.4, cofniecie: 70, kat: 1.75, odrzut: 240, ranaCiezka: 0.3, odnowa: 0.5, obrot: 9, zasiegObrotu: 260 },
+  bieg: { szybciej: 1.42, koszt: 20, min: 10 },
+  // audyt_v348 (01_Polana Paczka 2 #1): idealny blok (parowanie) 0,24 s działa też na Kolosa/Bossa, ogłusza 1,15–1,35 s i otwiera okno kontry ×1,85
+  blok: { kosztNaCios: 10, mnoznikCiezki: 2.0, oknoParowania: 0.24, kontraMnoznik: 1.85, ogluszParow: 1.35, ogluszParowBoss: 1.15, spowolnienie: 0.46, krokiNaSekunde: 1.9, cofniecie: 70, kat: 1.75, odrzut: 240, ranaCiezka: 0.25, odnowa: 0.5, obrot: 9, zasiegObrotu: 260 },
 
   // Ciosy idą na zmianę: w prawo, w lewo, w prawo… Każdy następny zadany od razu po poprzednim
   // ma rozpęd: krótszy zamach (ciężar miecza pracuje dla ciebie, jeśli nie dasz mu stanąć).
@@ -64,6 +65,16 @@ export const BRONIE = {
 export const DOMYSLNA_BRON = 'poltorareczny';
 
 // Mocny cios: przytrzymaj atak, aż miecz się naładuje, i puść. Szerszy łuk, większe rany, przechodzi przez wszystko.
+// 11 XII (Patryk: „seria cięć za szybka, ciężki miecz jak sztylet”): czasy faz zwykłej serii 1-2-3 w sekundach, do strojenia tutaj.
+// zamach = wzięcie miecza (początkowe klatki), ciecie = właściwe cięcie z hitboxem (środkowe), wyhamowanie = follow-through (końcowe).
+// lancuch: ile wyhamowania gra, zanim zapamiętany klik przejdzie od razu w następny cios (bez idle). buforOd: od jakiej części
+// trwającego ciosu klik ataku jest zapamiętywany (0,5 = druga połowa). hitstop: pauza przy pierwszym trafieniu zwykłego cięcia.
+// smugaWygasanie: płynne wygaszanie smugi cięcia.
+export const CIECIA = {
+  zwykle: { zamach: 0.13, ciecie: 0.10, wyhamowanie: 0.22 },   // cios 1 i 2: 450 ms
+  finisz: { zamach: 0.17, ciecie: 0.11, wyhamowanie: 0.32 },   // cios 3: 600 ms
+  lancuch: 0.08, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
+};
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
 
 // Telefon (30 XI, Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”,
@@ -141,17 +152,20 @@ export const WROGOWIE = {
   },
   kolos: {
     nazwa: 'kolos',
-    zycie: [30, 30],     // v217 (Ati: kolos w fali 3 padł w 20 s): było 22; 27 XI 13:06: było 16, rano 8
-    szybkosc: [42, 48],
+    zycie: [48, 52],       // audyt_v348 (01_Polana Paczka 2 #3): wzmocniona elita (było 30)
+    szybkosc: [44, 50],
     promien: 30,
     skala: 2.3,
-    zasiegAtaku: 100,
-    zamach: 0.8,           // v217: było 0.95
+    zasiegAtaku: 105,
+    zamach: 0.8,
     skok: 0.25,
-    obrazenia: 34,        // 27 XI 13:06: było 30
-    odpoczynek: 1.7,
+    obrazenia: 34,
+    odpoczynek: 1.65,
     ciezki: true,          // miecz w nim grzęźnie (chyba że to wielki miecz albo mocny cios)
-    strefa: 78,            // promień uderzenia w ziemię
+    poise: true,           // audyt_v348 (Paczka 2 #3): odporny na przerwanie ataku zwykłymi cięciami
+    strefa: 78,            // promień zwykłego uderzenia
+    // audyt_v348 (Paczka 2 #3): drugi atak — ciężkie uderzenie obszarowe w ziemię z ostrzeżeniem i falą uderzeniową
+    falaZiemi: { nazwa: 'falaZiemi', cel: 0, strefa: 138, zamach: 1.05, skok: 0.3, odpoczynek: 1.85, obrazenia: 1.2, dookola: true, coIle: 7.5 },
   },
   // Wiedźma z bagien (Patryk, 25 XI 14:15, wybór z karty; obraz i filmy 14:45). Walczy z daleka: trzyma dystans,
   // zbiera klątwę na kosturze (zamach) i rzuca w bohatera fioletową kulę. Kulę można zablokować albo przeskoczyć unikiem.
@@ -320,17 +334,19 @@ export const WROGOWIE = {
   rycerz: {
     nazwa: 'rycerz',
     boss: true,
-    zycie: [70, 70],      // v217 (Ati: 1. faza pękła w 34 s): było 56. Razy 1,5 z ostatniej nocy: 84, przemiana w połowie (27 XI 13:06, Patryk: „o wiele mocniejszy”: było 36; rano 26; 25 XI: 18)
-    szybkosc: [58, 64],
+    poise: true,          // audyt_v348 (Paczka 2 #2/#4): odporny na przerwanie i odrzut z Szarży
+    furiaProg: 0.45,      // audyt_v348 (Paczka 2 #4): faza furii poniżej 45% HP (szybsze ataki, krótsze przerwy)
+    zycie: [64, 64],      // audyt_v348 (Balans Polany): ~22% mniej HP (było 82), realne okna kontry i leczenia
+    szybkosc: [56, 62],
     promien: 26,
     skala: 2.0,
     zasiegAtaku: 110,
-    zamach: 0.9, skok: 0.4,
-    obrazenia: 32,        // 27 XI 13:06: było 26
-    odpoczynek: 1.1,
+    zamach: 0.95, skok: 0.4,
+    obrazenia: 25,        // audyt_v348 (Balans Polany): było 32 — nadal groźny, ale nie karze śmiertelnie jednym błędem
+    odpoczynek: 1.25,
     ciezki: true,
     strefa: 80,
-    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.4, odpoczynek: 0.5, zycie2: 1.4 },   // plan 3.4: druga faza krótsza (było 1,7)   // v217 (Ati: w 2. fazie za długie pauzy): odpoczynek był 0.65   // v188 (Antigravity: druga faza trwała 18 s): życia w 2. fazie ×1,7
+    przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.32, odpoczynek: 0.68, zycie2: 1.25 },   // audyt_v348: 2. faza wymagająca, ale z czytelniejszymi przerwami na unik i miksturę
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
     dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię
     dookola: { nazwa: 'wbicie', zasieg: 150, cel: 0, strefa: 150, zamach: 0.85, skok: 0.45, odpoczynek: 1.5, obrazenia: 1.0, dookola: true },
@@ -361,53 +377,61 @@ export const WROGOWIE = {
 // a złość dokłada też życie (mnożnik, zaokrąglony) i siłę ciosu.
 export const ETAPY = [
   {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 1 — Rozgrzewka (spokojne tempo, nauka rytmu cięć, uniku i bloku)
     nazwa: 'Coś przy totemach',
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
-    // pierwsza fala uczy (27 XI 19:33, Przemek: godzina bez przejścia pierwszej rundy): było szybkosc 1.05, odpoczynek 0.95, zycie 1, co 1.6 s
-    // v195b (Patryk 1 XII: „1 i 2 fala są strasznie słabe, 3 to już inny poziom”): było 5 ghuli co 2,4 s, złość 0.95/1.2/0.75/0.85
-    // v216 (Patryk, polana 6: „1, 2 i 3 fala są słabe”): było 0.9/0.95 i 9 potworów; teraz 13 w dwóch rzutach i dwie bestie
-    zlosc: { szybkosc: 1.18, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.05 },   // v217 (Ati, polana 6: ghule za wolne, jedno cięcie ścina 3): szybkość była 1.08
-    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 0.3 }, { typ: 'bestia', ile: 2, z: ['poludnie', 'zachod'], co: 1.5, od: 3.5 },   // v217 (Ati): dwa wilki wcześniej, rozbijają ładowanie ciosu
-      { typ: 'ghul', ile: 3, z: ['poludnie', 'zachod'], co: 0.65, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 2, gdy: 3 }],
+    zlosc: { szybkosc: 0.96, odpoczynek: 1.12, zycie: 0.85, obrazenia: 0.85 },
+    grupy: [
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 1.1 },
+      { typ: 'ghul', ile: 3, z: ['wschod'], co: 1.1, od: 3.5 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, gdy: 2 },
+    ],
   },
   {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 2 — Test (mieszanka szybkich bestii i wolniejszych ghuli + wiedźma)
     nazwa: 'Kilku',
     mysl: 'Więcej oczu. Trzymaj się ognia.',
-    // Przerwa przed falą (27 XI, Patryk: fale wchodziły za szybko, „nie zdążysz wejść do domku”) i myśli w ciszy po poprzedniej fali
     przerwa: 26,
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
-    // v195b: było 9 ghuli co 0,9 s + 1 wiedźma + 1 bestia, złość 1.12/0.8/1.2/1.15
-    zlosc: { szybkosc: 1.22, odpoczynek: 0.66, zycie: 1.45, obrazenia: 1.3 },   // v216: było 1.15/0.74/1.3/1.22
-    // v195d (Antigravity): 14 w dwóch rzutach; drugi rusza, gdy z pierwszego zostaną najwyżej 3
-    grupy: [{ typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65 }, { typ: 'ghul', ile: 3, z: ['zachod'], co: 0.65, od: 2.5 }, { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 4 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 8 },
-      { typ: 'ghul', ile: 5, z: ['poludnie', 'wschod'], co: 0.6, gdy: 3 }, { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2, od: 1.5, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 }],   // v216: +1 bestia w 1. rzucie, w 2. o ghula i bestię więcej
+    zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
+    grupy: [
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2.0, od: 2.5 },
+      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 5 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, gdy: 3 },
+      { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2.2, od: 1.5, gdy: 3 },
+      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 },
+    ],
   },
   {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 3 — Kryzys (uderzenie z dwóch stron naraz + wzmocniony Kolos z obstawą)
     nazwa: 'Horda',
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.55, obrazenia: 1.4 },   // v216: było 1.2/0.66/1.4/1.3
-    // v195d (Antigravity): próba przed bossem: 15 zwykłych w dwóch rzutach, w drugim kolos z obstawą (było 16 ghuli naraz + 2 wiedźmy + 3 bestie)
-    grupy: [{ typ: 'ghul', ile: 4, z: ['zachod'], co: 0.65 }, { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.65, od: 2 }, { typ: 'bestia', ile: 2, z: ['poludnie', 'zachod'], co: 3, od: 5 }, { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 7 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 3 }, { typ: 'ghul', ile: 5, z: ['poludnie', 'wschod'], co: 0.6, od: 1, gdy: 3 }, { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 3, gdy: 3 },   // v216: było 3 ghule bez bestii
-      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 5, gdy: 3 }],
+    zlosc: { szybkosc: 1.24, odpoczynek: 0.66, zycie: 1.35, obrazenia: 1.28 },
+    grupy: [
+      { typ: 'ghul', ile: 5, z: ['zachod'], co: 0.55 },
+      { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.55, od: 0.2 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 3.5 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5.5 },
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 4 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 0.65, od: 1, gdy: 4 },
+      { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 3, gdy: 4 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5, gdy: 4 },
+    ],
   },
   {
-    // Ostatnia noc: rycerz z kartek czeka przy ogniu (25 XI wieczorem; wcześniej tu były dwa kolosy i 18 ghuli).
-    // boss: wychodzi z drogi na południe od ogniska, nie z totemu, więc rozbite totemy go nie zatrzymają.
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 4 — Boss Rycerz (walka na śmierć i życie: serie 2–3 ciosów + furia < 45% HP)
     nazwa: 'Rycerz',
     mysl: 'Przy drodze ktoś stoi. Nie oddycha jak człowiek.',
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
-    zlosc: { szybkosc: 1.32, odpoczynek: 0.5, zycie: 1.6, obrazenia: 1.5 },   // v216 (Patryk: „boss nie był specjalnie ciężki”): było 1.28/0.55/1.5/1.45
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.4 },
     grupy: [
-      { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 4 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 30 },
-      { typ: 'ghul', ile: 10, z: ['zachod', 'wschod'], co: 1.4 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 18 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 10, od: 40 },
+      { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 4.5, od: 14 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 32 },
     ],
   },
 ];
@@ -518,7 +542,7 @@ export const DARY = {
 };
 // v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
 // Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
-export const WIR = { wbija: 0.42, wciaga: 1.0, wybuch: 0.15, wstaje: 0.5, odnowa: 22, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // v321: było odnowa 14, rana 7; plan 3.2: odnowa 22
+export const WIR = { wbija: 0.28, wciaga: 0.72, wybuch: 0.14, wstaje: 0.28, trwa: 4.2, odnowa: 22, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // audyt_v348: 8-klatkowy cios pięścią w ziemię (impakt na klatce 4 = 0.28 s) + aktywny wir bagienny (4.2 s)
   odrzut: 560, ogluszenie: 1.6 };
 
 export const NOC = {
@@ -540,13 +564,13 @@ export const TOTEM = { zycie: 24, zaKlatwe: 6 };
 // 27 XI 13:06 (Patryk: „trochę mniej tego złota”): było ghul 2, bestia 3, wiedźma 4, kolos 8.
 // zaFale: monety za odpartą falę (27 XI 17:28, Patryk: „przy polanie zwiększyć te monety, bo ciężko przy 3 fali”).
 // Tylko po pierwszej i drugiej fali, żeby przed rycerzem nie było znów stać na wszystko (Patryk, 27 XI rano).
-export const GROSZE = { ghul: 1, topielec: 1, bestia: 2, wiedzma: 3, kolos: 5, rycerz: 0, czarownica: 0, upior: 2, pelzacz: 2, utopiec: 4, umarlak: 1, posag: 5, szermierz: 4, wedrowiec: 20, zaFale: [8, 12, 0, 0] };
+export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, rycerz: 28, czarownica: 32, upior: 3, pelzacz: 3, utopiec: 4, umarlak: 2, posag: 7, szermierz: 5, wedrowiec: 35, zaFale: [7, 10, 14, 0] };   // audyt_v348 (korekta ekonomii): przycięte złoto o ~35–40%, nagroda z bossa nadal konkretna bez fontanny monet
 // Bagno (27 XI 20:54): zioła na wyspach i pochodnie na palach (docs/bagno.md, punkt 8).
 // ZIOLA: ile wyrasta przed każdą falą, najwięcej naraz na ziemi, ile wiązek na miksturę w kotle.
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.035, szansaKolos: 0.35, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 34, znika: 25, naZiemiMax: 2 };   // v321 (Sal: „pod koniec za dużo mikstur”): było 0,07 / 0,6 / 4 na ziemi // v201 (gracz Przemka): mikstury nie znikają wcale, za to wypadają rzadziej i leży ich najwyżej 4
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.10, szansaKolos: 0.60, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 38, znika: 35, naZiemiMax: 3 };   // audyt_v348 (korekta ekonomii): wyważony drop mikstur (10% zwykły, 60% kolos) + 1 gwarantowana z bossa
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
@@ -718,15 +742,15 @@ export const STOL = [
 export const HANDLARZ = {
   zasieg: 62,          // jak blisko podejść, żeby handlować (E)
   pokaz: 170,          // z tej odległości wyjmuje fiolkę
-  mikstura: 14,        // cena mikstury w monetach (27 XI 13:06: było 8; v321: było 10)
+  mikstura: 11,        // audyt_v348 (korekta ekonomii): realna po 1–2 falach lub bossie, ale wymaga liczenia grosza
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.
   towary: [
-    { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 16, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
-    { id: 'oddech', nazwa: 'Napar z kory dębu', cena: 14, opis: 'Do końca następnej fali siły wracają o 30% szybciej: więcej uników i bloków.', napoj: true },
+    { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 12, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
+    { id: 'oddech', nazwa: 'Napar z kory dębu', cena: 10, opis: 'Do końca następnej fali siły wracają o 30% szybciej: więcej uników i bloków.', napoj: true },
     // v196 (krok 5, Antigravity): olej na ostrze przed bossem, za monety i łup. Na bagnie z ziela, na polanie z pazurów.
     // v255: Kurhan (ikony Atiego): woda święcona na upiory i posągi
-    ...(KURHAN ? [{ id: 'woda', nazwa: 'Woda święcona', cena: 14, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }] : []),
-    { id: 'olej', nazwa: 'Olej na ostrze', cena: 12, lup: KURHAN ? { kosc: 2 } : BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
+    ...(KURHAN ? [{ id: 'woda', nazwa: 'Woda święcona', cena: 12, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }] : []),
+    { id: 'olej', nazwa: 'Olej na ostrze', cena: 10, lup: KURHAN ? { kosc: 2 } : BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
   ],
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
@@ -874,7 +898,7 @@ export const LUP_SPRZETU = {
 // druga i trzecia wymagają 3 i 6 punktów w atrybucie rozdziału. Aktywne wkłada się pod klawisze 1, 2 i 3; rzuty przeszły na 4, 5 i 6.
 export const ROZDZIALY = { sila: 'Miecz', zwinnosc: 'Ruch', intelekt: 'Klątwa' };
 export const UMIEJETNOSCI = {
-  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 13, nazwa: 'Szarża', ikona: 'um-szarza', opis: 'Rzucasz się 260 kroków przed siebie z mieczem i kończysz mocnym cięciem. Każdy na drodze dostaje ranę i leci na bok.', pchniecie: 2080, czas: 0.4, dl: 260, szer: 50, obrazenia: 1.2, odrzut: 380 },   // v321 (Sal: mocny nerf umiejętności): rana ×2 → ×1,2
+  szarza: { rozdzial: 'sila', prog: 0, aktywna: true, odnowa: 19, kosztSily: 28, nazwa: 'Szarża', ikona: 'um-szarza', opis: 'Krótki, ciężki wypad naprzód (165 kroków) zakończony cięciem. Odrzuca zwykłych wrogów, ale Kolos i Boss zatrzymują szarżę.', pchniecie: 1320, czas: 0.30, dl: 165, szer: 44, obrazenia: 1.0, odrzut: 300 },   // audyt_v348 (01_Polana Paczka 2 #2): nerf dystansu, CD 19 s, koszt kondycji 28, Kolos/Boss odporni na odrzut
   rozplatanie: { rozdzial: 'sila', prog: 3, aktywna: true, odnowa: 10, nazwa: 'Rozpłatanie', ikona: 'um-rozplatanie', opis: 'Mocny cios od razu, bez ładowania. Ogłusza na 1,5 s, a w kamień posągu wchodzi podwójnie.', ogluszenie: 1.5 },
   garda: { rozdzial: 'sila', prog: 6, aktywna: false, nazwa: 'Żelazna garda', ikona: 'um-garda', opis: 'Stała. Po udanym parowaniu następne cięcie jest mocnym ciosem.' },
   grad: { rozdzial: 'zwinnosc', prog: 0, aktywna: true, odnowa: 12, nazwa: 'Grad noży', ikona: 'um-grad', opis: 'Wachlarz trzech widmowych noży. Nie zużywa noży z plecaka.', ile: 3, rozrzut: 0.22, obrazenia: 1.5 },

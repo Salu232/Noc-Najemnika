@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { mozeKupicPiolun, kupPiolun, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -653,19 +653,19 @@ async function start() {
       ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
       ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
       ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
-      ['karta-klatwa', 'Żar klątwy', `${Math.round((gra.przemiana || 0) * 100)}%`, '', 'Im częściej sięgasz po klątwę, tym głębiej siedzi pod skórą.'],
+      ['karta-klatwa', 'Skaza', `${Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100)}%`, '', 'Przekleństwo w tobie (pasek SKAZA na HUD-zie). Rośnie od zabijania i używania klątwy. Piołun ją zbija.', Math.max(0, Math.min(1, gra.przemiana || 0))],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
       ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
-      // v282 (Patryk 18:45: „ile ma się życia, ile zwinności, ile klątwy”): liczby, które z tego wychodzą
-      ['karta-klatwa', 'Klątwa', `${Math.round(b.klatwa * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Fioletowy pasek. Pełny: R odrzuca wszystko wokół. Ładują go trafienia i zabici, szybciej z Intelektem i sprzętem.', b.klatwa],
+      // v282 + audyt_v348 (01_Polana #8): spójne nazewnictwo i te same zmienne procentowe co na HUD-zie
+      ['karta-klatwa', 'Moc klątwy (R)', `${Math.round(Math.max(0, Math.min(1, b.klatwa || 0)) * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Zasób bojowy (ciemnoczerwony pasek pod kondycją). Pełny: R odpala atak specjalny.', Math.max(0, Math.min(1, b.klatwa || 0))],
     ];
     for (const [ik, nazwa, war, plus, opis, pas] of wiersze) {
       const d = document.createElement('div'), im = document.createElement('img'), dt = document.createElement('dt'), dd = document.createElement('dd');
       im.className = 'znak'; im.alt = ''; im.src = `grafika/przedmioty/${ik}.webp`; dt.textContent = nazwa; dd.textContent = war;
       if (plus) { const sm = document.createElement('small'); sm.textContent = plus; dd.append(sm); }
       d.append(im, dt, dd); d.title = opis;
-      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; if (nazwa === 'Klątwa') sp.style.background = 'linear-gradient(90deg, #4a1c7a, #b070ff)'; ps.append(sp); d.append(ps); }
+      if (pas !== undefined) { const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-atr'; sp.style.width = `${Math.round(Math.max(0, Math.min(1, pas)) * 100)}%`; if (nazwa === 'Skaza') sp.style.background = 'linear-gradient(90deg, #240b30, #7c2080)'; else if (nazwa === 'Moc klątwy (R)') sp.style.background = 'linear-gradient(90deg, #2a0707, #8a1a12)'; ps.append(sp); d.append(ps); }
       d.addEventListener('click', () => { zaznacz(null); opisz(im, nazwa, opis); });
       dl.append(d);
     }
@@ -736,7 +736,10 @@ async function start() {
     for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) lista.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : klawPola(id)}: ${HANDLARZ.rzuty[id].opis}`, null, klawPola(id)));   // v262; v311: klawisz z pola paska
     for (const id in PRZEDMIOTY) {                                      // łup z potworów (v269: też trofea Kurhanu i bagna)
       const ile = gra.plecak[id] || 0; if (!ile) continue;
-      const pr = PRZEDMIOTY[id], b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.skladnik ? ' ' + pr.skladnik : '') + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''));
+      const pr = PRZEDMIOTY[id];
+      const zapal = id === 'piolun' ? () => { if (uzyjPiolunu(gra)) { zagraj({ typ: 'wypal' }); pokazPlecak(); } } : null;   // audyt_v348 (01_Polana #7): zapal piołun w dowolnym momencie
+      const b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.skladnik ? ' ' + pr.skladnik : '') + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''),
+        zapal ? () => akcjaOpisu('Zapal piołun', zapal) : null);
       if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');   // v271: świeżo ze skrzyni
       lista.append(b);
     }
@@ -824,7 +827,13 @@ async function start() {
       else { const n = document.createElement('span'); n.textContent = 'puste'; d.append(n); }
       d.title = id ? `${etykieta('um' + (i + 1))}: ${nazwaPola(id)}` : `${etykieta('um' + (i + 1))}: puste`;
       d.addEventListener('mouseenter', () => podpis(d.title)); d.addEventListener('mouseleave', () => podpis(''));
-      d.addEventListener('click', () => { const w = wybranaUm; if (w && UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w) && K.miejsca[i] !== w) wloz(w, i); else if (id) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
+      d.addEventListener('click', () => {
+        const w = wybranaUm;
+        // audyt_v348 (01_Polana Paczka 3): prostsze przypisywanie — klik w umiejętność lub rzut → klik w slot Q/E/3/4/5/6
+        const wolnoWlozyc = w && ((UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w)) || RZUTY_NA_PASKU.includes(w));
+        if (wolnoWlozyc && K.miejsca[i] !== w) wloz(w, i);
+        else if (id) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }
+      });
       d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('nad'); });
       d.addEventListener('dragleave', () => d.classList.remove('nad'));
       d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('nad'); const x = e.dataTransfer.getData('text/plain') || '';
@@ -833,13 +842,20 @@ async function start() {
       mj.append(d);
     }
     const rz = $('rzuty-ksiegi'); rz.textContent = '';
-    for (const id of RZUTY_NA_PASKU) if (!K.miejsca.includes(id)) {   // rzuty zdjęte z paska: można je przeciągnąć z powrotem
-      const b = document.createElement('span'); b.className = 'rzut'; const im = document.createElement('img'); im.alt = ''; im.src = ikonaPola(id);
-      b.append(im, `${NAZWY_RZ[id]} ×${(gra.rzuty && gra.rzuty[id]) || 0}`); b.title = 'Przeciągnij na pole paska'; ciagnij(b, 'um:' + id); rz.append(b);
+    for (const id of RZUTY_NA_PASKU) if (!K.miejsca.includes(id)) {   // rzuty zdjęte z paska: można je kliknąć albo przeciągnąć z powrotem
+      const b = document.createElement('span'); b.className = 'rzut' + (wybranaUm === id ? ' wybrana' : ''); const im = document.createElement('img'); im.alt = ''; im.src = ikonaPola(id);
+      b.append(im, `${NAZWY_RZ[id]} ×${(gra.rzuty && gra.rzuty[id]) || 0}`); b.title = 'Kliknij i wybierz slot (albo naciśnij klawisz slotu)'; ciagnij(b, 'um:' + id);
+      b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
+      rz.append(b);
     }
     rz.hidden = !rz.children.length;
     const op = $('opis-um'); op.textContent = '';
-    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Przeciągnij umiejętność albo dar z lewej strony na pole paska (albo wybierz ją i kliknij pole). Pola przeciągasz między sobą, kliknięte pole się opróżnia. Klawisze pól zmienisz w pauzie, w „Klawisze”. Stałe umiejętności działają same.'; op.append(p); return; }
+    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij wybrany slot na pasku (albo naciśnij jego klawisz Q / E / 3 / 4 / 5 / 6). Kliknięte pole się opróżnia.'; op.append(p); return; }
+    if (!UMIEJETNOSCI[wybranaUm]) {
+      const t = document.createElement('strong'); t.textContent = NAZWY_RZ[wybranaUm] || wybranaUm;
+      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij wybrany slot na pasku lub naciśnij jego klawisz (Q / E / 3 / 4 / 5 / 6), żeby przypisać.';
+      op.append(t, p); return;
+    }
     const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
     const t = document.createElement('strong'); t.textContent = U.nazwa;
     const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * (1 - ATRYBUTY.intelekt.wir * gra.atr.intelekt) * 10) / 10} s.` : '');
@@ -858,6 +874,21 @@ async function start() {
   }
   $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
   $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
+  // audyt_v348 (01_Polana Paczka 3): szybkie przypisywanie wybranej umiejętności/rzutu klawiszem slotu (Q/E/3/4/5/6 lub 1–6) przy otwartej Księdze
+  addEventListener('keydown', e => {
+    if (!ksiegaOtwarta || !wybranaUm) return;
+    const k = (e.key || '').toUpperCase();
+    const wolno = (UMIEJETNOSCI[wybranaUm] && UMIEJETNOSCI[wybranaUm].aktywna && znaUm(gra, wybranaUm)) || RZUTY_NA_PASKU.includes(wybranaUm);
+    if (!wolno) return;
+    for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
+      const et = String(etykieta('um' + (i + 1)) || '').toUpperCase();
+      if (k === et || k === String(i + 1)) {
+        e.preventDefault();
+        if (wlozPod(gra, wybranaUm, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }
+        break;
+      }
+    }
+  });
   // v295 (plan 2.6): kartki dziennika jako strony księgi. Zakładki Polana / Bagno / Kurhan, po lewej lista, po prawej treść.
   let dzMapa = MAPA_TERAZ, dzKartka = null;
   function pokazDziennikKsiegi() {
@@ -1032,7 +1063,7 @@ async function start() {
     const t = document.createElement('strong'); t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m');   // plan naprawczy (Paczka 2): moneta przy cenie
     const o = document.createElement('p'); o.className = 'opis'; o.textContent = opis;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
-    b.addEventListener('click', () => { if (naKlik()) pokazHandel(); });
+    b.addEventListener('click', () => { if (naKlik()) { pokazHandel(); hud.aktualizuj(gra, 0); } });
     if (ikona) { d.classList.add('towar'); ikona.className = 'obraz'; d.append(ikona); }   // duża ikona po lewej (arkusz Gemini, 27 XI)
     d.append(t, b, o); return d;
   }
@@ -1046,16 +1077,15 @@ async function start() {
     return b.length ? `Brakuje: ${b.join(', ')}.` : '';
   }
   const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`)].join(' + ');
-  // v199: sylwetka bohatera z warstw od Antigravity (grafika/sylwetka, 512 × 768): baza, pancerz, pas i ostrze według poziomów u kowala
+  // audyt_v348 (01_Polana Paczka 3.1): podgląd nowego bohatera 2H w oknie Plecaka (NAJEMNIK) i u Kowala
   function sylwetka() {
     const d = document.createElement('div'); d.className = 'sylwetka';
-    // v350 (plan naprawczy: widoczny ekwipunek): założony miecz i pancerz też zmieniają podgląd: poziom warstwy = max(kowal, rzadkość rzeczy)
-    const RZ = { dobry: 1, rzadki: 2, przeklety: 3, boss: 3 }, zEkw = sl => { const id = gra.ekw && gra.ekw[sl]; return id && EKWIPUNEK[id] ? RZ[EKWIPUNEK[id].rz] || 1 : 0; };
-    const poz = { pancerz: Math.max(gra.sprzet.pancerz || 0, zEkw('napiersnik')), pas: gra.sprzet.pas || 0, ostrze: Math.max(gra.sprzet.ostrze || 0, zEkw('bron')) };
-    const bron = gra.ekw && gra.ekw.bron, poswiata = bron === 'klinga-z-kopca' ? 'drop-shadow(0 0 6px rgba(150,60,200,.9))' : bron === 'miecz-wedrowca' ? 'drop-shadow(0 0 6px rgba(150,190,230,.85))' : bron === 'dwureczny-kata' ? 'brightness(.8) contrast(1.15)' : '';
-    for (const n of ['baza', ...['pancerz', 'pas', 'ostrze'].map(id => (poz[id] ? `${id}-${Math.min(3, poz[id])}` : null))]) {
-      if (!n) continue; const im = document.createElement('img'); im.src = `grafika/sylwetka/${n}.webp`; im.alt = ''; if (poswiata && n.startsWith('ostrze')) im.style.filter = poswiata; d.append(im);
-    }
+    const bron = gra.ekw && gra.ekw.bron, poswiata = bron === 'klinga-z-kopca' ? 'drop-shadow(0 0 8px rgba(150,60,200,.9))' : bron === 'miecz-wedrowca' ? 'drop-shadow(0 0 8px rgba(150,190,230,.85))' : bron === 'dwureczny-kata' ? 'brightness(.9) contrast(1.12)' : '';
+    const im = document.createElement('img');
+    im.src = 'grafika/bohater-nowy-podglad.png';
+    im.alt = 'Najemnik';
+    if (poswiata) im.style.filter = poswiata;
+    d.append(im);
     return d;
   }
   function pokazHandel() {
@@ -1089,8 +1119,8 @@ async function start() {
         const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : klawPola(id);
         lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(R.cena)}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
       }
-      { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311: rytuał piołunu */
-        lista.append(towar(pi, `Gorzki piołun: ${grosze(PIOLUN.cena)}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Usiądź przy ognisku i wypal go w żarze (${etykieta('akcja')}): klątwa opada do ćwierci. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
+      { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311 + audyt_v348 */
+        lista.append(towar(pi, `Gorzki piołun: ${grosze(PIOLUN.cena)}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
       for (const t of HANDLARZ.towary) {
         const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)

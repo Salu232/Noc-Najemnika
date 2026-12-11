@@ -52,17 +52,18 @@ export function przygotujHud() {
         const e = document.getElementById('zapas-wiru'), sp = e && i >= 0 ? [...e.children].find(x => x.textContent.startsWith(`${i + 1} `)) : null, pb = i >= 0 ? document.getElementById(`przycisk-um${i + 1}`) : null;
         for (const x of [sp, pb, i >= 0 ? document.getElementById(`slot-${i + 1}`) : null]) if (x) { x.classList.remove('mrug'); void x.offsetWidth; x.classList.add('mrug'); } }
       if (gra.dosw) ustaw('punktyKsiegi', gra.dosw.wolneKsiegi + gra.dosw.wolne,   /* v281 (plan 2.1): atrybuty też w księdze */ v => { const p = document.getElementById('przycisk-ksiega'); if (p) { if (v > 0) p.dataset.punkty = v; else delete p.dataset.punkty; } }); }
-    // v293 (plan 2.12): pasek umiejętności na dole ekranu (PC)
-    { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
-      // v305: każde z sześciu pól trzyma to, co włożono w księdze: umiejętność (sekundy odnowy) albo rzut (ile sztuk)
-      const opis = [0, 1, 2, 3, 4, 5].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${r[id] || 0}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
+    // v293 (plan 2.12) + audyt_v348 (01_Polana Paczka 3.2 #1): pasek szybkiego dostępu 1–6 (umiejętności, mikstury, piołun, odtrutka i rzuty)
+    { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { mikstura: 'Mikstura lecznicza', piolun: 'Gorzki piołun', odtrutka: 'Odtrutka z bandażem', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
+      const ileRzeczy = id => id === 'mikstura' ? (b.mikstury || 0) : id === 'piolun' ? ((gra.plecak && gra.plecak.piolun) || 0) : id === 'odtrutka' ? (gra.odtrutki || 0) : (r[id] || 0);
+      const opis = [0, 1, 2, 3, 4, 5].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${ileRzeczy(id)}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
       ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = !!UMIEJETNOSCI[id];
         e.classList.toggle('pusta', !id); e.classList.toggle('brak', !!id && !um && !+n); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
-        e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n ? `×${n}` : '';
-        e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id]} (${n})`) : ''; })); }
+        e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n > 0 ? `×${n}` : '';
+        e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id] || id} (${n})`) : ''; })); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
-    ustaw('skaza', ((gra.przemiana || 0) * 100).toFixed(0), v => { const e = document.getElementById('skaza'); if (e) e.style.width = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });   // plan naprawczy 1.3
+    const skProc = Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100);   // audyt_v348 (01_Polana #8): dokładnie ta sama zmienna procentowa co Skaza w karcie postaci
+    ustaw('skaza', skProc, v => { const e = document.getElementById('skaza'); if (e) e.style.width = v + '%'; const l = document.getElementById('liczba-skazy'); if (l) l.textContent = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });
     ustaw('zar', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     ustaw('tytulNocy', gra.tytulNocy ? gra.tytulNocy.tekst : '', v => { const t = document.getElementById('tytul-nocy'); if (!t) return; if (v) t.querySelector('span').textContent = v; t.classList.toggle('widac', !!v); });   // v324
@@ -83,12 +84,16 @@ export function przygotujHud() {
     // Głos rusza dopiero, gdy nic innego nie mówi (prolog, wiedźma), bo myśl przyjścia pada jeszcze pod prologiem.
     // v188 (Antigravity, nagranie polany 2:12: „Słońce zaszło” weszło na koniec poprzedniego zdania): nowa myśl ucisza głos poprzedniej myśli,
     // zamiast czekać, aż skończy, i mówić pod innym napisem. Prologu i wiedźmy nie przerywa.
-    if (glosMysli && gra.mysl.tekst !== tekstGlosu && GLOSY_MYSLI[gra.mysl.tekst] && aktualnyGlos() === glosMysli && !glosMysli.ended) uciszGlos();
+    // audyt_v348 (01_Polana domknięcie #1): twarde odcięcie poprzedniego głosu przy KAŻDEJ nowej kwestii (w tym aktywacji posłania przy ognisku)
+    if (glosMysli && gra.mysl.tekst !== tekstGlosu && aktualnyGlos() === glosMysli && !glosMysli.ended) uciszGlos();
     if (glosMysli && (glosMysli.ended || glosMysli.paused || aktualnyGlos() !== glosMysli || gra.mysl.tekst !== tekstGlosu)) glosMysli = null;
     if ((glosMysli || czekaGlos) && gra.mysl.czas < 1) gra.mysl.czas = 1;
-    const pokazMysl = gra.mysl.czas > 0 ? gra.mysl.tekst : '';
+    // audyt_v348 (01_Polana Paczka 3.2 #2 i #3): blokada pustego dymka/portretu przy pustym tekście oraz ukrycie dymka przy otwartym oknie Handlarza
+    const pokazMysl = (!gra.handel && gra.mysl.czas > 0 && gra.mysl.tekst) ? String(gra.mysl.tekst).trim() : '';
     ustaw('mysl', pokazMysl, v => {
-      el.mysl.textContent = ''; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec');   // v240: mówi wędrowiec el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
+      el.mysl.textContent = ''; el.mysl.hidden = !v; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec');
+      el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
+      if (!v) { czekaGlos = null; tekstGlosu = ''; return; }
       const nazwa = v && GLOSY_MYSLI[v], kiedy = nazwa && SLOWA_GLOSU[nazwa], wyrazy = v.split(' ');
       czekaGlos = nazwa && GLOSY.has(nazwa) ? nazwa : null; tekstGlosu = v;
       if (czekaGlos && kiedy && kiedy.length === wyrazy.length) {

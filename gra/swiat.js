@@ -83,9 +83,8 @@ CHATA.ploty = [
   [[170, 690], [80, 735]], [[80, 735], [50, 790]], [[50, 790], [100, 893]],
   [[100, 893], [385, 899]], [[532, 898], [705, 900]],   // v188 (Antigravity, nagranie polany 0:55–1:15: zahaczał o furtkę): przejście szersze o ~20 j.
 ].map(([p, q]) => [zObrazu(p[0], p[1]), zObrazu(q[0], q[1])]);
-// v182: boczny płot widać z ukosa, więc zasłania pas ziemi na lewo i za sobą (wysokość plecionki ~120 px obrazu).
-// Ten pas jest pełny: z zewnątrz nie da się stanąć „w plecionce”, a z podwórka trzyma podstawa płotu.
-CHATA.plotBok = [[170, 690], [80, 735], [50, 790], [100, 893], [60, 900], [15, 820], [15, 640], [100, 500], [168, 470]].map(([x, y]) => zObrazu(x, y));
+// v182 + audyt_v348 (01_Polana #4): poszerzony collider lewego płotu, żeby zatrzymywał postać na zewnętrznej krawędzi drewna
+CHATA.plotBok = [[170, 690], [95, 740], [72, 795], [105, 900], [42, 908], [-14, 825], [-14, 625], [80, 485], [168, 465]].map(([x, y]) => zObrazu(x, y));
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
 // v197 (Patryk, 1 XII: „za blisko furtki chaty”): na polanie ognisko z kręgiem 140 niżej, na otwartym placyku
@@ -105,16 +104,42 @@ export const OBOZY = KURHAN ? [{ x: 1250, y: 4000, nazwa: 'karawana' }, { x: ROM
 // kamienie: stojące bryły (nagrobki, gruz), dx/dy od środka, w/h w jednostkach świata; zderzają się jak pnie (niskie: przewrót je przeskakuje).
 export const ZAKATKI = KURHAN ? (() => {
   let z = 7; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
-  const cmentarz = [];
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if (l() < 0.85) cmentarz.push({ dx: (c - 1.5) * 95 + (l() - 0.5) * 24, dy: (r - 1) * 80 + (l() - 0.5) * 16, w: 30 + l() * 14, h: 38 + l() * 26, krzywy: (l() - 0.5) * 0.5, krzyz: l() < 0.35 });
+  // audyt_v348 (05_Cmentarz — powiększenie): rozległe cmentarzysko (r=450) z 17 zróżnicowanymi grobami w 3 kwaterach i szerokimi alejkami do walki
+  // Kwatera A (północna, dy -215..-85), Kwatera B (południowo-zachodnia, dy +88..+205), Kwatera C (południowo-wschodnia pod dolną ruinę, dx +195..+445)
+  const cmentarz = [
+    // Kwatera A (górna / północna)
+    { dx: -265, dy: -118, w: 28, h: 46, typ: 'stara',     sk: 0.96, fl: 1 },
+    { dx: -175, dy: -188, w: 30, h: 52, typ: 'kamienny',  sk: 1.04, fl: 1 },
+    { dx: -75,  dy: -102, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: 1 },
+    { dx: 25,   dy: -202, w: 28, h: 44, typ: 'stara',     sk: 0.94, fl: -1 },
+    { dx: 118,  dy: -115, w: 30, h: 50, typ: 'kamienny',  sk: 1.06, fl: -1 },
+    { dx: 215,  dy: -165, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1 },
+    // Kwatera B (dolna / południowo-zachodnia)
+    { dx: -255, dy: 105,  w: 30, h: 50, typ: 'kamienny',  sk: 1.02, fl: 1 },
+    { dx: -158, dy: 185,  w: 28, h: 46, typ: 'stara',     sk: 1.06, fl: -1 },
+    { dx: -62,  dy: 98,   w: 32, h: 48, typ: 'rozkopana', sk: 1.04, fl: 1 },
+    { dx: 28,   dy: 196,  w: 30, h: 52, typ: 'kamienny',  sk: 0.95, fl: -1 },
+    { dx: 105,  dy: 112,  w: 28, h: 44, typ: 'stara',     sk: 0.92, fl: 1 },
+    { dx: -165, dy: 96,   w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: -1 },
+    // Kwatera C (południowo-wschodnia, aż pod mniejszą ruinę w prawym dolnym rogu)
+    { dx: 225,  dy: 145,  w: 30, h: 50, typ: 'kamienny',  sk: 1.00, fl: 1 },
+    { dx: 318,  dy: 192,  w: 28, h: 46, typ: 'stara',     sk: 0.98, fl: -1 },
+    { dx: 345,  dy: 88,   w: 32, h: 48, typ: 'rozkopana', sk: 1.05, fl: -1 },
+    { dx: 432,  dy: 158,  w: 30, h: 52, typ: 'kamienny',  sk: 0.96, fl: -1 },
+    { dx: 265,  dy: 215,  w: 28, h: 44, typ: 'stara',     sk: 1.04, fl: 1 },
+  ];
   const wieza = [];
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; if (i % 5 === 3) continue; wieza.push({ dx: Math.cos(a) * 120, dy: Math.sin(a) * 70, w: 46 + l() * 20, h: i % 3 ? 30 + l() * 40 : 90 + l() * 70, mur: true }); }
   for (let i = 0; i < 7; i++) wieza.push({ dx: 150 + l() * 120, dy: (l() - 0.5) * 160, w: 24 + l() * 16, h: 14 + l() * 10, mur: true });
   return [
-    { id: 'cmentarz', x: 4950, y: 3950, r: 260, kamienie: cmentarz },   // v253: przy grobowcu, z kościołem i kaplicą
+    { id: 'cmentarz', x: 4930, y: 3970, r: 450, kamienie: cmentarz },   // audyt_v348 (05_Cmentarz): powiększony promień (450), drzewa odsunięte na zewnątrz ogrodzenia
     { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
     { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
-    { id: 'jezioro', x: 2740, y: 4470, r: 660, kamienie: [], dalsze: true },   // v317 (Patryk: „powiększyć, żeby było jezioro, i nie będzie wolno chodzić po nim”): zamiast rzeczki na południe staw przechodzi w duże jezioro aż za krawędź mapy   // v299 (Sal 4 XII 21:04): większy staw z ujściem poza mapę (UJSCIE); v264b: staw z wodą (było suche dno w 2950, 3850, r 420), łódź przy brzegu
+    { id: 'jezioro', x: 2740, y: 4470, r: 660, kamienie: [], dalsze: true },   // v317 (Patryk: „powiększyć, żeby było jezioro, i nie będzie wolno chodzić po nim”)
+    // audyt_v348 (03_Jezioro #1): łagodne płaty pośrednie wygładzające ostre wcięcia/szpice na zachodnim, wschodnim i SW brzegu
+    { id: 'jezioro', x: 2435, y: 4255, r: 350, kamienie: [], dalsze: true },
+    { id: 'jezioro', x: 3060, y: 4230, r: 350, kamienie: [], dalsze: true },
+    { id: 'jezioro', x: 2330, y: 4510, r: 275, kamienie: [], ujscie: true },
     // v350 (plan naprawczy: „skąd przypłynęła łódka?”): ujście jeziora, wąska rzeka na SW za krawędź mapy (droga do Rozdziału 5)
     { id: 'jezioro', x: 2190, y: 4600, r: 250, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1970, y: 4700, r: 225, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1760, y: 4790, r: 225, kamienie: [], ujscie: true },
     { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
@@ -223,21 +248,24 @@ export const BUDOWLE = KURHAN ? [
   budPodst('grobowiec', 4207, 3075, 460),   // v350: nowa bryła izometryczna (Ati), schody drzwi wychodzą na aleję x 4300
   // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
   // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
-  { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [-122, -132, 40], [-120, -168, 30]], wow: true },   // 7 XII (Patryk): domknięta szpara między filarem bramy a gruzem baszty (przechodziło się bokiem do miasta)
-  { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [-122, -132, 40], [-120, -168, 30]], wow: true },   // 7 XII (Patryk): domknięta szpara między filarem bramy a gruzem baszty (przechodziło się bokiem do miasta)
-  { rys: 'latarnia', x: 1845, y: 2250, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-  { rys: 'latarnia', x: 2745, y: 2371, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-  { rys: 'latarnia', x: 3180, y: 2380, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-  { rys: 'latarnia', x: 2430, y: 2380, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-  { rys: 'latarnia', x: 2370, y: 1719, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+  { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },   // audyt_v348 (Rozdz. 04): domknięta szpara [156,16]–[174,34] oraz prawy skraj gruzu [268,98] przy bramie
+  { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },
+  { rys: 'latarnia', x: 1775, y: 2410, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // audyt_v348 (Rozdz. 04): bliżej bramy SW i wejścia w ciąg komunikacyjny
+  { rys: 'latarnia', x: 2690, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (prawa strona)
+  { rys: 'latarnia', x: 3045, y: 2425, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // bliżej bramy SE
+  { rys: 'latarnia', x: 2265, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (lewa strona)
+  { rys: 'latarnia', x: 2385, y: 1815, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // północny skraj placu rynku
   { rys: 'pregierz', x: 2700, y: 2050, szer: 150, h: 400/308, kola: [[0, -22, 45]] },
   { rys: 'stragan', x: 2010, y: 1963, szer: 180, h: 400/335, kola: [[0, -28, 62]] },
   { rys: 'woz-przewrocony', x: 2850, y: 2398, szer: 200, h: 323/400, kola: [[0, -28, 60]] },
   { rys: 'beczki-karczma', x: 1600, y: 2330, szer: 170, h: 321/400, kola: [[0, -28, 60]] },
   { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
   { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
-  { rys: 'drogowskaz', x: 1500, y: 2700, szer: 100, h: 400/212, kola: [[0, -6, 10]] },
-  { rys: 'drogowskaz', x: 4662, y: 3618, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // 7 XII (Patryk, 12:42): z środka ścieżki w bok, na trawę w narożniku rozwidlenia
+  { rys: 'drogowskaz', x: 1420, y: 2735, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): odsunięty na trawę obok rozwidlenia przed bramą SW (z dala od osi drogi)
+  { rys: 'drogowskaz', x: 4635, y: 3555, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): na trawie obok rozwidlenia przy placu Grobowca
+  // audyt_v348 (03_Grobowiec #3): detale wokół placu Grobowca i rozwidlenia — powalona kłoda po lewej + przydrożna kapliczka przy prawej ścieżce
+  { rys: 'pien', x: 3915, y: 3390, szer: 175, h: 400/347, kola: [[0, -18, 52, true]] },
+  { rys: 'kapliczka', x: 4825, y: 3655, szer: 98, h: 400/239, kola: [[0, -14, 28]] },
   { rys: 'pal-czaszki', x: 4980, y: 3820, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
   { rys: 'pal-czaszki', x: 1100, y: 2560, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
   { rys: 'kamien-milowy', x: 850, y: 3380, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
@@ -364,7 +392,7 @@ export const KAMIEN_RYT = KURHAN ? { x: 5000, y: 1280, szer: 300, zderzenie: { x
 export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = KRYPTA ? { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 } : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : KURHAN ? { x: OGNISKO.x - 30, y: OGNISKO.y + 125 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);
+export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : KURHAN ? { x: OGNISKO.x + 215, y: OGNISKO.y - 32 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
 export const MGLY = KRYPTA ? {   // w krypcie potwory nie wychodzą z mgieł (walka.js, krypta), mgły tylko poza mapą
@@ -597,7 +625,9 @@ for (let i = 0; i < DRZEWA.length; i++) {
   if (d.rys === 'dab') d.promien = 22;                                  // gruby pień dębu
   // v203 (Patryk 1 XII, tester zginął dwa razy na pniaku w ucieczce): drobne przeszkody mają małe kółko w środku, kłoda niżej
   if (d.rys === 'pien') { d.promien = 5; d.niski = true; }
-  if (d.rys === 'kloda') d.promien = 0;
+  if (d.rys === 'kloda') { d.promien = 0; d.niski = true; }
+  // audyt_v348 (02_Bagno): kolizja u nasady pnia/korzeni (26–34 px) dla wszystkich nowych drzew bagiennych (wierzba, dąb, olcha)
+  if (BAGNO && !d.niski) d.promien = Math.max(26, Math.min(34, Math.round(d.h * 0.13)));
   // v229 (Patryk: bohater „stoi na” złamanym pniu): martwe drzewa Kurhanu mają szeroki rozłożysty pień; większe koło, żeby nie wejść w korzenie
   if (/^kd_/.test(d.rys)) d.promien = Math.round(d.h * 0.085);
 }
@@ -640,7 +670,7 @@ export const DROGA = (() => {
   const P = KRYPTA ? Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 }))   // krypta: drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
     : KURHAN ? [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
       { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), ...OS_MOSTKU,
-      { x: 4020, y: 3430 }, { x: 4320, y: 3632 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
+      { x: 4020, y: 3430 }, { x: 4110, y: 3485 }, { x: 4215, y: 3515 }, { x: 4300, y: 3520 }, { x: 4385, y: 3515 }, { x: 4490, y: 3485 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
     : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
     // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
@@ -832,7 +862,7 @@ export const RZECZY = KRYPTA ? [] : KURHAN ? [
 export const OZDOBY = [];
 (function rozsyp() {
   const POLANA = BAGNO ? ['bloto', 'bloto', 'mech_a', 'mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g', 'ziemia_d']
-    : ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_a', 'trawa_b', 'trawa_e', 'ziemia_b', 'mech_c', 'bloto'];
+    : ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];   // audyt_v348 (01_Polana #1): bez losowych ciemnych plam/stempli na otwartej polanie
   const LASU = BAGNO ? ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a']
     : ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'];
   const PLASKIE = /^(ziemia|mech|bloto|liscie)/;
@@ -846,7 +876,7 @@ export const OZDOBY = [];
     if (KURHAN && wMiescie(x, y, -40) && los2() < 0.3) continue;   // v233: w mieście rzadziej; v253: podwórka między ulicami zarośnięte (Ati: chwasty i gruz)
     if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
     if (KURHAN && Math.hypot((x - KAMIEN_RYT.x) / 175, (y - KAMIEN_RYT.y + 40) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
-    if (naPolanie && los2() < 0.75) continue;                                            // polana rzadziej
+    if (naPolanie && los2() < ((!BAGNO && !KURHAN) ? 0.95 : 0.75)) continue;             // audyt_v348 (01_Polana #1): środek polany czysty, kępki zgrupowane przy pniach, ścieżce i płocie
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;
     if (odDrogi(x, y) < DROGA_SZER * 0.9) continue;
@@ -876,14 +906,28 @@ if (KURHAN) for (const d of DRZEWA) {
   }
 }
 
+// audyt_v348 (01_Polana #1): naturalne kępki zgrupowane przy pniach drzew Polany (zamiast losowych stempli na środku)
+if (!BAGNO && !KURHAN && !KRYPTA) {
+  const TR_P = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
+  for (const d of DRZEWA) {
+    const n = 2 + ((los2() * 2) | 0);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + (los2() - 0.5) * 0.9, r = 18 + los2() * 24;
+      const x = d.x + Math.cos(a) * r, y = d.y + 4 + Math.sin(a) * r * 0.45;
+      if (odDrogi(x, y) < DROGA_SZER * 0.55) continue;
+      OZDOBY.push({ x, y, rys: TR_P[(los2() * TR_P.length) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.65 + los2() * 0.35, plaskie: false, stoi: true, kepa: true });
+    }
+  }
+}
+
 // v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi na polanie, nierówno, raz gęściej, raz rzadziej
 if (!BAGNO && !KRYPTA) {
   const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
-  for (let i = 2; i < DROGA.length - 1; i += 3) {
+  for (let i = 2; i < DROGA.length - 1; i += 2) {
     const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
     for (const str of [-1, 1]) {
-      if (los2() < 0.45) continue;
-      const w = DROGA_SZER * (0.42 + los2() * 0.2) * str, x = p.x + nx * w + (los2() - 0.5) * 14, y = p.y + ny * w + (los2() - 0.5) * 10;
+      if (los2() < 0.35) continue;
+      const w = DROGA_SZER * (0.44 + los2() * 0.24) * str, x = p.x + nx * w + (los2() - 0.5) * 14, y = p.y + ny * w + (los2() - 0.5) * 10;
       if (x < 20 || x > SZER - 20 || y < 20 || y > WYS - 20) continue;
       if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 130) continue;
       if (OZDOBY.some(z => Math.hypot(z.x - x, z.y - y) < 26)) continue;
@@ -892,9 +936,9 @@ if (!BAGNO && !KRYPTA) {
   }
 }
 
-// v191b (Antigravity: „nic nie dotyka chaty ani płotka”): kępy trawy wrośnięte w podstawę płotu i ścian chaty, stoją jak krzaki (sortowane po y)
-if (!BAGNO && !KRYPTA) for (const [ix, iy, rys] of [[98, 560, 'trawa_c'], [94, 700, 'trawa_f'], [102, 860, 'trawa_d'], [150, 926, 'trawa_a'], [300, 930, 'trawa_e'], [560, 926, 'trawa_c'],
-  [690, 928, 'trawa_g'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']]) {
+// v191b + audyt_v348 (01_Polana #1): kępy trawy wrośnięte naturalnie w podstawę płotu i ścian chaty (bez kolizji)
+if (!BAGNO && !KRYPTA) for (const [ix, iy, rys] of [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
+  [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']]) {
   const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
   OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });   // kepa: bez zderzenia
 }
@@ -927,14 +971,24 @@ const KOM = 128, siatka = new Map();
 const KLODY = [];
 for (const d of DRZEWA) if (d.rys === 'kloda') {
   const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
-  { const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197; KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 6, niski: true }); }   // v203: jedno małe kółko w środku (było 6 kółek wzdłuż całej kłody)
+  if (BAGNO) {
+    // audyt_v348 (02_Bagno): 3 zachodzące na siebie collidery po skosie wzdłuż korpusu leżącej kłody (blokują pień, nie blokują beczek ani kładki)
+    for (const t of [0.22, 0.50, 0.78]) {
+      const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
+      KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 14 });
+    }
+  } else {
+    const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
+    KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 6, niski: true });
+  }
 }
 // Krzaki (28 XI, Patryk: „każdy obiekt ma być fizyczny a nie grafika”): przechodziło się przez nie. Kółko w dolnej części krzaka,
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
 const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
+export const ZNIKNIETE_SEKRETY = new Set();   // audyt_v348 (03_Kurhan): zebrane skrzynie znikają z mapy i natychmiast tracą kolizję
 const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
-  return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski }))
+  return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski, sekret: b.rodzaj === 'skrzynia' ? b.sekret : null }))
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 // v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
@@ -946,9 +1000,54 @@ const KAPLICZKA_KOLO = !BAGNO && !KURHAN && !KRYPTA ? [{ x: KAPLICZKA_POLANY.x, 
 // Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję (z obrazu mostek.webp: przednia (25,145)→(240,295), tylna (150,85)→(370,215))
 const MOST_KOLA = KURHAN ? [[[25, 145], [240, 295]], [[150, 85], [370, 215]]].flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
-const GROB_KOLA = KURHAN ? [[4304, 3184, 20], [4285, 3150, 18], [4430, 3135, 20], [4410, 3100, 18]].map(([x, y, promien]) => ({ x, y, promien })) : [];
-export const OBOZ_KOLA = KRYPTA ? [] : [{ x: OGNISKO.x - 190, y: OGNISKO.y + 58, promien: 24, niski: true }, { x: OGNISKO.x + 118, y: OGNISKO.y - 60, promien: 20 }];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+const GROB_KOLA = KURHAN ? [
+  [4304, 3184, 20], [4285, 3150, 18], [4430, 3135, 20], [4410, 3100, 18],
+  // audyt_v348 (03_Grobowiec #2): zsynchronizowane kolizje niskiego zrujnowanego murku wokół placu (pełny luz w wejściu 4182..4418 przy latarniach)
+  // lewe skrzydło murku
+  [4075, 3232, 18], [4032, 3278, 18], [4012, 3335, 18], [4028, 3394, 18], [4068, 3442, 18], [4122, 3474, 18], [4182, 3490, 16],
+  // prawe skrzydło murku
+  [4525, 3228, 18], [4568, 3276, 18], [4588, 3335, 18], [4572, 3394, 18], [4532, 3442, 18], [4478, 3474, 18], [4418, 3490, 16],
+  // 3 stare nagrobki wokół placu
+  [3965, 3465, 16], [4615, 3285, 16], [4660, 3365, 16],
+].map(([x, y, promien]) => ({ x, y, promien })) : [];
+export const OBOZ_KOLA = KRYPTA ? [] : [
+  { x: OGNISKO.x + (KURHAN ? 228 : -190), y: OGNISKO.y + (KURHAN ? 12 : 54), promien: 28, niski: true },
+  { x: OGNISKO.x + 118, y: OGNISKO.y - 62, promien: 27 },
+];   // audyt_v348 (01_Polana #3 + Posłanie): pień z siekierą odsunięty wyraźnie na bok od posłania (+150, +64) i z dala od drogi
+// audyt_v348 (02_Bagno Paczka 2.5 #1 + Paczka 2.6 #1): twarde collidery u podstawy 2 latarni (r=16), 2 omszałych pniaków (r=24 + r=16), totemu wiedźmy (r=18) i brzegu zatopionego czółna (r=22)
+const BAGNO_P25_KOLA = BAGNO ? [
+  { x: 1218, y: 1095, promien: 16 },
+  { x: 1470, y: 1325, promien: 16 },
+  { x: 1285, y: 1255, promien: 24 },
+  { x: 1311, y: 1259, promien: 16 },
+  { x: 1905, y: 1250, promien: 24 },
+  { x: 1879, y: 1254, promien: 16 },
+  { x: 1665, y: 950, promien: 18 },
+  { x: 1985, y: 1325, promien: 22 },
+] : [];
+// audyt_v348 (03_Jezioro #2): collidery połamanego pomostu (słupek wejściowy r=18 + blokada głębokiej wody na końcu r=26) i 4 grup omszałych głazów przybrzeżnych
+const JEZIORO_KOLA = KURHAN ? [
+  { x: 2415, y: 3845, promien: 18 },
+  { x: 2565, y: 3940, promien: 26 },
+  { x: 2255, y: 4125, promien: 44 },
+  { x: 2785, y: 3765, promien: 48 },
+  { x: 3240, y: 4055, promien: 46 },
+  { x: 2165, y: 4445, promien: 42 },
+] : [];
+// audyt_v348 (04_Miasto #1–3 + 05_Cmentarz #2): collidery gruzowisk/wozu/koksownika w mieście oraz 2 kamiennych filarów bramy cmentarza (środek w pełni drożny!)
+const MIASTO_RYNEK_KOLA = KURHAN ? [
+  { x: 2805, y: 1925, promien: 56 },
+  { x: 2875, y: 1935, promien: 52 },
+  { x: 2015, y: 1825, promien: 54 },
+  { x: 2080, y: 1835, promien: 50 },
+  { x: 2630, y: 2235, promien: 48 },
+  { x: 2705, y: 2248, promien: 38 },
+  { x: 2755, y: 2115, promien: 22 },
+  // 2 filary zardzewiałej bramy cmentarza (odsunięta na zachód na 4545, 3965 — środek 4488..4604 w pełni otwarty)
+  { x: 4488, y: 3935, promien: 20 },
+  { x: 4604, y: 3990, promien: 20 },
+] : [];
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
@@ -994,6 +1093,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {
     const lista = siatka.get(ix * 1000 + iy); if (!lista) continue;
     for (const d of lista) {
+      if (d.sekret && ZNIKNIETE_SEKRETY.has(d.sekret)) continue;       // audyt_v348: zebrana skrzynka nie ma już kolizji
       if (p.przeskok && d.niski) continue;                             // v204: przewrót przeskakuje pniak, kłodę i krzak
       const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = r + d.promien;
       if (q < m && q > 0.001) { p.x = d.x + dx / q * m; p.y = d.y + dy / q * m; }
@@ -1009,7 +1109,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r) p.y = p.wChacie ? q.y0 - r : q.y1 + r;
     }
   }
-  for (const [a, b] of CHATA.ploty) odepchnijOdOdcinka(p, a, b, r + 4);   // plecionka ma grubość
+  for (const [a, b] of CHATA.ploty) odepchnijOdOdcinka(p, a, b, r + 6);   // plecionka ma grubość (audyt_v348 #4)
   { const w = CHATA.plotBok, n = najblizszyNaBrzegu(p, w);
     if (wWielokacie(p.x, p.y, w)) { const d = n.d || 1; p.x = n.x + (n.x - p.x) / d * r; p.y = n.y + (n.y - p.y) / d * r; }
     else if (n.d < r && n.d > 0.0001) { p.x = n.x + (p.x - n.x) / n.d * r; p.y = n.y + (p.y - n.y) / n.d * r; } }
