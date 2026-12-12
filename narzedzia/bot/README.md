@@ -24,3 +24,11 @@ Wymaga Node i Playwright z Chromium. Zmienne środowiskowe:
 - rozdziela losowanie na logikę gry i rysowanie, a strumień rysowania dostaje nowe ziarno co klatkę,
 - trzyma drgania kamery na zero (są tylko wizualne, ale losowo przesuwały celowanie myszą),
 - czeka, aż doczytają się wszystkie obrazki.
+
+## Test zapisu (E0.2)
+
+`test-zapisu.cjs` sprawdza moduł `gra/zapis.js` i jego podpięcie w grze: zapis i wczytanie, podwójną kopię, uszkodzony zapis (wczytuje kopię), zapis z nowszej wersji gry, zapasowy localStorage bez IndexedDB, przeniesienie starego „Kontynuuj” do slotu 1, slot niesiony przy przejściu mapy i zapis o świcie po bossie.
+
+```
+ADR=http://localhost:8767 node test-zapisu.cjs
+```

@@ -12,6 +12,7 @@ import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurha
 import { ustawEtapyKurhanu } from './dane.js';
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
+import { zapiszSlot, wczytajSlot, najnowszySlot, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
 const PIXI_ADRESY = [
@@ -335,6 +336,7 @@ async function start() {
   function przejdz(mapa, stan) {
     let n = 'noc-mapa=' + mapa;
     if (stan) n += ';noc-stan=' + encodeURIComponent(JSON.stringify(stan));
+    n += ';noc-slot=' + aktywnySlot();                                  // E0.2: slot kampanii idzie z bohaterem na następną mapę
     try { window.name = n; } catch (e) { /* */ }
     try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
     // v216 (Patryk: „nie może mnie wywalać z dużego ekranu”): przeładowanie strony zawsze zamyka pełny ekran, więc na pełnym ekranie
@@ -440,8 +442,11 @@ async function start() {
     const napisz = () => { b.textContent = wl() ? 'Liczby obrażeń: włączone' : 'Liczby obrażeń: wyłączone'; }; napisz();
     b.addEventListener('click', () => { try { localStorage.setItem('noc-liczby', wl() ? '0' : '1'); } catch (e) { /* */ } napisz(); }); }
   $('menu-konca').addEventListener('click', () => { try { window.name = ''; localStorage.removeItem('noc-przejscie'); } catch (e) { /* */ } location.href = location.href.split('#')[0].split('?')[0]; });
-  { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ }   // plan 2.16: „Kontynuuj” z zapisanej postaci
-    const k = $('kontynuuj'); if (k && z && z.mapa && !BAGNO && !KURHAN && !KRYPTA) { k.hidden = false; k.textContent = `Kontynuuj: ${z.mapa === 'kurhan' ? 'Kurhan' : 'Bagno wiedźmy'}`; k.addEventListener('click', () => przejdz(z.mapa, z.stan)); } }
+  { const k = $('kontynuuj');   // plan 2.16: „Kontynuuj” z zapisanej postaci; E0.2: z najnowszego slotu (stary zapis przechodzi do slotu 1)
+    const pokazKontynuuj = (mapa, stan, slot) => { if (!k || !mapa || BAGNO || KURHAN || KRYPTA) return; k.hidden = false; k.textContent = `Kontynuuj: ${mapa === 'kurhan' ? 'Kurhan' : 'Bagno wiedźmy'}`; k.onclick = () => { if (slot) ustawAktywnySlot(slot); przejdz(mapa, stan); }; };
+    const staryKontynuuj = () => { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ } if (z) pokazKontynuuj(z.mapa, z.stan, null); };
+    (async () => { await migrujStareZapisy(); const n = await najnowszySlot(); const z = n && await wczytajSlot(n); if (z) pokazKontynuuj(z.rozdzial, z.postac, n); else staryKontynuuj(); })()
+      .catch(e => { console.warn('[zapis] sloty niedostępne, stary „Kontynuuj”:', e); staryKontynuuj(); }); }
   for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
     const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');
     try { localStorage.setItem('noc-bohater', t); } catch (e) { /* */ }
@@ -494,7 +499,8 @@ async function start() {
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
     // plan 2.16: po bossie „Zwiedzaj dalej” (dzień na tej mapie, handlarz czeka, droga dalej) i „Menu”; postać zapisana do „Kontynuuj” w menu
     if (!$('na-bagno').hidden) { $('na-bagno').textContent = 'Zwiedzaj dalej';
-      try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: BAGNO ? 'kurhan' : 'bagno', stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; } }
+      try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: BAGNO ? 'kurhan' : 'bagno', stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; }
+      zapiszSlot(aktywnySlot(), { rozdzial: BAGNO ? 'kurhan' : 'bagno', postac: stanDoPrzeniesienia(gra) }, 'swit').then(() => { $('zapis-konca').hidden = false; }).catch(e => console.warn('[zapis]', e)); }   // E0.2: ten sam zapis do slotu kampanii (z backupem)
     else $('zapis-konca').hidden = true;
     $('menu-konca').hidden = $('na-bagno').hidden;
     $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
