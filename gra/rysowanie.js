@@ -322,8 +322,22 @@ void main() {
   }
   // Wiedźma bagna (boss) czeka na filmy Patryka: do tego czasu to film wiedźmy z polany, większy i w kolorze mułu
   if (!filmW.czarownica && filmW.wiedzma) filmW.czarownica = { ...filmW.wiedzma, skala: filmW.wiedzma.skala * 1.3, zastepczy: 0xa9d0a0 };
-  const klatkaW = (fw, n, q) => { const l = fw.anim[n]; return fw.k[l[Math.min(l.length - 1, Math.max(0, Math.floor(q * l.length)))]]; };
-  const klatkaPetliW = (fw, n, c) => { const l = fw.anim[n]; return fw.k[l[((Math.floor(c * l.length) % l.length) + l.length) % l.length]]; };
+  // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
+  // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
+  const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
+  const klatkaW = (fw, n, q) => { const l = animW(fw, n); return fw.k[l[Math.min(l.length - 1, Math.max(0, Math.floor(q * l.length)))]]; };
+  const klatkaPetliW = (fw, n, c) => { const l = animW(fw, n); return fw.k[l[((Math.floor(c * l.length) % l.length) + l.length) % l.length]]; };
+  // paczka FPS (12 XII, Patryk: „przycina, jak kolos się pojawia”): arkusze potworów z filmów i efektów wgrywane do karty graficznej
+  // od razu (w menu i prologu), a nie dopiero przy pierwszym pokazaniu, kiedy duży arkusz z mipmapami (kolos 2048×1457) potrafi przyciąć klatkę.
+  if (karta) try {
+    const bazy = new Set();
+    for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
+    for (const l of Object.values(VT)) for (const t of l) bazy.add(t.baseTexture);
+    // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
+    const lista = [...bazy]; let i = 0;
+    const dalej = () => { const bt = lista[i++]; if (!bt) return; try { if (bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } setTimeout(dalej, 150); };
+    setTimeout(dalej, 400);
+  } catch (e) { /* jak wyżej */ }
   let trybBohatera = maObraz ? bohater : 'rysowany';
   // Chód z filmu Przemka to spokojny marsz: stopa na ziemi przesuwa się o około 60 jednostek na cykl (dwa kroki).
   // Bohater w grze idzie prawie biegiem (165 jednostek na sekundę). Gdyby nogi miały nadążyć bez ślizgu, przebierałyby
