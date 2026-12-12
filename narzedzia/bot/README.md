@@ -27,7 +27,7 @@ Wymaga Node i Playwright z Chromium. Zmienne środowiskowe:
 
 ## Test zapisu (E0.2)
 
-`test-zapisu.cjs` sprawdza moduł `gra/zapis.js` i jego podpięcie w grze: zapis i wczytanie, podwójną kopię, uszkodzony zapis (wczytuje kopię), zapis z nowszej wersji gry, zapasowy localStorage bez IndexedDB, przeniesienie starego „Kontynuuj” do slotu 1, slot niesiony przy przejściu mapy i zapis o świcie po bossie.
+`test-zapisu.cjs` sprawdza moduł `gra/zapis.js` i jego podpięcie w grze: zapis i wczytanie, podwójną kopię, uszkodzony zapis (wczytuje kopię), zapis z nowszej wersji gry, zapasowy localStorage bez IndexedDB, przeniesienie starego „Kontynuuj” do slotu 1, slot niesiony przy przejściu mapy i zapis o świcie po bossie. Od E0.2b też: wybór slotu w menu, autozapis przy wejściu w rozdział i przy ognisku rano, ręczny zapis w pauzie i jego blokadę w nocy i w walce.
 
 ```
 ADR=http://localhost:8767 node test-zapisu.cjs

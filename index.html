@@ -625,6 +625,15 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-pauzy .akcje { display: grid; gap: 8px; }
 #ekran-pauzy .akcje button { border-style: solid; border-width: 14px 18px; border-image: url("grafika/ui/przycisk-pauzy.webp") 46 60 fill / 14px 18px stretch; background: none; border-radius: 0; padding: 4px 10px; color: #e8d6b0; font-family: var(--font-tytul); letter-spacing: 0.04em; box-shadow: none; }
 #ekran-pauzy .akcje button:hover, #ekran-pauzy .akcje button:focus-visible { filter: brightness(1.25); color: #fff2d0; }
+/* E0.2b: sloty kampanii w menu startu, ręczny zapis w pauzie, napis „Zapisano” */
+.sloty { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.sloty[hidden], .sloty-uwaga[hidden] { display: none; }
+.sloty .slot { font-size: 14px; padding: 7px 12px; background: rgba(20, 12, 6, 0.72); color: #e8d2a0; }
+.sloty .slot.glowny { box-shadow: 0 0 16px rgba(224, 160, 85, 0.35); }
+.sloty-uwaga { font-size: 13px; color: #e8d2a0; opacity: 0.8; margin: 0; text-shadow: 0 2px 8px #000; }
+#ekran-pauzy .akcje button:disabled { opacity: 0.5; cursor: default; filter: none; }
+.napis-zapisu { position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; font: 600 14px/1.3 Georgia, serif; color: #e8dcc0; background: rgba(20, 14, 10, 0.78); border: 1px solid rgba(200, 170, 110, 0.5); border-radius: 4px; pointer-events: none; transition: opacity 0.7s; }
+.napis-zapisu.znika { opacity: 0; }
 #ekran-pauzy .akcje button.glowny { color: #f4d58a; }
 /* v291 (plan 2.8, Ati): handlarz na szerokiej drewnianej tablicy z latarenkami; okno stałej wielkości, przewija się tylko lista */
 #ekran-handlarza .karta { box-sizing: border-box; width: min(980px, 100%); height: min(720px, calc(100vh - 24px)); max-height: none; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; border-style: solid; border-width: 58px 74px 58px 74px; border-image: url("grafika/ui/handlarz-tlo.webp") 150 210 150 210 fill / 58px 74px 58px 74px stretch; background: none; border-radius: 0; padding: 6px 10px; }
@@ -821,6 +830,8 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
     <div class="akcje">
       <button type="button" class="glowny" id="zacznij" hidden>Zacznij przygodę, mroczny najemniku</button>
       <button type="button" class="glowny" id="kontynuuj" hidden>Kontynuuj</button>
+      <div class="sloty" id="sloty" role="group" aria-label="Slot kampanii" hidden></div>
+      <p class="sloty-uwaga" id="sloty-uwaga" hidden>„Zacznij przygodę” na zajętym slocie zastąpi go przy pierwszym zapisie.</p>
       <button type="button" class="drugi" id="sterowanie-menu">Rzemiosło miecza</button>
       <button type="button" class="drugi" id="od-bagna" hidden>Zacznij od bagna</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
@@ -895,6 +906,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
+      <button type="button" class="drugi" id="zapisz-gre" disabled>Zapisz grę</button>
       <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>

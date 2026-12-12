@@ -12,7 +12,7 @@ import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurha
 import { ustawEtapyKurhanu } from './dane.js';
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
-import { zapiszSlot, wczytajSlot, najnowszySlot, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
+import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
 const PIXI_ADRESY = [
@@ -333,10 +333,12 @@ async function start() {
   // Bagno to drugi rozdział (27 XI, Patryk: „musi być połączone ze sobą”): wchodzi się tam tylko po świcie nad polaną,
   // przyciskiem „Idź na bagno”. Bohater zabiera monety, mikstury, plecak, pas i ulepszenia ze stołu.
   // Przeładowanie strony niesie mapę i stan w window.name (działa też tam, gdzie przeglądarka nie daje pamięci).
-  function przejdz(mapa, stan) {
+  const NAZWY_ROZDZIALOW = { polana: 'Polana', bagno: 'Bagno wiedźmy', kurhan: 'Kurhan', krypta: 'Krypta pod kopcem' };   // E0.2b: do slotów i „Kontynuuj”
+  const nazwaRozdzialu = (r, noc) => (NAZWY_ROZDZIALOW[r] || r) + (r === 'kurhan' && noc > 1 ? `, noc ${noc}` : '');
+  function przejdz(mapa, stan, dodatek = '') {
     let n = 'noc-mapa=' + mapa;
     if (stan) n += ';noc-stan=' + encodeURIComponent(JSON.stringify(stan));
-    n += ';noc-slot=' + aktywnySlot();                                  // E0.2: slot kampanii idzie z bohaterem na następną mapę
+    n += ';noc-slot=' + aktywnySlot() + dodatek;                        // E0.2: slot kampanii idzie z bohaterem na następną mapę (E0.2b: ';noc-wczytano=1' z „Kontynuuj”)
     try { window.name = n; } catch (e) { /* */ }
     try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
     // v216 (Patryk: „nie może mnie wywalać z dużego ekranu”): przeładowanie strony zawsze zamyka pełny ekran, więc na pełnym ekranie
@@ -392,6 +394,8 @@ async function start() {
   }
   // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
   // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
+  // E0.2b: autozapis przy wejściu w rozdział (bagno, każda noc Kurhanu, krypta). Nie po „Kontynuuj”: ten stan już jest w slocie.
+  if (zPolany && !/noc-wczytano=1/.test(window.__nocStan || '')) autozapis(BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'krypta', KURHAN ? { ...stanZPolany, nocKurhanu: NOC_KURHANU } : stanZPolany, 'rozdzial');
   if (zPolany) {
     pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
     const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
@@ -416,6 +420,7 @@ async function start() {
     const n = document.createElement('div'); n.className = 'napis-nocy';
     n.innerHTML = `<small>Noc ${NOC_KURHANU} z 4</small><b>${nazwa}</b>`;
     document.body.append(n); setTimeout(() => n.classList.add('znika'), 3200); setTimeout(() => n.remove(), 5200);
+    autozapis('kurhan', { ...stan, nocKurhanu: NOC_KURHANU }, 'rozdzial');   // E0.2b: autozapis na początku nocy Kurhanu
   }
   function odejdzNaBagno(dokad = 'bagno') {   // v231: też do następnego obozu Kurhanu (kolejna noc)
     const z = document.createElement('div');
@@ -442,11 +447,24 @@ async function start() {
     const napisz = () => { b.textContent = wl() ? 'Liczby obrażeń: włączone' : 'Liczby obrażeń: wyłączone'; }; napisz();
     b.addEventListener('click', () => { try { localStorage.setItem('noc-liczby', wl() ? '0' : '1'); } catch (e) { /* */ } napisz(); }); }
   $('menu-konca').addEventListener('click', () => { try { window.name = ''; localStorage.removeItem('noc-przejscie'); } catch (e) { /* */ } location.href = location.href.split('#')[0].split('?')[0]; });
-  { const k = $('kontynuuj');   // plan 2.16: „Kontynuuj” z zapisanej postaci; E0.2: z najnowszego slotu (stary zapis przechodzi do slotu 1)
-    const pokazKontynuuj = (mapa, stan, slot) => { if (!k || !mapa || BAGNO || KURHAN || KRYPTA) return; k.hidden = false; k.textContent = `Kontynuuj: ${mapa === 'kurhan' ? 'Kurhan' : 'Bagno wiedźmy'}`; k.onclick = () => { if (slot) ustawAktywnySlot(slot); przejdz(mapa, stan); }; };
-    const staryKontynuuj = () => { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ } if (z) pokazKontynuuj(z.mapa, z.stan, null); };
-    (async () => { await migrujStareZapisy(); const n = await najnowszySlot(); const z = n && await wczytajSlot(n); if (z) pokazKontynuuj(z.rozdzial, z.postac, n); else staryKontynuuj(); })()
-      .catch(e => { console.warn('[zapis] sloty niedostępne, stary „Kontynuuj”:', e); staryKontynuuj(); }); }
+  // plan 2.16: „Kontynuuj” z zapisanej postaci. E0.2b: trzy sloty kampanii w menu startu. Wybrany slot jest aktywny:
+  // „Kontynuuj” wczytuje z niego, a „Zacznij przygodę” zapisuje w nim (przy pierwszym autozapisie). Na starcie wybrany jest najnowszy.
+  { const k = $('kontynuuj'), sl = $('sloty'), uw = $('sloty-uwaga'), naMenu = !BAGNO && !KURHAN && !KRYPTA;
+    const kiedy = t => { try { return new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    let lista = [];
+    const pokazSloty = () => {
+      const wyb = aktywnySlot(), z = lista.find(s => s.slot === wyb);
+      if (sl) { sl.hidden = false; sl.replaceChildren(...lista.map(s => { const b = document.createElement('button'); b.type = 'button'; b.className = (s.slot === wyb ? 'glowny' : 'drugi') + ' slot';
+        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)} · ${kiedy(s.zapisano)}`;
+        b.addEventListener('click', () => { ustawAktywnySlot(s.slot); pokazSloty(); }); return b; })); }
+      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}`; }
+      if (uw) uw.hidden = !z || z.pusty;
+    };
+    if (k) k.onclick = async () => { const z = await wczytajSlot(aktywnySlot()); if (z) przejdz(z.rozdzial, z.rozdzial === 'kurhan' && z.nocKurhanu ? { ...z.postac, nocKurhanu: z.nocKurhanu } : z.postac, ';noc-wczytano=1'); };
+    const staryKontynuuj = () => { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ }   // gdy sloty nie działają: jak przed E0.2
+      if (k && z && z.mapa) { k.hidden = false; k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.mapa)}`; k.onclick = () => przejdz(z.mapa, z.stan); } };
+    if (naMenu) (async () => { await migrujStareZapisy(); lista = await listaSlotow(); ustawAktywnySlot(await najnowszySlot(lista) || 1); pokazSloty(); })()
+      .catch(e => { console.warn('[zapis] sloty niedostępne, stary „Kontynuuj”:', e); if (sl) sl.hidden = true; staryKontynuuj(); }); }
   for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
     const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');
     try { localStorage.setItem('noc-bohater', t); } catch (e) { /* */ }
@@ -464,6 +482,37 @@ async function start() {
   });
 
   // v276: zejście do kurhanu. Postać (atrybuty, księga, sprzęt, monety) zapisuje się w przeglądarce, plansza rozdziału 4 mówi „wkrótce”.
+  // ---------- E0.2b: zapisy w trakcie gry ----------
+  // Zapis trzyma postać i rozdział, nie stan nocy (fala, totemy). Dlatego przy ogniu zapisuje się tylko po nocy (decyzja Sala 12 XII):
+  // „Kontynuuj” prowadzi wtedy tam, dokąd i tak idziesz rano (polana -> bagno, bagno -> Kurhan, noc Kurhanu -> następna noc).
+  function autozapis(rozdzial, postac, powod, napis = true) {
+    return zapiszSlot(aktywnySlot(), { rozdzial, postac, nocKurhanu: postac && postac.nocKurhanu }, powod)
+      .then(() => { if (napis) pokazZapisano(); return true; }).catch(e => { console.warn('[zapis]', e); return false; });
+  }
+  function pokazZapisano() {
+    const n = document.createElement('div'); n.className = 'napis-zapisu'; n.textContent = `Zapisano · slot ${aktywnySlot()}`;
+    document.body.append(n); setTimeout(() => n.classList.add('znika'), 1800); setTimeout(() => n.remove(), 2600);
+  }
+  const RANO = ['swit', 'wedrowka', 'koniec'];
+  const przyOgniuRano = () => { const b = gra.bohater; return !!(b && (b.siedzi || b.spi) && RANO.includes(gra.faza) && !gra.wrogowie.length); };
+  function celPoranka() {   // dokąd poprowadzi „Kontynuuj” z zapisu zrobionego teraz; null = tu i teraz nie ma czego zapisać
+    if (KRYPTA) return null;
+    if (KURHAN) return NOC_KURHANU < 4 ? { rozdzial: 'kurhan', postac: { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } } : null;
+    if (BAGNO) return gra.bossPadl && gra.porozmawiano ? { rozdzial: 'kurhan', postac: stanDoPrzeniesienia(gra) } : null;
+    return gra.bossPadl ? { rozdzial: 'bagno', postac: stanDoPrzeniesienia(gra) } : null;
+  }
+  let byloPrzyOgniu = false;
+  function pilnujOgniska() {
+    const teraz = przyOgniuRano();
+    if (teraz && !byloPrzyOgniu) { const c = celPoranka(); if (c) autozapis(c.rozdzial, c.postac, 'ognisko'); }
+    byloPrzyOgniu = teraz;
+  }
+  { const zb = $('zapisz-gre');   // ręczny zapis w pauzie: tylko przy ognisku albo na posłaniu, po nocy (nigdy w walce)
+    if (zb) {
+      const odswiez = () => { const ok = przyOgniuRano() && !!celPoranka(); zb.disabled = !ok; zb.textContent = ok ? `Zapisz grę (slot ${aktywnySlot()})` : 'Zapis: przy ognisku lub na posłaniu, po nocy'; };
+      new MutationObserver(odswiez).observe($('ekran-pauzy'), { attributes: true, attributeFilter: ['hidden'] }); odswiez();
+      zb.addEventListener('click', async () => { const c = przyOgniuRano() && celPoranka(); if (!c) return; zb.disabled = true; zb.textContent = (await autozapis(c.rozdzial, c.postac, 'reczny')) ? 'Zapisano' : 'Zapis nie wyszedł'; });
+    } }
   function zejdzDoWnetrza() {
     try { localStorage.setItem('noc-wnetrze', JSON.stringify({ ...stanDoPrzeniesienia(gra), zapisano: Date.now() })); } catch (e) { /* bez pamięci */ }
     odejdzNaBagno('krypta');   // Rozdział 4 (5 XII): schodami w dół do krypty, z całą postacią
@@ -500,7 +549,7 @@ async function start() {
     // plan 2.16: po bossie „Zwiedzaj dalej” (dzień na tej mapie, handlarz czeka, droga dalej) i „Menu”; postać zapisana do „Kontynuuj” w menu
     if (!$('na-bagno').hidden) { $('na-bagno').textContent = 'Zwiedzaj dalej';
       try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: BAGNO ? 'kurhan' : 'bagno', stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; }
-      zapiszSlot(aktywnySlot(), { rozdzial: BAGNO ? 'kurhan' : 'bagno', postac: stanDoPrzeniesienia(gra) }, 'swit').then(() => { $('zapis-konca').hidden = false; }).catch(e => console.warn('[zapis]', e)); }   // E0.2: ten sam zapis do slotu kampanii (z backupem)
+      autozapis(BAGNO ? 'kurhan' : 'bagno', stanDoPrzeniesienia(gra), 'swit', false).then(ok => { if (ok) $('zapis-konca').hidden = false; }); }   // E0.2: ten sam zapis do slotu kampanii (z backupem)
     else $('zapis-konca').hidden = true;
     $('menu-konca').hidden = $('na-bagno').hidden;
     $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
@@ -539,6 +588,7 @@ async function start() {
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
     pomiarKlatki(gra, zd);                        // E0.1: tylko odczyt (bez ?pomiar od razu wraca)
+    pilnujOgniska();                              // E0.2b: autozapis, gdy rano siadasz przy ogniu albo kładziesz się na posłaniu (tylko odczyt gry)
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     if (KRYPTA) { const walka = gra.wrogowie.some(e => e.stan !== 'martwy'); muzyka(pauza ? 0 : walka ? 1 : 0.6, walka ? 'kurhan3' : 'zmierzchKurhan'); }   // krypta: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
     else { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”

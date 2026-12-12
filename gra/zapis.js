@@ -39,15 +39,17 @@ function magazynIndexedDB() {
 
 let magazyn = null;
 // Wybór magazynu: IndexedDB, jeśli działa (test zapisu i odczytu), inaczej localStorage.
-async function wybierzMagazyn() {
-  if (magazyn) return magazyn;
-  if (typeof indexedDB !== 'undefined') {
-    try { const m = magazynIndexedDB(); await m.zapisz('_test', '1'); if ((await m.wczytaj('_test')) === '1') { await m.usun('_test'); return (magazyn = m); } } catch (e) { /* prywatne okno albo brak zgody */ }
-  }
-  return (magazyn = magazynLocalStorage());
+// Wybór robi się raz: równoległe wywołania czekają na tę samą obietnicę (inaczej testy '_test' gryzły się i część trafiała do localStorage).
+function wybierzMagazyn() {
+  return magazyn || (magazyn = (async () => {
+    if (typeof indexedDB !== 'undefined') {
+      try { const m = magazynIndexedDB(); await m.zapisz('_test', '1'); if ((await m.wczytaj('_test')) === '1') { await m.usun('_test'); return m; } } catch (e) { /* prywatne okno albo brak zgody */ }
+    }
+    return magazynLocalStorage();
+  })());
 }
 // Na przyszłość (.exe) i do testów: własny magazyn { nazwa, wczytaj, zapisz, usun } (wszystkie async, wartości jako tekst).
-export function ustawMagazyn(m) { magazyn = m; }
+export function ustawMagazyn(m) { magazyn = Promise.resolve(m); }
 export async function nazwaMagazynu() { return (await wybierzMagazyn()).nazwa; }
 
 // ---------- wersje i migracja ----------
@@ -99,22 +101,23 @@ function czytelny(t) { try { return !!migruj(JSON.parse(t)); } catch (e) { retur
 export async function wczytajSlot(n) {
   if (!dobrySlot(n)) return null;
   const m = await wybierzMagazyn();
-  for (const kopia of [0, 1, 2]) { const r = await czytajRekord(m, klucz(n, kopia)); if (r) return kopia ? { ...r, zKopii: kopia } : r; }
+  const rek = await Promise.all([0, 1, 2].map(kopia => czytajRekord(m, klucz(n, kopia))));   // trzy odczyty naraz (wolny komputer: jeden po drugim trwało)
+  for (const kopia of [0, 1, 2]) if (rek[kopia]) return kopia ? { ...rek[kopia], zKopii: kopia } : rek[kopia];
   return null;
 }
 
 // Krótki opis wszystkich slotów do menu: [{ slot, pusty, rozdzial, zapisano, powod, poziom, zKopii }]
 export async function listaSlotow() {
-  const out = [];
+  const out = [], wszystkie = await Promise.all(Array.from({ length: SLOTY }, (_, i) => wczytajSlot(i + 1)));
   for (let n = 1; n <= SLOTY; n++) {
-    const r = await wczytajSlot(n);
+    const r = wszystkie[n - 1];
     out.push(r ? { slot: n, pusty: false, rozdzial: r.rozdzial, nocKurhanu: r.nocKurhanu, zapisano: r.zapisano, powod: r.powod, poziom: (r.postac.dosw && r.postac.dosw.napelnienia) || 0, zKopii: r.zKopii || 0 } : { slot: n, pusty: true });
   }
   return out;
 }
 
-export async function najnowszySlot() {
-  const l = (await listaSlotow()).filter(s => !s.pusty).sort((a, b) => b.zapisano - a.zapisano);
+export async function najnowszySlot(lista) {
+  const l = (lista || await listaSlotow()).filter(s => !s.pusty).sort((a, b) => b.zapisano - a.zapisano);
   return l.length ? l[0].slot : null;
 }
 
