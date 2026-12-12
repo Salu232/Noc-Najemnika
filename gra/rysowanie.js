@@ -782,10 +782,27 @@ void main() {
     ladujStrip('poslanieSen', 'bohater-nowy-poslanie-sen.png', 8, 384, 256);
     ladujStrip('wirPiesc', 'bohater-nowy-wir-piesc.png', 8, 320, 256);
     ladujStrip('specjalR', 'bohater-nowy-specjal-r.png', 8, 320, 256);
-    // Paczka 1 (11 XII, Patryk): 3 osobne arkusze serii cięć + siadanie przy ognisku (stopy: combo y=300/320, siadanie y=228/256)
-    ladujStrip('combo1', 'bohater-nowy-combo-1.png', 8, 384, 320);
+    // Etap 1 (12 XII, Patryk): pełny zestaw 14 arkuszy bohatera (320×320, footY=286/320, wycięte z czystym kanałem alfa)
+    ladujStrip('ladowanie', 'bohater-nowy-ladowanie.png', 4, 320, 320);
+    ladujStrip('blokDol', 'bohater-nowy-blok-dol.png', 4, 320, 320);
+    ladujStrip('blokGora', 'bohater-nowy-blok-gora.png', 4, 320, 320);
+    ladujStrip('blokBok', 'bohater-nowy-blok-bok.png', 4, 320, 320);
+    ladujStrip('combo1', 'bohater-nowy-combo-1.png', 4, 320, 320);
     ladujStrip('combo2', 'bohater-nowy-combo-2.png', 8, 384, 320);
     ladujStrip('combo3', 'bohater-nowy-combo-3.png', 8, 384, 320);
+    ladujStrip('combo4', 'bohater-nowy-combo-4.png', 4, 320, 320);
+    ladujStrip('combo5', 'bohater-nowy-combo-5.png', 8, 320, 320);
+    ladujStrip('comboDol1', 'bohater-nowy-combo-dol-1.png', 4, 320, 320);
+    ladujStrip('comboDol2', 'bohater-nowy-combo-dol-2.png', 8, 320, 320);
+    ladujStrip('comboDol3', 'bohater-nowy-combo-dol-3.png', 8, 320, 320);
+    ladujStrip('comboGora1', 'bohater-nowy-combo-gora-1.png', 8, 320, 320);
+    ladujStrip('comboGora2', 'bohater-nowy-combo-gora-2.png', 8, 320, 320);
+    ladujStrip('comboGora3', 'bohater-nowy-combo-gora-3.png', 8, 320, 320);
+    ladujStrip('mikstura', 'bohater-nowy-mikstura.png', 8, 320, 320);
+    // Etap 1 (12 XII, Patryk): 3 nowe 6-klatkowe arkusze smug VFX w stylu Berserk (#000000 -> alfa, 320×320)
+    ladujStrip('smugaSkos', 'smuga-ciecie-skos.png', 6, 320, 320);
+    ladujStrip('smugaPion', 'smuga-ciecie-pion.png', 6, 320, 320);
+    ladujStrip('smugaPoziom', 'smuga-ciecie-poziom.png', 6, 320, 320);
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
     ladujStrip('wirAnim', 'wir-bagienny-anim.png', 8, 256, 256);
     {
@@ -3426,12 +3443,7 @@ void main() {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;
         const ka = b.cios ? b.cios.kat : b.kat;
         kurz(b.x - Math.cos(ka) * 10, b.y - Math.sin(ka) * 5, ka + Math.PI, z.mocny ? 5 : 2 + gra.bron.obrazenia, z.mocny ? 1.4 : 0.8 + 0.15 * gra.bron.obrazenia);
-        // audyt_v348 (Combo 1-2-3 VFX): cios 1 normalny łuk, cios 2 odwrócony (tam i z powrotem), cios 3 finisz szerszy + płynny fade-out (11 XII: CIECIA.smugaWygasanie 180 ms, smuga 300/360 ms pod wolniejsze wyhamowanie)
-        { const zs = gra.bron.zasieg || 80, d = zs * 0.55, etapC = z.etap || 1, szerM = z.mocny ? 1.32 : etapC === 3 ? 0.96 * 1.25 : 0.96;   // Paczka 1: finisz 1,25× szerszy
-          const sm = vfx(VT['vfx-ciecie'] ? 'vfx-ciecie' : 'vfx-smuga-ciecia-anim', b.x + Math.cos(ka) * Math.max(38, d), b.y - 24 + Math.sin(ka) * Math.max(38, d) * PERSP, { szer: szerM * zs * (VT['vfx-ciecie'] ? 0.94 : 1.58), czas: z.mocny ? 0.36 : etapC === 3 ? 0.36 : 0.30, fadeOut: CIECIA.smugaWygasanie, kat: ka + Math.PI, flipY: etapC === 2, add: !VT['vfx-ciecie'], alfa: z.mocny ? 0.70 : etapC === 3 ? 0.66 : 0.58 });
-          if (sm && (z.mocny || etapC === 3) && !VT['vfx-ciecie']) sm.sp.tint = 0xffe0a0;
-          if (sm && etapC === 3 && !z.mocny) vfx(VT['vfx-ciecie'] ? 'vfx-ciecie' : 'vfx-smuga-ciecia-anim', sm.c.x, sm.c.y, { szer: szerM * zs * (VT['vfx-ciecie'] ? 1.0 : 1.66), czas: 0.16, fadeOut: 0.12, kat: ka + Math.PI, add: true, alfa: 0.45 });   // Paczka 1: rozbłysk łuku finiszu
-          if (z.mocny) vfx('vfx-mocny-atak', b.x + Math.cos(ka) * zs * 0.8, b.y + Math.sin(ka) * zs * 0.8 * PERSP, { szer: zs * 1.45, czas: 0.75, add: false, alfa: 0.42, ay: 0.7, gdzie: 'ziemia' }); }
+        // Etap 1 (12 XII): stare smugi vfx-ciecie / vfx-smuga-ciecia-anim i szary kurz vfx-mocny-atak wyłączone — zastąpione 1 spójną smugą Berserk VFX w fazie ciecie
       } else if (z.typ === 'trafienie') {
         for (const m of z.gdzie || []) {
           blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 85 : 55, 0.28, false);
@@ -3546,8 +3558,8 @@ void main() {
     }
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
 
-    // kamera
-    const celX = b.x + Math.cos(b.kat) * 36, celY = b.y - 40 + Math.sin(b.kat) * 24;
+    // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
+    const celX = b.x, celY = b.y - 40;
     if (!kam.gotowa) { kam.x = celX; kam.y = celY; kam.gotowa = true; }
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
@@ -3735,7 +3747,7 @@ void main() {
               const sT = b.siedziT || 0;
               texN = sT < SIADANIE_Z_OGNIA ? S8[Math.min(7, Math.floor(sT / SIADANIE_Z_OGNIA * 8))] : S8[[5, 6, 7, 6][Math.floor((sT - SIADANIE_Z_OGNIA) * 1.6) % 4]];
             }
-            anchorYN = 231 / 256; skXMult = 1.1473; skYMult = 1.1473; yOff = 0;
+            anchorYN = 229 / 256; skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
           } else if (arkSiad) {
             if (b.wstajeZOgnia > 0) {
               const pWst = 1 - Math.min(1, b.wstajeZOgnia / 0.42);
@@ -3766,7 +3778,7 @@ void main() {
           else idxR = 7;                                            // klatka 8: powrót do pozycji bojowej
           texN = NOWY_BOH.specjalR[idxR];
           anchorYN = 224 / 256;
-          skXMult = 1.4559; skYMult = 1.4559;
+          skXMult = 1.5390; skYMult = 1.5390;
           yOff = 0;
         } else if (b.stan === 'wir' && NOWY_BOH.wirPiesc) {
           // audyt_v348: 8-klatkowy cios pięścią w ziemię (1-2 zamach 10-12 FPS, 3-4 impakt, 5-6 wir błota 8-9 FPS, 7-8 powstanie) — stały pivot na linii stóp (224/256)
@@ -3782,7 +3794,7 @@ void main() {
           else idxW = 7;
           texN = NOWY_BOH.wirPiesc[idxW];
           anchorYN = 224 / 256;
-          skXMult = 1.0833; skYMult = 1.0833;
+          skXMult = 1.1244; skYMult = 1.1244;
           yOff = 0;
         } else if (b.stan === 'unik' && (NOWY_BOH.unik || NOWY_BOH.unikGora || NOWY_BOH.unikDol)) {
           const pU = Math.min(0.999, b.t / (b.unikCzas || BOHATER.unik.czas));
@@ -3791,68 +3803,140 @@ void main() {
           const sU = Math.sin(b.unikKat || 0), cU = Math.cos(b.unikKat || 0);
           const wGoreU = sU < -0.55 && Math.abs(sU) > Math.abs(cU) * 0.95 && !!NOWY_BOH.unikGora;
           const wDolU = sU > 0.55 && Math.abs(sU) > Math.abs(cU) * 0.95 && !!NOWY_BOH.unikDol;
-          if (wGoreU) { texN = NOWY_BOH.unikGora[idxU]; flipX = 1; yOff = 2; }
-          else if (wDolU) { texN = NOWY_BOH.unikDol[idxU]; flipX = 1; yOff = 2; }
-          else if (NOWY_BOH.unik) { texN = NOWY_BOH.unik[idxU]; yOff = 3; }
+          if (wGoreU) { texN = NOWY_BOH.unikGora[idxU]; flipX = 1; skXMult = 1.0585; skYMult = 1.0585; yOff = 2; }
+          else if (wDolU) { texN = NOWY_BOH.unikDol[idxU]; flipX = 1; skXMult = 1.0383; skYMult = 1.0383; yOff = 2; }
+          else if (NOWY_BOH.unik) { texN = NOWY_BOH.unik[idxU]; skXMult = 0.9954; skYMult = 0.9954; yOff = 3; }
         } else if ((parN || ciosBlokN) && NOWY_BOH.blok) {
           const qB = parN ? Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42) : Math.min(0.999, (czas - stanRys.blokCios) / 0.34);
           texN = NOWY_BOH.blok[4 + Math.min(3, Math.floor(qB * 4))];
-        } else if (b.blok && (NOWY_BOH.cofanieGarda || NOWY_BOH.blok)) {
+          skXMult = 1.0333; skYMult = 1.0333;
+        } else if (b.blok && (NOWY_BOH.blokBok || NOWY_BOH.blokDol || NOWY_BOH.blokGora || NOWY_BOH.cofanieGarda || NOWY_BOH.blok)) {
+          // Etap 1 (12 XII): 4-kierunkowy blok i chód w gardzie (blokDol S, blokGora W, blokBok A/D z flipX; 4 klatki, sztywny chwyt oburącz, footY=286/320)
           const tu = czas - stanRys.blokOd;
           const ruchBlok = !!(b.idzie || Math.hypot(b.vx || 0, b.vy || 0) > 4 || dd > 0.12);
-          if (ruchBlok && NOWY_BOH.cofanieGarda) {
-            // audyt_v348: 8-klatkowa pętla drobnych kroków w gardzie (bohater-nowy-cofanie-garda.png, ~9 FPS, 1->8 przy cofaniu/boku, 8->1 przy podejściu do przodu, stały pivot na linii butów)
-            const dotPrz = (b.vx || 0) * Math.cos(b.kat || 0) + (b.vy || 0) * Math.sin(b.kat || 0);
+          const katB = b.kat || 0, cB = Math.cos(katB), sB = Math.sin(katB);
+          const wGoreB = sB < -0.55 && Math.abs(sB) > Math.abs(cB) * 0.95 && !!NOWY_BOH.blokGora;
+          const wDolB = sB > 0.55 && Math.abs(sB) > Math.abs(cB) * 0.95 && !!NOWY_BOH.blokDol;
+          const arkBlok = wGoreB ? NOWY_BOH.blokGora : wDolB ? NOWY_BOH.blokDol : NOWY_BOH.blokBok;
+          if (arkBlok) {
+            flipX = (wGoreB || wDolB) ? 1 : (cB < -0.15 ? -1 : cB > 0.15 ? 1 : stanRys.kierX);
+            anchorYN = 286 / 320;
+            const skBl = 1.1302;
+            if (ruchBlok) {
+              const dotPrz = (b.vx || 0) * cB + (b.vy || 0) * sB;
+              const kierFazy = dotPrz > 12 ? 1 : -1;
+              stanRys.gardaFaza = (stanRys.gardaFaza || 0) + dt * 6.4 * kierFazy;
+              const idxG = ((Math.floor(stanRys.gardaFaza) % arkBlok.length) + arkBlok.length) % arkBlok.length;
+              texN = arkBlok[idxG];
+              skXMult = skBl; skYMult = skBl; yOff = 0; skewN = 0; rotN = 0;
+            } else {
+              texN = arkBlok[0];
+              skXMult = skBl; skYMult = skBl * (1 + 0.008 * Math.sin(czas * 2.6)); yOff = 0;
+            }
+          } else if (ruchBlok && NOWY_BOH.cofanieGarda) {
+            const dotPrz = (b.vx || 0) * cB + (b.vy || 0) * sB;
             const kierFazy = dotPrz > 12 ? -1 : 1;
             stanRys.gardaFaza = (stanRys.gardaFaza || 0) + dt * 9.0 * kierFazy;
             const idxG = ((Math.floor(stanRys.gardaFaza) % 8) + 8) % 8;
             texN = NOWY_BOH.cofanieGarda[idxG];
-            skYMult = 1; skXMult = 1; yOff = 0; skewN = 0; rotN = 0;
+            skXMult = 1.0383; skYMult = 1.0383; yOff = 0; skewN = 0; rotN = 0;
           } else if (tu < 0.20 && NOWY_BOH.blok) {
             texN = NOWY_BOH.blok[Math.min(2, Math.floor(tu / 0.20 * 3))];
+            skXMult = 1.0333; skYMult = 1.0333;
           } else {
-            texN = NOWY_BOH.cofanieGarda ? NOWY_BOH.cofanieGarda[0] : NOWY_BOH.blok[3];   // stabilna poza gardy w bezruchu (spójna 1:1 z 8-klatkowym krokiem)
-            skYMult = 1 + 0.008 * Math.sin(czas * 2.6);
+            texN = NOWY_BOH.cofanieGarda ? NOWY_BOH.cofanieGarda[0] : NOWY_BOH.blok[3];
+            const skG = NOWY_BOH.cofanieGarda ? 1.0383 : 1.0333;
+            skXMult = skG; skYMult = skG * (1 + 0.008 * Math.sin(czas * 2.6));
             yOff = 0;
           }
-        } else if (((b.stan === 'cios' && b.cios) || b.stan === 'doskok') && (NOWY_BOH.atakCiecie || NOWY_BOH.atakPrawo || NOWY_BOH.atak)) {
-          // audyt_v348 (Paczka 1): uziemione ładowanie mocnego ataku (koniec wiszenia w powietrzu!) + 8-klatkowy kombo-atak 1-2-3
+        } else if (stanRys.jedno && stanRys.jedno.n === 'pije' && (czas - stanRys.jedno.od) < 1.15 && b.stan === 'wolny' && !b.blok && NOWY_BOH.mikstura) {
+          // Etap 1 (12 XII): 8-klatkowa animacja picia mikstury leczniczej (bohater-nowy-mikstura.png, footY=286/320)
+          const pMik = Math.min(0.999, Math.max(0, (czas - stanRys.jedno.od) / 1.15));
+          texN = NOWY_BOH.mikstura[Math.min(7, Math.floor(pMik * 8))];
+          flipX = stanRys.kierX;
+          anchorYN = 286 / 320;
+          skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
+        } else if (((b.stan === 'cios' && b.cios) || b.stan === 'doskok') && (NOWY_BOH.combo1 || NOWY_BOH.atakCiecie || NOWY_BOH.atakPrawo || NOWY_BOH.atak)) {
+          // Etap 1 (12 XII): pełny zestaw 4- i 8-klatkowych animacji ładowania oraz combo 4-kierunkowego (W/S/A/D) z dopasowaniem faz wind-up -> active -> recovery
           const katA = (b.cios ? b.cios.kat : b.kat) || 0;
           const cX = Math.cos(katA), sY = Math.sin(katA);
-          const wGore = sY < -0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!NOWY_BOH.atakGora;
-          const wDol = sY > 0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!NOWY_BOH.atakDol;
+          const wGore = sY < -0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!(NOWY_BOH.comboGora1 || NOWY_BOH.atakGora);
+          const wDol = sY > 0.55 && Math.abs(sY) > Math.abs(cX) * 0.95 && !!(NOWY_BOH.comboDol1 || NOWY_BOH.atakDol);
           const ladujeMocny = !!(b.cios && b.cios.faza === 'laduje');
-          const jestWyskok = !ladujeMocny && !!(b.cios && (b.cios.wyskok || b.cios.mocny)) && !!NOWY_BOH.atakWyskok;
-          if (ladujeMocny && (NOWY_BOH.atakCiecie || NOWY_BOH.cofanieGarda)) {
-            // Faza ładowania: uziemiona klatka zamachu/przykucu (stopy twardo na ziemi) + drżenie + pył/iskry pod stopami
+          const indeksFazy = (cA, nKl) => {
+            const fz = cA.faza;
+            if (nKl === 4) {
+              if (fz === 'zamach') return 0;
+              if (fz === 'ciecie') return Math.min(2, 1 + Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasCiecia)) * 2));
+              const pR = Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu));
+              return (cA.lancuchOd != null || pR >= 0.45) ? 3 : 2;
+            }
+            if (fz === 'zamach') return Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasZamachu)) * 3));
+            if (fz === 'ciecie') return 3 + Math.min(1, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasCiecia)) * 2));
+            const idxN = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu)) * 3));
+            if (cA.lancuchOd != null) {
+              const i0 = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.lancuchOd / Math.max(0.05, cA.czasPowrotu)) * 3));
+              return Math.min(7, i0 + Math.round((7 - i0) * Math.min(1, (cA.t - cA.lancuchOd) / Math.max(0.02, CIECIA.lancuch))));
+            }
+            return idxN;
+          };
+          if (ladujeMocny && (NOWY_BOH.ladowanie || NOWY_BOH.atakCiecie || NOWY_BOH.cofanieGarda)) {
+            // Ładowanie ciężkiego ataku (bohater-nowy-ladowanie.png, 4 klatki, symetria flipX L/P, stopy twardo na ziemi)
             const nal = Math.min(1, b.cios.naladowanie || 0);
-            texN = NOWY_BOH.atakCiecie ? NOWY_BOH.atakCiecie[0] : NOWY_BOH.cofanieGarda[0];
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
-            const bazaSk = NOWY_BOH.atakCiecie ? 1.1473 : 1.0;
-            skXMult = bazaSk * (1 + 0.03 * nal);
-            skYMult = bazaSk * (0.95 - 0.04 * nal);
-            yOff = 2;
-            skewN = (Math.random() - 0.5) * (0.018 + 0.03 * nal);
+            stanRys.ladFlipX = flipX;
+            if (NOWY_BOH.ladowanie) {
+              const idxL = nal < 0.22 ? 0 : nal < 0.52 ? 1 : nal < 0.82 ? 2 : 3;
+              texN = NOWY_BOH.ladowanie[idxL];
+              anchorYN = 286 / 320;
+              skXMult = 1.1302 * (1 + 0.025 * nal);
+              skYMult = 1.1302 * (0.98 - 0.03 * nal);
+            } else {
+              texN = NOWY_BOH.atakCiecie ? NOWY_BOH.atakCiecie[0] : NOWY_BOH.cofanieGarda[0];
+              const bazaSk = NOWY_BOH.atakCiecie ? 1.1186 : 1.0383;
+              skXMult = bazaSk * (1 + 0.03 * nal);
+              skYMult = bazaSk * (0.95 - 0.04 * nal);
+            }
+            yOff = 1;
+            skewN = (Math.random() - 0.5) * (0.015 + 0.028 * nal);
             if (Math.random() < dt * (10 + 18 * nal)) kurz(b.x + losuj(-14, 14), b.y + 2, losuj(0, TAU), 0.45 + 0.4 * nal, 0.4);
             if (nal > 0.35 && Math.random() < dt * (8 + 16 * nal) && iskryMiecza.length < 70) {
               iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xffe49c : 0xffb860 });
             }
-          } else if (b.stan === 'cios' && b.cios && !b.cios.mocny && !wGore && !wDol && NOWY_BOH['combo' + (b.cios.etap || 1)]) {
-            // Paczka 1 (11 XII, Patryk): seria na 3 osobnych arkuszach (cios 1 z prawej na lewy dół, cios 2 powrotny, cios 3 finisz znad głowy)
-            // zamach: klatki 1–3, cięcie: 4–5, follow-through: 6–8; zbuforowany cios dogrywa 6–8 w CIECIA.lancuch i od razu rusza klatką 1 następnego arkusza
-            const cA = b.cios, fz = cA.faza, ark = NOWY_BOH['combo' + (cA.etap || 1)];
-            let idxK;
-            if (fz === 'zamach') idxK = Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasZamachu)) * 3));
-            else if (fz === 'ciecie') idxK = 3 + Math.min(1, Math.floor(Math.min(0.999, cA.t / Math.max(0.04, cA.czasCiecia)) * 2));
-            else {
-              const idxN = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.t / Math.max(0.05, cA.czasPowrotu)) * 3));
-              if (cA.lancuchOd != null) { const i0 = 5 + Math.min(2, Math.floor(Math.min(0.999, cA.lancuchOd / Math.max(0.05, cA.czasPowrotu)) * 3)); idxK = Math.min(7, i0 + Math.round((7 - i0) * Math.min(1, (cA.t - cA.lancuchOd) / Math.max(0.02, CIECIA.lancuch)))); }
-              else idxK = idxN;
-            }
-            texN = ark[idxK];
+          } else if (b.stan === 'cios' && b.cios && wGore && NOWY_BOH.comboGora1) {
+            // Combo Góra (W) — 3 dedykowane 8-klatkowe arkusze od pleców (comboGora1 -> comboGora2 -> comboGora3; mocny -> comboGora3)
+            const cA = b.cios, et = cA.mocny ? 3 : (cA.etap || 1);
+            const ark = et === 1 ? NOWY_BOH.comboGora1 : (et === 2 && NOWY_BOH.comboGora2 ? NOWY_BOH.comboGora2 : (NOWY_BOH.comboGora3 || NOWY_BOH.comboGora1));
+            const skG = et === 1 ? 1.1687 : et === 2 ? 1.2732 : 1.1302;
+            texN = ark[indeksFazy(cA, ark.length)];
+            flipX = 1; anchorYN = 286 / 320;
+            skXMult = skG; skYMult = skG;
+          } else if (b.stan === 'cios' && b.cios && wDol && NOWY_BOH.comboDol1) {
+            // Combo Dół (S) — comboDol1 (4 kl.) -> comboDol2 (8 kl.) -> comboDol3 (8 kl. ciężki finisz w dół; mocny -> comboDol3)
+            const cA = b.cios, et = cA.mocny ? 3 : (cA.etap || 1);
+            const ark = et === 1 ? NOWY_BOH.comboDol1 : (et === 2 && NOWY_BOH.comboDol2 ? NOWY_BOH.comboDol2 : (NOWY_BOH.comboDol3 || NOWY_BOH.comboDol1));
+            const skD = et >= 3 ? 1.1876 : 1.1302;
+            texN = ark[indeksFazy(cA, ark.length)];
+            flipX = 1; anchorYN = 286 / 320;
+            skXMult = skD; skYMult = skD;
+          } else if (b.stan === 'cios' && b.cios && (b.cios.mocny || b.cios.wyskok) && NOWY_BOH.combo5) {
+            // Ciężki cios / finisz po ładowaniu na boki (bohater-nowy-combo-5.png, 8 kl., flipX L/P, bez kolizji z combo 1–4)
+            const cA = b.cios;
+            texN = NOWY_BOH.combo5[indeksFazy(cA, NOWY_BOH.combo5.length)];
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
-            skXMult = 1.1473; skYMult = 1.1473; anchorYN = 303 / 320;
-          } else if (jestWyskok) {
+            anchorYN = 286 / 320;
+            skXMult = 1.1442; skYMult = 1.1442;
+          } else if (b.stan === 'cios' && b.cios && !b.cios.mocny && !wGore && !wDol && NOWY_BOH.combo1) {
+            // Combo na boki (A/D z flipX): etap 1 -> combo1 (4 kl.), etap 2 -> combo2 (8 kl.), etap 3 -> combo4 (4 kl. finisz), etap >= 4 -> combo5 (8 kl.)
+            const cA = b.cios, et = cA.etap || 1;
+            let ark = NOWY_BOH.combo1, skC = 1.1528, aYC = 286 / 320;
+            if (et === 2 && NOWY_BOH.combo2) { ark = NOWY_BOH.combo2; skC = 1.1302; aYC = 300 / 320; }
+            else if (et === 3 && NOWY_BOH.combo4) { ark = NOWY_BOH.combo4; skC = 1.1302; aYC = 286 / 320; }
+            else if (et >= 4 && NOWY_BOH.combo5) { ark = NOWY_BOH.combo5; skC = 1.1442; aYC = 286 / 320; }
+            texN = ark[indeksFazy(cA, ark.length)];
+            flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
+            skXMult = skC; skYMult = skC; anchorYN = aYC;
+          } else if (!ladujeMocny && b.cios && (b.cios.wyskok || b.cios.mocny) && NOWY_BOH.atakWyskok) {
             // Atak 3 / mocny po puszczeniu: 8-klatkowe ciężkie cięcie z wyskoku (klatki 0–3 wyskok, klatka 4 uderzenie w ziemię, klatki 5–7 follow-through)
             const cA = b.cios, fz = cA.faza;
             let idxW = 0;
@@ -3867,7 +3951,7 @@ void main() {
             }
             texN = NOWY_BOH.atakWyskok[idxW];
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
-            skXMult = 1.2707; skYMult = 1.2707;
+            skXMult = 1.2471; skYMult = 1.2471;
           } else if (!wGore && !wDol && NOWY_BOH.atakCiecie) {
             // Atak 1: 8-klatkowe szybkie szerokie cięcie poziome (klatki 0–2 zamach, klatki 3–4 aktywne cięcie, klatki 5–7 powrót)
             let idxC = 3;
@@ -3885,10 +3969,10 @@ void main() {
             }
             texN = NOWY_BOH.atakCiecie[idxC];
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
-            skXMult = 1.1473; skYMult = 1.1473;
+            skXMult = 1.1186; skYMult = 1.1186;
           } else if (NOWY_BOH.atakPrawo && NOWY_BOH.atakDol) {
             const arkA = wGore ? NOWY_BOH.atakGora : wDol ? NOWY_BOH.atakDol : NOWY_BOH.atakPrawo;
-            const atakSkala = wGore ? 1.2286 : wDol ? 1.1629 : 1.0686;
+            const atakSkala = wGore ? 1.2260 : wDol ? 1.1604 : 1.1186;
             let idxA = 0;
             if (b.stan === 'doskok') {
               idxA = 2 + (Math.floor(czas * 14) % 3);
@@ -3918,14 +4002,15 @@ void main() {
           stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * fpsB;
           const mvx = (b.vx || 0) !== 0 ? b.vx : ddx * 60;
           const mvy = (b.vy || 0) !== 0 ? b.vy : ddy * 60;
-          let arkB = NOWY_BOH.bieg;
+          let arkB = NOWY_BOH.bieg, skB = 1.0;
           if (Math.abs(mvy) > Math.abs(mvx) * 0.9) {
-            if (mvy < 0 && NOWY_BOH.biegGora) { arkB = NOWY_BOH.biegGora; flipX = 1; }
-            else if (mvy > 0 && NOWY_BOH.biegDol) { arkB = NOWY_BOH.biegDol; flipX = 1; }
+            if (mvy < 0 && NOWY_BOH.biegGora) { arkB = NOWY_BOH.biegGora; flipX = 1; skB = 1.0690; }
+            else if (mvy > 0 && NOWY_BOH.biegDol) { arkB = NOWY_BOH.biegDol; flipX = 1; skB = 1.0093; }
           } else {
-            if (mvx < 0 && NOWY_BOH.biegLewo) { arkB = NOWY_BOH.biegLewo; flipX = 1; }
-            else if (mvx > 0 && NOWY_BOH.biegPrawo) { arkB = NOWY_BOH.biegPrawo; flipX = 1; }
+            if (mvx < 0 && NOWY_BOH.biegLewo) { arkB = NOWY_BOH.biegLewo; flipX = 1; skB = 1.0433; }
+            else if (mvx > 0 && NOWY_BOH.biegPrawo) { arkB = NOWY_BOH.biegPrawo; flipX = 1; skB = 1.0188; }
           }
+          skXMult = skB; skYMult = skB;
           texN = arkB[Math.floor(stanRys.biegFaza) % arkB.length];
           yOff = -Math.abs(Math.sin(stanRys.biegFaza * Math.PI * 0.5)) * (b.biegnie ? 2.6 : 1.6);
         } else {
@@ -4563,10 +4648,57 @@ void main() {
       if (T && !ladSp) { ladSp = new P.Sprite(T[0]); ladSp.anchor.set(0.5, 0.74); vfxZiemia.addChild(ladSp); }
       if (ladSp) { ladSp.visible = !!lad && !b.spi;
         if (lad) { const n = Math.max(0, b.cios.naladowanie || 0), iL = n >= 1 ? 2 + (Math.floor(czas * 6) % 2) : Math.min(2, Math.floor(n * 3)); ladSp.texture = T[iL];
-          // Paczka 1 (11 XII): środek pierścienia w każdej klatce dokładnie pod stopami (zmierzone środki elipsy w klatkach 1–4)
-          ladSp.anchor.set([0.5, 0.47, 0.53, 0.5][iL], [0.74, 0.73, 0.62, 0.54][iL]);
-          ladSp.position.set(b.x, b.y); ladSp.scale.set(175 / T[0].width); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
-    if (pz && pz.smuga && gem && pz.smuga.qf != null) {
+          // Etap 1 (12 XII): symetryczne kotwiczenie kręgu ładowania wokół środka sylwetki dla lewej i prawej strony (flipX)
+          const skL = 175 / T[0].width, syM = [1.0, 1.0, 0.74, 0.62][iL], fLad = stanRys.ladFlipX || 1;
+          ladSp.anchor.set([0.5, 0.47, 0.51, 0.5][iL], [0.74, 0.73, 0.56, 0.5][iL]);
+          ladSp.position.set(b.x + fLad * [4, 4, 6, 6][iL], b.y - [12, 14, 24, 26][iL]); ladSp.scale.set(skL * fLad, skL * syM); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
+    // Etap 1 (12 XII): 3 nowe 6-klatkowe smugi VFX Berserk (skos / pion / poziom), odpalane dokładnie w fazie aktywnej (ciecie), 1 spójna smuga na cios
+    { const listaSB = stanRys.smugiBerserk || (stanRys.smugiBerserk = []);
+      if (b.stan === 'cios' && b.cios && b.cios.faza === 'ciecie' && stanRys.ostatniCiosSmuga !== b.cios && NOWY_BOH.smugaSkos) {
+        stanRys.ostatniCiosSmuga = b.cios;
+        const cA = b.cios, ka = cA.kat || b.kat || 0, cX = Math.cos(ka), sY = Math.sin(ka);
+        const wGoreS = sY < -0.55 && Math.abs(sY) > Math.abs(cX) * 0.95;
+        const wDolS = sY > 0.55 && Math.abs(sY) > Math.abs(cX) * 0.95;
+        const etS = cA.etap || 1, mocS = !!(cA.mocny || cA.wyskok);
+        const fXS = cX < -0.15 ? -1 : cX > 0.15 ? 1 : (stanRys.kierX || 1);
+        let texArr = NOWY_BOH.smugaSkos, dx = fXS * 34, dy = -42, rot = 0, sx = fXS, sy = etS === 2 ? -1 : 1, szer = 148, alfa = 0.78, czasS = 0.25, zaPlecy = false;
+        if ((wDolS || wGoreS) && (etS >= 3 || mocS) && NOWY_BOH.smugaPion) {
+          texArr = NOWY_BOH.smugaPion;
+          if (wGoreS) { dx = 6; dy = -72; rot = 0; sx = 1; sy = -1; szer = 136; alfa = 0.58; czasS = 0.28; zaPlecy = true; }
+          else { dx = 4; dy = -16; rot = 0; sx = 1; sy = 1; szer = 156; alfa = 0.92; czasS = 0.28; }
+        } else if (!wGoreS && !wDolS && (mocS || etS >= 3) && NOWY_BOH.smugaPoziom) {
+          texArr = NOWY_BOH.smugaPoziom;
+          dx = fXS * 38; dy = -38; rot = 0; sx = fXS; sy = 1; szer = mocS ? 186 : 164; alfa = mocS ? 0.94 : 0.86; czasS = 0.28;
+        } else if (wGoreS) {
+          texArr = NOWY_BOH.smugaSkos;
+          dx = etS === 2 ? 10 : -10; dy = -68; rot = -Math.PI * 0.5; sx = 1; sy = etS === 2 ? -1 : 1; szer = 136; alfa = 0.52; czasS = 0.25; zaPlecy = true;
+        } else if (wDolS) {
+          texArr = NOWY_BOH.smugaSkos;
+          dx = etS === 2 ? -8 : 8; dy = -18; rot = Math.PI * 0.5; sx = 1; sy = etS === 2 ? -1 : 1; szer = 146; alfa = 0.78; czasS = 0.25;
+        }
+        const spS = new P.Sprite(texArr[0]);
+        spS.anchor.set(0.5, 0.5);
+        spS.blendMode = P.BLEND_MODES.ADD;
+        const kS = szer / 320;
+        spS.scale.set(kS * sx, kS * sy);
+        spS.rotation = rot;
+        const olejS = !!(gra.napoj && gra.napoj.olej), rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
+        spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
+        (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
+        spS.position.set(b.x + dx, b.y + dy);
+        listaSB.push({ sp: spS, tex: texArr, t: 0, czas: czasS, dx, dy, alfa });
+      }
+      for (let i = listaSB.length - 1; i >= 0; i--) {
+        const m = listaSB[i]; m.t += dt;
+        if (m.t >= m.czas) { if (m.sp.parent) m.sp.parent.removeChild(m.sp); m.sp.destroy(); listaSB.splice(i, 1); continue; }
+        const q = m.t / m.czas;
+        m.sp.texture = m.tex[Math.min(m.tex.length - 1, Math.floor(q * m.tex.length))];
+        m.sp.position.set(b.x + m.dx, b.y + m.dy);
+        m.sp.alpha = m.alfa * (q > 0.72 ? Math.max(0, 1 - (q - 0.72) / 0.28) : 1);
+      }
+    }
+    const ukryjSmugeStara = !!NOWY_BOH.smugaSkos;
+    if (pz && pz.smuga && gem && pz.smuga.qf != null && !ukryjSmugeStara) {
       const s = pz.smuga, qf = s.qf, sxF = pz.sx * SKALA_B;
       // Z góry (30 XI): czubek idzie łukiem w płaszczyźnie postaci, znad głowy w dół przed nią, a nie po elipsie na ziemi.
       // Zmierzone w filmach: zwykły miecz od (15, -172) przez (97, -66) do (70, -20), dwuręczny od (27, -180) do (27, 7)
@@ -4922,7 +5054,7 @@ void main() {
     if (aktywPoslSen) {
       if (!stanRys.poslanieSenC) {
         const pc = new P.Container();
-        const kps = 178 / 384;
+        const kps = 126 / 384;   // audyt_v348 (Paczka 1B): jednolita skala 1:1 z stojącym bohaterem (88.2 px -> klęk 65.3 px, ScaleMult 0.8077 wzgl. kN; koniec puchnięcia przy posłaniu!)
         // Ciasny, 2-warstwowy cień kontaktowy AO w dokładnym kształcie posłania/postaci (bez owalnego „latającego dywanu”)
         const aoOuter = new P.Sprite(NOWY_BOH.poslanieSen[0]);
         aoOuter.anchor.set(0.5, 236 / 256); aoOuter.scale.set(kps * 1.045, kps * 1.03);
@@ -4965,8 +5097,8 @@ void main() {
       if (i === 0 && aktywPoslSen) { c.visible = false; return; }
       c.visible = f > 0.01;
       if (i === 0 && NOWY_BOH.poslaniePuste) {
-        // audyt_v348: puste futrzane posłanie (poslanie_puste.png) z ciasnym cieniem AO w kształcie przekątnej skóry + blask ogniska
-        const kp = 104 / NOWY_BOH.poslaniePuste.width;
+        // audyt_v348 (Paczka 1B): puste futrzane posłanie (poslanie_puste.png) dopasowane 1:1 do skali poslanieSen (74 px)
+        const kp = 74 / NOWY_BOH.poslaniePuste.width;
         if (!c._aoPuste) {
           c._spGlowny = c.children[0];
           const aoOuter = new P.Sprite(NOWY_BOH.poslaniePuste);

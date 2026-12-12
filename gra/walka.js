@@ -9,7 +9,7 @@ export const COMBO_CZASY = {
   cios12Zamach: CIECIA.zwykle.zamach, cios12Ciecie: CIECIA.zwykle.ciecie, cios12Follow: CIECIA.zwykle.wyhamowanie,
   cios3Zamach: CIECIA.finisz.zamach, cios3Ciecie: CIECIA.finisz.ciecie, cios3Follow: CIECIA.finisz.wyhamowanie,
   hitstop: CIECIA.hitstop, smugaFadeOut: CIECIA.smugaWygasanie,
-  progLadowania: 0.08,             // Paczka 1 (11 XII, Patryk): po 80 ms trzymania LPM bohater od razu wchodzi w uziemione ładowanie mocnego ciosu
+  progLadowania: 0.13,             // audyt_v348 (Paczka 1B): próg przytrzymania LPM 130 ms (szybkie kliki nie odpalają ładowania, przytrzymanie wchodzi płynnie)
   krokCiosu: 240, krokFiniszu: 220, // mikrokrok w stronę kursora: 240/8 ≈ 30 px (cios 1 i 2), finisz 220/8 ≈ 28 px (zmierzone w grze: 28–29 px)
 };
 // Topielce na bagnie: ile w każdej fali (wychodzą z wody, oprócz potworów z portali)
@@ -1676,7 +1676,13 @@ const KOM = 48, siatka = new Map();
 // v270 (Patryk, 4 XII 0:21: „musimy zrobić siadanie do ogniska, tak samo nie ma posłania”): w obozie Kurhanu leżą dwa posłania
 // od Atiego (bohatera z wilczą skórą i wędrowca z płaszczem). Przy ogniu E: bohater wbija miecz w ziemię i klęka, rany goją się
 // wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
-export const POSLANIA = { bohater: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 62 }, wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 } };   // v322 (Sal: płachta wchodziła pod siedzącego): 30 w lewo, 22 w górę
+export const POSLANIA = {
+  // audyt_v348: dedykowane wolne miejsce przy ognisku na każdej mapie (Kurhan, Bagno, Polana — bez kolizji z handlarzem, beczkami ani wierzbą)
+  bohater: KURHAN ? { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 }
+    : BAGNO ? { dx: 95, dy: 48, obrot: -1.05, szer: 110, r: 82 }
+    : { dx: -15, dy: 96, obrot: -1.05, szer: 110, r: 82 },
+  wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 },
+};
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 // v325 (Sal i Ati 5 XII: posłanie od Polany): bohater nosi posłanie zwinięte. Przy ognisku E rozkłada je obok ognia, rano E zwija;
 // zapomniane zwija się samo, kiedy bohater odchodzi z obozu. Wędrowiec swoje rozkłada na noc i zwija o świcie, potem niesie dalej.
@@ -1735,8 +1741,8 @@ function obozowisko(gra, w) {                                          // E przy
   const p = poslanieBohatera(), pz = poslanieStan(gra), rano = gra.faza === 'swit' || gra.faza === 'wedrowka' || gra.faza === 'koniec';   // v325: posłanie na każdej mapie
   const przyPosl = Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r;
   const przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r;
-  // audyt_v348: wyraźne rozdzielenie stref — przy posłaniu: rozłożenie/sen, przy samym ognisku: usiądź przy ogniu (bez skakania na posłanie)
-  if (przyPosl && pz.cel === 0 && pz.rozl === 0 && !rano) {
+  // audyt_v348: wyraźne rozdzielenie stref — przy posłaniu: rozłożenie/sen (działa na każdej mapie i o każdej porze poza walką), przy samym ognisku: usiądź przy ogniu
+  if (przyPosl && pz.cel === 0 && pz.rozl === 0) {
     gra.akcja = 'rozloz';
     if (w.akcja) {
       w.akcja = false; pz.cel = 1; pz.rozl = 1;
