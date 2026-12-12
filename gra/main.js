@@ -11,6 +11,7 @@ import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
+import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
 const PIXI_ADRESY = [
@@ -531,6 +532,7 @@ async function start() {
     const zat0 = gra.zatrzymanie;
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
+    pomiarKlatki(gra, zd);                        // E0.1: tylko odczyt (bez ?pomiar od razu wraca)
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     if (KRYPTA) { const walka = gra.wrogowie.some(e => e.stan !== 'martwy'); muzyka(pauza ? 0 : walka ? 1 : 0.6, walka ? 'kurhan3' : 'zmierzchKurhan'); }   // krypta: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
     else { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”

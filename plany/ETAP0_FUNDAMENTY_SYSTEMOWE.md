@@ -170,3 +170,35 @@ Ryzyka:
 4. Czy Skaza ma wpływać na historię i zakończenia (sama treść należy do ciebie)?
 5. Zapis: automatyczny o świcie i przy ognisku plus ile slotów?
 6. Czy w przyszłości będzie więcej broni niż dwuręczny miecz? Od tego zależy, czy Kowal i umiejętności mają być pisane pod jedną broń, czy pod kilka.
+
+---
+
+## E. DECYZJE SALA (12 XII, 17:13) — obowiązują
+
+Plan i kolejność paczek (E0.1–E0.4 bez zmiany rozgrywki z porównaniem botem, potem E0.5–E0.9) zatwierdzone.
+
+1. **Kampania RPG.** Postać rośnie przez całą historię. Układ z tabeli B3: talizmany jako zwykły sprzęt kampanii; Dary Nocy, napoje i żar klątwy tylko do świtu.
+2. **Śmierć:** powtórka bieżącej nocy ze stanem z jej początku oraz długa Skaza +5–8%. Bez zabierania monet (bez spirali śmierci).
+3. **Skala:** 3 akty × 5 rozdziałów = 15 rozdziałów, zapas w kodzie na 20–25.
+   - Statystyki skalować łagodnie, schodkowo per akt, nie wykładnikiem co rozdział.
+   - Na starcie bohater nie jest koksem i musi szanować wrogów.
+   - W 3. akcie zwykłe moby nie mogą być gąbkami na 10 uderzeń.
+4. **Skaza a fabuła:** TAK. Progi długiej Skazy 0/1/2/3 wpływają na reakcje postaci i prowadzą do 2–3 zakończeń. Treść i dialogi pisze Sal.
+5. **Zapis:**
+   - 3 sloty kampanii.
+   - Autozapis: świt, wejście do rozdziału, posłanie / ognisko.
+   - Ręczny zapis tylko przy posłaniu / ognisku, zablokowany w walce.
+   - Jeden adapter `zapiszSlot` / `wczytajSlot`. W przeglądarce IndexedDB z automatycznym podwójnym backupem w tle (ostatni i przedostatni stan, bez ręcznego eksportu). Później łatwe przełączenie na pliki na dysku przy wersji .exe.
+6. **Broń:** na stałe jedna klasa, ciężki miecz dwuręczny.
+   - Warianty i modele, ulepszenia u Kowala: po 3 poziomy na akt, odblokowywane trofeami z bossów.
+   - Bez napraw sprzętu. Ujścia monet: oleje na ostrze, piołun, rytuały na Stole, bomby i noże wyższych tierów.
+
+**Doprecyzowania:**
+- **E0.5, KRYTYCZNE:** płynne wejście w ładowanie z przytrzymania LPM.
+  - Problem: przy serii cięć i przytrzymaniu LPM pod koniec ataku bohater dziś staje, bo gra czeka na nowe kliknięcie (mousedown).
+  - Poprawka: po cięciu / recovery gra ma czytać aktualny stan przytrzymania (hold, bufor ładowania) i od razu płynnie wchodzić w ładowanie mocnego ataku.
+- **E0.9:** Grad noży to umiejętność (odnowa / koszt). Pojedynczy rzut nożem i bomby zostają zużywalnikami z licznikiem, kupowanymi w Sklepie.
+- **E0.2–E0.3:**
+  - definicje rozdziałów w osobnych, małych plikach (nie wszystko w dane.js),
+  - przy przejściach map bez przeładowania strony test bota na wycieki pamięci i FPS po kilku zmianach map z rzędu.
+- **E0.1:** startujemy od najświeższych plików z C:\sal po wpięciu smug Atiego (Etap 1 zamknięty, v364).
