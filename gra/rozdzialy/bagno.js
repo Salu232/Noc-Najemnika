@@ -63,4 +63,77 @@ export default {
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,
+  // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
+  // Chata wiedźmy na palach (obrys z obrazu) i losowanie drzew zostają na razie w swiat.js.
+  mapa: (() => {
+    const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
+    return {
+      ognisko: { x: 1600, y: 1120, promien: 30 },
+      stosDrewna: { x: 1395, y: 1085 },
+      totemy: [
+        { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
+      ],
+      // Woda jest wszędzie, ląd to wyspy (elipsy), grobla od południa (droga) i kładki między wyspami.
+      wyspy: [
+        { x: 1600, y: 1150, rx: 430, ry: 260 },      // środkowa: ognisko; chata wiedźmy stoi nad wodą przy jej północnym brzegu
+        { x: 720, y: 980, rx: 300, ry: 190 },        // zachodnia: wóz rycerza
+        { x: 2520, y: 1080, rx: 300, ry: 190 },      // wschodnia: kamień ze znakiem
+        { x: 760, y: 1790, rx: 260, ry: 160 },       // południowo-zachodnia
+        { x: 2400, y: 1820, rx: 280, ry: 170 },      // południowo-wschodnia
+        { x: 1650, y: 380, rx: 340, ry: 150 },       // północna
+        { x: 380, y: 420, rx: 200, ry: 130 },
+        { x: 2880, y: 430, rx: 210, ry: 130 },
+        { x: 2050, y: 2200, rx: 170, ry: 90 },
+      ],
+      // Pochodnie na palach (27 XI 20:54): po jednej na zewnętrznych wyspach.
+      latarnie: [{ x: 820, y: 900 }, { x: 2440, y: 1020 }, { x: 700, y: 1740 }, { x: 2470, y: 1770 }, { x: 1520, y: 360 }],
+      kladki: [
+        { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
+        { a: { x: 2020, y: 1130 }, b: { x: 2235, y: 1090 }, szer: 24 },   // środek – wschód
+        { a: { x: 1965, y: 1020 }, b: { x: 1900, y: 470 }, szer: 22 },    // środek – północ, obok chaty
+        { a: { x: 720, y: 1165 }, b: { x: 760, y: 1635 }, szer: 22 },     // zachód – południowy zachód
+        { a: { x: 2500, y: 1265 }, b: { x: 2420, y: 1655 }, szer: 22 },   // wschód – południowy wschód
+        { a: { x: 430, y: 500 }, b: { x: 620, y: 840 }, szer: 22 },      // 28 XI: wysepka na północnym zachodzie wyglądała na ląd, a nie było na nią wejścia
+        { a: { x: 2830, y: 520 }, b: { x: 2640, y: 930 }, szer: 22 },     // 28 XI: tak samo wysepka na północnym wschodzie
+      ],
+      // grobla: od południowego brzegu mapy na środkową wyspę, do kotła
+      droga: [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }],
+      drogaZanik: 170,                               // ostatnie jednostki rysunku drogi gasną w ubitej ziemi przy ognisku (28 XI 11:33)
+      koniecGrobli: { x: 1490, y: WYS - 120 },       // v281: rano wyjście na dolnym końcu grobli
+      handlarz: { x: 1505, y: 1268 },
+      // 28 XI 02:50: stos to rysunek drewna; wozu nie ma w żadnym arkuszu, więc stoi beczka z tym samym herbem
+      rzeczy: [
+        { rys: 'drewno', x: 1395, y: 1085, szer: 78, promien: 22 },
+        { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
+        { rys: 'beczka', x: 737, y: 1034, szer: 36, promien: 15, lustro: true },
+      ],
+      ozdoby: {
+        polana: ['bloto', 'bloto', 'mech_a', 'mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g', 'ziemia_d'],
+        las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a'],
+      },
+      // audyt_v348 (02_Bagno Paczka 2.5 #1 + 2.6 #1): collidery 2 latarni, 2 omszałych pniaków, totemu wiedźmy i brzegu zatopionego czółna
+      kola: [
+        { x: 1218, y: 1095, promien: 16 },
+        { x: 1470, y: 1325, promien: 16 },
+        { x: 1285, y: 1255, promien: 24 },
+        { x: 1311, y: 1259, promien: 16 },
+        { x: 1905, y: 1250, promien: 24 },
+        { x: 1879, y: 1254, promien: 16 },
+        { x: 1665, y: 950, promien: 18 },
+        { x: 1985, y: 1325, promien: 22 },
+      ],
+      progBohatera: 0.02,                            // bohater nie wchodzi do wody wcale (27 XI 23:34)
+      kartkaStart: { x: 1640, y: 705 },              // pierwsza kartka: w izbie wiedźmy, przy stole
+      // Miejsca do obejrzenia. przy: punkt liczony w swiat.js (ognisko, stos, kociol), dx/dy: przesunięcie od niego.
+      miejsca: [
+        { id: 'ognisko', opcja: true, nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
+        { id: 'kociol', nazwa: 'kocioł', przy: 'kociol', dy: 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
+        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?' },
+        { id: 'stos', opcja: true, nazwa: 'drewno', przy: 'stos', mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
+        { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.' },
+        { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.' },
+        { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.' },
+      ],
+    };
+  })(),
 };

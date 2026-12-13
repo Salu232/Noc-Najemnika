@@ -23,6 +23,8 @@ export const MAPA = ((m) => Object.hasOwn(ROZDZIALY, m || '') ? m : PIERWSZY)((g
 // E0.3: opis bieżącego rozdziału z gra/rozdzialy/ (nazwa, noce, poranek, grafika tła, prolog, dźwięki).
 export const ROZDZIAL = ROZDZIALY[MAPA];
 export const BAGNO = MAPA === 'bagno';
+// E0.3d: układ mapy z pliku rozdziału (na razie tylko Bagno ma `mapa`). Kopia, żeby gra nie zmieniała danych rozdziału.
+const M = ROZDZIAL.mapa || {}, kopia = v => structuredClone(v);
 // Kurhan (rozdział 3, Patryk 2 XII: „o wiele większa mapa”; docs/kurhan.md): 4× polana, droga z bagna od południa na północ do kurhanu,
 // każda noc w innym obozie. Etap 1: mapa do chodzenia (ziemia, droga, kurhan, kamień rytualny, ognisko pierwszego obozu).
 export const KURHAN = MAPA === 'kurhan';
@@ -392,10 +394,10 @@ export const KOPIEC = KURHAN ? { x: 5000, y: 950, szer: 1400, zderzenie: { x: 50
   menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] } : null;
 export const WEJSCIE_KOPCA = KURHAN ? { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } } : null;   // v276: wejście do kurhanu (płyta w ramie z trzech głazów)
 export const KAMIEN_RYT = KURHAN ? { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } } : null;   // v230 (Patryk: bohater stał w połowie na krawędzi płyty): elipsa na całą płytę
-export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : BAGNO ? { x: 1600, y: 1120, promien: 30 } : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
+export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : M.ognisko ? kopia(M.ognisko) : { x: zObrazu(455, 1030).x, y: zObrazu(455, 1030).y + 140, promien: 28 };
 export const START = KRYPTA ? { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 } : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : KURHAN ? { x: OGNISKO.x + 215, y: OGNISKO.y - 32 } : BAGNO ? { x: 1395, y: 1085 } : zObrazu(270, 725);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
+export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : KURHAN ? { x: OGNISKO.x + 215, y: OGNISKO.y - 32 } : M.stosDrewna ? kopia(M.stosDrewna) : zObrazu(270, 725);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
 export const MGLY = KRYPTA ? {   // w krypcie potwory nie wychodzą z mgieł (walka.js, krypta), mgły tylko poza mapą
@@ -414,9 +416,7 @@ export const MGLY = KRYPTA ? {   // w krypcie potwory nie wychodzą z mgieł (wa
 // Rysunki i pętla fioletowego dymu z filmu Przemka (narzedzia/wytnij-z-arkuszy.py). wys: wysokość w jednostkach świata.
 // 27 XI (Patryk: „nie wiem, czy te totemy w ogóle są potrzebne”): potwory przychodzą z portali, więc zostaje jeden totem z czaszką,
 // jako znak dawnego mieszkańca (wstęp: „Kość i pióra na palu”). Rogi, obelisk i kamień zdjęte.
-export const TOTEMY = BAGNO ? [
-  { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
-] : KRYPTA ? [] : KURHAN ? [
+export const TOTEMY = M.totemy ? kopia(M.totemy) : KRYPTA ? [] : KURHAN ? [
   { mgla: 'zachod', rys: 'totem_czaszka', x: 300, y: 3880, wys: 175, promien: 30 },   // v231: słup stoi przy karawanie, nie wędruje z obozem (v253: karawana po lewej)
 ] : [
   { mgla: 'zachod', rys: 'totem_czaszka', x: MGLY.zachod.x, y: MGLY.zachod.y, wys: 175, promien: 30 },
@@ -425,20 +425,10 @@ export const TOTEMY = BAGNO ? [
 // ---------- Bagno (27 XI, Patryk: „inna mapa ma być”) ----------
 // Woda jest wszędzie, ląd to wyspy (elipsy), grobla od południa (DROGA) i kładki między wyspami. Na środkowej wyspie
 // chata wiedźmy na palach (na razie zastępcza) i kocioł. glebia(): mniej niż 0 to ląd, 0–1 płytka woda (brnie się), ponad 1 głęboka (nie do przejścia).
-export const WYSPY = BAGNO ? [
-  { x: 1600, y: 1150, rx: 430, ry: 260 },      // środkowa: ognisko; chata wiedźmy stoi nad wodą przy jej północnym brzegu
-  { x: 720, y: 980, rx: 300, ry: 190 },        // zachodnia: wóz rycerza
-  { x: 2520, y: 1080, rx: 300, ry: 190 },      // wschodnia: kamień ze znakiem
-  { x: 760, y: 1790, rx: 260, ry: 160 },       // południowo-zachodnia
-  { x: 2400, y: 1820, rx: 280, ry: 170 },      // południowo-wschodnia
-  { x: 1650, y: 380, rx: 340, ry: 150 },       // północna
-  { x: 380, y: 420, rx: 200, ry: 130 },
-  { x: 2880, y: 430, rx: 210, ry: 130 },
-  { x: 2050, y: 2200, rx: 170, ry: 90 },
-] : [];
+export const WYSPY = M.wyspy ? kopia(M.wyspy) : [];   // E0.3d: wyspy Bagna w rozdzialy/bagno.js
 // Pochodnie na palach (27 XI 20:54, Patryk: „robimy coś innego”; pomysł Claude'a z docs/bagno.md, punkt 8): po jednej na zewnętrznych
 // wyspach. Zapala się je E, mgła z wody gasi je w nocy, a z wody przy płonącej pochodni topielce nie wychodzą.
-export const LATARNIE = BAGNO ? [{ x: 820, y: 900 }, { x: 2440, y: 1020 }, { x: 700, y: 1740 }, { x: 2470, y: 1770 }, { x: 1520, y: 360 }] : [];
+export const LATARNIE = M.latarnie ? kopia(M.latarnie) : [];   // E0.3d: w rozdzialy/bagno.js
 // Losowy punkt suchego lądu na wyspie i (zioła)
 export function punktNaWyspie(i) {
   const w = WYSPY[i]; if (!w) return null;
@@ -448,15 +438,7 @@ export function punktNaWyspie(i) {
   }
   return null;
 }
-export const KLADKI = BAGNO ? [
-  { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
-  { a: { x: 2020, y: 1130 }, b: { x: 2235, y: 1090 }, szer: 24 },   // środek – wschód
-  { a: { x: 1965, y: 1020 }, b: { x: 1900, y: 470 }, szer: 22 },    // środek – północ, obok chaty
-  { a: { x: 720, y: 1165 }, b: { x: 760, y: 1635 }, szer: 22 },     // zachód – południowy zachód
-  { a: { x: 2500, y: 1265 }, b: { x: 2420, y: 1655 }, szer: 22 },   // wschód – południowy wschód
-  { a: { x: 430, y: 500 }, b: { x: 620, y: 840 }, szer: 22 },      // 28 XI: wysepka na północnym zachodzie wyglądała na ląd, a nie było na nią wejścia
-  { a: { x: 2830, y: 520 }, b: { x: 2640, y: 930 }, szer: 22 },     // 28 XI: tak samo wysepka na północnym wschodzie
-] : [];
+export const KLADKI = M.kladki ? kopia(M.kladki) : [];   // E0.3d: w rozdzialy/bagno.js
 // Chata wiedźmy na palach z Gemini (Patryk, 27 XI 16:55): dwa obrazy w tym samym kadrze, z dachem i bez dachu (wnętrze).
 // Obraz 2048 px, w świecie 0,4 jednostki na piksel: piksel (ix, iy) leży w (X0 + 0,4·ix, Y0 + 0,4·iy).
 // Chata stoi nad wodą przy północnym brzegu środkowej wyspy (Patryk, 27 XI 17:18: „stoję jakby na grafice” między palami).
@@ -675,7 +657,7 @@ export const DROGA = (() => {
       { x: 1560, y: 2700 }, ROMB.pt(0, 0.5), ROMB.pt(0.25, 0.5), ROMB.srodek, ROMB.pt(0.5, 0.75), ROMB.pt(0.5, 1), ...OS_MOSTKU,
       { x: 4020, y: 3430 }, { x: 4110, y: 3485 }, { x: 4215, y: 3515 }, { x: 4300, y: 3520 }, { x: 4385, y: 3515 }, { x: 4490, y: 3485 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
       { x: 5120, y: 1500 }, { x: 5000, y: 1370 }]
-    : BAGNO ? [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }]
+    : M.droga ? kopia(M.droga)   // E0.3d: grobla Bagna w rozdzialy/bagno.js
     // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
     // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
     : [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
@@ -685,9 +667,9 @@ export const DROGA = (() => {
 })();
 // Rysunek drogi na bagnie sięga dalej niż grobla: aż pod ognisko, a ostatnie DROGA_ZANIK jednostek koleiny i brzegi gasną w ubitej ziemi
 // (Patryk, 28 XI 11:33, zrzut: „tu droga musi się kończyć inaczej”: urywała się prostą krawędzią w pół drogi do ogniska).
-export const DROGA_ZANIK = BAGNO ? 170 : 0;
+export const DROGA_ZANIK = M.drogaZanik ?? 0;
 // v281 (plan 1.1, nagranie „cała gra 1”): rano na bagnie wyjście jest na dolnym końcu grobli; tam prowadzi strzałka i złote błyski.
-export const KONIEC_GROBLI = BAGNO ? { x: 1490, y: WYS - 120 } : null;
+export const KONIEC_GROBLI = M.koniecGrobli ? kopia(M.koniecGrobli) : null;
 export const DROGA_RYS = BAGNO ? (() => {
   const a = DROGA[DROGA.length - 1], k = { x: OGNISKO.x + 4, y: OGNISKO.y + 62 }, n = Math.ceil(Math.hypot(k.x - a.x, k.y - a.y) / 12);
   return [...DROGA, ...Array.from({ length: n }, (_, i) => ({ x: a.x + (k.x - a.x) * (i + 1) / n, y: a.y + (k.y - a.y) * (i + 1) / n }))];
@@ -839,17 +821,13 @@ const liczHandlarza = () => {
   const a = { x: p.x + dy / d * 80, y: p.y - dx / d * 80 }, b = { x: p.x - dy / d * 80, y: p.y + dx / d * 80 };
   return Math.hypot(a.x - OGNISKO.x, a.y - OGNISKO.y) < Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) ? a : b;
 };
-export const MIEJSCE_HANDLARZA = BAGNO ? { x: 1505, y: 1268 } : liczHandlarza();
+export const MIEJSCE_HANDLARZA = M.handlarz ? kopia(M.handlarz) : liczHandlarza();
 // Na bagnie (28 XI 02:50): miejsca „stos” i „wóz” były tylko napisem, bez rysunku i bez zderzeń. Stos to rysunek drewna;
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
 export const RZECZY = KRYPTA ? [] : KURHAN ? [
   { rys: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, szer: 78, promien: 22 },
   { rys: 'beczka', x: 550, y: 3220, szer: 36, promien: 15 },                            // przed kopalnią
-] : BAGNO ? [
-  { rys: 'drewno', x: 1395, y: 1085, szer: 78, promien: 22 },
-  { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
-  { rys: 'beczka', x: 737, y: 1034, szer: 36, promien: 15, lustro: true },
-] : [
+] : M.rzeczy ? kopia(M.rzeczy) : [
   { rys: 'drewno', f: 0.3, bok: 1, od: 82, szer: 78, promien: 22 },
   // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
   { rys: 'beczka', x: OGNISKO.x - 150, y: OGNISKO.y - 30, szer: 40, promien: 17 },
@@ -864,9 +842,9 @@ export const RZECZY = KRYPTA ? [] : KURHAN ? [
 
 export const OZDOBY = [];
 (function rozsyp() {
-  const POLANA = BAGNO ? ['bloto', 'bloto', 'mech_a', 'mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g', 'ziemia_d']
+  const POLANA = M.ozdoby ? M.ozdoby.polana   // E0.3d: ozdoby Bagna w rozdzialy/bagno.js
     : ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];   // audyt_v348 (01_Polana #1): bez losowych ciemnych plam/stempli na otwartej polanie
-  const LASU = BAGNO ? ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a']
+  const LASU = M.ozdoby ? M.ozdoby.las
     : ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'];
   const PLASKIE = /^(ziemia|mech|bloto|liscie)/;
   const chata = { x0: CHATA.x + 10, x1: CHATA.x + 951 * CHATA.skala, y0: CHATA.y + 330 * CHATA.skala, y1: CHATA.podstawa + 70 };
@@ -1018,16 +996,7 @@ export const OBOZ_KOLA = KRYPTA ? [] : [
   { x: OGNISKO.x + 118, y: OGNISKO.y - 62, promien: 27 },
 ];   // audyt_v348 (01_Polana #3 + Posłanie): pień z siekierą odsunięty wyraźnie na bok od posłania (+150, +64) i z dala od drogi
 // audyt_v348 (02_Bagno Paczka 2.5 #1 + Paczka 2.6 #1): twarde collidery u podstawy 2 latarni (r=16), 2 omszałych pniaków (r=24 + r=16), totemu wiedźmy (r=18) i brzegu zatopionego czółna (r=22)
-const BAGNO_P25_KOLA = BAGNO ? [
-  { x: 1218, y: 1095, promien: 16 },
-  { x: 1470, y: 1325, promien: 16 },
-  { x: 1285, y: 1255, promien: 24 },
-  { x: 1311, y: 1259, promien: 16 },
-  { x: 1905, y: 1250, promien: 24 },
-  { x: 1879, y: 1254, promien: 16 },
-  { x: 1665, y: 950, promien: 18 },
-  { x: 1985, y: 1325, promien: 22 },
-] : [];
+const BAGNO_P25_KOLA = M.kola ? kopia(M.kola) : [];   // E0.3d: w rozdzialy/bagno.js
 // audyt_v348 (03_Jezioro #2): collidery połamanego pomostu (słupek wejściowy r=18 + blokada głębokiej wody na końcu r=26) i 4 grup omszałych głazów przybrzeżnych
 const JEZIORO_KOLA = KURHAN ? [
   { x: 2415, y: 3845, promien: 18 },
@@ -1081,7 +1050,7 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // Wypycha postać (x, y, promien) z drzew, ścian chaty, płotów i ogniska.
 // Bohater na bagnie nie wchodzi do wody wcale (Patryk, 27 XI 23:34: „stoje jak na mapie”, „a to jest woda”): granica to brzeg (głębia 0),
 // a nie próg głębokiej wody. Potwory dalej brną.
-export const PROG_BOHATERA = BAGNO ? 0.02 : 1;
+export const PROG_BOHATERA = M.progBohatera ?? 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
   if (KRYPTA) return zderzeniaKrypty(p, r);
   if (KURHAN && JEZIORA.length) {   // v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
@@ -1264,7 +1233,13 @@ export function punktWMgle(nazwa, stan = null) {
 
 
 // Miejsca do obejrzenia we wstępie (dane.js, WSTEP). Ognisko i totem na polanie, reszta w chacie.
-export const KARTKA_START = BAGNO ? { x: 1640, y: 705 } : null;   // pierwsza kartka na bagnie: w izbie wiedźmy, przy stole
+export const KARTKA_START = M.kartkaStart ? kopia(M.kartkaStart) : null;   // pierwsza kartka na bagnie: w izbie wiedźmy, przy stole (rozdzialy/bagno.js)
+// E0.3d: miejsce z pliku rozdziału. przy: punkt liczony tutaj (ognisko, stos drewna, kocioł wiedźmy), dx/dy: przesunięcie od niego.
+function miejsceZMapy({ przy, dx = 0, dy = 0, ...m }) {
+  if (!przy) return kopia(m);
+  const p = { ognisko: OGNISKO, stos: STOS_DREWNA, kociol: CHATA_WIEDZMY && CHATA_WIEDZMY.kociol }[przy];
+  return { ...kopia(m), x: p.x + dx, y: p.y + dy };
+}
 export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'kartkę' : 'to miejsce', ...m })) : KURHAN ? [   // v222: kwestie to propozycja Claude'a, do zmiany przez Patryka
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.', myslWedr: 'Jego ognisko. Rozpalił je, zanim przyszedłem.' },
   { id: 'stos', nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Połamane deski z wozu. Spalę je, wozu i tak nikt już nie naprawi.' },
@@ -1282,15 +1257,7 @@ export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'k
   { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 1880, y: 3226 + 60, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },   // v319: E1 (Ati)
   { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1130, y: 3111 + 60, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },   // v319: E2
   { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 450, y: 3150 + 40, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
-] : BAGNO ? [
-  { id: 'ognisko', opcja: true, nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
-  { id: 'kociol', nazwa: 'kocioł', x: CHATA_WIEDZMY.kociol.x, y: CHATA_WIEDZMY.kociol.y + 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
-  { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?' },
-  { id: 'stos', opcja: true, nazwa: 'drewno', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
-  { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.' },
-  { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.' },
-  { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.' },
-] : [
+] : M.miejsca ? M.miejsca.map(miejsceZMapy) : [
   { id: 'ognisko', nazwa: 'ognisko', x: OGNISKO.x, y: OGNISKO.y + 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.' },
   { id: 'totem', nazwa: 'totem', x: TOTEMY[0].x + 30, y: TOTEMY[0].y + 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.' },
   { id: 'stos', nazwa: 'stos drewna', x: STOS_DREWNA.x, y: STOS_DREWNA.y, mysl: 'Drewna na całą zimę. Nie planował odchodzić.' },
