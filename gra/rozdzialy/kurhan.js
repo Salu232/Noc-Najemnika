@@ -84,12 +84,25 @@ export default {
   kartki: [],                            // Kurhan nie ma jeszcze własnych kartek
   kartkiNaMapie: 'polana',               // jak dotąd: lista kartek z Polany, ale w Kurhanie gra ich nie kładzie (walka.js)
   // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
-  // Zabudowa miasta (romb, mury, domy, ulice, zakątki), strumyk, ścieżki i losowanie drzew zostają na razie w swiat.js.
+  // Mury i trakty miasta oraz algorytmy (dojścia, losowanie drzew i detali) zostają w swiat.js.
   // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).
   mapa: (() => {
     const WYS = 4800;   // wysokość mapy, jak WYS w swiat.js
     const ALEJA = 0.06;   // połowa szerokości alei miasta w (u, v) rombu
     return {
+      // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, kepy: [szansa, duży, mały] odstęp
+      // między drzewami (kępy i pustki), wolne: pola bez drzew (pas pol/y0/y1, koło r/sy), zdejmij: pola, z których drzewa zdejmuje się po
+      // ułożeniu drogi. obozy, zakatki, budowle, miasto, ulice: zapas wokół nich bez drzew. rysunki: gatunki z wagami (suma 100).
+      las: {
+        ile: 270, prob: 20000, kepy: [0.7, 260, 110], odDrogi: 1.9,   // v227: było 420 (Patryk: „jest ich sporo”); v225: szerokie korzenie z dala od drogi
+        obozy: 520, zakatki: 60, budowle: 60, miasto: 90, ulice: 70,
+        wolne: [
+          { x: 5750, y: 2550, r: 330, sy: 1.3 },               // v235: krąg menhirów (v253: przy drodze do kamienia)
+          { przy: 'kopiec', pol: 900, y0: 80, y1: 1500 },
+        ],
+        zdejmij: [{ x: 4207, pol: 300, y0: 2780, y1: 3110 }],   // v350: nic nie rośnie z dachu grobowca
+        rysunki: [['kd_0', 15], ['kd_1', 14], ['kd_2', 10], ['kd_3', 16], ['kd_4', 16], ['kd_5', 16], ['pien', 7], ['kloda', 6]],   // v224: martwe drzewa Kurhanu od Ati
+      },
       ozdoby: polana.mapa.ozdoby,                    // E0.3e: ozdoby jak na Polanie
       // E0.3h: miasto. aleja i rynek: połowa szerokości alei i rynku w (u, v) rombu (v256: rynek 0,16, żeby od niego rozchodziły się uliczki).
       // ulice (v253, Ati i Patryk 3 XII: „wyraźne, zniszczone uliczki do budynków”): odcinki w (u, v) z połową szerokości (pol).

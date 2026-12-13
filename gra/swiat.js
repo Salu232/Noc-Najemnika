@@ -425,46 +425,34 @@ let ziarno = 11;
 const los = () => { ziarno = (ziarno + 0x6D2B79F5) | 0; let t = Math.imul(ziarno ^ (ziarno >>> 15), 1 | ziarno); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 export const DRZEWA = [];
+// E0.3i: ustawienia lasu w plikach rozdziałów (mapa.las; Krypta bez lasu). Tu zostaje losowanie, z tym samym ziarnem.
+// Pole wolne od drzew: { rx, ry, r } elipsa, { pol, y0, y1 } pas (pol: połowa szerokości), inaczej koło { r, sy } (sy: spłaszczenie).
+const LAS_M = M.las ? { ...M.las, wolne: (M.las.wolne || []).map(zMapy), zdejmij: (M.las.zdejmij || []).map(zMapy) } : null;
+const wPolu = (x, y, p) => {
+  if (p.rx) { const cx = (x - p.x) / p.rx, cy = (y - p.y) / p.ry; return cx * cx + cy * cy < p.r * p.r; }
+  if (p.pol) return Math.abs(x - p.x) < p.pol && y > p.y0 && y < p.y1;
+  return Math.hypot(x - p.x, (y - p.y) * (p.sy || 1)) < p.r;
+};
 (function posadzLas() {
-  if (BAGNO) {                                                   // martwe drzewa na wyspach i trochę w płytkiej wodzie; nie przy chacie i kotle
-    for (let i = 0; i < 8000 && DRZEWA.length < 150; i++) {
-      const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110), q = naWyspie(x, y);
-      if (q > 0.9) continue;   // v340 (Patryk: „drzewa lewitują”): drzewa tylko na wyspach, żadne w wodzie
-      { const B = CHATA_WIEDZMY.bryla; if (x > B.x0 - 40 && x < B.x1 + 40 && y > B.y0 - 60 && y < B.y1 + 260) continue; }   // chata i jej kładka
-      const cx = (x - 1600) / 430, cy = (y - 1150) / 260; if (cx * cx + cy * cy < 0.85 * 0.85) continue;   // środkowa wyspa wolna: tu się walczy
-      if (LATARNIE.some(l => Math.abs(x - l.x) < 140 && y > l.y - 90 && y < l.y + 280)) continue;   // drzewo nie zasłania pochodni
-      if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < 105)) continue;
-      DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
-    }
-    return;
-  }
-  if (KRYPTA) return;                                            // krypta: bez drzew
-  if (KURHAN) {                                                  // kurhan: rzadkie martwe drzewa i świerki na pustkowiu; wolne obozy, kopiec i kamień
-    for (let i = 0; i < 20000 && DRZEWA.length < 270; i++) {   // v227: było 420 (Patryk: „jest ich sporo”)
-      const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
-      if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 520)) continue;
-      if (ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + 60)) continue;
-      if (BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + 60)) continue;
-      if (wMiescie(x, y, 90) || Math.hypot(x - 5750, (y - 2550) * 1.3) < 330) continue;   // v235: miasto i krąg menhirów bez drzew (v253: krąg przy drodze do kamienia)
-      if (naUlicy(x, y, 70)) continue;                                                  // v239: ulice za murem (trakt do kopalni, ścieżka na cmentarz)
-      if (Math.abs(x - KOPIEC.x) < 900 && y > 80 && y < 1500) continue;
-      if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < 0.7 ? 260 : 110))) continue;   // kępy i pustki
-      DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
-    }
-    return;
-  }
-  for (let i = 0; i < 6000 && DRZEWA.length < 230; i++) {
+  const L = LAS_M;
+  if (!L) return;                                                // krypta: bez drzew
+  for (let i = 0; i < L.prob && DRZEWA.length < L.ile; i++) {
     const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
-    const nx = (x - 1600) / 980, ny = (y - 1260) / 700;
-    if (nx * nx + ny * ny < 1) continue;                         // polana
-    let wMgle = false;
-    for (const k in MGLY) { const m = MGLY[k]; if (Math.hypot(x - m.x, y - m.y) < m.r * 0.75) wMgle = true; }
-    if (wMgle) continue;
-    if (DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < 92)) continue;
+    if (L.wolne.some(p => wPolu(x, y, p))) continue;             // polana, środkowa wyspa Bagna, krąg menhirów, kopiec
+    if (L.wMgle && Object.values(MGLY).some(m => Math.hypot(x - m.x, y - m.y) < m.r * L.wMgle)) continue;   // prześwity przy mgłach
+    if (L.naWyspie && naWyspie(x, y) > L.naWyspie) continue;     // v340 (Patryk: „drzewa lewitują”): drzewa tylko na wyspach, żadne w wodzie
+    if (L.chataWiedzmy) { const [m, g, d] = L.chataWiedzmy, B = CHATA_WIEDZMY.bryla; if (x > B.x0 - m && x < B.x1 + m && y > B.y0 - g && y < B.y1 + d) continue; }   // chata i jej kładka
+    if (L.latarnie) { const [m, g, d] = L.latarnie; if (LATARNIE.some(l => Math.abs(x - l.x) < m && y > l.y - g && y < l.y + d)) continue; }   // drzewo nie zasłania pochodni
+    if (L.obozy && OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < L.obozy)) continue;
+    if (L.zakatki && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r + L.zakatki)) continue;
+    if (L.budowle && BUDOWLE.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.szer * 0.7 + L.budowle)) continue;
+    if (L.miasto && wMiescie(x, y, L.miasto)) continue;          // v235: miasto bez drzew
+    if (L.ulice && naUlicy(x, y, L.ulice)) continue;             // v239: ulice za murem (trakt do kopalni, ścieżka na cmentarz)
+    if (L.kepy ? DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < (los() < L.kepy[0] ? L.kepy[1] : L.kepy[2]))   // kępy i pustki
+      : DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < L.odstep)) continue;
     DRZEWA.push({ x, y, h: 210 + los() * 120, wariant: (los() * 3) | 0, promien: 15 });
   }
-  // kilka samotnych drzew na skraju polany
-  for (const [x, y] of [[980, 900], [2250, 860], [1080, 1640], [2180, 1600], [2420, 1350]]) DRZEWA.push({ x, y, h: 240, wariant: 1, promien: 15 });
+  for (const [x, y] of L.samotne || []) DRZEWA.push({ x, y, h: 240, wariant: 1, promien: 15 });   // samotne drzewa na skraju polany
 })();
 
 // Drzewa z arkuszy Przemka (docs/materialy-przemka.md, etap A): który rysunek stoi w którym miejscu.
@@ -472,15 +460,12 @@ export const DRZEWA = [];
 // Bez obrazu rekwizytów gra rysuje drzewa kodem według wariantu, jak dotąd.
 let ziarno2 = 29;
 const los2 = () => { ziarno2 = (ziarno2 + 0x6D2B79F5) | 0; let t = Math.imul(ziarno2 ^ (ziarno2 >>> 15), 1 | ziarno2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const LAS = KURHAN
-  ? [['kd_0', 15], ['kd_1', 14], ['kd_2', 10], ['kd_3', 16], ['kd_4', 16], ['kd_5', 16], ['pien', 7], ['kloda', 6]]   // v224: martwe drzewa Kurhanu od Ati (grafika/kurhan/drzewa.webp); kurhan: pustkowie, martwe drzewa i ciemne świerki
-  : BAGNO
-  ? [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]]   // bagno: martwy las
-  : [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]];   // v186: dąb, brzoza, trzeci świerk (Gemini)   // v182–v184 (Patryk): suche, poskręcane i złamane drzewa tylko na bagnie
+const LAS = LAS_M ? LAS_M.rysunki : [];   // E0.3i: gatunki z wagami w plikach rozdziałów
 const WYS_RYSUNKU = { kd_2: 0.75, pien: 0.3, kloda: 0.34, sosna: 0.8, mszyste: 0.8, zlamane: 0.85, martwe_a: 0.9, martwe_b: 0.85, dab: 0.95, brzoza: 0.9 };
 for (let i = 0; i < DRZEWA.length; i++) {
   const d = DRZEWA[i];
-  if (!BAGNO && !KURHAN && i >= DRZEWA.length - 5) { d.rys = ['dab', 'brzoza', 'swierk_c', 'brzoza', 'dab'][i - DRZEWA.length + 5]; }  // samotne na skraju
+  const S = LAS_M.samotne || [];
+  if (i >= DRZEWA.length - S.length) { d.rys = S[i - DRZEWA.length + S.length][2]; }  // samotne na skraju
   else { let r = los2() * 100; for (const [n, w] of LAS) { if ((r -= w) < 0) { d.rys = n; break; } } }
   d.lustro = los2() < 0.5;
   d.h *= WYS_RYSUNKU[d.rys] || 1;
@@ -489,7 +474,7 @@ for (let i = 0; i < DRZEWA.length; i++) {
   if (d.rys === 'pien') { d.promien = 5; d.niski = true; }
   if (d.rys === 'kloda') { d.promien = 0; d.niski = true; }
   // audyt_v348 (02_Bagno): kolizja u nasady pnia/korzeni (26–34 px) dla wszystkich nowych drzew bagiennych (wierzba, dąb, olcha)
-  if (BAGNO && !d.niski) d.promien = Math.max(26, Math.min(34, Math.round(d.h * 0.13)));
+  if (LAS_M.nasada && !d.niski) { const [od, doo, k] = LAS_M.nasada; d.promien = Math.max(od, Math.min(doo, Math.round(d.h * k))); }
   // v229 (Patryk: bohater „stoi na” złamanym pniu): martwe drzewa Kurhanu mają szeroki rozłożysty pień; większe koło, żeby nie wejść w korzenie
   if (/^kd_/.test(d.rys)) d.promien = Math.round(d.h * 0.085);
 }
@@ -623,10 +608,10 @@ export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
-for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * (KURHAN ? 1.9 : 0.75)) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * LAS_M.odDrogi) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);
-if (KURHAN) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (Math.abs(d.x - 4207) < 300 && d.y < 3110 && d.y > 2780) DRZEWA.splice(i, 1); }   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (LAS_M.zdejmij.some(p => wPolu(DRZEWA[i].x, DRZEWA[i].y, p))) DRZEWA.splice(i, 1);   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.
@@ -649,8 +634,8 @@ export const DETALE = M.detale ? (() => {   // E0.3h: rodzaje, liczba i ziarno w
 export const PAL_CUMOWNICZY = M.palCumowniczy ? kopia(M.palCumowniczy) : null;
 for (const [x, y, sz, lu] of M.trzcinyUjscia || [])   // E0.3h: w rozdzialy/kurhan.js
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
-if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > 0.15) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
-if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < 60)) DRZEWA.splice(i, 1); }
+if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > LAS_M.glebia) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
+if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
 
 
 // Rzeczy przy drodze z arkusza obozu Przemka (rekwizyty-oboz.jpg): stos drewna, beczki

@@ -64,7 +64,7 @@ export default {
   },
   kartki: KARTKI,
   // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
-  // Chata wiedźmy na palach (obrys z obrazu) i losowanie drzew zostają na razie w swiat.js.
+  // Chata wiedźmy na palach (obrys z obrazu) zostaje na razie w swiat.js.
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
     return {
@@ -108,6 +108,18 @@ export default {
         { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
         { rys: 'beczka', x: 737, y: 1034, szer: 36, promien: 15, lustro: true },
       ],
+      // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
+      // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),
+      // rysunki: gatunki z wagami (suma 100), odDrogi: drzewa dalej od drogi niż szerokość drogi × odDrogi.
+      // Martwe drzewa tylko na wyspach (naWyspie), nie przy chacie wiedźmy i kładce (chataWiedzmy: [bok, góra, dół]), nie przed pochodniami
+      // (latarnie: [bok, góra, dół]), nie na wodzie (glebia) ani przy kładkach (kladki). nasada: kółko zderzenia u nasady pnia [od, do, × wysokość].
+      las: {
+        ile: 150, prob: 8000, odstep: 105, odDrogi: 0.75,
+        wolne: [{ x: 1600, y: 1150, rx: 430, ry: 260, r: 0.85 }],   // środkowa wyspa wolna: tu się walczy
+        naWyspie: 0.9, chataWiedzmy: [40, 60, 260], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
+        rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
+        nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
+      },
       ozdoby: {
         polana: ['bloto', 'bloto', 'mech_a', 'mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g', 'ziemia_d'],
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a'],

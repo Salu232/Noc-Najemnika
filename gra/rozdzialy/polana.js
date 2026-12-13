@@ -128,6 +128,17 @@ export default {
         { rys: 'beczka', przy: 'ognisko', dx: -176, dy: -8, szer: 38, promien: 16, lustro: true },
         { rys: 'pochodnia', chata: [455, 860], dx: -62, dy: 48, szer: 30, promien: 0, swiatlo: true },
       ],
+      // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
+      // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),
+      // rysunki: gatunki z wagami (suma 100), odDrogi: drzewa dalej od drogi niż szerokość drogi × odDrogi.
+      // wMgle: prześwity przy mgłach (r mgły × wMgle). samotne: drzewa na skraju polany [x, y, rysunek].
+      las: {
+        ile: 230, prob: 6000, odstep: 92, odDrogi: 0.75,
+        wolne: [{ x: 1600, y: 1260, rx: 980, ry: 700, r: 1 }],   // polana
+        wMgle: 0.75,
+        samotne: [[980, 900, 'dab'], [2250, 860, 'brzoza'], [1080, 1640, 'swierk_c'], [2180, 1600, 'brzoza'], [2420, 1350, 'dab']],
+        rysunki: [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]],   // v186: dąb, brzoza, trzeci świerk (Gemini)
+      },
       ozdoby: {
         polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
