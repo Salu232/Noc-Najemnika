@@ -83,5 +83,79 @@ export default {
   },
   kartki: [],                            // Kurhan nie ma jeszcze własnych kartek
   kartkiNaMapie: 'polana',               // jak dotąd: lista kartek z Polany, ale w Kurhanie gra ich nie kładzie (walka.js)
-  mapa: { ozdoby: polana.mapa.ozdoby },  // E0.3e: na razie tylko ozdoby (jak na Polanie); reszta układu Kurhanu jest jeszcze w swiat.js
+  // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
+  // Zabudowa miasta (romb, mury, domy, ulice, zakątki), strumyk, ścieżki i losowanie drzew zostają na razie w swiat.js.
+  // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).
+  mapa: (() => {
+    const WYS = 4800;   // wysokość mapy, jak WYS w swiat.js
+    return {
+      ozdoby: polana.mapa.ozdoby,                    // E0.3e: ozdoby jak na Polanie
+      // Cztery obozy na cztery noce, coraz bliżej kurhanu (docs/kurhan.md). v253: nowy układ mapy; obóz 2 na rynku ruin.
+      obozy: [{ x: 1250, y: 4000, nazwa: 'karawana' }, { romb: [0.5, 0.5], nazwa: 'ruiny' }, { x: 4300, y: 3370, nazwa: 'grobowiec' }, { x: 5250, y: 1610, nazwa: 'kamień' }],
+      // v253: kopiec w prawym górnym rogu; v226: elipsa po podstawie kopca i boczne zbocza (nie da się wejść na stok)
+      kopiec: { x: 5000, y: 950, szer: 1400, zderzenie: { x: 5000, y: 561, rx: 610, ry: 295 },
+        boki: [{ x: 4470, y: 710, rx: 150, ry: 150 }, { x: 5545, y: 670, rx: 160, ry: 160 }],
+        menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] },
+      wejscieKopca: { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } },   // v276: płyta w ramie z trzech głazów
+      kamienRyt: { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } },   // v230: elipsa na całą płytę
+      stosDrewna: { przy: 'ognisko', dx: 215, dy: -32 },   // stos wędruje z obozem
+      mgly: {
+        zachod: { przy: 'ognisko', dx: -1000, dy: -100, r: 280 },
+        wschod: { przy: 'ognisko', dx: 1000, dy: -250, r: 280 },
+        poludnie: { przy: 'ognisko', dx: 150, dy: 700, r: 300 },
+      },
+      totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 300, y: 3880, wys: 175, promien: 30 }],   // v231: słup stoi przy karawanie, nie wędruje z obozem
+      // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia.
+      // 'osMostku': w tym miejscu droga idzie po 7 punktach przez pomost nad strumykiem (OS_MOSTKU w swiat.js).
+      droga: [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
+        { x: 1560, y: 2700 }, { romb: [0, 0.5] }, { romb: [0.25, 0.5] }, { romb: [0.5, 0.5] }, { romb: [0.5, 0.75] }, { romb: [0.5, 1] }, 'osMostku',
+        { x: 4020, y: 3430 }, { x: 4110, y: 3485 }, { x: 4215, y: 3515 }, { x: 4300, y: 3520 }, { x: 4385, y: 3515 }, { x: 4490, y: 3485 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
+        { x: 5120, y: 1500 }, { x: 5000, y: 1370 }],
+      rzeczy: [
+        { rys: 'drewno', przy: 'stos', szer: 78, promien: 22 },
+        { rys: 'beczka', x: 550, y: 3220, szer: 36, promien: 15 },                            // przed kopalnią
+      ],
+      palCumowniczy: { x: 2330, y: 4555 },
+      // audyt_v348 (03_Jezioro #2): collidery połamanego pomostu (słupek wejściowy r=18 + blokada głębokiej wody na końcu r=26) i 4 grup omszałych głazów przybrzeżnych
+      jezioroKola: [
+        { x: 2415, y: 3845, promien: 18 },
+        { x: 2565, y: 3940, promien: 26 },
+        { x: 2255, y: 4125, promien: 44 },
+        { x: 2785, y: 3765, promien: 48 },
+        { x: 3240, y: 4055, promien: 46 },
+        { x: 2165, y: 4445, promien: 42 },
+      ],
+      // audyt_v348 (04_Miasto #1–3 + 05_Cmentarz #2): collidery gruzowisk, wozu i koksownika w mieście oraz 2 filarów bramy cmentarza
+      miastoKola: [
+        { x: 2805, y: 1925, promien: 56 },
+        { x: 2875, y: 1935, promien: 52 },
+        { x: 2015, y: 1825, promien: 54 },
+        { x: 2080, y: 1835, promien: 50 },
+        { x: 2630, y: 2235, promien: 48 },
+        { x: 2705, y: 2248, promien: 38 },
+        { x: 2755, y: 2115, promien: 22 },
+        { x: 4488, y: 3935, promien: 20 },   // filary bramy cmentarza (środek 4488..4604 w pełni otwarty)
+        { x: 4604, y: 3990, promien: 20 },
+      ],
+      // Miejsca do obejrzenia. v222: kwestie to propozycja Claude'a, do zmiany przez Patryka. Które są do obejrzenia w której nocy: miejscaNocy() w swiat.js.
+      miejsca: [
+        { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.', myslWedr: 'Jego ognisko. Rozpalił je, zanim przyszedłem.' },
+        { id: 'stos', nazwa: 'drewno', przy: 'stos', mysl: 'Połamane deski z wozu. Spalę je, wozu i tak nikt już nie naprawi.' },
+        { id: 'kamien', nazwa: 'kamień ze znakiem', przy: 'kamien', dy: 85, mysl: 'Te runy na głazach… układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Klątwa jest pieczęcią. Kluczem do Kopca.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
+        { id: 'kopiec', nazwa: 'kurhan', przy: 'kopiec', dy: 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
+        { id: 'slup', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
+        { id: 'woz', nazwa: 'wóz', x: 1480, y: 3950, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
+        { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
+        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 4300, y: 3165, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+        // zakątki (opcja: nie trzeba ich obejrzeć, dziennik o nich milczy, błyski widać dopiero z bliska)
+        { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 4950, y: 3950 + 130, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
+        { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 3900 - 60, y: 900 + 95, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
+        { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3120, y: 3760, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
+        { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 600, y: 1500 + 50, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
+        { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 1880, y: 3226 + 60, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },   // v319: E1 (Ati)
+        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1130, y: 3111 + 60, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },   // v319: E2
+        { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 450, y: 3150 + 40, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
+      ],
+    };
+  })(),
 };
