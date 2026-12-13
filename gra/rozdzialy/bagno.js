@@ -64,7 +64,6 @@ export default {
   },
   kartki: KARTKI,
   // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
-  // Chata wiedźmy na palach (obrys z obrazu) zostaje na razie w swiat.js.
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
     return {
@@ -76,6 +75,54 @@ export default {
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       obozKola: polana.mapa.obozKola,               // E0.3k: pień z siekierą i kociołek przy ognisku jak na Polanie
       topielecNie: { x0: 1340, x1: 1930, y0: 400, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
+      // Chata wiedźmy na palach z Gemini (Patryk, 27 XI 16:55): dwa obrazy w tym samym kadrze, z dachem i bez dachu (wnętrze).
+      // Obraz 2048 px, w świecie 0,4 jednostki na piksel: piksel (ix, iy) leży w (X0 + 0,4·ix, Y0 + 0,4·iy).
+      // Chata stoi nad wodą przy północnym brzegu środkowej wyspy (Patryk, 27 XI 17:18: „stoję jakby na grafice” między palami).
+      // Chodzi się tylko po podłodze izby, po pomoście i po kładce; reszta pod chatą to głęboka woda.
+      // Wielokąty obrysowane na obrazie, w pikselach obrazu (2048). Ściana frontowa oddziela izbę od pomostu, z przerwą na drzwi.
+      // E0.3p: chata wiedźmy przeniesiona ze swiat.js bez zmian (punkty w pikselach obrazu chaty, swiat.js przelicza je na świat).
+      chataWiedzmy: {
+        X0: 1208, Y0: 288, s: 0.4, x: 1630, y: 790,
+        // przed kotłem pomost kończy się na kamieniach (28 XI: przechodził przodem przez ogień), za kotłem jest przejście
+        // 28 XI 21:24 (Jozz, zrzuty): lewa część pomostu, od otwartego skrzydła drzwi w lewo, i koniec za kotłem za narożnym słupem
+        // nie są do chodzenia. Zostaje pas od drzwi do kotła; pomost kończy się na kotle. Było: od [405, 1172] do [1700, 1252].
+        pomost: [[990, 1258], [1040, 1412], [1345, 1338], [1372, 1292], [1470, 1283], [1470, 1150], [1450, 1148], [1330, 1212], [1014, 1252]],
+        // Podłoga izby tylko po deskach, które widać na obrazie wnętrza (Patryk, 28 XI 02:36: stał na stole, na półkach i na ścianie).
+        // Od tyłu półki i świeca, z lewej stół i ściana, z prawej beczki i dzbany, z przodu ściana frontowa z drzwiami.
+        // 28 XI 11:30 (Patryk, zrzut: stał przy stole i wyglądał, jakby stał na nim): obrys liczy środek bohatera, a on ma 18 j. szerokości w każdą
+        // stronę. Przy stole, beczkach i dzbanie brzeg jest więc o pół bohatera dalej od rysunku, żeby postać nie wchodziła na meble.
+        izba: [[965, 905], [1015, 905], [1015, 935], [1095, 935], [1095, 905], [1210, 900], [1215, 1080], [1290, 1150],
+        [1440, 1150], [1440, 1160], [1330, 1212], [1135, 1245], [1000, 1250], [880, 1230], [890, 1110], [940, 1060], [965, 995]],   // koniec stołu z korzeniami sięga x 912, noga y 986
+        // cały dom od ściany do ściany (Patryk, 28 XI 02:45: potwory przechodziły przez chatę): poza izbą nikt tu nie wejdzie
+        dom: [[430, 800], [1475, 800], [1475, 1144], [1330, 1206], [1135, 1239], [1000, 1244], [436, 1152]],   // przód tuż za podłogą izby: przez próg nie ma szczeliny
+        drzwi: { x0: 1608, x1: 1657, y: 788 },                             // otwór między skrzydłem a słupem
+        drzwiOdc: [[985, 1252], [1140, 1245]],                           // zamknięte drzwi: ściana; otwiera i zamyka E (walka.js)
+        skrzydlo: [[905, 1365], [990, 1272]],                            // otwarte skrzydło stoi na pomoście, po lewej od otworu
+        // obrazy (współrzędne obrazu 2048): łata drzwi i to, co w izbie stoi przed bohaterem (rysowanie.js)
+        lataDrzwi: [[870, 1060], [972, 972], [1122, 960], [1122, 1262], [995, 1292], [905, 1378], [868, 1352]],
+        przod: [[[400, 1000], [490, 930], [870, 1060], [972, 978], [995, 985], [995, 1290], [905, 1372], [840, 1352], [440, 1160], [400, 1140]],
+          [[1120, 912], [1180, 912], [1180, 1168], [1208, 1168], [1208, 1250], [1180, 1262], [1120, 1265]],
+          [[1208, 1200], [1455, 1085], [1455, 640], [1600, 640], [1600, 1150], [1460, 1140], [1208, 1252]]],
+        kladka: { a: [1170, 1390], b: [1500, 1870], szer: 40 },           // kładka z pomostu na wyspę (jest na obrazie)
+        sciany: [[[443, 1158], [1000, 1250]], [[1135, 1245], [1330, 1212], [1450, 1148]],   // frontowa: lewa i prawa od drzwi
+          [[443, 1158], [470, 1050], [480, 840]], [[1450, 1148], [1460, 1060], [1460, 840]]],   // boczne: do izby wchodzi się tylko drzwiami (27 XI: wszedł bokiem przy kotle)
+        // kocioł stoi na kamieniach (obraz: misa 1130–1240, kamienie i ogień 1245–1295). 28 XI 11:30 (Patryk, „koleny”: stał na kotle):
+        // podstawa i zderzenie to plama kamieni, spłaszczona jak podłoga w rzucie z góry; obraz kotła osobno, przed tym, kto stoi za nim.
+        kociol: { p: [1445, 1265], promien: 34, plaski: 2.4 },
+        obrysKotla: [[1415, 1080], [1475, 1080], [1478, 1126], [1502, 1134], [1514, 1160], [1510, 1238], [1520, 1262], [1506, 1292], [1440, 1302],
+          [1392, 1296], [1370, 1288], [1360, 1270], [1368, 1200], [1360, 1165], [1374, 1134], [1412, 1126]],
+        // Pod pomostem (Patryk, 27 XI 23:30: „ja chodze po tych słupkach jak po powiezchni”): ląd wyspy wchodził między słupy.
+        // Ten pas jest teraz wodą, a pomost i kładka zostają do chodzenia. Obrys od przedniej krawędzi pomostu do podstaw słupów z zapasem.
+        // v187 (Patryk, nagranie bagna 7:21: wiedźma „weszła w domek” i znikła): lewa część pomostu, za otwartym skrzydłem, leży pod
+        // obrazem chaty. Bohater tam nie chodził (woda w glebia), ale potwory i wiedźma tak, i chata je zasłaniała. Teraz pełna dla wszystkich.
+        // Liczy się razem z domem (domZPomostem): kto tam stanie, idzie na najbliższy brzeg całości, nie z powrotem pod ścianę.
+        domZPomostem: [[430, 800], [1475, 800], [1475, 1144], [1330, 1206], [1135, 1239], [1000, 1244], [990, 1262], [1035, 1415], [985, 1445], [340, 1160], [330, 1135], [436, 1140]],
+        pod: [[360, 1150], [990, 1440], [1730, 1240], [1750, 1600], [1680, 1830], [1360, 1960], [1210, 1880], [1040, 1900], [880, 1845], [660, 1725], [480, 1600], [360, 1330]],   // v191 (Antigravity, bagno 3 0:32: wchodził między pale z lewej): brzeg wody pod pomostem ~30 j. dalej od pali
+        slupy: [[480, 1460], [660, 1580], [873, 1700], [980, 1773], [1207, 1840], [1353, 1927], [1633, 1800], [1347, 1467], [1460, 1453], [1640, 1547]],   // podstawy słupów na obrazie: twarde
+        podstawa: 750,                                                     // zIndex chaty z dachem: kto stoi na pomoście, jest przed nią
+        strefa: { x0: 1270, y0: 545, x1: 1990, y1: 935 },                  // pod chatą i za nią woda; tu nie rosną drzewa ani trzciny
+        bryla: { x0: 1330, y0: 380, x1: 1935, y1: 885 },
+      },
       totemy: [
         { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
       ],

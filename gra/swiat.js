@@ -318,54 +318,29 @@ export function punktNaWyspie(i) {
 }
 export const KLADKI = M.kladki ? kopia(M.kladki) : [];   // E0.3d: w rozdzialy/bagno.js
 // Chata wiedźmy na palach z Gemini (Patryk, 27 XI 16:55): dwa obrazy w tym samym kadrze, z dachem i bez dachu (wnętrze).
-// Obraz 2048 px, w świecie 0,4 jednostki na piksel: piksel (ix, iy) leży w (X0 + 0,4·ix, Y0 + 0,4·iy).
-// Chata stoi nad wodą przy północnym brzegu środkowej wyspy (Patryk, 27 XI 17:18: „stoję jakby na grafice” między palami).
-// Chodzi się tylko po podłodze izby, po pomoście i po kładce; reszta pod chatą to głęboka woda.
-// Wielokąty obrysowane na obrazie, w jednostkach świata. Ściana frontowa oddziela izbę od pomostu, z przerwą na drzwi.
-export const CHATA_WIEDZMY = BAGNO ? (() => {
-  const X0 = 1208, Y0 = 288, s = 0.4, w = (ix, iy) => ({ x: X0 + s * ix, y: Y0 + s * iy });
-  // przed kotłem pomost kończy się na kamieniach (28 XI: przechodził przodem przez ogień), za kotłem jest przejście
-  // 28 XI 21:24 (Jozz, zrzuty): lewa część pomostu, od otwartego skrzydła drzwi w lewo, i koniec za kotłem za narożnym słupem
-  // nie są do chodzenia. Zostaje pas od drzwi do kotła; pomost kończy się na kotle. Było: od w(405, 1172) do w(1700, 1252).
-  const pomost = [w(990, 1258), w(1040, 1412), w(1345, 1338), w(1372, 1292), w(1470, 1283), w(1470, 1150), w(1450, 1148), w(1330, 1212), w(1014, 1252)];
-  // Podłoga izby tylko po deskach, które widać na obrazie wnętrza (Patryk, 28 XI 02:36: stał na stole, na półkach i na ścianie).
-  // Od tyłu półki i świeca, z lewej stół i ściana, z prawej beczki i dzbany, z przodu ściana frontowa z drzwiami.
-  // 28 XI 11:30 (Patryk, zrzut: stał przy stole i wyglądał, jakby stał na nim): obrys liczy środek bohatera, a on ma 18 j. szerokości w każdą
-  // stronę. Przy stole, beczkach i dzbanie brzeg jest więc o pół bohatera dalej od rysunku, żeby postać nie wchodziła na meble.
-  const izba = [w(965, 905), w(1015, 905), w(1015, 935), w(1095, 935), w(1095, 905), w(1210, 900), w(1215, 1080), w(1290, 1150),
-    w(1440, 1150), w(1440, 1160), w(1330, 1212), w(1135, 1245), w(1000, 1250), w(880, 1230), w(890, 1110), w(940, 1060), w(965, 995)];   // koniec stołu z korzeniami sięga x 912, noga y 986
+// E0.3p: obrysy w rozdzialy/bagno.js (mapa.chataWiedzmy) w pikselach obrazu; tu przeliczane na świat: piksel (ix, iy) leży w (X0 + s·ix, Y0 + s·iy).
+const CW = M.chataWiedzmy;
+export const CHATA_WIEDZMY = CW ? (() => {
+  const { X0, Y0, s } = CW, w = (ix, iy) => ({ x: X0 + s * ix, y: Y0 + s * iy }), W = P => P.map(([ix, iy]) => w(ix, iy));
   return {
-    X0, Y0, s, w, x: 1630, y: 790,
-    izba, pomost,
-    // cały dom od ściany do ściany (Patryk, 28 XI 02:45: potwory przechodziły przez chatę): poza izbą nikt tu nie wejdzie
-    dom: [w(430, 800), w(1475, 800), w(1475, 1144), w(1330, 1206), w(1135, 1239), w(1000, 1244), w(436, 1152)],   // przód tuż za podłogą izby: przez próg nie ma szczeliny
-    drzwi: { x0: 1608, x1: 1657, y: 788 },                             // otwór między skrzydłem a słupem
-    drzwiOdc: [w(985, 1252), w(1140, 1245)],                           // zamknięte drzwi: ściana; otwiera i zamyka E (walka.js)
-    skrzydlo: [w(905, 1365), w(990, 1272)],                            // otwarte skrzydło stoi na pomoście, po lewej od otworu
-    // obrazy (współrzędne obrazu 2048): łata drzwi i to, co w izbie stoi przed bohaterem (rysowanie.js)
-    lataDrzwi: [[870, 1060], [972, 972], [1122, 960], [1122, 1262], [995, 1292], [905, 1378], [868, 1352]],
-    przod: [[[400, 1000], [490, 930], [870, 1060], [972, 978], [995, 985], [995, 1290], [905, 1372], [840, 1352], [440, 1160], [400, 1140]],
-      [[1120, 912], [1180, 912], [1180, 1168], [1208, 1168], [1208, 1250], [1180, 1262], [1120, 1265]],
-      [[1208, 1200], [1455, 1085], [1455, 640], [1600, 640], [1600, 1150], [1460, 1140], [1208, 1252]]],
-    kladka: { a: w(1170, 1390), b: w(1500, 1870), szer: 40 },           // kładka z pomostu na wyspę (jest na obrazie)
-    sciany: [[w(443, 1158), w(1000, 1250)], [w(1135, 1245), w(1330, 1212), w(1450, 1148)],   // frontowa: lewa i prawa od drzwi
-      [w(443, 1158), w(470, 1050), w(480, 840)], [w(1450, 1148), w(1460, 1060), w(1460, 840)]],   // boczne: do izby wchodzi się tylko drzwiami (27 XI: wszedł bokiem przy kotle)
-    // kocioł stoi na kamieniach (obraz: misa 1130–1240, kamienie i ogień 1245–1295). 28 XI 11:30 (Patryk, „koleny”: stał na kotle):
-    // podstawa i zderzenie to plama kamieni, spłaszczona jak podłoga w rzucie z góry; obraz kotła osobno, przed tym, kto stoi za nim.
-    kociol: { ...w(1445, 1265), promien: 34, plaski: 2.4 },
-    obrysKotla: [[1415, 1080], [1475, 1080], [1478, 1126], [1502, 1134], [1514, 1160], [1510, 1238], [1520, 1262], [1506, 1292], [1440, 1302],
-      [1392, 1296], [1370, 1288], [1360, 1270], [1368, 1200], [1360, 1165], [1374, 1134], [1412, 1126]],
-    // Pod pomostem (Patryk, 27 XI 23:30: „ja chodze po tych słupkach jak po powiezchni”): ląd wyspy wchodził między słupy.
-    // Ten pas jest teraz wodą, a pomost i kładka zostają do chodzenia. Obrys od przedniej krawędzi pomostu do podstaw słupów z zapasem.
-    // v187 (Patryk, nagranie bagna 7:21: wiedźma „weszła w domek” i znikła): lewa część pomostu, za otwartym skrzydłem, leży pod
-    // obrazem chaty. Bohater tam nie chodził (woda w glebia), ale potwory i wiedźma tak, i chata je zasłaniała. Teraz pełna dla wszystkich.
-    // Liczy się razem z domem (domZPomostem): kto tam stanie, idzie na najbliższy brzeg całości, nie z powrotem pod ścianę.
-    domZPomostem: [w(430, 800), w(1475, 800), w(1475, 1144), w(1330, 1206), w(1135, 1239), w(1000, 1244), w(990, 1262), w(1035, 1415), w(985, 1445), w(340, 1160), w(330, 1135), w(436, 1140)],
-    pod: [w(360, 1150), w(990, 1440), w(1730, 1240), w(1750, 1600), w(1680, 1830), w(1360, 1960), w(1210, 1880), w(1040, 1900), w(880, 1845), w(660, 1725), w(480, 1600), w(360, 1330)],   // v191 (Antigravity, bagno 3 0:32: wchodził między pale z lewej): brzeg wody pod pomostem ~30 j. dalej od pali
-    slupy: [w(480, 1460), w(660, 1580), w(873, 1700), w(980, 1773), w(1207, 1840), w(1353, 1927), w(1633, 1800), w(1347, 1467), w(1460, 1453), w(1640, 1547)],   // podstawy słupów na obrazie: twarde
-    podstawa: 750,                                                     // zIndex chaty z dachem: kto stoi na pomoście, jest przed nią
-    strefa: { x0: 1270, y0: 545, x1: 1990, y1: 935 },                  // pod chatą i za nią woda; tu nie rosną drzewa ani trzciny
-    bryla: { x0: 1330, y0: 380, x1: 1935, y1: 885 },
+    X0, Y0, s, w, x: CW.x, y: CW.y,
+    izba: W(CW.izba), pomost: W(CW.pomost),
+    dom: W(CW.dom),
+    drzwi: kopia(CW.drzwi),
+    drzwiOdc: W(CW.drzwiOdc),
+    skrzydlo: W(CW.skrzydlo),
+    lataDrzwi: kopia(CW.lataDrzwi),
+    przod: kopia(CW.przod),
+    kladka: { a: w(...CW.kladka.a), b: w(...CW.kladka.b), szer: CW.kladka.szer },
+    sciany: CW.sciany.map(W),
+    kociol: { ...w(...CW.kociol.p), promien: CW.kociol.promien, plaski: CW.kociol.plaski },
+    obrysKotla: kopia(CW.obrysKotla),
+    domZPomostem: W(CW.domZPomostem),
+    pod: W(CW.pod),
+    slupy: W(CW.slupy),
+    podstawa: CW.podstawa,
+    strefa: kopia(CW.strefa),
+    bryla: kopia(CW.bryla),
   };
 })() : null;
 const wWielokacie = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
