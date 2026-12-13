@@ -104,6 +104,8 @@ export default {
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
     return {
+      rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy
+      chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
       // v197 (Patryk, 1 XII: „za blisko furtki chaty”): ognisko z kręgiem 140 niżej, na otwartym placyku
       ognisko: { chata: [455, 1030], dy: 140, promien: 28 },
       stosDrewna: { chata: [270, 725] },             // audyt_v348: stos drewna po prawej przy skrzyniach, poza drogą i placem posłania

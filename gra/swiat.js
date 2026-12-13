@@ -32,14 +32,14 @@ export const KURHAN = MAPA === 'kurhan';
 export const KRYPTA = MAPA === 'krypta';
 // v231 (Patryk: „miało być etapowo, aż się dojdzie do kurhanu”): która noc Kurhanu (1–4), każda w innym obozie. Niesie ją stan
 // przejścia (window.name / pamięć, jak przejście z polany na bagno); do prób ?noc=N w adresie.
-export let NOC_KURHANU = KURHAN ? (() => {
+export let NOC_KURHANU = M.obozy ? (() => {   // E0.3n: noce w obozach ma mapa z obozami (Kurhan)
   let n = 0;
   try { n = +new URLSearchParams(location.search).get('noc') || 0; } catch (e) { /* */ }
   if (!n) try { const m = /noc-stan=([^;]*)/.exec(globalThis.__nocStan || ''); if (m) n = +JSON.parse(decodeURIComponent(m[1])).nocKurhanu || 0; } catch (e) { /* */ }
   if (!n) try { const z = localStorage.getItem('noc-stan'); if (z) n = +JSON.parse(z).nocKurhanu || 0; } catch (e) { /* */ }
   return Math.max(1, Math.min(4, n || 1));
 })() : 0;
-export const SZER = KURHAN ? 6400 : KRYPTA ? KR_SZER : 3200, WYS = KURHAN ? 4800 : KRYPTA ? KR_WYS : 2400;
+export const SZER = M.rozmiar ? M.rozmiar[0] : KR_SZER, WYS = M.rozmiar ? M.rozmiar[1] : KR_WYS;   // E0.3n: rozmiar w plikach rozdziałów (Krypta: krypta.js)
 
 // Chata z Gemini (grafika/chata.webp, 951×951) w skali świata.
 export const CHATA = { obrazSzer: 951, obrazWys: 951, skala: 0.62 };
@@ -47,7 +47,7 @@ export const KAPLICZKA_POLANY = kopia(ROZDZIALY.polana.mapa.kapliczka);   // v32
 CHATA.x = 1600 - (CHATA.obrazSzer * CHATA.skala) / 2;
 CHATA.y = 1020 - 690 * CHATA.skala;               // podstawa ścian (690 w obrazie) leży na y = 1020
 // Na bagnie chaty z polany nie ma: odsuwamy ją daleko poza mapę, więc jej obraz, ściany, drzwi i izba nikomu nie przeszkadzają.
-if (BAGNO || KURHAN || KRYPTA) { CHATA.x = -6000; CHATA.y = -6000; }
+if (!M.chataPolany) { CHATA.x = -6000; CHATA.y = -6000; }   // E0.3n: chatę ma tylko Polana (rozdzialy/polana.js)
 const zObrazu = (sx, sy) => ({ x: CHATA.x + sx * CHATA.skala, y: CHATA.y + sy * CHATA.skala });
 // E0.3d–f: punkt z pliku rozdziału. { x, y } wprost, { chata: [px, py] } to piksel obrazu chaty, { romb: [u, v] } to punkt w rombie
 // miasta Kurhanu, { przy: 'ognisko' … } to punkt
@@ -283,7 +283,7 @@ export const naUlicy = (x, y, m = 0) => { if (!ROMB || !wMiescie(x, y, m)) retur
 export const KOPIEC = M.kopiec ? kopia(M.kopiec) : null;   // E0.3f: kopiec, wejście i kamień ze znakiem w rozdzialy/kurhan.js
 export const WEJSCIE_KOPCA = M.wejscieKopca ? kopia(M.wejscieKopca) : null;   // v276: płyta w ramie z trzech głazów
 export const KAMIEN_RYT = M.kamienRyt ? kopia(M.kamienRyt) : null;   // v230: elipsa na całą płytę
-export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : KURHAN ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: 28 } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów
+export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
 export const START = KRYPTA ? { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 } : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
 export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : zMapy(M.stosDrewna);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania

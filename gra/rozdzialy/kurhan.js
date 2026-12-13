@@ -90,6 +90,8 @@ export default {
     const WYS = 4800;   // wysokość mapy, jak WYS w swiat.js
     const ALEJA = 0.06;   // połowa szerokości alei miasta w (u, v) rombu
     return {
+      rozmiar: [6400, WYS],                          // E0.3n: szerokość i wysokość mapy (Patryk 2 XII: „o wiele większa mapa”, 4× Polana)
+      ogniskoObozu: { promien: 28 },                 // E0.3n: ognisko stoi w obozie danej nocy (obozy niżej), z kręgiem o tym promieniu
       // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, kepy: [szansa, duży, mały] odstęp
       // między drzewami (kępy i pustki), wolne: pola bez drzew (pas pol/y0/y1, koło r/sy), zdejmij: pola, z których drzewa zdejmuje się po
       // ułożeniu drogi. obozy, zakatki, budowle, miasto, ulice: zapas wokół nich bez drzew. rysunki: gatunki z wagami (suma 100).

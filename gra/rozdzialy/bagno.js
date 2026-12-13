@@ -68,6 +68,7 @@ export default {
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
     return {
+      rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy (jak Polana)
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
       stosDrewna: { x: 1395, y: 1085 },
