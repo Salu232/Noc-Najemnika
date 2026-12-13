@@ -90,6 +90,138 @@ export default {
     const WYS = 4800;   // wysokość mapy, jak WYS w swiat.js
     return {
       ozdoby: polana.mapa.ozdoby,                    // E0.3e: ozdoby jak na Polanie
+      // E0.3g: romb miasta (v253: izometryczny jak fundamenty domów i mury Atiego). W: narożnik zachodni, s: długość boku.
+      // Kształt rombu (nachylenie ISO), mury i bramy liczy swiat.js.
+      romb: { W: { x: 900, y: 2050 }, s: 1500 },
+      // E0.3g: zakątki (v222, Patryk 2 XII: „trochę eksploracji”): z dala od drogi, nic do nich nie prowadzi, błyski widać dopiero z bliska.
+      // kamienie: stojące bryły (nagrobki, gruz), dx/dy od środka, w/h w jednostkach świata; zderzają się jak pnie.
+      // audyt_v348 (05_Cmentarz): rozległe cmentarzysko (r 450) z 17 grobami w 3 kwaterach (A północna, B południowo-zachodnia,
+      // C południowo-wschodnia pod mniejszą ruiną) i szerokimi alejkami do walki.
+      zakatki: [
+        { id: 'cmentarz', x: 4930, y: 3970, r: 450, kamienie: [
+          // Kwatera A (górna / północna)
+          { dx: -265, dy: -118, w: 28, h: 46, typ: 'stara',     sk: 0.96, fl: 1 },
+          { dx: -175, dy: -188, w: 30, h: 52, typ: 'kamienny',  sk: 1.04, fl: 1 },
+          { dx: -75,  dy: -102, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: 1 },
+          { dx: 25,   dy: -202, w: 28, h: 44, typ: 'stara',     sk: 0.94, fl: -1 },
+          { dx: 118,  dy: -115, w: 30, h: 50, typ: 'kamienny',  sk: 1.06, fl: -1 },
+          { dx: 215,  dy: -165, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1 },
+          // Kwatera B (dolna / południowo-zachodnia)
+          { dx: -255, dy: 105,  w: 30, h: 50, typ: 'kamienny',  sk: 1.02, fl: 1 },
+          { dx: -158, dy: 185,  w: 28, h: 46, typ: 'stara',     sk: 1.06, fl: -1 },
+          { dx: -62,  dy: 98,   w: 32, h: 48, typ: 'rozkopana', sk: 1.04, fl: 1 },
+          { dx: 28,   dy: 196,  w: 30, h: 52, typ: 'kamienny',  sk: 0.95, fl: -1 },
+          { dx: 105,  dy: 112,  w: 28, h: 44, typ: 'stara',     sk: 0.92, fl: 1 },
+          { dx: -165, dy: 96,   w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: -1 },
+          // Kwatera C (południowo-wschodnia, aż pod mniejszą ruinę w prawym dolnym rogu)
+          { dx: 225,  dy: 145,  w: 30, h: 50, typ: 'kamienny',  sk: 1.00, fl: 1 },
+          { dx: 318,  dy: 192,  w: 28, h: 46, typ: 'stara',     sk: 0.98, fl: -1 },
+          { dx: 345,  dy: 88,   w: 32, h: 48, typ: 'rozkopana', sk: 1.05, fl: -1 },
+          { dx: 432,  dy: 158,  w: 30, h: 52, typ: 'kamienny',  sk: 0.96, fl: -1 },
+          { dx: 265,  dy: 215,  w: 28, h: 44, typ: 'stara',     sk: 1.04, fl: 1 },
+        ] },   // audyt_v348 (05_Cmentarz): powiększony promień (450), drzewa odsunięte na zewnątrz ogrodzenia
+        { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
+        { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
+        { id: 'jezioro', x: 2740, y: 4470, r: 660, kamienie: [], dalsze: true },   // v317 (Patryk: „powiększyć, żeby było jezioro, i nie będzie wolno chodzić po nim”)
+        // audyt_v348 (03_Jezioro #1): łagodne płaty pośrednie wygładzające ostre wcięcia/szpice na zachodnim, wschodnim i SW brzegu
+        { id: 'jezioro', x: 2435, y: 4255, r: 350, kamienie: [], dalsze: true },
+        { id: 'jezioro', x: 3060, y: 4230, r: 350, kamienie: [], dalsze: true },
+        { id: 'jezioro', x: 2330, y: 4510, r: 275, kamienie: [], ujscie: true },
+        // v350 (plan naprawczy: „skąd przypłynęła łódka?”): ujście jeziora, wąska rzeka na SW za krawędź mapy (droga do Rozdziału 5)
+        { id: 'jezioro', x: 2190, y: 4600, r: 250, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1970, y: 4700, r: 225, kamienie: [], ujscie: true }, { id: 'jezioro', x: 1760, y: 4790, r: 225, kamienie: [], ujscie: true },
+        { id: 'wisielec', x: 600, y: 1500, r: 200, kamienie: [] },
+        { id: 'kopalnia', x: 450, y: 3150, r: 200, kamienie: [] },   // v235: kopalnia z grafiki (BUDOWLE)
+      ],
+      // E0.3g: budowle Kurhanu (v224 grafiki Ati; v253 układ wg szkicu kurhan-uklad-mapy-szkic.png; v254 pakiet WOW).
+      // x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu względem szerokości.
+      // kola: zderzenia [dx, dy, promień, niski] od podstawy. { dom: [rys, u, v, szer, lustro] }: dom z podstawą w rombie miasta,
+      // { podst: [rys, x, y, szer, lustro] }: budowla z podstawą (gra/podstawy-budowli.js), romb: [u, v]: punkt w rombie.
+      budowle: [
+        { rys: 'karawana', x: 1520, y: 3920, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
+        { rys: 'karawana-skrzynie', x: 1610, y: 4075, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
+        { rys: 'karawana-kon', lezy: true, x: 830, y: 3970, szer: 240, h: 467 / 704, kola: [[0, -28, 45, true]] },
+        { dom: ['dom-ratusz', 0.70, 0.17, 620] },
+        { dom: ['dom-kosciol', 0.85, 0.32, 600] },
+        { dom: ['dom-karczma', 0.22, 0.33, 480, true] },
+        { dom: ['dom-kamienica', 0.38, 0.17, 360, true] },
+        { dom: ['dom-piekarnia', 0.16, 0.14, 420, true] },
+        { dom: ['dom-kupiec', 0.68, 0.80, 400] },
+        { dom: ['dom-kuznia', 0.84, 0.66, 440] },
+        { dom: ['dom-zbrojownia', 0.86, 0.86, 420] },
+        { dom: ['dom-stajnia', 0.18, 0.66, 440] },
+        { dom: ['dom-spalony', 0.30, 0.84, 380] },
+        { podst: ['dom-mlyn', 1880, 3080, 400, true] },     // v253: odbity, żeby wejście patrzyło ku drodze (było bez odbicia)
+        { podst: ['dom-chata', 1130, 3020, 400] },          // v253: bez odbicia, drzwi ku drodze (było odbite)
+        { dom: ['studnia', 0.37, 0.37, 170] },
+        'muryMiasta',                                   // mury liczone w swiat.js z rombu
+        // rynek i aleje
+        { rys: 'posag-rozbity', romb: [0.39, 0.62],   // v256: z drogi do kościoła (było 0,63, 0,37); v261: w dolną ćwiartkę rynku, między ulicami (było 0,60, 0,42), bo droga do kościoła celuje w łuk z dzwonem; v257: bez łaty ziemi (Ati), węższy obraz
+          szer: 137, h: 271 / 371 },
+        { rys: 'wozek', romb: [0.10, 0.45], szer: 170, h: 403 / 461 },                     // porzucony za bramą SW
+        { rys: 'beczki', romb: [0.30, 0.43], szer: 110, h: 338 / 461, lustro: true },      // pod karczmą
+        { rys: 'skrzynie', romb: [0.58, 0.72], szer: 120, h: 453 / 461 },                  // przed kupcem
+        { rys: 'szyld', romb: [0.31, 0.44], szer: 90, h: 461 / 274 },
+        { rys: 'gruz', romb: [0.12, 0.84], szer: 200, h: 344 / 461 },
+        { rys: 'belki', romb: [0.40, 0.70], szer: 150, h: 319 / 461 },
+        { rys: 'beczki', romb: [0.75, 0.58], szer: 110, h: 338 / 461 },
+        // zakątki
+        { rys: 'kopalnia', x: 450, y: 3170, szer: 400, h: 830 / 841 },
+        { rys: 'wieza-ruina', x: 3900, y: 940, szer: 420, h: 905 / 922 },
+        { rys: 'wisielec', x: 698, y: 1520, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
+        { rys: 'lodz', x: 3050, y: 3830, szer: 220, h: 901 / 852 },
+        { podst: ['ruiny-kosciol', 5300, 3880, 260] },                                             // przy cmentarzu, obok grobowca
+        { podst: ['ruiny-dom-2-omszaly', 5560, 3990, 240, true] },                                 // kaplica cmentarna
+        // krąg menhirów między grobowcem a kamieniem (kamienie-stojace od Atiego)
+        { rys: 'menhir-1', x: 5590, y: 2470, szer: 77, h: 589 / 285 },
+        { rys: 'menhir-2', x: 5750, y: 2410, szer: 71, h: 589 / 262 },
+        { rys: 'menhir-3', x: 5910, y: 2470, szer: 76, h: 589 / 280 },
+        { rys: 'menhir-1', x: 5920, y: 2610, szer: 77, h: 589 / 285, lustro: true },
+        { rys: 'menhir-2', x: 5580, y: 2620, szer: 71, h: 589 / 262, lustro: true },
+        { rys: 'menhir-lezy', x: 5760, y: 2680, szer: 120, h: 237 / 461 },
+        { podst: ['grobowiec', 4207, 3075, 460] },   // v350: nowa bryła izometryczna (Ati), schody drzwi wychodzą na aleję x 4300
+        // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
+        // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
+        { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },   // audyt_v348 (Rozdz. 04): domknięta szpara [156,16]–[174,34] oraz prawy skraj gruzu [268,98] przy bramie
+        { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },
+        { rys: 'latarnia', x: 1775, y: 2410, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // audyt_v348 (Rozdz. 04): bliżej bramy SW i wejścia w ciąg komunikacyjny
+        { rys: 'latarnia', x: 2690, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (prawa strona)
+        { rys: 'latarnia', x: 3045, y: 2425, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // bliżej bramy SE
+        { rys: 'latarnia', x: 2265, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (lewa strona)
+        { rys: 'latarnia', x: 2385, y: 1815, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // północny skraj placu rynku
+        { rys: 'pregierz', x: 2700, y: 2050, szer: 150, h: 400/308, kola: [[0, -22, 45]] },
+        { rys: 'stragan', x: 2010, y: 1963, szer: 180, h: 400/335, kola: [[0, -28, 62]] },
+        { rys: 'woz-przewrocony', x: 2850, y: 2398, szer: 200, h: 323/400, kola: [[0, -28, 60]] },
+        { rys: 'beczki-karczma', x: 1600, y: 2330, szer: 170, h: 321/400, kola: [[0, -28, 60]] },
+        { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
+        { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
+        { rys: 'drogowskaz', x: 1420, y: 2735, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): odsunięty na trawę obok rozwidlenia przed bramą SW (z dala od osi drogi)
+        { rys: 'drogowskaz', x: 4635, y: 3555, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): na trawie obok rozwidlenia przy placu Grobowca
+        // audyt_v348 (03_Grobowiec #3): detale wokół placu Grobowca i rozwidlenia — powalona kłoda po lewej + przydrożna kapliczka przy prawej ścieżce
+        { rys: 'pien', x: 3915, y: 3390, szer: 175, h: 400/347, kola: [[0, -18, 52, true]] },
+        { rys: 'kapliczka', x: 4825, y: 3655, szer: 98, h: 400/239, kola: [[0, -14, 28]] },
+        { rys: 'pal-czaszki', x: 4980, y: 3820, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+        { rys: 'pal-czaszki', x: 1100, y: 2560, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+        { rys: 'kamien-milowy', x: 850, y: 3380, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
+        { rys: 'kamien-milowy', x: 4420, y: 1090, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
+        { rys: 'skaly', x: 3700, y: 800, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+        { rys: 'skaly', x: 250, y: 700, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+        { rys: 'skaly', x: 6150, y: 3400, szer: 280, h: 400/369, kola: [[0, -45, 105]] },
+        { rys: 'grzbiet', x: 4600, y: 1550, szer: 320, h: 224/400, kola: [[0, -35, 120, true]] },
+        { rys: 'pien', x: 2600, y: 3300, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+        { rys: 'pien', x: 4800, y: 2000, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+        { rys: 'kaluza', x: 3420, y: 3470, szer: 190, h: 400/372, plaskie: true },
+        { rys: 'mostek', x: 3600, y: 2860 + 128, szer: 330, h: 343 / 400, plaskie: true, mostek: true },   // v264: na strumyku, deska w osi drogi (środek pokładu 115 nad dołem obrazu)
+        { rys: 'skaly', x: 4610, y: 2300, szer: 280, h: 400/369, kola: [[0, -45, 105]] },                  // v264: źródło strumyka spod skał
+        { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
+        { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 400, y: 3050, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 3935, y: 2950, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },   // 7 XII (Patryk, 12:42: „bohater wchodzi bokiem w krawędź i nogę”): kolizja na całą podstawę stołu, środek i trzy widoczne nogi
+        { rys: 'szkielet', x: 4250, y: 1080, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
+      ],
       // Cztery obozy na cztery noce, coraz bliżej kurhanu (docs/kurhan.md). v253: nowy układ mapy; obóz 2 na rynku ruin.
       obozy: [{ x: 1250, y: 4000, nazwa: 'karawana' }, { romb: [0.5, 0.5], nazwa: 'ruiny' }, { x: 4300, y: 3370, nazwa: 'grobowiec' }, { x: 5250, y: 1610, nazwa: 'kamień' }],
       // v253: kopiec w prawym górnym rogu; v226: elipsa po podstawie kopca i boczne zbocza (nie da się wejść na stok)
