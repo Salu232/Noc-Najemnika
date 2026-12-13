@@ -125,6 +125,17 @@ export default {
       // ręcznie, punkty (u, v) od progu (v263: spalony ma drzwi od strony muru, więc uliczka obchodzi jego przedni róg).
       miasto: {
         aleja: ALEJA, rynek: 0.16,
+        // E0.3o: mury z obrazów muru (narożnik S, baszty W i E, w N mury się schodzą). nw, ne: ile odcinków na bokach NW i NE.
+        // Bramy to przerwy z basztą po górnej stronie: SE (u 0,44–0,56, ku grobowcowi) i SW (v 0,44–0,56, od karawany);
+        // baszta: o ile za krawędzią bramy stoi środek baszty. przed/za: ile odcinków muru przed bramą i za nią (od narożnika S),
+        // przedRys/zaRys: kolejność rysunków muru (bez nich co trzeci z wyrwą), koniec/poczatek: gdzie kończy się mur przy baszcie W i E.
+        mury: {
+          nw: 5, ne: 5, baszta: 0.087,
+          se: { brama: [0.44, 0.56], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 1, koniec: 0.93 },
+          sw: { brama: [0.44, 0.56], przed: 1, poczatek: 0.08, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
+        },
+        // E0.3o: v256 (Patryk 3 XII 17:59): wydeptane ścieżki po bruku pod drzwi domów i środkiem bocznych ulic od rynku pod mur (szerokości)
+        trakty: { doDrzwi: 44, boczne: 60 },
         ulice: [
           { u0: -0.03, v0: 0.5, u1: 0.5, v1: 0.5, pol: ALEJA, rodzaj: 'glowna' },        // od bramy SW do rynku
           { u0: 0.5, v0: 0.5, u1: 0.5, v1: 1.03, pol: ALEJA, rodzaj: 'glowna' },         // od rynku do bramy SE

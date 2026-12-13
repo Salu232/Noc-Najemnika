@@ -170,8 +170,9 @@ const baszta = (c, lustro = false) => {
 };
 // Mury miasta: boki „/” (NW, SE) z obrazów, boki „\” (NE, SW) z odbić. Narożnik S to mur-naroznik, przy W i E baszty,
 // w N mury po prostu się schodzą (z tyłu, za ratuszem). Bramy to przerwy w murze z basztą po górnej stronie:
-// SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi).
-const MURY_MIASTA = KURHAN ? (() => {
+// SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi). E0.3o: liczby odcinków, bramy i rysunki w rozdzialy/kurhan.js (miasto.mury).
+const MU = M.miasto && M.miasto.mury;
+const MURY_MIASTA = MU ? (() => {
   const R = ROMB, naNW = (u) => R.pt(u, 0), naSE = (u) => R.pt(u, 1), naSW = (v) => R.pt(0, v), naNE = (v) => R.pt(1, v), L = [];
   const nar = PODSTAWY['mur-naroznik'], kN = 340 / nar.w, pN = nar.p[0][1];
   L.push({ rys: 'mur-naroznik', x: R.S.x - (pN[0] - nar.w / 2) * kN, y: R.S.y - (pN[1] - nar.h) * kN, szer: 340, h: nar.h / nar.w, podst: true, mur: true });
@@ -179,12 +180,12 @@ const MURY_MIASTA = KURHAN ? (() => {
   const naLinii = (p, a, b) => ({ x: p.x, y: a.y + (b.y - a.y) * (p.x - a.x) / (b.x - a.x) });
   const bW = baszta(R.W), bE = baszta(R.E, true);
   L.push(bW, bE);
-  L.push(...bokMuru(naLinii(bW.koniec, R.W, R.N), R.N, 5));                                  // NW
-  L.push(...bokMuru(R.N, naLinii(bE.koniec, R.N, R.E), 5, undefined, 1));                    // NE
-  const bSE = baszta(naSE(0.56 + 0.087));                                                    // SE: brama u 0,44–0,56
-  L.push(...bokMuru(nR, naSE(0.44), 2, ['mur-prosty', 'mur-wyrwa']), bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(0.93), 1));
-  const bSW = baszta(naSW(0.44 - 0.087), true);                                              // SW: brama v 0,44–0,56
-  L.push(...bokMuru(naSW(0.08), naLinii(bSW.koniec, R.W, R.S), 1), bSW, ...bokMuru(naSW(0.56), nL, 2, ['mur-wyrwa', 'mur-prosty']));
+  L.push(...bokMuru(naLinii(bW.koniec, R.W, R.N), R.N, MU.nw));                             // NW
+  L.push(...bokMuru(R.N, naLinii(bE.koniec, R.N, R.E), MU.ne, undefined, 1));               // NE
+  const S = MU.se, bSE = baszta(naSE(S.brama[1] + MU.baszta));                              // SE: brama u 0,44–0,56
+  L.push(...bokMuru(nR, naSE(S.brama[0]), S.przed, S.przedRys), bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(S.koniec), S.za));
+  const W = MU.sw, bSW = baszta(naSW(W.brama[0] - MU.baszta), true);                       // SW: brama v 0,44–0,56
+  L.push(...bokMuru(naSW(W.poczatek), naLinii(bSW.koniec, R.W, R.S), W.przed), bSW, ...bokMuru(naSW(W.brama[1]), nL, W.za, W.zaRys));
   return L;
 })() : [];
 // domy miasta (12 od Atiego): ratusz i kościół przy północnym narożniku, w rogu W karczma, kamienica i piekarnia (odbite: drzwi do alei A),
@@ -264,17 +265,17 @@ export const ULICE = M.miasto ? (() => {
 })() : [];
 // v256 (Patryk 3 XII 17:59: „nie ma dróg, co prowadzą do kościoła albo piekarni, w mieście idzie tylko jedna droga”): wydeptane, błotniste
 // ścieżki po bruku od ulicy pod drzwi każdego domu i środkiem bocznych ulic od rynku pod mur. Rysowane kaflem tropu (rysowanie.js).
-export const TRAKTY_MIASTA = KURHAN ? (() => {
+export const TRAKTY_MIASTA = M.miasto && M.miasto.trakty ? (() => {   // E0.3o: szerokości w rozdzialy/kurhan.js (miasto.trakty)
   const T = [], pt = (u, v) => ROMB.pt(u, v), domy = [...new Set(ULICE.filter(s => s.dom).map(s => s.dom))];
   for (const d of domy) {
     const S = ULICE.filter(s => s.dom === d), P = [];                       // odcinki od drzwi do ulicy; ślad od ulicy pod drzwi
     for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (i === S.length - 1) P.push(pt(s.u1, s.v1)); P.push(pt(s.u0, s.v0)); }
     const L = P.length === 2 ? [P[0], { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 }, P[1]] : P;
-    T.push({ pkt: gladka(L), szer: 44, dom: d });
+    T.push({ pkt: gladka(L), szer: M.miasto.trakty.doDrzwi, dom: d });
   }
   for (const s of ULICE.filter(s => s.rodzaj === 'boczna')) {               // od rynku (tam gaśnie) pod mur
     const [a, z] = s.u0 === 0.5 && s.v0 === 0.5 ? [[s.u0, s.v0], [s.u1, s.v1]] : [[s.u1, s.v1], [s.u0, s.v0]];
-    T.push({ pkt: gladka([pt(...a), pt((a[0] + z[0]) / 2, (a[1] + z[1]) / 2), pt(...z)]), szer: 60 });
+    T.push({ pkt: gladka([pt(...a), pt((a[0] + z[0]) / 2, (a[1] + z[1]) / 2), pt(...z)]), szer: M.miasto.trakty.boczne });
   }
   return T;
 })() : [];
