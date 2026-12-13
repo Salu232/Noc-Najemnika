@@ -480,8 +480,8 @@ for (let i = 0; i < DRZEWA.length; i++) {
 }
 // v229: za pniem drugie koło (rzut z góry pod kątem: pień zasłania pas ziemi za sobą), żeby bohater nie wchodził w dół pnia od tyłu
 // Złamany pień (kd_2) jest niski i szeroki: blokuje głębiej, żeby stopy bohatera za nim wypadały nad jego szczytem, a nie „w” nim.
-const PNIE_TYL = KURHAN ? DRZEWA.filter(d => /^kd_/.test(d.rys)).flatMap(d => [{ x: d.x, y: d.y - d.promien * 1.7, promien: d.promien },
-  ...(d.rys === 'kd_2' ? [{ x: d.x, y: d.y - d.h * 0.42, promien: Math.round(d.h * 0.16) }] : [])]) : [];
+const PNIE_TYL = DRZEWA.filter(d => /^kd_/.test(d.rys)).flatMap(d => [{ x: d.x, y: d.y - d.promien * 1.7, promien: d.promien },   // E0.3l: martwe drzewa kd_ rosną tylko na Kurhanie
+  ...(d.rys === 'kd_2' ? [{ x: d.x, y: d.y - d.h * 0.42, promien: Math.round(d.h * 0.16) }] : [])]);
 
 // Kępy trawy, mchu, ziemi i liści na ziemi (bez zderzeń): gęściej w lesie, rzadziej na polanie,
 // nie w chacie, na podwórku ani przy ognisku.
@@ -524,8 +524,8 @@ export const DROGA = (() => {
 export const DROGA_ZANIK = M.drogaZanik ?? 0;
 // v281 (plan 1.1, nagranie „cała gra 1”): rano na bagnie wyjście jest na dolnym końcu grobli; tam prowadzi strzałka i złote błyski.
 export const KONIEC_GROBLI = M.koniecGrobli ? kopia(M.koniecGrobli) : null;
-export const DROGA_RYS = BAGNO ? (() => {
-  const a = DROGA[DROGA.length - 1], k = { x: OGNISKO.x + 4, y: OGNISKO.y + 62 }, n = Math.ceil(Math.hypot(k.x - a.x, k.y - a.y) / 12);
+export const DROGA_RYS = M.drogaDoOgniska ? (() => {   // E0.3l: Bagno, droga dochodzi do ogniska (rozdzialy/bagno.js)
+  const a = DROGA[DROGA.length - 1], k = zMapy({ przy: 'ognisko', ...M.drogaDoOgniska }), n = Math.ceil(Math.hypot(k.x - a.x, k.y - a.y) / 12);
   return [...DROGA, ...Array.from({ length: n }, (_, i) => ({ x: a.x + (k.x - a.x) * (i + 1) / n, y: a.y + (k.y - a.y) * (i + 1) / n }))];
 })() : DROGA;
 // Droga na bagno (Patryk, 27 XI 17:19: „zrobić drogę na polanie do góry i do góry idziemy do chatki”): z polany obok chaty,
@@ -602,8 +602,8 @@ export const PROGI = (M.progi || []).map(n => {   // E0.3h: lista domów w rozdz
   if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
   return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0 };
 }).filter(Boolean);
-export const BLOTA = KURHAN ? [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; }) : [];
-export const DROGA_POLNOC = BAGNO || KURHAN ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
+export const BLOTA = [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; });   // E0.3l: tropy i ścieżki ma tylko Kurhan
+export const DROGA_POLNOC = M.bezDrogiPolnoc ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
 export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
@@ -791,11 +791,10 @@ const KOM = 128, siatka = new Map();
 const KLODY = [];
 for (const d of DRZEWA) if (d.rys === 'kloda') {
   const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
-  if (BAGNO) {
-    // audyt_v348 (02_Bagno): 3 zachodzące na siebie collidery po skosie wzdłuż korpusu leżącej kłody (blokują pień, nie blokują beczek ani kładki)
-    for (const t of [0.22, 0.50, 0.78]) {
+  if (LAS_M.kloda) {   // E0.3l: Bagno (rozdzialy/bagno.js, las.kloda)
+    for (const t of LAS_M.kloda.t) {
       const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
-      KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: 14 });
+      KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: LAS_M.kloda.promien });
     }
   } else {
     const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
@@ -818,7 +817,7 @@ const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLA
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
 // Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję (z obrazu mostek.webp: przednia (25,145)→(240,295), tylna (150,85)→(370,215))
-const MOST_KOLA = KURHAN ? [[[25, 145], [240, 295]], [[150, 85], [370, 215]]].flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
+const MOST_KOLA = M.mostBarierki ? M.mostBarierki.flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
 const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
 export const OBOZ_KOLA = (M.obozKola || []).map(zMapy);   // E0.3k: w plikach rozdziałów (Krypta bez obozu)

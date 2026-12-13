@@ -144,6 +144,10 @@ export default {
         { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
       ],
       mostek: { x: 3600, y: 2860 },                  // v264: mostek na strumyku, droga przechodzi po jego osi
+      // E0.3l: Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję. Odcinki w pikselach obrazu mostek.webp:
+      // przednia (25,145)→(240,295), tylna (150,85)→(370,215); w swiat.js zamieniane na koła co 20 jednostek.
+      mostBarierki: [[[25, 145], [240, 295]], [[150, 85], [370, 215]]],
+      bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       // Etap 1 (7 XII 12:42): oś kładki przez środki obu końców pomostu (obraz (90,80) i (322,265) px): punkt, kierunek i odległości punktów drogi
       osMostku: { x: 3605, y: 2847, kier: [0.782, 0.623], t: [-375, -250, -125, 0, 125, 250, 375] },
       // strumyk spod skał na wschodzie, pod mostkiem, do stawu (v264b: koniec w stawie, staw go przykrywa)

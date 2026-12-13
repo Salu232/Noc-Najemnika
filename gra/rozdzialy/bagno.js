@@ -71,6 +71,8 @@ export default {
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
       stosDrewna: { x: 1395, y: 1085 },
+      drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
+      bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       obozKola: polana.mapa.obozKola,               // E0.3k: pień z siekierą i kociołek przy ognisku jak na Polanie
       topielecNie: { x0: 1340, x1: 1930, y0: 400, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
       totemy: [
@@ -121,6 +123,9 @@ export default {
         naWyspie: 0.9, chataWiedzmy: [40, 60, 260], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
+        // E0.3l: audyt_v348 (02_Bagno): leżąca kłoda ma 3 zachodzące na siebie koła po skosie wzdłuż korpusu (t: miejsca na pniu 0–1);
+        // blokują pień, nie blokują beczek ani kładki. Bez tego kłoda ma jedno małe niskie koło w środku (przewrót je przeskakuje).
+        kloda: { t: [0.22, 0.50, 0.78], promien: 14 },
       },
       // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). polana i las: rysunki na otwartym środku i w lesie.
       // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
