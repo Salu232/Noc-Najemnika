@@ -387,7 +387,7 @@ export const strefaChatyWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.
 const PAS_PLYTKI = 0.35;                        // szerokość płytkiej wody za brzegiem, jako część promienia wyspy
 function naWyspie(x, y) { let q = 99; for (const w of WYSPY) { const dx = (x - w.x) / w.rx, dy = (y - w.y) / w.ry; q = Math.min(q, Math.sqrt(dx * dx + dy * dy)); } return q; }
 export function glebia(x, y) {
-  if (!BAGNO) return -1;
+  if (!WYSPY.length) return -1;                                         // E0.3m: woda tylko na mapie z wyspami (Bagno)
   let d = naWyspie(x, y);
   const cw = CHATA_WIEDZMY, st = cw.strefa;
   if (wWielokacie(x, y, cw.pod)) d = Math.max(d, 2.2);                   // między słupami chaty: woda, nie ląd (pomost i kładka niżej wracają)
@@ -861,7 +861,7 @@ function odepchnijOdOdcinka(p, a, b, r) {
 export const PROG_BOHATERA = M.progBohatera ?? 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
   if (KRYPTA) return zderzeniaKrypty(p, r);
-  if (KURHAN && JEZIORA.length) {   // v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
+  if (JEZIORA.length) {   // E0.3m: jezioro ma tylko Kurhan. v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
     const wWodzie = (x, y) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + r), (y - z.y) / (z.r * 0.44 + r * 0.6)) < 1);
     if (wWodzie(p.x, p.y)) {                                             // najbliższy brzeg: promienie w 32 strony, krok 6
       let best = null;
@@ -901,7 +901,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
     const dx = p.x - t.x, dy = p.y - t.y, q = Math.hypot(dx, dy), m = r + t.promien;
     if (q < m && q > 0.001) { p.x = t.x + dx / q * m; p.y = t.y + dy / q * m; }
   }
-  if (BAGNO) {
+  if (CHATA_WIEDZMY) {   // E0.3m: chata wiedźmy na palach i woda wokół niej (Bagno)
     const cw = CHATA_WIEDZMY;
     for (let k = 0; k < 2; k++) for (const lam of cw.sciany) for (let i = 0; i + 1 < lam.length; i++) {   // ściana frontowa: odcinki, przerwa na drzwi
       const a = lam[i], b2 = lam[i + 1], dx = b2.x - a.x, dy = b2.y - a.y, L = dx * dx + dy * dy;
@@ -931,7 +931,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
-  if (KURHAN) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, KAMIEN_RYT.zderzenie]) {   // kopiec i kamień: elipsy na ziemi
+  if (KOPIEC) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
@@ -1062,7 +1062,7 @@ if (M.noce) miejscaNocy();
 // zaczyna się w tej samej grze, bez przeładowania strony. Obóz (ognisko, drewno, mgły, handlarz, miejsca do obejrzenia)
 // przenosi się do następnego miejsca z OBOZY; świat i grafiki zostają. Zwraca przesunięcie ogniska (dla rysowania).
 export function ustawNocKurhanu(n) {
-  if (!KURHAN) return { dx: 0, dy: 0 };
+  if (!OBOZY.length) return { dx: 0, dy: 0 };   // E0.3m: noce z wędrówką między obozami ma tylko Kurhan
   NOC_KURHANU = Math.max(1, Math.min(4, n));
   const o = OBOZY[NOC_KURHANU - 1], dx = o.x - OGNISKO.x, dy = o.y - OGNISKO.y;
   OGNISKO.x = o.x; OGNISKO.y = o.y;
