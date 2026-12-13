@@ -68,6 +68,17 @@ const fale = [
   },
 ];
 
+// Kartki z dziennika rycerza (25 XI, historia Patryka): przeklęty najemnik szuka w przeklętym domku sposobu
+// na własną klątwę. Przed nim był tu rycerz, który jej uległ (boss ostatniej nocy). Jedna kartka na każdą falę;
+// leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
+const KARTKI = [
+  // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
+  { gdzie: { izba: true, x: 1700, y: 975 }, tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
+  { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie jest świeże.' },
+  { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy.' },
+  { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Wybacz, jeśli cię nie poznam.' },
+];
+
 export default {
   id: 'polana', numer: 1, akt: 1,
   nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
@@ -77,4 +88,13 @@ export default {
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true },
   fale,                                  // fale nocy po kolei (E0.3b, wcześniej ETAPY w dane.js)
+  // E0.3c: co u starca i u Kowala zależy od rozdziału (reszta towarów i cen w dane.js: HANDLARZ, SPRZET)
+  handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?' },
+  kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
+    ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
+      { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],
+    pancerz: [{ cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
+      { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
+  },
+  kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
 };

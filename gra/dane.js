@@ -1,6 +1,7 @@
 // Dane gry. Tu zmieniamy liczby bez dotykania silnika (decyzja 002, punkt 5).
 // Czas jest w sekundach, odległości w jednostkach świata (bohater ma około 80 jednostek wzrostu).
-import { BAGNO, KURHAN, NOC_KURHANU, ROZDZIAL } from './swiat.js';
+import { NOC_KURHANU, ROZDZIAL } from './swiat.js';
+import { ROZDZIALY as SPIS_ROZDZIALOW } from './rozdzialy/index.js';   // E0.3 (ROZDZIALY w dane.js to rozdziały księgi umiejętności)
 
 export const BOHATER = {
   zycie: 100,
@@ -467,27 +468,10 @@ export const ULEPSZENIA = [
   { id: 'dobicie', nazwa: 'Dobicie', opis: 'Zwykły potwór poniżej ćwierci życia pada od jednego cięcia. Boss bierze wtedy o 25% więcej.' },
 ];
 
-// Kartki z dziennika rycerza (25 XI, historia Patryka): przeklęty najemnik szuka w przeklętym domku sposobu
-// na własną klątwę. Przed nim był tu rycerz, który jej uległ (boss ostatniej nocy). Jedna kartka na każdą falę;
-// leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
-const KARTKI_POLANY = [
-  // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
-  { gdzie: { izba: true, x: 1700, y: 975 }, tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
-  { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie jest świeże.' },
-  { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy.' },
-  { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Wybacz, jeśli cię nie poznam.' },
-];
-// v191 (Antigravity, bagno 3 0:56: w izbie wiedźmy leżała kartka z polany „Dotarłem. W wiosce mówili…”): bagno ma własne kartki.
-// Ten sam dziennik rycerza, z czasu, gdy był u wiedźmy (beczki z jego herbem leżą w błocie). Pierwsza leży w izbie przy stole
-// (KARTKA_START), kolejne przy ognisku na wyspie. Teksty do poprawy przez Patryka.
-const KARTKI_BAGNA = [
-  { gdzie: { izba: true }, tekst: 'Wiedźma z bagna przyjmuje każdego, kto przyniesie ziele. Mnie przyjęła o zmierzchu. Powiedziała, że klątwę da się wypić, tylko nie mnie. Ktoś musi ją wziąć za mnie. Zostawiła mnie przy kotle i zeszła do wody. Do rana nie wróciła.' },
-  { gdzie: { dx: 170, dy: 70 }, tekst: 'Po zmroku z wody wychodzą topielcy. Nie gonią, czekają, aż podejdę do brzegu. Jeden złapał mnie za kostkę i ciągnął, dopóki nie odciąłem mu ręki. Pochodnie na palach trzymają ich z daleka, póki się palą.' },
-  { gdzie: { dx: -210, dy: 50 }, tekst: 'Starzec z latarnią handluje na kładkach. Mówi, że widział już takich jak ja. Spytałem, co się z nimi stało. Pokazał wodę. Nocami wiedźma śpiewa, a woda odpowiada jej wieloma głosami.' },
-  { gdzie: { dx: 60, dy: 170 }, tekst: 'Wiedźma wróciła. Klątwy nie zdejmie, ale może ją uśpić, jeśli przyniosę jej to, co we mnie rośnie. Nie wiem, czy mówiła o bestii, czy o mnie. Wracam na polanę, do chaty z imionami w belce.' },
-];
-export const KARTKI = BAGNO ? KARTKI_BAGNA : KARTKI_POLANY;
-export const KARTKI_ROZDZIALOW = { polana: KARTKI_POLANY, bagno: KARTKI_BAGNA, kurhan: [] };   // v295 (plan 2.6): strony dziennika w księdze
+// E0.3c: kartki dziennika rycerza są w plikach rozdziałów (gra/rozdzialy/: `kartki`). Na mapie leżą kartki bieżącego rozdziału,
+// a rozdział bez własnych (`kartkiNaMapie`) bierze je z innego, jak dotąd Kurhan i Krypta z Polany.
+export const KARTKI = SPIS_ROZDZIALOW[ROZDZIAL.kartkiNaMapie || ROZDZIAL.id].kartki;
+export const KARTKI_ROZDZIALOW = Object.fromEntries(Object.values(SPIS_ROZDZIALOW).filter(r => r.kartki).map(r => [r.id, r.kartki]));   // v295 (plan 2.6): strony dziennika w księdze
 export const KARTKA = { zasieg: 42 };
 
 // Klątwa ma cenę (25 XI): każde jej użycie przybliża bohatera do przemiany. Widać to po żarze na nim,
@@ -592,10 +576,9 @@ export const HANDLARZ = {
   towary: [
     { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 12, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
     { id: 'oddech', nazwa: 'Napar z kory dębu', cena: 10, opis: 'Do końca następnej fali siły wracają o 30% szybciej: więcej uników i bloków.', napoj: true },
-    // v196 (krok 5, Antigravity): olej na ostrze przed bossem, za monety i łup. Na bagnie z ziela, na polanie z pazurów.
-    // v255: Kurhan (ikony Atiego): woda święcona na upiory i posągi
-    ...(KURHAN ? [{ id: 'woda', nazwa: 'Woda święcona', cena: 12, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }] : []),
-    { id: 'olej', nazwa: 'Olej na ostrze', cena: 10, lup: KURHAN ? { kosc: 2 } : BAGNO ? { ziele: 2 } : { pazur: 2 }, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
+    // v196 (krok 5, Antigravity): olej na ostrze przed bossem, za monety i łup. E0.3c: napoje rozdziału i łup na olej w pliku rozdziału (handel).
+    ...ROZDZIAL.handel.napoje,
+    { id: 'olej', nazwa: 'Olej na ostrze', cena: 10, lup: ROZDZIAL.handel.olejLup, opis: 'Do końca następnej fali cięcia ranią bossów i ciężkich o 30% mocniej.', napoj: true },
   ],
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
@@ -603,21 +586,14 @@ export const HANDLARZ = {
   // v262 (ikony Atiego z arkusza Kurhanu, Patryk 19:06: „działaj dalej z innymi rzeczami”): rzucane u starca w Kurhanie.
   // Bomba (2): leci łukiem do najbliższego wroga przed tobą (albo kilka kroków przed siebie), po chwili wybucha: rani i ogłusza wokół.
   // Noże (3): lecą prosto do najbliższego wroga przed tobą, wbijają się w pierwszego na drodze. Kupuje się pęk trzech.
-  rzuty: KURHAN ? {
-    bomba: { nazwa: 'Bomba z prochem', klawisz: '4', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
-    noze: { nazwa: 'Noże do rzucania', klawisz: '5', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
-    // v267 (Ati 19:03: „trucizna na ostrze, zielonkawa poświata, kamienne posągi odporne”): smarujesz miecz na 30 s, każdy cios zatruwa:
-    // 1 rany co sekundę przez 3 s (kolejny cios odświeża, nie sumuje). Posągi z kamienia nie czują trucizny.
-    napar: { nazwa: 'Gorzki napar', cena: 12, paczka: 1, max: 2, opis: 'Pijesz jednym haustem w walce: żar klątwy spada o połowę.' },   // v311: awaryjnie, z paska
-    trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '6', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
-  } : {},
+  rzuty: ROZDZIAL.handel.rzuty,   // E0.3c: rzucane u starca (dziś tylko w Kurhanie) w pliku rozdziału
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',
     'Znowu żyjesz? To dobrze. Martwi nie płacą.',
     'Pazury, kły, krew. Wszystko się komuś przyda. Pokaż, co masz.',
     'Rycerz też tu u mnie kupował. Dużo kupował. Pod koniec już tylko krew.',
   ],
-  zobaczyl: BAGNO ? 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?' : 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
+  zobaczyl: ROZDZIAL.handel.zobaczyl,
 };
 
 // Portale klątwy (27 XI, druga wersja): otwarcie trwa 1,6 s, potem wypuszczają grupkę i zarastają w 1,2 s.
@@ -631,21 +607,11 @@ export const PORTAL = { otwarcie: 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, n
 export const SPRZET = {
   ostrze: { nazwa: 'Ostrze', poziomy: [
     { cena: 20, opis: 'Naostrzone osełką: cięcia ranią o 15% mocniej.' },
-    // v204 (Antigravity i Claude): na bagnie nie ma ghuli ani rycerza, więc te same poziomy robi się z bagiennego łupu za więcej monet
-    KURHAN ? { cena: 40, lup: { kosc: 4 }, opis: 'Szlifowane kośćmi umarlaków: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }   // v255: w Kurhanie z jego łupu
-      : BAGNO ? { cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' }
-      : { cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
-    KURHAN ? { cena: 70, lup: { runa: 1, kosc: 2 }, opis: 'Hartowane w odłamku runy z posągu: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
-      : BAGNO ? { cena: 85, lup: { krew: 1, ziele: 3 }, opis: 'Hartowane we krwi wiedźmy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }
-      : { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
+    ...ROZDZIAL.kowal.ostrze,   // E0.3c: poziomy 2–3 z łupu rozdziału, w pliku rozdziału (v204: na bagnie z bagiennego łupu, v255: w Kurhanie z jego)
   ] },
   pancerz: { nazwa: 'Pancerz', poziomy: [
     { cena: 20, opis: 'Skórzane naramienniki: +25 życia.' },
-    KURHAN ? { cena: 40, lup: { mgla: 2 }, opis: 'Kolczuga hartowana mgłą upiora: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
-      : BAGNO ? { cena: 50, lup: { ziele: 3 }, opis: 'Kolczuga przeplatana zielem: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' }
-      : { cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
-    KURHAN ? { cena: 70, lup: { medalion: 1, mgla: 1 }, opis: 'Kolczuga z płytkami z medalionów karawany: +25 życia, chwyt topielca trwa o połowę krócej.' }
-      : { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' },
+    ...ROZDZIAL.kowal.pancerz,
   ] },
   pas: { nazwa: 'Pas', poziomy: [
     { cena: 15, opis: 'Pas na fiolki: uniesiesz jedną miksturę więcej.' },

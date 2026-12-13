@@ -10,4 +10,7 @@ export default {
   prolog: { tekst: 'prologKrypta', glos: 'krypta-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true },
   fale: polana.fale,                     // na razie fale polany (jak dotąd: krypta nie miała własnych)
+  handel: polana.handel,                 // jak dotąd: starzec i Kowal jak na Polanie
+  kowal: polana.kowal,
+  kartkiNaMapie: 'polana',               // jak dotąd: kartki z Polany
 };
