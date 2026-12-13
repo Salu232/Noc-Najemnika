@@ -120,9 +120,23 @@ export default {
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
       },
+      // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). polana i las: rysunki na otwartym środku i w lesie.
+      // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
+      // Nic w wodzie (glebia) ani przy chacie wiedźmy (chataWiedzmy: [bok, góra, dół]). przyPalach: kępy trzcin przy palach chaty i kładce
+      // ({ slup }: od pala, { kladka: true }: od dolnego końca kładki, { kladka: f }: od miejsca f na kładce). trzciny: w płytkiej wodzie (glebia od–do).
       ozdoby: {
         polana: ['bloto', 'bloto', 'mech_a', 'mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g', 'ziemia_d'],
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a'],
+        ile: 420, prob: 9000,
+        srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.75,
+        glebia: 0.2, chataWiedzmy: [20, 40, 20],
+        przyPalach: [   // v193 (Antigravity); v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
+          { slup: 0, dx: 6, dy: 8, rys: 'trawa_c' }, { slup: 1, dx: -8, dy: 9, rys: 'trawa_d' }, { slup: 2, dx: 9, dy: 7, rys: 'trawa_f' },
+          { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 9, dx: 8, dy: 6, rys: 'trawa_d' },
+          { kladka: true, dx: -34, dy: 14, rys: 'trawa_f' }, { kladka: true, dx: 30, dy: 10, rys: 'trawa_c' },
+          { kladka: true, dx: -8, dy: 5, rys: 'trawa_d' }, { kladka: true, dx: 14, dy: 3, rys: 'trawa_f' }, { kladka: 0.88, dx: -30, dy: 6, rys: 'trawa_c' },
+        ],
+        trzciny: { ile: 260, prob: 20000, glebia: [0.05, 0.85], podChata: 220, odst: 46, rysunki: ['trawa_c', 'trawa_d', 'trawa_f', 'trawa_c', 'trawa_d'] },
       },
       // audyt_v348 (02_Bagno Paczka 2.5 #1 + 2.6 #1): collidery 2 latarni, 2 omszałych pniaków, totemu wiedźmy i brzegu zatopionego czółna
       kola: [

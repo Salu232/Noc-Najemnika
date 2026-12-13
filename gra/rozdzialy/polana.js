@@ -139,9 +139,18 @@ export default {
         samotne: [[980, 900, 'dab'], [2250, 860, 'brzoza'], [1080, 1640, 'swierk_c'], [2180, 1600, 'brzoza'], [2420, 1350, 'dab']],
         rysunki: [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]],   // v186: dąb, brzoza, trzeci świerk (Gemini)
       },
+      // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). polana i las: rysunki na otwartym środku i w lesie.
+      // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
+      // przyPniach: kępy przy pniach drzew, brzegDrogi: kępy na brzegach drogi, przyChacie: kępy przy płocie i ścianach chaty [px, py obrazu chaty, rysunek].
       ozdoby: {
         polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
+        ile: 420, prob: 9000,
+        srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.95,   // audyt_v348 (01_Polana #1): środek polany czysty
+        przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'], odDrogi: 0.55 },
+        brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],
+        przyChacie: [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
+          [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
       },
       // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
       miejsca: [

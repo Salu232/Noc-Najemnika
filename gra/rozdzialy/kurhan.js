@@ -103,7 +103,19 @@ export default {
         zdejmij: [{ x: 4207, pol: 300, y0: 2780, y1: 3110 }],   // v350: nic nie rośnie z dachu grobowca
         rysunki: [['kd_0', 15], ['kd_1', 14], ['kd_2', 10], ['kd_3', 16], ['kd_4', 16], ['kd_5', 16], ['pien', 7], ['kloda', 6]],   // v224: martwe drzewa Kurhanu od Ati
       },
-      ozdoby: polana.mapa.ozdoby,                    // E0.3e: ozdoby jak na Polanie
+      // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). Rysunki jak na Polanie (E0.3e). ile: najwięcej ozdób, prob: ile losowań.
+      // srodekObozy: obozy to „otwarty środek”, pustySrodek: szansa, że tam nic nie wyrośnie. Nic pod kopcem (kopiec: [pół szerokości, do y]),
+      // w zakątkach (zakatki: × promień), na ulicach (ulice: zapas), na budowlach (budowle: [× szerokość, zapas w dół]) ani na płycie kamienia
+      // (kamien: elipsa). miasto: [zapas, szansa], że w mieście nic nie wyrośnie. korzenie: trawy pod martwymi drzewami. brzegDrogi i przyChacie jak na Polanie
+      // (chaty tu nie ma, stoi poza mapą, więc te kępy leżą poza mapą: do sprzątnięcia po Etapie 0).
+      ozdoby: {
+        polana: polana.mapa.ozdoby.polana, las: polana.mapa.ozdoby.las,
+        ile: 1300, prob: 30000,
+        srodekObozy: 450, pustySrodek: 0.75,
+        kopiec: [700, 1050], zakatki: 0.8, ulice: 6, miasto: [-40, 0.3], budowle: [0.6, 40], kamien: { dy: -40, rx: 175, ry: 150 },   // v227, v230, v233, v239, v253
+        korzenie: ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f'],   // v228
+        brzegDrogi: polana.mapa.ozdoby.brzegDrogi, przyChacie: polana.mapa.ozdoby.przyChacie,
+      },
       // E0.3h: miasto. aleja i rynek: połowa szerokości alei i rynku w (u, v) rombu (v256: rynek 0,16, żeby od niego rozchodziły się uliczki).
       // ulice (v253, Ati i Patryk 3 XII: „wyraźne, zniszczone uliczki do budynków”): odcinki w (u, v) z połową szerokości (pol).
       // Główna: brama SW → rynek → brama SE, po niej biegnie droga z koleinami. Boczne: ramiona alej od rynku do murów NW i NE.

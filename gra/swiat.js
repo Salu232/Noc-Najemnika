@@ -678,26 +678,31 @@ export const RZECZY = KRYPTA ? [] : M.rzeczy.map(zMapy).map(r => {   // E0.3d–
 });
 
 export const OZDOBY = [];
+// E0.3j: ustawienia ozdób w plikach rozdziałów (mapa.ozdoby; Krypta bez ozdób). Tu zostaje losowanie, z tym samym ziarnem (los2) i w tej samej kolejności.
+const OZ = M.ozdoby || null;
 (function rozsyp() {
-  const { polana: POLANA, las: LASU } = M.ozdoby || { polana: [], las: [] };   // E0.3d–e: ozdoby w plikach rozdziałów (Krypta bez ozdób)
+  if (!OZ) return;
+  const { polana: POLANA, las: LASU } = OZ;
   const PLASKIE = /^(ziemia|mech|bloto|liscie)/;
   const chata = { x0: CHATA.x + 10, x1: CHATA.x + 951 * CHATA.skala, y0: CHATA.y + 330 * CHATA.skala, y1: CHATA.podstawa + 70 };
-  if (!KRYPTA) for (let i = 0; i < (KURHAN ? 30000 : 9000) && OZDOBY.length < (KURHAN ? 1300 : 420); i++) {
+  for (let i = 0; i < OZ.prob && OZDOBY.length < OZ.ile; i++) {
     const x = 30 + los2() * (SZER - 60), y = 70 + los2() * (WYS - 100);
-    const nx = (x - 1600) / 980, ny = (y - 1260) / 700, naPolanie = KURHAN ? OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 450) : nx * nx + ny * ny < 0.92;
-    if (KURHAN && Math.abs(x - KOPIEC.x) < 700 && y < 1050) continue;
-    if (KURHAN && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * 0.8)) continue;
-    if (KURHAN && naUlicy(x, y, 6)) continue;                                            // v239: na ulicach i placach nic nie rośnie
-    if (KURHAN && wMiescie(x, y, -40) && los2() < 0.3) continue;   // v233: w mieście rzadziej; v253: podwórka między ulicami zarośnięte (Ati: chwasty i gruz)
-    if (KURHAN && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.6 && y < o.y + 40 && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
-    if (KURHAN && Math.hypot((x - KAMIEN_RYT.x) / 175, (y - KAMIEN_RYT.y + 40) / 150) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
-    if (naPolanie && los2() < ((!BAGNO && !KURHAN) ? 0.95 : 0.75)) continue;             // audyt_v348 (01_Polana #1): środek polany czysty, kępki zgrupowane przy pniach, ścieżce i płocie
+    let naPolanie;   // na otwartym środku (Polana, Bagno) albo w obozie (Kurhan)
+    if (OZ.srodekObozy) naPolanie = OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < OZ.srodekObozy);
+    else { const S = OZ.srodek, nx = (x - S.x) / S.rx, ny = (y - S.y) / S.ry; naPolanie = nx * nx + ny * ny < S.q; }
+    if (OZ.kopiec && Math.abs(x - KOPIEC.x) < OZ.kopiec[0] && y < OZ.kopiec[1]) continue;
+    if (OZ.zakatki && ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r * OZ.zakatki)) continue;
+    if (OZ.ulice && naUlicy(x, y, OZ.ulice)) continue;                                   // v239: na ulicach i placach nic nie rośnie
+    if (OZ.miasto && wMiescie(x, y, OZ.miasto[0]) && los2() < OZ.miasto[1]) continue;   // v233: w mieście rzadziej; v253: podwórka między ulicami zarośnięte (Ati: chwasty i gruz)
+    if (OZ.budowle && BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * OZ.budowle[0] && y < o.y + OZ.budowle[1] && y > o.y - o.szer * o.h)) continue;   // v227: krzaki nie wchodzą na budowle
+    if (OZ.kamien && Math.hypot((x - KAMIEN_RYT.x) / OZ.kamien.rx, (y - KAMIEN_RYT.y - OZ.kamien.dy) / OZ.kamien.ry) < 1) continue;   // v230: ani na płytę kamienia ze znakiem
+    if (naPolanie && los2() < OZ.pustySrodek) continue;                                  // audyt_v348 (01_Polana #1): środek polany czysty, kępki zgrupowane przy pniach, ścieżce i płocie
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;
-    if (odDrogi(x, y) < DROGA_SZER * 0.9) continue;
+    if (odDrogi(x, y) < DROGA_SZER * 0.9) continue;                                      // na drodze nic nie rośnie
     if (RZECZY.some(r => Math.hypot(r.x - x, r.y - y) < r.szer * 0.6)) continue;
-    if (BAGNO && glebia(x, y) > 0.2) continue;                                                       // w wodzie nic nie leży
-    if (BAGNO && x > CHATA_WIEDZMY.bryla.x0 - 20 && x < CHATA_WIEDZMY.bryla.x1 + 20 && y > CHATA_WIEDZMY.bryla.y0 - 40 && y < CHATA_WIEDZMY.bryla.y1 + 20) continue;                                     // na drodze nic nie rośnie
+    if (OZ.glebia && glebia(x, y) > OZ.glebia) continue;                                 // w wodzie nic nie leży
+    if (OZ.chataWiedzmy) { const [m, g, d] = OZ.chataWiedzmy, B = CHATA_WIEDZMY.bryla; if (x > B.x0 - m && x < B.x1 + m && y > B.y0 - g && y < B.y1 + d) continue; }
     const lista = naPolanie ? POLANA : LASU, rys = lista[(los2() * lista.length) | 0];
     const odst = PLASKIE.test(rys) ? 110 : 60;
     if (OZDOBY.some(o => Math.hypot(o.x - x, o.y - y) < Math.max(odst, o.odst))) continue;
@@ -707,37 +712,37 @@ export const OZDOBY = [];
   }
 })();
 
-// v228 (Patryk: „to dalej ma wrażenie latania, musi być wrośnięte w ziemię”): pod każdym drzewem Kurhanu plama ziemi i mchu
+// v228 (Patryk: „to dalej ma wrażenie latania, musi być wrośnięte w ziemię”): pod każdym martwym drzewem (Kurhan) plama ziemi i mchu
 // na splocie korzeni, a przed korzeniami 2–4 kępy suchej trawy, które je przykrywają (sortują się przed pniem).
-if (KURHAN) for (const d of DRZEWA) {
+if (OZ?.korzenie) for (const d of DRZEWA) {
   if (!/^kd_/.test(d.rys)) continue;
-  const r = d.h * 0.17;
+  const r = d.h * 0.17, T = OZ.korzenie;
   OZDOBY.push({ x: d.x + (los2() - 0.5) * 10, y: d.y - 4, rys: los2() < 0.5 ? 'ziemia_d' : 'mech_d', odst: 0, lustro: los2() < 0.5, skala: d.h / 150, plaskie: true, stoi: false });
   OZDOBY.push({ x: d.x + (los2() - 0.5) * 30, y: d.y - 8, rys: los2() < 0.5 ? 'mech_a' : 'mech_c', odst: 0, lustro: los2() < 0.5, skala: d.h / 210, plaskie: true, stoi: false });
   const n = 2 + ((los2() * 3) | 0);
   for (let k = 0; k < n; k++) {
     const a = (k / n - 0.5) * 2.4 + (los2() - 0.5) * 0.5;
-    OZDOBY.push({ x: d.x + Math.sin(a) * r, y: d.y + 3 + Math.cos(a) * r * 0.25, rys: ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f'][(los2() * 5) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.55 + los2() * 0.3, plaskie: false, stoi: true, kepa: true });
+    OZDOBY.push({ x: d.x + Math.sin(a) * r, y: d.y + 3 + Math.cos(a) * r * 0.25, rys: T[(los2() * T.length) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.55 + los2() * 0.3, plaskie: false, stoi: true, kepa: true });
   }
 }
 
-// audyt_v348 (01_Polana #1): naturalne kępki zgrupowane przy pniach drzew Polany (zamiast losowych stempli na środku)
-if (!BAGNO && !KURHAN && !KRYPTA) {
-  const TR_P = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
+// audyt_v348 (01_Polana #1): naturalne kępki zgrupowane przy pniach drzew (zamiast losowych stempli na środku)
+if (OZ?.przyPniach) {
+  const TR_P = OZ.przyPniach.trawy;
   for (const d of DRZEWA) {
     const n = 2 + ((los2() * 2) | 0);
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2 + (los2() - 0.5) * 0.9, r = 18 + los2() * 24;
       const x = d.x + Math.cos(a) * r, y = d.y + 4 + Math.sin(a) * r * 0.45;
-      if (odDrogi(x, y) < DROGA_SZER * 0.55) continue;
+      if (odDrogi(x, y) < DROGA_SZER * OZ.przyPniach.odDrogi) continue;
       OZDOBY.push({ x, y, rys: TR_P[(los2() * TR_P.length) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.65 + los2() * 0.35, plaskie: false, stoi: true, kepa: true });
     }
   }
 }
 
-// v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi na polanie, nierówno, raz gęściej, raz rzadziej
-if (!BAGNO && !KRYPTA) {
-  const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'];
+// v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi, nierówno, raz gęściej, raz rzadziej
+if (OZ?.brzegDrogi) {
+  const TR = OZ.brzegDrogi;
   for (let i = 2; i < DROGA.length - 1; i += 2) {
     const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
     for (const str of [-1, 1]) {
@@ -751,32 +756,32 @@ if (!BAGNO && !KRYPTA) {
   }
 }
 
-// v191b + audyt_v348 (01_Polana #1): kępy trawy wrośnięte naturalnie w podstawę płotu i ścian chaty (bez kolizji)
-if (!BAGNO && !KRYPTA) for (const [ix, iy, rys] of [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
-  [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']]) {
+// v191b + audyt_v348 (01_Polana #1): kępy trawy wrośnięte naturalnie w podstawę płotu i ścian chaty (bez kolizji). Punkty to piksele obrazu chaty.
+for (const [ix, iy, rys] of OZ?.przyChacie || []) {
   const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
   OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });   // kepa: bez zderzenia
 }
 
-// Trzciny i błoto na brzegach wody (bagno): kępy wysokiej trawy w pasie płytkiej wody.
-
-// v193 (Antigravity): kępy trzcin tuż przed kilkoma palami chaty wiedźmy i przy dolnych słupkach schodów (bez zderzeń)
-if (BAGNO) { const cw = CHATA_WIEDZMY, K = cw.kladka.b;
-  for (const [x, y, rys] of [[cw.slupy[0].x + 6, cw.slupy[0].y + 8, 'trawa_c'], [cw.slupy[1].x - 8, cw.slupy[1].y + 9, 'trawa_d'], [cw.slupy[2].x + 9, cw.slupy[2].y + 7, 'trawa_f'],
-    [cw.slupy[6].x - 7, cw.slupy[6].y + 8, 'trawa_c'], [cw.slupy[9].x + 8, cw.slupy[9].y + 6, 'trawa_d'], [K.x - 34, K.y + 14, 'trawa_f'], [K.x + 30, K.y + 10, 'trawa_c'],
-    // v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
-    [K.x - 8, K.y + 5, 'trawa_d'], [K.x + 14, K.y + 3, 'trawa_f'], [cw.kladka.a.x + (K.x - cw.kladka.a.x) * 0.88 - 30, cw.kladka.a.y + (K.y - cw.kladka.a.y) * 0.88 + 6, 'trawa_c']])
-    OZDOBY.push({ x, y, rys, odst: 30, lustro: (x | 0) % 2 === 0, skala: 0.95 + ((x | 0) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });
+// v193 (Antigravity): kępy trzcin tuż przed kilkoma palami chaty wiedźmy i przy dolnych słupkach schodów (bez zderzeń).
+// { slup, dx, dy }: od pala chaty; { kladka: true, dx, dy }: od dolnego końca kładki; { kladka: f, dx, dy }: od miejsca f na kładce (0 góra, 1 dół).
+if (OZ?.przyPalach) { const cw = CHATA_WIEDZMY, A = cw.kladka.a, K = cw.kladka.b;
+  for (const t of OZ.przyPalach) {
+    const x = t.slup != null ? cw.slupy[t.slup].x + t.dx : t.kladka === true ? K.x + t.dx : A.x + (K.x - A.x) * t.kladka + t.dx;
+    const y = t.slup != null ? cw.slupy[t.slup].y + t.dy : t.kladka === true ? K.y + t.dy : A.y + (K.y - A.y) * t.kladka + t.dy;
+    OZDOBY.push({ x, y, rys: t.rys, odst: 30, lustro: (x | 0) % 2 === 0, skala: 0.95 + ((x | 0) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });
+  }
 }
 
-// Trzciny w płytkiej wodzie przy brzegach wysp (bagno).
-if (BAGNO) for (let i = 0, n = 0; i < 20000 && n < 260; i++) {
-  const x = 40 + los2() * (SZER - 80), y = 80 + los2() * (WYS - 110), g = glebia(x, y);
-  if (g < 0.05 || g > 0.85) continue;
-  { const B = CHATA_WIEDZMY.bryla; if (x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 + 220) continue; }
-  if (OZDOBY.some(o => Math.hypot(o.x - x, o.y - y) < 46)) continue;
-  const rys = ['trawa_c', 'trawa_d', 'trawa_f', 'trawa_c', 'trawa_d'][(los2() * 5) | 0];
-  OZDOBY.push({ x, y, rys, odst: 46, lustro: los2() < 0.5, skala: 0.9 + los2() * 0.5, plaskie: false, stoi: false }); n++;
+// Trzciny w płytkiej wodzie przy brzegach wysp (bagno): glebia od–do, pod chatą wiedźmy (i pas pod nią) wolne.
+if (OZ?.trzciny) { const T = OZ.trzciny;
+  for (let i = 0, n = 0; i < T.prob && n < T.ile; i++) {
+    const x = 40 + los2() * (SZER - 80), y = 80 + los2() * (WYS - 110), g = glebia(x, y);
+    if (g < T.glebia[0] || g > T.glebia[1]) continue;
+    { const B = CHATA_WIEDZMY.bryla; if (x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 + T.podChata) continue; }
+    if (OZDOBY.some(o => Math.hypot(o.x - x, o.y - y) < T.odst)) continue;
+    const rys = T.rysunki[(los2() * T.rysunki.length) | 0];
+    OZDOBY.push({ x, y, rys, odst: T.odst, lustro: los2() < 0.5, skala: 0.9 + los2() * 0.5, plaskie: false, stoi: false }); n++;
+  }
 }
 
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
