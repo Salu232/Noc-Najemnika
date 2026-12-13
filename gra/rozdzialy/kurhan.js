@@ -83,4 +83,5 @@ export default {
   },
   kartki: [],                            // Kurhan nie ma jeszcze własnych kartek
   kartkiNaMapie: 'polana',               // jak dotąd: lista kartek z Polany, ale w Kurhanie gra ich nie kładzie (walka.js)
+  mapa: { ozdoby: polana.mapa.ozdoby },  // E0.3e: na razie tylko ozdoby (jak na Polanie); reszta układu Kurhanu jest jeszcze w swiat.js
 };

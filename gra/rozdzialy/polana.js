@@ -97,4 +97,51 @@ export default {
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
+  // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
+  // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
+  // Punkty: { x, y } wprost albo { chata: [px, py] } (piksel obrazu chaty) albo { przy: 'ognisko' | 'stos' | 'totem' | 'prog' |
+  // 'palenisko' | 'poslanie' | 'kapliczka' } (punkt liczony w swiat.js); dx/dy przesuwają od niego.
+  mapa: (() => {
+    const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
+    return {
+      // v197 (Patryk, 1 XII: „za blisko furtki chaty”): ognisko z kręgiem 140 niżej, na otwartym placyku
+      ognisko: { chata: [455, 1030], dy: 140, promien: 28 },
+      stosDrewna: { chata: [270, 725] },             // audyt_v348: stos drewna po prawej przy skrzyniach, poza drogą i placem posłania
+      // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI). Bagno ma te same.
+      mgly: {
+        zachod: { x: 560, y: 1380, r: 280 },
+        wschod: { x: 2660, y: 1180, r: 280 },
+        poludnie: { x: 1720, y: 2060, r: 300 },
+      },
+      // 27 XI: zostaje jeden totem z czaszką, jako znak dawnego mieszkańca (wstęp: „Kość i pióra na palu”). Bez x i y stoi na swojej mgle.
+      totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', wys: 175, promien: 30 }],
+      kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
+      // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
+      // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
+      droga: [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
+        { x: 2050, y: 1110 }, { x: 2090, y: 900 }, { x: 2120, y: 640 }, { x: 2095, y: 390 }, { x: 2140, y: 160 }, { x: 2165, y: -60 }],
+      // drewno stawiane względem drogi: f to miejsce na drodze (0 skraj lasu, 1 furtka), bok to strona, od to odległość od środka drogi
+      // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
+      rzeczy: [
+        { rys: 'drewno', f: 0.3, bok: 1, od: 82, szer: 78, promien: 22 },
+        { rys: 'beczka', przy: 'ognisko', dx: -150, dy: -30, szer: 40, promien: 17 },
+        { rys: 'beczka', przy: 'ognisko', dx: -176, dy: -8, szer: 38, promien: 16, lustro: true },
+        { rys: 'pochodnia', chata: [455, 860], dx: -62, dy: 48, szer: 30, promien: 0, swiatlo: true },
+      ],
+      ozdoby: {
+        polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
+        las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
+      },
+      // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
+      miejsca: [
+        { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.' },
+        { id: 'totem', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.' },
+        { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.' },
+        { id: 'belka', nazwa: 'belkę nad drzwiami', przy: 'prog', dy: -45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.' },
+        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.' },
+        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dy: 40, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },   // v323: głos P1
+        { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
+      ],
+    };
+  })(),
 };
