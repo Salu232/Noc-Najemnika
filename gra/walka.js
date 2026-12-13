@@ -16,7 +16,10 @@ export const COMBO_CZASY = {
 // Płytka woda na bagnie: bohater brnie wolniej, potwory też (topielec nie, to jego woda)
 const BRODZI = 0.62, BRODZI_WROG = 0.72, BRODZI_STRUMYK = 0.77;
 // v272: w strumyku Kurhanu (koryto ok. 90 szerokie), ale nie na mostku (droga ok. 120 od środka mostka)
-export const wStrumyku = (p) => KURHAN && STRUMYK.length > 0 && odStrumyka(p.x, p.y) < 46 && !(MOSTEK && Math.hypot(p.x - MOSTEK.x, p.y - MOSTEK.y) < 125 && odDrogi(p.x, p.y) < DROGA_SZER / 2 + 14);
+// E0.3q: kod pyta o cechę mapy, a nie o rozdział. Woda płytka i głęboka jest tam, gdzie rozdział ma wyspy (dziś Bagno, rozdzialy/bagno.js),
+// strumyk tam, gdzie ma strumyk (Kurhan), chata wiedźmy tam, gdzie ma jej obrys (Bagno).
+const WODA = WYSPY.length > 0;
+export const wStrumyku = (p) => STRUMYK.length > 0 && odStrumyka(p.x, p.y) < 46 && !(MOSTEK && Math.hypot(p.x - MOSTEK.x, p.y - MOSTEK.y) < 125 && odDrogi(p.x, p.y) < DROGA_SZER / 2 + 14);
 
 const TAU = Math.PI * 2;
 const rozn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -244,7 +247,7 @@ function zdobadzTalizman(gra, bossNazwa, idWprost = null) {
 }   // życia na sekundę w ciszy między falami (cisza trwa 24–30 s, czyli około połowy paska)
 
 export function nowaGra(bron = DOMYSLNA_BRON) {
-  if (BAGNO) dlaBohatera(START);                                          // siatka lądu bohatera liczy się tu, a nie w środku walki
+  if (WODA) dlaBohatera(START);                                           // siatka lądu bohatera liczy się tu, a nie w środku walki
   drogaPotwora(START, START);                                              // mapa wolnych pól dla potworów (0,1 s) też tu, a nie przy pierwszym potworze
   const gra = {
     bronKlucz: BRONIE[bron] ? bron : DOMYSLNA_BRON, bron: BRONIE[BRONIE[bron] ? bron : DOMYSLNA_BRON],
@@ -559,14 +562,14 @@ export function wybierzUlepszenie(gra, id) {
 function otworzPortal(gra, p) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
   let naj = null, najOdl = -Infinity;   // v203: było -1, więc gdy wszystkie miejsca były złe (np. same wysepki), naj zostawał pusty i gra się sypała
-  for (let k = 0; k < (BAGNO ? 16 : 12); k++) {
+  for (let k = 0; k < (WODA ? 16 : 12); k++) {
     const a = Math.random() * Math.PI * 2, d = PORTAL.od + Math.random() * (PORTAL.do - PORTAL.od);
     const c = { x: sr.x + Math.cos(a) * d, y: sr.y + Math.sin(a) * d * 0.75 }; zderzenia(c, 40);
     let m = 9999; for (const o of gra.portale) if (o.otwarty) m = Math.min(m, Math.hypot(o.x - c.x, o.y - c.y));
-    if (BAGNO && wPlytkiej(c)) m -= 500;                               // na bagnie portal woli suchy ląd
-    if (BAGNO && !dlaBohatera(c)) m -= 5000;                           // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
+    if (WODA && wPlytkiej(c)) m -= 500;                                // na bagnie portal woli suchy ląd
+    if (WODA && !dlaBohatera(c)) m -= 5000;                            // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
     if (Math.hypot(c.x - OGNISKO.x, c.y - OGNISKO.y) < oslonaOgnia(gra).r + 40) m -= 8000;   // v220 (Patryk: portal w środku kręgu ogniska): nigdy w kręgu blasku
-    if (wIzbie(c) || (BAGNO && wIzbieWiedzmy(c))) m -= 20000;          // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
+    if (wIzbie(c) || (CHATA_WIEDZMY && wIzbieWiedzmy(c))) m -= 20000;  // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
     if (m > najOdl) { najOdl = m; naj = c; }
   }
   p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
@@ -813,7 +816,7 @@ function aktualizujBohatera(gra, dt, w) {
     else if (p < 0.86) { const eOut = 1 - (p - 0.62) / 0.24; ruchKrzywa = 0.88 * eOut * eOut; }
     const v = (cfg.dystans / cfg.czas) / 0.614 * ruchKrzywa;
     b.x += Math.cos(b.unikKat) * v * dt; b.y += Math.sin(b.unikKat) * v * dt;
-    if (!b.ladowal && p >= 0.72) { b.ladowal = true; gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat, woda: BAGNO && wPlytkiej(b), ladowanie: true }); }   // v198: lądowanie
+    if (!b.ladowal && p >= 0.72) { b.ladowal = true; gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat, woda: WODA && wPlytkiej(b), ladowanie: true }); }   // v198: lądowanie
     if (b.t >= cfg.czas) { b.stan = 'wolny'; if (b.kolejkaAtaku) zacznijCios(gra, w); }
     else if (b.t >= cfg.czas * 0.75 && b.nietykalny <= 0) {               // wstawanie z przewrotu przerywa cios albo następny unik (27 XI 19:33, Przemek: „czekać, aż animacja wykona się do końca”)
       if (mozeUnik) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }
@@ -874,9 +877,9 @@ function aktualizujBohatera(gra, dt, w) {
   if (b.rzut && b.stan === 'wolny' && b.rzut.t < b.rzut.wypusc + 0.15) { v *= 0.35; b.biegnie = false; }   // v266: w zamachu prawie stoi; v268: po wypuszczeniu wolno już iść
   else if (b.rzut && b.stan === 'wolny' && (rl > 0.3 || b.biegnie)) b.rzut = null;   // ruszył: powrót do gardy ucięty
   if (b.schyla > 0) { b.schyla -= dt; if (b.stan === 'wolny' && !b.blok) v = 0; else b.schyla = 0; }
-  if (BAGNO) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
-  else if (KURHAN && STRUMYK.length) { b.brodzi = wStrumyku(b); if (b.brodzi) v *= BRODZI_STRUMYK; }   // v272 (Ati: „brodzenie 20–25%”): przez strumyk wolniej, mostkiem szybko
-  if (KURHAN && b.brodzi && b.idzie && v > 0) gra.zdarzenia.push({ typ: 'probka', n: 'woda-plusk', glos: 0.45, odstep: 0.42 });   // v280: plusk kroków w strumyku (Ati)
+  if (WODA) { b.brodzi = wPlytkiej(b); if (b.brodzi) v *= BRODZI; }
+  else if (STRUMYK.length) { b.brodzi = wStrumyku(b); if (b.brodzi) v *= BRODZI_STRUMYK; }   // v272 (Ati: „brodzenie 20–25%”): przez strumyk wolniej, mostkiem szybko
+  if (STRUMYK.length && b.brodzi && b.idzie && v > 0) gra.zdarzenia.push({ typ: 'probka', n: 'woda-plusk', glos: 0.45, odstep: 0.42 });   // v280: plusk kroków w strumyku (Ati)
   if (b.chwyt > 0) {                                                    // w chwycie topielca: nie idzie, topielec ciągnie go do siebie
     b.chwyt -= dt; const e = b.chwytWrog;
     if (!e || e.stan === 'martwy' || b.chwyt <= 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
@@ -890,7 +893,7 @@ function aktualizujBohatera(gra, dt, w) {
   b.przeskok = b.stan === 'unik' && (b.t / (b.unikCzas || BOHATER.unik.czas)) >= 0.125 && (b.t / (b.unikCzas || BOHATER.unik.czas)) < 0.75;   // audyt_v348: przenikanie przez niskie przeszkody w klatkach 2–6 przewrotu, zdjęte w klatkach 7–8
   zderzenia(b, b.promien, false, PROG_BOHATERA);
   for (const st of gra.posagi || []) if (st.stan === 'spi' || st.stan === 'budzi') { const dx = b.x - st.x, dy = b.y - st.y, q = Math.hypot(dx, dy), m = b.promien + 30; if (q < m && q > 0.001) { b.x = st.x + dx / q * m; b.y = st.y + dy / q * m; } }   // Etap 1: przez posąg na cokole się nie przechodzi
-  if (BAGNO && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
+  if (WODA && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
   // v203 (Patryk 1 XII: „płynnie się ześlizgiwał zamiast zatrzymywać”): gdy przeszkoda zjadła większość kroku (np. idzie prosto
   // w pień albo w róg), próbuje kroku skręconego o 35° i 65° w obie strony i bierze ten, który najdalej posuwa go w zamierzoną stronę.
   if (b.idzie && v > 0) {
@@ -902,7 +905,7 @@ function aktualizujBohatera(gra, dt, w) {
     if (il2 > 1e-6 && ((b.x - bx0) * ix + (b.y - by0) * iy) / il2 < 0.4) for (const a of [0.6 * st, -0.6 * st, 1.13 * st, -1.13 * st]) {
       const c = Math.cos(a), s = Math.sin(a), q = { x: bx0 + ix * c - iy * s, y: by0 + ix * s + iy * c, wChacie: b.wChacie };
       zderzenia(q, b.promien, false, PROG_BOHATERA);
-      if (BAGNO && wGlebokiej(q)) continue;
+      if (WODA && wGlebokiej(q)) continue;
       if (((q.x - bx0) * ix + (q.y - by0) * iy) < -0.1 * il2) continue;     // nie cofa się
       const pq = ocena(q.x, q.y); if (pq > najP + 0.08) { najP = pq; naj = q; b.slizg = Math.sign(a); }
     }
@@ -1042,7 +1045,7 @@ function zacznijUnik(gra, rx, ry, rl) {
   zuzyjSile(b, kosztUniku(gra, b));
   b.seriaUnikow = gra.czas - (b.ostatniUnik ?? -9) < BOHATER.unik.seriaCzas ? (b.seriaUnikow || 0) + 1 : 1; b.ostatniUnik = gra.czas;
   b.ladowal = false;
-  gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat + Math.PI, woda: BAGNO && wPlytkiej(b) });   // v198: odbicie od ziemi
+  gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: b.unikKat + Math.PI, woda: WODA && wPlytkiej(b) });   // v198: odbicie od ziemi
 }
 export function kosztUniku(gra, b) {
   const u = BOHATER.unik, seria = gra.czas - (b.ostatniUnik ?? -9) < u.seriaCzas ? (b.seriaUnikow || 0) : 0;
@@ -1877,8 +1880,8 @@ function aktualizujWrogow(gra, dt) {
     const doBoh = Math.atan2(dy, dx);
     const bohaterZywy = b.stan !== 'upadl';
     let ax = 0, ay = 0, szyb = e.szybkosc;
-    if (BAGNO && wPlytkiej(e)) szyb *= typ.wodny ? 1.25 : BRODZI_WROG;
-    else if (BAGNO && wGlebokiej(e)) szyb *= typ.wodny ? 1.1 : 0.45;
+    if (WODA && wPlytkiej(e)) szyb *= typ.wodny ? 1.25 : BRODZI_WROG;
+    else if (WODA && wGlebokiej(e)) szyb *= typ.wodny ? 1.1 : 0.45;
     // v219: słabe potwory w blasku ognia zwalniają (i biją lżej, trafBohatera)
     const slaby = OSLONA_OGNIA.slabe.includes(typ.nazwa), dOgnia = Math.hypot(e.x - OGNISKO.x, e.y - OGNISKO.y);
     e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r && e.stan !== 'wynurza' ? oslona.s : 0;
@@ -2109,7 +2112,7 @@ function aktualizujWrogow(gra, dt) {
     }
 
     // wiedźma z kulami poza lądem bohatera (w głębokiej wodzie albo na płyciźnie odciętej głębią) brnie prosto do niego (27 XI: stała tam, gdzie miecz nie sięga)
-    e.brnie = BAGNO && typ.pocisk && (e.stan === 'idzie' || e.stan === 'odpoczynek' || e.stan === 'zamach') && !dlaBohatera(e);
+    e.brnie = WODA && typ.pocisk && (e.stan === 'idzie' || e.stan === 'odpoczynek' || e.stan === 'zamach') && !dlaBohatera(e);
     if (e.brnie) { ax = dx / d * szyb; ay = dy / d * szyb; }
     // rozpychanie się w tłumie
     const cx = (e.x / KOM) | 0, cy = (e.y / KOM) | 0;
@@ -2136,9 +2139,9 @@ function aktualizujWrogow(gra, dt) {
     const bx = e.x - b.x, by = e.y - b.y, bd = Math.hypot(bx, by), bm = e.promien + b.promien;
     if (bohaterZywy && bd < bm && bd > 0.01 && !(typ.pancerz && e.stan === 'skok')) { e.x = b.x + bx / bd * bm; e.y = b.y + by / bd * bm; }
     if (typ.duch) { e.x = Math.max(40, Math.min(SZER - 40, e.x)); e.y = Math.max(40, Math.min(WYS - 40, e.y)); }   // upiór przenika ściany i unosi się nad wodą
-    else zderzenia(e, e.promien, BAGNO && (!typ.pocisk || e.brnie));   // na bagnie potwory przechodzą przez głęboką wodę (27 XI 22:40: bez tego stały po drugiej stronie rozlewiska); wiedźmy nie, bo uciekałyby tam, gdzie miecz nie sięga
+    else zderzenia(e, e.promien, WODA && (!typ.pocisk || e.brnie));   // na bagnie potwory przechodzą przez głęboką wodę (27 XI 22:40: bez tego stały po drugiej stronie rozlewiska); wiedźmy nie, bo uciekałyby tam, gdzie miecz nie sięga
     if (typ.czary && wIzbieWiedzmy(e) && !wIzbieWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }
-    if (BAGNO && !typ.duch && strefaChatyWiedzmy(e) && !strefaChatyWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }   // plan naprawczy 1.4   // wiedźma walczy na zewnątrz, nie chowa się w izbie
+    if (CHATA_WIEDZMY && !typ.duch && strefaChatyWiedzmy(e) && !strefaChatyWiedzmy({ x: px, y: py })) { e.x = px; e.y = py; }   // plan naprawczy 1.4   // wiedźma walczy na zewnątrz, nie chowa się w izbie
     e.anim += dt * Math.hypot(e.vx, e.vy) / 70;
   }
   gra.wrogowie = zywi.filter(e => e.stan !== 'martwy');
@@ -2381,7 +2384,7 @@ function aktualizujEtapy(gra, dt) {
       const grupy = ETAPY[gra.etap].grupy.slice();
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
-        const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : BAGNO && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
+        const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
         gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off });
       }
       gra.portale = [];
