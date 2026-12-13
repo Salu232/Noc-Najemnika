@@ -1,4 +1,4 @@
-import { KURHAN, BAGNO, KRYPTA } from './swiat.js';
+import { ROZDZIAL } from './swiat.js';   // E0.3: odgłosy, ambient i zestaw dźwięków z opisu rozdziału (gra/rozdzialy/)
 // Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
 let ac = null, glosnosc = null, szumBufor = null, wlaczony = true;
 
@@ -194,7 +194,7 @@ let utwor = null, granie = null, opozn = 0;
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
 const UTWORY = { wiedzma: { plik: 'wiedzma-boss', od: 3 }, bagno: { plik: 'bagno-walka-3', od: 3 },   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
   polanaWalka: { plik: 'polana-walka', od: 3 }, polanaBoss: { plik: 'polana-boss', od: 3 },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
-  zmierzch: { plik: BAGNO ? 'bagno-ambient' : 'polana-ambient', od: 3 },   // plan naprawczy: ambient lasu (R1) i bagna (R2) na eksplorację; stary zmierzch.mp3 usunięty w v346
+  zmierzch: { plik: ROZDZIAL.dzwiek.ambient, od: 3 },   // plan naprawczy: ambient lasu (R1) i bagna (R2) na eksplorację; stary zmierzch.mp3 usunięty w v346
   kurhan: { plik: 'kurhan-walka-nowa', od: 0, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
   kurhan3: { plik: 'kurhan-walka-3', od: 3, kurhan: true },   // v328 (Sal i Ati 5 XII 14:11): biały śpiew, skrzypce i bębny na noce 2–4; koniec przenika w początek (3 s)
   wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
@@ -203,7 +203,7 @@ const UTWORY = { wiedzma: { plik: 'wiedzma-boss', od: 3 }, bagno: { plik: 'bagno
   // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
   dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 } };   // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
 const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
-const NA_KURHANIE = KURHAN || KRYPTA;   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
+const NA_KURHANIE = ROZDZIAL.dzwiek.zestaw === 'kurhan';   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
 // Wycięte z dźwięku filmów Veo do dzwiek/wiedzma-*.mp3. Jeśli się nie wczytają, zostają dźwięki z kodu.
@@ -227,10 +227,10 @@ function wczytajProbki() {
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v318: dźwięki Atiego pod gify (grzmot, żaba, nietoperz, kocioł, kowal, awans, wir wędrowca, mikstura, piołun, serce klątwy, szubienica, szczur)
   for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca',
-    ...(BAGNO ? ['zaba-kumkanie', 'kociol-bulgot'] : []), ...(NA_KURHANIE ? ['szczur-pisk', 'szubienica-skrzyp'] : [])])
+    ...ROZDZIAL.dzwiek.odglosy])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
-  if (!BAGNO) for (const n of ['wilk-wycie'])   // v308 (Ati i Sal): wilk wyje nocą na polanie i Kurhanie
+  if (ROZDZIAL.dzwiek.wilk) for (const n of ['wilk-wycie'])   // v308 (Ati i Sal): wilk wyje nocą na polanie i Kurhanie
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }

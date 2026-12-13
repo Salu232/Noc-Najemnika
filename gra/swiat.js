@@ -2,6 +2,7 @@
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
 import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
 import { PODSTAWY } from './podstawy-budowli.js';
+import { ROZDZIALY, PIERWSZY } from './rozdzialy/index.js';
 import { KR_SZER, KR_WYS, KR_OGNISKO, KR_SCHODY_GORA, MIEJSCA_KRYPTY, REKWIZYTY_KRYPTY, URNA_R, wPrzejsciu } from './krypta.js';
 
 
@@ -18,7 +19,9 @@ const zNazwy = () => { try { const m = /noc-mapa=(\w+)/.exec(window.name || '');
 // Na czas testów (Patryk, 27 XI 23:09: „daj odrazu mape z bagien”, „jak wszytko bedzie grało to wtedy to zmienimy”): gra otwiera się na bagnie.
 // Polana jest w menu pauzy („Próba: wróć na polanę”). Po testach: false.
 export const START_NA_BAGNIE = false;
-export const MAPA = ((m) => ['bagno', 'kurhan', 'krypta'].includes(m) ? m : 'polana')((globalThis.MAPA_NOCY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || ((n, p) => n || p)(typeof window !== 'undefined' && zNazwy(), zPamieci()) || (START_NA_BAGNIE ? 'bagno' : 'polana')));
+export const MAPA = ((m) => Object.hasOwn(ROZDZIALY, m || '') ? m : PIERWSZY)((globalThis.MAPA_NOCY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || ((n, p) => n || p)(typeof window !== 'undefined' && zNazwy(), zPamieci()) || (START_NA_BAGNIE ? 'bagno' : 'polana')));
+// E0.3: opis bieżącego rozdziału z gra/rozdzialy/ (nazwa, noce, poranek, grafika tła, prolog, dźwięki).
+export const ROZDZIAL = ROZDZIALY[MAPA];
 export const BAGNO = MAPA === 'bagno';
 // Kurhan (rozdział 3, Patryk 2 XII: „o wiele większa mapa”; docs/kurhan.md): 4× polana, droga z bagna od południa na północ do kurhanu,
 // każda noc w innym obozie. Etap 1: mapa do chodzenia (ziemia, droga, kurhan, kamień rytualny, ognisko pierwszego obozu).

@@ -8,8 +8,9 @@ import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
+import { ROZDZIAL, MAPA, OGNISKO, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
+import { nazwaRozdzialu } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
@@ -52,9 +53,9 @@ async function start() {
       zaladujObraz(new URL('../grafika/chata-bez-dachu.webp', import.meta.url).href, 'chata bez dachu').catch(() => null),   // izba jak w Tibii (docs/chata.md)
       zaladujObraz(new URL('../grafika/chata-drzwi-zamkniete.webp', import.meta.url).href, 'drzwi').catch(() => null),   // zamknięte drzwi widziane z izby
       zaladujObraz(new URL('../grafika/rekwizyty.webp', import.meta.url).href, 'rekwizyty').catch(() => null),   // drzewa, kępy, krew i ognisko z arkuszy Przemka; bez nich rysowane kodem
-      /ziemia=stara/.test(location.search) ? null : zaladujObraz(new URL(KRYPTA ? '../grafika/kopiec/podloga-krypta.webp' : BAGNO ? '../grafika/ziemia-bagno.webp' : KURHAN ? '../grafika/kurhan/ziemia-2.webp' : '../grafika/ziemia.webp', import.meta.url).href, 'ziemia').catch(() => null),   // ziemia z Gemini (Patryk, 25 XI); ?ziemia=stara pokazuje dawny kafel
+      /ziemia=stara/.test(location.search) ? null : zaladujObraz(new URL('../grafika/' + ROZDZIAL.grafika.ziemia, import.meta.url).href, 'ziemia').catch(() => null),   // ziemia z Gemini (Patryk, 25 XI); ?ziemia=stara pokazuje dawny kafel
       /droga=(farba|kafel)/.test(location.search) ? null : zaladujObraz(new URL('../grafika/droga.webp', import.meta.url).href, 'droga').catch(() => null),   // łata drogi z rysunku ziemi Przemka (v39; ?droga=laty); ?droga=farba pokazuje drogę z v38
-      /droga=(farba|laty)/.test(location.search) ? null : zaladujObraz(new URL(KURHAN ? '../grafika/kurhan/droga.webp' : '../grafika/droga-kafel.webp', import.meta.url).href, 'droga-kafel').catch(() => null),   // kafel drogi z Gemini (Patryk, 25 XI)
+      /droga=(farba|laty)/.test(location.search) ? null : zaladujObraz(new URL('../grafika/' + ROZDZIAL.grafika.drogaKafel, import.meta.url).href, 'droga-kafel').catch(() => null),   // kafel drogi z Gemini (Patryk, 25 XI)
       zaladujObraz(new URL('../grafika/kartka-lezy.webp', import.meta.url).href, 'kartka').catch(() => null),   // kartka z dziennika rycerza na ziemi (Gemini, 25 XI)
       zaladujObraz(new URL('../grafika/handlarz.webp', import.meta.url).href, 'handlarz').catch(() => null),   // handlarz przy drodze (filmy Patryka, 27 XI)
     ]);
@@ -85,8 +86,8 @@ async function start() {
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */
       const ark = await Promise.all(Array.from({ length: ARKUSZE_VFX }, (_, i) => zaladujObraz(new URL(`../grafika/vfx/pakiet-${i + 1}.webp`, import.meta.url).href, 'pakiet-' + (i + 1)).catch(() => null)));
       for (const [n, [a, x, y, w, h, k]] of Object.entries(PASKI_VFX)) { const im = ark[+a.slice(7) - 1]; if (im) obrazyVfx[n] = { arkusz: im, x, y, w, h, k }; }
-      obrazyVfx.paralaksa = KRYPTA ? null : await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana'}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
-    [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([BAGNO ? 'portal-wir' : 'portal-ziemia', 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
+      obrazyVfx.paralaksa = !ROZDZIAL.grafika.paralaksa ? null : await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${ROZDZIAL.grafika.paralaksa}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
+    [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([ROZDZIAL.grafika.portal, 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
   } catch (e) {
     $('ladowanie').textContent = 'Nie udało się wczytać gry: ' + e.message + '. Odśwież stronę.';
     return;
@@ -274,8 +275,8 @@ async function start() {
   }
   addEventListener('keydown', e => { if (!$('ekran-klawiszy').hidden && (e.key === 'Enter' || e.key === ' ' || (e.key === 'Escape' && kartaZ))) { e.preventDefault(); e.stopImmediatePropagation(); ruszaj(); } }, true);
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
-  const PROLOG = KRYPTA ? WSTEP.prologKrypta : KURHAN ? WSTEP.prologKurhan : BAGNO ? WSTEP.prologBagno : WSTEP.prolog;
-  if (KURHAN || KRYPTA) $('prolog').classList.add('kurhan');   // v243: tło prologu Kurhanu
+  const PROLOG = WSTEP[ROZDZIAL.prolog.tekst];   // E0.3: tekst, głos i tło prologu z opisu rozdziału
+  if (ROZDZIAL.prolog.tlo) $('prolog').classList.add(ROZDZIAL.prolog.tlo);   // v243: tło prologu Kurhanu
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
     let i = 0, czekaj = null, koniec = false;
@@ -286,7 +287,7 @@ async function start() {
       for (const p of tekst.children) p.classList.add('minione');
       const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
       // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
-      const nazwaGlosu = (KRYPTA ? 'krypta-prolog-' : KURHAN ? 'kurhan-prolog-' : BAGNO ? 'bagno-' : 'prolog-') + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
+      const nazwaGlosu = ROZDZIAL.prolog.glos + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
       if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });
       else p.textContent = zdanie;
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('widac')));
@@ -333,8 +334,6 @@ async function start() {
   // Bagno to drugi rozdział (27 XI, Patryk: „musi być połączone ze sobą”): wchodzi się tam tylko po świcie nad polaną,
   // przyciskiem „Idź na bagno”. Bohater zabiera monety, mikstury, plecak, pas i ulepszenia ze stołu.
   // Przeładowanie strony niesie mapę i stan w window.name (działa też tam, gdzie przeglądarka nie daje pamięci).
-  const NAZWY_ROZDZIALOW = { polana: 'Polana', bagno: 'Bagno wiedźmy', kurhan: 'Kurhan', krypta: 'Krypta pod kopcem' };   // E0.2b: do slotów i „Kontynuuj”
-  const nazwaRozdzialu = (r, noc) => (NAZWY_ROZDZIALOW[r] || r) + (r === 'kurhan' && noc > 1 ? `, noc ${noc}` : '');
   function przejdz(mapa, stan, dodatek = '') {
     let n = 'noc-mapa=' + mapa;
     if (stan) n += ';noc-stan=' + encodeURIComponent(JSON.stringify(stan));
@@ -395,7 +394,7 @@ async function start() {
   // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
   // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
   // E0.2b: autozapis przy wejściu w rozdział (bagno, każda noc Kurhanu, krypta). Nie po „Kontynuuj”: ten stan już jest w slocie.
-  if (zPolany && !/noc-wczytano=1/.test(window.__nocStan || '')) autozapis(BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'krypta', KURHAN ? { ...stanZPolany, nocKurhanu: NOC_KURHANU } : stanZPolany, 'rozdzial');
+  if (zPolany && !/noc-wczytano=1/.test(window.__nocStan || '')) autozapis(MAPA, ROZDZIAL.noce > 1 ? { ...stanZPolany, nocKurhanu: NOC_KURHANU } : stanZPolany, 'rozdzial');
   if (zPolany) {
     pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
     const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
@@ -496,10 +495,10 @@ async function start() {
   const RANO = ['swit', 'wedrowka', 'koniec'];
   const przyOgniuRano = () => { const b = gra.bohater; return !!(b && (b.siedzi || b.spi) && RANO.includes(gra.faza) && !gra.wrogowie.length); };
   function celPoranka() {   // dokąd poprowadzi „Kontynuuj” z zapisu zrobionego teraz; null = tu i teraz nie ma czego zapisać
-    if (KRYPTA) return null;
-    if (KURHAN) return NOC_KURHANU < 4 ? { rozdzial: 'kurhan', postac: { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } } : null;
-    if (BAGNO) return gra.bossPadl && gra.porozmawiano ? { rozdzial: 'kurhan', postac: stanDoPrzeniesienia(gra) } : null;
-    return gra.bossPadl ? { rozdzial: 'bagno', postac: stanDoPrzeniesienia(gra) } : null;
+    const r = ROZDZIAL;   // E0.3: z opisu rozdziału (noce, rano.dalej, rano.warunki)
+    if (r.noce > 1) return NOC_KURHANU < r.noce ? { rozdzial: r.id, postac: { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } } : null;
+    const spelnione = r.rano.warunki.every(w => w === 'boss' ? gra.bossPadl : w === 'rozmowa' ? gra.porozmawiano : false);
+    return r.rano.dalej && spelnione ? { rozdzial: r.rano.dalej, postac: stanDoPrzeniesienia(gra) } : null;
   }
   let byloPrzyOgniu = false;
   function pilnujOgniska() {
