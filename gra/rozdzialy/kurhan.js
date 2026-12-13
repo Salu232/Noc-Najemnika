@@ -82,7 +82,9 @@ export default {
       { cena: 70, lup: { medalion: 1, mgla: 1 }, opis: 'Kolczuga z płytkami z medalionów karawany: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: [],                            // Kurhan nie ma jeszcze własnych kartek
-  kartkiNaMapie: 'polana',               // jak dotąd: lista kartek z Polany, ale w Kurhanie gra ich nie kładzie (walka.js)
+  kartkiNaMapie: 'polana',               // jak dotąd: lista kartek z Polany, ale w Kurhanie gra ich nie kładzie (bezKartek)
+  bezKartek: true,                       // E0.3r (było KURHAN w walka.js, v222/v231): bez kartek na mapie; licznik „obejrzane” liczy same miejsca, noc zapada po obejrzeniu obozu
+  podpowiedzi: { poczatek: 'Droga prowadzi na północ, ku kopcowi. Tam, gdzie coś błyszczy, warto się zatrzymać (E).' },   // E0.3r: podpowiedź wstępu (było w walka.js)
   // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Mury i trakty miasta oraz algorytmy (dojścia, losowanie drzew i detali) zostają w swiat.js.
   // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).

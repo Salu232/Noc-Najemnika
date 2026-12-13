@@ -63,6 +63,8 @@ export default {
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,
+  // E0.3r: podpowiedzi wstępu (było w walka.js)
+  podpowiedzi: { poczatek: 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'Przy progu chaty coś leży. Kartka?' },
   // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js

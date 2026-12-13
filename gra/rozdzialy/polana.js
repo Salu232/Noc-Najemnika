@@ -97,6 +97,8 @@ export default {
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
+  // E0.3r: podpowiedzi wstępu (było w walka.js): pierwsza, gdy nic jeszcze nie obejrzane i nic nie jest blisko; druga, gdy zostaje tylko kartka
+  podpowiedzi: { poczatek: 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'W izbie coś leży na podłodze. Kartka?' },
   // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
   // Punkty: { x, y } wprost albo { chata: [px, py] } (piksel obrazu chaty) albo { przy: 'ognisko' | 'stos' | 'totem' | 'prog' |
