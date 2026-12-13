@@ -308,6 +308,17 @@ export default {
       wejscieKopca: { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } },   // v276: płyta w ramie z trzech głazów
       kamienRyt: { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } },   // v230: elipsa na całą płytę
       stosDrewna: { przy: 'ognisko', dx: 215, dy: -32 },   // stos wędruje z obozem
+      // E0.3k: pień z siekierą przy ognisku po prawej (niski, przewrót go przeskakuje) i kociołek, jak na Polanie
+      obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }],
+      handlarzPrzyObozie: true,                      // E0.3k: v252, handlarz przy drodze obok obozu, z dala od wędrowca (liczony w swiat.js)
+      // E0.3k: v231, noce Kurhanu etapami. miejsca: w której nocy trzeba obejrzeć dane miejsce (w innych nocach to opcja, zwiedzanie);
+      // zawszeOpcja: miejsca obozu, których nie trzeba oglądać; ognisko i stos: myśli przy ognisku i drewnie w nocy 1–4 (null: z listy miejsc).
+      noce: {
+        miejsca: { woz: 1, mlyn: 1, chata: 1, brama: 2, wisielec: 2, grobowiec: 3, cmentarz: 3, kamien: 4, kopiec: 4, wieza: 4 },
+        zawszeOpcja: ['ognisko', 'stos', 'slup'],
+        ognisko: [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'],
+        stos: [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'],
+      },
       mgly: {
         zachod: { przy: 'ognisko', dx: -1000, dy: -100, r: 280 },
         wschod: { przy: 'ognisko', dx: 1000, dy: -250, r: 280 },

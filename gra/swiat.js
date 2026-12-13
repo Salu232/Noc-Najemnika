@@ -412,7 +412,7 @@ export function punktZWody(cel, unikaj = []) {                          // unika
     const a = Math.random() * Math.PI * 2, r = 180 + Math.random() * 240, p = { x: cel.x + Math.cos(a) * r, y: cel.y + Math.sin(a) * r * 0.8 };
     if (p.x < 40 || p.y < 70 || p.x > SZER - 40 || p.y > WYS - 40) continue;
     if (unikaj.some(u => Math.hypot(u.x - p.x, u.y - p.y) < u.r)) continue;
-    if (BAGNO && p.x > 1340 && p.x < 1930 && p.y > 400 && p.y < 1080) continue;   // nie spod chaty ani spod pomostu (28 XI 02:45)
+    { const T = M.topielecNie; if (T && p.x > T.x0 && p.x < T.x1 && p.y > T.y0 && p.y < T.y1) continue; }   // nie spod chaty ani spod pomostu (28 XI 02:45; E0.3k: obszar w rozdzialy/bagno.js)
     const g = glebia(p.x, p.y);
     if (g > 1.02 && g < 1.6) return p;
     if (g > 1 && (!naj || g < naj.g)) naj = { ...p, g };
@@ -647,7 +647,7 @@ if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZE
 const liczHandlarza = () => {
   // v197: przy drodze tam, gdzie mija placyk z ogniskiem, po stronie placyku
   let i = 0; for (let k = 1; k < DROGA.length - 1; k++) if (Math.hypot(DROGA[k].x - OGNISKO.x - 120, DROGA[k].y - OGNISKO.y - 170) < Math.hypot(DROGA[i].x - OGNISKO.x - 120, DROGA[i].y - OGNISKO.y - 170)) i = k;
-  if (KURHAN) {   // v252 (Patryk, 3 XII: „handlarz pojawia się na wędrowcu”): przy drodze, ale z dala od miejsca wędrowca przy ogniu (WEDROWIEC.siedzi)
+  if (M.handlarzPrzyObozie) {   // E0.3k: Kurhan (rozdzialy/kurhan.js). v252 (Patryk, 3 XII: „handlarz pojawia się na wędrowcu”): przy drodze, ale z dala od miejsca wędrowca przy ogniu (WEDROWIEC.siedzi)
     const s = { x: OGNISKO.x - 78, y: OGNISKO.y - 12 }; let naj = null, nw = -1e9;
     for (let k = 0; k < DROGA.length - 1; k++) for (const st of [1, -1]) {
       const p = DROGA[k], q = DROGA[k + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
@@ -821,10 +821,7 @@ const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLA
 const MOST_KOLA = KURHAN ? [[[25, 145], [240, 295]], [[150, 85], [370, 215]]].flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
 const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
-export const OBOZ_KOLA = KRYPTA ? [] : [
-  { x: OGNISKO.x + (KURHAN ? 228 : -190), y: OGNISKO.y + (KURHAN ? 12 : 54), promien: 28, niski: true },
-  { x: OGNISKO.x + 118, y: OGNISKO.y - 62, promien: 27 },
-];   // audyt_v348 (01_Polana #3 + Posłanie): pień z siekierą odsunięty wyraźnie na bok od posłania (+150, +64) i z dala od drogi
+export const OBOZ_KOLA = (M.obozKola || []).map(zMapy);   // E0.3k: w plikach rozdziałów (Krypta bez obozu)
 // audyt_v348 (02_Bagno Paczka 2.5 #1 + Paczka 2.6 #1): twarde collidery u podstawy 2 latarni (r=16), 2 omszałych pniaków (r=24 + r=16), totemu wiedźmy (r=18) i brzegu zatopionego czółna (r=22)
 const BAGNO_P25_KOLA = M.kola ? kopia(M.kola) : [];   // E0.3d: w rozdzialy/bagno.js
 // audyt_v348 (03_Jezioro #2): collidery połamanego pomostu (słupek wejściowy r=18 + blokada głębokiej wody na końcu r=26) i 4 grup omszałych głazów przybrzeżnych
@@ -1050,19 +1047,18 @@ export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'k
 // v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
 function miejscaNocy() {
   // plan 5.1–5.2: obóz bez „obejrzyj ognisko / drewno”; przed każdą nocą 2–3 miejsca do znalezienia po mapie, z historią i nagrodą
-  const NOC_MIEJSC = { woz: 1, mlyn: 1, chata: 1, brama: 2, wisielec: 2, grobowiec: 3, cmentarz: 3, kamien: 4, kopiec: 4, wieza: 4 };
-  const OGN = [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'];
-  const STOS = [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'];
+  // E0.3k: która noc dla którego miejsca i myśli przy ognisku i drewnie w rozdzialy/kurhan.js (mapa.noce)
+  const { miejsca: NOC_MIEJSC, zawszeOpcja: ZAWSZE, ognisko: OGN, stos: STOS } = M.noce;
   for (const m of MIEJSCA) {
     if (m.id in NOC_MIEJSC) m.opcja = NOC_MIEJSC[m.id] !== NOC_KURHANU;
-    else if (m.id === 'ognisko' || m.id === 'stos' || m.id === 'slup') m.opcja = true;
+    else if (ZAWSZE.includes(m.id)) m.opcja = true;
     if (m.id === 'ognisko' && OGN[NOC_KURHANU]) m.mysl = OGN[NOC_KURHANU];
     if (m.id === 'stos' && STOS[NOC_KURHANU]) m.mysl = STOS[NOC_KURHANU];
     if (m.id === 'ognisko') { m.x = OGNISKO.x; m.y = OGNISKO.y + 20; }
     if (m.id === 'stos') { m.x = STOS_DREWNA.x; m.y = STOS_DREWNA.y; }
   }
 }
-if (KURHAN) miejscaNocy();
+if (M.noce) miejscaNocy();
 // v241 (Patryk, 2 XII 23:35: „6–10 s czarnego ekranu przy przejściach między obozami, tak nie może być”): kolejna noc Kurhanu
 // zaczyna się w tej samej grze, bez przeładowania strony. Obóz (ognisko, drewno, mgły, handlarz, miejsca do obejrzenia)
 // przenosi się do następnego miejsca z OBOZY; świat i grafiki zostają. Zwraca przesunięcie ogniska (dla rysowania).
@@ -1084,4 +1080,4 @@ export function ustawNocKurhanu(n) {
   return { dx, dy, wolne };
 }
 // v252: handlarz Kurhanu liczony jeszcze raz, kiedy siatka zderzeń już jest (obóz z dala od drogi stawia go na okręgu wokół ognia)
-if (KURHAN) Object.assign(MIEJSCE_HANDLARZA, liczHandlarza());
+if (M.handlarzPrzyObozie) Object.assign(MIEJSCE_HANDLARZA, liczHandlarza());
