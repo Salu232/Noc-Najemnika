@@ -1,5 +1,6 @@
 // Rozdział 4, część 1: Krypta pod kopcem. Opis rozdziału jako dane (E0.3).
 // Dźwięki i muzyka Kurhanu, dopóki nie przyjdą własne.
+import polana from './polana.js';
 export default {
   id: 'krypta', numer: 4, akt: 1,
   nazwa: 'Krypta pod kopcem',
@@ -8,4 +9,5 @@ export default {
   grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia' },
   prolog: { tekst: 'prologKrypta', glos: 'krypta-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true },
+  fale: polana.fale,                     // na razie fale polany (jak dotąd: krypta nie miała własnych)
 };
