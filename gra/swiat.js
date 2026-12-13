@@ -69,6 +69,7 @@ function kotwica(n) {
     case 'kapliczka': return KAPLICZKA_POLANY;
     case 'kamien': return KAMIEN_RYT;
     case 'kopiec': return KOPIEC;
+    case 'mostek': return MOSTEK_SRODEK;
   }
   throw new Error('swiat.js: nieznany punkt mapy „' + n + '”');
 }
@@ -193,7 +194,7 @@ export const BUDOWLE = M.budowle ? M.budowle.flatMap(b => b === 'muryMiasta' ? M
 // v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).
 // v254: sekrety Kurhanu: co daje E przy skrzyni, kapliczce, ołtarzu i szkielecie (walka.js sekrety)
 export const SEKRETY = BUDOWLE.filter(b => b.sekret);
-export const MIASTO = KURHAN ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: 0.06, rynek: 0.16 } : null;   // v256: rynek mniejszy (było 0,2), żeby od niego rozchodziły się widoczne uliczki
+export const MIASTO = M.miasto ? { ramka: { x0: ROMB.W.x, y0: ROMB.N.y, x1: ROMB.E.x, y1: ROMB.S.y }, aleja: M.miasto.aleja, rynek: M.miasto.rynek } : null;   // E0.3h: aleja i rynek w rozdzialy/kurhan.js   // v256: rynek mniejszy (było 0,2), żeby od niego rozchodziły się widoczne uliczki
 // czy punkt leży na alei albo rynku (nic tam nie rośnie) i czy w rombie miasta (m: zapas w jednostkach świata, ujemny: w głąb)
 export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s; return u > -z && u < 1 + z && v > -z && v < 1 + z; };
 // v253 (Ati i Patryk, 3 XII 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): ulice w osiach rombu (45°),
@@ -210,18 +211,13 @@ export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ścian
 // v263 (Patryk 22:22–22:27: „ścieżka do chaty i bruk do kościoła idą w róg budynku, sprawdź dokładnie”): każde wejście zmierzone na obrazie:
 // dół otworu drzwi rzutowany wzdłuż osi rombu na krawędź podstawy. Kościół: łuk z dzwonem w szczycie (było 0,78, róg), chata: drzwi między
 // słupami po prawej (było 0,35), młyn: otwór za skrzydłami, kamienica: drzwi w prawej ścianie (było: dziura w boku), spalony: osmalone drzwi w lewej.
-const DOJSCIA_DO = ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia', 'dom-kamienica', 'dom-spalony'];   // v256: każdy dom (Patryk: i kamienica, i spalony)
+const DOJSCIA_DO = M.miasto ? M.miasto.dojscia : [];   // E0.3h: w rozdzialy/kurhan.js (v256: każdy dom)
 const naOdcinku = (s, u, v, z = 0) => s.u0 === s.u1
   ? Math.abs(u - s.u0) < s.pol + z && v > Math.min(s.v0, s.v1) - z && v < Math.max(s.v0, s.v1) + z
   : Math.abs(v - s.v0) < s.pol + z && u > Math.min(s.u0, s.u1) - z && u < Math.max(s.u0, s.u1) + z;
 const wWielUV = (w, u, v) => { let zn = 0; for (let i = 0; i < w.length; i++) { const a = w[i], b = w[(i + 1) % w.length], k = (b.u - a.u) * (v - a.v) - (b.v - a.v) * (u - a.u); if (k) { if (zn && Math.sign(k) !== zn) return false; zn = Math.sign(k); } } return true; };
-export const ULICE = KURHAN ? (() => {
-  const A = MIASTO.aleja, L = [
-    { u0: -0.03, v0: 0.5, u1: 0.5, v1: 0.5, pol: A, rodzaj: 'glowna' },        // od bramy SW do rynku
-    { u0: 0.5, v0: 0.5, u1: 0.5, v1: 1.03, pol: A, rodzaj: 'glowna' },         // od rynku do bramy SE
-    { u0: 0.5, v0: 0.02, u1: 0.5, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NW
-    { u0: 0.5, v0: 0.5, u1: 0.98, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NE
-  ];
+export const ULICE = M.miasto ? (() => {
+  const L = kopia(M.miasto.ulice);   // E0.3h: główne i boczne ulice w rozdzialy/kurhan.js
   const wSiatce = (u, v) => (Math.abs(u - 0.5) < MIASTO.rynek && Math.abs(v - 0.5) < MIASTO.rynek) || L.some(s => s.rodzaj !== 'dojscie' && naOdcinku(s, u, v));
   const domy = BUDOWLE.filter(b => b.podst && !b.mur && wMiescie(b.x, b.y, 100)).map(b => ({ b, w: swiatPodstawy(b)[0].map(p => ROMB.uv(p.x, p.y)) }));
   // idź od (u, v) w kierunku (du, dv) aż do rynku albo ulicy; null, gdy po drodze mur albo inny dom (albo własny, gdy wlasny)
@@ -237,7 +233,7 @@ export const ULICE = KURHAN ? (() => {
   const odc = (u0, v0, u1, v1, dom) => ({ u0, v0, u1, v1, pol: 0.034, rodzaj: 'dojscie', dom });   // v256: pol 0,026 → 0,034 (szersze, widać je)
   // v263: spalony ma drzwi od strony muru (lewa ściana), więc uliczka obchodzi jego przedni róg: od progu w lewo, w górę między nim
   // a stajnią i prosto do ulicy głównej. Punkty w (u, v) rombu, od progu.
-  const RECZNE = { 'dom-spalony': [[0.248, 0.813], [0.2, 0.813], [0.2, 0.749], [0.5, 0.749]] }, zr = 0.014;
+  const RECZNE = M.miasto.dojsciaReczne, zr = 0.014;   // E0.3h: w rozdzialy/kurhan.js
   for (const [rys, P] of Object.entries(RECZNE)) for (let i = 0; i < P.length - 1; i++) {
     const [u0, v0] = P[i], [u1, v1] = P[i + 1], du = Math.sign(u1 - u0), dv = Math.sign(v1 - v0);
     L.push(odc(u0 - (i ? du * zr : 0), v0 - (i ? dv * zr : 0), u1 + du * zr, v1 + dv * zr, rys));
@@ -510,11 +506,11 @@ export const DROGA_SZER = 74;
 // v264 (Ati 19:03 i 19:09: strumyk.png pod mostek): strumyk od skał na wschód od miasta w poprzek drogi z bramy SE do grobowca,
 // do starorzecza przy łodzi. Droga przechodzi przez niego prostym odcinkiem po osi mostka (MOSTEK_SRODEK, kierunek 0,91 : 0,41).
 // Tylko rysunek: chodzi się wszędzie (woda Kurhanu nie spowalnia, to nie bagno).
-const MOSTEK_SRODEK = { x: 3600, y: 2860 };
+const MOSTEK_SRODEK = M.mostek ? kopia(M.mostek) : null;   // E0.3h: w rozdzialy/kurhan.js
 // Etap 1 (Patryk, 7 XII 06:16: „ścieżka ma wchodzić i wychodzić dokładnie na osi środka mostu”): oś kładki z obrazka mostek.webp, w połowie
 // między podstawami barierek (przednia (25,145)→(240,295), tylna (150,85)→(370,215)): środek 33 j. wyżej niż w połowie linii barierek (zmierzone na zrzucie z bohaterem na obu końcach kładki), kierunek 0,842 : 0,54. Pięć punktów na tej
 // prostej (−250, −140, 0, 140, 250 j.), żeby krzywa drogi biegła po moście prosto, a nie pod barierką i pod rogiem.
-const OS_MOSTKU = [-375, -250, -125, 0, 125, 250, 375].map(t => ({ x: Math.round(3605 + t * 0.782), y: Math.round(2847 + t * 0.623) }));   // 7 XII 12:42: przez środki obu końców pomostu, obraz (90,80) i (322,265) px
+const OS_MOSTKU = M.osMostku ? M.osMostku.t.map(t => ({ x: Math.round(M.osMostku.x + t * M.osMostku.kier[0]), y: Math.round(M.osMostku.y + t * M.osMostku.kier[1]) })) : [];   // 7 XII 12:42: przez środki obu końców pomostu (E0.3h: liczby w rozdzialy/kurhan.js)
 function gladka(P) {                                                         // Catmull-Rom przez punkty, gęsto co ~12 jednostek
   const wyn = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -577,7 +573,7 @@ function odnogaPrzed(cel) {
   const p = DROGA[i], q = DROGA[Math.min(DROGA.length - 1, i + 2)], o = DROGA[Math.max(0, i - 2)], tl = Math.hypot(q.x - o.x, q.y - o.y) || 1, t = { x: (q.x - o.x) / tl, y: (q.y - o.y) / tl };
   return [p, { x: p.x + t.x * 55, y: p.y + t.y * 55 }];
 }
-export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: do drzwi (DRZWI), od najbliższego punktu drogi
+export const SCIEZKI = (M.sciezkiDo || []).map(n => {   // E0.3h: lista w rozdzialy/kurhan.js;   // v253: do drzwi (DRZWI), od najbliższego punktu drogi
   const b = BUDOWLE.find(o => o.rys === n); if (!b) return null;
   const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
   const [e, t] = DRZWI[n], A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
@@ -589,18 +585,11 @@ export const SCIEZKI = KURHAN ? ['dom-mlyn', 'dom-chata'].map(n => {   // v253: 
   const przed = { x: m.x + nx * 110, y: m.y + ny * 110 };
   const [p0, p1] = odnogaPrzed(przed);
   return gladka([p0, p1, { x: (p1.x + przed.x) / 2 + nx * 20, y: (p1.y + przed.y) / 2 + ny * 20 }, przed, { x: m.x + nx * 35, y: m.y + ny * 35 }, { x: m.x - nx * 12, y: m.y - ny * 12 }]);
-}).filter(Boolean) : [];
+}).filter(Boolean);
 // v253 (Ati, 3 XII 16:42: „stare, zarośnięte ścieżki do miejsc”): od drogi do kopalni, strażnicy, grobowca, cmentarza, łodzi i wisielca,
 // rysowane kaflem sciezka-lesna (rysowanie.js), każda w swoim odcieniu. przez: punkty po drodze (omijają mury i kopiec).
 // Od najbliższego punktu drogi, z lekkim falowaniem. Tylko rysunek (chodzi się wszędzie); drzewa z nich zdejmujemy niżej.
-export const TROPY = KURHAN ? [
-  { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
-  { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
-  // v322: aleja do wrót grobowca jest teraz częścią kamiennego placyku (rysowanie.js PLAC_GROBOWCA)
-  { id: 'cmentarz', cel: { x: 5080, y: 3930 }, przez: [{ x: 4800, y: 3760 }], kolor: 0xa0a0a8, szer: 46 },
-  { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
-  { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
-].map(t => {
+export const TROPY = (M.tropy ? kopia(M.tropy) : []).map(t => {   // E0.3h: tropy w rozdzialy/kurhan.js
   const [dp, dp1] = odnoga(t.przez[0] || t.cel);
   let z = (t.cel.x * 7 + t.cel.y) % 2147483646 + 1; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
   const P = [dp1, ...t.przez, t.cel], G = [dp, dp1];
@@ -610,17 +599,16 @@ export const TROPY = KURHAN ? [
     G.push(B);
   }
   return { ...t, pkt: gladka(G) };
-}) : [];
-export const STRUMYK = KURHAN ? gladka([{ x: 4560, y: 2290 }, { x: 4250, y: 2470 }, { x: 3920, y: 2680 }, MOSTEK_SRODEK, { x: 3330, y: 2990 },
-  { x: 3170, y: 3230 }, { x: 3060, y: 3480 }, { x: 2960, y: 3640 }, { x: 2880, y: 3780 }, { x: 2840, y: 3880 }]) : [];   // v264b: koniec w stawie (staw go przykrywa)
+});
+export const STRUMYK = M.strumyk ? gladka(M.strumyk.map(zMapy)) : [];   // E0.3h: w rozdzialy/kurhan.js (v264b: koniec w stawie, staw go przykrywa)
 export const STRUMYK_SZER = 150;
 // v299 (Sal: „staw z ujściem poza mapę, wtedy łódź ma sens”): ze stawu wypływa rzeczka na południe, za krawędź mapy
 export const UJSCIE = false && KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735, y: 4200 }, { x: 2700, y: 4380 }, { x: 2770, y: 4560 }, { x: 2720, y: 4720 }, { x: 2750, y: 4900 }]) : [];
 export const odStrumyka = (x, y) => { let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
-export const MOSTEK = KURHAN ? MOSTEK_SRODEK : null;
+export const MOSTEK = MOSTEK_SRODEK;
 // v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
 // i placki błota na rozwidleniach tropów i ścieżek od drogi. Drzwi z DRZWI (te same co ścieżki), próg wysunięty przed podmurówkę.
-export const PROGI = KURHAN ? ['dom-chata', 'dom-kamienica', 'dom-stajnia', 'dom-kupiec', 'dom-spalony', 'dom-mlyn', 'dom-kosciol'].map(n => {
+export const PROGI = (M.progi || []).map(n => {   // E0.3h: lista domów w rozdzialy/kurhan.js
   const b = BUDOWLE.find(o => o.rys === n), d = DRZWI[n]; if (!b || !d) return null;
   const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
   const [e, t] = d, A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
@@ -628,7 +616,7 @@ export const PROGI = KURHAN ? ['dom-chata', 'dom-kamienica', 'dom-stajnia', 'dom
   let nx = 1500 * (wu - wv), ny = 870 * (wu + wv); const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
   if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
   return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0 };
-}).filter(Boolean) : [];
+}).filter(Boolean);
 export const BLOTA = KURHAN ? [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; }) : [];
 export const DROGA_POLNOC = BAGNO || KURHAN ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
 export const DROGA_POLNOC_V0 = 0;
@@ -642,11 +630,11 @@ if (KURHAN) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; 
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.
-export const DETALE = KURHAN ? (() => {
-  const T = [['k-trawa', 70, 1, 4], ['k-ciernie', 80, 1, 3], ['k-krzak', 85, 1, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 110, 0, 1], ['k-czaszka', 60, 0, 1], ['k-trzciny', 45, 1, 2], ['k-korzen', 100, 0, 2]];
+export const DETALE = M.detale ? (() => {   // E0.3h: rodzaje, liczba i ziarno w rozdzialy/kurhan.js
+  const T = M.detale.rodzaje;
   const pula = T.flatMap(t => Array(t[3]).fill(t)), wyn = [];
-  let z = 235; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
-  for (let i = 0; i < 6000 && wyn.length < 190; i++) {
+  let z = M.detale.ziarno; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+  for (let i = 0; i < 6000 && wyn.length < M.detale.ile; i++) {
     const x = 80 + l() * (SZER - 160), y = 120 + l() * (WYS - 180), t = pula[(l() * pula.length) | 0], lu = l() < 0.5;
     if (odDrogi(x, y) < DROGA_SZER * 1.6 || wMiescie(x, y, 60) || odStrumyka(x, y) < STRUMYK_SZER * 0.75) continue;
     if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 470) || ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r)) continue;
@@ -659,7 +647,7 @@ export const DETALE = KURHAN ? (() => {
 })() : [];
 // v350: trzciny po brzegach ujścia jeziora (Kurhan) i pal cumowniczy (rysowanie.js, PAL_CUMOWNICZY)
 export const PAL_CUMOWNICZY = M.palCumowniczy ? kopia(M.palCumowniczy) : null;
-if (KURHAN) for (const [x, y, sz, lu] of [[2390, 4520, 52, 0], [1860, 4655, 50, 0], [1655, 4715, 46, 1], [2250, 4705, 50, 1]])
+for (const [x, y, sz, lu] of M.trzcinyUjscia || [])   // E0.3h: w rozdzialy/kurhan.js
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
 if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > 0.15) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
 if (BAGNO) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < 60)) DRZEWA.splice(i, 1); }
@@ -842,16 +830,7 @@ const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLA
 // Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję (z obrazu mostek.webp: przednia (25,145)→(240,295), tylna (150,85)→(370,215))
 const MOST_KOLA = KURHAN ? [[[25, 145], [240, 295]], [[150, 85], [370, 215]]].flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
-const GROB_KOLA = KURHAN ? [
-  [4304, 3184, 20], [4285, 3150, 18], [4430, 3135, 20], [4410, 3100, 18],
-  // audyt_v348 (03_Grobowiec #2): zsynchronizowane kolizje niskiego zrujnowanego murku wokół placu (pełny luz w wejściu 4182..4418 przy latarniach)
-  // lewe skrzydło murku
-  [4075, 3232, 18], [4032, 3278, 18], [4012, 3335, 18], [4028, 3394, 18], [4068, 3442, 18], [4122, 3474, 18], [4182, 3490, 16],
-  // prawe skrzydło murku
-  [4525, 3228, 18], [4568, 3276, 18], [4588, 3335, 18], [4572, 3394, 18], [4532, 3442, 18], [4478, 3474, 18], [4418, 3490, 16],
-  // 3 stare nagrobki wokół placu
-  [3965, 3465, 16], [4615, 3285, 16], [4660, 3365, 16],
-].map(([x, y, promien]) => ({ x, y, promien })) : [];
+const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
 export const OBOZ_KOLA = KRYPTA ? [] : [
   { x: OGNISKO.x + (KURHAN ? 228 : -190), y: OGNISKO.y + (KURHAN ? 12 : 54), promien: 28, niski: true },
   { x: OGNISKO.x + 118, y: OGNISKO.y - 62, promien: 27 },

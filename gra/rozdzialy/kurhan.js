@@ -88,8 +88,60 @@ export default {
   // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).
   mapa: (() => {
     const WYS = 4800;   // wysokość mapy, jak WYS w swiat.js
+    const ALEJA = 0.06;   // połowa szerokości alei miasta w (u, v) rombu
     return {
       ozdoby: polana.mapa.ozdoby,                    // E0.3e: ozdoby jak na Polanie
+      // E0.3h: miasto. aleja i rynek: połowa szerokości alei i rynku w (u, v) rombu (v256: rynek 0,16, żeby od niego rozchodziły się uliczki).
+      // ulice (v253, Ati i Patryk 3 XII: „wyraźne, zniszczone uliczki do budynków”): odcinki w (u, v) z połową szerokości (pol).
+      // Główna: brama SW → rynek → brama SE, po niej biegnie droga z koleinami. Boczne: ramiona alej od rynku do murów NW i NE.
+      // dojscia: domy, do których swiat.js prowadzi uliczkę od rynku albo ulicy (v256: każdy dom). dojsciaReczne: uliczka poprowadzona
+      // ręcznie, punkty (u, v) od progu (v263: spalony ma drzwi od strony muru, więc uliczka obchodzi jego przedni róg).
+      miasto: {
+        aleja: ALEJA, rynek: 0.16,
+        ulice: [
+          { u0: -0.03, v0: 0.5, u1: 0.5, v1: 0.5, pol: ALEJA, rodzaj: 'glowna' },        // od bramy SW do rynku
+          { u0: 0.5, v0: 0.5, u1: 0.5, v1: 1.03, pol: ALEJA, rodzaj: 'glowna' },         // od rynku do bramy SE
+          { u0: 0.5, v0: 0.02, u1: 0.5, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NW
+          { u0: 0.5, v0: 0.5, u1: 0.98, v1: 0.5, pol: 0.045, rodzaj: 'boczna' },     // ku murowi NE
+        ],
+        dojscia: ['dom-ratusz', 'dom-kosciol', 'dom-karczma', 'dom-piekarnia', 'dom-kuznia', 'dom-stajnia', 'dom-kupiec', 'dom-zbrojownia', 'dom-kamienica', 'dom-spalony'],
+        dojsciaReczne: { 'dom-spalony': [[0.248, 0.813], [0.2, 0.813], [0.2, 0.749], [0.5, 0.749]] },
+      },
+      sciezkiDo: ['dom-mlyn', 'dom-chata'],          // v253: ścieżki od drogi pod drzwi domów przed bramą SW
+      // v253 (Ati, 3 XII 16:42: „stare, zarośnięte ścieżki do miejsc”): od drogi do zakątków, kaflem sciezka-lesna, każda w swoim odcieniu.
+      // przez: punkty po drodze (omijają mury i kopiec). Tylko rysunek (chodzi się wszędzie).
+      tropy: [
+        { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
+        { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
+        // v322: aleja do wrót grobowca jest teraz częścią kamiennego placyku (rysowanie.js PLAC_GROBOWCA)
+        { id: 'cmentarz', cel: { x: 5080, y: 3930 }, przez: [{ x: 4800, y: 3760 }], kolor: 0xa0a0a8, szer: 46 },
+        { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
+        { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
+      ],
+      mostek: { x: 3600, y: 2860 },                  // v264: mostek na strumyku, droga przechodzi po jego osi
+      // Etap 1 (7 XII 12:42): oś kładki przez środki obu końców pomostu (obraz (90,80) i (322,265) px): punkt, kierunek i odległości punktów drogi
+      osMostku: { x: 3605, y: 2847, kier: [0.782, 0.623], t: [-375, -250, -125, 0, 125, 250, 375] },
+      // strumyk spod skał na wschodzie, pod mostkiem, do stawu (v264b: koniec w stawie, staw go przykrywa)
+      strumyk: [{ x: 4560, y: 2290 }, { x: 4250, y: 2470 }, { x: 3920, y: 2680 }, { przy: 'mostek' }, { x: 3330, y: 2990 },
+        { x: 3170, y: 3230 }, { x: 3060, y: 3480 }, { x: 2960, y: 3640 }, { x: 2880, y: 3780 }, { x: 2840, y: 3880 }],
+      progi: ['dom-chata', 'dom-kamienica', 'dom-stajnia', 'dom-kupiec', 'dom-spalony', 'dom-mlyn', 'dom-kosciol'],   // v264: kamienne progi pod drzwiami
+      // detale na ziemi poza miastem i drogą (losowane ziarnem): [rysunek, szerokość, stoi, ile razy w puli]
+      detale: {
+        rodzaje: [['k-trawa', 70, 1, 4], ['k-ciernie', 80, 1, 3], ['k-krzak', 85, 1, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 110, 0, 1], ['k-czaszka', 60, 0, 1], ['k-trzciny', 45, 1, 2], ['k-korzen', 100, 0, 2]],
+        ile: 190, ziarno: 235,
+      },
+      trzcinyUjscia: [[2390, 4520, 52, 0], [1860, 4655, 50, 0], [1655, 4715, 46, 1], [2250, 4705, 50, 1]],   // v350: [x, y, szer, lustro]
+      // collidery placu grobowca: [x, y, promień]
+      grobKola: [
+        [4304, 3184, 20], [4285, 3150, 18], [4430, 3135, 20], [4410, 3100, 18],
+        // audyt_v348 (03_Grobowiec #2): zsynchronizowane kolizje niskiego zrujnowanego murku wokół placu (pełny luz w wejściu 4182..4418 przy latarniach)
+        // lewe skrzydło murku
+        [4075, 3232, 18], [4032, 3278, 18], [4012, 3335, 18], [4028, 3394, 18], [4068, 3442, 18], [4122, 3474, 18], [4182, 3490, 16],
+        // prawe skrzydło murku
+        [4525, 3228, 18], [4568, 3276, 18], [4588, 3335, 18], [4572, 3394, 18], [4532, 3442, 18], [4478, 3474, 18], [4418, 3490, 16],
+        // 3 stare nagrobki wokół placu
+        [3965, 3465, 16], [4615, 3285, 16], [4660, 3365, 16],
+      ],
       // E0.3g: romb miasta (v253: izometryczny jak fundamenty domów i mury Atiego). W: narożnik zachodni, s: długość boku.
       // Kształt rombu (nachylenie ISO), mury i bramy liczy swiat.js.
       romb: { W: { x: 900, y: 2050 }, s: 1500 },
