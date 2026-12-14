@@ -258,7 +258,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     czas: 0, zatrzymanie: 0, wstrzas: 0, mroczek: WSTEP.zmierzch,
     bohater: null, wrogowie: [], pociski: [], krew: [], iskry: [], slady: [], zdarzenia: [],
     etap: 0, faza: 'wstep', fazaCzas: NOC.przerwa, walkaCzas: 0, kolejka: [],
-    wedr: KURHAN ? { x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y + WEDROWIEC.siedzi.dy, stan: 'siedzi', t: 2, anim: 0, droga: 0, strona: 1, cel: null, zycie: WEDROWIEC.zycie, promien: WEDROWIEC.promien } : null,   // v240, v250: życie
+    wedr: ROZDZIAL.wedrowiecPrzyOgnisku ? { x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y + WEDROWIEC.siedzi.dy, stan: 'siedzi', t: 2, anim: 0, droga: 0, strona: 1, cel: null, zycie: WEDROWIEC.zycie, promien: WEDROWIEC.promien } : null,   // E0.3u: cecha w rozdzialy/kurhan.js. v240, v250: życie
     odkryte: [], odkryj: null,                                           // wstęp: obejrzane miejsca (swiat.js, MIEJSCA)
     mysl: { tekst: '', czas: 0 },
     drzwi: { otwarte: false, o: 0 }, drzwiW: { otwarte: false, o: 0 },   // drzwiW: chata wiedźmy na bagnie   // drzwi chaty: czy otwarte i jak daleko obrócone (0 zamknięte, 1 otwarte)
@@ -272,7 +272,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
     ksiega: { znane: [], miejsca: ['mikstura', null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
-    dary: KURHAN ? { wir: true } : {}, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
+    dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -291,7 +291,8 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   // v281 (plan 1.3, Patryk: „nie zaczynałem od początku drogi tylko zaraz koło miasta”): na Kurhanie droga biegnie przez całą mapę,
   // więc 20% jej długości to już pod murami. Pierwsza noc: bohater wchodzi na mapę z dołu, kawałek przed karawaną.
   if (KRYPTA) { startKrypty(gra); return gra; }
-  const i0 = KURHAN ? Math.max(0, DROGA.findIndex(t => t.y < WYS - 260)) : Math.round(DROGA.length * 0.2);
+  const SN = ROZDZIAL.startNaDrodze;   // E0.3u: w pliku rozdziału (odDolu: piksele nad dolną krawędzią albo ulamek: część długości drogi)
+  const i0 = SN.odDolu != null ? Math.max(0, DROGA.findIndex(t => t.y < WYS - SN.odDolu)) : Math.round(DROGA.length * SN.ulamek);
   const p = DROGA[i0], q = DROGA[i0 + 3];
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
   if (NOC_KURHANU > 1) { const s0 = { x: START.x + 60, y: START.y + 160 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y; gra.bohater.kat = -Math.PI / 2; }   // v231: kolejna noc Kurhanu: bohater dochodzi do obozu

@@ -93,6 +93,11 @@ export default {
     drogaDo: ['', 'ruin', 'grobowca', 'kopca'], wejscieKopca: 'Świt · wejście do kurhanu' },
   bezPortali: true,                      // E0.3t (było KURHAN w walka.js): v251 (Ati i Patryk): bez portali; umarli wstają z ziemi, upiory z mgły. v272: noc 4 też
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
+  // E0.3u (było w walka.js): start rozdziału. v240: Wędrowiec siedzi przy ognisku od początku. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie,
+  // więc Wir z bagna jest od startu. v281 (plan 1.3): droga biegnie przez całą mapę, więc bohater wchodzi z dołu (260 px nad dolną krawędzią), kawałek przed karawaną
+  wedrowiecPrzyOgnisku: true,
+  daryOdStartu: { wir: true },
+  startNaDrodze: { odDolu: 260 },
   // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Mury i trakty miasta oraz algorytmy (dojścia, losowanie drzew i detali) zostają w swiat.js.
   // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).
