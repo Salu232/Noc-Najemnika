@@ -51,6 +51,7 @@ export default {
   nazwa: 'Bagno wiedźmy',
   noce: 1,
   rano: { dalej: 'kurhan', warunki: ['boss', 'rozmowa'] },   // po wiedźmie i rozmowie z nią
+  rysunek: polana.rysunek,               // E0.3ag: odcienie i blask ogniska jak na Polanie, jak dotąd
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
   wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500 },

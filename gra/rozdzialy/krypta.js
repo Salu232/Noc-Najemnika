@@ -6,6 +6,7 @@ export default {
   nazwa: 'Krypta pod kopcem',
   noce: 1,
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
+  rysunek: polana.rysunek,               // E0.3ag: odcienie i blask ogniska jak na Polanie, jak dotąd
   switPoBossie: polana.switPoBossie,     // E0.3ac: jak dotąd myśli o świcie jak na Polanie
   wyjscieRano: polana.wyjscieRano,       // E0.3ae: jak dotąd wyjście rano jak na Polanie
   grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia' },

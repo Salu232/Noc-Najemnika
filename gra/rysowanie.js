@@ -1,10 +1,11 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { ROZDZIAL, WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
+const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
@@ -365,7 +366,7 @@ void main() {
   // a bez niego dawny kafel rysowany kodem. Jeden kafel to około 460 jednostek świata, czyli prawie pięć wzrostów bohatera.
   const ziemia = obrazZiemi ? new P.TilingSprite(P.Texture.from(obrazZiemi), SZER, WYS) : new P.TilingSprite(T.ziemia, SZER, WYS);
   if (obrazZiemi) ziemia.tileScale.set(0.45);
-  if (KURHAN) ziemia.tint = 0xcccccc;   // v253 (Ati, zasada 2): grunt ciemniejszy o 20%, bryły wychodzą do przodu
+  if (RYS.ziemiaTint != null) ziemia.tint = RYS.ziemiaTint;   // v253 (Ati, zasada 2): grunt ciemniejszy o 20%, bryły wychodzą do przodu
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
@@ -570,7 +571,7 @@ void main() {
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
   // audyt_v348 (03_Grobowiec #1): przyciemnienie jasnoszarych wstęg dróg Kurhanu w ciemny, mokry, błotnisto-żwirowy trakt
-  for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (KURHAN) { sp.tint = 0xd2c9b6; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
+  for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
@@ -599,10 +600,10 @@ void main() {
   // v253 + audyt_v348 (Rozdz. 04): odnogi TROPY i SCIEZKI rysowane POD główną drogą (addChildAt 0), żeby wyeliminować ostry szew na rozwidleniach
   const kafelTropu = obrazyKurhanu['sciezka-lesna'] || null;
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true, wlasneBrzegi: true })));
-    sp.tint = KURHAN ? 0xd2c9b6 : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); } catch (e) { /* bez tropu */ } });
+    sp.tint = RYS.droga ? RYS.droga.tint : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); } catch (e) { /* bez tropu */ } });
   // audyt_v348 (Rozdz. 04): usunięta brązowa łata błota pod progiem bramy (zwiększony margines 420 j. + wykluczenie w mieście)
   if (obrazyKurhanu['bloto-rozwidlenie']) for (const p of BLOTA) { if (wMiescie(p.x, p.y, 120) || BUDOWLE.some(b => b.rys === 'brama-miasta' && Math.hypot(b.x - p.x, b.y - p.y) < 420)) continue;
-    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(215 / 256); sp.position.set(p.x, p.y); sp.tint = KURHAN ? 0xc4bcac : 0xc8c8cc; sp.alpha = 0.72; droga.addChildAt(sp, 0); }
+    const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(215 / 256); sp.position.set(p.x, p.y); sp.tint = RYS.bloto; sp.alpha = 0.72; droga.addChildAt(sp, 0); }
   SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = KURHAN ? 0xd2c9b6 : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); });
   if (kafelTropu) {
     const latka = (x, y, r, szerKafla) => {
@@ -611,7 +612,7 @@ void main() {
       for (let yy = -th; yy < W + th; yy += th * 0.98) for (let xx = -tw * 0.3; xx < W; xx += tw * 0.92) g.drawImage(kafelTropu, kafelTropu.width * 0.25, 0, sw, sh, xx, yy + ((xx / tw) % 2) * th * 0.37, tw, th);
       const gr = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(0,0,0,0.92)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.78)'); gr.addColorStop(0.75, 'rgba(0,0,0,0.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.globalCompositeOperation = 'destination-in'; g.fillStyle = gr; g.fillRect(0, 0, W, W);
-      const sp = new P.Sprite(P.Texture.from(cv)); sp.anchor.set(0.5); sp.scale.set(1 / S, 0.65 / S); sp.position.set(x, y); if (KURHAN) { sp.tint = 0xd2c9b6; sp.alpha = 0.92; } droga.addChild(sp);
+      const sp = new P.Sprite(P.Texture.from(cv)); sp.anchor.set(0.5); sp.scale.set(1 / S, 0.65 / S); sp.position.set(x, y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = RYS.droga.alfaLatki; } droga.addChild(sp);
     };
     for (const pk of [...TROPY.map(t => t.pkt), ...SCIEZKI]) {
       const i = pk.findIndex(q => odDrogi(q.x, q.y) > DROGA_SZER * 0.5); if (i < 1) continue;
@@ -5197,8 +5198,9 @@ void main() {
     }
     if (gra.mroczek > 0.4 && ogienSila > 0.3) cmyVfx(fx + 18, fy - 74, 7);   // v307
     // audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska spinający całe obozowisko (skrzynie/beczki, kociołek, stos drewna i siedzącą postać)
-    blaskOgnia.position.set(fx + (KURHAN ? 36 : 0), fy - 10); blaskOgnia.tint = KURHAN ? 0xffa04a : 0xffffff;
-    blaskOgnia.width = blaskOgnia.height = (KURHAN ? 500 : 300) * migotO; blaskOgnia.alpha = (KURHAN ? 0.62 : 0.55) * Math.max(0.35, gra.mroczek / 0.8);
+    const OG = RYS.ogien;   // E0.3ag: blask ogniska z pliku rozdziału (Kurhan szerszy i cieplejszy)
+    blaskOgnia.position.set(fx + OG.dx, fy - 10); blaskOgnia.tint = OG.tint;
+    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8);
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
     blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
@@ -5210,7 +5212,7 @@ void main() {
     const stawStempel = (s, x, y, r, al) => { s.position.set(ox + x * zz, oy + y * zz); s.width = s.height = r * 2 * zz; s.alpha = al; };
     if (kr) kr.swiatla(gra, czas, stawStempel, plomykVfx);
     stawStempel(swiatloBoh, b.x, b.y - 30, 360 + 260 * stanRys.fiolet, 1);
-    stawStempel(swiatloOgnia, fx + (KURHAN ? 24 : 0), fy - 10, (KURHAN ? 460 : 380) * migotO, 0.95);
+    stawStempel(swiatloOgnia, fx + RYS.ogien.swiatloDx, fy - 10, RYS.ogien.swiatlo * migotO, 0.95);
     plomienieRzeczy.forEach((p, i) => {                                   // pochodnia przy furtce
       const m = 0.9 + Math.sin(czas * 11.3 + i) * 0.06 + Math.sin(czas * 7.1 + 2 * i) * 0.05;
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);

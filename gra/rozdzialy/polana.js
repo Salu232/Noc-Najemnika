@@ -84,6 +84,9 @@ export default {
   nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
   noce: 1,
   rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
+  // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
+  // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
+  rysunek: { ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 } },
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
   wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },
