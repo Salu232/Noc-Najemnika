@@ -70,7 +70,8 @@ export default {
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga.webp', paralaksa: 'kurhan', portal: 'portal-ziemia' },
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
-  dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true },
+  dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
+    nocZapada: { n: 'kurhan-noc-zapada', glos: 0.6 } },   // E0.3w (było w walka.js): v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
   noceFal,                               // osobna lista fal na każdą z 4 nocy
   handel: {                              // v255: woda święcona na upiory i posągi, olej z kości
     napoje: [{ id: 'woda', nazwa: 'Woda święcona', cena: 12, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }],
@@ -91,6 +92,9 @@ export default {
   // napis rano w drodze: „Dzień · droga do …” do obozu następnej nocy, a po otwarciu kopca wejście
   napisy: { nazwyNocy: ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'], ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.',
     drogaDo: ['', 'ruin', 'grobowca', 'kopca'], wejscieKopca: 'Świt · wejście do kurhanu' },
+  // E0.3w (było w walka.js): v327 (Ati): ostatnia noc, z głębi kopca pomrukuje (dopóki boss nie padnie i poza walką): pierwszy po 6 s,
+  // potem co 16 s + losowo do 10 s, z małym wstrząsem
+  pomrukKopca: { noc: 4, pierwszyPo: 6, co: 16, rozrzut: 10, wstrzas: 3 },
   bezPortali: true,                      // E0.3t (było KURHAN w walka.js): v251 (Ati i Patryk): bez portali; umarli wstają z ziemi, upiory z mgły. v272: noc 4 też
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   // E0.3u (było w walka.js): start rozdziału. v240: Wędrowiec siedzi przy ognisku od początku. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie,

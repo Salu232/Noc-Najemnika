@@ -2324,8 +2324,9 @@ const RZYM = ['I', 'II', 'III', 'IV'];   // E0.3s: nazwy nocy w rozdzialy/kurhan
 function tytulNocy() { return NAPISY.nazwyNocy ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAPISY.nazwyNocy[NOC_KURHANU - 1]}` : NAPISY.tytulNocy; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
   ruszPoslania(gra, dt);
-  if (KURHAN && NOC_KURHANU === 4 && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? 6) - dt) <= 0) {   // v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
-    gra.pomrukZa = 16 + Math.random() * 10; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, 3); }
+  const PK = ROZDZIAL.pomrukKopca;   // E0.3w: w rozdzialy/kurhan.js. v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
+  if (PK && NOC_KURHANU === PK.noc && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? PK.pierwszyPo) - dt) <= 0) {
+    gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (KURHAN && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (KRYPTA && gra.faza !== 'upadek') return;
@@ -2333,7 +2334,7 @@ function aktualizujEtapy(gra, dt) {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
       gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
-      if (KURHAN) gra.zdarzenia.push({ typ: 'probka', n: 'kurhan-noc-zapada', glos: 0.6 });   // v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
+      if (ROZDZIAL.dzwiek.nocZapada) gra.zdarzenia.push({ typ: 'probka', ...ROZDZIAL.dzwiek.nocZapada });   // E0.3w: dzwiek.nocZapada w rozdzialy/kurhan.js. v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
       rozsiejZiola(gra);
     }
     return;
