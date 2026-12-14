@@ -16,4 +16,5 @@ export default {
   wstep: polana.wstep,                   // E0.3s: jak dotąd napisy i myśli Polany
   napisy: polana.napisy,
   poslanieBohatera: polana.poslanieBohatera,   // E0.3t: jak dotąd posłanie jak na Polanie
+  zapisJak: 'polana',                    // E0.3v: w zapisie (kartki w księdze, kwestia o Starcu raz na mapę) Krypta liczy się jak Polana, jak dotąd
 };

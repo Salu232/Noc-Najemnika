@@ -333,7 +333,7 @@ export function stanDoPrzeniesienia(gra) {
   return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) } };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
-export const MAPA_TERAZ = BAGNO ? 'bagno' : KURHAN ? 'kurhan' : 'polana';
+export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
 export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
 // v281: liczniki z całej podróży (poprzednie mapy i noce + ta). Do ramki statystyk (plan 2.x, licznik zabitych).
 export function statystykiRazem(gra) {
@@ -498,9 +498,9 @@ function handlarz(gra, dt, w) {
     if (q < minD && q > 0.001) { b.x = m.x + dx / q * minD; b.y = (m.y - 4) + (dy / q * minD) / 1.45; }
   }
   const d = Math.hypot(b.x - m.x, b.y - m.y);
-  if (!h.zobaczyl) { try { if (localStorage.getItem('noc-starzec-' + (BAGNO ? 'b' : KURHAN ? 'k' : 'p'))) h.zobaczyl = true; } catch (e) { /* */ } }   // plan 4.4: kwestia o starcu raz na mapę, nie co noc
+  if (!h.zobaczyl) { try { if (localStorage.getItem('noc-starzec-' + MAPA_TERAZ[0])) h.zobaczyl = true; } catch (e) { /* */ } }   // plan 4.4: kwestia o starcu raz na mapę, nie co noc. E0.3v: klucz p/b/k jak dotąd (pierwsza litera MAPA_TERAZ)
   if (jest && !h.zobaczyl && d < 420 && !b.wChacie) {
-    h.zobaczyl = true; try { localStorage.setItem('noc-starzec-' + (BAGNO ? 'b' : KURHAN ? 'k' : 'p'), '1'); } catch (e) { /* */ }
+    h.zobaczyl = true; try { localStorage.setItem('noc-starzec-' + MAPA_TERAZ[0], '1'); } catch (e) { /* */ }
     // v253: nie w pół rozmowy z wędrowcem ani w pół innej kwestii (nagrana by się urwała): staje w kolejce zaraz po rozmowie
     if (gra.kwestie && (gra.kwestie.length || gra.przerwaT < (gra.kwestieZa ?? 0))) { const i = gra.kwestie.findIndex(k => !(k && k.rozmowa)); gra.kwestie.splice(i < 0 ? gra.kwestie.length : i, 0, { tekst: HANDLARZ.zobaczyl, kto: null }); gra.fazaCzas += 4.6; }
     else powiedz(gra, HANDLARZ.zobaczyl, 4);
