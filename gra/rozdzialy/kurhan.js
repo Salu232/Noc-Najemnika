@@ -68,6 +68,15 @@ export default {
   nazwa: 'Kurhan',                       // z numerem nocy od drugiej: „Kurhan, noc 2”
   noce: 4,
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
+  // E0.3af (było w walka.js): v231 rano po nocy 1–3 dalej na północ, do obozu następnej nocy. Na noc: myśl o świcie (myslRano) i podpowiedź
+  // w drodze (podpowiedz) co `co` s, tylko dalej niż `zDala` px od celu (v272, Ati: nie przed samą bramą); bliżej niż `doszedl` px: następna noc
+  dzienObozy: {
+    myslRano: ['', 'Dzień. Dalej na północ. Na zachód od drogi widać mury: tam rozbiję następny obóz.', 'Dzień. Za ruinami droga skręca. Na wschodzie, wśród grobów, stoi kamienny grobowiec.', 'Ostatni dzień. Kopiec jest już blisko, na północy przy drodze.'],
+    podpowiedz: ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'],
+    co: 25, zDala: 1500, doszedl: 320,
+  },
+  // E0.3af (było w walka.js): v276 rano po Wędrowcu płyta w kopcu schodzi w ziemię (mysl); potem podpowiedź co `co` s, dalej niż `zDala` px od wejścia
+  kopiecRano: { mysl: 'Kamień zgrzyta. Płyta w kopcu schodzi w ziemię. W dół prowadzą schody.', podpowiedz: 'Wejście jest w kopcu, za kamieniem ze znakiem. Rozdam punkty, zanim zejdę.', co: 20, zDala: 600 },
   // E0.3ac (było w walka.js): v240 myśli bohatera o świcie po Wędrowcu (czas w s, tekst albo [przy żarze, bez żaru])
   switPoBossie: { kwestie: [
     [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],

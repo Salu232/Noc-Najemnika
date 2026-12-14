@@ -2549,14 +2549,16 @@ function aktualizujEtapy(gra, dt) {
     // Droga na bagno (Patryk, 27 XI: „będzie się szło drogą i później, jak w typowych grach, zmienia się mapa”):
     // rano bohater idzie drogą na północ (za chatą, przez las); na górnym skraju mapy zmienia się mapa (17:19).
     const b = gra.bohater; gra.wedrowkaT = (gra.wedrowkaT || 0) + dt;
-    if (KURHAN && gra.kopiec) {   // v276: otwarty kopiec, E przy wejściu (aktualizujCele)
+    // E0.3af: Kurhan (obozy i kopiec) z pliku rozdziału (dzienObozy, kopiecRano w kurhan.js), zamiast „czy to Kurhan”
+    const DO = ROZDZIAL.dzienObozy, KR = ROZDZIAL.kopiecRano;
+    if (gra.kopiec) {   // v276: otwarty kopiec, E przy wejściu (aktualizujCele)
       gra.kopiec.t += dt;
-      if (gra.wedrowkaT > 20 && gra.mysl.czas <= 0 && Math.hypot(b.x - WEJSCIE_KOPCA.x, b.y - WEJSCIE_KOPCA.y) > 600) { gra.wedrowkaT = 0; powiedz(gra, 'Wejście jest w kopcu, za kamieniem ze znakiem. Rozdam punkty, zanim zejdę.', 4); }
-    } else if (KURHAN) {   // v231: dojście do następnego obozu Kurhanu: o zmierzchu nowa noc (przejście jak na bagno)
+      if (gra.wedrowkaT > KR.co && gra.mysl.czas <= 0 && Math.hypot(b.x - WEJSCIE_KOPCA.x, b.y - WEJSCIE_KOPCA.y) > KR.zDala) { gra.wedrowkaT = 0; powiedz(gra, KR.podpowiedz, 4); }
+    } else if (DO) {   // v231: dojście do następnego obozu: o zmierzchu nowa noc (przejście jak na bagno)
       const c = gra.celObozu;
-      if (c && Math.hypot(b.x - c.x, b.y - c.y) < 320) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
-      else if (gra.wedrowkaT > 25 && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < 1500)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
-        gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
+      if (c && Math.hypot(b.x - c.x, b.y - c.y) < DO.doszedl) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
+      else if (gra.wedrowkaT > DO.co && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < DO.zDala)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
+        gra.wedrowkaT = 0; powiedz(gra, DO.podpowiedz[NOC_KURHANU], 4); }
     } else {   // E0.3ae: wyjście rano i podpowiedź w drodze z pliku rozdziału (wyjscieRano w polana.js i bagno.js), zamiast „czy to Bagno”
       const WR = ROZDZIAL.wyjscieRano;
       const wyszedl = WR.strona === 'poludnie' ? b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3 : b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3;
@@ -2583,13 +2585,13 @@ function aktualizujEtapy(gra, dt) {
     if (gra.fazaCzas <= 0 && ROZDZIAL.rano.warunki.includes('rozmowa') && gra.kleczy && !gra.porozmawiano) {   // koniec bagna dopiero po rozmowie z wiedźmą. E0.3ac: warunek poranka z pliku rozdziału (bagno.js: rano.warunki), zamiast „czy to Bagno”
       gra.fazaCzas = 0; gra.czekaT = (gra.czekaT || 0) + dt;
       if (gra.czekaT > 9 && gra.mysl.czas <= 0) { gra.czekaT = 0; powiedz(gra, 'Wiedźma czeka. Podejdź do niej.', 4); }
-    } else if (gra.fazaCzas <= 0 && KURHAN && NOC_KURHANU < 4) {   // v231: rano dalej na północ, do następnego obozu
+    } else if (gra.fazaCzas <= 0 && ROZDZIAL.dzienObozy && NOC_KURHANU < OBOZY.length) {   // v231: rano dalej na północ, do następnego obozu. E0.3af: myśl z kurhan.js (dzienObozy.myslRano)
       const cel = OBOZY[NOC_KURHANU]; gra.faza = 'wedrowka'; gra.wedrowkaT = 0; gra.celObozu = cel;
-      powiedz(gra, ['', 'Dzień. Dalej na północ. Na zachód od drogi widać mury: tam rozbiję następny obóz.', 'Dzień. Za ruinami droga skręca. Na wschodzie, wśród grobów, stoi kamienny grobowiec.', 'Ostatni dzień. Kopiec jest już blisko, na północy przy drodze.'][NOC_KURHANU], 6);
-    } else if (gra.fazaCzas <= 0 && KURHAN && gra.bossPadl && WEJSCIE_KOPCA) {   // v276: po wędrowcu bez planszy: płyta schodzi w ziemię, wejście czeka
+      powiedz(gra, ROZDZIAL.dzienObozy.myslRano[NOC_KURHANU], 6);
+    } else if (gra.fazaCzas <= 0 && ROZDZIAL.kopiecRano && gra.bossPadl && WEJSCIE_KOPCA) {   // v276: po wędrowcu bez planszy: płyta schodzi w ziemię, wejście czeka. E0.3af: myśl z kurhan.js (kopiecRano)
       gra.faza = 'wedrowka'; gra.wedrowkaT = 0; gra.kopiec = { t: 0 };
       gra.wstrzas = Math.max(gra.wstrzas, 10); gra.zdarzenia.push({ typ: 'kopiec_otwiera', x: WEJSCIE_KOPCA.x, y: WEJSCIE_KOPCA.y });
-      powiedz(gra, 'Kamień zgrzyta. Płyta w kopcu schodzi w ziemię. W dół prowadzą schody.', 5);
+      powiedz(gra, ROZDZIAL.kopiecRano.mysl, 5);
     } else if (gra.fazaCzas <= 0) { gra.faza = 'koniec'; gra.zdarzenia.push({ typ: 'koniec' }); }
   }
 }
