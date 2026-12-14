@@ -2449,11 +2449,11 @@ function aktualizujEtapy(gra, dt) {
       const q = gra.kolejka.shift();
       if (q.z === 'czeka') { gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
       if (bossZ && q.z !== 'boss' && gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length >= POMOCNICY_BOSSA) { if (q.z !== 'woda') odepnij(q); q.t = gra.walkaCzas + 0.4; gra.kolejka.push(q); gra.kolejka.sort((a, b) => a.t - b.t); break; }
-      if (q.z === 'boss' && BAGNO) {   // wiedźma staje od razu na wyspie przed chatą (Jozz, 28 XI 01:03: „nie powinna respić się w domku, tylko odrazu na polanie przed nim”)
-        const p = { x: 1700, y: 1060 }; zderzenia(p, 18, false, PROG_BOHATERA);
+      if (q.z === 'boss' && WEJSCIE_BOSSA) {   // boss staje od razu w swoim miejscu (Bagno: wiedźma na wyspie przed chatą). E0.3ab: miejsce, myśl i głos w rozdzialy/bagno.js
+        const p = { x: WEJSCIE_BOSSA.x, y: WEJSCIE_BOSSA.y }; zderzenia(p, 18, false, PROG_BOHATERA);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));
-        powiedz(gra, 'To ona. Gospodyni tego bagna.', 4);
-        gra.zdarzenia.push({ typ: 'boss' }, { typ: 'glos', n: 'wiedzma-wejscie', wiedzma: true });
+        powiedz(gra, WEJSCIE_BOSSA.mysl, 4);
+        gra.zdarzenia.push({ typ: 'boss' }, { typ: 'glos', ...WEJSCIE_BOSSA.glos });
         continue;
       }
       if (q.z === 'boss' && q.typ === 'wedrowiec') {                                  // v240: zdrada: wędrowiec staje tam, gdzie był, już jako wróg
@@ -2929,20 +2929,22 @@ function sekrety(gra, w) {
   }
 }
 
+const WEJSCIE_BOSSA = ROZDZIAL.wejscieBossa || null;   // E0.3ab: rozdzialy/bagno.js
+
 // ---------- bagno: zioła i pochodnie (27 XI 20:54, docs/bagno.md, punkt 8) ----------
 // Zioła wyrastają na wyspach przed każdą falą i leżą, dopóki ktoś ich nie zbierze. Trzy wiązki w kotle to mikstura.
 function rozsiejPiolun(gra) {                                          // v311: czarny piołun rośnie czasem w trawie z dala od ognia
   if (gra.lup.filter(l => l.typ === 'piolun').length >= PIOLUN.naZiemiMax || Math.random() > PIOLUN.szansa) return;
   for (let proba = 0; proba < 20; proba++) {
     let p;
-    if (BAGNO) p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));
+    if (WYSPY.length) p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));   // E0.3ab: na wyspach, gdy mapa je ma (dziś Bagno)
     else { const a = Math.random() * Math.PI * 2, r = 260 + Math.random() * 380; p = { x: OGNISKO.x + Math.cos(a) * r, y: OGNISKO.y + Math.sin(a) * r * 0.8 }; zderzenia(p, 18); }
     if (!p || p.x < 80 || p.y < 80 || p.x > SZER - 80 || p.y > WYS - 80 || (CHATA && CHATA.izba && wIzbie(p))) continue;
     gra.lup.push({ typ: 'piolun', x: p.x, y: p.y, t: 0, trwa: true }); return;
   }
 }
 function rozsiejZiola(gra) {
-  if (!BAGNO) return;
+  if (!WYSPY.length) return;   // E0.3ab: zioła rosną na wyspach, gdy mapa je ma (dziś Bagno), zamiast „czy to Bagno”
   let jest = gra.lup.filter(l => l.typ === 'ziele').length;
   for (let k = 0; k < ZIOLA.naFale && jest < ZIOLA.max; k++) {
     const p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));   // nie na środkowej: zioła są powodem, żeby iść po kładkach

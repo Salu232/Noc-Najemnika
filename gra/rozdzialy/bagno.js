@@ -70,6 +70,9 @@ export default {
   napisy: { tytulNocy: 'Noc na bagnie', ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.', wRanek: 'Ranek · groblą na południe' },   // E0.3s
   poslanieBohatera: { dx: 95, dy: 48, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   startNaDrodze: { ulamek: 0.2 },        // E0.3u (było w walka.js): jak na Polanie, 20% długości drogi
+  // E0.3ab (było w walka.js): wiedźma (boss) nie wychodzi z portalu, tylko staje od razu na wyspie przed chatą
+  // (Jozz, 28 XI 01:03: „nie powinna respić się w domku, tylko odrazu na polanie przed nim”), z myślą bohatera i swoim głosem
+  wejscieBossa: { x: 1700, y: 1060, mysl: 'To ona. Gospodyni tego bagna.', glos: { n: 'wiedzma-wejscie', wiedzma: true } },
   // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
