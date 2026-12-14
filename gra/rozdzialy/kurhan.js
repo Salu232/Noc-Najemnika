@@ -110,6 +110,7 @@ export default {
   // więc Wir z bagna jest od startu. v281 (plan 1.3): droga biegnie przez całą mapę, więc bohater wchodzi z dołu (260 px nad dolną krawędzią), kawałek przed karawaną
   wedrowiecPrzyOgnisku: true,
   daryOdStartu: { wir: true },
+  wedrowiecPoslanie: { doNocy: 3 },     // E0.3y (było w walka.js): Wędrowiec rozkłada posłanie nocą; v327 (Ati): w 4. noc już go nie rozkłada
   startNaDrodze: { odDolu: 260 },
   // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Mury i trakty miasta oraz algorytmy (dojścia, losowanie drzew i detali) zostają w swiat.js.

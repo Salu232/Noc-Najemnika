@@ -1701,8 +1701,8 @@ function ruszPoslania(gra, dt) {
   const p = poslanieStan(gra), b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
   if (p.cel === 1 && (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') && d > 450) p.cel = 0;
   p.rozl += Math.sign(p.cel - p.rozl) * Math.min(Math.abs(p.cel - p.rozl), dt / POSLANIE_CZAS);
-  if (KURHAN) { const noc = (gra.faza === 'przerwa' && (gra.etap > 0 || (gra.zachod || 0) > 0.3)) || gra.faza === 'walka' || gra.faza === 'upadek' || (gra.faza === 'swit' && (gra.switT || 0) < 3.5);
-    const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl && NOC_KURHANU < 4 ? 1 : 0;   /* v327 (Ati): w 4. noc już go nie rozkłada */ gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
+  if (ROZDZIAL.wedrowiecPoslanie) { const noc = (gra.faza === 'przerwa' && (gra.etap > 0 || (gra.zachod || 0) > 0.3)) || gra.faza === 'walka' || gra.faza === 'upadek' || (gra.faza === 'swit' && (gra.switT || 0) < 3.5);
+    const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl && NOC_KURHANU <= ROZDZIAL.wedrowiecPoslanie.doNocy ? 1 : 0;   /* E0.3y: wedrowiecPoslanie w rozdzialy/kurhan.js. v327 (Ati): w 4. noc już go nie rozkłada */ gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
 }
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
@@ -2513,13 +2513,13 @@ function aktualizujEtapy(gra, dt) {
       else {
         rozsiejZiola(gra); rozsiejPiolun(gra);
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
-        if (KURHAN && gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali
+        if (gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali. E0.3y: gdy Wędrowiec jest w obozie (bez „czy to Kurhan”; jest tylko tam)
           const r = WEDROWIEC.rozmowy[NOC_KURHANU];
           gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t, rozmowa: true })).concat(gra.kwestie); gra.fazaCzas += r.reduce((a, [, t]) => { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[t]]; return a + (d ? Math.max(2.8, d + 0.8) : 4.6); }, 0);
         }
         if (!gra.kwestie.length && ETAPY[gra.etap] && ETAPY[gra.etap].mysl && gra.etap === 0) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
         // audyt_v348 (01_Polana Paczka 3): na Polanie po falach 1–3 rozwój idzie przez Handlarza (brak Darów Nocy między falami — dopiero po Bossie!)
-        if (BAGNO || KURHAN || KRYPTA) {
+        if (!ROZDZIAL.daryNocyPoBossie) {   // E0.3y: Dary Nocy po każdej fali wszędzie poza rozdziałem z darami po bossie (Polana, E0.3t)
           const wolne = ULEPSZENIA.map(u => u.id).filter(id => id === 'mikstura' || !gra.ulepszenia.includes(id));
           const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
           gra.wybor = []; while (gra.wybor.length < (pakty.length ? 2 : 3) && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
