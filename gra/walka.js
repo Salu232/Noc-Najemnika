@@ -2557,11 +2557,12 @@ function aktualizujEtapy(gra, dt) {
       if (c && Math.hypot(b.x - c.x, b.y - c.y) < 320) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
       else if (gra.wedrowkaT > 25 && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < 1500)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
         gra.wedrowkaT = 0; powiedz(gra, ['', 'Ruiny są na zachód od drogi, za lasem.', 'Grobowiec stoi na wschodzie, za ruinami, wśród grobów.', 'Kopiec na północy. Ostatni obóz przy drodze, przed kamieniem.'][NOC_KURHANU], 4); }
-    } else if (BAGNO) {
-      if (b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'do-kurhanu' }); }
-      else if (gra.wedrowkaT > (gra.podpowiedzGrobli ? 60 : 22) && gra.mysl.czas <= 0 && b.y < WYS - 500) { gra.wedrowkaT = 0; gra.podpowiedzGrobli = true; powiedz(gra, 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', 4); }   // v281: raz, potem rzadko i tylko z daleka
-    } else if (b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'na-bagno' }); }
-    else if (gra.wedrowkaT > 22 && gra.mysl.czas <= 0) { gra.wedrowkaT = 0; powiedz(gra, 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', 4); }
+    } else {   // E0.3ae: wyjście rano i podpowiedź w drodze z pliku rozdziału (wyjscieRano w polana.js i bagno.js), zamiast „czy to Bagno”
+      const WR = ROZDZIAL.wyjscieRano;
+      const wyszedl = WR.strona === 'poludnie' ? b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3 : b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3;
+      if (wyszedl) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: WR.zdarzenie }); }
+      else if (gra.wedrowkaT > (WR.potem && gra.podpowiedzGrobli ? WR.potem : WR.co) && gra.mysl.czas <= 0 && !(WR.zDala && b.y >= WYS - WR.zDala)) { gra.wedrowkaT = 0; if (WR.potem) gra.podpowiedzGrobli = true; powiedz(gra, WR.podpowiedz, 4); }   // v281 (Bagno): raz, potem rzadko i tylko z daleka
+    }
   } else if (gra.faza === 'swit') {
     // Świt po rycerzu (Patryk, 26 XI 0:56): słońce nad pokonanym, klątwa schodzi z polany, ale to dopiero pierwszy etap.
     gra.fazaCzas -= dt; gra.switT += dt;

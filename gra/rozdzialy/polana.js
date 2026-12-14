@@ -84,6 +84,9 @@ export default {
   nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
   noce: 1,
   rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
+  // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
+  // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
+  wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },
   // E0.3ac (było w walka.js): myśli bohatera o świcie po bossie (czas w s, tekst albo [przy żarze, bez żaru])
   switPoBossie: { kwestie: [
     [4.5, 'Świt. Mgła cofa się do lasu.'],

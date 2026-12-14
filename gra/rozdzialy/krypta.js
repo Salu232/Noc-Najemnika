@@ -7,6 +7,7 @@ export default {
   noce: 1,
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
   switPoBossie: polana.switPoBossie,     // E0.3ac: jak dotąd myśli o świcie jak na Polanie
+  wyjscieRano: polana.wyjscieRano,       // E0.3ae: jak dotąd wyjście rano jak na Polanie
   grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia' },
   prolog: { tekst: 'prologKrypta', glos: 'krypta-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true },
