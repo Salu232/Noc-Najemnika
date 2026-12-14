@@ -85,7 +85,7 @@ function podniesSprzet(gra, l) {
 }
 // starzec: co noc dwa przedmioty (te same przy każdej wizycie tej nocy)
 function towarySprzetu(gra) {
-  if (!KURHAN) return [];
+  if (!ROZDZIAL.handel.sprzet) return [];   // E0.3z: handel.sprzet w rozdzialy/kurhan.js
   let z = NOC_KURHANU * 7919 + 13; const los = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
   const l = Object.keys(EKWIPUNEK).filter(id => EKWIPUNEK[id].rz !== 'boss' && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza' && !(gra && posiada(gra, id))), w = [];   // v281: bez tego, co już masz
   while (w.length < LUP_SPRZETU.starzecNaNoc && l.length) w.push(l.splice(Math.floor(los() * l.length), 1)[0]);
@@ -359,7 +359,7 @@ export function przeniesStan(gra, s) {
     if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
-  if (KURHAN && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
+  if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
@@ -2709,7 +2709,7 @@ function aktualizujCele(gra, dt, w) {
     if (l) { gra.akcja = 'podnies'; gra.podnies = EKWIPUNEK[l.id]; if (w.akcja) { w.akcja = false; podniesSprzet(gra, l); } }
   }
   if (BAGNO) bagno(gra, dt, w);
-  if (KURHAN) sekrety(gra, w);
+  if (SEKRETY.length) sekrety(gra, w);   // E0.3z: mapa z sekretami (skrzynie, kapliczki, ołtarz, szkielet; dziś tylko Kurhan)
   if (b.stan !== 'wolny' || gra.akcja || b.wChacie) return;
   if (!b.drewno && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70) {
     gra.akcja = 'drewno';

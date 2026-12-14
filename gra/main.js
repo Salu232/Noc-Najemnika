@@ -1160,7 +1160,7 @@ async function start() {
       lista.append(k); gra.zakup = null;
     }
     if (zakladka === 'kup') {
-      for (const id of KURHAN ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc
+      for (const id of ROZDZIAL.handel.sprzet ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc. E0.3z: handel.sprzet w pliku rozdziału
         const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
         const d = towar(ik, `${E.nazwa}: ${grosze(cenaSprzetu(id))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
         if (!spelniaWymog(gra, id)) { const w = document.createElement('p'); w.className = 'opis wymog'; w.textContent = `Wymaga: ${wymogTekst(id)} (masz ${wymogMasz(id)}). Kupione trafi do plecaka, założysz po dodaniu punktów.`; d.append(w); }   // v281 (plan 1.4)
