@@ -623,7 +623,7 @@ export function aktualizuj(gra, dt, w) {
     if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
   }
   aktualizujCele(gra, dt, w);
-  if (KURHAN) straznikKopalni(gra, dt);
+  if (STRAZNIK) straznikKopalni(gra, dt);   // E0.3aa: było „czy to Kurhan”
   if (KRYPTA) krypta(gra, dt, w);
   potworyKopca(gra, dt);
   aktualizujWrogow(gra, dt);
@@ -2725,7 +2725,8 @@ function aktualizujCele(gra, dt, w) {
 // W dzień przy wejściu do kopalni stoi elitarny szermierz (większy, mocniejszy). Pilnuje skrzyni przy szybie (skrzynia-3): póki żyje,
 // skrzyni nie da się otworzyć, a w środku leży Amulet Kurhanu (talizman, +15 życia). Nie goni daleko: dalej niż smycz wraca na miejsce
 // i się leczy. O zmroku znika w szybie i wraca następnego dnia, cały. Upadek przed nim nie kończy dnia (upadek, upadekDzien).
-export const STRAZNIK = { x: 540, y: 2935, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' };
+// E0.3aa: dane strażnika (miejsce, wzrok, smycz, siła, strzeżona skrzynia) w rozdzialy/kurhan.js (straznikKopalni); bez niego null
+const STRAZNIK = ROZDZIAL.straznikKopalni || null;
 // ---------- Rozdział 4, część 1: Krypta pod kopcem (krypta.js, plan: pomysly/PLAN_ROZDZIAL_4_KOPIEC.md) ----------
 // Bez nocy i fal z portali: cała krypta jest ciemna, a potwory wychodzą w miejscach (zasadzka w sarkofagach, Całunniki w przewężeniu,
 // „martwy” Woskowy przy skrzyni, Kondukt w dwóch rzutach w ostatniej sali). Zagadka: trzy urny pchane na znaki według notatki ojca.
@@ -2892,7 +2893,7 @@ function sekrety(gra, w) {
     const raz = s.rodzaj === 'skrzynia' || s.rodzaj === 'szkielet', uzyty = raz ? !!gra.sekrety[s.sekret] : gra.sekrety[s.sekret] === NOC_KURHANU;
     if (uzyty) continue;
     if (gra.faza === 'walka') { gra.akcja = 'sekretWalka'; return; }
-    if (s.sekret === STRAZNIK.skrzynia && !gra.sekrety.straznik && gra.wrogowie.some(o => o.straznik && o.stan !== 'martwy')) { gra.akcja = 'strzezona'; if (w.akcja) { w.akcja = false; if (gra.mysl.czas <= 0) powiedz(gra, 'Najpierw strażnik. Póki stoi, nie dotknę tej skrzyni.', 3); } return; }   // audyt_v348: blokada skrzyni tylko gdy strażnik faktycznie stoi na posterunku
+    if (STRAZNIK && s.sekret === STRAZNIK.skrzynia && !gra.sekrety.straznik && gra.wrogowie.some(o => o.straznik && o.stan !== 'martwy')) { gra.akcja = 'strzezona'; if (w.akcja) { w.akcja = false; if (gra.mysl.czas <= 0) powiedz(gra, 'Najpierw strażnik. Póki stoi, nie dotknę tej skrzyni.', 3); } return; }   // audyt_v348: blokada skrzyni tylko gdy strażnik faktycznie stoi na posterunku
     gra.akcja = SEKRET_NAPIS[s.rodzaj];
     if (!w.akcja) return;
     w.akcja = false; gra.sekrety[s.sekret] = NOC_KURHANU;
@@ -2906,7 +2907,7 @@ function sekrety(gra, w) {
       gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.8, odstep: 0.5 });
       const sid = losujSprzet(gra, Object.keys(EKWIPUNEK).filter(id => ['dobry', 'rzadki'].includes(EKWIPUNEK[id].rz) && id !== 'miecz-rycerza' && id !== 'przylbica-rycerza'));   // v274: w skrzyni przedmiot co najmniej dobry
       if (sid) dodajSprzet(gra, sid);
-      const amulet = s.sekret === STRAZNIK.skrzynia && !wczytajTalizmany().ma.includes('kurhan'); if (amulet) zdobadzTalizman(gra, null, 'kurhan');   // v327
+      const amulet = STRAZNIK && s.sekret === STRAZNIK.skrzynia && !wczytajTalizmany().ma.includes('kurhan'); if (amulet) zdobadzTalizman(gra, null, 'kurhan');   // v327
       const rzeczy = [amulet && { id: 'tal-kurhan', nazwa: TALIZMANY.kurhan.nazwa, kolor: 0xb070ff }, sid && { id: EKWIPUNEK[sid].ikona, nazwa: EKWIPUNEK[sid].nazwa, kolor: parseInt(RZADKOSC[EKWIPUNEK[sid].rz].kolor.slice(1), 16) }, sk && { id: sk, nazwa: PRZEDMIOTY[sk].nazwa, kolor: 0xe8c060 }, mik && { id: 'mikstura', nazwa: 'Mikstura', kolor: 0xf0a090 }].filter(Boolean);   // v271
       gra.zdarzenia.push({ typ: 'wypad', x: s.x, y: s.y, monety: n, rzeczy });
       gra.doPlecaka = WYPAD.lot + WYPAD.odbicie + WYPAD.lezy + WYPAD.doBohatera + WYPAD.odstep * Math.max(0, rzeczy.length - 1);

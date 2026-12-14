@@ -96,6 +96,10 @@ export default {
   // E0.3w (było w walka.js): v327 (Ati): ostatnia noc, z głębi kopca pomrukuje (dopóki boss nie padnie i poza walką): pierwszy po 6 s,
   // potem co 16 s + losowo do 10 s, z małym wstrząsem
   pomrukKopca: { noc: 4, pierwszyPo: 6, co: 16, rozrzut: 10, wstrzas: 3 },
+  // E0.3aa (było w walka.js, STRAZNIK): v327 (Sal i Ati, 5 XII 13:02) strażnik kopalni. Elitarny szermierz (zlosc: mocniejszy) staje przy szybie,
+  // gdy bohater podejdzie bliżej niż widzi (tylko w fazie walki). Pilnuje skrzyni (Amulet Kurhanu): póki stoi, nie da się jej otworzyć.
+  // Dalej niż smycz nie goni, wraca na miejsce i się leczy. Współrzędne świata, jak dotąd.
+  straznikKopalni: { x: 540, y: 2935, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
   // E0.3x (było w walka.js): uśpione posągi w obozach (v251, Patryk: „posągi nie mogą się tak z dupy pokazywać”): fala z posągiem budzi
   // jeden z nich zamiast wypuszczać z portalu. Na każdą noc: bramy (punkty rombu miasta, u/v; v258: po dwa przy obu bramach, przodem do siebie),
   // punkty (odX + dx, y; v322: noc 3 straż grobowca, po bokach wrót i alejki) albo wokolOgniska (ile stoi wokół ogniska; Etap 1: stałe miejsca).
