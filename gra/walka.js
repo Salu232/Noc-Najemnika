@@ -2303,13 +2303,15 @@ const POSAG_BUDZI = 2.5;
 // v251 (Patryk: „posągi nie mogą się tak z dupy pokazywać”): w obozach nocy 2–4 stoją nieruchome posągi; klątwa budzi tylko niektóre
 // v258 (Patryk 3 XII 18:34: „posągi rozstawić, żeby miały sens, np. po prawej i lewej stronie wejścia do miasta”): w nocy 2 (miasto)
 // cztery posągi strzegą obu bram, po obu stronach drogi tuż za murem, przodem do siebie; w nocach 3–4 jak dotąd wokół obozu.
-const POSAGI_BRAM = ROMB ? [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]].map(([u, v]) => ROMB.pt(u, v)) : [];
+const POSAGI_OBOZU = ROZDZIAL.posagiObozu;   // E0.3x: w rozdzialy/kurhan.js (bramy / punkty / wokolOgniska na każdą noc)
 function rozstawPosagi() {
-  if (NOC_KURHANU === 2 && POSAGI_BRAM.length) return POSAGI_BRAM.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
-    const para = POSAGI_BRAM[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });
+  const N = POSAGI_OBOZU[NOC_KURHANU] || {};
+  const bramy = ROMB && N.bramy ? N.bramy.map(([u, v]) => ROMB.pt(u, v)) : [];
+  if (bramy.length) return bramy.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
+    const para = bramy[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });
   // v322 (Sal i Ati: „posągi asymetrycznie, losowo”): w nocy 3 straż grobowca: dwa po bokach wrót na tej samej wysokości i dwa po bokach alejki, przodem do środka
-  if (NOC_KURHANU === 3) return [[-210, 3250], [210, 3250], [-280, 3470], [280, 3470]].map(([dx, y]) => { const p = { x: 4300 + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1 }; });
-  const ile = [0, 0, 3, 4, 2][NOC_KURHANU] || 0, l = [];
+  if (N.punkty) return N.punkty.map(([dx, y]) => { const p = { x: N.odX + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1 }; });
+  const ile = N.wokolOgniska || 0, l = [];
   for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
     const a = (i + 0.3 + proby * 0.07) / ile * Math.PI * 2 + 0.4, d = 370 + (proby % 3) * 30;   // Etap 1 (Patryk: „stoją przypadkowo”): stałe miejsca zamiast losowania
     const p = { x: OGNISKO.x + Math.cos(a) * d, y: OGNISKO.y + Math.sin(a) * d * 0.75 }; zderzenia(p, 30);
@@ -2328,7 +2330,7 @@ function aktualizujEtapy(gra, dt) {
   if (PK && NOC_KURHANU === PK.noc && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? PK.pierwszyPo) - dt) <= 0) {
     gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
-  if (KURHAN && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
+  if (POSAGI_OBOZU && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // E0.3x: posagiObozu w rozdzialy/kurhan.js. Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (KRYPTA && gra.faza !== 'upadek') return;
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
@@ -2470,7 +2472,7 @@ function aktualizujEtapy(gra, dt) {
       if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
       const pt = gra.portale[q.z];
       // v251: posąg nie wychodzi z portalu, tylko budzi się jeden z rozstawionych w obozie (2,5 s fioletowego pękania, potem wstaje)
-      if (q.typ === 'posag' && KURHAN) {
+      if (q.typ === 'posag' && POSAGI_OBOZU) {   // E0.3x: rozdział z uśpionymi posągami (posagiObozu)
         const spia = (gra.posagi || []).filter(st => st.stan === 'spi'), b = gra.bohater;
         if (spia.length) {
           spia.sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y));

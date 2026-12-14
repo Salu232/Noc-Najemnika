@@ -95,6 +95,15 @@ export default {
   // E0.3w (było w walka.js): v327 (Ati): ostatnia noc, z głębi kopca pomrukuje (dopóki boss nie padnie i poza walką): pierwszy po 6 s,
   // potem co 16 s + losowo do 10 s, z małym wstrząsem
   pomrukKopca: { noc: 4, pierwszyPo: 6, co: 16, rozrzut: 10, wstrzas: 3 },
+  // E0.3x (było w walka.js): uśpione posągi w obozach (v251, Patryk: „posągi nie mogą się tak z dupy pokazywać”): fala z posągiem budzi
+  // jeden z nich zamiast wypuszczać z portalu. Na każdą noc: bramy (punkty rombu miasta, u/v; v258: po dwa przy obu bramach, przodem do siebie),
+  // punkty (odX + dx, y; v322: noc 3 straż grobowca, po bokach wrót i alejki) albo wokolOgniska (ile stoi wokół ogniska; Etap 1: stałe miejsca).
+  // Noc 2 bez rombu stawia 3 wokół ogniska, jak dotąd.
+  posagiObozu: {
+    2: { bramy: [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]], wokolOgniska: 3 },
+    3: { odX: 4300, punkty: [[-210, 3250], [210, 3250], [-280, 3470], [280, 3470]] },
+    4: { wokolOgniska: 2 },
+  },
   bezPortali: true,                      // E0.3t (było KURHAN w walka.js): v251 (Ati i Patryk): bez portali; umarli wstają z ziemi, upiory z mgły. v272: noc 4 też
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   // E0.3u (było w walka.js): start rozdziału. v240: Wędrowiec siedzi przy ognisku od początku. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie,
