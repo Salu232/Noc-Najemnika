@@ -167,6 +167,7 @@ Ryzyka:
 1. Kampania RPG (postać rośnie przez całą historię) czy noce jako osobne przebiegi z resetem? Proponuję kampanię.
 2. Co traci gracz po śmierci? Proponuję powtórkę nocy plus małą karę.
 3. Przybliżona skala: ile aktów i rozdziałów planujesz (np. 3 akty po 5)? Nie musi być dokładnie, chodzi o zakres krzywej mocy.
+   - **Odpowiedź Sala (14 XII 01:38):** 2–3 akty, razem ok. 21–24 rozdziałów (pierwszy akt to ok. 7: Polana, Bagno, Kurhan, Kopiec, Wyspa Latarni, Źródła, R6). Krzywą mocy i ekonomię (E0.6–E0.7) liczymy pod tę skalę.
 4. Czy Skaza ma wpływać na historię i zakończenia (sama treść należy do ciebie)?
 5. Zapis: automatyczny o świcie i przy ognisku plus ile slotów?
 6. Czy w przyszłości będzie więcej broni niż dwuręczny miecz? Od tego zależy, czy Kowal i umiejętności mają być pisane pod jedną broń, czy pod kilka.

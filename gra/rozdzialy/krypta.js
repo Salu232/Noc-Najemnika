@@ -13,4 +13,6 @@ export default {
   handel: polana.handel,                 // jak dotąd: starzec i Kowal jak na Polanie
   kowal: polana.kowal,
   kartkiNaMapie: 'polana',               // jak dotąd: kartki z Polany
+  wstep: polana.wstep,                   // E0.3s: jak dotąd napisy i myśli Polany
+  napisy: polana.napisy,
 };

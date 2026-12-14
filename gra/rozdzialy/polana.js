@@ -99,6 +99,9 @@ export default {
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
   // E0.3r: podpowiedzi wstępu (było w walka.js): pierwsza, gdy nic jeszcze nie obejrzane i nic nie jest blisko; druga, gdy zostaje tylko kartka
   podpowiedzi: { poczatek: 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'W izbie coś leży na podłodze. Kartka?' },
+  // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
+  wstep: { przyjscie: 'przyjscie', noc: 'noc' },
+  napisy: { tytulNocy: 'Noc na polanie', ogienPrzygasa: 'Ogień przygasa. Drewno leży pod ścianą chaty.', wRanek: 'Ranek · droga na bagno' },   // E0.3s: tytuł nocy u góry, myśl przy gasnącym ognisku, napis rano w drodze
   // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
   // Punkty: { x, y } wprost albo { chata: [px, py] } (piksel obrazu chaty) albo { przy: 'ognisko' | 'stos' | 'totem' | 'prog' |

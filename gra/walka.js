@@ -21,6 +21,8 @@ const BRODZI = 0.62, BRODZI_WROG = 0.72, BRODZI_STRUMYK = 0.77;
 const WODA = WYSPY.length > 0;
 // E0.3r: rozdział bez kartek dziennika na mapie (dziś Kurhan, rozdzialy/kurhan.js) i podpowiedzi wstępu z pliku rozdziału.
 const BEZ_KARTEK = !!ROZDZIAL.bezKartek, PODPOWIEDZI = ROZDZIAL.podpowiedzi || {};
+// E0.3s: myśli przy przyjściu i o zmroku (klucze w WSTEP) oraz napisy rozdziału z pliku rozdziału; tekst z listą bierze ten dla bieżącej nocy (Kurhan)
+const WSTEP_R = ROZDZIAL.wstep, NAPISY = ROZDZIAL.napisy, naNoc = t => Array.isArray(t) ? t[NOC_KURHANU - 1] : t;
 export const wStrumyku = (p) => STRUMYK.length > 0 && odStrumyka(p.x, p.y) < 46 && !(MOSTEK && Math.hypot(p.x - MOSTEK.x, p.y - MOSTEK.y) < 125 && odDrogi(p.x, p.y) < DROGA_SZER / 2 + 14);
 
 const TAU = Math.PI * 2;
@@ -294,7 +296,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
   if (NOC_KURHANU > 1) { const s0 = { x: START.x + 60, y: START.y + 160 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y; gra.bohater.kat = -Math.PI / 2; }   // v231: kolejna noc Kurhanu: bohater dochodzi do obozu
   gra.podpowiedzZa = WSTEP.pierwszaPodpowiedz;
-  powiedz(gra, KURHAN ? (WSTEP.przyjscieKurhanNoce[NOC_KURHANU] || WSTEP.przyjscieKurhan) : BAGNO ? WSTEP.przyjscieBagno : WSTEP.przyjscie, 6);
+  powiedz(gra, (WSTEP_R.przyjscieNoce && WSTEP[WSTEP_R.przyjscieNoce][NOC_KURHANU]) || WSTEP[WSTEP_R.przyjscie], 6);
   return gra;
 }
 
@@ -2319,8 +2321,8 @@ function rozstawPosagi() {
   }
   return l;
 }
-const RZYM = ['I', 'II', 'III', 'IV'], NAZWY_NOCY = ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'];   // v326: te same nazwy co napis obozu (main.js)
-function tytulNocy() { return KURHAN ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAZWY_NOCY[NOC_KURHANU - 1]}` : BAGNO ? 'Noc na bagnie' : 'Noc na polanie'; }   // v324: tytuł nocy u góry
+const RZYM = ['I', 'II', 'III', 'IV'];   // E0.3s: nazwy nocy w rozdzialy/kurhan.js (napisy.nazwyNocy)
+function tytulNocy() { return NAPISY.nazwyNocy ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAPISY.nazwyNocy[NOC_KURHANU - 1]}` : NAPISY.tytulNocy; }   // v324: tytuł nocy u góry
 function aktualizujEtapy(gra, dt) {
   ruszPoslania(gra, dt);
   if (KURHAN && NOC_KURHANU === 4 && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? 6) - dt) <= 0) {   // v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
@@ -2331,7 +2333,7 @@ function aktualizujEtapy(gra, dt) {
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
-      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, KURHAN ? WSTEP.nocKurhan[NOC_KURHANU - 1] : BAGNO ? WSTEP.nocBagno : WSTEP.noc, NOC.przerwa);
+      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
       if (KURHAN) gra.zdarzenia.push({ typ: 'probka', n: 'kurhan-noc-zapada', glos: 0.6 });   // v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
       rozsiejZiola(gra);
     }
@@ -2694,7 +2696,7 @@ function aktualizujCele(gra, dt, w) {
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
   if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
-  if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, KURHAN || BAGNO ? 'Ogień przygasa. Drewno leży na stosie przy ognisku.' : 'Ogień przygasa. Drewno leży pod ścianą chaty.', 3.5); }   // v272 (Ati z nagrania 16:07): w Kurhanie nie ma chaty
+  if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, NAPISY.ogienPrzygasa, 3.5); }   // v272 (Ati z nagrania 16:07): w Kurhanie nie ma chaty (E0.3s: tekst w pliku rozdziału)
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (gra.kopiec && gra.kopiec.t > 2.5 && gra.faza === 'wedrowka' && b.stan === 'wolny' && !gra.akcja && Math.hypot(b.x - WEJSCIE_KOPCA.x, b.y - WEJSCIE_KOPCA.y) < 140) {   // v276
     gra.akcja = 'kurhan';
@@ -2996,7 +2998,7 @@ function bagno(gra, dt, w) {
 
 export function etapNazwa(gra) {
   if (KRYPTA && gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
-  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return KURHAN ? (gra.kopiec ? 'Świt · wejście do kurhanu' : 'Dzień · droga do ' + ['', 'ruin', 'grobowca', 'kopca'][NOC_KURHANU]) : BAGNO ? 'Ranek · groblą na południe' : 'Ranek · droga na bagno';
+  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU]) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
   return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;
