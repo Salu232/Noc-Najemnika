@@ -102,6 +102,11 @@ export default {
   // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
   wstep: { przyjscie: 'przyjscie', noc: 'noc' },
   napisy: { tytulNocy: 'Noc na polanie', ogienPrzygasa: 'Ogień przygasa. Drewno leży pod ścianą chaty.', wRanek: 'Ranek · droga na bagno' },   // E0.3s: tytuł nocy u góry, myśl przy gasnącym ognisku, napis rano w drodze
+  // E0.3t (było w walka.js): audyt_v348 (01_Polana Paczka 3): Dary Nocy dopiero po bossie (wybór 1 mocnego daru jako nagroda);
+  // Paczka 3.2 #4: Guślarz podchodzi w widoczny obszar ekranu, zanim zacznie rzucać (zasięg ataku i dystans zamiast tych z WROGOWIE)
+  daryNocyPoBossie: true,
+  guslarzPodchodzi: { zasieg: 240, dystans: 155 },
+  poslanieBohatera: { dx: -15, dy: 96, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
   // Punkty: { x, y } wprost albo { chata: [px, py] } (piksel obrazu chaty) albo { przy: 'ognisko' | 'stos' | 'totem' | 'prog' |

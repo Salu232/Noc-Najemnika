@@ -68,6 +68,7 @@ export default {
   // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
   wstep: { przyjscie: 'przyjscieBagno', noc: 'nocBagno' },
   napisy: { tytulNocy: 'Noc na bagnie', ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.', wRanek: 'Ranek · groblą na południe' },   // E0.3s
+  poslanieBohatera: { dx: 95, dy: 48, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   // E0.3d: układ mapy Bagna (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   mapa: (() => {
     const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js

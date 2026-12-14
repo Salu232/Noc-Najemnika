@@ -577,7 +577,7 @@ function otworzPortal(gra, p) {
     if (m > najOdl) { najOdl = m; naj = c; }
   }
   p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
-  p.ukryty = KURHAN;   // v251 (Ati i Patryk): w Kurhanie bez portali; umarli wstają z ziemi, upiory z mgły. v272 (Ati z nagrania, 20:49): noc 4 też (było NOC_KURHANU < 4)
+  p.ukryty = !!ROZDZIAL.bezPortali;   // E0.3t: cecha w rozdzialy/kurhan.js. v251 (Ati i Patryk): w Kurhanie bez portali; umarli wstają z ziemi, upiory z mgły. v272 (Ati z nagrania, 20:49): noc 4 też (było NOC_KURHANU < 4)
   if (!p.ukryty) gra.zdarzenia.push({ typ: 'portal', x: p.x, y: p.y });
 }
 
@@ -1580,7 +1580,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
       if (e.typ.nazwa === 'wedrowiec' && !gra.dary.doskok) { gra.dary.doskok = true; gra.zdarzenia.push({ typ: 'dar', id: 'doskok' }); }   // v280: dar po wędrowcu
       // audyt_v348 (01_Polana Paczka 3): Dary Nocy dopiero po pokonaniu Bossa (wybór 1 mocnego Daru Nocy jako nagroda za Bossa)
-      if (!BAGNO && !KURHAN && !KRYPTA) {
+      if (ROZDZIAL.daryNocyPoBossie) {   // E0.3t: cecha w rozdzialy/polana.js
         const wolne = ULEPSZENIA.map(u => u.id).filter(id => id !== 'mikstura' && !gra.ulepszenia.includes(id));
         const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
         gra.wybor = []; while (gra.wybor.length < (pakty.length ? 2 : 3) && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
@@ -1685,9 +1685,7 @@ const KOM = 48, siatka = new Map();
 // wolno; na swoim posłaniu E: śpi, rany goją się szybko. Poza walką cisza wtedy stoi (jak w chacie), ruch albo E budzi.
 export const POSLANIA = {
   // audyt_v348: dedykowane wolne miejsce przy ognisku na każdej mapie (Kurhan, Bagno, Polana — bez kolizji z handlarzem, beczkami ani wierzbą)
-  bohater: KURHAN ? { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 }
-    : BAGNO ? { dx: 95, dy: 48, obrot: -1.05, szer: 110, r: 82 }
-    : { dx: -15, dy: 96, obrot: -1.05, szer: 110, r: 82 },
+  bohater: { ...ROZDZIAL.poslanieBohatera },   // E0.3t: w pliku rozdziału (poslanieBohatera)
   wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 },
 };
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
@@ -1946,9 +1944,9 @@ function aktualizujWrogow(gra, dt) {
         const droga = typ.czary ? null : drogaPotwora(e, b);
         e.wPoDrodze = !!droga;   // za ścianą nie rzuca (kula i tak rozbiłaby się o chatę)
         // audyt_v348 (01_Polana Paczka 3.2 #4): na Polanie Guślarz podchodzi w widoczny obszar ekranu zanim zacznie rzucać pociski
-        const polanaGuslarz = !BAGNO && !KURHAN && !KRYPTA && typ.nazwa === 'wiedzma';
-        const zas = polanaGuslarz ? 240 : typ.zasiegAtaku;
-        const dys = polanaGuslarz ? 155 : typ.dystans;
+        const polanaGuslarz = typ.nazwa === 'wiedzma' && ROZDZIAL.guslarzPodchodzi;   // E0.3t: cecha w rozdzialy/polana.js
+        const zas = polanaGuslarz ? polanaGuslarz.zasieg : typ.zasiegAtaku;
+        const dys = polanaGuslarz ? polanaGuslarz.dystans : typ.dystans;
         if (droga) { const ux = droga.x - e.x, uy = droga.y - e.y, ud = Math.hypot(ux, uy) || 1; ax = ux / ud * szyb; ay = uy / ud * szyb; }
         else if (d > zas) { ax = dx / d * szyb; ay = dy / d * szyb; }
         else {                                                             // w zasięgu krąży bokiem, za blisko odskakuje

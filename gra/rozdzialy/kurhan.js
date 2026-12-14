@@ -91,6 +91,8 @@ export default {
   // napis rano w drodze: „Dzień · droga do …” do obozu następnej nocy, a po otwarciu kopca wejście
   napisy: { nazwyNocy: ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'], ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.',
     drogaDo: ['', 'ruin', 'grobowca', 'kopca'], wejscieKopca: 'Świt · wejście do kurhanu' },
+  bezPortali: true,                      // E0.3t (było KURHAN w walka.js): v251 (Ati i Patryk): bez portali; umarli wstają z ziemi, upiory z mgły. v272: noc 4 też
+  poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   // E0.3f: punkty mapy Kurhanu (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Mury i trakty miasta oraz algorytmy (dojścia, losowanie drzew i detali) zostają w swiat.js.
   // Punkty jak w polana.js, a do tego { romb: [u, v] }: punkt w rombie miasta (u wzdłuż boku W→N, v wzdłuż boku W→S, oba 0–1).
