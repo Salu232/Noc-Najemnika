@@ -84,6 +84,13 @@ export default {
   nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
   noce: 1,
   rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
+  // E0.3ac (było w walka.js): myśli bohatera o świcie po bossie (czas w s, tekst albo [przy żarze, bez żaru])
+  switPoBossie: { kwestie: [
+    [4.5, 'Świt. Mgła cofa się do lasu.'],
+    [9, 'Klątwa zeszła z tej polany. Czuję to w ziemi.'],
+    [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
+    [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
+  ] },
   grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia' },
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true },

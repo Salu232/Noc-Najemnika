@@ -68,6 +68,13 @@ export default {
   nazwa: 'Kurhan',                       // z numerem nocy od drugiej: „Kurhan, noc 2”
   noce: 4,
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
+  // E0.3ac (było w walka.js): v240 myśli bohatera o świcie po Wędrowcu (czas w s, tekst albo [przy żarze, bez żaru])
+  switPoBossie: { kwestie: [
+    [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],
+    [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
+    [13.5, ['Ręka pali mocniej niż kiedykolwiek.', 'Żar przygasa. Ale teraz wiem, skąd się wziął.']],
+    [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
+  ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga.webp', paralaksa: 'kurhan', portal: 'portal-ziemia' },
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,

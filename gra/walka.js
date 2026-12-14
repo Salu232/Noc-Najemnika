@@ -2569,28 +2569,16 @@ function aktualizujEtapy(gra, dt) {
     gra.mroczek = Math.max(dlugi ? 0 : 0.12, NOC.mroczek * (1 - gra.slonce));
     if (dlugi) {
       const zar = gra.przemiana >= PRZEMIANA.prog;
-      const kwestie = KURHAN ? [                                         // v240: świt po wędrowcu
-        [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],
-        [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
-        [13.5, zar ? 'Ręka pali mocniej niż kiedykolwiek.' : 'Żar przygasa. Ale teraz wiem, skąd się wziął.'],
-        [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
-      ] : BAGNO ? (gra.porozmawiano ? [] : [
-        [4.5, 'Świt. Mgła schodzi z wody.'],
-        [9, 'Wiedźma klęczy w błocie. Nie ucieka.'],
-        [13.5, zar ? 'Ręka dalej pali. Ona coś o tym wie.' : 'Żar w ręce przygasa. Ona coś o tym wie.'],
-        [18, 'Podejdę do niej.'],
-      ]) : [
-        [4.5, 'Świt. Mgła cofa się do lasu.'],
-        [9, 'Klątwa zeszła z tej polany. Czuję to w ziemi.'],
-        [13.5, zar ? 'Ze mnie nie zeszła. Ręka dalej pali.' : 'Ze mnie jeszcze nie. Ale żar przygasa.'],
-        [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
-      ];
+      // E0.3ac: myśli o świcie po bossie w pliku rozdziału (switPoBossie: [czas, tekst] albo [czas, [tekst przy żarze, tekst bez żaru]]);
+      // po rozmowie z wiedźmą (Bagno: bezPoRozmowie) już ich nie ma
+      const SB = ROZDZIAL.switPoBossie;
+      const kwestie = SB.bezPoRozmowie && gra.porozmawiano ? [] : SB.kwestie.map(([t0, x]) => [t0, Array.isArray(x) ? (zar ? x[0] : x[1]) : x]);
       // v272 (Ati z nagrania 27:35: „Ojciec. Przeniósł ją na mnie…” ucięta): następna kwestia czeka, aż poprzednia wybrzmi, plus 0,8 s
       let od = 0; for (const [t0, tekst] of kwestie) { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]] || 3.8, t = Math.max(t0, od);
         if (gra.switT >= t && gra.switT - dt < t) powiedz(gra, tekst, Math.max(4.6, d + 0.6)); od = t + d + 0.8; }
       if (gra.switT < od && gra.fazaCzas < 0.5) gra.fazaCzas = 0.5;   // koniec dopiero po ostatniej kwestii
     }
-    if (gra.fazaCzas <= 0 && BAGNO && gra.kleczy && !gra.porozmawiano) {   // koniec bagna dopiero po rozmowie z wiedźmą
+    if (gra.fazaCzas <= 0 && ROZDZIAL.rano.warunki.includes('rozmowa') && gra.kleczy && !gra.porozmawiano) {   // koniec bagna dopiero po rozmowie z wiedźmą. E0.3ac: warunek poranka z pliku rozdziału (bagno.js: rano.warunki), zamiast „czy to Bagno”
       gra.fazaCzas = 0; gra.czekaT = (gra.czekaT || 0) + dt;
       if (gra.czekaT > 9 && gra.mysl.czas <= 0) { gra.czekaT = 0; powiedz(gra, 'Wiedźma czeka. Podejdź do niej.', 4); }
     } else if (gra.fazaCzas <= 0 && KURHAN && NOC_KURHANU < 4) {   // v231: rano dalej na północ, do następnego obozu
@@ -2708,7 +2696,7 @@ function aktualizujCele(gra, dt, w) {
     const l = gra.lup.find(q => q.typ === 'sprzet' && Math.hypot(q.x - b.x, q.y - b.y) < 70);
     if (l) { gra.akcja = 'podnies'; gra.podnies = EKWIPUNEK[l.id]; if (w.akcja) { w.akcja = false; podniesSprzet(gra, l); } }
   }
-  if (BAGNO) bagno(gra, dt, w);
+  if (CHATA_WIEDZMY) bagno(gra, dt, w);   // E0.3ac: chata wiedźmy (drzwi, pochodnie, kocioł) tam, gdzie mapa ją ma (dziś Bagno), zamiast „czy to Bagno”
   if (SEKRETY.length) sekrety(gra, w);   // E0.3z: mapa z sekretami (skrzynie, kapliczki, ołtarz, szkielet; dziś tylko Kurhan)
   if (b.stan !== 'wolny' || gra.akcja || b.wChacie) return;
   if (!b.drewno && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70) {

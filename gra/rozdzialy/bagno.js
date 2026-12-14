@@ -51,6 +51,13 @@ export default {
   nazwa: 'Bagno wiedźmy',
   noce: 1,
   rano: { dalej: 'kurhan', warunki: ['boss', 'rozmowa'] },   // po wiedźmie i rozmowie z nią
+  // E0.3ac (było w walka.js): myśli bohatera o świcie po wiedźmie (czas w s, tekst albo [przy żarze, bez żaru]); po rozmowie z nią już ich nie ma
+  switPoBossie: { bezPoRozmowie: true, kwestie: [
+    [4.5, 'Świt. Mgła schodzi z wody.'],
+    [9, 'Wiedźma klęczy w błocie. Nie ucieka.'],
+    [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
+    [18, 'Podejdę do niej.'],
+  ] },
   grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'bagno', portal: 'portal-wir' },
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
   dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false },
