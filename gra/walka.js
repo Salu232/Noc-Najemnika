@@ -73,9 +73,10 @@ function losujSprzet(gra, lista) {
 function wypadSprzetu(gra, e) {
   const n = e.typ.nazwa, L = LUP_SPRZETU;
   const id = L.boss[n] ? (posiada(gra, L.boss[n]) ? null : L.boss[n]) : (L.z[n] && Math.random() < (L.szansa[n] || 0) ? losujSprzet(gra, L.z[n]) : null);
-  // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków)
-  const wbity = KURHAN && n === 'wedrowiec' && id === 'miecz-wedrowca' && KAMIEN_RYT;
-  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + 215, y: KAMIEN_RYT.y + 70 } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
+  // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków).
+  // E0.3ad: co, przez kogo i gdzie względem kamienia w rozdzialy/kurhan.js (sprzetWbity), zamiast „czy to Kurhan”
+  const SW = ROZDZIAL.sprzetWbity, wbity = SW && n === SW.kto && id === SW.id && KAMIEN_RYT;
+  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + SW.dx, y: KAMIEN_RYT.y + SW.dy } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
 }
 function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
@@ -2274,7 +2275,7 @@ function odkrywanie(gra, w, dt) {
     powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });   // plan 4.7: przy wędrowcu inna kwestia
     if (m.nagroda) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
     if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
-    if ((!KURHAN || NOC_KURHANU <= 1) && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1)
+    if (NOC_KURHANU <= 1 && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1). E0.3ad: w Kurhanie tylko w 1. nocy; mapy bez obozów mają NOC_KURHANU 0 (było „!KURHAN ||”)
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
   }
   // Podpowiedź dla kogoś, kto gra pierwszy raz (Patryk, 26 XI 12:27): po chwili bez odkrycia bohater mówi,
