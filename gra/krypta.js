@@ -76,6 +76,22 @@ export const MIEJSCA_KRYPTY = [
   { id: 'k3', nazwa: 'rozbity sarkofag', ...p(1150, 385), r: 110, glos: 'kopiec-k03', mysl: 'Spalony piołun na kamieniu, dawno zwietrzały. Ojciec też musiał tu chłodzić rękę, zanim ruszył dalej.' },
   { id: 'notatka', nazwa: 'kartkę', ...p(1230, 395), r: 80, notatka: true, mysl: 'Pod piołunem kartka, pismo ojca: „Księżyc na grób, gwiazda tam, gdzie wschodzi, dom tam, gdzie zachodzi. Kto pomyli, nie zejdzie niżej.”' },
 ];
+// E0.3aw: opis mapy Krypty w tym samym kształcie co mapa w pliku rozdziału (rozdzialy/polana.js itd.), swiat.js czyta go jak każdą inną mapę.
+// Plik rozdziału nie importuje nic z gry, więc rozdzialy/krypta.js mówi tylko mapa: 'sale', a opis jest tutaj. Liczby te same co dotąd w swiat.js:
+// stos drewna, mgły i droga leżą poza mapą (w krypcie ich nie ma, a gra liczy je jak na innych mapach), rzeczy na ziemi nie ma.
+export const MAPA_KRYPTY = {
+  sale: true,                                   // mapa z sal i korytarzy: zderzenia liczy zderzeniaKrypty (swiat.js)
+  rozmiar: [KR_SZER, KR_WYS],
+  ognisko: KR_OGNISKO,
+  start: { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 },   // u stóp schodów, którymi się zeszło
+  stosDrewna: { x: -5000, y: -5000 },
+  mgly: {   // potwory nie wychodzą tu z mgieł (walka.js, krypta), mgły tylko poza mapą
+    zachod: { x: -4000, y: -4000, r: 10 }, wschod: { x: -4000, y: -4100, r: 10 }, poludnie: { x: -4100, y: -4000, r: 10 },
+  },
+  droga: Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 })),   // drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
+  rzeczy: [],
+  miejsca: MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'kartkę' : 'to miejsce', ...m })),
+};
 // Kaplica: skrzynia i „martwy” Woskowy pod ścianą (wstaje, kiedy skrzynia się otworzy)
 export const SKRZYNIA_KAPLICY = { ...p(335, 975), r: 26 };
 export const LEZACY_WOSKOWY = p(150, 990);

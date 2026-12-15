@@ -3,7 +3,7 @@
 import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
 import { PODSTAWY } from './podstawy-budowli.js';
 import { ROZDZIALY, PIERWSZY } from './rozdzialy/index.js';
-import { KR_SZER, KR_WYS, KR_OGNISKO, KR_SCHODY_GORA, MIEJSCA_KRYPTY, REKWIZYTY_KRYPTY, URNA_R, wPrzejsciu } from './krypta.js';
+import { MAPA_KRYPTY, REKWIZYTY_KRYPTY, URNA_R, wPrzejsciu } from './krypta.js';
 
 
 // Która mapa (27 XI, początek bagna): ?mapa=bagno w adresie. Bez tego zawsze polana, tak jak dotąd.
@@ -24,7 +24,7 @@ export const MAPA = ((m) => Object.hasOwn(ROZDZIALY, m || '') ? m : PIERWSZY)((g
 export const ROZDZIAL = ROZDZIALY[MAPA];
 export const BAGNO = MAPA === 'bagno';
 // E0.3d–f: układ mapy z pliku rozdziału (Polana, Bagno i punkty Kurhanu; Krypta ma swój krypta.js). Kopia, żeby gra nie zmieniała danych rozdziału.
-const M = ROZDZIAL.mapa || {}, kopia = v => structuredClone(v);
+const M = ROZDZIAL.mapa === 'sale' ? MAPA_KRYPTY : ROZDZIAL.mapa || {}, kopia = v => structuredClone(v);
 // Kurhan (rozdział 3, Patryk 2 XII: „o wiele większa mapa”; docs/kurhan.md): 4× polana, droga z bagna od południa na północ do kurhanu,
 // każda noc w innym obozie. Etap 1: mapa do chodzenia (ziemia, droga, kurhan, kamień rytualny, ognisko pierwszego obozu).
 export const KURHAN = MAPA === 'kurhan';
@@ -39,7 +39,7 @@ export let NOC_KURHANU = M.obozy ? (() => {   // E0.3n: noce w obozach ma mapa z
   if (!n) try { const z = localStorage.getItem('noc-stan'); if (z) n = +JSON.parse(z).nocKurhanu || 0; } catch (e) { /* */ }
   return Math.max(1, Math.min(4, n || 1));
 })() : 0;
-export const SZER = M.rozmiar ? M.rozmiar[0] : KR_SZER, WYS = M.rozmiar ? M.rozmiar[1] : KR_WYS;   // E0.3n: rozmiar w plikach rozdziałów (Krypta: krypta.js)
+export const SZER = M.rozmiar[0], WYS = M.rozmiar[1];   // E0.3n: rozmiar w plikach rozdziałów (Krypta: krypta.js)
 
 // Chata z Gemini (grafika/chata.webp, 951×951) w skali świata.
 export const CHATA = { obrazSzer: 951, obrazWys: 951, skala: 0.62 };
@@ -285,15 +285,13 @@ export const naUlicy = (x, y, m = 0) => { if (!ROMB || !wMiescie(x, y, m)) retur
 export const KOPIEC = M.kopiec ? kopia(M.kopiec) : null;   // E0.3f: kopiec, wejście i kamień ze znakiem w rozdzialy/kurhan.js
 export const WEJSCIE_KOPCA = M.wejscieKopca ? kopia(M.wejscieKopca) : null;   // v276: płyta w ramie z trzech głazów
 export const KAMIEN_RYT = M.kamienRyt ? kopia(M.kamienRyt) : null;   // v230: elipsa na całą płytę
-export const OGNISKO = KRYPTA ? { ...KR_OGNISKO } : M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
-export const START = KRYPTA ? { x: KR_SCHODY_GORA.x, y: KR_SCHODY_GORA.y + 30 } : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
+export const OGNISKO = M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
+export const START = M.start ? zMapy(M.start) : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = KRYPTA ? { x: -5000, y: -5000 } : zMapy(M.stosDrewna);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
+export const STOS_DREWNA = zMapy(M.stosDrewna);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
-export const MGLY = KRYPTA ? {   // w krypcie potwory nie wychodzą z mgieł (walka.js, krypta), mgły tylko poza mapą
-  zachod: { x: -4000, y: -4000, r: 10 }, wschod: { x: -4000, y: -4100, r: 10 }, poludnie: { x: -4100, y: -4000, r: 10 },
-} : Object.fromEntries(Object.entries(M.mgly).map(([k, m]) => [k, zMapy(m)]));   // E0.3e–f: mgły w plikach rozdziałów (Kurhan: przy obozie)
+export const MGLY = Object.fromEntries(Object.entries(M.mgly).map(([k, m]) => [k, zMapy(m)]));   // E0.3e–f: mgły w plikach rozdziałów (Kurhan: przy obozie)
 
 // Totemy na miejscu mgieł (Patryk, 24 XI 18:20: „zamiast mgły to potwory mogłyby się pojawiać przez te kamienie i totemy”).
 // Rysunki i pętla fioletowego dymu z filmu Przemka (narzedzia/wytnij-z-arkuszy.py). wys: wysokość w jednostkach świata.
@@ -491,8 +489,7 @@ export const DROGA = (() => {
   const furtka = { x: CHATA.x + 455 * CHATA.skala, y: CHATA.y + 860 * CHATA.skala };
   // na bagnie to grobla: od południowego brzegu mapy na środkową wyspę, do kotła
   // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia
-  const P = KRYPTA ? Array.from({ length: 12 }, (_, i) => ({ x: -3000 + i * 150, y: -3000 }))   // krypta: drogi nie ma (poza mapą, żeby nic nie liczyło z pustej)
-    : M.droga.flatMap(p => p === 'osMostku' ? OS_MOSTKU : [zMapy(p)]);   // E0.3d–f: drogi w plikach rozdziałów
+  const P = M.droga.flatMap(p => p === 'osMostku' ? OS_MOSTKU : [zMapy(p)]);   // E0.3d–f: drogi w plikach rozdziałów
   void furtka;
   return gladka(P);
 })();
@@ -647,7 +644,7 @@ const liczHandlarza = () => {
 export const MIEJSCE_HANDLARZA = M.handlarz ? kopia(M.handlarz) : liczHandlarza();
 // Na bagnie (28 XI 02:50): miejsca „stos” i „wóz” były tylko napisem, bez rysunku i bez zderzeń. Stos to rysunek drewna;
 // wozu nie ma w żadnym arkuszu, więc do czasu obrazu stoi beczka z tym samym herbem (docs/bagno.md, lista obrazów).
-export const RZECZY = KRYPTA ? [] : M.rzeczy.map(zMapy).map(r => {   // E0.3d–f: rzeczy w plikach rozdziałów
+export const RZECZY = M.rzeczy.map(zMapy).map(r => {   // E0.3d–f: rzeczy w plikach rozdziałów
   if (r.x != null) return r;
   const i = Math.min(DROGA.length - 2, Math.round(r.f * (DROGA.length - 1))), p = DROGA[i], q = DROGA[i + 1];
   const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
@@ -837,7 +834,7 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // a nie próg głębokiej wody. Potwory dalej brną.
 export const PROG_BOHATERA = M.progBohatera ?? 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
-  if (KRYPTA) return zderzeniaKrypty(p, r);
+  if (M.sale) return zderzeniaKrypty(p, r);   // E0.3aw: mapa z sal i korytarzy (Krypta)
   if (JEZIORA.length) {   // E0.3m: jezioro ma tylko Kurhan. v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
     const wWodzie = (x, y) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + r), (y - z.y) / (z.r * 0.44 + r * 0.6)) < 1);
     if (wWodzie(p.x, p.y)) {                                             // najbliższy brzeg: promienie w 32 strony, krok 6
@@ -1019,7 +1016,7 @@ export function punktWMgle(nazwa, stan = null) {
 
 // Miejsca do obejrzenia we wstępie (dane.js, WSTEP). Ognisko i totem na polanie, reszta w chacie.
 export const KARTKA_START = M.kartkaStart ? kopia(M.kartkaStart) : null;   // pierwsza kartka na bagnie: w izbie wiedźmy, przy stole (rozdzialy/bagno.js)
-export const MIEJSCA = KRYPTA ? MIEJSCA_KRYPTY.map(m => ({ nazwa: m.notatka ? 'kartkę' : 'to miejsce', ...m })) : M.miejsca.map(zMapy);   // E0.3d–f: miejsca w plikach rozdziałów
+export const MIEJSCA = M.miejsca.map(zMapy);   // E0.3d–f: miejsca w plikach rozdziałów
 // v231: noce Kurhanu etapami. Do każdej nocy trzeba obejrzeć tylko swój obóz; reszta mapy to opcja (zwiedzanie).
 function miejscaNocy() {
   // plan 5.1–5.2: obóz bez „obejrzyj ognisko / drewno”; przed każdą nocą 2–3 miejsca do znalezienia po mapie, z historią i nagrodą
