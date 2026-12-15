@@ -1194,7 +1194,7 @@ void main() {
   kragOgnia.position.set(OGNISKO.x, OGNISKO.y - 4); kragOgnia.scale.set(270 / 640); kragOgnia.alpha = 0.8; ozdoby.addChildAt(kragOgnia, 0);
   // v270: posłania od Atiego (widok z góry), obrócone wzdłuż ukosu mapy i spłaszczone jak ziemia; idą z ogniskiem do kolejnego obozu
   const poslania = [];
-  for (const [plik, d, w0] of KURHAN ? [['poslanie-bohater', POSLANIA.bohater, 291], ['poslanie-wedrowiec', POSLANIA.wedrowiec, 273]] : [['poslanie-bohater', POSLANIA.bohater, 291]]) {   // v325: posłanie bohatera na każdej mapie
+  for (const [plik, d, w0] of ROZDZIAL.wedrowiecPrzyOgnisku ? [['poslanie-bohater', POSLANIA.bohater, 291], ['poslanie-wedrowiec', POSLANIA.wedrowiec, 273]] : [['poslanie-bohater', POSLANIA.bohater, 291]]) {   // v325: posłanie bohatera na każdej mapie
     const c = new P.Container(), sp = P.Sprite.from(new URL(`../grafika/kurhan/${plik}.webp`, import.meta.url).href);
     sp.anchor.set(0.5); sp.rotation = d.obrot; sp.scale.set(d.szer / w0); c.addChild(sp); c.scale.y = 0.62;
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
@@ -2718,7 +2718,7 @@ void main() {
   const cieciezGory = c => c && c.kier < 0 && !!A.zamach_g;
   function klatkaBohatera(b, tUp) {
     // v270: obóz Kurhanu. Przy ogniu wbija miecz w ziemię i klęczy na nim (klatki wiru, bez wiru), na posłaniu leży (ostatnia klatka upadku)
-    if (KURHAN && b.spi && A.upadek) return A.upadek[A.upadek.length - 1];
+    if (RYS.spiLezac && b.spi && A.upadek) return A.upadek[A.upadek.length - 1];   // E0.3ap: cecha rozdziału
     // v286 (Ati z Flow, plan 5.10, Patryk: „siadanie normalnie, a nie że wbija miecz”): siada na ziemi, miecz kładzie obok, potem wstaje
     if (b.siedzi && A.siada) { const t = b.siedziT || 0; return t < 1.0 ? klatkaZ('siada', t) : A.siedzi[Math.floor((t - 1.0) * 6) % A.siedzi.length]; }
     if (b.wstajeZOgnia > 0 && A.wstaje_o) return klatkaZ('wstaje_o', 1 - b.wstajeZOgnia / OBOZ.siedzi.wstaje);
@@ -3097,7 +3097,7 @@ void main() {
   // v312 (Ati, 5 XII): ozdoby Kurhanu z gifów: sztandary na bramach i wieży, iskry z kowadła co chwilę, pajęczyny w ruinach,
   // blask nad zamkniętymi skrzyniami i nurt na stawie. Miejsca liczone z BUDOWLE i ZAKATKI.
   const OZDOBY_GIF = (() => {
-    const L = []; if (!KURHAN) return L;
+    const L = [];   // E0.3ap: budowle i zakątki ma tylko mapa, która je opisuje (dziś Kurhan)
     for (const bd of BUDOWLE) {
       const H = bd.szer * (bd.h || 1);
       if (bd.rys === 'brama-miasta') L.push({ n: 'sztandar-wiatr', x: bd.x + (bd.lustro ? 1 : -1) * bd.szer * 0.34, y: bd.y - H * 0.86, szer: 120, f: bd.x });
@@ -3679,7 +3679,7 @@ void main() {
     const tint = b.flash > 0 ? 0xff8080 : (pz.blask > 0.05 ? 0xffe6c0 : (zarR << 16) | (zarG << 8) | zarB);
     const gem = trybBohatera === 'gemini' && maObraz;
     const wPoslaniu = (b.spi || b.wstajePosl > 0) && !!NOWY_BOH.poslanieSen;
-    const ukryty = wPoslaniu || (b.spi && (!KURHAN || !!VT['oboz-sen'])); bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi && !(b.wstajePosl > 0);   // audyt_v348: 8-klatkowa animacja posłania i snu rysuje bohatera i posłanie razem
+    const ukryty = wPoslaniu || (b.spi && (!RYS.spiLezac || !!VT['oboz-sen'])); bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi && !(b.wstajePosl > 0);   // audyt_v348: 8-klatkowa animacja posłania i snu rysuje bohatera i posłanie razem
     // chód: klatki biegną z przebytą drogą. W filmie bohater idzie w bok i trochę do nas, więc idąc tyłem
     // (od celu albo w górę ekranu) film leci wstecz. Rusza i staje w chwili, gdy nogi się mijają, bez przeskoku.
     if (stanRys.px === null) { stanRys.px = b.x; stanRys.py = b.y; }
@@ -4465,7 +4465,7 @@ void main() {
     const kryci = [b.stan !== 'upadl' ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
     // plan 6.1: korony i mury przygasają też nad zwykłymi potworami, żeby nie zasłaniały walki
     const wszyscy = gra.faza === 'walka' ? [...kryci, ...gra.wrogowie.filter(e => !e.typ.boss && e.stan !== 'martwy' && e.zycie > 0).slice(0, 40)] : kryci;
-    const kryciDomy = KURHAN && gra.wedr ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
+    const kryciDomy = gra.wedr ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
     const zaslania = (sp, dy, dh, minW, lista = kryci) => lista.some(p => {
       if (!(dy > p.y && dy - p.y < dh)) return false;
       const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
@@ -4473,7 +4473,7 @@ void main() {
       return p.x > xL && p.x < xR && p.y - minW > yT;
     });
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
-    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], !KURHAN && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
+    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     { const bh = gra.bohater; if (bh) for (const [sp, o] of ozdobyS) if (o.kepa) { const d = Math.hypot(bh.x - o.x, (bh.y - o.y) * 1.6), cel = d < 36 ? (o.x >= bh.x ? -1 : 1) * 0.25 * (1 - d / 36) : 0; if (cel || sp.skew.x) sp.skew.x += (cel - sp.skew.x) * Math.min(1, dt * 8); } }   // kępa ugina się pod krokiem
     for (const [pl, bd] of budowle) {

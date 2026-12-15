@@ -100,7 +100,10 @@ export default {
     przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: true, stale: [] },
     // E0.3an: ognikiStale: [x, y, kolor] błędnych ogników dryfujących od startu; dymKlatwyOdRazu: dym klątwy z bohatera już przed totemem;
     // blyskiWyjscia: { x } złote błyski rano na dole mapy (wyjście dalej) albo null; swiatloDrzwi: mnożnik blasku z otwartych drzwi chaty
-    ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1 },   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
+    ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,
+    // E0.3ap: spiLezac: bez filmu snu (oboz-sen) bohater śpi widoczny, leżąc (ostatnia klatka upadku), zamiast znikać w posłaniu;
+    // drzewaPrzygasaja: korony przygasają, gdy zasłaniają bohatera i potwory
+    spiLezac: false, drzewaPrzygasaja: true },   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
   wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },
