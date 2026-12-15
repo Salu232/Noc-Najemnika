@@ -835,7 +835,7 @@ void main() {
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   // audyt_v348 (01_Polana #5): usunięto wklejone 'pobojowisko' (kości/czaszka) — na Polanie stoi sama kapliczka z miękkim cieniem
-  if (!BAGNO && !KURHAN) for (const [n, dx, dy, szer, lustro] of [['kapliczka', 0, 0, 110, false]]) {   // v323: kapliczka na Polanie
+  if (RYS.kapliczka) for (const [n, dx, dy, szer, lustro] of [['kapliczka', 0, 0, 110, false]]) {   // v323: kapliczka na Polanie
     const im = obrazyKurhanu[n]; if (!im) continue;
     const sp = new P.Sprite(P.Texture.from(im)), k = szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(lustro ? -k : k, k);
     sp.position.set(KAPLICZKA_POLANY.x + dx, KAPLICZKA_POLANY.y + dy); sp.tint = 0xc4c4cc; sp.zIndex = sp.y;
@@ -3162,7 +3162,7 @@ void main() {
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
     else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
-    else if (!BAGNO && !KURHAN && !KRYPTA && typ.nazwa === 'wiedzma' && NOWY_BOH.guslarz) {
+    else if (RYS.wiedzmaGuslarz && typ.nazwa === 'wiedzma' && NOWY_BOH.guslarz) {   // E0.3au: cecha rozdziału
       // audyt_v348 (01_Polana Paczka 3 + 3.2 #4): Skażony Guślarz z subtelną fioletową poświatą przy rzucaniu zaklęcia (czytelny na ciemnym tle)
       const G = NOWY_BOH.guslarz;
       const rzuca = e.stan === 'zamach' || e.stan === 'skok';
@@ -5524,7 +5524,7 @@ void main() {
 
     // ekran: deszcz i czerwony błysk po ranie
     deszcz.clear();
-    if (!lekko && !KRYPTA) {
+    if (!lekko && RYS.deszcz) {   // E0.3au: deszcz na ekranie (w Krypcie pod ziemią go nie ma)
       deszcz.lineStyle(1, 0xbec8d7, 0.22 * (1 - (gra.slonce || 0)));
       for (const kr of krople) {
         kr.y += kr.v * dt * 1.4; kr.x -= kr.v * dt * 0.25;
