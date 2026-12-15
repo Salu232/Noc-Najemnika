@@ -55,8 +55,10 @@ export default {
     portal: { wir: true, ziemia: 0x9cb48c, szczelina: 0xb8ffb0, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, podDrzewem: [[2, 3, 6.2, 2.1], [1, 1, 3.5, 1.2]], podRzecza: [[2, 3, 1.38, 0.44, 1], [1, 1, 0.92, 0.28, 1], [0, 2, 0.65, 0.18, 1]] },   // E0.3ak: mocniejsze cienie przy pniach i rzeczach
-    przod: { ...polana.rysunek.przod, mgla: 0xa8b8a8 },   // E0.3am: zielonkawa mgła; audyt_v348 (02_Bagno 2.6 #2): 2 kruki na dachu chaty wiedźmy i martwym dębie
-    kruki: { naBeczce: false, stale: [[1545, 775, 245, 1], [1915, 1020, 155, -1]] } },
+    przod: { ...polana.rysunek.przod, mgla: 0xa8b8a8, gestosc: 0.55 },   // E0.3am: zielonkawa mgła; audyt_v348 (02_Bagno 2.6 #2): 2 kruki na dachu chaty wiedźmy i martwym dębie
+    kruki: { naBeczce: false, stale: [[1545, 775, 245, 1], [1915, 1020, 155, -1]] },
+    // E0.3an (było w rysowanie.js): audyt_v348 (02_Bagno 2.5 #3) 4 ogniki nad wodą; dym klątwy od początku; v281 złote błyski na końcu grobli; bez blasku z drzwi
+    ognikiStale: [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]], dymKlatwyOdRazu: true, blyskiWyjscia: { x: 1490 }, swiatloDrzwi: 0 },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
   wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500 },

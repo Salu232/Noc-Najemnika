@@ -74,7 +74,8 @@ export default {
     oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 } }, drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, drzewa: { w: 0.62, h: 0.17, alfa: 1 }, korzenie: true },   // E0.3ak: szersze cienie koron i plama pod korzeniami
-    przod: polana.rysunek.przod, kruki: { naBeczce: false, stale: [] } },   // E0.3am: bez kruka na beczce   // E0.3ah
+    przod: polana.rysunek.przod, kruki: { naBeczce: false, stale: [] },
+    ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1 },   // E0.3an: jak na Polanie   // E0.3am: bez kruka na beczce   // E0.3ah
   // E0.3af (było w walka.js): v231 rano po nocy 1–3 dalej na północ, do obozu następnej nocy. Na noc: myśl o świcie (myslRano) i podpowiedź
   // w drodze (podpowiedz) co `co` s, tylko dalej niż `zDala` px od celu (v272, Ati: nie przed samą bramą); bliżej niż `doszedl` px: następna noc
   dzienObozy: {

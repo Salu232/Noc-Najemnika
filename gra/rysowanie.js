@@ -1745,7 +1745,7 @@ void main() {
   const znaki = new P.Graphics();                  // zapowiedzi ataków, garda, ogłuszenie
   const blaski = new P.Container();
   // audyt_v348 (02_Bagno Paczka 2.5 #3): 4 leniwie dryfujące błędne ogniki nad wodą na obrzeżach wyspy
-  if (BAGNO) for (const [bx, by, kol] of [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]]) {
+  for (const [bx, by, kol] of RYS.ognikiStale) {   // E0.3an: lista z rozdziału (dziś tylko Bagno)
     const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = kol; bl.width = bl.height = 56;
     const rd = new P.Sprite(T.iskra); rd.anchor.set(0.5); rd.blendMode = P.BLEND_MODES.ADD; rd.tint = 0xe8fff4; rd.scale.set(0.7);
     blaski.addChild(bl, rd);
@@ -2019,7 +2019,7 @@ void main() {
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
   // v169: kocioł wiedźmy świeci na zielono (wywar), z lekkim bulgotaniem światła
-  const blaskKotla = BAGNO ? new P.Sprite(T.cieplo) : null;
+  const blaskKotla = CHATA_WIEDZMY ? new P.Sprite(T.cieplo) : null;   // E0.3an: kocioł stoi przy chacie wiedźmy
   if (blaskKotla) { blaskKotla.anchor.set(0.5); blaskKotla.blendMode = P.BLEND_MODES.ADD; blaskKotla.tint = 0x58ff78; blaski.addChild(blaskKotla); }
   const napisy = new P.Container();
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
@@ -2038,7 +2038,7 @@ void main() {
   const swiatloBossa = stempel(); const swiatlaPortali = Array.from({ length: NPORT }, () => stempel()); let dymBossaNa = 0, pierscienBossaNa = 0, bossTrup = null;
   const swiatlaPochodni = plomienieRzeczy.map(() => stempel());
   const swiatlaLatarni = latarnieS.map(() => stempel());
-  const swiatloKotla = BAGNO ? stempel() : null;
+  const swiatloKotla = CHATA_WIEDZMY ? stempel() : null;
   const swiatlaWOW = latarnieWOW.map(() => stempel());   // v254
   swiatloBoh.texture = T.stempelBoh;
   const kr = KRYPTA ? przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obrazy: obrazyKurhanu || {}, filmW, T }) : null;   // rozdział 4: krypta
@@ -3589,7 +3589,7 @@ void main() {
     if (przodRzeczy.length || przodIskry.length) {
       // audyt_v348 (01_Polana Paczka 2.5 #2): paralaksa pierwszego planu 1.15x (smugi mgły + unoszące się iskry/popiół nad ogniskiem i kociołkiem)
       const PZ = 1.15; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
-      const gest = (BAGNO ? 0.55 : 0.46) * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
+      const gest = RYS.przod.gestosc * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
       for (const sp of przodRzeczy) {                                       // płynie z wiatrem (w lewo, jak deszcz), za brzegiem mapy wraca
         sp.x -= sp.v * dt; if (sp.x < -300) sp.x += SZER + 600;
         const ex = (przodC.position.x + sp.x * zz * PZ) / vw - 0.5, ey = (przodC.position.y + sp.y * zz * PZ) / vh - 0.5;
@@ -4310,7 +4310,7 @@ void main() {
         bohS.zIndex = b.y; bohS.alpha = alfaB; bohS.tint = tint;
       }
 
-      if (BAGNO || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, stanRys.kierX || pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
+      if (RYS.dymKlatwyOdRazu || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, stanRys.kierX || pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
       bohG.position.set(b.x, b.y); bohG.skew.set(-lx, 0); bohG.scale.set(sxs, sy); bohG.rotation = obrot;
@@ -5287,7 +5287,7 @@ void main() {
       obloczek(m.x + losuj(-18, 18), m.y - losuj(10, 40), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     }
     // v281 (plan 1.1): rano na bagnie złote błyski na dolnym końcu grobli, tam gdzie się wychodzi do Kurhanu.
-    if (BAGNO && gra.faza === 'wedrowka' && Math.random() < dt * 6) obloczek(1490 + losuj(-40, 40), WYS - losuj(40, 260), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
+    if (RYS.blyskiWyjscia && gra.faza === 'wedrowka' && Math.random() < dt * 6) obloczek(RYS.blyskiWyjscia.x + losuj(-40, 40), WYS - losuj(40, 260), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     // Z ciała rycerza schodzi klątwa: najpierw gęsty czarny dym i żar, z każdą sekundą słabszy; o świcie złote drobiny.
     if (bossTrup) {
       const wiek = czas - bossTrup.od, sl = gra.slonce || 0, gestosc = Math.max(0, 1 - wiek / 24);
@@ -5522,7 +5522,7 @@ void main() {
     }
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
     { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
-      stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * (BAGNO ? 0 : 1)); }
+      stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * RYS.swiatloDrzwi); }
     stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 50, 190 * migot, 0.42 * stanRys.bezDachu);   // v193b (Patryk: przy kominku za jasno)   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
