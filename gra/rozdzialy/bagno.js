@@ -58,7 +58,10 @@ export default {
     przod: { ...polana.rysunek.przod, mgla: 0xa8b8a8, gestosc: 0.55 },   // E0.3am: zielonkawa mgła; audyt_v348 (02_Bagno 2.6 #2): 2 kruki na dachu chaty wiedźmy i martwym dębie
     kruki: { naBeczce: false, stale: [[1545, 775, 245, 1], [1915, 1020, 155, -1]] },
     // E0.3an (było w rysowanie.js): audyt_v348 (02_Bagno 2.5 #3) 4 ogniki nad wodą; dym klątwy od początku; v281 złote błyski na końcu grobli; bez blasku z drzwi
-    ognikiStale: [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]], dymKlatwyOdRazu: true, blyskiWyjscia: { x: 1490 }, swiatloDrzwi: 0 },
+    ognikiStale: [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]], dymKlatwyOdRazu: true, blyskiWyjscia: { x: 1490 }, swiatloDrzwi: 0,
+    // E0.3at (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 1 #2–3) mokra ziemia, przygaszone drzewa i 3 drzewa bagienne
+    mokraZiemia: { ziemia: 0x93a184, plamy: 0x8a9a7c, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84 },
+    noweDrzewa: [{ plik: 'bagno-wierzba.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-olcha.png', ax: 0.62, ay: 0.87 }] },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
   wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500 },

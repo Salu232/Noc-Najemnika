@@ -674,11 +674,14 @@ void main() {
   // w 1/8 rozdzielczości i wygładzony przy powiększaniu, więc brzegi są miękkie i zgadzają się z tym, gdzie da się chodzić.
   // Zastępcze, dopóki nie przyjdą kafle ziemi i wody z Gemini (docs/bagno.md).
   const wodaG = new P.Container();
-  if (BAGNO) {
+  if (RYS.mokraZiemia) {   // E0.3at: kolory z danych rozdziału (dziś Bagno)
     // audyt_v348 (02_Bagno Paczka 1 #2): przyciemnienie drogi pod klimat Bagna, miękkie rozmyte krawędzie wtopione w mokre błoto
-    ziemia.tint = obrazZiemi ? 0xffffff : 0x93a184; plamy.tint = 0x8a9a7c;
-    droga.tint = 0x464a3c; droga.alpha = 0.52;
-    try { droga.filters = [new P.filters.BlurFilter(3.5, 1)]; } catch (e) { /* */ }
+    const MZ = RYS.mokraZiemia;
+    ziemia.tint = obrazZiemi ? 0xffffff : MZ.ziemia; plamy.tint = MZ.plamy;
+    droga.tint = MZ.droga; droga.alpha = MZ.drogaAlfa;
+    try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
+  }
+  if (WODA) {   // E0.3at: woda z brzegami i kładki tam, gdzie mapa ma wodę między wyspami
     const K = 8, w = Math.ceil(SZER / K), h = Math.ceil(WYS / K), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -732,7 +735,7 @@ void main() {
       try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
-    if (BAGNO && KLADKI[2]) {   // v350 (plan: kładka przy chacie urywa się w czarnej wodzie): wyraźnie zarwana, połamane deski dryfują dalej, sterczą złamane pale
+    if (KLADKI[2]) {   // v350 (plan: kładka przy chacie urywa się w czarnej wodzie): wyraźnie zarwana, połamane deski dryfują dalej, sterczą złamane pale
       const k = KLADKI[2], dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, g3 = new P.Graphics();
       const deska = (cx, cy, kat, dl, a) => { const c = Math.cos(kat), s2 = Math.sin(kat), h = 5.5, pts = [[-dl, -h], [dl, -h], [dl * 0.92, h], [-dl, h]].map(([u, v]) => [cx + u * c - v * s2, cy + (u * s2 + v * c) * PERSP]);
         g3.lineStyle(1.5, 0x100c08, a); g3.beginFill(0x4a3a28, a); g3.drawPolygon(pts.flat()); g3.endFill(); g3.lineStyle(0); g3.beginFill(0x0a0e10, 0.35 * a); g3.drawEllipse(cx, cy + 4, dl * 1.05, 4); g3.endFill(); };
@@ -860,9 +863,9 @@ void main() {
       const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
       sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
       if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0;
-      else if (BAGNO) {
+      else if (RYS.ciemneDrzewa) {   // E0.3at: mnożniki z danych rozdziału
         // audyt_v348 (02_Bagno Paczka 1 #3): przygaszenie zbyt jasnych martwych drzew (w tym po lewej od chaty) do nocnej palety Bagna
-        const ts = tintSkraju(d.x, d.y), mB = /^(martwe|zlamane)/.test(d.rys) ? 0.72 : 0.84;
+        const ts = tintSkraju(d.x, d.y), mB = /^(martwe|zlamane)/.test(d.rys) ? RYS.ciemneDrzewa.martwe : RYS.ciemneDrzewa.inne;
         sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
       } else sp.tint = tintSkraju(d.x, d.y);
       aktorzy.addChild(sp); return sp;   // v225: drzewa Kurhanu przygaszone do nocy
@@ -873,13 +876,8 @@ void main() {
     aktorzy.addChild(s); return s;
   });
   // audyt_v348 (02_Bagno Paczka 1 #3): podmiana starych/białych drzew na Bagnie na 3 nowe ręcznie rysowane drzewa bagienne (wierzba, dąb, olcha) z anchorem w korzeniach
-  if (BAGNO) {
-    const NOWE_DRZEWA_BAGNA = [
-      { plik: 'bagno-wierzba.png', ax: 0.50, ay: 0.87 },
-      { plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 },
-      { plik: 'bagno-olcha.png', ax: 0.62, ay: 0.87 },
-    ];
-    NOWE_DRZEWA_BAGNA.forEach((nd, idx) => {
+  {   // E0.3at: lista plików z danych rozdziału (rysunek.noweDrzewa, dziś tylko Bagno)
+    RYS.noweDrzewa.forEach((nd, idx) => {
       const im = new Image();
       im.onload = () => {
         const tex = P.Texture.from(im);
@@ -892,7 +890,7 @@ void main() {
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = 0.84;
+          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.inne;
           sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
         }
       };
