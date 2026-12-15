@@ -3663,7 +3663,7 @@ void main() {
         zrodla.push([CHATA.okno.x, CHATA.okno.y + 45, 165, 0.6]);
         for (const r of RZECZY) if (r.swiatlo) zrodla.push([r.x, r.y, 180, 0.72]);
       }
-      if (KURHAN && miastoKoksownik) zrodla.push([miastoKoksownik.x, miastoKoksownik.y, 240, 0.88]);
+      if (miastoKoksownik) zrodla.push([miastoKoksownik.x, miastoKoksownik.y, 240, 0.88]);
       for (const [sx, sy, zas, sila] of zrodla) {
         const d = Math.hypot(b.x - sx, (b.y - sy) * 1.25);
         if (d < zas) {
@@ -4211,7 +4211,7 @@ void main() {
       if (Math.random() < dt * 0.065) gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.22, odstep: 14 });
     }
     // audyt_v348 (03_Jezioro #2–3): kołysanie trzcin, falujące odbicia drzew na tafli, gęsty deszcz na jeziorze i niska mgła wodna z paralaksą 1.14×
-    if (KURHAN && jezioroGotowe) {
+    if (jezioroGotowe) {   // E0.3aq: jezioro, koksownik, latarnie grobowca i cmentarz powstają tylko na mapie, która je ma (dziś Kurhan)
       const bliskoJez = Math.hypot(kam.x - 2740, kam.y - 4200) < 1500;
       for (const tr of jezioroTrzciny) {
         if (tr.sp.visible) tr.sp.skew.x = Math.sin(czas * 1.9 + tr.faza) * 0.052;
@@ -4256,7 +4256,7 @@ void main() {
         m.sp.alpha = (0.18 + 0.08 * Math.sin(czas * 0.45 + m.faza)) * (1 - Math.min(0.6, (gra.slonce || 0)));
       }
     }
-    if (KURHAN && grobLatarnie.length) {
+    if (grobLatarnie.length) {
       const ncG = Math.max(0.35, (gra.mroczek || 0) / 0.8);
       for (const l of grobLatarnie) {
         const mL = 0.88 + 0.12 * Math.sin(czas * 8.4 + l.faza) * Math.sin(czas * 3.1 + l.faza);
@@ -4264,7 +4264,7 @@ void main() {
         l.bl.alpha = 0.56 * mL * ncG;
       }
     }
-    if (KURHAN && miastoKoksownik) {
+    if (miastoKoksownik) {
       const mk = miastoKoksownik, ncK = Math.max(0.4, (gra.mroczek || 0) / 0.8);
       const pul = 0.88 + 0.08 * Math.sin(czas * 9.5 + mk.faza) + 0.05 * Math.sin(czas * 15.2);
       mk.bl.width = mk.bl.height = 290 * pul;
@@ -4274,7 +4274,7 @@ void main() {
         if (Math.random() < dt * 3.8) obloczek(mk.x + losuj(-10, 10), mk.y - 62, losuj(-24, -8), losuj(-38, -18), 6, losuj(20, 30), losuj(1.4, 2.3), 0.20, 0x9e9c98, false);
       }
     }
-    if (KURHAN && (cmentarzSwiece.length || cmentarzMgla.length)) {
+    if (cmentarzSwiece.length || cmentarzMgla.length) {
       const bliskoCm = Math.hypot(kam.x - 5050, kam.y - 3930) < 1300;
       const ncC = Math.max(0.45, (gra.mroczek || 0) / 0.8);
       for (const sw of cmentarzSwiece) {
