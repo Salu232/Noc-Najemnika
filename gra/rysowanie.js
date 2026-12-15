@@ -1200,10 +1200,10 @@ void main() {
   }
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
   const obozRzeczy = []; let obozZbudowany = false;
-  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of KRYPTA ? [] : [['oboz-pien', KURHAN ? 228 : -190, KURHAN ? 16 : 60, 78], ['oboz-kociolek', 118, -58, 74]]) {
+  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', 118, -58, 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * 1.16; cs.height = szer * 0.36; cs.alpha = 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
-    if (n === 'oboz-pien') sp.tint = KURHAN ? 0xb4aba0 : 0xd4cdc4;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
+    if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
@@ -1239,8 +1239,8 @@ void main() {
   if (R) for (const r of RZECZY) {
     if (!R[r.rys]) continue;
     const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y;
-    if ((BAGNO || KURHAN) && r.rys === 'drewno') {
-      sp.tint = KURHAN ? 0xb0a698 : 0xb6b2a4;   // audyt_v348 (02_Bagno #3 + 03_Karawana #2): przyciemnienie stosu polan pod klimat nocy
+    if (RYS.drewno != null && r.rys === 'drewno') {
+      sp.tint = RYS.drewno;   // audyt_v348 (02_Bagno #3 + 03_Karawana #2): przyciemnienie stosu polan pod klimat nocy
       const cd = new P.Sprite(T.cien); cd.anchor.set(0.5); cd.position.set(r.x, r.y + 3); cd.width = r.szer * 1.25; cd.height = r.szer * 0.36; cd.alpha = 0.88; cienie.addChild(cd);
       r.cien = cd;
     }
@@ -2167,7 +2167,7 @@ void main() {
   function zostaw(lista) {
     for (const k of lista) {
       const sp = new P.Sprite(k.tex); sp.anchor.set(k.ax, k.ay); sp.position.set(k.x, k.y); sp.rotation = k.rot; sp.scale.set(k.sx, k.sy);
-      sp.tint = BAGNO ? 0x9a9a9a : 0xbcbcbc;   // v195: ciało w cieniu, nie jaśniejsze od żywych (topielce leżały prawie białe)
+      sp.tint = RYS.trup * 0x010101;   // v195: ciało w cieniu, nie jaśniejsze od żywych (topielce leżały prawie białe)
       trupyC.addChild(sp); trupy.push({ sp, k, od: czas });
     }
     // audyt_v348 (01_Polana Paczka 3): optymalizacja 3. fali (Horda) — niższe limity zwłok, cząsteczek i plam krwi
@@ -2365,7 +2365,7 @@ void main() {
     for (let p = 0; p < 12; p++) { const d = drzewaKruka[(Math.random() * drzewaKruka.length) | 0];
       if ((b && Math.hypot(d.x - b.x, d.y - b.y) < 700) || kruki.some(k => k.d === d)) continue;
       const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width, sx = Math.random() < 0.5 ? -1 : 1;
-      sp.scale.set(k * sx, k); sp.tint = KURHAN ? 0xb0b2bc : 0xc8c8d0; aktorzy.addChild(sp);
+      sp.scale.set(k * sx, k); sp.tint = RYS.kruk; aktorzy.addChild(sp);
       kruki.push({ d, sp, x: d.x + losuj(-0.03, 0.03) * d.h, y: d.y + 2, z: d.h * losuj(0.62, 0.72), lot: null, k }); return; }   // Paczka 1: przy pniu, w koronie, nie obok
   }
   nad.addChildAt(krukC, nad.getChildIndex(blyskiC));
@@ -3383,7 +3383,7 @@ void main() {
     for (let i = trupy.length - 1; i >= 0; i--) {
       const t = trupy[i], q = (czas - t.od - (t.k.znika || WSIAKA)) / (t.k.znika === 20 ? 4 : WSIAKA_DL); if (q <= 0) continue;
       if (q >= 1) { t.sp.destroy(); trupy.splice(i, 1); continue; }
-      const c0 = BAGNO ? 0x9a : 0xbc, c = Math.round(c0 - (c0 - 90) * Math.min(1, q * 1.6));
+      const c0 = RYS.trup, c = Math.round(c0 - (c0 - 90) * Math.min(1, q * 1.6));
       t.sp.tint = (c << 16) | (Math.round(c * 0.9) << 8) | Math.round(c * 0.8);
       t.sp.alpha = 1 - q * q; t.sp.scale.y = t.k.sy * (1 - 0.35 * q);
     }
