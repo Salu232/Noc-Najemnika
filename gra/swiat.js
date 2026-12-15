@@ -48,6 +48,7 @@ CHATA.x = 1600 - (CHATA.obrazSzer * CHATA.skala) / 2;
 CHATA.y = 1020 - 690 * CHATA.skala;               // podstawa ścian (690 w obrazie) leży na y = 1020
 // Na bagnie chaty z polany nie ma: odsuwamy ją daleko poza mapę, więc jej obraz, ściany, drzwi i izba nikomu nie przeszkadzają.
 if (!M.chataPolany) { CHATA.x = -6000; CHATA.y = -6000; }   // E0.3n: chatę ma tylko Polana (rozdzialy/polana.js)
+export const CHATA_POLANY = !!M.chataPolany;   // E0.3ao: czy chata Polany stoi na mapie (rysowanie.js: cień, płoty, dach, okno)
 const zObrazu = (sx, sy) => ({ x: CHATA.x + sx * CHATA.skala, y: CHATA.y + sy * CHATA.skala });
 // E0.3d–f: punkt z pliku rozdziału. { x, y } wprost, { chata: [px, py] } to piksel obrazu chaty, { romb: [u, v] } to punkt w rombie
 // miasta Kurhanu, { przy: 'ognisko' … } to punkt

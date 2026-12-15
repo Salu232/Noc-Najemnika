@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { ROZDZIAL, WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { ROZDZIAL, WYSPY, strefaChatyWiedzmy, KRYPTA, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -841,7 +841,7 @@ void main() {
     aktorzy.addChild(sp);   // głębia 2.5D: kapliczka osadzona miękkim cieniem
     const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(sp.x, sp.y - 2); c.width = szer * 0.85; c.height = szer * 0.24; c.alpha = 0.8; cienie.addChild(c);
   }
-  if (!BAGNO) {
+  if (CHATA_POLANY) {   // E0.3ao: tylko przy chacie Polany
     // audyt_v348 (01_Polana Paczka 2.5 #5): miękki cień kontaktowy (AO) u podstawy chaty i wzdłuż płotu
     const g = new P.Graphics(), w = ([ix, iy]) => [CHATA.x + ix * CHATA.skala, CHATA.y + iy * CHATA.skala];
     g.beginFill(0x000000, 0.52); g.drawPolygon([[104, 372], [952, 372], [952, 704], [724, 716], [716, 922], [96, 922]].flatMap(w)); g.endFill();
@@ -1056,7 +1056,7 @@ void main() {
   aktorzy.addChild(chata, izbaPrzod);
   // v178 + audyt_v348 (01_Polana #3 v2): dokładne wielokąty po górnym i dolnym obrysie samego drewna płotów (łącznie ze słupkami furtki),
   // bez prostokątnego wycinka z błotem nad plecionką — błoto zostaje w 100% na warstwie podworko (zawsze pod bohaterem).
-  if (!BAGNO) for (const [pk, podst] of [
+  if (CHATA_POLANY) for (const [pk, podst] of [   // E0.3ao: płoty chaty Polany
     [[[92, 804], [130, 822], [190, 834], [255, 844], [320, 850], [376, 853], [377, 814], [395, 814], [396, 898], [250, 896], [105, 888], [92, 875]], 895],
     [[[508, 820], [526, 820], [527, 850], [580, 850], [645, 848], [698, 844], [704, 898], [610, 899], [510, 898]], 898],
   ]) {
@@ -1097,7 +1097,7 @@ void main() {
     aktorzy.addChild(b); blizniaki.push([sp, b]);
   };
   let chataW = null, wnetrzeW = null, izbaWPrzod = null, lataOtwarta = null, lataZamknieta = null, kociolZ = null, kociolW = null;
-  if (BAGNO) {
+  if (CHATA_WIEDZMY) {   // E0.3ao: tam, gdzie rozdział ma chatę wiedźmy
     const cw = CHATA_WIEDZMY;
     if (obrazChatyWiedzmy) {
       const sk = cw.s * 2048 / obrazChatyWiedzmy.width;
@@ -3387,7 +3387,7 @@ void main() {
     if (bezDachu) stanRys.bezDachu = ogr(stanRys.bezDachu + (b.wChacie || wProgu ? 1 : -1) * dt * 4, 0, 1);
     const fD = stanRys.bezDachu;
     // audyt_v348 (01_Polana Paczka 2.5 #4): prześwitywanie dachu chaty (Occlusion Fade), gdy bohater wchodzi za połać dachu
-    const zaDachem = !BAGNO && !KURHAN && !KRYPTA && fD < 0.5 && b.y < CHATA.podstawa && b.y > CHATA.y + 30 * CHATA.skala && b.x > CHATA.x + 110 * CHATA.skala && b.x < CHATA.x + 880 * CHATA.skala;
+    const zaDachem = CHATA_POLANY && fD < 0.5 && b.y < CHATA.podstawa && b.y > CHATA.y + 30 * CHATA.skala && b.x > CHATA.x + 110 * CHATA.skala && b.x < CHATA.x + 880 * CHATA.skala;
     stanRys.zaChataA = (stanRys.zaChataA ?? 1) + ((zaDachem ? 0.40 : 1) - (stanRys.zaChataA ?? 1)) * Math.min(1, dt * 7);
     chata.alpha = (1 - fD) * stanRys.zaChataA; chata.visible = fD < 1;
     izbaSpod.alpha = izbaPrzod.alpha = podworkoIzby.alpha = fD; izbaSpod.visible = izbaPrzod.visible = podworkoIzby.visible = fD > 0;
@@ -3659,7 +3659,7 @@ void main() {
         [OGNISKO.x, OGNISKO.y, 260, 0.95 * (0.4 + 0.6 * ogS)],
         [OGNISKO.x + 118, OGNISKO.y - 58, 135, 0.55],
       ];
-      if (!BAGNO && !KURHAN && !KRYPTA) {
+      if (CHATA_POLANY) {   // E0.3ao: okno i pochodnie przy chacie Polany
         zrodla.push([CHATA.okno.x, CHATA.okno.y + 45, 165, 0.6]);
         for (const r of RZECZY) if (r.swiatlo) zrodla.push([r.x, r.y, 180, 0.72]);
       }
