@@ -1985,7 +1985,7 @@ void main() {
   const portalZiemiaC = new P.Container(); swiat.addChildAt(portalZiemiaC, swiat.getChildIndex(portaleG));
   // v183 (Antigravity, 30 XI): na bagnie zamiast pękniętej ziemi wir w wodzie (grafika/portal-wir.webp). Obraz stoi, a środek
   // wiru kręci się: druga kopia obrazu obracana w kole (spłaszczonym jak obraz) i widoczna tylko w środku, przez miękką maskę.
-  const wirBagna = BAGNO && texPZ && texPZ.width < 700;
+  const RP = RYS.portal, wirBagna = RP.wir && texPZ && texPZ.width < 700;   // E0.3ai: kolory portali z rozdziału
   const portaleZ = Array.from({ length: NPORT }, () => {
     if (wirBagna) {
       const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
@@ -1996,7 +1996,7 @@ void main() {
       const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); m.width = W * sk * 0.62; m.height = H * sk * 0.62; k.addChild(m); sp.mask = m;
       k.wir = obr; return k;
     }
-    const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (BAGNO) s.tint = 0x9cb48c; portalZiemiaC.addChild(s); return s;
+    const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (RP.ziemia != null) s.tint = RP.ziemia; portalZiemiaC.addChild(s); return s;
   });
   // v252 + audyt_v348: wir bagienny na podłożu (płasko w portalZiemiaC pod bohaterem/obiektami) — ciągły ciężki obrót, ciemny lej w środku, miękka maska na krawędziach i fade-in/fade-out
   const wirSp = (() => {
@@ -2011,9 +2011,9 @@ void main() {
     const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); k.addChild(m); sp.mask = m;
     k.baza = baza; k.sp = sp; k.obr = obr; k.lej = lej; k.maska = m; return k;
   })();
-  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (BAGNO) s.tint = 0xb8ffb0; aktorzy.addChild(s); return s; });
-  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = BAGNO ? 0x4cff6a : 0x9a40ff; aktorzy.addChild(s); return s; });   // żarząca się obwódka
-  if (BAGNO) for (const b of blaskiPortali) b.tint = 0x50e070;
+  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (RP.szczelina != null) s.tint = RP.szczelina; aktorzy.addChild(s); return s; });
+  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = RP.obwodka; aktorzy.addChild(s); return s; });   // żarząca się obwódka
+  if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
@@ -5305,7 +5305,7 @@ void main() {
     // (z przestrzeleniem), potem oddycha; przy zamykaniu zrasta się w pionową kreskę i znika w czarnym dymie.
     const latwo3 = (q) => q * q * (3 - 2 * q);
     const portalZObrazow = (p, i, g, bl, dt) => {
-      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1, kol = BAGNO ? 0x2a6a30 : 0x2a0a40, jasny = BAGNO ? 0x90ff90 : 0xb070ff;
+      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1, kol = RP.kol, jasny = RP.jasny;
       const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6);
       const z = portaleZ[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
       if (z.wir) {                                                     // wir: kręci się, przy otwarciu szybciej, i wciąga wodę falami do środka
@@ -5325,15 +5325,15 @@ void main() {
       if (H > 4 && W > 3) {
         for (let k = 0; k < 4; k++) {                                    // w środku: drobiny jak oczy w ciemności
           const q = (czas * 0.35 + k * 0.27 + i * 0.13) % 1, yy = gora + H * (0.25 + 0.5 * q), xx = p.x + Math.sin(czas * 2 + k * 1.7) * W * 0.25 * Math.sin(Math.PI * q);
-          g.beginFill(BAGNO ? 0x8aff60 : 0xff3a1a, 0.7 * Math.sin(Math.PI * q)); g.drawCircle(xx, yy, 1.6); g.endFill();
+          g.beginFill(RP.drobiny, 0.7 * Math.sin(Math.PI * q)); g.drawCircle(xx, yy, 1.6); g.endFill();
         }
         if (Math.random() < dt * 4 * zk && W > 6) {                      // wyładowanie z brzegu do ziemi
           const st = Math.random() < 0.5 ? -1 : 1, y0 = gora + H * losuj(0.3, 0.8); let x = p.x + st * W * 0.7, y = y0;
-          g.lineStyle(2, BAGNO ? 0xd0ffc8 : 0xe8c8ff, 0.95); g.moveTo(x, y);
+          g.lineStyle(2, RP.iskra, 0.95); g.moveTo(x, y);
           for (let j = 0; j < 5; j++) { x += st * losuj(6, 16); y += losuj(2, 12); g.lineTo(x, y); }
           g.lineStyle(0);
         }
-        const tr = p.t - 0.55; if (tr > 0 && tr < 0.3) { const fl = 1 - tr / 0.3; g.beginFill(BAGNO ? 0xe0ffd8 : 0xf0d8ff, 0.4 * fl); g.drawEllipse(p.x, sr, 8 + 26 * (1 - fl), H * 0.5); g.endFill(); }   // błysk rozdarcia
+        const tr = p.t - 0.55; if (tr > 0 && tr < 0.3) { const fl = 1 - tr / 0.3; g.beginFill(RP.blysk, 0.4 * fl); g.drawEllipse(p.x, sr, 8 + 26 * (1 - fl), H * 0.5); g.endFill(); }   // błysk rozdarcia
       }
       if (!p._pek && p.t > 0.55) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; kurz(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 9, a, 1, 1.6); } }
       if (p.t < 0.55 && Math.random() < dt * 14) obloczek(p.x + losuj(-30, 30), p.y + losuj(-8, 8), losuj(-6, 6), losuj(-40, -20), 3, losuj(10, 16), losuj(0.7, 1.1), 0.45, 0x0c0610, false);   // rysa dymi
