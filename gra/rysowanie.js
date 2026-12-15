@@ -228,16 +228,13 @@ void main() {
     const f = R[n], sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay); sp.position.set(x, y);
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
-  // polana: główna droga i odnoga na północ złożone w jeden obraz (polaczDrogi), żeby koleiny łączyły się w skrzyżowaniu
-  const DROGI = KURHAN ? null : false   // v197: na polanie jedna droga łukiem, bez rozwidlenia (dawniej: DROGA_POLNOC.length)
-    ? O.polaczDrogi(O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, undefined, undefined, undefined, 0, DROGA_POLNOC.slice(14)), O.RAMKA_DROGI,
-        O.obrazDrogi(obrazDrogi, obrazKaflaDrogi, DROGA_POLNOC, 11, 0, 60, DROGA, DROGA_POLNOC_V0), O.ramkaDrogi(DROGA_POLNOC))
-    : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
+  // E0.3as: jedna droga łukiem w jednym obrazie (v197: bez rozwidlenia na północ); na mapie z miastem (dziś Kurhan) droga idzie kaflami niżej
+  const DROGI = MIASTO ? null : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
   // v253: droga Kurhanu biegnie od karawany przez miasto do grobowca i kamienia. Jedno płótno miałoby 4,8 × 3,7 tys. pikseli
   // (ponad limit tekstur starszych telefonów, 4096, i 70 MB pamięci), więc rysujemy ją kaflami 1024 z zakładką na rozmycia,
   // tylko tam, gdzie biegnie. W mieście droga jest główną ulicą (Ati i Patryk 14:47: wydeptany pas z koleinami) i gaśnie dopiero na rynku.
   const kafleDrogi = [];
-  if (KURHAN) {
+  if (MIASTO) {   // E0.3as: droga kaflami przez mapę z miastem (dziś Kurhan); w murach gaśnie, tam jest bruk
     const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
     const romb = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]].map(([u, v]) => ROMB.pt(u, v));   // v259 (Patryk 18:48: „droga jak za miastem, a w mieście?”): polna droga gaśnie w bramach, w murach jest brukowana ulica (było: gasła dopiero na rynku)
     const X0 = Math.floor(R.x), Y0 = Math.floor(R.y);
@@ -531,7 +528,7 @@ void main() {
   let wejsciePlacu = null;
   // v322 (Sal i Ati, Noc 3: „ścieżki urywają się w trawie”): spójny, spękany kamienny placyk przed wrotami grobowca, z miękkim brzegiem
   // wtopionym w trawę, i jedna alejka z placyku w dół do drogi. Ognisko obozu stoi na placyku.
-  if (KURHAN && (kafelBruku || (obrazyVfx['grob-posadzka'] && obrazyVfx['grob-posadzka'].arkusz))) try {
+  if (GROBOWIEC && (kafelBruku || (obrazyVfx['grob-posadzka'] && obrazyVfx['grob-posadzka'].arkusz))) try {
     const S = 0.5, X0 = 3900, Y0 = 3120, W = 800 * S, H = 560 * S, cx = 4300, cy = 3335;
     let q = 322; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     const px = (x, y) => [(x - X0) * S, (y - Y0) * S], nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
@@ -606,7 +603,7 @@ void main() {
   // audyt_v348 (Rozdz. 04): usunięta brązowa łata błota pod progiem bramy (zwiększony margines 420 j. + wykluczenie w mieście)
   if (obrazyKurhanu['bloto-rozwidlenie']) for (const p of BLOTA) { if (wMiescie(p.x, p.y, 120) || BUDOWLE.some(b => b.rys === 'brama-miasta' && Math.hypot(b.x - p.x, b.y - p.y) < 420)) continue;
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu['bloto-rozwidlenie'])); sp.anchor.set(0.5, 0.47); sp.scale.set(215 / 256); sp.position.set(p.x, p.y); sp.tint = RYS.bloto; sp.alpha = 0.72; droga.addChildAt(sp, 0); }
-  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = KURHAN ? 0xd2c9b6 : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); });
+  SCIEZKI.forEach((sc, i) => { const r = O.ramkaDrogi(sc), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, sc, 41 + i, 0, 40, DROGA, 0, { szer: 50, poszarpana: true, wlasneBrzegi: true }))); sp.tint = RYS.droga ? RYS.droga.tint : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); });
   if (kafelTropu) {
     const latka = (x, y, r, szerKafla) => {
       const S = 2, W = Math.ceil(r * 2 * S), cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
@@ -624,7 +621,7 @@ void main() {
     }
   }
   // audyt_v348 (03_Grobowiec #1c): delikatne kałuże i wilgotne koleiny na ścieżkach w rejonie rozwidlenia przed Grobowcem
-  if (KURHAN) {
+  if (GROBOWIEC) {   // E0.3as: przy grobowcu
     const kalG = new P.Graphics();
     for (const [kx, ky, rx, ry, rot] of [
       [4465, 3605, 34, 11, -0.22], [4610, 3595, 28, 9, 0.18], [4725, 3675, 26, 9, 0.55],
