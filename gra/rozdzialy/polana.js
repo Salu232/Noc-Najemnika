@@ -103,7 +103,8 @@ export default {
     ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,
     // E0.3ap: spiLezac: bez filmu snu (oboz-sen) bohater śpi widoczny, leżąc (ostatnia klatka upadku), zamiast znikać w posłaniu;
     // drzewaPrzygasaja: korony przygasają, gdy zasłaniają bohatera i potwory
-    spiLezac: false, drzewaPrzygasaja: true },   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
+    spiLezac: false, drzewaPrzygasaja: true,
+    mglaNisko: false },   // E0.3ar: mglaNisko: płaty mgły płynące nisko nad ziemią między drzewami i postaciami   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
   wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },

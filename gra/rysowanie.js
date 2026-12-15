@@ -7,6 +7,7 @@ import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, 
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
 const WODA = WYSPY.length > 0;   // E0.3al: mapa z wodą między wyspami (dziś Bagno), jak w walka.js; strumyk: STRUMYK.length (dziś Kurhan)
+const GROBOWIEC = BUDOWLE.some(b => b.rys === 'grobowiec');   // E0.3ar: czy mapa ma grobowiec (dziś Kurhan): murek, słupki i latarnie przy wejściu
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
@@ -1212,7 +1213,7 @@ void main() {
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
       c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c); return { c, sp, w: T.width * k, h: wys }; };
     // Paczka 3 + audyt_v348 (Rozdz. 04): latarnie bliżej wejścia na brukowany plac Grobowca (4300 ± 122, 3495)
-    if (KURHAN) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 122, 3495, 128, -lu, 0.88); if (!o) break;
+    if (GROBOWIEC) for (const lu of [-1, 1]) { const o = stoj('grob-latarnia', 4300 + lu * 122, 3495, 128, -lu, 0.88); if (!o) break;
       const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa040; bl.position.set(4300 + lu * 122 - lu * 26, 3495 - 128 * 0.72); blaski.addChild(bl); latarnieGrob.push(bl); }
     // Paczka 3: miękkie rozstaje na łączeniach ścieżek z drogą (zakrywają styk dwóch kierunków)
     if (false && KURHAN && VT['droga-rozstaj']) for (const t of TROPY) { const p0 = t.pkt && t.pkt[0]; if (!p0) continue; const T = VT['droga-rozstaj'][0], sp = new P.Sprite(T), k = 190 / T.width;
@@ -1679,7 +1680,7 @@ void main() {
   // v253 (Ati, 3 XII 16:42: mgla-warstwa, bezszwowa): jedna warstwa mgły na całej mapie, nad ziemią i drogami, pod domami,
   // drzewami i postaciami. Płynie dwiema warstwami w różne strony, gęstnieje nocą.
   const mglaW = [];
-  if (KURHAN && obrazyKurhanu['mgla-warstwa']) {
+  if (RYS.mglaNisko && obrazyKurhanu['mgla-warstwa']) {   // E0.3ar: niska mgła z danych rozdziału
     const tm = P.Texture.from(obrazyKurhanu['mgla-warstwa']);
     for (const [sk, a, tint] of [[2.6, 0.2, 0xb4bccc], [1.7, 0.13, 0xc8cedc]]) {
       const t = new P.TilingSprite(tm, SZER, WYS); t.tileScale.set(sk, sk * 0.62); t.tint = tint; t.alpha = 0;
@@ -1687,7 +1688,7 @@ void main() {
     }
   }
   const mglyZiemi = [];
-  if (KURHAN) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+  if (RYS.mglaNisko) { let q = 77; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     for (let i = 0, n = 0; i < 400 && n < (mglaW.length ? 36 : 64); i++) {
       const x = l() * SZER, y = 220 + l() * (WYS - 280), w = 520 + l() * 560, przyObozie = OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.4) < 420);
       if (przyObozie && l() < 0.8) continue;
@@ -1753,7 +1754,7 @@ void main() {
   }
   // audyt_v348 (03_Grobowiec — podmiana ogrodzenia): ręcznie tuszowany kamienny murek (murek_grobowiec.png) + słupki z łańcuchem (slupek_lancuch.png) + 2 ciepłe latarnie przy wejściu + przyciemnione nagrobki po bokach
   const grobLatarnie = [];
-  if (KURHAN) {
+  if (GROBOWIEC) {
     // 1. 4 odcinki tuszowanego kamiennego murku z mchem wokół kręgu (z delikatnymi wyłomami i cieniem AO, szerokie otwarte wejście 4182..4418)
     {
       const imMr = new Image();
@@ -1812,7 +1813,7 @@ void main() {
   }
   // audyt_v348 (04_Miasto #1–3): 2 gruzowiska zasłaniające prostokątne dziury w bruku, rozbity wóz na placu i płonący koksownik przy pręgierzu
   let miastoKoksownik = null;
-  if (KURHAN) {
+  if (MIASTO) {   // E0.3ar: tylko na mapie z miastem
     // 1. Organiczne ciemne plamy mokrego błota i brakujących płyt pod gruzowiskami (maskują ostre czarne prostokąty bruku)
     const plG = new P.Graphics();
     for (const [gx, gy, rx, ry] of [[2835, 1935, 195, 84], [2045, 1835, 190, 82]]) {
@@ -1872,7 +1873,7 @@ void main() {
   }
   // audyt_v348 (05_Cmentarz #1–3): nowe rozkopane mogiły, kamienne nagrobki ze świecami, zardzewiała brama, świece w ruinach kaplicy i niska mgła cmentarna
   const cmentarzSwiece = [], cmentarzMgla = [];
-  if (KURHAN) {
+  {   // E0.3ar: tylko tam, gdzie mapa ma zakątek „cmentarz”
     const zCm = ZAKATKI.find(z => z.id === 'cmentarz');
     if (zCm) {
       // 1a. Rozkopane mogiły (3 szt.)
