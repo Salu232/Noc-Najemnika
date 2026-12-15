@@ -6,6 +6,7 @@ import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './r
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
+const WODA = WYSPY.length > 0;   // E0.3al: mapa z wodą między wyspami (dziś Bagno), jak w walka.js; strumyk: STRUMYK.length (dziś Kurhan)
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
 import { KLATKI as KW, ANIMACJE as AW } from './klatki-bohatera-wielki.js';
 import { PRZESUNIECIE as PRZ_B } from './srodki-bohatera.js';   // Jozz, 28 XI: tułów nad cieniem w każdej animacji
@@ -2185,7 +2186,7 @@ void main() {
   // ---------- ślady na ziemi (krew, ciała, cienie drzew) ----------
   const KALUZE = ['kaluza_a', 'kaluza_b', 'kaluza_c', 'kaluza_d'];
   const BRYZGI = ['bryzg_a', 'bryzg_b', 'bryzg_c', 'bryzg_d', 'bryzg_e', 'bryzg_f', 'bryzg_g', 'bryzg_h'];
-  function swiezaKrew(sp, x, y) { if (sp.parent) sp.parent.removeChild(sp); krewC.addChild(sp); krewZ.push({ sp, od: czas, a0: sp.alpha, sx: sp.scale.x, sy: sp.scale.y, woda: BAGNO && glebia(x, y) > 0 }); }
+  function swiezaKrew(sp, x, y) { if (sp.parent) sp.parent.removeChild(sp); krewC.addChild(sp); krewZ.push({ sp, od: czas, a0: sp.alpha, sx: sp.scale.x, sy: sp.scale.y, woda: WODA && glebia(x, y) > 0 }); }
   const KREW_SWIEZA = 2, KREW_WSIAKA = 20, KREW_MAX = 80;   // audyt_v348 (Paczka 3): optymalizacja Hordy (było 260)
   function krewWsiaka() {
     if (!krewZ.length) return;
@@ -3200,19 +3201,19 @@ void main() {
     if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
     let zan = 0;
-    if (BAGNO && wzlot <= 0) {
+    if (WODA && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
       e._zan = e._zan === undefined ? cel : e._zan + (cel - e._zan) * Math.min(1, dtKl * 6);
       zan = e._zan;
       if (e.zWody && e.stan === 'wynurza') zan = Math.max(zan, 0.94 * (1 - e.widac));   // wyłazi spod wody
     }
-    if (BAGNO) brodzenie(e, zan);
-    else if (KURHAN && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
+    if (WODA) brodzenie(e, zan);
+    else if (STRUMYK.length && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
     { const kv = Math.hypot(e.kx || 0, e.ky || 0);                      // v176: odrzut, ciało sunie i kurzy spod stóp
       if (kv > 70 && zan < 0.04 && Math.random() < dtKl * 30) kurz(e.x, e.y, Math.atan2(e.ky, e.kx) + Math.PI, 1, Math.min(1.5, kv / 220)); }
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
-    const widac = e.stan === 'wynurza' && e.zWody && BAGNO ? Math.min(1, e.widac * 3) : e.widac;
+    const widac = e.stan === 'wynurza' && e.zWody && WODA ? Math.min(1, e.widac * 3) : e.widac;
     sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.tint = fw.zastepczy || 0xffffff;
@@ -3338,7 +3339,7 @@ void main() {
     czas += dt;
     if (kr) kr.klatka(gra, dt, czas, zdarzenia);
     // bagno: deszcz i bąble robią kręgi na głębokiej wodzie
-    if (BAGNO && pierscienie.length < 40) for (let i = 0; i < 3; i++) if (Math.random() < dt * 4) {
+    if (WODA && pierscienie.length < 40) for (let i = 0; i < 3; i++) if (Math.random() < dt * 4) {
       const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05) continue;
       pierscienie.push({ x, y, r0: 2, r1: 10 + Math.random() * 16, t: 0, czas: 0.9 + Math.random() * 0.8, kolor: 0x7c8c74, ziemia: true, gr: 1.5, alfa: 0.45 });
     }
@@ -5038,9 +5039,9 @@ void main() {
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
-    if ((KURHAN || BAGNO) && b.brodzi) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
+    if ((WODA || STRUMYK.length > 0) && b.brodzi) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
       Z.lineStyle(1.5, 0xc4d0d8, 0.35 * f); Z.beginFill(0x0c1418, 0.2); Z.drawEllipse(b.x, b.y + 1, 30 * f, 30 * f * PERSP); Z.endFill(); Z.lineStyle(0); }
-    if ((KURHAN || BAGNO) && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
+    if ((WODA || STRUMYK.length > 0) && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
       stanRys.plusk = 0.28; pierscienie.push({ x: b.x + losuj(-6, 6), y: b.y + 2, r0: 6, r1: 34, t: 0, czas: 0.55, kolor: 0xcfe0f0, ziemia: true, gr: 2, alfa: 0.55 });
     }
 
