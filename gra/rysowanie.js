@@ -2393,6 +2393,7 @@ void main() {
   // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
   const wChacieW = (x, y) => BAGNO && x > 1270 && x < 1955 && y > 290 && y < 1125;
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
+  const ZY = RYS.zycie;   // E0.3aj: co żyje na mapie, z rozdziału
   function ruszZycie(dt, gra) {
     const b = gra.bohater, noc = Math.min(1, (gra.mroczek || 0) / 0.6), a0 = ekranNaSwiat(0, 0), a1 = ekranNaSwiat(vw, vh);
     const W = a1.x - a0.x, H = a1.y - a0.y, rnd = (a, c) => a + Math.random() * (c - a);
@@ -2401,7 +2402,7 @@ void main() {
       if (Math.random() < dt * 14) obloczek(OGNISKO.x + rnd(-18, 18), OGNISKO.y - rnd(10, 30), rnd(-14, 14), rnd(-70, -40), 6, rnd(26, 42), rnd(1.6, 2.4), 0.5, 0x9a96a4, false);
       if (Math.random() < dt * 8) obloczek(b.x + rnd(-10, 10), b.y - rnd(40, 70), rnd(-20, 20), rnd(-60, -30), 3, rnd(10, 16), rnd(0.6, 1.1), 0.6, 0x9a5ae0, false);
     }
-    if (!KRYPTA && (gra.ogien ?? 1) > 0.15 && Math.random() < dt * 7 * (gra.ogien ?? 1)) obloczek(OGNISKO.x + rnd(-16, 16), OGNISKO.y - rnd(20, 40), rnd(-18, 18), rnd(-150, -80), 1.6, 2.4, rnd(0.9, 1.7), 0.95, Math.random() < 0.5 ? 0xffc060 : 0xff8a30, false);   // plan 5.12: iskry lecą w górę i gasną
+    if (ZY.iskry && (gra.ogien ?? 1) > 0.15 && Math.random() < dt * 7 * (gra.ogien ?? 1)) obloczek(OGNISKO.x + rnd(-16, 16), OGNISKO.y - rnd(20, 40), rnd(-18, 18), rnd(-150, -80), 1.6, 2.4, rnd(0.9, 1.7), 0.95, Math.random() < 0.5 ? 0xffc060 : 0xff8a30, false);   // plan 5.12: iskry lecą w górę i gasną
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
       const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
       if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
@@ -2414,28 +2415,28 @@ void main() {
     for (const k in zycie) zycie[k] -= dt;
     { const b = gra.bohater;   // v318: serce klątwy przy wysokim żarze w walce, skrzypiąca szubienica przy wisielcu w Kurhanie
       if (gra.faza === 'walka' && (gra.przemiana || 0) >= PIOLUN.prog && b.zycie > 0 && Math.random() < dt / 7) gra.zdarzenia.push({ typ: 'probka', n: 'serce-klatwa', glos: 0.6, odstep: 6 });
-      if (KURHAN) { const w = ZAKATKI.find(z => z.id === 'wisielec'); if (w && Math.hypot(w.x - b.x, w.y - b.y) < 520 && Math.random() < dt / 9) gra.zdarzenia.push({ typ: 'probka', n: 'szubienica-skrzyp', glos: 0.45, odstep: 7 }); } }
-    if (KRYPTA) return;   // krypta: bez nietoperzy, lisa, liści, deszczu i błyskawic
-    if (!BAGNO && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
+      if (ZY.szubienica) { const w = ZAKATKI.find(z => z.id === 'wisielec'); if (w && Math.hypot(w.x - b.x, w.y - b.y) < 520 && Math.random() < dt / 9) gra.zdarzenia.push({ typ: 'probka', n: 'szubienica-skrzyp', glos: 0.45, odstep: 7 }); } }
+    if (!ZY.dzikie) return;   // krypta: bez nietoperzy, lisa, liści, deszczu i błyskawic
+    if (ZY.nietoperze && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
       gra.zdarzenia.push({ typ: 'probka', n: 'nietoperz-skrzydla', glos: 0.35, odstep: 4 }); for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
-    if (KURHAN && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
-    if (!BAGNO && !KURHAN && zycie.lis <= 0 && gra.faza !== 'walka' && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) > 650) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), Math.random() < 0.5 ? rnd(a0.y + H * 0.06, a0.y + H * 0.18) : rnd(a1.y - H * 0.14, a1.y - H * 0.06),   // plan naprawczy 2.4: lis tylko skrajem kadru (linia lasu), nigdy przez plac przy ognisku ani w walce
+    if (ZY.miasto && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
+    if (ZY.lis && zycie.lis <= 0 && gra.faza !== 'walka' && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) > 650) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), Math.random() < 0.5 ? rnd(a0.y + H * 0.06, a0.y + H * 0.18) : rnd(a1.y - H * 0.14, a1.y - H * 0.06),   // plan naprawczy 2.4: lis tylko skrajem kadru (linia lasu), nigdy przez plac przy ognisku ani w walce
       { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true }); }   /* v312: lis w gifie patrzy w lewo */
-    if (BAGNO && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
+    if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
       gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, cien: 0.5, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
-    if (BAGNO && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
-    if (BAGNO && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
+    if (ZY.wazki && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
+    if (ZY.ogniki && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
       for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); const cz = rnd(5, 9), vx = rnd(-14, 14), vy = rnd(-6, 6);
         if (glebia(x, y) > 0.2 && ![0, 0.5, 1].some(t => wChacieW(x + vx * cz * t, y - 30 + vy * cz * t))) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: cz, fps: 7, alfa: 0.8, vx, vy, wej: 1 }); if (f) ogniki.push(f); break; } } }
     for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
-    if (!BAGNO && !KURHAN && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
-    if ((BAGNO || KURHAN) && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
+    if (ZY.liscie && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
+    if (ZY.mgla && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
-    if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = BAGNO && glebia(x, y) > 0;   // deszcz pada zawsze
+    if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = ZY.mokryDeszcz && glebia(x, y) > 0;   // deszcz pada zawsze
       vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
-    if (BAGNO && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(80, 130), czas: 1.8, add: false, alfa: 0.4, gdzie: 'ziemia' }); break; } } }
+    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(80, 130), czas: 1.8, add: false, alfa: 0.4, gdzie: 'ziemia' }); break; } } }
     ruszWilka(dt, gra, a0, a1);
-    if (!BAGNO && !lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); gra.zdarzenia.push({ typ: 'probka', n: 'blyskawica-grzmot', glos: 0.7, odstep: 8, po: 0.5 }); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
+    if (ZY.pioruny && !lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); gra.zdarzenia.push({ typ: 'probka', n: 'blyskawica-grzmot', glos: 0.7, odstep: 8, po: 0.5 }); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
   }
   // v308 (Ati i Sal): wilk. Raz na jakiś czas nocą siada na skraju kadru, wyje, wstaje i ucieka w las, dalej od bohatera.
   const wilkS = new P.Sprite(); wilkS.anchor.set(0.5, 208 / 256); wilkS.visible = false; aktorzy.addChild(wilkS);
@@ -2443,20 +2444,20 @@ void main() {
   let wilk = null, wilkZa = 50; window.__wilk = () => { wilkZa = 0; };   // do testów
   function ruszWilka(dt, gra, a0, a1) {
     const b = gra.bohater, TW = VT['wilk-wycie'], TS = VT['wilk-wstaje-anim10'], TB = VT['wilk-bieg'];
-    if (!TW || !TS || !TB || BAGNO) return;
+    if (!TW || !TS || !TB || !ZY.wilk) return;
     if (!wilk) {
       wilkZa -= dt; if (wilkZa > 0 || (gra.mroczek || 0) < 0.55 || gra.wrogowie.length > 2) return;
       const zPrawej = Math.random() < 0.5, x = zPrawej ? a1.x - (a1.x - a0.x) * 0.2 : a0.x + (a1.x - a0.x) * 0.2, y = a0.y + (a1.y - a0.y) * (0.3 + Math.random() * 0.25);
       if (Math.hypot(x - b.x, y - b.y) < 300 || Math.hypot(x - OGNISKO.x, y - OGNISKO.y) < 750 || gra.faza === 'walka') { wilkZa = 5; return; }   // plan naprawczy 1.4: wilk tylko na skraju lasu, nigdy przy ognisku ani w walce
       // v318 (Patryk: wilk w mieście „leciał przez całe miasto, jakby nie było budynków”): wilk tylko w lesie, z dala od miasta,
       // i tylko tam, gdzie droga ucieczki (w bok, za ekran) jest wolna od budynków, wody i drzew
-      if (KURHAN && (wMiescie(b.x, b.y, 500) || wMiescie(x, y, 400))) { wilkZa = 20; return; }
+      if (ZY.miasto && (wMiescie(b.x, b.y, 500) || wMiescie(x, y, 400))) { wilkZa = 20; return; }
       { const kier = zPrawej ? 1 : -1; let wolna = true;
         for (let d = 0; d < (a1.x - a0.x) * 0.45 && wolna; d += 50) { const px = x + kier * d, py = y - d * 0.125, q = { x: px, y: py }; zderzenia(q, 22);
-          if (Math.hypot(q.x - px, q.y - py) > 1 || (KURHAN && wMiescie(px, py, 150))) wolna = false; }
+          if (Math.hypot(q.x - px, q.y - py) > 1 || (ZY.miasto && wMiescie(px, py, 150))) wolna = false; }
         if (!wolna) { wilkZa = 8; return; } }
       wilkZa = 120 + Math.random() * 120; wilk = { x, y, kier: zPrawej ? 1 : -1, faza: 'wyje', t: 0 }; gra.zdarzenia.push({ typ: 'probka', n: 'wilk-wycie', glos: 0.7, odstep: 5 });
-      if (!KURHAN && !gra.wilkMysl && gra.mysl.czas <= 0) { gra.wilkMysl = true; Object.assign(gra.mysl, { tekst: 'Wilk. Nawet one uciekają stąd przed nocą.', czas: 4.3, kto: null }); }   // v319: głos P2 (Ati)
+      if (ZY.wilkMysl && !gra.wilkMysl && gra.mysl.czas <= 0) { gra.wilkMysl = true; Object.assign(gra.mysl, { tekst: 'Wilk. Nawet one uciekają stąd przed nocą.', czas: 4.3, kto: null }); }   // v319: głos P2 (Ati)
     }
     const w = wilk; w.t += dt; let T = TW, k = 0;
     if (w.faza === 'wyje') { k = Math.floor(w.t * 6) % 8; if (w.t > 2.7 || gra.wrogowie.length > 0 || Math.hypot(w.x - b.x, w.y - b.y) < 220) { w.faza = 'wstaje'; w.t = 0; } }
