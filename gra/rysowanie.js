@@ -2259,34 +2259,27 @@ void main() {
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
     for (const z of krewZ) z.sp.destroy(); krewZ.length = 0;
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
-    dorysujSlady(DRZEWA.map(d => ({ typ: 'cien', x: d.x + 14, y: d.y + 3, w: d.h * (KURHAN ? 0.62 : 0.42), h: d.h * (KURHAN ? 0.17 : 0.12), alfa: KURHAN ? 1 : 0.8 })));   // v225: Kurhan, szersze korony i korzenie
+    const CI = RYS.cienie;   // E0.3ak: cienie przy ziemi z rozdziału
+    dorysujSlady(DRZEWA.map(d => ({ typ: 'cien', x: d.x + 14, y: d.y + 3, w: d.h * CI.drzewa.w, h: d.h * CI.drzewa.h, alfa: CI.drzewa.alfa })));   // v225: Kurhan, szersze korony i korzenie
     // v188 (Antigravity przez Patryka: „osadzić” rzeczy w ziemi): ciasny, ciemny cień kontaktowy tuż przy podstawie pni, beczek,
     // drewna, totemów i pali; na bagnie cień pomostu na wodzie, cień pod kładkami i mokra ciemna plama przy każdym słupie chaty.
     const kont = [];
     // v227 (Patryk: „drzewa latają w powietrzu”): drzewa Kurhanu mają szeroko rozłożone korzenie, więc ciemna plama leży pod całym
     // splotem korzeni (od podstawy pnia w dół), dwie warstwy jedna na drugiej, a nie tylko kółko przy pniu.
-    for (const d of DRZEWA) if (KURHAN && /^kd_/.test(d.rys)) kont.push({ typ: 'cien', x: d.x, y: d.y - d.h * 0.05, w: d.h * 0.62, h: d.h * 0.2, alfa: 1 },
+    for (const d of DRZEWA) if (CI.korzenie && /^kd_/.test(d.rys)) kont.push({ typ: 'cien', x: d.x, y: d.y - d.h * 0.05, w: d.h * 0.62, h: d.h * 0.2, alfa: 1 },
       { typ: 'cien', x: d.x, y: d.y - d.h * 0.05, w: d.h * 0.42, h: d.h * 0.13, alfa: 1 }, { typ: 'cien', x: d.x, y: d.y - d.h * 0.06, w: d.h * 0.2, h: d.h * 0.07, alfa: 1 });
     for (const d of DRZEWA) {
-      const p = KURHAN && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15;
-      if (BAGNO) {
-        // audyt_v348 (02_Bagno Paczka 1 #3): mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy
-        kont.push({ typ: 'cien', x: d.x + 2, y: d.y + 3, w: p * 6.2, h: p * 2.1, alfa: 1 }, { typ: 'cien', x: d.x + 1, y: d.y + 1, w: p * 3.5, h: p * 1.2, alfa: 1 });
-      } else {
-        kont.push({ typ: 'cien', x: d.x + 3, y: d.y + 2, w: p * 5.2, h: p * 1.7, alfa: 1 }, { typ: 'cien', x: d.x + 2, y: d.y + 1, w: p * 2.8, h: p * 0.95, alfa: 1 });
-      }
+      const p = CI.korzenie && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15;
+      // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
+      for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
     }
     // audyt_v348 (01_Polana Paczka 2.5 #5 + 02_Bagno Paczka 1 #3): mocniejszy wielowarstwowy cień kontaktowy (AO) pod beczkami i stosem polan
     for (const r of RZECZY) if (r.szer) {
-      kont.push(
-        { typ: 'cien', x: r.x + 2, y: r.y + 3, w: r.szer * (BAGNO ? 1.38 : 1.24), h: r.szer * (BAGNO ? 0.44 : 0.38), alfa: BAGNO ? 1 : 0.9 },
-        { typ: 'cien', x: r.x + 1, y: r.y + 1, w: r.szer * (BAGNO ? 0.92 : 0.78), h: r.szer * (BAGNO ? 0.28 : 0.22), alfa: 1 }
-      );
-      if (BAGNO) kont.push({ typ: 'cien', x: r.x, y: r.y + 2, w: r.szer * 0.65, h: r.szer * 0.18, alfa: 1 });
+      for (const [dx, dy, w, h, alfa] of CI.podRzecza) kont.push({ typ: 'cien', x: r.x + dx, y: r.y + dy, w: r.szer * w, h: r.szer * h, alfa });
     }
     for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
-    if (BAGNO && CHATA_WIEDZMY) {
+    if (CHATA_WIEDZMY) {   // E0.3ak: chata wiedźmy jest tylko tam, gdzie rozdział ją ma (dziś Bagno)
       const cw = CHATA_WIEDZMY;
       kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.55, rozmycie: 26 });   // v193: mocniejszy cień pod pomostem
       for (const l of cw.slupy) kont.push({ typ: 'cien', x: l.x + 2, y: l.y + 3, w: 34, h: 12, alfa: 1 }, { typ: 'cien', x: l.x + 4, y: l.y + 4, w: 22, h: 7, alfa: 1 });
@@ -5220,7 +5213,7 @@ void main() {
       const bl = blaskiPochodni[i]; bl.position.set(p.x, p.y); bl.width = bl.height = 130 * m; bl.alpha = 0.6 * Math.max(0.3, gra.mroczek / 0.8);
       plomykVfx(p.x, p.y, 46 * m, i, 0.85); if (gra.mroczek > 0.4) cmyVfx(p.x, p.y - 34, i);
     });
-    if (BAGNO && CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
+    if (CHATA_WIEDZMY) for (const l of CHATA_WIEDZMY.slupy)       // v188: woda faluje przy słupach chaty (stoją w wodzie)
       if (Math.random() < dt * 0.35) pierscienie.push({ x: l.x, y: l.y + 2, r0: 9, r1: 30, t: 0, czas: 1.8, kolor: 0x4a5e50, ziemia: true, gr: 1.5, alfa: 0.2 });   // v193 (Antigravity): ciemniejsze, szarozielone
     if (blaskKotla) {
       const k = CHATA_WIEDZMY.kociol, m = 0.9 + 0.07 * Math.sin(czas * 3.1) + 0.05 * Math.sin(czas * 7.7), nc = Math.max(0.3, gra.mroczek / 0.8);
