@@ -903,13 +903,11 @@ void main() {
   let bagnoWodaEfekty = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
   let bagnoKrokDyst = 0, bagnoKrokStrona = 1, bagnoBlyskZa = 16 + Math.random() * 14, bagnoBlyskT = 0;
   const bagnoDeszczKregi = [], bagnoBable = [];
-  if (BAGNO) {
+  const RK = RYS.rekwizyty;   // E0.3av: położenia rekwizytów z danych rozdziału (dziś tylko Bagno)
+  if (RK) {
     // 1. Cienie zanurzenia pod palami chaty i kładką + dynamiczna warstwa odbić/kręgów na wodzie
     const zanG = new P.Graphics();
-    for (const [px, py, rx, ry] of [
-      [1395, 775, 42, 16], [1515, 792, 44, 16], [1645, 795, 46, 17], [1765, 782, 48, 17],
-      [1425, 710, 38, 14], [1780, 725, 40, 15], [1676, 848, 36, 14], [1808, 1025, 34, 13],
-    ]) { zanG.beginFill(0x04090a, 0.56); zanG.drawEllipse(px, py, rx, ry); zanG.endFill(); }
+    for (const [px, py, rx, ry] of RK.zanurzenie) { zanG.beginFill(0x04090a, 0.56); zanG.drawEllipse(px, py, rx, ry); zanG.endFill(); }
     wodaG.addChild(zanG);
     bagnoWodaEfekty = new P.Graphics();
     wodaG.addChild(bagnoWodaEfekty);
@@ -919,7 +917,7 @@ void main() {
       const imL = new Image();
       imL.onload = () => {
         const texL = P.Texture.from(imL);
-        for (const [x, y, fl] of [[1218, 1095, 1], [1470, 1325, -1]]) {
+        for (const [x, y, fl] of RK.latarnie) {
           const c = new P.Container(), k = 128 / imL.height;
           const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = 58; cs.height = 18; cs.alpha = 0.88; cs.y = 2;
           const sp = new P.Sprite(texL); sp.anchor.set(0.46, 0.96); sp.scale.set(k * fl, k); sp.tint = 0xd6d2c8;
@@ -939,11 +937,7 @@ void main() {
       const imT = new Image();
       imT.onload = () => {
         const texT = P.Texture.from(imT);
-        const punktyT = [
-          [1365, 905, 0.92, 1], [1455, 922, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1],
-          [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1],
-          [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1],
-        ];
+        const punktyT = RK.tatarak;
         for (const [x, y, sc, fl] of punktyT) {
           const k = (78 * sc) / imT.height;
           const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.position.set(x, y + 3); cs.width = 66 * sc; cs.height = 18 * sc; cs.alpha = 0.65; cienie.addChild(cs);
@@ -961,7 +955,7 @@ void main() {
       const imP = new Image();
       imP.onload = () => {
         const texP = P.Texture.from(imP);
-        for (const [x, y, szer, fl] of [[1285, 1255, 96, 1], [1905, 1250, 92, -1]]) {
+        for (const [x, y, szer, fl] of RK.pniaki) {
           const c = new P.Container(), k = szer / imP.width;
           const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.18; cs1.height = szer * 0.36; cs1.alpha = 0.88; cs1.y = 4;
           const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = szer * 0.72; cs2.height = szer * 0.22; cs2.alpha = 0.96; cs2.y = 2;
@@ -978,11 +972,7 @@ void main() {
       const imR = new Image();
       imR.onload = () => {
         const texR = P.Texture.from(imR);
-        const punktyR = [
-          [1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1560, 1495, 1.04, 1, -0.05],
-          [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06],
-          [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08],
-        ];
+        const punktyR = RK.rzesa;
         for (const [x, y, sc, fl, rot] of punktyR) {
           const sp = new P.Sprite(texR), k = (118 * sc) / imR.width;
           sp.anchor.set(0.5); sp.scale.set(k * fl, k); sp.position.set(x, y);
@@ -999,7 +989,7 @@ void main() {
     {
       const imC = new Image();
       imC.onload = () => {
-        const texC = P.Texture.from(imC), x = 1995, y = 1345, szer = 138, k = szer / imC.width;
+        const texC = P.Texture.from(imC), { x, y, szer } = RK.czolno, k = szer / imC.width;
         const zan = new P.Graphics();
         zan.beginFill(0x040a0a, 0.54); zan.drawEllipse(x + 2, y + 6, szer * 0.56, 20); zan.endFill();
         wodaG.addChild(zan);
@@ -1016,7 +1006,7 @@ void main() {
     {
       const imTot = new Image();
       imTot.onload = () => {
-        const texTot = P.Texture.from(imTot), x = 1665, y = 950, wys = 136, k = wys / imTot.height;
+        const texTot = P.Texture.from(imTot), { x, y, wys } = RK.totem, k = wys / imTot.height;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = 74; cs1.height = 24; cs1.alpha = 0.88; cs1.y = 4;
         const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = 44; cs2.height = 14; cs2.alpha = 0.96; cs2.y = 2;
@@ -1028,11 +1018,7 @@ void main() {
     }
 
     // 8. Paczka 2.6: Reagujące żaby na brzegu wyspy (zeskakują do wody z pluskiem, gdy bohater podejdzie)
-    for (const [x, y, tx, ty] of [
-      [1248, 1152, 1185, 1175],
-      [1865, 1295, 1930, 1320],
-      [1435, 1362, 1410, 1425],
-    ]) {
+    for (const [x, y, tx, ty] of RK.zaby) {
       const g = new P.Graphics();
       g.beginFill(0x000000, 0.45); g.drawEllipse(0, 2, 7, 3); g.endFill();
       g.beginFill(0x3a4e32, 0.96); g.drawEllipse(0, -1, 5.5, 4); g.endFill();
@@ -4034,7 +4020,7 @@ void main() {
         bohS.zIndex = b.y; bohS.alpha = alfaB;
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
-    if (BAGNO) {
+    if (RYS.rekwizyty) {   // E0.3av: ruch rekwizytów, odbicia, kręgi, ślady i błyskawice tam, gdzie rozdział ma rekwizyty
       for (const t of bagnoTatarak) t.sp.skew.x = Math.sin(czas * 1.9 + t.faza) * 0.055;
       for (const l of bagnoLatarnie) {
         const pL = 0.88 + 0.12 * Math.sin(czas * 4.2 + l.faza) * Math.sin(czas * 1.7 + l.faza);
@@ -4051,7 +4037,7 @@ void main() {
         bagnoWodaEfekty.clear();
         const fal = Math.sin(czas * 2.6);
         // Falujące odbicia pali pod chatą w wodzie
-        for (const [px, py, dl] of [[1395, 780, 34], [1515, 796, 36], [1645, 798, 38], [1765, 786, 36]]) {
+        for (const [px, py, dl] of RYS.rekwizyty.odbiciaPali) {
           for (let s = 0; s < 4; s++) {
             const wy = py + 5 + s * (dl / 4), wx = px + Math.sin(czas * 3.1 + s * 1.4 + px * 0.05) * 3.5;
             bagnoWodaEfekty.beginFill(0x0b1214, 0.34 - s * 0.06);

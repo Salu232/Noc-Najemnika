@@ -62,7 +62,20 @@ export default {
     // E0.3at (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 1 #2–3) mokra ziemia, przygaszone drzewa i 3 drzewa bagienne
     mokraZiemia: { ziemia: 0x93a184, plamy: 0x8a9a7c, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84 },
     noweDrzewa: [{ plik: 'bagno-wierzba.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-olcha.png', ax: 0.62, ay: 0.87 }],
-    kapliczka: false, wiedzmaGuslarz: false },   // E0.3au: bez kapliczki i guślarza (jak dotąd)
+    kapliczka: false, wiedzmaGuslarz: false,   // E0.3au: bez kapliczki i guślarza (jak dotąd)
+    // E0.3av (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 2.5–2.6) rekwizyty. zanurzenie: [x, y, rx, ry] cienie pod palami chaty i kładką;
+    // latarnie: [x, y, strona]; tatarak: [x, y, skala, strona]; pniaki: [x, y, szer, strona]; rzesa: [x, y, skala, strona, obrót];
+    // czolno: { x, y, szer }; totem: { x, y, wys } przy schodach chaty; zaby: [x, y, celX, celY] skok do wody; odbiciaPali: [x, y, długość] falujące w wodzie
+    rekwizyty: {
+      zanurzenie: [[1395, 775, 42, 16], [1515, 792, 44, 16], [1645, 795, 46, 17], [1765, 782, 48, 17], [1425, 710, 38, 14], [1780, 725, 40, 15], [1676, 848, 36, 14], [1808, 1025, 34, 13]],
+      latarnie: [[1218, 1095, 1], [1470, 1325, -1]],
+      tatarak: [[1365, 905, 0.92, 1], [1455, 922, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
+      pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
+      rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1560, 1495, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
+      czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1665, y: 950, wys: 136 },
+      zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
+      odbiciaPali: [[1395, 780, 34], [1515, 796, 36], [1645, 798, 38], [1765, 786, 36]],
+    } },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
   wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500 },
