@@ -2082,7 +2082,7 @@ void main() {
     const tk = P.Texture.from(kc);
     for (let i = 0; i < 120; i++) {
       const sp = new P.Sprite(tk); sp.anchor.set(0.5); const k = 1.6 + los() * 2.2; sp.scale.set(k * (los() < 0.5 ? -1 : 1), k * 0.7);
-      sp.tint = KRYPTA ? 0x08080e : BAGNO ? 0xa8b8a8 : 0xb8c0cc; sp.position.set(los() * SZER, los() * WYS); sp.v = 6 + los() * 10; sp.faza = los() * 6.28;
+      sp.tint = RYS.przod.mgla; sp.position.set(los() * SZER, los() * WYS); sp.v = 6 + los() * 10; sp.faza = los() * 6.28;
       przodC.addChild(sp); przodRzeczy.push(sp);
     }
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 144; const mg = mc.getContext('2d');
@@ -2094,7 +2094,7 @@ void main() {
   // Przesuwa się 1,6 raza szybciej niż ziemia, więc obraz ma głębię. Obraz jest sklejony z lustrem, żeby powtarzał się bez szwu.
   // audyt_v348 (01_Polana Paczka 2.5 #2): unoszące się iskry/popiół na warstwie pierwszego planu (paralaksa 1.15x) + subtelna winieta z ciemnych gałęzi w rogach ekranu
   const przodIskry = [];
-  if (!KRYPTA) for (let i = 0; i < 16; i++) {
+  if (RYS.przod.iskry) for (let i = 0; i < 16; i++) {   // E0.3am: przód z rozdziału (rysunek.przod)
     const sp = new P.Sprite(T.iskra); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD;
     sp.tint = i % 3 === 0 ? 0xffb860 : i % 3 === 1 ? 0xff7a30 : 0xc8b8a8;
     const odKociolka = i % 3 === 0;
@@ -2109,7 +2109,7 @@ void main() {
   try { winietaGalezi.filters = [new P.filters.BlurFilter(3, 1)]; } catch (e) { /* */ }
   function rysujWinieteGalezi() {
     winietaGalezi.clear();
-    if (KRYPTA || lekko) return;
+    if (!RYS.przod.winieta || lekko) return;
     const s = Math.min(vw, vh);
     const rog = (x0, y0, sx, sy) => {
       winietaGalezi.beginFill(0x060708, 0.42);
@@ -2365,18 +2365,18 @@ void main() {
   nad.addChildAt(krukC, nad.getChildIndex(blyskiC));
   for (let i = 0; i < KRUK.ile; i++) posadzKruka(null);
   // Paczka 1 (11 XII, Patryk): kruk przy ognisku Polany siedzi na twardym obiekcie: na wieku tylnej beczki przy obozie
-  if (!KURHAN && !BAGNO && !KRYPTA && VT['kruk-siedzi']) {
+  if (RYS.kruki.naBeczce && VT['kruk-siedzi']) {   // E0.3am: kruki z rozdziału (rysunek.kruki)
     const be = RZECZY.filter(r => r.rys === 'beczka' && Math.hypot(r.x - OGNISKO.x, r.y - OGNISKO.y) < 300).sort((a, c) => a.y - c.y)[0];   // tylna beczka (mniejsze y)
     if (be) { const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width;
-      sp.scale.set(-k, k); sp.tint = 0xc8c8d0; aktorzy.addChild(sp);
+      sp.scale.set(-k, k); sp.tint = RYS.kruk; aktorzy.addChild(sp);
       kruki.push({ d: null, plosz: 95, sp, x: be.x, y: be.y + 4, z: be.sp ? Math.abs(be.sp.height) * KRUK_NA_BECZCE : (be.szer || 40) * 1.2, lot: null, k }); }
   }
   // audyt_v348 (02_Bagno Paczka 2.6 #2): 2 pewne kruki na dachu chaty wiedźmy i martwym dębie (zrywają się przy podejściu)
-  if (BAGNO && VT['kruk-siedzi']) {
-    for (const [kx0, ky0, kz0, sx] of [[1545, 775, 245, 1], [1915, 1020, 155, -1]]) {
+  if (RYS.kruki.stale.length && VT['kruk-siedzi']) {
+    for (const [kx0, ky0, kz0, sx] of RYS.kruki.stale) {
       const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92);
       const k = KRUK.szer / sp.texture.width;
-      sp.scale.set(k * sx, k); sp.tint = 0xc8c8d0; aktorzy.addChild(sp);
+      sp.scale.set(k * sx, k); sp.tint = RYS.kruk; aktorzy.addChild(sp);
       kruki.push({ d: null, sp, x: kx0, y: ky0, z: kz0, lot: null, k });
     }
   }
@@ -2385,7 +2385,7 @@ void main() {
   // ---------- v307 (gify Atiego, serie B–D): żywy świat ----------
   // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
   // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
-  const wChacieW = (x, y) => BAGNO && x > 1270 && x < 1955 && y > 290 && y < 1125;
+  const wChacieW = (x, y) => !!CHATA_WIEDZMY && x > 1270 && x < 1955 && y > 290 && y < 1125;
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
   const ZY = RYS.zycie;   // E0.3aj: co żyje na mapie, z rozdziału
   function ruszZycie(dt, gra) {
@@ -3606,7 +3606,7 @@ void main() {
       if (maskaPrzodu.width !== vw || maskaPrzodu.height !== vh) { maskaPrzodu.width = vw; maskaPrzodu.height = vh; }
     }
     // audyt_v348 (01_Polana Paczka 3): wyłączenie kosztownych filtrów blur przy dużej hordzie (>= 8 wrogów)
-    if (winietaGalezi) winietaGalezi.visible = !KRYPTA && !lekko && (gra.wrogowie ? gra.wrogowie.length < 8 : true);
+    if (winietaGalezi) winietaGalezi.visible = RYS.przod.winieta && !lekko && (gra.wrogowie ? gra.wrogowie.length < 8 : true);
     window.__ekran = { ox, oy, zz };                // do testów: świat → ekran
 
     // widoczny kawałek świata (z zapasem na wysokie drzewa)

@@ -6,7 +6,8 @@ export default {
   nazwa: 'Krypta pod kopcem',
   noce: 1,
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
-  rysunek: { ...polana.rysunek, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false } },   // E0.3aj: bez iskier, zwierząt, deszczu i błyskawic   // E0.3ag/ah: jak na Polanie, ale bez pnia i kociołka w obozie (jak dotąd)
+  rysunek: { ...polana.rysunek, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false },
+    przod: { mgla: 0x08080e, iskry: false, winieta: false }, kruki: { naBeczce: false, stale: [] } },   // E0.3am: czarna mgła, bez iskier i gałęzi, bez kruków   // E0.3aj: bez iskier, zwierząt, deszczu i błyskawic   // E0.3ag/ah: jak na Polanie, ale bez pnia i kociołka w obozie (jak dotąd)
   switPoBossie: polana.switPoBossie,     // E0.3ac: jak dotąd myśli o świcie jak na Polanie
   wyjscieRano: polana.wyjscieRano,       // E0.3ae: jak dotąd wyjście rano jak na Polanie
   grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia' },

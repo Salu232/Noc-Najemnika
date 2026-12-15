@@ -95,7 +95,9 @@ export default {
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: true, miasto: false, lis: true, zaby: false, wazki: false, ogniki: false, liscie: true, mgla: false, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: true },
     // E0.3ak: cienie przy ziemi. drzewa: cień korony (× wysokość drzewa); korzenie: drzewa kd_ (Kurhan) mają plamę pod całym splotem korzeni;
     // podDrzewem: [dx, dy, szer × promień, wys × promień] przy pniu; podRzecza: [dx, dy, szer × szerokość, wys × szerokość, alfa] pod beczkami i drewnem
-    cienie: { drzewa: { w: 0.42, h: 0.12, alfa: 0.8 }, korzenie: false, podDrzewem: [[3, 2, 5.2, 1.7], [2, 1, 2.8, 0.95]], podRzecza: [[2, 3, 1.24, 0.38, 0.9], [1, 1, 0.78, 0.22, 1]] } },   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
+    cienie: { drzewa: { w: 0.42, h: 0.12, alfa: 0.8 }, korzenie: false, podDrzewem: [[3, 2, 5.2, 1.7], [2, 1, 2.8, 0.95]], podRzecza: [[2, 3, 1.24, 0.38, 0.9], [1, 1, 0.78, 0.22, 1]] },
+    // E0.3am: pierwszy plan (mgla: odcień kłębów mgły, iskry: unoszące się iskry, winieta: ciemne gałęzie w rogach); kruki: naBeczce = kruk na tylnej beczce przy ognisku, stale: [x, y, wysokość, strona] kruków siedzących od startu
+    przod: { mgla: 0xb8c0cc, iskry: true, winieta: true }, kruki: { naBeczce: true, stale: [] } },   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
   wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },
