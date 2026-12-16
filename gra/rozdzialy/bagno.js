@@ -120,6 +120,14 @@ export default {
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
   dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false,
     muzyka: { walka: { odEtapu: [3, 'wiedzma'], inaczej: 'bagno' }, spokoj: 'zmierzch' } },   // E0.3bd: ostatnia noc „Starcie z Wiedźmą” (opis pól w polana.js)
+  dziennik: {   // E0.3bf (było w dziennik.js, opis pól w polana.js)
+    izba: { miejsca: ['chata'], tekst: 'W izbie na palach: drzwi są na pomoście, otwórz je ({E}) i wejdź.' },
+    pierwszaKartka: 'Leży w izbie wiedźmy, przy stole. Otwórz drzwi na pomoście ({E}), wejdź i podejdź do niej, podniesie się sama.',
+    obejrzane: 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.',
+    poslanie: false, starzec: 'Stoi niedaleko ogniska', wiedzmaKleczy: true, kociolIPochodnie: true,
+    rano: { tytul: 'Ranek na bagnie', cel: 'Wróć groblą na południe, na suchy ląd. Stamtąd trakt prowadzi do Kurhanu.', zadanie: 'Wróć groblą na południe',   // v281 (plan 1.1)
+      opis: 'Grobla zaczyna się przy ognisku i biegnie w dół, do dolnego skraju mapy. Na jej końcu ruszysz do Kurhanu.', dokad: 'koniecGrobli' },
+  },
   mapaM: { tytul: 'Bagno wiedźmy', woda: true },
   fale: ETAPY,
   handel: { napoje: [], olejLup: { ziele: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',

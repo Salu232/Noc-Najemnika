@@ -148,6 +148,19 @@ export default {
   // mapaM: mapa pod M: tytul ({noc}: numer nocy), woda: całe tło wodą z wyspami i kładkami, chata: chata na mapie.
   dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true,
     muzyka: { walka: { boss: 'polanaBoss', inaczej: 'polanaWalka' }, spokoj: 'zmierzch' } },
+  // E0.3bf (było w dziennik.js): dziennik (L). izba: miejsca w izbie i napis, jak do niej wejść ({E}: klawisz albo napis na dole);
+  // pierwszaKartka: gdzie leży pierwsza kartka (null: nie ma jej w zadaniach ani w liczniku zmierzchu); obejrzane: cel, gdy wszystko obejrzane;
+  // poslanie: zadanie „Odpocznij na posłaniu” w ciszy; starzec: gdzie stoi; wiedzmaKleczy: zadanie rozmowy z klęczącą wiedźmą;
+  // kociolIPochodnie: zadania kotła, ziela i pochodni; rano: droga dalej po świcie (dokad: drogaPolnoc, koniecGrobli albo obozy: [, gdzie…]);
+  // kopiec: zadanie po Wędrowcu, gdy kopiec stoi otworem
+  dziennik: {
+    izba: { miejsca: ['palenisko', 'poslanie'], tekst: 'W izbie chaty: podejdź do drzwi, otwórz je ({E}) i wejdź.' },
+    pierwszaKartka: 'Leży na podłodze w izbie chaty. Otwórz drzwi ({E}), wejdź i podejdź do niej, podniesie się sama.',
+    obejrzane: 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.',
+    poslanie: true, starzec: 'Stoi przy drodze',
+    rano: { tytul: 'Ranek', cel: 'Idź na bagno: drogą na północ, przez las.', zadanie: 'Idź drogą na bagna',
+      opis: 'Za chatą, po prawej, droga skręca na północ przez las. Idź nią do górnego skraju mapy.', dokad: 'drogaPolnoc' },
+  },
   mapaM: { tytul: 'Polana', chata: true },
   fale,                                  // fale nocy po kolei (E0.3b, wcześniej ETAPY w dane.js)
   // E0.3c: co u starca i u Kowala zależy od rozdziału (reszta towarów i cen w dane.js: HANDLARZ, SPRZET)

@@ -128,6 +128,14 @@ export default {
     // E0.3bd (było w main.js, opis pól w polana.js): v247 za dnia „kurhan-dzien”; v223 przy ognisku „Friendly Stranger”
     muzyka: { walka: { wrog: ['wedrowiec', 'wedrowiec'], odNocy: [2, 'kurhan3'], inaczej: 'kurhan' }, spokoj: 'zmierzchKurhan', dzien: 'dzienKurhan',
       ognisko: { utwor: 'ognisko', blizej: 450, zachod: 0.25 } } },
+  dziennik: {   // E0.3bf (było w dziennik.js, opis pól w polana.js). v222: zakątki Kurhanu dziennik przemilcza; kartki nie ma w zadaniach zmierzchu
+    izba: polana.dziennik.izba,
+    pierwszaKartka: null,
+    obejrzane: 'Obóz obejrzany. Zaraz zapadnie noc: trzymaj się ognia.',
+    poslanie: true, starzec: 'Stoi przy drodze',
+    rano: { tytul: 'Dzień', obozy: ['', 'do ruin miasta, droga wchodzi w jego bramę', 'do grobowca, na wschód, za ruinami', 'pod kopiec, ostatni obóz przy drodze na północy'] },
+    kopiec: { tytul: 'Świt pod kurhanem', cel: 'Kopiec stoi otworem. Wejdź do środka.', zadanie: 'Wejdź do kurhanu', opis: 'Wejście jest w kopcu, za kamieniem ze znakiem. Punkty z paska rozdaj przed zejściem.' },
+  },
   mapaM: { tytul: 'Kurhan, noc {noc}' },   // E0.3w (było w walka.js): v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
   noceFal,                               // osobna lista fal na każdą z 4 nocy
   handel: {                              // v255: woda święcona na upiory i posągi, olej z kości
