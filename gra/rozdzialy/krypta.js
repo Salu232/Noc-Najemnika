@@ -6,6 +6,7 @@ export default {
   nazwa: 'Krypta pod kopcem',
   noce: 1,
   mapa: 'sale',                          // E0.3aw: mapa z sal i korytarzy, opis w gra/krypta.js (MAPA_KRYPTY), bo plik rozdziału nie importuje nic z gry
+  przebiegKrypty: true,                  // E0.3ax: zamiast nocy i fal sale krypty (zasadzki, zagadka urn, kondukt; walka.js startKrypty i krypta)
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
   rysunek: { ...polana.rysunek, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false },
     przod: { mgla: 0x08080e, iskry: false, winieta: false, gestosc: 0.46 }, kruki: { naBeczce: false, stale: [] },

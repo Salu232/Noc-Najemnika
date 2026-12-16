@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
+import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // audyt_v348 (Paczka 1): czytelne stałe czasów combo powiązane z CIECIA (dane.js)
@@ -291,7 +291,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   // (Patryk, 26 XI 12:27: „jeszcze dalej od chaty”): na drodze przy skraju lasu, chata daleko przed nim
   // v281 (plan 1.3, Patryk: „nie zaczynałem od początku drogi tylko zaraz koło miasta”): na Kurhanie droga biegnie przez całą mapę,
   // więc 20% jej długości to już pod murami. Pierwsza noc: bohater wchodzi na mapę z dołu, kawałek przed karawaną.
-  if (KRYPTA) { startKrypty(gra); return gra; }
+  if (ROZDZIAL.przebiegKrypty) { startKrypty(gra); return gra; }   // E0.3ax: rozdział idzie salami krypty zamiast nocy (rozdzialy/krypta.js)
   const SN = ROZDZIAL.startNaDrodze;   // E0.3u: w pliku rozdziału (odDolu: piksele nad dolną krawędzią albo ulamek: część długości drogi)
   const i0 = SN.odDolu != null ? Math.max(0, DROGA.findIndex(t => t.y < WYS - SN.odDolu)) : Math.round(DROGA.length * SN.ulamek);
   const p = DROGA[i0], q = DROGA[i0 + 3];
@@ -625,7 +625,7 @@ export function aktualizuj(gra, dt, w) {
   }
   aktualizujCele(gra, dt, w);
   if (STRAZNIK) straznikKopalni(gra, dt);   // E0.3aa: było „czy to Kurhan”
-  if (KRYPTA) krypta(gra, dt, w);
+  if (gra.krypta) krypta(gra, dt, w);   // E0.3ax: trwa przebieg krypty (startKrypty)
   potworyKopca(gra, dt);
   aktualizujWrogow(gra, dt);
   aktualizujPociski(gra, dt);
@@ -1361,7 +1361,7 @@ function upadek(gra) {
   const b = gra.bohater;
   b.stan = 'upadl'; b.zycie = 0; b.smuga = 0;
   gra.upadekDzien = gra.faza === 'wstep' || gra.faza === 'wedrowka' ? gra.faza : null;
-  if (KRYPTA) gra.upadekDzien = null;   // v327: w dzień (strażnik kopalni) bez straty nocy
+  if (gra.krypta) gra.upadekDzien = null;   // E0.3ax: w krypcie. v327: w dzień (strażnik kopalni) bez straty nocy
   gra.faza = 'upadek'; gra.fazaCzas = NOC.powrot;
   gra.statystyki.upadki++;
   powiedz(gra, 'Klątwa nie pozwala ci umrzeć.', NOC.powrot);
@@ -2281,7 +2281,7 @@ function odkrywanie(gra, w, dt) {
   // Podpowiedź dla kogoś, kto gra pierwszy raz (Patryk, 26 XI 12:27): po chwili bez odkrycia bohater mówi,
   // rzadko i zagadką, o najbliższym nieobejrzanym miejscu (Patryk, 12:28: bez prowadzenia za rękę). Pierwsza uczy tylko E.
   gra.podpowiedzZa -= dt;
-  if (KRYPTA) return;
+  if (gra.krypta) return;   // E0.3ax: w krypcie bez podpowiedzi
   if (gra.podpowiedzZa <= 0 && gra.mysl.czas <= 0) {
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
     const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemGotowy));
@@ -2332,7 +2332,7 @@ function aktualizujEtapy(gra, dt) {
     gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (POSAGI_OBOZU && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // E0.3x: posagiObozu w rozdzialy/kurhan.js. Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
-  if (KRYPTA && gra.faza !== 'upadek') return;
+  if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1) {   // v231: Kurhan bez kartek, noc po obejrzeniu obozu
@@ -2531,7 +2531,7 @@ function aktualizujEtapy(gra, dt) {
     }
   } else if (gra.faza === 'upadek') {
     gra.fazaCzas -= dt;
-    if (gra.fazaCzas <= 0 && KRYPTA) { postawBohatera(gra); upadekWKrypcie(gra); }
+    if (gra.fazaCzas <= 0 && gra.krypta) { postawBohatera(gra); upadekWKrypcie(gra); }   // E0.3ax: było „czy to Krypta”
     else if (gra.fazaCzas <= 0 && gra.upadekDzien) {                       // v327: padł w dzień przed strażnikiem: wstaje przy ogniu, dzień trwa dalej
       postawBohatera(gra); gra.wrogowie = []; gra.faza = gra.upadekDzien; gra.upadekDzien = null;
       powiedz(gra, 'Strażnik kopalni odrzucił mnie jak szczeniaka. Wrócę tam z lepszym planem.', 4.5);
@@ -2994,7 +2994,7 @@ function bagno(gra, dt, w) {
 }
 
 export function etapNazwa(gra) {
-  if (KRYPTA && gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
+  if (gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU]) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
