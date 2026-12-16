@@ -81,7 +81,8 @@ export default {
   },
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga
   // znikała w trawie), łaty na tropach z kryciem alfaLatki; ciemniejsze błoto; audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska
-  rysunek: { ziemiaTint: 0xcccccc, droga: { tint: 0xd2c9b6, alfaLatki: 0.92 }, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },
+  rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js)
+    ziemiaTint: 0xcccccc, droga: { tint: 0xd2c9b6, alfaLatki: 0.92 }, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },
     oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 } }, drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, drzewa: { w: 0.62, h: 0.17, alfa: 1 }, korzenie: true },   // E0.3ak: szersze cienie koron i plama pod korzeniami
@@ -132,8 +133,10 @@ export default {
   handel: {                              // v255: woda święcona na upiory i posągi, olej z kości
     napoje: [{ id: 'woda', nazwa: 'Woda święcona', cena: 12, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }],
     olejLup: { kosc: 2 }, rzuty: RZUTY, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
-    sprzet: true },                     // E0.3z (było w walka.js i main.js): v274: Starzec co noc sprzedaje dwa przedmioty sprzętu
+    sprzet: true, talizmany: true,      // E0.3be (było w main.js): v255 talizmany Kurhanu u starca (opis pól w polana.js)
+    nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' },                     // E0.3z (było w walka.js i main.js): v274: Starzec co noc sprzedaje dwa przedmioty sprzętu
   kowal: {                               // v255: w Kurhanie z jego łupu
+    przekuj: true,                       // E0.3be (było w main.js): v274 rękojeść ze skrzyni → miecz rycerza
     ostrze: [{ cena: 40, lup: { kosc: 4 }, opis: 'Szlifowane kośćmi umarlaków: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 70, lup: { runa: 1, kosc: 2 }, opis: 'Hartowane w odłamku runy z posągu: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],
     pancerz: [{ cena: 40, lup: { mgla: 2 }, opis: 'Kolczuga hartowana mgłą upiora: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
@@ -147,7 +150,8 @@ export default {
   wstep: { przyjscie: 'przyjscieKurhan', przyjscieNoce: 'przyjscieKurhanNoce', noc: 'nocKurhan' },
   // E0.3s: tytuł nocy u góry „Noc I — Karawana” (v326: te same nazwy co napis obozu w main.js), myśl przy gasnącym ognisku (v272: w Kurhanie nie ma chaty),
   // napis rano w drodze: „Dzień · droga do …” do obozu następnej nocy, a po otwarciu kopca wejście
-  napisy: { nazwyNocy: ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'], ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.',
+  napisy: { spanieWObozie: ['Śpisz przy ognisku.', 'Rany się goją. Noc poczeka, aż wstaniesz.'],   // E0.3be (było w hud.js): posłanie w obozie
+    nazwyNocy: ['Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'], ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.',
     drogaDo: ['', 'ruin', 'grobowca', 'kopca'], wejscieKopca: 'Świt · wejście do kurhanu' },
   // E0.3w (było w walka.js): v327 (Ati): ostatnia noc, z głębi kopca pomrukuje (dopóki boss nie padnie i poza walką): pierwszy po 6 s,
   // potem co 16 s + losowo do 10 s, z małym wstrząsem

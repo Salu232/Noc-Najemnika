@@ -8,7 +8,7 @@ import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { ROZDZIAL, MAPA, OGNISKO, BAGNO, KURHAN, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
+import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
@@ -1170,7 +1170,7 @@ async function start() {
         const k = { cena: t.cena, lup: t.lup };
         lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }
-      if (KURHAN) {                                                       // v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
+      if (ROZDZIAL.handel.talizmany) {                                    // E0.3be. v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
         const ma = wczytajTalizmany().ma;
         for (const id in TALIZMANY) {
           const t = TALIZMANY[id]; if (!t.cena) continue;
@@ -1190,7 +1190,7 @@ async function start() {
         const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej nie zrobi.`;
         lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
       }
-      if (KURHAN) {                                                       // v274: rękojeść ze skrzyni → miecz rycerza
+      if (ROZDZIAL.kowal.przekuj) {                                       // E0.3be. v274: rękojeść ze skrzyni → miecz rycerza
         const P2 = LUP_SPRZETU.przekuj, E = EKWIPUNEK[P2.w], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${P2.lup}.webp`; ik.alt = '';
         const ma = (gra.plecak[P2.lup] || 0) > 0, juz = gra.rzeczy.includes(P2.w) || Object.values(gra.ekw).includes(P2.w);
         lista.append(towar(ik, `Przekuj w ${E.nazwa}: ${grosze(P2.cena)} i rękojeść`, juz ? 'Już go masz.' : `${opisSprzetu(E)} ${ma ? '' : 'Potrzebna rękojeść rycerskiego miecza (leży w jednej ze skrzyń).'}`.trim(), juz ? 'Masz' : 'Przekuj', mozePrzekuc(gra), () => przekuj(gra)));
@@ -1210,7 +1210,7 @@ async function start() {
         const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Do kowala, nie na sprzedaż. Założonego sprzętu też się nie sprzedaje.'; lista.append(h);
         for (const id of skl) { const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; lista.append(towar(im, `${pr.nazwa} ×${gra.plecak[id]}`, pr.skladnik, 'Składnik', false, () => false)); }
       }
-      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = KURHAN ? 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' : 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.'; lista.append(p); }
+      if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = ROZDZIAL.handel.nicNaSprzedaz; lista.append(p); }
     }
   }
   // v295 (plan 2.14): wyjście do menu z pauzy; drugie kliknięcie potwierdza, bo postęp tej nocy przepada

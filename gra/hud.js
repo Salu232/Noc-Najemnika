@@ -1,6 +1,6 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
 import { BOHATER, UMIEJETNOSCI, PIOLUN } from './dane.js';
-import { KURHAN } from './swiat.js';
+import { ROZDZIAL } from './swiat.js';
 import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
 import { etykieta } from './klawisze.js';
@@ -151,7 +151,8 @@ export function przygotujHud() {
       el.akcja.textContent = !v ? '' : (dotyk || zamkniete ? t : `${etykieta('akcja')}: ${t}`);
     });
     ustaw('wnetrze', !!b.spi, v => {                                   // sen: izba gaśnie; v270: w obozie Kurhanu lżej, bohater leży na posłaniu
-      if (v && KURHAN && !el.wnetrze.classList.contains('oboz')) { el.wnetrze.classList.add('oboz'); const [a, c] = el.wnetrze.querySelectorAll('p'); a.textContent = 'Śpisz przy ognisku.'; c.textContent = 'Rany się goją. Noc poczeka, aż wstaniesz.'; }
+      const SO = ROZDZIAL.napisy.spanieWObozie;   // E0.3be: napis w obozie z pliku rozdziału
+      if (v && SO && !el.wnetrze.classList.contains('oboz')) { el.wnetrze.classList.add('oboz'); const [a, c] = el.wnetrze.querySelectorAll('p'); a.textContent = SO[0]; c.textContent = SO[1]; }
       el.wnetrze.classList.toggle('widac', v);
     });
 

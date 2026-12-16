@@ -73,7 +73,8 @@ export default {
     ruszaj: 'Ruszaj do Kurhanu',
     dalej: 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.',
   },
-  rysunek: { ...polana.rysunek, drewno: 0xb6b2a4, trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
+  rysunek: { ...polana.rysunek, drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
+    drewno: 0xb6b2a4, trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
     portal: { wir: true, ziemia: 0x9cb48c, szczelina: 0xb8ffb0, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, podDrzewem: [[2, 3, 6.2, 2.1], [1, 1, 3.5, 1.2]], podRzecza: [[2, 3, 1.38, 0.44, 1], [1, 1, 0.92, 0.28, 1], [0, 2, 0.65, 0.18, 1]] },   // E0.3ak: mocniejsze cienie przy pniach i rzeczach
@@ -121,7 +122,8 @@ export default {
     muzyka: { walka: { odEtapu: [3, 'wiedzma'], inaczej: 'bagno' }, spokoj: 'zmierzch' } },   // E0.3bd: ostatnia noc „Starcie z Wiedźmą” (opis pól w polana.js)
   mapaM: { tytul: 'Bagno wiedźmy', woda: true },
   fale: ETAPY,
-  handel: { napoje: [], olejLup: { ziele: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?' },
+  handel: { napoje: [], olejLup: { ziele: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
+    nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },   // E0.3be (opis pól w polana.js)
   kowal: {                               // v204: na bagnie nie ma ghuli ani rycerza, więc te same poziomy z bagiennego łupu za więcej monet
     ostrze: [{ cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 85, lup: { krew: 1, ziele: 3 }, opis: 'Hartowane we krwi wiedźmy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],

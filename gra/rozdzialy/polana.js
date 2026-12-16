@@ -101,7 +101,8 @@ export default {
   },
   // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
   // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
-  rysunek: { ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
+  rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane
+    ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
     oboz: { pien: { dx: -190, dy: 60, tint: 0xd4cdc4 } }, drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
     // E0.3ai: portal: wir = wir w wodzie zamiast pękniętej ziemi; ziemia/szczelina: odcień obrazów (null = bez); obwodka i blask: żarzenie; kol/jasny: dym w szczelinie; drobiny, iskra, blysk: rysowane w środku
     portal: { wir: false, ziemia: null, szczelina: null, obwodka: 0x9a40ff, blask: null, kol: 0x2a0a40, jasny: 0xb070ff, drobiny: 0xff3a1a, iskra: 0xe8c8ff, blysk: 0xf0d8ff },
@@ -150,7 +151,10 @@ export default {
   mapaM: { tytul: 'Polana', chata: true },
   fale,                                  // fale nocy po kolei (E0.3b, wcześniej ETAPY w dane.js)
   // E0.3c: co u starca i u Kowala zależy od rozdziału (reszta towarów i cen w dane.js: HANDLARZ, SPRZET)
-  handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?' },
+  // E0.3be (było w main.js): handel.nicNaSprzedaz: napis w sprzedaży, gdy nie ma czego sprzedać; handel.talizmany: starzec sprzedaje talizmany;
+  // kowal.przekuj: Kowal przekuwa rękojeść ze skrzyni w miecz rycerza
+  handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
+    nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },
   kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
     ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],

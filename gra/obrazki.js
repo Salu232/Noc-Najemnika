@@ -1,7 +1,7 @@
 // Obrazki rysowane kodem, dopóki nie ma grafik z Gemini: ziemia, sosny, ghule, kolos, światło, mgła.
 // Wszystko jest w kolorach dnia. Noc dokłada silnik (ciemność z wyciętym światłem), tak jak ustaliliśmy w Próbie chaty.
 
-import { SZER, WYS, CHATA, OGNISKO, MGLY, DROGA_RYS as DROGA_GLOWNA, DROGA_SZER, DROGA_ZANIK, BAGNO } from './swiat.js';
+import { SZER, WYS, CHATA, OGNISKO, MGLY, DROGA_RYS as DROGA_GLOWNA, DROGA_SZER, DROGA_ZANIK, ROZDZIAL } from './swiat.js';
 
 const TAU = Math.PI * 2;
 export const PX = 2;                       // ile pikseli obrazka na jednostkę świata
@@ -113,7 +113,7 @@ export function obrazDrogi(lata = null, kafel = null, DROGA = DROGA_GLOWNA, ziar
   };
   const RAMKA_DROGI = op.ramka || ramkaDrogi(DROGA);   // v253: op.ramka: kafel drogi (Kurhan rysuje drogę kaflami, rysowanie.js)
   // v197 (Patryk, 1 XII): polana: brzegi poszarpane (szerokość drogi skacze), koleiny przerywane zamiast dwóch ciągłych szyn
-  const poszarpana = op.poszarpana ?? (!BAGNO && DROGA === DROGA_GLOWNA), rb = losowe(ziarno + 31);
+  const poszarpana = op.poszarpana ?? (ROZDZIAL.rysunek.drogaPoszarpana && DROGA === DROGA_GLOWNA), rb = losowe(ziarno + 31);   // E0.3be: brzegi z pliku rozdziału
   // v253: kształty rysujemy bez filtra na osobnym płótnie i rozmywamy raz całość. Filtr przy każdej elipsie kosztuje
   // tyle, co rozmycie całego płótna (pomiar: 100 elips na 4000×4000 to 23 s), a droga Kurhanu ma ich ponad 700.
   const brzegNierowny = (cel, pol, rozmycie = 0) => {
