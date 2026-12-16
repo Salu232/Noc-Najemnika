@@ -13,6 +13,7 @@ import { ustawEtapyKurhanu } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
+import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
@@ -571,6 +572,7 @@ async function start() {
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
     pomiarKlatki(gra, zd);                        // E0.1: tylko odczyt (bez ?pomiar od razu wraca)
+    sprawdzZdarzenia(zd);                         // E0.4a: tylko odczyt (bez ?test od razu wraca)
     pilnujOgniska();                              // E0.2b: autozapis, gdy rano siadasz przy ogniu albo kładziesz się na posłaniu (tylko odczyt gry)
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     const MBN = ROZDZIAL.dzwiek.muzykaBezNocy;   // E0.3ay: krypta (rozdzialy/krypta.js)
