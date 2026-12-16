@@ -67,6 +67,7 @@ export default {
   id: 'kurhan', numer: 3, akt: 1,
   nazwa: 'Kurhan',                       // z numerem nocy od drugiej: „Kurhan, noc 2”
   naglowek: 'Rozdział III · Kurhan',     // E0.3ay: nagłówek dziennika (L), dziennik dopisuje „· noc N z 4”
+  wejscie: {},                           // E0.3ba: v231/v281: rzeczy z poprzedniego obozu albo z bagna; bez nich (próba) Kurhan od zera, bez napisów (main.js)
   noce: 4,
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga
@@ -95,7 +96,22 @@ export default {
     [13.5, ['Ręka pali mocniej niż kiedykolwiek.', 'Żar przygasa. Ale teraz wiem, skąd się wziął.']],
     [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
   ] },
-  grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga.webp', paralaksa: 'kurhan', portal: 'portal-ziemia' },
+  grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga.webp', paralaksa: 'kurhan', portal: 'portal-ziemia',
+    // E0.3ba: obrazy wczytywane w main.js. v222: kopiec z dolmenem i kamień ze znakiem (grafiki Ati, 2 XII)
+    kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
+    // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20); v253: miasto w rombie. Pliki w grafika/kurhan/
+    obrazyKurhanu: ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
+        'studnia', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',   // v235
+        'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
+        ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
+        'ruiny-dom-2-omszaly', 'ruiny-kosciol',   // v236
+        'sciezka-lesna', 'mgla-warstwa',   // v253: tropy do miejsc i mgła warstwowa (Ati, 3 XII)
+        'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',   // v254: pakiet WOW
+        'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
+        'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',   // v264: strumyk z mostkiem i naklejki Atiego (3 XII 19:03)
+        ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)],   // v253: 12 domów miasta (Ati, v2)
+    potwory: { umarlak: 'umarlak', posag: 'posag', upior: 'upior', szermierz: 'szermierz', wedrowiec: 'wedrowiec' },   // v232: potwory Kurhanu z filmów Patryka
+  },
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
     nocZapada: { n: 'kurhan-noc-zapada', glos: 0.6 } },   // E0.3w (było w walka.js): v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)

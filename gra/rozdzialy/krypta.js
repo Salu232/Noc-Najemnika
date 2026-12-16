@@ -5,12 +5,14 @@ export default {
   id: 'krypta', numer: 4, akt: 1,
   nazwa: 'Krypta pod kopcem',
   naglowek: 'Rozdział IV · Krypta pod kopcem',   // E0.3ay: nagłówek dziennika (L)
-  ekranStartu: {                         // E0.3ay: tytuł karty i ekran startu (main.js)
-    tytulStrony: 'Noc najemnika: krypta pod kopcem', naglowek: 'Krypta pod kopcem',
-    opis: 'Rozdział czwarty, część pierwsza. Schody kończą się w ciemności. Sarkofagi, całuny, wosk i zagadka ojca.',
+  wejscie: {                             // E0.3ba: wejście z Kurhanu schodami w dół, z całą postacią (main.js)
+    // E0.3ay: rzeczy na próbę (?mapa=krypta bez przejścia z Kurhanu), jak po Kurhanie
+    stanNaProbe: { grosze: 60, mikstury: 3, sprzet: { pas: 2, ostrze: 2, pancerz: 1 }, plecak: {}, trwale: {}, dary: { wir: true, doskok: true }, dosw: { pkt: 0, napelnienia: 4, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 4, zwinnosc: 3, intelekt: 2 } },
+    ekranStartu: {                       // E0.3ay: tytuł karty i ekran startu
+      tytulStrony: 'Noc najemnika: krypta pod kopcem', naglowek: 'Krypta pod kopcem',
+      opis: 'Rozdział czwarty, część pierwsza. Schody kończą się w ciemności. Sarkofagi, całuny, wosk i zagadka ojca.',
+    },
   },
-  // E0.3ay: rzeczy na próbę (?mapa=krypta bez przejścia z Kurhanu), jak po Kurhanie
-  stanNaProbe: { grosze: 60, mikstury: 3, sprzet: { pas: 2, ostrze: 2, pancerz: 1 }, plecak: {}, trwale: {}, dary: { wir: true, doskok: true }, dosw: { pkt: 0, napelnienia: 4, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 4, zwinnosc: 3, intelekt: 2 } },
   bezMapy: true,                         // E0.3ay: mapy pod M w krypcie nie ma
   noce: 1,
   mapa: 'sale',                          // E0.3aw: mapa z sal i korytarzy, opis w gra/krypta.js (MAPA_KRYPTY), bo plik rozdziału nie importuje nic z gry

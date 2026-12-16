@@ -10,7 +10,7 @@ import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie,
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, BAGNO, KURHAN, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
-import { nazwaRozdzialu, PIERWSZY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
+import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
@@ -59,23 +59,15 @@ async function start() {
       zaladujObraz(new URL('../grafika/kartka-lezy.webp', import.meta.url).href, 'kartka').catch(() => null),   // kartka z dziennika rycerza na ziemi (Gemini, 25 XI)
       zaladujObraz(new URL('../grafika/handlarz.webp', import.meta.url).href, 'handlarz').catch(() => null),   // handlarz przy drodze (filmy Patryka, 27 XI)
     ]);
-    if (BAGNO) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all(['chata-wiedzmy', 'chata-wiedzmy-wnetrze', 'woda-bagno', 'topielec', 'kladka', 'czarownica', 'pelzacz', 'utopiec', 'chata-wiedzmy-noc', 'chata-wiedzmy-wnetrze-noc'].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
+    const OW = ROZDZIAL.grafika.obrazyWiedzmy;   // E0.3ba: chata i wnętrze wiedźmy, woda, kładka i potwory Bagna (pliki w rozdzialy/bagno.js)
+    if (OW) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all([OW.chata, OW.wnetrze, OW.woda, OW.topielec, OW.kladka, OW.czarownica, OW.pelzacz, OW.utopiec, OW.chataNoc, OW.wnetrzeNoc].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v222: Kurhan (grafiki Ati, 2 XII): kopiec z dolmenem i kamień ze znakiem
-    if (KURHAN) [obrazyKurhanu.kopiec, obrazyKurhanu.kamien, obrazyKurhanu.kamienSwieci, obrazyKurhanu.kopiecOtw, obrazyKurhanu.plyta] = await Promise.all(['kurhan/kurhan', 'kurhan/kamien-zgaszony', 'kurhan/kamien-swiecacy', 'kurhan/kopiec-otwarty', 'kurhan/kopiec-plyta'].map(n =>
-      zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
+    if (ROZDZIAL.grafika.kopiec) { const K = Object.entries(ROZDZIAL.grafika.kopiec);   // E0.3ba: pliki kopca w rozdzialy/kurhan.js
+      (await Promise.all(K.map(([, n]) => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[K[i][0]] = im; }); }
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
     // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie
-    if (KURHAN) { const N = ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
-      'studnia', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',   // v235
-      'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-      ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
-      'ruiny-dom-2-omszaly', 'ruiny-kosciol',   // v236
-      'sciezka-lesna', 'mgla-warstwa',   // v253: tropy do miejsc i mgła warstwowa (Ati, 3 XII)
-      'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',   // v254: pakiet WOW
-      'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
-      'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',   // v264: strumyk z mostkiem i naklejki Atiego (3 XII 19:03)
-      ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)];   // v253: 12 domów miasta (Ati, v2)
+    if (ROZDZIAL.grafika.obrazyKurhanu) { const N = ROZDZIAL.grafika.obrazyKurhanu;   // E0.3ba: lista rekwizytów i domów w rozdzialy/kurhan.js
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
     if (ROZDZIAL.grafika.obrazyRekwizytow) { const N = ROZDZIAL.grafika.obrazyRekwizytow;   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu (E0.3ay: lista w rozdzialy/krypta.js)
@@ -100,10 +92,8 @@ async function start() {
   try { if (localStorage.getItem('noc-bohater') === 'rysowany') wyglad = 'rysowany'; } catch (e) { /* bez pamięci */ }
   if (/bohater=rysowany/.test(location.search)) wyglad = 'rysowany';
   const obrazyKurhanuW = {};
-  if (ROZDZIAL.grafika.potwory) { const N = Object.keys(ROZDZIAL.grafika.potwory);   // Rozdział 4: potwory kopca z pasków Atiego (narzedzia/kopiec-potwory.py); E0.3ay: pliki w rozdzialy/krypta.js
+  if (ROZDZIAL.grafika.potwory) { const N = Object.keys(ROZDZIAL.grafika.potwory);   // potwory kopca z pasków Atiego (narzedzia/kopiec-potwory.py) i Kurhanu z filmów Patryka (v232); E0.3ay/ba: pliki w rozdzialy/krypta.js i kurhan.js
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${ROZDZIAL.grafika.potwory[n]}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
-  if (KURHAN) { const N = ['umarlak', 'posag', 'upior', 'szermierz', 'wedrowiec'];   // v232: potwory Kurhanu z filmów Patryka
-    (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
   try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
   catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
 
@@ -354,43 +344,31 @@ async function start() {
     }
     location.reload();
   }
-  const STAN_TESTOWY = { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} };
+  const STAN_TESTOWY = ROZDZIALY_GRY.bagno.wejscie.stanNaProbe;   // przycisk „od bagna” (próby): rzeczy jak po polanie (E0.3ba: w rozdzialy/bagno.js)
   let stanZPolany = null, zPolany = false;
-  if (BAGNO) {
+  // E0.3ba: wejście w rozdział (Bagno, każda noc Kurhanu, Krypta) z rzeczami z poprzedniego, opis w pliku rozdziału (wejscie). Dawniej 3 bloki:
+  // bagno (27 XI: bez stanu od razu na bagnie z rzeczami jak po polanie), Kurhan (v231/v281: rzeczy z poprzedniego obozu albo z bagna),
+  // krypta (5 XII: z Kurhanu schodami w dół, z całą postacią; bez stanu (próby) z rzeczami jak po Kurhanie).
+  const WR = ROZDZIAL.wejscie;
+  if (WR) {
     try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
     if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* bez pamięci */ }
     try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
-    const doTestow = !stanZPolany; zPolany = !doTestow;
-    if (doTestow) stanZPolany = STAN_TESTOWY;                            // od razu na bagnie: rzeczy jak po polanie
-    przeniesStan(gra, stanZPolany);
-    document.title = 'Noc najemnika: bagno wiedźmy';
-    document.getElementById('prolog').classList.add('bagno');   // v212: tło przejścia na bagno
-    const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = 'Bagno wiedźmy';
-    const w = h && h.nextElementSibling;
-    if (w) w.textContent = !doTestow
-      ? 'Rozdział drugi. Przyszedłeś z polany z tym, co zostało w plecaku. Woda, martwy las i topielce, które chwytają: tnij, żeby puściły.'
-      : 'Rozdział drugi, na czas testów od razu tutaj, z rzeczami jak po polanie (25 monet, pas, 3 mikstury, amulet i przyłbica). Topielce chwytają: tnij, żeby puściły. Pełzacza bij z boku albo w plecy.';
-    // na bagnie nie ma posłania (28 XI): opis chaty z polany mylił
-    const cp = document.getElementById('chata-pc'), ct = document.getElementById('chata-tel');
-    if (cp) cp.textContent = etykieta('akcja') + ': drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)';
-    if (ct) ct.textContent = 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok';
-  }
-  // v231: kolejna noc Kurhanu: rzeczy z poprzedniego obozu i od razu w grze, bez ekranu startu
-  if (ROZDZIAL.stanNaProbe) {   // Rozdział 4: z Kurhanu schodami w dół, z całą postacią; bez stanu (próby) z rzeczami jak po Kurhanie (E0.3ay: rozdzialy/krypta.js)
-    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
-    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
-    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
-    if (stanZPolany) zPolany = true; else stanZPolany = structuredClone(ROZDZIAL.stanNaProbe);
-    przeniesStan(gra, stanZPolany);
-    const ES = ROZDZIAL.ekranStartu; document.title = ES.tytulStrony;
-    const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = ES.naglowek;
-    const w = h && h.nextElementSibling; if (w) w.textContent = ES.opis;
-  }
-  if (KURHAN) {   // v281 (plan 1.2): też pierwsza noc, gdy przychodzi się z bagna (wcześniej rzeczy z bagna przepadały)
-    try { const m = /noc-stan=([^;]*)/.exec(window.__nocStan || ''); if (m) stanZPolany = JSON.parse(decodeURIComponent(m[1])); } catch (e) { /* */ }
-    if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* */ }
-    try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
-    if (stanZPolany) { przeniesStan(gra, stanZPolany); zPolany = true; }
+    const naProbe = !stanZPolany; zPolany = !naProbe;
+    if (naProbe && WR.stanNaProbe) stanZPolany = structuredClone(WR.stanNaProbe);
+    if (stanZPolany) przeniesStan(gra, stanZPolany);
+    const ES = WR.ekranStartu;
+    if (ES) {
+      document.title = ES.tytulStrony;
+      if (ES.klasaPrologu) document.getElementById('prolog').classList.add(ES.klasaPrologu);   // v212: tło przejścia na bagno
+      const h = document.querySelector('#ekran-startu h1') || document.querySelector('h1'); if (h) h.textContent = ES.naglowek;
+      const w = h && h.nextElementSibling; if (w) w.textContent = naProbe && ES.opisProby ? ES.opisProby : ES.opis;
+    }
+    if (WR.opisChaty) {   // na bagnie nie ma posłania (28 XI): opis chaty z polany mylił
+      const cp = document.getElementById('chata-pc'), ct = document.getElementById('chata-tel');
+      if (cp) cp.textContent = etykieta('akcja') + ': ' + WR.opisChaty.pc;
+      if (ct) ct.textContent = WR.opisChaty.tel;
+    }
   }
   // v205 (Patryk: „jak przechodzimy na bagno nie może nas wywalać do menu”): z polany od razu prolog bagna na czarnym tle,
   // bez ekranu startu i bez „Zacznij”. Dźwięk przeglądarka puści dopiero po pierwszym kliknięciu albo klawiszu.
@@ -400,7 +378,7 @@ async function start() {
     pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
     const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
     addEventListener('pointerdown', budz, true); addEventListener('keydown', budz, true);
-    if (KURHAN && NOC_KURHANU > 1) setTimeout(wznow, 0); else prolog(wznow);   // v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
+    if (NOC_KURHANU > 1) setTimeout(wznow, 0); else prolog(wznow);   // E0.3ba: noc z obozów (Kurhan) od drugiej. v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
   } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
   $('na-bagno').addEventListener('click', () => { if (BAGNO) ruszajDoKurhanu(gra); else ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu

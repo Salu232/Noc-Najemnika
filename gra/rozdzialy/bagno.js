@@ -50,6 +50,18 @@ export default {
   id: 'bagno', numer: 2, akt: 1,
   nazwa: 'Bagno wiedźmy',
   naglowek: 'Rozdział II · Bagno wiedźmy',   // E0.3ay: nagłówek dziennika (L)
+  wejscie: {                             // E0.3ba: wejście z polany z rzeczami z plecaka (main.js)
+    stanNaProbe: { grosze: 25, mikstury: 3, sprzet: { pas: 1 }, plecak: { amulet: 1, helm: 1 }, trwale: {}, dary: {} },   // bez stanu od razu na bagnie: rzeczy jak po polanie (też przycisk „od bagna”)
+    ekranStartu: {
+      tytulStrony: 'Noc najemnika: bagno wiedźmy', naglowek: 'Bagno wiedźmy', klasaPrologu: 'bagno',   // v212: tło przejścia na bagno
+      opis: 'Rozdział drugi. Przyszedłeś z polany z tym, co zostało w plecaku. Woda, martwy las i topielce, które chwytają: tnij, żeby puściły.',
+      opisProby: 'Rozdział drugi, na czas testów od razu tutaj, z rzeczami jak po polanie (25 monet, pas, 3 mikstury, amulet i przyłbica). Topielce chwytają: tnij, żeby puściły. Pełzacza bij z boku albo w plecy.',
+    },
+    opisChaty: {   // na bagnie nie ma posłania (28 XI): opis chaty z polany mylił; przed pc gra dopisuje klawisz akcji
+      pc: 'drzwi chaty na pomoście, zapalanie pochodni, kocioł (z trzech wiązek ziela mikstura)',
+      tel: 'Drzwi chaty, pochodnie i kocioł: napis na dole ekranu, gdy stoisz obok',
+    },
+  },
   noce: 1,
   rano: { dalej: 'kurhan', warunki: ['boss', 'rozmowa'] },   // po wiedźmie i rozmowie z nią
   rysunek: { ...polana.rysunek, drewno: 0xb6b2a4, trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
@@ -87,7 +99,11 @@ export default {
     [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
     [18, 'Podejdę do niej.'],
   ] },
-  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'bagno', portal: 'portal-wir' },
+  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'bagno', portal: 'portal-wir',
+    obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
+      chata: 'chata-wiedzmy', wnetrze: 'chata-wiedzmy-wnetrze', woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
+      czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec', chataNoc: 'chata-wiedzmy-noc', wnetrzeNoc: 'chata-wiedzmy-wnetrze-noc',
+    } },
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
   dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false },
   fale: ETAPY,
