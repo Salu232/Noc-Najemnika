@@ -117,7 +117,9 @@ export default {
       czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec', chataNoc: 'chata-wiedzmy-noc', wnetrzeNoc: 'chata-wiedzmy-wnetrze-noc',
     } },
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
-  dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false },
+  dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false,
+    muzyka: { walka: { odEtapu: [3, 'wiedzma'], inaczej: 'bagno' }, spokoj: 'zmierzch' } },   // E0.3bd: ostatnia noc „Starcie z Wiedźmą” (opis pól w polana.js)
+  mapaM: { tytul: 'Bagno wiedźmy', woda: true },
   fale: ETAPY,
   handel: { napoje: [], olejLup: { ziele: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?' },
   kowal: {                               // v204: na bagnie nie ma ghuli ani rycerza, więc te same poziomy z bagiennego łupu za więcej monet

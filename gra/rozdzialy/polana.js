@@ -141,7 +141,13 @@ export default {
   ] },
   grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia' },
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
-  dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true },
+  // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
+  // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
+  // przenika jak zmierzch; ognisko: { utwor, blizej, zachod }: przy ognisku (bliżej niż px) albo gdy słońce zaszło dalej niż zachod.
+  // mapaM: mapa pod M: tytul ({noc}: numer nocy), woda: całe tło wodą z wyspami i kładkami, chata: chata na mapie.
+  dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true,
+    muzyka: { walka: { boss: 'polanaBoss', inaczej: 'polanaWalka' }, spokoj: 'zmierzch' } },
+  mapaM: { tytul: 'Polana', chata: true },
   fale,                                  // fale nocy po kolei (E0.3b, wcześniej ETAPY w dane.js)
   // E0.3c: co u starca i u Kowala zależy od rozdziału (reszta towarów i cen w dane.js: HANDLARZ, SPRZET)
   handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?' },

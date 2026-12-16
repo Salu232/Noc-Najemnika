@@ -123,7 +123,11 @@ export default {
   },
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
-    nocZapada: { n: 'kurhan-noc-zapada', glos: 0.6 } },   // E0.3w (było w walka.js): v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
+    nocZapada: { n: 'kurhan-noc-zapada', glos: 0.6 },
+    // E0.3bd (było w main.js, opis pól w polana.js): v247 za dnia „kurhan-dzien”; v223 przy ognisku „Friendly Stranger”
+    muzyka: { walka: { wrog: ['wedrowiec', 'wedrowiec'], odNocy: [2, 'kurhan3'], inaczej: 'kurhan' }, spokoj: 'zmierzchKurhan', dzien: 'dzienKurhan',
+      ognisko: { utwor: 'ognisko', blizej: 450, zachod: 0.25 } } },
+  mapaM: { tytul: 'Kurhan, noc {noc}' },   // E0.3w (było w walka.js): v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
   noceFal,                               // osobna lista fal na każdą z 4 nocy
   handel: {                              // v255: woda święcona na upiory i posągi, olej z kości
     napoje: [{ id: 'woda', nazwa: 'Woda święcona', cena: 12, opis: 'Do końca następnej fali cięcia ranią upiory, posągi i szermierza o 40% mocniej.', napoj: true }],

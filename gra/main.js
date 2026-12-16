@@ -477,6 +477,19 @@ async function start() {
   const przyOgniuRano = () => { const b = gra.bohater; return !!(b && (b.siedzi || b.spi) && RANO.includes(gra.faza) && !gra.wrogowie.length); };
   // E0.3bc: czy spełnione warunki drogi dalej z pliku rozdziału (rano.warunki: boss, rozmowa); też dla ekranu świtu
   const ranoSpelnione = () => ROZDZIAL.rano.warunki.every(w => w === 'boss' ? gra.bossPadl : w === 'rozmowa' ? gra.porozmawiano : false);
+  // E0.3bd: utwór w walce i poza nią z pliku rozdziału (dzwiek.muzyka, opis w rozdzialy/polana.js)
+  function utworWalki(W) {
+    if (W.boss && gra.wrogowie.some(e => e.typ.boss && e.stan !== 'martwy')) return W.boss;
+    if (W.wrog && gra.wrogowie.some(e => e.typ.nazwa === W.wrog[0])) return W.wrog[1];
+    if (W.odEtapu && gra.etap >= W.odEtapu[0]) return W.odEtapu[1];
+    if (W.odNocy && NOC_KURHANU >= W.odNocy[0]) return W.odNocy[1];
+    return W.inaczej;
+  }
+  function utworSpokoju(MU) {
+    if (MU.dzien && (gra.faza === 'swit' || gra.faza === 'wedrowka')) return MU.dzien;
+    const O = MU.ognisko; if (O && (Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < O.blizej || gra.zachod > O.zachod)) return O.utwor;
+    return MU.spokoj;
+  }
   function celPoranka() {   // dokąd poprowadzi „Kontynuuj” z zapisu zrobionego teraz; null = tu i teraz nie ma czego zapisać
     const r = ROZDZIAL;   // E0.3: z opisu rozdziału (noce, rano.dalej, rano.warunki)
     if (r.noce > 1) return NOC_KURHANU < r.noce ? { rozdzial: r.id, postac: { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } } : null;
@@ -562,9 +575,9 @@ async function start() {
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     const MBN = ROZDZIAL.dzwiek.muzykaBezNocy;   // E0.3ay: krypta (rozdzialy/krypta.js)
     if (MBN) { const walka = gra.wrogowie.some(e => e.stan !== 'martwy'); muzyka(pauza ? 0 : walka ? 1 : MBN.spokojGlosnosc, walka ? MBN.walka : MBN.spokoj); }   // krypta: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
-    else { const walka = gra.faza === 'walka' && gra.wrogowie.length, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (KURHAN && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
+    else { const walka = gra.faza === 'walka' && gra.wrogowie.length, MU = ROZDZIAL.dzwiek.muzyka, zmierzch = gra.faza === 'wstep' || gra.faza === 'wedrowka' || (!!MU.dzien && gra.faza === 'swit') || (gra.zachod > 0 && gra.zachod < 1);   // v324: muzyka dnia przenika w nocną (Kurhan: ognisko), bez urwania   // walka: polana, bagno, a ostatnia noc bagna „Starcie z Wiedźmą”
       const triumf = !!gra.bossPadl && (walka || gra.faza === 'swit' || gra.faza === 'walka');   // v294 (Patryk: „do każdego bossa dodaj tą piosenkę triumfu”): po rycerzu, wiedźmie i wędrowcu
-      if (triumf) muzyka(pauza ? 0 : 1, 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? (KURHAN ? (gra.bossPadl ? 'switKurhan' : gra.wrogowie.some(e => e.typ.nazwa === 'wedrowiec') ? 'wedrowiec' : NOC_KURHANU >= 2 ? 'kurhan3' : 'kurhan') : BAGNO ? (gra.etap >= 3 ? 'wiedzma' : 'bagno') : gra.wrogowie.some(e => e.typ.boss && e.stan !== 'martwy') ? 'polanaBoss' : 'polanaWalka') : KURHAN && gra.faza === 'swit' ? (gra.bossPadl ? 'switKurhan' : 'dzienKurhan') : KURHAN && gra.faza === 'wedrowka' ? 'dzienKurhan' : KURHAN && (Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) < 450 || gra.zachod > 0.25) ? 'ognisko' : KURHAN ? 'zmierzchKurhan' : 'zmierzch'); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”
+      if (triumf) muzyka(pauza ? 0 : 1, 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch ? 1 : 0, walka ? utworWalki(MU.walka) : utworSpokoju(MU)); }   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”   // E0.3bd: utwory z pliku rozdziału (dzwiek.muzyka)
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
       otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || !!ROZDZIAL.dzwiek.otoczenieWIzbie, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
     { // plan naprawczy 2.4 (29:43): światło dnia i nocy nigdy nie skacze w jednej klatce; obraz goni prawdziwy mrok płynnie (ok. 3–4 s na pełną zmianę)
@@ -988,9 +1001,10 @@ async function start() {
     const gr = g.createRadialGradient(mapaC.width / 2, mapaC.height / 2, 50, mapaC.width / 2, mapaC.height / 2, mapaC.width * 0.7); gr.addColorStop(0, '#cbb488'); gr.addColorStop(1, '#8c7550');
     g.fillStyle = gr; g.fillRect(m, m + 30, W, H); g.strokeStyle = '#4a3a24'; g.lineWidth = 2; g.strokeRect(m, m + 30, W, H);
     g.fillStyle = '#e8dcc0'; g.font = '700 20px Alegreya SC, Georgia, serif'; g.textAlign = 'center';
-    g.fillText(KURHAN ? `Kurhan, noc ${NOC_KURHANU}` : BAGNO ? 'Bagno wiedźmy' : 'Polana', mapaC.width / 2, 30);
+    const MM = ROZDZIAL.mapaM || {};   // E0.3bd: tytuł, woda i chata z pliku rozdziału
+    g.fillText((MM.tytul || ROZDZIAL.nazwa).replace('{noc}', NOC_KURHANU), mapaC.width / 2, 30);
     const woda = '#5d6f6a';
-    if (BAGNO) { g.fillStyle = woda; g.fillRect(m, m + 30, W, H); g.fillStyle = '#9c8a5e'; for (const w of WYSPY) { g.beginPath(); g.ellipse(X(w.x), Y(w.y), w.rx * sk, w.ry * sk, 0, 0, 7); g.fill(); }
+    if (MM.woda) { g.fillStyle = woda; g.fillRect(m, m + 30, W, H); g.fillStyle = '#9c8a5e'; for (const w of WYSPY) { g.beginPath(); g.ellipse(X(w.x), Y(w.y), w.rx * sk, w.ry * sk, 0, 0, 7); g.fill(); }
       g.strokeStyle = '#4a3420'; g.lineWidth = 3; for (const k of KLADKI) { g.beginPath(); g.moveTo(X(k.a.x), Y(k.a.y)); g.lineTo(X(k.b.x), Y(k.b.y)); g.stroke(); } }
     for (const j of JEZIORA || []) { g.fillStyle = woda; g.beginPath(); g.ellipse(X(j.x), Y(j.y), j.r * sk, j.r * sk * 0.6, 0, 0, 7); g.fill(); }
     if (STRUMYK && STRUMYK.length) { g.strokeStyle = woda; g.lineWidth = 4; g.beginPath(); STRUMYK.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
@@ -998,9 +1012,9 @@ async function start() {
     if (ROMB) { g.strokeStyle = '#4a3a24'; g.lineWidth = 3; g.beginPath(); for (const p of [ROMB.W, ROMB.N, ROMB.E, ROMB.S, ROMB.W]) g.lineTo(X(p.x), Y(p.y)); g.stroke(); g.fillStyle = 'rgba(70,56,36,.18)'; g.fill(); }
     const znak = (x, y, kol, r = 6) => { g.fillStyle = kol; g.strokeStyle = '#2a2116'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fill(); g.stroke(); };
     const podpis = (t, x, y, kol = '#2a2116') => { g.font = '600 13px Alegreya, Georgia, serif'; g.fillStyle = kol; g.textAlign = 'center'; g.fillText(t, X(x), Y(y) - 10); };
-    if (!BAGNO && !KURHAN && CHATA) { g.fillStyle = '#4a3a24'; g.fillRect(X(CHATA.x), Y(CHATA.y + 300 * CHATA.skala), CHATA.obrazSzer * CHATA.skala * sk, 390 * CHATA.skala * sk); podpis('Chata', CHATA.x + CHATA.obrazSzer * CHATA.skala / 2, CHATA.y + 300 * CHATA.skala); }
-    if (KURHAN && KOPIEC) { g.fillStyle = '#5a4a30'; g.beginPath(); g.ellipse(X(KOPIEC.x), Y(KOPIEC.y), 70, 34, 0, 0, 7); g.fill(); g.font = '700 14px Alegreya SC, Georgia, serif'; g.fillStyle = '#2a2116'; g.textAlign = 'center'; g.fillText('Kopiec', X(KOPIEC.x), Y(KOPIEC.y) - 40); }
-    if (KURHAN) OBOZY.forEach((o, i) => { znak(o.x, o.y, i + 1 === NOC_KURHANU ? '#e07a2a' : i + 1 < NOC_KURHANU ? '#7a6a50' : '#b8a27a', 7); podpis(`Obóz ${i + 1}`, o.x, o.y + 34); });
+    if (MM.chata && CHATA) { g.fillStyle = '#4a3a24'; g.fillRect(X(CHATA.x), Y(CHATA.y + 300 * CHATA.skala), CHATA.obrazSzer * CHATA.skala * sk, 390 * CHATA.skala * sk); podpis('Chata', CHATA.x + CHATA.obrazSzer * CHATA.skala / 2, CHATA.y + 300 * CHATA.skala); }
+    if (KOPIEC) { g.fillStyle = '#5a4a30'; g.beginPath(); g.ellipse(X(KOPIEC.x), Y(KOPIEC.y), 70, 34, 0, 0, 7); g.fill(); g.font = '700 14px Alegreya SC, Georgia, serif'; g.fillStyle = '#2a2116'; g.textAlign = 'center'; g.fillText('Kopiec', X(KOPIEC.x), Y(KOPIEC.y) - 40); }
+    if (OBOZY.length) OBOZY.forEach((o, i) => { znak(o.x, o.y, i + 1 === NOC_KURHANU ? '#e07a2a' : i + 1 < NOC_KURHANU ? '#7a6a50' : '#b8a27a', 7); podpis(`Obóz ${i + 1}`, o.x, o.y + 34); });
     else znak(OGNISKO.x, OGNISKO.y, '#e07a2a', 7);
     for (const q of MIEJSCA) { const ok = gra.odkryte.includes(q.id);
       if (ok) { znak(q.x, q.y, '#d4a838', 5); podpis(q.nazwa, q.x, q.y); }
