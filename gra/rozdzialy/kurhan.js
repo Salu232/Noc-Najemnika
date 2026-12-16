@@ -69,6 +69,7 @@ export default {
   naglowek: 'Rozdział III · Kurhan',     // E0.3ay: nagłówek dziennika (L), dziennik dopisuje „· noc N z 4”
   wejscie: {},                           // E0.3ba: v231/v281: rzeczy z poprzedniego obozu albo z bagna; bez nich (próba) Kurhan od zera, bez napisów (main.js)
   noce: 4,
+  proby: { przeskok: { cel: 'polana', napis: 'Próba: wróć na polanę' } },   // E0.3bb (było w main.js): przycisk próby w pauzie
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga
   // znikała w trawie), łaty na tropach z kryciem alfaLatki; ciemniejsze błoto; audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska

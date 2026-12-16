@@ -91,7 +91,10 @@ export default {
     } },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
-  wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500 },
+  wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500,
+    wyruszenie: 'Wiedźma mówiła o kopcach. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.' },   // E0.3bb (było w walka.js): myśl po „Ruszaj do Kurhanu”
+  // E0.3bb (było w main.js): przyciski prób; Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: skok do ciszy przed ostatnią nocą (etap 3)
+  proby: { przeskok: { cel: 'polana', napis: 'Próba: wróć na polanę' }, skokDoKonca: { etap: 3 } },
   // E0.3ac (było w walka.js): myśli bohatera o świcie po wiedźmie (czas w s, tekst albo [przy żarze, bez żaru]); po rozmowie z nią już ich nie ma
   switPoBossie: { bezPoRozmowie: true, kwestie: [
     [4.5, 'Świt. Mgła schodzi z wody.'],

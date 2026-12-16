@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajNaBagno, ruszajDoKurhanu, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -381,12 +381,12 @@ async function start() {
     if (NOC_KURHANU > 1) setTimeout(wznow, 0); else prolog(wznow);   // E0.3ba: noc z obozów (Kurhan) od drugiej. v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
   } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
-  $('na-bagno').addEventListener('click', () => { if (BAGNO) ruszajDoKurhanu(gra); else ruszajNaBagno(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu
+  $('na-bagno').addEventListener('click', () => { ruszajDalej(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu. E0.3bb: myśl na wyruszenie z pliku rozdziału
   // v241 (Patryk, 2 XII 23:35: „6–10 s czarnego ekranu przy przejściach między obozami, tak nie może być”): kolejna noc Kurhanu
   // w tej samej grze. Bez ściemnienia i bez przeładowania: obóz przenosi się pod bohatera, który właśnie doszedł, słońce zachodzi
   // na żywo i na chwilę pojawia się napis nocy. Rzeczy przechodzą jak dotąd (stanDoPrzeniesienia).
   function nastepnaNocKurhanu() {
-    if (!KURHAN || NOC_KURHANU >= 4) return;
+    if (NOC_KURHANU >= ROZDZIAL.noce) return;   // E0.3bb: rozdział z kilkoma nocami (Kurhan), nie po ostatniej
     const stary = gra, b = stary.bohater, stan = stanDoPrzeniesienia(stary);
     const przes = ustawNocKurhanu(NOC_KURHANU + 1); ustawEtapyKurhanu(NOC_KURHANU); odswiezWymagane(); rys.przestawObozy(przes);
     gra = nowaGra(bron); przeniesStan(gra, stan); Object.assign(gra.dary, stary.dary);
@@ -394,28 +394,29 @@ async function start() {
     gra.mroczek = Math.min(stary.mroczek ?? 0.12, WSTEP.zmierzch);
     if (gra.wedr && stary.wedr) { const w = stary.wedr; Object.assign(gra.wedr, { x: w.x, y: w.y, strona: w.strona, stan: 'idzie', t: 0 }); }
     rys.wyczysc();
-    const nazwa = ['', 'Karawana', 'Ruiny miasta', 'Grobowiec', 'Kamień pod kopcem'][NOC_KURHANU];
+    const nazwa = ROZDZIAL.napisy.nazwyNocy[NOC_KURHANU - 1];   // E0.3bb: nazwy nocy z pliku rozdziału
     const n = document.createElement('div'); n.className = 'napis-nocy';
-    n.innerHTML = `<small>Noc ${NOC_KURHANU} z 4</small><b>${nazwa}</b>`;
+    n.innerHTML = `<small>Noc ${NOC_KURHANU} z ${ROZDZIAL.noce}</small><b>${nazwa}</b>`;
     document.body.append(n); setTimeout(() => n.classList.add('znika'), 3200); setTimeout(() => n.remove(), 5200);
-    autozapis('kurhan', { ...stan, nocKurhanu: NOC_KURHANU }, 'rozdzial');   // E0.2b: autozapis na początku nocy Kurhanu
+    autozapis(MAPA, { ...stan, nocKurhanu: NOC_KURHANU }, 'rozdzial');   // E0.2b: autozapis na początku nocy Kurhanu
   }
   function odejdzNaBagno(dokad = 'bagno') {   // v231: też do następnego obozu Kurhanu (kolejna noc)
     const z = document.createElement('div');
     z.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;z-index:50;pointer-events:none';
     document.body.append(z); requestAnimationFrame(() => requestAnimationFrame(() => { z.style.opacity = '1'; }));
-    setTimeout(() => przejdz(dokad, dokad === 'kurhan' ? { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } : stanDoPrzeniesienia(gra)), 1800);
+    setTimeout(() => przejdz(dokad, ROZDZIALY_GRY[dokad].noce > 1 ? { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } : stanDoPrzeniesienia(gra)), 1800);
   }
   // skrót do prób, póki bagno się buduje: w pauzie, nie na ekranie startu
-  $('przeskocz-mapa').textContent = BAGNO ? 'Próba: wróć na polanę' : 'Próba: przeskocz na bagno';
-  $('przeskocz-mapa').textContent = KURHAN ? 'Próba: wróć na polanę' : $('przeskocz-mapa').textContent;
-  $('przeskocz-mapa').addEventListener('click', () => przejdz(BAGNO || KURHAN ? 'polana' : 'bagno', null));
+  const PR = ROZDZIAL.proby;   // E0.3bb: przyciski prób z pliku rozdziału
+  $('przeskocz-mapa').textContent = PR.przeskok.napis;
+  $('przeskocz-mapa').addEventListener('click', () => przejdz(PR.przeskok.cel, null));
   // v222: podgląd mapy Kurhanu (etap 1: sama mapa do chodzenia, bez nocy)
-  pokaz('do-kurhanu', TEST && !KURHAN); pokaz('przeskocz-mapa', TEST); $('do-kurhanu').addEventListener('click', () => przejdz('kurhan', null));
+  pokaz('do-kurhanu', TEST && MAPA !== 'kurhan');   // E0.3bb: przycisk znika tam, dokąd prowadzi
+  pokaz('przeskocz-mapa', TEST); $('do-kurhanu').addEventListener('click', () => przejdz('kurhan', null));
   if ($('do-krypty')) { pokaz('do-krypty', !ROZDZIAL.przebiegKrypty); $('do-krypty').addEventListener('click', () => przejdz('krypta', null)); }
   // Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: na bagnie w pauzie skok do ciszy przed ostatnią nocą
-  if (BAGNO) { pokaz('do-wiedzmy', TEST); $('do-wiedzmy').addEventListener('click', () => {
-    Object.assign(gra, { faza: 'przerwa', etap: 3, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
+  if (PR.skokDoKonca) { pokaz('do-wiedzmy', TEST); $('do-wiedzmy').addEventListener('click', () => {
+    Object.assign(gra, { faza: 'przerwa', etap: PR.skokDoKonca.etap, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
     gra.mroczek = Math.max(gra.mroczek, 0.75); gra.bohater.zycie = Math.max(gra.bohater.zycie, 100); wznow();
   }); }
   // „Zacznij od bagna” (Patryk, 27 XI 23:09: „daj odrazu mape z bagien (…) jak mam testowac to musze mieć to”): od razu na bagno,
@@ -453,7 +454,7 @@ async function start() {
   });
   $('jeszcze-raz').addEventListener('click', () => {
     const dary = { ...gra.dary };                                       // dar wiedźmy zostaje na kolejne podejście do bagna
-    if (KURHAN && gra.bossPadl && NOC_KURHANU > 1) {   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
+    if (ROZDZIAL.noce > 1 && gra.bossPadl && NOC_KURHANU > 1) {   // E0.3bb: rozdział z kilkoma nocami   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
       const przes = ustawNocKurhanu(1); ustawEtapyKurhanu(1); odswiezWymagane(); rys.przestawObozy(przes);
     }
     gra = nowaGra(bron); if (stanZPolany) przeniesStan(gra, stanZPolany);   // E0.3ay: rzeczy przyniesione z poprzedniego rozdziału (na Polanie ich nie ma)

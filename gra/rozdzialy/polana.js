@@ -114,7 +114,10 @@ export default {
     rekwizyty: null },   // E0.3av: rekwizyty: położenia rekwizytów Bagna (latarnie, tatarak, żaby…) albo null   // E0.3ar: mglaNisko: płaty mgły płynące nisko nad ziemią między drzewami i postaciami   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
-  wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22 },
+  wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22,
+    wyruszenie: 'Bagna wiedźmy są na północy. Za chatą zaczyna się droga przez las.' },   // E0.3bb (było w walka.js): myśl po „Ruszaj na bagno”
+  // E0.3bb (było w main.js): przyciski prób w pauzie. przeskok: „Próba: …” (cel i napis); skokDoKonca: przycisk „do wiedźmy” (etap ostatniej ciszy) albo brak
+  proby: { przeskok: { cel: 'bagno', napis: 'Próba: przeskocz na bagno' } },
   // E0.3ac (było w walka.js): myśli bohatera o świcie po bossie (czas w s, tekst albo [przy żarze, bez żaru])
   switPoBossie: { kwestie: [
     [4.5, 'Świt. Mgła cofa się do lasu.'],

@@ -320,13 +320,10 @@ function postawBohatera(gra) {
 // Do 26 XI plecak i ulepszenia ze stołu zostawały między grami. Teraz trwają jedną grę; zapis postaci przyjdzie, gdy gra urośnie.
 // v272 (Patryk 4 XII 1:06: „po pokonaniu pójść drogą tak jak było w polanie”, Ati: Bagno → drogą → Kurhan): po wiedźmie bohater
 // wraca groblą na południe, na suchy ląd; na dolnym skraju mapy zmienia się mapa na Kurhan (pierwsza noc, przy karawanie).
-export function ruszajDoKurhanu(gra) {
+// E0.3bb: jedna funkcja dla „Ruszaj na bagno” i „Ruszaj do Kurhanu”; myśl na wyruszenie w pliku rozdziału (wyjscieRano.wyruszenie)
+export function ruszajDalej(gra) {
   gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
-  powiedz(gra, 'Wiedźma mówiła o kopcach. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.', 5);
-}
-export function ruszajNaBagno(gra) {
-  gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
-  powiedz(gra, 'Bagna wiedźmy są na północy. Za chatą zaczyna się droga przez las.', 5);
+  const m = ROZDZIAL.wyjscieRano?.wyruszenie; if (m) powiedz(gra, m, 5);
 }
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.

@@ -15,6 +15,7 @@ export default {
   },
   bezMapy: true,                         // E0.3ay: mapy pod M w krypcie nie ma
   noce: 1,
+  proby: { przeskok: { cel: 'bagno', napis: 'Próba: przeskocz na bagno' } },   // E0.3bb (było w main.js): przycisk próby w pauzie (jak dotąd)
   mapa: 'sale',                          // E0.3aw: mapa z sal i korytarzy, opis w gra/krypta.js (MAPA_KRYPTY), bo plik rozdziału nie importuje nic z gry
   przebiegKrypty: true,                  // E0.3ax: zamiast nocy i fal sale krypty (zasadzki, zagadka urn, kondukt; walka.js startKrypty i krypta)
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
