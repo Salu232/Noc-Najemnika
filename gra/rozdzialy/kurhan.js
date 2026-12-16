@@ -66,6 +66,7 @@ const RZUTY = {
 export default {
   id: 'kurhan', numer: 3, akt: 1,
   nazwa: 'Kurhan',                       // z numerem nocy od drugiej: „Kurhan, noc 2”
+  naglowek: 'Rozdział III · Kurhan',     // E0.3ay: nagłówek dziennika (L), dziennik dopisuje „· noc N z 4”
   noce: 4,
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga

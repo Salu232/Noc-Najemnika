@@ -4,7 +4,7 @@
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
 import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, HANDLARZ, BOHATER } from './dane.js';
-import { WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, BAGNO, KURHAN, KRYPTA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
+import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, BAGNO, KURHAN, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -25,7 +25,7 @@ export function dziennik(gra, dotyk = false) {
   const b = gra.bohater, E = dotyk ? 'dotknij napisu na dole ekranu' : 'naciśnij E';
   const zadania = [], zrobione = [];
   const dodaj = (tekst, opis, gdzie, extra = {}) => zadania.push({ tekst, opis, gdzie: gdzie ? { x: gdzie.x, y: gdzie.y } : null, kierunek: gdzie ? kierunek(b, gdzie) : '', ...extra });
-  const rozdzial = KRYPTA ? 'Rozdział IV · Krypta pod kopcem' : KURHAN ? `Rozdział III · Kurhan · noc ${NOC_KURHANU} z 4` : BAGNO ? 'Rozdział II · Bagno wiedźmy' : 'Rozdział I · Polana we mgle';
+  const rozdzial = ROZDZIAL.naglowek + (ROZDZIAL.noce > 1 ? ` · noc ${NOC_KURHANU} z ${ROZDZIAL.noce}` : '');   // E0.3ay: nagłówek w pliku rozdziału
   let tytul = '', cel = '';
 
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
@@ -33,7 +33,7 @@ export function dziennik(gra, dotyk = false) {
   for (let i = 0; i < Math.min(gra.etap, ETAPY.length); i++) zrobione.push(`Noc ${i + 1} odparta: ${ETAPY[i].nazwa}`);
   for (let i = 0; i < Math.min(gra.kartki, KARTKI.length); i++) zrobione.push(`Przeczytaj kartkę ${i + 1} z ${KARTKI.length} dziennika rycerza`);
 
-  if (KRYPTA && gra.krypta) {   // rozdział 4: zadania krypty zamiast nocy
+  if (gra.krypta) {   // E0.3ay: trwa przebieg krypty. Rozdział 4: zadania krypty zamiast nocy
     const K = gra.krypta, walka = gra.wrogowie.some(w => w.stan !== 'martwy');
     tytul = K.schody ? 'Krypta · schody w dół' : K.kondukt ? 'Krypta · Kondukt Pogrzebowy' : K.zagadka ? 'Krypta · krata otwarta' : 'Krypta pod kopcem';
     cel = gra.faza === 'upadek' ? 'Upadłeś. Za chwilę wstaniesz przy ognisku, a to starcie zacznie się od nowa.' : walka ? `Walcz: ${gra.wrogowie.filter(w => w.stan !== 'martwy').length} wrogów` : K.schody ? 'Zejdź schodami niżej.' : 'Przejdź kryptę aż do schodów w dół.';

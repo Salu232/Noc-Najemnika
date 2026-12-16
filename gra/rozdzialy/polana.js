@@ -82,6 +82,7 @@ const KARTKI = [
 export default {
   id: 'polana', numer: 1, akt: 1,
   nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
+  naglowek: 'Rozdział I · Polana we mgle',   // E0.3ay: nagłówek dziennika (L)
   noce: 1,
   rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
   // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;

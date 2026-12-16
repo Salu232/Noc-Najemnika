@@ -49,6 +49,7 @@ const KARTKI = [
 export default {
   id: 'bagno', numer: 2, akt: 1,
   nazwa: 'Bagno wiedźmy',
+  naglowek: 'Rozdział II · Bagno wiedźmy',   // E0.3ay: nagłówek dziennika (L)
   noce: 1,
   rano: { dalej: 'kurhan', warunki: ['boss', 'rozmowa'] },   // po wiedźmie i rozmowie z nią
   rysunek: { ...polana.rysunek, drewno: 0xb6b2a4, trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)

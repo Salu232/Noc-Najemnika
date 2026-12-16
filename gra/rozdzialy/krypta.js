@@ -4,6 +4,14 @@ import polana from './polana.js';
 export default {
   id: 'krypta', numer: 4, akt: 1,
   nazwa: 'Krypta pod kopcem',
+  naglowek: 'Rozdział IV · Krypta pod kopcem',   // E0.3ay: nagłówek dziennika (L)
+  ekranStartu: {                         // E0.3ay: tytuł karty i ekran startu (main.js)
+    tytulStrony: 'Noc najemnika: krypta pod kopcem', naglowek: 'Krypta pod kopcem',
+    opis: 'Rozdział czwarty, część pierwsza. Schody kończą się w ciemności. Sarkofagi, całuny, wosk i zagadka ojca.',
+  },
+  // E0.3ay: rzeczy na próbę (?mapa=krypta bez przejścia z Kurhanu), jak po Kurhanie
+  stanNaProbe: { grosze: 60, mikstury: 3, sprzet: { pas: 2, ostrze: 2, pancerz: 1 }, plecak: {}, trwale: {}, dary: { wir: true, doskok: true }, dosw: { pkt: 0, napelnienia: 4, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 4, zwinnosc: 3, intelekt: 2 } },
+  bezMapy: true,                         // E0.3ay: mapy pod M w krypcie nie ma
   noce: 1,
   mapa: 'sale',                          // E0.3aw: mapa z sal i korytarzy, opis w gra/krypta.js (MAPA_KRYPTY), bo plik rozdziału nie importuje nic z gry
   przebiegKrypty: true,                  // E0.3ax: zamiast nocy i fal sale krypty (zasadzki, zagadka urn, kondukt; walka.js startKrypty i krypta)
@@ -13,9 +21,13 @@ export default {
     kapliczka: false, wiedzmaGuslarz: false, deszcz: false },   // E0.3au: pod ziemią bez kapliczki, guślarza i deszczu   // E0.3am: czarna mgła, bez iskier i gałęzi, bez kruków   // E0.3aj: bez iskier, zwierząt, deszczu i błyskawic   // E0.3ag/ah: jak na Polanie, ale bez pnia i kociołka w obozie (jak dotąd)
   switPoBossie: polana.switPoBossie,     // E0.3ac: jak dotąd myśli o świcie jak na Polanie
   wyjscieRano: polana.wyjscieRano,       // E0.3ae: jak dotąd wyjście rano jak na Polanie
-  grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia' },
+  grafika: { ziemia: 'kopiec/podloga-krypta.webp', drogaKafel: 'droga-kafel.webp', paralaksa: null, portal: 'portal-ziemia',
+    obrazyRekwizytow: ['kopiec/rekwizyty', 'kurhan/skrzynia-zamknieta', 'kurhan/skrzynia-otwarta'],   // E0.3ay: rekwizyty krypty (main.js)
+    potwory: { woskowy: 'kopiec-woskowy', calunnik: 'kopiec-calunnik', zebozer: 'kopiec-zebozer', bosakowiec: 'kopiec-bosakowiec' } },   // E0.3ay: paski potworów kopca (main.js)
   prolog: { tekst: 'prologKrypta', glos: 'krypta-prolog-', tlo: 'kurhan' },
-  dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true },
+  dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
+    muzykaBezNocy: { walka: 'kurhan3', spokoj: 'zmierzchKurhan', spokojGlosnosc: 0.6 },   // E0.3ay: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
+    otoczenieWIzbie: true },               // E0.3ay: odgłosy otoczenia jak w izbie (pod ziemią)
   fale: polana.fale,                     // na razie fale polany (jak dotąd: krypta nie miała własnych)
   handel: polana.handel,                 // jak dotąd: starzec i Kowal jak na Polanie
   kowal: polana.kowal,
