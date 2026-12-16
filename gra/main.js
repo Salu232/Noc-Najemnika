@@ -475,11 +475,12 @@ async function start() {
   }
   const RANO = ['swit', 'wedrowka', 'koniec'];
   const przyOgniuRano = () => { const b = gra.bohater; return !!(b && (b.siedzi || b.spi) && RANO.includes(gra.faza) && !gra.wrogowie.length); };
+  // E0.3bc: czy spełnione warunki drogi dalej z pliku rozdziału (rano.warunki: boss, rozmowa); też dla ekranu świtu
+  const ranoSpelnione = () => ROZDZIAL.rano.warunki.every(w => w === 'boss' ? gra.bossPadl : w === 'rozmowa' ? gra.porozmawiano : false);
   function celPoranka() {   // dokąd poprowadzi „Kontynuuj” z zapisu zrobionego teraz; null = tu i teraz nie ma czego zapisać
     const r = ROZDZIAL;   // E0.3: z opisu rozdziału (noce, rano.dalej, rano.warunki)
     if (r.noce > 1) return NOC_KURHANU < r.noce ? { rozdzial: r.id, postac: { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } } : null;
-    const spelnione = r.rano.warunki.every(w => w === 'boss' ? gra.bossPadl : w === 'rozmowa' ? gra.porozmawiano : false);
-    return r.rano.dalej && spelnione ? { rozdzial: r.rano.dalej, postac: stanDoPrzeniesienia(gra) } : null;
+    return r.rano.dalej && ranoSpelnione() ? { rozdzial: r.rano.dalej, postac: stanDoPrzeniesienia(gra) } : null;
   }
   let byloPrzyOgniu = false;
   function pilnujOgniska() {
@@ -506,33 +507,22 @@ async function start() {
     const zar = gra.przemiana >= PRZEMIANA.prog;
     // po rycerzu (26 XI, Patryk): słońce nad pokonanym, klątwa zeszła z polany, ale to pierwszy etap jej zdejmowania
     const boss = !!gra.bossPadl;
-    $('tytul-konca').textContent = BAGNO ? 'Świt na bagnie' : KURHAN && boss ? 'Świt pod kurhanem' : boss ? 'Świt nad polaną' : 'Świt';
-    $('tekst-konca').textContent = KURHAN && boss   // v240: koniec Kurhanu po wędrowcu
-      ? (zar ? 'Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Klątwa w ręce pali jak nigdy. Kopiec stoi otworem.'
-        : 'Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Powiedział jedno: to ojciec przeniósł na Ciebie klątwę. Kopiec stoi otworem.')
-      : BAGNO
-      ? (gra.porozmawiano
-        ? 'Woda się uspokaja, mgła siada na trzcinach. Wiedźma wróciła do chaty, a Ty wiesz, dokąd iść: groblą na południe, a stamtąd traktem do Kurhanu, gdzie zaczęła się klątwa.'
-        : 'Woda się uspokaja, mgła siada na trzcinach. Przetrwałeś noc na bagnie. Wiedźma jeszcze nie wróciła.')
-      : boss
-      ? (zar
-        ? 'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, ale żar pod Twoją skórą już nie gaśnie. Ręka pali, kiedy nie tniesz.'
-        : 'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, a żar pod Twoją skórą przygasa. Nie sięgałeś po nią bez potrzeby.')
-      : zar
-        ? 'Mgła cofa się do lasu, ale żar pod skórą już nie gaśnie. Ręka pali, kiedy nie tniesz. Rycerz pisał, że domek szuka następcy.'
-        : 'Mgła cofa się do lasu, a żar pod skórą przygasa. Nie sięgałeś po klątwę bez potrzeby. Może jednak da się ją zdjąć.';
-    const dalejBagno = BAGNO && boss && gra.porozmawiano;   // v272: po wiedźmie dalej drogą do Kurhanu
-    $('dalej-konca').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
-    $('na-bagno').hidden = !(boss && !BAGNO && !KURHAN) && !dalejBagno;
-    $('na-bagno').textContent = BAGNO ? 'Ruszaj do Kurhanu' : 'Ruszaj na bagno';
+    // E0.3bc: tytuł, tekst i droga dalej z pliku rozdziału (swit, rano.dalej, rano.warunki), nie z pytania o Bagno/Kurhan
+    const SW = ROZDZIAL.swit, wybierz = t => typeof t === 'string' ? t : zar ? t[0] : t[1];
+    $('tytul-konca').textContent = typeof SW.tytul === 'string' ? SW.tytul : boss ? SW.tytul.boss : SW.tytul.inaczej;
+    $('tekst-konca').textContent = wybierz(boss && SW.teksty.boss ? SW.teksty.boss : gra.porozmawiano && SW.teksty.rozmowa ? SW.teksty.rozmowa : SW.teksty.inaczej);
+    const dalejJest = !!ROZDZIAL.rano.dalej && ranoSpelnione();   // v272: po wiedźmie dalej drogą do Kurhanu
+    $('dalej-konca').hidden = !dalejJest;
+    $('na-bagno').hidden = !dalejJest;
+    $('na-bagno').textContent = SW.ruszaj || '';
     $('jeszcze-raz').className = $('na-bagno').hidden ? 'glowny' : 'drugi';
     // plan 2.16: po bossie „Zwiedzaj dalej” (dzień na tej mapie, handlarz czeka, droga dalej) i „Menu”; postać zapisana do „Kontynuuj” w menu
     if (!$('na-bagno').hidden) { $('na-bagno').textContent = 'Zwiedzaj dalej';
-      try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: BAGNO ? 'kurhan' : 'bagno', stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; }
-      autozapis(BAGNO ? 'kurhan' : 'bagno', stanDoPrzeniesienia(gra), 'swit', false).then(ok => { if (ok) $('zapis-konca').hidden = false; }); }   // E0.2: ten sam zapis do slotu kampanii (z backupem)
+      try { localStorage.setItem('noc-zapis', JSON.stringify({ mapa: ROZDZIAL.rano.dalej, stan: stanDoPrzeniesienia(gra), zapisano: Date.now() })); $('zapis-konca').hidden = false; } catch (e) { $('zapis-konca').hidden = true; }
+      autozapis(ROZDZIAL.rano.dalej, stanDoPrzeniesienia(gra), 'swit', false).then(ok => { if (ok) $('zapis-konca').hidden = false; }); }   // E0.2: ten sam zapis do slotu kampanii (z backupem)
     else $('zapis-konca').hidden = true;
     $('menu-konca').hidden = $('na-bagno').hidden;
-    $('dalej-konca').textContent = BAGNO ? 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.' : 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.';
+    $('dalej-konca').textContent = SW.dalej || '';
     const razemZ = statystykiRazem(gra).zabici;
     for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);

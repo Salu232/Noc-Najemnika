@@ -71,6 +71,14 @@ export default {
   noce: 4,
   proby: { przeskok: { cel: 'polana', napis: 'Próba: wróć na polanę' } },   // E0.3bb (było w main.js): przycisk próby w pauzie
   rano: { dalej: null, warunki: [] },    // między nocami zostaje w Kurhanie (następna noc), po 4. nocy dalej nie ma
+  swit: {   // E0.3bc (było w main.js): ekran świtu, opis pól w polana.js; v240: po Wędrowcu. Bez bossa jak na polanie.
+    tytul: { boss: 'Świt pod kurhanem', inaczej: 'Świt' },
+    teksty: {
+      boss: ['Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Klątwa w ręce pali jak nigdy. Kopiec stoi otworem.',
+        'Wędrowiec leży pod kamieniem ze znakiem. Szedł z Tobą trzy noce i przez trzy noce wiedział, po co. Powiedział jedno: to ojciec przeniósł na Ciebie klątwę. Kopiec stoi otworem.'],
+      inaczej: polana.swit.teksty.inaczej,
+    },
+  },
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga
   // znikała w trawie), łaty na tropach z kryciem alfaLatki; ciemniejsze błoto; audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska
   rysunek: { ziemiaTint: 0xcccccc, droga: { tint: 0xd2c9b6, alfaLatki: 0.92 }, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },

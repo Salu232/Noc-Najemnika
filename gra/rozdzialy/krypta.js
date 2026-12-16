@@ -19,6 +19,7 @@ export default {
   mapa: 'sale',                          // E0.3aw: mapa z sal i korytarzy, opis w gra/krypta.js (MAPA_KRYPTY), bo plik rozdziału nie importuje nic z gry
   przebiegKrypty: true,                  // E0.3ax: zamiast nocy i fal sale krypty (zasadzki, zagadka urn, kondukt; walka.js startKrypty i krypta)
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
+  swit: polana.swit,                     // E0.3bc: ekran świtu jak na polanie (krypta kończy się własnym ekranem rozdziału)
   rysunek: { ...polana.rysunek, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false },
     przod: { mgla: 0x08080e, iskry: false, winieta: false, gestosc: 0.46 }, kruki: { naBeczce: false, stale: [] },
     kapliczka: false, wiedzmaGuslarz: false, deszcz: false },   // E0.3au: pod ziemią bez kapliczki, guślarza i deszczu   // E0.3am: czarna mgła, bez iskier i gałęzi, bez kruków   // E0.3aj: bez iskier, zwierząt, deszczu i błyskawic   // E0.3ag/ah: jak na Polanie, ale bez pnia i kociołka w obozie (jak dotąd)

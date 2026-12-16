@@ -85,6 +85,20 @@ export default {
   naglowek: 'Rozdział I · Polana we mgle',   // E0.3ay: nagłówek dziennika (L)
   noce: 1,
   rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
+  // E0.3bc (było w main.js): ekran świtu. tytul: napis albo { boss, inaczej }. teksty: pierwszy pasujący z boss (po bossie), rozmowa
+  // (po rozmowie z wiedźmą), inaczej; każdy to napis albo [z żarem klątwy, bez żaru]. ruszaj: przycisk drogi dalej, dalej: tekst pod nim
+  // (oba tylko, gdy rano.dalej i spełnione rano.warunki).
+  swit: {
+    tytul: { boss: 'Świt nad polaną', inaczej: 'Świt' },
+    teksty: {
+      boss: ['Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, ale żar pod Twoją skórą już nie gaśnie. Ręka pali, kiedy nie tniesz.',
+        'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, a żar pod Twoją skórą przygasa. Nie sięgałeś po nią bez potrzeby.'],
+      inaczej: ['Mgła cofa się do lasu, ale żar pod skórą już nie gaśnie. Ręka pali, kiedy nie tniesz. Rycerz pisał, że domek szuka następcy.',
+        'Mgła cofa się do lasu, a żar pod skórą przygasa. Nie sięgałeś po klątwę bez potrzeby. Może jednak da się ją zdjąć.'],
+    },
+    ruszaj: 'Ruszaj na bagno',
+    dalej: 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.',
+  },
   // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
   // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
   rysunek: { ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
