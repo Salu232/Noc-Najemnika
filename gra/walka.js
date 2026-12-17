@@ -3,6 +3,11 @@ import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKO
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
+// E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
+function lupNaZiemi(gra, l) {
+  gra.lup.push(l);
+  gra.zdarzenia.push({ typ: 'lup_wypadl', co: l.typ, id: l.id, x: l.x, y: l.y });
+}
 // audyt_v348 (Paczka 1): czytelne stałe czasów combo powiązane z CIECIA (dane.js)
 export const COMBO_CZASY = {
   buforInputu: 0.28, oknoCombo: 0.25, przejscieCombo: CIECIA.lancuch,
@@ -76,7 +81,7 @@ function wypadSprzetu(gra, e) {
   // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków).
   // E0.3ad: co, przez kogo i gdzie względem kamienia w rozdzialy/kurhan.js (sprzetWbity), zamiast „czy to Kurhan”
   const SW = ROZDZIAL.sprzetWbity, wbity = SW && n === SW.kto && id === SW.id && KAMIEN_RYT;
-  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + SW.dx, y: KAMIEN_RYT.y + SW.dy } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); gra.lup.push({ typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
+  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + SW.dx, y: KAMIEN_RYT.y + SW.dy } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); lupNaZiemi(gra, { typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
 }
 function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
@@ -1598,14 +1603,14 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1));   // v255: medalion z krzyżem
     // audyt_v348 (korekta ekonomii): z bossa 1 gwarantowana mikstura lecząca (plus nagroda w złocie na kolejne u handlarza)
     if (e.typ.boss) {
-      gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-14, 14), y: e.y + 10, t: 0, trwa: true });
+      lupNaZiemi(gra, { typ: 'mikstura', x: e.x + losuj(-14, 14), y: e.y + 10, t: 0, trwa: true });
     } else if (gra.lup.filter(l => l.typ === 'mikstura').length < LUP.naZiemiMax && Math.random() < (e.typ.ciezki ? LUP.szansaKolos : LUP.szansaGhul)) {
-      gra.lup.push({ typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
+      lupNaZiemi(gra, { typ: 'mikstura', x: e.x + losuj(-10, 10), y: e.y + losuj(-6, 6), t: 0 });
     }
     // rzeczy do plecaka (26 XI): pazur z ghula, kieł z kolosa, krew z wiedźmy, z rycerza przyłbica i amulet (te nie znikają)
     for (const id in PRZEDMIOTY) {
       const pr = PRZEDMIOTY[id];
-      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa) gra.lup.push({ typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
+      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa) lupNaZiemi(gra, { typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
     }
     wypadSprzetu(gra, e);   // v274: miecze i zbroje z potworów i bossów
     // ciało pada od bohatera (rysowanie najpierw pokazuje upadek, potem zostawia ślad na ziemi)
@@ -2502,6 +2507,7 @@ function aktualizujEtapy(gra, dt) {
       { const n = (GROSZE.zaFale || [])[gra.etap] || 0, b = gra.bohater;   // nagroda za odpartą falę (Patryk, 27 XI 17:28: przed trzecią falą za mało na zakupy)
         if (n) { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: b.x, y: b.y - 40 }); }
         dodajDosw(gra, DOSWIADCZENIE.zaFale, b.x, b.y); }   // v273: odparta fala
+      gra.zdarzenia.push({ typ: 'fala_odparta', etap: gra.etap, ostatnia: gra.etap + 1 >= ETAPY.length });   // E0.4b: tylko powiadomienie (kontrakt zdarzeń), nikt go jeszcze nie czyta
       gra.etap++; gra.napoj = null;                                     // wywary handlarza działają jedną falę
       if (gra.etap >= ETAPY.length) {
         gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0;
@@ -2929,7 +2935,7 @@ function rozsiejPiolun(gra) {                                          // v311: 
     if (WYSPY.length) p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));   // E0.3ab: na wyspach, gdy mapa je ma (dziś Bagno)
     else { const a = Math.random() * Math.PI * 2, r = 260 + Math.random() * 380; p = { x: OGNISKO.x + Math.cos(a) * r, y: OGNISKO.y + Math.sin(a) * r * 0.8 }; zderzenia(p, 18); }
     if (!p || p.x < 80 || p.y < 80 || p.x > SZER - 80 || p.y > WYS - 80 || (CHATA && CHATA.izba && wIzbie(p))) continue;
-    gra.lup.push({ typ: 'piolun', x: p.x, y: p.y, t: 0, trwa: true }); return;
+    lupNaZiemi(gra, { typ: 'piolun', x: p.x, y: p.y, t: 0, trwa: true }); return;
   }
 }
 function rozsiejZiola(gra) {
@@ -2937,7 +2943,7 @@ function rozsiejZiola(gra) {
   let jest = gra.lup.filter(l => l.typ === 'ziele').length;
   for (let k = 0; k < ZIOLA.naFale && jest < ZIOLA.max; k++) {
     const p = punktNaWyspie(1 + Math.floor(Math.random() * (WYSPY.length - 1)));   // nie na środkowej: zioła są powodem, żeby iść po kładkach
-    if (p) { gra.lup.push({ typ: 'ziele', x: p.x, y: p.y, t: 0, trwa: true }); jest++; }
+    if (p) { lupNaZiemi(gra, { typ: 'ziele', x: p.x, y: p.y, t: 0, trwa: true }); jest++; }
   }
 }
 function bagno(gra, dt, w) {

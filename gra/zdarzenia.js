@@ -102,7 +102,7 @@ export const ZDARZENIA = {
   wybor: { kat: 'łup i rozwój', opis: 'Jest wybór ulepszeń (karty). Dziś nikt nie reaguje.', pola: [], wysyla: ['walka'], czyta: [] },
   wypad: { kat: 'łup i rozwój', opis: 'Ze skrzyni wypadły rzeczy. monety, rzeczy: lista ikon.', pola: ['monety', 'rzeczy', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   zalozone: { kat: 'łup i rozwój', opis: 'Bohater założył sprzęt. id.', pola: ['id'], wysyla: ['walka'], czyta: ['main', 'dzwiek'] },
-  lup_wypadl: { kat: 'łup i rozwój', opis: 'Na ziemię wypadł łup (mikstura, zioło, piołun, sprzęt, łup z potwora).', pola: ['co', 'x', 'y'], wysyla: [], czyta: [], zarezerwowane: 'E0.4b' },
+  lup_wypadl: { kat: 'łup i rozwój', opis: 'Na ziemi pojawił się łup do podniesienia. co: jaki (mikstura, piolun, ziele, sprzet albo rzecz z potwora, np. pazur), id: który sprzęt (tylko przy sprzet). Wysyłane przy każdym łupie kładzionym na ziemię: z wrogów, z bossa i rozsiane przed falą. Skrzynia w Krypcie daje rzeczy prosto do plecaka (zdarzenie wypad).', pola: ['co', 'id', 'x', 'y'], wysyla: ['walka'], czyta: [] },
   // ——— świat
   chata_wejscie: { kat: 'świat', opis: 'Bohater wszedł do chaty. Dziś nikt nie reaguje.', pola: [], wysyla: ['walka'], czyta: [] },
   chata_wyjscie: { kat: 'świat', opis: 'Bohater wyszedł z chaty. Dziś nikt nie reaguje.', pola: [], wysyla: ['walka'], czyta: [] },
@@ -130,7 +130,7 @@ export const ZDARZENIA = {
   'na-bagno': { kat: 'noc i przejścia', opis: 'Wyruszenie na następną mapę (Bagno). Typ z pliku rozdziału (wyjscieRano.zdarzenie).', pola: [], wysyla: ['walka'], czyta: ['main'] },
   zmierzchOgien: { kat: 'noc i przejścia', opis: 'Zmierzch: rozbłysk ogniska.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   zmierzchZycie: { kat: 'noc i przejścia', opis: 'Zmierzch: pierwszy próg (świat ożywa).', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
-  fala_odparta: { kat: 'noc i przejścia', opis: 'Fala odparta: ostatni wróg fali padł.', pola: ['etap'], wysyla: [], czyta: [], zarezerwowane: 'E0.4b' },
+  fala_odparta: { kat: 'noc i przejścia', opis: 'Fala odparta: ostatni wróg fali padł (przed nagrodą za falę idą grosze_z i doświadczenie). etap: numer odpartej fali (od 0), ostatnia: czy to była ostatnia fala nocy (zaraz świt).', pola: ['etap', 'ostatnia'], wysyla: ['walka'], czyta: [] },
   // ——— dźwięk
   probka: { kat: 'dźwięk', opis: 'Zagraj nagranie. n: nazwa, glos: głośność, odstep: najkrótszy odstęp, d, po, szansa. Wysyła walka i rysowanie.', pola: ['d', 'glos', 'n', 'odstep', 'po', 'szansa'], wysyla: ['rysowanie', 'walka'], czyta: ['rysowanie', 'dzwiek'] },
 };
