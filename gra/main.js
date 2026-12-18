@@ -75,6 +75,8 @@ async function start() {
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }
     if (ROZDZIAL.rysunek.kapliczka) for (const n of ['kapliczka', 'pobojowisko', 'kapliczka-kolnierz', 'kapliczka-mech'])   // E0.3ay: tam, gdzie rozdział ma kapliczkę (Polana). Polana P2: kępki wtapiające
       obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
+    if (ROZDZIAL.grafika.trawaWysoka)   // Polana P3: wysokie kępy trawy od Sala w jednym arkuszu (rysowanie.js robi z nich trawa_w0…w7)
+      obrazyKurhanu.trawaWysoka = await zaladujObraz(new URL(`../grafika/${ROZDZIAL.grafika.trawaWysoka}.webp`, import.meta.url).href, 'trawa-wysoka').catch(() => null);
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */

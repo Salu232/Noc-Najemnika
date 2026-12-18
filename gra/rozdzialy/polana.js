@@ -140,7 +140,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia' },
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
@@ -239,18 +239,19 @@ export default {
       // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
       // przyPniach: kępy przy pniach drzew, brzegDrogi: kępy na brzegach drogi, przyChacie: kępy przy płocie i ścianach chaty [px, py obrazu chaty, rysunek].
       ozdoby: {
-        polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
+        // Polana P3 (Sal 18 XII): do starych kęp dochodzą wysokie kępy trawy Sala (trawa_w0…w7, zawsze stoją i uginają się pod krokiem)
+        polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
         ile: 420, prob: 9000, krzakiBezKolizji: true,   // Polana P1 (Sal 18 XII, do poprawy #25): krzaki i kępy nie blokują przejścia, bohater chowa się za nimi
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.95,   // audyt_v348 (01_Polana #1): środek polany czysty
-        przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'], odDrogi: 0.55 },
-        brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],
+        przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'], odDrogi: 0.55 },
+        brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],
         przyChacie: [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
           [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
         // Polana P2b: wokół podstawy kapliczki [dx, dy, rysunek, skala] (swiat.js). Najpierw płaskie łaty, potem trawy z boków, z tyłu i z przodu.
         przyKapliczce: [[5, 2, 'ziemia_d', 1.1], [-22, 8, 'mech_c', 0.8], [34, 6, 'mech_a', 0.75], [6, 14, 'mech_d', 0.7],
           [-38, -10, 'trawa_b', 0.85], [46, -8, 'trawa_e', 0.8], [-28, -20, 'trawa_d', 0.75], [36, -20, 'trawa_a', 0.7],
-          [-34, 6, 'trawa_c', 0.9], [42, 8, 'trawa_f', 0.85], [-12, 12, 'trawa_g', 0.7], [24, 14, 'trawa_b', 0.65], [-56, 16, 'trawa_a', 0.6], [62, 18, 'trawa_d', 0.6]],
+          [-34, 6, 'trawa_w1', 0.9], [42, 8, 'trawa_w4', 0.85], [-12, 12, 'trawa_g', 0.7], [24, 14, 'trawa_b', 0.65], [-56, 16, 'trawa_w6', 0.75], [62, 18, 'trawa_w3', 0.7]],
       },
       // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
       miejsca: [

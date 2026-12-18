@@ -682,7 +682,7 @@ const OZ = M.ozdoby || null;
     if (OZDOBY.some(o => Math.hypot(o.x - x, o.y - y) < Math.max(odst, o.odst))) continue;
     if (/^krzak/.test(rys) && DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < 40)) continue;
     OZDOBY.push({ x, y, rys, odst, lustro: los2() < 0.5, skala: 0.8 + los2() * 0.45, plaskie: PLASKIE.test(rys), stoi: /^krzak/.test(rys) });
-    { const o = OZDOBY[OZDOBY.length - 1]; if (/^trawa/.test(rys) && o.skala >= 1) { o.stoi = true; o.kepa = true; } }   // paczka wdrożeniowa: większe kępy w Y-sortingu, bez kolizji, zasłaniają buty
+    { const o = OZDOBY[OZDOBY.length - 1]; if (/^trawa/.test(rys) && (o.skala >= 1 || /^trawa_w/.test(rys))) { o.stoi = true; o.kepa = true; } }   // Polana P3: wysokie kępy (trawa_w) zawsze stoją   // paczka wdrożeniowa: większe kępy w Y-sortingu, bez kolizji, zasłaniają buty
   }
 })();
 

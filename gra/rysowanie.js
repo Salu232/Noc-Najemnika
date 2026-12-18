@@ -219,6 +219,10 @@ void main() {
   if (obrazRekwizytow) {
     const baza = new P.BaseTexture(obrazRekwizytow); baza.mipmap = P.MIPMAP_MODES.ON; R = {};
     for (const n in REKWIZYTY) { const f = REKWIZYTY[n]; R[n] = { ...f, t: new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, f.h)) }; }
+    // Polana P3 (Sal 18 XII): 8 wysokich kęp trawy Sala w jednym rzędzie (grafika/trawa-wysoka.webp, wycięte z trawa.png w skali 0,4): [x, y, w, h, ax, ay], podstawa kępy w (ax, ay)
+    if (obrazyKurhanu.trawaWysoka) { const bt = P.BaseTexture.from(obrazyKurhanu.trawaWysoka); bt.mipmap = P.MIPMAP_MODES.ON;
+      [[0, 0, 123, 272, 0.47, 0.964], [127, 0, 174, 230, 0.501, 0.958], [305, 0, 126, 284, 0.517, 0.961], [435, 0, 166, 256, 0.563, 0.959], [605, 0, 140, 226, 0.488, 0.962], [749, 0, 130, 271, 0.44, 0.964], [883, 0, 119, 244, 0.506, 0.963], [1006, 0, 138, 255, 0.5, 0.959]]
+        .forEach(([x, y, w, h, ax, ay], i) => { R['trawa_w' + i] = { x, y, w, h, ax, ay, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; }); }
     // v224: martwe drzewa Kurhanu od Ati (arkusz 3×2, grafika/kurhan/drzewa.webp): kd_0…kd_5, podstawa pnia na dole komórki
     if (obrazyKurhanu.drzewa) { const bk = P.BaseTexture.from(obrazyKurhanu.drzewa);
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
@@ -1195,7 +1199,7 @@ void main() {
   const ozdobyS = [];
   if (R) for (const o of OZDOBY) {
     if (!R[o.rys]) continue;
-    const szer = (/^krzak/.test(o.rys) ? 78 : /^(liscie|bloto|ziemia_d)/.test(o.rys) ? 115 : o.plaskie ? 110 : 52) * o.skala;
+    const szer = (/^krzak/.test(o.rys) ? 78 : /^trawa_w/.test(o.rys) ? 44 : /^(liscie|bloto|ziemia_d)/.test(o.rys) ? 115 : o.plaskie ? 110 : 52) * o.skala;   // Polana P3: wysoka kępa (ok. 60–90 j. wysokości przy bohaterze 88)
     const sp = rysunek(o.rys, o.x, o.y, szer, o.lustro);
     if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(o.x, o.y - 1); c.width = szer * 0.7; c.height = szer * 0.2; c.alpha = 0.6; cienie.addChild(c); } else { sp.alpha = o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8; ozdoby.addChild(sp); }   // głębia 2.5D: stojące krzaki z cieniem. v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
     ozdobyS.push([sp, o]);
@@ -3635,16 +3639,27 @@ void main() {
         sp.alpha += ((zaDrz ? 0.42 : 1) - sp.alpha) * Math.min(1, dt * 7);   // 18 XII (Sal: „za bardzo znikają te drzewa”): 0,38 → 0,42: drzewo nie znika, a bohater dalej prześwituje
       }
     }
+    const dtU = Math.min(dt, 0.05);
     for (const [sp, o] of ozdobyS) {
       sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D;
-      if (o.stoi && sp.visible) {
-        // audyt_v348 (01_Polana Paczka 2.5 #5): mikro-wiatr + lekkie odchylanie kępek trawy/krzaków przy przejściu bohatera
-        const wT = Math.sin(czas * 2.1 + o.x * 0.04 + o.y * 0.02) * 0.024;
-        const dB = Math.hypot(b.x - o.x, (b.y - o.y) * 1.3);
-        const celUg = dB < 44 ? Math.sign(o.x - b.x || 1) * 0.24 * (1 - dB / 44) : 0;
-        o.ugiecie = (o.ugiecie || 0) + (celUg - (o.ugiecie || 0)) * Math.min(1, dt * 11);
-        sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))) + wT + o.ugiecie;
+      if (!sp.visible) continue;
+      // Polana P3 (Sal 18 XII 08:36: „trawa, żeby reagowała na chodzenie”): kępa trawy ugina się od bohatera (górą na zewnątrz, do 0,45 rad)
+      // i lekko przysiada, a po przejściu wraca sprężyście (krótkie dobicie). Działa też na płaskich kępach trawy, które dotąd stały sztywno.
+      // Krzaki zostają przy lekkim odchyleniu. Skos dodatni przechyla górę w lewo, więc kępa na prawo od bohatera dostaje skos ujemny.
+      const trawa = o.kepa || /^trawa/.test(o.rys);
+      if (!o.stoi && !trawa) continue;
+      const R0 = trawa ? 46 : 44, dB = Math.hypot(b.x - o.x, (b.y - o.y) * 1.3);
+      const nacisk = dB < R0 ? 1 - dB / R0 : 0;
+      const celUg = nacisk ? (o.x >= b.x ? -1 : 1) * (trawa ? 0.45 : 0.14) * nacisk : 0;
+      if (o.ugiecie === undefined) { o.ugiecie = 0; o.ugV = 0; o.sy0 = sp.scale.y; }
+      if (celUg || o.ugiecie || o.ugV) {
+        o.ugV += ((celUg - o.ugiecie) * 140 - o.ugV * 13) * dtU;   // sprężyna: szybko się ugina, wraca z małym dobiciem
+        o.ugiecie += o.ugV * dtU;
+        if (!celUg && Math.abs(o.ugiecie) < 0.002 && Math.abs(o.ugV) < 0.01) { o.ugiecie = 0; o.ugV = 0; }
+        if (trawa) sp.scale.y = o.sy0 * (1 - 0.14 * Math.min(1, Math.abs(o.ugiecie) / 0.45));   // przysiada pod krokiem
       }
+      // audyt_v348 (01_Polana Paczka 2.5 #5): mikro-wiatr i pochylenie perspektywy tylko dla stojących; płaskie kępy tylko się uginają
+      sp.skew.x = o.stoi ? -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))) + Math.sin(czas * 2.1 + o.x * 0.04 + o.y * 0.02) * 0.024 + o.ugiecie : o.ugiecie;
     }
     if (blizniaki.length) { const nA = 1;   // v193: nocne bliźniaki kawałków chaty wiedźmy; v193c (Patryk: „niech chata będzie cały czas ta nowa”): zawsze w pełni
       for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; sp.renderable = false; } }   // v193d: stary obraz pod spodem w ogóle się nie rysuje (miękkie brzegi nowego pokazywały stary)
@@ -4535,7 +4550,7 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.42);   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
-    { const bh = gra.bohater; if (bh) for (const [sp, o] of ozdobyS) if (o.kepa) { const d = Math.hypot(bh.x - o.x, (bh.y - o.y) * 1.6), cel = d < 36 ? (o.x >= bh.x ? -1 : 1) * 0.25 * (1 - d / 36) : 0; if (cel || sp.skew.x) sp.skew.x += (cel - sp.skew.x) * Math.min(1, dt * 8); } }   // kępa ugina się pod krokiem
+    // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
     for (const [pl, bd] of budowle) {
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         for (const q of pl.paski) {
