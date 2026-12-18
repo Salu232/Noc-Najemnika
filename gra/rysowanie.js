@@ -3913,7 +3913,7 @@ void main() {
               const idxP = wlasny ? Math.min(ladPion.length - 1, Math.floor(nal * ladPion.length)) : ladPion.length >= 8 ? (nal < 0.3 ? 0 : nal < 0.65 ? 1 : 2) : 0;   // combo: klatki zamachu 0–2, na pełnym trzyma 2
               texN = ladPion[Math.min(idxP, ladPion.length - 1)];
               anchorYN = 286 / 320;
-              const skP = wlasny ? 1.1302 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie
+              const skP = wlasny ? 0.9607 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie; własne arkusze Sala są rysowane grubszą kreską, więc 1,1302 × 0,85 (18 XII, Sal: „postać się robi większa”)
               skXMult = skP * (1 + 0.025 * nal);
               skYMult = skP * (0.98 - 0.03 * nal);
             } else if (NOWY_BOH.ladowanie) {
