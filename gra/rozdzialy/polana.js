@@ -115,7 +115,7 @@ export default {
     // E0.3am: pierwszy plan (mgla: odcień kłębów mgły, iskry: unoszące się iskry, winieta: ciemne gałęzie w rogach); kruki: naBeczce = kruk na tylnej beczce przy ognisku, stale: [x, y, wysokość, strona] kruków siedzących od startu
     przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: true, stale: [] },
     // Sal 18 XII 11:06: ślady butów bohatera na ziemi (rysowanie.js): co krok jednostek drogi, leżą czas s (od połowy bledną), najwyżej ile naraz, wielkosc: mnożnik odcisku
-    sladyButow: { krok: 30, czas: 10, alfa: 0.55, kolor: 0x15100a, ile: 80, wielkosc: 1.5 },
+    sladyButow: { krok: 30, czas: 10, alfa: 0.28, kolor: 0x15100a, ile: 80, wielkosc: 1.2 },   // Sal 11:15 „trochę za bardzo są widoczne”: alfa 0,55 → 0,28, wielkość 1,5 → 1,2
     // E0.3an: ognikiStale: [x, y, kolor] błędnych ogników dryfujących od startu; dymKlatwyOdRazu: dym klątwy z bohatera już przed totemem;
     // blyskiWyjscia: { x } złote błyski rano na dole mapy (wyjście dalej) albo null; swiatloDrzwi: mnożnik blasku z otwartych drzwi chaty
     ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,
