@@ -2431,12 +2431,12 @@ void main() {
     }
     if (ZY.iskry && (gra.ogien ?? 1) > 0.15 && Math.random() < dt * 7 * (gra.ogien ?? 1)) obloczek(OGNISKO.x + rnd(-16, 16), OGNISKO.y - rnd(20, 40), rnd(-18, 18), rnd(-150, -80), 1.6, 2.4, rnd(0.9, 1.7), 0.95, Math.random() < 0.5 ? 0xffc060 : 0xff8a30, false);   // plan 5.12: iskry lecą w górę i gasną
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
-      const wLewo = Math.random() < 0.5, x = wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;
+      const wLewo = Math.random() < 0.5, x = o.calaMapa ? (wLewo ? SZER + szer : -szer) : wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;   // v464: calaMapa = od krawędzi mapy do drugiej (lis)
       if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
         for (let xx = a0.x - szer; xx <= a1.x + szer; xx += 40) { const q = { x: xx, y }; zderzenia(q, 22); if (Math.abs(q.x - xx) > 1 || Math.abs(q.y - y) > 1 || (o.gdzie && !o.wszedzie && CHATA && xx > CHATA.x - 40 && xx < CHATA.x + CHATA.obrazSzer * CHATA.skala + 40 && y > CHATA.y && y < CHATA.podstawa + 30)) { ok = false; break; } } }
         if (!ok) return null; }
       if (o.omin) for (let i = 0; i <= 24; i++) { const t = i / 24; if (o.omin(x + vx * (W + szer * 2) / v * t, y + (o.vy || 0) * (W + szer * 2) / v * t)) return null; }   // v322: tor nie przez chatę wiedźmy
-      const f = vfx(n, x, y, { szer, cien: o.ziemia ? 0.62 : 0, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01, ay: o.ay });
+      const f = vfx(n, x, y, { szer, cien: o.ziemia ? 0.62 : 0, czas: ((o.calaMapa ? SZER : W) + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01, ay: o.ay });
       if (f && o.ao) { const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * o.ao; cr.height = cr.width * 0.24; cr.alpha = 0.9; cr.y = 1; f.c.addChildAt(cr, 1); }   // v460: ciemny cień kontaktowy pod łapami (AO)
       if (f && o.tint) f.sp.tint = o.tint;
       if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
@@ -2450,10 +2450,13 @@ void main() {
       gra.zdarzenia.push({ typ: 'probka', n: 'nietoperz-skrzydla', glos: 0.35, odstep: 4 }); for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
     if (ZY.miasto && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
     if (ZY.lis && zycie.lis <= 0 && gra.faza !== 'walka' && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) > 650) { zycie.lis = rnd(40, 70); const lisyNowy = przez('lis-bieg', 105, rnd(210, 260), Math.random() < 0.5 ? rnd(a0.y + H * 0.06, a0.y + H * 0.18) : rnd(a1.y - H * 0.14, a1.y - H * 0.06),   // plan naprawczy 2.4: lis tylko skrajem kadru (linia lasu), nigdy przez plac przy ognisku ani w walce
-      { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true, ay: 197 / 256, ao: 0.42, tint: 0xb4a090 });   /* v460 (do poprawy, 01_Polana + Sal 18 XII 12:26: lewitował, za jaskrawy): łapy na kotwicy (dół łap w klatkach 191–203 z 256), cień pod łapami, stonowany pomarańcz */
+      { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true, calaMapa: true, ay: 197 / 256, ao: 0.42, tint: 0xb4a090 });   /* v460 (do poprawy, 01_Polana + Sal 18 XII 12:26: lewitował, za jaskrawy): łapy na kotwicy (dół łap w klatkach 191–203 z 256), cień pod łapami, stonowany pomarańcz */
       if (lisyNowy) lisy.push(lisyNowy); }   /* v312: lis w gifie patrzy w lewo */
     for (let i = lisy.length - 1; i >= 0; i--) { const f = lisy[i]; if (!f.c.parent || f.c.destroyed) { lisy.splice(i, 1); continue; }   // v460 (Sal: „lis biegnie i w połowie mapy znika”): czas liczony z szerokości kadru przy starcie, a kamera jedzie za bohaterem; dopóki lis jest w kadrze, biegnie dalej
-      if (f.t < 45 && f.c.x > a0.x - 160 && f.c.x < a1.x + 160 && f.c.y > a0.y - 160 && f.c.y < a1.y + 160) f.czas = Math.max(f.czas, f.t + 0.5); }
+      { const ahead = { x: f.c.x + Math.sign(f.vx) * 55, y: f.c.y }; zderzenia(ahead, 24);   // v464 (Sal 12:51: „żeby omijał drzewa, a nie biegł przez nie”): patrzy 55 j. przed siebie i skręca w bok od przeszkody
+        const dy = ahead.y - f.c.y, cel = Math.abs(dy) > 0.5 ? Math.sign(dy) * 170 : 0; f.vy += (cel - f.vy) * Math.min(1, dt * 6);
+        const tu = { x: f.c.x, y: f.c.y }; zderzenia(tu, 18); f.c.x = tu.x; f.c.y = tu.y; f.c.zIndex = f.c.y; }
+      if (f.t < 90 && f.c.x > a0.x - 160 && f.c.x < a1.x + 160 && f.c.y > a0.y - 160 && f.c.y < a1.y + 160) f.czas = Math.max(f.czas, f.t + 0.5); }
     if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
       gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, cien: 0.5, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
     if (ZY.wazki && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
