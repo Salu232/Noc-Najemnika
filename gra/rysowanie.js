@@ -955,7 +955,7 @@ void main() {
         const tex = P.Texture.from(im);
         for (let i = 0; i < DRZEWA.length; i++) {
           const d = DRZEWA[i];
-          if (d.niski || ((d.nr ?? i) % 3) !== idx) continue;   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
+          if (d.niski || ((d.nr ?? i) % RYS.noweDrzewa.length) !== idx) continue;   // v485: tyle gatunków, ile plików (Bagno: 6)   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
           const sp = drzewa[i];
           if (!sp) continue;
           const k = (d.h * 1.12) / (im.height * nd.ay);
