@@ -5617,6 +5617,12 @@ void main() {
       if (m.opcja && Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 380) continue;   // v222: zakątek błyska dopiero z bliska
       obloczek(m.x + losuj(-18, 18), m.y - losuj(10, 40), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     }
+    // v506 (R2 §3): obejrzane miejsce z warstwą G błyska rzadko i chłodno z bliska: można się przyjrzeć bliżej
+    if (gra.faza !== 'walka' && gra.przyjrzane) for (const m of MIEJSCA) {
+      if (!m.g || !gra.odkryte.includes(m.id) || gra.przyjrzane.includes(m.id) || Math.random() > dt * 1.6) continue;
+      if (Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 420) continue;
+      obloczek(m.x + losuj(-16, 16), m.y - losuj(10, 40), losuj(-5, 5), losuj(-26, -12), 1.4, 2.4, losuj(0.8, 1.3), 0.8, 0xc8dcff, false);
+    }
     // v281 (plan 1.1): rano na bagnie złote błyski na dolnym końcu grobli, tam gdzie się wychodzi do Kurhanu.
     if (RYS.blyskiWyjscia && gra.faza === 'wedrowka' && Math.random() < dt * 6) obloczek(RYS.blyskiWyjscia.x + losuj(-40, 40), WYS - losuj(40, 260), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     // Z ciała rycerza schodzi klątwa: najpierw gęsty czarny dym i żar, z każdą sekundą słabszy; o świcie złote drobiny.

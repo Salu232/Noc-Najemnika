@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -1057,16 +1057,20 @@ async function start() {
     const r = gra.rozmowa, k = r.krok, linia = liniaRozmowy(gra), ostatnia = !!(linia && linia.dar);
     const el = $('slowa-wiedzmy'), pyt = $('pytania-rozmowy'), pb = $('pytanie-bohatera');
     el.textContent = ''; el.classList.remove('z-glosem'); pyt.textContent = ''; pyt.hidden = !!linia;
-    const zadane = r.etap === 'odp' && r.i === 0 && ROZMOWA_WIEDZMY.pytania.find(p => p.id === r.pyt);
-    pb.hidden = !zadane; pb.textContent = zadane ? `Ty: „${zadane.pyt}”` : '';
+    const zadane = r.etap === 'odp' && r.i === 0 && zrodloRozmowy(r).pytania.find(p => p.id === r.pyt);
+    const pytB = linia && linia.b || (zadane ? zadane.pyt : '');                // v506: pytanie bohatera nad odpowiedzią (też dopytania w środku)
+    pb.hidden = !pytB; pb.textContent = pytB ? `Ty: „${pytB}”` : '';
+    const starzec = r.kto === 'starzec';                                  // v506: ten sam ekran dla Starca na kładce
+    document.querySelector('#ekran-rozmowy h2').textContent = starzec ? 'Starzec z latarnią' : 'Wiedźma z bagna';
+    { const im = $('portret-wiedzmy'), src = starzec ? 'grafika/handlarz-portret.webp' : 'grafika/wiedzma-bagna-portret.webp'; if (!im.src.endsWith(src)) { im.hidden = false; im.src = src; } }
     $('dar-wiedzmy').hidden = !ostatnia;
     if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
     if (!linia) {                                                         // pytania
       uciszGlos();
-      el.textContent = 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
+      el.textContent = starzec ? 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.' : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
       pytaniaRozmowy(gra).forEach((p, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = `${n + 1}. „${p.pyt}”`;
         b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
-      $('dalej-rozmowy').textContent = 'Nic więcej';
+      $('dalej-rozmowy').textContent = starzec ? 'Pokaż towary' : 'Nic więcej';
       (pyt.querySelector('button') || $('dalej-rozmowy')).focus();
       return;
     }
@@ -1075,6 +1079,7 @@ async function start() {
     if (kiedy && kiedy.length === wyrazy.length) { el.append('„'); wyrazy.forEach((w, i) => { if (i) el.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; el.append(sp); }); el.append('”'); }
     else el.textContent = '„' + linia.t + '”';
     $('dalej-rozmowy').textContent = ostatnia ? 'Weź dar' : 'Dalej';
+    if (ostatnia) $('dar-wiedzmy').hidden = false;
     const a = glos(nazwa);                                              // głos wiedźmy (dzwiek/glos/<g>.mp3)
     if (a && kiedy && el.children.length) {
       el.classList.add('z-glosem'); const sl = [...el.children];
@@ -1095,8 +1100,19 @@ async function start() {
     $('dalej-rozmowy').focus();
   }
   $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra, !!gra.rozmowa && gra.rozmowa.etap === 'pytania')) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); document.body.classList.remove('w-rozmowie'); } else pokazRozmowe(); });
-  addEventListener('keydown', e => { if (!gra.rozmowa || gra.rozmowa.etap !== 'pytania' || $('ekran-rozmowy').hidden) return;   // v505: 1–3 wybiera pytanie
-    const n = +(e.key) - 1, p = pytaniaRozmowy(gra)[n]; if (p && zadajPytanie(gra, p.id)) { e.preventDefault(); pokazRozmowe(); } });
+  // v506 (R2 §3.2): wybór z dwoma odpowiedziami (księga Wiedźmy). Gra stoi, dopóki nie wybierzesz.
+  let decyzjaPokazana = null;
+  function pokazDecyzje() {
+    const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja]; if (!W) return;
+    $('tytul-decyzji').textContent = W.tytul; $('tekst-decyzji').textContent = W.tekst;
+    const ak = $('opcje-decyzji'); ak.textContent = '';
+    W.opcje.forEach((o, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = n ? 'glowny' : 'drugi'; b.textContent = o.napis;
+      b.addEventListener('click', () => { if (wybierzDecyzje(gra, n)) { decyzjaPokazana = null; pokaz('ekran-decyzji', false); } }); ak.append(b); });
+    ak.querySelector('button').focus();
+  }
+  setInterval(() => { if ((gra.decyzja || null) !== decyzjaPokazana) { decyzjaPokazana = gra.decyzja || null; pokaz('ekran-decyzji', !!decyzjaPokazana); if (decyzjaPokazana) pokazDecyzje(); } }, 100);
+  addEventListener('keydown', e => { if (!gra.rozmowa || gra.rozmowa.etap !== 'pytania' || $('ekran-rozmowy').hidden) return;   // v505: 1–8 wybiera pytanie
+    const n = /^[1-9]$/.test(e.key) ? +e.key - 1 : -1, p = pytaniaRozmowy(gra)[n]; if (p && zadajPytanie(gra, p.id)) { e.preventDefault(); pokazRozmowe(); } });
   { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
   let stolPokazany = false;
   function pokazStol() {

@@ -150,6 +150,21 @@ export default {
   kartki: KARTKI,
   // E0.3r: podpowiedzi wstępu (było w walka.js)
   podpowiedzi: { poczatek: 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'Na stole w izbie coś leży. Kartka?' },   // v505 (R2 §3.2)
+  // v506 (R2_BAGNO §3.2): wybór przy księdze w izbie (main.js, ekran decyzji). flaga do poszlak, mysl: odpowiedź bohatera (nagrana).
+  wybory: { ksiega: { tytul: 'Księga Wiedźmy', tekst: 'W księdze imiona jedno pod drugim, przy każdym data i jedno słowo. Cztery razy „wzięła”. Przy piątym „oddał”. Imię rozmyte, jakby ktoś płakał na kartę. Pod spodem puste miejsce na szóste.',
+    opcje: [{ napis: 'Zostaw księgę', flaga: 'BA_STRONA_NIE', mysl: 'Nie moje.' }, { napis: 'Wyrwij stronę', flaga: 'BA_STRONA', mysl: 'Wyrywam. Lepiej mieć to przy sobie.' }] } },
+  // v506 (R2_BAGNO §5): Starzec po falach 1–3 (klucz = numer odpartej fali). Rozmowa jak z Wiedźmą (walka.js), potem sklep.
+  // Wizyta 1: kwestie 1b/1c (odpowiedź z Polany: STARZEC_NIKT / STARZEC_ZAMKNIETY) dojdą z pytaniem Starca na Polanie.
+  wizytyStarca: {
+    1: { baza: [{ t: 'Przeżyłeś. Mówiłem, że na bagnach będę.', g: 'starzec-bagno-1a' }],
+      pytania: [{ id: 's1', pyt: 'Znasz Wiedźmę?', odp: [{ t: 'Znam jej ceny.', g: 'starzec-r2-s1' }] }] },
+    2: { baza: [{ t: 'Woda kłamie nocą. Ale nigdy do końca.', g: 'starzec-bagno-2a' }],
+      pytania: [{ id: 's2', gdy: { kartki: 3 }, pyt: 'Rycerz też cię pytał o drogę.', odp: [{ t: 'Pytał, czy ktoś na niego czeka. Powiedział, że nie. Nie uwierzyłem.', g: 'starzec-r2-s2' }] },
+        { id: 's3', gdy: { ojciec: 3 }, pyt: 'Ten w żelazie nosił coś na plecach?', odp: [{ t: 'Raz. Przyszedł z czymś na plecach. Nie pytałem.', g: 'starzec-r2-s3' }] },
+        { id: 's4', gdy: { flagi: ['BA_LODZ'] }, pyt: 'Ktoś wyrąbał dno łodzi.', odp: [{ t: 'Wiedźma lubi wiedzieć, kto idzie. Ja jej mówię, co widzę. Nie pytaj mnie więcej.', g: 'starzec-r2-s4' }] }] },
+    3: { baza: [{ t: 'Idź do niej teraz, albo nie idź wcale. Woda nie czeka.', g: 'starzec-bagno-3a' }, { t: 'Za nią droga dalej. Ja tam nie handluję. Nikt tam nie płaci.', g: 'starzec-bagno-3b' }], pytania: [] },
+  },
+  poStarcu: 'Kładka pusta. Latarnia nie zostawia śladu.',   // v506: myśl po rozmowie z Wiedźmą, gdy Starzec był (R2 §5)
   poddanie: 'Dość. Dość, najemniku.', poRozmowie: 'Nie zdjęła. Obiecała tylko, że będzie bolało później.',   // v505 (R2 §6, §8): walka.js
   // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
   wstep: { przyjscie: 'przyjscieBagno', noc: 'nocBagno' },
@@ -311,11 +326,15 @@ export default {
       miejsca: [
         { id: 'ognisko', opcja: true, nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
         { id: 'kociol', nazwa: 'kocioł', przy: 'kociol', dy: 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
-        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?' },
+        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?',
+          g: { flaga: 'BA_KSIEGA', wybor: 'ksiega', tekst: 'W księdze imiona jedno pod drugim, przy każdym data i jedno słowo. Cztery razy „wzięła”. Przy piątym „oddał”. Imię rozmyte, jakby ktoś płakał na kartę. Pod spodem puste miejsce na szóste.' } },   // v506 (R2 §3.2)
         { id: 'stos', opcja: true, nazwa: 'drewno', przy: 'stos', mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
-        { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.' },
-        { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.' },
-        { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.' },
+        { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.',
+          g: { flaga: 'BA_LODZ', tekst: 'Dno łódki wyrąbane od środka siekierą. Nie zatonęła. Ktoś ją zatopił, żeby nikt nie ominął chaty.' } },   // v506 (R2 §3.3)
+        { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.',
+          g: { flaga: 'BA_BECZKI', piolun: 2, tekst: 'W jednej beczce piołun w woskowanych wiązkach, pieczęć z herbem rycerza. Na boku wypalone: dwadzieścia dwa. Co jesień jedna beczka.' } },   // v506 (R2 §3.4)
+        { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.',
+          g: { flaga: 'BA_AMULET', tekst: 'Amulet pasuje w wyżłobienie jak klucz w zamek. Ten sam kamień, ta sama ręka. Obwód za mały na dorosłą szyję. Robiono go dla kogoś bardzo małego.' } },   // v506 (R2 §3.5)
       ],
     };
   })(),

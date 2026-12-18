@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { STOL_OBOZ, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -281,7 +281,8 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     ksiega: { znane: [], miejsca: ['mikstura', null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
-    rozmowa: null, porozmawiano: false,          // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
+    rozmowa: null, porozmawiano: false, poszlaki: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
+             // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
     sprzet: { ostrze: 0, pancerz: 0, pas: 0 }, odtrutki: 0, rzuty: {}, lecace: [], talizmany: wczytajTalizmany().zalozone,   // v196
@@ -342,7 +343,7 @@ export function ruszajDalej(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
+  return { grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, poszlaki: [...(gra.poszlaki || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) } };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
@@ -372,6 +373,7 @@ export function przeniesStan(gra, s) {
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
+  if (Array.isArray(s.poszlaki)) gra.poszlaki = s.poszlaki.filter(f => typeof f === 'string' && /^[A-Z_]+$/.test(f));   // v506
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
@@ -532,7 +534,10 @@ function handlarz(gra, dt, w) {
   else if (d > HANDLARZ.pokaz + 60) h.blisko = false;
   if (!gra.akcja && jest && h.widac > 0.9 && b.stan === 'wolny' && !b.spi && !b.wChacie && d < HANDLARZ.zasieg + b.promien) {
     gra.akcja = 'handlarz';
-    if (w.akcja) { w.akcja = false; gra.handel = true; h.wizyty++; gra.zdarzenia.push({ typ: 'handel' }); }
+    if (w.akcja) { w.akcja = false;
+      const WS = ROZDZIAL.wizytyStarca;   // v506 (R2 §5): po falach 1–3 Starzec najpierw rozmawia, potem handluje
+      if (WS && WS[gra.etap] && gra.faza === 'przerwa' && !gra.starzecWizyty.includes(gra.etap)) { gra.handlarz = h; zacznijRozmowe(gra, 'starzec', gra.etap); }
+      else { gra.handel = true; h.wizyty++; gra.zdarzenia.push({ typ: 'handel' }); } }
   }
 }
 
@@ -608,29 +613,75 @@ function otworzPortal(gra, p) {
 
 // ---------- jedna klatka ----------
 export function zamknijKartke(gra) { const k = gra.czytana !== null && KARTKI[gra.czytana]; gra.czytana = null; if (k && k.potem) powiedz(gra, k.potem, 4); }   // v505: myśl po przeczytaniu (R2 §4: kartka 3 Bagna)
-// Rozmowa z wiedźmą (v505, R2_BAGNO §7): baza → pytania (każde raz) → zakończenie z darem (Wir z bagna).
-// gra.rozmowa = { krok, etap: 'baza' | 'pytania' | 'odp' | 'koniec', i, pyt, zadane }. krok rośnie przy każdej zmianie (dla ekranu).
-const listaRozmowy = r => r.etap === 'odp' ? ROZMOWA_WIEDZMY.pytania.find(p => p.id === r.pyt).odp : ROZMOWA_WIEDZMY[r.etap] || [];
-export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' ? listaRozmowy(r)[r.i] || null : null; };
-export const pytaniaRozmowy = gra => gra.rozmowa ? ROZMOWA_WIEDZMY.pytania.filter(p => !gra.rozmowa.zadane.includes(p.id)) : [];
+// v506 (R2_BAGNO §3): poszlaki z warstw G i wyborów. Licznik OJCIEC liczy poszlaki o ojcu (POSZLAKI_OJCA w dane.js).
+export const ojciec = gra => (gra.poszlaki || []).filter(f => POSZLAKI_OJCA.includes(f)).length;
+// Warunek z pliku rozdziału: flagi (wszystkie), jednaZ (choć jedna), bez (żadnej), ojciec (≥), kartki (≥ zebranych).
+export function spelnia(gra, g) {
+  if (!g) return true; const P = gra.poszlaki || [];
+  return (!g.flagi || g.flagi.every(f => P.includes(f))) && (!g.jednaZ || g.jednaZ.some(f => P.includes(f))) && (!g.bez || !g.bez.some(f => P.includes(f)))
+    && (g.ojciec == null || ojciec(gra) >= g.ojciec) && (g.kartki == null || (gra.kartki || 0) >= g.kartki);
+}
+const dodajPoszlake = (gra, f) => { if (f && !gra.poszlaki.includes(f)) gra.poszlaki.push(f); };
+// Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
+export function wybierzDecyzje(gra, n) {
+  const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o) return false;
+  gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.mysl) powiedz(gra, o.mysl, 3.5); return true;
+}
+
+// Rozmowa (v505 Wiedźma, R2_BAGNO §7; v506 też Starzec na kładce, §5): baza → pytania (każde raz, z warunkami) → zakończenie.
+// gra.rozmowa = { kto, wizyta, krok, etap: 'baza' | 'pytania' | 'odp' | 'koniec', i, pyt, zadane }. krok rośnie przy każdej zmianie (dla ekranu).
+// Linia: { t, g (nagranie), b (pytanie bohatera nad odpowiedzią), mysl (myśl bohatera po rozmowie), dar }.
+export const zrodloRozmowy = r => r.kto === 'starzec' ? ROZDZIAL.wizytyStarca[r.wizyta] : ROZMOWA_WIEDZMY;
+const odpowiedz = (gra, p) => { const w = (p.warianty || []).find(v => spelnia(gra, v.gdy)); return (w ? w.odp : p.odp).concat(...(p.dopisz || []).filter(v => spelnia(gra, v.gdy)).map(v => v.odp)); };
+const listaRozmowy = (gra, r) => { const Z = zrodloRozmowy(r); return r.etap === 'odp' ? odpowiedz(gra, Z.pytania.find(p => p.id === r.pyt)) : Z[r.etap] || []; };
+export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' ? listaRozmowy(gra, r)[r.i] || null : null; };
+export const pytaniaRozmowy = gra => gra.rozmowa ? zrodloRozmowy(gra.rozmowa).pytania.filter(p => !gra.rozmowa.zadane.includes(p.id) && spelnia(gra, p.gdy)) : [];
+export function zacznijRozmowe(gra, kto, wizyta = 0) {
+  gra.rozmowa = { kto, wizyta, krok: 0, etap: 'baza', i: 0, pyt: null, zadane: [] };
+  if (!liniaRozmowy(gra)) przejdzDalej(gra);
+}
 export function zadajPytanie(gra, id) {
-  const r = gra.rozmowa; if (!r || r.etap !== 'pytania' || r.zadane.includes(id)) return false;
+  const r = gra.rozmowa; if (!r || r.etap !== 'pytania' || !pytaniaRozmowy(gra).some(p => p.id === id)) return false;
   r.etap = 'odp'; r.pyt = id; r.i = 0; r.zadane.push(id); r.krok++; return true;
+}
+// Po skończonej liście: baza/odpowiedź → pytania (jeśli są) → koniec → zamknięcie. Puste części się przeskakuje.
+function przejdzDalej(gra) {
+  const r = gra.rozmowa;
+  for (let n = 0; n < 4; n++) {
+    if (r.etap === 'koniec') return zakonczRozmowe(gra);
+    r.etap = r.etap !== 'pytania' && pytaniaRozmowy(gra).length ? 'pytania' : 'koniec'; r.i = 0;
+    if (r.etap === 'pytania' || listaRozmowy(gra, r).length) return false;
+  }
+  return zakonczRozmowe(gra);
+}
+function zakonczRozmowe(gra) {
+  const r = gra.rozmowa; gra.rozmowa = null;
+  const mysli = r.mysli || [];
+  if (r.kto === 'starzec') {                                             // v506: po rozmowie Starzec od razu handluje
+    gra.starzecWizyty.push(r.wizyta); dodajPoszlake(gra, 'BA_STARZEC');
+    gra.handel = true; if (gra.handlarz) gra.handlarz.wizyty++; gra.zdarzenia.push({ typ: 'handel' });
+    for (const m of mysli) gra.poRozmowie.push({ t: gra.czas + 0.5, tekst: m });
+    return true;
+  }
+  gra.porozmawiano = true; gra.dary.wir = true;
+  powiedz(gra, 'Ręka pali inaczej. Jakby woda szła za nią.', 4.5);
+  let t = gra.czas + 5.5;
+  for (const m of [...mysli, ...(ROZDZIAL.poRozmowie ? [ROZDZIAL.poRozmowie] : []), ...(gra.poszlaki.includes('BA_STARZEC') && ROZDZIAL.poStarcu ? [ROZDZIAL.poStarcu] : [])]) {   // „Czy je.”, „Nie zdjęła…”, „Kładka pusta…”
+    gra.poRozmowie.push({ t, tekst: m }); t += (DLUGOSC_GLOSU[GLOSY_MYSLI[m]] || 3.5) + 1.2;
+  }
+  gra.zdarzenia.push({ typ: 'dar', id: 'wir' });
+  if (gra.faza === 'swit') gra.fazaCzas = Math.max(gra.fazaCzas, t - gra.czas + 3);
+  return true;
 }
 // Zwraca true, gdy rozmowa się skończyła. dosc: „Nic więcej” na liście pytań.
 export function dalejRozmowa(gra, dosc = false) {
   const r = gra.rozmowa; if (!r) return true;
   r.krok++;
-  if (r.etap === 'pytania') { if (dosc || !pytaniaRozmowy(gra).length) { r.etap = 'koniec'; r.i = 0; } return false; }
+  if (r.etap === 'pytania') { if (dosc || !pytaniaRozmowy(gra).length) { r.etap = 'koniec'; r.i = 0; if (!listaRozmowy(gra, r).length) return zakonczRozmowe(gra); } return false; }
+  const l = liniaRozmowy(gra); if (l && l.mysl) (r.mysli = r.mysli || []).push(l.mysl);
   r.i++;
-  if (r.i < listaRozmowy(r).length) return false;
-  if (r.etap !== 'koniec') { r.etap = pytaniaRozmowy(gra).length ? 'pytania' : 'koniec'; r.i = 0; return false; }
-  gra.rozmowa = null; gra.porozmawiano = true; gra.dary.wir = true;
-  powiedz(gra, 'Ręka pali inaczej. Jakby woda szła za nią.', 4.5);
-  if (ROZDZIAL.poRozmowie) gra.poRozmowie = { t: gra.czas + 5.5, tekst: ROZDZIAL.poRozmowie };   // v505: „Nie zdjęła. Obiecała tylko…”
-  gra.zdarzenia.push({ typ: 'dar', id: 'wir' });
-  if (gra.faza === 'swit') gra.fazaCzas = Math.max(gra.fazaCzas, 11);
-  return true;
+  if (r.i < listaRozmowy(gra, r).length) return false;
+  return przejdzDalej(gra);
 }
 
 // v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
@@ -654,10 +705,10 @@ function kwestieWFali(gra) {
 
 export function aktualizuj(gra, dt, w) {
   // kartka podniesiona w walce czeka na ciszę po fali (Patryk, 26 XI 13:27: trzy kartki w minutę przerywały walkę)
-  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
+  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
-  if (gra.poRozmowie && gra.czas >= gra.poRozmowie.t) { powiedz(gra, gra.poRozmowie.tekst, 4.5); gra.poRozmowie = null; }   // v505
+  if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6); }   // v505/v506: myśli po rozmowie, po kolei
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
@@ -666,6 +717,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
   aktualizujBohatera(gra, dt, w);
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
+  else if (gra.przyjrzyj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'przyjrzyj';   // v506
   {                                                                     // stół w izbie: poza walką
     const b = gra.bohater;
     if (STOL_NA_POLANIE && !gra.akcja && b.wChacie && b.stan === 'wolny' && !b.spi && gra.faza !== 'walka' && Math.hypot(b.x - CHATA.stol.x, b.y - CHATA.stol.y) < CHATA.stol.r + b.promien) {
@@ -683,7 +735,7 @@ export function aktualizuj(gra, dt, w) {
   { const b = gra.bohater; if (gra.faza === 'walka' && (gra.przemiana || 0) >= PIOLUN.prog && b.zycie > PIOLUN.minZycia && b.stan !== 'upadl') b.zycie = Math.max(PIOLUN.minZycia, b.zycie - PIOLUN.ubytek * dt); }   /* v311: wysoki żar wysysa życie w walce */
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
-    if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0, etap: 'baza', i: 0, pyt: null, zadane: [] }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
+    if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; zacznijRozmowe(gra, 'wiedzma'); gra.zdarzenia.push({ typ: 'rozmowa' }); } }
   }
   aktualizujCele(gra, dt, w);
   if (STRAZNIK) straznikKopalni(gra, dt);   // E0.3aa: było „czy to Kurhan”
@@ -2398,10 +2450,20 @@ function odkrywanie(gra, w, dt) {
   let naj = WSTEP.zasieg + b.promien;
   // totem z czaszką jest ostatni (Patryk, 27 XI 11:18): da się go obejrzeć dopiero po reszcie polany i pierwszej kartce, a jego dotknięcie budzi noc
   const totemGotowy = gra.kartki >= 1 && WYMAGANE.every(m => m.id === 'totem' || gra.odkryte.includes(m.id));
+  gra.przyjrzyj = null;
   for (const m of MIEJSCA) {
+    if (m.g && gra.odkryte.includes(m.id) && !gra.przyjrzane.includes(m.id) && gra.faza !== 'walka') {   // v506 (R2 §3): warstwa G po pierwszym obejrzeniu
+      const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < naj) { naj = d; gra.odkryj = null; gra.przyjrzyj = m; } continue;
+    }
     if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemGotowy)) continue;
     const d = Math.hypot(m.x - b.x, m.y - b.y);
-    if (d < naj) { naj = d; gra.odkryj = m; }
+    if (d < naj) { naj = d; gra.odkryj = m; gra.przyjrzyj = null; }
+  }
+  if (gra.przyjrzyj && w.akcja && b.stan === 'wolny' && !b.spi) {
+    const m = gra.przyjrzyj, G = m.g; gra.przyjrzane.push(m.id); gra.przyjrzyj = null; w.akcja = false;
+    dodajPoszlake(gra, G.flaga); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
+    if (G.piolun) { gra.plecak.piolun = (gra.plecak.piolun || 0) + G.piolun; dodajNaPasek(gra, 'piolun'); }   // R2 §3.4: +2 piołun z beczki
+    if (G.wybor) gra.decyzja = G.wybor; else powiedz(gra, G.tekst, Math.max(5, G.tekst.length * 0.065));
   }
   if (gra.odkryj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;

@@ -303,6 +303,10 @@ export const GLOSY_MYSLI = {
   'Gorzki napar. Żar przygasa.': 'mysl-83',
   'Ręka pali inaczej. Jakby woda szła za nią.': 'mysl-84',
   'Grobla prowadzi na południe, na suchy ląd. Stamtąd trakt do Kurhanu.': 'mysl-85',   // v505: nowe nagranie
+  // v506 (R2 Bagno, paczka B): odpowiedzi bohatera przy księdze, myśl po Starcu
+  'Nie moje.': 'ksiega-zostaw',
+  'Wyrywam. Lepiej mieć to przy sobie.': 'ksiega-wyrwij',
+  'Kładka pusta. Latarnia nie zostawia śladu.': 'mysl-starzec-bagno',
   // v505 (R2 Bagno): wiedźma z daleka i w walce (głos Gacrux), nowe myśli bohatera
   'Widzę cię.': 'wi-bagno-daleko-1',
   'Mgła mi mówi, że idziesz.': 'wi-bagno-daleko-2',
@@ -346,6 +350,7 @@ export const GLOSY_MYSLI = {
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
   // v505 (R2 Bagno)
+  'wi-p3a': 10.76, 'wi-p3b': 2.38, 'wi-p3c': 1.44, 'wi-p3d': 4.47, 'wi-p4': 6.27, 'wi-p5': 10.76, 'wi-p5b': 5.28, 'wi-p6': 6.56, 'wi-p8': 9.01, 'ksiega-wyrwij': 2.46, 'ksiega-zostaw': 0.63, 'mysl-starzec-bagno': 3.4, 'starzec-bagno-1a': 3.06, 'starzec-bagno-2a': 3.42, 'starzec-bagno-3a': 4.05, 'starzec-bagno-3b': 4.81, 'starzec-r2-s1': 1.28, 'starzec-r2-s2': 4.41, 'starzec-r2-s3': 3.76, 'starzec-r2-s4': 5.69,   // v506
   'kurhan-prolog-1': 9.33, 'mysl-85': 6.5, 'mysl-bagno-daleko': 3.32, 'mysl-bagno-k3': 3.08, 'mysl-bagno-ostrzezenie': 2.85, 'mysl-bagno-utopiec': 5.41, 'mysl-bagno-wyjscie': 3.79, 'mysl-bagno-wyruszenie': 7.37, 'wi-bagno-1': 5.69, 'wi-bagno-2': 5.93, 'wi-bagno-3': 3.92, 'wi-bagno-daleko-1': 3.32, 'wi-bagno-daleko-2': 4.44, 'wi-bagno-daleko-3': 5.67, 'wi-bagno-daleko-4': 7.63, 'wi-bagno-daleko-5': 6.11, 'wi-bagno-daleko-6': 5.46, 'wi-bagno-wir': 10.32, 'wi-p1': 8.41, 'wi-p2': 4.94, 'wi-p7a': 3.37, 'wi-p7b': 7.63, 'wi-p7c': 4.23, 'wi-rozmowa-2': 14.84, 'wi-rozmowa-3': 11.05, 'wi-rozmowa-4': 9.95, 'wi-rozmowa-5': 10.61,
   'rozmowa-1': 3.55,
   'rozmowa-2': 5.83,

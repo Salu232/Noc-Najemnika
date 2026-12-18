@@ -380,7 +380,8 @@ export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) { ETAPY.length = 0;
 // Rozmowa z pokonaną wiedźmą (Patryk, 27 XI 17:37: „coś o klątwie zdradzi, (…) o jakimś specjalnym ataku”).
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.
 // v505 (R2_BAGNO §7, nagrania Patryka głosem Gacrux z 16 XII): baza → pytania (każde raz, w dowolnej kolejności) → zakończenie z darem.
-// Pytania P3–P6, P8 i odpowiedź P7 przy OJCIEC ≥ 4 czekają na poszlaki (warstwy G, paczka B).
+// v506 (R2_BAGNO §3.7, WDROZENIE §4): poszlaki, które liczy licznik OJCIEC. Polana (PO_*) dojdzie z warstwami G rozdziału 1.
+export const POSZLAKI_OJCA = ['BA_KSIEGA', 'BA_BECZKI', 'BA_AMULET'];
 export const ROZMOWA_WIEDZMY = {
   baza: [
     { t: 'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.', g: 'wiedzma-1' },
@@ -391,7 +392,19 @@ export const ROZMOWA_WIEDZMY = {
   pytania: [
     { id: 'p1', pyt: 'Da się to zdjąć?', odp: [{ t: 'Nie. Uśpić, na chwilę. To, co się budzi potem, bierze więcej, niż się uśpiło.', g: 'wi-p1' }] },
     { id: 'p2', pyt: 'Kim był Rycerz?', odp: [{ t: 'Kimś, kto płacił z góry. Za zioła i za milczenie.', g: 'wi-p2' }] },
-    { id: 'p7', pyt: 'Co mnie czeka w kurhanie?', odp: [{ t: 'Umarli. To najmniejsza z twoich trosk.', g: 'wi-p7a' }] },
+    // v506: pytania zależne od poszlak (gdy: flagi / jednaZ / bez / ojciec); warianty: inna odpowiedź przy warunku; dopisz: dalszy ciąg przy warunku
+    { id: 'p3', gdy: { jednaZ: ['BA_AMULET', 'PO_ZAB', 'PO_KON'] }, pyt: 'Ten amulet. Twoja robota?', odp: [
+      { t: 'Moja. Odlewałam go raz, na zamówienie. Na miarę kogoś bardzo małego. Zapłacono mi, żebym zapomniała, komu.', g: 'wi-p3a' },
+      { b: 'Rycerz miał dziecko?', t: 'Pytasz, jakbym miała odpowiedzieć.', g: 'wi-p3b' }],
+      dopisz: [{ gdy: { flagi: ['PO_KON'] }, odp: [{ t: 'Skąd to masz?', g: 'wi-p3c' }, { b: 'Z chaty.', t: 'Zostaw to przy sobie. Jest cięższe, niż wygląda.', g: 'wi-p3d' }] }] },
+    { id: 'p4', gdy: { flagi: ['BA_BECZKI'] }, pyt: 'Na beczkach jego herb. Po co tu wracał?', odp: [{ t: 'Po piołun. Co jesień, dwadzieścia lat. Żaden człowiek nie pali tyle dla siebie.', g: 'wi-p4' }] },
+    { id: 'p5', gdy: { flagi: ['BA_KSIEGA'] }, pyt: 'W księdze są imiona. Piąte rozmyte.', odp: [{ t: 'Nie ruszaj tego, czego nie rozumiesz. Ale piąty różnił się od reszty. Oddał, zamiast umrzeć. Za to płaci się inaczej.', g: 'wi-p5' }],
+      warianty: [{ gdy: { flagi: ['BA_STRONA'] }, odp: [{ t: 'Wyrwałeś stronę z mojej księgi. Tego pytania już nie dostaniesz.', g: 'wi-p5b' }] }] },
+    { id: 'p6', gdy: { flagi: ['BA_LODZ'] }, pyt: 'Zatopiłaś łódź.', odp: [{ t: 'Każdy idzie przeze mnie. Takie moje prawo. Inaczej nie wiem, kto idzie na północ.', g: 'wi-p6' }] },
+    { id: 'p7', pyt: 'Co mnie czeka w kurhanie?', odp: [{ t: 'Umarli. To najmniejsza z twoich trosk.', g: 'wi-p7a' }],
+      warianty: [{ gdy: { ojciec: 4 }, odp: [{ t: 'Ktoś ci tam poda rękę. Zanim ją weźmiesz, spójrz, czy je. I czy umarli go ruszają.', g: 'wi-p7b' },
+        { b: 'Czemu mi to mówisz?', t: 'Bo ostatniemu, któremu nie powiedziałam, wyszło gorzej.', g: 'wi-p7c', mysl: '„Czy je.” Zapamiętam.' }] }] },
+    { id: 'p8', gdy: { flagi: ['BA_STARZEC'] }, pyt: 'Starzec na kładce. Twój?', odp: [{ t: 'Mój. Roznosi, co sprzedaję, i niesie, co usłyszy. Nie pytaj go o mnie. To on pyta o ciebie.', g: 'wi-p8' }] },
   ],
   koniec: [
     { t: 'Za bagnem stoi stary kurhan. Tam to się zaczęło. Rycerz doszedł tylko do progu i zawrócił. Ty może pójdziesz dalej.', g: 'wi-rozmowa-5' },
