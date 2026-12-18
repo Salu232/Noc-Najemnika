@@ -2381,8 +2381,8 @@ void main() {
   // Siedzą na kilku drzewach; kiedy bohater podejdzie, zrywają się z krakaniem i odlatują od niego, a po ziemi sunie ich cień.
   // Po minucie siada nowy kruk na innym drzewie, daleko od bohatera.
   const KRUK_NA_BECZCE = 0.9;   // kruk na wieku beczki: 90% wysokości rysunku beczki (wieko widziane z góry)
-  const KRUK_BECZKA_SKALA = 0.55;   // v456 (do poprawy, 01_Polana): kruk na beczce mniejszy o ~45% (był za duży względem beczki)
-  const KRUK = { ile: 7, plosz: 240, szer: 72, szerLot: 115, v: 300, vz: 150, wraca: [30, 55] };
+  const KRUK = { ile: 7, plosz: 240, szer: 40, szerLot: 63,   // v457 (Sal 18 XII): jeden mniejszy rozmiar dla wszystkich kruków, też w locie (było 72 / 115)
+    v: 300, vz: 150, wraca: [30, 55] };
   const kruki = [], krukC = new P.Container(), krukCienie = [];
   const drzewaKruka = DRZEWA.filter(d => (d.h || 0) > 120 && d.x > 150 && d.x < SZER - 150 && d.y > 250 && !/brzoza/.test(d.rys || ''));   // Paczka 1: bez brzóz (cienki pień, kruk wisiał obok w powietrzu)
   function posadzKruka(b) {
@@ -2398,7 +2398,7 @@ void main() {
   // Paczka 1 (11 XII, Patryk): kruk przy ognisku Polany siedzi na twardym obiekcie: na wieku tylnej beczki przy obozie
   if (RYS.kruki.naBeczce && VT['kruk-siedzi']) {   // E0.3am: kruki z rozdziału (rysunek.kruki)
     const be = RZECZY.filter(r => r.rys === 'beczka' && Math.hypot(r.x - OGNISKO.x, r.y - OGNISKO.y) < 300).sort((a, c) => a.y - c.y)[0];   // tylna beczka (mniejsze y)
-    if (be) { const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer * KRUK_BECZKA_SKALA / sp.texture.width;
+    if (be) { const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92); const k = KRUK.szer / sp.texture.width;
       sp.scale.set(-k, k); sp.tint = RYS.kruk; aktorzy.addChild(sp);
       kruki.push({ d: null, plosz: 95, sp, x: be.x, y: be.y + 4, z: be.sp ? Math.abs(be.sp.height) * KRUK_NA_BECZCE : (be.szer || 40) * 1.2, lot: null, k }); }
   }
