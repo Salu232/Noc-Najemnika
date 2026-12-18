@@ -347,6 +347,7 @@ export const WROGOWIE = {
     odpoczynek: 1.25,
     ciezki: true,
     strefa: 80,
+    garda: { szansa: 0.3, coIle: 6, czas: 0.45, kontra: { nazwa: 'kontra', zasieg: 200, cel: 0, strefa: 75, zamach: 0.2, skok: 0.35, odpoczynek: 1.2, obrazenia: 1.0, leci: true, trafW: 0.8 } },   // v475 (arkusz Sala): zbija cios z przodu i od razu kontruje wypadem
     przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.32, odpoczynek: 0.68, zycie2: 1.25 },   // audyt_v348: 2. faza wymagająca, ale z czytelniejszymi przerwami na unik i miksturę
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
     dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię
@@ -357,11 +358,13 @@ export const WROGOWIE = {
       1: [
         { nazwa: 'ciecie', zasieg: 105, cel: 55, strefa: 85, zamach: 0.75, skok: 0.55, odpoczynek: 1.4, obrazenia: 1 },      // szerokie cięcie przed sobą
         { nazwa: 'uderzenie', zasieg: 120, cel: 80, strefa: 70, zamach: 1.1, skok: 0.3, odpoczynek: 1.6, obrazenia: 1.35 },  // miecz w ziemię
+        { nazwa: 'kombo', zasieg: 110, cel: 55, strefa: 80, zamach: 0.7, skok: 0.75, odpoczynek: 1.5, obrazenia: 0.75, ciosy: [0.2, 0.8] },   // v475 (arkusz Sala): dwa cięcia pod rząd, poziome i z góry
       ],
       2: [
         { nazwa: 'pazur', zasieg: 165, cel: 110, strefa: 62, zamach: 0.5, skok: 0.45, odpoczynek: 1.0, obrazenia: 0.9 },     // długie pchnięcie pazurem
         { nazwa: 'wbicie', zasieg: 125, cel: 65, strefa: 105, zamach: 1.2, skok: 0.45, odpoczynek: 1.3, obrazenia: 1.3 },   // płonący pazur w ziemię (film Veo 4 s, 26 XI: sama łapa, miecz nieruchomy)
         { nazwa: 'miecz', zasieg: 135, cel: 70, strefa: 125, zamach: 1.5, skok: 0.45, odpoczynek: 1.6, obrazenia: 1.5 },   // ogień z łapy na ostrze, cios z góry i przyklęk (dawne wbicie; Patryk, 26 XI: „żeby z miecza uderzył”)
+        { nazwa: 'seria', zasieg: 120, cel: 60, strefa: 85, zamach: 0.6, skok: 0.95, odpoczynek: 1.7, obrazenia: 0.6, ciosy: [0.15, 0.5, 0.85] },   // v475 (arkusz Sala): seria trzech ciosów mieczem i pazurem
         { nazwa: 'doskok', zasieg: 330, cel: 0, strefa: 85, zamach: 0.75, skok: 0.7, odpoczynek: 1.5, obrazenia: 1.4, leci: true, trafW: 0.85 },   // skok z daleka tam, gdzie stoi bohater; ląduje pazurem
       ],
     },

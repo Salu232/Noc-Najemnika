@@ -357,6 +357,21 @@ void main() {
     imK.onerror = () => console.warn('[v470] brak grafika/kolos-nowy.png');
     imK.src = new URL('../grafika/kolos-nowy.png', import.meta.url).href;
   }
+  // v475 (Sal, 18 XII: nowe ataki Rycerza z arkuszy): kombo 2 cięć, garda z kontrą, seria 2. fazy; klatki w grafika/rycerz-nowe-ataki.png
+  if (filmW.rycerz) {
+    const imR = new Image();
+    imR.onload = () => { try {
+      const fw = filmW.rycerz, bt = P.BaseTexture.from(imR); bt.mipmap = P.MIPMAP_MODES.ON;
+      const s = 104 / (178 * fw.skala);
+      [[0,0,208,193,0.551,0.959],[210,0,300,201,0.458,0.925],[512,0,234,201,0.674,0.93],[748,0,243,242,0.521,0.938],[993,0,192,235,0.565,0.936],[1187,0,257,217,0.481,0.982],[1446,0,227,211,0.466,0.924],[1675,0,174,278,0.556,0.942],[1851,0,182,266,0.511,0.955],[2035,0,326,205,0.355,0.932],[2363,0,296,191,0.357,0.937],[2661,0,220,211,0.462,0.924],[2883,0,204,245,0.499,0.963],[3089,0,296,193,0.414,0.943],[3387,0,271,224,0.642,0.911],[3660,0,237,266,0.483,0.951],[3899,0,194,261,0.516,0.973],[4095,0,241,228,0.495,0.974]].forEach(([x, y, w, h, ax, ay], i) => { fw.k['ra' + i] = { x, y, w, h, ax, ay, s, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
+      const L = (...a) => a.map(i => 'ra' + i);
+      Object.assign(fw.anim, { zamach_kombo: L(0), skok_kombo: L(1, 2, 3, 4, 5), odpoczynek_kombo: L(5, 0),
+        garda: L(6, 7, 8), zamach_kontra: L(8), skok_kontra: L(9, 10), odpoczynek_kontra: L(11),
+        zamach_seria: L(12), skok_seria: L(13, 14, 15, 16, 17), odpoczynek_seria: L(17, 12) });
+    } catch (e) { console.warn('[v475] rycerz-nowe-ataki.png', e); } };
+    imR.onerror = () => console.warn('[v475] brak grafika/rycerz-nowe-ataki.png');
+    imR.src = new URL('../grafika/rycerz-nowe-ataki.png', import.meta.url).href;
+  }
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
@@ -3237,6 +3252,7 @@ void main() {
       else { const q = Math.min(0.999, (e.t - M.zamach) / M.obrot); k = klatkaW(fw, fw.anim.mlynek ? 'mlynek' : fw.anim.seria ? 'seria' : 'skok', q);   // v279: film młynka
         znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
+    else if (e.stan === 'garda' && fw.anim.garda) { k = klatkaW(fw, 'garda', Math.min(0.999, e.t / 0.45)); oczy = true; }   // v475: Rycerz zbija cios
     else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
     else if (RYS.wiedzmaGuslarz && typ.nazwa === 'wiedzma' && NOWY_BOH.guslarz) {   // E0.3au: cecha rozdziału

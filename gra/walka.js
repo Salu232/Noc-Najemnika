@@ -1488,6 +1488,12 @@ export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
   if (!gra.ciosWedr && e.naWedr && Math.random() < 0.5) e.naWedr = false;   // v250: bohater go rani, to część wraca do bohatera
+  { const G = e.typ.garda, b = gra.bohater;   // v475: Rycerz w gardzie zbija cios z przodu i zaraz kontruje
+    const kb = Math.atan2(b.y - e.y, b.x - e.x), zPrzodu = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat))) < 1.3;
+    if (G && e.faza !== 2 && !zKlatwy && zPrzodu && (e.stan === 'garda' || ((e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.gardaOd ?? -9) > G.coIle && Math.random() < G.szansa))) {
+      if (e.stan !== 'garda') { e.stan = 'garda'; e.t = 0; e.gardaOd = gra.czas; e.at = null; e.vx = e.vy = 0; }
+      gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
+    } }
   if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > (e.zycie < e.zycieMax * 0.5 ? 0.8 : 1.2) && Math.random() < e.typ.paruje + (e.typ.boss && e.zycie < e.zycieMax * 0.5 ? 0.2 : 0)) {   // plan 3.3: w drugiej połowie życia paruje częściej
     e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
     gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (gra.bohater.x > e.x ? 18 : -18), y: e.y - 50 }); return;
@@ -2070,7 +2076,7 @@ function aktualizujWrogow(gra, dt) {
       e.drzy = (Math.random() - 0.5) * 2.4;
       if (typ.pocisk) { ax = 0; ay = 0; e.drzy *= 0.4; }
       if (e.t >= (e.at || e.czar || typ).zamach) {
-        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false;
+        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
         if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
@@ -2089,7 +2095,14 @@ function aktualizujWrogow(gra, dt) {
         const cel = Math.max(0, kd - 45);
         e.x = e.skokOd.x + kx / kd * cel * k; e.y = e.skokOd.y + ky / kd * cel * k; e.vx = e.vy = 0;
       }
-      if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
+      if (e.at && e.at.ciosy) {                                          // v475: kombo i seria, kilka ciosów w jednym skoku, każdy w strefie przed nim
+        e.ileCiosow = e.ileCiosow || 0;
+        if (e.ileCiosow < e.at.ciosy.length && e.t >= e.at.skok * e.at.ciosy[e.ileCiosow]) {
+          e.ileCiosow++; e.trafil = true; gra.wstrzas = Math.max(gra.wstrzas, 5);
+          const cx = e.x + Math.cos(e.kat) * e.at.cel, cy = e.y + Math.sin(e.kat) * e.at.cel;
+          if (Math.hypot(b.x - cx, b.y - cy) < e.at.strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
+        }
+      } else if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
         if (e.cel && Math.hypot(e.cel.x - OGNISKO.x, e.cel.y - OGNISKO.y) < oslonaOgnia(gra).r + (e.at || typ).strefa * 0.5) zjedzOgien(gra, OSLONA_OGNIA.ciezki);   // v219 (Ati): kolos i rycerz rozrzucają żar
         if (e.cel && Math.hypot(b.x - e.cel.x, b.y - e.cel.y) < (e.at || typ).strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
@@ -2118,6 +2131,9 @@ function aktualizujWrogow(gra, dt) {
         }
       }
       if (e.stan === 'odpoczynek' && e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; e.obrocil = false; }
+    } else if (e.stan === 'garda') {                                       // v475: stoi w gardzie, potem kontra wypadem tam, gdzie jest bohater
+      ax = 0; ay = 0; e.kat = doBoh;
+      if (e.t >= typ.garda.czas) { e.at = typ.garda.kontra; e.stan = 'zamach'; e.t = 0; e.cel = { x: b.x, y: b.y }; e.nast = null; e.seria = 0; e.obrocil = true; e.odpoczynek = e.at.odpoczynek * e.mOdp; }
     } else if (e.stan === 'rzutNozy' || e.stan === 'wezwanie' || e.stan === 'wypad' || e.stan === 'mlynek') {   // v270, v272: specjalWedrowca prowadzi resztę
       ax = 0; ay = 0;
     } else if (e.stan === 'przemiana') {
