@@ -277,6 +277,7 @@ export default {
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.75,
         glebia: 0.2, chataWiedzmy: [20, 40, 20], krzakiBezKolizji: true,   // v483 (do poprawy #35): kępy (np. przy wejściu na kładkę) nie blokują przejścia, jak na Polanie
         przyPniach: { trawy: ['mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g'], odDrogi: 0 },   // v493: niskie kępy nachodzą na korzenie drzew i łączą je z błotem
+        przyObozie: ['mech_d', 'trawa_c', 'trawa_d', 'trawa_f'],   // v504: błoto, mech i niskie kępy pod pniem z siekierą i stosem drewna
         przyPalach: [   // v193 (Antigravity); v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
           { slup: 0, dx: 6, dy: 8, rys: 'trawa_c' }, { slup: 1, dx: -8, dy: 9, rys: 'trawa_d' }, { slup: 2, dx: 9, dy: 7, rys: 'trawa_f' },
           { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 9, dx: 8, dy: 6, rys: 'trawa_d' },

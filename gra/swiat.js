@@ -720,6 +720,22 @@ if (OZ?.przyPniach) {
   }
 }
 
+// v504 (Sal: pniak i drewno na Bagnie „źle wtopione”): pod pniem w obozie i pod stosem drewna plama błota i mchu,
+// a przed nimi 3 niskie kępy, które przykrywają dolną krawędź (jak korzenie drzew w v493).
+if (OZ?.przyObozie) {
+  const T = OZ.przyObozie, pien = (M.obozKola || []).find(k => k.niski), rzeczy = [];
+  if (pien) rzeczy.push({ x: OGNISKO.x + pien.dx, y: OGNISKO.y + pien.dy, s: 78 });
+  if (STOS_DREWNA) rzeczy.push({ x: STOS_DREWNA.x, y: STOS_DREWNA.y, s: 90 });
+  for (const d of rzeczy) {
+    OZDOBY.push({ x: d.x + 4, y: d.y + 2, rys: 'bloto', odst: 0, lustro: los2() < 0.5, skala: d.s / 120, plaskie: true, stoi: false });
+    OZDOBY.push({ x: d.x - 10, y: d.y + 4, rys: 'mech_c', odst: 0, lustro: los2() < 0.5, skala: d.s / 150, plaskie: true, stoi: false });
+    for (let k = 0; k < 3; k++) {
+      const a = (k - 1) * 0.95 + (los2() - 0.5) * 0.3;
+      OZDOBY.push({ x: d.x + Math.sin(a) * d.s * 0.42, y: d.y + 6 + Math.cos(a) * 5, rys: T[(los2() * T.length) | 0], odst: 0, lustro: los2() < 0.5, skala: 0.42 + los2() * 0.18, plaskie: false, stoi: true, kepa: true });
+    }
+  }
+}
+
 // v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi, nierówno, raz gęściej, raz rzadziej
 if (OZ?.brzegDrogi) {
   const TR = OZ.brzegDrogi;
