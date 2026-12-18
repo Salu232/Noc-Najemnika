@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v440 | Patryk (18 XII 06:48: „możesz robić spokojnie”) | E0.5b-2: klik i przytrzymanie LPM w trakcie bloku nie przepadają (blok → cios / ładowanie) | zrobiony, do odbioru | wejscie.js, walka.js |
 | v439 | Patryk (decyzja 12 XII, KRYTYCZNE; start 18 XII 06:19) | E0.5b-1: trzymany LPM po serii cięć od razu wchodzi w ładowanie mocnego ciosu | zrobiony, do odbioru | walka.js |
 | v438 | Patryk (18 XII 03:20–03:22, 8 arkuszy: „dopasuj tak, żeby było jak najbardziej płynnie”) | E0.5a: nowe arkusze chodu, cofanie bokiem z własnych arkuszy, jedna wysokość postaci | zrobiony, do odbioru | rysowanie.js + 7 arkuszy w grafika/ |
 | v437 | Patryk (18 XII 03:01–03:05, nagranie + arkusz obrona plecami) | E0.5a: płynny chód przy ładowaniu (8 kl./s), cofanie od tyłu, chód w gardzie plecami | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-garda-chod-gora.png |
