@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v437 | Patryk (18 XII 03:01–03:05, nagranie + arkusz obrona plecami) | E0.5a: płynny chód przy ładowaniu (8 kl./s), cofanie od tyłu, chód w gardzie plecami | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-garda-chod-gora.png |
 | v436 | Patryk (18 XII, arkusze: chód przy ładowaniu plecami i przodem) | E0.5a: chód z naładowanym mieczem w górę i w dół z nowych arkuszy | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-chod-gora.png, -dol.png, skala 0,93 |
 | v435 | Patryk (18 XII 02:51, arkusz: chód przy ładowaniu bokiem) | E0.5a: chód z naładowanym mieczem bokiem z nowego arkusza | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-chod-bok.png |
 | v434 | Patryk (18 XII 02:31: „to dalej nie jest chód, można wygenerować grafikę”; arkusze 02:35 i 02:36) | E0.5a: chód w obronie bokiem i przodem z nowych arkuszy | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-garda-chod-bok.png, -dol.png |
