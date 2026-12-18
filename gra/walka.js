@@ -713,6 +713,10 @@ function aktualizujBohatera(gra, dt, w) {
   if (w.atakStart) b.lpmOd = gra.czas; else if (!w.atakTrzyma) b.lpmOd = null;   // Paczka 1: od kiedy LPM jest trzymany (próg ładowania 80 ms)   // 11 XII: w trwającym ciosie zapamiętuje dopiero klik z drugiej połowy
   if (b.atakChce != null && b.stan !== 'wolny' && rl > 0.5 && Math.abs(rozn(Math.atan2(ry, rx), b.kat)) > Math.PI * 0.55) b.atakChce = null;
   b.kolejkaAtaku = b.atakChce != null && (b.stan === 'cios' || gra.czas - b.atakChce <= BUFOR_CIOSU);   // 11 XII: klik zapamiętany w ciosie czeka do jego końca
+  // E0.5b-1 (decyzja Sala 12 XII, KRYTYCZNE): przytrzymany LPM liczy się jak zbuforowany cios, także gdy klik padł za wcześnie, w pierwszej połowie cięcia.
+  // Po serii cięć bohater nie staje i nie czeka na nowe kliknięcie: rusza kolejny cios, a ten od razu przechodzi w ładowanie (trzymanie ≥ progLadowania).
+  if (!b.kolejkaAtaku && w.atakTrzyma && !w.blok && b.lpmOd != null && gra.czas - b.lpmOd >= COMBO_CZASY.progLadowania
+      && !(b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje'))) b.kolejkaAtaku = true;
   // unik zapamiętany na 0,3 s (27 XI 19:04, Przemek: „po raz 10 przyciskam unik”, a postać kończy animację):
   // wciśnięty w trakcie cięcia, zachwiania albo innego uniku wykona się, gdy tylko będzie mógł
   // ale nie w pierwszej połowie przewrotu: wciśnięcia klepane w trakcie turlania dawały drugi przewrót
