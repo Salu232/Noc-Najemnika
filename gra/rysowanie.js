@@ -949,13 +949,23 @@ void main() {
   });
   // audyt_v348 (02_Bagno Paczka 1 #3): podmiana starych/białych drzew na Bagnie na 3 nowe ręcznie rysowane drzewa bagienne (wierzba, dąb, olcha) z anchorem w korzeniach
   {   // E0.3at: lista plików z danych rozdziału (rysunek.noweDrzewa, dziś tylko Bagno)
+    // v487 (Sal 18 XII: „daj koło siebie różne, a nie takie same”): gatunek wybierany tak, żeby różnił się od najbliższych sąsiadów
+    // (w kolejności numerów z posadzenia: bierze rodzaj najrzadszy wśród już przydzielonych drzew w promieniu 340, przy remisie nr % liczba)
+    const nG = RYS.noweDrzewa.length, gatunek = new Array(DRZEWA.length).fill(-1);
+    const kolej = DRZEWA.map((d, i) => i).filter(i => !DRZEWA[i].niski).sort((a, b) => (DRZEWA[a].nr ?? a) - (DRZEWA[b].nr ?? b));
+    for (const i of kolej) {
+      const d = DRZEWA[i], waga = new Array(nG).fill(0);
+      for (const j of kolej) { if (gatunek[j] < 0) continue; const e = DRZEWA[j], r = Math.hypot(e.x - d.x, (e.y - d.y) * 1.3); if (r < 340) waga[gatunek[j]] += 1 / Math.max(40, r); }
+      let best = (d.nr ?? i) % nG; for (let g = 0; g < nG; g++) if (waga[g] < waga[best] - 1e-9) best = g;
+      gatunek[i] = best;
+    }
     RYS.noweDrzewa.forEach((nd, idx) => {
       const im = new Image();
       im.onload = () => {
         const tex = P.Texture.from(im);
         for (let i = 0; i < DRZEWA.length; i++) {
           const d = DRZEWA[i];
-          if (d.niski || ((d.nr ?? i) % RYS.noweDrzewa.length) !== idx) continue;   // v485: tyle gatunków, ile plików (Bagno: 6)   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
+          if (d.niski || gatunek[i] !== idx) continue;   // v485: tyle gatunków, ile plików (Bagno: 6)   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
           const sp = drzewa[i];
           if (!sp) continue;
           const k = (d.h * 1.12) / (im.height * nd.ay);
