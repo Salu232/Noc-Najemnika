@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v458 | Patryk (18 XII 12:15, do poprawy pkt 4) | Combo-2 bokiem: arkusz jak w grze, kl. 6 bez strzępów płaszcza pod ostrzem | zrobiony, do odbioru | grafika/bohater-nowy-combo-2.png |
 | v457 | Patryk (18 XII 12:17) | Kruki: jeden mniejszy rozmiar dla wszystkich, też w locie | zrobiony, do odbioru | rysowanie.js |
 | v456 | Patryk (18 XII 12:09, lista otwartych poprawek) | Polana: kruk na beczce mniejszy o 40–50% | zrobiony, do odbioru | rysowanie.js |
 | v455 | Patryk (18 XII 11:53 i 11:57, do poprawy #10) | Polana: wnętrze chaty bez jasnego paska na przedniej ścianie i bez prostokąta przy drzwiach; kartka widoczna | zrobiony, do odbioru | rysowanie.js, rozdzialy/polana.js |
