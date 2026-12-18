@@ -3913,15 +3913,15 @@ void main() {
               const idxP = wlasny ? Math.min(ladPion.length - 1, Math.floor(nal * ladPion.length)) : ladPion.length >= 8 ? (nal < 0.3 ? 0 : nal < 0.65 ? 1 : 2) : 0;   // combo: klatki zamachu 0–2, na pełnym trzyma 2
               texN = ladPion[Math.min(idxP, ladPion.length - 1)];
               anchorYN = 286 / 320;
-              const skP = wlasny ? 0.9607 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie; własne arkusze Sala są rysowane grubszą kreską, więc 1,1302 × 0,85 (18 XII, Sal: „postać się robi większa”)
+              const skP = wlasny ? 1.06 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie; własne arkusze Sala: 1,06, wysokość zmierzona od stóp do czubka głowy (bez miecza) jak w reszcie arkuszy w przykucnięciu (18 XII 02:23, Sal: „każdemu arkuszowi daj tę samą wysokość”, po puszczeniu ciosu postać nie może rosnąć)
               skXMult = skP * (1 + 0.025 * nal);
               skYMult = skP * (0.98 - 0.03 * nal);
             } else if (NOWY_BOH.ladowanieBok) {   // E0.5a (18 XII, Sal: „dodać taki sam arkusz ataku z prawa czy lewa”): bok w stylu góry i dołu, ta sama skala
               const lb = NOWY_BOH.ladowanieBok;
               texN = lb[Math.min(lb.length - 1, Math.floor(nal * lb.length))];
               anchorYN = 286 / 320;
-              skXMult = 0.9607 * (1 + 0.025 * nal);
-              skYMult = 0.9607 * (0.98 - 0.03 * nal);
+              skXMult = 1.06 * (1 + 0.025 * nal);
+              skYMult = 1.06 * (0.98 - 0.03 * nal);
             } else if (NOWY_BOH.ladowanie) {
               const idxL = nal < 0.22 ? 0 : nal < 0.52 ? 1 : nal < 0.82 ? 2 : 3;
               texN = NOWY_BOH.ladowanie[idxL];
@@ -4682,13 +4682,28 @@ void main() {
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
     { const T = VT['vfx-ladowanie'], lad = T && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';   // 1→2→3 przy trzymaniu, pełne: pulsuje 3↔4
-      if (T && !ladSp) { ladSp = new P.Sprite(T[0]); ladSp.anchor.set(0.5, 0.74); vfxZiemia.addChild(ladSp); }
-      if (ladSp) { ladSp.visible = !!lad && !b.spi;
-        if (lad) { const n = Math.max(0, b.cios.naladowanie || 0), iL = n >= 1 ? 2 + (Math.floor(czas * 6) % 2) : Math.min(2, Math.floor(n * 3)); ladSp.texture = T[iL];
+      // E0.5a (18 XII 02:23, Sal: „wtopić bardziej ten vfx ładowania, widać że stoi na tej grafice zamiast wyglądać jak się kumuluje wokół niego”):
+      // wir jest teraz w dwóch warstwach: tył na ziemi pod bohaterem, a przednia połowa (poniżej stóp) w aktorach przed nim, więc owija postać.
+      // Do tego wir oddycha do środka (zbiera się, a nie leży), lekko się chwieje, a krawędzie gasną miękko zamiast twardo.
+      if (T && !ladSp) {
+        ladSp = new P.Sprite(T[0]); vfxZiemia.addChild(ladSp);
+        ladSp.przod = new P.Sprite(T[0]); ladSp.maska = new P.Graphics(); ladSp.przod.mask = ladSp.maska;
+        aktorzy.addChild(ladSp.przod); vfxZiemia.addChild(ladSp.maska);
+      }
+      if (ladSp) { const wid = !!lad && !b.spi; ladSp.visible = wid; ladSp.przod.visible = wid; ladSp.maska.visible = wid;
+        if (lad) { const n = Math.max(0, b.cios.naladowanie || 0), iL = n >= 1 ? 2 + (Math.floor(czas * 6) % 2) : Math.min(2, Math.floor(n * 3));
           // Etap 1 (12 XII): symetryczne kotwiczenie kręgu ładowania wokół środka sylwetki dla lewej i prawej strony (flipX)
           const skL = 175 / T[0].width, syM = [1.0, 1.0, 0.74, 0.62][iL], fLad = stanRys.ladFlipX || 1;
-          ladSp.anchor.set([0.5, 0.47, 0.51, 0.5][iL], [0.74, 0.73, 0.56, 0.5][iL]);
-          ladSp.position.set(b.x + fLad * [4, 4, 6, 6][iL], b.y - [12, 14, 24, 26][iL]); ladSp.scale.set(skL * fLad, skL * syM); ladSp.alpha = Math.min(0.95, 0.45 + 0.6 * n); } } }
+          const zb = 1 + 0.07 * (0.5 + 0.5 * Math.sin(czas * (5 + 4 * n))) * (1 - 0.4 * n);   // zbieranie się: wir pulsuje do środka, szybciej przy pełnym
+          const px = b.x + fLad * [4, 4, 6, 6][iL], py = b.y - [12, 14, 24, 26][iL], al = Math.min(0.9, 0.35 + 0.6 * n);
+          for (const sp of [ladSp, ladSp.przod]) {
+            sp.texture = T[iL]; sp.anchor.set([0.5, 0.47, 0.51, 0.5][iL], [0.74, 0.73, 0.56, 0.5][iL]);
+            sp.position.set(px, py); sp.scale.set(skL * fLad * zb, skL * syM * zb); sp.rotation = 0.05 * Math.sin(czas * 3.1) * fLad;
+          }
+          ladSp.alpha = al * 0.8;                       // tył trochę ciszej, pod nogami
+          ladSp.przod.alpha = al * 0.7; ladSp.przod.zIndex = b.y + 1;
+          const m = ladSp.maska; m.clear(); m.beginFill(0xffffff); m.drawRect(px - 200, b.y - 6, 400, 220); m.endFill();   // przód wiru: wszystko poniżej stóp
+        } } }
     // Etap 1 (12 XII): 3 nowe 6-klatkowe smugi VFX Berserk (skos / pion / poziom), odpalane dokładnie w fazie aktywnej (ciecie), 1 spójna smuga na cios
     { const listaSB = stanRys.smugiBerserk || (stanRys.smugiBerserk = []);
       if (b.stan === 'cios' && b.cios && b.cios.faza === 'ciecie' && stanRys.ostatniCiosSmuga !== b.cios && NOWY_BOH.smugaSkos) {

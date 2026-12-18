@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v432 | Patryk (18 XII 02:23, nagranie: „jak puszczam atak, to postać robi się większa… daj tę samą wysokość, i tak samo wtopić bardziej ten vfx ładowania”) | Poprawka E0.5a: jedna wysokość postaci w ładowaniu i ciosie; wir ładowania owija postać (tył i przód) | zrobiony, do odbioru | tylko rysowanie.js |
 | v431 | Patryk (18 XII 02:10: „trzeba dodac taki sam arkusz ataku z prawa czy lewa bo psuje klimat troche”; arkusz 02:14) | E0.5a: ładowanie bokiem z nowego 6-klatkowego arkusza w stylu góry i dołu | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-bok.png |
 | v430 | Patryk (18 XII 02:09, nagranie: „jak daje góre czy doł postać się robi większa trzeba dospasować rozmiarowo”) | Poprawka E0.5a: skala ładowania w górę i w dół wyrównana z ładowaniem bokiem (×0,85) | zrobiony, do odbioru | tylko rysowanie.js, jedna liczba |
 | v429 | Patryk (17 XII: „chodzi mi o to jak ładujesz mocny cios nie mozesz obracac w każdą strone tylko w lewo i prawo”; karta: „Tak, przejmij rysowanie.js”; 18 XII arkusze 6 kl. w górę i w dół) | Etap 0, paczka E0.5a: ładowanie mocnego ciosu w górę (plecami) i w dół (przodem) z własnymi arkuszami, zapas: klatki combo-góra-3 / combo-dół-3 | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-gora.png, -dol.png; boty 4 mapy bez różnic |
