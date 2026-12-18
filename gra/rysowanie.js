@@ -2186,8 +2186,10 @@ void main() {
 
   // ---------- krótkie animacje: padające ciała, błyski cięć, kurz i oddech ----------
   const padajace = [], ciecia = [], obloczki = [], pioruny = [], kropleWody = [], iskryKlatwy = [], zarOgnia = [];
+  const jestGuslarz = (w) => w === 'wiedzma' && RYS.wiedzmaGuslarz && !!NOWY_BOH.guslarz;
   function nowyPadajacy(s) {
     const typ = WROGOWIE[s.wrog], fw = filmW[s.wrog];
+    if (jestGuslarz(s.wrog)) return { s, gus: true, t: 0, czas: 1.1, gasnie: -1 };   // v466: Guślarz pada sam, bez filmu śmierci wiedźmy
     if (fw) return { s, fw, ciezki: !!typ.ciezki, dir: -s.sx, t: 0, czas: s.przeciety ? (typ.ciezki ? 0.65 : 0.42) : fw.smierc, gasnie: -1, kon: null };
     return { s, at: atlasy[s.wrog] || atlasy.ghul, sk: typ.skala, ciezki: !!typ.ciezki, dir: -s.sx, wiersz: s.sx < 0 ? 1 : 0, t: 0, czas: typ.ciezki ? 0.65 : 0.42, gasnie: -1, kon: null };
   }
@@ -2248,6 +2250,7 @@ void main() {
         else vfx('vfx-smierc-potwora-anim', s.x, s.y - 45, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 240 : 180, czas: 0.8, fps: 10, add: false, alfa: 0.9 });   // v320: popiół i iskry (gif Atiego)
         if (s.wrog !== 'wedrowiec') vfx('duch-ulatuje', s.x, s.y - 70, { szer: WROGOWIE[s.wrog] && WROGOWIE[s.wrog].ciezki ? 150 : 110, czas: 1.1, alfa: 0.55 });
         continue; }
+      if (s.typ === 'cialo' && jestGuslarz(s.wrog)) continue;            // v466: po Guślarzu zostaje tylko krew
       if (s.typ === 'cialo' && filmW[s.wrog]) {
         const fw = filmW[s.wrog], k = fw.k[fw.anim.trup[0]], sp = new P.Sprite(k.t); sp.anchor.set(k.ax, k.ay);
         const sk = fw.skala * (fw.kaluza || 1); sp.position.set(s.x, s.y); sp.scale.set(sk * (s.sx === fw.patrzy ? 1 : -1), sk); c.addChild(sp);
@@ -3354,6 +3357,18 @@ void main() {
       for (let i = 0; i < 8; i++) gra.slady.push({ typ: 'kropla', x: e.cel.x + losuj(-40, 40), y: e.cel.y + losuj(-20, 20), r: 0.1 });
     }
     if (e.stan !== 'skok') e._uderzyl = false;
+  }
+  // v466 (Sal): Guślarz nie ma filmu śmierci; jego postać przewraca się od bohatera i gaśnie w dymie
+  function padaGuslarz(f, i, dt) {
+    const s = f.s, fw = filmW.wiedzma, G = NOWY_BOH.guslarz, q = Math.min(1, f.t / f.czas);
+    const zn = s.sx === fw.patrzy ? 1 : -1, dx = Math.cos(s.kat), dy = Math.sin(s.kat), sl = 14 * latwo(Math.min(1, q * 2));
+    const x = s.x + dx * sl, y = s.y + dy * sl, pad = latwo(Math.min(1, q / 0.45));
+    const sk = fw.skala * 100 / 256, sp = pulaKawalkow.wez();
+    sp.texture = G[0]; sp.anchor.set(0.5, 244 / 256); sp.position.set(x, y); sp.rotation = (dx >= 0 ? 1 : -1) * 1.45 * pad;
+    sp.scale.set(sk * zn, sk * (1 - 0.25 * pad)); sp.zIndex = y; sp.alpha = q < 0.5 ? 1 : Math.max(0, 1 - (q - 0.5) / 0.5);
+    if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.tint = 0xffd8c8; bl.texture = G[0]; bl.anchor.set(0.5, 244 / 256); bl.scale.copyFrom(sp.scale); bl.rotation = sp.rotation; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
+    if (q >= 0.45 && !f.kurz) { f.kurz = true; kurz(x + dx * 40, y, s.kat, 3, 0.8); }
+    if (q >= 1) padajace.splice(i, 1);
   }
   // śmierć z filmu: potwór pada (ghul na plecy, kolos na twarz), a ostatnia klatka zostaje na ziemi
   function padaZFilmu(f, i, dt) {
@@ -5091,6 +5106,7 @@ void main() {
     for (let i = padajace.length - 1; i >= 0; i--) {
       const f = padajace[i], at = f.at, s = f.s;
       f.t += dt;
+      if (f.gus) { padaGuslarz(f, i, dt); continue; }
       if (f.fw && !s.przeciety) { padaZFilmu(f, i, dt); continue; }
       const q = Math.min(1, f.t / f.czas), sk = f.fw ? f.fw.skala : f.sk / O.PX, w = f.wiersz | (f.t < 0.07 ? 4 : 0);
       const znak = f.fw ? (s.sx === f.fw.patrzy ? 1 : -1) : 1, wys = f.fw ? f.fw.ciecie : CIECIE_WYS[s.wrog] * f.sk;
