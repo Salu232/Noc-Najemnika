@@ -4755,7 +4755,7 @@ void main() {
         if (!stanRys.pulaGus) stanRys.pulaGus = pula(smugi.parent, () => { const o = new P.Sprite(); o.blendMode = P.BLEND_MODES.NORMAL; return o; });
         const T = NOWY_BOH.guslarzPocisk, o = stanRys.pulaGus.wez();
         o.texture = T[Math.floor(czas * 14 + p.t * 3) % T.length]; o.anchor.set(0.82, 0.4); o.position.set(p.x, y);
-        o.rotation = Math.atan2(uy * PERSP, ux); const sk = 96 / 320; o.scale.set(sk, sk); o.zIndex = 1e6; o.alpha = 1;
+        o.rotation = Math.atan2(uy * PERSP, ux); const sk = 78 / 320; o.scale.set(sk, sk); o.zIndex = 1e6; o.alpha = 0.82; o.tint = 0x9aa890;   // v468 (Sal: wpasować w otoczenie): ciemniej, mniejszy, przygaszony
         smugi.lineStyle(0); smugi.beginFill(0x000000, 0.22); smugi.drawEllipse(p.x, p.y, 10, 4); smugi.endFill();
         continue; }
       if (p.gus) {   // v465 (do poprawy: Guślarz ma inny pocisk niż fioletowa kula wiedźmy): blady, zielonkawy ognik zgnilizny z dymnym ogonem, bez piorunów
