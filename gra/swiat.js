@@ -615,6 +615,7 @@ for (const [x, y, sz, lu] of M.trzcinyUjscia || [])   // E0.3h: w rozdzialy/kurh
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
 if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > LAS_M.glebia) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
 if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
+for (const [x, y] of LAS_M.poFiltrach || []) DRZEWA.push({ x, y, h: 240, wariant: 1, promien: 30, nr: DRZEWA.length, nowaNasada: true });   // v492: oznaczenie ręcznych drzew Bagna do cienia korzeni
 
 
 // Rzeczy przy drodze z arkusza obozu Przemka (rekwizyty-oboz.jpg): stos drewna, beczki

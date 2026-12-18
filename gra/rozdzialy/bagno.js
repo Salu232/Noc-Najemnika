@@ -256,7 +256,9 @@ export default {
       las: {
         ile: 150, prob: 8000, odstep: 105, odDrogi: 0.75,
         wolne: [{ x: 1600, y: 1150, rx: 430, ry: 260, r: 0.85 }],   // środkowa wyspa wolna: tu się walczy
-        zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 }],   // v483 (do poprawy #35): 4 drzewa, których korony zasłaniały dolną część placu pod ogniskiem
+        zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 },
+          { x: 1400, y: 1450, r: 48 }, { x: 1700, y: 1450, r: 48 }],   // v488: oczyść miejsca pod dwa drzewa wskazane po bokach wejścia na wyspę
+        poFiltrach: [[1370, 1380], [1750, 1380]],   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
         naWyspie: 0.9, chataWiedzmy: [40, 60, 260], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
@@ -274,6 +276,7 @@ export default {
         ile: 420, prob: 9000,
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.75,
         glebia: 0.2, chataWiedzmy: [20, 40, 20], krzakiBezKolizji: true,   // v483 (do poprawy #35): kępy (np. przy wejściu na kładkę) nie blokują przejścia, jak na Polanie
+        przyPniach: { trawy: ['mech_c', 'mech_d', 'trawa_c', 'trawa_d', 'trawa_f', 'trawa_g'], odDrogi: 0 },   // v493: niskie kępy nachodzą na korzenie drzew i łączą je z błotem
         przyPalach: [   // v193 (Antigravity); v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
           { slup: 0, dx: 6, dy: 8, rys: 'trawa_c' }, { slup: 1, dx: -8, dy: 9, rys: 'trawa_d' }, { slup: 2, dx: 9, dy: 7, rys: 'trawa_f' },
           { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 9, dx: 8, dy: 6, rys: 'trawa_d' },

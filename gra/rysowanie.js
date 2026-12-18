@@ -732,6 +732,7 @@ void main() {
     droga.tint = MZ.droga; droga.alpha = MZ.drogaAlfa;
     try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
   }
+  const ruchomaWoda = [];
   if (WODA) {   // E0.3at: woda z brzegami i kładki tam, gdzie mapa ma wodę między wyspami
     const K = 8, w = Math.ceil(SZER / K), h = Math.ceil(WYS / K), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
@@ -753,7 +754,7 @@ void main() {
       const S = 2, c2 = document.createElement('canvas'); c2.width = Math.ceil(SZER / S); c2.height = Math.ceil(WYS / S);
       const g2 = c2.getContext('2d'), wz = g2.createPattern(obrazWody, 'repeat');
       if (wz.setTransform) wz.setTransform(new DOMMatrix([0.45 / S, 0, 0, 0.45 / S, 0, 0]));
-      g2.fillStyle = wz; g2.fillRect(0, 0, c2.width, c2.height);
+      g2.fillStyle = wz; g2.globalAlpha = WODA ? 0.42 : 1; g2.fillRect(0, 0, c2.width, c2.height); g2.globalAlpha = 1;   // v494: stonowana faktura, żeby zawijasy nie wyglądały jak nadruk
       const cien = document.createElement('canvas'), maska = document.createElement('canvas'); cien.width = maska.width = w; cien.height = maska.height = h;
       const ci = cien.getContext('2d').createImageData(w, h), ma = maska.getContext('2d').createImageData(w, h);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -761,13 +762,36 @@ void main() {
         // 27 XI 23:40 (Patryk: „stoje jak na mapie”, „a to jest woda”): bohater nie wchodzi do wody, więc woda jest pełna od samego
         // brzegu (głębia 0,02, PROG_BOHATERA), z wąskim pasem mokrego mułu tuż przed nią. Gdzie widać wodę, tam się nie wejdzie.
         ci.data[i4] = 8; ci.data[i4 + 1] = 20; ci.data[i4 + 2] = 22; ci.data[i4 + 3] = Math.round(255 * (g <= 0.02 ? 0.4 : 0.42 + 0.22 * Math.min(1, g / 2)));
-        ma.data[i4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (g + 0.04) / 0.1)));   // ląd wygląda jak ląd aż do linii, na której bohater staje
+        ma.data[i4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (g + 0.08) / 0.28)));   // v494: szersze, miękkie przejście obrazu wody przez mokry brzeg
       }
       cien.getContext('2d').putImageData(ci, 0, 0); maska.getContext('2d').putImageData(ma, 0, 0);
       g2.imageSmoothingEnabled = true;
       g2.drawImage(cien, 0, 0, c2.width, c2.height);
       g2.globalCompositeOperation = 'destination-in'; g2.drawImage(maska, 0, 0, c2.width, c2.height); g2.globalCompositeOperation = 'source-over';
+      // v495: osobny pas mokrego torfu, bo przy wczytanej teksturze gałąź canvasowej wody pomijała jej brązowy brzeg.
+      // Rozmyty próg po obu stronach linii wody osadza taflę na brzegu bez zmiany kolizji ani głębi.
+      const cb = document.createElement('canvas'); cb.width = c2.width; cb.height = c2.height;
+      const gb = cb.getContext('2d'), wzB = obrazZiemi && gb.createPattern(obrazZiemi, 'repeat'), ib = gb.createImageData(cb.width, cb.height), db = ib.data;
+      if (wzB) { if (wzB.setTransform) wzB.setTransform(new DOMMatrix([0.45 / S, 0, 0, 0.45 / S, 0, 0])); gb.fillStyle = wzB; }
+      else gb.fillStyle = '#303329';
+      gb.globalAlpha = wzB ? 0.34 : 1; gb.fillRect(0, 0, cb.width, cb.height); gb.globalAlpha = 1;
+      gb.globalCompositeOperation = 'source-atop'; gb.fillStyle = 'rgba(17, 22, 16, 0.54)'; gb.fillRect(0, 0, cb.width, cb.height); gb.globalCompositeOperation = 'source-over';
+      const gladz = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      for (let y = 0; y < cb.height; y++) for (let x = 0; x < cb.width; x++) {
+        const g = glebia(x * S + S / 2, y * S + S / 2), i4 = (y * cb.width + x) * 4;
+        const a = 0.58 * gladz((g + 0.24) / 0.24) * gladz((0.16 - g) / 0.16);
+        db[i4] = db[i4 + 1] = db[i4 + 2] = 255; db[i4 + 3] = Math.round(a * 255);
+      }
+      const mb = document.createElement('canvas'); mb.width = cb.width; mb.height = cb.height; mb.getContext('2d').putImageData(ib, 0, 0);
+      gb.globalCompositeOperation = 'destination-in'; gb.drawImage(mb, 0, 0); gb.globalCompositeOperation = 'source-over';
+      g2.drawImage(cb, 0, 0);
       wodaS = new P.Sprite(P.Texture.from(c2)); wodaS.scale.set(S);
+      if (WODA) for (const [alfa, tint, vx, vy] of [[0.10, 0xa2b4a3, 5.2, -1.6], [0.055, 0x87998f, -2.8, 1.1]]) {
+        const maskaWody = new P.Sprite(P.Texture.from(maska)); maskaWody.scale.set(K); maskaWody.position.set(0, 0);
+        const prad = new P.TilingSprite(P.Texture.from(obrazWody), SZER, WYS);
+        prad.tileScale.set(0.45); prad.alpha = alfa; prad.tint = tint; prad.mask = maskaWody;
+        wodaG.addChild(maskaWody, prad); ruchomaWoda.push({ sp: prad, vx, vy });
+      }   // v497: dwie powolne warstwy faktury, przycięte maską wody
     } else { wodaS = new P.Sprite(P.Texture.from(cv)); wodaS.scale.set(K); }
     wodaG.addChild(wodaS);
     const dod = new P.Graphics(); wodaG.addChild(dod);
@@ -972,7 +996,7 @@ void main() {
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.inne;
+          const ts = tintSkraju(d.x, d.y), mB = d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne;   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
           sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
         }
       };
@@ -2354,6 +2378,11 @@ void main() {
       const p = CI.korzenie && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15;
       // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
       for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
+      if (d.nowaNasada) {   // v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
+        kont.push({ typ: 'cien', x: d.x, y: d.y + 4, w: d.h * 0.76, h: d.h * 0.24, alfa: 0.92 },
+          { typ: 'cien', x: d.x - 24, y: d.y + 2, w: d.h * 0.42, h: d.h * 0.15, alfa: 0.82 },
+          { typ: 'cien', x: d.x + 26, y: d.y + 3, w: d.h * 0.38, h: d.h * 0.14, alfa: 0.82 });
+      }
     }
     // audyt_v348 (01_Polana Paczka 2.5 #5 + 02_Bagno Paczka 1 #3): mocniejszy wielowarstwowy cień kontaktowy (AO) pod beczkami i stosem polan
     for (const r of RZECZY) if (r.szer) {
@@ -2519,7 +2548,7 @@ void main() {
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = ZY.mokryDeszcz && glebia(x, y) > 0;   // deszcz pada zawsze
       vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
-    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(80, 130), czas: 1.8, add: false, alfa: 0.4, gdzie: 'ziemia' }); break; } } }
+    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(65, 100), czas: 1.8, add: false, alfa: 0.13, gdzie: 'ziemia' }); break; } } }   // v496: teksturowe kręgi przygaszone i mniejsze
     ruszWilka(dt, gra, a0, a1);
     if (ZY.pioruny && !lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); gra.zdarzenia.push({ typ: 'probka', n: 'blyskawica-grzmot', glos: 0.7, odstep: 8, po: 0.5 }); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
   }
@@ -2894,7 +2923,7 @@ void main() {
   // Patryk (6 XII 23:22): jedna stała wysokość sylwetki bohatera dla wszystkich zestawów animacji (walka i przyszła eksploracja z Paczki 5).
   // Nowy zestaw z wideo skalować tak, żeby stojąca postać miała WYS_SYLWETKI jednostek od podeszew do czubka głowy (bez miecza nad głową),
   // anchor (0,5; 1,0) na podeszwach. Wtedy przy przełączaniu animacji postać nie zmienia rozmiaru.
-  const WYS_SYLWETKI = 80;
+  const WYS_SYLWETKI = 88.16;   // kanoniczny wzrost z planu wizualnego; zgodny z komentarzem skali posłania (~88,2 px)
   function ustawPostac(sp, k, sx, x, y, lx, sy, obrot) {
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay);
     sp.scale.set(SKALA_B * (PATRZY_B === sx ? 1 : -1) / Math.sqrt(sy), SKALA_B * sy);
@@ -4247,6 +4276,7 @@ void main() {
         sladyButowG.endFill();
       }
     }
+    for (const w of ruchomaWoda) w.sp.tilePosition.set(czas * w.vx, czas * w.vy);   // v497: subtelny prąd przesuwa dwa wzory w różnych kierunkach
     if (RYS.rekwizyty) {   // E0.3av: ruch rekwizytów, odbicia, kręgi, ślady i błyskawice tam, gdzie rozdział ma rekwizyty
       for (const t of bagnoTatarak) t.sp.skew.x = Math.sin(czas * 1.9 + t.faza) * 0.055;
       for (const l of bagnoLatarnie) {
@@ -4298,7 +4328,7 @@ void main() {
           const k = bagnoDeszczKregi[i]; k.t += dt;
           if (k.t >= k.czas) { bagnoDeszczKregi.splice(i, 1); continue; }
           const q = k.t / k.czas, r = 2 + (k.r1 - 2) * q;
-          bagnoWodaEfekty.lineStyle(1.1, 0xa8c8be, 0.28 * (1 - q));
+          bagnoWodaEfekty.lineStyle(0.8, 0x87938c, 0.17 * (1 - q));   // v485: kręgi deszczu mają być subtelnym stalowym błyskiem, nie jasną obwódką
           bagnoWodaEfekty.drawEllipse(k.x, k.y, r, r * PERSP);
           bagnoWodaEfekty.lineStyle(0);
         }
