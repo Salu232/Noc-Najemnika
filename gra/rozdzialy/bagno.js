@@ -84,7 +84,7 @@ export default {
     ognikiStale: [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]], dymKlatwyOdRazu: true, blyskiWyjscia: { x: 1490 }, swiatloDrzwi: 0,
     // E0.3at (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 1 #2–3) mokra ziemia, przygaszone drzewa i 3 drzewa bagienne
     mokraZiemia: { ziemia: 0x93a184, plamy: 0x8a9a7c, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84 },
-    noweDrzewa: [{ plik: 'bagno-wierzba.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 }, { plik: 'bagno-olcha.png', ax: 0.62, ay: 0.87 },
+    noweDrzewa: [{ plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 },   // v486 (Sal 18 XII, karta): wierzba i olcha przeniesione do Kurhanu
       // v485 (Sal 18 XII: „drzewa pomieszane z tych nowych grafik co Ati zrobił”, arkusz drzewa_kurhan_3warianty): dąb z dziuplą, złamany świerk, martwe drzewo z mchem
       { plik: 'bagno-dab-dziuplasty.png', ax: 0.518, ay: 0.87 }, { plik: 'bagno-swierk-zlamany.png', ax: 0.537, ay: 0.87 }, { plik: 'bagno-martwe-mech.png', ax: 0.495, ay: 0.87 }],
     kapliczka: false, wiedzmaGuslarz: false,   // E0.3au: bez kapliczki i guślarza (jak dotąd)
