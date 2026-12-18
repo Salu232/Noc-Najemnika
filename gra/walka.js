@@ -706,6 +706,13 @@ function aktualizujBohatera(gra, dt, w) {
   const chceBlok = w.blok && b.stan === 'wolny' && !sprintZBloku;
   if (chceBlok && !b.blok) b.blokOd = gra.czas;
   b.blok = chceBlok;
+  if (b.ciosyCzekaja && b.ciosyCzekaja.length) {   // v482: ciosy czekające 0,06 s na spóźniony blok (trafBohatera)
+    const l = b.ciosyCzekaja; b.ciosyCzekaja = [];
+    for (const q of l) {
+      if (q.e.zycie <= 0 || q.e.stan === 'martwy') continue;
+      if (b.blok || gra.czas - q.t >= BOHATER.blok.oknoPo) { const at = q.e.at; q.e.at = q.at; trafBohatera(gra, q.e, true); if (q.e.at === q.at) q.e.at = at; } else b.ciosyCzekaja.push(q);
+    }
+  }
   if (b.blok && w.kat == null) {                 // bez myszki blok sam obraca się do najgroźniejszego wroga w pobliżu
     let cel = null, ocena = Infinity;
     for (const e of gra.wrogowie) {
@@ -1327,7 +1334,7 @@ function trafWedrowca(gra, e) {
   }
 }
 
-function trafBohatera(gra, e) {
+function trafBohatera(gra, e, poOknie = false) {
   const b = gra.bohater;
   if (b.stan === 'upadl' || b.zycie <= 0) return;
   if (b.spi) return;
@@ -1336,6 +1343,11 @@ function trafBohatera(gra, e) {
     if (b.stan === 'unik' && !b.cienByl && znaUm(gra, 'cien')) { b.cienByl = true; b.sila = Math.min(BOHATER.sila, b.sila + UMIEJETNOSCI.cien.kondycja); gra.zdarzenia.push({ typ: 'zwolnij' }, { typ: 'cien' }); }   // v275: cień
     if (b.zycie > 0 && b.stan !== 'upadl') gra.zdarzenia.push({ typ: 'unikniety' });
     return;
+  }
+  // v482 (Sal: „daj 0,18 s i 0,06 s po”): cios, który zastał bohatera bez bloku, ale gotowego go podnieść, czeka 0,06 s.
+  // Blok wciśnięty w tym czasie paruje (gra.czas - b.blokOd jest wtedy mniejsze niż okno), inaczej cios wchodzi normalnie.
+  if (!poOknie && !b.blok && BOHATER.blok.oknoPo > 0 && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios && b.cios.faza !== 'ciecie'))) {
+    (b.ciosyCzekaja || (b.ciosyCzekaja = [])).push({ e, t: gra.czas, at: e.at }); return;   // at: atak z chwili trafienia (siła, dookoła)
   }
   const katDoWroga = Math.atan2(e.y - b.y, e.x - b.x), odWroga = katDoWroga + Math.PI;
   const ciezki = !!e.typ.ciezki, ob = e.obrazenia * (e.at ? e.at.obrazenia : 1) * (1 - OSLONA_OGNIA.slabsze * (e.wOgniu || 0));   // boss: każdy atak bije inaczej; v219: w blasku ognia słabsi biją lżej
