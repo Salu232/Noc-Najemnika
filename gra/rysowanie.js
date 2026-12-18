@@ -786,16 +786,7 @@ void main() {
       try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
-    if (KLADKI[2]) {   // v350 (plan: kładka przy chacie urywa się w czarnej wodzie): wyraźnie zarwana, połamane deski dryfują dalej, sterczą złamane pale
-      const k = KLADKI[2], dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, g3 = new P.Graphics();
-      const deska = (cx, cy, kat, dl, a) => { const c = Math.cos(kat), s2 = Math.sin(kat), h = 5.5, pts = [[-dl, -h], [dl, -h], [dl * 0.92, h], [-dl, h]].map(([u, v]) => [cx + u * c - v * s2, cy + (u * s2 + v * c) * PERSP]);
-        g3.lineStyle(1.5, 0x100c08, a); g3.beginFill(0x4a3a28, a); g3.drawPolygon(pts.flat()); g3.endFill(); g3.lineStyle(0); g3.beginFill(0x0a0e10, 0.35 * a); g3.drawEllipse(cx, cy + 4, dl * 1.05, 4); g3.endFill(); };
-      for (const [t, b, kat, dl, a] of [[22, -10, 0.5, 26, 0.85], [44, 16, -0.35, 22, 0.7], [70, -6, 1.2, 24, 0.55], [96, 20, 0.15, 18, 0.4]]) deska(k.b.x + ux * t + nx * b, k.b.y + uy * t + ny * b, Math.atan2(uy, ux) + Math.PI / 2 + kat, dl, a);
-      for (const [t, b, h] of [[14, -18, 16], [16, 17, 9], [58, -15, 6]]) { const x = k.b.x + ux * t + nx * b, y = k.b.y + uy * t + ny * b;
-        g3.beginFill(0x000000, 0.4); g3.drawEllipse(x + 3, y + 2, 7, 3); g3.endFill(); g3.lineStyle(1.5, 0x100c08, 1); g3.beginFill(0x3a2c20); g3.drawPolygon([x - 4, y, x - 4, y - h, x - 1, y - h - 4, x + 2, y - h + 1, x + 4, y - h - 2, x + 4, y]); g3.endFill(); g3.lineStyle(0);
-        g3.lineStyle(1, 0x9aa8b0, 0.25); g3.drawEllipse(x, y + 1, 9, 3); g3.lineStyle(0); }
-      wodaG.addChild(g3);
-    }
+    // v483 (do poprawy #35, Sal: „płaskie, niedopasowane deski/paliki przy kładce”): usunięte rysowane wektorowo deski i pale za zarwaną kładką przy chacie (v350)
     for (const k of KLADKI) if (texK) {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
       const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
@@ -964,7 +955,7 @@ void main() {
         const tex = P.Texture.from(im);
         for (let i = 0; i < DRZEWA.length; i++) {
           const d = DRZEWA[i];
-          if (d.niski || (i % 3) !== idx) continue;
+          if (d.niski || ((d.nr ?? i) % 3) !== idx) continue;   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
           const sp = drzewa[i];
           if (!sp) continue;
           const k = (d.h * 1.12) / (im.height * nd.ay);

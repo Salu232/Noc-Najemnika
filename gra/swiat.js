@@ -589,6 +589,7 @@ export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_PO
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * LAS_M.odDrogi) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);
+DRZEWA.forEach((d, i) => { if (d.nr == null) d.nr = i; });   // v482b: numer z posadzenia — gatunek nowych drzew Bagna (rysowanie: nr % 3) nie przeskakuje po zdjęciu drzew
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (LAS_M.zdejmij.some(p => wPolu(DRZEWA[i].x, DRZEWA[i].y, p))) DRZEWA.splice(i, 1);   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
@@ -852,7 +853,9 @@ const BAGNO_P25_KOLA = M.kola ? kopia(M.kola) : [];   // E0.3d: w rozdzialy/bagn
 const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // audyt_v348 (04_Miasto #1–3 + 05_Cmentarz #2): collidery gruzowisk/wozu/koksownika w mieście oraz 2 kamiennych filarów bramy cmentarza (środek w pełni drożny!)
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+// v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
+const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {

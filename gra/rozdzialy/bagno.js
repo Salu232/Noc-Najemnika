@@ -91,11 +91,11 @@ export default {
     // czolno: { x, y, szer }; totem: { x, y, wys } przy schodach chaty; zaby: [x, y, celX, celY] skok do wody; odbiciaPali: [x, y, długość] falujące w wodzie
     rekwizyty: {
       zanurzenie: [[1395, 775, 42, 16], [1515, 792, 44, 16], [1645, 795, 46, 17], [1765, 782, 48, 17], [1425, 710, 38, 14], [1780, 725, 40, 15], [1676, 848, 36, 14], [1808, 1025, 34, 13]],
-      latarnie: [[1218, 1095, 1], [1470, 1325, -1]],
+      latarnie: [[1505, 1405, 1], [1615, 1400, -1]],   // v483 (do poprawy #35): po obu stronach wejścia grobli na wyspę z ogniskiem (było 1218,1095 i 1470,1325)
       tatarak: [[1365, 905, 0.92, 1], [1455, 922, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
       rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1560, 1495, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
-      czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1665, y: 950, wys: 136 },
+      czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1648, y: 1074, wys: 136 },   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
       zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
       odbiciaPali: [[1395, 780, 34], [1515, 796, 36], [1645, 798, 38], [1765, 786, 36]],
     } },
@@ -254,6 +254,7 @@ export default {
       las: {
         ile: 150, prob: 8000, odstep: 105, odDrogi: 0.75,
         wolne: [{ x: 1600, y: 1150, rx: 430, ry: 260, r: 0.85 }],   // środkowa wyspa wolna: tu się walczy
+        zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 }],   // v483 (do poprawy #35): 4 drzewa, których korony zasłaniały dolną część placu pod ogniskiem
         naWyspie: 0.9, chataWiedzmy: [40, 60, 260], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
@@ -270,7 +271,7 @@ export default {
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'bloto', 'bloto', 'trawa_c', 'trawa_d', 'trawa_f', 'krzak_a'],
         ile: 420, prob: 9000,
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.75,
-        glebia: 0.2, chataWiedzmy: [20, 40, 20],
+        glebia: 0.2, chataWiedzmy: [20, 40, 20], krzakiBezKolizji: true,   // v483 (do poprawy #35): kępy (np. przy wejściu na kładkę) nie blokują przejścia, jak na Polanie
         przyPalach: [   // v193 (Antigravity); v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
           { slup: 0, dx: 6, dy: 8, rys: 'trawa_c' }, { slup: 1, dx: -8, dy: 9, rys: 'trawa_d' }, { slup: 2, dx: 9, dy: 7, rys: 'trawa_f' },
           { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 9, dx: 8, dy: 6, rys: 'trawa_d' },
@@ -281,13 +282,13 @@ export default {
       },
       // audyt_v348 (02_Bagno Paczka 2.5 #1 + 2.6 #1): collidery 2 latarni, 2 omszałych pniaków, totemu wiedźmy i brzegu zatopionego czółna
       kola: [
-        { x: 1218, y: 1095, promien: 16 },
-        { x: 1470, y: 1325, promien: 16 },
+        { x: 1505, y: 1405, promien: 16 },
+        { x: 1615, y: 1400, promien: 16 },
         { x: 1285, y: 1255, promien: 24 },
         { x: 1311, y: 1259, promien: 16 },
         { x: 1905, y: 1250, promien: 24 },
         { x: 1879, y: 1254, promien: 16 },
-        { x: 1665, y: 950, promien: 18 },
+        { x: 1648, y: 1074, promien: 18 },
         { x: 1985, y: 1325, promien: 22 },
       ],
       progBohatera: 0.02,                            // bohater nie wchodzi do wody wcale (27 XI 23:34)
