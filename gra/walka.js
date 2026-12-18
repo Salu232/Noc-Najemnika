@@ -304,6 +304,13 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   const p = DROGA[i0], q = DROGA[i0 + 3];
   gra.bohater.x = p.x; gra.bohater.y = p.y; gra.bohater.kat = Math.atan2(q.y - p.y, q.x - p.x);
   if (NOC_KURHANU > 1) { const s0 = { x: START.x + 60, y: START.y + 160 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y; gra.bohater.kat = -Math.PI / 2; }   // v231: kolejna noc Kurhanu: bohater dochodzi do obozu
+  // v479 (Sal: „żebym mógł od razu bić bossa”): ?boss w adresie — od razu noc i fala z bossem (ostatni etap), bez zmierzchu i wcześniejszych fal
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('boss') && ETAPY.some(E => E.grupy.some(g => g.z && g.z.includes('boss')))) {
+    gra.etap = ETAPY.findIndex(E => E.grupy.some(g => g.z && g.z.includes('boss')));
+    gra.faza = 'przerwa'; gra.fazaCzas = NOC.ostrzezenie + 1.5; gra.mroczek = NOC.mroczek; gra.zachod = 1;
+    const s0 = { x: OGNISKO.x + 40, y: OGNISKO.y + 70 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y;
+    return gra;
+  }
   gra.podpowiedzZa = WSTEP.pierwszaPodpowiedz;
   powiedz(gra, (WSTEP_R.przyjscieNoce && WSTEP[WSTEP_R.przyjscieNoce][NOC_KURHANU]) || WSTEP[WSTEP_R.przyjscie], 6);
   return gra;
