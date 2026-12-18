@@ -246,8 +246,11 @@ export default {
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.95,   // audyt_v348 (01_Polana #1): środek polany czysty
         przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'], odDrogi: 0.55 },
         brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],
-        przyChacie: [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
+        przyChacie: [[-40, 640, 'trawa_b'], [-36, 790, 'trawa_f'], [70, 928, 'trawa_d'],   // Polana P4: trzy pierwsze były na plecionce bocznego płotu, teraz pod nim z zewnątrz
+          [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
           [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
+        // Polana P4 (do poprawy #9): podwórko z bocznym płotem [px, py obrazu chaty]: tu nie stoi żadna kępa z losowania ani z łąki (swiat.js)
+        podworko: [[80, 485], [168, 465], [170, 690], [720, 692], [720, 905], [105, 905], [42, 912], [-14, 825], [-14, 625]],
         // Polana P3b (Sal 18 XII 09:02): łąka wysokich kęp na otwartej polanie (swiat.js): grupy kęp, w grupie kepy [od, do] w promieniu r,
         // zasieg: część elipsy srodek, odOgniska: wolny plac z ogniskiem i posłaniem, skala kęp [od, do], własne ziarno
         laka: { grupy: 60, kepy: [4, 8], r: 54, zasieg: 1.0, odOgniska: 230, skala: [0.7, 1.05], ziarno: 1812,

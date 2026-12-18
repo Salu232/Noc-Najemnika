@@ -733,7 +733,7 @@ if (OZ?.brzegDrogi) {
 // v191b + audyt_v348 (01_Polana #1): kępy trawy wrośnięte naturalnie w podstawę płotu i ścian chaty (bez kolizji). Punkty to piksele obrazu chaty.
 for (const [ix, iy, rys] of OZ?.przyChacie || []) {
   const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
-  OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true });   // kepa: bez zderzenia
+  OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true, zChaty: true });   // kepa: bez zderzenia
 }
 
 // v193 (Antigravity): kępy trzcin tuż przed kilkoma palami chaty wiedźmy i przy dolnych słupkach schodów (bez zderzeń).
@@ -793,6 +793,16 @@ if (OZ?.laka) {
       OZDOBY.push({ x, y, rys, odst: 0, lustro: l3() < 0.5, skala: Lk.skala[0] + l3() * (Lk.skala[1] - Lk.skala[0]), plaskie: false, stoi: true, kepa: true });
     }
   }
+}
+
+// Polana P4 (do poprawy #9, zrzut Sala krzewy_trawy_ogrodzenie): płot przy chacie leży na ziemi (obraz podwórka), więc kępa wyrosła
+// na plecionce albo tuż za nią w podwórku rysowała się NA płocie. OZ.podworko: wielokąt podwórka razem z bocznym płotem [px, py obrazu chaty];
+// stojące ozdoby z losowania i łąki, które w nim wypadły, wylatują. Zdejmowane po losowaniu, więc reszta polany i lasu stoi jak stała.
+// Kępy przyChacie (zChaty) są ustawione ręcznie, pod płotem z zewnątrz, i zostają.
+if (OZ?.podworko && M.chataPolany) {
+  const W = OZ.podworko.map(([ix, iy]) => zObrazu(ix, iy));
+  const wPodworku = (x, y) => { let c = false; for (let i = 0, j = W.length - 1; i < W.length; j = i++) if ((W[i].y > y) !== (W[j].y > y) && x < (W[j].x - W[i].x) * (y - W[i].y) / (W[j].y - W[i].y) + W[i].x) c = !c; return c; };
+  for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && wPodworku(o.x, o.y)) OZDOBY.splice(i, 1); }
 }
 
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
