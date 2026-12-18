@@ -996,7 +996,7 @@ void main() {
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne;   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
+          const ts = tintSkraju(d.x, d.y), mB = d.nowaNasada ? 0.70 : (RYS.ciemneDrzewa.nowe ?? RYS.ciemneDrzewa.inne);   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
           sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
         }
       };
@@ -2378,7 +2378,7 @@ void main() {
       const p = CI.korzenie && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15;
       // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
       for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
-      if (d.nowaNasada) {   // v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
+      if (d.nowaNasada || (RYS.noweDrzewa && RYS.noweDrzewa.length && !d.niski && d.promien > 0)) {   // v500: AO pod korzeniami wszystkich nowych drzew Bagna; v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
         kont.push({ typ: 'cien', x: d.x, y: d.y + 4, w: d.h * 0.76, h: d.h * 0.24, alfa: 0.92 },
           { typ: 'cien', x: d.x - 24, y: d.y + 2, w: d.h * 0.42, h: d.h * 0.15, alfa: 0.82 },
           { typ: 'cien', x: d.x + 26, y: d.y + 3, w: d.h * 0.38, h: d.h * 0.14, alfa: 0.82 });
@@ -4964,7 +4964,7 @@ void main() {
         const kS = szer / 320;
         spS.scale.set(kS * sx, kS * sy);
         spS.rotation = rot;
-        const olejS = !!(gra.napoj && gra.napoj.olej), rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
+        const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
         spS.position.set(b.x + dx, b.y + dy);
@@ -4992,7 +4992,7 @@ void main() {
         const el = G ? (t, r) => { const p = 1 - t / Math.PI, a = G.a0 + (G.a1 - G.a0) * p, R = (G.r0 + (G.r1 - G.r0) * p) * r; const w = wSwiecie(sxF * (G.cx + R * Math.cos(a)), SKALA_B * (G.cy + R * Math.sin(a))); return [w.x, w.y]; }
           : (t, r) => { const x = 20 + 142 * Math.cos(t) * r, y = -85 + 38 * Math.sin(t) * r - 10 * Math.cos(t); const w = wSwiecie(sxF * x, SKALA_B * y); return [w.x, w.y]; };
         // v198 (Antigravity: ulepszenia widoczne na śladzie cięcia): kolor smugi zależy od ostrza u kowala i oleju
-        const poz = (gra.sprzet && gra.sprzet.ostrze) || 0, olej = !!(gra.napoj && gra.napoj.olej);
+        const poz = (gra.sprzet && gra.sprzet.ostrze) || 0, olej = !!gra.olej;   // v499: olej na noc
         const rzB = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz, KR = { dobry: [0xe4fadc, 0x9ae080, 0x60c040, 0xeaffe0], rzadki: [0xe0ecff, 0x80a8ff, 0x4f7cf0, 0xe8f0ff], przeklety: [0xf2e2ff, 0xc888ff, 0x9a40ff, 0xf4e6ff], boss: [0xfff2c8, 0xf0c860, 0xe0a020, 0xfff4d8] };   // v274: miecz barwi smugę na kolor rzadkości
         const zwykly = olej ? [0xf0e0b0, 0xd8b060, 0xffb040, 0xfff0c0] : KR[rzB] ? KR[rzB] : poz >= 3 ? [0xffe0c0, 0xff9a50, 0xff6a20, 0xffd8a0] : poz >= 2 ? [0xd8e6f4, 0x8fb0d8, 0x5f8cd0, 0xe8f2ff] : [0xe6ecf2, 0xb8d0ff, 0x7fb0ff, 0xe0f0ff];
         const n = 18, kol = s.utknal ? 0xffd090 : (s.mocny && !s.finisz ? 0xfff0d0 : zwykly[0]), kolP = s.utknal ? 0xff9a40 : (s.mocny && !s.finisz ? 0xffd890 : zwykly[1]);
@@ -5546,7 +5546,7 @@ void main() {
       }
       bagnoKociolBlask.position.set(k.x, k.y - 16);
       bagnoKociolBlask.width = bagnoKociolBlask.height = 250 * m;
-      bagnoKociolBlask.alpha = 0.34 * m * nc;
+      bagnoKociolBlask.alpha = 0;   // v500 (Sal 18 XII: „zostawić samo bulgotanie, kółka zielone wywalić”): bez zielonej poświaty
       // subtelna zielona poświata na bohaterze, gdy stoi przy schodach i kociołku (kontrast z ciepłym ogniskiem)
       const dKoc = Math.hypot(b.x - k.x, (b.y - k.y) * 1.25);
       if (dKoc < 210 && b.flash <= 0) {
@@ -5563,13 +5563,13 @@ void main() {
         gra.zdarzenia.push({ typ: 'probka', n: 'kociol-bulgot', glos: glK, odstep: 3.8 });
       }
       if (Math.random() < dt * 3.6) {
-        obloczek(k.x + losuj(-12, 12), k.y - 24, 14 + losuj(-6, 8), losuj(-34, -18), 6, losuj(18, 28), losuj(1.4, 2.2), 0.24, 0x58c870, false);
+        obloczek(k.x + losuj(-12, 12), k.y - 24, 14 + losuj(-6, 8), losuj(-34, -18), 6, losuj(18, 28), losuj(1.4, 2.2), 0.18, 0x9aa096, false);   // v500: szara para zamiast zielonej
       }
-      if (Math.random() < dt * 1.4) {
+      if (false && Math.random() < dt * 1.4) {   // v500: bez zielonych iskierek
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
       }
-      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
-      blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
+      if (false) { const kp = vfxStaly('kociol-para', blyskiC); if (kp) {   /* v500: bez zielonych kółek (animacja naparu) */ const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
+      blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0;   // v500: bez zielonej plamy
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
     }
     latarnieS.forEach((L, i) => {                                         // pochodnie na bagnie: światło maleje, gdy mgła je dusi

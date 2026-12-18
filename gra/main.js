@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -1169,10 +1169,10 @@ async function start() {
       { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311 + audyt_v348 */
         lista.append(towar(pi, `Gorzki piołun: ${grosze(PIOLUN.cena)}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
       for (const t of HANDLARZ.towary) {
-        const ma = t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
-        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.id}.webp`; ik.alt = '';   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
+        const ma = t.olej ? olejNaOstrzu(gra) === t.id : t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v499: oleje mają wspólną ikonę   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
         const k = { cena: t.cena, lup: t.lup };
-        lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
+        lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.olej ? 'Na ostrzu do świtu.' : t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis}${t.olej && olejNaOstrzu(gra) ? ' Zmyje olej, który masz teraz na ostrzu.' : ''} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }
       if (ROZDZIAL.handel.talizmany) {                                    // E0.3be. v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
         const ma = wczytajTalizmany().ma;
@@ -1203,16 +1203,18 @@ async function start() {
       let cos = false;
       { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + PRZEDMIOTY[id].cena * gra.plecak[id], 0);   // v295 (plan 2.8)
         if (L.length > 1) { const im = document.createElement('img'); im.src = `grafika/przedmioty/${L[0]}.webp`; im.alt = '';
-          lista.append(towar(im, `Cały łup: ${grosze(suma)}`, 'Sprzedaje wszystko z listy poniżej poza zielem. Składniki kowala zostają.', 'Sprzedaj wszystko', true, () => sprzedajWszystko(gra))); } }
-      for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny)) {   // v255: także trofea Kurhanu
+          lista.append(towar(im, `Wszystkie części: ${grosze(suma)}`, 'Sprzedaje jednym kliknięciem wszystkie części z listy poniżej poza zielem. Trofea są pod kłódką i zostają.', 'Sprzedaj wszystkie części', true, () => sprzedajWszystko(gra))); } }   // v499 (paczka 3)
+      for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum)) {   // v255: także łup Kurhanu; v499: bez trofeów
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
         lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Kowal też to bierze na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
       }
-      const skl = Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].skladnik && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno, bez sprzedaży
+      const skl = Object.keys(PRZEDMIOTY).filter(x => (PRZEDMIOTY[x].skladnik || PRZEDMIOTY[x].trofeum) && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno; v499: trofea pod kłódką
       if (skl.length) {
-        const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Do kowala, nie na sprzedaż. Założonego sprzętu też się nie sprzedaje.'; lista.append(h);
-        for (const id of skl) { const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; lista.append(towar(im, `${pr.nazwa} ×${gra.plecak[id]}`, pr.skladnik, 'Składnik', false, () => false)); }
+        const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Trofea i składniki: do Kowala i na Stół, nie na sprzedaż. Założonego sprzętu też się nie sprzedaje.'; lista.append(h);
+        for (const id of skl) { const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
+          const d = towar(im, `${pr.trofeum ? '🔒 ' : ''}${pr.nazwa} ×${gra.plecak[id]}`, pr.trofeum ? `Trofeum z ${pr.z === 'rycerz' ? 'rycerza' : pr.z === 'wiedzma' ? 'wiedźmy' : pr.z === 'kolos' ? 'kolosa' : 'posągu'}. ${pr.skladnik || 'Klucz do Kowala i Stołu, nie do sprzedania.'}` : pr.skladnik, pr.trofeum ? 'Trofeum' : 'Składnik', false, () => false);
+          if (pr.trofeum) d.classList.add('trofeum'); lista.append(d); }
       }
       if (!cos) { const p = document.createElement('p'); p.className = 'pusto'; p.textContent = ROZDZIAL.handel.nicNaSprzedaz; lista.append(p); }
     }

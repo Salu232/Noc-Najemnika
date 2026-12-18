@@ -123,7 +123,7 @@ export function przygotujHud() {
     ustaw('grosze', gra.grosze || 0, v => { const e = document.getElementById('zapas-groszy'); if (e) e.textContent = `${v} ${v === 1 ? 'moneta' : (v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 10 || v % 100 >= 20)) ? 'monety' : 'monet'}`; });
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};
-    const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', nap.olej && 'olej:',
+    const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', gra.olej && 'olej:',
       gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, gra.rzuty && gra.rzuty.trucizna && `trucizna:${gra.rzuty.trucizna}`, gra.rzuty && gra.rzuty.napar && `napar:${gra.rzuty.napar}`, gra.plecak && gra.plecak.piolun && `piolun:${gra.plecak.piolun}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;

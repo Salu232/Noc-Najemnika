@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -410,10 +410,10 @@ export function zrobNaStole(gra, id) {
 
 // Handel (27 XI): sprzedaż jednej rzeczy z plecaka i kupno mikstury.
 // v295 (plan 2.8): sprzedaje cały łup, który starzec kupuje; ziele zostaje (kocioł), składniki kowala i tak nie są na sprzedaż
-export function lupNaSprzedaz(gra) { return Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && x !== 'ziele' && (gra.plecak[x] || 0) > 0); }
+export function lupNaSprzedaz(gra) { return Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum && x !== 'ziele' && (gra.plecak[x] || 0) > 0); }   // v499: trofea pod kłódką
 export function sprzedajWszystko(gra) { let n = 0; for (const id of lupNaSprzedaz(gra)) while (gra.plecak[id] > 0 && sprzedaj(gra, id)) n++; return n; }
 export function sprzedaj(gra, id) {
-  const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || !(gra.plecak[id] > 0)) return false;
+  const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || pr.trofeum || !(gra.plecak[id] > 0)) return false;   // v499: trofeum się nie sprzedaje
   gra.plecak[id]--; gra.grosze += pr.cena; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0) + (poz(gra, 'pas') >= 3 ? 1 : 0);
@@ -481,13 +481,17 @@ export function mozeKupic(gra) { return gra.grosze >= HANDLARZ.mikstura && gra.b
 export function mozeKupicTowar(gra, id) {
   const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < t.cena) return false;
   for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false;
+  if (t.olej) return olejNaOstrzu(gra) !== id;
   return t.napoj ? !(gra.napoj && gra.napoj[id]) : !gra[id];
 }
+// v499 (paczka 3): olej na ostrzu do świtu tej nocy (Kurhan: każda noc osobno). Zwraca id oleju albo null.
+export function olejNaOstrzu(gra) { return gra.olej && gra.olej.noc === NOC_KURHANU ? gra.olej.id : null; }
 export function kupTowar(gra, id) {
   if (!mozeKupicTowar(gra, id)) return false;
   const t = HANDLARZ.towary.find(x => x.id === id); gra.grosze -= t.cena; gra.handlarz.liczy = 3;
   for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
-  if (t.napoj) { gra.napoj = { ...(gra.napoj || {}), [id]: true }; gra.zdarzenia.push({ typ: 'mikstura' }); }
+  if (t.olej) { gra.olej = { id, noc: NOC_KURHANU }; gra.zdarzenia.push({ typ: 'mikstura' }); }
+  else if (t.napoj) { gra.napoj = { ...(gra.napoj || {}), [id]: true }; gra.zdarzenia.push({ typ: 'mikstura' }); }
   else gra[id] = true;
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
@@ -1278,7 +1282,10 @@ function mnoznikCiosu(gra, wrog, c) {
   let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios;   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
-  if (gra.napoj && gra.napoj.olej && (wrog.typ.boss || wrog.typ.ciezki)) m *= 1.3;
+  { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
+    if (ol === 'olej-hart' && (wrog.typ.boss || wrog.typ.ciezki)) m *= OLEJE.hart.mnoznik;
+    else if (ol === 'olej-kosci' && OLEJE.kosci.wrogowie.includes(wrog.typ.nazwa)) m *= OLEJE.kosci.mnoznik;
+    else if (ol === 'olej-krwi') wrog.krwawiOlej = { t: OLEJE.krwi.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0 }; }
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.poUniku) m *= 1.5;
@@ -2913,6 +2920,11 @@ function potworyKopca(gra, dt) {
       e.woskT = 0; const W = e.typ.wosk; (gra.kaluze || (gra.kaluze = [])).push({ x: e.x, y: e.y + 4, r: W.r, t: 0, zap: 0.25, trwa: W.trwa, rani: W.rani, wosk: true });
     }
     if (e.odskokDo && gra.czas < e.odskokDo) e.polcien = 1 - (e.odskokDo - gra.czas) / 0.7; else e.polcien = 0;
+    if (e.krwawiOlej && e.stan !== 'martwy') {   // v499 (paczka 3): olej z wilczej krwi, rana sączy się 3 s (po 1 życia, bez odrzutu i przerwania)
+      const K = e.krwawiOlej; K.zbior += OLEJE.krwi.rani * dt; K.t -= dt;
+      if (K.zbior >= 1 && e.zycie > 0) { K.zbior -= 1; zranWroga(gra, e, 1, 0, 0, false, false, true); }
+      if (K.t <= 0) e.krwawiOlej = null;
+    }
   }
   if (gra.wybuchy && gra.wybuchy.length) {
     for (const x of gra.wybuchy) {
