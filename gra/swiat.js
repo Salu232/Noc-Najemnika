@@ -92,9 +92,12 @@ CHATA.sciany = [
   prost(165, 380, 855, 432),                       // tylna, z kominem
   prost(165, 432, 215, 692),                       // lewa
   prost(748, 432, 855, 692),                       // prawa, kamienna
-  prost(215, 670, 427, 692),                       // przednia, na lewo od drzwi
-  prost(503, 670, 748, 692),                       // przednia, na prawo od drzwi
+  prost(215, 578, 427, 692),                       // przednia, na lewo od drzwi
+  prost(503, 578, 748, 692),                       // przednia, na prawo od drzwi
 ];
+// Polana #10 (do poprawy, zrzut domek.png: bohater „ucięty” przy dolnej ścianie): przednia ściana zasłania w izbie pas podłogi od 558
+// do 670 piksela obrazu (warstwa izbaPrzod w rysowanie.js), więc bohater, który tam wszedł, stał w podłodze po pierś. Przednie ściany
+// zaczynają się teraz od 578 (było 670): w izbie bohater staje tuż za ścianą z widocznymi stopami, a do drzwi dalej prowadzi cały pas 427–503.
 CHATA.sprzety = [
   prost(215, 432, 402, 535),                       // posłanie z wilczą skórą
   prost(450, 432, 590, 452),                       // palenisko

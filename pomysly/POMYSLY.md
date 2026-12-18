@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v453 | Patryk (do poprawy #10) | Polana: bohater w chacie nie wchodzi w podłogę przy dolnej ścianie | zrobiony, do odbioru | swiat.js |
 | v452 | Patryk (18 XII 11:15) | Polana: ślady butów słabsze i mniejsze | zrobiony, do odbioru | rozdzialy/polana.js |
 | v451 | Patryk (18 XII 11:06) | Polana: bohater zostawia ślady butów na ziemi | zrobiony, do odbioru | rysowanie.js, rozdzialy/polana.js |
 | v450 | Patryk (18 XII 09:40) | Bez kruka na płocie chaty i bez plamy cienia pod bohaterem | zrobiony, do odbioru | rysowanie.js, grafika/chata.webp, grafika/chata-bez-dachu.webp |
