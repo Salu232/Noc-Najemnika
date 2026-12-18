@@ -3842,10 +3842,12 @@ void main() {
             anchorYN = 286 / 320;
             const skBl = 1.1302;
             if (ruchBlok) {
-              const dotPrz = (b.vx || 0) * cB + (b.vy || 0) * sB;
-              const kierFazy = dotPrz > 12 ? 1 : -1;
-              stanRys.gardaFaza = (stanRys.gardaFaza || 0) + dt * 6.4 * kierFazy;
-              const idxG = ((Math.floor(stanRys.gardaFaza) % arkBlok.length) + arkBlok.length) % arkBlok.length;
+              // E0.5a (18 XII 02:24, Sal: „jak trzymasz obronę… teraz to wygląda jak jeździ po mapie”): klatki kroku idą za krokami z walka.js
+              // (b.krokGardy: jeden obrót = jeden krok, 1,9 kroku/s, prędkość najwyższa w połowie kroku), a nie stałe 6,4 kl./s, więc stopy nie ślizgają się.
+              // 4 klatki = dwa kroki (lewa, prawa); cofanie w gardzie puszcza je od tyłu.
+              const krokF = (b.krokGardy || 0) / TAU * 2;
+              const idxG0 = ((Math.floor(krokF) % arkBlok.length) + arkBlok.length) % arkBlok.length;
+              const idxG = b.cofanieWGardzie ? (arkBlok.length - 1 - idxG0) : idxG0;
               texN = arkBlok[idxG];
               skXMult = skBl; skYMult = skBl; yOff = 0; skewN = 0; rotN = 0;
             } else {
@@ -3936,6 +3938,11 @@ void main() {
             }
             yOff = 1;
             skewN = (Math.random() - 0.5) * (0.015 + 0.028 * nal);
+            if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): krok przy ładowaniu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js), zamiast sunąć w miejscu
+              const fk = (b.chod || 0) * 0.8;
+              yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;
+              skewN += Math.sin(fk) * 0.035;
+            }
             if (Math.random() < dt * (10 + 18 * nal)) kurz(b.x + losuj(-14, 14), b.y + 2, losuj(0, TAU), 0.45 + 0.4 * nal, 0.4);
             if (nal > 0.35 && Math.random() < dt * (8 + 16 * nal) && iskryMiecza.length < 70) {
               iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xffe49c : 0xffb860 });

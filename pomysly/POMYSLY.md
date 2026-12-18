@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v433 | Patryk (18 XII 02:24: „jak trzymasz obronę czy atak… teraz to wygląda jak jeździ po mapie”; 02:25: „jak się da wykorzystać co już mamy to próbuj”) | E0.5a: kroki w gardzie zgrane z ruchem, krok przy ładowaniu (z istniejących arkuszy, bez nowych) | zrobiony, do odbioru | tylko rysowanie.js |
 | v432 | Patryk (18 XII 02:23, nagranie: „jak puszczam atak, to postać robi się większa… daj tę samą wysokość, i tak samo wtopić bardziej ten vfx ładowania”) | Poprawka E0.5a: jedna wysokość postaci w ładowaniu i ciosie; wir ładowania owija postać (tył i przód) | zrobiony, do odbioru | tylko rysowanie.js |
 | v431 | Patryk (18 XII 02:10: „trzeba dodac taki sam arkusz ataku z prawa czy lewa bo psuje klimat troche”; arkusz 02:14) | E0.5a: ładowanie bokiem z nowego 6-klatkowego arkusza w stylu góry i dołu | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-bok.png |
 | v430 | Patryk (18 XII 02:09, nagranie: „jak daje góre czy doł postać się robi większa trzeba dospasować rozmiarowo”) | Poprawka E0.5a: skala ładowania w górę i w dół wyrównana z ładowaniem bokiem (×0,85) | zrobiony, do odbioru | tylko rysowanie.js, jedna liczba |
