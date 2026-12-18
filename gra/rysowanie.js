@@ -784,7 +784,7 @@ void main() {
     };
     // E0.5a (18 XII, Sal): ładowanie mocnego ciosu w górę i w dół. Arkusze opcjonalne (4–6 kl. po 320×320, stopy 286): póki ich nie ma, cicho nic się nie dzieje,
     // a ładowanie pionowe bierze klatki zamachu z combo-góra-3 / combo-dół-3 (niżej, przy rysowaniu bohatera).
-    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png'], ['ladowanieBok', 'bohater-nowy-ladowanie-bok.png'], ['gardaChodBok', 'bohater-nowy-garda-chod-bok.png'], ['gardaChodDol', 'bohater-nowy-garda-chod-dol.png'], ['gardaChodGora', 'bohater-nowy-garda-chod-gora.png'], ['ladowanieChodBok', 'bohater-nowy-ladowanie-chod-bok.png'], ['ladowanieChodDol', 'bohater-nowy-ladowanie-chod-dol.png'], ['ladowanieChodGora', 'bohater-nowy-ladowanie-chod-gora.png']]) {   // 18 XII 02:14: bok w tym samym stylu (6 kl., twarzą w prawo)
+    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png'], ['ladowanieBok', 'bohater-nowy-ladowanie-bok.png'], ['gardaChodBok', 'bohater-nowy-garda-chod-bok.png'], ['gardaChodDol', 'bohater-nowy-garda-chod-dol.png'], ['gardaChodGora', 'bohater-nowy-garda-chod-gora.png'], ['ladowanieChodBok', 'bohater-nowy-ladowanie-chod-bok.png'], ['ladowanieChodDol', 'bohater-nowy-ladowanie-chod-dol.png'], ['ladowanieChodGora', 'bohater-nowy-ladowanie-chod-gora.png'], ['ladowanieCofBok', 'bohater-nowy-ladowanie-cofanie-bok.png'], ['gardaCofBok', 'bohater-nowy-garda-cofanie-bok.png']]) {   // 18 XII 02:14: bok w tym samym stylu (6 kl., twarzą w prawo)
       const im = new Image();
       im.onload = () => { try { const bt = P.BaseTexture.from(im), n = Math.max(1, Math.round(im.width / im.height)), w = im.width / n; NOWY_BOH[klucz] = Array.from({ length: n }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[E0.5a] błąd cięcia:', plik, e); } };   // kwadratowe klatki: 4 albo 6, ile jest w pasku
       im.onerror = () => {};
@@ -3847,11 +3847,13 @@ void main() {
               // 4 klatki = dwa kroki (lewa, prawa); cofanie w gardzie puszcza je od tyłu.
               // 18 XII 02:35: prawdziwy chód w gardzie od Sala (6 kl. = dwa kroki): bokiem, przodem (w dół), plecami (w górę), jeśli plik jest
               const chodB = wGoreB ? NOWY_BOH.gardaChodGora : wDolB ? NOWY_BOH.gardaChodDol : NOWY_BOH.gardaChodBok;
-              const arkR = chodB || arkBlok, krokF = (b.krokGardy || 0) / TAU * (chodB ? 3 : 2);
+              // v438 (Sal 18 XII 03:20): cofanie w gardzie bokiem z własnego arkusza (8 kl. = dwa kroki do tyłu), puszczany normalnie, nie od tyłu
+              const cofB = b.cofanieWGardzie && !wGoreB && !wDolB ? NOWY_BOH.gardaCofBok : null;
+              const arkR = cofB || chodB || arkBlok, krokF = (b.krokGardy || 0) / TAU * ((cofB || chodB) ? arkR.length / 2 : 2);
               const idxG0 = ((Math.floor(krokF) % arkR.length) + arkR.length) % arkR.length;
-              const idxG = b.cofanieWGardzie ? (arkR.length - 1 - idxG0) : idxG0;
+              const idxG = b.cofanieWGardzie && !cofB ? (arkR.length - 1 - idxG0) : idxG0;
               texN = arkR[idxG];
-              const skR = chodB ? (wDolB ? 0.93 : wGoreB ? 1.0 : 1.02) : skBl;   // ta sama wysokość postaci co ładowanie z arkuszy Sala (zmierzone, ok. 84–86 px)
+              const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
             } else {
               texN = arkBlok[0];
@@ -3948,11 +3950,14 @@ void main() {
               const fvx = (wGore || wDol) ? 0 : flipX, fvy = wGore ? -1 : wDol ? 1 : 0;
               const vxC = b.vx || 0, vyC = b.vy || 0, vC = Math.hypot(vxC, vyC) || 1;
               const cofaL = (vxC * fvx + vyC * fvy) / vC < -0.25;
-              stanRys.ladChodFaza = (stanRys.ladChodFaza || 0) + dt * 8.0 * (cofaL ? -1 : 1);
-              const iC = ((Math.floor(stanRys.ladChodFaza) % chodL.length) + chodL.length) % chodL.length;
-              texN = chodL[iC]; anchorYN = 286 / 320; yOff = 0; skewN *= 0.3;
+              // v438 (Sal 03:20): cofanie bokiem z własnego arkusza (8 kl.); faza liczona w cyklach (1,33 cyklu/s = 8 kl./s przy 6 kl.), więc arkusz 8-klatkowy idzie tym samym krokiem
+              const cofL = cofaL && !wGore && !wDol ? NOWY_BOH.ladowanieCofBok : null;
+              const arkL = cofL || chodL;
+              stanRys.ladChodCykl = (stanRys.ladChodCykl || 0) + dt * (8 / 6) * (cofaL && !cofL ? -1 : 1);
+              const iC = ((Math.floor(stanRys.ladChodCykl * arkL.length) % arkL.length) + arkL.length) % arkL.length;
+              texN = arkL[iC]; anchorYN = 286 / 320; yOff = 0; skewN *= 0.3;
               if (wGore || wDol) flipX = 1;
-              const skCh = (wGore || wDol) ? 0.93 : 1.0;   // zmierzone: ok. 83 px wysokości postaci, jak ładowanie w miejscu (pion: arkusze ~89 px przy 1.0)
+              const skCh = 1.0;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
