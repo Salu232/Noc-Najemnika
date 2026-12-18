@@ -782,6 +782,14 @@ void main() {
         console.warn('[NOWY_BOH] błąd ładowania:', plik, err);
       }
     };
+    // E0.5a (18 XII, Sal): ładowanie mocnego ciosu w górę i w dół. Arkusze opcjonalne (4–6 kl. po 320×320, stopy 286): póki ich nie ma, cicho nic się nie dzieje,
+    // a ładowanie pionowe bierze klatki zamachu z combo-góra-3 / combo-dół-3 (niżej, przy rysowaniu bohatera).
+    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png']]) {
+      const im = new Image();
+      im.onload = () => { try { const bt = P.BaseTexture.from(im), n = Math.max(1, Math.round(im.width / im.height)), w = im.width / n; NOWY_BOH[klucz] = Array.from({ length: n }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[E0.5a] błąd cięcia:', plik, e); } };   // kwadratowe klatki: 4 albo 6, ile jest w pasku
+      im.onerror = () => {};
+      im.src = new URL(`../grafika/${plik}`, import.meta.url).href;
+    }
     ladujStrip('idle', 'bohater-nowy-idle.png', 8, 256, 256);
     ladujStrip('bieg', 'bohater-nowy-bieg.png', 8, 256, 256);
     ladujStrip('biegGora', 'bohater-nowy-bieg-gora.png', 8, 256, 256);
@@ -3895,8 +3903,20 @@ void main() {
             // Ładowanie ciężkiego ataku (bohater-nowy-ladowanie.png, 4 klatki, symetria flipX L/P, stopy twardo na ziemi)
             const nal = Math.min(1, b.cios.naladowanie || 0);
             flipX = cX < -0.15 ? -1 : cX > 0.15 ? 1 : stanRys.kierX;
+            // E0.5a (18 XII, Sal: „jak ładujesz mocny cios, nie możesz obracać w każdą stronę, tylko w lewo i prawo”): w górę i w dół własna poza.
+            // Te same progi co combo góra/dół, więc po puszczeniu LPM ciężki cios idzie z tego samego arkusza (combo-góra-3 / combo-dół-3).
+            const ladPion = wGore ? (NOWY_BOH.ladowanieGora || NOWY_BOH.comboGora3 || NOWY_BOH.comboGora1) : wDol ? (NOWY_BOH.ladowanieDol || NOWY_BOH.comboDol3 || NOWY_BOH.comboDol1) : null;
+            if (ladPion) flipX = 1;
             stanRys.ladFlipX = flipX;
-            if (NOWY_BOH.ladowanie) {
+            if (ladPion) {
+              const wlasny = ladPion === NOWY_BOH.ladowanieGora || ladPion === NOWY_BOH.ladowanieDol;
+              const idxP = wlasny ? Math.min(ladPion.length - 1, Math.floor(nal * ladPion.length)) : ladPion.length >= 8 ? (nal < 0.3 ? 0 : nal < 0.65 ? 1 : 2) : 0;   // combo: klatki zamachu 0–2, na pełnym trzyma 2
+              texN = ladPion[Math.min(idxP, ladPion.length - 1)];
+              anchorYN = 286 / 320;
+              const skP = wlasny ? 1.1302 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie
+              skXMult = skP * (1 + 0.025 * nal);
+              skYMult = skP * (0.98 - 0.03 * nal);
+            } else if (NOWY_BOH.ladowanie) {
               const idxL = nal < 0.22 ? 0 : nal < 0.52 ? 1 : nal < 0.82 ? 2 : 3;
               texN = NOWY_BOH.ladowanie[idxL];
               anchorYN = 286 / 320;
