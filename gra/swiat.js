@@ -765,6 +765,36 @@ if (OZ?.przyKapliczce && M.kapliczka) for (const [dx, dy, rys, skala] of OZ.przy
   OZDOBY.push({ x, y, rys, odst: 0, lustro: (x | 0) % 2 === 0, skala, plaskie: pl, stoi: !pl, kepa: !pl });
 }
 
+// Polana P3b (Sal 18 XII 09:02: „niezbyt dużo ich jest”): łąka na otwartym środku, grupki wysokich kęp trawy (OZ.laka). Własne ziarno,
+// więc las, ozdoby i rozgrywka zostają jak były. Omija drogę, plac z ogniskiem i posłaniem, chatę z podwórkiem, handlarza i kapliczkę.
+if (OZ?.laka) {
+  const Lk = OZ.laka; let z = Lk.ziarno | 0;
+  const l3 = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const S = OZ.srodek, ch = { x0: CHATA.x - 30, x1: CHATA.x + 951 * CHATA.skala + 30, y0: CHATA.y + 300 * CHATA.skala, y1: CHATA.podstawa + 90 };
+  const wolno = (x, y) => {
+    const nx = (x - S.x) / S.rx, ny = (y - S.y) / S.ry; if (nx * nx + ny * ny > Lk.zasieg) return false;
+    if (odDrogi(x, y) < DROGA_SZER * 0.75) return false;
+    if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.3) < Lk.odOgniska) return false;
+    if (x > ch.x0 && x < ch.x1 && y > ch.y0 && y < ch.y1) return false;
+    if (Math.hypot(x - MIEJSCE_HANDLARZA.x, y - MIEJSCE_HANDLARZA.y) < 70) return false;
+    if (M.kapliczka && Math.hypot(x - KAPLICZKA_POLANY.x, y - KAPLICZKA_POLANY.y) < 60) return false;
+    if (RZECZY.some(r => Math.hypot(r.x - x, r.y - y) < 40)) return false;
+    return true;
+  };
+  for (let g = 0, proby = 0; g < Lk.grupy && proby < Lk.grupy * 20; proby++) {
+    const cx = S.x + (l3() * 2 - 1) * S.rx, cy = S.y + (l3() * 2 - 1) * S.ry;
+    if (!wolno(cx, cy)) continue;
+    g++;
+    const n = Lk.kepy[0] + ((l3() * (Lk.kepy[1] - Lk.kepy[0] + 1)) | 0);
+    for (let k = 0; k < n; k++) {
+      const a = l3() * Math.PI * 2, r = 6 + l3() * Lk.r, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.55;
+      if (!wolno(x, y) || OZDOBY.some(o => o.kepa && Math.abs(o.x - x) < 14 && Math.abs(o.y - y) < 8)) continue;
+      const rys = Lk.rysunki[(l3() * Lk.rysunki.length) | 0];
+      OZDOBY.push({ x, y, rys, odst: 0, lustro: l3() < 0.5, skala: Lk.skala[0] + l3() * (Lk.skala[1] - Lk.skala[0]), plaskie: false, stoi: true, kepa: true });
+    }
+  }
+}
+
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();
 // Kłoda leży, więc nie wystarczy jej jedno kółko u nasady (28 XI: przechodziło się przez jej pień). Kółka wzdłuż osi

@@ -248,6 +248,10 @@ export default {
         brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],
         przyChacie: [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
           [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
+        // Polana P3b (Sal 18 XII 09:02): łąka wysokich kęp na otwartej polanie (swiat.js): grupy kęp, w grupie kepy [od, do] w promieniu r,
+        // zasieg: część elipsy srodek, odOgniska: wolny plac z ogniskiem i posłaniem, skala kęp [od, do], własne ziarno
+        laka: { grupy: 60, kepy: [4, 8], r: 54, zasieg: 1.0, odOgniska: 230, skala: [0.7, 1.05], ziarno: 1812,
+          rysunki: ['trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7', 'trawa_c', 'trawa_e'] },
         // Polana P2b: wokół podstawy kapliczki [dx, dy, rysunek, skala] (swiat.js). Najpierw płaskie łaty, potem trawy z boków, z tyłu i z przodu.
         przyKapliczce: [[5, 2, 'ziemia_d', 1.1], [-22, 8, 'mech_c', 0.8], [34, 6, 'mech_a', 0.75], [6, 14, 'mech_d', 0.7],
           [-38, -10, 'trawa_b', 0.85], [46, -8, 'trawa_e', 0.8], [-28, -20, 'trawa_d', 0.75], [36, -20, 'trawa_a', 0.7],

@@ -3643,20 +3643,20 @@ void main() {
     for (const [sp, o] of ozdobyS) {
       sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D;
       if (!sp.visible) continue;
-      // Polana P3 (Sal 18 XII 08:36: „trawa, żeby reagowała na chodzenie”): kępa trawy ugina się od bohatera (górą na zewnątrz, do 0,45 rad)
+      // Polana P3 (Sal 18 XII 08:36: „trawa, żeby reagowała na chodzenie”): kępa trawy ugina się od bohatera (górą na zewnątrz, do 0,24 rad; P3b, Sal 09:06: „trochę za bardzo”, było 0,45)
       // i lekko przysiada, a po przejściu wraca sprężyście (krótkie dobicie). Działa też na płaskich kępach trawy, które dotąd stały sztywno.
       // Krzaki zostają przy lekkim odchyleniu. Skos dodatni przechyla górę w lewo, więc kępa na prawo od bohatera dostaje skos ujemny.
       const trawa = o.kepa || /^trawa/.test(o.rys);
       if (!o.stoi && !trawa) continue;
       const R0 = trawa ? 46 : 44, dB = Math.hypot(b.x - o.x, (b.y - o.y) * 1.3);
       const nacisk = dB < R0 ? 1 - dB / R0 : 0;
-      const celUg = nacisk ? (o.x >= b.x ? -1 : 1) * (trawa ? 0.45 : 0.14) * nacisk : 0;
+      const celUg = nacisk ? (o.x >= b.x ? -1 : 1) * (trawa ? 0.24 : 0.14) * nacisk : 0;
       if (o.ugiecie === undefined) { o.ugiecie = 0; o.ugV = 0; o.sy0 = sp.scale.y; }
       if (celUg || o.ugiecie || o.ugV) {
         o.ugV += ((celUg - o.ugiecie) * 140 - o.ugV * 13) * dtU;   // sprężyna: szybko się ugina, wraca z małym dobiciem
         o.ugiecie += o.ugV * dtU;
         if (!celUg && Math.abs(o.ugiecie) < 0.002 && Math.abs(o.ugV) < 0.01) { o.ugiecie = 0; o.ugV = 0; }
-        if (trawa) sp.scale.y = o.sy0 * (1 - 0.14 * Math.min(1, Math.abs(o.ugiecie) / 0.45));   // przysiada pod krokiem
+        if (trawa) sp.scale.y = o.sy0 * (1 - 0.08 * Math.min(1, Math.abs(o.ugiecie) / 0.24));   // przysiada pod krokiem (P3b: 0,14 → 0,08)
       }
       // audyt_v348 (01_Polana Paczka 2.5 #5): mikro-wiatr i pochylenie perspektywy tylko dla stojących; płaskie kępy tylko się uginają
       sp.skew.x = o.stoi ? -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))) + Math.sin(czas * 2.1 + o.x * 0.04 + o.y * 0.02) * 0.024 + o.ugiecie : o.ugiecie;

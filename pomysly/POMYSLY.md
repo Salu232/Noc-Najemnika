@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v447 | Patryk (18 XII 09:02 i 09:06) | Polana: łąka wysokiej trawy na środku polany, słabsze uginanie | zrobiony, do odbioru | swiat.js, polana.js, rysowanie.js |
 | v446 | Patryk (18 XII 08:36–08:41) | Polana: trawa ugina się pod krokiem i wraca sprężyście; 8 wysokich kęp trawy od Sala | zrobiony, do odbioru | rysowanie.js, swiat.js, polana.js, main.js, grafika/trawa-wysoka.webp |
 | v445 | Patryk (18 XII 08:24 i 08:28) | Polana: kapliczka mocniej wtopiona (kępy trawy, mech, ziemia), bez stosu drewna przy drodze | zrobiony, do odbioru | polana.js, swiat.js, rysowanie.js |
 | v444 | Patryk (18 XII 08:12, do poprawy #25) | Polana: kapliczka wtopiona w ziemię (mech i trawa u podstawy, ciemniejszy kamień) | zrobiony, do odbioru | rysowanie.js, main.js, grafika/kurhan |
