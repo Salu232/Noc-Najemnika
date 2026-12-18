@@ -78,6 +78,9 @@ export function zagraj(z) {
     case 'trafienie': ton(t, 0.12, 'sine', 140, 45, 0.6); szum(t, 0.08, 'lowpass', 2200, 500, 0.35); break;
     case 'grzeznie': ton(t, 0.18, 'square', 190, 120, 0.12); szum(t, 0.16, 'bandpass', 1800, 900, 0.3, 3); break;
     case 'blok': ton(t, 0.12, 'triangle', 950, 700, 0.22); szum(t, 0.06, 'highpass', 3000, 2000, 0.2); break;
+    case 'garda_blysk': szum(t, 0.18, 'highpass', 5200, 3200, 0.14); ton(t, 0.16, 'sine', 2600, 3100, 0.05); break;   // v478: szelest stali przy wejściu w gardę
+    case 'garda_klang': ton(t, 0.5, 'triangle', 1250, 1150, 0.32); ton(t, 0.4, 'sine', 2480, 2300, 0.16); szum(t, 0.08, 'highpass', 4200, 2400, 0.35); break;   // v478: KLANG parowania
+    case 'garda_pek': ton(t, 0.35, 'sawtooth', 420, 120, 0.18); szum(t, 0.3, 'bandpass', 2200, 500, 0.5, 2); ton(t, 0.4, 'sine', 110, 45, 0.5); break;   // v478: garda rozbita
     case 'parowanie': ton(t, 0.45, 'sine', 1500, 1350, 0.28); ton(t, 0.35, 'sine', 2250, 2100, 0.12); break;
     case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
     case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;

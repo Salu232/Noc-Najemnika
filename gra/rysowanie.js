@@ -3252,7 +3252,7 @@ void main() {
       else { const q = Math.min(0.999, (e.t - M.zamach) / M.obrot); k = klatkaW(fw, fw.anim.mlynek ? 'mlynek' : fw.anim.seria ? 'seria' : 'skok', q);   // v279: film młynka
         znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
-    else if (e.stan === 'garda' && fw.anim.garda) { k = klatkaW(fw, 'garda', Math.min(0.999, e.t / 0.45)); oczy = true; }   // v475: Rycerz zbija cios
+    else if (e.stan === 'garda' && fw.anim.garda) { k = klatkaW(fw, 'garda', Math.min(0.999, e.t / ((typ.garda && typ.garda.telegraf) || 0.45))); oczy = true; }   // v475: Rycerz zbija cios; v478: unosi miecz w czasie telegrafu
     else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
     else if (RYS.wiedzmaGuslarz && typ.nazwa === 'wiedzma' && NOWY_BOH.guslarz) {   // E0.3au: cecha rozdziału
@@ -3614,6 +3614,20 @@ void main() {
       else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
+      }
+      else if (z.typ === 'garda_blysk') {   // v478 (Pomysły pkt 7): telegraf gardy Rycerza — ostry biało-stalowy błysk na ostrzu
+        blysk('iskry_gwiazda', z.x, z.y, null, 90, 0.35, true); blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.22, true);
+        pierscienie.push({ x: z.x, y: z.y, r0: 4, r1: 46, t: 0, czas: 0.3, kolor: 0xe8f0ff, gr: 2, alfa: 0.9 });
+      }
+      else if (z.typ === 'garda_klang') {   // v478: sparowany cios — iskry Berserk, cząsteczki stali, mikro-hitstop (walka.js)
+        if (!vfx('vfx-parowanie-berserk', z.x, z.y, { szer: 210, czas: 0.32, kat: losuj(-0.3, 0.3), alfa: 0.95 })) vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 });
+        for (let k = 0; k < 14 && iskryMiecza.length < 70; k++) { const a = losuj(0, TAU), spd = losuj(150, 330); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 60, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }
+        pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 70, t: 0, czas: 0.28, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
+      }
+      else if (z.typ === 'garda_pek') {   // v478: ciężki cios rozbija gardę — rozprysk i chwiejąca się sylwetka
+        blysk('iskry_wybuch', z.x, z.y - 60, null, 210, 0.45, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y - 60, Math.random() * TAU, 160, 0.4, true);
+        pierscienie.push({ x: z.x, y: z.y, r0: 16, r1: 130, t: 0, czas: 0.4, kolor: 0xffe0a0, ziemia: true, gr: 4, alfa: 0.85 });
+        napis('Garda pęka!', z.x - 40, z.y - 130, 0xffd27a);
       }
       else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });

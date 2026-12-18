@@ -347,7 +347,7 @@ export const WROGOWIE = {
     odpoczynek: 1.25,
     ciezki: true,
     strefa: 80,
-    garda: { szansa: 0.3, coIle: 6, czas: 0.45, kontra: { nazwa: 'kontra', zasieg: 200, cel: 0, strefa: 75, zamach: 0.2, skok: 0.35, odpoczynek: 1.2, obrazenia: 1.0, leci: true, trafW: 0.8 } },   // v475 (arkusz Sala): zbija cios z przodu i od razu kontruje wypadem
+    garda: { coIle: 7, telegraf: 0.35, okno: 0.65, ogluszenie: 0.9, kontra: { nazwa: 'kontra', zasieg: 200, cel: 0, strefa: 75, zamach: 0.2, skok: 0.35, odpoczynek: 1.2, obrazenia: 1.0, leci: true, trafW: 0.8 } },   // v475 (arkusz Sala), v478 (Pomysły pkt 7): garda po 2–3 lekkich ciosach (bez losowania), co 7 s, telegraf 0,35 s; lekki cios = parowanie + kontra, ciężki = pęknięcie i 0,9 s ogłuszenia
     przemiana: { prog: 0.5, czas: 5.2, szybkosc: 1.32, odpoczynek: 0.68, zycie2: 1.25 },   // audyt_v348: 2. faza wymagająca, ale z czytelniejszymi przerwami na unik i miksturę
     // v188: uderzenie płonącym pazurem w ziemię dookoła siebie (fala ognia 360°), karze stanie za plecami i obok. Ten sam film co wbicie.
     dookola1: { nazwa: 'uderzenie', zasieg: 140, cel: 0, strefa: 135, zamach: 0.9, skok: 0.3, odpoczynek: 1.4, obrazenia: 0.9, dookola: true },   // v189: to samo w 1. fazie, mieczem w ziemię

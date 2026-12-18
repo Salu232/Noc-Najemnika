@@ -135,7 +135,8 @@ function uzyjUmiejetnosci(gra, id, w) {
       if (wzd < -10 || wzd > U.dl + e.promien || Math.abs(wpop) > U.szer + e.promien) continue;
       // audyt_v348 (01_Polana Paczka 2 #2): Kolos i Boss są odporni na odrzut z Szarży — zatrzymują bohatera i narażają na kontrę
       const ciezkiCel = !!(e.typ.ciezki || e.typ.boss);
-      zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (ciezkiCel ? 0.75 : 1))), kat + (wpop >= 0 ? 1 : -1) * Math.PI / 2, ciezkiCel ? 0 : U.odrzut, !ciezkiCel, false);
+      gra.lamieGarde = true; zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (ciezkiCel ? 0.75 : 1))), kat + (wpop >= 0 ? 1 : -1) * Math.PI / 2, ciezkiCel ? 0 : U.odrzut, !ciezkiCel, false);
+      gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
       if (ciezkiCel && (!zatrzymany || wzd < zatrzymany.wzd)) zatrzymany = { e, wzd };
     }
     if (zatrzymany) {
@@ -850,7 +851,8 @@ function aktualizujBohatera(gra, dt, w) {
       d.trafil = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 6);
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - (e.promien || 16) > U.krag) continue;
-        zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (e.typ.boss ? 0.5 : 1))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, !e.typ.boss, false);   // plan 3.2–3.3: boss bierze połowę, tylko odepchnięty, zamachu nie przerywa
+        gra.lamieGarde = true; zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (e.typ.boss ? 0.5 : 1))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, !e.typ.boss, false);   // plan 3.2–3.3: boss bierze połowę, tylko odepchnięty, zamachu nie przerywa
+        gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
         if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.ogluszenie; e.vx = e.vy = 0; e.widac = 1; }
       }
       gra.zdarzenia.push({ typ: 'doskok_obrot', x: b.x, y: b.y, krag: U.krag });
@@ -997,7 +999,8 @@ function wybuchWiru(gra) {
     const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) - e.promien;
     if (d > WIR.zasiegWybuchu) continue;
     e.wciaga = 0;
-    zranWroga(gra, e, WIR.obrazenia * (e.typ.boss ? 0.5 : 1), Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), !e.typ.boss, false, true);   // plan 3.2: boss połowa, bez przerwania zamachu
+    gra.lamieGarde = true; zranWroga(gra, e, WIR.obrazenia * (e.typ.boss ? 0.5 : 1), Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), !e.typ.boss, false, true);   // plan 3.2: boss połowa, bez przerwania zamachu
+    gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
     if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = WIR.ogluszenie; e.widac = 1; }
     ile++;
   }
@@ -1488,15 +1491,40 @@ export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }
 function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy = false) {
   if (e.stan === 'przemiana' || e.stan === 'martwy') return;                 // w czasie przemiany klątwa go chroni
   if (!gra.ciosWedr && e.naWedr && Math.random() < 0.5) e.naWedr = false;   // v250: bohater go rani, to część wraca do bohatera
-  { const G = e.typ.garda, b = gra.bohater;   // v475: Rycerz w gardzie zbija cios z przodu i zaraz kontruje
+  { const G = e.typ.garda, b = gra.bohater;   // v478 (Pomysły pkt 7): garda bez losowania — po 2–3 lekkich ciosach, telegraf, parowanie z kontrą, ciężki cios ją łamie
     const kb = Math.atan2(b.y - e.y, b.x - e.x), zPrzodu = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat))) < 1.3;
-    if (G && e.faza !== 2 && !zKlatwy && zPrzodu && (e.stan === 'garda' || ((e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.gardaOd ?? -9) > G.coIle && Math.random() < G.szansa))) {
-      if (e.stan !== 'garda') { e.stan = 'garda'; e.t = 0; e.gardaOd = gra.czas; e.at = null; e.vx = e.vy = 0; }
-      gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
+    const lamie = !!(gra.lamieGarde || (!zKlatwy && b.cios && (b.cios.mocny || b.cios.wyskok)));
+    if (G && e.faza !== 2) {
+      if (e.stan === 'garda') {
+        if (lamie) {                                                          // ciężki cios / Wir / Szarża / Doskok: garda pęka, krótkie ogłuszenie na czystą serię
+          e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = G.ogluszenie; e.at = null; e.vx = e.vy = 0; e.gardaKoniec = gra.czas; e.lekkie = 0;
+          gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, 0.09); gra.wstrzas = Math.max(gra.wstrzas || 0, 10);
+          gra.zdarzenia.push({ typ: 'garda_pek', x: e.x, y: e.y });
+        } else if (!zKlatwy && zPrzodu && e.t >= G.telegraf) {                // lekki cios w gotową gardę: parowanie i natychmiastowa kontra
+          e.at = G.kontra; e.stan = 'zamach'; e.t = 0; e.cel = { x: b.x, y: b.y }; e.nast = null; e.seria = 0; e.obrocil = true; e.odpoczynek = e.at.odpoczynek * e.mOdp;
+          e.gardaKoniec = gra.czas; e.lekkie = 0; e.kat = kb;
+          gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, 0.07);
+          gra.zdarzenia.push({ typ: 'blok' }, { typ: 'garda_klang', x: e.x + Math.cos(kb) * 22, y: e.y - 52 }); return;
+        }
+      } else if (!zKlatwy && !lamie && zPrzodu) {                             // liczy lekkie ciosy pod rząd (przerwa > 1,6 s zeruje serię)
+        if (gra.czas - (e.lekkiOd ?? -9) > 1.6) e.lekkie = 0;
+        e.lekkie = (e.lekkie || 0) + 1; e.lekkiOd = gra.czas;
+        if (e.lekkie >= (e.progGardy || 2) && gra.czas - (e.gardaKoniec ?? -99) > G.coIle && (e.stan === 'idzie' || e.stan === 'odpoczynek' || (e.stan === 'zamach' && e.at && !e.at.leci && !e.at.dookola && e.t < e.at.zamach * 0.5))) {
+          e.stan = 'garda'; e.t = 0; e.at = null; e.vx = e.vy = 0; e.kat = kb; e.lekkie = 0; e.progGardy = e.progGardy === 3 ? 2 : 3;
+          gra.zdarzenia.push({ typ: 'garda_blysk', x: e.x + (b.x > e.x ? 20 : -20), y: e.y - 70 });   // ten cios jeszcze wchodzi, następny trafi w gardę
+        }
+      }
     } }
-  if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek') && gra.czas - (e.parujeOd ?? -9) > (e.zycie < e.zycieMax * 0.5 ? 0.8 : 1.2) && Math.random() < e.typ.paruje + (e.typ.boss && e.zycie < e.zycieMax * 0.5 ? 0.2 : 0)) {   // plan 3.3: w drugiej połowie życia paruje częściej
-    e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
-    gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (gra.bohater.x > e.x ? 18 : -18), y: e.y - 50 }); return;
+  if (e.typ.paruje && !zKlatwy && (e.stan === 'idzie' || e.stan === 'odpoczynek')) {   // v478 (Pomysły pkt 7): wędrowiec paruje bez losowania — co 3. lekki cios serii (co 2. w drugiej połowie życia)
+    const b = gra.bohater, lamie = !!(gra.lamieGarde || (b.cios && (b.cios.mocny || b.cios.wyskok)));
+    if (gra.czas - (e.lekkiPOd ?? -9) > 1.6) e.lekkieP = 0;
+    if (!lamie) { e.lekkieP = (e.lekkieP || 0) + 1; e.lekkiPOd = gra.czas; }
+    const prog = e.typ.boss && e.zycie < e.zycieMax * 0.5 ? 2 : 3;
+    if (!lamie && e.lekkieP >= prog && gra.czas - (e.parujeOd ?? -9) > (e.zycie < e.zycieMax * 0.5 ? 0.8 : 1.2)) {
+      e.lekkieP = 0; e.parujeOd = gra.czas; e.stan = 'odpoczynek'; e.t = Math.max(0, e.odpoczynek - 0.5);   // v240: wędrowiec paruje i zaraz kontruje
+      gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, 0.05);
+      gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
+    }
   }
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
@@ -1546,7 +1574,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   // v191 (Patryk 1 XII: „mocny atak i szybko cofam się, nawet nie zdąży mnie trafić, i tak go ubijasz”): rycerz trafiony z przodu,
   // także w środku własnego zamachu (tak go bił: cios w zamach i odwrót, zanim spadł miecz), porzuca wolny cios i od razu odpowiada skokiem z cięciem tam, gdzie bohater jest pod koniec zamachu (0,42 s), do ~300 j.
   // Cofnięcie się nie wystarcza: trzeba odskoczyć w bok, zablokować albo nie bić na oślep. Raz na 3,4 s (w 2. fazie 2,6 s).
-  if (e.typ.boss && e.typ.ataki && e.zycie > 0 && !['przemiana', 'skok', 'martwy', 'ogluszony'].includes(e.stan) && !(e.stan === 'zamach' && e.at && (e.at.leci || e.at.dookola)) && gra.czas - (e.ripostaT ?? -9) > (e.faza === 2 ? 4.2 : 5.0)) {
+  if (e.typ.boss && e.typ.ataki && e.zycie > 0 && !['przemiana', 'skok', 'martwy', 'ogluszony', 'garda'].includes(e.stan) && !(e.stan === 'zamach' && e.at && (e.at.leci || e.at.dookola)) && gra.czas - (e.ripostaT ?? -9) > (e.faza === 2 ? 4.2 : 5.0)) {
     const b = gra.bohater, kb = Math.atan2(b.y - e.y, b.x - e.x), roz = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat)));
     const wzor = e.typ.ataki[e.faza].find(a => a.nazwa === (e.faza === 2 ? 'pazur' : 'ciecie'));
     if (roz <= 1.2 && wzor) {
@@ -2131,9 +2159,9 @@ function aktualizujWrogow(gra, dt) {
         }
       }
       if (e.stan === 'odpoczynek' && e.t >= e.odpoczynek) { e.stan = 'idzie'; e.t = 0; e.at = null; e.obrocil = false; }
-    } else if (e.stan === 'garda') {                                       // v475: stoi w gardzie, potem kontra wypadem tam, gdzie jest bohater
+    } else if (e.stan === 'garda') {                                       // v475/v478: stoi w gardzie; kontra dopiero po sparowanym ciosie (zranWroga)
       ax = 0; ay = 0; e.kat = doBoh;
-      if (e.t >= typ.garda.czas) { e.at = typ.garda.kontra; e.stan = 'zamach'; e.t = 0; e.cel = { x: b.x, y: b.y }; e.nast = null; e.seria = 0; e.obrocil = true; e.odpoczynek = e.at.odpoczynek * e.mOdp; }
+      if (e.t >= typ.garda.telegraf + typ.garda.okno) { e.stan = 'idzie'; e.t = 0; e.at = null; e.gardaKoniec = gra.czas; }   // v478: nikt nie uderzył, opuszcza gardę
     } else if (e.stan === 'rzutNozy' || e.stan === 'wezwanie' || e.stan === 'wypad' || e.stan === 'mlynek') {   // v270, v272: specjalWedrowca prowadzi resztę
       ax = 0; ay = 0;
     } else if (e.stan === 'przemiana') {
