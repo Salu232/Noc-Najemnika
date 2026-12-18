@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v455 | Patryk (18 XII 11:53 i 11:57, do poprawy #10) | Polana: wnętrze chaty bez jasnego paska na przedniej ścianie i bez prostokąta przy drzwiach; kartka widoczna | zrobiony, do odbioru | rysowanie.js, rozdzialy/polana.js |
 | v454 | Patryk (18 XII 11:50) | Cofnięcie v453: przy dolnej ścianie chaty znowu da się stanąć | zrobiony | swiat.js |
 | v453 | Patryk (do poprawy #10) | Polana: bohater w chacie nie wchodzi w podłogę przy dolnej ścianie | cofnięty w v454 (Sal: nie o to chodziło) | swiat.js |
 | v452 | Patryk (18 XII 11:15) | Polana: ślady butów słabsze i mniejsze | zrobiony, do odbioru | rozdzialy/polana.js |

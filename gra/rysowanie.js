@@ -196,8 +196,11 @@ void main() {
   // Chata bez dachu (jak w Tibii, docs/chata.md): ten sam kadr co chata. Gdy bohater jest w izbie, dom z dachem gaśnie,
   // a w jego miejscu jest izba. Podłoga, tylna i lewa ściana leżą pod postaciami; przednia ściana (do wysokości piersi),
   // skrzydło drzwi, drewno i kamienna prawa ściana stoją przed bohaterem, który jest w środku.
-  const PRZOD = [[150, 540], [392, 540], [392, 512], [428, 512], [428, 700], [503, 700], [503, 527], [525, 527], [525, 558],
-    [740, 558], [740, 360], [951, 360], [951, 951], [150, 951]];
+  // Polana #10 (Sal 18 XII 11:53, zrzut z zaznaczeniem): górna krawędź przedniej ściany szła poziomo (540 i 558), a czarna belka na szczycie
+  // ściany idzie skosem, więc między nimi zostawał klin podłogi w warstwie przedniej, oświetlony inaczej niż reszta podłogi: „ucięty pasek”.
+  // Teraz krawędź idzie po górze czarnej belki, skrzydła drzwi i słupka (zmierzone na obrazie bez dachu).
+  const PRZOD = [[150, 540], [230, 541], [280, 545], [392, 556], [404, 537], [405, 515], [425, 514], [428, 514], [428, 700], [503, 700], [503, 527], [525, 527], [525, 566],
+    [600, 574], [650, 578], [700, 580], [740, 552], [740, 360], [951, 360], [951, 951], [150, 951]];
   const bezDachu = obrazBezDachu ? O.chataWDzien(obrazBezDachu, true) : null;
   let maskaChaty = null;
   try {
@@ -1177,9 +1180,15 @@ void main() {
   drzwiC.addChild(sienS, lisc); aktorzy.addChild(drzwiC);
   // Z izby (bez dachu) drzwi są na obrazie otwarte; gdy je zamknąć, kładziemy na nie łatę z zamkniętymi
   // (narzedzia/chata-drzwi-zamkniete.py). Patryk, 24 XI 14:41: „jak jesteś w srodku to właśnie nie mozesz zamknąć”.
-  const drzwiIzby = new P.Sprite(bezDachu && obrazDrzwi ? tx(O.chataWDzien(obrazDrzwi)) : P.Texture.EMPTY);
+  // Polana #10 (Sal 18 XII 11:57, zrzut): łata ma w lewym górnym rogu prostokąt podłogi (360–431 × 490–547 obrazu), który leżał nad
+  // bohaterem i zasłaniał mu nogi przy posłaniu jako jasny prostokąt. Ten kawałek idzie teraz na ziemię (pod postacie), reszta łaty jak była.
+  const drzwiObraz = bezDachu && obrazDrzwi ? O.chataWDzien(obrazDrzwi) : null, PODLOGA_DRZWI = [[360, 490], [431, 490], [431, 547], [360, 547]];
+  const drzwiIzby = new P.Sprite(drzwiObraz ? tx(wytnij(drzwiObraz, [PODLOGA_DRZWI, false])) : P.Texture.EMPTY);
   drzwiIzby.position.set(CHATA.x, CHATA.y); drzwiIzby.scale.set(CHATA.skala); drzwiIzby.zIndex = CHATA.podstawa + 0.02; drzwiIzby.visible = false;
   aktorzy.addChild(drzwiIzby);
+  const drzwiIzbyPodloga = new P.Sprite(drzwiObraz ? tx(wytnij(drzwiObraz, [PODLOGA_DRZWI, true])) : P.Texture.EMPTY);
+  drzwiIzbyPodloga.position.set(CHATA.x, CHATA.y); drzwiIzbyPodloga.scale.set(CHATA.skala); drzwiIzbyPodloga.visible = false;
+  swiat.addChildAt(drzwiIzbyPodloga, swiat.getChildIndex(izbaSpod) + 1);
 
   // ognisko: kamienie i polana (ogień jest nad ciemnością)
   const kamienie = new P.Graphics(); kamienie.position.set(OGNISKO.x, OGNISKO.y); kamienie.zIndex = OGNISKO.y - 1;
@@ -3419,7 +3428,7 @@ void main() {
       izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = 0xffffff; izbaSpod.tint = 0xd4cdc4; void k; void n; }   // głębia 2.5D: podłoga izby lekko ciemniejsza od podwórka
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
     drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
-    drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01;
+    drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01; drzwiIzbyPodloga.alpha = drzwiIzby.alpha; drzwiIzbyPodloga.visible = drzwiIzby.visible; drzwiIzbyPodloga.tint = izbaSpod.tint;
     lisc.scale.x = CHATA.skala * (1 - 0.8 * eD); lisc.skew.y = -0.32 * eD;              // obraca się do środka: węższe i uniesione z prawej
     const cien = Math.round(255 - 110 * eD), tI = izbaSpod.visible ? izbaSpod.tint : 0xffffff, m = (c) => Math.round(cien * c / 255);   // v179: skrzydło drzwi w izbie przyciemnione jak izba
     lisc.tint = (m((tI >> 16) & 255) << 16) | (m((tI >> 8) & 255) << 8) | m(tI & 255);
