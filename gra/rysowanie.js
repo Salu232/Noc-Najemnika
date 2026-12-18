@@ -362,8 +362,8 @@ void main() {
     const imR = new Image();
     imR.onload = () => { try {
       const fw = filmW.rycerz, bt = P.BaseTexture.from(imR); bt.mipmap = P.MIPMAP_MODES.ON;
-      const s = 104 / (178 * fw.skala);
-      [[0,0,208,193,0.551,0.959],[210,0,300,201,0.458,0.925],[512,0,234,201,0.674,0.93],[748,0,243,242,0.521,0.938],[993,0,192,235,0.565,0.936],[1187,0,257,217,0.481,0.982],[1446,0,227,211,0.466,0.924],[1675,0,174,278,0.556,0.942],[1851,0,182,266,0.511,0.955],[2035,0,326,205,0.355,0.932],[2363,0,296,191,0.357,0.937],[2661,0,220,211,0.462,0.924],[2883,0,204,245,0.499,0.963],[3089,0,296,193,0.414,0.943],[3387,0,271,224,0.642,0.911],[3660,0,237,266,0.483,0.951],[3899,0,194,261,0.516,0.973],[4095,0,241,228,0.495,0.974]].forEach(([x, y, w, h, ax, ay], i) => { fw.k['ra' + i] = { x, y, w, h, ax, ay, s, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
+      const S3 = [145 / 184, 145 / 201, 150 / 236];   // v477 (Sal: „widać różnicę”): każdy arkusz w skali starego filmu (wzrost ciała 145 px, w 2. fazie 150 px)
+      [[0,0,208,193,0.551,0.959],[210,0,300,201,0.458,0.925],[512,0,234,201,0.674,0.93],[748,0,243,242,0.521,0.938],[993,0,192,235,0.565,0.936],[1187,0,257,217,0.481,0.982],[1446,0,227,211,0.466,0.924],[1675,0,174,278,0.556,0.942],[1851,0,182,266,0.511,0.955],[2035,0,326,205,0.355,0.932],[2363,0,296,191,0.357,0.937],[2661,0,220,211,0.462,0.924],[2883,0,204,245,0.499,0.963],[3089,0,296,193,0.414,0.943],[3387,0,271,224,0.642,0.911],[3660,0,237,266,0.483,0.951],[3899,0,194,261,0.516,0.973],[4095,0,241,228,0.495,0.974]].forEach(([x, y, w, h, ax, ay], i) => { fw.k['ra' + i] = { x, y, w, h, ax, ay, s: S3[Math.floor(i / 6)], tint: 0xb4aca4, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
       const L = (...a) => a.map(i => 'ra' + i);
       Object.assign(fw.anim, { zamach_kombo: L(0), skok_kombo: L(1, 2, 3, 4, 5), odpoczynek_kombo: L(5, 0),
         garda: L(6, 7, 8), zamach_kontra: L(8), skok_kontra: L(9, 10), odpoczynek_kontra: L(11),
@@ -3307,7 +3307,7 @@ void main() {
     const widac = e.stan === 'wynurza' && e.zWody && WODA ? Math.min(1, e.widac * 3) : e.widac;
     sp.position.set(e.x + (e.drzy || 0), e.y - wzlot); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
-    sp.tint = fw.zastepczy || 0xffffff;
+    sp.tint = k.tint || fw.zastepczy || 0xffffff;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot;
