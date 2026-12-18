@@ -3943,7 +3943,13 @@ void main() {
             skewN = (Math.random() - 0.5) * (0.015 + 0.028 * nal);
             const chodL = b.idzie ? (wGore ? NOWY_BOH.ladowanieChodGora : wDol ? NOWY_BOH.ladowanieChodDol : NOWY_BOH.ladowanieChodBok) : null;
             if (chodL) {   // 18 XII 02:51: prawdziwy chód z naładowanym mieczem od Sala (6 kl. = dwa kroki, za krokami b.chod z walka.js)
-              const iC = ((Math.floor((b.chod || 0) / TAU * 3) % chodL.length) + chodL.length) % chodL.length;
+              // v437 (Sal 18 XII 03:01, nagranie: „nie ma tego jak biegnie”): za krokami b.chod szło tylko ok. 2,6 kl./s (ładowanie = 30% prędkości), więc pokaz slajdów; teraz stałe 8 kl./s jak bieg (8,2)
+              // v437 (Sal 03:02: „dorobić cofanie do tyłu”): gdy idzie przeciw stronie, w którą patrzy (bok: flipX, góra/dół: celownik), klatki lecą od tyłu
+              const fvx = (wGore || wDol) ? 0 : flipX, fvy = wGore ? -1 : wDol ? 1 : 0;
+              const vxC = b.vx || 0, vyC = b.vy || 0, vC = Math.hypot(vxC, vyC) || 1;
+              const cofaL = (vxC * fvx + vyC * fvy) / vC < -0.25;
+              stanRys.ladChodFaza = (stanRys.ladChodFaza || 0) + dt * 8.0 * (cofaL ? -1 : 1);
+              const iC = ((Math.floor(stanRys.ladChodFaza) % chodL.length) + chodL.length) % chodL.length;
               texN = chodL[iC]; anchorYN = 286 / 320; yOff = 0; skewN *= 0.3;
               if (wGore || wDol) flipX = 1;
               const skCh = (wGore || wDol) ? 0.93 : 1.0;   // zmierzone: ok. 83 px wysokości postaci, jak ładowanie w miejscu (pion: arkusze ~89 px przy 1.0)
