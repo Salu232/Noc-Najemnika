@@ -332,6 +332,24 @@ void main() {
   // W1a (Ati, 17 XII, audyt skali wzgl. bohatera 88,16 px): Upadły Rycerz miał ~154 px (1,74× bohatera), teraz ~104 px — ojciec tylko ciut wyższy od syna.
   // Tylko obraz: promień, strefy ciosów i kręgi ostrzeżeń w dane.js / walka.js bez zmian. Reszta potworów w normie (ghul 75, umarlak 80, szermierz 87, wędrowiec 89, kolos 166 jako elita).
   if (filmW.rycerz) { const S_RYC = 0.68; filmW.rycerz.skala *= S_RYC; filmW.rycerz.oko = { x: filmW.rycerz.oko.x * S_RYC, y: filmW.rycerz.oko.y * S_RYC }; filmW.rycerz.cien = (filmW.rycerz.cien || 2.6) * 0.8; }
+  // v470 (Sal, 18 XII: „zamień tego kolosa”): nowy kolos z arkuszy materialy/gotowe_do_wpiecia (chód 6, uderzenie w ziemię 6, trafienie+śmierć 6),
+  // spakowane w grafika/kolos-nowy.png. Wzrost jak dotąd (~166 j.), podmiana w miejscu, więc walka, strefy i kręgi bez zmian.
+  if (filmW.kolos) {
+    const imK = new Image();
+    imK.onload = () => { try {
+      const fw = filmW.kolos, bt = P.BaseTexture.from(imK); bt.mipmap = P.MIPMAP_MODES.ON;
+      const KN = [[0,0,201,270,0.506,0.993],[203,0,228,247,0.555,0.992],[433,0,228,284,0.503,0.989],[663,0,228,264,0.469,0.992],[893,0,228,244,0.479,0.992],[1123,0,195,275,0.467,0.993],[1320,0,203,253,0.512,0.992],[1525,0,228,242,0.534,0.992],[1755,0,228,337,0.501,0.994],[1985,0,228,312,0.469,0.994],[2215,0,228,272,0.423,0.993],[2445,0,199,232,0.48,0.991],[2646,0,205,277,0.506,0.993],[2853,0,228,265,0.535,0.992],[3083,0,228,253,0.509,0.992],[3313,0,228,212,0.457,0.991],[3543,0,228,154,0.434,0.987],[3773,0,212,115,0.475,0.974]], s = 166 / (270 * fw.skala), k = {};
+      KN.forEach(([x, y, w, h, ax, ay], i) => { k['n' + i] = { x, y, w, h, ax, ay, s, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
+      const L = (...a) => a.map(i => 'n' + i);
+      fw.k = k; fw.patrzy = 1;
+      fw.anim = { chod: L(0, 1, 2, 3, 4, 5), zamach: L(6, 7, 8, 8), skok: L(9, 10, 10), odpoczynek: L(11, 11, 6), trafienie: L(12, 13, 14), smierc: L(14, 15, 16, 17, 17), trup: L(17) };
+      const f = k.n0, cut = Math.round(f.h * 0.45);
+      fw.gora = new P.Texture(bt, new P.Rectangle(f.x, f.y, f.w, cut)); fw.dol = new P.Texture(bt, new P.Rectangle(f.x, f.y + cut, f.w, f.h - cut));
+      fw.skala = fw.skala * s; for (const q of Object.values(k)) q.s = 1; fw.ayDol = (f.ay * f.h - cut) / (f.h - cut); fw.ax = f.ax;
+    } catch (e) { console.warn('[v470] kolos-nowy.png', e); } };
+    imK.onerror = () => console.warn('[v470] brak grafika/kolos-nowy.png');
+    imK.src = new URL('../grafika/kolos-nowy.png', import.meta.url).href;
+  }
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
