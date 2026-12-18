@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v462 | Patryk (18 XII 12:33, 12:36) | Przedni płot chaty: z podwórka staje za płotem, nie w jego górnej krawędzi | zrobiony, do odbioru | swiat.js |
 | v461 | Patryk (18 XII 12:31) | Komin chaty: jeden dym (gif w płynnej pętli), bez drugiego dymu z elips | zrobiony, do odbioru | rysowanie.js |
 | v460 | Patryk (18 XII 12:30) | Kociołek: bez białych kropek, jedna płynnie zapętlona para | zrobiony, do odbioru | rysowanie.js |
 | v459 | Patryk (18 XII 12:09 lista, 12:25 „ma ale nie dopasowany”) | Polana: widoczna para z wnętrza kociołka, dopasowana do otworu | zrobiony, do odbioru | rysowanie.js |
