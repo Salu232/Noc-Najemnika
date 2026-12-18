@@ -346,7 +346,13 @@ void main() {
       const f = k.n0, cut = Math.round(f.h * 0.45);
       fw.gora = new P.Texture(bt, new P.Rectangle(f.x, f.y, f.w, cut)); fw.dol = new P.Texture(bt, new P.Rectangle(f.x, f.y + cut, f.w, f.h - cut));
       fw.skala = fw.skala * s; for (const q of Object.values(k)) q.s = 1;
-      for (const n of fw.anim.chod) k[n].s = 270 / k[n].h; fw.droga = 150;   // v473 (Sal: „oczy bolą”): bez przenikania; każda klatka chodu tego samego wzrostu, wolniejszy cykl fw.ayDol = (f.ay * f.h - cut) / (f.h - cut); fw.ax = f.ax;
+      for (const n of fw.anim.chod) k[n].s = 270 / k[n].h; fw.droga = 150;
+      const im8 = new Image(); im8.onload = () => { try {   // v474 (Sal, 18 XII): nowy chód 8 klatek równego wzrostu (262 px), stopy na 308/320
+        const b8 = P.BaseTexture.from(im8); b8.mipmap = P.MIPMAP_MODES.ON;
+        for (let i = 0; i < 8; i++) k['c' + i] = { x: i * 256, y: 0, w: 256, h: 320, ax: 0.5, ay: 308 / 320, s: 270 / 262, t: new P.Texture(b8, new P.Rectangle(i * 256, 0, 256, 320)) };
+        fw.anim.chod = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']; fw.droga = 170;
+      } catch (e) { console.warn('[v474] kolos-chod8.png', e); } };
+      im8.src = new URL('../grafika/kolos-chod8.png', import.meta.url).href;   // v473 (Sal: „oczy bolą”): bez przenikania; każda klatka chodu tego samego wzrostu, wolniejszy cykl fw.ayDol = (f.ay * f.h - cut) / (f.h - cut); fw.ax = f.ax;
     } catch (e) { console.warn('[v470] kolos-nowy.png', e); } };
     imK.onerror = () => console.warn('[v470] brak grafika/kolos-nowy.png');
     imK.src = new URL('../grafika/kolos-nowy.png', import.meta.url).href;
