@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { STOL_OBOZ, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -485,6 +485,13 @@ export function mozeKupicTowar(gra, id) {
   return t.napoj ? !(gra.napoj && gra.napoj[id]) : !gra[id];
 }
 // v499 (paczka 3): olej na ostrzu do świtu tej nocy (Kurhan: każda noc osobno). Zwraca id oleju albo null.
+export function wywarSkazy(gra) { const id = gra.wywarNoc && gra.wywarNoc.noc === NOC_KURHANU ? gra.wywarNoc.id : null; return id ? WYWARY_SKAZY.find(x => x.id === id) : null; }   // v501
+export function mozeWypicWywar(gra, id) { const w = wywarSkazy(gra); return !w && (gra.przemiana || 0) < 1 && !!WYWARY_SKAZY.find(x => x.id === id); }
+export function wypijWywar(gra, id) {
+  if (!mozeWypicWywar(gra, id)) return false; const W = WYWARY_SKAZY.find(x => x.id === id);
+  gra.wywarNoc = { id, noc: NOC_KURHANU }; gra.przemiana = Math.min(1, (gra.przemiana || 0) + W.skaza);
+  gra.zdarzenia.push({ typ: 'mikstura' }, { typ: 'przemiana_pakt' }); return true;
+}
 export function olejNaOstrzu(gra) { return gra.olej && gra.olej.noc === NOC_KURHANU ? gra.olej.id : null; }
 export function kupTowar(gra, id) {
   if (!mozeKupicTowar(gra, id)) return false;
@@ -629,6 +636,11 @@ export function aktualizuj(gra, dt, w) {
   {                                                                     // stół w izbie: poza walką
     const b = gra.bohater;
     if (STOL_NA_POLANIE && !gra.akcja && b.wChacie && b.stan === 'wolny' && !b.spi && gra.faza !== 'walka' && Math.hypot(b.x - CHATA.stol.x, b.y - CHATA.stol.y) < CHATA.stol.r + b.promien) {
+      gra.akcja = 'stol'; if (w.akcja) { w.akcja = false; gra.stol = true; }
+    }
+    const pn = ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz && ROZDZIAL.rysunek.oboz.pien;   // v501: Stół polowy przy pniu z siekierą obok ogniska
+    if (pn && !gra.akcja && !b.wChacie && b.stan === 'wolny' && !b.spi && !b.siedzi && !b.drewno && gra.faza !== 'walka' && Math.hypot(b.x - (OGNISKO.x + pn.dx), (b.y - (OGNISKO.y + pn.dy)) * 1.2) < STOL_OBOZ.r
+        && Math.hypot(b.x - (OGNISKO.x + pn.dx), b.y - (OGNISKO.y + pn.dy)) < Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y)) {   // stos obok (Kurhan): bliżej stosu bierzesz polano
       gra.akcja = 'stol'; if (w.akcja) { w.akcja = false; gra.stol = true; }
     }
   }
@@ -958,7 +970,7 @@ function aktualizujBohatera(gra, dt, w) {
       if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
-  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
+  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * ((wywarSkazy(gra) || {}).oddech || 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
   if (b.smugaCzas > 0) b.smugaCzas -= dt; else b.smuga = Math.max(0, b.smuga - 60 * dt);
   if (b.seriaCzas > 0) { b.seriaCzas -= dt; if (b.seriaCzas <= 0) b.rozped = 0; }
 }
@@ -1293,7 +1305,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
   if (ma(gra, 'dobicie') && wrog.typ.boss && wrog.zycie <= wrog.zycieMax * 0.25) m *= 1.25;
   // audyt_v348 (01_Polana Paczka 2 #1): okno na kontrę po idealnym bloku (parowaniu) daje ×1.85 obrażeń
-  if (wrog.kontraDo && gra.czas < wrog.kontraDo) { m *= (BOHATER.blok.kontraMnoznik || 1.85); wrog.kontraDo = 0; }
+  if (wrog.kontraDo && gra.czas < wrog.kontraDo) { m *= (BOHATER.blok.kontraMnoznik || 1.85) * ((wywarSkazy(gra) || {}).kontra || 1); wrog.kontraDo = 0;   /* v501: wywar za Skazę */ }
   return m;
 }
 function ulecz(b, ile) { b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie)); }

@@ -996,8 +996,8 @@ void main() {
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = d.nowaNasada ? 0.70 : (RYS.ciemneDrzewa.nowe ?? RYS.ciemneDrzewa.inne);   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
-          sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
+          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [0.9, 1.04, 0.97] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
+          sp.tint = (Math.round(((ts >> 16) & 255) * mB * zl[0]) << 16) | (Math.min(255, Math.round(((ts >> 8) & 255) * mB * zl[1])) << 8) | Math.round((ts & 255) * mB * zl[2]);
         }
       };
       im.onerror = () => { console.warn('[BAGNO_DRZEWA] brak:', nd.plik); };
@@ -1006,7 +1006,7 @@ void main() {
   }
   // audyt_v348 (02_Bagno Paczka 2.5 #1–4 + Paczka 2.6 #1–3): rekwizyty brzegowe, rzęsa, czółno, totem, żaby, ślady w błocie, błyskawice, odbicia/kręgi, ogniki i kociołek
   const bagnoTatarak = [], bagnoLatarnie = [], bagnoOgniki = [], bagnoRzesa = [], bagnoZaby = [], bagnoSlady = [];
-  let bagnoWodaEfekty = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
+  let kociolBable = null, bagnoWodaEfekty = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
   let bagnoKrokDyst = 0, bagnoKrokStrona = 1, bagnoBlyskZa = 16 + Math.random() * 14, bagnoBlyskT = 0;
   const bagnoDeszczKregi = [], bagnoBable = [];
   const RK = RYS.rekwizyty;   // E0.3av: położenia rekwizytów z danych rozdziału (dziś tylko Bagno)
@@ -2379,7 +2379,8 @@ void main() {
       // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
       for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
       if (d.nowaNasada || (RYS.noweDrzewa && RYS.noweDrzewa.length && !d.niski && d.promien > 0)) {   // v500: AO pod korzeniami wszystkich nowych drzew Bagna; v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
-        kont.push({ typ: 'cien', x: d.x, y: d.y + 4, w: d.h * 0.76, h: d.h * 0.24, alfa: 0.92 },
+        kont.push({ typ: 'cien', x: d.x, y: d.y + 2, w: d.h * 0.95, h: d.h * 0.3, alfa: 0.55 },   // v501: szeroka, miękka plama: korzenie wchodzą w błoto
+          { typ: 'cien', x: d.x, y: d.y + 4, w: d.h * 0.76, h: d.h * 0.24, alfa: 0.92 },
           { typ: 'cien', x: d.x - 24, y: d.y + 2, w: d.h * 0.42, h: d.h * 0.15, alfa: 0.82 },
           { typ: 'cien', x: d.x + 26, y: d.y + 3, w: d.h * 0.38, h: d.h * 0.14, alfa: 0.82 });
       }
@@ -5567,6 +5568,15 @@ void main() {
       }
       if (false && Math.random() < dt * 1.4) {   // v500: bez zielonych iskierek
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
+      }
+      {   // v501 (Sal: „nic nie widać, żeby bulgotało”): małe bąble rosną i pękają na powierzchni wywaru w misie, bez poświaty
+        if (!kociolBable) { kociolBable = new P.Graphics(); blyskiC.addChild(kociolBable); kociolBable.lista = []; }
+        const L = kociolBable.lista; if (L.length < 7 && Math.random() < dt * 9) L.push({ x: losuj(-14, 14), y: losuj(-3, 3), t: 0, d: losuj(0.5, 1.0), r: losuj(2, 4.2) });
+        kociolBable.clear();
+        for (const q of L) { q.t += dt; const f = q.t / q.d, r = q.r * Math.min(1, f * 1.6);
+          if (f < 0.85) { kociolBable.lineStyle(0.9, 0x24301c, 0.85); kociolBable.beginFill(0xa8c878, 0.8); kociolBable.drawCircle(k.x - 4 + q.x, k.y - 44 + q.y, r); kociolBable.endFill(); }
+          else { kociolBable.lineStyle(1, 0xd0e2a8, 0.85 * (1 - f) / 0.15); kociolBable.drawCircle(k.x - 4 + q.x, k.y - 44 + q.y - 1, r * 1.5); } }   // pęka: cienki krąg
+        kociolBable.lista = L.filter(q => q.t < q.d);
       }
       if (false) { const kp = vfxStaly('kociol-para', blyskiC); if (kp) {   /* v500: bez zielonych kółek (animacja naparu) */ const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0;   // v500: bez zielonej plamy
