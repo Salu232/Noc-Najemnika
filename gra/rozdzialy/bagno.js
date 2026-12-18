@@ -81,7 +81,7 @@ export default {
     dalej: 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.',
   },
   rysunek: { ...polana.rysunek, drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
-    oboz: { pien: { ...polana.rysunek.oboz.pien, tint: 0x8a9286 } }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
+    oboz: { pien: { ...polana.rysunek.oboz.pien, tint: 0x8a9286 }, kowadlo: { ...polana.rysunek.oboz.kowadlo } }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
     portal: { wir: true, ziemia: 0x9cb48c, szczelina: 0xb8ffb0, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, podDrzewem: [[2, 3, 6.2, 2.1], [1, 1, 3.5, 1.2]], podRzecza: [[2, 3, 1.38, 0.44, 1], [1, 1, 0.92, 0.28, 1], [0, 2, 0.65, 0.18, 1]] },   // E0.3ak: mocniejsze cienie przy pniach i rzeczach

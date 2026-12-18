@@ -596,7 +596,7 @@ async function start() {
     $('przycisk-plecak').classList.toggle('nowa', !!(gra.nowe && gra.nowe.length) || !!(gra.nowyLup && gra.nowyLup.length && !(gra.doPlecaka > 0)));
     if (zd.some(z => z.typ === 'pasek_pekl')) { const e = $('pasek-dosw'); e.classList.remove('pekl'); void e.offsetWidth; e.classList.add('pekl'); }   // v273
     if (zd.some(z => z.typ === 'do_plecaka')) { const p = $('przycisk-plecak'); p.classList.remove('wpada'); void p.offsetWidth; p.classList.add('wpada'); }   // v271: łup ze skrzyni wpadł do plecaka
-    if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { $('slowa-handlarza').textContent = HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length]; pokazHandel(); } }
+    if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { ustawWarsztat(); pokazHandel(); } }
     if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
     if (!!gra.stol !== stolPokazany) { stolPokazany = !!gra.stol; pokaz('ekran-stolu', stolPokazany); if (stolPokazany) pokazStol(); }
   }
@@ -631,7 +631,7 @@ async function start() {
   const pustePole = () => { const d = document.createElement('div'); d.className = 'pole puste'; d.setAttribute('aria-hidden', 'true'); return d; };
   function slotSprzetu(id) {
     const L = SPRZET[id], poz = gra.sprzet[id] || 0, nast = L.poziomy[poz];
-    const opis = (poz ? L.poziomy.slice(0, poz).map(x => x.opis).join(' ') : 'Jeszcze nic.') + (nast ? ` Następny u kowala starca: ${nast.opis}` : ' Najlepsze, jakie kowal umie zrobić.');
+    const opis = (poz ? L.poziomy.slice(0, poz).map(x => x.opis).join(' ') : 'Jeszcze nic.') + (nast ? ` Następny przy osełce albo u Kowala: ${nast.opis}` : ' Najlepsze, jakie kowal umie zrobić.');
     const b = pole(ikonaPrzedmiotu(id, '#888'), `${L.nazwa} ${poz}/${L.poziomy.length}`, 0, opis);
     if (!poz) b.classList.add('nieznana');
     const st = document.createElement('div'); st.className = 'stopnie';
@@ -700,7 +700,7 @@ async function start() {
       ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
       ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
       ['karta-klatwa', 'Skaza', `${Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100)}%`, '', 'Przekleństwo w tobie (pasek SKAZA na HUD-zie). Rośnie od zabijania i używania klątwy. Piołun ją zbija.', Math.max(0, Math.min(1, gra.przemiana || 0))],
-      ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury, rzeczy do rzucania i pracę kowala.'],
+      ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury i rzeczy do rzucania, a Kowal ulepsza sprzęt.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
       ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
       // v282 + audyt_v348 (01_Polana #8): spójne nazewnictwo i te same zmienne procentowe co na HUD-zie
@@ -1129,7 +1129,7 @@ async function start() {
         d.append(t, b, o); lista.append(d);
       }
       const h2 = document.createElement('p'); h2.className = 'komunikat-handlu'; h2.textContent = 'Z łupów: ulepszenia na stałe.'; lista.append(h2); }
-    for (const r of STOL) {
+    for (const r of STOL.filter(x => !x.kowal)) {   // v509: klinga, talizman i przełomy u Kowala
       const poz = gra.trwale[r.id] || 0, k = kosztStolu(gra, r), d = document.createElement('div'); d.className = 'przepis';
       const t = document.createElement('strong'); t.textContent = `${r.nazwa}${r.max > 1 ? ` (${poz}/${r.max})` : ''}`;
       const o = document.createElement('p'); o.className = 'opis'; o.textContent = r.opis;
@@ -1178,11 +1178,51 @@ async function start() {
     d.append(im);
     return d;
   }
+  // v509 (paczka 3 cz. 2): to samo okno dla Starca (gra.handel === true), Kowala w obozie Kurhanu ('kowal') i osełki przy ognisku ('oselka')
+  const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
+  function ustawWarsztat() {
+    const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
+    if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
+    if (im) { const src = w === 'kowal' ? 'grafika/kowal-portret.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/handlarz-portret.webp'; if (!im.src.endsWith(src)) im.src = src; }
+    $('slowa-handlarza').textContent = w === 'kowal' ? 'Kowal ociera ręce o fartuch. „Pokaż, co przyniosłeś. Trofea biorę, śmieci nie.”'
+      : w === 'oselka' ? 'Osełka, kowadło i młotek przy ognisku. Ostrze i kolczugę poprawisz sam. Trofea bossów zanieś Kowalowi.'
+      : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
+  }
+  function pokazWarsztat(lista) {
+    const kowal = warsztat() === 'kowal';
+    const gora = document.createElement('div'); gora.className = 'kowal-gora';
+    const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą w kolejnych rozdziałach. Każdy poziom widać na tobie.';
+    gora.append(sylwetka(), p); lista.append(gora);
+    for (const id in SPRZET) {
+      const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
+      const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';
+      const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
+      const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej się nie da.`;
+      lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
+    }
+    if (!kowal) { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Przekucie rękojeści, klinga, talizman z kła i przełomy za trofea bossów: u Kowala z karawany w Kurhanie.'; lista.append(h); return; }
+    if (ROZDZIAL.kowal.przekuj) {                                         // E0.3be. v274: rękojeść ze skrzyni → miecz rycerza
+      const P2 = LUP_SPRZETU.przekuj, E = EKWIPUNEK[P2.w], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${P2.lup}.webp`; ik.alt = '';
+      const ma = (gra.plecak[P2.lup] || 0) > 0, juz = gra.rzeczy.includes(P2.w) || Object.values(gra.ekw).includes(P2.w);
+      lista.append(towar(ik, `Przekuj w ${E.nazwa}: ${grosze(P2.cena)} i rękojeść`, juz ? 'Już go masz.' : `${opisSprzetu(E)} ${ma ? '' : 'Potrzebna rękojeść rycerskiego miecza (leży w jednej ze skrzyń).'}`.trim(), juz ? 'Masz' : 'Przekuj', mozePrzekuc(gra), () => przekuj(gra)));
+    }
+    for (const prz of [false, true]) {                                    // v509: klinga i talizman ze Stołu, potem przełomy za trofea
+      const R = STOL.filter(r => r.kowal && !!r.przelom === prz); if (!R.length) continue;
+      lista.append(naglowek(prz ? 'Przełomy za trofea bossów' : 'Z łupów, na stałe'));
+      for (const r of R) {
+        const poz = gra.trwale[r.id] || 0, k = { cena: r.cena || 0, lup: kosztStolu(gra, r) }, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${Object.keys(r.koszt)[0]}.webp`; ik.alt = '';
+        const gotowe = poz >= r.max, nazwa = `${r.nazwa}${r.max > 1 ? ` ${'●'.repeat(poz)}${'○'.repeat(r.max - poz)}` : ''}${gotowe ? '' : `: ${r.cena ? cenaZLupem(k) : Object.keys(k.lup).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`).join(' + ')}`}`;
+        lista.append(towar(ik, nazwa, gotowe ? `${r.opis} Zrobione.` : `${r.opis} ${brakuje(k)}`.trim(), gotowe ? 'Gotowe' : 'Zrób', mozeZrobic(gra, r), () => zrobNaStole(gra, r.id)));
+      }
+    }
+  }
   function pokazHandel() {
     $('grosze').textContent = `W sakiewce: ${grosze(gra.grosze)}`;
     const lista = $('towary'); lista.textContent = '';
+    if (warsztat()) { pokazWarsztat(lista); return; }
+    if (zakladka === 'kowal') zakladka = 'kup';
     const pasek = document.createElement('div'); pasek.className = 'zakladki';
-    for (const [id, nazwa] of [['kup', 'Kupujesz'], ['kowal', 'Kowal'], ['sprzedaj', 'Sprzedajesz']]) {
+    for (const [id, nazwa] of [['kup', 'Kupujesz'], ['sprzedaj', 'Sprzedajesz']]) {   // v509: Kowal osobno (Kurhan), osełka przy ognisku
       const b = document.createElement('button'); b.type = 'button'; b.className = 'zakladka'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
       b.addEventListener('click', () => { zakladka = id; pokazHandel(); }); pasek.append(b);
     }
@@ -1250,7 +1290,7 @@ async function start() {
       for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum)) {   // v255: także łup Kurhanu; v499: bez trofeów
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
-        lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Kowal też to bierze na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
+        lista.append(towar(im, `${pr.nazwa} ×${ile}: ${grosze(pr.cena)}`, id === 'ziele' ? 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.' : 'Osełka i Kowal też to biorą na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)));
       }
       const skl = Object.keys(PRZEDMIOTY).filter(x => (PRZEDMIOTY[x].skladnik || PRZEDMIOTY[x].trofeum) && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno; v499: trofea pod kłódką
       if (skl.length) {

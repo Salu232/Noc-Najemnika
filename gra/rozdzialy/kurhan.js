@@ -83,7 +83,7 @@ export default {
   // znikała w trawie), łaty na tropach z kryciem alfaLatki; ciemniejsze błoto; audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js)
     ziemiaTint: 0xcccccc, droga: { tint: 0xd2c9b6, alfaLatki: 0.92 }, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },
-    oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 } }, drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
+    oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 }, kowadlo: { dx: -330, dy: 60 } },   /* v509: stanowisko Kowala z karawany */ drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, drzewa: { w: 0.62, h: 0.17, alfa: 1 }, korzenie: true },   // E0.3ak: szersze cienie koron i plama pod korzeniami
     przod: polana.rysunek.przod, kruki: { naBeczce: false, stale: [] },
@@ -144,6 +144,7 @@ export default {
     sprzet: true, talizmany: true,      // E0.3be (było w main.js): v255 talizmany Kurhanu u starca (opis pól w polana.js)
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' },                     // E0.3z (było w walka.js i main.js): v274: Starzec co noc sprzedaje dwa przedmioty sprzętu
   kowal: {                               // v255: w Kurhanie z jego łupu
+    npc: true,                           // v509 (Sal 18 XII): Kowal z karawany stoi przy kowadle w obozie; na Polanie i Bagnie tylko osełka
     przekuj: true,                       // E0.3be (było w main.js): v274 rękojeść ze skrzyni → miecz rycerza
     ostrze: [{ cena: 40, lup: { kosc: 4 }, opis: 'Szlifowane kośćmi umarlaków: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 70, lup: { runa: 1, kosc: 2 }, opis: 'Hartowane w odłamku runy z posągu: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],

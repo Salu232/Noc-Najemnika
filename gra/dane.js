@@ -597,11 +597,18 @@ export const WYWARY_SKAZY = [
   { id: 'wywar-parowanie', nazwa: 'Wywar z wilczego łyka', skaza: 0.04, kontra: 1.3, opis: 'Do świtu kontra po idealnym bloku rani o 30% mocniej.' },
 ];
 export const STOL = [
-  { id: 'klinga', nazwa: 'Klinga szlifowana pazurami', opis: 'Cięcie i powrót miecza o 7% szybsze.', koszt: { pazur: 4 }, max: 3 },
-  { id: 'talizman', nazwa: 'Talizman z kła', opis: 'Rany od potworów o 10% lżejsze.', koszt: { kiel: 1 }, max: 3 },
+  // v509 (paczka 3 cz. 2, Sal 18 XII): kowal: true = robi to Kowal (obóz Karawany w Kurhanie), nie Stół. cena: monety.
+  { id: 'klinga', nazwa: 'Klinga szlifowana pazurami', opis: 'Cięcie i powrót miecza o 7% szybsze.', koszt: { pazur: 4 }, max: 3, kowal: true },
+  { id: 'talizman', nazwa: 'Talizman z kła', opis: 'Rany od potworów o 10% lżejsze.', koszt: { kiel: 1 }, max: 3, kowal: true },
   { id: 'wywar', nazwa: 'Wywar z krwi wiedźmy', opis: 'Pasek klątwy napełnia się o 25% szybciej.', koszt: { krew: 1 }, max: 3 },
   { id: 'helm', nazwa: 'Wyściółka z przyłbicy', opis: 'Zaczynasz noc z jedną miksturą więcej.', koszt: { helm: 1, kiel: 1 }, max: 2 },
+  // v509: przełomy u Kowala za trofea bossów (ETAP0, Kowal i Stół 13 XII): odczuwalna zmiana w walce, po jednym za trofeum. Liczby robocze.
+  { id: 'przelom-kiel', nazwa: 'Przełom: wyważenie na kle', opis: 'Mocny cios ładuje się o 25% szybciej.', koszt: { kiel: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
+  { id: 'przelom-helm', nazwa: 'Przełom: grot z rogów przyłbicy', opis: 'Mocny cios łamie gardę na dłużej: wróg stoi ogłuszony o połowę dłużej.', koszt: { helm: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
+  { id: 'przelom-runa', nazwa: 'Przełom: runa w jelcu', opis: 'Blok zabiera o 30% mniej sił.', koszt: { runa: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
+  { id: 'przelom-krew', nazwa: 'Przełom: ostrze hartowane krwią wiedźmy', opis: 'Okno parowania o 30% szersze.', koszt: { krew: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
 ];
+export const PRZELOM = { ladowanie: 0.75, ogluszenie: 1.5, blok: 0.7, parowanie: 1.3 };   // v509: mnożniki przełomów
 
 // Handlarz (Patryk, 26 XI: „kupić mikstury, sprzedać łup”): stary wędrowiec staje przy drodze po pierwszej fali
 // i odchodzi we mgłę, kiedy wracają potwory. Kupuje rzeczy z potworów (cena w groszach w PRZEDMIOTY), sprzedaje mikstury.

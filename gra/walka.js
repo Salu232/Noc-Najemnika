@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -399,12 +399,13 @@ function efektStolu(gra, id) {
 function zastosujTrwale(gra) { for (const r of STOL) for (let i = 0; i < (gra.trwale[r.id] || 0); i++) efektStolu(gra, r.id); }
 export function kosztStolu(gra, r) { const poz = (gra.trwale[r.id] || 0) + 1, k = {}; for (const id in r.koszt) k[id] = r.koszt[id] * poz; return k; }
 export function mozeZrobic(gra, r) {
-  if ((gra.trwale[r.id] || 0) >= r.max) return false;
+  if ((gra.trwale[r.id] || 0) >= r.max || (r.cena && (gra.grosze || 0) < r.cena)) return false;   // v509: przełomy u Kowala kosztują też monety
   const k = kosztStolu(gra, r); for (const id in k) if ((gra.plecak[id] || 0) < k[id]) return false; return true;
 }
 export function zrobNaStole(gra, id) {
   const r = STOL.find(x => x.id === id); if (!r || !mozeZrobic(gra, r)) return false;
-  const k = kosztStolu(gra, r); for (const p in k) gra.plecak[p] -= k[p];
+  const k = kosztStolu(gra, r); for (const p in k) { gra.plecak[p] -= k[p]; if (!gra.plecak[p]) delete gra.plecak[p]; }
+  if (r.cena) { gra.grosze -= r.cena; gra.zdarzenia.push({ typ: 'grosze' }); }
   gra.trwale[id] = (gra.trwale[id] || 0) + 1; efektStolu(gra, id); zastosujBron(gra);
   if (id === 'helm') gra.bohater.mikstury = Math.min(maxMikstur(gra), gra.bohater.mikstury + 1);
   gra.zdarzenia.push({ typ: 'ulepszenie', id }); return true;
@@ -575,7 +576,7 @@ export function ustawBron(gra, klucz) {
 function zastosujBron(gra) {
   const m = gra.mod, z = BRONIE[gra.bronKlucz];
   const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1) * (1 - ATRYBUTY.zwinnosc.zamach * atr(gra, 'zwinnosc')) * (1 - cecha(gra, 'zamach'));   // v196: ostrze 2. poziomu, v273: zwinność, v274: karwasze
-  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz, ladowanie: z.ladowanie * (1 - cecha(gra, 'ladowanie')) };
+  gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz, ladowanie: z.ladowanie * (1 - cecha(gra, 'ladowanie')) * (gra.trwale['przelom-kiel'] ? PRZELOM.ladowanie : 1) };   // v509: przełom z kła
 }
 
 // Wybór ulepszenia po fali: gra stoi, dopóki gracz nie wybierze (HUD pokazuje trzy karty).
@@ -739,6 +740,10 @@ export function aktualizuj(gra, dt, w) {
     if (pn && !gra.akcja && !b.wChacie && b.stan === 'wolny' && !b.spi && !b.siedzi && !b.drewno && gra.faza !== 'walka' && Math.hypot(b.x - (OGNISKO.x + pn.dx), (b.y - (OGNISKO.y + pn.dy)) * 1.2) < STOL_OBOZ.r
         && Math.hypot(b.x - (OGNISKO.x + pn.dx), b.y - (OGNISKO.y + pn.dy)) < Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y)) {   // stos obok (Kurhan): bliżej stosu bierzesz polano
       gra.akcja = 'stol'; if (w.akcja) { w.akcja = false; gra.stol = true; }
+    }
+    const kw = ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz && ROZDZIAL.rysunek.oboz.kowadlo;   // v509: Kowal (Kurhan) albo osełka i kowadło polowe przy ognisku
+    if (kw && !gra.akcja && !b.wChacie && b.stan === 'wolny' && !b.spi && !b.siedzi && !b.drewno && gra.faza !== 'walka' && Math.hypot(b.x - (OGNISKO.x + kw.dx), (b.y - (OGNISKO.y + kw.dy)) * 1.2) < STOL_OBOZ.r) {
+      gra.akcja = ROZDZIAL.kowal && ROZDZIAL.kowal.npc ? 'kowal' : 'oselka'; if (w.akcja) { w.akcja = false; gra.handel = gra.akcja; }
     }
   }
   handlarz(gra, dt, w);
@@ -1471,7 +1476,7 @@ function trafBohatera(gra, e, poOknie = false) {
   if (b.blok && Math.abs(rozn(katDoWroga, b.kat)) < BOHATER.blok.kat) {
     // audyt_v348 (01_Polana Paczka 2 #1): idealny blok (parowanie) działa też na sygnalizowane ciosy Kolosa i Bossa (poza falą 360°)
     const moznaParowac = !(e.at && e.at.dookola);
-    if (moznaParowac && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1)) {
+    if (moznaParowac && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1) * (gra.trwale['przelom-krew'] ? PRZELOM.parowanie : 1)) {
       // idealny blok (parowanie): ogłusza wroga na 1,15–1,35 s, przerywa serię i otwiera okno na kontrę ×1.85
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = e.typ.boss ? (BOHATER.blok.ogluszParowBoss || 1.15) : (BOHATER.blok.ogluszParow || 1.35);
       e.seria = 0; e.at = null; e.cel = null;
@@ -1487,7 +1492,7 @@ function trafBohatera(gra, e, poOknie = false) {
       if (znaUm(gra, 'garda')) b.gardaMocny = true;   // v275: żelazna garda
       return;
     }
-    zuzyjSile(b, BOHATER.blok.kosztNaCios * gra.mod.garda * (1 - cecha(gra, 'blok')) * (ciezki ? BOHATER.blok.mnoznikCiezki : 1));
+    zuzyjSile(b, BOHATER.blok.kosztNaCios * gra.mod.garda * (gra.trwale['przelom-runa'] ? PRZELOM.blok : 1) * (1 - cecha(gra, 'blok')) * (ciezki ? BOHATER.blok.mnoznikCiezki : 1));
     iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 10);
     e.vx += Math.cos(katDoWroga) * BOHATER.blok.odrzut; e.vy += Math.sin(katDoWroga) * BOHATER.blok.odrzut;
     if (!ciezki) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; }      // odbity ghul musi się zebrać: okazja do cięcia
@@ -1635,7 +1640,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (G && e.faza !== 2) {
       if (e.stan === 'garda') {
         if (lamie) {                                                          // ciężki cios / Wir / Szarża / Doskok: garda pęka, krótkie ogłuszenie na czystą serię
-          e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = G.ogluszenie; e.at = null; e.vx = e.vy = 0; e.gardaKoniec = gra.czas; e.lekkie = 0;
+          e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = G.ogluszenie * (gra.trwale['przelom-helm'] && !gra.lamieGarde ? PRZELOM.ogluszenie : 1); e.at = null; e.vx = e.vy = 0; e.gardaKoniec = gra.czas; e.lekkie = 0;   // v509: przełom z rogów przyłbicy
           gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, 0.09); gra.wstrzas = Math.max(gra.wstrzas || 0, 10);
           gra.zdarzenia.push({ typ: 'garda_pek', x: e.x, y: e.y });
         } else if (!zKlatwy && zPrzodu && e.t >= G.telegraf) {                // lekki cios w gotową gardę: parowanie i natychmiastowa kontra

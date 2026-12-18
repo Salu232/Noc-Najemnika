@@ -1307,6 +1307,13 @@ void main() {
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
+    if (RYS.oboz && RYS.oboz.kowadlo) {                                  // v509 (paczka 3 cz. 2): kowadło z osełką (grafika Atiego); w Kurhanie stanowisko Kowala
+      const K = RYS.oboz.kowadlo, szer = K.szer || 118, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), cr = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kowal-kowadlo.webp', import.meta.url).href);
+      cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.3 : 1.1); cs.height = szer * (BAGNO ? 0.4 : 0.32); cs.alpha = BAGNO ? 0.9 : 0.78;
+      cr.anchor.set(0.5); cr.width = szer * 0.7; cr.height = szer * 0.18; cr.alpha = 0.9; cr.y = 2;
+      sp.anchor.set(0.5, 0.9); sp.scale.set(szer / 320); sp.tint = RYS.oboz.pien.tint || 0xffffff;
+      c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + K.dx, OGNISKO.y + K.dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n: 'kowadlo' });
+    }
     const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
       c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c); return { c, sp, w: T.width * k, h: wys }; };
