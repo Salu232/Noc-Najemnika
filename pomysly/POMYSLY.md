@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v456 | Patryk (18 XII 12:09, lista otwartych poprawek) | Polana: kruk na beczce mniejszy o 40–50% | zrobiony, do odbioru | rysowanie.js |
 | v455 | Patryk (18 XII 11:53 i 11:57, do poprawy #10) | Polana: wnętrze chaty bez jasnego paska na przedniej ścianie i bez prostokąta przy drzwiach; kartka widoczna | zrobiony, do odbioru | rysowanie.js, rozdzialy/polana.js |
 | v454 | Patryk (18 XII 11:50) | Cofnięcie v453: przy dolnej ścianie chaty znowu da się stanąć | zrobiony | swiat.js |
 | v453 | Patryk (do poprawy #10) | Polana: bohater w chacie nie wchodzi w podłogę przy dolnej ścianie | cofnięty w v454 (Sal: nie o to chodziło) | swiat.js |
