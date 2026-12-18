@@ -322,6 +322,9 @@ void main() {
   }
   // Wiedźma bagna (boss) czeka na filmy Patryka: do tego czasu to film wiedźmy z polany, większy i w kolorze mułu
   if (!filmW.czarownica && filmW.wiedzma) filmW.czarownica = { ...filmW.wiedzma, skala: filmW.wiedzma.skala * 1.3, zastepczy: 0xa9d0a0 };
+  // W1a (Ati, 17 XII, audyt skali wzgl. bohatera 88,16 px): Upadły Rycerz miał ~154 px (1,74× bohatera), teraz ~104 px — ojciec tylko ciut wyższy od syna.
+  // Tylko obraz: promień, strefy ciosów i kręgi ostrzeżeń w dane.js / walka.js bez zmian. Reszta potworów w normie (ghul 75, umarlak 80, szermierz 87, wędrowiec 89, kolos 166 jako elita).
+  if (filmW.rycerz) { const S_RYC = 0.68; filmW.rycerz.skala *= S_RYC; filmW.rycerz.oko = { x: filmW.rycerz.oko.x * S_RYC, y: filmW.rycerz.oko.y * S_RYC }; filmW.rycerz.cien = (filmW.rycerz.cien || 2.6) * 0.8; }
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
@@ -829,6 +832,19 @@ void main() {
       imPP.src = new URL('../grafika/poslanie_puste.png', import.meta.url).href;
     }
     ladujStrip('guslarz', 'guslarz-polana.png', 4, 256, 256);
+    // W1a (Ati, 17 XII): iskry parowania Berserk (6 kl. 224×756, czarne tło → ADD) i wskaźnik kierunku (grot + półksiężyc, oba patrzą w prawo)
+    {
+      const imPB = new Image();
+      imPB.onload = () => { try { const bt = P.BaseTexture.from(imPB), w = imPB.width / 6; VT['vfx-parowanie-berserk'] = Array.from({ length: 6 }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, imPB.height))); } catch (e) { console.warn('[W1a] błąd cięcia: vfx_parowanie_berserk.png', e); } };
+      imPB.onerror = () => { console.warn('[W1a] brak arkusza: vfx_parowanie_berserk.png'); };
+      imPB.src = new URL('../grafika/vfx_parowanie_berserk.png', import.meta.url).href;
+      for (const [klucz, plik] of [['wskGrot', 'wskaznik_grot.png'], ['wskPolk', 'wskaznik_polksiezyc.png']]) {
+        const im = new Image();
+        im.onload = () => { NOWY_BOH[klucz] = P.Texture.from(im); };
+        im.onerror = () => { console.warn('[W1a] brak obrazu:', plik); };
+        im.src = new URL(`../grafika/${plik}`, import.meta.url).href;
+      }
+    }
   }
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
   swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
@@ -1947,7 +1963,8 @@ void main() {
   const duchS = new P.Sprite(); duchS.alpha = 0.5;
   try { const cm = new P.filters.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; } catch (e) { duchS.alpha = 0.33; }
   // Poświata pod bohaterem (27 XI, Patryk: w ciemnych falach ginie w tłumie). ?poswiata=0 bez, 1 ciepła (domyślna), 2 chłodna i mocniejsza.
-  const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 1);
+  // W1a (Ati, 17 XII, do poprawy #12): domyślnie bez jasnego kółka pod butami („latarka”), sam ciemny cień AO; ?poswiata=1 przywraca starą
+  const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 0);
   const poswiata = new P.Sprite(T.cieplo); poswiata.anchor.set(0.5); poswiata.blendMode = P.BLEND_MODES.ADD;
   poswiata.tint = WARIANT_POSWIATY === 2 ? 0x9fb8ff : 0xffb060; swiat.addChildAt(poswiata, swiat.getChildIndex(aktorzy));
   const blaskBoh = new P.Sprite(T.cieplo); blaskBoh.anchor.set(0.5); blaskBoh.blendMode = P.BLEND_MODES.ADD; blaski.addChild(blaskBoh);
@@ -3450,10 +3467,11 @@ void main() {
       } else if (z.typ === 'brak_tchu') { stanRys.brakTchu = 1;
       } else if (z.typ === 'rana') { stanRys.ranaKier = Math.sign(b.odrzutX) || -(Math.cos(b.kat) >= 0 ? 1 : -1); stanRys.zadyszka += 0.12; }
       else if (z.typ === 'blok') {
-        // audyt_v348 (01_Polana Paczka 2 #1): docelowy VFX bloku (vfx-blok-anim + vfx-parowanie zamiast starych płaskich gwiazdek)
+        // W1a (do poprawy #11): zamiast twardo wyciętego sprite'a iskier — wybuch cząsteczek po stycznej do ostrza + krótki błysk stali
         if (z.x != null) {
-          if (!vfx('vfx-blok-anim', z.x, z.y, { szer: 155, czas: 0.34, flip: Math.cos(z.kat ?? b.kat) > 0 })) blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat + Math.PI, 95, 0.32, true);
-          vfx('vfx-parowanie', z.x, z.y, { szer: 120, czas: 0.2, add: false, alfa: 0.85 });
+          const kb = (z.kat ?? b.kat) + Math.PI / 2;
+          for (let k = 0; k < 14 && iskryMiecza.length < 70; k++) { const a = kb + (k % 2 ? Math.PI : 0) + losuj(-0.35, 0.35), spd = losuj(120, 300); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 40, t: 0, czas: losuj(0.15, 0.32), kol: k % 3 ? 0xffd090 : 0xfff2d8 }); }
+          blysk('iskry_gwiazda', z.x, z.y, null, 46, 0.14, true);
         }
         stanRys.odepchniecie = 1; stanRys.blokOd = Math.min(stanRys.blokOd, czas - 0.06); stanRys.blokCios = czas; }   // cios w miecz: ręce na chwilę uginają się
       else if (z.typ === 'totem_traf') blysk('iskry_gwiazda', z.x + losuj(-12, 12), z.y - 70, null, 60, 0.22, true);
@@ -3463,8 +3481,9 @@ void main() {
         napis(z.cicha ? 'Totem rozbity' : 'Pękł', z.x, z.y - 190, 0xc9a0ff);
       }
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
-      else if (z.typ === 'mikstura') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 140, czas: 0.8, za: b, dy: -50, alfa: 0.85 });   // v306
-        napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a); pierscienie.push({ x: b.x, y: b.y, r0: 10, r1: 60, t: 0, czas: 0.35, kolor: 0xff7070, ziemia: true }); }
+      else if (z.typ === 'mikstura') {   // W1a (do poprawy #1): bez czerwono-pomarańczowej plamy na całej sylwetce (stary vfx-mikstura-anim usunięty), tylko dyskretna smuga ciemnej czerwieni przy piersi
+        napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a);
+        for (let i = 0; i < 7; i++) obloczek(b.x + losuj(-8, 8), b.y - losuj(44, 62), losuj(-8, 8), losuj(-34, -16), 1.6, losuj(4, 7), losuj(0.5, 0.85), 0.32, i % 2 ? 0x6e1614 : 0x8e2420, false); }
       else if (z.typ === 'liczba') { if (liczbyObrazen()) { napis(String(z.ile), z.x + losuj(-14, 14), z.y, z.k === 'mocny' ? 0xffd24a : z.k === 'klatwa' ? 0xc58cff : 0xf4f0e8); aktywneNapisy[aktywneNapisy.length - 1].skala = z.k === 'mocny' ? 0.95 : 0.7; } }   // plan 3.5
       else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
@@ -3496,8 +3515,8 @@ void main() {
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; if (z.x != null) {
         // audyt_v348 (01_Polana Paczka 2 #1): docelowy ciężki VFX idealnego parowania (vfx-parowanie + parowanie-iskra)
-        vfx('vfx-parowanie', z.x, z.y, { szer: 195, czas: 0.28, add: false });
-        vfx('parowanie-iskra', z.x, z.y, { szer: 170, czas: 0.34 });
+        if (!vfx('vfx-parowanie-berserk', z.x, z.y, { szer: 190, czas: 0.32, kat: losuj(-0.3, 0.3), alfa: 0.95 })) vfx('vfx-parowanie', z.x, z.y, { szer: 195, czas: 0.28, add: false });   // W1a: iskry Berserk (bez starego twardego sprite'a parowanie-iskra)
+        for (let k = 0; k < 12 && iskryMiecza.length < 70; k++) { const a = (z.kat ?? b.kat) + Math.PI + losuj(-0.9, 0.9), spd = losuj(140, 320); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 50, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }   // W1a: cząsteczki stali
         stanRys.kop.x += losuj(-5, 5); stanRys.kop.y += 4;
       } }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
@@ -3922,7 +3941,7 @@ void main() {
             // Combo na boki (A/D z flipX): etap 1 -> combo1 (4 kl.), etap 2 -> combo2 (8 kl.), etap 3 -> combo4 (4 kl. finisz), etap >= 4 -> combo5 (8 kl.)
             const cA = b.cios, et = cA.etap || 1;
             let ark = NOWY_BOH.combo1, skC = 1.1528, aYC = 286 / 320;
-            if (et === 2 && NOWY_BOH.combo2) { ark = NOWY_BOH.combo2; skC = 1.1302; aYC = 300 / 320; }
+            if (et === 2 && NOWY_BOH.combo2) { ark = NOWY_BOH.combo2; skC = 1.1302; aYC = 286 / 320; }   // W1a: nowy arkusz bokiem, stopy na 286/320, pełne ostrze w kl. 1–2
             else if (et === 3 && NOWY_BOH.combo4) { ark = NOWY_BOH.combo4; skC = 1.1302; aYC = 286 / 320; }
             else if (et >= 4 && NOWY_BOH.combo5) { ark = NOWY_BOH.combo5; skC = 1.1442; aYC = 286 / 320; }
             texN = ark[indeksFazy(cA, ark.length)];
@@ -4455,7 +4474,7 @@ void main() {
       return p.x > xL && p.x < xR && p.y - minW > yT;
     });
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
-    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.38);   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
+    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.25, 50, wszyscy), 0.24);   // W1a: mocniej i wcześniej (było 1.1 / 0.38)   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     { const bh = gra.bohater; if (bh) for (const [sp, o] of ozdobyS) if (o.kepa) { const d = Math.hypot(bh.x - o.x, (bh.y - o.y) * 1.6), cel = d < 36 ? (o.x >= bh.x ? -1 : 1) * 0.25 * (1 - d / 36) : 0; if (cel || sp.skew.x) sp.skew.x += (cel - sp.skew.x) * Math.min(1, dt * 8); } }   // kępa ugina się pod krokiem
     for (const [pl, bd] of budowle) {
@@ -4794,7 +4813,44 @@ void main() {
       smugi.lineStyle(9, 0xff9a30, 0.28 * pz.blask); smugi.moveTo(x1, y1); smugi.lineTo(x2, y2);
       smugi.lineStyle(3, 0xfff0c8, 0.85 * pz.blask); smugi.moveTo(x1, y1); smugi.lineTo(x2, y2);
     }
-    if (b.blok) {
+    // W1a (Ati, 17 XII, do poprawy #14, Wariant 1): wskaźnik kierunku na ziemi — żelazny grot (celowanie, wydłuża się przy ładowaniu),
+    // półksiężyc (blok PPM), ciepły błysk starego złota (okno parowania i udane parowanie). Tylko obraz, zero wpływu na logikę.
+    const wskGotowy = !!(NOWY_BOH.wskGrot && NOWY_BOH.wskPolk);
+    if (wskGotowy && !stanRys.wskC) {
+      const c = new P.Container(); c.scale.y = PERSP;
+      const g = new P.Sprite(NOWY_BOH.wskGrot); g.anchor.set(0.12, 0.5);
+      const p = new P.Sprite(NOWY_BOH.wskPolk); p.anchor.set(0.3, 0.5);
+      c.addChild(g, p); vfxZiemia.addChild(c);
+      stanRys.wskC = c; stanRys.wskG = g; stanRys.wskP = p; stanRys.wskA = 0;
+    }
+    if (stanRys.wskC) {
+      const c = stanRys.wskC, g = stanRys.wskG, p = stanRys.wskP;
+      const lad = b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';
+      const bojowy = gra.faza === 'walka' || b.blok || b.stan === 'cios';
+      const widac = bojowy && b.stan !== 'upadl' && b.stan !== 'unik' && !b.spi && !b.siedzi && !b.wChacie && !(b.wstajePosl > 0);
+      stanRys.wskA += ((widac ? 1 : 0) - stanRys.wskA) * Math.min(1, dt * 8);
+      c.visible = stanRys.wskA > 0.01;
+      if (c.visible) {
+        const kat = (b.stan === 'cios' && b.cios ? b.cios.kat : b.kat) || 0;
+        const oknoPar = b.blok && gra.czas - b.blokOd < BOHATER.blok.oknoParowania;
+        const blyskPar = Math.max(0, 1 - (czas - (stanRys.parowanieOd ?? -9)) / 0.35);
+        c.position.set(b.x, b.y);
+        g.visible = !b.blok; p.visible = !!b.blok || blyskPar > 0;
+        if (g.visible) {
+          const n = lad ? Math.min(1, b.cios.naladowanie || 0) : 0, r = 48 + 12 * n, sk = 38 / NOWY_BOH.wskGrot.height;
+          g.rotation = kat; g.position.set(Math.cos(kat) * r, Math.sin(kat) * r);
+          g.scale.set(sk * (1 + 0.5 * n), sk);
+          g.alpha = (0.35 + 0.3 * n) * stanRys.wskA; g.tint = n >= 1 ? 0xffd8a0 : 0xcfcac0;
+        }
+        if (p.visible) {
+          const r = 34, sk = 82 / NOWY_BOH.wskPolk.height, zloto = oknoPar || blyskPar > 0;
+          p.rotation = kat; p.position.set(Math.cos(kat) * r, Math.sin(kat) * r);
+          p.scale.set(sk * (1 + 0.12 * blyskPar), sk * (1 + 0.12 * blyskPar));
+          p.alpha = Math.max(b.blok ? (oknoPar ? 0.85 : 0.5) : 0, 0.95 * blyskPar) * stanRys.wskA; p.tint = zloto ? 0xffdc90 : 0xc4c8d0;
+        }
+      }
+    }
+    if (b.blok && !wskGotowy) {
       const parowanie = gra.czas - b.blokOd < BOHATER.blok.oknoParowania;
       const cx = b.x, cy = b.y - 30, r = 46, od = b.kat - BOHATER.blok.kat, doK = b.kat + BOHATER.blok.kat;
       znaki.lineStyle(parowanie ? 4 : 2.5, parowanie ? 0xfff0c0 : 0xa8c4e0, parowanie ? 0.95 : 0.45);
@@ -5046,7 +5102,7 @@ void main() {
     if (aktywPoslSen) {
       if (!stanRys.poslanieSenC) {
         const pc = new P.Container();
-        const kps = 126 / 384;   // audyt_v348 (Paczka 1B): jednolita skala 1:1 z stojącym bohaterem (88.2 px -> klęk 65.3 px, ScaleMult 0.8077 wzgl. kN; koniec puchnięcia przy posłaniu!)
+        const kps = 164 / 384;   // W1a (Ati, 17 XII): posłanie ze śpiącym do wzrostu bohatera (~93 px długości, było 126/384 ≈ 72 px)   // audyt_v348 (Paczka 1B): jednolita skala 1:1 z stojącym bohaterem (88.2 px -> klęk 65.3 px, ScaleMult 0.8077 wzgl. kN; koniec puchnięcia przy posłaniu!)
         // Ciasny, 2-warstwowy cień kontaktowy AO w dokładnym kształcie posłania/postaci (bez owalnego „latającego dywanu”)
         const aoOuter = new P.Sprite(NOWY_BOH.poslanieSen[0]);
         aoOuter.anchor.set(0.5, 236 / 256); aoOuter.scale.set(kps * 1.045, kps * 1.03);
@@ -5090,7 +5146,7 @@ void main() {
       c.visible = f > 0.01;
       if (i === 0 && NOWY_BOH.poslaniePuste) {
         // audyt_v348 (Paczka 1B): puste futrzane posłanie (poslanie_puste.png) dopasowane 1:1 do skali poslanieSen (74 px)
-        const kp = 74 / NOWY_BOH.poslaniePuste.width;
+        const kp = 96 / NOWY_BOH.poslaniePuste.width;   // W1a: puste posłanie w tej samej skali co śpiące (było 74)
         if (!c._aoPuste) {
           c._spGlowny = c.children[0];
           const aoOuter = new P.Sprite(NOWY_BOH.poslaniePuste);
