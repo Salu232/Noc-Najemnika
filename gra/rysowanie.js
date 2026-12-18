@@ -362,7 +362,7 @@ void main() {
     const imR = new Image();
     imR.onload = () => { try {
       const fw = filmW.rycerz, bt = P.BaseTexture.from(imR); bt.mipmap = P.MIPMAP_MODES.ON;
-      const S3 = [145 / 184, 145 / 201, 150 / 236];   // v477 (Sal: „widać różnicę”): każdy arkusz w skali starego filmu (wzrost ciała 145 px, w 2. fazie 150 px)
+      const S3 = [145 / 184 * 0.9, 145 / 201 * 0.94, 150 / 236 * 1.14];   // v477 (Sal: „widać różnicę”): każdy arkusz w skali starego filmu (wzrost ciała 145 px, w 2. fazie 150 px); v480 (Sal: „raz większy, raz mniejszy”): poprawka na masę sylwetki — kombo i garda były o ~12% za masywne, seria 2. fazy o ~20% za drobna przy starym chodzie
       [[0,0,208,193,0.551,0.959],[210,0,300,201,0.458,0.925],[512,0,234,201,0.674,0.93],[748,0,243,242,0.521,0.938],[993,0,192,235,0.565,0.936],[1187,0,257,217,0.481,0.982],[1446,0,227,211,0.466,0.924],[1675,0,174,278,0.556,0.942],[1851,0,182,266,0.511,0.955],[2035,0,326,205,0.355,0.932],[2363,0,296,191,0.357,0.937],[2661,0,220,211,0.462,0.924],[2883,0,204,245,0.499,0.963],[3089,0,296,193,0.414,0.943],[3387,0,271,224,0.642,0.911],[3660,0,237,266,0.483,0.951],[3899,0,194,261,0.516,0.973],[4095,0,241,228,0.495,0.974]].forEach(([x, y, w, h, ax, ay], i) => { fw.k['ra' + i] = { x, y, w, h, ax, ay, s: S3[Math.floor(i / 6)], tint: 0xb4aca4, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
       const L = (...a) => a.map(i => 'ra' + i);
       Object.assign(fw.anim, { zamach_kombo: L(0), skok_kombo: L(1, 2, 3, 4, 5), odpoczynek_kombo: L(5, 0),
