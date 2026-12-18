@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v431 | Patryk (18 XII 02:10: „trzeba dodac taki sam arkusz ataku z prawa czy lewa bo psuje klimat troche”; arkusz 02:14) | E0.5a: ładowanie bokiem z nowego 6-klatkowego arkusza w stylu góry i dołu | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-bok.png |
 | v430 | Patryk (18 XII 02:09, nagranie: „jak daje góre czy doł postać się robi większa trzeba dospasować rozmiarowo”) | Poprawka E0.5a: skala ładowania w górę i w dół wyrównana z ładowaniem bokiem (×0,85) | zrobiony, do odbioru | tylko rysowanie.js, jedna liczba |
 | v429 | Patryk (17 XII: „chodzi mi o to jak ładujesz mocny cios nie mozesz obracac w każdą strone tylko w lewo i prawo”; karta: „Tak, przejmij rysowanie.js”; 18 XII arkusze 6 kl. w górę i w dół) | Etap 0, paczka E0.5a: ładowanie mocnego ciosu w górę (plecami) i w dół (przodem) z własnymi arkuszami, zapas: klatki combo-góra-3 / combo-dół-3 | zrobiony, do odbioru | rysowanie.js + grafika/bohater-nowy-ladowanie-gora.png, -dol.png; boty 4 mapy bez różnic |
 | v428 | Patryk (17 XII 02:02: „E0.4a sprawdzone pod ?test i odebrane — konsola czysta. Możesz ruszać z E0.4b (fala_odparta i lup_wypadl)!”) | Etap 0, paczka E0.4b (kontrakt zdarzeń, paczka 2 z 2): zdarzenia fala_odparta i lup_wypadl w walka.js, spis i KONTRAKT_ZDARZEN.md zaktualizowane | zrobiony, do odbioru | Tylko powiadomienia, nikt ich jeszcze nie czyta. Rozgrywka bez zmian, bot 1:1. |

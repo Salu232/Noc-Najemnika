@@ -784,7 +784,7 @@ void main() {
     };
     // E0.5a (18 XII, Sal): ładowanie mocnego ciosu w górę i w dół. Arkusze opcjonalne (4–6 kl. po 320×320, stopy 286): póki ich nie ma, cicho nic się nie dzieje,
     // a ładowanie pionowe bierze klatki zamachu z combo-góra-3 / combo-dół-3 (niżej, przy rysowaniu bohatera).
-    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png']]) {
+    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png'], ['ladowanieBok', 'bohater-nowy-ladowanie-bok.png']]) {   // 18 XII 02:14: bok w tym samym stylu (6 kl., twarzą w prawo)
       const im = new Image();
       im.onload = () => { try { const bt = P.BaseTexture.from(im), n = Math.max(1, Math.round(im.width / im.height)), w = im.width / n; NOWY_BOH[klucz] = Array.from({ length: n }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[E0.5a] błąd cięcia:', plik, e); } };   // kwadratowe klatki: 4 albo 6, ile jest w pasku
       im.onerror = () => {};
@@ -3916,6 +3916,12 @@ void main() {
               const skP = wlasny ? 0.9607 : wGore ? 1.1302 : 1.1876;   // jak combo-góra-3 / combo-dół-3 przy mocnym ciosie; własne arkusze Sala są rysowane grubszą kreską, więc 1,1302 × 0,85 (18 XII, Sal: „postać się robi większa”)
               skXMult = skP * (1 + 0.025 * nal);
               skYMult = skP * (0.98 - 0.03 * nal);
+            } else if (NOWY_BOH.ladowanieBok) {   // E0.5a (18 XII, Sal: „dodać taki sam arkusz ataku z prawa czy lewa”): bok w stylu góry i dołu, ta sama skala
+              const lb = NOWY_BOH.ladowanieBok;
+              texN = lb[Math.min(lb.length - 1, Math.floor(nal * lb.length))];
+              anchorYN = 286 / 320;
+              skXMult = 0.9607 * (1 + 0.025 * nal);
+              skYMult = 0.9607 * (0.98 - 0.03 * nal);
             } else if (NOWY_BOH.ladowanie) {
               const idxL = nal < 0.22 ? 0 : nal < 0.52 ? 1 : nal < 0.82 ? 2 : 3;
               texN = NOWY_BOH.ladowanie[idxL];
