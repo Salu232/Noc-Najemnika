@@ -341,7 +341,7 @@ void main() {
       const KN = [[0,0,201,270,0.506,0.993],[203,0,228,247,0.555,0.992],[433,0,228,284,0.503,0.989],[663,0,228,264,0.469,0.992],[893,0,228,244,0.479,0.992],[1123,0,195,275,0.467,0.993],[1320,0,203,253,0.512,0.992],[1525,0,228,242,0.534,0.992],[1755,0,228,337,0.501,0.994],[1985,0,228,312,0.469,0.994],[2215,0,228,272,0.423,0.993],[2445,0,199,232,0.48,0.991],[2646,0,205,277,0.506,0.993],[2853,0,228,265,0.535,0.992],[3083,0,228,253,0.509,0.992],[3313,0,228,212,0.457,0.991],[3543,0,228,154,0.434,0.987],[3773,0,212,115,0.475,0.974]], s = 166 / (270 * fw.skala), k = {};
       KN.forEach(([x, y, w, h, ax, ay], i) => { k['n' + i] = { x, y, w, h, ax, ay, s, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)) }; });
       const L = (...a) => a.map(i => 'n' + i);
-      fw.k = k; fw.patrzy = 1;
+      fw.k = k; fw.patrzy = -1;   // v476: stare arkusze kolosa patrzą w lewo (en face)
       fw.anim = { chod: L(0, 1, 2, 3, 4, 5), zamach: L(6, 7, 8, 8), skok: L(9, 10, 10), odpoczynek: L(11, 11, 6), trafienie: L(12, 13, 14), smierc: L(14, 15, 16, 17, 17), trup: L(17) };
       const f = k.n0, cut = Math.round(f.h * 0.45);
       fw.gora = new P.Texture(bt, new P.Rectangle(f.x, f.y, f.w, cut)); fw.dol = new P.Texture(bt, new P.Rectangle(f.x, f.y + cut, f.w, f.h - cut));
@@ -349,7 +349,7 @@ void main() {
       for (const n of fw.anim.chod) k[n].s = 270 / k[n].h; fw.droga = 150;
       const im8 = new Image(); im8.onload = () => { try {   // v474 (Sal, 18 XII): nowy chód 8 klatek równego wzrostu (262 px), stopy na 308/320
         const b8 = P.BaseTexture.from(im8); b8.mipmap = P.MIPMAP_MODES.ON;
-        for (let i = 0; i < 8; i++) k['c' + i] = { x: i * 256, y: 0, w: 256, h: 320, ax: 0.5, ay: 308 / 320, s: 270 / 262, t: new P.Texture(b8, new P.Rectangle(i * 256, 0, 256, 320)) };
+        for (let i = 0; i < 8; i++) k['c' + i] = { x: i * 256, y: 0, w: 256, h: 320, ax: 0.5, ay: 308 / 320, s: 270 / 262, fx: -1, t: new P.Texture(b8, new P.Rectangle(i * 256, 0, 256, 320)) };
         fw.anim.chod = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']; fw.droga = 170;
       } catch (e) { console.warn('[v474] kolos-chod8.png', e); } };
       im8.src = new URL('../grafika/kolos-chod8.png', import.meta.url).href;   // v473 (Sal: „oczy bolą”): bez przenikania; każda klatka chodu tego samego wzrostu, wolniejszy cykl fw.ayDol = (f.ay * f.h - cut) / (f.h - cut); fw.ax = f.ax;
