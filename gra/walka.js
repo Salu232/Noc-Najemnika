@@ -584,7 +584,8 @@ function otworzPortal(gra, p) {
     const c = { x: sr.x + Math.cos(a) * d, y: sr.y + Math.sin(a) * d * 0.75 }; zderzenia(c, 40);
     let m = 9999; for (const o of gra.portale) if (o.otwarty) m = Math.min(m, Math.hypot(o.x - c.x, o.y - c.y));
     if (WODA && wPlytkiej(c)) m -= 500;                                // na bagnie portal woli suchy ląd
-    if (WODA && !dlaBohatera(c)) m -= 5000;                            // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
+    if (WODA && !dlaBohatera(c)) m -= 5000;
+    if (CHATA_WIEDZMY && [[0, 0], [55, 0], [-55, 0], [0, 40], [0, -40]].some(([dx, dy]) => strefaChatyWiedzmy({ x: c.x + dx, y: c.y + dy }))) m -= 6000;   // v481 (do poprawy #33): nie na pomoście, schodach chaty ani kładce                            // i nigdy wysepki bez kładki (27 XI: wiedźma stała tam całą falę)
     if (Math.hypot(c.x - OGNISKO.x, c.y - OGNISKO.y) < oslonaOgnia(gra).r + 40) m -= 8000;   // v220 (Patryk: portal w środku kręgu ogniska): nigdy w kręgu blasku
     if (wIzbie(c) || (CHATA_WIEDZMY && wIzbieWiedzmy(c))) m -= 20000;  // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
     if (m > najOdl) { najOdl = m; naj = c; }
@@ -700,7 +701,9 @@ function aktualizujBohatera(gra, dt, w) {
   // blok przerywa branie zamachu, ładowanie i powrót miecza; samego cięcia nie (27 XI 19:20, Przemek: „sprawdź, jak szybko możesz użyć obrony po ataku”:
   // było 0,3–0,6 s czekania na powrót miecza, teraz najwyżej tyle, ile trwa cięcie, 0,13–0,17 s)
   if (w.blok && b.stan === 'cios' && b.cios.faza !== 'ciecie') { b.stan = 'wolny'; b.cios = null; b.kolejkaAtaku = false; b.atakChce = null; }
-  const chceBlok = w.blok && b.stan === 'wolny';
+  // v481 (do poprawy #32, preferencja B Sala): Shift w bloku płynnie przerywa gardę i od razu biegnie (gdy jest ruch i kondycja)
+  const sprintZBloku = w.blok && w.sprint && rl > 0.3 && !b.bezTchuBieg && (b.biegnie || b.sila >= BOHATER.bieg.min);
+  const chceBlok = w.blok && b.stan === 'wolny' && !sprintZBloku;
   if (chceBlok && !b.blok) b.blokOd = gra.czas;
   b.blok = chceBlok;
   if (b.blok && w.kat == null) {                 // bez myszki blok sam obraca się do najgroźniejszego wroga w pobliżu
@@ -1088,7 +1091,7 @@ function postepCiosu(c) {
   return Math.min(1, t / cal);
 }
 // Branie zamachu. Cios zadany zaraz po poprzednim ma rozpęd i idzie w drugą stronę (płynny rytm combo 1-2-3 bez powrotu do idle).
-const BUFOR_CIOSU = 0.28;                                               // audyt_v348: okno bufora inputu (280 ms) w drugiej połowie cięcia / recovery
+const BUFOR_CIOSU = 0.22;   // v481 (E0.5, plan B7: 150–240 ms): było 0,28                                               // audyt_v348: okno bufora inputu (280 ms) w drugiej połowie cięcia / recovery
 function zacznijCios(gra, w, zaraz = false) {
   const b = gra.bohater, bron = gra.bron;
   b.kolejkaAtaku = false; b.atakChce = null;
@@ -1700,7 +1703,8 @@ function przydzielPortale(gra, lista) {
 function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec') {
   const b = gra.bohater, plona = LATARNIE.filter((l, i) => gra.latarnie[i].ogien > 0.05).map(l => ({ ...l, r: LATARNIA.bezTopielcow }));
   for (let i = 0; i < ile; i++) {
-    const pw = punktZWody(b.wChacie ? OGNISKO : b, plona) || punktZWody(b.wChacie ? OGNISKO : b) || { x: b.x + 300, y: b.y };
+    const sr = b.wChacie ? OGNISKO : b;   // v481 (do poprawy #33): brak głębokiej wody blisko? szuka dalej, zamiast wychodzić na ląd 300 j. w prawo
+    const pw = punktZWody(sr, plona) || punktZWody(sr) || punktZWody(sr, plona, 700) || punktZWody(sr, [], 1400) || { x: b.x + 300, y: b.y };
     const e = nowyWrog(typ, pw, ETAPY[Math.min(gra.etap, ETAPY.length - 1)].zlosc);
     e.zWody = true; e.odWiedzmy = odWiedzmy; gra.wrogowie.push(e); gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
   }

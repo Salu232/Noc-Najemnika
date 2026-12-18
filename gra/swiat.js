@@ -385,10 +385,10 @@ let DROGA_GOTOWA = false;
 export const wPlytkiej = (p) => { const g = glebia(p.x, p.y); return g > 0 && g <= 1; };
 export const wGlebokiej = (p) => glebia(p.x, p.y) > 1;
 // Punkt w głębokiej wodzie tuż za płycizną, 180–420 od celu: stąd wynurza się topielec.
-export function punktZWody(cel, unikaj = []) {                          // unikaj: [{x, y, r}], np. płonące pochodnie
+export function punktZWody(cel, unikaj = [], zasieg = 240) {   // v481: zasieg — jak daleko poza 180 j. szukać                          // unikaj: [{x, y, r}], np. płonące pochodnie
   let naj = null;
   for (let i = 0; i < 60; i++) {
-    const a = Math.random() * Math.PI * 2, r = 180 + Math.random() * 240, p = { x: cel.x + Math.cos(a) * r, y: cel.y + Math.sin(a) * r * 0.8 };
+    const a = Math.random() * Math.PI * 2, r = 180 + Math.random() * zasieg, p = { x: cel.x + Math.cos(a) * r, y: cel.y + Math.sin(a) * r * 0.8 };
     if (p.x < 40 || p.y < 70 || p.x > SZER - 40 || p.y > WYS - 40) continue;
     if (unikaj.some(u => Math.hypot(u.x - p.x, u.y - p.y) < u.r)) continue;
     { const T = M.topielecNie; if (T && p.x > T.x0 && p.x < T.x1 && p.y > T.y0 && p.y < T.y1) continue; }   // nie spod chaty ani spod pomostu (28 XI 02:45; E0.3k: obszar w rozdzialy/bagno.js)
