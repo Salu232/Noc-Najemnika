@@ -1308,6 +1308,8 @@ void main() {
     if (RYS.drewno != null && r.rys === 'drewno') {
       sp.tint = RYS.drewno;   // audyt_v348 (02_Bagno #3 + 03_Karawana #2): przyciemnienie stosu polan pod klimat nocy
       const cd = new P.Sprite(T.cien); cd.anchor.set(0.5); cd.position.set(r.x, r.y + 3); cd.width = r.szer * 1.25; cd.height = r.szer * 0.36; cd.alpha = 0.88; cienie.addChild(cd);
+      // v484 (Sal 18 XII: „wygląda jakby lewitowało”): ciasny ciemny cień kontaktowy tuż pod polanami, jak pod pniem w obozie
+      const ck = new P.Sprite(T.cien); ck.anchor.set(0.5); ck.position.set(r.x - r.szer * 0.04, r.y - 2); ck.width = r.szer * 0.95; ck.height = r.szer * 0.24; ck.alpha = 1; cienie.addChild(ck); cd.kontakt = ck;
       r.cien = cd;
     }
     aktorzy.addChild(sp); r.sp = sp;
@@ -4261,7 +4263,7 @@ void main() {
           }
         }
         // Zielone falujące odbicie kociołka na wodzie pod pomostem
-        if (CHATA_WIEDZMY && CHATA_WIEDZMY.kociol) {
+        if (false && CHATA_WIEDZMY && CHATA_WIEDZMY.kociol) {   // v484 (Sal 18 XII: „źle wklejone”): zielona plama pod pomostem wyglądała jak naklejka, wyłączona
           const kc = CHATA_WIEDZMY.kociol, pK = 0.75 + 0.25 * Math.sin(czas * 3.4);
           bagnoWodaEfekty.beginFill(0x48e070, 0.14 * pK);
           bagnoWodaEfekty.drawEllipse(kc.x + fal * 4, kc.y + 42, 46 * pK, 15 * pK);
@@ -5526,7 +5528,7 @@ void main() {
       if (Math.random() < dt * 1.4) {
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
       }
-      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.8); kp.sp.scale.y *= 0.55; kp.c.position.set(k.x, k.y - 22);   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
+      { const kp = vfxStaly('kociol-para', blyskiC); if (kp) { const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0.55 * nc;
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
     }
@@ -5895,7 +5897,7 @@ void main() {
   function przestawObozy({ dx = 0, dy = 0 } = {}) {
     for (const s of [kamienie, ogien, ogienBlask, kragOgnia, ...poslania]) if (s) { s.x += dx; s.y += dy; }
     kamienie.zIndex = OGNISKO.y - 1; if (ogien) ogien.zIndex = OGNISKO.y; if (ogienBlask) ogienBlask.zIndex = OGNISKO.y + 0.4; plomienie.zIndex = OGNISKO.y + 0.5;
-    for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { r.sp.x += dx; r.sp.y += dy; r.sp.zIndex = r.y; if (r.cien) { r.cien.x += dx; r.cien.y += dy; } }
+    for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { r.sp.x += dx; r.sp.y += dy; r.sp.zIndex = r.y; if (r.cien) { r.cien.x += dx; r.cien.y += dy; if (r.cien.kontakt) { r.cien.kontakt.x += dx; r.cien.kontakt.y += dy; } } }
     for (const o of obozRzeczy) { o.c.x += dx; o.c.y += dy; o.c.zIndex = o.c.y; }
     for (const [sp, o] of ozdobyS) if (o.ukryta) sp.visible = false;
   }
