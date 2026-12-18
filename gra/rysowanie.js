@@ -3946,7 +3946,7 @@ void main() {
               const iC = ((Math.floor((b.chod || 0) / TAU * 3) % chodL.length) + chodL.length) % chodL.length;
               texN = chodL[iC]; anchorYN = 286 / 320; yOff = 0; skewN *= 0.3;
               if (wGore || wDol) flipX = 1;
-              const skCh = 1.0;   // zmierzone: ok. 83 px wysokości postaci, jak ładowanie w miejscu
+              const skCh = (wGore || wDol) ? 0.93 : 1.0;   // zmierzone: ok. 83 px wysokości postaci, jak ładowanie w miejscu (pion: arkusze ~89 px przy 1.0)
               skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
