@@ -677,7 +677,8 @@ void main() {
   const dymK = new P.Graphics(), dymy = [], iskryIzby = [];
   const KOMIN = { x: CHATA.x + 768 * CHATA.skala, y: CHATA.y + 146 * CHATA.skala };
   let dymNa = 0, iskraNa = 0;
-  const dymKominS = new P.Sprite(); dymKominS.anchor.set(0.22, 0.96); dymKominS.visible = false;   // v312 (Patryk, 5 XII 02:30): smuga dymu z gifa nad kominem
+  const dymKominS = new P.Container(), dymKominL = [0, 1, 2].map(() => { const sp = new P.Sprite(); sp.anchor.set(0.22, 0.96); dymKominS.addChild(sp); return sp; }); dymKominS.visible = false;   // v461: 3 smugi w płynnej pętli
+    // v312 (Patryk, 5 XII 02:30): smuga dymu z gifa nad kominem
   const trupyC = new P.Container();              // ciała leżą jako ostre obrazy, aż wsiąkną
   const ozdoby = new P.Container();                // kępy trawy, mchu i liści z arkuszy Przemka: leżą pod krwią
   // Bagno (27 XI): woda wszędzie, ląd to wyspy, grobla i kładki (swiat.js, glebia()). Woda to obraz liczony raz z mapy głębokości
@@ -5143,11 +5144,13 @@ void main() {
     {
       const dtr = Math.min(0.05, dt);
       dymNa -= dtr;
-      if (dymNa <= 0) { dymNa = losuj(0.09, 0.15); if (dymy.length < 70 && gra.faza !== 'wedrowka')   /* v220 (Patryk: rano dym wisiał jak plama z grafiki): rano w chacie już nie pali się */ dymy.push({ x: KOMIN.x + losuj(-4, 4), y: KOMIN.y, vx: losuj(4, 10), vy: losuj(-34, -26), r: losuj(5, 7), t: 0, czas: losuj(4.5, 6), f: losuj(0, TAU) }); }
+      if (dymNa <= 0) { dymNa = losuj(0.09, 0.15); if (false && dymy.length < 70 && gra.faza !== 'wedrowka')   /* v461 (Sal 18 XII 12:31: „niech jeden dym będzie, a nie dwa różne”): bez obłoków z elips, zostaje sam gif */   /* v220 (Patryk: rano dym wisiał jak plama z grafiki): rano w chacie już nie pali się */ dymy.push({ x: KOMIN.x + losuj(-4, 4), y: KOMIN.y, vx: losuj(4, 10), vy: losuj(-34, -26), r: losuj(5, 7), t: 0, czas: losuj(4.5, 6), f: losuj(0, TAU) }); }
       dymK.clear();
       const wid = 1 - 0.8 * stanRys.bezDachu;                    // w izbie dach znika, dym zostaje, ale cichszy
       { const T = VT['dym-komin-anim15']; dymKominS.visible = !!T && gra.faza !== 'wedrowka';   /* v312: gif Patryka */
-        if (dymKominS.visible) { dymKominS.texture = T[Math.floor(czas * 6) % T.length]; const s = 170 / T[0].height; dymKominS.scale.set(s); dymKominS.position.set(KOMIN.x + 2, KOMIN.y + 4); dymKominS.alpha = 0.6 * wid; } }
+        if (dymKominS.visible) { const s = 170 / T[0].height, CYKL = 4.5; dymKominS.position.set(KOMIN.x + 2, KOMIN.y + 4); dymKominS.alpha = 0.5 * wid;
+          dymKominL.forEach((sp, j) => { const q = ((czas / CYKL) + j / 3) % 1;   /* v461: jak para kociołka (v460): klatki od początku do końca, unosi się, rośnie i znika, następna już wchodzi */
+            sp.texture = T[Math.min(T.length - 1, Math.floor(q * T.length))]; sp.scale.set(s * (0.88 + 0.24 * q) * (j === 1 ? -1 : 1), s * (0.88 + 0.24 * q)); sp.position.set((j === 1 ? 3 : 0) + 8 * q, -34 * q); sp.alpha = Math.min(1, q / 0.25, (1 - q) / 0.45); }); } }
       for (let i = dymy.length - 1; i >= 0; i--) {
         const d = dymy[i]; d.t += dtr; const q = d.t / d.czas;
         if (q >= 1) { dymy.splice(i, 1); continue; }
