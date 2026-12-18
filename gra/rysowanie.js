@@ -1742,7 +1742,6 @@ void main() {
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
-  const bohCienStopy = new P.Sprite(T.cien); bohCienStopy.anchor.set(0.5); cienie.addChild(bohCienStopy);   // Sal 18 XII 09:23: ciasny cień kontaktowy tuż pod butami
 
   // nad ciemnością
   const mgla = new P.Container();
@@ -4429,14 +4428,8 @@ void main() {
         bohCien.position.set(b.x, b.y + 1); bohCien.width = baseW; bohCien.height = baseH; bohCien.rotation = 0; bohCien.alpha = 0.85;
       }
     }
-    // Sal 18 XII 09:23 („ten cień pod bohaterem psuje głębię, wtop bohatera z podłożem”): zamiast jednej szarej plamy dwa cienie.
-    // Ciasny i ciemny tuż pod butami (tu stopy dotykają ziemi) i szeroki, słaby wokół, który gaśnie w podłożu zamiast odcinać się od niego plamą.
-    bohCienStopy.visible = bohCien.visible;
-    if (bohCien.visible) {
-      bohCienStopy.position.copyFrom(bohCien.position); bohCienStopy.rotation = bohCien.rotation;
-      bohCienStopy.width = bohCien.width * 0.62; bohCienStopy.height = bohCien.height * 0.5; bohCienStopy.alpha = Math.min(1, bohCien.alpha * 1.1);
-      bohCien.width *= 1.25; bohCien.height *= 1.1; bohCien.alpha *= 0.42;
-    }
+    // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
+    bohCien.visible = false;
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;
