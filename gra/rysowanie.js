@@ -784,7 +784,7 @@ void main() {
     };
     // E0.5a (18 XII, Sal): ładowanie mocnego ciosu w górę i w dół. Arkusze opcjonalne (4–6 kl. po 320×320, stopy 286): póki ich nie ma, cicho nic się nie dzieje,
     // a ładowanie pionowe bierze klatki zamachu z combo-góra-3 / combo-dół-3 (niżej, przy rysowaniu bohatera).
-    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png'], ['ladowanieBok', 'bohater-nowy-ladowanie-bok.png'], ['gardaChodBok', 'bohater-nowy-garda-chod-bok.png'], ['gardaChodDol', 'bohater-nowy-garda-chod-dol.png'], ['gardaChodGora', 'bohater-nowy-garda-chod-gora.png']]) {   // 18 XII 02:14: bok w tym samym stylu (6 kl., twarzą w prawo)
+    for (const [klucz, plik] of [['ladowanieGora', 'bohater-nowy-ladowanie-gora.png'], ['ladowanieDol', 'bohater-nowy-ladowanie-dol.png'], ['ladowanieBok', 'bohater-nowy-ladowanie-bok.png'], ['gardaChodBok', 'bohater-nowy-garda-chod-bok.png'], ['gardaChodDol', 'bohater-nowy-garda-chod-dol.png'], ['gardaChodGora', 'bohater-nowy-garda-chod-gora.png'], ['ladowanieChodBok', 'bohater-nowy-ladowanie-chod-bok.png'], ['ladowanieChodDol', 'bohater-nowy-ladowanie-chod-dol.png'], ['ladowanieChodGora', 'bohater-nowy-ladowanie-chod-gora.png']]) {   // 18 XII 02:14: bok w tym samym stylu (6 kl., twarzą w prawo)
       const im = new Image();
       im.onload = () => { try { const bt = P.BaseTexture.from(im), n = Math.max(1, Math.round(im.width / im.height)), w = im.width / n; NOWY_BOH[klucz] = Array.from({ length: n }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[E0.5a] błąd cięcia:', plik, e); } };   // kwadratowe klatki: 4 albo 6, ile jest w pasku
       im.onerror = () => {};
@@ -3941,7 +3941,14 @@ void main() {
             }
             yOff = 1;
             skewN = (Math.random() - 0.5) * (0.015 + 0.028 * nal);
-            if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): krok przy ładowaniu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js), zamiast sunąć w miejscu
+            const chodL = b.idzie ? (wGore ? NOWY_BOH.ladowanieChodGora : wDol ? NOWY_BOH.ladowanieChodDol : NOWY_BOH.ladowanieChodBok) : null;
+            if (chodL) {   // 18 XII 02:51: prawdziwy chód z naładowanym mieczem od Sala (6 kl. = dwa kroki, za krokami b.chod z walka.js)
+              const iC = ((Math.floor((b.chod || 0) / TAU * 3) % chodL.length) + chodL.length) % chodL.length;
+              texN = chodL[iC]; anchorYN = 286 / 320; yOff = 0; skewN *= 0.3;
+              if (wGore || wDol) flipX = 1;
+              const skCh = 1.0;   // zmierzone: ok. 83 px wysokości postaci, jak ładowanie w miejscu
+              skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
+            } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
               yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;
               skewN += Math.sin(fk) * 0.035;
