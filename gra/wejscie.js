@@ -96,6 +96,12 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   cv.addEventListener('pointerup', pusc);
   cv.addEventListener('pointercancel', pusc);
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mysz.jest = false; });
+  // E0.5b-2 (18 XII): drugi przycisk myszy wciśnięty, gdy pierwszy jest już trzymany (np. LPM w trakcie bloku), nie daje „pointerdown”, tylko „pointermove”,
+  // więc gra go nie widziała: klik i przytrzymanie LPM w bloku przepadały. „mousedown” przychodzi dla każdego przycisku osobno; pierwszy przycisk już obsłużył pointerdown.
+  cv.addEventListener('mousedown', e => {
+    if (e.button === 0 && !mysz.atak) { jednorazowe.atak = true; mysz.atak = true; }
+    if (e.button === 2 && !mysz.blok) mysz.blok = true;
+  });
   addEventListener('mouseup', e => { if (e.button === 0) mysz.atak = false; if (e.button === 2) mysz.blok = false; });
 
   // ---------- przyciski na telefonie ----------

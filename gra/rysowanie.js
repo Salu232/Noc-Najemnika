@@ -3620,6 +3620,7 @@ void main() {
 
     // widoczny kawałek świata (z zapasem na wysokie drzewa)
     const L = -ox / zz - 140, Pr = (vw - ox) / zz + 140, G = -oy / zz - 60, D = (vh - oy) / zz + 380;
+    stanRys.zaDrzewemP = false;
     for (let i = 0; i < drzewa.length; i++) {
       const d = DRZEWA[i], sp = drzewa[i]; sp.visible = d.x > L && d.x < Pr && d.y > G && d.y < D;
       if (sp.visible) {
@@ -3627,7 +3628,8 @@ void main() {
         const wiatr = Math.sin(czas * 1.45 + d.x * 0.017 + d.y * 0.011) * 0.022 + Math.sin(czas * 2.85 + d.x * 0.031) * 0.009;
         sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (d.x - kx)))) + wiatr;
         const zaDrz = b.y < d.y && b.y > d.y - d.h * 0.92 && Math.abs(b.x - d.x) < d.h * 0.34;
-        sp.alpha += ((zaDrz ? 0.38 : 1) - sp.alpha) * Math.min(1, dt * 7);
+        if (zaDrz) stanRys.zaDrzewemP = true;
+        sp.alpha += ((zaDrz ? 0.62 : 1) - sp.alpha) * Math.min(1, dt * 7);   // 18 XII (Sal: „za bardzo znikają te drzewa”): 0,38 → 0,62, bohater dalej widoczny, drzewo nie znika
       }
     }
     for (const [sp, o] of ozdobyS) {
@@ -4513,6 +4515,7 @@ void main() {
     // duch bohatera, gdy zasłania go chata
     duch.clear();
     let zasloniety = stanRys.bezDachu < 0.5 && b.y < CHATA.podstawa && (chataZaslania(b.x, b.y - 30) || chataZaslania(b.x, b.y - 60) || chataZaslania(b.x, b.y - 90));   // tułów na pikselach chaty, razem z kominem
+    if (stanRys.zaDrzewemP || stanRys.zaDrzewemB) zasloniety = true;   // 18 XII (Sal: drzewa za bardzo znikają; do poprawy #28: „subtelna sylwetka przebijająca przez koronę”): drzewo tylko lekko przygasa, bohatera widać jako sylwetkę jak za chatą
     // Drzewo, które zasłania bohatera, samo przygasa, a bohater zostaje zwykły, jak za totemem
     // (Patryk, 24 XI 19:41: niebieski duch za drzewem „trochę słabo” wygląda). Przygasanie płynne, w około 0,2 s.
     // v195 (Antigravity, polana 4: za gęstym świerkiem nie widać ani bohatera, ani zapowiedzi ciosu bossa): to samo dla bossa
@@ -5257,7 +5260,7 @@ void main() {
       else { c.alpha = 1; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); } });
     if (!obozZbudowany) zbudujOboz();
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
-    { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.4 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }
+    { const bh = gra.bohater; stanRys.zaDrzewemB = false; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; if (za) stanRys.zaDrzewemB = true; o.sp.alpha += ((za ? 0.62 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }   // 18 XII (Sal, Bagno: „za bardzo znikają te drzewa”): 0,4 → 0,62
     for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); o.sp.tint = P.utils.rgb2hex([1, 0.86 + 0.1 * q, 0.74 + 0.12 * q]); }
       if (Math.random() < dt * 2.8) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true);
       // audyt_v348 (03_Karawana #2): delikatna smuga dymu unosząca się z kociołka obozowego

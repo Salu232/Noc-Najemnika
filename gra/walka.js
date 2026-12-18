@@ -708,6 +708,10 @@ function aktualizujBohatera(gra, dt, w) {
   // bez mojej zgody wykonywać ataku, tylko dlatego, że sekundę wcześniej nacisnąłem atak 5 razy”). Było: każde kliknięcie w trakcie ciosu,
   // zachwiania albo upadku czekało bez końca i cios wyskakiwał sam, nawet gdy gracz już uciekał. Teraz cios czeka najwyżej
   // BUFOR_CIOSU s od kliknięcia, a ruch w przeciwną stronę niż cios (ucieczka) kasuje go od razu.
+  // E0.5b-2 (Sal 18 XII 06:48): przejście blok → cios. Klik LPM w trakcie bloku nie przepada, jeśli PPM puścisz najwyżej 0,2 s po nim (bufor 150–240 ms z planu B7);
+  // starszy klik (dłużej trzymany blok) dalej nie wyskakuje sam po puszczeniu bloku.
+  if (w.blok && w.atakStart) b.atakWBloku = gra.czas;
+  else if (!w.blok && b.atakWBloku != null) { if (gra.czas - b.atakWBloku <= 0.2 && b.atakChce == null) b.atakChce = gra.czas; b.atakWBloku = null; }
   if (w.blok) { b.kolejkaAtaku = false; b.atakChce = null; }               // cios kliknięty przed blokiem nie wyskakuje sam po jego puszczeniu
   else if (w.atakStart && !(b.stan === 'cios' && b.cios.faza !== 'powrot' && postepCiosu(b.cios) < CIECIA.buforOd)) b.atakChce = gra.czas;   // Paczka 1: cały follow-through (okno combo) buforuje następny cios
   if (w.atakStart) b.lpmOd = gra.czas; else if (!w.atakTrzyma) b.lpmOd = null;   // Paczka 1: od kiedy LPM jest trzymany (próg ładowania 80 ms)   // 11 XII: w trwającym ciosie zapamiętuje dopiero klik z drugiej połowy
