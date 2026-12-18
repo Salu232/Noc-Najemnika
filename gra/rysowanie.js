@@ -2418,6 +2418,7 @@ void main() {
   // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
   // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
   const wChacieW = (x, y) => !!CHATA_WIEDZMY && x > 1270 && x < 1955 && y > 290 && y < 1125;
+  const lisy = [];   // v460: lisy w biegu (dobiegają do krawędzi kadru, nie znikają w połowie)
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
   const ZY = RYS.zycie;   // E0.3aj: co żyje na mapie, z rozdziału
   function ruszZycie(dt, gra) {
@@ -2435,7 +2436,9 @@ void main() {
         for (let xx = a0.x - szer; xx <= a1.x + szer; xx += 40) { const q = { x: xx, y }; zderzenia(q, 22); if (Math.abs(q.x - xx) > 1 || Math.abs(q.y - y) > 1 || (o.gdzie && !o.wszedzie && CHATA && xx > CHATA.x - 40 && xx < CHATA.x + CHATA.obrazSzer * CHATA.skala + 40 && y > CHATA.y && y < CHATA.podstawa + 30)) { ok = false; break; } } }
         if (!ok) return null; }
       if (o.omin) for (let i = 0; i <= 24; i++) { const t = i / 24; if (o.omin(x + vx * (W + szer * 2) / v * t, y + (o.vy || 0) * (W + szer * 2) / v * t)) return null; }   // v322: tor nie przez chatę wiedźmy
-      const f = vfx(n, x, y, { szer, cien: o.ziemia ? 0.62 : 0, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01 });
+      const f = vfx(n, x, y, { szer, cien: o.ziemia ? 0.62 : 0, czas: (W + szer * 2) / v, fps: o.fps || 12, add: false, flip: o.patrzyLewo ? !wLewo : wLewo, vx, vy: o.vy || 0, gdzie: o.gdzie, alfa: o.alfa ?? 1, wej: 0.01, ay: o.ay });
+      if (f && o.ao) { const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * o.ao; cr.height = cr.width * 0.24; cr.alpha = 0.9; cr.y = 1; f.c.addChildAt(cr, 1); }   // v460: ciemny cień kontaktowy pod łapami (AO)
+      if (f && o.tint) f.sp.tint = o.tint;
       if (f && o.gdzie === 'aktorzy') f.c.zIndex = y; return f;
     };
     for (const k in zycie) zycie[k] -= dt;
@@ -2446,8 +2449,11 @@ void main() {
     if (ZY.nietoperze && noc > 0.5 && zycie.nietoperz <= 0) { zycie.nietoperz = rnd(9, 18); const ile = 1 + (Math.random() * 3 | 0), y = rnd(a0.y + H * 0.1, a0.y + H * 0.5);
       gra.zdarzenia.push({ typ: 'probka', n: 'nietoperz-skrzydla', glos: 0.35, odstep: 4 }); for (let i = 0; i < ile; i++) przez('nietoperz-lot', rnd(55, 80), rnd(170, 230), y + rnd(-40, 40), { vy: rnd(-20, 20), fps: 14 }); }
     if (ZY.miasto && wMiescie(b.x, b.y, 200) && noc > 0.3 && zycie.szczur <= 0) { zycie.szczur = rnd(16, 30); gra.zdarzenia.push({ typ: 'probka', n: 'szczur-pisk', glos: 0.4, odstep: 3 }); przez('szczur-bieg', 58, rnd(130, 170), rnd(a0.y + H * 0.3, a1.y - H * 0.1), { gdzie: 'aktorzy', fps: 16, ziemia: true }); }   /* v312 (Patryk): szczury tylko w mieście Kurhanu */
-    if (ZY.lis && zycie.lis <= 0 && gra.faza !== 'walka' && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) > 650) { zycie.lis = rnd(40, 70); przez('lis-bieg', 105, rnd(210, 260), Math.random() < 0.5 ? rnd(a0.y + H * 0.06, a0.y + H * 0.18) : rnd(a1.y - H * 0.14, a1.y - H * 0.06),   // plan naprawczy 2.4: lis tylko skrajem kadru (linia lasu), nigdy przez plac przy ognisku ani w walce
-      { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true }); }   /* v312: lis w gifie patrzy w lewo */
+    if (ZY.lis && zycie.lis <= 0 && gra.faza !== 'walka' && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) > 650) { zycie.lis = rnd(40, 70); const lisyNowy = przez('lis-bieg', 105, rnd(210, 260), Math.random() < 0.5 ? rnd(a0.y + H * 0.06, a0.y + H * 0.18) : rnd(a1.y - H * 0.14, a1.y - H * 0.06),   // plan naprawczy 2.4: lis tylko skrajem kadru (linia lasu), nigdy przez plac przy ognisku ani w walce
+      { gdzie: 'aktorzy', fps: 14, ziemia: true, patrzyLewo: true, ay: 197 / 256, ao: 0.42, tint: 0xb4a090 });   /* v460 (do poprawy, 01_Polana + Sal 18 XII 12:26: lewitował, za jaskrawy): łapy na kotwicy (dół łap w klatkach 191–203 z 256), cień pod łapami, stonowany pomarańcz */
+      if (lisyNowy) lisy.push(lisyNowy); }   /* v312: lis w gifie patrzy w lewo */
+    for (let i = lisy.length - 1; i >= 0; i--) { const f = lisy[i]; if (!f.c.parent || f.c.destroyed) { lisy.splice(i, 1); continue; }   // v460 (Sal: „lis biegnie i w połowie mapy znika”): czas liczony z szerokości kadru przy starcie, a kamera jedzie za bohaterem; dopóki lis jest w kadrze, biegnie dalej
+      if (f.t < 45 && f.c.x > a0.x - 160 && f.c.x < a1.x + 160 && f.c.y > a0.y - 160 && f.c.y < a1.y + 160) f.czas = Math.max(f.czas, f.t + 0.5); }
     if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
       gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, cien: 0.5, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
     if (ZY.wazki && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
