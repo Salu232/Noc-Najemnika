@@ -6,18 +6,24 @@
 import polana from './polana.js';
 const ETAPY = polana.fale.slice();   // E0.3b: fale bagna to fale polany z podmienionymi potworami, liczbami i tekstami
 const W = ['zachod', 'wschod', 'poludnie'];
+// v505 (R2_BAGNO §6a, §6; nagrania 16–17 XII): wFali = kwestie w trakcie fali (walka.js, kwestieWFali). Wiedźma z daleka: z pogłosem, jej portret.
+// po: sekundy od startu fali; klatwa: po pierwszej klątwie; wrog: gdy się pojawi; bossZycie: gdy bossowi zostanie tyle życia. poFali: zaraz po odpartej fali.
 ETAPY[0] = { ...ETAPY[0], nazwa: 'Coś w wodzie', mysl: 'Woda bulgocze. Coś pod nią idzie.',
+  wFali: [{ po: 6, tekst: 'Widzę cię.', kto: 'wiedzma' }, { po: 8.5, tekst: 'Gdzieś z wody. Nie widzę jej.' }, { po: 40, tekst: 'Mgła mi mówi, że idziesz.', kto: 'wiedzma' }],
   // v221 (Patryk, bagno walka 7: fale 1–3 za łatwe, fala 1 trwała 30 s): było 1.0/1.05/0.9/0.95, 7 topielców i pełzacz
   // v222b (Patryk, 2 XII: „1 i 2 są słabe, dopiero od 3 coś lepiej”): więcej naraz i oskrzydlenie w drugim rzucie, zamiast dużo szybszych potworów (ciasno)
   zlosc: { szybkosc: 1.1, odpoczynek: 0.9, zycie: 1.15, obrazenia: 1.15 },   // v221b 1.06/0.98/1.0/1.0; v221b (Patryk: na bagnie mało miejsca na uniki): było 1.12/0.9/1.05/1.05
   grupy: [{ typ: 'topielec', ile: 9, z: ['woda'], co: 0.95, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 3, od: 5 },
     { typ: 'topielec', ile: 5, z: ['woda'], co: 0.7, gdy: 3 }, { typ: 'pelzacz', ile: 2, z: W, co: 0.5, od: 2, gdy: 3 }] };   // v222b: było 8+2, potem 3+1   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
 ETAPY[1] = { ...ETAPY[1], nazwa: 'Wiedźmy', mysl: 'We mgle ktoś śpiewa. Kilka głosów naraz.',
+  wFali: [{ po: 24, tekst: 'Ładnie tniesz. Jeszcze nie dość ładnie.', kto: 'wiedzma' }, { klatwa: true, tekst: 'Karm ją, karm. Ona jeszcze pamięta, kto ją niósł.', kto: 'wiedzma' }],
   przed: ['Bagno oddycha. Słyszę je pod deskami.', 'Topielce wracają do wody, ale nie odpływają.', 'Pochodnie. Póki płoną, woda jest spokojniejsza.'],
   zlosc: { szybkosc: 1.19, odpoczynek: 0.69, zycie: 1.4, obrazenia: 1.27 },   // v222b: było 1.17/0.72/1.35/1.24; v221b: środek (v195d 1.15/0.74/1.3/1.22, v221 1.22/0.66/1.45/1.3); 17 potworów
   grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 2, z: W, co: 7, od: 6 },
     { typ: 'topielec', ile: 6, z: ['woda'], co: 0.8, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }, { typ: 'wiedzma', ile: 2, z: W, co: 3, od: 3, gdy: 3 }] };   // v222b: fala wiedźm, 4 zamiast 2   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
 ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęło, idzie po mnie.',
+  wFali: [{ po: 20, tekst: 'Nie broń się za bardzo. Chcę zobaczyć, co w tobie siedzi.', kto: 'wiedzma' }, { wrog: 'utopiec', tekst: 'Duży, wolny i uparty. Takie rzeczy ktoś tu hoduje.' }],
+  poFali: [{ tekst: 'Chodź do chaty, najemniku. Kocioł stygnie.', kto: 'wiedzma' }],
   przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w wodzie, zanim wyjdą.', 'Z chaty patrzy światło. Ona na to czeka.'],
   zlosc: { szybkosc: 1.22, odpoczynek: 0.64, zycie: 1.45, obrazenia: 1.32 },   // v221b: łagodniej niż 3. fala polany (ciasno); 17 potworów (v195d 15, v221 20)
   grupy: [{ typ: 'topielec', ile: 7, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 7 },
@@ -25,6 +31,7 @@ ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęł
 ETAPY[3] = {
   nazwa: 'Wiedźma',
   mysl: 'Mgła przed chatą gęstnieje. Ktoś w niej stoi.',
+  wFali: [{ po: 8, tekst: 'Jesteś ostatni. Przeżyj, a pogadamy.', kto: 'wiedzma' }, { bossZycie: 0.5, tekst: 'Ręka cię pali, prawda? Rośnie, kiedy walczysz.', kto: 'wiedzma' }],
   przerwa: 30,
   przed: ['Cicho. Nawet żaby przestały.', 'W chacie pali się światło. Wcześniej go nie było.', 'Ona tam jest. Czeka, aż przyjdą wszystkie.'],
   zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.5, obrazenia: 1.45 },
@@ -42,7 +49,7 @@ ETAPY[3] = {
 const KARTKI = [
   { gdzie: { izba: true }, tekst: 'Wiedźma z bagna przyjmuje każdego, kto przyniesie ziele. Mnie przyjęła o zmierzchu. Powiedziała, że klątwę da się wypić, tylko nie mnie. Ktoś musi ją wziąć za mnie. Zostawiła mnie przy kotle i zeszła do wody. Do rana nie wróciła.' },
   { gdzie: { dx: 170, dy: 70 }, tekst: 'Po zmroku z wody wychodzą topielcy. Nie gonią, czekają, aż podejdę do brzegu. Jeden złapał mnie za kostkę i ciągnął, dopóki nie odciąłem mu ręki. Pochodnie na palach trzymają ich z daleka, póki się palą.' },
-  { gdzie: { dx: -210, dy: 50 }, tekst: 'Starzec z latarnią handluje na kładkach. Mówi, że widział już takich jak ja. Spytałem, co się z nimi stało. Pokazał wodę. Nocami wiedźma śpiewa, a woda odpowiada jej wieloma głosami.' },
+  { gdzie: { dx: -210, dy: 50 }, tekst: 'Starzec z latarnią handluje na kładkach. Mówi, że widział już takich jak ja. Spytałem, co się z nimi stało. Pokazał wodę. Nocami wiedźma śpiewa, a woda odpowiada jej wieloma głosami. Spytał, czy mam kogoś, kto na mnie czeka. Powiedziałem, że nie. Skłamałem pierwszy raz od lat.', potem: 'Ten sam starzec. Rycerz też go spotkał.' },   // v505 (R2 §4): nowa kartka 3
   { gdzie: { dx: 60, dy: 170 }, tekst: 'Wiedźma wróciła. Klątwy nie zdejmie, ale może ją uśpić, jeśli przyniosę jej to, co we mnie rośnie. Nie wiem, czy mówiła o bestii, czy o mnie. Wracam na polanę, do chaty z imionami w belce.' },
 ];
 
@@ -103,8 +110,8 @@ export default {
     } },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
-  wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.', co: 22, potem: 60, zDala: 500,
-    wyruszenie: 'Wiedźma mówiła o kopcach. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.' },   // E0.3bb (było w walka.js): myśl po „Ruszaj do Kurhanu”
+  wyjscieRano: { strona: 'poludnie', zdarzenie: 'do-kurhanu', podpowiedz: 'Grobla prowadzi na południe, na suchy ląd. Stamtąd trakt do Kurhanu.', co: 22, potem: 60, zDala: 500,
+    wyruszenie: 'Wiedźma mówiła o kurhanie. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.' },   // v505 (R2 §2, §8): nowe nagrania   // E0.3bb (było w walka.js): myśl po „Ruszaj do Kurhanu”
   // E0.3bb (było w main.js): przyciski prób; Patryk, 28 XI 11:49: „ani razu nie przeszedłem do wiedźmy”: skok do ciszy przed ostatnią nocą (etap 3)
   proby: { przeskok: { cel: 'polana', napis: 'Próba: wróć na polanę' }, skokDoKonca: { etap: 3 } },
   // E0.3ac (było w walka.js): myśli bohatera o świcie po wiedźmie (czas w s, tekst albo [przy żarze, bez żaru]); po rozmowie z nią już ich nie ma
@@ -142,7 +149,8 @@ export default {
   },
   kartki: KARTKI,
   // E0.3r: podpowiedzi wstępu (było w walka.js)
-  podpowiedzi: { poczatek: 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'Przy progu chaty coś leży. Kartka?' },
+  podpowiedzi: { poczatek: 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'Na stole w izbie coś leży. Kartka?' },   // v505 (R2 §3.2)
+  poddanie: 'Dość. Dość, najemniku.', poRozmowie: 'Nie zdjęła. Obiecała tylko, że będzie bolało później.',   // v505 (R2 §6, §8): walka.js
   // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
   wstep: { przyjscie: 'przyjscieBagno', noc: 'nocBagno' },
   napisy: { tytulNocy: 'Noc na bagnie', ogienPrzygasa: 'Ogień przygasa. Drewno leży na stosie przy ognisku.', wRanek: 'Ranek · groblą na południe' },   // E0.3s

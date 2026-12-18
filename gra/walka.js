@@ -607,17 +607,49 @@ function otworzPortal(gra, p) {
 }
 
 // ---------- jedna klatka ----------
-export function zamknijKartke(gra) { gra.czytana = null; }
-// Rozmowa z wiedźmą: kolejne kwestie, ostatnia daje dar (Wir z bagna). Zwraca true, gdy rozmowa się skończyła.
-export function dalejRozmowa(gra) {
-  if (!gra.rozmowa) return true;
-  gra.rozmowa.krok++;
-  if (gra.rozmowa.krok < ROZMOWA_WIEDZMY.length) return false;
+export function zamknijKartke(gra) { const k = gra.czytana !== null && KARTKI[gra.czytana]; gra.czytana = null; if (k && k.potem) powiedz(gra, k.potem, 4); }   // v505: myśl po przeczytaniu (R2 §4: kartka 3 Bagna)
+// Rozmowa z wiedźmą (v505, R2_BAGNO §7): baza → pytania (każde raz) → zakończenie z darem (Wir z bagna).
+// gra.rozmowa = { krok, etap: 'baza' | 'pytania' | 'odp' | 'koniec', i, pyt, zadane }. krok rośnie przy każdej zmianie (dla ekranu).
+const listaRozmowy = r => r.etap === 'odp' ? ROZMOWA_WIEDZMY.pytania.find(p => p.id === r.pyt).odp : ROZMOWA_WIEDZMY[r.etap] || [];
+export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' ? listaRozmowy(r)[r.i] || null : null; };
+export const pytaniaRozmowy = gra => gra.rozmowa ? ROZMOWA_WIEDZMY.pytania.filter(p => !gra.rozmowa.zadane.includes(p.id)) : [];
+export function zadajPytanie(gra, id) {
+  const r = gra.rozmowa; if (!r || r.etap !== 'pytania' || r.zadane.includes(id)) return false;
+  r.etap = 'odp'; r.pyt = id; r.i = 0; r.zadane.push(id); r.krok++; return true;
+}
+// Zwraca true, gdy rozmowa się skończyła. dosc: „Nic więcej” na liście pytań.
+export function dalejRozmowa(gra, dosc = false) {
+  const r = gra.rozmowa; if (!r) return true;
+  r.krok++;
+  if (r.etap === 'pytania') { if (dosc || !pytaniaRozmowy(gra).length) { r.etap = 'koniec'; r.i = 0; } return false; }
+  r.i++;
+  if (r.i < listaRozmowy(r).length) return false;
+  if (r.etap !== 'koniec') { r.etap = pytaniaRozmowy(gra).length ? 'pytania' : 'koniec'; r.i = 0; return false; }
   gra.rozmowa = null; gra.porozmawiano = true; gra.dary.wir = true;
   powiedz(gra, 'Ręka pali inaczej. Jakby woda szła za nią.', 4.5);
+  if (ROZDZIAL.poRozmowie) gra.poRozmowie = { t: gra.czas + 5.5, tekst: ROZDZIAL.poRozmowie };   // v505: „Nie zdjęła. Obiecała tylko…”
   gra.zdarzenia.push({ typ: 'dar', id: 'wir' });
-  if (gra.faza === 'swit') gra.fazaCzas = Math.max(gra.fazaCzas, 5.5);
+  if (gra.faza === 'swit') gra.fazaCzas = Math.max(gra.fazaCzas, 11);
   return true;
+}
+
+// v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
+// gdy pojawi się dany wróg albo gdy bossowi spadnie życie. kto: 'wiedzma' (głos z daleka, jej portret) albo bohater.
+function kwestieWFali(gra) {
+  const K = ETAPY[gra.etap] && ETAPY[gra.etap].wFali; if (!K) return;
+  if (!gra.wFali || gra.wFali.etap !== gra.etap) gra.wFali = { etap: gra.etap, juz: [], klatwa: false };
+  const W = gra.wFali;
+  K.forEach((k, i) => {
+    if (W.juz.includes(i) || gra.bossPadl) return;
+    const boss = k.bossZycie != null && gra.wrogowie.find(e => e.typ.boss && e.zycie > 0);
+    const tak = k.po != null ? gra.walkaCzas >= k.po
+      : k.klatwa ? W.klatwa
+      : k.wrog ? gra.wrogowie.some(e => e.typ === WROGOWIE[k.wrog] && e.zycie > 0 && (e.widac ?? 1) > 0.5)
+      : boss ? boss.zycie <= boss.zycieMax * k.bossZycie : false;
+    if (!tak) return;
+    W.juz.push(i); const d = DLUGOSC_GLOSU[GLOSY_MYSLI[k.tekst]];
+    powiedz(gra, k.tekst, d ? d + 0.6 : 4, k.kto || null);
+  });
 }
 
 export function aktualizuj(gra, dt, w) {
@@ -625,6 +657,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
+  if (gra.poRozmowie && gra.czas >= gra.poRozmowie.t) { powiedz(gra, gra.poRozmowie.tekst, 4.5); gra.poRozmowie = null; }   // v505
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
@@ -650,7 +683,7 @@ export function aktualizuj(gra, dt, w) {
   { const b = gra.bohater; if (gra.faza === 'walka' && (gra.przemiana || 0) >= PIOLUN.prog && b.zycie > PIOLUN.minZycia && b.stan !== 'upadl') b.zycie = Math.max(PIOLUN.minZycia, b.zycie - PIOLUN.ubytek * dt); }   /* v311: wysoki żar wysysa życie w walce */
   if (gra.kleczy && gra.faza !== 'walka' && !gra.porozmawiano && !gra.akcja) {   // pokonana wiedźma czeka na rozmowę
     const b = gra.bohater;
-    if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0 }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
+    if (b.stan === 'wolny' && Math.hypot(b.x - gra.kleczy.x, b.y - gra.kleczy.y) < 120) { gra.akcja = 'rozmowa'; if (w.akcja) { w.akcja = false; gra.rozmowa = { krok: 0, etap: 'baza', i: 0, pyt: null, zadane: [] }; gra.zdarzenia.push({ typ: 'rozmowa' }); } }
   }
   aktualizujCele(gra, dt, w);
   if (STRAZNIK) straznikKopalni(gra, dt);   // E0.3aa: było „czy to Kurhan”
@@ -986,7 +1019,7 @@ function zacznijKlatwe(gra) {
 }
 
 function uderzKlatwa(gra) {
-  const b = gra.bohater; b.klatwaUderzyla = true;
+  const b = gra.bohater; b.klatwaUderzyla = true; if (gra.wFali) gra.wFali.klatwa = true;   // v505: kwestia wiedźmy po klątwie
   let ile = 0;
   for (const e of gra.wrogowie) {
     // 27 XI 19:34 (Przemek: „użycie klątwy zawsze kończy się dostaniem wpierdol”): wynurzający się byli na nią odporni, wstawali
@@ -1643,6 +1676,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.zycie <= 0 && e.typ.poddaje) {                                    // wiedźma nie umiera: pada na kolana, reszta wraca w muł
     e.stan = 'martwy'; gra.statystyki.zabici++; gra.przemiana = Math.min(1, (gra.przemiana || 0) + SKAZA.zaBossa);   // plan naprawczy 1.3: Skaza rośnie od zabijania
     gra.bossPadl = { x: e.x, y: e.y };
+    if (ROZDZIAL.poddanie) powiedz(gra, ROZDZIAL.poddanie, 3.5, 'wiedzma');   // v505 (R2 §6): „Dość. Dość, najemniku.”
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
     gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
     gra.zdarzenia.push({ typ: 'zwolnij', mocno: true });                // v172: pokonanie bossa w zwolnionym tempie
@@ -2498,6 +2532,7 @@ function aktualizujEtapy(gra, dt) {
     }
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;
+    kwestieWFali(gra);   // v505
     for (const p of gra.portale || []) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
@@ -2614,6 +2649,7 @@ function aktualizujEtapy(gra, dt) {
       else {
         rozsiejZiola(gra); rozsiejPiolun(gra);
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
+        { const pf = ETAPY[gra.etap - 1].poFali; if (pf) { gra.kwestie.unshift(...pf.map(k => ({ tekst: k.tekst, kto: k.kto || null }))); gra.kwestieZa = 0.6; } }   // v505: wiedźma woła po fali 3
         if (gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali. E0.3y: gdy Wędrowiec jest w obozie (bez „czy to Kurhan”; jest tylko tam)
           const r = WEDROWIEC.rozmowy[NOC_KURHANU];
           gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t, rozmowa: true })).concat(gra.kwestie); gra.fazaCzas += r.reduce((a, [, t]) => { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[t]]; return a + (d ? Math.max(2.8, d + 0.8) : 4.6); }, 0);

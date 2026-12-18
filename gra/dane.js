@@ -379,13 +379,26 @@ export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) { ETAPY.length = 0;
 
 // Rozmowa z pokonaną wiedźmą (Patryk, 27 XI 17:37: „coś o klątwie zdradzi, (…) o jakimś specjalnym ataku”).
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.
-export const ROZMOWA_WIEDZMY = [
-  'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.',
-  'Ten znak na ręce to nie moja robota. Ja go tylko czuję, jak burzę w kościach. Rycerz też go nosił. Przyszedł do mnie jak ty, po radę.',
-  'Powiem ci to, co jemu. Klątwa siedzi w tobie dłużej, niż pamiętasz. Nie urodziła się z tobą. Ktoś ci ją dał, kiedy nie umiałeś jeszcze krzyczeć. Każdy potwór, którego zabijesz, trochę ją karmi.',   // v206 (Patryk 1 XII: klątwa JEST w bohaterze; zapowiedź ojca z kurhanu)
-  'Za bagnem, na północy, stoi stary kurhan. Tam to się zaczęło. Rycerz tam nie doszedł. Ty może dojdziesz.',
-  'Weź to, zanim zmienię zdanie. Bagno słucha tych, którzy je przeżyli.',
-];
+// v505 (R2_BAGNO §7, nagrania Patryka głosem Gacrux z 16 XII): baza → pytania (każde raz, w dowolnej kolejności) → zakończenie z darem.
+// Pytania P3–P6, P8 i odpowiedź P7 przy OJCIEC ≥ 4 czekają na poszlaki (warstwy G, paczka B).
+export const ROZMOWA_WIEDZMY = {
+  baza: [
+    { t: 'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.', g: 'wiedzma-1' },
+    { t: 'Ten znak na ręce to nie moja robota. Ja go tylko czuję, jak burzę w kościach. Rycerz też go nosił. Przychodził do mnie jak ty, po radę.', g: 'wi-rozmowa-2' },
+    { t: 'Starsza jest od ciebie. I ode mnie. Wiele rąk ją niosło, zanim trafiła do twojej. Żadna nie odeszła z niej czysta.', g: 'wi-rozmowa-3' },
+    { t: 'Za każdym razem, kiedy sięgasz po nią w walce, trochę ją karmisz. Pamiętaj o tym, kiedy ręka będzie cię świerzbić do miecza.', g: 'wi-rozmowa-4' },
+  ],
+  pytania: [
+    { id: 'p1', pyt: 'Da się to zdjąć?', odp: [{ t: 'Nie. Uśpić, na chwilę. To, co się budzi potem, bierze więcej, niż się uśpiło.', g: 'wi-p1' }] },
+    { id: 'p2', pyt: 'Kim był Rycerz?', odp: [{ t: 'Kimś, kto płacił z góry. Za zioła i za milczenie.', g: 'wi-p2' }] },
+    { id: 'p7', pyt: 'Co mnie czeka w kurhanie?', odp: [{ t: 'Umarli. To najmniejsza z twoich trosk.', g: 'wi-p7a' }] },
+  ],
+  koniec: [
+    { t: 'Za bagnem stoi stary kurhan. Tam to się zaczęło. Rycerz doszedł tylko do progu i zawrócił. Ty może pójdziesz dalej.', g: 'wi-rozmowa-5' },
+    { t: 'Weź to, zanim zmienię zdanie. Bagno słucha tych, którzy je przeżyli.', g: 'wiedzma-5' },
+    { t: 'Woda pamięta, kto ją przeżył. Nie wołaj jej na próżno. Każdy wir, który wyciągniesz z bagna, ktoś kiedyś zapłacił.', g: 'wi-bagno-wir', dar: true },
+  ],
+};
 export const DARY = {
   wir: { nazwa: 'Wir z bagna', opis: 'Klawisz 1: wbijasz miecz w ziemię, wir z bagna wciąga potwory i wybucha.', zasieg: 1.9 },
   doskok: { nazwa: 'Doskok wędrowca', opis: 'Dar po wędrowcu: skok do najbliższego wroga i obrót z mieczem (księga, klawisze 1–3).' },
@@ -513,7 +526,7 @@ export const WSTEP = {
     'Znak na ręce przestał palić. Teraz ciąży. Jakby wracał do domu.',
   ],
   prologKurhan: [
-    'Wiedźma mówiła, że klątwę ktoś mi dał, kiedy nie umiałem jeszcze krzyczeć. I że zaczęło się w kurhanie.',
+    'Wiedźma mówiła, że klątwa jest starsza ode mnie i że zaczęło się w kurhanie. Że wiele rąk ją niosło, zanim trafiła do mojej.',   // v505 (R2 §2): nowe nagranie kurhan-prolog-1
     'Za bagnem droga szła na północ przez martwe wsie. Nikt nie chciał mówić o kopcu.',
     'Ręka paliła tym mocniej, im dalej szedłem. Jakby wiedziała, dokąd idę.',
     'Trzeciego dnia, o zmierzchu, zobaczyłem dym nad drogą. Rozbita karawana, a przy niej ogień.',

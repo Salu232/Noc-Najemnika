@@ -118,7 +118,6 @@ export const SLOWA_GLOSU = {
   'mysl-78': [0, 0.66, 1.12, 1.56, 1.76],
   'mysl-79': [0, 0.42, 1.44, 2.44, 2.74, 3.02, 3.52, 3.72],
   'mysl-80': [0, 0.6, 1.1, 2.52, 3.28, 3.46, 3.62],
-  'kurhan-prolog-1': [0, 0.44, 1.08, 1.2, 2.42, 2.6, 2.9, 3.3, 3.42, 3.64, 4.04, 4.26, 5.84, 6.02, 6.87, 7.55, 7.85, 8.21],
   'kurhan-prolog-2': [0, 0.2, 0.66, 1.14, 1.4, 1.52, 1.98, 2.34, 3.06, 4.31, 4.71, 5.05, 5.37, 5.65, 5.79],
   'kurhan-prolog-3': [0, 0.5, 1.2, 1.38, 2.0, 2.18, 2.42, 3.85, 5.02, 5.58, 5.78],
   'kurhan-prolog-4': [0, 0.5, 1.48, 2.15, 2.82, 3.36, 3.74, 3.9, 5.49, 5.95, 6.79, 6.89, 7.05, 7.31],
@@ -147,7 +146,6 @@ export const SLOWA_GLOSU = {
   'mysl-82': [0.0, 0.66, 1.0, 1.16, 2.42, 2.98, 4.5, 4.82, 5.34, 6.64],
   'mysl-83': [0.12, 1.14, 2.52, 2.82],
   'mysl-84': [0.0, 0.49, 0.98, 1.86, 2.45, 2.94, 3.43, 3.72],
-  'mysl-85': [0.12, 1.04, 1.8, 1.94, 2.5, 2.8, 3.02, 4.44, 4.92, 5.16, 5.64, 6.44],
   'mysl-86': [0.12, 0.8, 2.16, 2.5, 2.6, 2.98, 3.32, 3.44, 4.74, 4.96, 5.06, 5.64],
   'mysl-87': [0.0, 0.86, 1.21, 1.56, 2.07, 2.59, 2.77, 3.46, 3.98, 4.41, 5.01, 5.53, 5.88, 6.22, 6.57, 7.52],
   'mysl-88': [0.0, 0.42, 1.04, 1.67, 1.88, 2.37, 2.71, 2.92, 3.55, 3.9, 4.04, 4.73, 4.87, 5.15, 5.36, 5.64, 5.91],
@@ -304,7 +302,24 @@ export const GLOSY_MYSLI = {
   'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.': 'mysl-82',
   'Gorzki napar. Żar przygasa.': 'mysl-83',
   'Ręka pali inaczej. Jakby woda szła za nią.': 'mysl-84',
-  'Grobla prowadzi na południe, na suchy ląd. Stamtąd na północ, do Kurhanu.': 'mysl-85',
+  'Grobla prowadzi na południe, na suchy ląd. Stamtąd trakt do Kurhanu.': 'mysl-85',   // v505: nowe nagranie
+  // v505 (R2 Bagno): wiedźma z daleka i w walce (głos Gacrux), nowe myśli bohatera
+  'Widzę cię.': 'wi-bagno-daleko-1',
+  'Mgła mi mówi, że idziesz.': 'wi-bagno-daleko-2',
+  'Ładnie tniesz. Jeszcze nie dość ładnie.': 'wi-bagno-daleko-3',
+  'Karm ją, karm. Ona jeszcze pamięta, kto ją niósł.': 'wi-bagno-daleko-4',
+  'Nie broń się za bardzo. Chcę zobaczyć, co w tobie siedzi.': 'wi-bagno-daleko-5',
+  'Chodź do chaty, najemniku. Kocioł stygnie.': 'wi-bagno-daleko-6',
+  'Gdzieś z wody. Nie widzę jej.': 'mysl-bagno-daleko',
+  'Jesteś ostatni. Przeżyj, a pogadamy.': 'wi-bagno-1',
+  'Ręka cię pali, prawda? Rośnie, kiedy walczysz.': 'wi-bagno-2',
+  'Dość. Dość, najemniku.': 'wi-bagno-3',
+  'Duży, wolny i uparty. Takie rzeczy ktoś tu hoduje.': 'mysl-bagno-utopiec',
+  'Ten sam starzec. Rycerz też go spotkał.': 'mysl-bagno-k3',
+  'Nie zdjęła. Obiecała tylko, że będzie bolało później.': 'mysl-bagno-wyjscie',
+  '„Czy je.” Zapamiętam.': 'mysl-bagno-ostrzezenie',
+  'Wiedźma mówiła o kurhanie. Groblą na południe wrócę na suchy ląd, stamtąd trakt prowadzi do Kurhanu.': 'mysl-bagno-wyruszenie',
+
   'Kamień zgrzyta. Płyta w kopcu schodzi w ziemię. W dół prowadzą schody.': 'mysl-86',
   'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Tobie już się nie przydadzą, bracie.': 'mysl-87',
   'Stara skrzynia schowana za murem. Ktoś tu zostawił broń i srebro... i już po nie nie wrócił.': 'mysl-88',
@@ -330,6 +345,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v505 (R2 Bagno)
+  'kurhan-prolog-1': 9.33, 'mysl-85': 6.5, 'mysl-bagno-daleko': 3.32, 'mysl-bagno-k3': 3.08, 'mysl-bagno-ostrzezenie': 2.85, 'mysl-bagno-utopiec': 5.41, 'mysl-bagno-wyjscie': 3.79, 'mysl-bagno-wyruszenie': 7.37, 'wi-bagno-1': 5.69, 'wi-bagno-2': 5.93, 'wi-bagno-3': 3.92, 'wi-bagno-daleko-1': 3.32, 'wi-bagno-daleko-2': 4.44, 'wi-bagno-daleko-3': 5.67, 'wi-bagno-daleko-4': 7.63, 'wi-bagno-daleko-5': 6.11, 'wi-bagno-daleko-6': 5.46, 'wi-bagno-wir': 10.32, 'wi-p1': 8.41, 'wi-p2': 4.94, 'wi-p7a': 3.37, 'wi-p7b': 7.63, 'wi-p7c': 4.23, 'wi-rozmowa-2': 14.84, 'wi-rozmowa-3': 11.05, 'wi-rozmowa-4': 9.95, 'wi-rozmowa-5': 10.61,
   'rozmowa-1': 3.55,
   'rozmowa-2': 5.83,
   'rozmowa-3': 5.69,
@@ -428,7 +445,6 @@ export const DLUGOSC_GLOSU = {
   'mysl-82': 7.69,
   'mysl-83': 3.59,
   'mysl-84': 4.51,
-  'mysl-85': 7.49,
   'mysl-86': 6.41,
   'mysl-87': 8.51,
   'mysl-88': 6.77,
