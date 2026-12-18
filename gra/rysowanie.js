@@ -848,6 +848,7 @@ void main() {
       imPP.src = new URL('../grafika/poslanie_puste.png', import.meta.url).href;
     }
     ladujStrip('guslarz', 'guslarz-polana.png', 4, 256, 256);
+    ladujStrip('guslarzPocisk', 'guslarz-pocisk.png', 6, 320, 160);   // v467 (Sal, 18 XII): pocisk Guślarza z obrazka (szare tło wycięte)
     // W1a (Ati, 17 XII): iskry parowania Berserk (6 kl. 224×756, czarne tło → ADD) i wskaźnik kierunku (grot + półksiężyc, oba patrzą w prawo)
     {
       const imPB = new Image();
@@ -4739,6 +4740,7 @@ void main() {
         smugi.lineStyle(0);
       }
     }
+    if (stanRys.pulaGus) stanRys.pulaGus.start();
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
       if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
         const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;
@@ -4749,6 +4751,13 @@ void main() {
         smugi.lineStyle(0); continue;
       }
       const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d, puls = 1 + 0.15 * Math.sin(czas * 30 + p.t * 7);
+      if (p.gus && NOWY_BOH.guslarzPocisk) {   // v467: zielony ognik z arkusza Sala, głową w stronę lotu
+        if (!stanRys.pulaGus) stanRys.pulaGus = pula(smugi.parent, () => { const o = new P.Sprite(); o.blendMode = P.BLEND_MODES.NORMAL; return o; });
+        const T = NOWY_BOH.guslarzPocisk, o = stanRys.pulaGus.wez();
+        o.texture = T[Math.floor(czas * 14 + p.t * 3) % T.length]; o.anchor.set(0.82, 0.4); o.position.set(p.x, y);
+        o.rotation = Math.atan2(uy * PERSP, ux); const sk = 96 / 320; o.scale.set(sk, sk); o.zIndex = 1e6; o.alpha = 1;
+        smugi.lineStyle(0); smugi.beginFill(0x000000, 0.22); smugi.drawEllipse(p.x, p.y, 10, 4); smugi.endFill();
+        continue; }
       if (p.gus) {   // v465 (do poprawy: Guślarz ma inny pocisk niż fioletowa kula wiedźmy): blady, zielonkawy ognik zgnilizny z dymnym ogonem, bez piorunów
         smugi.lineStyle(0);
         for (let i = 7; i >= 1; i--) { const w = Math.sin(czas * 12 + i * 1.3) * 3; smugi.beginFill(i > 3 ? 0x2a3420 : 0x5f8a44, 0.07 * (8 - i)); smugi.drawCircle(p.x - ux * i * 8 - uy * w, y - uy * i * 8 * PERSP + ux * w, p.promien * (1.15 - i * 0.09)); smugi.endFill(); }
@@ -4771,6 +4780,7 @@ void main() {
       for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
+    if (stanRys.pulaGus) stanRys.pulaGus.koniec();
     for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
     { const bb = gra.bohater; if (bb && bb.stan === 'doskok' && stanRys.stanVfx !== 'doskok' && bb.doskok) vfx('vfx-szarza', bb.x, bb.y - 20, { szer: 170, czas: 0.3, add: false, ax: 0.85, kat: Math.atan2(bb.doskok.vy, bb.doskok.vx), za: bb, dy: -20, alfa: 0.9 }); if (bb) stanRys.stanVfx = bb.stan; }   // plan naprawczy: szarża Berserka
     ruszKruki(dt, gra); ruszZycie(dt, gra);
