@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v451 | Patryk (18 XII 11:06) | Polana: bohater zostawia ślady butów na ziemi | zrobiony, do odbioru | rysowanie.js, rozdzialy/polana.js |
 | v450 | Patryk (18 XII 09:40) | Bez kruka na płocie chaty i bez plamy cienia pod bohaterem | zrobiony, do odbioru | rysowanie.js, grafika/chata.webp, grafika/chata-bez-dachu.webp |
 | v449 | Patryk (18 XII 09:23) | Bohater wtopiony w podłoże: ciasny cień pod butami zamiast szerokiej plamy | zrobiony, do odbioru | rysowanie.js |
 | v448 | Patryk (do poprawy #9) | Polana: kępy trawy nie wchodzą na plecione ogrodzenie przy chacie | zrobiony, do odbioru | swiat.js, polana.js |

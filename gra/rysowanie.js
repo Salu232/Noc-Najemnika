@@ -1066,6 +1066,11 @@ void main() {
     swiat.addChildAt(bagnoSladyG, swiat.getChildIndex(slady) + 1);
   }
 
+  // Sal 18 XII 11:06 („jak chodzi bohater, to zostawia ślady po sobie”): ślady butów na ziemi (RYS.sladyButow z rozdziału), jak w błocie Bagna,
+  // ale słabsze i dłużej leżą. Lewa i prawa stopa na zmianę, co SB.krok jednostek drogi; w izbie chaty nie.
+  const SB = RYS.sladyButow, sladyButow = []; let sladyButowG = null, sbDyst = 0, sbStrona = 1;
+  if (SB) { sladyButowG = new P.Graphics(); swiat.addChildAt(sladyButowG, swiat.getChildIndex(slady) + 1); }
+
   // chata
   const chata = new P.Sprite(T.chata); chata.position.set(CHATA.x, CHATA.y); chata.scale.set(CHATA.skala); chata.zIndex = CHATA.podstawa;
   aktorzy.addChild(chata, izbaPrzod);
@@ -4113,6 +4118,28 @@ void main() {
         bohS.zIndex = b.y; bohS.alpha = alfaB;
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
+    if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)
+      const I = CHATA.izba, wIzbieChaty = b.x > I.x0 && b.x < I.x1 && b.y > I.y0 && b.y < I.y1 + 4;
+      if (b.idzie && !b.spi && b.stan === 'wolny' && dd > 0.1 && dd < 45 && !wIzbieChaty) {
+        sbDyst += dd;
+        if (sbDyst >= SB.krok) {
+          sbDyst -= SB.krok; sbStrona = -sbStrona;
+          const ka = Math.atan2(ddy, ddx), bok = sbStrona * 5.5;
+          sladyButow.push({ x: b.x - Math.sin(ka) * bok, y: b.y + Math.cos(ka) * bok * 0.6, kat: ka, t: 0 });
+          if (sladyButow.length > SB.ile) sladyButow.shift();
+        }
+      }
+      sladyButowG.clear();
+      for (let i = sladyButow.length - 1; i >= 0; i--) {
+        const s = sladyButow[i]; s.t += dt;
+        if (s.t >= SB.czas) { sladyButow.splice(i, 1); continue; }
+        const al = SB.alfa * Math.min(1, (1 - s.t / SB.czas) * 2), cx = Math.cos(s.kat) * 2.2, cy = Math.sin(s.kat) * 1.4;
+        sladyButowG.beginFill(SB.kolor, al);
+        sladyButowG.drawEllipse(s.x - cx * 1.5, s.y - cy * 1.5, 4.4 * SB.wielkosc, 2.4 * SB.wielkosc);   // przód buta
+        sladyButowG.drawEllipse(s.x + cx * 1.5, s.y + cy * 1.5, 3.2 * SB.wielkosc, 2.0 * SB.wielkosc);   // pięta
+        sladyButowG.endFill();
+      }
+    }
     if (RYS.rekwizyty) {   // E0.3av: ruch rekwizytów, odbicia, kręgi, ślady i błyskawice tam, gdzie rozdział ma rekwizyty
       for (const t of bagnoTatarak) t.sp.skew.x = Math.sin(czas * 1.9 + t.faza) * 0.055;
       for (const l of bagnoLatarnie) {
