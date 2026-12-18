@@ -758,6 +758,13 @@ if (OZ?.trzciny) { const T = OZ.trzciny;
   }
 }
 
+// Polana P2b (Sal 18 XII: „bardziej mógłbyś to wtopić”): kępy trawy i płaskie łaty mchu/ziemi wokół podstawy kapliczki, z tych samych rysunków co reszta Polany.
+// [dx, dy, rysunek, skala] od KAPLICZKA_POLANY; płaskie (mech, ziemia) leżą na ziemi, trawy stoją w Y-sortingu bez zderzeń. Bez losowania (los2), żeby las i ozdoby stały jak stały.
+if (OZ?.przyKapliczce && M.kapliczka) for (const [dx, dy, rys, skala] of OZ.przyKapliczce) {
+  const x = KAPLICZKA_POLANY.x + dx, y = KAPLICZKA_POLANY.y + dy, pl = /^(ziemia|mech|bloto|liscie)/.test(rys);
+  OZDOBY.push({ x, y, rys, odst: 0, lustro: (x | 0) % 2 === 0, skala, plaskie: pl, stoi: !pl, kepa: !pl });
+}
+
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();
 // Kłoda leży, więc nie wystarczy jej jedno kółko u nasady (28 XI: przechodziło się przez jej pień). Kółka wzdłuż osi

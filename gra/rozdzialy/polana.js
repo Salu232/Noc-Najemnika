@@ -218,7 +218,7 @@ export default {
       // drewno stawiane względem drogi: f to miejsce na drodze (0 skraj lasu, 1 furtka), bok to strona, od to odległość od środka drogi
       // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
       rzeczy: [
-        { rys: 'drewno', f: 0.3, bok: 1, od: 82, szer: 78, promien: 22 },
+        // Polana P2b (Sal 18 XII 08:28: „wywal, po co w ogóle jest, jak przy chacie masz drewno”): bez stosu drewna przy drodze (drewno bierze się przy chacie)
         { rys: 'beczka', przy: 'ognisko', dx: -150, dy: -30, szer: 40, promien: 17 },
         { rys: 'beczka', przy: 'ognisko', dx: -176, dy: -8, szer: 38, promien: 16, lustro: true },
         { rys: 'pochodnia', chata: [455, 860], dx: -62, dy: 48, szer: 30, promien: 0, swiatlo: true },
@@ -247,6 +247,10 @@ export default {
         brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],
         przyChacie: [[72, 620, 'trawa_b'], [56, 755, 'trawa_f'], [78, 860, 'trawa_d'], [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
           [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
+        // Polana P2b: wokół podstawy kapliczki [dx, dy, rysunek, skala] (swiat.js). Najpierw płaskie łaty, potem trawy z boków, z tyłu i z przodu.
+        przyKapliczce: [[5, 2, 'ziemia_d', 1.1], [-22, 8, 'mech_c', 0.8], [34, 6, 'mech_a', 0.75], [6, 14, 'mech_d', 0.7],
+          [-38, -10, 'trawa_b', 0.85], [46, -8, 'trawa_e', 0.8], [-28, -20, 'trawa_d', 0.75], [36, -20, 'trawa_a', 0.7],
+          [-34, 6, 'trawa_c', 0.9], [42, 8, 'trawa_f', 0.85], [-12, 12, 'trawa_g', 0.7], [24, 14, 'trawa_b', 0.65], [-56, 16, 'trawa_a', 0.6], [62, 18, 'trawa_d', 0.6]],
       },
       // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
       miejsca: [

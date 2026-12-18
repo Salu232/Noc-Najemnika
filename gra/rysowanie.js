@@ -868,7 +868,7 @@ void main() {
     // Polana P2 (Sal 18 XII, do poprawy #25: kapliczka odcina się od podłoża): kępki z kepki_wtapianie_trawa_mech.png (Ati) — mech pod podstawą
     // na ziemi i kołnierz trawy przed podstawą (zasłania ostrą dolną krawędź), przyciemnione pod barwę Polany
     const mech = obrazyKurhanu['kapliczka-mech'], kol = obrazyKurhanu['kapliczka-kolnierz'];
-    if (mech) { const m = new P.Sprite(P.Texture.from(mech)), km = szer * 1.05 / mech.width; m.anchor.set(0.5, 0.6); m.scale.set(km); m.position.set(sp.x + 5, sp.y - 2); m.tint = 0x6c6a62; m.alpha = 0.8; ozdoby.addChild(m); }
+    if (mech) { const m = new P.Sprite(P.Texture.from(mech)), km = szer * 1.05 / mech.width; m.anchor.set(0.5, 0.6); m.scale.set(km); m.position.set(sp.x + 5, sp.y - 2); m.tint = 0x5e5c56; m.alpha = 0.55; ozdoby.addChild(m); }   // P2b: mech słabiej, żeby nie był plackiem
     if (kol) { const w = new P.Sprite(P.Texture.from(kol)), kk = szer * 0.9 / kol.width; w.anchor.set(0.5, 0.96); w.scale.set(kk); w.position.set(sp.x + 5, sp.y + 4); w.tint = 0x8a887e; w.zIndex = sp.y + 1; aktorzy.addChild(w); }
   }
   if (CHATA_POLANY) {   // E0.3ao: tylko przy chacie Polany
