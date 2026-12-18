@@ -147,6 +147,7 @@ function uzyjUmiejetnosci(gra, id, w) {
       zacznijCios(gra, w, false); if (b.stan === 'cios') zacznijCiecie(gra, true);
     }
     gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: kat + Math.PI });
+    gra.zdarzenia.push({ typ: 'szarza', kat, x: b.x, y: b.y });   // v472 (#18): rysowanie pokazuje arkusz szarży i smugę
   } else if (id === 'rozplatanie') {
     b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, false);
     if (b.stan === 'cios') { b.cios.rozplata = true; zacznijCiecie(gra, true); } else ok = false;
@@ -604,6 +605,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
+  if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
@@ -1595,9 +1597,9 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       if (ROZDZIAL.daryNocyPoBossie) {   // E0.3t: cecha w rozdzialy/polana.js
         const wolne = ULEPSZENIA.map(u => u.id).filter(id => id !== 'mikstura' && !gra.ulepszenia.includes(id));
         const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
-        gra.wybor = []; while (gra.wybor.length < (pakty.length ? 2 : 3) && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
-        if (pakty.length) gra.wybor.push(pakty[(Math.random() * pakty.length) | 0]);
-        if (gra.wybor.length) gra.zdarzenia.push({ typ: 'wybor' });
+        const l = []; while (l.length < (pakty.length ? 2 : 3) && wolne.length) l.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
+        if (pakty.length) l.push(pakty[(Math.random() * pakty.length) | 0]);
+        if (l.length) gra.wyborPo = { l, za: 2.2 };   // v472 (#30): karty po bossie dopiero po ~2,2 s, żeby nie ucinały padania i zwolnienia
       }
     }
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
@@ -2387,7 +2389,7 @@ function aktualizujEtapy(gra, dt) {
       gra.zdarzenia.push({ typ: 'ostrzezenie', boss: gra.etap >= ETAPY.length - 1 });
     }
     if (gra.pominCisze) { gra.pominCisze = false; gra.kwestie = []; gra.fazaCzas = Math.min(gra.fazaCzas, NOC.ostrzezenie + 0.3); }   // gracz wzywa falę (przycisk albo N)
-    gra.fazaCzas -= dt * (gra.bohater.wChacie || gra.bohater.siedzi || (KURHAN && gra.bohater.spi) ? CHATA_ODPOCZYNEK.tempoCiszy : 1);   // v270: przy ogniu i na posłaniu też   // w chacie cisza stoi
+    gra.fazaCzas -= dt * (gra.bohater.wChacie || gra.bohater.siedzi || gra.bohater.spi ? CHATA_ODPOCZYNEK.tempoCiszy : 1);   // v270: przy ogniu i na posłaniu też   // w chacie cisza stoi
     if (gra.fazaCzas <= 0) {
       gra.faza = 'walka'; gra.walkaCzas = 0; gra.kolejka = []; gra.ostrzezono = false; gra.handel = false;
       // audyt_v348 (01_Polana Paczka 3.2 #3): okrzyk startu fali (np. "Idą wszystkie naraz.") dopiero dokładnie w momencie startu fali (licznik = 0)
@@ -3007,7 +3009,7 @@ function bagno(gra, dt, w) {
 
 export function etapNazwa(gra) {
   if (gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
-  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU]) : NAPISY.wRanek;
+  if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : (NAPISY.drogaDo[NOC_KURHANU] ? 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU] : NAPISY.wejscieKopca)) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
   return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;

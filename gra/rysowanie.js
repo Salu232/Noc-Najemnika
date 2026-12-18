@@ -866,6 +866,8 @@ void main() {
       imPP.src = new URL('../grafika/poslanie_puste.png', import.meta.url).href;
     }
     ladujStrip('guslarz', 'guslarz-polana.png', 4, 256, 256);
+    ladujStrip('szarza', 'bohater-nowy-szarza.png', 6, 320, 320);   // v472 (#18): atak szarży (stopy 286/320)
+    { const im = new Image(); im.onload = () => { try { const bt = P.BaseTexture.from(im), w = im.width / 6; VT['smuga-szarzy'] = Array.from({ length: 6 }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[v472] smuga-szarzy', e); } }; im.src = new URL('../grafika/smuga-szarzy.png', import.meta.url).href; }
     ladujStrip('guslarzSmierc', 'guslarz-smierc.png', 8, 320, 256);   // v469 (Sal, 18 XII): śmierć Guślarza, 8 klatek, stopy w (110, 244)
     ladujStrip('guslarzPocisk', 'guslarz-pocisk.png', 6, 320, 160);   // v467 (Sal, 18 XII): pocisk Guślarza z obrazka (szare tło wycięte)
     // W1a (Ati, 17 XII): iskry parowania Berserk (6 kl. 224×756, czarne tło → ADD) i wskaźnik kierunku (grot + półksiężyc, oba patrzą w prawo)
@@ -3598,6 +3600,8 @@ void main() {
         for (let k = 0; k < 12 && iskryMiecza.length < 70; k++) { const a = (z.kat ?? b.kat) + Math.PI + losuj(-0.9, 0.9), spd = losuj(140, 320); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 50, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }   // W1a: cząsteczki stali
         stanRys.kop.x += losuj(-5, 5); stanRys.kop.y += 4;
       } }
+      else if (z.typ === 'szarza') { stanRys.szarza = { od: czas, kat: z.kat };   // v472 (#18): smuga szarży z arkusza (tusz, bez ADD)
+        vfx(VT['smuga-szarzy'] ? 'smuga-szarzy' : 'vfx-szarza', z.x, z.y - 40, { szer: 230, czas: 0.42, add: false, ax: 0.85, kat: z.kat, flipY: Math.cos(z.kat) < 0, za: gra.bohater, dy: -40, alfa: 0.85 }); }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
@@ -3962,6 +3966,12 @@ void main() {
           const pMik = Math.min(0.999, Math.max(0, (czas - stanRys.jedno.od) / 1.15));
           texN = NOWY_BOH.mikstura[Math.min(7, Math.floor(pMik * 8))];
           flipX = stanRys.kierX;
+          anchorYN = 286 / 320;
+          skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
+        } else if (NOWY_BOH.szarza && stanRys.szarza && czas - stanRys.szarza.od < 0.45) {   // v472 (#18): szarża z arkusza (6 kl.: rozbieg, wypad, cięcie, powrót)
+          const q = (czas - stanRys.szarza.od) / 0.45;
+          texN = NOWY_BOH.szarza[Math.min(5, Math.floor(q * 6))];
+          flipX = Math.cos(stanRys.szarza.kat) < 0 ? -1 : 1;
           anchorYN = 286 / 320;
           skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
         } else if (((b.stan === 'cios' && b.cios) || b.stan === 'doskok') && (NOWY_BOH.combo1 || NOWY_BOH.atakCiecie || NOWY_BOH.atakPrawo || NOWY_BOH.atak)) {
