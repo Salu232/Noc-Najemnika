@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v443 | Patryk (18 XII 07:28, do poprawy #25) | Polana: przejście beczki–pień, kłody z kolizją, krzaki bez kolizji | zrobiony, do odbioru | rozdzialy/polana.js, swiat.js |
 | v442 | Patryk (18 XII 07:23, zrzut z Bagna) | Drzewa nad bohaterem przygasają do 0,42 (pośrodku między 0,24 a 0,55) | zrobiony, do odbioru | rysowanie.js |
 | v441 | Patryk (18 XII 06:53, zrzut z Bagna) | Drzewa nad bohaterem przygasają do 0,55, a nie prawie znikają (0,24) | zrobiony, do odbioru | rysowanie.js |
 | v440 | Patryk (18 XII 06:48: „możesz robić spokojnie”) | E0.5b-2: klik i przytrzymanie LPM w trakcie bloku nie przepadają (blok → cios / ładowanie) | zrobiony, do odbioru | wejscie.js, walka.js |

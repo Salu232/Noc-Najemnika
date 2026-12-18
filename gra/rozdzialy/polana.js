@@ -208,7 +208,8 @@ export default {
       totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', wys: 175, promien: 30 }],
       // E0.3k: koła zderzeń przy ognisku: pień z siekierą (niski, przewrót go przeskakuje) i kociołek. audyt_v348 (01_Polana #3 + Posłanie):
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
-      obozKola: [{ przy: 'ognisko', dx: -190, dy: 54, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }],
+      // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
+      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }],
       kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
       // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
       // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
@@ -232,6 +233,7 @@ export default {
         wMgle: 0.75,
         samotne: [[980, 900, 'dab'], [2250, 860, 'brzoza'], [1080, 1640, 'swierk_c'], [2180, 1600, 'brzoza'], [2420, 1350, 'dab']],
         rysunki: [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]],   // v186: dąb, brzoza, trzeci świerk (Gemini)
+        kloda: { t: [0.12, 0.34, 0.56, 0.78, 0.94], promien: 12, niski: true },   // Polana P1 (Sal 18 XII, do poprawy #25): kłoda blokuje na całej długości, przewrót ją przeskakuje
       },
       // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). polana i las: rysunki na otwartym środku i w lesie.
       // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
@@ -239,7 +241,7 @@ export default {
       ozdoby: {
         polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
-        ile: 420, prob: 9000,
+        ile: 420, prob: 9000, krzakiBezKolizji: true,   // Polana P1 (Sal 18 XII, do poprawy #25): krzaki i kępy nie blokują przejścia, bohater chowa się za nimi
         srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.95,   // audyt_v348 (01_Polana #1): środek polany czysty
         przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'], odDrogi: 0.55 },
         brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],

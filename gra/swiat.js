@@ -768,7 +768,7 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
   if (LAS_M.kloda) {   // E0.3l: Bagno (rozdzialy/bagno.js, las.kloda)
     for (const t of LAS_M.kloda.t) {
       const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
-      KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: LAS_M.kloda.promien });
+      KLODY.push({ x: d.x + sx * px * k, y: d.y + py * k, promien: LAS_M.kloda.promien, niski: !!LAS_M.kloda.niski });   // Polana P1: niska kłoda (przewrót przeskakuje)
     }
   } else {
     const t = 0.5, px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
@@ -777,7 +777,7 @@ for (const d of DRZEWA) if (d.rys === 'kloda') {
 }
 // Krzaki (28 XI, Patryk: „każdy obiekt ma być fizyczny a nie grafika”): przechodziło się przez nie. Kółko w dolnej części krzaka,
 // mniejsze niż rysunek, żeby bohater chował się za gałęziami, a nie odbijał od powietrza (rysunek 78 j. szerokości razy skala).
-const KRZAKI = OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala
+const KRZAKI = OZ && OZ.krzakiBezKolizji ? [] : OZDOBY.filter(o => o.stoi && !o.kepa).map(o => ({ x: o.x, y: o.y - 8 * o.skala, promien: 9 * o.skala, niski: true }));   // v203: było 19 × skala. Polana P1: na Polanie bez kolizji (krzakiBezKolizji)
 const MENHIRY = KOPIEC ? KOPIEC.menhiry.map(([x, y, promien]) => ({ x, y, promien })) : [];
 export const ZNIKNIETE_SEKRETY = new Set();   // audyt_v348 (03_Kurhan): zebrane skrzynie znikają z mapy i natychmiast tracą kolizję
 const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_BUDOWLI[b.rys], f = z && SZER_KOL[b.rys] ? b.szer / SZER_KOL[b.rys] : 1, L = b.lustro ? -1 : 1;   // v234: odbite i mniejsze domy
