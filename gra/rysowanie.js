@@ -1302,7 +1302,7 @@ void main() {
   const obozRzeczy = []; let obozZbudowany = false;
   const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', 118, -58, 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
-    cs.anchor.set(0.5); cs.width = szer * 1.16; cs.height = szer * 0.36; cs.alpha = 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
+    cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78;   // v502: na Bagnie szerszy, mokry cień sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
@@ -1341,7 +1341,7 @@ void main() {
     const sp = rysunek(r.rys, r.x, r.y, r.szer, r.lustro); sp.zIndex = r.y;
     if (RYS.drewno != null && r.rys === 'drewno') {
       sp.tint = RYS.drewno;   // audyt_v348 (02_Bagno #3 + 03_Karawana #2): przyciemnienie stosu polan pod klimat nocy
-      const cd = new P.Sprite(T.cien); cd.anchor.set(0.5); cd.position.set(r.x, r.y + 3); cd.width = r.szer * 1.25; cd.height = r.szer * 0.36; cd.alpha = 0.88; cienie.addChild(cd);
+      const cd = new P.Sprite(T.cien); cd.anchor.set(0.5); cd.position.set(r.x, r.y + 3); cd.width = r.szer * (BAGNO ? 1.55 : 1.25); cd.height = r.szer * (BAGNO ? 0.46 : 0.36); cd.alpha = BAGNO ? 0.95 : 0.88; cienie.addChild(cd);
       // v484 (Sal 18 XII: „wygląda jakby lewitowało”): ciasny ciemny cień kontaktowy tuż pod polanami, jak pod pniem w obozie
       const ck = new P.Sprite(T.cien); ck.anchor.set(0.5); ck.position.set(r.x - r.szer * 0.04, r.y - 2); ck.width = r.szer * 0.95; ck.height = r.szer * 0.24; ck.alpha = 1; cienie.addChild(ck); cd.kontakt = ck;
       r.cien = cd;
