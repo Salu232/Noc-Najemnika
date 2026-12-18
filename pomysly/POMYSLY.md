@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v465 | Patryk (lista 12:09, pkt Guślarz) | Guślarz: pocisk z czubka laski, własny wygląd (zielonkawy ognik) | zrobiony, do odbioru | walka.js, rysowanie.js |
 | v464 | Patryk (18 XII 12:49, 12:51) | Lis: od krawędzi do krawędzi mapy, omija drzewa | zrobiony, do odbioru | rysowanie.js |
 | v463 | Patryk (18 XII 12:26 + lista 12:09) | Lis: nie znika w kadrze, łapy na ziemi z cieniem kontaktowym, stonowany pomarańcz | zrobiony, do odbioru | rysowanie.js |
 | v462 | Patryk (18 XII 12:33, 12:36) | Przedni płot chaty: z podwórka staje za płotem, nie w jego górnej krawędzi | zrobiony, do odbioru | swiat.js |

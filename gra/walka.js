@@ -1637,7 +1637,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
 // ---------- wiedźma bagna: czary ----------
 function rzucKule(gra, e, kat) {
   const pc = e.typ.pocisk, sx = Math.cos(kat) >= 0 ? 1 : -1;
-  gra.pociski.push({ x: e.x + sx * 14, y: e.y, z: 95, vx: Math.cos(kat) * pc.szybkosc, vy: Math.sin(kat) * pc.szybkosc, t: 0, zycie: pc.zycie, promien: pc.promien, obrazenia: e.obrazenia });
+  const gus = e.typ.nazwa === 'wiedzma' && !!ROZDZIAL.guslarzPodchodzi;   // v465 (do poprawy: start pocisku Guślarza): czubek laski w klatce rzutu (kl. 4 arkusza guslarz-polana: x 215, y 164 z 256; skala 100/256, kotwica 128/244) = 34 j. w bok i 31 j. w górę
+  gra.pociski.push({ x: e.x + sx * (gus ? 34 : 14), y: e.y, gus, z: gus ? 31 : 95, vx: Math.cos(kat) * pc.szybkosc, vy: Math.sin(kat) * pc.szybkosc, t: 0, zycie: pc.zycie, promien: pc.promien, obrazenia: e.obrazenia });
   gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: !!e.typ.czary });
 }
 // Topielce z głębokiej wody najbliżej bohatera, z dala od płonących pochodni (te same zasady co w falach).

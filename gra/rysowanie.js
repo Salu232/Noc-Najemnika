@@ -2977,7 +2977,7 @@ void main() {
       const t = bl.tint; if (!bl.visible || bl.alpha < 0.05 || (t & 255) < ((t >> 16) & 255) * 0.8) continue;   // ciepłe blaski już są wyżej
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
-    for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(0xb070ff)]);   // kula leci i oświetla po drodze
+    for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(p.gus ? 0x9ac070 : 0xb070ff)]);   // v465: ognik Guślarza świeci zielonkawo   // kula leci i oświetla po drodze
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     // plan 3.16 (spadek do 51 kl./s przy 34 potworach): każdy filtr na postaci to osobne przejście karty graficznej. W tłumie
@@ -4734,6 +4734,13 @@ void main() {
         smugi.lineStyle(0); continue;
       }
       const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d, puls = 1 + 0.15 * Math.sin(czas * 30 + p.t * 7);
+      if (p.gus) {   // v465 (do poprawy: Guślarz ma inny pocisk niż fioletowa kula wiedźmy): blady, zielonkawy ognik zgnilizny z dymnym ogonem, bez piorunów
+        smugi.lineStyle(0);
+        for (let i = 7; i >= 1; i--) { const w = Math.sin(czas * 12 + i * 1.3) * 3; smugi.beginFill(i > 3 ? 0x2a3420 : 0x5f8a44, 0.07 * (8 - i)); smugi.drawCircle(p.x - ux * i * 8 - uy * w, y - uy * i * 8 * PERSP + ux * w, p.promien * (1.15 - i * 0.09)); smugi.endFill(); }
+        smugi.beginFill(0x4f7a3a, 0.32); smugi.drawCircle(p.x, y, p.promien * 1.5 * puls); smugi.endFill();
+        smugi.beginFill(0xb8d88a, 0.8); smugi.drawCircle(p.x, y, p.promien * 0.8 * puls); smugi.endFill();
+        smugi.beginFill(0xf0f4dc, 0.95); smugi.drawCircle(p.x, y, p.promien * 0.35); smugi.endFill();
+        continue; }
       smugi.lineStyle(0);
       for (let i = 4; i >= 1; i--) { smugi.beginFill(0x9a50ff, 0.12 * (5 - i)); smugi.drawCircle(p.x - ux * i * 9, y - uy * i * 9 * PERSP, p.promien * (1 - i * 0.15)); smugi.endFill(); }
       smugi.beginFill(0x7a30e0, 0.35); smugi.drawCircle(p.x, y, p.promien * 1.6 * puls); smugi.endFill();
