@@ -848,6 +848,7 @@ void main() {
       imPP.src = new URL('../grafika/poslanie_puste.png', import.meta.url).href;
     }
     ladujStrip('guslarz', 'guslarz-polana.png', 4, 256, 256);
+    ladujStrip('guslarzSmierc', 'guslarz-smierc.png', 8, 320, 256);   // v469 (Sal, 18 XII): śmierć Guślarza, 8 klatek, stopy w (110, 244)
     ladujStrip('guslarzPocisk', 'guslarz-pocisk.png', 6, 320, 160);   // v467 (Sal, 18 XII): pocisk Guślarza z obrazka (szare tło wycięte)
     // W1a (Ati, 17 XII): iskry parowania Berserk (6 kl. 224×756, czarne tło → ADD) i wskaźnik kierunku (grot + półksiężyc, oba patrzą w prawo)
     {
@@ -2190,7 +2191,7 @@ void main() {
   const jestGuslarz = (w) => w === 'wiedzma' && RYS.wiedzmaGuslarz && !!NOWY_BOH.guslarz;
   function nowyPadajacy(s) {
     const typ = WROGOWIE[s.wrog], fw = filmW[s.wrog];
-    if (jestGuslarz(s.wrog)) return { s, gus: true, t: 0, czas: 1.1, gasnie: -1 };   // v466: Guślarz pada sam, bez filmu śmierci wiedźmy
+    if (jestGuslarz(s.wrog)) return { s, gus: true, t: 0, czas: 1.4, gasnie: -1 };   // v466/v469: Guślarz pada sam, bez filmu śmierci wiedźmy
     if (fw) return { s, fw, ciezki: !!typ.ciezki, dir: -s.sx, t: 0, czas: s.przeciety ? (typ.ciezki ? 0.65 : 0.42) : fw.smierc, gasnie: -1, kon: null };
     return { s, at: atlasy[s.wrog] || atlasy.ghul, sk: typ.skala, ciezki: !!typ.ciezki, dir: -s.sx, wiersz: s.sx < 0 ? 1 : 0, t: 0, czas: typ.ciezki ? 0.65 : 0.42, gasnie: -1, kon: null };
   }
@@ -3361,15 +3362,15 @@ void main() {
   }
   // v466 (Sal): Guślarz nie ma filmu śmierci; jego postać przewraca się od bohatera i gaśnie w dymie
   function padaGuslarz(f, i, dt) {
-    const s = f.s, fw = filmW.wiedzma, G = NOWY_BOH.guslarz, q = Math.min(1, f.t / f.czas);
+    const s = f.s, fw = filmW.wiedzma, G = NOWY_BOH.guslarzSmierc || NOWY_BOH.guslarz, q = Math.min(1, f.t / f.czas);
     const zn = s.sx === fw.patrzy ? 1 : -1, dx = Math.cos(s.kat), dy = Math.sin(s.kat), sl = 14 * latwo(Math.min(1, q * 2));
-    const x = s.x + dx * sl, y = s.y + dy * sl, pad = latwo(Math.min(1, q / 0.45));
-    const sk = fw.skala * 100 / 256, sp = pulaKawalkow.wez();
-    sp.texture = G[0]; sp.anchor.set(0.5, 244 / 256); sp.position.set(x, y); sp.rotation = (dx >= 0 ? 1 : -1) * 1.45 * pad;
-    sp.scale.set(sk * zn, sk * (1 - 0.25 * pad)); sp.zIndex = y; sp.alpha = q < 0.5 ? 1 : Math.max(0, 1 - (q - 0.5) / 0.5);
-    if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.tint = 0xffd8c8; bl.texture = G[0]; bl.anchor.set(0.5, 244 / 256); bl.scale.copyFrom(sp.scale); bl.rotation = sp.rotation; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
-    if (q >= 0.45 && !f.kurz) { f.kurz = true; kurz(x + dx * 40, y, s.kat, 3, 0.8); }
-    if (q >= 1) padajace.splice(i, 1);
+    const x = s.x + dx * sl, y = s.y + dy * sl, sk = fw.skala * 100 / 256;
+    const film = !!NOWY_BOH.guslarzSmierc, t = film ? G[Math.min(G.length - 1, Math.floor(q * G.length))] : G[0], ax = film ? 110 / 320 : 0.5;
+    const al = f.gasnie >= 0 ? Math.max(0, 1 - f.gasnie / 0.15) : 1;
+    const sp = pulaKawalkow.wez(); sp.texture = t; sp.anchor.set(ax, 244 / 256); sp.position.set(x, y); sp.scale.set(sk * zn, sk); sp.zIndex = y; sp.alpha = al;
+    if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.tint = 0xffd8c8; bl.texture = t; bl.anchor.set(ax, 244 / 256); bl.scale.copyFrom(sp.scale); bl.rotation = 0; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
+    if (q >= 1 && f.gasnie < 0) { zostaw([{ tex: t, ax, ay: 244 / 256, x, y, rot: 0, sx: sk * zn, sy: sk, znika: 0 }]); f.gasnie = 0; kurz(x - zn * 25, y, s.kat, 3, 0.8); }
+    else if (f.gasnie >= 0) { f.gasnie += dt; if (f.gasnie > 0.15) padajace.splice(i, 1); }
   }
   // śmierć z filmu: potwór pada (ghul na plecy, kolos na twarz), a ostatnia klatka zostaje na ziemi
   function padaZFilmu(f, i, dt) {
