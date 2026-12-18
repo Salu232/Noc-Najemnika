@@ -862,9 +862,14 @@ void main() {
   if (RYS.kapliczka) for (const [n, dx, dy, szer, lustro] of [['kapliczka', 0, 0, 110, false]]) {   // v323: kapliczka na Polanie
     const im = obrazyKurhanu[n]; if (!im) continue;
     const sp = new P.Sprite(P.Texture.from(im)), k = szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(lustro ? -k : k, k);
-    sp.position.set(KAPLICZKA_POLANY.x + dx, KAPLICZKA_POLANY.y + dy); sp.tint = 0xc4c4cc; sp.zIndex = sp.y;
+    sp.position.set(KAPLICZKA_POLANY.x + dx, KAPLICZKA_POLANY.y + dy); sp.tint = 0xa29c92; sp.zIndex = sp.y;   // Polana P2: ciemniej i cieplej (było 0xc4c4cc), mniej się odcina
     aktorzy.addChild(sp);   // głębia 2.5D: kapliczka osadzona miękkim cieniem
     const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(sp.x, sp.y - 2); c.width = szer * 0.85; c.height = szer * 0.24; c.alpha = 0.8; cienie.addChild(c);
+    // Polana P2 (Sal 18 XII, do poprawy #25: kapliczka odcina się od podłoża): kępki z kepki_wtapianie_trawa_mech.png (Ati) — mech pod podstawą
+    // na ziemi i kołnierz trawy przed podstawą (zasłania ostrą dolną krawędź), przyciemnione pod barwę Polany
+    const mech = obrazyKurhanu['kapliczka-mech'], kol = obrazyKurhanu['kapliczka-kolnierz'];
+    if (mech) { const m = new P.Sprite(P.Texture.from(mech)), km = szer * 1.05 / mech.width; m.anchor.set(0.5, 0.6); m.scale.set(km); m.position.set(sp.x + 5, sp.y - 2); m.tint = 0x6c6a62; m.alpha = 0.8; ozdoby.addChild(m); }
+    if (kol) { const w = new P.Sprite(P.Texture.from(kol)), kk = szer * 0.9 / kol.width; w.anchor.set(0.5, 0.96); w.scale.set(kk); w.position.set(sp.x + 5, sp.y + 4); w.tint = 0x8a887e; w.zIndex = sp.y + 1; aktorzy.addChild(w); }
   }
   if (CHATA_POLANY) {   // E0.3ao: tylko przy chacie Polany
     // audyt_v348 (01_Polana Paczka 2.5 #5): miękki cień kontaktowy (AO) u podstawy chaty i wzdłuż płotu

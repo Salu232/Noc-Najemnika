@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v444 | Patryk (18 XII 08:12, do poprawy #25) | Polana: kapliczka wtopiona w ziemię (mech i trawa u podstawy, ciemniejszy kamień) | zrobiony, do odbioru | rysowanie.js, main.js, grafika/kurhan |
 | v443 | Patryk (18 XII 07:28, do poprawy #25) | Polana: przejście beczki–pień, kłody z kolizją, krzaki bez kolizji | zrobiony, do odbioru | rozdzialy/polana.js, swiat.js |
 | v442 | Patryk (18 XII 07:23, zrzut z Bagna) | Drzewa nad bohaterem przygasają do 0,42 (pośrodku między 0,24 a 0,55) | zrobiony, do odbioru | rysowanie.js |
 | v441 | Patryk (18 XII 06:53, zrzut z Bagna) | Drzewa nad bohaterem przygasają do 0,55, a nie prawie znikają (0,24) | zrobiony, do odbioru | rysowanie.js |

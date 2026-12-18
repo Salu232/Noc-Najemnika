@@ -73,7 +73,7 @@ async function start() {
     // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
     if (ROZDZIAL.grafika.obrazyRekwizytow) { const N = ROZDZIAL.grafika.obrazyRekwizytow;   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu (E0.3ay: lista w rozdzialy/krypta.js)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }
-    if (ROZDZIAL.rysunek.kapliczka) for (const n of ['kapliczka', 'pobojowisko'])   // E0.3ay: tam, gdzie rozdział ma kapliczkę (Polana)
+    if (ROZDZIAL.rysunek.kapliczka) for (const n of ['kapliczka', 'pobojowisko', 'kapliczka-kolnierz', 'kapliczka-mech'])   // E0.3ay: tam, gdzie rozdział ma kapliczkę (Polana). Polana P2: kępki wtapiające
       obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
