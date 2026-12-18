@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v449 | Patryk (18 XII 09:23) | Bohater wtopiony w podłoże: ciasny cień pod butami zamiast szerokiej plamy | zrobiony, do odbioru | rysowanie.js |
 | v448 | Patryk (do poprawy #9) | Polana: kępy trawy nie wchodzą na plecione ogrodzenie przy chacie | zrobiony, do odbioru | swiat.js, polana.js |
 | v447 | Patryk (18 XII 09:02 i 09:06) | Polana: łąka wysokiej trawy na środku polany, słabsze uginanie | zrobiony, do odbioru | swiat.js, polana.js, rysowanie.js |
 | v446 | Patryk (18 XII 08:36–08:41) | Polana: trawa ugina się pod krokiem i wraca sprężyście; 8 wysokich kęp trawy od Sala | zrobiony, do odbioru | rysowanie.js, swiat.js, polana.js, main.js, grafika/trawa-wysoka.webp |
