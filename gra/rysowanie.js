@@ -5320,7 +5320,11 @@ void main() {
     for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); o.sp.tint = P.utils.rgb2hex([1, 0.86 + 0.1 * q, 0.74 + 0.12 * q]); }
       if (Math.random() < dt * 2.8) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true);
       // audyt_v348 (03_Karawana #2): delikatna smuga dymu unosząca się z kociołka obozowego
-      if (Math.random() < dt * 3.2) obloczek(o.c.x + losuj(-7, 7), o.c.y - 26, losuj(-6, 10), losuj(-32, -16), 5, losuj(16, 24), losuj(1.4, 2.2), 0.22, 0xb8b4ac, false); }
+      if (Math.random() < dt * 3.2) obloczek(o.c.x + losuj(-9, 8), o.c.y - 39,   /* v459: z otworu kociołka (był o.c.y - 26, czyli na ściance garnka) */ losuj(-6, 10), losuj(-32, -16), 5, losuj(16, 24), losuj(1.4, 2.2), 0.22, 0xb8b4ac, false);
+      // v459 (do poprawy, 01_Polana: „dodać widoczny dym/parę z wnętrza kociołka”): dwie smugi pary z gifa dymu komina nad brzegiem kociołka, w różnych fazach
+      { const T = VT['dym-komin-anim15']; if (T) for (let j = 0; j < 2; j++) { const kp = vfxStaly('dym-komin-anim15', blyskiC); if (!kp) break;
+        kp.sp.texture = T[Math.floor(czas * 7 + j * 7) % T.length]; kp.sp.anchor.set(0.22, 0.92); kp.sp.scale.set((j ? -1 : 1) * 70 / T[0].height, 70 / T[0].height); kp.sp.tint = 0xe4e0d8;
+        kp.c.position.set(o.c.x + (j ? 5 : -6), o.c.y - 37 - j);   /* środek otworu kociołka: o.c.x - 1, o.c.y - 37 (tekstura 218×200, skala 74/218, kotwica 0.9) */ kp.c.alpha = (j ? 0.42 : 0.52) * (0.85 + 0.15 * Math.sin(czas * 1.3 + j * 2)); } } }
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
     if (kamienSw) {                                                       // v327: noc 1 uśpiony, 2 słabe tlenie, 3 pulsuje + fioletowa mgła nad kopcem, 4 żywy płomień run
       const n = NOC_KURHANU, otw = !!gra.kopiec, puls = n >= 4 ? 0.72 + 0.28 * Math.sin(czas * 4.2) : n === 3 ? 0.55 + 0.45 * Math.sin(czas * 2.4) : 0.75 + 0.25 * Math.sin(czas * 1.3);

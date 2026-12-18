@@ -8,6 +8,7 @@ Każdy pomysł trafia tutaj z datą i autorem, nawet luźny. Najnowsze są na g�
 
 | Data | Autor | Pomysł | Status | Uwagi |
 | --- | --- | --- | --- | --- |
+| v459 | Patryk (18 XII 12:09 lista, 12:25 „ma ale nie dopasowany”) | Polana: widoczna para z wnętrza kociołka, dopasowana do otworu | zrobiony, do odbioru | rysowanie.js |
 | v458 | Patryk (18 XII 12:15, do poprawy pkt 4) | Combo-2 bokiem: arkusz jak w grze, kl. 6 bez strzępów płaszcza pod ostrzem | zrobiony, do odbioru | grafika/bohater-nowy-combo-2.png |
 | v457 | Patryk (18 XII 12:17) | Kruki: jeden mniejszy rozmiar dla wszystkich, też w locie | zrobiony, do odbioru | rysowanie.js |
 | v456 | Patryk (18 XII 12:09, lista otwartych poprawek) | Polana: kruk na beczce mniejszy o 40–50% | zrobiony, do odbioru | rysowanie.js |
