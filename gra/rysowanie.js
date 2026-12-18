@@ -5204,8 +5204,8 @@ void main() {
     if (gra.kleczy && klZnika != null && klA > 0 && Math.random() < dt * 30) obloczek(gra.kleczy.x + losuj(-40, 40), gra.kleczy.y - losuj(0, 90), losuj(-20, 20), losuj(-40, -15), 8, losuj(30, 55), losuj(1.2, 2), 0.45, Math.random() < 0.5 ? 0x8fa49a : 0x6f8a6a, false);
     if (gra.kleczy && filmW.czarownica && klA > 0) {                      // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
       const fw = filmW.czarownica, kl = gra.kleczy; if (kl.od === undefined) kl.od = czas;
-      const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
-      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: 0.5787 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
+      const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v508: mniejsza (Sal: „za duża jak klęczy”), było s 0.5787; v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
+      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: 0.40 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
       const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1, ks = k.s || 1;
       sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * ks * zn, fw.skala * ks * (fw.anim.upadek || k.s ? 1 : 0.86)); sp.rotation = 0;
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;

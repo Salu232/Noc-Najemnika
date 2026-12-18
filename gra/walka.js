@@ -550,8 +550,16 @@ const DZWIEKI_MYSLI = {
 const SKAZA = { zaPotwora: 0.003, zaBossa: 0.04 };   // plan naprawczy 1.3: Skaza (gra.przemiana) rośnie powoli od zabijania, klątwy, paktów i przeklętych rzeczy
 const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90 };
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
+  // v508 (Sal: „kwestie się urywają”): nagrana kwestia wybrzmiewa do końca; nowa w tym czasie czeka w kolejce zamiast ją ucinać
+  const g = GLOSY_MYSLI[tekst], m = gra.mysl;
+  if (tekst && tekst !== m.tekst && m.czas > 0 && (m.mowiDo ?? 0) > gra.czas) {
+    const q = gra.kolejkaMysli || (gra.kolejkaMysli = []);
+    if (q.length < 4 && !q.some(x => x.tekst === tekst)) q.push({ tekst, czas, kto, od: gra.czas });
+    return;
+  }
   if (RZADKIE[tekst]) { gra.rzadkie = gra.rzadkie || {}; if (gra.czas - (gra.rzadkie[tekst] ?? -1e9) < RZADKIE[tekst]) return; gra.rzadkie[tekst] = gra.czas; }
-  gra.mysl.tekst = tekst; gra.mysl.czas = czas; gra.mysl.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
+  m.tekst = tekst; m.czas = czas; m.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
+  m.mowiDo = g ? gra.czas + (DLUGOSC_GLOSU[g] || Math.max(2, czas - 0.6)) + 0.25 : 0;
   for (const d of DZWIEKI_MYSLI[tekst] || []) gra.zdarzenia.push({ typ: 'probka', ...d });
   if (tekst === 'Dzwon w katedrze. Nikt go nie ciągnie.') { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'krukDzwon' }); }   // v327 (Ati): wstrząs i kruk zrywa się z dachu
 }   // kto: 'wedrowiec' (v240) zmienia portret
@@ -708,6 +716,10 @@ export function aktualizuj(gra, dt, w) {
   if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
+  if (gra.kolejkaMysli && gra.kolejkaMysli.length && !((gra.mysl.mowiDo ?? 0) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
+    const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
+    if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
+  }
   if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6); }   // v505/v506: myśli po rozmowie, po kolei
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
