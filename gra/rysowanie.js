@@ -2240,9 +2240,9 @@ void main() {
 
   // ---------- rozmiar i kamera ----------
   let vw = 1, vh = 1, zoom = 1;
-  // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,35), płynnie
-  let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(1.35, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
-  if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(1.35, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
+  // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,9; v514 Sal: „bardziej przybliżyć”, było do 1,35), płynnie
+  let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(1.9, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
+  if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(1.9, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
   const kam = { x: OGNISKO.x, y: OGNISKO.y, gotowa: false };
   function rozmiar() {
     vw = innerWidth; vh = innerHeight;
