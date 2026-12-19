@@ -176,17 +176,22 @@ POSTACIE = {
             'trup':       ('ghul-smierc', [88]),
         },
     },
+    # v513 (Sal, 19 XII): nowy Kolos z 4 czystych klipów 24 FPS (białe tło, kamera stoi), grafika/zrodla/kolos2-*.mp4.
+    # Co druga klatka (~12 FPS). Czasy od Sala: chód 0,33–2,00 s, zamach 0,33–1,00, walnięcie 1,33–2,00, powrót 2,33–2,67,
+    # śmierć 0,33–2,67, trafienie od 0,30 (wcześniej mignął cień). Klip „kollos-atak” pominięty (odłamki na ziemi).
+    # Stary kolos: kolos-chod 47–95/3, kolos-atak 28–85, kolos-trafienie 28–61/3, kolos-smierc 25–73/3 i 85, stopy (270, 350), wys_film 344, skala 0.62.
     'kolos': {
         'obraz': 'grafika/kolos.webp',
-        'stopy': (270, 350), 'wys_film': 344, 'wys_swiat': 165, 'skala_obrazu': 0.62,
+        'stopy': (320, 308), 'wys_film': 218, 'wys_swiat': 165, 'skala_obrazu': 0.95,
+        'sledz': ('chod',), 'srodek': 'glowa',
         'animacje': {
-            'chod':       ('kolos-chod', list(range(47, 95, 3))),          # pełny cykl: klatka 95 wygląda jak 47
-            'zamach':     ('kolos-atak', [28, 30, 32, 34, 36, 38, 40, 42, 44]),   # unosi pięści nad głowę
-            'skok':       ('kolos-atak', [46, 49, 52, 55, 58]),            # wali w ziemię
-            'odpoczynek': ('kolos-atak', [61, 64, 67, 70, 73, 76, 79, 82, 85]),
-            'trafienie':  ('kolos-trafienie', list(range(28, 62, 3))),   # od 28: wcześniej z ręki leci łańcuch
-            'smierc':     ('kolos-smierc', list(range(25, 74, 3))),        # chwieje się, klęka, pada na twarz
-            'trup':       ('kolos-smierc', [85]),
+            'chod':       ('kolos2-chod', list(range(9, 49, 2))),          # pełny cykl: klatka 49 wygląda jak 9
+            'zamach':     ('kolos2-atak', list(range(9, 26, 2))),          # unosi pięści
+            'skok':       ('kolos2-atak', list(range(33, 50, 2))),         # wali obiema pięściami w ziemię
+            'odpoczynek': ('kolos2-atak', list(range(57, 66, 2))),         # wraca
+            'trafienie':  ('kolos2-trafienie', list(range(8, 50, 2))),
+            'smierc':     ('kolos2-smierc', list(range(9, 66, 2))),        # cały upadek
+            'trup':       ('kolos2-smierc', [70]),
         },
     },
     # Boss ostatniej nocy: rycerz, który był tu przed nami (kartki dziennika), a w połowie walki klątwa robi z niego potwora.

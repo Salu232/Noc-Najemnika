@@ -334,7 +334,9 @@ void main() {
   if (filmW.rycerz) { const S_RYC = 0.68; filmW.rycerz.skala *= S_RYC; filmW.rycerz.oko = { x: filmW.rycerz.oko.x * S_RYC, y: filmW.rycerz.oko.y * S_RYC }; filmW.rycerz.cien = (filmW.rycerz.cien || 2.6) * 0.8; }
   // v470 (Sal, 18 XII: „zamień tego kolosa”): nowy kolos z arkuszy materialy/gotowe_do_wpiecia (chód 6, uderzenie w ziemię 6, trafienie+śmierć 6),
   // spakowane w grafika/kolos-nowy.png. Wzrost jak dotąd (~166 j.), podmiana w miejscu, więc walka, strefy i kręgi bez zmian.
-  if (filmW.kolos) {
+  const KOLOS2 = filmW.kolos && String(WROGOWIE_FILM.kolos.ANIMACJE.chod[0]).startsWith('kolos2');   // v513 (Sal, 19 XII): nowy Kolos z klipów (kolos.webp), arkusze z v470/v474 już niepotrzebne
+  if (KOLOS2) filmW.kolos.droga = 160;   // dwa ciężkie kroki na cykl chodu
+  if (filmW.kolos && !KOLOS2) {
     const imK = new Image();
     imK.onload = () => { try {
       const fw = filmW.kolos, bt = P.BaseTexture.from(imK); bt.mipmap = P.MIPMAP_MODES.ON;
