@@ -8,7 +8,7 @@ import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, 
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
 // v523 (Tura 1: „mocniejszy biomeTint na architekturę … Kurhanu”, paleta −20–25% cieplej): na Kurhanie każdy odcień kamienia i drewna przesunięty z sinego w ciepły, brudny szary (R bez zmian, G ×0,95, B ×0,80)
-const cieplej = t => ROZDZIAL.id !== 'kurhan' ? t : (((t >> 16) & 255) << 16) | (Math.round(((t >> 8) & 255) * 0.95) << 8) | Math.round((t & 255) * 0.80);
+const cieplej = t => ROZDZIAL.id !== 'kurhan' ? t : (Math.round(((t >> 16) & 255) * 0.9) << 16) | (Math.round(((t >> 8) & 255) * 0.84) << 8) | Math.round((t & 255) * 0.66);   // v524 (Sal/Ati: „mocniejsze przyciemnienie i zdjęcie B”, mokry bazalt): było R ×1, G ×0,95, B ×0,80
 const WODA = WYSPY.length > 0;   // E0.3al: mapa z wodą między wyspami (dziś Bagno), jak w walka.js; strumyk: STRUMYK.length (dziś Kurhan)
 const GROBOWIEC = BUDOWLE.some(b => b.rys === 'grobowiec');   // E0.3ar: czy mapa ma grobowiec (dziś Kurhan): murek, słupki i latarnie przy wejściu
 import { KLATKI as KB, ANIMACJE as AB, SKALA as SKALA_B, PATRZY as PATRZY_B } from './klatki-bohatera.js';
@@ -1616,7 +1616,8 @@ void main() {
     const imGruz = obrazyKurhanu['k-kamienie'], texGruz = imGruz ? P.Texture.from(imGruz) : null;
     let nr = 0; const gruzAti = [], kepkiAti = [];
     for (const bd of BUDOWLE) {
-      if (!(bd.mur || bd.rys === 'brama-miasta') || !bd.podst) continue;
+      if (!(bd.mur || bd.rys === 'brama-miasta' || /^dom-/.test(bd.rys)) || !bd.podst) continue;   // v524: także podesty domów (wtopione jak mury)
+      const dom = /^dom-/.test(bd.rys);
       for (const w of swiatPodstawy(bd)) for (let i = 0; i < w.length; i++) {
         const a = w[i], b = w[(i + 1) % w.length], L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 20) continue;
         const kroki = Math.max(1, Math.round(L / 34)), przod = [];
@@ -1625,6 +1626,7 @@ void main() {
         aoM.lineStyle(11, 0x0d0e0a, 0.44); aoM.moveTo(przod[0].x, przod[0].y + 3); for (const q of przod) aoM.lineTo(q.x, q.y + 3);
         aoM.lineStyle(20, 0x0d0e0a, 0.16); aoM.moveTo(przod[0].x, przod[0].y + 7); for (const q of przod) aoM.lineTo(q.x, q.y + 7);
         for (const q of przod) {
+          if (dom && PROGI.some(p => Math.hypot(p.x - q.x, p.y - q.y) < 80)) continue;   // v524: drzwi zostają wolne
           const h = (Math.imul((q.x | 0) + 7, 73856093) ^ Math.imul((q.y | 0) + 3, 19349663)) >>> 0, r = (h % 100) / 100; nr++;
           let n = null, szer = 0, al = 1;
           if (r < 0.5 && TR.length) { if (r < 0.2) { kepkiAti.push({ x: q.x + ((h >> 3) % 13) - 6, y: q.y + 5, h }); continue; } n = TR[h % TR.length]; szer = 30 + (h >> 8) % 18; }
@@ -1662,6 +1664,12 @@ void main() {
       for (let i = 1; i < CMZ.aleja.length; i++) { const a = CMZ.aleja[i - 1], b = CMZ.aleja[i], L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(L / 118));
         for (let k = 0; k <= n; k++) { const t = k / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, h = hs(x, y);
           plaski(T, h, x + ((h >> 4) % 15) - 7, y + ((h >> 8) % 9) - 4, 132 + (h >> 11) % 22, 280, cieplej(0x7e7c78), 0.9, ozdoby, ((h >> 3) % 15 - 7) * 0.01, h & 2 ? -1 : 1); } } });
+    // v524 (Sal/Ati pkt 5): wyraźne ścieżki z płyt Atiego od ulic i drogi pod drzwi domów (dojścia w mieście i ścieżki do młyna i chaty)
+    { const trasy = [...TRAKTY_MIASTA.filter(t => t.dom).map(t => t.pkt), ...SCIEZKI];
+      if (trasy.length) zaladujAti(P, 'plytySciezka').then(T => { if (!T.length) return;
+        for (const pk of trasy) { let acc = 60;
+          for (let i = 1; i < pk.length; i++) { const a = pk[i - 1], b = pk[i], L = Math.hypot(b.x - a.x, b.y - a.y); acc += L; if (acc < 100) continue; acc = 0;
+            const h = hs(b.x, b.y); plaski(T, h, b.x + ((h >> 4) % 9) - 4, b.y + ((h >> 8) % 7) - 3, 104 + (h >> 11) % 18, 280, cieplej(0x8a8884), 0.86, ozdoby, ((h >> 3) % 15 - 7) * 0.012, h & 2 ? -1 : 1); } } }); }
     const GROB = RYS.dziedziniec;   // [x, y, szer] w rozdzialy/kurhan.js
     if (GROB) zaladujAti(P, 'plytyGrob').then(T => { if (T.length) GROB.forEach(([x, y, szer], i) => plaski(T, i, x, y, szer, 300, cieplej(0x7c7a76), 0.95, ozdoby, 0, i & 1 ? -1 : 1)); });
     if (KOPIEC && KOPIEC.zderzenie) zaladujAti(P, 'podnoze').then(T => { if (!T.length) return;   // kamienie u podnóża Kopca, z przodu, poza wejściem
@@ -2095,7 +2103,8 @@ void main() {
   if (MIASTO) {   // E0.3ar: tylko na mapie z miastem
     // 1. Organiczne ciemne plamy mokrego błota i brakujących płyt pod gruzowiskami (maskują ostre czarne prostokąty bruku)
     const plG = new P.Graphics();
-    for (const [gx, gy, rx, ry] of [[2835, 1935, 195, 84], [2045, 1835, 190, 82]]) {
+    const zD = (x, y) => ROMB.zDawnego(x, y);   // v524: rekwizyty rynku z dawnych współrzędnych, za powiększonym miastem
+    for (const [gx0, gy0, rx, ry] of [[2835, 1935, 195, 84], [2045, 1835, 190, 82]]) { const { x: gx, y: gy } = zD(gx0, gy0);
       plG.beginFill(0x11100d, 0.78); plG.drawEllipse(gx, gy + 4, rx, ry); plG.endFill();
       plG.beginFill(0x1c1a15, 0.62); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
     }
@@ -2107,7 +2116,7 @@ void main() {
       const imGr = new Image();
       imGr.onload = () => {
         const texGr = P.Texture.from(imGr);
-        for (const [x, y, szer, fl] of [[2835, 1935, 290, 1], [2045, 1835, 280, -1]]) {
+        for (const [x0, y0, szer, fl] of [[2835, 1935, 290, 1], [2045, 1835, 280, -1]]) { const { x, y } = zD(x0, y0);
           const k = szer / imGr.width, c = new P.Container();
           const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.12; cs1.height = szer * 0.42; cs1.alpha = 0.85; cs1.y = 6;
           const sp = new P.Sprite(texGr); sp.anchor.set(0.5, 0.74); sp.scale.set(k * fl, k); sp.tint = cieplej(0xaeaeb4);
@@ -2122,7 +2131,7 @@ void main() {
     {
       const imWz = new Image();
       imWz.onload = () => {
-        const texWz = P.Texture.from(imWz), x = 2655, y = 2245, szer = 242, k = szer / imWz.width;
+        const texWz = P.Texture.from(imWz), { x, y } = zD(2655, 2245), szer = 242, k = szer / imWz.width;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.14; cs1.height = szer * 0.40; cs1.alpha = 0.84; cs1.y = 8;
         const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = szer * 0.74; cs2.height = szer * 0.25; cs2.alpha = 0.94; cs2.y = 4;
@@ -2137,7 +2146,7 @@ void main() {
     {
       const imKk = new Image();
       imKk.onload = () => {
-        const texKk = P.Texture.from(imKk), x = 2755, y = 2115, wys = 104, k = wys / imKk.height;
+        const texKk = P.Texture.from(imKk), { x, y } = zD(2755, 2115), wys = 104, k = wys / imKk.height;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = 76; cs1.height = 24; cs1.alpha = 0.88; cs1.y = 4;
         const sp = new P.Sprite(texKk); sp.anchor.set(0.5, 0.92); sp.scale.set(k); sp.tint = 0xe8ded2;

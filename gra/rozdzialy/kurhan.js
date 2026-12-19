@@ -63,6 +63,10 @@ const RZUTY = {
   trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '6', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
 };
 
+// v524: miasto większe o 1850/1500 wokół środka rynku (2400, 2050). wM: rekwizyt z dawnego układu (stałe x, y) w nowym, ta sama pozycja
+// względem domów i ulic (domy stoją w rombie i rozjeżdżają się razem z nim, same nie rosną).
+const SKALA_MIASTA = 1850 / 1500, wM = (x, y) => ({ x: Math.round(2400 + (x - 2400) * SKALA_MIASTA), y: Math.round(2050 + (y - 2050) * SKALA_MIASTA) });
+
 export default {
   id: 'kurhan', numer: 3, akt: 1,
   nazwa: 'Kurhan',                       // z numerem nocy od drugiej: „Kurhan, noc 2”
@@ -203,7 +207,7 @@ export default {
       // między drzewami (kępy i pustki), wolne: pola bez drzew (pas pol/y0/y1, koło r/sy), zdejmij: pola, z których drzewa zdejmuje się po
       // ułożeniu drogi. obozy, zakatki, budowle, miasto, ulice: zapas wokół nich bez drzew. rysunki: gatunki z wagami (suma 100).
       las: {
-        ile: 270, prob: 20000, kepy: [0.7, 260, 110], odDrogi: 1.9,   // v227: było 420 (Patryk: „jest ich sporo”); v225: szerokie korzenie z dala od drogi
+        ile: 320, prob: 20000,   /* v524 (Sal/Ati pkt 5): więcej ciemnych drzew wokół większego miasta (było 270) */ kepy: [0.7, 260, 110], odDrogi: 1.9,   // v227: było 420 (Patryk: „jest ich sporo”); v225: szerokie korzenie z dala od drogi
         obozy: 520, zakatki: 60, budowle: 60, miasto: 90, ulice: 70,
         wolne: [
           { x: 5750, y: 2550, r: 330, sy: 1.3 },               // v235: krąg menhirów (v253: przy drodze do kamienia)
@@ -237,10 +241,11 @@ export default {
         // baszta: o ile za krawędzią bramy stoi środek baszty. przed/za: ile odcinków muru przed bramą i za nią (od narożnika S),
         // przedRys/zaRys: kolejność rysunków muru (bez nich co trzeci z wyrwą), koniec/poczatek: gdzie kończy się mur przy baszcie W i E.
         mury: {
-          nw: 5, ne: 5, baszta: 0.064,   // v523 (Tura 1): było 0.087, dziura między bramą a basztą
-         
-          se: { brama: [0.44, 0.56], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 1, koniec: 0.93 },
-          sw: { brama: [0.44, 0.56], przed: 1, poczatek: 0.08, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
+          // v524 (Sal/Ati): więcej odcinków pod dłuższy bok (kawałek ok. 300 j.), baszta bliżej bramy, przy każdej bramie dwie baszty
+          // (dwieBaszty, swiat.js), skrzydlo: ile obraz bramy wystaje za krawędź przejścia (do niego dochodzi murek dolnej baszty)
+          nw: 6, ne: 6, baszta: 0.055, dwieBaszty: true, skrzydlo: 0,
+          se: { brama: [0.45, 0.55], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 2, koniec: 0.93 },
+          sw: { brama: [0.45, 0.55], przed: 2, poczatek: 0.08, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
         },
         // E0.3o: v256 (Patryk 3 XII 17:59): wydeptane ścieżki po bruku pod drzwi domów i środkiem bocznych ulic od rynku pod mur (szerokości)
         trakty: { doDrzwi: 44, boczne: 60 },
@@ -294,7 +299,7 @@ export default {
       ],
       // E0.3g: romb miasta (v253: izometryczny jak fundamenty domów i mury Atiego). W: narożnik zachodni, s: długość boku.
       // Kształt rombu (nachylenie ISO), mury i bramy liczy swiat.js.
-      romb: { W: { x: 900, y: 2050 }, s: 1500 },
+      romb: { W: { x: 550, y: 2050 }, s: 1850, sDawny: 1500 },   // v524 (Sal/Ati: większe miasto): było W 900, s 1500; środek rynku zostaje w (2400, 2050)
       // E0.3g: zakątki (v222, Patryk 2 XII: „trochę eksploracji”): z dala od drogi, nic do nich nie prowadzi, błyski widać dopiero z bliska.
       // kamienie: stojące bryły (nagrobki, gruz), dx/dy od środka, w/h w jednostkach świata; zderzają się jak pnie.
       // audyt_v348 (05_Cmentarz): rozległe cmentarzysko (r 450) z 17 grobami w 3 kwaterach (A północna, B południowo-zachodnia,
@@ -373,7 +378,7 @@ export default {
         { dom: ['dom-zbrojownia', 0.86, 0.86, 420] },
         { dom: ['dom-stajnia', 0.18, 0.66, 440] },
         { dom: ['dom-spalony', 0.30, 0.84, 380] },
-        { podst: ['dom-mlyn', 1880, 3080, 400, true] },     // v253: odbity, żeby wejście patrzyło ku drodze (było bez odbicia)
+        { podst: ['dom-mlyn', 1800, 3200, 400, true] },     /* v524: dalej od muru SW po powiększeniu miasta (było 1880, 3080) */     // v253: odbity, żeby wejście patrzyło ku drodze (było bez odbicia)
         { podst: ['dom-chata', 1130, 3020, 400] },          // v253: bez odbicia, drzwi ku drodze (było odbite)
         { dom: ['studnia', 0.37, 0.37, 170] },
         'muryMiasta',                                   // mury liczone w swiat.js z rombu
@@ -404,24 +409,24 @@ export default {
         { podst: ['grobowiec', 4207, 3075, 460] },   // v350: nowa bryła izometryczna (Ati), schody drzwi wychodzą na aleję x 4300
         // v254: pakiet WOW (Ati i Patryk, 3 XII 16:42 i 17:15): brama na obu wjazdach do miasta, latarnie na ulicach (świecą nocą),
         // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
-        { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },   // audyt_v348 (Rozdz. 04): domknięta szpara [156,16]–[174,34] oraz prawy skraj gruzu [268,98] przy bramie
-        { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },
+        { rys: 'brama-miasta', x: 1511, y: 2642, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },   // audyt_v348 (Rozdz. 04): domknięta szpara [156,16]–[174,34] oraz prawy skraj gruzu [268,98] przy bramie
+        { rys: 'brama-miasta', x: 3289, y: 2642, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },
         { rys: 'latarnia', x: 4548, y: 3842, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // v523: 2 latarnie przy bramie cmentarza
         { rys: 'latarnia', x: 4722, y: 3756, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'bagno-wierzba', x: 4275, y: 4045, szer: 290, h: 512 / 417, kola: [[0, -40, 30]], lustro: true },   // v523: wierzby z Bagna wciśnięte w zachodni róg starej części (podstawa obrazu = końce korzeni)
         { rys: 'bagno-wierzba', x: 4690, y: 4262, szer: 260, h: 512 / 417, kola: [[0, -36, 28]] },   // v523: obie tuż za płotem, korony wchodzą nad stare groby, pnie nie zasłaniają kwater
-        { rys: 'latarnia', x: 1775, y: 2410, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // audyt_v348 (Rozdz. 04): bliżej bramy SW i wejścia w ciąg komunikacyjny
-        { rys: 'latarnia', x: 2690, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (prawa strona)
-        { rys: 'latarnia', x: 3045, y: 2425, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // bliżej bramy SE
-        { rys: 'latarnia', x: 2265, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (lewa strona)
-        { rys: 'latarnia', x: 2385, y: 1815, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // północny skraj placu rynku
-        { rys: 'pregierz', x: 2700, y: 2050, szer: 150, h: 400/308, kola: [[0, -22, 45]] },
-        { rys: 'stragan', x: 2010, y: 1963, szer: 180, h: 400/335, kola: [[0, -28, 62]] },
-        { rys: 'woz-przewrocony', x: 2850, y: 2398, szer: 200, h: 323/400, kola: [[0, -28, 60]] },
-        { rys: 'beczki-karczma', x: 1600, y: 2330, szer: 170, h: 321/400, kola: [[0, -28, 60]] },
-        { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
-        { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
-        { rys: 'drogowskaz', x: 1420, y: 2735, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): odsunięty na trawę obok rozwidlenia przed bramą SW (z dala od osi drogi)
+        { rys: 'latarnia', ...wM(1775, 2410), szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // audyt_v348 (Rozdz. 04): bliżej bramy SW i wejścia w ciąg komunikacyjny
+        { rys: 'latarnia', ...wM(2690, 2265), szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (prawa strona)
+        { rys: 'latarnia', ...wM(3045, 2425), szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // bliżej bramy SE
+        { rys: 'latarnia', ...wM(2265, 2265), szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (lewa strona)
+        { rys: 'latarnia', ...wM(2385, 1815), szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // północny skraj placu rynku
+        { rys: 'pregierz', ...wM(2700, 2050), szer: 150, h: 400/308, kola: [[0, -22, 45]] },
+        { rys: 'stragan', ...wM(2010, 1963), szer: 180, h: 400/335, kola: [[0, -28, 62]] },
+        { rys: 'woz-przewrocony', ...wM(2850, 2398), szer: 200, h: 323/400, kola: [[0, -28, 60]] },
+        { rys: 'beczki-karczma', ...wM(1600, 2330), szer: 170, h: 321/400, kola: [[0, -28, 60]] },
+        { rys: 'kowadlo', ...wM(3080, 2045), szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
+        { rys: 'zgliszcza', ...wM(2740, 2600), szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
+        { rys: 'drogowskaz', x: 1245, y: 2837,   /* v524: za nową bramą SW (było 1420, 2735) */ szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): odsunięty na trawę obok rozwidlenia przed bramą SW (z dala od osi drogi)
         { rys: 'drogowskaz', x: 4635, y: 3555, szer: 72, h: 400/212, kola: [[0, -6, 9]] },   // v522 (Sal): mniejszy o ~28%   // audyt_v348 (Rozdz. 04): na trawie obok rozwidlenia przy placu Grobowca
         // audyt_v348 (03_Grobowiec #3): detale wokół placu Grobowca i rozwidlenia — powalona kłoda po lewej + przydrożna kapliczka przy prawej ścieżce
         { rys: 'pien', x: 3915, y: 3390, szer: 175, h: 400/347, kola: [[0, -18, 52, true]] },
@@ -440,7 +445,7 @@ export default {
         { rys: 'mostek', x: 3600, y: 2860 + 128, szer: 330, h: 343 / 400, plaskie: true, mostek: true },   // v264: na strumyku, deska w osi drogi (środek pokładu 115 nad dołem obrazu)
         { rys: 'skaly', x: 4610, y: 2300, szer: 280, h: 400/369, kola: [[0, -45, 105]] },                  // v264: źródło strumyka spod skał
         { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
-        { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', ...wM(2475, 1397), szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 345, y: 3195, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },   // v517 (spec. Atiego K1.1): skrzynie 95 → 60 (niższe od bohatera), skrzynia-3 wysunięta przed kopalnię (była 400, 3050, w bryle)
@@ -479,7 +484,7 @@ export default {
       // v253: od dołu po lewej, obok karawany, bramą SW przez rynek i bramą SE w dół do grobowca, potem na północ do kamienia.
       // 'osMostku': w tym miejscu droga idzie po 7 punktach przez pomost nad strumykiem (OS_MOSTKU w swiat.js).
       droga: [{ x: 820, y: WYS + 60 }, { x: 900, y: 4500 }, { x: 1070, y: 4150 }, { x: 1110, y: 3800 }, { x: 1250, y: 3400 }, { x: 1430, y: 3020 },
-        { x: 1560, y: 2700 }, { romb: [0, 0.5] }, { romb: [0.25, 0.5] }, { romb: [0.5, 0.5] }, { romb: [0.5, 0.75] }, { romb: [0.5, 1] }, 'osMostku',
+        { x: 1385, y: 2801 }, { romb: [0, 0.5] }   /* v524: przed nową bramą SW (było 1560, 2700) */, { romb: [0.25, 0.5] }, { romb: [0.5, 0.5] }, { romb: [0.5, 0.75] }, { romb: [0.5, 1] }, 'osMostku',
         { x: 4020, y: 3430 }, { x: 4110, y: 3485 }, { x: 4215, y: 3515 }, { x: 4300, y: 3520 }, { x: 4385, y: 3515 }, { x: 4490, y: 3485 }, { x: 4700, y: 3440 }, { x: 4950, y: 3060 }, { x: 5150, y: 2600 }, { x: 5330, y: 2160 }, { x: 5300, y: 1820 },
         { x: 5120, y: 1500 }, { x: 5000, y: 1370 }],
       rzeczy: [
@@ -498,13 +503,14 @@ export default {
       ],
       // audyt_v348 (04_Miasto #1–3 + 05_Cmentarz #2): collidery gruzowisk, wozu i koksownika w mieście oraz 2 filarów bramy cmentarza
       miastoKola: [
-        { x: 2805, y: 1925, promien: 56 },
-        { x: 2875, y: 1935, promien: 52 },
-        { x: 2015, y: 1825, promien: 54 },
-        { x: 2080, y: 1835, promien: 50 },
-        { x: 2630, y: 2235, promien: 48 },
-        { x: 2705, y: 2248, promien: 38 },
-        { x: 2755, y: 2115, promien: 22 },
+        // v524 (Sal/Ati): pozycje za miastem (wM), promienie mniejsze (było 56/52/54/50/48/38), żeby przejść szparą między nimi a ścianą
+        { ...wM(2805, 1925), promien: 32 },
+        { ...wM(2875, 1935), promien: 30 },
+        { ...wM(2015, 1825), promien: 32 },
+        { ...wM(2080, 1835), promien: 30 },
+        { ...wM(2630, 2235), promien: 30 },
+        { ...wM(2705, 2248), promien: 26 },
+        { ...wM(2755, 2115), promien: 18 },   // koksownik
         { x: 4582, y: 3860, promien: 20 },   // v523: filary nowej bramy cmentarza (bok NW, środek otwarty)
         { x: 4698, y: 3800, promien: 20 },
       ],

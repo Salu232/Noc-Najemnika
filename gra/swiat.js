@@ -129,7 +129,8 @@ CHATA.plotBok = [[170, 690], [95, 740], [72, 795], [105, 900], [42, 908], [-14, 
 export const ISO = 0.58;
 export const ROMB = M.romb ? (() => {   // E0.3g: narożnik W i bok s w rozdzialy/kurhan.js
   const W = kopia(M.romb.W), s = M.romb.s, pt = (u, v) => ({ x: W.x + (u + v) * s, y: W.y + (v - u) * s * ISO });
-  return { W, s, pt, N: pt(1, 0), E: pt(1, 1), S: pt(0, 1), srodek: pt(0.5, 0.5), uv: (x, y) => { const a = (x - W.x) / s, b = (y - W.y) / (s * ISO); return { u: (a - b) / 2, v: (a + b) / 2 }; } };
+  const c = pt(0.5, 0.5), kD = s / (M.romb.sDawny || s);   // v524: zDawnego: stała pozycja z rombu sprzed powiększenia w obecnym rombie
+  return { W, s, pt, N: pt(1, 0), E: pt(1, 1), S: pt(0, 1), srodek: c, zDawnego: (x, y) => ({ x: c.x + (x - c.x) * kD, y: c.y + (y - c.y) * kD }), uv: (x, y) => { const a = (x - W.x) / s, b = (y - W.y) / (s * ISO); return { u: (a - b) / 2, v: (a + b) / 2 }; } };
 })() : null;
 export const OBOZY = M.obozy ? M.obozy.map(zMapy) : [];   // E0.3f: obozy Kurhanu w rozdzialy/kurhan.js (v253: nowy układ mapy)
 // Kopiec kurhanu (grafika/kurhan/kurhan.webp 1600×1100, podstawa wejścia w ~0,9 wysokości) i kamień rytualny przed nim.
@@ -171,7 +172,9 @@ const bokMuru = (a, b, n, wzor = ['mur-prosty', 'mur-prosty', 'mur-wyrwa'], od =
 const baszta = (c, lustro = false) => {
   const P = PODSTAWY['mur-baszta'], w = P.p[0], cx = (w[0][0] + w[2][0]) / 2, cy = (w[0][1] + w[2][1]) / 2, Lm = lustro ? -1 : 1, k = 340 / P.w;
   return { rys: 'mur-baszta', x: c.x - Lm * (cx - P.w / 2) * k, y: c.y - (cy - P.h) * k, szer: 340, h: P.h / P.w, lustro, podst: true, mur: true,
-    koniec: { x: c.x + Lm * (P.p[1][1][0] - cx) * k, y: c.y + (P.p[1][1][1] - cy) * k } };
+    koniec: { x: c.x + Lm * (P.p[1][1][0] - cx) * k, y: c.y + (P.p[1][1][1] - cy) * k },
+    // v524: środek tylnej (przeciwnej do murku) krawędzi wieży: tu dochodzi mur z drugiej strony, bez dziury
+    tyl: { x: c.x + Lm * ((w[0][0] + w[1][0]) / 2 - cx) * k, y: c.y + ((w[0][1] + w[1][1]) / 2 - cy) * k } };
 };
 // Mury miasta: boki „/” (NW, SE) z obrazów, boki „\” (NE, SW) z odbić. Narożnik S to mur-naroznik, przy W i E baszty,
 // w N mury po prostu się schodzą (z tyłu, za ratuszem). Bramy to przerwy w murze z basztą po górnej stronie:
@@ -187,10 +190,23 @@ const MURY_MIASTA = MU ? (() => {
   L.push(bW, bE);
   L.push(...bokMuru(naLinii(bW.koniec, R.W, R.N), R.N, MU.nw));                             // NW
   L.push(...bokMuru(R.N, naLinii(bE.koniec, R.N, R.E), MU.ne, undefined, 1));               // NE
-  const S = MU.se, bSE = baszta(naSE(S.brama[1] + MU.baszta));                              // SE: brama u 0,44–0,56
-  L.push(...bokMuru(nR, naSE(S.brama[0]), S.przed, S.przedRys), bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(S.koniec), S.za));
-  const W = MU.sw, bSW = baszta(naSW(W.brama[0] - MU.baszta), true);                       // SW: brama v 0,44–0,56
-  L.push(...bokMuru(naSW(W.poczatek), naLinii(bSW.koniec, R.W, R.S), W.przed), bSW, ...bokMuru(naSW(W.brama[1]), nL, W.za, W.zaRys));
+  // v524 (Sal/Ati: „symetria bram”): przy każdej bramie dwie baszty. Górna jak dotąd (murek baszty odchodzi od bramy). Dolna stoi tak,
+  // że jej murek (obraz baszty ma go tylko z jednej strony, „/” albo „\” w górę) kończy się dokładnie na skrzydle obrazu bramy
+  // (MU.skrzydlo: ile jednostek obraz bramy wystaje za krawędź przejścia), a mur od narożnika S dochodzi do tylnej krawędzi wieży.
+  // Liczba kawałków muru przy dolnej baszcie: jeden na ok. 300 j. (kawałek muru skaluje się z długością odcinka).
+  const ile = (a, b) => Math.max(1, Math.round(Math.abs(b.x - a.x) / 300));
+  const dlMurku = (lustro) => { const b = baszta({ x: 0, y: 0 }, lustro); return b.koniec.x; };
+  const sk = MU.skrzydlo ?? 108;
+  const S = MU.se, bSE = baszta(naSE(S.brama[1] + MU.baszta));                              // SE: brama u 0,45–0,55
+  const bSEd = MU.dwieBaszty ? baszta(naLinii({ x: naSE(S.brama[0]).x - sk - dlMurku(false) }, R.S, R.E)) : null;
+  if (bSEd) { const kon = naLinii(bSEd.tyl, R.S, R.E); L.push(...bokMuru(nR, kon, ile(nR, kon), S.przedRys), bSEd); }
+  else L.push(...bokMuru(nR, naSE(S.brama[0]), S.przed, S.przedRys));
+  L.push(bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(S.koniec), S.za));
+  const W = MU.sw, bSW = baszta(naSW(W.brama[0] - MU.baszta), true);                       // SW: brama v 0,45–0,55
+  L.push(...bokMuru(naSW(W.poczatek), naLinii(bSW.koniec, R.W, R.S), W.przed), bSW);
+  const bSWd = MU.dwieBaszty ? baszta(naLinii({ x: naSW(W.brama[1]).x + sk - dlMurku(true) }, R.W, R.S), true) : null;
+  if (bSWd) { const pocz = naLinii(bSWd.tyl, R.W, R.S); L.push(bSWd, ...bokMuru(pocz, nL, ile(pocz, nL), W.zaRys)); }
+  else L.push(...bokMuru(naSW(W.brama[1]), nL, W.za, W.zaRys));
   return L;
 })() : [];
 // domy miasta (12 od Atiego): ratusz i kościół przy północnym narożniku, w rogu W karczma, kamienica i piekarnia (odbite: drzwi do alei A),

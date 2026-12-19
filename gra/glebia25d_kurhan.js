@@ -15,8 +15,8 @@ const KURHAN_PUNKTY = {
     { nazwa: 'Kamien', x: 5250, y: 1610 },
   ],
   bramy: [
-    { x: 1686, y: 2540, rx: 95, ry: 28 },
-    { x: 3114, y: 2540, rx: 95, ry: 28 },
+    { x: 1511, y: 2642, rx: 95, ry: 28 },   // v524 (Claude): bramy po powiększeniu miasta (było 1686/3114, 2540)
+    { x: 3289, y: 2642, rx: 95, ry: 28 },
   ],
   wodaFale: [
     { x: 2415, y: 3845, r: 34 }, // pomost
