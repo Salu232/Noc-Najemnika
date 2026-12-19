@@ -12,7 +12,7 @@ import {
   ROZDZIAL, MAPA, WYSPY, KLADKI, OGNISKO, CHATA, CHATA_POLANY, CHATA_WIEDZMY,
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
 } from './swiat.js';
-import { NOC_KURHANU } from './swiat.js';
+import { NOC_KURHANU, ZAKATKI, BUDOWLE, swiatPodstawy } from './swiat.js';
 import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
@@ -577,6 +577,27 @@ function zastosujPerspektyweLasu(aktorzy) {
   return zmienione;
 }
 
+// v520 (Sal): punkty dla G4 Kurhanu — twarde cienie kontaktowe (nagrobki, murki, kapliczki, drzewa z Bagna) i światła zniczy/latarni do pyłków
+function daneKurhanu() {
+  const ao = [], swiatla = [];
+  const cm = (ZAKATKI || []).find(z => z.id === 'cmentarz');
+  if (cm) for (const k of cm.kamienie || []) {
+    const sk = k.sk || 1, x = cm.x + k.dx, y = cm.y + k.dy;
+    if (k.typ === 'kamienny') { ao.push({ x, y: y + 2, rx: 30 * sk, ry: 7 * sk, alfa: 0.44 }); swiatla.push({ x: x - (k.fl || 1) * 112 * sk * 0.16, y: y - 112 * sk * 0.30 + 12, r: 22 }); }
+    else if (k.typ) ao.push({ x, y: y + 3, rx: 38 * sk, ry: 8 * sk, alfa: 0.4 });
+    else ao.push({ x, y: y + 2, rx: (k.w || 28) * 0.55, ry: 6, alfa: 0.4 });
+  }
+  for (const b of BUDOWLE || []) {
+    if (b.rys === 'mur-prosty' || b.rys === 'mur-wyrwa') {
+      try { for (const w of swiatPodstawy(b)) ao.push({ pkt: w.map(q => ({ x: q.x, y: q.y + 5 })), alfa: 0.38 }); } catch (e) {}   // podstawa muru przesunięta o 5 w dół: spod muru wystaje wąski pas cienia
+    } else if (b.rys === 'kapliczka') ao.push({ x: b.x, y: b.y + 2, rx: b.szer * 0.34, ry: 7, alfa: 0.44 });
+    else if (b.rys === 'latarnia') swiatla.push({ x: b.x, y: b.y - b.szer * (b.h || 1) * 0.78 + 20, r: 26 });
+  }
+  for (const d of window.__drzewaBagnaK || []) ao.push({ x: d.x, y: d.y + 3, rx: d.h * 0.17, ry: 8, alfa: 0.42 });
+  swiatla.push({ x: 5285, y: 3845, r: 18 }, { x: 5322, y: 3856, r: 18 });   // świece na ołtarzu w ruinach kaplicy
+  return { ao, swiatla };
+}
+
 function dodajF6() {
   if (typeof addEventListener === 'undefined' || window.__glebia25dKey) return;
   window.__glebia25dKey = true;
@@ -611,7 +632,8 @@ function inicjalizuj() {
     if (KURHAN) {   // v517: G4 — cienie bram (ziemia pod aktorami), fale/nurt (woda), iskry/opary/mgła (Y-sort)
       try {
         const ziemiaK = new P.Container(); swiat.addChildAt(ziemiaK, swiat.children.indexOf(aktorzy));
-        stan.kurhan = zbudujKurhan25D(P, { ziemia: ziemiaK, woda: swiat.children[5] || ziemiaK, aktorzy });
+        const przodK = new P.Container(); swiat.addChildAt(przodK, swiat.children.indexOf(aktorzy) + 1);   // v520: pył nad bohaterem
+        stan.kurhan = zbudujKurhan25D(P, { ziemia: ziemiaK, woda: swiat.children[5] || ziemiaK, aktorzy, przod: przodK }, daneKurhanu());
         dodajF6();
         console.log('[glebia25d] G4 aktywna na Kurhanie (F6 PRZED/PO)');
       } catch (e) { console.warn('[glebia25d] G4 Kurhan:', e); }
@@ -831,7 +853,10 @@ export function klatkaGlebia25D(gra, zd) {
   if (stan.kurhan) {   // v517: G4 — klatka Kurhanu (F6 ukrywa)
     const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const dtK = ostMs ? Math.min(0.05, Math.max(0.001, (tMs - ostMs) / 1000)) : 1 / 60; ostMs = tMs;
-    try { klatkaKurhan25D(stan.kurhan, { bohater: gra.bohater, wrogowie: gra.wrogowie, oboz: { ognisko: OGNISKO }, noc: NOC_KURHANU }, dtK, wlaczone); } catch (e) {}
+    const vwK = typeof innerWidth !== 'undefined' ? innerWidth : 1280, vhK = typeof innerHeight !== 'undefined' ? innerHeight : 720;
+    const ekK = window.__ekran || { ox: stan.swiat.x, oy: stan.swiat.y, zz: stan.swiat.scale.x || 1 }, zzK = ekK.zz || 1;
+    const kamera = { kx: (vwK * 0.5 - ekK.ox) / zzK, ky: (vhK * 0.5 - ekK.oy) / zzK, szer: vwK / zzK + 80, wys: vhK / zzK + 80 };
+    try { klatkaKurhan25D(stan.kurhan, { bohater: gra.bohater, wrogowie: gra.wrogowie, oboz: { ognisko: OGNISKO }, noc: NOC_KURHANU, kamera }, dtK, wlaczone); } catch (e) {}
     return;
   }
   if (stan.tylkoKowadlo || !wlaczone) return;

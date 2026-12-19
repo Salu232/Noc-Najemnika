@@ -230,6 +230,12 @@ void main() {
     if (obrazyKurhanu.drzewa) { const bk = P.BaseTexture.from(obrazyKurhanu.drzewa);
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
+    // v520 (Sal 19 XII): drzewa z Bagna na Kurhanie — wierzba (jezioro, strumyk, cmentarz), olcha (Kopiec, droga, skraj lasu), złamany świerk (ruiny, kopalnia)
+    for (const [n, ax] of [['bagno-wierzba', 0.50], ['bagno-olcha', 0.62], ['bagno-swierk-zlamany', 0.537]]) {
+      const im = obrazyKurhanu[n]; if (!im) continue;
+      const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
+      R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay: 0.87, t: new P.Texture(bt) };
+    }
   }
   const rysunek = (n, x, y, szer, lustro) => {         // sprite rysunku z arkusza, postawiony podstawą w (x, y), szeroki na szer
     const f = R[n], sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay); sp.position.set(x, y);
@@ -971,8 +977,31 @@ void main() {
   // drzewa
   // głębia 2.5D (plan Patryka, 5 XII, C): drzewa na skraju mapy chłodniejsze i mniej kontrastowe, potwory i ciosy na polanie odcinają się mocniej
   const tintSkraju = (x, y) => { const de = Math.min(x, SZER - x, y, WYS - y), q = Math.max(0, Math.min(1, (520 - de) / 420)), m = (v0, v1) => Math.round(v0 + (v1 - v0) * q); return (m(255, 178) << 16) | (m(255, 184) << 8) | m(255, 196); };
+  // v520: które martwe drzewa Kurhanu zamienić na drzewa z Bagna (tylko wygląd; kolizja i d.rys zostają). Co drugie drzewo w strefie, stały wybór z numeru.
+  const DRZEWA_BAGNA_K = new Map();
+  if (R && R['bagno-wierzba'] && ROZDZIAL.id === 'kurhan') {
+    const JZ = ZAKATKI.filter(z => z.id === 'jezioro'), CM = ZAKATKI.find(z => z.id === 'cmentarz'), KP = ZAKATKI.find(z => z.id === 'kopalnia');
+    const hx = i => { let h = (i + 1) * 2654435761 >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
+    DRZEWA.forEach((d, i) => {
+      if (d.niski || !/^kd_/.test(d.rys)) return;
+      const los = hx(d.nr ?? i);
+      const przyWodzie = JZ.some(z => Math.hypot(d.x - z.x, d.y - z.y) < z.r + 320) || STRUMYK.some(q => Math.hypot(d.x - q.x, d.y - q.y) < 260) || (CM && Math.hypot(d.x - CM.x, d.y - CM.y) < CM.r + 280);
+      const przyRuinach = wMiescie(d.x, d.y, 380) || (KP ? Math.hypot(d.x - KP.x, d.y - KP.y) < 650 : Math.hypot(d.x - 450, d.y - 3170) < 650);
+      const przyKopcu = (KOPIEC && Math.hypot(d.x - KOPIEC.x, d.y - KOPIEC.y) < 950) || odDrogi(d.x, d.y) < 240 || Math.min(d.x, SZER - d.x, d.y, WYS - d.y) < 420;
+      if (przyWodzie && los < 0.55) DRZEWA_BAGNA_K.set(i, 'bagno-wierzba');
+      else if (przyRuinach && los < 0.5) DRZEWA_BAGNA_K.set(i, 'bagno-swierk-zlamany');
+      else if (przyKopcu && los < 0.35) DRZEWA_BAGNA_K.set(i, 'bagno-olcha');
+    });
+  }
+  if (typeof window !== 'undefined') window.__drzewaBagnaK = [...DRZEWA_BAGNA_K.keys()].map(i => ({ x: DRZEWA[i].x, y: DRZEWA[i].y, h: DRZEWA[i].h }));   // v520: dla twardych cieni G4 (glebia25d.js)
   const drzewa = DRZEWA.map((d, i) => {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
+      const nB = DRZEWA_BAGNA_K.get(i);
+      if (nB) {   // v520: drzewo z Bagna, podstawa pnia w (d.x, d.y), korzenie poniżej; ta sama wysokość co martwe drzewo
+        const f = R[nB], k = (d.h * 1.12) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
+        sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = 0x9a9ea6;
+        aktorzy.addChild(sp); return sp;
+      }
       const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
       sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
       if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0;
@@ -2058,7 +2087,7 @@ void main() {
       // 4. Niska, półprzezroczysta mgła pełzająca między grobami w 3 kwaterach
       for (let i = 0; i < 7; i++) {
         const mSp = new P.Sprite(T.mgla[i % 3]);
-        mSp.anchor.set(0.5); mSp.tint = 0x9aaab6; mSp.alpha = 0.22;
+        mSp.anchor.set(0.5); mSp.tint = 0x9aaab6; mSp.alpha = 0.14;   // v520 (Sal): 0,22 → 0,14, mgła nie wypłukuje kontrastu nagrobków
         const mx = zCm.x - 240 + i * 110, my = zCm.y + (i % 3 === 0 ? -120 : i % 3 === 1 ? 115 : 10);
         mSp.width = 410 + (i % 2) * 95; mSp.height = 160 + (i % 3) * 32;
         mSp.position.set(mx, my);
@@ -4574,7 +4603,7 @@ void main() {
         if (!bliskoCm) continue;
         const dryf = ((czas * m.v + m.faza * 40) % 240) - 120;
         m.sp.position.set(m.x0 + dryf, m.y0 + Math.sin(czas * 0.7 + m.faza) * 8);
-        m.sp.alpha = (0.16 + 0.07 * Math.sin(czas * 0.5 + m.faza)) * (1 - Math.min(0.6, gra.slonce || 0));
+        m.sp.alpha = (0.10 + 0.04 * Math.sin(czas * 0.5 + m.faza)) * (1 - Math.min(0.6, gra.slonce || 0));
       }
     }
     if (b.flash > 0) {

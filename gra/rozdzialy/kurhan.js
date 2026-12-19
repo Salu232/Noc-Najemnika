@@ -116,6 +116,7 @@ export default {
         ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
         'ruiny-dom-2-omszaly', 'ruiny-kosciol',   // v236
         'sciezka-lesna', 'mgla-warstwa',   // v253: tropy do miejsc i mgła warstwowa (Ati, 3 XII)
+        'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany',   // v520: drzewa z Bagna (webp z grafika/bagno-*.png)
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',   // v254: pakiet WOW
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',   // v264: strumyk z mostkiem i naklejki Atiego (3 XII 19:03)
