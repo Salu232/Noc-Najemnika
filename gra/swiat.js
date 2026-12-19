@@ -826,6 +826,12 @@ if (OZ?.podworko && M.chataPolany) {
   const wPodworku = (x, y) => { let c = false; for (let i = 0, j = W.length - 1; i < W.length; j = i++) if ((W[i].y > y) !== (W[j].y > y) && x < (W[j].x - W[i].x) * (y - W[i].y) / (W[j].y - W[i].y) + W[i].x) c = !c; return c; };
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && wPodworku(o.x, o.y)) OZDOBY.splice(i, 1); }
 }
+// v516 (Sal, 19 XII: „kępa trawy na kominie”): stojące kępy tuż za tylną ścianą chaty (pod dachem) wystawały nad komin w przekroju izby.
+// Też zdejmowane po losowaniu, więc reszta ozdób stoi jak stała.
+if (M.chataPolany) {
+  const x0 = CHATA.x + 10, x1 = CHATA.x + 951 * CHATA.skala, y0 = CHATA.y + 120 * CHATA.skala, y1 = CHATA.y + 330 * CHATA.skala + 10;
+  for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
+}
 
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();

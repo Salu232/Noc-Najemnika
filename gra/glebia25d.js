@@ -473,7 +473,7 @@ function zbudujDnoBagna(P, wodaG, kladkiIdx) {
     }
   }
   const dno = new P.TilingSprite(P.Texture.from(c), SZER, WYS);
-  dno.tileScale.set(0.92); dno.alpha = 0.56;
+  dno.tileScale.set(1.35); dno.alpha = 0.15;   // v516 (spec. Atiego G3: dno za bardzo „CG”): było tileScale 0,92 i alfa 0,56
   const K = 10, mw = Math.ceil(SZER / K), mh = Math.ceil(WYS / K);
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
   const mg = mc.getContext('2d'), im = mg.createImageData(mw, mh), dd = im.data;
@@ -957,7 +957,7 @@ export function klatkaGlebia25D(gra, zd) {
 
   // 4. BAGNO
   if (MAPA === 'bagno') {
-    if (s.dnoBagna) s.dnoBagna.dno.tilePosition.set(-(kx - SZER * 0.5) * 0.068 + czas * 1.1, -(ky - WYS * 0.5) * 0.068 - czas * 0.5);
+    if (s.dnoBagna) s.dnoBagna.dno.tilePosition.set(-(kx - SZER * 0.5) * 0.02 + czas * 0.35, -(ky - WYS * 0.5) * 0.02 - czas * 0.15);   // v516 (G3): słabsze pływanie, było 0,068 i czas × 1,1 / 0,5
     if (s.odbiciaBagnaG) {
       const g = s.odbiciaBagnaG; g.clear();
       const zasX = vw / zz * 0.65 + 160, zasY = vh / zz * 0.65 + 160;

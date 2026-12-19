@@ -282,6 +282,17 @@ void main() {
     if (!im) continue; const bt = P.BaseTexture.from(im), m = /-anim(\d*)$/.exec(n), N = m ? +(m[1] || 8) : bt.width === bt.height * 8 ? 8 : 1, w = bt.width / N;
     VT[n] = Array.from({ length: N }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, bt.height)));
   }
+  { const im = obrazyVfx['mgla-pelzajaca'];   // v516 (Sal, 19 XII: „mgła pionowo obcięta”): klatki gifa mają ostre boki (alfa do 0,8 przy krawędzi), więc wygaszamy brzegi raz, przy wczytaniu
+    if (im && im.arkusz && typeof document !== 'undefined') try {
+      const w = im.w / im.k, c = document.createElement('canvas'); c.width = im.w; c.height = im.h; const g = c.getContext('2d');
+      g.drawImage(im.arkusz, im.x, im.y, im.w, im.h, 0, 0, im.w, im.h); g.globalCompositeOperation = 'destination-in';
+      for (let i = 0; i < im.k; i++) { const gx = g.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+        gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.28, 'rgba(0,0,0,1)'); gx.addColorStop(0.72, 'rgba(0,0,0,1)'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gx; g.fillRect(i * w, 0, w, im.h); }
+      g.globalCompositeOperation = 'destination-in'; const gy = g.createLinearGradient(0, 0, 0, im.h);
+      gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.2, 'rgba(0,0,0,1)'); gy.addColorStop(0.85, 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gy; g.fillRect(0, 0, im.w, im.h);
+      const bt = P.BaseTexture.from(c); VT['mgla-pelzajaca'] = Array.from({ length: im.k }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.h)));
+    } catch (e) { /* zostają klatki z arkusza */ } }
   const atlasy = {};
   for (const [nazwa, wzor, rysuj] of [['ghul', O.GHUL, O.rysujGhula], ['kolos', O.KOLOS, O.rysujKolosa]]) {
     const a = O.atlasWroga(wzor, rysuj), baza = new P.BaseTexture(a.canvas), klatki = [];
@@ -2507,6 +2518,7 @@ void main() {
   // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
   // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
   const wChacieW = (x, y) => !!CHATA_WIEDZMY && x > 1270 && x < 1955 && y > 290 && y < 1125;
+  const zabySiedza = [];   // v516 (Sal: „dłużej siedziały i skakały do wody, bardziej żywe”): żaby na brzegu, siedzą kilka sekund i skaczą do wody
   const lisy = [];   // v460: lisy w biegu (dobiegają do krawędzi kadru, nie znikają w połowie)
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
   const ZY = RYS.zycie;   // E0.3aj: co żyje na mapie, z rozdziału
@@ -2546,8 +2558,35 @@ void main() {
         const dy = ahead.y - f.c.y, cel = Math.abs(dy) > 0.5 ? Math.sign(dy) * 170 : 0; f.vy += (cel - f.vy) * Math.min(1, dt * 6);
         const tu = { x: f.c.x, y: f.c.y }; zderzenia(tu, 18); f.c.x = tu.x; f.c.y = tu.y; f.c.zIndex = f.c.y; }
       if (f.t < 90 && f.c.x > a0.x - 160 && f.c.x < a1.x + 160 && f.c.y > a0.y - 160 && f.c.y < a1.y + 160) f.czas = Math.max(f.czas, f.t + 0.5); }
-    if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 7); const a = rnd(0, TAU), d = rnd(160, 380), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
-      gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6, szansa: 0.6 }); const f = vfx('zaba-skok', x, y, { szer: 48, cien: 0.5, czas: 0.9, fps: 9, add: false, gdzie: 'aktorzy', vx: Math.cos(a) * 45, vy: Math.sin(a) * 25, flip: Math.cos(a) < 0, wej: 0.01 }); if (f) f.c.zIndex = y; }
+    if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 6);   // v516: było: pojawiała się na 0,9 s w skoku i znikała
+      if (zabySiedza.length < 3 && VT['zaba-skok']) for (let p = 0; p < 24; p++) {   // miejsce na brzegu: ląd, a 45–80 j. dalej woda
+        const a = rnd(0, TAU), d = rnd(170, 400), x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d * 0.6;
+        if (glebia(x, y) > 0 || wChacieW(x, y) || zabySiedza.some(z => Math.hypot(z.x - x, z.y - y) < 120)) continue;
+        let cel = null; for (let k = 0; k < 8 && !cel; k++) { const ka = rnd(0, TAU), kd = rnd(45, 80), tx = x + Math.cos(ka) * kd, ty = y + Math.sin(ka) * kd * 0.6; if (glebia(tx, ty) > 0.35) cel = { x: tx, y: ty }; }
+        if (!cel) continue;
+        const T = VT['zaba-skok'], c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[5]), k = 46 / T[0].width;
+        cs.anchor.set(0.5); cs.width = 26; cs.height = 8; cs.alpha = 0.7; sp.anchor.set(0.5, 0.72); sp.scale.set(k * (cel.x > x ? -1 : 1), k);   // w gifie żaba patrzy w lewo
+        c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; c.alpha = 0; aktorzy.addChild(c);
+        zabySiedza.push({ c, cs, sp, k, x, y, cel, stan: 'siedzi', t: 0, czas: rnd(4, 8), faza: rnd(0, TAU) });
+        if (Math.random() < 0.6) gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.3, odstep: 6 });
+        break;
+      } }
+    for (let i = zabySiedza.length - 1; i >= 0; i--) { const z = zabySiedza[i], T = VT['zaba-skok']; z.t += dt;
+      if (z.stan === 'siedzi') {
+        z.c.alpha = Math.min(1, z.t / 0.5); z.sp.texture = T[5]; z.sp.scale.y = z.k * (0.96 + 0.04 * Math.sin(z.t * 4 + z.faza));   // oddycha
+        if (z.t > z.czas || Math.hypot(b.x - z.x, b.y - z.y) < 95) { z.stan = 'skacze'; z.t = 0; if (Math.random() < 0.5) gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.34, odstep: 3 }); }
+      } else {
+        const q = Math.min(1, z.t / 0.5), zx = z.x + (z.cel.x - z.x) * q, zy = z.y + (z.cel.y - z.y) * q, h = Math.sin(Math.PI * q) * 26;
+        z.sp.texture = T[Math.min(2, Math.floor(q * 3))]; z.sp.scale.y = z.k; z.sp.y = -h; z.c.position.set(zx, zy); z.c.zIndex = zy;
+        if (q >= 1) {
+          if (BAGNO) { bagnoDeszczKregi.push({ x: z.cel.x, y: z.cel.y, t: 0, czas: 0.85, r1: 22 }); bagnoDeszczKregi.push({ x: z.cel.x, y: z.cel.y, t: 0.12, czas: 0.95, r1: 32 }); }
+          for (let k = 0; k < 4; k++) obloczek(z.cel.x + losuj(-6, 6), z.cel.y, losuj(-22, 22), losuj(-42, -18), 1.6, 3.2, 0.36, 0.65, 0x8eb8a8, false);
+          z.c.destroy({ children: true }); zabySiedza.splice(i, 1);
+        }
+      }
+      if (z.c.destroyed) continue;
+      if (Math.hypot(b.x - z.x, b.y - z.y) > 900) { z.c.destroy({ children: true }); zabySiedza.splice(i, 1); }
+    }
     if (ZY.wazki && zycie.wazka <= 0) { zycie.wazka = rnd(6, 12); for (let p = 0; p < 6; p++) if (przez('wazka-bagno', 46, rnd(80, 120), rnd(a0.y + H * 0.2, a1.y - H * 0.2), { vy: rnd(-25, 25), fps: 18, alfa: 0.9, omin: wChacieW })) break; }
     if (ZY.ogniki && noc > 0.4 && ogniki.length < 5 && zycie.ognik <= 0) { zycie.ognik = rnd(1, 3);
       for (let k = 0; k < 6; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); const cz = rnd(5, 9), vx = rnd(-14, 14), vy = rnd(-6, 6);
