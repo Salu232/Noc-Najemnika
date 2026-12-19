@@ -186,10 +186,12 @@ POSTACIE = {
         'sledz': ('chod',), 'srodek': 'glowa',
         'animacje': {
             'chod':       ('kolos2-chod', list(range(9, 49, 2))),          # pełny cykl: klatka 49 wygląda jak 9
-            'zamach':     ('kolos2-atak', list(range(9, 26, 2))),          # unosi pięści
-            'skok':       ('kolos2-atak', list(range(33, 50, 2))),         # wali obiema pięściami w ziemię
-            'odpoczynek': ('kolos2-atak', list(range(57, 66, 2))),         # wraca
-            'trafienie':  ('kolos2-trafienie', list(range(8, 50, 2))),
+            # v513b (Sal: „żywiej, nie jak golem w slow-mo”): szybki zamach w 4 klatkach i trzymanie pięści w górze (ostrzeżenie),
+            # walnięcie 33→37 (kontakt w 37, w połowie skoku, razem z wstrząsem i kurzem w walka.js), trafienie bez końcówki powrotu
+            'zamach':     ('kolos2-atak', [9, 15, 21, 27, 27, 27, 27, 27]),   # unosi pięści i trzyma
+            'skok':       ('kolos2-atak', [33, 35, 37, 39]),               # wali obiema pięściami w ziemię
+            'odpoczynek': ('kolos2-atak', [41, 49, 57, 61, 65]),           # wraca
+            'trafienie':  ('kolos2-trafienie', list(range(8, 38, 2))),
             'smierc':     ('kolos2-smierc', list(range(9, 66, 2))),        # cały upadek
             'trup':       ('kolos2-smierc', [70]),
         },

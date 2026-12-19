@@ -335,7 +335,7 @@ void main() {
   // v470 (Sal, 18 XII: „zamień tego kolosa”): nowy kolos z arkuszy materialy/gotowe_do_wpiecia (chód 6, uderzenie w ziemię 6, trafienie+śmierć 6),
   // spakowane w grafika/kolos-nowy.png. Wzrost jak dotąd (~166 j.), podmiana w miejscu, więc walka, strefy i kręgi bez zmian.
   const KOLOS2 = filmW.kolos && String(WROGOWIE_FILM.kolos.ANIMACJE.chod[0]).startsWith('kolos2');   // v513 (Sal, 19 XII): nowy Kolos z klipów (kolos.webp), arkusze z v470/v474 już niepotrzebne
-  if (KOLOS2) filmW.kolos.droga = 160;   // dwa ciężkie kroki na cykl chodu
+  if (KOLOS2) filmW.kolos.droga = 75;   // v513b (Sal): krótszy cykl, żwawiej przebiera nogami (było 160)
   if (filmW.kolos && !KOLOS2) {
     const imK = new Image();
     imK.onload = () => { try {

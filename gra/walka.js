@@ -2261,7 +2261,7 @@ function aktualizujWrogow(gra, dt) {
         else if (typ.pocisk) rzucKule(gra, e, doBoh);                      // rzuca kulę tam, gdzie bohater stoi teraz
         else if (typ.doskok) { e.vx = e.lot.vx; e.vy = e.lot.vy; }
         else if (!typ.ciezki) { const v = typ.pancerz ? typ.pancerz.rzut : 400; e.vx = Math.cos(e.kat) * v; e.vy = Math.sin(e.kat) * v; }
-        else { gra.wstrzas = Math.max(gra.wstrzas, 10); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa }); }
+        else if (typ.nazwa !== 'kolos') { gra.wstrzas = Math.max(gra.wstrzas, 10); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa }); }   // v513b: kolos trzęsie ziemią dopiero w chwili kontaktu pięści (niżej)
       }
     } else if (e.stan === 'skok') {
       if (e.at && e.at.leci && e.cel && e.skokOd) {                    // doskok: leci łukiem i ląduje tuż przed kręgiem
@@ -2278,6 +2278,8 @@ function aktualizujWrogow(gra, dt) {
         }
       } else if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
+        if (typ.nazwa === 'kolos') { const px = e.cel ? e.cel.x : e.x + Math.cos(e.kat) * 50, py = e.cel ? e.cel.y : e.y + Math.sin(e.kat) * 50;   // v513b (Sal): strzał ciosu: wstrząs i kurz w klatce kontaktu
+          gra.wstrzas = Math.max(gra.wstrzas, 13); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa }, { typ: 'kurzUniku', x: px - 14, y: py, kat: Math.PI, ladowanie: true }, { typ: 'kurzUniku', x: px + 14, y: py, kat: 0, ladowanie: true }); }
         if (e.cel && Math.hypot(e.cel.x - OGNISKO.x, e.cel.y - OGNISKO.y) < oslonaOgnia(gra).r + (e.at || typ).strefa * 0.5) zjedzOgien(gra, OSLONA_OGNIA.ciezki);   // v219 (Ati): kolos i rycerz rozrzucają żar
         if (e.cel && Math.hypot(b.x - e.cel.x, b.y - e.cel.y) < (e.at || typ).strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
       } else if (!e.trafil && !typ.ciezki && !typ.pocisk && e.t >= 0.03 && (!typ.doskok || e.t < typ.skok * 0.85) && d < e.promien + b.promien + (typ.doskok ? 14 : 22)) {
