@@ -91,7 +91,7 @@ export function przygotujHud() {
     // audyt_v348 (01_Polana Paczka 3.2 #2 i #3): blokada pustego dymka/portretu przy pustym tekście oraz ukrycie dymka przy otwartym oknie Handlarza
     const pokazMysl = (!gra.handel && gra.mysl.czas > 0 && gra.mysl.tekst) ? String(gra.mysl.tekst).trim() : '';
     ustaw('mysl', pokazMysl, v => {
-      el.mysl.textContent = ''; el.mysl.hidden = !v; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec'); el.mysl.classList.toggle('wiedzma', !!v && gra.mysl.kto === 'wiedzma');   // v505: kwestie wiedźmy z jej twarzą
+      el.mysl.textContent = ''; el.mysl.hidden = !v; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec'); el.mysl.classList.toggle('wiedzma', !!v && gra.mysl.kto === 'wiedzma'); el.mysl.classList.toggle('rycerz', !!v && gra.mysl.kto === 'rycerz');   // v505: kwestie wiedźmy z jej twarzą
       el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
       if (!v) { czekaGlos = null; tekstGlosu = ''; return; }
       const nazwa = v && GLOSY_MYSLI[v], kiedy = nazwa && SLOWA_GLOSU[nazwa], wyrazy = v.split(' ');

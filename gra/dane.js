@@ -381,7 +381,7 @@ export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) { ETAPY.length = 0;
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.
 // v505 (R2_BAGNO §7, nagrania Patryka głosem Gacrux z 16 XII): baza → pytania (każde raz, w dowolnej kolejności) → zakończenie z darem.
 // v506 (R2_BAGNO §3.7, WDROZENIE §4): poszlaki, które liczy licznik OJCIEC. Polana (PO_*) dojdzie z warstwami G rozdziału 1.
-export const POSZLAKI_OJCA = ['BA_KSIEGA', 'BA_BECZKI', 'BA_AMULET'];
+export const POSZLAKI_OJCA = ['PO_STRAZ', 'PO_PIOLUN', 'PO_IMIE', 'PO_SKRAWEK', 'PO_ZAB', 'PO_KON', 'BA_KSIEGA', 'BA_BECZKI', 'BA_AMULET'];   // v511: + Polana (R1 §3.9)
 export const ROZMOWA_WIEDZMY = {
   baza: [
     { t: 'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.', g: 'wiedzma-1' },
@@ -515,7 +515,7 @@ export const WSTEP = {
   prolog: [
     'Od trzech tygodni prawa ręka nie jest moja. Czernieje od palców w górę i pali, kiedy nie walczę.',
     'Najemnik bez ręki to trup. Szukałem kapłanów, zielarzy, nawet wiedźmy z bagien.',
-    'We wsi pod lasem karczmarka powiedziała mi o chacie na polanie we mgle. Kto przetrwa tam noc, wychodzi czysty.',
+    'We wsi pod lasem karczmarka powiedziała mi o chacie na polanie we mgle. Kto przetrwa tam noc, wychodzi czysty. Spytałem, od kogo to wie. Odwróciła wzrok.',   // v511 (R1 §2)
     'Nikt nie chciał mnie zaprowadzić. Doszedłem sam, o zmierzchu.',
   ],
   zmierzch: 0.3,          // jak ciemno przy przyjściu (noc to NOC.mroczek)
@@ -570,7 +570,8 @@ export const PRZEDMIOTY = {
   helm: { trofeum: true, nazwa: 'Rogi z przyłbicy rycerza', opis: 'Odłamane od przyłbicy, którą zdjąłeś z rycerza. W pęknięciach jeszcze tli się żar.', kolor: '#8a2a18', z: 'rycerz', szansa: 1, skladnik: 'Kowal hartuje w ich żarze ostrze, a stół w izbie robi z nich wyściółkę (mikstura więcej na noc).' },
   piolun: { nazwa: 'Czarny piołun', opis: 'Srebrne, gorzkie łodygi. Wypalony w żarze ogniska ucisza klątwę: usiądź przy ogniu i wciśnij E.', kolor: '#8a8098' },   // v311: rytuał piołunu
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 3 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
-  amulet: { nazwa: 'Amulet rycerza', opis: 'Srebro na zerwanym łańcuszku. Wyryte trzciny i półksiężyc: znak bagien. Pierwszy ślad.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
+  kon: { nazwa: 'Drewniany koń', opis: 'Obgryziony po uszach, wygładzony od trzymania. Leżał pod słomą przy posłaniu w chacie.', kolor: '#9a7a52', wazny: true },   // v511 (R1 §3.8): przedmiot fabularny, bez statystyk
+  amulet: { nazwa: 'Amulet rycerza', opis: 'Mały. Na wytartym sznurku, który ledwo trzymał. Półksiężyc i trzcina. Taki amulet nosi się na dziecięcej szyi, nie pod zbroją dorosłego.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
   // v499 (paczka 3, E0.7, Sal 18 XII: „bossowie i elity”): trofeum: true = łup z bossa lub elity (kieł kolosa, krew wiedźmy, odłamek runy,
   // rogi z przyłbicy). Nie idzie na sprzedaż (kłódka w Sklepie), to klucz do Kowala i Stołu. Reszta to części: sprzedawalne.
   // v254: trofea Kurhanu (ikony z arkusza ikonki-kurhan od Atiego): starzec je skupuje

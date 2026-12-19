@@ -634,7 +634,7 @@ const dodajPoszlake = (gra, f) => { if (f && !gra.poszlaki.includes(f)) gra.posz
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
 export function wybierzDecyzje(gra, n) {
   const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o) return false;
-  gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.mysl) powiedz(gra, o.mysl, 3.5); return true;
+  gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.przedmiot) gra.plecak[o.przedmiot] = 1; if (o.mysl) powiedz(gra, o.mysl, 3.5); return true;   // v511: przedmiot fabularny (drewniany koń)
 }
 
 // Rozmowa (v505 Wiedźma, R2_BAGNO §7; v506 też Starzec na kładce, §5): baza → pytania (każde raz, z warunkami) → zakończenie.
@@ -721,7 +721,7 @@ export function aktualizuj(gra, dt, w) {
     const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
     if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
   }
-  if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6); }   // v505/v506: myśli po rozmowie, po kolei
+  if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); dodajPoszlake(gra, m.flaga); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6, m.kto || null); }   // v511: też kto i flaga (Rycerz po śmierci, amulet)   // v505/v506: myśli po rozmowie, po kolei
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
@@ -1767,7 +1767,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
       gra.bossPadl = { x: e.x, y: e.y };
-      powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
+      if (ROZDZIAL.poBossie && !e.typ.padl) for (const k of ROZDZIAL.poBossie) gra.poRozmowie.push({ t: gra.czas + k.t, tekst: k.tekst, kto: k.kto, flaga: k.flaga });   // v511 (R1 §5.4): ostatnie słowa Rycerza i myśli po kolei
+      else powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
       zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
       if (e.typ.nazwa === 'wedrowiec' && !gra.dary.doskok) { gra.dary.doskok = true; gra.zdarzenia.push({ typ: 'dar', id: 'doskok' }); }   // v280: dar po wędrowcu
@@ -2724,6 +2725,7 @@ function aktualizujEtapy(gra, dt) {
         gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0;
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
+        if (ROZDZIAL.switMysli) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
       }
       else {
         rozsiejZiola(gra); rozsiejPiolun(gra);

@@ -26,7 +26,6 @@ export const SLOWA_GLOSU = {
   'mysl-kopiec': [0.2, 0.64, 0.92, 1.24, 1.32, 2.88, 3.12, 3.66, 3.9, 4.12, 5.94, 6.12, 6.52, 6.9, 7.04],
   'prolog-1': [0.0, 0.3, 0.78, 1.56, 2.06, 2.42, 2.68, 3.04, 4.82, 5.4, 5.66, 6.14, 6.38, 7.18, 7.66, 8.02, 8.22, 8.48],
   'prolog-2': [0.0, 0.54, 0.78, 1.12, 1.32, 3.26, 3.86, 5.12, 6.8, 7.0, 7.4, 7.6],
-  'prolog-3': [0.0, 0.26, 0.48, 0.74, 1.9, 2.52, 2.94, 3.12, 3.32, 3.58, 3.8, 4.22, 4.36, 5.66, 5.9, 6.36, 6.54, 7.38, 7.64],
   'prolog-4': [0.0, 0.3, 0.46, 0.7, 0.84, 2.88, 3.26, 3.86, 4.24],
   'bagno-1': [0.0, 0.92, 1.4, 1.68, 3.34, 3.46, 3.72, 4.32, 4.56, 6.44, 7.04, 7.46],
   'bagno-2': [0.0, 0.5, 1.04, 2.12, 2.14, 2.42, 4.06, 4.34, 4.82],
@@ -41,7 +40,6 @@ export const SLOWA_GLOSU = {
   'mysl-2': [0.0, 1.14, 1.82, 3.3, 3.62, 3.88, 5.48, 5.8, 6.26, 6.4, 6.64, 6.98, 7.2],
   'mysl-3': [0.0, 0.58, 0.96, 1.46, 1.72, 3.48, 3.92, 4.48, 5.3, 5.76, 7.34, 7.6, 7.94, 8.12],
   'mysl-4': [0.0, 0.84, 1.16, 1.56, 2.84, 3.08, 3.6],
-  'mysl-5': [0.0, 0.58, 1.28, 1.98, 3.48, 3.7, 4.18, 4.5, 6.02, 6.46, 6.7, 6.88, 7.06],
   'mysl-6': [0.0, 0.74, 1.18, 2.38, 3.08, 3.44],
   'mysl-7': [0.0, 0.48, 1.02, 1.62, 1.94, 2.84, 4.44, 4.44, 5.14, 5.28],
   'mysl-8': [0.0, 0.94, 2.44, 2.44, 2.78, 2.92, 4.34, 4.8, 5.0],
@@ -157,7 +155,6 @@ export const SLOWA_GLOSU = {
   'mysl-94': [0.12, 0.8, 1.14, 1.26, 1.58, 2.54, 3.22, 3.74, 3.8, 4.14, 4.32, 5.2, 5.64, 7.04, 7.78, 7.92, 8.92, 10.26, 10.48, 10.92, 11.14, 11.3],
   'mysl-95': [0.12, 0.3, 0.54, 0.66, 1.26, 2.78, 2.9, 3.0, 3.12, 3.32, 3.62, 3.72, 3.84, 4.08, 5.32, 6.0, 6.14, 6.36, 6.74, 7.98, 8.4, 8.54, 9.2, 10.74, 10.88],
   'mysl-96': [0.12, 0.62, 1.12, 1.74, 1.84, 2.98, 3.3, 3.48, 3.68, 5.82, 5.92, 6.18, 6.38, 6.52, 7.48, 7.98, 8.1, 8.34, 8.66, 8.86],
-  'mysl-97': [0.0, 0.48, 1.04, 1.26, 3.04, 3.68, 3.82, 4.02, 4.86, 5.0, 5.66, 7.2, 7.64, 7.78, 8.22, 8.44, 9.04, 9.54],
   'mysl-98': [0.0, 0.55, 1.09, 1.46, 2.28, 2.74, 3.28],
   'mysl-100': [0.05, 0.45, 0.95, 1.93, 2.05, 3.06, 4.3, 5.74, 6.78, 7.15, 7.85, 8.45],
   'mysl-99': [0.0, 0.86, 1.38, 1.55, 2.5, 2.93, 3.7, 4.3, 4.91, 5.08, 5.59, 6.28, 6.97, 7.49, 7.83, 8.52],
@@ -174,6 +171,26 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v511 (R1_POLANA, nagrania 14 XII): Polana, paczka A
+  'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.': 'mysl-5',
+  'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.': 'mysl-97',
+  'Klątwa go bierze. Tak będę wyglądał, jeśli jej nie zatrzymam.': 'mysl-l1486',
+  'Upadł. Klątwa schodzi z niego jak dym.': 'mysl-l1571',
+  'Ten pancerz… to on pisał te kartki. Czekał przy ogniu.': 'mysl-l2459',
+  'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.': 'mysl-l2554',
+  'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.': 'mysl-polana-amulet',
+  'Bredzi.': 'mysl-polana-boss-1',
+  'Ale do końca patrzył na rękę, nie na ostrze.': 'mysl-polana-boss-2',
+  'Imiona. Chata zbierała ludzi długo przede mną.': 'mysl-polana-k2',
+  '„Szuka następcy.” To nie brzmi jak lekarstwo.': 'mysl-polana-k3',
+  'Ręka dalej czarna. Tak samo, jak wczoraj.': 'mysl-polana-swit-1',
+  'Plotka kłamała. Starzec miał rację: ktoś ją puścił, żeby ludzie tu przychodzili.': 'mysl-polana-swit-2',
+  'Zabieram. Sam nie wiem po co.': 'kon-zabierz',
+  'Nie moje. Zostaje.': 'kon-zostaw',
+  'Nie tędy… Zawróć.': 'rycerz-polana-1',
+  'Nie sięgaj po nią! Nie sięgaj!': 'rycerz-polana-2',
+  'Nie poznaję… Cofnij się. Ostatni raz.': 'rycerz-polana-3',
+  'Nie dawaj… im ręki.': 'rycerz-polana-4',
   // v339: Kopiec (rozdział 4)
   "Schody kończą się tutaj. Powietrze stoi, a znak na ręce ciąży jak ołów. Ojciec musiał schodzić tędy lata przede mną.": 'kopiec-k01',
   "Tyle stopionego wosku… Ktoś palił tu świece całymi latami. Nie dla pamięci zmarłych, tylko żeby ciemność nie wyszła wyżej.": 'kopiec-k02',
@@ -200,7 +217,6 @@ export const GLOSY_MYSLI = {
   'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.': 'mysl-2',
   'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.': 'mysl-3',
   'Drewna na całą zimę. Nie planował odchodzić.': 'mysl-4',
-  'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.': 'mysl-5',
   'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.': 'mysl-100',
   'Żar jeszcze ciepły. Wyszedł najwyżej wczoraj.': 'mysl-6',
   'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.': 'mysl-7',
@@ -335,7 +351,6 @@ export const GLOSY_MYSLI = {
   'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.': 'mysl-94',
   'Te runy na głazach… układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Klątwa jest pieczęcią. Kluczem do Kopca.': 'mysl-95',
   'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.': 'mysl-96',
-  'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.': 'mysl-97',
   'Wilk. Nawet one uciekają stąd przed nocą.': 'mysl-98',
   'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.': 'mysl-99',
   'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.': 'wedrowiec-7',
@@ -349,6 +364,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v511 (R1 Polana, paczka A)
+  'prolog-3': 14.05, 'mysl-l1486': 4.39, 'mysl-l1571': 4.47, 'mysl-l2459': 5.88, 'mysl-l2554': 5.56, 'mysl-polana-amulet': 5.77, 'mysl-polana-boss-1': 0.65, 'mysl-polana-boss-2': 3.68, 'mysl-polana-k2': 4.1, 'mysl-polana-k3': 3.4, 'mysl-polana-swit-1': 3.19, 'mysl-polana-swit-2': 5.38, 'kon-zabierz': 2.56, 'kon-zostaw': 2.06, 'rycerz-polana-1': 1.88, 'rycerz-polana-2': 2.72, 'rycerz-polana-3': 3.71, 'rycerz-polana-4': 2.3,
   // v505 (R2 Bagno)
   'wi-p3a': 10.76, 'wi-p3b': 2.38, 'wi-p3c': 1.44, 'wi-p3d': 4.47, 'wi-p4': 6.27, 'wi-p5': 10.76, 'wi-p5b': 5.28, 'wi-p6': 6.56, 'wi-p8': 9.01, 'ksiega-wyrwij': 2.46, 'ksiega-zostaw': 0.63, 'mysl-starzec-bagno': 3.4, 'starzec-bagno-1a': 3.06, 'starzec-bagno-2a': 3.42, 'starzec-bagno-3a': 4.05, 'starzec-bagno-3b': 4.81, 'starzec-r2-s1': 1.28, 'starzec-r2-s2': 4.41, 'starzec-r2-s3': 3.76, 'starzec-r2-s4': 5.69,   // v506
   'kurhan-prolog-1': 9.33, 'mysl-85': 6.5, 'mysl-bagno-daleko': 3.32, 'mysl-bagno-k3': 3.08, 'mysl-bagno-ostrzezenie': 2.85, 'mysl-bagno-utopiec': 5.41, 'mysl-bagno-wyjscie': 3.79, 'mysl-bagno-wyruszenie': 7.37, 'wi-bagno-1': 5.69, 'wi-bagno-2': 5.93, 'wi-bagno-3': 3.92, 'wi-bagno-daleko-1': 3.32, 'wi-bagno-daleko-2': 4.44, 'wi-bagno-daleko-3': 5.67, 'wi-bagno-daleko-4': 7.63, 'wi-bagno-daleko-5': 6.11, 'wi-bagno-daleko-6': 5.46, 'wi-bagno-wir': 10.32, 'wi-p1': 8.41, 'wi-p2': 4.94, 'wi-p7a': 3.37, 'wi-p7b': 7.63, 'wi-p7c': 4.23, 'wi-rozmowa-2': 14.84, 'wi-rozmowa-3': 11.05, 'wi-rozmowa-4': 9.95, 'wi-rozmowa-5': 10.61,
@@ -410,7 +427,7 @@ export const DLUGOSC_GLOSU = {
   'mysl-47': 2.64,
   'mysl-48': 3.53,
   'mysl-49': 8.3,
-  'mysl-5': 7.65,
+  'mysl-5': 18.05,
   'mysl-50': 4.63,
   'mysl-51': 7.22,
   'mysl-52': 6.86,
@@ -461,7 +478,7 @@ export const DLUGOSC_GLOSU = {
   'mysl-94': 12.13,
   'mysl-95': 11.59,
   'mysl-96': 9.53,
-  'mysl-97': 10.17,
+  'mysl-97': 10.42,
   'mysl-98': 4.13,
   'mysl-100': 9.43,
   'mysl-99': 9.53,

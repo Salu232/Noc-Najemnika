@@ -57,6 +57,8 @@ const fale = [
     // audyt_v348 (01_Polana Paczka 2 #4): Fala 4 — Boss Rycerz (walka na śmierć i życie: serie 2–3 ciosów + furia < 45% HP)
     nazwa: 'Rycerz',
     mysl: 'Przy drodze ktoś stoi. Nie oddycha jak człowiek.',
+    // v511 (R1 §5.2): Rycerz mówi łamanym głosem, najwyżej cztery linijki (czwarta przy śmierci: poBossie niżej)
+    wFali: [{ po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
     zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.4 },
@@ -75,9 +77,9 @@ const KARTKI = [
   // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
   { gdzie: { izba: true, x: 1680, y: 930 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
     tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
-  { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie jest świeże.' },
-  { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy.' },
-  { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Wybacz, jeśli cię nie poznam.' },
+  { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie ktoś zdrapał, wióry jeszcze jasne. Nie wiem, kto i po co.', potem: 'Imiona. Chata zbierała ludzi długo przede mną.' },   // v511 (R1 §4.2)
+  { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy. Następcy czego? Nie powiedziała.', potem: '„Szuka następcy.” To nie brzmi jak lekarstwo.' },
+  { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Nie idź za bagna. Cokolwiek ci tam obiecają, obiecują dla siebie. Wybacz, jeśli cię nie poznam.' },
 ];
 
 export default {
@@ -178,6 +180,13 @@ export default {
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
+  // v511 (R1 §3.8): wybór przy posłaniu (ekran decyzji, jak księga na Bagnie). przedmiot: trafia do plecaka.
+  wybory: { kon: { tytul: 'Drewniany koń', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.',
+    opcje: [{ napis: 'Zabierz konia', flaga: 'PO_KON', mysl: 'Zabieram. Sam nie wiem po co.', przedmiot: 'kon' }, { napis: 'Zostaw', flaga: 'PO_KON_ZOSTAWIONY', mysl: 'Nie moje. Zostaje.' }] } },
+  // v511 (R1 §5.4–5.5): po śmierci Rycerza po kolei (s od śmierci), potem amulet (flaga PO_AMULET, nie liczy się do OJCIEC)
+  poBossie: [{ t: 0.3, tekst: 'Nie dawaj… im ręki.', kto: 'rycerz' }, { t: 3, tekst: 'Bredzi.' }, { t: 5.2, tekst: 'Ale do końca patrzył na rękę, nie na ostrze.' },
+    { t: 9.6, tekst: 'Upadł. Klątwa schodzi z niego jak dym.' }, { t: 14.8, tekst: 'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.', flaga: 'PO_AMULET' }],
+  switMysli: ['Ręka dalej czarna. Tak samo, jak wczoraj.', 'Plotka kłamała. Starzec miał rację: ktoś ją puścił, żeby ludzie tu przychodzili.'],   // v511 (R1 §6)
   // E0.3r: podpowiedzi wstępu (było w walka.js): pierwsza, gdy nic jeszcze nie obejrzane i nic nie jest blisko; druga, gdy zostaje tylko kartka
   podpowiedzi: { poczatek: 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'W izbie coś leży na podłodze. Kartka?' },
   // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
@@ -265,13 +274,21 @@ export default {
       },
       // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
       miejsca: [
-        { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.' },
-        { id: 'totem', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.' },
-        { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.' },
-        { id: 'belka', nazwa: 'belkę nad drzwiami', przy: 'prog', dy: -45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Ostatnie jeszcze się nie zatarło.' },
-        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.' },
-        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dy: 40, mysl: 'Spalone kartki przy kapliczce. Rycerz, który tu poległ, nie pilnował lasu… uciekał od Bagna i próbował zatrzeć ślad.' },   // v323: głos P1
-        { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.' },
+        // v511 (R1 §3): g = warstwa „Przyjrzyj się bliżej” po pierwszym obejrzeniu (flaga do poszlak, OJCIEC liczy PO_STRAZ, PO_PIOLUN, PO_IMIE, PO_SKRAWEK, PO_ZAB, PO_KON)
+        { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.',
+          g: { flaga: 'PO_STRAZ', tekst: 'Kamienie wytarte tylko z jednej strony. Ktoś siadał zawsze tak samo, twarzą na północ, plecami do chaty. Pilnował drogi, nie ognia.' } },
+        { id: 'totem', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.',
+          g: { flaga: 'PO_SZARY', tekst: 'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.' } },
+        { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.',
+          g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
+        { id: 'belka', nazwa: 'belkę nad drzwiami', przy: 'prog', dy: -45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
+          g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
+        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
+          g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
+        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dy: 40, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
+          g: { flaga: 'PO_ZAB', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
+        { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
+          g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
       ],
     };
   })(),
