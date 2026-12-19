@@ -12,10 +12,13 @@ import {
   ROZDZIAL, MAPA, WYSPY, KLADKI, OGNISKO, CHATA, CHATA_POLANY, CHATA_WIEDZMY,
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
 } from './swiat.js';
+import { NOC_KURHANU } from './swiat.js';
+import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
 const TAU = Math.PI * 2;
 const AKTYWNA_MAPA = MAPA === 'polana' || MAPA === 'bagno';
+const KURHAN = MAPA === 'kurhan';
 const MA_KOWADLO = !!(ROZDZIAL && ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz && ROZDZIAL.rysunek.oboz.kowadlo);
 const WYLACZ_STARTOWO = typeof location !== 'undefined' && (
   new URLSearchParams(location.search).has('bezglebi') ||
@@ -574,8 +577,24 @@ function zastosujPerspektyweLasu(aktorzy) {
   return zmienione;
 }
 
+function dodajF6() {
+  if (typeof addEventListener === 'undefined' || window.__glebia25dKey) return;
+  window.__glebia25dKey = true;
+  addEventListener('keydown', e => {
+    if (e.code !== 'F6' || e.repeat) return;
+    e.preventDefault();
+    wlaczone = !wlaczone;
+    if (stan && !stan.tylkoKowadlo) {
+      for (const w of stan.warstwyDoPrzelaczania) w.visible = wlaczone;
+      for (const t of stan.drzewaTint) t.sp.tint = wlaczone ? t.nowyTint : t.staryTint;
+    }
+    if (AKTYWNA_MAPA && typeof window.__pochyl === 'function') window.__pochyl(wlaczone ? 1.85 : 1.0);
+    pokazKomunikat(wlaczone ? 'Głębia 2.5D v9: WŁĄCZONA (F6)' : 'Głębia 2.5D v9: WYŁĄCZONA (F6)');
+  });
+}
+
 function inicjalizuj() {
-  if ((!AKTYWNA_MAPA && !MA_KOWADLO) || typeof window === 'undefined') return false;
+  if ((!AKTYWNA_MAPA && !MA_KOWADLO && !KURHAN) || typeof window === 'undefined') return false;
   const P = window.PIXI, nad = window.__warstwaTestu;
   if (!P || !nad || !nad.parent) return false;
   const scena = nad.parent, swiat = scena.children[0];
@@ -587,7 +606,18 @@ function inicjalizuj() {
   pilnujKowadla(aktorzy, swiat);
   osadzDrewno(P, swiat, aktorzy, aktorzyIdx);
 
-  if (!AKTYWNA_MAPA) { stan = { aktorzy, swiat, tylkoKowadlo: true }; return true; }
+  if (!AKTYWNA_MAPA) {
+    stan = { aktorzy, swiat, tylkoKowadlo: true };
+    if (KURHAN) {   // v517: G4 — cienie bram (ziemia pod aktorami), fale/nurt (woda), iskry/opary/mgła (Y-sort)
+      try {
+        const ziemiaK = new P.Container(); swiat.addChildAt(ziemiaK, swiat.children.indexOf(aktorzy));
+        stan.kurhan = zbudujKurhan25D(P, { ziemia: ziemiaK, woda: swiat.children[5] || ziemiaK, aktorzy });
+        dodajF6();
+        console.log('[glebia25d] G4 aktywna na Kurhanie (F6 PRZED/PO)');
+      } catch (e) { console.warn('[glebia25d] G4 Kurhan:', e); }
+    }
+    return true;
+  }
 
   const aktorzyIdxPo = swiat.children.indexOf(aktorzy);
   const wodaG = swiat.children[5], blaski = nad.children[2] || nad;
@@ -751,20 +781,7 @@ function inicjalizuj() {
 
   if (typeof window.__pochyl === 'function') window.__pochyl(wlaczone ? 1.85 : 1.0);
 
-  if (typeof addEventListener !== 'undefined' && !window.__glebia25dKey) {
-    window.__glebia25dKey = true;
-    addEventListener('keydown', e => {
-      if (e.code !== 'F6' || e.repeat) return;
-      e.preventDefault();
-      wlaczone = !wlaczone;
-      if (stan && !stan.tylkoKowadlo) {
-        for (const w of stan.warstwyDoPrzelaczania) w.visible = wlaczone;
-        for (const t of stan.drzewaTint) t.sp.tint = wlaczone ? t.nowyTint : t.staryTint;
-      }
-      if (typeof window.__pochyl === 'function') window.__pochyl(wlaczone ? 1.85 : 1.0);
-      pokazKomunikat(wlaczone ? 'Głębia 2.5D v9: WŁĄCZONA (F6)' : 'Głębia 2.5D v9: WYŁĄCZONA (F6)');
-    });
-  }
+  dodajF6();
 
   window.__glebia25d = {
     wersja: 9,
@@ -806,11 +823,17 @@ function rysujMikroAOIOboz(cg, OGNISKO, ROZDZIAL, MAPA, czas, ogS, skalaSwitu) {
 }
 
 export function klatkaGlebia25D(gra, zd) {
-  if ((!AKTYWNA_MAPA && !MA_KOWADLO) || !gra) return;
+  if ((!AKTYWNA_MAPA && !MA_KOWADLO && !KURHAN) || !gra) return;
   if (!stan && !inicjalizuj()) return;
 
   pilnujKowadla(stan.aktorzy, stan.swiat);
   pilnujDrewna();
+  if (stan.kurhan) {   // v517: G4 — klatka Kurhanu (F6 ukrywa)
+    const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const dtK = ostMs ? Math.min(0.05, Math.max(0.001, (tMs - ostMs) / 1000)) : 1 / 60; ostMs = tMs;
+    try { klatkaKurhan25D(stan.kurhan, { bohater: gra.bohater, wrogowie: gra.wrogowie, oboz: { ognisko: OGNISKO }, noc: NOC_KURHANU }, dtK, wlaczone); } catch (e) {}
+    return;
+  }
   if (stan.tylkoKowadlo || !wlaczone) return;
 
   const terazMs = typeof performance !== 'undefined' ? performance.now() : Date.now();

@@ -342,6 +342,10 @@ void main() {
   if (!filmW.czarownica && filmW.wiedzma) filmW.czarownica = { ...filmW.wiedzma, skala: filmW.wiedzma.skala * 1.3, zastepczy: 0xa9d0a0 };
   // W1a (Ati, 17 XII, audyt skali wzgl. bohatera 88,16 px): Upadły Rycerz miał ~154 px (1,74× bohatera), teraz ~104 px — ojciec tylko ciut wyższy od syna.
   // Tylko obraz: promień, strefy ciosów i kręgi ostrzeżeń w dane.js / walka.js bez zmian. Reszta potworów w normie (ghul 75, umarlak 80, szermierz 87, wędrowiec 89, kolos 166 jako elita).
+  // v517 (spec. Atiego K1.6, audyt skali wzgl. bohatera): na Bagnie Wiedźma 109 px (1,24×) → ×0,82, Czarownica (boss) 134–141 px → ×0,74.
+  // Klęcząca Czarownica liczy się od tej skali, więc jej s rośnie z 0,40 na 0,54 i zostaje tej samej wielkości co w v508.
+  const SKALE_BAGNA = ROZDZIAL.id === 'bagno' ? { wiedzma: 0.82, czarownica: 0.74 } : {};
+  for (const [n, S] of Object.entries(SKALE_BAGNA)) if (filmW[n]) { filmW[n] = { ...filmW[n], skala: filmW[n].skala * S, oko: filmW[n].oko ? { x: filmW[n].oko.x * S, y: filmW[n].oko.y * S } : filmW[n].oko, cien: (filmW[n].cien || 2) * S }; }
   if (filmW.rycerz) { const S_RYC = 0.68; filmW.rycerz.skala *= S_RYC; filmW.rycerz.oko = { x: filmW.rycerz.oko.x * S_RYC, y: filmW.rycerz.oko.y * S_RYC }; filmW.rycerz.cien = (filmW.rycerz.cien || 2.6) * 0.8; }
   // v470 (Sal, 18 XII: „zamień tego kolosa”): nowy kolos z arkuszy materialy/gotowe_do_wpiecia (chód 6, uderzenie w ziemię 6, trafienie+śmierć 6),
   // spakowane w grafika/kolos-nowy.png. Wzrost jak dotąd (~166 j.), podmiana w miejscu, więc walka, strefy i kręgi bez zmian.
@@ -1419,11 +1423,11 @@ void main() {
     }
     return { lista, stopy, paski, ramka: { x, y: y + (1 - ay) * H * k, width: szer, height: H * k, anchor: { x: ax, y: 1 }, scale: { x: 1 } } };
   };
-  const kopiecPl = KOPIEC && obrazyKurhanu.kopiec ? plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 85) : null;
+  const kopiecPl = KOPIEC && obrazyKurhanu.kopiec ? plastry(obrazyKurhanu.kopiec, KOPIEC.x, KOPIEC.y, KOPIEC.szer * 1600 / 1568, 0.5, 996 / 1100, 25)   /* v517 (K1.3): dz 85 → 25 */ : null;
   // v276: płyta w wejściu kopca (do nocy 4 zamknięte; po wędrowcu schodzi w ziemię). Leży nad paskami kopca, pod głazami ramy nie wychodzi.
   const plytaG = new P.Graphics();
   // v280: otwarty kopiec od Atiego (schody na południe, płyta odsunięta na bok). Pokazuje się, gdy płyta zejdzie w ziemię (1,2 s), w chmurze kurzu.
-  const kopiecOtw = kopiecPl && obrazyKurhanu.kopiecOtw ? plastry(obrazyKurhanu.kopiecOtw, KOPIEC.x, KOPIEC.y, 1484, 691 / 1400, 868 / 900, 85) : null;
+  const kopiecOtw = kopiecPl && obrazyKurhanu.kopiecOtw ? plastry(obrazyKurhanu.kopiecOtw, KOPIEC.x, KOPIEC.y, 1484, 691 / 1400, 868 / 900, 25) : null;
   if (kopiecOtw) for (const sp of kopiecOtw.lista) sp.visible = false;
   let kopiecOtwarty = false;
   // v286 (Ati 4 XII 18:49, plan 6.10): płyta z obrazu (spękany monolit z runą) zamiast prostokąta z kodu; schodzi w ziemię pod maską wnęki
@@ -1732,14 +1736,7 @@ void main() {
 
       // 3. Rozszerzone, przyciemnione ogrodzenie spięte w rozległą ramę wokół bramy i 3 kwater (od północy, zachodu i południa)
       const TO = VT['grob-ogrodzenie'] && VT['grob-ogrodzenie'][0];
-      if (TO) for (const [dx, dy, lu] of [
-        // Północna linia (wysoko nad Kwaterą A)
-        [-365, -185, 1], [-245, -245, 1], [-115, -262, -1], [20, -265, 1], [155, -255, -1], [275, -225, 1],
-        // Zachodnia linia (nad i pod bramą)
-        [-385, -110, 1], [-365, 118, 1],
-        // Południowa linia (pod Kwaterą B i aż pod Kwaterę C)
-        [-285, 225, 1], [-155, 255, -1], [-20, 265, 1], [118, 268, -1], [255, 265, 1], [388, 252, -1],
-      ]) {
+      if (TO) for (const [dx, dy, lu] of z.plot || []) {   // v517: lista przęseł w rozdzialy/kurhan.js (cmentarz.plot), stąd też zderzenia
         const sk = 118 / TO.width, sp = new P.Sprite(TO);
         sp.anchor.set(0.5, 0.85); sp.scale.set(sk * lu, sk); sp.position.set(z.x + dx, z.y + dy); sp.zIndex = z.y + dy; sp.tint = 0x7c7e80;
         aktorzy.addChild(sp);
@@ -5253,7 +5250,7 @@ void main() {
     if (gra.kleczy && filmW.czarownica && klA > 0) {                      // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
       const fw = filmW.czarownica, kl = gra.kleczy; if (kl.od === undefined) kl.od = czas;
       const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v508: mniejsza (Sal: „za duża jak klęczy”), było s 0.5787; v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
-      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: 0.40 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
+      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: ROZDZIAL.id === 'bagno' ? 0.54 : 0.40 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
       const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1, ks = k.s || 1;
       sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * ks * zn, fw.skala * ks * (fw.anim.upadek || k.s ? 1 : 0.86)); sp.rotation = 0;
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;

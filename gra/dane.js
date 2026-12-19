@@ -518,7 +518,7 @@ export const WSTEP = {
     'We wsi pod lasem karczmarka powiedziała mi o chacie na polanie we mgle. Kto przetrwa tam noc, wychodzi czysty. Spytałem, od kogo to wie. Odwróciła wzrok.',   // v511 (R1 §2)
     'Nikt nie chciał mnie zaprowadzić. Doszedłem sam, o zmierzchu.',
   ],
-  zmierzch: 0.3,          // jak ciemno przy przyjściu (noc to NOC.mroczek)
+  zmierzch: 0.2,          // jak ciemno przy przyjściu (noc to NOC.mroczek); v517 (spec. Atiego K1.6): jaśniej, było 0,3, żeby zmierzch wyraźnie odcinał się od nocy
   zasieg: 70,             // jak blisko podejść, żeby obejrzeć
   przyjscie: 'Polana. Chata, ognisko i nikogo. Rozejrzę się, zanim zajdzie słońce.',
   przyjscieKurhan: 'Rozbita karawana i ciepłe jeszcze ognisko. Droga idzie na północ, do kopca. Ale wokół jest więcej, niż widać z drogi.',

@@ -629,19 +629,25 @@ const liczHandlarza = () => {
   let i = 0; for (let k = 1; k < DROGA.length - 1; k++) if (Math.hypot(DROGA[k].x - OGNISKO.x - 120, DROGA[k].y - OGNISKO.y - 170) < Math.hypot(DROGA[i].x - OGNISKO.x - 120, DROGA[i].y - OGNISKO.y - 170)) i = k;
   if (M.handlarzPrzyObozie) {   // E0.3k: Kurhan (rozdzialy/kurhan.js). v252 (Patryk, 3 XII: „handlarz pojawia się na wędrowcu”): przy drodze, ale z dala od miejsca wędrowca przy ogniu (WEDROWIEC.siedzi)
     const s = { x: OGNISKO.x - 78, y: OGNISKO.y - 12 }; let naj = null, nw = -1e9;
+    const zajete = c => {   // v517 (spec. Atiego K1.2: Starzec stawał w pniu z siekierą): z dala od pnia i rzeczy obozu, rzeczy przy drodze i drzew
+      if ((M.obozKola || []).some(k => k.przy === 'ognisko' && Math.hypot(c.x - OGNISKO.x - (k.dx || 0), c.y - OGNISKO.y - (k.dy || 0)) < 85)) return true;
+      try { if (RZECZY.some(r => Math.hypot(r.x - c.x, r.y - c.y) < 75) || DRZEWA.some(d => Math.hypot(d.x - c.x, d.y - c.y) < (d.promien || 20) + 55)) return true; } catch (e) { /* przy wczytywaniu modułu jeszcze ich nie ma; liczymy drugi raz na końcu pliku */ }
+      return false;
+    };
     for (let k = 0; k < DROGA.length - 1; k++) for (const st of [1, -1]) {
       const p = DROGA[k], q = DROGA[k + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
       const c = { x: p.x + st * dy / d * 80, y: p.y - st * dx / d * 80 }, dO = Math.hypot(c.x - OGNISKO.x, c.y - OGNISKO.y);
-      if (dO < 170 || dO > 320) continue;
+      if (dO < 170 || dO > 320 || zajete(c)) continue;
       const w = Math.min(Math.hypot(c.x - s.x, c.y - s.y), 220) - Math.abs(dO - 230) * 0.6;
       if (w > nw) { nw = w; naj = c; }
     }
     if (!naj) for (let k = 0; k < 18; k++) {   // obóz z dala od drogi (grobowiec): na okręgu wokół ogniska, jak najdalej od wędrowca, na wolnym miejscu
       const a = k / 18 * Math.PI * 2, c = { x: OGNISKO.x + Math.cos(a) * 230, y: OGNISKO.y + Math.sin(a) * 230 * 0.75 }, c0 = { ...c }; try { zderzenia(c, 20); } catch (e) { /* przy wczytywaniu modułu siatki zderzeń jeszcze nie ma; poprawka na końcu pliku */ }
+      if (zajete(c)) continue;
       const w = Math.min(Math.hypot(c.x - s.x, c.y - s.y), 260) - Math.hypot(c.x - c0.x, c.y - c0.y) * 3;
       if (w > nw) { nw = w; naj = c; }
     }
-    if (naj) return naj;
+    if (naj) { try { zderzenia(naj, 26); } catch (e) { /* siatki jeszcze nie ma */ } return naj; }   // v517: wypchnięty z kolizji
   }
   const p = DROGA[i], q = DROGA[i + 1], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
   const a = { x: p.x + dy / d * 80, y: p.y - dx / d * 80 }, b = { x: p.x - dy / d * 80, y: p.y + dx / d * 80 };
@@ -860,8 +866,14 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 // v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
-const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => ({ x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur })));
-const DETALE_KOLA = DETALE.filter(d => d.niski).map(d => ({ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }));   // v235
+const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy]) => [{ x: z.x + dx - 52, y: z.y + dy - 4 }, { x: z.x + dx + 52, y: z.y + dy - 4 }]));   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
+const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
+  ? { x: z.x + k.dx, y: z.y + k.dy - 4, promien: 34, niski: k.typ !== 'kamienny' && !k.mur }
+  : { x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur }));
+const DETALE_KOLA = DETALE.filter(d => d.niski).flatMap(d => {   // v235; v517 (K1.5): głazy k-kamienie wieloma kołami z kola-budowli.js zamiast jednego r = 25
+  const z = KOLA_BUDOWLI[d.rys], f = z && SZER_KOL[d.rys] ? d.szer / SZER_KOL[d.rys] : 0, L = d.lustro ? -1 : 1;
+  return f ? z.map(([dx, dy, r]) => ({ x: d.x + L * dx * f, y: d.y + dy * f, promien: r * f, niski: true })) : [{ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }];
+});
 const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
@@ -982,6 +994,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
+  for (const [a, b] of PLOTY_ZAKATKOW) odepchnijOdOdcinka(p, a, b, r + 4);   // v517 (K1.4): płot cmentarza
   if (KOPIEC) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }

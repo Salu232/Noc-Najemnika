@@ -217,7 +217,7 @@ export default {
       // (chaty tu nie ma, stoi poza mapą, więc te kępy leżą poza mapą: do sprzątnięcia po Etapie 0).
       ozdoby: {
         polana: polana.mapa.ozdoby.polana, las: polana.mapa.ozdoby.las,
-        ile: 1300, prob: 30000,
+        ile: 1300, prob: 30000, krzakiBezKolizji: true,   // v517 (spec. Atiego K1.5): krzaki nie blokują przejścia, jak na Polanie i Bagnie
         srodekObozy: 450, pustySrodek: 0.75,
         kopiec: [700, 1050], zakatki: 0.8, ulice: 6, miasto: [-40, 0.3], budowle: [0.6, 40], kamien: { dy: -40, rx: 175, ry: 150 },   // v227, v230, v233, v239, v253
         korzenie: ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f'],   // v228
@@ -297,7 +297,12 @@ export default {
       // audyt_v348 (05_Cmentarz): rozległe cmentarzysko (r 450) z 17 grobami w 3 kwaterach (A północna, B południowo-zachodnia,
       // C południowo-wschodnia pod mniejszą ruiną) i szerokimi alejkami do walki.
       zakatki: [
-        { id: 'cmentarz', x: 4930, y: 3970, r: 450, kamienie: [
+        // v517 (spec. Atiego K1.4): płot cmentarza, jedno źródło dla rysunku (rysowanie.js) i zderzeń (swiat.js): [dx, dy, lustro], każde przęsło 118 j. szerokości
+        { id: 'cmentarz', x: 4930, y: 3970, r: 450, plot: [
+          [-365, -185, 1], [-245, -245, 1], [-115, -262, -1], [20, -265, 1], [155, -255, -1], [275, -225, 1],   // północ
+          [-385, -110, 1], [-365, 118, 1],   // zachód, nad i pod bramą
+          [-285, 225, 1], [-155, 255, -1], [-20, 265, 1], [118, 268, -1], [255, 265, 1], [388, 252, -1]],   // południe
+          kamienie: [
           // Kwatera A (górna / północna)
           { dx: -265, dy: -118, w: 28, h: 46, typ: 'stara',     sk: 0.96, fl: 1 },
           { dx: -175, dy: -188, w: 30, h: 52, typ: 'kamienny',  sk: 1.04, fl: 1 },
@@ -412,10 +417,10 @@ export default {
         { rys: 'mostek', x: 3600, y: 2860 + 128, szer: 330, h: 343 / 400, plaskie: true, mostek: true },   // v264: na strumyku, deska w osi drogi (środek pokładu 115 nad dołem obrazu)
         { rys: 'skaly', x: 4610, y: 2300, szer: 280, h: 400/369, kola: [[0, -45, 105]] },                  // v264: źródło strumyka spod skał
         { rys: 'pobojowisko', x: 3600, y: 1600, szer: 210, h: 299/400 },
-        { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 400, y: 3050, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 95, h: 360/329, kola: [[0, -18, 32, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 2475, y: 1397, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 3930, y: 690, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 345, y: 3195, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 3060, y: 3715, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },   // v517 (spec. Atiego K1.1): skrzynie 95 → 60 (niższe od bohatera), skrzynia-3 wysunięta przed kopalnię (była 400, 3050, w bryle)
         { rys: 'kapliczka', x: 1250, y: 3660, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
         { rys: 'kapliczka', x: 3935, y: 2950, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz', x: 5750, y: 2560, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },   // 7 XII (Patryk, 12:42: „bohater wchodzi bokiem w krawędź i nogę”): kolizja na całą podstawę stołu, środek i trzy widoczne nogi
@@ -425,13 +430,14 @@ export default {
       obozy: [{ x: 1250, y: 4000, nazwa: 'karawana' }, { romb: [0.5, 0.5], nazwa: 'ruiny' }, { x: 4300, y: 3370, nazwa: 'grobowiec' }, { x: 5250, y: 1610, nazwa: 'kamień' }],
       // v253: kopiec w prawym górnym rogu; v226: elipsa po podstawie kopca i boczne zbocza (nie da się wejść na stok)
       kopiec: { x: 5000, y: 950, szer: 1400, zderzenie: { x: 5000, y: 561, rx: 610, ry: 295 },
-        boki: [{ x: 4470, y: 710, rx: 150, ry: 150 }, { x: 5545, y: 670, rx: 160, ry: 160 }],
-        menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28]] },
+        boki: [{ x: 4470, y: 710, rx: 150, ry: 150 }, { x: 5545, y: 670, rx: 160, ry: 160 },
+          { x: 4640, y: 872, rx: 250, ry: 52 }, { x: 5375, y: 872, rx: 245, ry: 52 }],   // v517 (spec. Atiego K1.3): zbocze po bokach wejścia do y ≈ 925 (był pusty pas 80–120 j.)
+        menhiry: [[4580, 842, 34], [5420, 842, 34], [4393, 590, 30], [5580, 540, 30], [4755, 400, 28], [5300, 370, 28], [4884, 856, 26], [5136, 856, 26]] },   // v517: dwa pionowe głazy przy samym wejściu
       wejscieKopca: { x: 5010, y: 885, plyta: { x0: 4904, x1: 5114, y0: 592, y1: 838 } },   // v276: płyta w ramie z trzech głazów
       kamienRyt: { x: 5000, y: 1280, szer: 300, zderzenie: { x: 5000, y: 1228, rx: 138, ry: 110 } },   // v230: elipsa na całą płytę
       stosDrewna: { przy: 'ognisko', dx: 215, dy: -32 },   // stos wędruje z obozem
       // E0.3k: pień z siekierą przy ognisku po prawej (niski, przewrót go przeskakuje) i kociołek, jak na Polanie
-      obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }],
+      obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: -330, dy: 54, promien: 20 }],   // v517 (K1.5): kowadło Kowala
       handlarzPrzyObozie: true,                      // E0.3k: v252, handlarz przy drodze obok obozu, z dala od wędrowca (liczony w swiat.js)
       // E0.3k: v231, noce Kurhanu etapami. miejsca: w której nocy trzeba obejrzeć dane miejsce (w innych nocach to opcja, zwiedzanie);
       // zawszeOpcja: miejsca obozu, których nie trzeba oglądać; ognisko i stos: myśli przy ognisku i drewnie w nocy 1–4 (null: z listy miejsc).

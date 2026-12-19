@@ -221,7 +221,7 @@ export default {
       // E0.3k: koła zderzeń przy ognisku: pień z siekierą (niski, przewrót go przeskakuje) i kociołek. audyt_v348 (01_Polana #3 + Posłanie):
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
-      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }],
+      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // v517 (K1.5): kowadło z osełką (rysunek.oboz.kowadlo) ma kolizję; Bagno bierze tę listę
       kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
       // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
       // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
