@@ -400,6 +400,9 @@ void main() {
     imR.onerror = () => console.warn('[v475] brak grafika/rycerz-nowe-ataki.png');
     imR.src = new URL('../grafika/rycerz-nowe-ataki.png', import.meta.url).href;
   }
+  // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
+  let WEDR_GD = null;
+  if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDol').then(T => { if (T.length === 6) WEDR_GD = T; });
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
@@ -3419,9 +3422,26 @@ void main() {
     return l[st];
   }
   let dtKl = 1 / 60;
+  // v526: kierunek wędrowca z przesunięcia między klatkami (wygładzony). Klatki z arkusza tylko przy ruchu głównie w pionie:
+  // wchodzi, gdy pion > 1,3 × poziom, wraca do chodu z boku, gdy pion < 0,9 × poziom (próg, żeby nie migał na skosie).
+  function pionWedrowca(o) {   // -1 idzie w górę (tyłem), 1 w dół (przodem), 0 w bok albo stoi
+    const dx = o.x - (o._gdX ?? o.x), dy = o.y - (o._gdY ?? o.y), q = Math.min(1, dtKl * 10), dt = Math.max(dtKl, 1e-3);
+    o._gdX = o.x; o._gdY = o.y;
+    o._gdVx = (o._gdVx || 0) + (dx / dt - (o._gdVx || 0)) * q; o._gdVy = (o._gdVy || 0) + (dy / dt - (o._gdVy || 0)) * q;
+    const ax = Math.abs(o._gdVx), ay = Math.abs(o._gdVy);
+    o._gdPion = ay < 12 || ay < ax * (o._gdPion ? 0.9 : 1.3) ? 0 : Math.sign(o._gdVy);
+    return o._gdPion;
+  }
+  // 3 klatki na kierunek w pętli 1–2–3–2 (krok, przejście, krok, przejście), jeden pełny cykl na `dl` jednostek drogi.
+  // Skala 0,5 względem filmu daje ten sam wzrost (ok. 88 px), tint 0xd1dbee ściąga cieplejszy arkusz do barw filmu.
+  const WEDR_GD_PETLA = [0, 1, 2, 1];
+  function klatkaWedrGD(kier, droga, dl) {
+    const i = WEDR_GD_PETLA[((Math.floor(droga / dl * 4) % 4) + 4) % 4] + (kier > 0 ? 3 : 0);
+    return { t: WEDR_GD[i], ax: 0.5, ay: ARKUSZE_ATI.wedrGoraDol.ay[i], s: 0.5, tint: 0xd1dbee, gd: kier };
+  }
   // v240: wędrowiec jako towarzysz (walka.js wedrowiec): siedzi przy ognisku, chodzi za bohaterem, tnie potwory
   function rysujWedrowca(w, fw) {
-    const W = WEDROWIEC; let k;
+    const W = WEDROWIEC, kier = pionWedrowca(w); let k;
     if (w.stan === 'siada') k = klatkaW(fw, 'siada', Math.min(0.999, w.t / 1.2));
     else if (w.stan === 'wstaje') k = klatkaW(fw, 'siada', Math.max(0, 1 - w.t / 0.7));
     else if (w.stan === 'siedzi') k = klatkaPetliW(fw, 'siedzi', w.anim * 0.18);
@@ -3434,11 +3454,12 @@ void main() {
     else if (w.stan === 'przyklek') k = fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, w.t / 0.6)) : klatkaW(fw, 'trafienie', 0.9);
     else if (w.stan === 'kleczy') k = fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', w.anim * 0.25) : klatkaW(fw, 'trafienie', 0.9);
     else if (w.stan === 'wstaje_k') k = fw.anim.wstaje_k ? klatkaW(fw, 'wstaje_k', Math.min(0.999, w.t / 0.9)) : klatkaPetliW(fw, 'stoi', 0);
+    else if (w.stan === 'idzie' && kier && WEDR_GD) k = klatkaWedrGD(kier, w.droga, w.biegnie ? 100 : 80);   // v526: w górę tyłem, w dół przodem
     else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / 80);
     else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * zn, fw.skala); sp.rotation = 0;
-    sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = 0xffffff;
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.gd ? 1 : zn), fw.skala * (k.s || 1)); sp.rotation = 0;   // v526: tył i przód bez odbicia (miecz w prawej ręce)
+    sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = k.tint || 0xffffff;
     if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
       sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = 1;
@@ -3498,6 +3519,7 @@ void main() {
     if (e.flash > (e._fl || 0) + 0.001) e._trafOd = czas;                 // nowy cios: błysk urósł
     e._fl = e.flash;
     const odTraf = czas - (e._trafOd === undefined ? -9 : e._trafOd);
+    const kierGD = typ.nazwa === 'wedrowiec' ? pionWedrowca(e) : 0;   // v526: liczone w każdej klatce, żeby kierunek był świeży
     let k, oczy = false;
     const at = e.at ? '_' + e.at.nazwa : '', czasy = e.at || e.czar || typ;            // boss: każdy atak ma własne klatki (zamach_ciecie, skok_pazur…)
     const trafA = typ.boss && e.faza === 2 && !typ.czary ? null : 'trafienie';             // po przemianie nie ma filmu trafienia: zostaje błysk
@@ -3543,6 +3565,7 @@ void main() {
       k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; oczy = true; }
     else if (STOI_GIF[typ.nazwa] && VT[STOI_GIF[typ.nazwa].n] && Math.hypot(e.vx || 0, e.vy || 0) < 14 && !(typ.boss && e.faza === 2)) { const G = STOI_GIF[typ.nazwa], T = VT[G.n]; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v312: stoi w miejscu z gifa Atiego, ruch i ataki z filmu */
       k = { t: T[Math.floor(czas * 8 + e._gf) % T.length], ax: G.ax, ay: G.ay, s: G.s }; oczy = true; }
+    else if (kierGD && WEDR_GD && !(typ.boss && e.faza === 2 && fw.anim.chod2)) k = klatkaWedrGD(kierGD, e.anim * 70, fw.droga);   // v526: wędrowiec-boss w pionie tyłem albo przodem (bez świecących oczu: ich miejsce jest liczone pod profil)
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
     let rot = 0, skx = 1, sky = 1;
@@ -3556,7 +3579,7 @@ void main() {
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     const sp = pulaWrogow.wez();
     if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * zn * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * (k.gd ? 1 : zn) * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
     let zan = 0;
     if (WODA && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
