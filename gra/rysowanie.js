@@ -993,6 +993,10 @@ void main() {
       else if (przyKopcu && los < 0.35) DRZEWA_BAGNA_K.set(i, 'bagno-olcha');
     });
   }
+  if (typeof window !== 'undefined') {   // v521 (Sal): lista drzew z Bagna do „wkopania” w glebia25d.js (cień przy nasadzie + kępki przed korzeniami)
+    window.__drzewaWkop = [];
+    window.__teksturyKepek = R ? ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'].filter(n => R[n]).map(n => ({ t: R[n].t, ax: R[n].ax, ay: R[n].ay, w: R[n].w })) : [];
+  }
   if (typeof window !== 'undefined') window.__drzewaBagnaK = [...DRZEWA_BAGNA_K.keys()].map(i => ({ x: DRZEWA[i].x, y: DRZEWA[i].y, h: DRZEWA[i].h }));   // v520: dla twardych cieni G4 (glebia25d.js)
   const drzewa = DRZEWA.map((d, i) => {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
@@ -1000,6 +1004,7 @@ void main() {
       if (nB) {   // v520: drzewo z Bagna, podstawa pnia w (d.x, d.y), korzenie poniżej; ta sama wysokość co martwe drzewo
         const f = R[nB], k = (d.h * 1.12) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
         sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = 0x9a9ea6;
+        if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: f.w * k, tint: 0x8a8e86 });
         aktorzy.addChild(sp); return sp;
       }
       const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
@@ -1044,6 +1049,7 @@ void main() {
           sp.scale.set(d.lustro ? -k : k, k);
           const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [0.9, 1.04, 0.97] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
           sp.tint = (Math.round(((ts >> 16) & 255) * mB * zl[0]) << 16) | (Math.min(255, Math.round(((ts >> 8) & 255) * mB * zl[1])) << 8) | Math.round((ts & 255) * mB * zl[2]);
+          if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: im.width * k, tint: sp.tint });   // v521
         }
       };
       im.onerror = () => { console.warn('[BAGNO_DRZEWA] brak:', nd.plik); };

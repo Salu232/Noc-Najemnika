@@ -577,6 +577,43 @@ function zastosujPerspektyweLasu(aktorzy) {
   return zmienione;
 }
 
+// v521 (Sal): „wkopanie” drzew z Bagna w podłoże (Bagno i Kurhan). Ciasny cień mułu tuż przy nasadzie korzeni
+// (bez wielkiej plamy pod koroną) + 2–3 kępki trawy przed końcówkami korzeni, które w Y-sortingu zasłaniają przejście korzeń → ziemia.
+const wkopObiekty = [];
+let wkopZrobione = 0;
+function wkopDrzewo(P, warstwaPod, warstwaY, d, kepki) {
+  const w = d.w || 240;
+  const cien = new P.Graphics();
+  cien.beginFill(0x0d0e0a, 0.45);
+  cien.drawEllipse(0, 0, w * 0.375, Math.max(8, Math.min(11, w * 0.04)));
+  cien.endFill();
+  cien.position.set(d.x, d.y - 4);
+  cien.visible = wlaczone;
+  warstwaPod.addChild(cien); wkopObiekty.push(cien);
+  if (!kepki || !kepki.length) return;
+  const seed = Math.abs(Math.imul(d.x | 0, 73856093) ^ Math.imul(d.y | 0, 19349663));
+  const ile = 2 + (seed % 2);
+  for (let i = 0; i < ile; i++) {
+    const h = (seed >> (i * 5)) & 255, kt = kepki[h % kepki.length];
+    const kepka = new P.Sprite(kt.t);
+    kepka.anchor.set(kt.ax, kt.ay);
+    const ox = ((i / (ile - 1 || 1)) - 0.5) * w * 0.55 + ((h % 19) - 9);
+    const oy = 4 + (h % 7);
+    const sk = (52 * (0.75 + (h % 30) / 100)) / kt.w;
+    kepka.scale.set(h & 1 ? -sk : sk, sk);
+    kepka.position.set(d.x + ox, d.y + oy);
+    kepka.zIndex = d.y + oy;
+    kepka.tint = d.tint || 0x8a8e86;
+    kepka.visible = wlaczone;
+    warstwaY.addChild(kepka); wkopObiekty.push(kepka);
+  }
+}
+function wkopNoweDrzewa(P, warstwaPod, warstwaY) {   // drzewa Bagna wczytują się asynchronicznie, więc dokładamy nowe co klatkę
+  const L = window.__drzewaWkop;
+  if (!L || !warstwaPod || !warstwaY) return;
+  while (wkopZrobione < L.length) { try { wkopDrzewo(P, warstwaPod, warstwaY, L[wkopZrobione], window.__teksturyKepek); } catch (e) {} wkopZrobione++; }
+}
+
 // v520 (Sal): punkty dla G4 Kurhanu — twarde cienie kontaktowe (nagrobki, murki, kapliczki, drzewa z Bagna) i światła zniczy/latarni do pyłków
 function daneKurhanu() {
   const ao = [], swiatla = [];
@@ -593,7 +630,6 @@ function daneKurhanu() {
     } else if (b.rys === 'kapliczka') ao.push({ x: b.x, y: b.y + 2, rx: b.szer * 0.34, ry: 7, alfa: 0.44 });
     else if (b.rys === 'latarnia') swiatla.push({ x: b.x, y: b.y - b.szer * (b.h || 1) * 0.78 + 20, r: 26 });
   }
-  for (const d of window.__drzewaBagnaK || []) ao.push({ x: d.x, y: d.y + 3, rx: d.h * 0.17, ry: 8, alfa: 0.42 });
   swiatla.push({ x: 5285, y: 3845, r: 18 }, { x: 5322, y: 3856, r: 18 });   // świece na ołtarzu w ruinach kaplicy
   return { ao, swiatla };
 }
@@ -605,6 +641,7 @@ function dodajF6() {
     if (e.code !== 'F6' || e.repeat) return;
     e.preventDefault();
     wlaczone = !wlaczone;
+    for (const o of wkopObiekty) o.visible = wlaczone;   // v521
     if (stan && !stan.tylkoKowadlo) {
       for (const w of stan.warstwyDoPrzelaczania) w.visible = wlaczone;
       for (const t of stan.drzewaTint) t.sp.tint = wlaczone ? t.nowyTint : t.staryTint;
@@ -633,6 +670,7 @@ function inicjalizuj() {
       try {
         const ziemiaK = new P.Container(); swiat.addChildAt(ziemiaK, swiat.children.indexOf(aktorzy));
         const przodK = new P.Container(); swiat.addChildAt(przodK, swiat.children.indexOf(aktorzy) + 1);   // v520: pył nad bohaterem
+        stan.wkopPod = ziemiaK; stan.wkopY = aktorzy;
         stan.kurhan = zbudujKurhan25D(P, { ziemia: ziemiaK, woda: swiat.children[5] || ziemiaK, aktorzy, przod: przodK }, daneKurhanu());
         dodajF6();
         console.log('[glebia25d] G4 aktywna na Kurhanie (F6 PRZED/PO)');
@@ -642,6 +680,7 @@ function inicjalizuj() {
   }
 
   const aktorzyIdxPo = swiat.children.indexOf(aktorzy);
+  const wkopPodB = new P.Container(); swiat.addChildAt(wkopPodB, swiat.children.indexOf(aktorzy));   // v521: cienie przy nasadach drzew Bagna
   const wodaG = swiat.children[5], blaski = nad.children[2] || nad;
   const texMgly = [stworzTekstureMgly(P, 101), stworzTekstureMgly(P, 202)];
   const texKropka = stworzTekstureKropki(P);
@@ -811,6 +850,7 @@ function inicjalizuj() {
     get kowadloInfo() { return { ...kowadloDebug }; },
     przelacz: () => {
       wlaczone = !wlaczone;
+      for (const o of wkopObiekty) o.visible = wlaczone;
       for (const w of s.warstwyDoPrzelaczania) w.visible = wlaczone;
       for (const t of s.drzewaTint) t.sp.tint = wlaczone ? t.nowyTint : t.staryTint;
       if (typeof window.__pochyl === 'function') window.__pochyl(wlaczone ? 1.85 : 1.0);
@@ -818,6 +858,7 @@ function inicjalizuj() {
     },
   };
 
+  s.wkopPod = wkopPodB; s.wkopY = aktorzy;
   stan = s;
   console.log(`[glebia25d] v9 aktywna na mapie "${MAPA}" (F6 PRZED/PO; __glebia25d.kowadloInfo)`);
   return true;
@@ -850,6 +891,7 @@ export function klatkaGlebia25D(gra, zd) {
 
   pilnujKowadla(stan.aktorzy, stan.swiat);
   pilnujDrewna();
+  if (stan.wkopPod && typeof window !== 'undefined' && window.PIXI) wkopNoweDrzewa(window.PIXI, stan.wkopPod, stan.wkopY);   // v521
   if (stan.kurhan) {   // v517: G4 — klatka Kurhanu (F6 ukrywa)
     const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const dtK = ostMs ? Math.min(0.05, Math.max(0.001, (tMs - ostMs) / 1000)) : 1 / 60; ostMs = tMs;
