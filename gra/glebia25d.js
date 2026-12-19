@@ -122,7 +122,7 @@ function pilnujKowadla(aktorzy, swiat) {
     sp.__kowadloBazowaY = sp.y;
   }
 
-  const docelSzer = 64;
+  const docelSzer = 88;
   const ratio = docelSzer / sp.__kowadloBazowaSzer;
   const celX = sp.__kowadloBazowaScaleX * ratio;
   const celY = sp.__kowadloBazowaScaleY * ratio;

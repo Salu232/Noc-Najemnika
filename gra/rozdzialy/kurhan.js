@@ -82,9 +82,10 @@ export default {
   // E0.3ag (było w rysowanie.js): v253 (Ati, zasada 2) grunt ciemniejszy o 20%; droga i odnogi rozjaśnione (11 XII, Rozdz. 04: w nocy droga
   // znikała w trawie), łaty na tropach z kryciem alfaLatki; ciemniejsze błoto; audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js)
-    ziemiaTint: 0xcccccc, droga: { tint: 0xd2c9b6, alfaLatki: 0.92 }, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },
-    oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 }, kowadlo: { dx: -330, dy: 60 } },   /* v509: stanowisko Kowala z karawany */ drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
+    ziemiaTint: 0xcccccc, droga: { tint: 0x8e867a, alfaLatki: 0.92 }   /* v523 (Tura 1): trakt nie świeci na tle błota (było 0xd2c9b6) */, bloto: 0xc4bcac, ogien: { dx: 36, tint: 0xffa04a, blask: 500, alfa: 0.62, swiatloDx: 24, swiatlo: 460 },
+    oboz: { pien: { dx: 228, dy: 16, tint: 0xb4aba0 }, kowadlo: { dx: -330, dy: 60, szer: 114 } },   /* v509: stanowisko Kowala z karawany; v523: kowadło z osełką +36% (84 → 114) */ drewno: 0xb0a698, trup: 0xbc, kruk: 0xb0b2bc, portal: polana.rysunek.portal,
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },   // E0.3aj
+    dziedziniec: [[4335, 3228, 200], [4300, 3528, 180]],   // v523: płyty Atiego (plyty_grobowiec_kurhan) u stóp schodów Grobowca i w wejściu na dziedziniec
     cienie: { ...polana.rysunek.cienie, drzewa: { w: 0.62, h: 0.17, alfa: 1 }, korzenie: true },   // E0.3ak: szersze cienie koron i plama pod korzeniami
     przod: polana.rysunek.przod, kruki: { naBeczce: false, stale: [] },
     ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,   // E0.3an: jak na Polanie
@@ -110,7 +111,7 @@ export default {
     // E0.3ba: obrazy wczytywane w main.js. v222: kopiec z dolmenem i kamień ze znakiem (grafiki Ati, 2 XII)
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20); v253: miasto w rombie. Pliki w grafika/kurhan/
-    obrazyKurhanu: ['drzewa', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur-prosty', 'mur-wyrwa', 'mur-naroznik', 'mur-baszta', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',   // v235
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
@@ -236,7 +237,8 @@ export default {
         // baszta: o ile za krawędzią bramy stoi środek baszty. przed/za: ile odcinków muru przed bramą i za nią (od narożnika S),
         // przedRys/zaRys: kolejność rysunków muru (bez nich co trzeci z wyrwą), koniec/poczatek: gdzie kończy się mur przy baszcie W i E.
         mury: {
-          nw: 5, ne: 5, baszta: 0.087,
+          nw: 5, ne: 5, baszta: 0.064,   // v523 (Tura 1): było 0.087, dziura między bramą a basztą
+         
           se: { brama: [0.44, 0.56], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 1, koniec: 0.93 },
           sw: { brama: [0.44, 0.56], przed: 1, poczatek: 0.08, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
         },
@@ -258,7 +260,7 @@ export default {
         { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
         { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
         // v322: aleja do wrót grobowca jest teraz częścią kamiennego placyku (rysowanie.js PLAC_GROBOWCA)
-        { id: 'cmentarz', cel: { x: 4420, y: 3905 }, przez: [], kolor: 0x5e584e, szer: 40 },   // v522 (W2.4): kończy się przed bramą, nie tnie cmentarza; ciemniejsza
+        { id: 'cmentarz', cel: { x: 4565, y: 3775 }, przez: [], kolor: 0x5e584e, szer: 40 },   // v523: do nowej bramy na boku NW   // v522 (W2.4): kończy się przed bramą, nie tnie cmentarza; ciemniejsza
         { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
         { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
       ],
@@ -299,27 +301,47 @@ export default {
       // C południowo-wschodnia pod mniejszą ruiną) i szerokimi alejkami do walki.
       zakatki: [
         // v517 (spec. Atiego K1.4): płot cmentarza, jedno źródło dla rysunku (rysowanie.js) i zderzeń (swiat.js): [dx, dy, lustro], każde przęsło 118 j. szerokości
-        // v522 (Sal, W2.4): cmentarz jako romb zgodny z rzutem: płot ciągły (NW i SW od bramy, NE do ruin kaplicy, SE z wyłomem przy wschodnim rogu),
-        // groby w 4 rzędach równoległych do alejki brama → kaplica, lekko zapadnięte (rot: przechył w radianach, małe przesunięcia)
-        { id: 'cmentarz', x: 4930, y: 3970, r: 450, plot: [[-400, -55, 1], [-300, -105, 1], [-200, -155, 1], [-100, -205, 1], [0, -255, 1], [60, -235, -1], [160, -185, -1], [250, -140, -1], [-277, 56, -1], [-182, 104, -1], [-87, 152, -1], [-12, 189, -1], [60, 175, 1], [160, 125, 1], [260, 75, 1]],
+        // v523 (Tura 1 Atiego): cmentarz większy (r 450 → 650), romb 1280 × 640 ze środkiem w (4960, 3990). Brama z 2 latarniami na środku boku NW
+        // (od strony Grobowca i traktu), z niej szeroka aleja z płyt na SE. Lewe skrzydło (SW): stara część, gęściej, krzywe groby, wyłom w płocie
+        // zasypany gruzem; prawe skrzydło (NE): 3 rzędy nowych grobów ze zniczami, ruina kościoła na skraju. Płot ciągły, przy ruinie domu przerwa (ruina jest ścianą).
+        { id: 'cmentarz', x: 4930, y: 3970, r: 650, brama: { x: 4640, y: 3830 }, aleja: [{ x: 4600, y: 3810 }, { x: 5290, y: 4155 }], wylom: { x: 4600, y: 4130 },
+          plot: [[-557, -7, 1], [-450, -60, 1], [-130, -220, 1], [-23, -273, 1], [83, -273, -1], [190, -220, -1], [297, -167, -1], [403, -113, -1], [83, 313, 1], [190, 260, 1], [297, 207, 1], [403, 153, 1], [-557, 47, -1], [-450, 100, -1], [-237, 207, -1], [-130, 260, -1], [-23, 313, -1]],
           kamienie: [
-          { dx: -249, dy: -98, w: 28, h: 46, typ: 'stara', sk: 0.98, fl: 1, rot: -0.051 },
-          { dx: -161, dy: -101, w: 30, h: 50, typ: 'kamienny', sk: 1.04, fl: 1, rot: 0.024 },
-          { dx: -63, dy: -118, w: 32, h: 48, typ: 'rozkopana', sk: 1.01, fl: -1, rot: 0.01 },
-          { dx: 22, dy: -122, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: 1, rot: -0.013 },
-          { dx: 113, dy: -128, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1, rot: -0.013 },
-          { dx: 202, dy: -136, w: 30, h: 50, typ: 'kamienny', sk: 1.02, fl: -1, rot: -0.05 },
-          { dx: -68, dy: -173, w: 30, h: 50, typ: 'kamienny', sk: 1.05, fl: -1, rot: 0.055 },
-          { dx: 19, dy: -180, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: -1, rot: 0.016 },
-          { dx: -144, dy: 44, w: 30, h: 50, typ: 'kamienny', sk: 0.95, fl: -1, rot: -0.041 },
-          { dx: -60, dy: 39, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: -1, rot: 0.003 },
-          { dx: 24, dy: 29, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: -1, rot: 0.063 },
-          { dx: 125, dy: 22, w: 32, h: 48, typ: 'rozkopana', sk: 1.01, fl: 1, rot: 0.043 },
-          { dx: 212, dy: 11, w: 32, h: 48, typ: 'rozkopana', sk: 1.04, fl: 1, rot: -0.004 },
-          { dx: 305, dy: -2, w: 30, h: 50, typ: 'kamienny', sk: 0.94, fl: 1, rot: 0.046 },
-          { dx: -62, dy: 103, w: 28, h: 46, typ: 'stara', sk: 1.04, fl: -1, rot: 0.047 },
-          { dx: 24, dy: 93, w: 30, h: 50, typ: 'kamienny', sk: 0.99, fl: 1, rot: -0.0 },
-          { dx: 125, dy: 87, w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: 1, rot: -0.028 },
+          { dx: -115, dy: -178, w: 30, h: 50, typ: 'kamienny', sk: 1.0, fl: 1, rot: 0.007 },
+          { dx: -31, dy: -136, w: 30, h: 50, typ: 'kamienny', sk: 0.96, fl: 1, rot: -0.009 },
+          { dx: 53, dy: -94, w: 28, h: 46, typ: 'stara', sk: 1.04, fl: -1, rot: -0.007 },
+          { dx: 137, dy: -52, w: 30, h: 50, typ: 'kamienny', sk: 0.99, fl: -1, rot: 0.004 },
+          { dx: -45, dy: -212, w: 30, h: 50, typ: 'kamienny', sk: 1.04, fl: 1, rot: 0.027 },
+          { dx: 39, dy: -170, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: -1, rot: -0.005 },
+          { dx: 123, dy: -128, w: 30, h: 50, typ: 'kamienny', sk: 0.94, fl: 1, rot: 0.008 },
+          { dx: 207, dy: -86, w: 30, h: 50, typ: 'kamienny', sk: 0.95, fl: 1, rot: 0.016 },
+          { dx: 25, dy: -248, w: 28, h: 46, typ: 'stara', sk: 0.92, fl: -1, rot: 0.003 },
+          { dx: 109, dy: -206, w: 30, h: 50, typ: 'kamienny', sk: 0.98, fl: 1, rot: -0.02 },
+          { dx: 193, dy: -164, w: 30, h: 50, typ: 'kamienny', sk: 1.02, fl: 1, rot: -0.013 },
+          { dx: 277, dy: -122, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: -1, rot: 0.005 },
+          { dx: -324, dy: -36, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: 1, rot: -0.045 },
+          { dx: -270, dy: 2, w: 30, h: 50, typ: 'kamienny', sk: 0.94, fl: -1, rot: 0.112 },
+          { dx: -205, dy: 34, w: 32, h: 48, typ: 'rozkopana', sk: 0.99, fl: 1, rot: 0.11 },
+          { dx: -128, dy: 60, w: 28, h: 46, typ: 'stara', sk: 0.94, fl: 1, rot: -0.059 },
+          { dx: -65, dy: 92, w: 32, h: 48, typ: 'rozkopana', sk: 0.98, fl: 1, rot: 0.088 },
+          { dx: 66, dy: 155, w: 28, h: 46, typ: 'stara', sk: 0.96, fl: -1, rot: 0.004 },
+          { dx: 125, dy: 192, w: 30, h: 50, typ: 'kamienny', sk: 0.97, fl: -1, rot: -0.025 },
+          { dx: 186, dy: 220, w: 32, h: 48, typ: 'rozkopana', sk: 0.94, fl: -1, rot: 0.112 },
+          { dx: -420, dy: -32, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: -1, rot: 0.095 },
+          { dx: -368, dy: -8, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1, rot: -0.079 },
+          { dx: -247, dy: 66, w: 28, h: 46, typ: 'stara', sk: 0.99, fl: -1, rot: -0.034 },
+          { dx: -175, dy: 88, w: 30, h: 50, typ: 'kamienny', sk: 0.93, fl: -1, rot: 0.028 },
+          { dx: -48, dy: 152, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: -1, rot: 0.041 },
+          { dx: 47, dy: 208, w: 28, h: 46, typ: 'stara', sk: 0.94, fl: 1, rot: 0.09 },
+          { dx: 101, dy: 248, w: 32, h: 48, typ: 'rozkopana', sk: 0.98, fl: -1, rot: -0.052 },
+          { dx: -418, dy: 21, w: 28, h: 46, typ: 'stara', sk: 0.92, fl: -1, rot: -0.053 },
+          { dx: -357, dy: 54, w: 30, h: 50, typ: 'kamienny', sk: 1.04, fl: 1, rot: -0.03 },
+          { dx: -230, dy: 113, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: 1, rot: 0.092 },
+          { dx: -178, dy: 139, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: 1, rot: -0.099 },
+          { dx: -140, dy: 176, w: 32, h: 48, typ: 'rozkopana', sk: 0.99, fl: 1, rot: 0.016 },
+          { dx: -85, dy: 208, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: -1, rot: 0.096 },
+          { dx: -3, dy: 246, w: 30, h: 50, typ: 'kamienny', sk: 0.97, fl: -1, rot: 0.033 },
+          { dx: -529, dy: 20, w: 32, h: 48, typ: 'rozkopana', sk: 1.03, fl: 1, rot: 0.116 },
         ] },   // audyt_v348 (05_Cmentarz): powiększony promień (450), drzewa odsunięte na zewnątrz ogrodzenia
         { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
         { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
@@ -340,7 +362,7 @@ export default {
       budowle: [
         { rys: 'karawana', x: 1520, y: 3920, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
         { rys: 'karawana-skrzynie', x: 1610, y: 4075, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-        { rys: 'karawana-kon', lezy: true, x: 830, y: 3970, szer: 240, h: 467 / 704, kola: [[0, -28, 45, true]] },
+        { rys: 'karawana-kon', lezy: true, x: 830, y: 3970, szer: 175, h: 467 / 704, kola: [[0, -20, 33, true]] },   // v523 (Tura 1): 240 → 175
         { dom: ['dom-ratusz', 0.70, 0.17, 620] },
         { dom: ['dom-kosciol', 0.85, 0.32, 600] },
         { dom: ['dom-karczma', 0.22, 0.33, 480, true] },
@@ -384,6 +406,10 @@ export default {
         // detale rynku, znaki przy drogach i tropach, skały i pnie, sekrety do odkrycia (E: skrzynie, kapliczki, ołtarz, szkielet).
         { rys: 'brama-miasta', x: 1686, y: 2540, szer: 340, h: 700/691, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },   // audyt_v348 (Rozdz. 04): domknięta szpara [156,16]–[174,34] oraz prawy skraj gruzu [268,98] przy bramie
         { rys: 'brama-miasta', x: 3114, y: 2540, szer: 340, h: 700/691, lustro: true, kola: [[-114, -88, 40], [120, -18, 40], [156, 16, 36], [174, 34, 34], [-122, -132, 40], [-120, -168, 30], [192, 50, 30], [212, 63, 30], [232, 76, 30], [250, 87, 28], [268, 98, 28], [146, 68, 24], [164, 72, 24], [182, 82, 24], [202, 93, 24], [222, 104, 24]], wow: true },
+        { rys: 'latarnia', x: 4548, y: 3842, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // v523: 2 latarnie przy bramie cmentarza
+        { rys: 'latarnia', x: 4722, y: 3756, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'bagno-wierzba', x: 4275, y: 4045, szer: 290, h: 512 / 417, kola: [[0, -40, 30]], lustro: true },   // v523: wierzby z Bagna wciśnięte w zachodni róg starej części (podstawa obrazu = końce korzeni)
+        { rys: 'bagno-wierzba', x: 4690, y: 4262, szer: 260, h: 512 / 417, kola: [[0, -36, 28]] },   // v523: obie tuż za płotem, korony wchodzą nad stare groby, pnie nie zasłaniają kwater
         { rys: 'latarnia', x: 1775, y: 2410, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // audyt_v348 (Rozdz. 04): bliżej bramy SW i wejścia w ciąg komunikacyjny
         { rys: 'latarnia', x: 2690, y: 2265, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // przy wejściu na brukowany plac rynku (prawa strona)
         { rys: 'latarnia', x: 3045, y: 2425, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },   // bliżej bramy SE
@@ -400,7 +426,7 @@ export default {
         // audyt_v348 (03_Grobowiec #3): detale wokół placu Grobowca i rozwidlenia — powalona kłoda po lewej + przydrożna kapliczka przy prawej ścieżce
         { rys: 'pien', x: 3915, y: 3390, szer: 175, h: 400/347, kola: [[0, -18, 52, true]] },
         { rys: 'kapliczka', x: 4825, y: 3655, szer: 98, h: 400/239, kola: [[0, -14, 28]] },
-        { rys: 'pal-czaszki', x: 4980, y: 3820, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+        { rys: 'pal-czaszki', x: 4470, y: 3790, szer: 58, h: 400/126, kola: [[0, -6, 9]] },   // v523: pal z czaszkami stał w nowej kwaterze, przeniesiony przed bramę (ostrzeżenie)
         { rys: 'pal-czaszki', x: 1100, y: 2560, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'kamien-milowy', x: 850, y: 3380, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
         { rys: 'kamien-milowy', x: 4420, y: 1090, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
@@ -479,8 +505,8 @@ export default {
         { x: 2630, y: 2235, promien: 48 },
         { x: 2705, y: 2248, promien: 38 },
         { x: 2755, y: 2115, promien: 22 },
-        { x: 4488, y: 3935, promien: 20 },   // filary bramy cmentarza (środek 4488..4604 w pełni otwarty)
-        { x: 4604, y: 3990, promien: 20 },
+        { x: 4582, y: 3860, promien: 20 },   // v523: filary nowej bramy cmentarza (bok NW, środek otwarty)
+        { x: 4698, y: 3800, promien: 20 },
       ],
       // Miejsca do obejrzenia. v222: kwestie to propozycja Claude'a, do zmiany przez Patryka. Które są do obejrzenia w której nocy: miejscaNocy() w swiat.js.
       miejsca: [

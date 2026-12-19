@@ -578,7 +578,7 @@ export const PROGI = (M.progi || []).map(n => {   // E0.3h: lista domów w rozdz
   const wu = ((B.x - A.x) / 1500 - (B.y - A.y) / 870) / 2, wv = ((B.x - A.x) / 1500 + (B.y - A.y) / 870) / 2;
   let nx = 1500 * (wu - wv), ny = 870 * (wu + wv); const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
   if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
-  return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0 };
+  return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0, n };   // v523: nazwa domu (próg Atiego pod chatą)
 }).filter(Boolean);
 export const BLOTA = [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; });   // E0.3l: tropy i ścieżki ma tylko Kurhan
 export const DROGA_POLNOC = M.bezDrogiPolnoc ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
@@ -703,8 +703,8 @@ const OZ = M.ozdoby || null;
 if (OZ?.korzenie) for (const d of DRZEWA) {
   if (!/^kd_/.test(d.rys)) continue;
   const r = d.h * 0.17, T = OZ.korzenie;
-  OZDOBY.push({ x: d.x + (los2() - 0.5) * 10, y: d.y - 4, rys: los2() < 0.5 ? 'ziemia_d' : 'mech_d', odst: 0, lustro: los2() < 0.5, skala: d.h / 150, plaskie: true, stoi: false });
-  OZDOBY.push({ x: d.x + (los2() - 0.5) * 30, y: d.y - 8, rys: los2() < 0.5 ? 'mech_a' : 'mech_c', odst: 0, lustro: los2() < 0.5, skala: d.h / 210, plaskie: true, stoi: false });
+  OZDOBY.push({ x: d.x + (los2() - 0.5) * 10, y: d.y - 4, rys: los2() < 0.5 ? 'ziemia_d' : 'mech_d', odst: 0, lustro: los2() < 0.5, skala: d.h / 150, plaskie: true, stoi: false , podKd: true });   // v523: znacznik dla rysowania (przygaszona, ciemna plama, bez jasnej łaty)
+  OZDOBY.push({ x: d.x + (los2() - 0.5) * 30, y: d.y - 8, rys: los2() < 0.5 ? 'mech_a' : 'mech_c', odst: 0, lustro: los2() < 0.5, skala: d.h / 210, plaskie: true, stoi: false , podKd: true });
   const n = 2 + ((los2() * 3) | 0);
   for (let k = 0; k < n; k++) {
     const a = (k / n - 0.5) * 2.4 + (los2() - 0.5) * 0.5;
