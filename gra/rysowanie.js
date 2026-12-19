@@ -1059,7 +1059,8 @@ void main() {
       else if (RYS.ciemneDrzewa) {   // E0.3at: mnożniki z danych rozdziału
         // audyt_v348 (02_Bagno Paczka 1 #3): przygaszenie zbyt jasnych martwych drzew (w tym po lewej od chaty) do nocnej palety Bagna
         const ts = tintSkraju(d.x, d.y), mB = /^(martwe|zlamane)/.test(d.rys) ? RYS.ciemneDrzewa.martwe : RYS.ciemneDrzewa.inne;
-        sp.tint = (Math.round(((ts >> 16) & 255) * mB) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02) << 8) | Math.round((ts & 255) * mB * 0.98);
+        const kl = d.rys === 'kloda' && ROZDZIAL.id === 'bagno' ? [0.84, 0.86, 0.8] : [1, 1, 1];   // v525 (Sal): kłoda ~15% ciemniej, w chłodną oliwkę
+        sp.tint = (Math.round(((ts >> 16) & 255) * mB * kl[0]) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02 * kl[1]) << 8) | Math.round((ts & 255) * mB * 0.98 * kl[2]);
       } else if (ROZDZIAL.id === 'kurhan' && /^(pien|kloda)$/.test(d.rys)) {   // v523 (Sal: jasne pnie): pniak i kłoda z arkusza Przemka w mokry brąz jak drzewa kd_*
         const ts = tintSkraju(d.x, d.y); sp.tint = (Math.round(((ts >> 16) & 255) * 0.54) << 16) | (Math.round(((ts >> 8) & 255) * 0.5) << 8) | Math.round((ts & 255) * 0.4);
       } else sp.tint = tintSkraju(d.x, d.y);
@@ -1070,6 +1071,13 @@ void main() {
     s.scale.set(d.h / O.DRZEWO_H / O.PX); s.position.set(d.x, d.y); s.zIndex = d.y; s.tint = tintSkraju(d.x, d.y);
     aktorzy.addChild(s); return s;
   });
+  // v525 (Sal: kłoda „siedzi w błocie, a nie nad nim”): na Bagnie przed dolną krawędzią każdej kłody (t 0,3 i 0,7 osi) niskie kępki
+  // trawy i mchu, w Y-sortingu przed pniem, tak że przykrywają styk pnia z ziemią
+  if (R && ROZDZIAL.id === 'bagno') { const TRk = ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e'].filter(n => R[n]), MCk = ['mech_a', 'mech_c'].filter(n => R[n]);
+    for (const d of DRZEWA) if (d.rys === 'kloda' && TRk.length) { const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
+      [[0.3, TRk], [0.7, TRk], [0.5, MCk.length ? MCk : TRk]].forEach(([t, L], i) => { const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197, x = d.x + sx * px * k + (i === 2 ? 6 : 0), y = d.y + py * k + 9 + (i === 2 ? 4 : 0);
+        const n = L[(Math.round(d.x) + i) % L.length], sp = rysunek(n, x, y, (i === 2 ? 46 : 40) + (Math.round(d.y) + i * 7) % 12, (Math.round(d.x) + i) & 1);
+        sp.tint = 0x8a8e7e; sp.zIndex = d.y + 1 + i * 0.1; aktorzy.addChild(sp); }); } }
   // audyt_v348 (02_Bagno Paczka 1 #3): podmiana starych/białych drzew na Bagnie na 3 nowe ręcznie rysowane drzewa bagienne (wierzba, dąb, olcha) z anchorem w korzeniach
   {   // E0.3at: lista plików z danych rozdziału (rysunek.noweDrzewa, dziś tylko Bagno)
     // v487 (Sal 18 XII: „daj koło siebie różne, a nie takie same”): gatunek wybierany tak, żeby różnił się od najbliższych sąsiadów
@@ -1390,6 +1398,7 @@ void main() {
     const sp = rysunek(o.rys, o.x, o.y, szer, o.lustro);
     // v523 (Sal: jasne łaty pod martwymi drzewami i jaskrawy żółtooliwkowy mech): na Kurhanie plama pod korzeniami ciemna i zgaszona,
     // a mech wszędzie przygaszony do jasności i nasycenia reszty ściółki (mnożnik ścina głównie zieleń i żółć)
+    if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; }   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
     if (ROZDZIAL.id === 'kurhan') {
       if (o.podKd) { sp.tint = /^(ziemia_d|mech_d)/.test(o.rys) ? 0x4e4a40 : 0x6a685a; o.alfaPodKd = /^(ziemia_d|mech_d)/.test(o.rys) ? 0.5 : 0.55; }
       else if (/^(ziemia_d|mech_d)/.test(o.rys)) sp.tint = 0x625e54;   // te same jasne łaty poza drzewami
@@ -2580,6 +2589,11 @@ void main() {
     for (const r of RZECZY) if (r.szer) {
       for (const [dx, dy, w, h, alfa] of CI.podRzecza) kont.push({ typ: 'cien', x: r.x + dx, y: r.y + dy, w: r.szer * w, h: r.szer * h, alfa });
     }
+    // v525 (Sal: „lewitująca kłoda”): pod kłodą 4 nachodzące na siebie spłaszczone cienie wzdłuż całej ukośnej osi pnia
+    // (te same punkty osi co KLODY w swiat.js: t 0,15 / 0,45 / 0,75 / 0,95, przesunięte 5 j. w dół)
+    for (const d of DRZEWA) if (d.rys === 'kloda' && ROZDZIAL.id === 'bagno') { const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
+      for (const t of [0.15, 0.45, 0.75, 0.95]) { const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
+        kont.push({ typ: 'cien', x: d.x + sx * px * k, y: d.y + py * k + 5, w: d.h * 0.42, h: d.h * 0.13, alfa: 0.95 }, { typ: 'cien', x: d.x + sx * px * k, y: d.y + py * k + 4, w: d.h * 0.24, h: d.h * 0.07, alfa: 1 }); } }
     for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
     if (CHATA_WIEDZMY) {   // E0.3ak: chata wiedźmy jest tylko tam, gdzie rozdział ją ma (dziś Bagno)
