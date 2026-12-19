@@ -1,30 +1,32 @@
 // E0.1 (Etap 0, 12 XII, Patryk): tryb pomiarowy. Włącza się tylko z ?pomiar w adresie.
 // Wyłącznie czyta stan gry (gra) i zdarzenia klatki. Niczego w grze nie zmienia, więc rozgrywka jest identyczna z pomiarem i bez.
 // Co mierzy:
-//  - FPS i czasy klatek: średnia, najdłuższa klatka, p99, liczba klatek > 33 ms i > 50 ms (z czasem gry, kiedy była najdłuższa),
-//    lista klatek > 50 ms z tym, co się wtedy działo (np. pierwszy raz na ekranie kolos); przerwy > 1 s (schowane okno) pomijane,
-//  - na każdą noc / falę: czas walki, monety, doświadczenie, Skaza (gra.przemiana), zabici, upadki, parowania,
-//  - fazy ciosu bohatera: ile realnie trwał zamach / ładowanie / cięcie / powrót dla każdego etapu serii.
+// - FPS i czasy klatek: średnia, najdłuższa klatka, p99, liczba klatek > 33 ms i > 50 ms (z czasem gry, kiedy była najdłuższa),
+//   lista klatek > 50 ms z tym, co się wtedy działo (np. pierwszy raz na ekranie kolos); przerwy > 1 s (schowane okno) pomijane,
+// - na każdą noc / falę: czas walki, monety, doświadczenie, Skaza (gra.przemiana), zabici, upadki, parowania,
+// - fazy ciosu bohatera: ile realnie trwał zamach / ładowanie / cięcie / powrót dla każdego etapu serii.
 // Jak odczytać:
-//  - w konsoli przeglądarki: __pomiar.raport() albo __pomiar.tabela(),
-//  - F9 zapisuje raport do pliku pomiar-noc-*.json (do wysłania Bratu),
-//  - F8 włącza i wyłącza mały licznik u góry ekranu (liczby bieżącej fazy: fala / przerwa; nowa faza = liczy od zera),
-//  - F7 zeruje cały pomiar.
+// - w konsoli przeglądarki: __pomiar.raport() albo __pomiar.tabela(),
+// - F9 zapisuje raport do pliku pomiar-noc-*.json (do wysłania Bratu),
+// - F8 włącza i wyłącza mały licznik u góry ekranu (liczby bieżącej fazy: fala / przerwa; nowa faza = liczy od zera),
+// - F7 zeruje cały pomiar.
+
+import { klatkaGlebia25D } from './glebia25d.js';
 
 const WLACZONY = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pomiar');
 
 const stan = {
   start: 0, ostatniaKlatka: 0, klatki: 0, sumaMs: 0, najdluzszaMs: 0, najdluzszaKiedy: null,
   ponad33: 0, ponad50: 0, okno: [], fps: 0,
-  hist: new Uint32Array(251),   // paczka FPS: czasy klatek co 1 ms (0..249, 250 = dłużej) do p99
-  dlugie: [],             // paczka FPS: klatki > 50 ms z tym, co było wtedy na ekranie (do 40 sztuk)
-  przerwy: 0,             // przerwy > 1 s (okno schowane, zminimalizowane): nie liczą się jako klatki
+  hist: new Uint32Array(251), // paczka FPS: czasy klatek co 1 ms (0..249, 250 = dłużej) do p99
+  dlugie: [], // paczka FPS: klatki > 50 ms z tym, co było wtedy na ekranie (do 40 sztuk)
+  przerwy: 0, // przerwy > 1 s (okno schowane, zminimalizowane): nie liczą się jako klatki
   typyWidziane: new Set(),
-  odcinki: [],            // zamknięte odcinki (fale / przerwy / noce)
-  odcinek: null,          // bieżący odcinek
-  fazy: {},               // 'etap1.zamach' -> { n, suma, min, max }
-  cios: null,             // bieżąca faza ciosu bohatera { klucz, od }
-  zdarzenia: {},          // licznik typów zdarzeń
+  odcinki: [], // zamknięte odcinki (fale / przerwy / noce)
+  odcinek: null, // bieżący odcinek
+  fazy: {}, // 'etap1.zamach' -> { n, suma, min, max }
+  cios: null, // bieżąca faza ciosu bohatera { klucz, od }
+  zdarzenia: {}, // licznik typów zdarzeń
   licznik: null,
 };
 
@@ -106,6 +108,7 @@ export function pomiarWlaczony() { return WLACZONY; }
 
 // Wołane raz na klatkę z main.js, po aktualizacji gry. zd = zdarzenia tej klatki (tylko do odczytu).
 export function pomiarKlatki(gra, zd) {
+  try { klatkaGlebia25D(gra, zd); } catch (e) { /* warstwa 2.5D nie może nigdy zablokować gry */ }
   if (!WLACZONY || !gra) return;
   const t = teraz();
   if (!stan.start) { stan.start = stan.ostatniaKlatka = t; otworzOdcinek(gra); return; }
