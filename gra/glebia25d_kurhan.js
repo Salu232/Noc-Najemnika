@@ -1,5 +1,6 @@
 // ============================================================================
 // GŁĘBIA 2.5D — KURHAN (Paczka G4)
+// v518 (Claude): mocniejsza mgła, opary, iskry klątwy i fale — w v517 przy F6 nie było widać różnicy
 // Do wpięcia w glebia25d.js (obsługuje F6 PRZED/PO oraz ?bezglebi)
 // Zasada: zero plastikowych gradientów pod wodą, tylko ostry tusz, mikro-fale,
 // Y-sortowane iskry obozowe/klątwy i niska mgła z niską alfą.
@@ -34,7 +35,7 @@ const KURHAN_PUNKTY = {
     { x: 5750, y: 2560, r: 64 }, // Ołtarz w kręgu menhirów
   ],
   oparyProgu: [
-    { x: 5010, y: 885, szer: 150, wys: 54 },  // Wejście do Kopca
+    { x: 5010, y: 940, szer: 170, wys: 60 },  // Wejście do Kopca (v518: 885 → 940, na progu; wyżej chowało się w bryle)
     { x: 4300, y: 3165, szer: 110, wys: 42 }, // Uchylone wrota Grobowca
   ],
   mglaStrefy: [
@@ -87,7 +88,7 @@ export function zbudujKurhan25D(P, warstwy) {
 
   // 1. Cienie kontaktowe pod łukami bram miasta (na warstwie ziemi)
   const bramyCont = new P.Container();
-  const texCien = teksturaMiekkaPlama(P, 64, '5,7,10', 0.58);
+  const texCien = teksturaMiekkaPlama(P, 64, '5,7,10', 0.75);
   for (const b of KURHAN_PUNKTY.bramy) {
     const sp = new P.Sprite(texCien);
     sp.anchor.set(0.5);
@@ -153,7 +154,7 @@ export function zbudujKurhan25D(P, warstwy) {
     for (let i = 0; i < 8; i++) {
       const gr = new P.Graphics();
       gr.beginFill(0xa86bff, 0.85);
-      gr.drawCircle(0, 0, 1.8);
+      gr.drawCircle(0, 0, 2.6);
       gr.endFill();
       warstwy.aktorzy.addChild(gr);
       stan.iskryKlatwa.push({
@@ -171,21 +172,21 @@ export function zbudujKurhan25D(P, warstwy) {
   }
 
   // 5. Zimne opary sączące się z progu Kopca i Grobowca
-  const texOpar = teksturaMiekkaPlama(P, 64, '135,165,175', 0.24);
+  const texOpar = teksturaMiekkaPlama(P, 64, '140,172,182', 0.5);
   for (const o of KURHAN_PUNKTY.oparyProgu) {
     for (let i = 0; i < 3; i++) {
       const sp = new P.Sprite(texOpar);
       sp.anchor.set(0.5);
       sp.width = o.szer * (0.85 + i * 0.2);
       sp.height = o.wys * (0.8 + i * 0.15);
-      sp.zIndex = o.y + 8;
+      sp.zIndex = o.y + 45;   // v518: przed progiem (wcześniej chowały się za bryłą kopca)
       warstwy.aktorzy.addChild(sp);
       stan.opary.push({ sp, bx: o.x, by: o.y, faza: i * 2.1 + l() });
     }
   }
 
   // 6. Niska mgła na Cmentarzu i przy Kopalni (niska alfa, nie rozmywa tuszu)
-  const texMgla = teksturaMiekkaPlama(P, 96, '150,168,172', 0.18);
+  const texMgla = teksturaMiekkaPlama(P, 96, '160,178,182', 0.42);
   for (const st of KURHAN_PUNKTY.mglaStrefy) {
     for (let i = 0; i < st.ilosc; i++) {
       const sp = new P.Sprite(texMgla);
@@ -193,8 +194,8 @@ export function zbudujKurhan25D(P, warstwy) {
       const px = st.x + (l() - 0.5) * st.rx * 1.6;
       const py = st.y + (l() - 0.5) * st.ry * 1.4;
       sp.position.set(px, py);
-      sp.width = 210 + l() * 160;
-      sp.height = 70 + l() * 45;
+      sp.width = 320 + l() * 220;
+      sp.height = 100 + l() * 60;
       sp.zIndex = py;
       warstwy.aktorzy.addChild(sp);
       stan.mgly.push({ sp, bx: px, by: py, faza: l() * 6.28, amp: 24 + l() * 28 });
@@ -228,7 +229,7 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   for (const f of stan.fale) {
     f.faza = (f.faza + dt * 0.28) % 1;
     const rad = f.r * (0.75 + f.faza * 0.55);
-    const alfa = (1 - f.faza) * 0.28;
+    const alfa = (1 - f.faza) * 0.5;
     f.gr.clear();
     f.gr.lineStyle(1.2, 0xc8d8dc, alfa);
     f.gr.drawEllipse(0, 0, rad, rad * 0.45);
@@ -242,7 +243,7 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
       n.bx + Math.cos(n.kat) * przes,
       n.by + Math.sin(n.kat) * przes
     );
-    n.gr.alpha = Math.sin(n.faza * Math.PI) * 0.34;
+    n.gr.alpha = Math.sin(n.faza * Math.PI) * 0.55;
   }
 
   // Dynamiczne ognisko bieżącej nocy
@@ -264,7 +265,7 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   }
 
   // Iskry klątwy (mocniejsze w 4. nocy)
-  const mnoznikKlatwy = (gra.noc >= 4) ? 0.9 : 0.38;
+  const mnoznikKlatwy = (gra.noc >= 4) ? 1 : 0.75;
   for (const p of stan.iskryKlatwa) {
     p.gr.visible = !hordaDuza;
     if (hordaDuza) continue;
@@ -282,7 +283,7 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   for (const o of stan.opary) {
     const przes = Math.sin(t * 0.55 + o.faza);
     o.sp.position.set(o.bx + przes * 18, o.by + 10 + Math.abs(przes) * 10);
-    o.sp.alpha = 0.22 + (1 - Math.abs(przes)) * 0.16;
+    o.sp.alpha = 0.5 + (1 - Math.abs(przes)) * 0.35;
   }
 
   // Niska mgła (rozstępuje się delikatnie wokół bohatera)
@@ -292,7 +293,7 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
     const dx = mx - gracz.x;
     const dy = m.by - gracz.y;
     const d2 = dx * dx + dy * dy;
-    const rozstep = d2 < 240 * 240 ? 0.32 : 1.0;
-    m.sp.alpha = 0.65 * rozstep;
+    const rozstep = d2 < 240 * 240 ? 0.3 + 0.7 * Math.sqrt(d2) / 240 : 1.0;
+    m.sp.alpha = 0.95 * rozstep;
   }
 }
