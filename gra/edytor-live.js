@@ -2,6 +2,7 @@
 // Noc Najemnika — Edytor Map NA ŻYWO (Live Overlay w PixiJS)
 // Działa bezpośrednio na prawdziwych mapach gry: Kurhan, Bagno, Polana, Krypta.
 // Klawisz F8 włącza / wyłącza tryb edycji na żywo.
+// v528 (Claude, prośba Sala): czytelniejszy panel, 3 kroki, przyciski przesuwania i skali, strzałki, Ctrl+Z.
 // ============================================================================
 // Podpięcie (2 linijki w gra/glebia25d.js):
 //   import { klatkaEdytorLive } from './edytor-live.js';
@@ -29,7 +30,7 @@ let ostatniaGra = null;
 
 // Stan kamery / edycji
 let trybDzien = true;
-let pokazKolizje = true;
+let pokazKolizje = false;   // v528: kółka kolizji domyślnie schowane (Więcej opcji)
 let pokazPunkty = false;
 let pauzaWalki = true;
 let wrocPoWyjsciu = true;
@@ -571,57 +572,102 @@ function generujRaport() {
   return { tekst: linie.join('\n'), json: JSON.stringify(jsonOut, null, 2) };
 }
 
+// v528 (Sal, 19 XII: „bardziej czytelny i prostszy w obsłudze”): większe litery, 3 kroki na górze, duże przyciski
+// do przesuwania i skali, cofanie (Ctrl+Z), kolory i rzadkie opcje schowane pod „Więcej”.
+const KAT_NAZWA = { budowla: 'Budynek / mur', drzewo: 'Drzewo', cmentarz: 'Grób', plot: 'Płot cmentarza', rzecz: 'Rzecz z obozu', detal: 'Detal na ziemi' };
+let krok = 10;
+const historia = [];
+
+function zapamietaj(ob) {
+  if (!ob) return;
+  historia.push({ ob, x: ob.cur.x, y: ob.cur.y, szer: ob.cur.szer, lustro: ob.cur.lustro, tint: ob.cur.tint, usuniete: ob.usuniete, zmienione: ob.zmienione });
+  if (historia.length > 200) historia.shift();
+}
+function cofnij() {
+  const h = historia.pop();
+  if (!h) { komunikat('Nie ma nic do cofnięcia'); return; }
+  const ob = h.ob;
+  if (h.klon) {   // cofnięcie kopii: kopia znika z mapy i z listy
+    for (const sp of ob.sprites) if (sp.parent) sp.parent.removeChild(sp);
+    obiekty = obiekty.filter(o => o !== ob);
+    if (zaznaczony === ob) zaznaczony = null;
+  } else {
+    przesunObiekt(ob, h.x, h.y);
+    if (ob.cur.szer !== h.szer) skalujObiekt(ob, h.szer);
+    if (ob.cur.lustro !== h.lustro) odbijObiekt(ob);
+    if (ob.cur.tint !== h.tint) ustawTintObiektu(ob, h.tint);
+    if (ob.usuniete !== h.usuniete) usunLubPrzywrocObiekt(ob);
+    ob.zmienione = h.zmienione;
+    zaznaczony = ob;
+  }
+  odswiezPanel();
+  komunikat('Cofnięto');
+}
+function przesunOKrok(ob, dx, dy) { zapamietaj(ob); przesunObiekt(ob, ob.cur.x + dx, ob.cur.y + dy); odswiezPanel(); }
+function skalujOKrok(ob, q) { zapamietaj(ob); skalujObiekt(ob, Math.max(24, Math.round(ob.cur.szer * q))); odswiezPanel(); }
+
 function zbudujUI() {
   if (ui) return;
   const style = document.createElement('style');
   style.textContent = `
     #edLivePanel {
-      position: fixed; right: 12px; top: 12px; bottom: 12px; width: 306px;
-      background: rgba(16, 18, 22, 0.94); color: #e2dcd0;
-      border: 1px solid rgba(200, 150, 72, 0.55); border-radius: 6px;
+      position: fixed; right: 12px; top: 12px; bottom: 12px; width: 380px;
+      background: rgba(14, 15, 19, 0.96); color: #f1ece2;
+      border: 1px solid rgba(220, 170, 90, 0.7); border-radius: 8px;
       z-index: 99999; display: none; flex-direction: column;
-      font: 12.5px/1.35 system-ui, Segoe UI, sans-serif;
+      font: 15px/1.45 system-ui, Segoe UI, sans-serif;
       box-shadow: 0 12px 36px rgba(0,0,0,0.75);
     }
     #edLivePanel * { box-sizing: border-box; }
     #edLiveHead {
-      padding: 8px 10px; background: #1c1f26; border-bottom: 1px solid #2d323e;
+      padding: 10px 12px; background: #1c1f26; border-bottom: 1px solid #343a48;
       display: flex; align-items: center; justify-content: space-between;
-      font-weight: 700; color: #e5b864; border-radius: 6px 6px 0 0;
+      font-weight: 700; font-size: 16px; color: #f0c46c; border-radius: 8px 8px 0 0;
     }
-    #edLiveTabs { display: flex; border-bottom: 1px solid #2d323e; background: #13151a; }
-    .edTab { flex: 1; padding: 7px 4px; text-align: center; cursor: pointer; color: #8c877e; font-weight: 600; border-bottom: 2px solid transparent; }
-    .edTab.act { color: #e5b864; border-bottom-color: #e5b864; background: #181b21; }
-    #edLiveBody { flex: 1; overflow-y: auto; padding: 10px; }
-    #edLiveFoot { padding: 8px 10px; border-top: 1px solid #2d323e; display: flex; flex-direction: column; gap: 5px; background: #13151a; border-radius: 0 0 6px 6px; }
+    #edLiveTabs { display: flex; border-bottom: 1px solid #343a48; background: #13151a; }
+    .edTab { flex: 1; padding: 10px 4px; text-align: center; cursor: pointer; color: #b4aea4; font-weight: 600; font-size: 14px; border-bottom: 3px solid transparent; }
+    .edTab:hover { color: #f1ece2; }
+    .edTab.act { color: #f0c46c; border-bottom-color: #f0c46c; background: #1a1d24; }
+    #edLiveBody { flex: 1; overflow-y: auto; padding: 12px; }
+    #edLiveFoot { padding: 10px 12px; border-top: 1px solid #343a48; display: flex; flex-direction: column; gap: 6px; background: #13151a; border-radius: 0 0 8px 8px; }
     .edBtn {
-      background: #232732; color: #e6dfd2; border: 1px solid #3a404f; border-radius: 4px;
-      padding: 5px 8px; cursor: pointer; font-size: 11.5px;
+      background: #262b37; color: #f1ece2; border: 1px solid #454c5e; border-radius: 6px;
+      padding: 8px 10px; cursor: pointer; font-size: 14px; font-family: inherit;
     }
-    .edBtn:hover { background: #2e3342; border-color: #5b6378; }
-    .edBtn.pri { background: #46351a; border-color: #c89648; color: #fae4be; font-weight: 600; }
-    .edBtn.red { border-color: #6b2e2e; color: #f2a4a4; }
-    .edBtn.act { background: rgba(200,150,72,0.22); border-color: #c89648; color: #fae4be; }
-    .edRow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
-    .edField { margin-bottom: 7px; }
-    .edField label { display: flex; justify-content: space-between; font-size: 11px; color: #9c968c; margin-bottom: 2px; }
+    .edBtn:hover { background: #313748; border-color: #6a7390; }
+    .edBtn.pri { background: #5a4220; border-color: #e0a850; color: #ffeacb; font-weight: 700; font-size: 15px; padding: 11px 10px; }
+    .edBtn.red { border-color: #8a3a3a; color: #ffb4b4; }
+    .edBtn.act { background: rgba(220,170,90,0.25); border-color: #e0a850; color: #ffeacb; }
+    .edBtn.duzy { font-size: 20px; padding: 6px 0; }
+    .edRow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .edRow3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .edPad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 44px); gap: 5px; justify-content: center; margin: 6px 0 10px; }
+    .edField { margin-bottom: 9px; }
+    .edField label { display: flex; justify-content: space-between; font-size: 13px; color: #c9c3b8; margin-bottom: 3px; }
     .edField input[type=number], .edField select {
-      width: 100%; background: #0d0f13; color: #ebe4d8; border: 1px solid #323745; border-radius: 3px; padding: 4px 6px; font-size: 12px;
+      width: 100%; background: #0d0f13; color: #f4eee4; border: 1px solid #3c4252; border-radius: 5px; padding: 6px 8px; font-size: 14px; font-family: inherit;
     }
-    .edField input[type=range] { width: 100%; accent-color: #c89648; }
-    .edSec { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #8c877e; margin: 10px 0 5px; font-weight: 700; }
-    .edHint { font-size: 11px; color: #9b958a; background: #111318; border: 1px solid #272b36; padding: 6px 8px; border-radius: 4px; }
+    .edField input[type=range] { width: 100%; accent-color: #e0a850; }
+    .edSec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #c9c3b8; margin: 12px 0 6px; font-weight: 700; }
+    .edNazwa { font-size: 17px; font-weight: 700; color: #f0c46c; margin-bottom: 2px; }
+    .edPod { font-size: 13px; color: #b4aea4; margin-bottom: 10px; }
+    .edHint { font-size: 14px; color: #ddd7cc; background: #15171d; border: 1px solid #2f3440; padding: 10px 12px; border-radius: 6px; }
+    .edKroki { margin: 0; padding-left: 22px; }
+    .edKroki li { margin-bottom: 6px; }
+    #edLivePanel details { margin-top: 10px; border: 1px solid #2f3440; border-radius: 6px; padding: 6px 10px; background: #121419; }
+    #edLivePanel summary { cursor: pointer; color: #c9c3b8; font-size: 14px; font-weight: 600; }
     #edLiveBar {
       position: fixed; left: 12px; bottom: 12px; z-index: 99999; display: none;
-      background: rgba(16,18,22,0.92); border: 1px solid rgba(200,150,72,0.5); border-radius: 5px;
-      padding: 6px 10px; color: #dfd8cc; font: 12px system-ui, sans-serif; gap: 10px; align-items: center;
+      background: rgba(14,15,19,0.94); border: 1px solid rgba(220,170,90,0.6); border-radius: 6px;
+      padding: 8px 12px; color: #f1ece2; font: 14px system-ui, sans-serif; gap: 12px; align-items: center;
     }
     .edListRow {
-      padding: 4px 6px; border-radius: 3px; cursor: pointer; font-size: 11.5px;
+      padding: 8px 8px; border-radius: 5px; cursor: pointer; font-size: 14px;
       display: flex; justify-content: space-between; border: 1px solid transparent;
     }
     .edListRow:hover { background: #222631; }
-    .edListRow.act { background: rgba(200,150,72,0.2); border-color: #c89648; }
+    .edListRow.act { background: rgba(220,170,90,0.2); border-color: #e0a850; }
+    #edMsg { font-size: 14px; color: #f0c46c; min-height: 18px; text-align: center; }
   `;
   document.head.appendChild(style);
 
@@ -629,36 +675,33 @@ function zbudujUI() {
   ui.id = 'edLivePanel';
   ui.innerHTML = `
     <div id="edLiveHead">
-      <span>⚔ EDYTOR LIVE: ${MAPA.toUpperCase()}</span>
-      <button class="edBtn" id="edClose" title="Zamknij (F8)">F8 ✕</button>
+      <span>EDYTOR MAPY: ${MAPA.toUpperCase()}</span>
+      <button class="edBtn" id="edClose" title="Zamknij edytor (F8)">Zamknij (F8)</button>
     </div>
-    <div style="padding:7px 10px;border-bottom:1px solid #2d323e;display:flex;flex-wrap:wrap;gap:4px">
-      <button class="edBtn act" id="edDzien">☀ Dzień</button>
-      <button class="edBtn act" id="edKol">◎ Kolizje</button>
-      <button class="edBtn act" id="edPauza">⏸ Pauza</button>
-      <button class="edBtn" id="edZoomOut">− Oddal</button>
-      <button class="edBtn" id="edZoomIn">+ Przybliż</button>
-      <button class="edBtn" id="edScan" title="Przeskanuj obiekty ponownie">↻ Skanuj</button>
+    <div style="padding:9px 12px;border-bottom:1px solid #343a48;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+      <button class="edBtn act" id="edDzien" title="Rozjaśnia mapę, żeby wszystko było widać">☀ Jasno</button>
+      <button class="edBtn" id="edZoomOut" title="Oddal (kółko myszy)">− Oddal</button>
+      <button class="edBtn" id="edZoomIn" title="Przybliż (kółko myszy)">+ Bliżej</button>
+      <button class="edBtn" id="edUndo" title="Cofnij ostatni ruch (Ctrl+Z)">↶ Cofnij</button>
     </div>
     <div id="edLiveTabs">
       <div class="edTab act" data-t="obiekt">Obiekt</div>
-      <div class="edTab" data-t="paleta">Paleta / Tint</div>
-      <div class="edTab" data-t="lista">Zmiany</div>
+      <div class="edTab" data-t="paleta">Kolory mapy</div>
+      <div class="edTab" data-t="lista">Moje zmiany</div>
     </div>
     <div id="edLiveBody"></div>
     <div id="edLiveFoot">
-      <div class="edRow2" style="margin:0">
-        <button class="edBtn pri" id="edCopy">📋 Kopiuj dla Brata</button>
-        <button class="edBtn" id="edSave">💾 Zapisz JSON</button>
-      </div>
-      <div id="edMsg" style="font-size:11px;color:#e5b864;min-height:14px"></div>
+      <button class="edBtn pri" id="edCopy">📋 Skopiuj raport dla brata</button>
+      <div style="font-size:13px;color:#b4aea4;text-align:center">Potem wklej go (Ctrl+V) w czacie.</div>
+      <button class="edBtn" id="edSave">💾 Zapisz raport do pliku</button>
+      <div id="edMsg"></div>
     </div>
   `;
   document.body.appendChild(ui);
 
   const bar = document.createElement('div');
   bar.id = 'edLiveBar';
-  bar.innerHTML = `<span><b>LPM:</b> zaznacz/przesuń · <b>PPM / Spacja+LPM:</b> kamera · <b>F:</b> lustro · <b>Ctrl+D:</b> klonuj · <b>Del:</b> ukryj</span> <b id="edCoords" style="color:#e5b864">0, 0</b>`;
+  bar.innerHTML = `<span><b>Klik</b> wybierz · <b>przeciągnij</b> przesuń · <b>prawy przycisk</b> przesuń widok · <b>kółko</b> oddal · <b>strzałki</b> przesuń wybrany · <b>Ctrl+Z</b> cofnij</span> <b id="edCoords" style="color:#f0c46c">0, 0</b>`;
   document.body.appendChild(bar);
   ui._bar = bar;
 
@@ -672,17 +715,9 @@ function zbudujUI() {
     e.currentTarget.classList.toggle('act', trybDzien);
     if (ciemnoscRef) ciemnoscRef.visible = !trybDzien;
   };
-  ui.querySelector('#edKol').onclick = e => {
-    pokazKolizje = !pokazKolizje;
-    e.currentTarget.classList.toggle('act', pokazKolizje);
-  };
-  ui.querySelector('#edPauza').onclick = e => {
-    pauzaWalki = !pauzaWalki;
-    e.currentTarget.classList.toggle('act', pauzaWalki);
-  };
   ui.querySelector('#edZoomOut').onclick = () => ustawZoom(edZoom * 0.8);
   ui.querySelector('#edZoomIn').onclick = () => ustawZoom(edZoom * 1.25);
-  ui.querySelector('#edScan').onclick = () => { zbierzObiekty(); zaznaczony = null; odswiezPanel(); komunikat(`Zeskanowano ${obiekty.length} obiektów`); };
+  ui.querySelector('#edUndo').onclick = () => cofnij();
 
   ui.querySelectorAll('.edTab').forEach(el => {
     el.onclick = () => { aktywnaZakladka = el.dataset.t; odswiezPanel(); };
@@ -727,7 +762,7 @@ function renderRgbSliders(container, label, hexVal, onChange) {
   wrap.className = 'edField';
   wrap.innerHTML = `
     <label><span>${label}</span><code style="color:#e5b864">${hexStr(hexVal)}</code></label>
-    <div style="display:grid;grid-template-columns:22px 1fr;gap:3px;align-items:center;font-size:10.5px">
+    <div style="display:grid;grid-template-columns:22px 1fr;gap:4px;align-items:center;font-size:13px">
       <span style="color:#e08080">R</span><input type="range" min="40" max="255" value="${rgb.r}" data-c="r">
       <span style="color:#80d090">G</span><input type="range" min="40" max="255" value="${rgb.g}" data-c="g">
       <span style="color:#80a8e8">B</span><input type="range" min="40" max="255" value="${rgb.b}" data-c="b">
@@ -746,114 +781,149 @@ function renderRgbSliders(container, label, hexVal, onChange) {
 
 function odswiezPanel() {
   if (!ui) return;
-  ui.querySelectorAll('.edTab').forEach(el => el.classList.toggle('act', el.dataset.t === aktywnaZakladka));
+  const zm = obiekty.filter(o => o.zmienione).length;
+  ui.querySelectorAll('.edTab').forEach(el => {
+    el.classList.toggle('act', el.dataset.t === aktywnaZakladka);
+    if (el.dataset.t === 'lista') el.textContent = zm ? `Moje zmiany (${zm})` : 'Moje zmiany';
+  });
   const body = ui.querySelector('#edLiveBody');
   body.innerHTML = '';
 
   if (aktywnaZakladka === 'obiekt') {
-    const filt = document.createElement('div');
-    filt.className = 'edField';
-    filt.innerHTML = `
-      <label>Filtr klikania na mapie</label>
-      <select id="edFiltr">
-        <option value="wszystkie" ${filtrKat==='wszystkie'?'selected':''}>Wszystkie obiekty (${obiekty.length})</option>
-        <option value="budowla" ${filtrKat==='budowla'?'selected':''}>Tylko budowle / mury / bramy</option>
-        <option value="drzewo" ${filtrKat==='drzewo'?'selected':''}>Tylko drzewa</option>
-        <option value="cmentarz" ${filtrKat==='cmentarz'?'selected':''}>Tylko groby cmentarza</option>
-        <option value="plot" ${filtrKat==='plot'?'selected':''}>Tylko płot cmentarza</option>
-        <option value="rzecz" ${filtrKat==='rzecz'?'selected':''}>Tylko rzeczy (obóz/kowadło)</option>
-        <option value="detal" ${filtrKat==='detal'?'selected':''}>Tylko detale ziemi</option>
-      </select>
-    `;
-    body.appendChild(filt);
-    filt.querySelector('#edFiltr').onchange = e => { filtrKat = e.target.value; };
-
     if (!zaznaczony) {
       const h = document.createElement('div');
       h.className = 'edHint';
-      h.innerHTML = `Kliknij dowolny budynek, bramę, wieżę, drzewo, konia, kowadło lub grób prosto na prawdziwej mapie.<br><br>
-        • <b>Przeciągnij LPM</b> — przesuń obiekt<br>
-        • <b>Przeciągnij PPM</b> — przesuń kamerę<br>
-        • <b>Kółko myszy</b> — oddal / przybliż<br>
-        • <b>Ctrl+D</b> — sklonuj (np. druga wieża przy bramie)<br>
-        • <b>F</b> — odbij lustrzanie<br>
-        • <b>Del</b> — ukryj / usuń`;
+      h.innerHTML = `<ol class="edKroki">
+          <li><b>Kliknij</b> budynek, mur, drzewo, grób albo rzecz na mapie.</li>
+          <li><b>Przeciągnij</b> go myszką albo użyj strzałek i przycisków tutaj.</li>
+          <li>Na koniec kliknij na dole <b>„Skopiuj raport dla brata”</b> i wklej go w czacie.</li>
+        </ol>
+        <div style="margin-top:8px;color:#b4aea4;font-size:13px">Widok przesuwasz prawym przyciskiem myszy, oddalasz kółkiem.</div>`;
       body.appendChild(h);
-      return;
+    } else {
+      const ob = zaznaczony;
+      const head = document.createElement('div');
+      head.innerHTML = `
+        <div class="edNazwa">${KAT_NAZWA[ob.kat] || ob.kat}${ob.usuniete ? ' (usunięty)' : ''}</div>
+        <div class="edPod">${ob.label} · miejsce ${Math.round(ob.cur.x)}, ${Math.round(ob.cur.y)} · szerokość ${Math.round(ob.cur.szer)}</div>
+        <div class="edSec">Przesuń</div>
+        <div class="edPad">
+          <span></span><button class="edBtn duzy" data-m="0,-1" title="W górę (strzałka)">↑</button><span></span>
+          <button class="edBtn duzy" data-m="-1,0" title="W lewo (strzałka)">←</button>
+          <span style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#b4aea4">o ${krok}</span>
+          <button class="edBtn duzy" data-m="1,0" title="W prawo (strzałka)">→</button>
+          <span></span><button class="edBtn duzy" data-m="0,1" title="W dół (strzałka)">↓</button><span></span>
+        </div>
+        <div class="edRow3">
+          <button class="edBtn ${krok === 2 ? 'act' : ''}" data-k="2">Lekko (2)</button>
+          <button class="edBtn ${krok === 10 ? 'act' : ''}" data-k="10">Średnio (10)</button>
+          <button class="edBtn ${krok === 50 ? 'act' : ''}" data-k="50">Mocno (50)</button>
+        </div>
+        <div class="edSec">Wielkość</div>
+        <div class="edRow2">
+          <button class="edBtn" id="edMniej" title="Mniejszy o 5% (klawisz −)">− Mniejszy</button>
+          <button class="edBtn" id="edWiecej" title="Większy o 5% (klawisz +)">+ Większy</button>
+        </div>
+        <div class="edSec">Inne</div>
+        <div class="edRow2">
+          <button class="edBtn" id="edFlip" title="Odbij lustrzanie (F)">⇄ Odbij</button>
+          <button class="edBtn" id="edClone" title="Zrób kopię obok (Ctrl+D)">⧉ Zrób kopię</button>
+        </div>
+        <div class="edRow2">
+          <button class="edBtn red" id="edDel" title="Ukryj obiekt (Delete)">${ob.usuniete ? '↩ Przywróć' : '🗑 Usuń'}</button>
+          <button class="edBtn" id="edReset" title="Wraca do stanu z gry">↺ Jak było</button>
+        </div>
+        <button class="edBtn" id="edOdznacz" style="width:100%">Gotowe, odznacz (Esc)</button>
+      `;
+      body.appendChild(head);
+      head.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { const [mx, my] = b.dataset.m.split(',').map(Number); przesunOKrok(ob, mx * krok, my * krok); }; });
+      head.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { krok = +b.dataset.k; odswiezPanel(); }; });
+      head.querySelector('#edMniej').onclick = () => skalujOKrok(ob, 0.95);
+      head.querySelector('#edWiecej').onclick = () => skalujOKrok(ob, 1.05);
+      head.querySelector('#edFlip').onclick = () => { zapamietaj(ob); odbijObiekt(ob); odswiezPanel(); };
+      head.querySelector('#edClone').onclick = () => { const k = klonujObiekt(ob); if (k) historia.push({ ob: k, klon: true }); };
+      head.querySelector('#edDel').onclick = () => { zapamietaj(ob); usunLubPrzywrocObiekt(ob); odswiezPanel(); };
+      head.querySelector('#edOdznacz').onclick = () => { zaznaczony = null; odswiezPanel(); };
+      head.querySelector('#edReset').onclick = () => {
+        zapamietaj(ob);
+        przesunObiekt(ob, ob.orig.x, ob.orig.y);
+        skalujObiekt(ob, ob.orig.szer);
+        if (ob.cur.lustro !== ob.orig.lustro) odbijObiekt(ob);
+        ustawTintObiektu(ob, ob.orig.tint);
+        if (ob.usuniete) usunLubPrzywrocObiekt(ob);
+        ob.zmienione = false;
+        odswiezPanel();
+      };
+
+      const dok = document.createElement('details');
+      dok.innerHTML = `<summary>Dokładnie: liczby i kolor obiektu</summary>
+        <div class="edRow2" style="margin-top:8px">
+          <div class="edField"><label>X</label><input type="number" id="edX" value="${Math.round(ob.cur.x)}"></div>
+          <div class="edField"><label>Y</label><input type="number" id="edY" value="${Math.round(ob.cur.y)}"></div>
+        </div>
+        <div class="edField"><label>Szerokość</label><input type="number" id="edSzN" value="${Math.round(ob.cur.szer)}"></div>`;
+      body.appendChild(dok);
+      dok.querySelector('#edX').onchange = e => { zapamietaj(ob); przesunObiekt(ob, +e.target.value, ob.cur.y); };
+      dok.querySelector('#edY').onchange = e => { zapamietaj(ob); przesunObiekt(ob, ob.cur.x, +e.target.value); };
+      dok.querySelector('#edSzN').onchange = e => { zapamietaj(ob); skalujObiekt(ob, Math.max(24, +e.target.value)); };
+      renderRgbSliders(dok, 'Kolor obiektu', ob.cur.tint, hex => ustawTintObiektu(ob, hex));
     }
 
-    const ob = zaznaczony;
-    const head = document.createElement('div');
-    head.innerHTML = `<div class="edSec">${ob.kat} · ${ob.label}</div>
-      <div class="edRow2">
-        <div class="edField"><label>X</label><input type="number" id="edX" value="${Math.round(ob.cur.x)}"></div>
-        <div class="edField"><label>Y</label><input type="number" id="edY" value="${Math.round(ob.cur.y)}"></div>
-      </div>
-      <div class="edField">
-        <label><span>Szerokość / Wysokość (skala)</span><b>${Math.round(ob.cur.szer)} px</b></label>
-        <input type="range" id="edSzR" min="${Math.max(24, Math.round(ob.orig.szer * 0.4))}" max="${Math.round(ob.orig.szer * 2.2)}" value="${Math.round(ob.cur.szer)}">
-        <input type="number" id="edSzN" value="${Math.round(ob.cur.szer)}" style="margin-top:4px">
-      </div>
-      <div class="edRow2">
-        <button class="edBtn" id="edFlip">⇄ Lustro (F)</button>
-        <button class="edBtn" id="edClone">⧉ Klonuj (Ctrl+D)</button>
+    const wiecej = document.createElement('details');
+    wiecej.innerHTML = `<summary>Więcej opcji</summary>
+      <div class="edField" style="margin-top:8px">
+        <label>Co da się kliknąć na mapie</label>
+        <select id="edFiltr">
+          <option value="wszystkie" ${filtrKat === 'wszystkie' ? 'selected' : ''}>Wszystko (${obiekty.length})</option>
+          <option value="budowla" ${filtrKat === 'budowla' ? 'selected' : ''}>Tylko budynki, mury, bramy</option>
+          <option value="drzewo" ${filtrKat === 'drzewo' ? 'selected' : ''}>Tylko drzewa</option>
+          <option value="cmentarz" ${filtrKat === 'cmentarz' ? 'selected' : ''}>Tylko groby</option>
+          <option value="plot" ${filtrKat === 'plot' ? 'selected' : ''}>Tylko płot cmentarza</option>
+          <option value="rzecz" ${filtrKat === 'rzecz' ? 'selected' : ''}>Tylko rzeczy z obozu</option>
+          <option value="detal" ${filtrKat === 'detal' ? 'selected' : ''}>Tylko detale na ziemi</option>
+        </select>
       </div>
       <div class="edRow2">
-        <button class="edBtn red" id="edDel">${ob.usuniete ? '↩ Przywróć' : '🗑 Ukryj / Usuń'}</button>
-        <button class="edBtn" id="edReset">↺ Resetuj</button>
+        <button class="edBtn ${pokazKolizje ? 'act' : ''}" id="edKol" title="Pokazuje kółka i obrysy kolizji">◎ Kolizje</button>
+        <button class="edBtn ${pauzaWalki ? 'act' : ''}" id="edPauza" title="Wrogowie stoją w miejscu">⏸ Wrogowie stoją</button>
       </div>
-    `;
-    body.appendChild(head);
-
-    head.querySelector('#edX').onchange = e => przesunObiekt(ob, +e.target.value, ob.cur.y);
-    head.querySelector('#edY').onchange = e => przesunObiekt(ob, ob.cur.x, +e.target.value);
-    const szR = head.querySelector('#edSzR'), szN = head.querySelector('#edSzN'), szB = head.querySelector('b');
-    szR.oninput = e => { szN.value = e.target.value; szB.textContent = e.target.value + ' px'; skalujObiekt(ob, +e.target.value); };
-    szN.onchange = e => { szR.value = e.target.value; szB.textContent = e.target.value + ' px'; skalujObiekt(ob, +e.target.value); };
-    head.querySelector('#edFlip').onclick = () => odbijObiekt(ob);
-    head.querySelector('#edClone').onclick = () => klonujObiekt(ob);
-    head.querySelector('#edDel').onclick = () => { usunLubPrzywrocObiekt(ob); odswiezPanel(); };
-    head.querySelector('#edReset').onclick = () => {
-      przesunObiekt(ob, ob.orig.x, ob.orig.y);
-      skalujObiekt(ob, ob.orig.szer);
-      if (ob.cur.lustro !== ob.orig.lustro) odbijObiekt(ob);
-      ustawTintObiektu(ob, ob.orig.tint);
-      if (ob.usuniete) usunLubPrzywrocObiekt(ob);
-      ob.zmienione = false;
-      odswiezPanel();
-    };
-
-    renderRgbSliders(body, 'Kolor / Tint obiektu', ob.cur.tint, hex => ustawTintObiektu(ob, hex));
+      <button class="edBtn" id="edScan" style="width:100%" title="Gdy czegoś nie da się kliknąć">↻ Szukaj obiektów jeszcze raz</button>`;
+    body.appendChild(wiecej);
+    wiecej.querySelector('#edFiltr').onchange = e => { filtrKat = e.target.value; };
+    wiecej.querySelector('#edKol').onclick = e => { pokazKolizje = !pokazKolizje; e.currentTarget.classList.toggle('act', pokazKolizje); };
+    wiecej.querySelector('#edPauza').onclick = e => { pauzaWalki = !pauzaWalki; e.currentTarget.classList.toggle('act', pauzaWalki); };
+    wiecej.querySelector('#edScan').onclick = () => { zbierzObiekty(); zaznaczony = null; odswiezPanel(); komunikat(`Znaleziono ${obiekty.length} obiektów`); };
   } else if (aktywnaZakladka === 'paleta') {
     const info = document.createElement('div');
     info.className = 'edHint';
-    info.style.marginBottom = '8px';
-    info.textContent = 'Przesuwaj suwaki R/G/B na żywo — dokładne kody hex trafią prosto do raportu dla Brata.';
+    info.style.marginBottom = '10px';
+    info.textContent = 'Przesuwaj suwaki i patrz na mapę. Liczby same trafią do raportu.';
     body.appendChild(info);
 
-    renderRgbSliders(body, 'Ziemia (podłoże)', grupyTint.ziemia, h => zastosujTintGrupy('ziemia', h));
-    renderRgbSliders(body, 'Droga / Trakt', grupyTint.droga, h => zastosujTintGrupy('droga', h));
-    renderRgbSliders(body, 'Bruk miasta / plac', grupyTint.bruk, h => zastosujTintGrupy('bruk', h));
+    renderRgbSliders(body, 'Ziemia', grupyTint.ziemia, h => zastosujTintGrupy('ziemia', h));
+    renderRgbSliders(body, 'Droga', grupyTint.droga, h => zastosujTintGrupy('droga', h));
+    renderRgbSliders(body, 'Bruk w mieście', grupyTint.bruk, h => zastosujTintGrupy('bruk', h));
     renderRgbSliders(body, 'Mury, bramy, wieże', grupyTint.mury, h => zastosujTintGrupy('mury', h));
     renderRgbSliders(body, 'Domy i ruiny', grupyTint.domy, h => zastosujTintGrupy('domy', h));
-    renderRgbSliders(body, 'Martwe drzewa (kd_*, pnie)', grupyTint.drzewaKd, h => zastosujTintGrupy('drzewaKd', h));
+    renderRgbSliders(body, 'Martwe drzewa i pnie', grupyTint.drzewaKd, h => zastosujTintGrupy('drzewaKd', h));
     renderRgbSliders(body, 'Drzewa Bagna', grupyTint.drzewaBagno, h => zastosujTintGrupy('drzewaBagno', h));
   } else {
-    const zm = obiekty.filter(o => o.zmienione);
+    const lista = obiekty.filter(o => o.zmienione);
     const sec = document.createElement('div');
     sec.className = 'edSec';
-    sec.textContent = `Zmodyfikowane obiekty (${zm.length})`;
+    sec.textContent = `Zmienione obiekty: ${lista.length}`;
     body.appendChild(sec);
-    if (!zm.length) {
+    if (!lista.length) {
       const h = document.createElement('div');
       h.className = 'edHint';
-      h.textContent = 'Jeszcze niczego nie przesunięto. Kliknij obiekt na mapie i przeciągnij myszką.';
+      h.textContent = 'Jeszcze nic nie zmieniłeś. Kliknij obiekt na mapie i przeciągnij go myszką.';
       body.appendChild(h);
     }
-    for (const ob of zm) {
+    for (const ob of lista) {
       const row = document.createElement('div');
       row.className = 'edListRow' + (ob === zaznaczony ? ' act' : '');
-      row.innerHTML = `<span>${ob.usuniete ? '🗑 ' : ob.dodane ? '+ ' : '✎ '}${ob.label}</span><span style="color:#9a948a">${Math.round(ob.cur.x)}, ${Math.round(ob.cur.y)}</span>`;
+      row.innerHTML = `<span>${ob.usuniete ? '🗑 ' : ob.dodane ? '+ ' : '✎ '}${KAT_NAZWA[ob.kat] || ob.kat}: ${ob.label}</span><span style="color:#b4aea4">${Math.round(ob.cur.x)}, ${Math.round(ob.cur.y)}</span>`;
+      row.title = 'Pokaż na mapie';
       row.onclick = () => {
         zaznaczony = ob;
         edKam = { x: ob.cur.x, y: ob.cur.y };
@@ -912,10 +982,16 @@ function podepnijZdarzenia() {
     if (!aktywny) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (e.code === 'Space') { spacja = true; e.preventDefault(); }
-    if (e.key.toLowerCase() === 'f' && zaznaczony) { odbijObiekt(zaznaczony); odswiezPanel(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && zaznaczony) { e.preventDefault(); klonujObiekt(zaznaczony); }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && zaznaczony) { e.preventDefault(); usunLubPrzywrocObiekt(zaznaczony); odswiezPanel(); }
-    if (e.key === 'Escape') { zaznaczony = null; odswiezPanel(); }
+    // v528: Ctrl+Z cofa; strzałki przesuwają wybrany obiekt (Shift: o 50, Alt: o 2); + i − zmieniają wielkość. Gra tych klawiszy nie dostaje.
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopPropagation(); cofnij(); return; }
+    const strz = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (strz && zaznaczony) { e.preventDefault(); e.stopPropagation(); const k = e.shiftKey ? 50 : e.altKey ? 2 : krok; przesunOKrok(zaznaczony, strz[0] * k, strz[1] * k); return; }
+    if ((e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') && zaznaczony) { e.preventDefault(); e.stopPropagation(); skalujOKrok(zaznaczony, 1.05); return; }
+    if ((e.key === '-' || e.code === 'NumpadSubtract') && zaznaczony) { e.preventDefault(); e.stopPropagation(); skalujOKrok(zaznaczony, 0.95); return; }
+    if (e.key.toLowerCase() === 'f' && zaznaczony) { zapamietaj(zaznaczony); odbijObiekt(zaznaczony); odswiezPanel(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && zaznaczony) { e.preventDefault(); const k = klonujObiekt(zaznaczony); if (k) historia.push({ ob: k, klon: true }); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && zaznaczony) { e.preventDefault(); zapamietaj(zaznaczony); usunLubPrzywrocObiekt(zaznaczony); odswiezPanel(); }
+    if (e.key === 'Escape') { e.stopPropagation(); zaznaczony = null; odswiezPanel(); }
   }, true);
 
   window.addEventListener('keyup', e => {
@@ -942,6 +1018,7 @@ function podepnijZdarzenia() {
     const traf = trafienieObiektu(w.x, w.y);
     zaznaczony = traf;
     if (traf) {
+      zapamietaj(traf);   // v528: przeciągnięcie da się cofnąć (Ctrl+Z)
       drag = { kind: 'move', ob: traf, wx0: w.x, wy0: w.y, ox0: traf.cur.x, oy0: traf.cur.y };
     }
     aktywnaZakladka = 'obiekt';
@@ -964,6 +1041,7 @@ function podepnijZdarzenia() {
         y: Math.max(80, Math.min(WYS - 40, drag.by0 - (e.clientY - drag.sy) / zz)),
       };
     } else if (drag.kind === 'move') {
+      drag.ruszyl = true;
       przesunObiekt(drag.ob, drag.ox0 + (w.x - drag.wx0), drag.oy0 + (w.y - drag.wy0));
       const xIn = ui && ui.querySelector('#edX');
       const yIn = ui && ui.querySelector('#edY');
@@ -972,7 +1050,7 @@ function podepnijZdarzenia() {
     }
   }, true);
 
-  window.addEventListener('mouseup', () => { drag = null; }, true);
+  window.addEventListener('mouseup', () => { const by = drag && drag.kind === 'move'; if (by && !drag.ruszyl) historia.pop(); drag = null; if (by && aktywny) odswiezPanel(); }, true);
 
   window.addEventListener('wheel', e => {
     if (!aktywny || !(e.target instanceof HTMLCanvasElement)) return;
