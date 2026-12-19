@@ -208,7 +208,7 @@ export default {
           { x: 5750, y: 2550, r: 330, sy: 1.3 },               // v235: krąg menhirów (v253: przy drodze do kamienia)
           { przy: 'kopiec', pol: 900, y0: 80, y1: 1500 },
         ],
-        zdejmij: [{ x: 4207, pol: 300, y0: 2780, y1: 3110 }],   // v350: nic nie rośnie z dachu grobowca
+        zdejmij: [{ x: 4207, pol: 300, y0: 2780, y1: 3110 }, { x: 4300, pol: 220, y0: 3430, y1: 3780 }],   // v522 (Sal): wejście na plac grobowca otwarte (bez drzewa między zniczami)   // v350: nic nie rośnie z dachu grobowca
         rysunki: [['kd_0', 15], ['kd_1', 14], ['kd_2', 10], ['kd_3', 16], ['kd_4', 16], ['kd_5', 16], ['pien', 7], ['kloda', 6]],   // v224: martwe drzewa Kurhanu od Ati
       },
       // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). Rysunki jak na Polanie (E0.3e). ile: najwięcej ozdób, prob: ile losowań.
@@ -258,7 +258,7 @@ export default {
         { id: 'kopalnia', cel: { x: 505, y: 3225 }, przez: [{ x: 820, y: 3420 }], kolor: 0x8a7a68, szer: 54 },        // wozowa, ubita ziemia
         { id: 'straznica', cel: { x: 3925, y: 985 }, przez: [{ x: 4480, y: 1150 }], kolor: 0x9a9aa0, szer: 40 },     // wąska, kamienista
         // v322: aleja do wrót grobowca jest teraz częścią kamiennego placyku (rysowanie.js PLAC_GROBOWCA)
-        { id: 'cmentarz', cel: { x: 5080, y: 3930 }, przez: [{ x: 4800, y: 3760 }], kolor: 0xa0a0a8, szer: 46 },
+        { id: 'cmentarz', cel: { x: 4420, y: 3905 }, przez: [], kolor: 0x5e584e, szer: 40 },   // v522 (W2.4): kończy się przed bramą, nie tnie cmentarza; ciemniejsza
         { id: 'lodz', cel: { x: 3140, y: 3730 }, przez: [{ x: 3480, y: 3420 }], kolor: 0x6e6458, szer: 42 },         // błotnista
         { id: 'wisielec', cel: { x: 740, y: 1590 }, przez: [{ x: 1180, y: 2560 }, { x: 790, y: 2230 }], kolor: 0x8c8478, szer: 38 },
       ],
@@ -299,31 +299,27 @@ export default {
       // C południowo-wschodnia pod mniejszą ruiną) i szerokimi alejkami do walki.
       zakatki: [
         // v517 (spec. Atiego K1.4): płot cmentarza, jedno źródło dla rysunku (rysowanie.js) i zderzeń (swiat.js): [dx, dy, lustro], każde przęsło 118 j. szerokości
-        { id: 'cmentarz', x: 4930, y: 3970, r: 450, plot: [
-          [-365, -185, 1], [-245, -245, 1], [-115, -262, -1], [20, -265, 1], [155, -255, -1], [275, -225, 1],   // północ
-          [-385, -110, 1], [-365, 118, 1],   // zachód, nad i pod bramą
-          [-285, 225, 1], [-155, 255, -1], [-20, 265, 1], [118, 268, -1], [255, 265, 1], [388, 252, -1]],   // południe
+        // v522 (Sal, W2.4): cmentarz jako romb zgodny z rzutem: płot ciągły (NW i SW od bramy, NE do ruin kaplicy, SE z wyłomem przy wschodnim rogu),
+        // groby w 4 rzędach równoległych do alejki brama → kaplica, lekko zapadnięte (rot: przechył w radianach, małe przesunięcia)
+        { id: 'cmentarz', x: 4930, y: 3970, r: 450, plot: [[-400, -55, 1], [-300, -105, 1], [-200, -155, 1], [-100, -205, 1], [0, -255, 1], [60, -235, -1], [160, -185, -1], [250, -140, -1], [-277, 56, -1], [-182, 104, -1], [-87, 152, -1], [-12, 189, -1], [60, 175, 1], [160, 125, 1], [260, 75, 1]],
           kamienie: [
-          // Kwatera A (górna / północna)
-          { dx: -265, dy: -118, w: 28, h: 46, typ: 'stara',     sk: 0.96, fl: 1 },
-          { dx: -175, dy: -188, w: 30, h: 52, typ: 'kamienny',  sk: 1.04, fl: 1 },
-          { dx: -75,  dy: -102, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: 1 },
-          { dx: 25,   dy: -202, w: 28, h: 44, typ: 'stara',     sk: 0.94, fl: -1 },
-          { dx: 118,  dy: -115, w: 30, h: 50, typ: 'kamienny',  sk: 1.06, fl: -1 },
-          { dx: 215,  dy: -165, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1 },
-          // Kwatera B (dolna / południowo-zachodnia)
-          { dx: -255, dy: 105,  w: 30, h: 50, typ: 'kamienny',  sk: 1.02, fl: 1 },
-          { dx: -158, dy: 185,  w: 28, h: 46, typ: 'stara',     sk: 1.06, fl: -1 },
-          { dx: -62,  dy: 98,   w: 32, h: 48, typ: 'rozkopana', sk: 1.04, fl: 1 },
-          { dx: 28,   dy: 196,  w: 30, h: 52, typ: 'kamienny',  sk: 0.95, fl: -1 },
-          { dx: 105,  dy: 112,  w: 28, h: 44, typ: 'stara',     sk: 0.92, fl: 1 },
-          { dx: -165, dy: 96,   w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: -1 },
-          // Kwatera C (południowo-wschodnia, aż pod mniejszą ruinę w prawym dolnym rogu)
-          { dx: 225,  dy: 145,  w: 30, h: 50, typ: 'kamienny',  sk: 1.00, fl: 1 },
-          { dx: 318,  dy: 192,  w: 28, h: 46, typ: 'stara',     sk: 0.98, fl: -1 },
-          { dx: 345,  dy: 88,   w: 32, h: 48, typ: 'rozkopana', sk: 1.05, fl: -1 },
-          { dx: 432,  dy: 158,  w: 30, h: 52, typ: 'kamienny',  sk: 0.96, fl: -1 },
-          { dx: 265,  dy: 215,  w: 28, h: 44, typ: 'stara',     sk: 1.04, fl: 1 },
+          { dx: -249, dy: -98, w: 28, h: 46, typ: 'stara', sk: 0.98, fl: 1, rot: -0.051 },
+          { dx: -161, dy: -101, w: 30, h: 50, typ: 'kamienny', sk: 1.04, fl: 1, rot: 0.024 },
+          { dx: -63, dy: -118, w: 32, h: 48, typ: 'rozkopana', sk: 1.01, fl: -1, rot: 0.01 },
+          { dx: 22, dy: -122, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: 1, rot: -0.013 },
+          { dx: 113, dy: -128, w: 32, h: 48, typ: 'rozkopana', sk: 0.96, fl: -1, rot: -0.013 },
+          { dx: 202, dy: -136, w: 30, h: 50, typ: 'kamienny', sk: 1.02, fl: -1, rot: -0.05 },
+          { dx: -68, dy: -173, w: 30, h: 50, typ: 'kamienny', sk: 1.05, fl: -1, rot: 0.055 },
+          { dx: 19, dy: -180, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: -1, rot: 0.016 },
+          { dx: -144, dy: 44, w: 30, h: 50, typ: 'kamienny', sk: 0.95, fl: -1, rot: -0.041 },
+          { dx: -60, dy: 39, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: -1, rot: 0.003 },
+          { dx: 24, dy: 29, w: 28, h: 46, typ: 'stara', sk: 1.05, fl: -1, rot: 0.063 },
+          { dx: 125, dy: 22, w: 32, h: 48, typ: 'rozkopana', sk: 1.01, fl: 1, rot: 0.043 },
+          { dx: 212, dy: 11, w: 32, h: 48, typ: 'rozkopana', sk: 1.04, fl: 1, rot: -0.004 },
+          { dx: 305, dy: -2, w: 30, h: 50, typ: 'kamienny', sk: 0.94, fl: 1, rot: 0.046 },
+          { dx: -62, dy: 103, w: 28, h: 46, typ: 'stara', sk: 1.04, fl: -1, rot: 0.047 },
+          { dx: 24, dy: 93, w: 30, h: 50, typ: 'kamienny', sk: 0.99, fl: 1, rot: -0.0 },
+          { dx: 125, dy: 87, w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: 1, rot: -0.028 },
         ] },   // audyt_v348 (05_Cmentarz): powiększony promień (450), drzewa odsunięte na zewnątrz ogrodzenia
         { id: 'wieza', x: 3900, y: 900, r: 260, kamienie: [] },   // v235: wieża z grafiki (BUDOWLE wieza-ruina); v253: strażnica między miastem a kopcem
         { id: 'jezioro', x: 2760, y: 4000, r: 520, kamienie: [] },
@@ -400,7 +396,7 @@ export default {
         { rys: 'kowadlo', x: 3080, y: 2045, szer: 140, h: 400/347, kola: [[-25, -22, 34]] },
         { rys: 'zgliszcza', x: 2740, y: 2600, szer: 190, h: 400/347, kola: [[0, -25, 55, true]] },
         { rys: 'drogowskaz', x: 1420, y: 2735, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): odsunięty na trawę obok rozwidlenia przed bramą SW (z dala od osi drogi)
-        { rys: 'drogowskaz', x: 4635, y: 3555, szer: 100, h: 400/212, kola: [[0, -6, 10]] },   // audyt_v348 (Rozdz. 04): na trawie obok rozwidlenia przy placu Grobowca
+        { rys: 'drogowskaz', x: 4635, y: 3555, szer: 72, h: 400/212, kola: [[0, -6, 9]] },   // v522 (Sal): mniejszy o ~28%   // audyt_v348 (Rozdz. 04): na trawie obok rozwidlenia przy placu Grobowca
         // audyt_v348 (03_Grobowiec #3): detale wokół placu Grobowca i rozwidlenia — powalona kłoda po lewej + przydrożna kapliczka przy prawej ścieżce
         { rys: 'pien', x: 3915, y: 3390, szer: 175, h: 400/347, kola: [[0, -18, 52, true]] },
         { rys: 'kapliczka', x: 4825, y: 3655, szer: 98, h: 400/239, kola: [[0, -14, 28]] },

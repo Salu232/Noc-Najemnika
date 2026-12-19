@@ -583,6 +583,7 @@ const wkopObiekty = [];
 let wkopZrobione = 0;
 function wkopDrzewo(P, warstwaPod, warstwaY, d, kepki) {
   const w = d.w || 240;
+  if (!d.bezCienia) {   // v522: martwe drzewa Kurhanu mają już swój cień, dostają tylko kępki
   const cien = new P.Graphics();
   cien.beginFill(0x0d0e0a, 0.45);
   cien.drawEllipse(0, 0, w * 0.375, Math.max(8, Math.min(11, w * 0.04)));
@@ -590,6 +591,7 @@ function wkopDrzewo(P, warstwaPod, warstwaY, d, kepki) {
   cien.position.set(d.x, d.y - 4);
   cien.visible = wlaczone;
   warstwaPod.addChild(cien); wkopObiekty.push(cien);
+  }
   if (!kepki || !kepki.length) return;
   const seed = Math.abs(Math.imul(d.x | 0, 73856093) ^ Math.imul(d.y | 0, 19349663));
   const ile = 2 + (seed % 2);

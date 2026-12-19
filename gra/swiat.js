@@ -866,7 +866,7 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 // v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
-const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy]) => [{ x: z.x + dx - 52, y: z.y + dy - 4 }, { x: z.x + dx + 52, y: z.y + dy - 4 }]));   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
+const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy, lu]) => [{ x: z.x + dx - 50, y: z.y + dy - 4 + 25 * (lu || 1) }, { x: z.x + dx + 50, y: z.y + dy - 4 - 25 * (lu || 1) }]));   // v522: przęsło po skosie (lu 1 = „/”, −1 = „\”)   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
   ? { x: z.x + k.dx, y: z.y + k.dy - 4, promien: 34, niski: k.typ !== 'kamienny' && !k.mur }
   : { x: z.x + k.dx, y: z.y + k.dy - 4, promien: k.w * 0.42, niski: !k.mur }));

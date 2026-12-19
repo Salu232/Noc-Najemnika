@@ -498,7 +498,7 @@ void main() {
     g.filter = 'none';
     { const cien = nowe(), gc = cien.getContext('2d'); gc.filter = `blur(${Math.round(7 * S)}px)`; gc.drawImage(m, 0, 0); gc.filter = 'none'; gc.globalCompositeOperation = 'source-in'; gc.fillStyle = 'rgba(0,0,0,0.65)'; gc.fillRect(0, 0, W, H);
       const spC = new P.Sprite(tx(cien)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 9); brukC.addChild(spC); }
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xd4d4dc; brukC.addChild(sp);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xa6a8b0; brukC.addChild(sp);   // v522 (W2.2): bruk ciemniej (było 0xd4d4dc)
     // v257 (Ati 3 XII 18:29, bruk-uliczka-pattern: jaśniejszy, wytarty kamień w fazie z brukiem): uliczki pod drzwi i środkiem bocznych ulic
     // (TRAKTY_MIASTA) jako płynne pasy wzoru w trzech warstwach: miękki cień obrzeża, półprzezroczysty brzeg, pełny środek. Zamiast błotnych śladów z v256.
     const kafelUliczki = obrazyKurhanu['bruk-uliczka'];
@@ -519,7 +519,7 @@ void main() {
       for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) gp.drawImage(kafelUliczki, x, y, tw, tw);
       gp.globalCompositeOperation = 'destination-in'; gp.drawImage(mk, 0, 0);
       gu.drawImage(pc, 0, 0);
-      const spU = new P.Sprite(tx(u)); spU.scale.set(1 / S); spU.position.set(X0, Y0); spU.tint = 0xd4d4dc; brukC.addChild(spU);
+      const spU = new P.Sprite(tx(u)); spU.scale.set(1 / S); spU.position.set(X0, Y0); spU.tint = 0xa6a8b0; brukC.addChild(spU);   // v522
       // audyt_v348 (04_Miasto — trójstopniowe podłoże): bruk_miasto_nowy.jpg (rynek) -> droga_miasto.jpg (uliczki) -> bloto_obrzeza.jpg (obrzeża i wyjścia) z miękkimi maskami alfa
       {
         const pliki3 = ['bruk_miasto_nowy.jpg', 'droga_miasto.jpg', 'bloto_obrzeza.jpg'];
@@ -978,20 +978,38 @@ void main() {
   // głębia 2.5D (plan Patryka, 5 XII, C): drzewa na skraju mapy chłodniejsze i mniej kontrastowe, potwory i ciosy na polanie odcinają się mocniej
   const tintSkraju = (x, y) => { const de = Math.min(x, SZER - x, y, WYS - y), q = Math.max(0, Math.min(1, (520 - de) / 420)), m = (v0, v1) => Math.round(v0 + (v1 - v0) * q); return (m(255, 178) << 16) | (m(255, 184) << 8) | m(255, 196); };
   // v520: które martwe drzewa Kurhanu zamienić na drzewa z Bagna (tylko wygląd; kolizja i d.rys zostają). Co drugie drzewo w strefie, stały wybór z numeru.
-  const DRZEWA_BAGNA_K = new Map();
+  const DRZEWA_BAGNA_K = new Map(), DRZEWA_KD = new Map(), DRZEWA_SKALA = new Map();
   if (R && R['bagno-wierzba'] && ROZDZIAL.id === 'kurhan') {
+    // v522 (Sal, W2.1: „złamane świerki stoją po 2–3 identyczne obok siebie”): wygląd każdego drzewa wybierany po kolei tak, żeby ten sam
+    // rodzaj nie stał blisko (najrzadszy w promieniu 420; świerk/wierzba/olcha tylko w swoich strefach i min. 330 j. od drugiego takiego samego);
+    // do tego losowe odbicie i skala 0,88–1,12. Tylko wygląd: kolizja, d.rys i rozstawienie zostają.
     const JZ = ZAKATKI.filter(z => z.id === 'jezioro'), CM = ZAKATKI.find(z => z.id === 'cmentarz'), KP = ZAKATKI.find(z => z.id === 'kopalnia');
-    const hx = i => { let h = (i + 1) * 2654435761 >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
-    DRZEWA.forEach((d, i) => {
-      if (d.niski || !/^kd_/.test(d.rys)) return;
-      const los = hx(d.nr ?? i);
+    const hx = (i, s = 0) => { let h = ((i + 1) * 2654435761 + s * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h % 10000) / 10000; };
+    const KD = ['kd_0', 'kd_1', 'kd_3', 'kd_4', 'kd_5'].filter(n => R[n]);   // kd_2 (niski złamany pień) ma własną wysokość i kolizję: zostaje tam, gdzie był
+    const kolej = DRZEWA.map((d, i) => i).filter(i => !DRZEWA[i].niski && /^kd_/.test(DRZEWA[i].rys)).sort((a, b) => (DRZEWA[a].nr ?? a) - (DRZEWA[b].nr ?? b));
+    const wybrane = [];   // [x, y, rodzaj]
+    for (const i of kolej) {
+      const d = DRZEWA[i], n = d.nr ?? i, los = hx(n, 1);
+      if (d.rys === 'kd_2') { wybrane.push([d.x, d.y, 'kd_2']); DRZEWA_SKALA.set(i, { sk: 0.9 + hx(n, 3) * 0.2, flip: hx(n, 4) < 0.5 ? -1 : 1 }); continue; }
       const przyWodzie = JZ.some(z => Math.hypot(d.x - z.x, d.y - z.y) < z.r + 320) || STRUMYK.some(q => Math.hypot(d.x - q.x, d.y - q.y) < 260) || (CM && Math.hypot(d.x - CM.x, d.y - CM.y) < CM.r + 280);
-      const przyRuinach = wMiescie(d.x, d.y, 380) || (KP ? Math.hypot(d.x - KP.x, d.y - KP.y) < 650 : Math.hypot(d.x - 450, d.y - 3170) < 650);
+      const przyRuinach = wMiescie(d.x, d.y, 380) || (KP ? Math.hypot(d.x - KP.x, d.y - KP.y) < 650 : false);
       const przyKopcu = (KOPIEC && Math.hypot(d.x - KOPIEC.x, d.y - KOPIEC.y) < 950) || odDrogi(d.x, d.y) < 240 || Math.min(d.x, SZER - d.x, d.y, WYS - d.y) < 420;
-      if (przyWodzie && los < 0.55) DRZEWA_BAGNA_K.set(i, 'bagno-wierzba');
-      else if (przyRuinach && los < 0.5) DRZEWA_BAGNA_K.set(i, 'bagno-swierk-zlamany');
-      else if (przyKopcu && los < 0.35) DRZEWA_BAGNA_K.set(i, 'bagno-olcha');
-    });
+      const kandydaci = [...KD];
+      const blisko = (r, dist) => wybrane.some(([x, y, q]) => q === r && Math.hypot(x - d.x, (y - d.y) * 1.3) < dist);
+      if (przyWodzie && los < 0.45 && !blisko('bagno-wierzba', 330)) kandydaci.push('bagno-wierzba');
+      if (przyRuinach && los < 0.4 && !blisko('bagno-swierk-zlamany', 330)) kandydaci.push('bagno-swierk-zlamany');
+      if (przyKopcu && los < 0.3 && !blisko('bagno-olcha', 330)) kandydaci.push('bagno-olcha');
+      let best = null, bw = Infinity;
+      kandydaci.forEach((r, ki) => {
+        let w = 0; for (const [x, y, q] of wybrane) if (q === r) { const dd = Math.hypot(x - d.x, (y - d.y) * 1.3); if (dd < 420) w += 1 / Math.max(40, dd); }
+        if (!/^kd_/.test(r)) w -= 0.004;   // drzewo z Bagna, gdy wolno, ma lekkie pierwszeństwo przed martwym
+        w += hx(n, 7 + ki) * 1e-4;          // remis: stały, ale nie zawsze ten sam rodzaj
+        if (w < bw) { bw = w; best = r; }
+      });
+      wybrane.push([d.x, d.y, best]);
+      if (/^kd_/.test(best)) DRZEWA_KD.set(i, best); else DRZEWA_BAGNA_K.set(i, best);
+      DRZEWA_SKALA.set(i, { sk: 0.88 + hx(n, 3) * 0.24, flip: hx(n, 4) < 0.5 ? -1 : 1 });
+    }
   }
   if (typeof window !== 'undefined') {   // v521 (Sal): lista drzew z Bagna do „wkopania” w glebia25d.js (cień przy nasadzie + kępki przed korzeniami)
     window.__drzewaWkop = [];
@@ -1002,13 +1020,16 @@ void main() {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
       const nB = DRZEWA_BAGNA_K.get(i);
       if (nB) {   // v520: drzewo z Bagna, podstawa pnia w (d.x, d.y), korzenie poniżej; ta sama wysokość co martwe drzewo
-        const f = R[nB], k = (d.h * 1.12) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
-        sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = 0x9a9ea6;
+        const vs = DRZEWA_SKALA.get(i) || { sk: 1, flip: d.lustro ? -1 : 1 };
+        const f = R[nB], k = (d.h * 1.12 * vs.sk) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
+        sp.scale.set(vs.flip * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = 0x9a9ea6;
         if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: f.w * k, tint: 0x8a8e86 });
         aktorzy.addChild(sp); return sp;
       }
-      const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
-      sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
+      const vs = DRZEWA_SKALA.get(i), rysK = DRZEWA_KD.get(i) || d.rys;   // v522: wariant i skala z mieszania (Kurhan)
+      const f = R[rysK], k = d.h * (vs ? vs.sk : 1) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
+      sp.scale.set((vs ? vs.flip : (d.lustro ? -1 : 1)) * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
+      if (vs && typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: f.w * k * 0.7, tint: 0x8a8c90, bezCienia: true });   // v522 (W2.3): kępki także przy korzeniach martwych drzew
       if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0;
       else if (RYS.ciemneDrzewa) {   // E0.3at: mnożniki z danych rozdziału
         // audyt_v348 (02_Bagno Paczka 1 #3): przygaszenie zbyt jasnych martwych drzew (w tym po lewej od chaty) do nocnej palety Bagna
@@ -1505,7 +1526,8 @@ void main() {
     }
     const wiel = bd.podst ? swiatPodstawy(bd) : null;
     const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
-    for (const sp of pl.lista) sp.tint = bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6;   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
+    // v522 (Sal, W2.2): mury, bramy i wieża przygaszone o ok. 22% pod ciemny, mokry bazalt (było 0xbcbcc6)
+    for (const sp of pl.lista) sp.tint = (bd.mur || bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6;   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
     if (bd.otwarta && obrazyKurhanu[bd.otwarta]) {                               // v254 + audyt_v348: skrzynia z własnym cieniem, który znika razem z nią po zebraniu łupu
       const pl2 = plastry(obrazyKurhanu[bd.otwarta], bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null);
       for (const sp of pl2.lista) { sp.tint = 0xbcbcc6; sp.visible = false; }
@@ -1547,6 +1569,37 @@ void main() {
       c.beginFill(0x000000, 0.5); c.drawEllipse(bd.x + rx * 0.22, bd.y + 2, rx, ry); c.beginFill(0x000000, 0.75); c.drawEllipse(bd.x + rx * 0.05, bd.y - 1, rx * 0.66, ry * 0.6); }
     c.endFill();
   }
+  // v522 (Sal, W2.3): wtapianie fundamentów murów — wąski, twardy cień wzdłuż przedniej dolnej krawędzi podstawy i kępki trawy, mech
+  // oraz drobny gruz rysowane NA tej krawędzi (przed murem w Y-sortingu), żeby mur nie wyglądał na wklejony w błoto.
+  if (R && ROZDZIAL.id === 'kurhan') try {
+    const wSrodku = (w, x, y) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+    const aoM = new P.Graphics(); cienie.addChild(aoM);
+    const TR = ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'].filter(n => R[n]), MC = ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e'].filter(n => R[n]);
+    const imGruz = obrazyKurhanu['k-kamienie'], texGruz = imGruz ? P.Texture.from(imGruz) : null;
+    let nr = 0;
+    for (const bd of BUDOWLE) {
+      if (!(bd.mur || bd.rys === 'brama-miasta') || !bd.podst) continue;
+      for (const w of swiatPodstawy(bd)) for (let i = 0; i < w.length; i++) {
+        const a = w[i], b = w[(i + 1) % w.length], L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 20) continue;
+        const kroki = Math.max(1, Math.round(L / 34)), przod = [];
+        for (let k = 0; k <= kroki; k++) { const t = k / kroki, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; if (!wSrodku(w, x, y + 9) && wSrodku(w, x, y - 9)) przod.push({ x, y }); }
+        if (przod.length < 2) continue;
+        aoM.lineStyle(11, 0x0d0e0a, 0.44); aoM.moveTo(przod[0].x, przod[0].y + 3); for (const q of przod) aoM.lineTo(q.x, q.y + 3);
+        aoM.lineStyle(20, 0x0d0e0a, 0.16); aoM.moveTo(przod[0].x, przod[0].y + 7); for (const q of przod) aoM.lineTo(q.x, q.y + 7);
+        for (const q of przod) {
+          const h = (Math.imul((q.x | 0) + 7, 73856093) ^ Math.imul((q.y | 0) + 3, 19349663)) >>> 0, r = (h % 100) / 100; nr++;
+          let n = null, szer = 0, al = 1;
+          if (r < 0.5 && TR.length) { n = TR[h % TR.length]; szer = 30 + (h >> 8) % 18; }
+          else if (r < 0.75 && MC.length) { n = MC[(h >> 4) % MC.length]; szer = 38 + (h >> 9) % 16; al = 0.85; }
+          else if (r < 0.86 && texGruz) { const sp = new P.Sprite(texGruz), k = (20 + (h >> 7) % 10) / imGruz.width; sp.anchor.set(0.5, 0.8); sp.scale.set(h & 1 ? -k : k, k); sp.position.set(q.x + ((h >> 3) % 13) - 6, q.y + 5); sp.zIndex = q.y + 6; sp.tint = 0x7a7c80; aktorzy.addChild(sp); continue; }
+          if (!n) continue;
+          const sp = rysunek(n, q.x + ((h >> 3) % 13) - 6, q.y + 4 + (h >> 5) % 4, szer, h & 2);
+          sp.tint = 0x7c8078; sp.alpha = al; sp.zIndex = q.y + 6; aktorzy.addChild(sp);
+        }
+      }
+    }
+    aoM.lineStyle(0);
+  } catch (e) { console.warn('[W2] fundamenty:', e); }
   for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
     const im = obrazyKurhanu[d.rys]; if (!im) continue;
     const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : 0xb4b4be;   // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
@@ -1747,16 +1800,12 @@ void main() {
       // 1. Szerokie, wydeptane błotniste alejki: główna od bramy (4545, 3965) pod schody kaplicy + boczne odnogi na północną kwaterę i SE ruinę
       const alG = new P.Graphics();
       // Główna szeroka aleja
-      alG.lineStyle(74, 0x16140f, 0.58); alG.moveTo(4465, 3955); alG.quadraticCurveTo(4920, 3972, 5265, 3895);
-      alG.lineStyle(44, 0x262119, 0.54); alG.moveTo(4465, 3955); alG.quadraticCurveTo(4920, 3972, 5265, 3895);
-      // Boczna odnoga do dolnej prawej ruiny (Kwatera C)
-      alG.lineStyle(54, 0x16140f, 0.52); alG.moveTo(4940, 3965); alG.quadraticCurveTo(5180, 4045, 5480, 4025);
-      alG.lineStyle(32, 0x262119, 0.48); alG.moveTo(4940, 3965); alG.quadraticCurveTo(5180, 4045, 5480, 4025);
-      // Boczna odnoga w głąb górnej kwatery (Kwatera A)
-      alG.lineStyle(48, 0x16140f, 0.48); alG.moveTo(4920, 3960); alG.quadraticCurveTo(4905, 3845, 4950, 3745);
-      alG.lineStyle(28, 0x262119, 0.44); alG.moveTo(4920, 3960); alG.quadraticCurveTo(4905, 3845, 4950, 3745);
+      alG.lineStyle(96, 0x100e0a, 0.42); alG.moveTo(4470, 3955); alG.quadraticCurveTo(4920, 3962, 5265, 3895);
+      alG.lineStyle(70, 0x16140f, 0.6); alG.moveTo(4470, 3955); alG.quadraticCurveTo(4920, 3962, 5265, 3895);
+      alG.lineStyle(40, 0x1e1a14, 0.62); alG.moveTo(4470, 3955); alG.quadraticCurveTo(4920, 3962, 5265, 3895);
+      // v522 (Sal, W2.4): bez bocznych odnóg — jedna czytelna, ciemniejsza alejka od bramy pod ruiny kaplicy, z miękkim zanikiem brzegów
       alG.lineStyle(0);
-      try { alG.filters = [new P.filters.BlurFilter(8, 2)]; } catch (e) { /* bez rozmycia */ }
+      try { alG.filters = [new P.filters.BlurFilter(16, 3)]; } catch (e) { /* bez rozmycia */ }   // v522: miękki zanik krawędzi
       droga.addChild(alG);
 
       // 2. Stare mogiły (tylko te z k.typ === 'stara' — pozostałe dostają nowe grafiki mogila_rozkopana.png i nagrobek_kamienny.png)
@@ -1764,7 +1813,7 @@ void main() {
         if (k.typ && k.typ !== 'stara') return;
         const T = VT[(i + (k.krzyz ? 1 : 0)) % 2 ? 'grob-mogila-2' : 'grob-mogila-1'][0];
         const sk = (92 * (k.sk || 1)) / T.width, sp = new P.Sprite(T);
-        sp.anchor.set(0.5, 0.85); sp.scale.set((k.fl || 1) * sk, sk); sp.position.set(z.x + k.dx, z.y + k.dy); sp.zIndex = z.y + k.dy; sp.tint = 0xa8a6a0;
+        sp.anchor.set(0.5, 0.85); sp.scale.set((k.fl || 1) * sk, sk); sp.position.set(z.x + k.dx, z.y + k.dy); sp.zIndex = z.y + k.dy; sp.tint = 0xa8a6a0; sp.rotation = k.rot || 0;   // v522: lekko zapadnięte
         aktorzy.addChild(sp);
         cienieBud.beginFill(0x000000, 0.68); cienieBud.drawEllipse(z.x + k.dx, z.y + k.dy - 1, 44 * (k.sk || 1), 13 * (k.sk || 1)); cienieBud.endFill();
       });
@@ -1953,11 +2002,11 @@ void main() {
       imSl.src = new URL('../grafika/slupek_lancuch.png', import.meta.url).href;
     }
     // 3. Przyciemnione i ocieplone stare nagrobki na zewnątrz kręgu (tint 0x7e7a74 — nie świecą na niebiesko)
-    for (const [nx, ny, nr, fl] of [[3965, 3465, 2, 1], [4615, 3285, 5, -1], [4660, 3365, 3, 1]]) {
+    for (const [nx, ny, nr, fl] of [[3965, 3465, 2, 1], [4688, 3262, 5, -1], [4668, 3372, 3, 1]]) {   // v522 (Sal): nagrobek z rogu murku odsunięty od muru
       const imN = obrazyKurhanu['nagrobek-' + nr];
       if (imN) {
         const spN = new P.Sprite(P.Texture.from(imN)), sk = 78 / imN.height;
-        spN.anchor.set(0.5, 0.95); spN.scale.set(sk * fl, sk); spN.position.set(nx, ny); spN.zIndex = ny; spN.tint = 0x7e7a74;
+        spN.anchor.set(0.5, 0.95); spN.scale.set(sk * fl, sk); spN.position.set(nx, ny); spN.zIndex = ny; spN.tint = 0x625f5a;   // v522: ciemniej (było 0x7e7a74)
         aktorzy.addChild(spN);
         const cn = new P.Sprite(T.cien); cn.anchor.set(0.5); cn.position.set(nx, ny + 2); cn.width = 58; cn.height = 17; cn.alpha = 0.80; cienie.addChild(cn);
       }
@@ -2039,6 +2088,7 @@ void main() {
             const c = new P.Container();
             const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = szer * 1.08; cs.height = szer * 0.34; cs.alpha = 0.78; cs.y = 4;
             const sp = new P.Sprite(texMg); sp.anchor.set(0.5, 0.78); sp.scale.set(sc * (k.fl || 1), sc); sp.tint = 0xa8a49c;
+            sp.rotation = k.rot || 0;   // v522: przechył zapadniętego grobu
             c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c);
           }
         };
@@ -2056,6 +2106,7 @@ void main() {
             const c = new P.Container();
             const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = wys * 0.96; cs.height = wys * 0.32; cs.alpha = 0.80; cs.y = 4;
             const sp = new P.Sprite(texNg); sp.anchor.set(0.5, 0.84); sp.scale.set(sc * fl, sc); sp.tint = 0xb2aea6;
+            sp.rotation = k.rot || 0;   // v522: przechył zapadniętego grobu
             c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c);
             const sx = x - fl * wys * 0.16, sy = y - wys * 0.30;
             const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD;
