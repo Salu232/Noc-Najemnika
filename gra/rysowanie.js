@@ -2430,6 +2430,7 @@ void main() {
   const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
   if (paral) { paral.alpha = 0.72; paral.tint = 0x8e909c; }   // głębia 2.5D: pierwszy plan ciemniejszy, nie walczy o uwagę ze środkiem
   scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), winietaGalezi, ekran);
+  if (typeof window !== 'undefined') window.__edytorRef = { budowle, drzewa, ozdobyS, brukC, droga, ziemia, wodaG, ciemnosc };   // v527: edytor na żywo (F8) sięga po pocięte budowle, drzewa, bruk i ciemność
 
 
   // ---------- rozmiar i kamera ----------

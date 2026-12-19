@@ -8,6 +8,7 @@
 // - NOWOŚĆ: delikatne pierścienie mikro-fal przy palikach kładek i burcie łodzi na Bagnie (zero kresek!)
 // Klawisz F6 przełącza PRZED / PO na żywo.
 
+import { klatkaEdytorLive } from './edytor-live.js';   // v527: edytor map na żywo pod F8 (Ati/Sal, 19 XII)
 import {
   ROZDZIAL, MAPA, WYSPY, KLADKI, OGNISKO, CHATA, CHATA_POLANY, CHATA_WIEDZMY,
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
@@ -888,6 +889,7 @@ function rysujMikroAOIOboz(cg, OGNISKO, ROZDZIAL, MAPA, czas, ogS, skalaSwitu) {
 }
 
 export function klatkaGlebia25D(gra, zd) {
+  if (gra) klatkaEdytorLive(gra);   // v527: przed warunkami mapy, działa na każdej mapie
   if ((!AKTYWNA_MAPA && !MA_KOWADLO && !KURHAN) || !gra) return;
   if (!stan && !inicjalizuj()) return;
 
