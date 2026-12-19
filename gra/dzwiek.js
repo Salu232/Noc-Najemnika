@@ -195,8 +195,11 @@ let utwor = null, granie = null, opozn = 0;
 // wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
 // v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
-const UTWORY = { wiedzma: { plik: 'wiedzma-boss', od: 3 }, bagno: { plik: 'bagno-walka-3', od: 3 },   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
-  polanaWalka: { plik: 'polana-walka', od: 3 }, polanaBoss: { plik: 'polana-boss', od: 3 },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
+const UTWORY = { wiedzma: { plik: 'wiedzma-boss-2', od: 3, mapa: 'bagno' }, bagno: { plik: 'bagno-walka-4', od: 3, mapa: 'bagno' },   // v512 (Sal, 19 XII): nowa muzyka Bagna (stare: wiedzma-boss, bagno-walka-3)   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
+  polanaWalka: { plik: 'polana-walka-2', od: 3, mapa: 'polana' }, polanaBoss: { plik: 'polana-boss-2', od: 3, mapa: 'polana' },   // v512 (Sal, 19 XII): nowa muzyka Polany (stare: polana-walka, polana-boss)
+  // v512: zmierzch (oglądanie), cisza przed falą (noc bez potworów), świt po bossie; koniec każdego pliku przenika w 3. sekundę, -14,7 LUFS
+  polanaZmierzch: { plik: 'polana-zmierzch', od: 3, mapa: 'polana' }, polanaCisza: { plik: 'polana-cisza', od: 3, mapa: 'polana' }, polanaSwit: { plik: 'polana-swit', od: 3, mapa: 'polana', swit: true },
+  bagnoZmierzch: { plik: 'bagno-zmierzch', od: 3, mapa: 'bagno' }, bagnoSwit: { plik: 'bagno-swit', od: 3, mapa: 'bagno', swit: true },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
   zmierzch: { plik: ROZDZIAL.dzwiek.ambient, od: 3 },   // plan naprawczy: ambient lasu (R1) i bagna (R2) na eksplorację; stary zmierzch.mp3 usunięty w v346
   kurhan: { plik: 'kurhan-walka-nowa', od: 0, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
   kurhan3: { plik: 'kurhan-walka-3', od: 3, kurhan: true },   // v328 (Sal i Ati 5 XII 14:11): biały śpiew, skrzypce i bębny na noce 2–4; koniec przenika w początek (3 s)
@@ -205,7 +208,7 @@ const UTWORY = { wiedzma: { plik: 'wiedzma-boss', od: 3 }, bagno: { plik: 'bagno
   // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
   // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
   dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 } };   // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
-const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan', 'polanaZmierzch', 'polanaCisza', 'polanaSwit', 'bagnoZmierzch', 'bagnoSwit'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
 const NA_KURHANIE = ROZDZIAL.dzwiek.zestaw === 'kurhan';   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
@@ -247,14 +250,14 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
 function wczytajUtwor() {
   fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utwor = b; }).catch(() => { /* zostaje muzyka z kodu */ });
-  for (const k in UTWORY) if (!UTWORY[k].kurhan || NA_KURHANIE) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+  for (const k in UTWORY) if ((!UTWORY[k].kurhan || NA_KURHANIE) && (!UTWORY[k].mapa || UTWORY[k].mapa === ROZDZIAL.dzwiek.zestaw)) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
 }
 function muzykaUtworu(moc, rodzaj) {
   const t = ac.currentTime, bufor = bufory[rodzaj] || (SPOKOJNE.includes(rodzaj) && rodzaj !== 'zmierzch' ? bufory.zmierzch : rodzaj === 'zmierzch' ? null : utwor), gra_ = wlaczony && moc > 0 && !!bufor;
   if (granie && gra_ && granie.zr.buffer !== bufor) {                // inny utwór (fala z wiedźmą): stary gaśnie w 2 s, nowy rusza od początku
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.6); zr.stop(t + 2.5); granie = null;
-    opozn = rodzaj === 'switKurhan' ? 2 : 0;   // v290 (plan 4.12): po bossie walka gaśnie 2 s, dopiero potem wchodzi świt
+    opozn = rodzaj === 'switKurhan' || UTWORY[rodzaj]?.swit ? 2 : 0;   // v290 (plan 4.12): po bossie walka gaśnie 2 s, dopiero potem wchodzi świt
   }
   if (gra_ && !granie) {
     const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true; const t0 = t + opozn; opozn = 0;
