@@ -271,10 +271,20 @@ async function start() {
   // Prolog (26 XI): zdania na czarnym tle, każde po kilku sekundach albo po dotknięciu; potem bohater przychodzi na polanę.
   const PROLOG = WSTEP[ROZDZIAL.prolog.tekst];   // E0.3: tekst, głos i tło prologu z opisu rozdziału
   if (ROZDZIAL.prolog.tlo) $('prolog').classList.add(ROZDZIAL.prolog.tlo);   // v243: tło prologu Kurhanu
+  // v536 (Sal, 19 XII: „prologi wpiąć animacji”): film pod tekstem prologu (grafika/filmy). Krypta nie ma filmu: zostaje obraz tła.
+  const FILMY_PROLOGU = { prolog: 'polana-wstep', prologBagno: 'bagno-prolog', prologKurhan: 'kurhan-prolog' };
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
+    const film = $('prolog-film'), nazwaFilmu = FILMY_PROLOGU[ROZDZIAL.prolog.tekst];
+    if (film && nazwaFilmu) {
+      el.classList.add('z-filmem'); film.classList.remove('gra');
+      film.onplaying = () => film.classList.add('gra');
+      film.onerror = () => el.classList.remove('z-filmem');
+      film.src = 'grafika/filmy/' + nazwaFilmu + '.mp4'; film.currentTime = 0;
+      const p = film.play(); if (p && p.catch) p.catch(() => {});   // wyciszony film przeglądarka puszcza bez kliknięcia
+    }
     let i = 0, czekaj = null, koniec = false;
-    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); potem(); };
+    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); if (film) { film.pause(); film.removeAttribute('src'); film.load(); } potem(); };
     const nastepne = () => {
       clearTimeout(czekaj);
       if (i >= PROLOG.length) { zakoncz(); return; }
@@ -542,6 +552,17 @@ async function start() {
     const razemZ = statystykiRazem(gra).zabici;
     for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
+    }
+    // v536 (Sal, 19 XII): po rycerzu na Polanie najpierw film świtu (grafika/filmy/polana-swit.mp4), potem karta końca
+    const fs = $('film-switu'), fw = $('film-switu-wideo');
+    if (boss && MAPA === 'polana' && fs && fw) {
+      let po = false;
+      const dalej = () => { if (po) return; po = true; removeEventListener('keydown', klaw, true); fw.pause(); pokaz('film-switu', false); pokaz('ekran-konca', true); };
+      const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
+      fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
+      fw.src = 'grafika/filmy/polana-swit.mp4'; fw.currentTime = 0; pokaz('film-switu', true);
+      const p = fw.play(); if (p && p.catch) p.catch(dalej);
+      return;
     }
     pokaz('ekran-konca', true);
   }

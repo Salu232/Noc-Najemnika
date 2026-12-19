@@ -553,6 +553,15 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #prolog.bagno::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-bagno.webp") center / cover, url("grafika/prolog-tlo.webp") center / cover; }
 #prolog.kurhan::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("grafika/prolog-kurhan.webp") center / cover, url("grafika/prolog-tlo.webp") center / cover; }   /* v243 */
 #prolog .pomin { position: absolute; }
+/* v536 (Sal, 19 XII): animowane prologi. Film gra raz pod tekstem (bez dźwięku, mówi głos prologu) i zostaje na ostatniej klatce; obraz tła zostaje pod spodem, póki film się nie wczyta */
+#prolog > #prolog-film { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; z-index: -1; opacity: 0; transition: opacity 1.2s ease; animation: prologTlo 40s ease-out forwards; }
+#prolog > #prolog-film.gra { opacity: 1; }
+#prolog.z-filmem #prolog-tekst { text-shadow: 0 0 8px #000, 0 0 18px #000, 0 2px 3px #000; }
+#prolog.z-filmem::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.82) 85%); }
+/* v536: film świtu na Polanie po rycerzu, na cały ekran, przed kartą końca */
+#film-switu { position: fixed; inset: 0; z-index: 31; background: #050507; cursor: pointer; }
+#film-switu video { width: 100%; height: 100%; object-fit: cover; }
+#film-switu .pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; }
 @keyframes prologTlo { from { transform: scale(1); opacity: 0; } 8% { opacity: 1; } to { transform: scale(1.08); opacity: 1; } }
 /* v210: brama przed menu */
 #brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
@@ -784,7 +793,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
 <div class="drazek" id="cel-tlo" hidden></div>
 <div class="drazek" id="cel-galka" hidden></div>
 
-<div id="prolog" hidden><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">naciśnij spację albo kliknij</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
+<div id="prolog" hidden><video id="prolog-film" muted playsinline preload="auto" aria-hidden="true"></video><div id="prolog-tekst"></div><p class="dalej" id="prolog-dalej">naciśnij spację albo kliknij</p><button type="button" class="pomin" id="prolog-pomin">Pomiń</button></div>
 <!-- v210 (Patryk: „klik wejściem na stronę”): czarna brama przed menu; to kliknięcie pozwala przeglądarce puścić głos menu -->
 <div id="tylko-pc" hidden><h2>Noc najemnika</h2><p>Gra jest przeznaczona na komputer. Otwórz ją na PC z myszą i klawiaturą.</p><button type="button" id="tylko-pc-mimo">Mimo to spróbuj tutaj</button></div>
 <script>try { const t = document.getElementById('tylko-pc'); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && !/[?&]telefon/.test(location.search)) { t.hidden = false; document.getElementById('tylko-pc-mimo').onclick = () => { t.hidden = true; }; } } catch (e) { /* */ }</script>
@@ -1054,6 +1063,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
   </div>
 </div>
 
+<div id="film-switu" hidden><video id="film-switu-wideo" muted playsinline preload="none" aria-hidden="true"></video><button type="button" class="pomin" id="film-switu-pomin">Pomiń</button></div>
 <div class="ekran" id="ekran-konca" hidden>
   <div class="karta">
     <h2 id="tytul-konca">Świt</h2>
