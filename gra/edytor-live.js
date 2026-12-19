@@ -18,6 +18,7 @@ import {
   BUDOWLE, DRZEWA, RZECZY, DETALE, ZAKATKI, OBOZY, OGNISKO,
   DROGA, KLADKI, WYSPY, LATARNIE, MIEJSCA, ROMB, BUD_WIEL,
 } from './swiat.js';
+import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v529: wycinki Atiego w katalogu „Dodaj”
 
 let aktywny = false;
 let zainicjowany = false;
@@ -406,6 +407,11 @@ function klonujDisplayObj(obj, offX, offY) {
 
 function klonujObiekt(ob) {
   if (!ob || !ob.sprites.length) return null;
+  if (ob.kat === 'dodany' && szablony.has(ob.dane.zrodlo)) {   // v529: kopia nowego obiektu to ten sam szablon obok
+    const k = postaw(szablony.get(ob.dane.zrodlo), ob.cur.x + 48, ob.cur.y + 24, { szer: ob.cur.szer, lustro: ob.cur.lustro, plaski: ob.dane.plaski });
+    if (ob.cur.tint !== 0xffffff) ustawTintObiektu(k, ob.cur.tint);
+    zaznaczony = k; odswiezPanel(); komunikat('Skopiowano: ' + ob.label); return k;
+  }
   const noweSpr = [];
   const offX = 48, offY = 24;
   for (const sp of ob.sprites) {
@@ -413,7 +419,7 @@ function klonujObiekt(ob) {
     if (cp) noweSpr.push(cp);
   }
   if (!noweSpr.length) return null;
-  const nowyDane = { rys: ob.dane.rys || ob.label, x: ob.cur.x + offX, y: ob.cur.y + offY, szer: ob.cur.szer, lustro: ob.cur.lustro };
+  const nowyDane = { rys: ob.dane.rys || ob.label, zrodlo: 'klon:' + ob.label, x: ob.cur.x + offX, y: ob.cur.y + offY, szer: ob.cur.szer, lustro: ob.cur.lustro };
   dodajObiekt(ob.kat, ob.label.replace(/#\d+/, '').trim() + ' [KLON]', nowyDane, noweSpr, { ...ob.cur, x: ob.cur.x + offX, y: ob.cur.y + offY });
   const klon = obiekty[obiekty.length - 1];
   klon.dodane = true;
@@ -529,6 +535,22 @@ function rysujNakladke() {
       overlayG.endFill();
     }
   }
+
+  // v529: blokady ruchu (czerwone elipsy, wybrana żółta) i podgląd obiektu pod kursorem przy stawianiu
+  for (const b of blokady) {
+    const sel = b === zazBlok;
+    overlayG.lineStyle(sel ? 3 : 2, sel ? 0xffe484 : 0xff5a4a, 0.95);
+    overlayG.beginFill(0xff5a4a, sel ? 0.22 : 0.16);
+    overlayG.drawEllipse(b.x, b.y, b.rx, b.ry);
+    overlayG.endFill();
+  }
+  overlayG.lineStyle(0);
+  if (szablonStawiany) {
+    if (!duch) { duch = new P.Sprite(); duch.alpha = 0.6; nad.addChild(duch); }
+    const sz = szablonStawiany, szer = (DOMYSL_SZER[sz.kat] || 120) * mnoznikNowych, k = szer / sz.tex.frame.width;
+    duch.texture = sz.tex; duch.anchor.set(sz.ax, sz.ay); duch.scale.set(k, k); duch.position.set(mysz.x, mysz.y); duch.visible = true;
+  } else if (duch) duch.visible = false;
+  if (trybBlokady) { overlayG.lineStyle(2, 0xff5a4a, 0.8); overlayG.drawEllipse(mysz.x, mysz.y, 70, 40); overlayG.lineStyle(0); }
 }
 
 function generujRaport() {
@@ -548,11 +570,13 @@ function generujRaport() {
     '',
     `2. ZMIENIONE OBIEKTY (${zmienione.length}):`,
   ];
+  const wlasneUzyte = {};
 
   const jsonOut = {
     mapa: MAPA,
     tinty: Object.fromEntries(Object.entries(grupyTint).map(([k, v]) => [k, hexStr(v)])),
     obiekty: [],
+    kolizje: blokady.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), rx: Math.round(b.rx), ry: Math.round(b.ry) })),
   };
 
   for (const ob of zmienione) {
@@ -565,8 +589,19 @@ function generujRaport() {
       tint: hexStr(ob.cur.tint),
       przed: { x: Math.round(ob.orig.x), y: Math.round(ob.orig.y), szer: Math.round(ob.orig.szer), tint: hexStr(ob.orig.tint) },
     };
+    if (ob.dane.zrodlo) { wpis.zrodlo = ob.dane.zrodlo; if (ob.dane.plaski != null) wpis.plaski = !!ob.dane.plaski; if (ob.dane.kategoria) wpis.kategoria = ob.dane.kategoria; }
+    if (wpis.zrodlo && wpis.zrodlo.startsWith('W:') && wlasneDane[wpis.zrodlo.slice(2)]) wlasneUzyte[wpis.zrodlo.slice(2)] = wlasneDane[wpis.zrodlo.slice(2)];
+    if (akcja === 'USUN' && ob.dodane) continue;   // dodany i potem usunięty: nie ma czego zgłaszać
     jsonOut.obiekty.push(wpis);
-    linie.push(`  [${akcja}] (${ob.kat}) ${ob.label}: x=${wpis.x}, y=${wpis.y}, szer=${wpis.szer}, lustro=${wpis.lustro}, tint=${wpis.tint}  (było: x=${wpis.przed.x}, y=${wpis.przed.y}, szer=${wpis.przed.szer})`);
+    linie.push(`  [${akcja}] (${ob.kat}) ${ob.label}: x=${wpis.x}, y=${wpis.y}, szer=${wpis.szer}, lustro=${wpis.lustro}, tint=${wpis.tint}` + (wpis.zrodlo ? `, grafika=${wpis.zrodlo}${wpis.plaski ? ' (płasko)' : ''}` : '') + (akcja === 'DODAJ' ? '' : `  (było: x=${wpis.przed.x}, y=${wpis.przed.y}, szer=${wpis.przed.szer})`));
+  }
+  if (blokady.length) {
+    linie.push('', `3. BLOKADY RUCHU (elipsy, ${blokady.length}):`);
+    for (const b of jsonOut.kolizje) linie.push(`  x=${b.x}, y=${b.y}, rx=${b.rx}, ry=${b.ry}`);
+  }
+  if (Object.keys(wlasneUzyte).length) {
+    jsonOut.wlasne = wlasneUzyte;
+    linie.push('', `Własne grafiki (są w pliku JSON): ${Object.keys(wlasneUzyte).join(', ')}`);
   }
 
   return { tekst: linie.join('\n'), json: JSON.stringify(jsonOut, null, 2) };
@@ -574,37 +609,191 @@ function generujRaport() {
 
 // v528 (Sal, 19 XII: „bardziej czytelny i prostszy w obsłudze”): większe litery, 3 kroki na górze, duże przyciski
 // do przesuwania i skali, cofanie (Ctrl+Z), kolory i rzadkie opcje schowane pod „Więcej”.
-const KAT_NAZWA = { budowla: 'Budynek / mur', drzewo: 'Drzewo', cmentarz: 'Grób', plot: 'Płot cmentarza', rzecz: 'Rzecz z obozu', detal: 'Detal na ziemi' };
+const KAT_NAZWA = { budowla: 'Budynek / mur', drzewo: 'Drzewo', cmentarz: 'Grób', plot: 'Płot cmentarza', rzecz: 'Rzecz z obozu', detal: 'Detal na ziemi', dodany: 'Nowy obiekt' };
 let krok = 10;
-const historia = [];
 
-function zapamietaj(ob) {
-  if (!ob) return;
-  historia.push({ ob, x: ob.cur.x, y: ob.cur.y, szer: ob.cur.szer, lustro: ob.cur.lustro, tint: ob.cur.tint, usuniete: ob.usuniete, zmienione: ob.zmienione });
-  if (historia.length > 200) historia.shift();
+// ---------- v529: cofnij / ponów (ostatnie 50 akcji) ----------
+const historia = [], ponowienia = [];
+const stanOb = ob => ({ x: ob.cur.x, y: ob.cur.y, szer: ob.cur.szer, lustro: ob.cur.lustro, tint: ob.cur.tint, usuniete: ob.usuniete, zmienione: ob.zmienione });
+function wHistorie(wpis) { historia.push(wpis); if (historia.length > 50) historia.shift(); ponowienia.length = 0; zapiszAuto(); }
+function zapamietaj(ob) { if (ob) wHistorie({ ob, stan: stanOb(ob) }); }
+function zapamietajDodanie(ob) { if (ob) wHistorie({ ob, dodanie: true }); }
+function przywrocStan(ob, s) {
+  przesunObiekt(ob, s.x, s.y);
+  if (ob.cur.szer !== s.szer) skalujObiekt(ob, s.szer);
+  if (ob.cur.lustro !== s.lustro) odbijObiekt(ob);
+  if (ob.cur.tint !== s.tint) ustawTintObiektu(ob, s.tint);
+  if (ob.usuniete !== s.usuniete) usunLubPrzywrocObiekt(ob);
+  ob.zmienione = s.zmienione;
+}
+function odepnij(ob) {   // dodany obiekt znika z mapy i z listy (da się go przywrócić „Ponów”)
+  ob._rodzice = ob.sprites.map(sp => sp.parent);
+  for (const sp of ob.sprites) if (sp.parent) sp.parent.removeChild(sp);
+  obiekty = obiekty.filter(o => o !== ob);
+  if (zaznaczony === ob) zaznaczony = null;
+}
+function przypnij(ob) {
+  ob.sprites.forEach((sp, i) => { const r = ob._rodzice && ob._rodzice[i]; if (r && !sp.parent) r.addChild(sp); });
+  if (!obiekty.includes(ob)) obiekty.push(ob);
+  zaznaczony = ob;
 }
 function cofnij() {
   const h = historia.pop();
   if (!h) { komunikat('Nie ma nic do cofnięcia'); return; }
-  const ob = h.ob;
-  if (h.klon) {   // cofnięcie kopii: kopia znika z mapy i z listy
-    for (const sp of ob.sprites) if (sp.parent) sp.parent.removeChild(sp);
-    obiekty = obiekty.filter(o => o !== ob);
-    if (zaznaczony === ob) zaznaczony = null;
-  } else {
-    przesunObiekt(ob, h.x, h.y);
-    if (ob.cur.szer !== h.szer) skalujObiekt(ob, h.szer);
-    if (ob.cur.lustro !== h.lustro) odbijObiekt(ob);
-    if (ob.cur.tint !== h.tint) ustawTintObiektu(ob, h.tint);
-    if (ob.usuniete !== h.usuniete) usunLubPrzywrocObiekt(ob);
-    ob.zmienione = h.zmienione;
-    zaznaczony = ob;
-  }
-  odswiezPanel();
-  komunikat('Cofnięto');
+  if (h.dodanie) { odepnij(h.ob); ponowienia.push(h); }
+  else { const teraz = stanOb(h.ob); przywrocStan(h.ob, h.stan); ponowienia.push({ ob: h.ob, stan: teraz }); zaznaczony = h.ob; }
+  odswiezPanel(); zapiszAuto(); komunikat('Cofnięto (Ctrl+Y ponawia)');
+}
+function ponow() {
+  const h = ponowienia.pop();
+  if (!h) { komunikat('Nie ma nic do ponowienia'); return; }
+  if (h.dodanie) { przypnij(h.ob); historia.push(h); }
+  else { const teraz = stanOb(h.ob); przywrocStan(h.ob, h.stan); historia.push({ ob: h.ob, stan: teraz }); zaznaczony = h.ob; }
+  odswiezPanel(); zapiszAuto(); komunikat('Ponowiono');
 }
 function przesunOKrok(ob, dx, dy) { zapamietaj(ob); przesunObiekt(ob, ob.cur.x + dx, ob.cur.y + dy); odswiezPanel(); }
-function skalujOKrok(ob, q) { zapamietaj(ob); skalujObiekt(ob, Math.max(24, Math.round(ob.cur.szer * q))); odswiezPanel(); }
+function skalujOKrok(ob, q) { zapamietaj(ob); skalujObiekt(ob, Math.max(12, Math.round(ob.cur.szer * q))); odswiezPanel(); }
+
+// ---------- v529: katalog „Dodaj” (miniatury wszystkich wczytanych grafik) ----------
+const KATEGORIE = [['budowle', 'Budowle / mury'], ['skaly', 'Skały'], ['drzewa', 'Drzewa'], ['krzaki', 'Krzaki i kępki'], ['detale', 'Detale / rekwizyty'], ['wlasne', 'Własne']];
+const DOMYSL_SZER = { budowle: 420, skaly: 120, drzewa: 230, krzaki: 70, detale: 100, wlasne: 240 };
+const RE_PLASKI = /^(ziemia_|mech_|bloto|liscie|kaluza|laty|plytyGrob|plytySciezka|tafla|grob-posadzka|bloto-rozwidlenie|k-plyta|droga-)/;
+function kategoriaNazwy(n) {
+  if (/^(dom-|mur-|brama|wieza|ruiny|grobowiec|kopalnia|kopiec|studnia|kapliczka|oltarz|stragan|pregierz|mostek|wisielec|karawana|lodz|plot_|grob-ogrodzenie|latarnia|grob-latarnia|drogowskaz|szubienica|chata)/.test(n)) return 'budowle';
+  if (/(kamien|skaly|skala|grzbiet|menhir|gruz|podnoze|^plyta$|k-kamienie|k-plyta|prog)/.test(n)) return 'skaly';
+  if (/^(kd_|swierk|martwe|sosna|zlamane|mszyste|dab|brzoza|bagno-(wierzba|olcha|swierk|drzewo)|kloda|pien|oboz-pien)/.test(n)) return 'drzewa';
+  if (/(trawa|krzak|ciernie|trzcin|korzen|kepki|brzeg|mech_|liscie|paproc)/.test(n)) return 'krzaki';
+  return 'detale';
+}
+const POMIN = /^(drzewa|drzewa-oliwka|bruk-|sciezka-lesna|mgla-warstwa|strumyk|woda-staw|dno-jeziora|trawaWysoka|cien-prop|paralaksa|bryzg|krew|pazury|iskry|krag_|kaluza_|mikstura|vfx|droga-|smuga|status-|blyskawica)/;
+const szablony = new Map();   // klucz -> { klucz, nazwa, tex, ax, ay, kat, plaski }
+let katalogGotowy = null, wybranaKat = 'budowle', szablonStawiany = null;
+let stawiajSeryjnie = false, stawiajPlasko = null, mnoznikNowych = 1;
+const wlasneDane = {};   // nazwa pliku -> dataURL (do autozapisu i JSON)
+let duch = null, mysz = { x: 0, y: 0 };
+
+function dodajSzablon(klucz, nazwa, tex, ax, ay, kat) {
+  if (!tex || !tex.frame || szablony.has(klucz)) return;
+  szablony.set(klucz, { klucz, nazwa, tex, ax, ay, kat: kat || kategoriaNazwy(nazwa), plaski: RE_PLASKI.test(nazwa) });
+}
+function zbudujKatalog() {
+  if (katalogGotowy) return katalogGotowy;
+  const ref = window.__edytorRef || {};
+  for (const [n, im] of Object.entries(ref.obrazyKurhanu || {})) { if (!im || POMIN.test(n)) continue; dodajSzablon('OK:' + n, n, P.Texture.from(im), 0.5, 0.97); }
+  if (ref.R) for (const [n, f] of Object.entries(ref.R)) {
+    if (!f || !f.t || POMIN.test(n)) continue;
+    const m = /^(ogien|totem_[a-z]+)_(\d+)$/.exec(n); if (m && m[2] !== '00') continue;   // z animacji tylko pierwsza klatka
+    dodajSzablon('R:' + n, n, f.t, f.ax ?? 0.5, f.ay ?? 0.95);
+  }
+  if (ref.VT) for (const [n, T] of Object.entries(ref.VT)) {
+    if (!T || !T.length || POMIN.test(n)) continue;
+    if (T.length > 1 && !/^(pajeczyna|sztandar-wiatr|oboz-)/.test(n)) continue;   // animowane postacie i efekty pomijamy
+    dodajSzablon('VT:' + n, n, T[0], 0.5, 0.95);
+  }
+  katalogGotowy = Promise.all(Object.keys(ARKUSZE_ATI).filter(n => n !== 'wedrGoraDol').map(n => zaladujAti(P, n).then(T => {
+    T.forEach((t, i) => dodajSzablon(`ATI:${n}:${i}`, `${n} ${i + 1}`, t, 0.5, 0.85));
+  }).catch(() => {}))).then(() => { if (aktywnaZakladka === 'dodaj') odswiezPanel(); });
+  return katalogGotowy;
+}
+function miniatura(sz) {
+  const c = document.createElement('canvas'); c.width = c.height = 76;
+  try {
+    const t = sz.tex, src = t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame;
+    if (src) { const k = Math.min(72 / f.width, 72 / f.height); const w = f.width * k, h = f.height * k;
+      c.getContext('2d').drawImage(src, f.x, f.y, f.width, f.height, (76 - w) / 2, (76 - h) / 2, w, h); }
+  } catch (e) { /* pusta miniatura */ }
+  return c;
+}
+function wczytajWlasny(plik) {
+  if (!plik || !/^image\/(png|webp|jpeg)$/.test(plik.type)) { komunikat('Tylko PNG, WebP albo JPG'); return; }
+  const fr = new FileReader();
+  fr.onload = () => dodajWlasnyZDanych(plik.name, fr.result, true);
+  fr.readAsDataURL(plik);
+}
+function dodajWlasnyZDanych(nazwa, dataURL, wybierz) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.onload = () => {
+      wlasneDane[nazwa] = dataURL;
+      szablony.delete('W:' + nazwa);
+      dodajSzablon('W:' + nazwa, nazwa, P.Texture.from(im), 0.5, 0.97, 'wlasne');
+      if (wybierz) { wybranaKat = 'wlasne'; szablonStawiany = szablony.get('W:' + nazwa); aktywnaZakladka = 'dodaj'; odswiezPanel(); komunikat('Wczytano ' + nazwa + ', kliknij na mapę'); }
+      ok();
+    };
+    im.onerror = () => { komunikat('Nie udało się wczytać ' + nazwa); ok(); };
+    im.src = dataURL;
+  });
+}
+// stawia obiekt z szablonu; opcje: szer, lustro, plaski, losowo (seryjnie: odbicie i skala 0,85–1,15)
+function postaw(sz, x, y, o = {}) {
+  const plaski = o.plaski ?? (stawiajPlasko ?? sz.plaski);
+  const ref = window.__edytorRef || {};
+  const rodzic = plaski ? (ref.ozdoby || swiat.children[6]) : (ref.aktorzy || aktorzy);
+  const los = o.losowo ? 0.85 + Math.random() * 0.3 : 1;
+  const szer = Math.round(o.szer || (DOMYSL_SZER[sz.kat] || 120) * mnoznikNowych * los);
+  const sp = new P.Sprite(sz.tex); sp.anchor.set(sz.ax, sz.ay);
+  const sk = szer / sz.tex.frame.width; sp.scale.set(sk, sk); sp.position.set(Math.round(x), Math.round(y));
+  if (!plaski) { sp.zIndex = y; rodzic.addChild(sp); }
+  else rodzic.addChildAt(sp, Math.max(0, rodzic.children.length - 1));   // pod ostatnią warstwą ozdób (podłogi budowli), żeby skan budowli jej nie zgubił
+  dodajObiekt('dodany', sz.nazwa + ' [NOWY]', { rys: sz.nazwa, zrodlo: sz.klucz, plaski, kategoria: sz.kat, x: sp.x, y: sp.y, szer, h: sz.tex.frame.height / sz.tex.frame.width }, [sp],
+    { x: sp.x, y: sp.y, szer, lustro: false, tint: 0xffffff });
+  const ob = obiekty[obiekty.length - 1]; ob.dodane = true; ob.zmienione = true;
+  if (o.lustro || (o.losowo && Math.random() < 0.5)) odbijObiekt(ob);
+  return ob;
+}
+
+// ---------- v529: blokady ruchu (elipsy) do eksportu ----------
+let blokady = [], zazBlok = null, trybBlokady = false;
+function trafienieBlokady(wx, wy) {
+  for (let i = blokady.length - 1; i >= 0; i--) { const b = blokady[i]; if (((wx - b.x) / b.rx) ** 2 + ((wy - b.y) / b.ry) ** 2 <= 1) return b; }
+  return null;
+}
+
+// ---------- v529: autozapis w przeglądarce i wczytanie JSON ----------
+const KLUCZ_AUTO = () => 'edytorLive:' + MAPA;
+let autoT = null, wczytanoAuto = false;
+function zapiszAuto() {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    try { localStorage.setItem(KLUCZ_AUTO(), generujRaport(true).json); }
+    catch (e) { komunikat('Autozapis się nie zmieścił (za duże własne obrazki?). Użyj „Zapisz raport do pliku”.'); }
+  }, 700);
+}
+function odczytajAuto() { try { const s = localStorage.getItem(KLUCZ_AUTO()); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+const zHex = h => typeof h === 'number' ? h : parseInt(String(h).replace(/^0x|^#/, ''), 16);
+async function wczytajJSON(d) {
+  if (!d || typeof d !== 'object') { komunikat('To nie jest plik zmian z edytora'); return; }
+  if (d.mapa && d.mapa !== MAPA) komunikat(`Uwaga: plik jest z mapy ${d.mapa}, a teraz jest ${MAPA}`);
+  await zbudujKatalog();
+  for (const [n, url] of Object.entries(d.wlasne || {})) await dodajWlasnyZDanych(n, url, false);
+  for (const [g, h] of Object.entries(d.tinty || {})) { const v = zHex(h); if (grupyTint[g] !== undefined && grupyTint[g] !== v) zastosujTintGrupy(g, v); }
+  let ok = 0, brak = 0;
+  for (const w of d.obiekty || []) {
+    let ob = null;
+    if (w.akcja === 'DODAJ') {
+      if (w.zrodlo && w.zrodlo.startsWith('klon:')) { const src = obiekty.find(o => o.label === w.zrodlo.slice(5)); ob = src ? klonujObiekt(src, true) : null; }
+      else { const sz = szablony.get(w.zrodlo); ob = sz ? postaw(sz, w.x, w.y, { szer: w.szer, plaski: w.plaski }) : null; }
+      if (ob) { przesunObiekt(ob, w.x, w.y); if (ob.cur.szer !== w.szer) skalujObiekt(ob, w.szer); }
+    } else {
+      ob = obiekty.find(o => !o.dodane && o.label === w.label && o.kat === w.kat);
+      if (ob) { przesunObiekt(ob, w.x, w.y); if (Math.round(ob.cur.szer) !== w.szer) skalujObiekt(ob, w.szer); }
+    }
+    if (!ob) { brak++; continue; }
+    if (!!ob.cur.lustro !== !!w.lustro) odbijObiekt(ob);
+    if (w.tint && zHex(w.tint) !== ob.cur.tint) ustawTintObiektu(ob, zHex(w.tint));
+    if (w.akcja === 'USUN' && !ob.usuniete) usunLubPrzywrocObiekt(ob);
+    ob.zmienione = true; ok++;
+  }
+  if (Array.isArray(d.kolizje)) blokady = d.kolizje.map(b => ({ x: +b.x, y: +b.y, rx: +b.rx || 60, ry: +b.ry || 35 }));
+  historia.length = 0; ponowienia.length = 0;
+  zaznaczony = null; aktywnaZakladka = 'lista'; odswiezPanel(); zapiszAuto();
+  komunikat(`Wczytano: ${ok} obiektów${brak ? `, nie znaleziono ${brak}` : ''}, blokad ${blokady.length}`);
+}
+function wczytajPlikJSON(plik) {
+  const fr = new FileReader();
+  fr.onload = () => { try { wczytajJSON(JSON.parse(fr.result)); } catch (e) { komunikat('Plik JSON jest uszkodzony'); } };
+  fr.readAsText(plik);
+}
 
 function zbudujUI() {
   if (ui) return;
@@ -625,6 +814,18 @@ function zbudujUI() {
       font-weight: 700; font-size: 16px; color: #f0c46c; border-radius: 8px 8px 0 0;
     }
     #edLiveTabs { display: flex; border-bottom: 1px solid #343a48; background: #13151a; }
+    .edGora .edBtn { padding: 7px 2px; font-size: 13px; }
+    .edKat { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .edKat .edBtn { padding: 5px 8px; font-size: 13px; }
+    .edSiatka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .edMini { background: #1b1e26; border: 2px solid #2f3440; border-radius: 6px; cursor: pointer; text-align: center; padding: 3px 2px; }
+    .edMini:hover { border-color: #6a7390; }
+    .edMini.act { border-color: #f0c46c; background: rgba(220,170,90,0.18); }
+    .edMini canvas { display: block; margin: 0 auto; width: 64px; height: 64px; }
+    .edMini span { display: block; font-size: 10.5px; color: #c9c3b8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .edChk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; cursor: pointer; }
+    .edChk input { margin-top: 3px; accent-color: #e0a850; width: 16px; height: 16px; }
+    .edPas { background: rgba(220,170,90,0.16); border: 1px solid #e0a850; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 14px; }
     .edTab { flex: 1; padding: 10px 4px; text-align: center; cursor: pointer; color: #b4aea4; font-weight: 600; font-size: 14px; border-bottom: 3px solid transparent; }
     .edTab:hover { color: #f1ece2; }
     .edTab.act { color: #f0c46c; border-bottom-color: #f0c46c; background: #1a1d24; }
@@ -678,22 +879,29 @@ function zbudujUI() {
       <span>EDYTOR MAPY: ${MAPA.toUpperCase()}</span>
       <button class="edBtn" id="edClose" title="Zamknij edytor (F8)">Zamknij (F8)</button>
     </div>
-    <div style="padding:9px 12px;border-bottom:1px solid #343a48;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+    <div style="padding:9px 12px;border-bottom:1px solid #343a48;display:grid;grid-template-columns:repeat(5,1fr);gap:5px" class="edGora">
       <button class="edBtn act" id="edDzien" title="Rozjaśnia mapę, żeby wszystko było widać">☀ Jasno</button>
       <button class="edBtn" id="edZoomOut" title="Oddal (kółko myszy)">− Oddal</button>
       <button class="edBtn" id="edZoomIn" title="Przybliż (kółko myszy)">+ Bliżej</button>
       <button class="edBtn" id="edUndo" title="Cofnij ostatni ruch (Ctrl+Z)">↶ Cofnij</button>
+      <button class="edBtn" id="edRedo" title="Ponów cofnięty ruch (Ctrl+Y)">↷ Ponów</button>
     </div>
     <div id="edLiveTabs">
       <div class="edTab act" data-t="obiekt">Obiekt</div>
-      <div class="edTab" data-t="paleta">Kolory mapy</div>
-      <div class="edTab" data-t="lista">Moje zmiany</div>
+      <div class="edTab" data-t="dodaj">Dodaj</div>
+      <div class="edTab" data-t="paleta">Kolory</div>
+      <div class="edTab" data-t="lista">Zmiany</div>
     </div>
     <div id="edLiveBody"></div>
     <div id="edLiveFoot">
       <button class="edBtn pri" id="edCopy">📋 Skopiuj raport dla brata</button>
       <div style="font-size:13px;color:#b4aea4;text-align:center">Potem wklej go (Ctrl+V) w czacie.</div>
-      <button class="edBtn" id="edSave">💾 Zapisz raport do pliku</button>
+      <div class="edRow2" style="margin:0">
+        <button class="edBtn" id="edSave" title="Zapisuje plik zmiany_mapa.json">💾 Zapisz plik</button>
+        <button class="edBtn" id="edLoad" title="Wczytuje plik zmiany_mapa.json i odtwarza zmiany">📂 Wczytaj plik</button>
+      </div>
+      <input type="file" id="edLoadPlik" accept=".json,application/json" style="display:none">
+      <input type="file" id="edObrazPlik" accept="image/png,image/webp,image/jpeg" multiple style="display:none">
       <div id="edMsg"></div>
     </div>
   `;
@@ -701,7 +909,7 @@ function zbudujUI() {
 
   const bar = document.createElement('div');
   bar.id = 'edLiveBar';
-  bar.innerHTML = `<span><b>Klik</b> wybierz · <b>przeciągnij</b> przesuń · <b>prawy przycisk</b> przesuń widok · <b>kółko</b> oddal · <b>strzałki</b> przesuń wybrany · <b>Ctrl+Z</b> cofnij</span> <b id="edCoords" style="color:#f0c46c">0, 0</b>`;
+  bar.innerHTML = `<span><b>Klik</b> wybierz · <b>przeciągnij</b> przesuń · <b>prawy przycisk / WSAD</b> widok · <b>kółko</b> oddal · <b>strzałki</b> 1 px (Shift 10) · <b>Ctrl+Z/Y</b> cofnij/ponów</span> <b id="edCoords" style="color:#f0c46c">0, 0</b>`;
   document.body.appendChild(bar);
   ui._bar = bar;
 
@@ -718,6 +926,10 @@ function zbudujUI() {
   ui.querySelector('#edZoomOut').onclick = () => ustawZoom(edZoom * 0.8);
   ui.querySelector('#edZoomIn').onclick = () => ustawZoom(edZoom * 1.25);
   ui.querySelector('#edUndo').onclick = () => cofnij();
+  ui.querySelector('#edRedo').onclick = () => ponow();
+  ui.querySelector('#edLoad').onclick = () => ui.querySelector('#edLoadPlik').click();
+  ui.querySelector('#edLoadPlik').onchange = e => { const f = e.target.files[0]; if (f) wczytajPlikJSON(f); e.target.value = ''; };
+  ui.querySelector('#edObrazPlik').onchange = e => { for (const f of e.target.files) wczytajWlasny(f); e.target.value = ''; };
 
   ui.querySelectorAll('.edTab').forEach(el => {
     el.onclick = () => { aktywnaZakladka = el.dataset.t; odswiezPanel(); };
@@ -756,7 +968,7 @@ function ustawZoom(z) {
   komunikat(`Zoom: ${Math.round(edZoom * 100)}%`);
 }
 
-function renderRgbSliders(container, label, hexVal, onChange) {
+function renderRgbSliders(container, label, hexVal, onChange, onStart) {
   const rgb = hexToRgb(hexVal);
   const wrap = document.createElement('div');
   wrap.className = 'edField';
@@ -775,7 +987,7 @@ function renderRgbSliders(container, label, hexVal, onChange) {
     codeEl.textContent = hexStr(h);
     onChange(h);
   };
-  inputs.forEach(inp => inp.oninput = upd);
+  inputs.forEach(inp => { inp.oninput = () => { upd(); zapiszAuto(); }; if (onStart) inp.onpointerdown = onStart; });   // v529: autozapis, cofanie koloru obiektu
   container.appendChild(wrap);
 }
 
@@ -784,21 +996,44 @@ function odswiezPanel() {
   const zm = obiekty.filter(o => o.zmienione).length;
   ui.querySelectorAll('.edTab').forEach(el => {
     el.classList.toggle('act', el.dataset.t === aktywnaZakladka);
-    if (el.dataset.t === 'lista') el.textContent = zm ? `Moje zmiany (${zm})` : 'Moje zmiany';
+    if (el.dataset.t === 'lista') el.textContent = zm ? `Zmiany (${zm})` : 'Zmiany';
   });
   const body = ui.querySelector('#edLiveBody');
   body.innerHTML = '';
 
   if (aktywnaZakladka === 'obiekt') {
+    if (zazBlok) {
+      const b = zazBlok, d = document.createElement('div');
+      d.innerHTML = `<div class="edNazwa">Blokada ruchu (elipsa)</div>
+        <div class="edPod">środek ${Math.round(b.x)}, ${Math.round(b.y)}. Przeciągnij ją myszką albo przesuń strzałkami.</div>
+        <div class="edField"><label><span>Szerokość (promień w poziomie)</span><b id="edRxB">${Math.round(b.rx)}</b></label><input type="range" id="edRx" min="10" max="600" value="${Math.round(b.rx)}"></div>
+        <div class="edField"><label><span>Wysokość (promień w pionie)</span><b id="edRyB">${Math.round(b.ry)}</b></label><input type="range" id="edRy" min="6" max="400" value="${Math.round(b.ry)}"></div>
+        <div class="edRow2"><button class="edBtn red" id="edBDel">🗑 Usuń blokadę</button><button class="edBtn" id="edBOk">Gotowe (Esc)</button></div>`;
+      body.appendChild(d);
+      d.querySelector('#edRx').oninput = e => { b.rx = +e.target.value; d.querySelector('#edRxB').textContent = e.target.value; zapiszAuto(); };
+      d.querySelector('#edRy').oninput = e => { b.ry = +e.target.value; d.querySelector('#edRyB').textContent = e.target.value; zapiszAuto(); };
+      d.querySelector('#edBDel').onclick = () => { blokady = blokady.filter(q => q !== b); zazBlok = null; zapiszAuto(); odswiezPanel(); };
+      d.querySelector('#edBOk').onclick = () => { zazBlok = null; odswiezPanel(); };
+      return;
+    }
+    const auto = !wczytanoAuto && !obiekty.some(o => o.zmienione) ? odczytajAuto() : null;
+    if (auto && ((auto.obiekty && auto.obiekty.length) || (auto.kolizje && auto.kolizje.length))) {
+      const pas = document.createElement('div'); pas.className = 'edPas';
+      pas.innerHTML = `Masz zapis roboczy tej mapy: ${(auto.obiekty || []).length} zmian, ${(auto.kolizje || []).length} blokad.<div class="edRow2" style="margin:6px 0 0"><button class="edBtn pri" id="edAutoT">Wczytaj go</button><button class="edBtn" id="edAutoN">Zacznij od nowa</button></div>`;
+      body.appendChild(pas);
+      pas.querySelector('#edAutoT').onclick = () => { wczytanoAuto = true; wczytajJSON(auto); };
+      pas.querySelector('#edAutoN').onclick = () => { wczytanoAuto = true; try { localStorage.removeItem(KLUCZ_AUTO()); } catch (e) { /* nic */ } odswiezPanel(); };
+    }
     if (!zaznaczony) {
       const h = document.createElement('div');
       h.className = 'edHint';
       h.innerHTML = `<ol class="edKroki">
           <li><b>Kliknij</b> budynek, mur, drzewo, grób albo rzecz na mapie.</li>
-          <li><b>Przeciągnij</b> go myszką albo użyj strzałek i przycisków tutaj.</li>
+          <li><b>Przeciągnij</b> go myszką albo dosuń strzałkami (1 px, z Shift 10 px).</li>
+          <li>Nowe rzeczy (skały, drzewa, kępki, własne obrazki) stawiasz z zakładki <b>Dodaj</b>.</li>
           <li>Na koniec kliknij na dole <b>„Skopiuj raport dla brata”</b> i wklej go w czacie.</li>
         </ol>
-        <div style="margin-top:8px;color:#b4aea4;font-size:13px">Widok przesuwasz prawym przyciskiem myszy, oddalasz kółkiem.</div>`;
+        <div style="margin-top:8px;color:#b4aea4;font-size:13px">Widok przesuwasz prawym przyciskiem myszy albo klawiszami WSAD, oddalasz kółkiem.</div>`;
       body.appendChild(h);
     } else {
       const ob = zaznaczony;
@@ -841,7 +1076,7 @@ function odswiezPanel() {
       head.querySelector('#edMniej').onclick = () => skalujOKrok(ob, 0.95);
       head.querySelector('#edWiecej').onclick = () => skalujOKrok(ob, 1.05);
       head.querySelector('#edFlip').onclick = () => { zapamietaj(ob); odbijObiekt(ob); odswiezPanel(); };
-      head.querySelector('#edClone').onclick = () => { const k = klonujObiekt(ob); if (k) historia.push({ ob: k, klon: true }); };
+      head.querySelector('#edClone').onclick = () => { zapamietajDodanie(klonujObiekt(ob)); };
       head.querySelector('#edDel').onclick = () => { zapamietaj(ob); usunLubPrzywrocObiekt(ob); odswiezPanel(); };
       head.querySelector('#edOdznacz').onclick = () => { zaznaczony = null; odswiezPanel(); };
       head.querySelector('#edReset').onclick = () => {
@@ -866,7 +1101,7 @@ function odswiezPanel() {
       dok.querySelector('#edX').onchange = e => { zapamietaj(ob); przesunObiekt(ob, +e.target.value, ob.cur.y); };
       dok.querySelector('#edY').onchange = e => { zapamietaj(ob); przesunObiekt(ob, ob.cur.x, +e.target.value); };
       dok.querySelector('#edSzN').onchange = e => { zapamietaj(ob); skalujObiekt(ob, Math.max(24, +e.target.value)); };
-      renderRgbSliders(dok, 'Kolor obiektu', ob.cur.tint, hex => ustawTintObiektu(ob, hex));
+      renderRgbSliders(dok, 'Kolor obiektu', ob.cur.tint, hex => ustawTintObiektu(ob, hex), () => zapamietaj(ob));
     }
 
     const wiecej = document.createElement('details');
@@ -892,7 +1127,53 @@ function odswiezPanel() {
     wiecej.querySelector('#edFiltr').onchange = e => { filtrKat = e.target.value; };
     wiecej.querySelector('#edKol').onclick = e => { pokazKolizje = !pokazKolizje; e.currentTarget.classList.toggle('act', pokazKolizje); };
     wiecej.querySelector('#edPauza').onclick = e => { pauzaWalki = !pauzaWalki; e.currentTarget.classList.toggle('act', pauzaWalki); };
-    wiecej.querySelector('#edScan').onclick = () => { zbierzObiekty(); zaznaczony = null; odswiezPanel(); komunikat(`Znaleziono ${obiekty.length} obiektów`); };
+    wiecej.querySelector('#edScan').onclick = () => { const nowe = obiekty.filter(o => o.dodane); zbierzObiekty(); obiekty.push(...nowe); zaznaczony = null; odswiezPanel(); komunikat(`Znaleziono ${obiekty.length} obiektów`); };
+  } else if (aktywnaZakladka === 'dodaj') {
+    zbudujKatalog();
+    if (szablonStawiany || trybBlokady) {
+      const pas = document.createElement('div'); pas.className = 'edPas';
+      pas.innerHTML = trybBlokady ? `Kliknij na mapę, żeby postawić <b>elipsę blokady</b>.` : `Kliknij na mapę, żeby postawić: <b></b>${stawiajSeryjnie ? '<br>Stawiasz seryjnie: każde kliknięcie to nowy obiekt.' : ''}`;
+      if (!trybBlokady) pas.querySelector('b').textContent = szablonStawiany.nazwa;
+      const st = document.createElement('button'); st.className = 'edBtn'; st.style.cssText = 'width:100%;margin-top:6px'; st.textContent = 'Przestań stawiać (Esc)';
+      st.onclick = () => { szablonStawiany = null; trybBlokady = false; odswiezPanel(); };
+      pas.appendChild(st); body.appendChild(pas);
+    }
+    const kat = document.createElement('div'); kat.className = 'edKat';
+    for (const [k, n] of KATEGORIE) {
+      const ile = [...szablony.values()].filter(z => z.kat === k).length;
+      if (k === 'wlasne' && !ile) continue;
+      const b = document.createElement('button'); b.className = 'edBtn' + (wybranaKat === k ? ' act' : ''); b.textContent = `${n} (${ile})`;
+      b.onclick = () => { wybranaKat = k; odswiezPanel(); }; kat.appendChild(b);
+    }
+    body.appendChild(kat);
+    const siatka = document.createElement('div'); siatka.className = 'edSiatka';
+    const lista = [...szablony.values()].filter(z => z.kat === wybranaKat).sort((a, b) => a.nazwa.localeCompare(b.nazwa));
+    for (const sz of lista) {
+      const m = document.createElement('div'); m.className = 'edMini' + (szablonStawiany === sz ? ' act' : ''); m.title = sz.nazwa + (sz.plaski ? ' (płasko na ziemi)' : '');
+      m.appendChild(miniatura(sz)); const nm = document.createElement('span'); nm.textContent = sz.nazwa; m.appendChild(nm);
+      m.onclick = () => { szablonStawiany = szablonStawiany === sz ? null : sz; trybBlokady = false; zaznaczony = null; zazBlok = null; stawiajPlasko = null; odswiezPanel(); };
+      siatka.appendChild(m);
+    }
+    if (!lista.length) { const h = document.createElement('div'); h.className = 'edHint'; h.style.gridColumn = '1 / -1'; h.textContent = wybranaKat === 'wlasne' ? 'Wczytaj własny obrazek przyciskiem niżej.' : 'Wczytuję grafiki…'; siatka.appendChild(h); }
+    body.appendChild(siatka);
+
+    const opcje = document.createElement('div'); opcje.style.marginTop = '10px';
+    const plaskiTeraz = stawiajPlasko ?? (szablonStawiany ? szablonStawiany.plaski : false);
+    opcje.innerHTML = `
+      <label class="edChk"><input type="checkbox" id="edSeria" ${stawiajSeryjnie ? 'checked' : ''}><span>Stawiaj seryjnie (losowe odbicie i wielkość 0,85–1,15), np. trawa, krzaki, gruz, las</span></label>
+      <label class="edChk"><input type="checkbox" id="edPlasko" ${plaskiTeraz ? 'checked' : ''}><span>Płasko na ziemi (pod postaciami, np. łaty, płyty, mech)</span></label>
+      <div class="edField"><label><span>Wielkość nowych</span><b id="edMnB">${Math.round(mnoznikNowych * 100)}%</b></label><input type="range" id="edMn" min="30" max="300" value="${Math.round(mnoznikNowych * 100)}"></div>
+      <button class="edBtn" id="edWlasny" style="width:100%">🖼 Wczytaj własny PNG / WebP</button>
+      <div style="font-size:12.5px;color:#b4aea4;margin:4px 0 10px;text-align:center">albo przeciągnij plik na okno gry</div>
+      <div class="edSec">Blokady ruchu</div>
+      <div style="font-size:13px;color:#c9c3b8;margin-bottom:6px">Elipsa, przez którą nie da się przejść (np. za plecami kopalni). Trafia do raportu, w grze działa dopiero po wpięciu.</div>
+      <button class="edBtn ${trybBlokady ? 'act' : ''}" id="edBlok" style="width:100%">⬭ Postaw elipsę blokady (${blokady.length})</button>`;
+    body.appendChild(opcje);
+    opcje.querySelector('#edSeria').onchange = e => { stawiajSeryjnie = e.target.checked; odswiezPanel(); };
+    opcje.querySelector('#edPlasko').onchange = e => { stawiajPlasko = e.target.checked; };
+    opcje.querySelector('#edMn').oninput = e => { mnoznikNowych = +e.target.value / 100; opcje.querySelector('#edMnB').textContent = e.target.value + '%'; };
+    opcje.querySelector('#edWlasny').onclick = () => ui.querySelector('#edObrazPlik').click();
+    opcje.querySelector('#edBlok').onclick = () => { trybBlokady = !trybBlokady; szablonStawiany = null; zaznaczony = null; odswiezPanel(); };
   } else if (aktywnaZakladka === 'paleta') {
     const info = document.createElement('div');
     info.className = 'edHint';
@@ -945,7 +1226,8 @@ function przelaczEdytor(stan) {
     if (!obiekty.length) zbierzObiekty();
     if (ostatniaGra && ostatniaGra.bohater) {
       bohaterStart = { x: ostatniaGra.bohater.x, y: ostatniaGra.bohater.y };
-      edKam = { x: ostatniaGra.bohater.x, y: ostatniaGra.bohater.y };
+      edKam = { x: ostatniaGra.bohater.x, y: ostatniaGra.bohater.y - 40 };   // v529: tam, gdzie patrzyła kamera gry
+      window.__edytorKam = edKam;
       zamrozeniWrogowie.clear();
       for (const w of ostatniaGra.wrogowie || []) zamrozeniWrogowie.set(w, { x: w.x, y: w.y });
     }
@@ -955,18 +1237,20 @@ function przelaczEdytor(stan) {
     odswiezPanel();
     komunikat('Edytor Live WŁĄCZONY (F8 wyłącza)');
   } else {
-    if (wrocPoWyjsciu && bohaterStart && ostatniaGra && ostatniaGra.bohater) {
-      ostatniaGra.bohater.x = bohaterStart.x;
-      ostatniaGra.bohater.y = bohaterStart.y;
-    }
     if (ciemnoscRef) ciemnoscRef.visible = true;
     delete window.__oddal;
     window.dispatchEvent(new Event('resize'));
     if (overlayG) overlayG.clear();
     drag = null;
     edKam = null;
+    window.__edytorKam = null;   // v529: kamera wraca za bohaterem
+    szablonStawiany = null; trybBlokady = false; klawiszeKam.clear();
+    if (duch) duch.visible = false;
   }
 }
+
+// v529: miniatury w panelu też są <canvas>, więc „na mapie” = canvas spoza panelu edytora
+const naMapie = e => e.target instanceof HTMLCanvasElement && !(ui && ui.contains(e.target));
 
 function podepnijZdarzenia() {
   if (window.__edytorLiveEvents) return;
@@ -981,29 +1265,53 @@ function podepnijZdarzenia() {
     }
     if (!aktywny) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.code === 'Space') { spacja = true; e.preventDefault(); }
-    // v528: Ctrl+Z cofa; strzałki przesuwają wybrany obiekt (Shift: o 50, Alt: o 2); + i − zmieniają wielkość. Gra tych klawiszy nie dostaje.
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopPropagation(); cofnij(); return; }
+    const kl = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+    // v529: Ctrl+Z cofa, Ctrl+Y (albo Ctrl+Shift+Z) ponawia
+    if (ctrl && (kl === 'y' || (kl === 'z' && e.shiftKey))) { stop(); ponow(); return; }
+    if (ctrl && kl === 'z') { stop(); cofnij(); return; }
+    // v529: strzałki dosuwają wybrany obiekt albo blokadę o 1 px, z Shift o 10 px
     const strz = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-    if (strz && zaznaczony) { e.preventDefault(); e.stopPropagation(); const k = e.shiftKey ? 50 : e.altKey ? 2 : krok; przesunOKrok(zaznaczony, strz[0] * k, strz[1] * k); return; }
-    if ((e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') && zaznaczony) { e.preventDefault(); e.stopPropagation(); skalujOKrok(zaznaczony, 1.05); return; }
-    if ((e.key === '-' || e.code === 'NumpadSubtract') && zaznaczony) { e.preventDefault(); e.stopPropagation(); skalujOKrok(zaznaczony, 0.95); return; }
-    if (e.key.toLowerCase() === 'f' && zaznaczony) { zapamietaj(zaznaczony); odbijObiekt(zaznaczony); odswiezPanel(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && zaznaczony) { e.preventDefault(); const k = klonujObiekt(zaznaczony); if (k) historia.push({ ob: k, klon: true }); }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && zaznaczony) { e.preventDefault(); zapamietaj(zaznaczony); usunLubPrzywrocObiekt(zaznaczony); odswiezPanel(); }
-    if (e.key === 'Escape') { e.stopPropagation(); zaznaczony = null; odswiezPanel(); }
+    if (strz && zazBlok) { stop(); const k = e.shiftKey ? 10 : 1; zazBlok.x += strz[0] * k; zazBlok.y += strz[1] * k; zapiszAuto(); if (!e.repeat) odswiezPanel(); return; }
+    if (strz && zaznaczony) { stop(); const k = e.shiftKey ? 10 : 1; przesunOKrok(zaznaczony, strz[0] * k, strz[1] * k); return; }
+    if ((e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') && zaznaczony) { stop(); skalujOKrok(zaznaczony, 1.05); return; }
+    if ((e.key === '-' || e.code === 'NumpadSubtract') && zaznaczony) { stop(); skalujOKrok(zaznaczony, 0.95); return; }
+    if (ctrl && kl === 'd' && zaznaczony) { stop(); const k = klonujObiekt(zaznaczony); zapamietajDodanie(k); return; }
+    // v529: WSAD przesuwa widok (wolna kamera), bohater stoi
+    if (!ctrl && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { stop(); e.stopImmediatePropagation(); klawiszeKam.add(e.code); return; }
+    if (strz) { stop(); e.stopImmediatePropagation(); return; }   // bez zaznaczenia strzałki nie ruszają bohatera
+    if (kl === 'f' && zaznaczony) { stop(); zapamietaj(zaznaczony); odbijObiekt(zaznaczony); odswiezPanel(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && (zaznaczony || zazBlok)) {
+      stop();
+      if (zazBlok) { blokady = blokady.filter(q => q !== zazBlok); zazBlok = null; zapiszAuto(); }
+      else { zapamietaj(zaznaczony); usunLubPrzywrocObiekt(zaznaczony); }
+      odswiezPanel(); return;
+    }
+    if (e.key === 'Escape') { stop(); if (szablonStawiany || trybBlokady) { szablonStawiany = null; trybBlokady = false; } else { zaznaczony = null; zazBlok = null; } odswiezPanel(); }
   }, true);
 
   window.addEventListener('keyup', e => {
     if (e.code === 'Space') spacja = false;
+    klawiszeKam.delete(e.code);
+    if (aktywny && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.stopImmediatePropagation();
   }, true);
+  window.addEventListener('blur', () => klawiszeKam.clear());
 
   window.addEventListener('contextmenu', e => {
-    if (aktywny && e.target instanceof HTMLCanvasElement) e.preventDefault();
+    if (aktywny && naMapie(e)) e.preventDefault();
+  }, true);
+
+  // v529: własny PNG/WebP przeciągnięty na okno gry trafia do katalogu, JSON z edytora wczytuje zmiany
+  window.addEventListener('dragover', e => { if (aktywny) e.preventDefault(); }, true);
+  window.addEventListener('drop', e => {
+    if (!aktywny || !e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault(); e.stopPropagation();
+    for (const f of e.dataTransfer.files) { if (/\.json$/i.test(f.name)) wczytajPlikJSON(f); else wczytajWlasny(f); }
   }, true);
 
   window.addEventListener('mousedown', e => {
-    if (!aktywny || !(e.target instanceof HTMLCanvasElement)) return;
+    if (!aktywny || !naMapie(e)) return;
     e.stopImmediatePropagation();
     e.preventDefault();
 
@@ -1015,20 +1323,36 @@ function podepnijZdarzenia() {
     }
     if (e.button !== 0) return;
 
-    const traf = trafienieObiektu(w.x, w.y);
-    zaznaczony = traf;
-    if (traf) {
-      zapamietaj(traf);   // v528: przeciągnięcie da się cofnąć (Ctrl+Z)
-      drag = { kind: 'move', ob: traf, wx0: w.x, wy0: w.y, ox0: traf.cur.x, oy0: traf.cur.y };
+    if (trybBlokady) {   // v529: nowa elipsa blokady
+      const b = { x: Math.round(w.x), y: Math.round(w.y), rx: 70, ry: 40 };
+      blokady.push(b); zazBlok = b; zaznaczony = null; trybBlokady = false;
+      aktywnaZakladka = 'obiekt'; zapiszAuto(); odswiezPanel(); komunikat('Blokada postawiona'); return;
     }
+    if (szablonStawiany) {   // v529: stawianie z katalogu (seryjnie: losowe odbicie i wielkość)
+      const ob = postaw(szablonStawiany, w.x, w.y, { losowo: stawiajSeryjnie });
+      zapamietajDodanie(ob);
+      if (!stawiajSeryjnie) { szablonStawiany = null; zaznaczony = ob; aktywnaZakladka = 'obiekt'; }
+      odswiezPanel(); return;
+    }
+
+    const blok = trafienieBlokady(w.x, w.y);
+    if (blok) {
+      zazBlok = blok; zaznaczony = null;
+      drag = { kind: 'blok', b: blok, wx0: w.x, wy0: w.y, ox0: blok.x, oy0: blok.y };
+      aktywnaZakladka = 'obiekt'; odswiezPanel(); return;
+    }
+    const traf = trafienieObiektu(w.x, w.y);
+    zaznaczony = traf; zazBlok = null;
+    if (traf) drag = { kind: 'move', ob: traf, wx0: w.x, wy0: w.y, ox0: traf.cur.x, oy0: traf.cur.y, przed: stanOb(traf) };   // v529: do historii dopiero, gdy naprawdę ruszył
     aktywnaZakladka = 'obiekt';
     odswiezPanel();
   }, true);
 
   window.addEventListener('mousemove', e => {
     if (!aktywny) return;
-    const cvEl = e.target instanceof HTMLCanvasElement ? e.target : document.querySelector('canvas');
+    const cvEl = naMapie(e) ? e.target : document.querySelector('canvas');
     const w = ekranNaSwiat(e.clientX, e.clientY, cvEl);
+    mysz = w;
     const cEl = ui && ui._bar && ui._bar.querySelector('#edCoords');
     if (cEl) cEl.textContent = `${Math.round(w.x)}, ${Math.round(w.y)}`;
 
@@ -1040,6 +1364,8 @@ function podepnijZdarzenia() {
         x: Math.max(40, Math.min(SZER - 40, drag.bx0 - (e.clientX - drag.sx) / zz)),
         y: Math.max(80, Math.min(WYS - 40, drag.by0 - (e.clientY - drag.sy) / zz)),
       };
+    } else if (drag.kind === 'blok') {
+      drag.b.x = Math.round(drag.ox0 + (w.x - drag.wx0)); drag.b.y = Math.round(drag.oy0 + (w.y - drag.wy0)); drag.ruszyl = true;
     } else if (drag.kind === 'move') {
       drag.ruszyl = true;
       przesunObiekt(drag.ob, drag.ox0 + (w.x - drag.wx0), drag.oy0 + (w.y - drag.wy0));
@@ -1050,16 +1376,23 @@ function podepnijZdarzenia() {
     }
   }, true);
 
-  window.addEventListener('mouseup', () => { const by = drag && drag.kind === 'move'; if (by && !drag.ruszyl) historia.pop(); drag = null; if (by && aktywny) odswiezPanel(); }, true);
+  window.addEventListener('mouseup', () => {
+    const d = drag; drag = null;
+    if (!d || !aktywny) return;
+    if (d.kind === 'move' && d.ruszyl) { wHistorie({ ob: d.ob, stan: d.przed }); odswiezPanel(); }
+    if (d.kind === 'blok' && d.ruszyl) { zapiszAuto(); odswiezPanel(); }
+  }, true);
 
   window.addEventListener('wheel', e => {
-    if (!aktywny || !(e.target instanceof HTMLCanvasElement)) return;
+    if (!aktywny || !naMapie(e)) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     ustawZoom(edZoom * (e.deltaY > 0 ? 0.9 : 1.12));
   }, { capture: true, passive: false });
 }
 
+const klawiszeKam = new Set();
+let ostatniCzas = 0;
 export function klatkaEdytorLive(gra) {
   ostatniaGra = gra;
   if (!zainicjowany) {
@@ -1074,12 +1407,17 @@ export function klatkaEdytorLive(gra) {
 
   if (ciemnoscRef && ciemnoscRef.visible === trybDzien) ciemnoscRef.visible = !trybDzien;
 
+  // v529: wolna kamera (rysowanie.js celuje w window.__edytorKam), WSAD przesuwa widok; bohater stoi tam, gdzie był
+  const t = performance.now(), dt = Math.min(0.05, ostatniCzas ? (t - ostatniCzas) / 1000 : 0); ostatniCzas = t;
+  if (edKam && klawiszeKam.size) {
+    const zz = (window.__ekran && window.__ekran.zz) || 1, v = 900 / zz * dt;
+    const dx = (klawiszeKam.has('KeyD') ? 1 : 0) - (klawiszeKam.has('KeyA') ? 1 : 0), dy = (klawiszeKam.has('KeyS') ? 1 : 0) - (klawiszeKam.has('KeyW') ? 1 : 0);
+    edKam = { x: Math.max(40, Math.min(SZER - 40, edKam.x + dx * v)), y: Math.max(80, Math.min(WYS - 40, edKam.y + dy * v)) };
+  }
+  if (edKam) window.__edytorKam = edKam;
+
   if (gra && gra.bohater) {
-    gra.bohater.nietykalny = 2;
-    if (edKam) {
-      gra.bohater.x = edKam.x;
-      gra.bohater.y = edKam.y;
-    }
+    gra.bohater.nietykalny = 2;   // v529 (Sal): bohatera nie ruszamy, stoi tam, gdzie był przed F8
     if (pauzaWalki) {
       gra.bohater.vx = 0;
       gra.bohater.vy = 0;

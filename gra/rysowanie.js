@@ -2430,7 +2430,7 @@ void main() {
   const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
   if (paral) { paral.alpha = 0.72; paral.tint = 0x8e909c; }   // głębia 2.5D: pierwszy plan ciemniejszy, nie walczy o uwagę ze środkiem
   scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), winietaGalezi, ekran);
-  if (typeof window !== 'undefined') window.__edytorRef = { budowle, drzewa, ozdobyS, brukC, droga, ziemia, wodaG, ciemnosc };   // v527: edytor na żywo (F8) sięga po pocięte budowle, drzewa, bruk i ciemność
+  if (typeof window !== 'undefined') window.__edytorRef = { budowle, drzewa, ozdobyS, brukC, droga, ziemia, wodaG, ciemnosc, obrazyKurhanu, R, VT, ozdoby, aktorzy };   // v527: edytor na żywo (F8) sięga po pocięte budowle, drzewa, bruk i ciemność; v529: też tekstury do katalogu „Dodaj”
 
 
   // ---------- rozmiar i kamera ----------
@@ -3980,8 +3980,9 @@ void main() {
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
 
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
-    const celX = b.x, celY = b.y - 40;
-    if (!kam.gotowa) { kam.x = celX; kam.y = celY; kam.gotowa = true; }
+    const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
+    const celX = edK ? edK.x : b.x, celY = edK ? edK.y : b.y - 40;
+    if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
     kolko += (kolkoCel - kolko) * Math.min(1, dt * 8);
@@ -4983,6 +4984,7 @@ void main() {
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
     for (const [pl, bd] of budowle) {
+      if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         for (const q of pl.paski) {
           let cel = 1;
