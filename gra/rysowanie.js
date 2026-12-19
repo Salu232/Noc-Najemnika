@@ -4073,7 +4073,8 @@ void main() {
     const wSwiecie = (x, y) => ({ x: b.x + sxs * x - Math.sin(lx) * sy * y, y: b.y + Math.cos(lx) * sy * y });   // punkt ciała (stopy w 0,0) na świecie
     const upadl = b.stan === 'upadl', tUp = upadl ? Math.min(1, (czas - stanRys.upadlOd) / 0.35) : 0;
     const gemF = trybBohatera === 'gemini' && maObraz;                      // z filmu upadek pokazuje sam film, bez obracania
-    const obrot = upadl && !gemF ? -pz.sx * 1.45 * tUp : 0, alfaB = upadl ? (gemF ? 1 : 1 - Math.max(0, czas - stanRys.upadlOd - 1.4) * 0.6) : (b.nietykalny > 0 && b.stan !== 'unik' ? 0.75 : 1);
+    const bezB = typeof window !== 'undefined' && !!window.__edytorKam;   // v530 (Sal): w edytorze F8 bohatera nie widać
+    const obrot = upadl && !gemF ? -pz.sx * 1.45 * tUp : 0, alfaB = bezB ? 0 : upadl ? (gemF ? 1 : 1 - Math.max(0, czas - stanRys.upadlOd - 1.4) * 0.6) : (b.nietykalny > 0 && b.stan !== 'unik' ? 0.75 : 1);
     // audyt_v348 (01_Polana Paczka 2.5 #3): najbliższe źródło ognia (ognisko, kociołek, pochodnia, okno chaty) — ciepły blask + dynamiczny cień
     let ogMoc = 0, ogDx = 0, ogDy = 0;
     {
@@ -4822,11 +4823,11 @@ void main() {
       bohG.zIndex = b.y; bohG.alpha = alfaB; bohG.tint = tint;
     }
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
-    poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu;
+    poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }
     // audyt_v348 (01_Polana Paczka 2.5 #1 i #3 / 3.1): stabilny cień kontaktowy przy ziemi + dynamiczne wydłużanie od ognia (całkowicie ukryty podczas snu na posłaniu)
-    bohCien.visible = !spiNaPoslaniu;
-    if (!spiNaPoslaniu) {
+    bohCien.visible = !spiNaPoslaniu && !bezB;
+    if (!spiNaPoslaniu && !bezB) {
       const baseW = NOWY_BOH.idle ? 48 : (kB ? Math.min(62, Math.max(40, kB.w * SKALA_B * 0.55)) : 40);
       const baseH = Math.max(15, baseW * 0.34);
       if (b.stan === 'unik') {
@@ -4969,7 +4970,7 @@ void main() {
     // (Patryk, 24 XI 19:41: niebieski duch za drzewem „trochę słabo” wygląda). Przygasanie płynne, w około 0,2 s.
     // v195 (Antigravity, polana 4: za gęstym świerkiem nie widać ani bohatera, ani zapowiedzi ciosu bossa): to samo dla bossa
     // i dla stojących krzaków; liczą się bohater i żywi bossowie.
-    const kryci = [b.stan !== 'upadl' ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
+    const kryci = [b.stan !== 'upadl' && !bezB ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
     // plan 6.1: korony i mury przygasają też nad zwykłymi potworami, żeby nie zasłaniały walki
     const wszyscy = gra.faza === 'walka' ? [...kryci, ...gra.wrogowie.filter(e => !e.typ.boss && e.stan !== 'martwy' && e.zycie > 0).slice(0, 40)] : kryci;
     const kryciDomy = gra.wedr ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
@@ -4996,7 +4997,7 @@ void main() {
       const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40, kryciDomy); for (const sp of pl.lista) przygas(sp, z, 0.45);
     }   // v229 (Ati): leżący koń nie przygasa
     duchS.visible = false;
-    if (zasloniety && b.stan !== 'upadl') {
+    if (zasloniety && b.stan !== 'upadl' && !bezB) {
       if (gem && NOWY_BOH.idle) {
         duchS.visible = true; duchS.texture = bohS.texture; duchS.anchor.set(bohS.anchor.x, bohS.anchor.y);
         duchS.scale.set(bohS.scale.x, bohS.scale.y); duchS.skew.set(0, 0); duchS.rotation = bohS.rotation; duchS.position.set(bohS.x, bohS.y);
