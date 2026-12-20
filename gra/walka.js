@@ -461,7 +461,7 @@ export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.gr
 export function uzyjPiolunu(gra) {
   if ((gra.plecak.piolun || 0) <= 0) return false;
   gra.plecak.piolun--;
-  gra.przemiana = Math.max(0, (gra.przemiana || 0) - 0.5);
+  gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.piolun);   // v540 (E0.8b, Sal): piołun ok. −6% (było −50%)
   const b = gra.bohater;
   gra.zdarzenia.push({ typ: 'wypal', x: b ? b.x : OGNISKO.x, y: b ? b.y : OGNISKO.y });
   powiedz(gra, 'Piołun dymi gorzko... Skaza słabnie.', 2.8);
@@ -548,7 +548,7 @@ const DZWIEKI_MYSLI = {
   'Drzwi grobowca zgrzytnęły. Same.': [{ n: 'grobowiec-drzwi', glos: 0.9 }],
 };
 // plan 4.4: te same zdania nie w kółko: kwestie z tej listy najwyżej raz na tyle sekund gry
-const SKAZA = { zaPotwora: 0.003, zaBossa: 0.04 };   // plan naprawczy 1.3: Skaza (gra.przemiana) rośnie powoli od zabijania, klątwy, paktów i przeklętych rzeczy
+// v540 (E0.8b): Skaza już nie rośnie od zabijania (było { zaPotwora: 0.003, zaBossa: 0.04 }); zostają klątwa, pakty, wywary, przeklęte rzeczy i śmierć w nocy
 const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90 };
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
   // v508 (Sal: „kwestie się urywają”): nagrana kwestia wybrzmiewa do końca; nowa w tym czasie czeka w kolejce zamiast ją ucinać
@@ -722,12 +722,43 @@ function pilnujSkazy(gra) {
     gra.skazaProg = prog; gra.skazaWypalona = wyp;
   }
 }
+function powtorzNoc(gra, pochlonieta) {
+  const N = gra.nocStart, b = gra.bohater;
+  if (N) {
+    b.mikstury = Math.min(maxMikstur(gra), Math.max(b.mikstury, N.mikstury)); gra.odtrutki = Math.max(gra.odtrutki || 0, N.odtrutki);
+    for (const id in N.rzuty) gra.rzuty[id] = Math.max(gra.rzuty[id] || 0, N.rzuty[id]);
+    gra.przemiana = N.przemiana;
+  }
+  const S = SKAZA_PROGI, kara = S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0]);
+  gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
+  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null;
+  gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
+  powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
+}
+// v540 (E0.8b): wypalenie, Skaza 100%: „Klątwa Cię pochłonęła”, porażka nocy i powtórka od jej początku ze Skazą 85%. Poza nocą tylko cofnięcie do 85%.
+function pilnujWypalenia(gra) {
+  if ((gra.przemiana || 0) < 1 || gra.pochlonieta || gra.faza === 'upadek') return;
+  const b = gra.bohater, wNocy = gra.nocStart && (gra.faza === 'walka' || gra.faza === 'przerwa') && !gra.krypta;
+  if (!wNocy) { gra.przemiana = SKAZA_PROGI.wypalenieDo; powiedz(gra, 'Klątwa Cię pochłonęła.', 3.5); return; }
+  gra.pochlonieta = true; b.stan = 'upadl'; b.zycie = 0; b.smuga = 0; gra.upadekDzien = null;
+  gra.faza = 'upadek'; gra.fazaCzas = NOC.powrot; gra.statystyki.upadki++;
+  powiedz(gra, 'Klątwa Cię pochłonęła.', NOC.powrot);
+}
+// v540 (E0.8b): rytuał oczyszczenia na Stole: jedno dowolne trofeum, Skaza −30%
+export function trofeaWPlecaku(gra) { return Object.keys(PRZEDMIOTY).filter(id => PRZEDMIOTY[id].trofeum && (gra.plecak[id] || 0) > 0); }
+export function mozeRytual(gra) { return (gra.przemiana || 0) > 0 && trofeaWPlecaku(gra).length > 0; }
+export function rytualOczyszczenia(gra, id) {
+  if (!mozeRytual(gra) || !PRZEDMIOTY[id] || !PRZEDMIOTY[id].trofeum || !(gra.plecak[id] > 0)) return false;
+  gra.plecak[id]--; if (!gra.plecak[id]) delete gra.plecak[id];
+  gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.rytual);
+  gra.zdarzenia.push({ typ: 'wypal', x: gra.bohater.x, y: gra.bohater.y }); return true;
+}
 export function aktualizuj(gra, dt, w) {
   // kartka podniesiona w walce czeka na ciszę po fali (Patryk, 26 XI 13:27: trzy kartki w minutę przerywały walkę)
   if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
-  pilnujSkazy(gra);
+  pilnujSkazy(gra); pilnujWypalenia(gra);
   if (gra.kolejkaMysli && gra.kolejkaMysli.length && !((gra.mysl.mowiDo ?? 0) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
     const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
     if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
@@ -1754,7 +1785,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const n = e.typ.ciezki ? 6 : 9;
   for (let i = 0; i < n; i++) gra.krew.push({ x: e.x, y: e.y, z: 22 * e.typ.skala, vx: Math.cos(kat) * losuj(40, 170) + losuj(-50, 50), vy: Math.sin(kat) * losuj(40, 170) + losuj(-50, 50), vz: losuj(40, 170), r: losuj(1.3, 2.8) });
   if (e.zycie <= 0 && e.typ.poddaje) {                                    // wiedźma nie umiera: pada na kolana, reszta wraca w muł
-    e.stan = 'martwy'; gra.statystyki.zabici++; gra.przemiana = Math.min(1, (gra.przemiana || 0) + SKAZA.zaBossa);   // plan naprawczy 1.3: Skaza rośnie od zabijania
+    e.stan = 'martwy'; gra.statystyki.zabici++;   // v540 (E0.8b, Sal): Skaza nie rośnie od zabijania (było SKAZA.zaBossa)
     gra.bossPadl = { x: e.x, y: e.y };
     if (ROZDZIAL.poddanie) powiedz(gra, ROZDZIAL.poddanie, 3.5, 'wiedzma');   // v505 (R2 §6): „Dość. Dość, najemniku.”
     gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
@@ -1772,7 +1803,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   }
   if (e.zycie <= 0) {
     e.stan = 'martwy';
-    gra.statystyki.zabici++; gra.przemiana = Math.min(1, (gra.przemiana || 0) + SKAZA.zaPotwora);
+    gra.statystyki.zabici++;   /* v540 (E0.8b): bez Skazy za zwykłe zabicie (było SKAZA.zaPotwora) */
     if (e.typ.wybuch) { (gra.wybuchy || (gra.wybuchy = [])).push({ x: e.x, y: e.y, t: 0, ...e.typ.wybuch }); gra.zdarzenia.push({ typ: 'woskZaraz', x: e.x, y: e.y, r: e.typ.wybuch.r, za: e.typ.wybuch.za }); }
     if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
@@ -1929,16 +1960,18 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (b.spi) { b.odrzutX = b.odrzutY = 0; if (b.spiX != null) { b.x = b.spiX; b.y = b.spiY; } }   // paczka wdrożeniowa: we śnie zero dryfu w X/Y
   else if (b.siedzi) { b.odrzutX = b.odrzutY = 0; if (b.siedziX != null) { b.x = b.siedziX; b.y = b.siedziY; } }   // audyt_v348: stabilna pozycja siedzenia przy ognisku bez dryfu
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
+  if (!gra.skazaOdpoczeta && b.siedziT >= SKAZA_PROGI.odpoczynekPo && (gra.przemiana || 0) > 0) {   // v540 (E0.8b): odpoczynek przy ognisku −5% Skazy, raz na noc
+    gra.skazaOdpoczeta = true; gra.przemiana = Math.max(0, gra.przemiana - SKAZA_PROGI.ognisko); }
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
-    const k = Math.min(dt / b.wypala, 1); gra.przemiana += (Math.min(gra.przemiana, PIOLUN.wypalDo) - gra.przemiana) * k;   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
-    if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, PIOLUN.wypalDo);
+    const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −6% od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
+    if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, b.wypalCel ?? PIOLUN.wypalDo); b.wypalCel = null;
       if (gra.wedr && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
       else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
     if (gra.faza !== 'walka') return true;
   }
   const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && gra.faza !== 'walka';   // audyt_v348 (01_Polana #7): można wypalić zawsze po kupieniu, nie dopiero przed bossem/powyżej 30%
   gra.akcja = animSkonczona ? (mozeWypalic ? 'wypal' : 'wstan') : null;
-  if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
+  if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; b.wypalCel = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.piolun); gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || (animSkonczona && (w.akcja || (ruch && za)))) {
     if (w.akcja) w.akcja = false;
     if (b.siedzi) b.wstajeZOgnia = WSTAWANIE_Z_OGNIA;   // Paczka 1: pełne wstawanie klatki 8 -> 1
@@ -2607,7 +2640,9 @@ function aktualizujEtapy(gra, dt) {
       gra.faza = 'walka'; gra.walkaCzas = 0; gra.kolejka = []; gra.ostrzezono = false; gra.handel = false;
       // audyt_v348 (01_Polana Paczka 3.2 #3): okrzyk startu fali (np. "Idą wszystkie naraz.") dopiero dokładnie w momencie startu fali (licznik = 0)
       if (ETAPY[gra.etap] && ETAPY[gra.etap].mysl) powiedz(gra, ETAPY[gra.etap].mysl, 4.5);
-      gra.groszePrzedFala = gra.grosze;                                   // do upadku: połowa monet z przegranej fali przepada
+      gra.groszePrzedFala = gra.grosze;
+      // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
+      if (gra.etap === 0) { const bb = gra.bohater; gra.nocStart = { przemiana: gra.przemiana || 0, mikstury: bb.mikstury, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) } }; }
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.
       // Przeklęty przyciąga przeklęte. Druga wersja po teście Patryka (27 XI 10:35: „muszą znikać, jak już wyrzucą potwory”):
       // każdy portal otwiera się tuż przed swoją grupką (najwyżej 4 potwory w krótkim odstępie), tam gdzie bohater stoi w tej chwili,
@@ -2768,12 +2803,10 @@ function aktualizujEtapy(gra, dt) {
     } else if (gra.fazaCzas <= 0) {
       postawBohatera(gra);
       gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
-      // Upadek (Patryk, 27 XI 14:17: „ty jakbyś zrobił”): połowa monet zebranych w przegranej fali przepada.
-      // Druga połowa zostaje, żeby słabszy gracz miał za co kupić mikstury przed kolejną próbą.
-      const strata = gra.groszePrzedFala != null ? Math.max(0, Math.ceil((gra.grosze - gra.groszePrzedFala) / 2)) : 0;
-      gra.grosze -= strata;
-      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = [];
-      powiedz(gra, strata ? `Znowu ten ogień. Znowu ta noc. Sakiewka lżejsza o ${strata}.` : 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
+      // v540 (E0.8b, decyzja Sala 12 XII i 20 XII): śmierć w nocy = powtórka nocy od pierwszej fali ze stanem z jej początku
+      // (mikstury, odtrutki, noże i bomby co najmniej jak wtedy, Skaza jak wtedy) i długa Skaza +5–8%. Monety zostają (było: połowa z fali przepadała).
+      // Sprzęt, poziom i ulepszenia zdobyte w tej nocy zostają (plan B3). Wypalenie (100%): Skaza wraca do 85%.
+      powtorzNoc(gra, !!gra.pochlonieta);
     }
   } else if (gra.faza === 'wedrowka') {
     // Droga na bagno (Patryk, 27 XI: „będzie się szło drogą i później, jak w typowych grach, zmienia się mapa”):

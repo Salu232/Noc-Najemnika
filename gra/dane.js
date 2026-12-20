@@ -786,5 +786,9 @@ export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311:
 // Żar klątwy (pasek R, bohater.klatwa) to osobna, chwilowa warstwa, gaśnie o świcie. Liczby do strojenia po teście Sala.
 //  próg 1 (od 25%): żar ładuje się szybciej; próg 2 (od 50%): cięcia mocniejsze, mikstury słabsze;
 //  próg 3 (od 75%, jak PIOLUN.prog): cięcia jeszcze mocniejsze (PIOLUN.cios) i życie ucieka w walce (PIOLUN.ubytek).
-export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08, mikstury: 0.8 };
+export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08, mikstury: 0.8,
+  // v540 (E0.8b, decyzje Sala 20 XII): Skaza rośnie tylko od świadomego ryzyka (klątwa, wywary, przeklęte rzeczy, pakty) i od śmierci w nocy.
+  // smierc: +5–8% przy powtórce nocy (bez zabierania monet). Wypalenie (100%): „Klątwa Cię pochłonęła”, powtórka nocy, Skaza cofnięta do wypalenieDo.
+  // Zbijanie: piołun −6%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
+  smierc: [0.05, 0.08], wypalenieDo: 0.85, piolun: 0.06, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };
