@@ -195,27 +195,42 @@ async function start() {
   }
   // v537: film na cały ekran (grafika/filmy/<plik>.mp4). Klik, spacja, Enter, E albo Esc pomija; koniec albo błąd filmu idzie dalej.
   // wycisz: bez dźwięku filmu; glos: [plik w dzwiek/glos, sekunda] gra, jeśli plik jest (brak pliku nic nie psuje)
-  function grajFilm(plik, potem, { wycisz = false, glos: gl = null } = {}) {
+  // nadMenu: tło nakładki przezroczyste, póki film nie ruszy (pod spodem dalej widać pętlę menu); gdy ruszy, woła nadMenu()
+  function grajFilm(plik, potem, { wycisz = false, glos: gl = null, nadMenu = null } = {}) {
     const fs = $('film-pelny'), fw = $('film-pelny-wideo');
-    if (!fs || !fw) { potem(); return; }
+    if (!fs || !fw) { if (nadMenu) nadMenu(); potem(); return; }
     let po = false, a = null, tg = null;
+    fs.style.background = nadMenu ? 'transparent' : '';
+    fw.onplaying = () => { fs.style.background = ''; if (nadMenu) { nadMenu(); nadMenu = null; }
+      if (gl && !tg) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + gl[0] + '.mp3'); a.play().catch(() => {}); }, gl[1] * 1000); };
     const dalej = () => { if (po) return; po = true; clearTimeout(tg); removeEventListener('keydown', klaw, true); fw.pause(); if (a) a.pause();
+      if (nadMenu) { nadMenu(); nadMenu = null; }
       fs.classList.add('gasnie'); setTimeout(() => { pokaz('film-pelny', false); fs.classList.remove('gasnie'); fw.removeAttribute('src'); fw.load(); potem(); }, 900); };
     const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
     fw.muted = wycisz; fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
     fw.src = 'grafika/filmy/' + plik + '.mp4'; fw.currentTime = 0; pokaz('film-pelny', true);
     const p = fw.play(); if (p && p.catch) p.catch(() => { fw.muted = true; fw.play().catch(dalej); });
-    if (gl) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + gl[0] + '.mp3'); a.play().catch(() => {}); }, gl[1] * 1000);
   }
   $('zacznij').addEventListener('click', () => {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
-    obudzDzwiek(); pokaz('ekran-startu', false);
-    // v537 (pomysł Sala z 16 XII): na pierwszym rozdziale po „Zacznij przygodę” film: najemnik wstaje od ogniska z mieczem.
-    // Głos „Czas w drogę.” w 2. sekundzie z dzwiek/glos/czas-w-droge.mp3, gdy Sal go nagra. Potem jak dotąd: klawisze i prolog.
+    obudzDzwiek();
+    // v537/v538 (pomysł Sala z 16 XII, 20 XII): w menu najemnik siedzi przy ognisku (pętla), po „Zacznij przygodę” przyciski gasną,
+    // a on wstaje, bierze miecz i mówi „Czas w drogę.” (dzwiek/glos/czas-w-droge.mp3, gdy Sal nagra; 0,4 s po starcie filmu). Potem jak dotąd: klawisze i prolog.
     // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
-    if (MAPA === PIERWSZY) grajFilm('polana-wstep', () => otworzKarte(null), { glos: ['czas-w-droge', 2] });
-    else otworzKarte(null);
+    const mf = $('menu-film');
+    if (MAPA === PIERWSZY && mf && !mf.hidden) {
+      $('ekran-startu').classList.add('rusza');
+      grajFilm('polana-wstep', () => otworzKarte(null), { glos: ['czas-w-droge', 0.4], nadMenu: () => { pokaz('ekran-startu', false); $('ekran-startu').classList.remove('rusza'); mf.pause(); } });
+    } else { pokaz('ekran-startu', false); otworzKarte(null); }
   });
+  // v538: pętla menu tylko na pierwszym rozdziale, gdy widać ekran startu (nie po przejściu z innego rozdziału)
+  { const mf = $('menu-film'), es = $('ekran-startu');
+    if (mf && es && MAPA === PIERWSZY && !es.hidden) {
+      mf.src = 'grafika/filmy/polana-menu-petla.mp4'; mf.hidden = false; es.classList.add('z-filmem');
+      mf.onerror = () => { mf.hidden = true; es.classList.remove('z-filmem'); };
+      const p = mf.play(); if (p && p.catch) p.catch(() => {});
+      const wst = document.createElement('link'); wst.rel = 'preload'; wst.as = 'video'; wst.href = 'grafika/filmy/polana-wstep.mp4'; document.head.append(wst);   // wstawanie gotowe na klik
+    } }
   // v211: ta sama karta otwiera się z menu i z pauzy; wtedy przycisk wraca tam, skąd przyszedłeś
   let kartaZ = null;
   const otworzKarte = (skad) => { kartaZ = skad; $('ruszam').innerHTML = skad ? 'Wróć <span class="podp">(Esc)</span>' : 'Ruszam <span class="podp">(Enter)</span>'; pokaz('ekran-klawiszy', true); $('ruszam').focus(); };
