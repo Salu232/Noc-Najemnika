@@ -558,10 +558,11 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #prolog > #prolog-film.gra { opacity: 1; }
 #prolog.z-filmem #prolog-tekst { text-shadow: 0 0 8px #000, 0 0 18px #000, 0 2px 3px #000; }
 #prolog.z-filmem::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.82) 85%); }
-/* v536: film świtu na Polanie po rycerzu, na cały ekran, przed kartą końca */
-#film-switu { position: fixed; inset: 0; z-index: 31; background: #050507; cursor: pointer; }
-#film-switu video { width: 100%; height: 100%; object-fit: cover; }
-#film-switu .pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; }
+/* v536–v537: filmy na cały ekran: wstęp po „Zacznij przygodę” i świt na Polanie po rycerzu */
+#film-pelny { position: fixed; inset: 0; z-index: 31; background: #050507; cursor: pointer; opacity: 1; transition: opacity 0.9s ease; }
+#film-pelny.gasnie { opacity: 0; }
+#film-pelny video { width: 100%; height: 100%; object-fit: cover; }
+#film-pelny .pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; }
 @keyframes prologTlo { from { transform: scale(1); opacity: 0; } 8% { opacity: 1; } to { transform: scale(1.08); opacity: 1; } }
 /* v210: brama przed menu */
 #brama { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; text-align: center; background: #000; cursor: pointer; transition: opacity 1.2s ease; }
@@ -1063,7 +1064,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
   </div>
 </div>
 
-<div id="film-switu" hidden><video id="film-switu-wideo" muted playsinline preload="none" aria-hidden="true"></video><button type="button" class="pomin" id="film-switu-pomin">Pomiń</button></div>
+<div id="film-pelny" hidden><video id="film-pelny-wideo" playsinline preload="none" aria-hidden="true"></video><button type="button" class="pomin" id="film-pelny-pomin">Pomiń</button></div>
 <div class="ekran" id="ekran-konca" hidden>
   <div class="karta">
     <h2 id="tytul-konca">Świt</h2>

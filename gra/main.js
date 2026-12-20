@@ -193,11 +193,28 @@ async function start() {
     pokaz('ekran-startu', false); pokaz('ekran-pauzy', false); pokaz('ekran-plecaka', false); plecakOtwarty = false;
     pauza = false; zaczeta = true;
   }
+  // v537: film na cały ekran (grafika/filmy/<plik>.mp4). Klik, spacja, Enter, E albo Esc pomija; koniec albo błąd filmu idzie dalej.
+  // wycisz: bez dźwięku filmu; glos: [plik w dzwiek/glos, sekunda] gra, jeśli plik jest (brak pliku nic nie psuje)
+  function grajFilm(plik, potem, { wycisz = false, glos: gl = null } = {}) {
+    const fs = $('film-pelny'), fw = $('film-pelny-wideo');
+    if (!fs || !fw) { potem(); return; }
+    let po = false, a = null, tg = null;
+    const dalej = () => { if (po) return; po = true; clearTimeout(tg); removeEventListener('keydown', klaw, true); fw.pause(); if (a) a.pause();
+      fs.classList.add('gasnie'); setTimeout(() => { pokaz('film-pelny', false); fs.classList.remove('gasnie'); fw.removeAttribute('src'); fw.load(); potem(); }, 900); };
+    const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
+    fw.muted = wycisz; fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
+    fw.src = 'grafika/filmy/' + plik + '.mp4'; fw.currentTime = 0; pokaz('film-pelny', true);
+    const p = fw.play(); if (p && p.catch) p.catch(() => { fw.muted = true; fw.play().catch(dalej); });
+    if (gl) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + gl[0] + '.mp3'); a.play().catch(() => {}); }, gl[1] * 1000);
+  }
   $('zacznij').addEventListener('click', () => {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
     obudzDzwiek(); pokaz('ekran-startu', false);
+    // v537 (pomysł Sala z 16 XII): na pierwszym rozdziale po „Zacznij przygodę” film: najemnik wstaje od ogniska z mieczem.
+    // Głos „Czas w drogę.” w 2. sekundzie z dzwiek/glos/czas-w-droge.mp3, gdy Sal go nagra. Potem jak dotąd: klawisze i prolog.
     // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
-    otworzKarte(null);
+    if (MAPA === PIERWSZY) grajFilm('polana-wstep', () => otworzKarte(null), { glos: ['czas-w-droge', 2] });
+    else otworzKarte(null);
   });
   // v211: ta sama karta otwiera się z menu i z pauzy; wtedy przycisk wraca tam, skąd przyszedłeś
   let kartaZ = null;
@@ -272,7 +289,7 @@ async function start() {
   const PROLOG = WSTEP[ROZDZIAL.prolog.tekst];   // E0.3: tekst, głos i tło prologu z opisu rozdziału
   if (ROZDZIAL.prolog.tlo) $('prolog').classList.add(ROZDZIAL.prolog.tlo);   // v243: tło prologu Kurhanu
   // v536 (Sal, 19 XII: „prologi wpiąć animacji”): film pod tekstem prologu (grafika/filmy). Krypta nie ma filmu: zostaje obraz tła.
-  const FILMY_PROLOGU = { prolog: 'polana-wstep', prologBagno: 'bagno-prolog', prologKurhan: 'kurhan-prolog' };
+  const FILMY_PROLOGU = { prologBagno: 'bagno-prolog', prologKurhan: 'kurhan-prolog' };   // v537 (Sal): Polana bez filmu w prologu, jej film idzie po „Zacznij przygodę”
   function prolog(potem) {
     const el = $('prolog'), tekst = $('prolog-tekst'); tekst.textContent = ''; pokaz('prolog', true);
     const film = $('prolog-film'), nazwaFilmu = FILMY_PROLOGU[ROZDZIAL.prolog.tekst];
@@ -554,16 +571,7 @@ async function start() {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
     }
     // v536 (Sal, 19 XII): po rycerzu na Polanie najpierw film świtu (grafika/filmy/polana-swit.mp4), potem karta końca
-    const fs = $('film-switu'), fw = $('film-switu-wideo');
-    if (boss && MAPA === 'polana' && fs && fw) {
-      let po = false;
-      const dalej = () => { if (po) return; po = true; removeEventListener('keydown', klaw, true); fw.pause(); pokaz('film-switu', false); pokaz('ekran-konca', true); };
-      const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
-      fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
-      fw.src = 'grafika/filmy/polana-swit.mp4'; fw.currentTime = 0; pokaz('film-switu', true);
-      const p = fw.play(); if (p && p.catch) p.catch(dalej);
-      return;
-    }
+    if (boss && MAPA === 'polana') { grajFilm('polana-swit', () => pokaz('ekran-konca', true), { wycisz: true }); return; }
     pokaz('ekran-konca', true);
   }
 
