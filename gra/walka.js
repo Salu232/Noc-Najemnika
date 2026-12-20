@@ -104,15 +104,15 @@ export function mozeNauczyc(gra, id) { const U = UMIEJETNOSCI[id]; return !!U &&
 export function naucz(gra, id) {
   if (!mozeNauczyc(gra, id)) return false;
   gra.dosw.wolneKsiegi--; gra.ksiega.znane.push(id);
-  if (UMIEJETNOSCI[id].aktywna) { const i = wolnePole(gra.ksiega.miejsca, id); if (i != null) gra.ksiega.miejsca[i] = id; }   // v541: pierwsze wolne z 1–3
+  if (UMIEJETNOSCI[id].aktywna) { const i = wolnePole(gra.ksiega.miejsca, id); if (i != null) gra.ksiega.miejsca[i] = id; }   // v541/v542: pierwsze wolne z 1–5
   gra.zdarzenia.push({ typ: 'naucz', id }); return true;
 }
-// v541 (E0.9a, decyzja Sala 20 XII): pasek rozdzielony. Pola 1–3 tylko na umiejętności (kółko odnowy), pola 4–6 tylko na przedmioty z licznikiem
+// v541/v542 (E0.9a/b, decyzje Sala 20 XII): pasek rozdzielony 5 + 3. Pola 1–5 tylko na umiejętności (kółko odnowy), pola 6–8 tylko na przedmioty z licznikiem
 // (bomba, noże, trucizna, napar, mikstura, odtrutka, piołun). Klawisze bez zmian. Grad noży to umiejętność (odnowa, nie zużywa noży z plecaka).
-export const POLA_UM = 3;
+export const POLA_UM = 5;
 export const toUmiejetnosc = id => !!UMIEJETNOSCI[id];
 export const pasujeDoPola = (id, i) => !id || (toUmiejetnosc(id) ? i < POLA_UM : i >= POLA_UM && i < MIEJSCA_KSIEGI);
-const polaDla = id => toUmiejetnosc(id) ? [0, 1, 2] : [3, 4, 5];
+const polaDla = id => [...Array(MIEJSCA_KSIEGI).keys()].filter(i => toUmiejetnosc(id) ? i < POLA_UM : i >= POLA_UM);
 function wolnePole(m, id) { return polaDla(id).find(k => !m[k]); }
 // przenosi rzeczy z nie swoich pól na wolne swoje (stary zapis, stary układ); gdy brak miejsca, zdejmuje z paska
 export function uporzadkujPasek(gra) {
@@ -123,7 +123,7 @@ export function uporzadkujPasek(gra) {
 // wkłada aktywną umiejętność pod klawisz i+1; jeśli była pod innym, zamienia je miejscami
 export function wlozPod(gra, id, i) {
   if (!RZUTY_NA_PASKU.includes(id) && (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id))) return false;   // v305: bomba, noże i trucizna też
-  if (i < 0 || i >= MIEJSCA_KSIEGI || !pasujeDoPola(id, i)) return false;   // v541: umiejętność tylko 1–3, przedmiot tylko 4–6
+  if (i < 0 || i >= MIEJSCA_KSIEGI || !pasujeDoPola(id, i)) return false;   // v541/v542: umiejętność tylko 1–5, przedmiot tylko 6–8
   const m = gra.ksiega.miejsca, j = m.indexOf(id); if (j === i) { m[i] = null; return true; }   // drugi raz pod ten sam klawisz: wyjmuje
   if (j >= 0) m[j] = m[i]; m[i] = id; return true;
 }
@@ -291,7 +291,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
-    ksiega: { znane: [], miejsca: [null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
+    ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false, poszlaki: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
@@ -382,7 +382,9 @@ export function przeniesStan(gra, s) {
   if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
-    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; }); uporzadkujPasek(gra);   // v281: dar (Doskok) zostaje w swoim miejscu; v541: umiejętności na 1–3, przedmioty na 4–6
+    if (Array.isArray(s.ksiega.miejsca)) { const st = s.ksiega.miejsca, przed = st.length < MIEJSCA_KSIEGI;   // v542: zapis 6-polowy: pola 1–3 zostają, 4–6 idą na 6–8
+    K.miejsca = [...Array(MIEJSCA_KSIEGI).keys()].map(i => { const id = st.length < 6 ? (i >= POLA_UM ? RZUTY_NA_PASKU[i - POLA_UM] : st[i]) : !przed ? st[i] : i < 3 ? st[i] : i >= POLA_UM ? st[i - POLA_UM + 3] : null; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; }); }
+    uporzadkujPasek(gra);   // v281: dar (Doskok) zostaje w swoim miejscu; v541/v542: umiejętności na 1–5, przedmioty na 6–8
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
@@ -465,7 +467,7 @@ export function kupTalizman(gra, id) {
 function dodajNaPasek(gra, id) {
   const m = gra.ksiega && gra.ksiega.miejsca;
   if (!m || m.includes(id)) return;
-  const wolne = wolnePole(m, id);   // v541: przedmioty tylko na 4–6
+  const wolne = wolnePole(m, id);   // v541/v542: przedmioty tylko na 6–8
   if (wolne != null) m[wolne] = id;
 }
 export function mozeKupicPiolun(gra) { return gra.grosze >= PIOLUN.cena && (gra.plecak.piolun || 0) < PIOLUN.max; }

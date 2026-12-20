@@ -105,6 +105,11 @@ body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events:
 #slot-4 { left: 51.42%; width: 9.67%; }
 #slot-5 { left: 63.83%; width: 9.58%; }
 #slot-6 { left: 76.33%; width: 9.58%; }
+/* v542 (E0.9b, Sal 20 XII): pasek 5 + 3. Stara grafika paska ma 6 ramek, więc na razie pasek z CSS (ramki pól jak w księdze); nowa grafika na 8 pól od Atiego */
+#pasek-um { width: auto; aspect-ratio: auto; display: flex; gap: 6px; padding: 7px 10px; background: linear-gradient(#1a130d, #0c0908); border: 1px solid #5a4630; border-radius: 6px; box-shadow: inset 0 0 10px #000; }
+#pasek-um .slot { position: relative; left: auto !important; top: auto; width: clamp(38px, 4.2vw, 54px) !important; height: auto; aspect-ratio: 1; border: 1px solid #4a3a28; border-radius: 3px; }
+#pasek-um .slot.pierwszy-przedmiot { margin-left: 14px; }
+#pasek-um .slot.pierwszy-przedmiot::before { content: ""; position: absolute; left: -11px; top: 10%; bottom: 10%; width: 2px; background: #6a5236; border-radius: 1px; }
 #pasek-um .slot.pusta { background-image: none !important; }
 #pasek-um .slot.brak { filter: grayscale(1) brightness(0.4); opacity: 0.6; }   /* v305: rzut na pasku, ale sztuk 0 */
 #pasek-um .slot.odnowa { filter: grayscale(0.85) brightness(0.45); }
@@ -686,7 +691,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-ksiegi .miejsce { background: rgba(120, 90, 50, 0.1); border-color: rgba(90, 60, 30, 0.35); color: #2e1f12; } #ekran-ksiegi .miejsce b { color: #8a4a10; } #ekran-ksiegi .miejsce.puste { color: #7a6448; }
 #ekran-ksiegi .miejsce img { width: 38px; height: 38px; }
 /* v305 (Sal 22:25): sześć pól jak pasek na dole, z klawiszami z ustawień; przeciąga się na nie umiejętności, dary i rzuty */
-#ekran-ksiegi .miejsca-ksiegi { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 6px; }
+#ekran-ksiegi .miejsca-ksiegi { grid-template-columns: repeat(5, 1fr) 10px repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }   /* v542: 5 + przerwa + 3 */
+#ekran-ksiegi .miejsca-ksiegi .miejsce.pierwszy-przedmiot { grid-column: 7; }
 #ekran-ksiegi .miejsce { position: relative; min-height: 0; aspect-ratio: 1; padding: 0; place-content: center; cursor: pointer; }
 #ekran-ksiegi .miejsce b { position: absolute; left: 3px; top: 1px; font-size: 11px; line-height: 1.1; }
 #ekran-ksiegi .miejsce img { width: 72%; height: 72%; } #ekran-ksiegi .miejsce .ile { position: absolute; right: 3px; bottom: 1px; font: 700 11px var(--font-tekst); color: #5a3a18; }
@@ -772,7 +778,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <div id="tytul-nocy" aria-live="polite"><span></span></div>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
-<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności i przedmioty"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div></div>
+<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
 <p id="info"></p>

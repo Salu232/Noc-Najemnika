@@ -293,7 +293,7 @@ async function start() {
       for (const el of document.querySelectorAll('[data-ak]')) el.textContent = etykieta(el.dataset.ak);
       $('naglowek-klawisz').textContent = `Dziennik · ${etykieta('dziennik')}`; $('przycisk-ksiega').textContent = `Księga (${etykieta('ksiega')})`;
       $('zamknij-plecak').textContent = `Zamknij (${etykieta('plecak')})`; $('zamknij-ksiege').textContent = `Zamknij (${etykieta('ksiega')})`; $('zamknij-dziennik').textContent = `Zamknij (${etykieta('dziennik')})`;
-      ['um1', 'um2', 'um3', 'um4', 'um5', 'um6'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
+      ['um1', 'um2', 'um3', 'um4', 'um5', 'um6', 'um7', 'um8'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
       const ruch = ['gora', 'lewo', 'dol', 'prawo'].map(etykieta).join('');
       $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3', 'um4', 'um5', 'um6'].map(etykieta).join(' ')} pola paska (co w nich leży, ustawiasz w księdze), ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pelnyEkran')} przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść. Wszystko zmienisz w „Klawisze”.`;
       if (!$('ekran-zmiany-klawiszy').hidden) rysuj();
@@ -910,7 +910,7 @@ async function start() {
     const wloz = (id, i) => { if (wlozPod(gra, id, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
     const ciagnij = (el, dane) => { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', dane); e.dataTransfer.effectAllowed = 'move'; }); };
     for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
-      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste') + (i < POLA_UM ? ' pole-um' : ' pole-przedmiot');   // v541: 1–3 umiejętności, 4–6 przedmioty
+      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste') + (i < POLA_UM ? ' pole-um' : ' pole-przedmiot') + (i === POLA_UM ? ' pierwszy-przedmiot' : '');   // v541: 1–3 umiejętności, 4–6 przedmioty
       const kl = document.createElement('b'); kl.textContent = etykieta('um' + (i + 1)); d.append(kl);
       if (id) { const im = document.createElement('img'); im.alt = nazwaPola(id); im.src = ikonaPola(id); d.append(im);
         if (!UMIEJETNOSCI[id]) { const n = (gra.rzuty && gra.rzuty[id]) || 0, s2 = document.createElement('span'); s2.className = 'ile'; s2.textContent = `×${n}`; d.append(s2); if (!n) d.classList.add('zero'); }
@@ -941,10 +941,10 @@ async function start() {
     }
     rz.hidden = !rz.children.length;
     const op = $('opis-um'); op.textContent = '';
-    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij pole na pasku (albo naciśnij jego klawisz). Pola 1–3 są na umiejętności, 4–6 na przedmioty. Kliknięte pole się opróżnia.'; op.append(p); return; }
+    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij pole na pasku (albo naciśnij jego klawisz). Pola 1–5 są na umiejętności, 6–8 na przedmioty. Kliknięte pole się opróżnia.'; op.append(p); return; }
     if (!UMIEJETNOSCI[wybranaUm]) {
       const t = document.createElement('strong'); t.textContent = NAZWY_RZ[wybranaUm] || wybranaUm;
-      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij pole 4, 5 albo 6 na pasku lub naciśnij jego klawisz, żeby przypisać.';
+      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij pole 6, 7 albo 8 na pasku lub naciśnij jego klawisz, żeby przypisać.';
       op.append(t, p); return;
     }
     const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);

@@ -778,7 +778,7 @@ export const UMIEJETNOSCI = {
   doskok: { dar: true, aktywna: true, odnowa: 15, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 1.2, ogluszenie: 1.2, odrzut: 260 },
   wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },
 };
-export const MIEJSCA_KSIEGI = 6;   // v305: sześć pól paska (1–3 na start puste, 4–6 bomba, noże, trucizna)
+export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
 // v311 (Sal, Ati 5 XII 01:13, Patryk 02:19: „tak może być”): wysoki żar klątwy kusi i boli; piołun wypalony przy ognisku go ucisza.
 // Powyżej progu cięcia ranią mocniej, ale w walce klątwa wysysa życie (nie niżej niż minZycia). Siedząc przy ogniu z piołunem w plecaku: E wypala.

@@ -1,5 +1,5 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
-import { BOHATER, UMIEJETNOSCI, PIOLUN } from './dane.js';
+import { BOHATER, UMIEJETNOSCI, PIOLUN, MIEJSCA_KSIEGI } from './dane.js';
 import { ROZDZIAL } from './swiat.js';
 import { etapNazwa, kosztUniku, progPaska } from './walka.js';
 import { dziennik } from './dziennik.js';
@@ -55,7 +55,7 @@ export function przygotujHud() {
     // v293 (plan 2.12) + audyt_v348 (01_Polana Paczka 3.2 #1): pasek szybkiego dostępu 1–6 (umiejętności, mikstury, piołun, odtrutka i rzuty)
     { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { mikstura: 'Mikstura lecznicza', piolun: 'Gorzki piołun', odtrutka: 'Odtrutka z bandażem', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
       const ileRzeczy = id => id === 'mikstura' ? (b.mikstury || 0) : id === 'piolun' ? ((gra.plecak && gra.plecak.piolun) || 0) : id === 'odtrutka' ? (gra.odtrutki || 0) : (r[id] || 0);
-      const opis = [0, 1, 2, 3, 4, 5].map(i => { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${ileRzeczy(id)}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
+      const opis = [...Array(MIEJSCA_KSIEGI).keys()].map(i =>   /* v542: 5 + 3 pola */ { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${ileRzeczy(id)}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
       ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n] = x.split(':'), um = !!UMIEJETNOSCI[id];
         e.classList.toggle('pusta', !id); e.classList.toggle('brak', !!id && !um && !+n); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
