@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -712,11 +712,22 @@ function kwestieWFali(gra) {
   });
 }
 
+// v539 (E0.8a): próg długiej Skazy 0–3 (SKAZA_PROGI w dane.js). gra.skazaProg czyta obraz; zmiana progu wysyła skaza_prog.
+export function skazaProg(gra) { const s = gra.przemiana || 0, P = SKAZA_PROGI.progi; return s >= P[2] ? 3 : s >= P[1] ? 2 : s >= P[0] ? 1 : 0; }
+function pilnujSkazy(gra) {
+  const prog = skazaProg(gra), wyp = (gra.przemiana || 0) >= 1;
+  if (gra.skazaProg == null) { gra.skazaProg = prog; gra.skazaWypalona = wyp; return; }   // nowa gra albo wczytany stan: bez zdarzenia
+  if (prog !== gra.skazaProg || wyp !== gra.skazaWypalona) {
+    gra.zdarzenia.push({ typ: 'skaza_prog', prog, wczesniej: gra.skazaProg, wypalenie: wyp });
+    gra.skazaProg = prog; gra.skazaWypalona = wyp;
+  }
+}
 export function aktualizuj(gra, dt, w) {
   // kartka podniesiona w walce czeka na ciszę po fali (Patryk, 26 XI 13:27: trzy kartki w minutę przerywały walkę)
   if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
+  pilnujSkazy(gra);
   if (gra.kolejkaMysli && gra.kolejkaMysli.length && !((gra.mysl.mowiDo ?? 0) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
     const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
     if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
@@ -1339,7 +1350,7 @@ function tnij(gra, dt) {
     nowe++; c.trafienia++;
     gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, COMBO_CZASY.hitstop);   // audyt_v348 (Paczka 1): krótki hitstop 40 ms przy trafieniu wroga
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
-    b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1));
+    b.klatwa = Math.min(1, b.klatwa + KLATWA.zaTrafienie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1) * (skazaProg(gra) >= 1 ? SKAZA_PROGI.zar : 1));   /* v539: próg 1+ */
     if (wrog.typ.ciezki && !wrog.typ.boss && wrog.zycie > 0 && !bron.przecinaCiezkich && !c.mocny) {   // w bossie miecz nie grzęźnie: bot „słaby” utykał 136 razy na noc
       c.utknal = true;
       gra.zatrzymanie = Math.max(gra.zatrzymanie, BOHATER.miecz.zatrzymanieGrzeznie);
@@ -1395,7 +1406,7 @@ function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.og
 function mnoznikCiosu(gra, wrog, c) {
   let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
-  if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios;   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
+  if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios; else if (skazaProg(gra) === 2) m *= SKAZA_PROGI.ciecie2;   /* v539 (E0.8a): próg 2 */   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
   { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
     if (ol === 'olej-hart' && (wrog.typ.boss || wrog.typ.ciezki)) m *= OLEJE.hart.mnoznik;
     else if (ol === 'olej-kosci' && OLEJE.kosci.wrogowie.includes(wrog.typ.nazwa)) m *= OLEJE.kosci.mnoznik;
@@ -1789,7 +1800,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr;
       gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }, { typ: 'grosze' });
     }
-    if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1));   // v255: medalion z krzyżem
+    if (!zKlatwy) gra.bohater.klatwa = Math.min(1, gra.bohater.klatwa + KLATWA.zaZabicie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1) * (skazaProg(gra) >= 1 ? SKAZA_PROGI.zar : 1));   /* v539: próg 1+ */   // v255: medalion z krzyżem
     // audyt_v348 (korekta ekonomii): z bossa 1 gwarantowana mikstura lecząca (plus nagroda w złocie na kolejne u handlarza)
     if (e.typ.boss) {
       lupNaZiemi(gra, { typ: 'mikstura', x: e.x + losuj(-14, 14), y: e.y + 10, t: 0, trwa: true });
@@ -2888,7 +2899,7 @@ function aktualizujCele(gra, dt, w) {
     }
   }
   if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < b.zycieMax && !b.pije && b.stan === 'wolny') {
-    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) };
+    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1) };   /* v539: próg 2+ słabsze mikstury */
     gra.zdarzenia.push({ typ: 'mikstura' });
   }
   if (b.pije) {

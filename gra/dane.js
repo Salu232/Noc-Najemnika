@@ -782,4 +782,9 @@ export const MIEJSCA_KSIEGI = 6;   // v305: sześć pól paska (1–3 na start p
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
 // v311 (Sal, Ati 5 XII 01:13, Patryk 02:19: „tak może być”): wysoki żar klątwy kusi i boli; piołun wypalony przy ognisku go ucisza.
 // Powyżej progu cięcia ranią mocniej, ale w walce klątwa wysysa życie (nie niżej niż minZycia). Siedząc przy ogniu z piołunem w plecaku: E wypala.
+// v539 (E0.8a, Sal 20 XII): długa Skaza (gra.przemiana, 0–1, zostaje w zapisie kampanii) ma progi 0/1/2/3; 100% to wypalenie.
+// Żar klątwy (pasek R, bohater.klatwa) to osobna, chwilowa warstwa, gaśnie o świcie. Liczby do strojenia po teście Sala.
+//  próg 1 (od 25%): żar ładuje się szybciej; próg 2 (od 50%): cięcia mocniejsze, mikstury słabsze;
+//  próg 3 (od 75%, jak PIOLUN.prog): cięcia jeszcze mocniejsze (PIOLUN.cios) i życie ucieka w walce (PIOLUN.ubytek).
+export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08, mikstury: 0.8 };
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

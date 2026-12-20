@@ -14,6 +14,9 @@ export const ZDARZENIA = {
   blok: { kat: 'walka', opis: 'Blok: bohater przyjął cios na ostrze, miecz odbił się od pancerza, szarża zatrzymana na ciężkim wrogu albo Wędrowiec-towarzysz sparował potwora (wtedy bez x, y, kat). Wersja „blok przebity” to osobne blok_przebity (zarezerwowane, E0.5).', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   brak_tchu: { kat: 'walka', opis: 'Gracz chce unik bez sił: dźwięk i błysk kółka kondycji.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   chwyt: { kat: 'walka', opis: 'Wróg chwycił bohatera. calun: chwyt Całunnika.', pola: ['calun', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  garda_blysk: { kat: 'walka', opis: 'Telegraf gardy wroga (Rycerz): po serii lekkich ciosów wróg za chwilę stawia gardę.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
+  garda_pek: { kat: 'walka', opis: 'Ciężki cios, Wir, Szarża albo Doskok rozbija gardę wroga: krótkie ogłuszenie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
+  szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },   // v539: dopisane po audycie Atiego
   garda_mocny: { kat: 'walka', opis: 'Żelazna garda zamieniła zwykły cios w mocny.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   grzeznie: { kat: 'walka', opis: 'Miecz grzęźnie w ciężkim wrogu.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   iskry_w: { kat: 'walka', opis: 'Iskry przy Wędrowcu-towarzyszu, gdy sparował potwora.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
@@ -57,7 +60,7 @@ export const ZDARZENIA = {
   wir_wybuch: { kat: 'umiejętności', opis: 'Wir wybucha. zasieg, ile, bomba: z bomby.', pola: ['bomba', 'ile', 'x', 'y', 'zasieg'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   wynurza: { kat: 'umiejętności', opis: 'Coś wynurza się z ziemi (ręka umarłych pod wrogiem, wróg z ziemi albo z mgły).', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   wypal: { kat: 'umiejętności', opis: 'Wypalenie skazy przy ogniu (skaza -50%).', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
-  skaza_prog: { kat: 'umiejętności', opis: 'Skaza przekroczyła próg.', pola: ['prog'], wysyla: [], czyta: [], zarezerwowane: 'E0.8' },
+  skaza_prog: { kat: 'umiejętności', opis: 'Długa Skaza zmieniła próg (w górę albo w dół). prog: 0–3 (od 25/50/75%), wczesniej: poprzedni próg, wypalenie: Skaza doszła do 100%. Ten sam numer stale w gra.skazaProg. Dziś nikt nie reaguje (wolne dla Atiego).', pola: ['prog', 'wczesniej', 'wypalenie'], wysyla: ['walka'], czyta: [] },   // v539 (E0.8a)
   klatwa_wyladowanie: { kat: 'umiejętności', opis: 'Nazwa od Sala. Znaczenie i pola ustali E0.8.', pola: [], wysyla: [], czyta: [], zarezerwowane: 'E0.8' },
   // ——— bossowie
   boss: { kat: 'bossowie', opis: 'Boss wchodzi na pole walki.', pola: [], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek', 'hud'] },
