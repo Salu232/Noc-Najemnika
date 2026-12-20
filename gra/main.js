@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
 import { pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
-import { SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
+import { SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -735,19 +735,20 @@ async function start() {
     const b = gra.bohater, dl = $('atrybuty'); dl.textContent = '';
     const ostrze = gra.sprzet.ostrze || 0, p = gra.sprzet.pancerz || 0;
     const odpor = Math.round((1 - (gra.mod.cialo || 1) * (p >= 2 ? 0.85 : 1) * ((gra.talizmany || []).includes('serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'))) * 100);
-    const ladKl = Math.round((ATRYBUTY.intelekt.klatwa * gra.atr.intelekt + cecha(gra, 'klatwa')) * 100);
-    const efektAtr = id => { const n = gra.atr[id]; if (!n) return ''; const A = ATRYBUTY[id];
-      return id === 'sila' ? `cios +${Math.round(A.cios * n * 100)}%, życie +${A.zycie * n}` : id === 'zwinnosc' ? `unik −${Math.round(A.koszt * n * 100)}%, zamach +${String(Math.round(A.zamach * n * 1000) / 10).replace('.', ',')}%` : `klątwa +${Math.round(A.klatwa * n * 100)}%, Wir +${Math.round(A.wir * n * 100)}%`; };
+    const ef = id => efektPunktow(gra.atr[id]), pr = x => String(Math.round(x * 1000) / 10).replace('.', ',');   // E0.6a: malejący zysk
+    const ladKl = Math.round((ATRYBUTY.intelekt.klatwa * ef('intelekt') + cecha(gra, 'klatwa')) * 100);
+    const efektAtr = id => { const n = ef(id); if (!n) return ''; const A = ATRYBUTY[id];
+      return id === 'sila' ? `cios +${pr(A.cios * n)}%, życie +${Math.round(A.zycie * n)}` : id === 'zwinnosc' ? `unik −${pr(A.koszt * n)}%, zamach +${pr(A.zamach * n)}%` : `klątwa +${pr(A.klatwa * n)}%, Wir +${pr(A.wir * n)}%`; };
     const wiersze = [
       ['karta-zycie', 'Życie', `${Math.ceil(Math.max(0, b.zycie))}/${b.zycieMax}`, '', 'Ile ran zniesiesz. Pancerz i żelazny pierścień podnoszą je na stałe.', b.zycie / b.zycieMax],
       ['karta-sily', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
-      ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * gra.atr.sila) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
+      ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * ef('sila')) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
       ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
       ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
       ['karta-klatwa', 'Skaza', `${Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100)}%`, '', 'Przekleństwo w tobie (pasek SKAZA na HUD-zie). Rośnie od klątwy, wywarów, przeklętych rzeczy i śmierci w nocy. Zbija ją piołun, odpoczynek przy ognisku i rytuał na Stole. Progi: 25%, 50%, 75%; przy 100% klątwa cię pochłania.', Math.max(0, Math.min(1, gra.przemiana || 0))],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury i rzeczy do rzucania, a Kowal ulepsza sprzęt.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
-      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}/${ATRYBUT_MAX}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
+      ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
       // v282 + audyt_v348 (01_Polana #8): spójne nazewnictwo i te same zmienne procentowe co na HUD-zie
       ['karta-klatwa', 'Moc klątwy (R)', `${Math.round(Math.max(0, Math.min(1, b.klatwa || 0)) * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Zasób bojowy (ciemnoczerwony pasek pod kondycją). Pełny: R odpala atak specjalny.', Math.max(0, Math.min(1, b.klatwa || 0))],
     ];
@@ -778,21 +779,22 @@ async function start() {
     const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-dosw'; sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
     r.append(nag, ps);
     if (d.wolne > 0) { const w = document.createElement('div'); w.className = 'wolne'; w.textContent = `Do rozdania: ${d.wolne} ${d.wolne === 1 ? 'punkt' : d.wolne < 5 ? 'punkty' : 'punktów'}`; r.append(w); }
+    const pr = x => String(Math.round(x * 1000) / 10).replace('.', ',');   // E0.6a: bez sufitu, punkty ponad 10 dają coraz mniej (efektPunktow)
     const opisy = {
-      sila: n => `+${Math.round(ATRYBUTY.sila.cios * n * 100)}% cięcia, +${ATRYBUTY.sila.zycie * n} życia`,
-      zwinnosc: n => `−${Math.round(ATRYBUTY.zwinnosc.koszt * n * 100)}% kosztu uniku i biegu, zamach szybszy o ${(ATRYBUTY.zwinnosc.zamach * n * 100).toFixed(1).replace('.0', '').replace('.', ',')}%`,
-      intelekt: n => `+${Math.round(ATRYBUTY.intelekt.klatwa * n * 100)}% ładowania klątwy, Wir prędzej o ${Math.round(ATRYBUTY.intelekt.wir * n * 100)}%`,
+      sila: n => `+${pr(ATRYBUTY.sila.cios * n)}% cięcia, +${String(n < 1 ? Math.round(ATRYBUTY.sila.zycie * n * 10) / 10 : Math.round(ATRYBUTY.sila.zycie * n)).replace('.', ',')} życia`,
+      zwinnosc: n => `−${pr(ATRYBUTY.zwinnosc.koszt * n)}% kosztu uniku i biegu, zamach szybszy o ${pr(ATRYBUTY.zwinnosc.zamach * n)}%`,
+      intelekt: n => `+${pr(ATRYBUTY.intelekt.klatwa * n)}% ładowania klątwy, Wir prędzej o ${pr(ATRYBUTY.intelekt.wir * n)}%`,
     };
     for (const id in ATRYBUTY) {
       const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr';
       const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${A.ikona}.webp`;
       const nz = document.createElement('div'); nz.className = 'nazwa'; nz.textContent = A.nazwa;
-      const sm = document.createElement('small'); sm.textContent = (a[id] ? `Teraz: ${opisy[id](a[id])}. ` : '') + (a[id] < ATRYBUT_MAX ? `Punkt: ${opisy[id](1)}` : 'Najwyżej.'); if (!a[id]) sm.className = 'pusty'; nz.append(sm);   // v281 (plan 2.1, 2.11): co da następny punkt, bez białego dymka
-      const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}/${ATRYBUT_MAX}`;
+      const sm = document.createElement('small'); const nast = efektPunktow(a[id] + 1) - efektPunktow(a[id]); sm.textContent = (a[id] ? `Teraz: ${opisy[id](efektPunktow(a[id]))}. ` : '') + `Punkt: ${opisy[id](nast)}` + (nast < 1 ? ' (ponad 10 punktów każdy daje mniej)' : ''); if (!a[id]) sm.className = 'pusty'; nz.append(sm);   // v281 (plan 2.1, 2.11): co da następny punkt, bez białego dymka
+      const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}`;
       const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Cofnij punkt: ${A.nazwa}`);
       minus.disabled = !(a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id]));
       const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', `Dodaj punkt: ${A.nazwa}`);
-      plus.disabled = d.wolne <= 0 || a[id] >= ATRYBUT_MAX;
+      plus.disabled = d.wolne <= 0;
       minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) pokazKsiege(); });
       plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
       if (a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id])) w.classList.add('czeka');
@@ -949,7 +951,7 @@ async function start() {
     }
     const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
     const t = document.createElement('strong'); t.textContent = U.nazwa;
-    const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * (1 - ATRYBUTY.intelekt.wir * gra.atr.intelekt) * 10) / 10} s.` : '');
+    const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)) * 10) / 10} s.` : '');
     op.append(t, p);
     if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
     const pr = document.createElement('div'); pr.className = 'przyciski-um';

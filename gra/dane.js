@@ -480,7 +480,11 @@ export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35
     4: [['w', 'Jeszcze jedna fala. Potem kamień i będzie po wszystkim.'], ['b', 'Dla mnie czy dla ciebie?'], ['w', 'Dla nas obu, chłopcze.']],
   } };
 
-// Ulepszenia: po każdej fali (poza ostatnią) wybór jednego z trzech. Działają do końca nocy.
+// Ulepszenia (Dary Nocy): wybór jednej z kart. Działają do końca nocy (nowa noc = nowa gra, także w Kurhanie).
+// E0.6a (do poprawy #34): jedna reguła we wszystkich rozdziałach zamiast „Polana po bossie, reszta po każdej fali”.
+//   przedFinalem: jeden dar na noc, po przedostatniej fali (przed finałem), i nigdy po 1. fali (noc z 2 falami nie ma daru).
+//   poBossie: tylko po pokonaniu bossa (jak Polana do v542). odDrugiej: po każdej fali od 2., poza ostatnią.
+export const DARY_NOCY = { regula: 'przedFinalem', odFali: 2 };
 export const ULEPSZENIA = [
   // v196 (krok 6, „zwykłe, ale mocniejsze”): było 7 / 8 / 18 / 20 / 30 / 12%
   { id: 'zasieg', nazwa: 'Dłuższe ostrze', opis: 'Miecz sięga o 10% dalej.' },
@@ -712,13 +716,36 @@ export const DOSWIADCZENIE = {
   za: { ghul: 1, topielec: 1, umarlak: 1, bestia: 2, pelzacz: 2, upior: 3, wiedzma: 3, szermierz: 4, utopiec: 4, kolos: 5, posag: 5, rycerz: 30, czarownica: 30, wedrowiec: 30 },
   zaFale: 10, prog: 50, przyrost: 22, punkty: 2, punktyKsiegi: 1,   // v281 (Patryk 4 XII 18:11: „cięzej napełnić, pełny pasek 2 punkty”): było prog 35, przyrost 15, punkty 3
 };
-// Trzy atrybuty, każdy do 10 punktów. Liczby na punkt.
+// Trzy atrybuty bez sufitu (E0.6a; do v542 każdy do 10 punktów). Liczby na punkt w pierwszej dziesiątce, dalej malejący zysk (KRZYWA_MOCY.atrybuty).
 export const ATRYBUTY = {
   sila: { nazwa: 'Siła', ikona: 'atr-sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia mocniejsze o 4% i 3 życia więcej.' },
   zwinnosc: { nazwa: 'Zwinność', ikona: 'atr-zwinnosc', koszt: 0.03, zamach: 0.015, opis: 'Każdy punkt: unik i bieg tańsze o 3%, zamach i powrót miecza szybsze o 1,5%.' },
   intelekt: { nazwa: 'Intelekt', ikona: 'atr-intelekt', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
 };
-export const ATRYBUT_MAX = 10;
+// E0.6a (decyzja Sala 12 XII: bez twardych sufitów, łagodnie i schodkowo per akt, bez koksa na starcie i bez gąbek w 3. akcie).
+// atrybuty: punkty 1–10 działają w pełni, 11–20 w 60%, 21–30 w 35%, 31–40 w 20%, dalej po 10%. Pierwsza dziesiątka bez zmian (balans aktu 1 zostaje).
+// akty: mnożniki życia i ran wszystkich potworów (z bossami) za akt rozdziału (`akt` w gra/rozdzialy/*.js). Akt 1 = 1, więc dzisiejsze rozdziały bez zmian.
+// wzorzec: przeciętny bohater pod koniec aktu (zgadnięty, do sprawdzenia pomiarem w B8; ostrze 4–9 czeka na Kowala z poziomami per akt).
+//   Z nim zwykły potwór ma paść najwyżej od `ciosowNaZwyklego` zwykłych cięć (bez gąbek). Liczy to ciosyNaZabicie() poniżej.
+export const KRZYWA_MOCY = {
+  atrybuty: { co: 10, wagi: [1, 0.6, 0.35, 0.2], dalej: 0.1 },
+  akty: { 1: { zycie: 1, rany: 1 }, 2: { zycie: 1.45, rany: 1.25 }, 3: { zycie: 2, rany: 1.5 } },
+  wzorzec: { 1: { ostrze: 3, sila: 5, ciecie: 0.2 }, 2: { ostrze: 6, sila: 10, ciecie: 0.3 }, 3: { ostrze: 9, sila: 16, ciecie: 0.4 } },
+  ciosowNaZwyklego: 5,
+};
+// ile „pełnych” punktów daje n rozdanych (malejący zysk zamiast limitu)
+export function efektPunktow(n) {
+  const A = KRZYWA_MOCY.atrybuty; let e = 0;
+  for (let i = 0; i < (n | 0); i++) { const w = A.wagi[Math.floor(i / A.co)]; e += w == null ? A.dalej : w; }
+  return Math.round(e * 1000) / 1000;
+}
+export const skalaAktu = akt => KRZYWA_MOCY.akty[akt] || KRZYWA_MOCY.akty[Math.max(...Object.keys(KRZYWA_MOCY.akty).map(Number))];
+// kotwica „bez gąbek”: ile zwykłych cięć domyślnym mieczem potrzebuje wzorcowy bohater aktu na potwora o najwyższym życiu (×1,15 złości fali)
+export function ciosyNaZabicie(akt, typ, zlosc = 1.15) {
+  const W = KRZYWA_MOCY.wzorzec[akt], T = WROGOWIE[typ]; if (!W || !T) return 0;
+  const cios = BRONIE[DOMYSLNA_BRON].obrazenia * (1 + 0.15 * W.ostrze) * (1 + ATRYBUTY.sila.cios * efektPunktow(W.sila)) * (1 + W.ciecie);
+  return Math.ceil(T.zycie[1] * zlosc * skalaAktu(akt).zycie / cios);
+}
 
 // v274 (plan postaci, „Sprzęt i łup”): 8 miejsc wokół sylwetki. Lewa kolumna: hełm, napierśnik, rękawice, buty.
 // Prawa: broń, pas (kowal) i dwa talizmany. Kowal dalej działa: Ostrze 1–3 na każdy miecz, Pancerz 1–3 na każdy napierśnik.

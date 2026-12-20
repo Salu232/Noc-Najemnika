@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, ATRYBUT_MAX, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -44,10 +44,11 @@ const ma = (gra, id) => gra.ulepszenia.includes(id);
 const tal = (gra, id) => !!(gra.talizmany && gra.talizmany.includes(id));
 // v273: atrybuty postaci (dane.js, ATRYBUTY): punkty w sile, zwinności i intelekcie
 const atr = (gra, id) => (gra.atr && gra.atr[id]) || 0;
+export const atrEf = (gra, id) => efektPunktow(atr(gra, id));   // E0.6a: siła punktów z malejącym zyskiem (atr = rozdane punkty, do wymogów)
 // v274: cechy założonego sprzętu (dane.js, EKWIPUNEK), sumowane po slotach
 export const cecha = (gra, k) => { let s = 0; const e = gra.ekw; if (e) for (const sl in e) { const p = e[sl] && EKWIPUNEK[e[sl]]; if (p && p.cechy[k]) s += p.cechy[k]; } return s; };
-const zaKlatwe = gra => 1 + ATRYBUTY.intelekt.klatwa * atr(gra, 'intelekt') + cecha(gra, 'klatwa');
-export const lekkosc = gra => 1 - ATRYBUTY.zwinnosc.koszt * atr(gra, 'zwinnosc');
+const zaKlatwe = gra => 1 + ATRYBUTY.intelekt.klatwa * atrEf(gra, 'intelekt') + cecha(gra, 'klatwa');
+export const lekkosc = gra => Math.max(0.4, 1 - ATRYBUTY.zwinnosc.koszt * atrEf(gra, 'zwinnosc'));
 export function spelniaWymog(gra, id) { const w = EKWIPUNEK[id] && EKWIPUNEK[id].wymaga; if (w) for (const a in w) if (atr(gra, a) < w[a]) return false; return true; }
 export const wymogTekst = id => { const w = EKWIPUNEK[id].wymaga; return w ? Object.keys(w).map(a => `${ATRYBUTY[a].nazwa} ${w[a]}`).join(', ') : ''; };
 const posiada = (gra, id) => gra.rzeczy.includes(id) || Object.values(gra.ekw).includes(id);
@@ -99,7 +100,7 @@ function towarySprzetu(gra) {
 }
 // ---------- v275: księga umiejętności ----------
 export const znaUm = (gra, id) => (gra.ksiega && gra.ksiega.znane.includes(id)) || (!!UMIEJETNOSCI[id] && !!UMIEJETNOSCI[id].dar && !!(gra.dary && gra.dary[id]));   // v280: dary bossów (Wir, Doskok)
-const odnowaMn = gra => 1 - ATRYBUTY.intelekt.wir * atr(gra, 'intelekt');
+const odnowaMn = gra => Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * atrEf(gra, 'intelekt'));
 export function mozeNauczyc(gra, id) { const U = UMIEJETNOSCI[id]; return !!U && !U.dar && !znaUm(gra, id) && gra.dosw.wolneKsiegi > 0 && atr(gra, U.rozdzial) >= U.prog; }
 export function naucz(gra, id) {
   if (!mozeNauczyc(gra, id)) return false;
@@ -238,7 +239,7 @@ export function dodajDosw(gra, ile, x, y) {
 // dodaje punkt atrybutu albo go zdejmuje (cofanie w plecaku, póki okno otwarte)
 export function zmienAtrybut(gra, id, o) {
   const a = gra.atr, d = gra.dosw; if (!ATRYBUTY[id]) return false;
-  if (o > 0 && (d.wolne <= 0 || a[id] >= ATRYBUT_MAX)) return false;
+  if (o > 0 && d.wolne <= 0) return false;   // E0.6a: bez sufitu 10 (malejący zysk)
   if (o < 0 && a[id] <= 0) return false;
   if (o < 0 && gra.ksiega.znane.some(u => UMIEJETNOSCI[u].rozdzial === id && UMIEJETNOSCI[u].prog > a[id] - 1)) return false;   // v275: umiejętność z księgi tego wymaga
   if (o < 0 && Object.values(gra.ekw).some(x => x && EKWIPUNEK[x].wymaga && EKWIPUNEK[x].wymaga[id] > a[id] - 1)) return false;   // v274: założony sprzęt tego wymaga
@@ -247,7 +248,7 @@ export function zmienAtrybut(gra, id, o) {
   const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
   return true;
 }
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + ATRYBUTY.sila.zycie * atr(gra, 'sila') + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + Math.round(ATRYBUTY.sila.zycie * atrEf(gra, 'sila')) + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -377,7 +378,7 @@ export function przeniesStan(gra, s) {
   gra.odtrutki = Math.min(HANDLARZ.odtrutka.max, liczba(s.odtrutki));
   if (s.rzuty && typeof s.rzuty === 'object') for (const id in HANDLARZ.rzuty) { const n = Math.min(HANDLARZ.rzuty[id].max, liczba(s.rzuty[id])); if (n) gra.rzuty[id] = n; }   // v262
   if (s.dosw && typeof s.dosw === 'object') for (const k in gra.dosw) gra.dosw[k] = liczba(s.dosw[k]);   // v273
-  if (s.atr && typeof s.atr === 'object') for (const k in gra.atr) gra.atr[k] = Math.min(ATRYBUT_MAX, liczba(s.atr[k]));
+  if (s.atr && typeof s.atr === 'object') for (const k in gra.atr) gra.atr[k] = liczba(s.atr[k]);
   if (Array.isArray(s.rzeczy)) gra.rzeczy = s.rzeczy.filter(id => EKWIPUNEK[id]);   // v274: sprzęt idzie z mapy na mapę
   if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
@@ -590,7 +591,7 @@ export function ustawBron(gra, klucz) {
 // Miecz z ulepszeniami: kopia danych broni, żeby ulepszenia nie zmieniały wspólnych liczb.
 function zastosujBron(gra) {
   const m = gra.mod, z = BRONIE[gra.bronKlucz];
-  const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1) * (1 - ATRYBUTY.zwinnosc.zamach * atr(gra, 'zwinnosc')) * (1 - cecha(gra, 'zamach'));   // v196: ostrze 2. poziomu, v273: zwinność, v274: karwasze
+  const sz = m.szybkosc * (poz(gra, 'ostrze') >= 2 ? 0.92 : 1) * Math.max(0.6, 1 - ATRYBUTY.zwinnosc.zamach * atrEf(gra, 'zwinnosc')) * (1 - cecha(gra, 'zamach'));   // v196: ostrze 2. poziomu, v273: zwinność, v274: karwasze
   gra.bron = { ...z, zasieg: z.zasieg * m.zasieg, zamach: z.zamach * sz, powrot: z.powrot * sz, ladowanie: z.ladowanie * (1 - cecha(gra, 'ladowanie')) * (gra.trwale['przelom-kiel'] ? PRZELOM.ladowanie : 1) };   // v509: przełom z kła
 }
 
@@ -1168,7 +1169,7 @@ function uderzKlatwa(gra) {
 function zacznijWir(gra) {
   const b = gra.bohater;
   b.stan = 'wir'; b.t = 0; b.cios = null; b.blok = false; b.kolejkaAtaku = false; b.atakChce = null; b.rozped = 0;
-  b.wirWciaga = false; b.wirWybuchl = false; gra.wirOdnowa = WIR.odnowa * (1 - ATRYBUTY.intelekt.wir * atr(gra, 'intelekt'));
+  b.wirWciaga = false; b.wirWybuchl = false; gra.wirOdnowa = WIR.odnowa * odnowaMn(gra);
   b.nietykalny = WIR.wbija + WIR.wciaga + WIR.wybuch + WIR.wstaje * 0.5;
   gra.zdarzenia.push({ typ: 'wir_laduje', x: b.x, y: b.y });
 }
@@ -1450,7 +1451,7 @@ function zjedzOgien(gra, ile) {
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
 function mnoznikCiosu(gra, wrog, c) {
-  let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atr(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
+  let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atrEf(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios; else if (skazaProg(gra) === 2) m *= SKAZA_PROGI.ciecie2;   /* v539 (E0.8a): próg 2 */   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
   { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
@@ -1677,13 +1678,27 @@ function wedrowiec(gra, dt) {
   } else { w.stan = 'stoi'; if (cel) w.strona = cel.x >= w.x ? 1 : -1; }
 }
 
+// E0.6a: Dary Nocy. Po fali: czy po `odparte` falach (z `wszystkich` tej nocy) jest wybór daru. Losowanie wspólne dla fali i bossa.
+export function darPoFali(odparte, wszystkich) {
+  const R = DARY_NOCY;
+  if (odparte >= wszystkich || odparte < R.odFali) return false;
+  return R.regula === 'odDrugiej' || (R.regula === 'przedFinalem' && odparte === wszystkich - 1);
+}
+function losujDaryNocy(gra, zMikstura) {
+  const wolne = ULEPSZENIA.map(u => u.id).filter(id => (zMikstura && id === 'mikstura') || !gra.ulepszenia.includes(id));
+  const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
+  const l = []; while (l.length < (pakty.length ? 2 : 3) && wolne.length) l.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
+  if (pakty.length) l.push(pakty[(Math.random() * pakty.length) | 0]);
+  return l;
+}
+
 export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
-  const typ = WROGOWIE[typNazwa];
+  const typ = WROGOWIE[typNazwa], A = skalaAktu(ROZDZIAL.akt || 1);   // E0.6a: schodek aktu (akt 1 = ×1, dzisiejsze rozdziały bez zmian)
   return {
     typ, x: punkt.x, y: punkt.y, vx: 0, vy: 0, promien: typ.promien, odpoczynek: typ.odpoczynek * zlosc.odpoczynek,
-    zycie: Math.round(losuj(typ.zycie[0], typ.zycie[1]) * (zlosc.zycie || 1)), obrazenia: typ.obrazenia * (zlosc.obrazenia || 1), szybkosc: losuj(typ.szybkosc[0], typ.szybkosc[1]) * zlosc.szybkosc,
+    zycie: Math.round(losuj(typ.zycie[0], typ.zycie[1]) * (zlosc.zycie || 1) * A.zycie), obrazenia: typ.obrazenia * (zlosc.obrazenia || 1) * A.rany, szybkosc: losuj(typ.szybkosc[0], typ.szybkosc[1]) * zlosc.szybkosc,
     stan: 'wynurza', t: 0, kat: 0, anim: Math.random() * 10, flash: 0, widac: 0, drzy: 0, cel: null, trafil: false,
-    faza: 1, at: null, mOdp: zlosc.odpoczynek, zycieMax: Math.round(losuj(typ.zycie[0], typ.zycie[0]) * (zlosc.zycie || 1)),
+    faza: 1, at: null, mOdp: zlosc.odpoczynek, zycieMax: Math.round(losuj(typ.zycie[0], typ.zycie[0]) * (zlosc.zycie || 1) * A.zycie),
   };
 }
 
@@ -1830,11 +1845,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
       if (e.typ.nazwa === 'wedrowiec' && !gra.dary.doskok) { gra.dary.doskok = true; gra.zdarzenia.push({ typ: 'dar', id: 'doskok' }); }   // v280: dar po wędrowcu
       // audyt_v348 (01_Polana Paczka 3): Dary Nocy dopiero po pokonaniu Bossa (wybór 1 mocnego Daru Nocy jako nagroda za Bossa)
-      if (ROZDZIAL.daryNocyPoBossie) {   // E0.3t: cecha w rozdzialy/polana.js
-        const wolne = ULEPSZENIA.map(u => u.id).filter(id => id !== 'mikstura' && !gra.ulepszenia.includes(id));
-        const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
-        const l = []; while (l.length < (pakty.length ? 2 : 3) && wolne.length) l.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
-        if (pakty.length) l.push(pakty[(Math.random() * pakty.length) | 0]);
+      if (DARY_NOCY.regula === 'poBossie') {   // E0.6a: jedna reguła Darów Nocy (dane.js, DARY_NOCY); było: cecha daryNocyPoBossie Polany
+        const l = losujDaryNocy(gra, false);
         if (l.length) gra.wyborPo = { l, za: 2.2 };   // v472 (#30): karty po bossie dopiero po ~2,2 s, żeby nie ucinały padania i zwolnienia
       }
     }
@@ -2800,11 +2812,8 @@ function aktualizujEtapy(gra, dt) {
         }
         if (!gra.kwestie.length && ETAPY[gra.etap] && ETAPY[gra.etap].mysl && gra.etap === 0) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
         // audyt_v348 (01_Polana Paczka 3): na Polanie po falach 1–3 rozwój idzie przez Handlarza (brak Darów Nocy między falami — dopiero po Bossie!)
-        if (!ROZDZIAL.daryNocyPoBossie) {   // E0.3y: Dary Nocy po każdej fali wszędzie poza rozdziałem z darami po bossie (Polana, E0.3t)
-          const wolne = ULEPSZENIA.map(u => u.id).filter(id => id === 'mikstura' || !gra.ulepszenia.includes(id));
-          const pakty = PAKTY.map(p => p.id).filter(id => !gra.ulepszenia.includes(id));
-          gra.wybor = []; while (gra.wybor.length < (pakty.length ? 2 : 3) && wolne.length) gra.wybor.push(wolne.splice((Math.random() * wolne.length) | 0, 1)[0]);
-          if (pakty.length) gra.wybor.push(pakty[(Math.random() * pakty.length) | 0]);
+        if (darPoFali(gra.etap, ETAPY.length)) {   // E0.6a: jedna reguła Darów Nocy we wszystkich rozdziałach (dane.js, DARY_NOCY; do poprawy #34)
+          gra.wybor = losujDaryNocy(gra, true);
           gra.zdarzenia.push({ typ: 'wybor' });
         }
       }
