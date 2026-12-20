@@ -104,13 +104,26 @@ export function mozeNauczyc(gra, id) { const U = UMIEJETNOSCI[id]; return !!U &&
 export function naucz(gra, id) {
   if (!mozeNauczyc(gra, id)) return false;
   gra.dosw.wolneKsiegi--; gra.ksiega.znane.push(id);
-  if (UMIEJETNOSCI[id].aktywna) { const i = gra.ksiega.miejsca.indexOf(null); if (i >= 0) gra.ksiega.miejsca[i] = id; }
+  if (UMIEJETNOSCI[id].aktywna) { const i = wolnePole(gra.ksiega.miejsca, id); if (i != null) gra.ksiega.miejsca[i] = id; }   // v541: pierwsze wolne z 1–3
   gra.zdarzenia.push({ typ: 'naucz', id }); return true;
+}
+// v541 (E0.9a, decyzja Sala 20 XII): pasek rozdzielony. Pola 1–3 tylko na umiejętności (kółko odnowy), pola 4–6 tylko na przedmioty z licznikiem
+// (bomba, noże, trucizna, napar, mikstura, odtrutka, piołun). Klawisze bez zmian. Grad noży to umiejętność (odnowa, nie zużywa noży z plecaka).
+export const POLA_UM = 3;
+export const toUmiejetnosc = id => !!UMIEJETNOSCI[id];
+export const pasujeDoPola = (id, i) => !id || (toUmiejetnosc(id) ? i < POLA_UM : i >= POLA_UM && i < MIEJSCA_KSIEGI);
+const polaDla = id => toUmiejetnosc(id) ? [0, 1, 2] : [3, 4, 5];
+function wolnePole(m, id) { return polaDla(id).find(k => !m[k]); }
+// przenosi rzeczy z nie swoich pól na wolne swoje (stary zapis, stary układ); gdy brak miejsca, zdejmuje z paska
+export function uporzadkujPasek(gra) {
+  const m = gra.ksiega && gra.ksiega.miejsca; if (!m) return;
+  const zle = []; for (let i = 0; i < m.length; i++) if (m[i] && !pasujeDoPola(m[i], i)) { zle.push(m[i]); m[i] = null; }   // najpierw zdejmij wszystkie nie na swoim, potem rozłóż
+  for (const id of zle) { const j = wolnePole(m, id); if (j != null) m[j] = id; }
 }
 // wkłada aktywną umiejętność pod klawisz i+1; jeśli była pod innym, zamienia je miejscami
 export function wlozPod(gra, id, i) {
   if (!RZUTY_NA_PASKU.includes(id) && (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id))) return false;   // v305: bomba, noże i trucizna też
-  if (i < 0 || i >= MIEJSCA_KSIEGI) return false;
+  if (i < 0 || i >= MIEJSCA_KSIEGI || !pasujeDoPola(id, i)) return false;   // v541: umiejętność tylko 1–3, przedmiot tylko 4–6
   const m = gra.ksiega.miejsca, j = m.indexOf(id); if (j === i) { m[i] = null; return true; }   // drugi raz pod ten sam klawisz: wyjmuje
   if (j >= 0) m[j] = m[i]; m[i] = id; return true;
 }
@@ -278,7 +291,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
-    ksiega: { znane: [], miejsca: ['mikstura', null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
+    ksiega: { znane: [], miejsca: [null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
     rozmowa: null, porozmawiano: false, poszlaki: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
@@ -369,7 +382,7 @@ export function przeniesStan(gra, s) {
   if (s.ekw && typeof s.ekw === 'object') for (const sl in gra.ekw) { const id = s.ekw[sl]; if (EKWIPUNEK[id] && EKWIPUNEK[id].slot === sl) gra.ekw[sl] = id; }
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
-    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; });   // v281: dar (Doskok) zostaje w swoim miejscu
+    if (Array.isArray(s.ksiega.miejsca)) K.miejsca = [0, 1, 2, 3, 4, 5].map(i => { const id = s.ksiega.miejsca.length < 6 && i >= 3 ? RZUTY_NA_PASKU[i - 3] : s.ksiega.miejsca[i]; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; }); uporzadkujPasek(gra);   // v281: dar (Doskok) zostaje w swoim miejscu; v541: umiejętności na 1–3, przedmioty na 4–6
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
@@ -452,8 +465,8 @@ export function kupTalizman(gra, id) {
 function dodajNaPasek(gra, id) {
   const m = gra.ksiega && gra.ksiega.miejsca;
   if (!m || m.includes(id)) return;
-  const wolne = m.indexOf(null);
-  if (wolne >= 0) m[wolne] = id;
+  const wolne = wolnePole(m, id);   // v541: przedmioty tylko na 4–6
+  if (wolne != null) m[wolne] = id;
 }
 export function mozeKupicPiolun(gra) { return gra.grosze >= PIOLUN.cena && (gra.plecak.piolun || 0) < PIOLUN.max; }
 export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.grosze -= PIOLUN.cena; gra.plecak.piolun = (gra.plecak.piolun || 0) + 1; dodajNaPasek(gra, 'piolun'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true; }
@@ -936,8 +949,8 @@ function aktualizujBohatera(gra, dt, w) {
     }
   }
   { const K = gra.ksiega;                                               // v275: klawisze 1–3 z księgi; Wir z bagna sam trafia na pierwsze wolne miejsce
-    if (gra.dary.wir && !K.wirUlozony) { K.wirUlozony = true; if (!K.miejsca.includes('wir')) { const i = K.miejsca.indexOf(null); if (i >= 0) K.miejsca[i] = 'wir'; } }
-    if (gra.dary.doskok && !K.doskokUlozony) { K.doskokUlozony = true; if (!K.miejsca.includes('doskok')) { const i = K.miejsca.indexOf(null); if (i >= 0) K.miejsca[i] = 'doskok'; } }   // v280
+    if (gra.dary.wir && !K.wirUlozony) { K.wirUlozony = true; if (!K.miejsca.includes('wir')) { const i = wolnePole(K.miejsca, 'wir'); if (i != null) K.miejsca[i] = 'wir'; } }
+    if (gra.dary.doskok && !K.doskokUlozony) { K.doskokUlozony = true; if (!K.miejsca.includes('doskok')) { const i = wolnePole(K.miejsca, 'doskok'); if (i != null) K.miejsca[i] = 'doskok'; } }   // v280
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }

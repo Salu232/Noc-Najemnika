@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, ATRYBUT_MAX, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -910,25 +910,25 @@ async function start() {
     const wloz = (id, i) => { if (wlozPod(gra, id, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
     const ciagnij = (el, dane) => { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', dane); e.dataTransfer.effectAllowed = 'move'; }); };
     for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
-      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste');
+      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste') + (i < POLA_UM ? ' pole-um' : ' pole-przedmiot');   // v541: 1–3 umiejętności, 4–6 przedmioty
       const kl = document.createElement('b'); kl.textContent = etykieta('um' + (i + 1)); d.append(kl);
       if (id) { const im = document.createElement('img'); im.alt = nazwaPola(id); im.src = ikonaPola(id); d.append(im);
         if (!UMIEJETNOSCI[id]) { const n = (gra.rzuty && gra.rzuty[id]) || 0, s2 = document.createElement('span'); s2.className = 'ile'; s2.textContent = `×${n}`; d.append(s2); if (!n) d.classList.add('zero'); }
         ciagnij(d, 'pole:' + i); }
       else { const n = document.createElement('span'); n.textContent = 'puste'; d.append(n); }
-      d.title = id ? `${etykieta('um' + (i + 1))}: ${nazwaPola(id)}` : `${etykieta('um' + (i + 1))}: puste`;
+      d.title = id ? `${etykieta('um' + (i + 1))}: ${nazwaPola(id)}` : `${etykieta('um' + (i + 1))}: puste (${i < POLA_UM ? 'na umiejętność' : 'na przedmiot'})`;
       d.addEventListener('mouseenter', () => podpis(d.title)); d.addEventListener('mouseleave', () => podpis(''));
       d.addEventListener('click', () => {
         const w = wybranaUm;
         // audyt_v348 (01_Polana Paczka 3): prostsze przypisywanie — klik w umiejętność lub rzut → klik w slot Q/E/3/4/5/6
         const wolnoWlozyc = w && ((UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w)) || RZUTY_NA_PASKU.includes(w));
-        if (wolnoWlozyc && K.miejsca[i] !== w) wloz(w, i);
+        if (wolnoWlozyc && K.miejsca[i] !== w && pasujeDoPola(w, i)) wloz(w, i);
         else if (id) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }
       });
       d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('nad'); });
       d.addEventListener('dragleave', () => d.classList.remove('nad'));
       d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('nad'); const x = e.dataTransfer.getData('text/plain') || '';
-        if (x.startsWith('pole:')) { const j = +x.slice(5); if (j !== i) { const m = K.miejsca; [m[i], m[j]] = [m[j], m[i]]; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }
+        if (x.startsWith('pole:')) { const j = +x.slice(5); if (j !== i && pasujeDoPola(K.miejsca[j], i) && pasujeDoPola(K.miejsca[i], j)) { const m = K.miejsca; [m[i], m[j]] = [m[j], m[i]]; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }
         else if (x.startsWith('um:')) wloz(x.slice(3), i); });
       mj.append(d);
     }
@@ -941,10 +941,10 @@ async function start() {
     }
     rz.hidden = !rz.children.length;
     const op = $('opis-um'); op.textContent = '';
-    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij wybrany slot na pasku (albo naciśnij jego klawisz Q / E / 3 / 4 / 5 / 6). Kliknięte pole się opróżnia.'; op.append(p); return; }
+    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij pole na pasku (albo naciśnij jego klawisz). Pola 1–3 są na umiejętności, 4–6 na przedmioty. Kliknięte pole się opróżnia.'; op.append(p); return; }
     if (!UMIEJETNOSCI[wybranaUm]) {
       const t = document.createElement('strong'); t.textContent = NAZWY_RZ[wybranaUm] || wybranaUm;
-      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij wybrany slot na pasku lub naciśnij jego klawisz (Q / E / 3 / 4 / 5 / 6), żeby przypisać.';
+      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij pole 4, 5 albo 6 na pasku lub naciśnij jego klawisz, żeby przypisać.';
       op.append(t, p); return;
     }
     const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
@@ -954,7 +954,8 @@ async function start() {
     if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
     const pr = document.createElement('div'); pr.className = 'przyciski-um';
     if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.textContent = !b.disabled ? 'Naucz się' : U.prog && gra.atr[U.rozdzial] < U.prog ? `Potrzeba: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]})` : 'Brak punktu księgi'; /* plan 2.3 */ b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
-    if (zna && U.aktywna) for (let i = 0; i < MIEJSCA_KSIEGI; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${etykieta('um' + (i + 1))}` : `Pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
+    if (zna && U.aktywna) for (let i = 0; i < POLA_UM; i++) {   // v541: umiejętność tylko pod 1–3
+ const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${etykieta('um' + (i + 1))}` : `Pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
     op.append(pr);
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
