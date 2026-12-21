@@ -115,7 +115,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'plac-grobowiec', 'taras-murek', 'taras-murek-krotki', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'sarkofag-zamkniety', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'plac-grobowiec', 'plac-miasto', 'taras-murek', 'taras-murek-krotki', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'sarkofag-zamkniety', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
@@ -251,11 +251,12 @@ export default {
         // A2 wg wzorca (Sal 21 XII): bruk rynku, 3 aleje od bram (SW, SE, NW) i dróżka pod próg każdego domu (swiat.js, BRUK_MIASTA).
         // przez: punkty (u, v rombu) między progiem a aleją, gdzie prosta przecięłaby inny dom.
         bruk: {
-          rynek: [[2500, 2320], [2940, 2320], [3040, 2440], [2940, 2565], [2500, 2565], [2400, 2440]],
+          rynek: [[3150, 2440], [3117, 2536], [3024, 2617], [2885, 2671], [2720, 2690], [2555, 2671], [2416, 2617], [2323, 2536], [2290, 2440], [2323, 2344], [2416, 2263], [2555, 2209], [2720, 2190], [2885, 2209], [3024, 2263], [3117, 2344]],   // v551: okrągły rynek 430 × 250 wokół ogniska
           aleje: [[[1690, 2965], [1776, 2913], [2720, 2440]], [[2720, 2440], [3664, 2913], [3750, 2965]]],
           alejaNW: [60, 160],   // od rynku pod bramę NW i 160 za mur
           szerAlei: 132, szerDrozki: 74, odProgu: 70,
-          przez: { 'dom-spalony': [[0.2, 0.8]], 'dom-kupiec': [[0.2, 0.8]], 'dom-piekarnia': [[0.19, 0.245], [0.25, 0.33]], 'dom-zbrojownia': [[0.76, 0.8]] },
+          przez: { 'dom-spalony': [[0.2, 0.8]], 'dom-kupiec': [[0.2, 0.8]], 'dom-karczma': [[0.333, 0.315]], 'dom-piekarnia': [[0.19, 0.245], [0.263, 0.29], [0.333, 0.315]], 'dom-kuznia': [[0.67, 0.651]], 'dom-zbrojownia': [[0.69, 0.8]] },
+          podloze: { rys: 'plac-miasto', x: 640, y: 1180, sk: 0.7, tint: 0xa8a8a6 },   // v551: wypieczone podłoże miasta (narzedzia/plac/miasto.py)
         },
         // krzaki, gruz, beczki i plamy błota przy wewnętrznej podstawie murów i na brzegach bruku (bez zderzeń)
         ozdobyMurow: {
@@ -263,8 +264,8 @@ export default {
           bramy: [['sw', 0.4, 0.66], ['se', 0.34, 0.6], ['nw', 0.3, 0.54]],
           // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie]
           rodzaje: [['k-krzak', 34, 90, 130, 360 / 461], ['k-ciernie', 12, 80, 110, 347 / 461], ['k-kamienie', 14, 70, 100, 300 / 461], ['gruz', 14, 150, 210, 344 / 461],
-            ['beczki', 7, 100, 125, 338 / 461], ['kaluza', 14, 150, 210, 400 / 372, true], ['k-trawa', 10, 70, 100, 419 / 461]],
-          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['kaluza', 1, 110, 160, 400 / 372, true], ['k-trawa', 1, 60, 85, 419 / 461]],
+            ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
+          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['k-trawa', 1, 60, 85, 419 / 461]],
         },
         gruzRynku: [[2835, 1935, 290, 1], [2400, 2700, 260, -1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica)
       },
@@ -421,12 +422,12 @@ export default {
         { dom: ['dom-zbrojownia', 0.865, 0.87, 420] },
         { podst: ['dom-mlyn', 2520, 4340, 410, true] },   // SPEC M1b (B4): Stary Młyn przesunięty 180 px N (osobny kadr od Karawany i pomostu Jeziora!)
         { podst: ['dom-chata', 1615, 3545, 410] },        // SPEC M1d (B4): Samotna Chata na NE z dala od skał Kopalni; trakt przesunięty +75 px na E
-        { podst: ['studnia', 2925, 2480, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
+        { podst: ['studnia', 3088, 2466, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
         // Czysty rynek 1:1 wokół Ogniska (2720, 2440): posąg na lewo, studnia na prawo, pręgierz SW, wóz SE
-        { rys: 'posag-rozbity', x: 2530, y: 2450, szer: 140, h: 271 / 371 },
-        { rys: 'pregierz', x: 2590, y: 2580, szer: 145, h: 400 / 308, kola: [[0, -22, 38]] },
-        { rys: 'woz-przewrocony', x: 2835, y: 2595, szer: 185, h: 323 / 400, kola: [[0, -24, 44]] },
+        { rys: 'posag-rozbity', x: 2425, y: 2375, szer: 190, h: 271 / 371, rzut: 1 },
+        { rys: 'pregierz', x: 2530, y: 2640, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
+        { rys: 'woz-przewrocony', x: 2868, y: 2690, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
         { rys: 'kowadlo', x: 3545, y: 2395, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
         // Kopalnia wbudowana w szczelny masyw skalny (8 brył zamykających tył aż do x=0 i lewą przerwę przy szybie, bezPrzeswitu: true)
         { rys: 'skaly', x: 25, y: 3880, szer: 310, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 135]] },
@@ -456,10 +457,10 @@ export default {
         { rys: 'brama_miasto_nowa', x: 1800, y: 3034, szer: 542, h: 820 / 998, zBonus: 24, kola: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]] },
         { rys: 'brama_miasto_nowa', x: 3639, y: 3030, szer: 542, h: 820 / 998, lustro: true, zBonus: 24, kola: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]] },
         // Latarnie Rynku s=1900 (czyste narożniki placu, zero nakładania na studnię i pręgierz!)
-        { rys: 'latarnia', x: 2475, y: 2325, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 2965, y: 2325, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 2475, y: 2585, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 2985, y: 2585, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 2395, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3050, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 2275, y: 2590, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3185, y: 2565, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         // Detale przy traktach i rozwidleniach (M2b: czysty układ bez tymczasowej barykady, gruzu i kamienia przy mostku — detale w osobnym etapie)
         { rys: 'drogowskaz', x: 1745, y: 3325, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
         { rys: 'drogowskaz', x: 5633, y: 4752, szer: 72, h: 400/212, kola: [[0, -6, 9]] },

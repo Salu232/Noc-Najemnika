@@ -454,7 +454,10 @@ void main() {
   // na rynku i ulicach (ULICE: główna, boczne, dojścia pod domy), z poszarpanym brzegiem i wyrwami (najwięcej w dojściach i bocznych).
   // Poza nimi podwórka: ciemniejsza, nierówna ziemia (warstwa pod brukiem), na niej chwasty (OZDOBY). Kafel jak ziemia (0,45).
   const kafelBruku = obrazyKurhanu['bruk-ruin-izo'] || obrazyKurhanu['bruk-ruin'];
-  if (ROMB && kafelBruku) try {
+  const podlM = BRUK_MIASTA && BRUK_MIASTA.podloze, imM = podlM && obrazyKurhanu[podlM.rys];
+  if (imM) {   // v551: wypieczone podłoże miasta (rynek w kręgach, dróżki, błoto, kałuże, cienie styku); narzedzia/plac/miasto.py
+    const sp = new P.Sprite(P.Texture.from(imM)); sp.scale.set(1 / podlM.sk); sp.position.set(podlM.x, podlM.y); sp.tint = podlM.tint; brukC.addChild(sp);
+  } else if (ROMB && kafelBruku) try {
     const S = 0.5, M = 70, X0 = ROMB.W.x - M, Y0 = ROMB.N.y - M, W = Math.ceil((ROMB.E.x - ROMB.W.x + 2 * M) * S), H = Math.ceil((ROMB.S.y - ROMB.N.y + 2 * M) * S);
     let q = 253; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     const px = (p) => [(p.x - X0) * S, (p.y - Y0) * S], pu = (u, v) => px(ROMB.pt(u, v)), sr = ROMB.srodek, wg = (p, f) => ({ x: sr.x + (p.x - sr.x) * f, y: sr.y + (p.y - sr.y) * f });
@@ -1631,7 +1634,7 @@ void main() {
   };
   for (const bd of BUDOWLE) {
     let im = obrazyKurhanu[bd.rys]; if (!im) continue;
-    if (bd.rzut) cienRzucony(im, bd);
+    if (bd.rzut) cienRzucony(im, bd.kola ? bd : { ...bd, kola: [] });
     if (bd.rys === 'wisielec' && !bd.lustro) {   // v320 (Ati: „kołysanie 2–3° wokół belki”): sznur wycięty z drzewa i kołysze się osobno
       const f = im.width / 1067, R = [832 * f, 567 * f, 56 * f, 172 * f], cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
       const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
@@ -1670,7 +1673,7 @@ void main() {
     };
     const TINT_MURU_CIEN = { mur_prosty_nowy: 0x797b81, mur_popekany_nowy: 0x7c7f85 };
     const tintMur = (bd.cienSciany && TINT_MURU_CIEN[bd.rys]) || TINT_MURU[bd.rys] || (bd.mur ? 0x8e9198 : 0);
-    if (bd.tint) { for (const sp of pl.lista) sp.tint = bd.tint; } else for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xbcbcc6 : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
+    if (bd.tint) { for (const sp of pl.lista) sp.tint = bd.tint; } else for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xb8ad9c : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
     // A2 wg wzorca (Sal 21 XII: „wyrównaj styki murów i narożników, rozdziel tinty ścian oświetlonych SW/NE i zacienionych SE/NW”):
     // każdy kawałek muru, brama i narożnik ma w obrazie jaśniejszy i ciemniejszy koniec (pomiar: KONCE_MURU, jasność 15% przy brzegach).
     // Tint idzie paskami od lewego do prawego końca tak, żeby na każdym styku obie strony miały tę samą jasność: ściana oświetlona 39,8, zacieniona 33,9.
@@ -2540,8 +2543,9 @@ void main() {
   const blaskBoh = new P.Sprite(T.cieplo); blaskBoh.anchor.set(0.5); blaskBoh.blendMode = P.BLEND_MODES.ADD; blaski.addChild(blaskBoh);
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
+  let plamaOgniska = null; if (ROZDZIAL.id === 'kurhan') { plamaOgniska = new P.Sprite(T.cieplo); plamaOgniska.anchor.set(0.5); plamaOgniska.blendMode = P.BLEND_MODES.ADD; plamaOgniska.tint = 0xff9a4a; plamaOgniska.position.set(OGNISKO.x, OGNISKO.y + 8); blaski.addChild(plamaOgniska); }   // v551: światło ogniska obozu na kamieniu
   const latarnieWOW = BUDOWLE.filter(b => b.swieci).map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
-    let k = null; if (b.plomien) { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
+    let k = null; if (b.plomien || b.rys === 'latarnia') { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     return { b, s, k, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
@@ -6289,7 +6293,8 @@ void main() {
       for (const l of latarnieWOW) if (l.b.plomien) plomykVfx(l.b.x, l.b.y - l.b.szer * 0.6, 32, l.f, 0.9);   // v548: żywy ogień w koszach A3
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f), y = l.b.y - l.b.szer * l.b.h * 0.78;
         l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, (l.k ? 300 : 210) * m, 0.25 + 0.55 * n);
-        if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); l.k.width = 430 * m; l.k.height = 235 * m; l.k.alpha = 0.42 + 0.3 * n; } });
+        if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); const q = l.b.plomien ? 1 : 0.85; l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62); } });
+      if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); plamaOgniska.width = 780 * m; plamaOgniska.height = 430 * m; plamaOgniska.alpha = 0.34 + 0.3 * n; }
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
         if (false && q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem

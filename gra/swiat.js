@@ -425,7 +425,7 @@ export const BRUK_MIASTA = M.miasto && M.miasto.bruk ? (() => {
     if (naj) P.push(naj.q);
     drozki.push({ dom: b.rys, pkt: P });
   }
-  return { rynek, aleje, drozki, szerAlei: B.szerAlei || 132, szerDrozki: B.szerDrozki || 74 };
+  return { rynek, aleje, drozki, szerAlei: B.szerAlei || 132, szerDrozki: B.szerDrozki || 74, podloze: B.podloze };
 })() : null;
 // czy punkt leży na bruku miasta (z zapasem m): ozdoby przy murach i bruku go omijają
 export const naBrukuMiasta = (x, y, m = 0) => { const K = BRUK_MIASTA; if (!K) return false;
@@ -445,7 +445,7 @@ if (M.miasto && M.miasto.ozdobyMurow && ROMB) {
   const rodzaje = O.rodzaje, suma = rodzaje.reduce((a, r) => a + r[1], 0);
   const losujRodzaj = () => { let x = l() * suma; for (const r of rodzaje) { x -= r[1]; if (x <= 0) return r; } return rodzaje[0]; };
   const postaw = (p, r) => { const [rys, , s0, s1, hw, plaskie] = r, szer = s0 + l() * (s1 - s0);
-    BUDOWLE.push({ rys, x: Math.round(p.x), y: Math.round(p.y), szer: Math.round(szer), h: hw, lustro: l() < 0.5, ...(plaskie ? { plaskie: true } : {}), ozdobaMiasta: true }); };
+    BUDOWLE.push({ rys, x: Math.round(p.x), y: Math.round(p.y), szer: Math.round(szer), h: hw, lustro: l() < 0.5, ...(plaskie ? { plaskie: true } : { tint: 0x8a8472 }), ozdobaMiasta: true }); };
   for (const [bok, f] of [['nw', t => [t, O.odMuru]], ['ne', t => [1 - O.odMuru, t]], ['se', t => [t, 1 - O.odMuru]], ['sw', t => [O.odMuru, t]]]) {
     for (let t = 0.06; t < 0.95; t += O.krok * (0.7 + l() * 0.6)) {
       if (bramy.some(([b, a, c]) => b === bok && t > a && t < c)) continue;
