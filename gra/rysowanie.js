@@ -2,7 +2,7 @@
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
-import { ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -556,7 +556,7 @@ void main() {
             gmd.filter = `blur(${Math.round(5 * S)}px)`; gmd.strokeStyle = '#fff'; gmd.fillStyle = '#fff';
 
             // 1. Centralny ośmiokątny Rynek (2720, 2440)
-            const rynekPkt = [
+            const rynekPkt = BRUK_MIASTA ? BRUK_MIASTA.rynek.map(p => [p.x, p.y]) : [   // A2 wg wzorca: z rozdzialy/kurhan.js (miasto.bruk)
               [2500, 2320], [2940, 2320], [3040, 2440], [2940, 2565],
               [2500, 2565], [2400, 2440],
             ];
@@ -571,8 +571,9 @@ void main() {
               pts.forEach(([x, y], idx) => { const [px2, py2] = px3({ x, y }); if (idx) gmd.lineTo(px2, py2); else gmd.moveTo(px2, py2); });
               gmd.stroke();
             };
-            rysujPas([[1690, 2965], [1776, 2913], [2720, 2440]], 132);
-            rysujPas([[2720, 2440], [3664, 2913], [3750, 2965]], 132);
+            if (BRUK_MIASTA) for (const a of BRUK_MIASTA.aleje) rysujPas(a.map(p => [p.x, p.y]), BRUK_MIASTA.szerAlei);   // A2: 3 aleje od bram
+            else { rysujPas([[1690, 2965], [1776, 2913], [2720, 2440]], 132);
+            rysujPas([[2720, 2440], [3664, 2913], [3750, 2965]], 132); }
 
             // 3. 10 osobnych brukowanych dróżek dokładnie pod przednie drzwi/schodki każdego budynku
             const drozki10 = [
@@ -588,7 +589,8 @@ void main() {
               [[3010, 2440], [3175, 2438], [3325, 2435]],                       // 9. Kuźnia (front SW)
               [[3325, 2435], [3570, 2475], [3815, 2515]],                       // 10. Zbrojownia (brama SW)
             ];
-            for (const d10 of drozki10) rysujPas(d10, 74);
+            if (BRUK_MIASTA) for (const d of BRUK_MIASTA.drozki) rysujPas(d.pkt.map(p => [p.x, p.y]), BRUK_MIASTA.szerDrozki);   // A2: dróżka pod próg każdego domu
+            else for (const d10 of drozki10) rysujPas(d10, 74);
             gmd.filter = 'none';
 
             // Miękki cień pod brzegami bruku (odcina bruk od trawy skwerów)
@@ -1595,6 +1597,23 @@ void main() {
     const TINT_MURU_CIEN = { mur_prosty_nowy: 0x797b81, mur_popekany_nowy: 0x7c7f85 };
     const tintMur = (bd.cienSciany && TINT_MURU_CIEN[bd.rys]) || TINT_MURU[bd.rys] || (bd.mur ? 0x8e9198 : 0);
     for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xbcbcc6 : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
+    // A2 wg wzorca (Sal 21 XII: „wyrównaj styki murów i narożników, rozdziel tinty ścian oświetlonych SW/NE i zacienionych SE/NW”):
+    // każdy kawałek muru, brama i narożnik ma w obrazie jaśniejszy i ciemniejszy koniec (pomiar: KONCE_MURU, jasność 15% przy brzegach).
+    // Tint idzie paskami od lewego do prawego końca tak, żeby na każdym styku obie strony miały tę samą jasność: ściana oświetlona 39,8, zacieniona 33,9.
+    const KONCE_MURU = { mur_prosty_nowy: [72.5, 59.8, 0.013, 0.986], mur_popekany_nowy: [71.7, 55.9, 0.013, 0.986], brama_miasto_nowa: [73.3, 59.6, 0.014, 0.986],
+      naroznik_W_nowy: [64.1, 57, 0.01, 0.989], naroznik_N_nowy: [59.8, 57.6, 0.009, 0.99], naroznik_E_nowy: [65.9, 37.3, 0.012, 0.97], naroznik_ruina_nowy: [69.9, 46.6, 0.009, 0.99] };
+    const KM = KONCE_MURU[bd.rys];
+    if (KM && (bd.mur || /^brama_/.test(bd.rys))) {
+      const DJ = { jasna: 39.8, cien: 33.9, srednia: 36.85 };
+      const boki = bd.rys === 'naroznik_ruina_nowy' ? ['jasna', 'cien'] : bd.rys === 'naroznik_N_nowy' ? ['cien', 'jasna'] : /^naroznik_/.test(bd.rys) ? ['srednia', 'srednia']
+        : bd.rys === 'brama_miasto_nowa' ? (bd.lustro ? ['cien', 'cien'] : ['jasna', 'jasna']) : bd.cienSciany ? ['cien', 'cien'] : ['jasna', 'jasna'];
+      const [cl, cp] = bd.lustro ? [DJ[boki[1]], DJ[boki[0]]] : [DJ[boki[0]], DJ[boki[1]]];   // boki na ekranie -> boki obrazu
+      for (const sp of pl.lista) {
+        const f = (sp.texture.frame.x + sp.texture.frame.width / 2) / im.width, t = Math.max(0, Math.min(1, ((f - KM[2]) / (KM[3] - KM[2]) - 0.075) / 0.85));
+        const g = Math.round(255 * Math.max(0.3, Math.min(1, (cl + (cp - cl) * t) / (KM[0] + (KM[1] - KM[0]) * t))));
+        sp.tint = (g << 16) | (g << 8) | g;
+      }
+    }
     if (bd.otwarta && obrazyKurhanu[bd.otwarta]) {                               // v254 + audyt_v348: skrzynia z własnym cieniem, który znika razem z nią po zebraniu łupu
       const pl2 = plastry(obrazyKurhanu[bd.otwarta], bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null);
       for (const sp of pl2.lista) { sp.tint = cieplej(0xbcbcc6); sp.visible = false; }
@@ -2270,7 +2289,8 @@ void main() {
     // 1. Organiczne ciemne plamy mokrego błota i brakujących płyt pod gruzowiskami (maskują ostre czarne prostokąty bruku)
     const plG = new P.Graphics();
     const zD = (x, y) => ROMB.zDawnego(x, y);   // v524: rekwizyty rynku z dawnych współrzędnych, za powiększonym miastem
-    for (const [gx0, gy0, rx, ry] of [[2835, 1935, 195, 84], [2045, 1835, 190, 82]]) { const { x: gx, y: gy } = zD(gx0, gy0);
+    const GRUZ_RYNKU = (ROZDZIAL.mapa && ROZDZIAL.mapa.miasto && ROZDZIAL.mapa.miasto.gruzRynku) || [[2835, 1935, 290, 1], [2045, 1835, 280, -1]];   // A2: miejsca gruzu w rozdzialy/kurhan.js
+    for (const [gx0, gy0, szG] of GRUZ_RYNKU) { const rx = szG * 0.67, ry = szG * 0.29; const { x: gx, y: gy } = zD(gx0, gy0);
       plG.beginFill(0x11100d, 0.78); plG.drawEllipse(gx, gy + 4, rx, ry); plG.endFill();
       plG.beginFill(0x1c1a15, 0.62); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
     }
@@ -2282,7 +2302,7 @@ void main() {
       const imGr = new Image();
       imGr.onload = () => {
         const texGr = P.Texture.from(imGr);
-        for (const [x0, y0, szer, fl] of [[2835, 1935, 290, 1], [2045, 1835, 280, -1]]) { const { x, y } = zD(x0, y0);
+        for (const [x0, y0, szer, fl] of GRUZ_RYNKU) { const { x, y } = zD(x0, y0);
           const k = szer / imGr.width, c = new P.Container();
           const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.12; cs1.height = szer * 0.42; cs1.alpha = 0.85; cs1.y = 6;
           const sp = new P.Sprite(texGr); sp.anchor.set(0.5, 0.74); sp.scale.set(k * fl, k); sp.tint = cieplej(0xaeaeb4);

@@ -181,6 +181,7 @@ const baszta = (c, lustro = false) => {
 // SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi). E0.3o: liczby odcinków, bramy i rysunki w rozdzialy/kurhan.js (miasto.mury).
 // M2 NOWE MURY — 4 SCALONE NAROŻNIKI (S, W, E, N) + BRAMY 1:1 (k=0.544) + ŁAŃCUCHOWE ŚCIANY Z Z-ORDER (bliższy kamery przykrywa dalszy)
 const MU = M.miasto && M.miasto.mury;
+let bramaNW = null;   // A2: środek przejścia trzeciej bramy (ściana NW), na linii muru
 const MURY_MIASTA = MU ? (() => {
   const kMur = 0.440, kBrama = 0.544, kS = 0.455, kW = 0.434, kE = 0.479, kN = 0.479, SLOPE = 0.483;
   const SPEC = {
@@ -244,15 +245,30 @@ const MURY_MIASTA = MU ? (() => {
   const spanNW = (nTargetLx + ovNar) - (wNWx - ovNar);
   const spanNE = (eNEx + ovNar) - (nTargetRx - ovNar);
   const ovNW5 = (1786.4 - spanNW) / 4;
+  // A2 wg wzorca (Sal 21 XII): trzecia brama na ścianie NW (miasto.mury.nwBrama: który z 5 kawałków ściany NW zastępuje brama),
+  // w osi traktu na Drzewo Wisielców. Kawałki dalej zamykają się w narożniku N; każdy leży na prostej ściany (brama ma inny skos krawędzi).
+  const nwB = MU.nwBrama ?? -1, spanR = r => (SPEC[r].xR - SPEC[r].xL) * SPEC[r].k;
   const ovNE5 = (1786.4 - spanNE) / 4;
 
   // Ściana NW (zacieniona: cienSciany: true, -15% tint; wszystkie segmenty podniesione razem o y -= 7 bez ruszania narożnika N)
   const wzorN = ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'];
   let cx = wNWx - ovNar, cy = wNWy + ovNar * SLOPE, mNW = null;
-  for (let i = 0; i < wzorN.length; i++) {
+  if (nwB < 0) for (let i = 0; i < wzorN.length; i++) {
     mNW = odL(wzorN[i], true, cx, cy, (4 - i) * 3);
     L.push({ ...mNW, y: mNW.y - 7, cienSciany: true });
     cx = mNW.Rx - ovNW5; cy = mNW.Ry + ovNW5 * SLOPE;
+  } else {
+    const wzorNW = wzorN.map((r, i) => i === nwB ? 'brama_miasto_nowa' : r), ov = (wzorNW.reduce((a, r) => a + spanR(r), 0) - spanNW) / 4;
+    const x0 = cx, y0 = cy, linia = x => y0 - (x - x0) * SLOPE;
+    for (let i = 0; i < wzorNW.length; i++) {
+      mNW = odL(wzorNW[i], true, cx, linia(cx), (4 - i) * 3);
+      const e = mNW.Ry - linia(mNW.Rx);
+      if (i === nwB) bramaNW = { x: (cx + mNW.Rx) / 2, y: linia((cx + mNW.Rx) / 2) };
+      if (i === nwB) L.push({ rys: mNW.rys, x: mNW.x, y: mNW.y - 7 - e / 2, szer: mNW.szer, h: mNW.h, lustro: true, zBonus: mNW.zBonus, kola: MU.kolaBramy || [], bramaNW: true, cel: 'cien' });
+      else L.push({ ...mNW, y: mNW.y - 7, cienSciany: true });
+      cx = mNW.Rx - ov;
+    }
+    mNW = { ...mNW, Ry: linia(mNW.Rx) };
   }
   const narNY_NW = (mNW.Ry + ovNar * SLOPE) - (714 - 726) * kN;
 
@@ -364,7 +380,78 @@ export const TRAKTY_MIASTA = M.miasto && M.miasto.trakty ? (() => {   // E0.3o: 
 })() : [];
 export const naUlicy = (x, y, m = 0) => { if (!ROMB || !wMiescie(x, y, m)) return false; const { u, v } = ROMB.uv(x, y), z = m / ROMB.s, r = MIASTO.rynek + z;
   return (Math.abs(u - 0.5) < r && Math.abs(v - 0.5) < r) || ULICE.some(s => naOdcinku(s, u, v, z)); };
-export const KOPIEC = M.kopiec ? kopia(M.kopiec) : null;   // E0.3f: kopiec, wejście i kamień ze znakiem w rozdzialy/kurhan.js
+
+// A2 wg wzorca (Sal 21 XII): bruk miasta jako dane (rozdzialy/kurhan.js, miasto.bruk): rynek, aleje od 3 bram na rynek i osobna dróżka
+// pod próg każdego domu w murach. Dróżka: od progu prostopadle od ściany (DRZWI), przez punkty `przez` (u, v rombu), do najbliższego punktu
+// alei albo brzegu rynku. rysowanie.js kładzie na tym jasny bruk; ozdoby przy murach i bruku (niżej) omijają te pasy.
+export const BRAMA_NW = bramaNW;
+const drzwiDomu = (b) => {
+  const d = DRZWI[b.rys]; if (!d) return null;
+  const w = swiatPodstawy(b)[0], c = { x: w.reduce((s, p) => s + p.x, 0) / w.length, y: w.reduce((s, p) => s + p.y, 0) / w.length };
+  const [e, t] = d, A = w[e], B = w[(e + 1) % w.length], m = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+  const wu = ((B.x - A.x) / 1500 - (B.y - A.y) / 870) / 2, wv = ((B.x - A.x) / 1500 + (B.y - A.y) / 870) / 2;
+  let nx = 1500 * (wu - wv), ny = 870 * (wu + wv); const dl = Math.hypot(nx, ny) || 1; nx /= dl; ny /= dl;
+  if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
+  return { m, n: { x: nx, y: ny } };
+};
+const najblizszyNaLinii = (p, L) => { let naj = null;
+  for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const q = { x: a.x + dx * t, y: a.y + dy * t }, d = Math.hypot(q.x - p.x, q.y - p.y); if (!naj || d < naj.d) naj = { q, d }; }
+  return naj; };
+export const BRUK_MIASTA = M.miasto && M.miasto.bruk ? (() => {
+  const B = M.miasto.bruk, pt = (p) => Array.isArray(p) ? { x: p[0], y: p[1] } : p;
+  const rynek = B.rynek.map(pt), aleje = B.aleje.map(a => a.map(pt));
+  if (BRAMA_NW && B.alejaNW) { const n = { x: -0.865, y: -0.502 }, [w, z] = B.alejaNW;   // od rynku przez bramę NW, kawałek za mur
+    aleje.push([ROMB.srodek, { x: BRAMA_NW.x - n.x * w, y: BRAMA_NW.y - n.y * w }, { x: BRAMA_NW.x + n.x * z, y: BRAMA_NW.y + n.y * z }]); }
+  const siec = [...aleje, [...rynek, rynek[0]]], drozki = [];
+  for (const b of BUDOWLE.filter(o => o.podst && !o.mur && /^dom-/.test(o.rys) && wMiescie(o.x, o.y, -40))) {
+    const dz = drzwiDomu(b); if (!dz) continue;
+    const { m, n } = dz, od = B.odProgu || 70, P = [{ x: m.x - n.x * 10, y: m.y - n.y * 10 }, { x: m.x + n.x * od, y: m.y + n.y * od }];
+    for (const [u, v] of (B.przez && B.przez[b.rys]) || []) P.push(ROMB.pt(u, v));
+    let naj = null; for (const L of siec) { const k = najblizszyNaLinii(P[P.length - 1], L); if (k && (!naj || k.d < naj.d)) naj = k; }
+    if (naj) P.push(naj.q);
+    drozki.push({ dom: b.rys, pkt: P });
+  }
+  return { rynek, aleje, drozki, szerAlei: B.szerAlei || 132, szerDrozki: B.szerDrozki || 74 };
+})() : null;
+// czy punkt leży na bruku miasta (z zapasem m): ozdoby przy murach i bruku go omijają
+export const naBrukuMiasta = (x, y, m = 0) => { const K = BRUK_MIASTA; if (!K) return false;
+  for (const L of K.aleje) { const k = najblizszyNaLinii({ x, y }, L); if (k && k.d < K.szerAlei / 2 + m) return true; }
+  for (const d of K.drozki) { const k = najblizszyNaLinii({ x, y }, d.pkt); if (k && k.d < K.szerDrozki / 2 + m) return true; }
+  const R = K.rynek; let w = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i].y > y) !== (R[j].y > y) && x < (R[j].x - R[i].x) * (y - R[i].y) / (R[j].y - R[i].y) + R[i].x) w = !w;
+  if (w) return true; if (m > 0) { const k = najblizszyNaLinii({ x, y }, [...R, R[0]]); if (k.d < m) return true; }
+  return false; };
+// Ozdoby przy wewnętrznej podstawie murów i na brzegach bruku (krzaki, gruz, beczki, plamy błota): rozbijają proste krawędzie.
+// Bez zderzeń (nie zamykają przejść). Omijają bramy, domy, bruk. Stałe ziarno, ta sama noc wygląda zawsze tak samo.
+if (M.miasto && M.miasto.ozdobyMurow && ROMB) {
+  const O = M.miasto.ozdobyMurow; let z = O.ziarno || 77; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+  const domy = BUDOWLE.filter(b => b.podst && !b.mur && wMiescie(b.x, b.y, 100)).map(b => swiatPodstawy(b)[0].map(p => ROMB.uv(p.x, p.y)))
+    .map(w => ({ u0: Math.min(...w.map(p => p.u)), u1: Math.max(...w.map(p => p.u)), v0: Math.min(...w.map(p => p.v)), v1: Math.max(...w.map(p => p.v)) }));
+  const wDomu = (u, v, m) => domy.some(d => u > d.u0 - m && u < d.u1 + m && v > d.v0 - m && v < d.v1 + m);
+  const bramy = O.bramy || [];   // [bok, od, do]: bok 'nw' (v=0), 'ne' (u=1), 'se' (v=1), 'sw' (u=0), przedział wzdłuż boku
+  const rodzaje = O.rodzaje, suma = rodzaje.reduce((a, r) => a + r[1], 0);
+  const losujRodzaj = () => { let x = l() * suma; for (const r of rodzaje) { x -= r[1]; if (x <= 0) return r; } return rodzaje[0]; };
+  const postaw = (p, r) => { const [rys, , s0, s1, hw, plaskie] = r, szer = s0 + l() * (s1 - s0);
+    BUDOWLE.push({ rys, x: Math.round(p.x), y: Math.round(p.y), szer: Math.round(szer), h: hw, lustro: l() < 0.5, ...(plaskie ? { plaskie: true } : {}), ozdobaMiasta: true }); };
+  for (const [bok, f] of [['nw', t => [t, O.odMuru]], ['ne', t => [1 - O.odMuru, t]], ['se', t => [t, 1 - O.odMuru]], ['sw', t => [O.odMuru, t]]]) {
+    for (let t = 0.06; t < 0.95; t += O.krok * (0.7 + l() * 0.6)) {
+      if (bramy.some(([b, a, c]) => b === bok && t > a && t < c)) continue;
+      const [u, v] = f(t), uu = u + (l() - 0.5) * 0.02, vv = v + (l() - 0.5) * 0.02;
+      if (wDomu(uu, vv, 0.015)) continue;
+      const p = ROMB.pt(uu, vv); if (naBrukuMiasta(p.x, p.y, 30)) continue;
+      postaw(p, losujRodzaj());
+    }
+  }
+  if (BRUK_MIASTA) for (const L of [...BRUK_MIASTA.aleje, ...BRUK_MIASTA.drozki.map(d => d.pkt)]) for (let i = 0; i < L.length - 1; i++) {   // brzegi bruku
+    const a = L[i], b = L[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d, szer = BRUK_MIASTA.aleje.includes(L) ? BRUK_MIASTA.szerAlei : BRUK_MIASTA.szerDrozki;
+    for (let s = O.krokBruku * l(); s < d; s += O.krokBruku * (0.7 + l() * 0.6)) {
+      if (l() > O.szansaBruku) continue;
+      const strona = l() < 0.5 ? -1 : 1, o = szer / 2 + 18 + l() * 26, p = { x: a.x + (b.x - a.x) * s / d + nx * o * strona, y: a.y + (b.y - a.y) * s / d + ny * o * strona };
+      const { u, v } = ROMB.uv(p.x, p.y); if (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95 || wDomu(u, v, 0.01) || naBrukuMiasta(p.x, p.y, 12)) continue;
+      postaw(p, O.rodzajeBruku[(l() * O.rodzajeBruku.length) | 0]);
+    }
+  }
+}export const KOPIEC = M.kopiec ? kopia(M.kopiec) : null;   // E0.3f: kopiec, wejście i kamień ze znakiem w rozdzialy/kurhan.js
 export const WEJSCIE_KOPCA = M.wejscieKopca ? kopia(M.wejscieKopca) : null;   // v276: płyta w ramie z trzech głazów
 export const KAMIEN_RYT = M.kamienRyt ? kopia(M.kamienRyt) : null;   // v230: elipsa na całą płytę
 export const OGNISKO = M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
@@ -632,7 +719,7 @@ export const SCIEZKI = (M.sciezkiDo || []).map(n => {   // E0.3h: lista w rozdzi
 // rysowane kaflem sciezka-lesna (rysowanie.js), każda w swoim odcieniu. przez: punkty po drodze (omijają mury i kopiec).
 // Od najbliższego punktu drogi, z lekkim falowaniem. Tylko rysunek (chodzi się wszędzie); drzewa z nich zdejmujemy niżej.
 export const TROPY = (M.tropy ? kopia(M.tropy) : []).map(t => {   // E0.3h: tropy w rozdzialy/kurhan.js
-  const [dp, dp1] = odnoga(t.przez[0] || t.cel);
+  const [dp, dp1] = t.od === 'bramaNW' && BRAMA_NW ? [BRAMA_NW, { x: BRAMA_NW.x - 0.865 * 90, y: BRAMA_NW.y - 0.502 * 90 }] : odnoga(t.przez[0] || t.cel);   // A2: trakt na Wisielca wychodzi z bramy NW
   let z = (t.cel.x * 7 + t.cel.y) % 2147483646 + 1; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
   const P = [dp1, ...t.przez, t.cel], G = [dp, dp1];
   for (let i = 1; i < P.length; i++) {                                              // co ~260 jednostek punkt odchylony w bok

@@ -232,6 +232,8 @@ export default {
         aleja: ALEJA, rynek: 0.14,
         mury: {
           nw: 6, ne: 6, baszta: 0.036, dwieBaszty: true, skrzydlo: -22,
+          nwBrama: 2,   // A2 wg wzorca (Sal 21 XII): 3. brama w ścianie NW, 3. z 5 kawałków (u ≈ 0,42), w osi traktu na Drzewo Wisielców
+          kolaBramy: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]],
           se: { brama: [0.435, 0.525], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 2, koniec: 0.94 },
           sw: { brama: [0.475, 0.565], przed: 2, poczatek: 0.06, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
         },
@@ -242,6 +244,25 @@ export default {
         ],
         dojscia: [],
         dojsciaReczne: {},
+        // A2 wg wzorca (Sal 21 XII): bruk rynku, 3 aleje od bram (SW, SE, NW) i dróżka pod próg każdego domu (swiat.js, BRUK_MIASTA).
+        // przez: punkty (u, v rombu) między progiem a aleją, gdzie prosta przecięłaby inny dom.
+        bruk: {
+          rynek: [[2500, 2320], [2940, 2320], [3040, 2440], [2940, 2565], [2500, 2565], [2400, 2440]],
+          aleje: [[[1690, 2965], [1776, 2913], [2720, 2440]], [[2720, 2440], [3664, 2913], [3750, 2965]]],
+          alejaNW: [60, 160],   // od rynku pod bramę NW i 160 za mur
+          szerAlei: 132, szerDrozki: 74, odProgu: 70,
+          przez: { 'dom-spalony': [[0.2, 0.8]], 'dom-kupiec': [[0.2, 0.8]], 'dom-piekarnia': [[0.19, 0.245], [0.25, 0.33]], 'dom-zbrojownia': [[0.76, 0.8]] },
+        },
+        // krzaki, gruz, beczki i plamy błota przy wewnętrznej podstawie murów i na brzegach bruku (bez zderzeń)
+        ozdobyMurow: {
+          ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
+          bramy: [['sw', 0.4, 0.66], ['se', 0.34, 0.6], ['nw', 0.3, 0.54]],
+          // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie]
+          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461], ['k-ciernie', 12, 80, 110, 347 / 461], ['k-kamienie', 14, 70, 100, 300 / 461], ['gruz', 14, 150, 210, 344 / 461],
+            ['beczki', 7, 100, 125, 338 / 461], ['kaluza', 14, 150, 210, 400 / 372, true], ['k-trawa', 10, 70, 100, 419 / 461]],
+          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['kaluza', 1, 110, 160, 400 / 372, true], ['k-trawa', 1, 60, 85, 419 / 461]],
+        },
+        gruzRynku: [[2835, 1935, 290, 1], [2400, 2700, 260, -1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica)
       },
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
@@ -251,7 +272,7 @@ export default {
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5580, y: 1320 }], kolor: 0x929296, szer: 40 },
         { id: 'cmentarz', cel: { x: 5765, y: 4930 }, przez: [{ x: 5680, y: 4580 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3745 }, { x: 4125, y: 4065 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
-        { id: 'wisielec', cel: { x: 760, y: 1680 }, przez: [{ x: 1520, y: 3120 }, { x: 920, y: 2480 }], kolor: 0x888074, szer: 38 },
+        { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
       mostek: { x: 4240, y: 3585 },
       // K3a: dociągnięte obie barierki mostka do linii słupków (bohater nie wchodzi stopami na żadną z nich)
@@ -326,16 +347,18 @@ export default {
         { rys: 'karawana-skrzynie', x: 1840, y: 5095, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
         { rys: 'karawana-kon', lezy: true, x: 920, y: 4910, szer: 175, h: 467 / 704, kola: [[0, -24, 34, true]] },
         // A2 1:1 (Sal + Neon): wszystkie 10 budynków z poprawnymi obrotami (drzwi na bruk!)
-        { podst: ['dom-ratusz', 2720, 1845, 610] },
-        { podst: ['dom-kamienica', 2245, 2032, 370] },
-        { podst: ['dom-karczma', 1865, 2275, 470, true] },
-        { podst: ['dom-piekarnia', 1542, 2506, 410] },
-        { podst: ['dom-stajnia', 2055, 2671, 430, true] },
-        { podst: ['dom-spalony', 2535, 3002, 380, true] },
-        { podst: ['dom-kupiec', 3005, 2936, 400] },
-        { podst: ['dom-kosciol', 3138, 2021, 590] },
-        { podst: ['dom-kuznia', 3423, 2363, 440] },
-        { podst: ['dom-zbrojownia', 3936, 2484, 420] },
+        // A2 wg wzorca (Sal 21 XII, a2_ruiny_miasta): zwarte miasto pod samymi murami, (u, v) rombu. N: Ratusz; NE: Kościół; E: Kuźnia i Zbrojownia
+        // w rogu; SE: Kupiec; SW: Spalony; W: Stajnia przy bramie SW, Piekarnia w rogu, Karczma nad nią, Kamienica przy bramie NW.
+        { dom: ['dom-ratusz', 0.77, 0.23, 610] },
+        { dom: ['dom-kosciol', 0.82, 0.43, 590] },
+        { dom: ['dom-kamienica', 0.6, 0.13, 370] },
+        { dom: ['dom-karczma', 0.265, 0.135, 470, true] },
+        { dom: ['dom-piekarnia', 0.11, 0.14, 410, true] },
+        { dom: ['dom-stajnia', 0.115, 0.32, 430, true] },
+        { dom: ['dom-spalony', 0.13, 0.74, 380, true] },
+        { dom: ['dom-kupiec', 0.28, 0.865, 400] },
+        { dom: ['dom-kuznia', 0.845, 0.645, 440] },
+        { dom: ['dom-zbrojownia', 0.865, 0.87, 420] },
         { podst: ['dom-mlyn', 2520, 4340, 410, true] },   // SPEC M1b (B4): Stary Młyn przesunięty 180 px N (osobny kadr od Karawany i pomostu Jeziora!)
         { podst: ['dom-chata', 1615, 3545, 410] },        // SPEC M1d (B4): Samotna Chata na NE z dala od skał Kopalni; trakt przesunięty +75 px na E
         { podst: ['studnia', 2925, 2480, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
@@ -344,7 +367,7 @@ export default {
         { rys: 'posag-rozbity', x: 2530, y: 2450, szer: 140, h: 271 / 371 },
         { rys: 'pregierz', x: 2590, y: 2580, szer: 145, h: 400 / 308, kola: [[0, -22, 38]] },
         { rys: 'woz-przewrocony', x: 2835, y: 2595, szer: 185, h: 323 / 400, kola: [[0, -24, 44]] },
-        { rys: 'kowadlo', x: 3420, y: 2460, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
+        { rys: 'kowadlo', x: 3545, y: 2395, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
         // Kopalnia wbudowana w szczelny masyw skalny (8 brył zamykających tył aż do x=0 i lewą przerwę przy szybie, bezPrzeswitu: true)
         { rys: 'skaly', x: 25, y: 3880, szer: 310, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 135]] },
         { rys: 'skaly', x: 140, y: 3960, szer: 320, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 135]] },
