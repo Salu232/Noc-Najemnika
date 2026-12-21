@@ -115,7 +115,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'murek-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'sarkofag-zamkniety', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
@@ -200,6 +200,7 @@ export default {
         zdejmij: [
           { x: 5450, pol: 900, y0: 3420, y1: 4660 },   // A3: powiększony dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagami
           { x: 4161, pol: 340, y0: 3300, y1: 3920 },   // M1 (v547: nowy mostek): czysty mostek i oba przyczółki
+          { x: 4870, pol: 190, y0: 4280, y1: 4580 },   // A3 (v548): Aleja Procesyjna za traktem
           { x: 4760, pol: 220, y0: 3740, y1: 4220 },   // M1: czyste podejście od mostka pod Grobowiec
           { x: 1808, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wjazd SW (1808, 3013)
           { x: 3632, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wyjazd SE (3632, 3013)
@@ -208,6 +209,8 @@ export default {
         ],
         // SPEC M1d + M2: gęsta zasłona między Kopalnią a Chatą + 2 drzewa zasłaniające dach Chaty z kadru Bramy SW
         // v547 (Sal, raport F8): 2 drzewa przestawione ręcznie (nr z losowania)
+        // v548: las losuje się względem zamrożonej listy budowli [x, y, szer] z v546 (na niej Sal układał w F8), więc przesunięcie budowli nie przetasowuje już całego lasu
+        budowleLosowania: [[1730,4930,380],[1840,5095,200],[920,4910,175],[2702,1987,610],[3195,2193,590],[2218,2040,370],[1582,2426,470],[1295,2601,410],[1649,2791,430],[2473,3229,380],[2996,3215,400],[3651,2347,440],[4117,2583,420],[2520,4489,410],[1615,3638,410],[2925,2533,175],[2714,3380,447],[1133,2708,441],[1428,2851,441],[2171,3174,441],[2377,3274,441],[809,2540,391],[3062,3275,441],[3267,3176,441],[4011,2852,441],[4342,2690,439],[4634,2525,363],[1025,2354,441],[1329,2206,439],[1693,2047,543],[2051,1857,439],[2360,1710,441],[4342,2331,441],[4030,2178,439],[3711,2022,441],[3398,1869,439],[3080,1712,441],[2720,1551,482],[2530,2450,140],[2590,2580,145],[2835,2595,185],[3545,2395,135],[25,3880,310],[140,3960,320],[255,3825,245],[130,3760,340],[290,3610,340],[530,3550,390],[770,3650,310],[840,3820,260],[520,3850,420],[4750,1090,440],[760,1600,480],[3785,4865,220],[7050,4902,270],[7360,5040,250],[7040,3000,80],[7220,2930,74],[7400,3000,78],[7410,3160,80],[7030,3170,74],[7230,3240,125],[1800,3034,542],[3639,3030,542],[2475,2325,62],[2965,2325,62],[2475,2585,62],[2985,2585,62],[1745,3325,78],[5633,4752,72],[5704,4587,98],[5830,4780,58],[1290,3120,58],[1020,4220,72],[5460,1290,72],[4520,920,280],[320,780,280],[7680,4200,280],[5760,1960,320],[3150,4160,210],[6040,2480,210],[4060,4240,190],[1520,4680,165],[4240,3713,330],[5540,2820,280],[4380,1860,210],[2540,820,220],[2795,1895,60],[4780,820,60],[345,3865,60],[3885,4775,60],[1450,4620,110],[5082,3538,110],[7220,3100,140],[5180,1260,150],[5860,3985,760],[5421,4196,280],[5145,3752,170],[4792,3957,170],[6050,4277,170],[5697,4482,170],[4834,4105,170],[5442,4457,170],[4947,4141,140],[4664,3985,90],[6174,4179,84],[5258,3768,130],[5994,4194,130],[4848,4006,130],[5584,4432,130],[4845,3766,215],[4869,3743,118],[4841,3804,170],[4732,3823,140],[6057,4358,150],[5817,4481,120],[5538,3871,78],[5884,3982,78],[4922,4208,74],[5198,4368,74],[996,2432,94],[1119,2379,85],[1216,2312,70],[1265,2265,103],[2057,1839,104],[2096,1777,164],[2206,1754,94],[2263,1685,106],[2432,1616,96],[2481,1570,71],[2554,1547,116],[2616,1482,114],[2766,1452,182],[2876,1532,97],[2978,1605,109],[3072,1624,97],[3194,1705,70],[3235,1757,92],[3353,1801,79],[3407,1839,201],[3496,1879,79],[3569,1941,98],[3650,1989,109],[3780,2038,171],[3832,2100,80],[3937,2161,204],[4084,2224,204],[4183,2270,127],[4278,2324,159],[4338,2387,157],[4431,2433,121],[2753,3425,109],[2827,3385,173],[2904,3338,122],[2988,3308,94],[3026,3244,92],[3146,3178,91],[3234,3123,186],[3852,2791,101],[3937,2736,105],[4027,2700,95],[4105,2656,175],[4159,2626,118],[4260,2542,97],[4372,2497,196],[1014,2442,89],[1217,2581,172],[1443,2686,121],[1503,2731,110],[1626,2796,93],[2228,3144,105],[2313,3208,88],[2470,3291,192],[2565,3355,94],[2678,3409,129],[1751,2818,156],[1987,2910,96],[3193,2781,143],[3429,2699,70],[2206,2089,112],[2069,2009,65],[1888,2308,97],[1732,2453,72],[1890,2615,77],[2664,2930,140],[2789,2689,83],[2789,3018,156],[2649,2645,88],[3566,2366,70],[3422,2329,158],[3291,2609,85],[3728,2751,95]],
         przestaw: [{ nr: 121, x: 4526, y: 4277, h: 243 }, { nr: 244, x: 5013, y: 4691, h: 303 }],
         poFiltrach: [[1040, 3660], [1140, 3800], [1005, 3915], [965, 3530], [1070, 3585], [1725, 3415], [1625, 3365]],
         rysunki: [
@@ -299,44 +302,56 @@ export default {
       // A3 (Sal 21 XII, wzorzec a3_grobowiec.jpeg + szkic A3 v2.3): zapadnięty dziedziniec, taras z grobowcem, arkady, nisza Mnicha, sarkofag, Aleja Procesyjna.
       // en: [e, n] od ogniska obozu 3 (e na wschód szkicu = w dół w prawo, n na północ = w górę w prawo), xy: punkt na mapie. dy: przesunięcie w dół na ekranie.
       grobA3: {
-        // A3 poprawki (Sal 21 XII 19:19): plac dużo większy (1280 × 800), grobowiec wyżej w głąb (w górę-prawo po osi iso), szerokie wejście ze schodkami od południa
-        srodek: [5421, 4079], polE: 640, polN: 400, aleja: [150, 580], schodki: [400, 490, 4],   // schodki: od n, do n, ile stopni (wejście z drogi w zapadnięty plac)
-        taras: ['grobowiec-taras', 5874, 3784, 760],   // v547 (Sal, raport F8 #93): nowa grafika (kąt w stronę placu), budowla w (5867, 3928); tu środek podstawy
-        drzwi: [5854, 3720],                            // szpara wrót: zimne opary spływające po schodach (rysowanie.js)
+        // v548 (Sal 21 XII 22:18, wzorzec a3_grobowiec): zapadnięty dziedziniec ze stopniami, Aleja Procesyjna, arkady w narożnikach, między nimi murki i filary.
+        // Układ sprzed zmiany (raport F8, v547): git d58f258 i kopia _backup_przed_wzorzec548.
+        srodek: [5421, 4079], polE: 640, polN: 400, aleja: [150, 860],
+        dno: { e: 480, n0: -310, n1: 330, ile: 3, szer: 27, wys: 11 },   // zapadnięte dno: zewnętrzny brzeg stopni, ile stopni, szerokość i wysokość stopnia (sam rysunek, chodzi się wszędzie)
+        taras: ['grobowiec-taras', 5874, 3784, 760, false, { tint: 0x9a9ea6 }],   // budowla w (5867, 3928) wg raportu F8 Sala; tu środek podstawy
+        drzwi: [5854, 3720],                            // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
         rekwizyty: [
           { rys: 'pieczec-grob', en: [0, 0], dy: 117, szer: 280, h: 0.76, plaskie: true },   // ognisko na popękanej pieczęci
-          // ruiny arkad w chłodnym, ciemnym kamieniu tarasu: po 2 łuki na bokach W i E (przejście pośrodku), 2 łuki na boku S po bokach wejścia
-          { rys: 'kolumnada-grob', xy: [5177, 3817], szer: 207, h: 1.264, lustro: true, kola: [[-58, -83, 27], [61, -11, 27]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [4829, 3983], szer: 207, h: 1.264, lustro: true, kola: [[-58, -83, 27], [61, -11, 27]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [6037, 4261], szer: 197, h: 1.264, lustro: true, kola: [[-56, -79, 25], [58, -10, 25]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [5676, 4478], szer: 197, h: 1.264, lustro: true, kola: [[-56, -79, 25], [58, -10, 25]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [4796, 4075], szer: 217, h: 1.264, kola: [[-61, -87, 28], [64, -11, 28]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [5516, 4495], szer: 197, h: 1.264, kola: [[-56, -79, 25], [58, -10, 25]], tint: 0x8a8e96 },
-          // v547 (Sal, raport F8): 3 dostawione łuki (klony #96 i #99)
-          { rys: 'kolumnada-grob', xy: [5828, 4398], szer: 188, h: 1.264, lustro: true, kola: [[-53, -75, 24], [55, -10, 24]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [6069, 4186], szer: 197, h: 1.264, kola: [[-56, -79, 25], [58, -10, 25]], tint: 0x8a8e96 },
-          { rys: 'kolumnada-grob', xy: [5338, 3789], szer: 197, h: 1.264, kola: [[-56, -79, 25], [58, -10, 25]], tint: 0x8a8e96 },
-          { rys: 'gruz', xy: [4951, 4133], szer: 140, h: 0.746, tint: 0x5c5e62, kola: [[0, -16, 32, true]] },   // rozwalony murek S przy lewym koksowniku (przyciemniony)
-          { rys: 'k-kamienie', xy: [4628, 3955], szer: 90, h: 0.651, tint: 0x6c6e72 },
-          { rys: 'k-kamienie', xy: [6167, 4211], szer: 84, h: 0.651, lustro: true, tint: 0x6c6e72 },
-          // 4 kamienne cokoły Gwardii w rogach placu (posągi stoją na nich do 2. fali)
-          { rys: 'cokol-grob', xy: [5290, 3896], szer: 130, h: 0.6, tint: 0xa99e83 },
-          { rys: 'cokol-grob', xy: [5849, 4122], szer: 130, h: 0.6, tint: 0xa99e83 },
-          { rys: 'cokol-grob', xy: [5031, 4033], szer: 130, h: 0.6, tint: 0xa99e83 },
-          { rys: 'cokol-grob', xy: [5576, 4306], szer: 130, h: 0.6, tint: 0xa99e83 },
-          // zachodnia nisza Płaczącego Mnicha: łuk, posąg, czarna kałuża, sarkofag
-          { rys: 'kolumnada-grob', xy: [4992, 3900], szer: 204, h: 1.264, lustro: true, kola: [[-58, -82, 25], [60, -11, 25]], tint: 0x8a8e96 },
-          { rys: 'posag-mnich', xy: [5539, 4010], szer: 118, tint: 0xa99e83, h: 1.273, kola: [[0, -24, 32]] },
-          { rys: 'kaluza', en: [-745, -75], szer: 170, h: 1.075, plaskie: true, tint: 0x2c3034 },
-          { rys: 'sarkofag-otwarty', en: [-800, -175], szer: 140, h: 0.877, lustro: true, tint: 0x9a9ea6, kola: [[20, -38, 28], [-24, -20, 26]] },
-          // wschód: otwarty sarkofag i gruz (widok na Cmentarz)
-          { rys: 'sarkofag-otwarty', xy: [5968, 4091], szer: 150, h: 0.877, tint: 0x9a9ea6, kola: [[-20, -40, 30], [25, -22, 28]] },
-          { rys: 'gruz', xy: [5753, 4533], szer: 120, h: 0.746, tint: 0x5c5e62, kola: [[0, -14, 28, true]] },   // gruz na dole po prawej obok kapliczki (przyciemniony)
-          // 4 żelazne koksowniki: 2 przy schodach tarasu, 2 przy wejściu z drogi
-          { rys: 'koksownik-grob', xy: [5538, 3871], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
-          { rys: 'koksownik-grob', xy: [5884, 3982], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
-          { rys: 'koksownik-grob', xy: [4949, 4212], szer: 74, h: 1.91, tint: 0xa99e83, swieci: true, kola: [[0, -6, 17]] },
-          { rys: 'koksownik-grob', xy: [5198, 4367], szer: 74, h: 1.91, tint: 0xa99e83, swieci: true, kola: [[0, -6, 17]] },
+          // bok W: arkada, nisza Mnicha, arkada aż do narożnika N
+          { rys: 'kolumnada-grob', en: [-640, -300], dy: 53, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'nisza-grob', en: [-640, -70], dy: 48, szer: 250, h: 1.29, lustro: true, tint: 0x9a9ea6, kola: [[-99, -74, 30], [-56, -67, 30], [-17, -55, 30], [23, -40, 30], [72, -31, 32]] },   // nisza Sala
+          { rys: 'kolumnada-grob', en: [-640, 185], dy: 53, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'kolumnada-grob', en: [-640, 345], dy: 45, szer: 200, h: 1.264, lustro: true, kola: [[-56, -80, 25], [59, -11, 25]], tint: 0x8f949c },
+          // narożniki N i W: arkady skręcają do tarasu i do alei
+          { rys: 'kolumnada-grob', en: [-530, 410], dy: 53, szer: 236, h: 1.264, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'kolumnada-grob', en: [-530, -400], dy: 53, szer: 236, h: 1.264, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          // bok S: po obu stronach alei niskie murki i ułamane filary
+          { rys: 'murek-grob', en: [-330, -400], dy: 54, szer: 200, h: 0.757, kola: [[-72, -84, 20], [-32, -62, 20], [10, -40, 20], [52, -20, 20]], tint: 0x8f949c },
+          { rys: 'filar-niski', en: [-190, -400], dy: 21, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
+          { rys: 'filar-niski', en: [190, -400], dy: 21, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
+          { rys: 'murek-grob', en: [300, -400], dy: 51, szer: 190, h: 0.757, kola: [[-68, -80, 19], [-30, -59, 19], [10, -38, 19], [49, -19, 19]], tint: 0x8f949c },
+          { rys: 'filar-grob', en: [420, -400], dy: 20, szer: 74, h: 2.05, kola: [[0, -20, 25]], tint: 0x8f949c },
+          { rys: 'murek-grob', en: [520, -400], dy: 46, szer: 170, h: 0.757, kola: [[-61, -71, 17], [-27, -53, 17], [8, -34, 17], [44, -17, 17]], tint: 0x8f949c },
+          // bok E: arkada przy narożniku S, szeroka wyrwa z gruzem, arkada przy narożniku E
+          { rys: 'kolumnada-grob', en: [640, -300], dy: 53, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'kolumnada-grob', en: [640, 300], dy: 53, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'kolumnada-grob', en: [540, 410], dy: 53, szer: 236, h: 1.264, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
+          { rys: 'filar-niski', en: [640, -165], dy: 21, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
+          { rys: 'gruz', en: [700, 150], szer: 130, h: 0.746, tint: 0x74726c, kola: [[0, -14, 28, true]] },
+          { rys: 'gruz', en: [-300, -455], szer: 120, h: 0.746, tint: 0x74726c, kola: [[0, -14, 26, true]] },
+          { rys: 'k-kamienie', en: [710, -190], szer: 90, h: 0.651, tint: 0x6c6e72 },
+          { rys: 'k-kamienie', en: [-700, -420], szer: 90, h: 0.651, tint: 0x6c6e72 },
+          { rys: 'k-kamienie', en: [560, -470], szer: 84, h: 0.651, lustro: true, tint: 0x6c6e72 },
+          // 4 kamienne cokoły Gwardii tam, gdzie postawił je Sal (raport F8)
+          { rys: 'cokol-grob', xy: [5290, 3896], szer: 130, h: 0.6, tint: 0x9a9ea6 },
+          { rys: 'cokol-grob', xy: [5849, 4122], szer: 130, h: 0.6, tint: 0x9a9ea6 },
+          { rys: 'cokol-grob', xy: [5031, 4033], szer: 130, h: 0.6, tint: 0x9a9ea6 },
+          { rys: 'cokol-grob', xy: [5576, 4306], szer: 130, h: 0.6, tint: 0x9a9ea6 },
+          // Płaczący Mnich w niszy, przed nim czarna kałuża, obok zamknięty sarkofag
+          { rys: 'posag-mnich', en: [-640, -70], dy: -4, dx: 16, szer: 106, h: 1.273, tint: 0x9a9ea6, zBonus: 80 },   // stoi w niszy (kolizję daje nisza)
+          { rys: 'kaluza', en: [-545, -150], dy: 60, szer: 170, h: 1.075, plaskie: true, tint: 0x5c666e },
+          { rys: 'sarkofag-zamkniety', en: [-560, 150], dy: 40, szer: 140, h: 0.838, tint: 0x9a9ea6, kola: [[-32, -42, 28], [2, -24, 28]] },
+          // za wschodnią wyrwą: otwarty sarkofag i koksownik
+          { rys: 'sarkofag-otwarty', en: [800, -60], dy: 40, szer: 160, h: 0.877, tint: 0x9a9ea6, kola: [[-21, -42, 32], [26, -23, 30]] },
+          { rys: 'kosz-grob', en: [750, -330], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
+          // kosze z ogniem na murkach schodów tarasu i koksowniki u wejścia z alei (miejsca Sala)
+          { rys: 'kosz-grob', xy: [5650, 3752], szer: 74, h: 1.094, swieci: true, plomien: true, zBonus: 130 },
+          { rys: 'kosz-grob', xy: [5900, 3825], szer: 74, h: 1.094, swieci: true, plomien: true, zBonus: 100 },
+          { rys: 'kosz-grob', xy: [4949, 4212], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
+          { rys: 'kosz-grob', xy: [5198, 4367], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
           { rys: 'grob-latarnia', xy: [4273, 3872], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy nowym mostku
         ],
       },

@@ -656,7 +656,7 @@ function skalujOKrok(ob, q) { zapamietaj(ob); skalujObiekt(ob, Math.max(12, Math
 
 // ---------- v529: katalog „Dodaj” (miniatury wszystkich wczytanych grafik) ----------
 const KATEGORIE = [['budowle', 'Budowle / mury'], ['skaly', 'Skały'], ['drzewa', 'Drzewa'], ['krzaki', 'Krzaki i kępki'], ['detale', 'Detale / rekwizyty'], ['wlasne', 'Własne']];
-const DOMYSL_TINT = { 'filar-grob': 0x8a8e96, 'murek-grob': 0x8a8e96 };   // v547 (Sal): domyślny tint nowych klocków
+const DOMYSL_TINT = { 'filar-grob': 0x8a8e96, 'murek-grob': 0x8a8e96, 'filar-niski': 0x8a8e96, 'nisza-grob': 0x8a8e96 };   // v547 (Sal): domyślny tint nowych klocków
 const DOMYSL_SZER = { budowle: 420, skaly: 120, drzewa: 230, krzaki: 70, detale: 100, wlasne: 240 };
 const RE_PLASKI = /^(ziemia_|mech_|bloto|liscie|kaluza|laty|plytyGrob|plytySciezka|tafla|grob-posadzka|bloto-rozwidlenie|k-plyta|droga-)/;
 function kategoriaNazwy(n) {
