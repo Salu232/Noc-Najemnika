@@ -179,34 +179,96 @@ const baszta = (c, lustro = false) => {
 // Mury miasta: boki „/” (NW, SE) z obrazów, boki „\” (NE, SW) z odbić. Narożnik S to mur-naroznik, przy W i E baszty,
 // w N mury po prostu się schodzą (z tyłu, za ratuszem). Bramy to przerwy w murze z basztą po górnej stronie:
 // SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi). E0.3o: liczby odcinków, bramy i rysunki w rozdzialy/kurhan.js (miasto.mury).
+// M2 NOWE MURY — 4 SCALONE NAROŻNIKI (S, W, E, N) + BRAMY 1:1 (k=0.544) + ŁAŃCUCHOWE ŚCIANY Z Z-ORDER (bliższy kamery przykrywa dalszy)
 const MU = M.miasto && M.miasto.mury;
 const MURY_MIASTA = MU ? (() => {
-  const R = ROMB, naNW = (u) => R.pt(u, 0), naSE = (u) => R.pt(u, 1), naSW = (v) => R.pt(0, v), naNE = (v) => R.pt(1, v), L = [];
-  const nar = PODSTAWY['mur-naroznik'], kN = 340 / nar.w, pN = nar.p[0][1];
-  L.push({ rys: 'mur-naroznik', x: R.S.x - (pN[0] - nar.w / 2) * kN, y: R.S.y - (pN[1] - nar.h) * kN, szer: 340, h: nar.h / nar.w, podst: true, mur: true });
-  const nL = { x: R.S.x + (nar.p[0][0][0] - pN[0]) * kN, y: R.S.y + (nar.p[0][0][1] - pN[1]) * kN }, nR = { x: R.S.x + (nar.p[1][1][0] - pN[0]) * kN, y: R.S.y + (nar.p[1][1][1] - pN[1]) * kN };
-  const naLinii = (p, a, b) => ({ x: p.x, y: a.y + (b.y - a.y) * (p.x - a.x) / (b.x - a.x) });
-  const bW = baszta(R.W), bE = baszta(R.E, true);
-  L.push(bW, bE);
-  L.push(...bokMuru(naLinii(bW.koniec, R.W, R.N), R.N, MU.nw));                             // NW
-  L.push(...bokMuru(R.N, naLinii(bE.koniec, R.N, R.E), MU.ne, undefined, 1));               // NE
-  // v524 (Sal/Ati: „symetria bram”): przy każdej bramie dwie baszty. Górna jak dotąd (murek baszty odchodzi od bramy). Dolna stoi tak,
-  // że jej murek (obraz baszty ma go tylko z jednej strony, „/” albo „\” w górę) kończy się dokładnie na skrzydle obrazu bramy
-  // (MU.skrzydlo: ile jednostek obraz bramy wystaje za krawędź przejścia), a mur od narożnika S dochodzi do tylnej krawędzi wieży.
-  // Liczba kawałków muru przy dolnej baszcie: jeden na ok. 300 j. (kawałek muru skaluje się z długością odcinka).
-  const ile = (a, b) => Math.max(1, Math.round(Math.abs(b.x - a.x) / 300));
-  const dlMurku = (lustro) => { const b = baszta({ x: 0, y: 0 }, lustro); return b.koniec.x; };
-  const sk = MU.skrzydlo ?? 108;
-  const S = MU.se, bSE = baszta(naSE(S.brama[1] + MU.baszta));                              // SE: brama u 0,45–0,55
-  const bSEd = MU.dwieBaszty ? baszta(naLinii({ x: naSE(S.brama[0]).x - sk - dlMurku(false) }, R.S, R.E)) : null;
-  if (bSEd) { const kon = naLinii(bSEd.tyl, R.S, R.E); L.push(...bokMuru(nR, kon, ile(nR, kon), S.przedRys), bSEd); }
-  else L.push(...bokMuru(nR, naSE(S.brama[0]), S.przed, S.przedRys));
-  L.push(bSE, ...bokMuru(naLinii(bSE.koniec, R.S, R.E), naSE(S.koniec), S.za));
-  const W = MU.sw, bSW = baszta(naSW(W.brama[0] - MU.baszta), true);                       // SW: brama v 0,45–0,55
-  L.push(...bokMuru(naSW(W.poczatek), naLinii(bSW.koniec, R.W, R.S), W.przed), bSW);
-  const bSWd = MU.dwieBaszty ? baszta(naLinii({ x: naSW(W.brama[1]).x + sk - dlMurku(true) }, R.W, R.S), true) : null;
-  if (bSWd) { const pocz = naLinii(bSWd.tyl, R.W, R.S); L.push(bSWd, ...bokMuru(pocz, nL, ile(pocz, nL), W.zaRys)); }
-  else L.push(...bokMuru(naSW(W.brama[1]), nL, W.za, W.zaRys));
+  const kMur = 0.440, kBrama = 0.544, kS = 0.455, kW = 0.434, kE = 0.479, kN = 0.479, SLOPE = 0.483;
+  const SPEC = {
+    mur_prosty_nowy:   { w: 1003, h: 780, k: kMur,   xL: 90, yLb: 370, xR: 910, yRb: 766 },
+    mur_popekany_nowy: { w: 997,  h: 783, k: kMur,   xL: 90, yLb: 369, xR: 890, yRb: 766 },
+    brama_miasto_nowa: { w: 998,  h: 820, k: kBrama, xL: 65, yLb: 445, xR: 930, yRb: 798 },
+  };
+  const konce = (rys, lustro) => {
+    const s = SPEC[rys], k = s.k;
+    if (!lustro) return { dxL: (s.xL - s.w / 2) * k, dyLb: (s.yLb - s.h) * k, dxR: (s.xR - s.w / 2) * k, dyRb: (s.yRb - s.h) * k, szer: s.w * k, h: s.h / s.w };
+    return { dxL: -(s.xR - s.w / 2) * k, dyLb: (s.yRb - s.h) * k, dxR: -(s.xL - s.w / 2) * k, dyRb: (s.yLb - s.h) * k, szer: s.w * k, h: s.h / s.w };
+  };
+  const odL = (rys, lustro, px, py, zBonus = 0) => {
+    const o = konce(rys, lustro), x = px - o.dxL, y = py - o.dyLb;
+    return { rys, x, y, szer: o.szer, h: o.h, lustro, podst: true, mur: true, zBonus, Lx: px, Ly: py, Rx: x + o.dxR, Ry: y + o.dyRb };
+  };
+  const odR = (rys, lustro, px, py, zBonus = 0) => {
+    const o = konce(rys, lustro), x = px - o.dxR, y = py - o.dyRb;
+    return { rys, x, y, szer: o.szer, h: o.h, lustro, podst: true, mur: true, zBonus, Lx: x + o.dxL, Ly: y + o.dyLb, Rx: px, Ry: py };
+  };
+
+  const L = [], ovE = 22, ovW = 66, ovS = 155, ovBrama = 44, ovNar = 24;
+
+  // 1. Narożnik południowy S: dokładna pozycja (2714, 3380, szer 447, lustro false)
+  const narSX = 2720, narSY = 3392;
+  L.push({ rys: 'naroznik_ruina_nowy', x: 2714, y: 3380, szer: 447, h: 628 / 983, lustro: false, podst: true, mur: true, zBonus: 46 });
+  const sLx = narSX + (80 - 491.5) * kS, sLy = narSY + (329 - 628) * kS;
+  const sRx = narSX + (900 - 491.5) * kS, sRy = narSY + (332 - 628) * kS;
+
+  // 2. Ściana SW (od Narożnika W w dół do Narożnika S): rosnący zBonus (18 -> 21 -> Brama 24 -> 27 -> 30 -> S 33)
+  const sw4  = odR('mur_prosty_nowy',   false, sLx + ovNar, sLy + ovNar * SLOPE, 30);
+  const sw3  = odR('mur_prosty_nowy',   false, sw4.Lx + ovS, sw4.Ly + ovS * SLOPE, 27);
+  const brSW = odR('brama_miasto_nowa', false, sw3.Lx + ovBrama, sw3.Ly + ovBrama * SLOPE, 24);
+  const sw2  = odR('mur_prosty_nowy',   false, brSW.Lx + ovBrama, brSW.Ly + ovBrama * SLOPE, 21);
+  const sw1  = odR('mur_prosty_nowy',   false, sw2.Lx + ovW, sw2.Ly + ovW * SLOPE, 18);
+  L.push(sw1, sw2, sw3, sw4);
+
+  // Narożnik zachodni W: dokładna pozycja (809, 2540, szer 391, lustro false)
+  const narWX = (sw1.Lx + ovNar) - (825 - 451) * kW;
+  const narWY = (sw1.Ly + ovNar * SLOPE) - (822 - 836) * kW;
+  L.push({ rys: 'naroznik_W_nowy', x: 809, y: 2540, szer: 391, h: 836 / 902, lustro: false, podst: true, mur: true, zBonus: 15 });
+  const wNWx = narWX + (580 - 451) * kW, wNWy = narWY + (371 - 836) * kW;   // korekta +12 px w dół do osi górnego skrzydła W
+
+  // 3. Ściana SE (zacieniona: cienSciany: true, -15% tint)
+  const se1  = { ...odL('mur_prosty_nowy',   true, sRx - ovNar, sRy + ovNar * SLOPE, 30), cienSciany: true };
+  const se2  = { ...odL('mur_prosty_nowy',   true, se1.Rx - ovS, se1.Ry + ovS * SLOPE, 27), cienSciany: true };
+  const brSE = odL('brama_miasto_nowa', true, se2.Rx - ovBrama, se2.Ry + ovBrama * SLOPE, 24);
+  const se3  = { ...odL('mur_prosty_nowy',   true, brSE.Rx - ovBrama, brSE.Ry + ovBrama * SLOPE, 21), cienSciany: true };
+  const se4  = { ...odL('mur_popekany_nowy', true, se3.Rx - ovE, se3.Ry + ovE * SLOPE, 18), cienSciany: true };
+  L.push(se1, se2, se3, se4);
+
+  // Narożnik wschodni E: naroznik_E_nowy.png (758x794, k=0.479 -> szer=363 px)
+  const narEX = (se4.Rx - ovNar) - (95 - 379) * kE;
+  const narEY = (se4.Ry + ovNar * SLOPE) - (781 - 794) * kE;
+  L.push({ rys: 'naroznik_E_nowy', x: narEX, y: narEY, szer: 758 * kE, h: 794 / 758, lustro: false, podst: true, mur: true, zBonus: 15 });
+  const eNEx = narEX + (95 - 379) * kE, eNEy = narEY + (352 - 794) * kE;   // korekta +5 px w dół do osi górnego skrzydła E
+
+  // 4. Ściany NW i NE (5 segmentów łańcuchowo, zamykają się z błędem ~0 px w Narożniku N na x=2720)
+  const nTargetLx = 2720 + (80 - 503) * kN;
+  const nTargetRx = 2720 + (926 - 503) * kN;
+  const spanNW = (nTargetLx + ovNar) - (wNWx - ovNar);
+  const spanNE = (eNEx + ovNar) - (nTargetRx - ovNar);
+  const ovNW5 = (1786.4 - spanNW) / 4;
+  const ovNE5 = (1786.4 - spanNE) / 4;
+
+  // Ściana NW (zacieniona: cienSciany: true, -15% tint; wszystkie segmenty podniesione razem o y -= 7 bez ruszania narożnika N)
+  const wzorN = ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'];
+  let cx = wNWx - ovNar, cy = wNWy + ovNar * SLOPE, mNW = null;
+  for (let i = 0; i < wzorN.length; i++) {
+    mNW = odL(wzorN[i], true, cx, cy, (4 - i) * 3);
+    L.push({ ...mNW, y: mNW.y - 7, cienSciany: true });
+    cx = mNW.Rx - ovNW5; cy = mNW.Ry + ovNW5 * SLOPE;
+  }
+  const narNY_NW = (mNW.Ry + ovNar * SLOPE) - (714 - 726) * kN;
+
+  // Ściana NE (i=0 przy E najniżej zBonus=12 -> i=4 przy N najwyżej zBonus=0)
+  cx = eNEx + ovNar; cy = eNEy + ovNar * SLOPE;
+  let mNE = null;
+  for (let i = 0; i < wzorN.length; i++) {
+    mNE = odR(wzorN[i], false, cx, cy, (4 - i) * 3);
+    L.push(mNE);
+    cx = mNE.Lx + ovNE5; cy = mNE.Ly + ovNE5 * SLOPE;
+  }
+  const narNY_NE = (mNE.Ly + ovNar * SLOPE) - (714 - 726) * kN;
+
+  // Narożnik północny N: naroznik_N_nowy.png (1006x726, k=0.479 -> szer=482 px) — najwyżej na mapie (zBonus: -3)
+  L.push({ rys: 'naroznik_N_nowy', x: 2720, y: (narNY_NW + narNY_NE) / 2, szer: 1006 * kN, h: 726 / 1006, lustro: false, podst: true, mur: true, zBonus: -3 });
+
   return L;
 })() : [];
 // domy miasta (12 od Atiego): ratusz i kościół przy północnym narożniku, w rogu W karczma, kamienica i piekarnia (odbite: drzwi do alei A),
@@ -431,6 +493,7 @@ const wPolu = (x, y, p) => {
 (function posadzLas() {
   const L = LAS_M;
   if (!L) return;                                                // krypta: bez drzew
+  if (L.ziarno) ziarno = L.ziarno;                               // M1: opcjonalne własne ziarno rozkładu lasu dla rozdziału (Polana/Bagno bez zmian = 11)
   for (let i = 0; i < L.prob && DRZEWA.length < L.ile; i++) {
     const x = 40 + los() * (SZER - 80), y = 90 + los() * (WYS - 110);
     if (L.wolne.some(p => wPolu(x, y, p))) continue;             // polana, środkowa wyspa Bagna, krąg menhirów, kopiec
@@ -631,7 +694,7 @@ for (const [x, y, sz, lu] of M.trzcinyUjscia || [])   // E0.3h: w rozdzialy/kurh
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
 if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > LAS_M.glebia) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
 if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
-for (const [x, y] of LAS_M.poFiltrach || []) DRZEWA.push({ x, y, h: 240, wariant: 1, promien: 30, nr: DRZEWA.length, nowaNasada: true });   // v492: oznaczenie ręcznych drzew Bagna do cienia korzeni
+for (const [x, y] of LAS_M.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
 
 
 // Rzeczy przy drodze z arkusza obozu Przemka (rekwizyty-oboz.jpg): stos drewna, beczki
@@ -760,15 +823,17 @@ if (OZ?.przyObozie) {
 
 // v197 (Patryk: „poszarpane, zarośnięte trawą brzegi”): kępy trawy wchodzą w brzegi drogi, nierówno, raz gęściej, raz rzadziej
 if (OZ?.brzegDrogi) {
-  const TR = OZ.brzegDrogi;
-  for (let i = 2; i < DROGA.length - 1; i += 2) {
+  const TR = OZ.brzegDrogi, jestKurhan = ROZDZIAL.id === 'kurhan', krokD = jestKurhan ? 3 : 2;
+  for (let i = 2; i < DROGA.length - 1; i += krokD) {
     const p = DROGA[i], q = DROGA[i + 1], o = DROGA[i - 1], dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
     for (const str of [-1, 1]) {
-      if (los2() < 0.35) continue;
-      const w = DROGA_SZER * (0.44 + los2() * 0.24) * str, x = p.x + nx * w + (los2() - 0.5) * 14, y = p.y + ny * w + (los2() - 0.5) * 10;
+      // SPEC M1b: na Kurhanie koniec z „koralikami” wzdłuż drogi (~40% rzadziej + duży losowy rozrzut odległości od osi traktu)
+      if (los2() < (jestKurhan ? 0.62 : 0.35)) continue;
+      const w = jestKurhan ? DROGA_SZER * (0.38 + los2() * 0.72) * str : DROGA_SZER * (0.44 + los2() * 0.24) * str;
+      const x = p.x + nx * w + (los2() - 0.5) * (jestKurhan ? 46 : 14), y = p.y + ny * w + (los2() - 0.5) * (jestKurhan ? 34 : 10);
       if (x < 20 || x > SZER - 20 || y < 20 || y > WYS - 20) continue;
       if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 130) continue;
-      if (OZDOBY.some(z => Math.hypot(z.x - x, z.y - y) < 26)) continue;
+      if (OZDOBY.some(z => Math.hypot(z.x - x, z.y - y) < (jestKurhan ? 42 : 26))) continue;
       OZDOBY.push({ x, y, rys: TR[(los2() * TR.length) | 0], odst: 26, lustro: los2() < 0.5, skala: 0.55 + los2() * 0.35, plaskie: false, stoi: true, kepa: true });
     }
   }
@@ -1061,11 +1126,15 @@ const SASIEDZI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-
 function krok(i, j, a, b) { const n = (j + b) * PW + i + a; if (i + a < 0 || j + b < 0 || i + a >= PW || j + b >= PH || !wolneP[n]) return -1; if (a && b && (!wolneP[j * PW + i + a] || !wolneP[(j + b) * PW + i])) return -1; return n; }
 function policzOdl(bi, bj) {
   odlP = odlP || new Int16Array(PW * PH); odlP.fill(-1);
-  const kol = [];
+  const kol = [], R = 75;   // SPEC M1 (Sekcja 0): okno BFS ±75 pól (±1500 px) wokół bohatera zamiast całej mapy 8000×6000
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = bi + a, j = bj + b; if (i >= 0 && j >= 0 && i < PW && j < PH && wolneP[j * PW + i] && odlP[j * PW + i] < 0) { odlP[j * PW + i] = 0; kol.push(j * PW + i); } }
   for (let h = 0; h < kol.length; h++) {
     const c = kol[h], i = c % PW, j = (c / PW) | 0;
-    for (const [a, b] of SASIEDZI) { const n = krok(i, j, a, b); if (n >= 0 && odlP[n] < 0) { odlP[n] = odlP[c] + 1; kol.push(n); } }
+    for (const [a, b] of SASIEDZI) {
+      const ni = i + a, nj = j + b;
+      if (Math.abs(ni - bi) > R || Math.abs(nj - bj) > R) continue;
+      const n = krok(i, j, a, b); if (n >= 0 && odlP[n] < 0) { odlP[n] = odlP[c] + 1; kol.push(n); }
+    }
   }
 }
 function widac(ax, ay, bx, by) {                          // prosta od potwora do bohatera idzie tylko po wolnych polach

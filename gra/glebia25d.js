@@ -107,7 +107,8 @@ function pilnujKowadla(aktorzy, swiat) {
     kowadloDebug = { znalezione: false, sciezka: null, szerPrzed: null, szerPo: null, kx, ky };
     if (!kowadloLogowane) {
       kowadloLogowane = true;
-      console.warn('[glebia25d] nie znaleziono sprite kowadła w drzewie PixiJS (kolizja RZECZY aktywna)', { kx, ky });
+      // K2 (Ati, 20 XII): na Kurhanie kowadło ma już docelowy rozmiar w kurhan.js (114), więc nie zaśmiecamy konsoli ostrzeżeniem
+      if (MAPA !== 'kurhan') console.warn('[glebia25d] nie znaleziono sprite kowadła w drzewie PixiJS (kolizja RZECZY aktywna)', { kx, ky });
     }
     return;
   }

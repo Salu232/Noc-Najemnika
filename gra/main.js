@@ -69,7 +69,7 @@ async function start() {
     // v224: drzewa, karawana, ruiny i grobowiec od Ati (2 XII 12:20)
     // v253: miasto w rombie (12 domów od Atiego, bruk-ruin-izo); stare ruiny-1–4, ruiny-dom, mur-poziomy, ulica-ruin już nie stoją na mapie
     if (ROZDZIAL.grafika.obrazyKurhanu) { const N = ROZDZIAL.grafika.obrazyKurhanu;   // E0.3ba: lista rekwizytów i domów w rozdzialy/kurhan.js
-      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => zaladujObraz(new URL(`../grafika/kurhan/${n}.png`, import.meta.url).href, n).catch(() => null))))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
     if (ROZDZIAL.grafika.obrazyRekwizytow) { const N = ROZDZIAL.grafika.obrazyRekwizytow;   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu (E0.3ay: lista w rozdzialy/krypta.js)
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }

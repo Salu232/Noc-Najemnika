@@ -1,46 +1,98 @@
 // ============================================================================
-// GŁĘBIA 2.5D — KURHAN (Paczka G4)
-// v518 (Claude): mocniejsza mgła, opary, iskry klątwy i fale — w v517 przy F6 nie było widać różnicy
-// Do wpięcia w glebia25d.js (obsługuje F6 PRZED/PO oraz ?bezglebi)
-// Zasada: zero plastikowych gradientów pod wodą, tylko ostry tusz, mikro-fale,
-// Y-sortowane iskry obozowe/klątwy i niska mgła z niską alfą.
+// GŁĘBIA 2.5D — KURHAN 8000 × 6000 (v535 — poprawiona jasność bruku i harmonizacja)
+// Obsługuje F6 PRZED/PO, ?bezglebi oraz ?beztint.
+// Co poprawione względem v530:
+// - ZERO zciemniania bruku miasta (brukC: 0xc2c2c8 -> 0xcac6bc, 0xd4d4dc -> 0xd4d0c6 —
+//   lekko ocieplony i czytelny przy zmierzchu zamiast czarnej smoły!).
+// - Drzewa kd_*, budowle i detale zachowują czytelność tuszu — ściągnięta wyłącznie
+//   niebieska dominanta bez zbijania jasności w czerń.
+// - Zsynchronizowane współrzędne ze zwartym miastem s=1620, nowym mostkiem (4240, 3585),
+//   Grobowcem (5350, 4120), Jeziorem (3420, 5020), Cmentarzem (6480, 4920) i Kopcem (6350, 1100).
 // ============================================================================
 
 const KURHAN_PUNKTY = {
-  // 4 dynamiczne obozy (współrzędne bazowe ognisk; jeśli silnik udostępnia gra.oboz, czytamy z niego)
   obozy: [
-    { nazwa: 'Karawana', x: 1250, y: 4000 },
-    { nazwa: 'Ruiny', x: 2400, y: 2540 },
-    { nazwa: 'Grobowiec', x: 4300, y: 3370 },
-    { nazwa: 'Kamien', x: 5250, y: 1610 },
+    { nazwa: 'Karawana', x: 1450, y: 5020 },
+    { nazwa: 'Ruiny', x: 2720, y: 2550 },
+    { nazwa: 'Grobowiec', x: 5350, y: 4120 },
+    { nazwa: 'Kamien', x: 6650, y: 1950 },
   ],
-  bramy: [
-    { x: 1511, y: 2642, rx: 95, ry: 28 },   // v524 (Claude): bramy po powiększeniu miasta (było 1686/3114, 2540)
-    { x: 3289, y: 2642, rx: 95, ry: 28 },
+  // Subtelne cienie kontaktowe AO pod progami i masywami (bez ciemnych plam na środku placu)
+  cienieKontaktowe: [
+    { x: 1946, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
+    { x: 3494, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
+    { x: 520, y: 3860, rx: 185, ry: 48, alfa: 0.68 },
+    { x: 290, y: 3630, rx: 160, ry: 50, alfa: 0.56 },
+    { x: 530, y: 3570, rx: 195, ry: 52, alfa: 0.58 },
+    { x: 770, y: 3670, rx: 145, ry: 46, alfa: 0.54 },
+    { x: 4130, y: 3510, rx: 68, ry: 26, alfa: 0.52 },
+    { x: 4350, y: 3660, rx: 68, ry: 26, alfa: 0.52 },
+    { x: 5350, y: 3915, rx: 118, ry: 32, alfa: 0.62 },
+    { x: 7050, y: 4800, rx: 132, ry: 38, alfa: 0.62 },
+    { x: 7360, y: 4940, rx: 120, ry: 34, alfa: 0.58 },
+    { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
+    { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
+    { x: 4750, y: 1090, rx: 190, ry: 52, alfa: 0.60 },
+    { x: 6360, y: 1055, rx: 145, ry: 38, alfa: 0.66 },
+    // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, wisielec, łódź, menhiry, koksownik, skrzynie, totem, kamień)
+    { x: 2180, y: 3725, rx: 165, ry: 44, alfa: 0.58 },
+    { x: 1320, y: 3685, rx: 160, ry: 42, alfa: 0.58 },
+    { x: 760, y: 1608, rx: 135, ry: 36, alfa: 0.62 },
+    { x: 3710, y: 4855, rx: 108, ry: 34, alfa: 0.54 },
+    { x: 7220, y: 3060, rx: 195, ry: 72, alfa: 0.44 },
+    { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
+    { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
+    { x: 480, y: 4906, rx: 52, ry: 18, alfa: 0.60 },
+    { x: 6350, y: 1526, rx: 112, ry: 36, alfa: 0.58 },
   ],
   wodaFale: [
-    { x: 2415, y: 3845, r: 34 }, // pomost
-    { x: 3050, y: 3830, r: 42 }, // łódź
-    { x: 2330, y: 4555, r: 18 }, // pal cumowniczy
+    { x: 3075, y: 4865, r: 34 },
+    { x: 3225, y: 4960, r: 28 },
+    { x: 3710, y: 4850, r: 44 },
+    { x: 2990, y: 5575, r: 20 },
+    { x: 4240, y: 3615, r: 26 },
   ],
   strumyk: [
-    { x: 4400, y: 2400, kat: 2.55 },
-    { x: 4020, y: 2630, kat: 2.52 },
-    { x: 3600, y: 2860, kat: 2.48 }, // pod mostkiem
-    { x: 3220, y: 3340, kat: 2.35 },
-    { x: 2940, y: 3740, kat: 2.25 },
+    { x: 5280, y: 2940, kat: 2.55 },
+    { x: 4940, y: 3150, kat: 2.52 },
+    { x: 4590, y: 3365, kat: 2.50 },
+    { x: 4240, y: 3585, kat: 2.46 },
+    { x: 3980, y: 3835, kat: 2.28 },
+    { x: 3850, y: 4140, kat: 2.02 },
+    { x: 3745, y: 4450, kat: 1.98 },
+    { x: 3640, y: 4680, kat: 2.08 },
+    { x: 3540, y: 4860, kat: 2.15 },
   ],
   klatwa: [
-    { x: 5000, y: 1280, r: 52 }, // Kamień ze znakiem
-    { x: 5750, y: 2560, r: 64 }, // Ołtarz w kręgu menhirów
+    { x: 6350, y: 1520, r: 58, ile: 10 },
+    { x: 7220, y: 3100, r: 68, ile: 10 },
+    { x: 480, y: 4900, r: 38, ile: 6 },
   ],
   oparyProgu: [
-    { x: 5010, y: 940, szer: 170, wys: 60 },  // Wejście do Kopca (v518: 885 → 940, na progu; wyżej chowało się w bryle)
-    { x: 4300, y: 3165, szer: 110, wys: 42 }, // Uchylone wrota Grobowca
+    { x: 6360, y: 1090, szer: 185, wys: 62 },
+    // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
+    { x: 520, y: 3868, szer: 215, wys: 78 },   // SPEC M1 (B5): dominujący zimny opar bijący z szybu Kopalni
   ],
   mglaStrefy: [
-    { x: 4930, y: 3970, rx: 380, ry: 220, ilosc: 7 }, // Cmentarz
-    { x: 450, y: 3150, rx: 280, ry: 180, ilosc: 5 },  // Kopalnia
+    { x: 6480, y: 4920, rx: 560, ry: 300, ilosc: 9 },
+    { x: 520, y: 3910, rx: 320, ry: 185, ilosc: 5 },
+    { x: 3420, y: 5140, rx: 460, ry: 220, ilosc: 7 },
+    { x: 680, y: 1620, rx: 280, ry: 150, ilosc: 4 },
+    { x: 6350, y: 1340, rx: 520, ry: 190, ilosc: 7 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
+    { x: 5350, y: 4070, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
+    { x: 4820, y: 3985, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
+    { x: 4245, y: 3590, rx: 340, ry: 175, ilosc: 6 },   // K3a: opary nad strumykiem i mostkiem
+  ],
+  koksownik: { x: 3075, y: 2615 },
+  latarniePylki: [
+    { x: 2035, y: 2890, r: 28 },
+    { x: 3010, y: 2710, r: 28 },
+    { x: 3410, y: 2905, r: 28 },
+    { x: 2585, y: 2710, r: 28 },
+    { x: 2705, y: 2260, r: 28 },
+    // M1 (Krok 1): koksowniki Grobowca tymczasowo ukryte — wrócą w Kroku 3 na nowym placu!
+    { x: 7035, y: 4765, r: 22 },
+    { x: 7072, y: 4776, r: 22 },
   ],
 };
 
@@ -67,40 +119,96 @@ function teksturaMiekkaPlama(P, r, kolorRgb, alfaSrodek) {
   return P.Texture.from(c);
 }
 
-/**
- * Buduje warstwy głębi 2.5D dla Kurhanu.
- * Wywołaj raz przy wejściu na mapę Kurhan.
- */
+// Chirurgiczna harmonizacja palety: zdejmuje WYŁĄCZNIE niebieski zafarb (nie ściemnia w czerń!)
+// i pilnuje flagi _kurhanTintDone, żeby nigdy nie nałożyć korekty dwa razy. Wyłączane: ?beztint.
+function harmonizujPaleteKurhanu(warstwy) {
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('beztint')) return;
+  const swiat = warstwy && warstwy.aktorzy && warstwy.aktorzy.parent;
+  if (!swiat) return;
+
+  const tonyDrzew = [0x9c968a, 0x928d82, 0xa29b8e, 0x8d887c, 0x989286];
+  let idxDrz = 0;
+
+  const przetworz = (kont, tryb) => {
+    if (!kont || !kont.children) return;
+    for (const ch of kont.children) {
+      if (!ch || ch.oswietl) continue;
+      if (ch.texture && !ch._kurhanTintDone) {
+        const t = ch.tint;
+        if (t === 0xa4a6b0) {
+          // Martwe drzewa kd_*: zdjęty niebieski, zachowana jasność i rysunek kory
+          ch.tint = tonyDrzew[(idxDrz++) % tonyDrzew.length];
+          ch._kurhanTintDone = true;
+        } else if (t === 0xb4b4be) {
+          // Detale ziemi (k-trawa, k-ciernie, k-krzak, k-kamienie, k-korzen)
+          ch.tint = 0xa8a49a;
+          ch._kurhanTintDone = true;
+        } else if (t === 0xbcbcc6) {
+          // Budowle, mury, bramy — ciepło-neutralny kamień, ta sama jasność
+          ch.tint = 0xb8b4ac;
+          ch._kurhanTintDone = true;
+        } else if (tryb === 'bruk' && t === 0xc2c2c8) {
+          // 3-warstwowy bruk miasta: lekko JAŚNIEJSZY i ocieplony (koniec z czarną smołą!)
+          ch.tint = 0xcac6bc;
+          ch._kurhanTintDone = true;
+        } else if (tryb === 'bruk' && t === 0xd4d4dc) {
+          ch.tint = 0xd4d0c6;
+          ch._kurhanTintDone = true;
+        } else if (tryb === 'ozdoby' && t === 0xffffff && ch.width < 220 && ch.height < 220) {
+          // Płaskie kępy trawy/mchu z Polany: stonowana, zeschła oliwka
+          ch.tint = 0x9e9a88;
+          ch._kurhanTintDone = true;
+        } else if (tryb === 'aktorzy' && t === 0xffffff && ch.width < 115 && ch.height < 115) {
+          // Stojące kępy trawy/krzaków z Polany: spójny odcień z trawą na ziemi
+          ch.tint = 0xa4a08e;
+          ch._kurhanTintDone = true;
+        }
+      }
+      if (tryb !== 'ozdoby' && ch.children && ch.children.length && !ch.oswietl) {
+        przetworz(ch, tryb);
+      }
+    }
+  };
+
+  przetworz(warstwy.aktorzy, 'aktorzy');
+  if (swiat.children[2]) przetworz(swiat.children[2], 'bruk');
+  if (swiat.children[6]) przetworz(swiat.children[6], 'ozdoby');
+}
+
 export function zbudujKurhan25D(P, warstwy, dane) {
-  // warstwy: { ziemia, woda, aktorzy, swiatlo }
   const l = rngKurhan(90421);
   const stan = {
     kontenery: [],
     fale: [],
     smugiNurtu: [],
     iskryOboz: [],
+    iskryKoks: [],
     iskryKlatwa: [],
     opary: [],
     mgly: [],
-    cmy: [],
+    pyl: [],
+    pylki: [],
     czas: 0,
   };
 
-  // 1. Cienie kontaktowe pod łukami bram miasta (na warstwie ziemi)
-  const bramyCont = new P.Container();
-  const texCien = teksturaMiekkaPlama(P, 64, '5,7,10', 0.75);
-  for (const b of KURHAN_PUNKTY.bramy) {
+  harmonizujPaleteKurhanu(warstwy);
+
+  // 1. Subtelne cienie kontaktowe AO pod bramami, kopalnią, skałami, mostkiem, karawaną i ruinami
+  const aoBazaCont = new P.Container();
+  const texCien = teksturaMiekkaPlama(P, 64, '5,6,8', 0.72);
+  for (const b of KURHAN_PUNKTY.cienieKontaktowe) {
     const sp = new P.Sprite(texCien);
     sp.anchor.set(0.5);
     sp.position.set(b.x, b.y);
-    sp.width = b.rx * 2.2;
-    sp.height = b.ry * 2.1;
-    bramyCont.addChild(sp);
+    sp.width = b.rx * 2.1;
+    sp.height = b.ry * 2.0;
+    sp.alpha = b.alfa ?? 0.6;
+    aoBazaCont.addChild(sp);
   }
-  warstwy.ziemia.addChild(bramyCont);
-  stan.kontenery.push(bramyCont);
+  warstwy.ziemia.addChild(aoBazaCont);
+  stan.kontenery.push(aoBazaCont);
 
-  // 2. Woda bez plastikowego dna: mikro-fale przy pomoście/łodzi/palu + kreskowy nurt strumyka
+  // 2. Woda: mikro-fale przy pomoście/łodzi/palu/mostku + kreskowy nurt strumyka
   const wodaCont = new P.Container();
   for (const f of KURHAN_PUNKTY.wodaFale) {
     for (let i = 0; i < 2; i++) {
@@ -113,9 +221,9 @@ export function zbudujKurhan25D(P, warstwy, dane) {
   for (const n of KURHAN_PUNKTY.strumyk) {
     for (let i = 0; i < 3; i++) {
       const gr = new P.Graphics();
-      gr.lineStyle(1.4, 0xb8c8cc, 0.26);
-      gr.moveTo(-14, 0);
-      gr.lineTo(14, 0);
+      gr.lineStyle(1.4, 0xb8c6c8, 0.28);
+      gr.moveTo(-15, 0);
+      gr.lineTo(15, 0);
       gr.rotation = n.kat;
       wodaCont.addChild(gr);
       stan.smugiNurtu.push({
@@ -124,15 +232,15 @@ export function zbudujKurhan25D(P, warstwy, dane) {
         by: n.y + (l() - 0.5) * 34,
         kat: n.kat,
         faza: l(),
-        predkosc: 0.22 + l() * 0.14,
+        predkosc: 0.24 + l() * 0.14,
       });
     }
   }
   warstwy.woda.addChild(wodaCont);
   stan.kontenery.push(wodaCont);
 
-  // 3. Y-sortowane iskry obozowe (dynamicznie podążają za ogniskiem danej nocy)
-  for (let i = 0; i < 16; i++) {
+  // 3. Y-sortowane iskry obozowe
+  for (let i = 0; i < 18; i++) {
     const gr = new P.Graphics();
     gr.beginFill(i % 3 === 0 ? 0xffd27a : 0xff7b29, 0.9);
     gr.drawRect(-1.5, -1.5, 3, 3);
@@ -140,21 +248,40 @@ export function zbudujKurhan25D(P, warstwy, dane) {
     warstwy.aktorzy.addChild(gr);
     stan.iskryOboz.push({
       gr,
-      ox: (l() - 0.5) * 36,
+      ox: (l() - 0.5) * 38,
       oy: (l() - 0.5) * 14,
-      wys: l() * 75,
-      maxWys: 55 + l() * 55,
-      vy: 18 + l() * 22,
+      wys: l() * 80,
+      maxWys: 58 + l() * 58,
+      vy: 18 + l() * 24,
       faza: l() * 6.28,
     });
   }
 
-  // 4. Fioletowe iskry klątwy przy Kamieniu i Ołtarzu (Y-sortowane)
+  // 3b. Iskry znad koksownika na rynku
+  for (let i = 0; i < 8; i++) {
+    const gr = new P.Graphics();
+    gr.beginFill(i % 2 === 0 ? 0xffc864 : 0xff6e24, 0.85);
+    gr.drawRect(-1.3, -1.3, 2.6, 2.6);
+    gr.endFill();
+    warstwy.aktorzy.addChild(gr);
+    stan.iskryKoks.push({
+      gr,
+      bx: KURHAN_PUNKTY.koksownik.x,
+      by: KURHAN_PUNKTY.koksownik.y - 44,
+      ox: (l() - 0.5) * 18,
+      wys: l() * 55,
+      maxWys: 44 + l() * 38,
+      vy: 16 + l() * 18,
+      faza: l() * 6.28,
+    });
+  }
+
+  // 4. Fioletowe iskry klątwy przy Kamieniu, Ołtarzu Menhirów i Totemie
   for (const k of KURHAN_PUNKTY.klatwa) {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < (k.ile || 8); i++) {
       const gr = new P.Graphics();
-      gr.beginFill(0xa86bff, 0.85);
-      gr.drawCircle(0, 0, 2.6);
+      gr.beginFill(i % 3 === 0 ? 0xd4a4ff : 0x9b5cf6, 0.85);
+      gr.drawCircle(0, 0, 2.5);
       gr.endFill();
       warstwy.aktorzy.addChild(gr);
       stan.iskryKlatwa.push({
@@ -164,102 +291,125 @@ export function zbudujKurhan25D(P, warstwy, dane) {
         r: k.r,
         ox: (l() - 0.5) * k.r * 1.4,
         oy: (l() - 0.5) * k.r * 0.6,
-        wys: l() * 90,
+        wys: l() * 95,
         vy: 10 + l() * 14,
         faza: l() * 6.28,
       });
     }
   }
 
-  // 5. Zimne opary sączące się z progu Kopca i Grobowca
-  const texOpar = teksturaMiekkaPlama(P, 64, '140,172,182', 0.5);
+  // 5. Zimne opary sączące się z progu Kopca i szybu Kopalni (K2b: stonowany dymno-szary zamiast jasnoniebieskiego)
+  const texOpar = teksturaMiekkaPlama(P, 64, '118,128,132', 0.28);
   for (const o of KURHAN_PUNKTY.oparyProgu) {
     for (let i = 0; i < 3; i++) {
       const sp = new P.Sprite(texOpar);
       sp.anchor.set(0.5);
-      sp.width = o.szer * (0.85 + i * 0.2);
-      sp.height = o.wys * (0.8 + i * 0.15);
-      sp.zIndex = o.y + 45;   // v518: przed progiem (wcześniej chowały się za bryłą kopca)
+      sp.width = o.szer * (0.85 + i * 0.22);
+      sp.height = o.wys * (0.8 + i * 0.16);
+      sp.zIndex = o.y + 45;
       warstwy.aktorzy.addChild(sp);
       stan.opary.push({ sp, bx: o.x, by: o.y, faza: i * 2.1 + l() });
     }
   }
 
-  // 6. Niska mgła: v520 (Sal) zamiast plam 2–3 wąskie pasma na strefę, przesuwane z lekką paralaksą (wolniej niż kamera)
-  const texPas = teksturaMiekkaPlama(P, 96, '160,178,182', 0.42);
+  // 6. SPEC M1b: nieregularne, miękkie tumany mgły (zróżnicowane dy, skala Y, obrót i alfa — koniec z prostymi poziomymi kreskami!)
+  const texPas = teksturaMiekkaPlama(P, 96, '158,172,176', 0.30);
   for (const st of KURHAN_PUNKTY.mglaStrefy) {
     const ilePasm = st.ilosc >= 7 ? 3 : 2;
     for (let j = 0; j < ilePasm; j++) {
-      const by = st.y + (ilePasm === 3 ? (j - 1) * st.ry * 0.55 : (j - 0.5) * st.ry * 0.6) + (l() - 0.5) * 20;
+      const by = st.y + (ilePasm === 3 ? (j - 1) * st.ry * 0.58 : (j - 0.5) * st.ry * 0.65) + (l() - 0.5) * 44;
       const pas = new P.Container(); pas.zIndex = by + 30;
       for (let i = 0; i < 6; i++) {
         const sp = new P.Sprite(texPas); sp.anchor.set(0.5);
-        sp.position.set((i / 5 - 0.5) * st.rx * 1.9 + (l() - 0.5) * 40, (l() - 0.5) * 10);
-        sp.width = 260 + l() * 120; sp.height = 42 + l() * 18;
+        sp.position.set((i / 5 - 0.5) * st.rx * 1.85 + (l() - 0.5) * 95, (l() - 0.5) * st.ry * 0.72);
+        sp.width = 210 + l() * 195; sp.height = 95 + l() * 115;
+        sp.rotation = (l() - 0.5) * 0.38;
+        sp.alpha = 0.52 + l() * 0.48;
         pas.addChild(sp);
       }
       pas.position.set(st.x, by);
       warstwy.aktorzy.addChild(pas);
-      stan.mgly.push({ sp: pas, bx: st.x, by, faza: l() * 6.28, amp: 30 + l() * 25, par: 0.08 + j * 0.05 });
+      stan.mgly.push({ sp: pas, bx: st.x, by, faza: l() * 6.28, amp: 34 + l() * 26, par: 0.08 + j * 0.05 });
     }
   }
 
-  // 7. v520 (Sal): wąski, twardy cień kontaktowy (tusz/ciemny brąz) ściśle pod podstawą nagrobków, murków, kapliczek i drzew z Bagna
+  // 7. Cień kontaktowy pod nagrobkami, murkami i kapliczkami (dane.ao)
   const aoCont = new P.Container();
   const aoG = new P.Graphics();
   for (const a of (dane && dane.ao) || []) {
-    if (a.pkt) {   // wielokąt podstawy (mur), przesunięty w dół
-      aoG.beginFill(0x1a120c, a.alfa || 0.38); aoG.drawPolygon(a.pkt.flatMap(q => [q.x, q.y])); aoG.endFill();
-    } else if (a.a) {   // odcinek u podstawy
-      aoG.lineStyle(a.gr || 12, 0x1a120c, a.alfa || 0.4); aoG.moveTo(a.a.x, a.a.y); aoG.lineTo(a.b.x, a.b.y); aoG.lineStyle(0);
+    if (a.pkt) {
+      aoG.beginFill(0x14100c, a.alfa || 0.38); aoG.drawPolygon(a.pkt.flatMap(q => [q.x, q.y])); aoG.endFill();
+    } else if (a.a) {
+      aoG.lineStyle(a.gr || 12, 0x14100c, a.alfa || 0.40); aoG.moveTo(a.a.x, a.a.y); aoG.lineTo(a.b.x, a.b.y); aoG.lineStyle(0);
     } else {
-      aoG.beginFill(0x1a120c, a.alfa || 0.42); aoG.drawEllipse(a.x, a.y, a.rx, a.ry); aoG.endFill();
+      aoG.beginFill(0x14100c, a.alfa || 0.42); aoG.drawEllipse(a.x, a.y, a.rx, a.ry); aoG.endFill();
     }
   }
   aoCont.addChild(aoG);
   warstwy.ziemia.addChild(aoCont);
   stan.kontenery.push(aoCont);
 
-  // 8. v520 (Sal): pierwszy plan — rzadki, wolny pył/popiół NAD bohaterem, z paralaksą szybszą niż kamera
-  stan.pyl = [];
+  // 8. Pierwszy plan — rzadki, wolny pył/popiół NAD bohaterem
   if (warstwy.przod) {
-    const texPyl = teksturaMiekkaPlama(P, 8, '205,200,190', 0.9);
+    const texPyl = teksturaMiekkaPlama(P, 8, '204,198,186', 0.88);
     const przodCont = new P.Container();
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 36; i++) {
       const sp = new P.Sprite(texPyl); sp.anchor.set(0.5);
-      const r = 2.5 + l() * 4; sp.width = r; sp.height = r;
+      const r = 2.4 + l() * 3.8; sp.width = r; sp.height = r;
       przodCont.addChild(sp);
-      stan.pyl.push({ sp, u: l(), v: l(), vx: -6 - l() * 10, vy: 4 + l() * 8, faza: l() * 6.28, aBaz: 0.28 + l() * 0.3 });
+      stan.pyl.push({ sp, u: l(), v: l(), vx: -6 - l() * 10, vy: 4 + l() * 8, faza: l() * 6.28, aBaz: 0.25 + l() * 0.28 });
     }
     warstwy.przod.addChild(przodCont);
     stan.kontenery.push(przodCont);
   }
 
-  // 9. v520 (Sal): drobne pyłki w świetle zniczy i latarni (krążą powoli w cieple płomienia)
-  stan.pylki = [];
-  const texPylek = teksturaMiekkaPlama(P, 6, '255,206,140', 1);
-  for (const z of (dane && dane.swiatla) || []) {
-    for (let i = 0; i < 5; i++) {
-      const sp = new P.Sprite(texPylek); sp.anchor.set(0.5); sp.width = sp.height = 2.5 + l() * 2;
+  // 9. Pyłki w świetle latarni miasta, grobowca i świec kaplicy
+  const texPylek = teksturaMiekkaPlama(P, 6, '255,204,136', 1);
+  const listaSwiatel = [...((dane && dane.swiatla) || []), ...KURHAN_PUNKTY.latarniePylki];
+  for (const z of listaSwiatel) {
+    for (let i = 0; i < 4; i++) {
+      const sp = new P.Sprite(texPylek); sp.anchor.set(0.5); sp.width = sp.height = 2.4 + l() * 2;
       sp.blendMode = P.BLEND_MODES.ADD; sp.zIndex = z.y + 20;
       warstwy.aktorzy.addChild(sp);
-      stan.pylki.push({ sp, x: z.x, y: z.y, r: z.r || 34, faza: l() * 6.28, w: 0.3 + l() * 0.5, wys: l() });
+      stan.pylki.push({ sp, x: z.x, y: z.y, r: z.r || 28, faza: l() * 6.28, w: 0.3 + l() * 0.5, wys: l() });
     }
   }
+
+  // 10. K2 (Ati, 20 XII): Subtelne poświaty świetlne na gruncie (koksownik, latarnie, Kopiec, Kamień, Menhiry) — wyłączane pod F6
+  stan.poswiaty = [];
+  const poswCont = new P.Container();
+  const texCieploK = teksturaMiekkaPlama(P, 64, '255,156,64', 0.42);
+  const texFioletK = teksturaMiekkaPlama(P, 64, '152,86,232', 0.38);
+  const dodajPosw = (tex, x, y, w, h, alfa, faza, typ) => {
+    const sp = new P.Sprite(tex);
+    sp.anchor.set(0.5); sp.position.set(x, y); sp.width = w; sp.height = h;
+    sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = alfa;
+    poswCont.addChild(sp);
+    stan.poswiaty.push({ sp, aBaz: alfa, faza, typ });
+  };
+  dodajPosw(texCieploK, KURHAN_PUNKTY.koksownik.x, KURHAN_PUNKTY.koksownik.y - 12, 260, 155, 0.28, 0.4, 'ogien');
+  for (const z of KURHAN_PUNKTY.latarniePylki) {
+    dodajPosw(texCieploK, z.x, z.y + 4, 150, 92, 0.16, l() * 6.28, 'ogien');
+  }
+  dodajPosw(texFioletK, 6360, 1085, 290, 145, 0.24, 1.1, 'klatwa');
+  dodajPosw(texFioletK, 6350, 1520, 240, 125, 0.20, 2.5, 'klatwa');
+  dodajPosw(texFioletK, 7220, 3090, 320, 165, 0.17, 4.0, 'klatwa');
+  warstwy.ziemia.addChild(poswCont);
+  stan.kontenery.push(poswCont);
+
+  // Ponów harmonizację po 900 ms (łapie asynchronicznie wczytywane sp3 bruku miasta)
+  setTimeout(() => harmonizujPaleteKurhanu(warstwy), 900);
 
   return stan;
 }
 
-/**
- * Aktualizacja co klatkę dla Kurhanu.
- * aktywna: wynik przełącznika F6 (false = ukrywa wszystkie warstwy 2.5D).
- */
 export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   if (!stan) return;
 
   const pokaz = !!aktywna;
   for (const c of stan.kontenery) c.visible = pokaz;
   for (const p of stan.iskryOboz) p.gr.visible = pokaz;
+  for (const p of stan.iskryKoks) p.gr.visible = pokaz;
   for (const p of stan.iskryKlatwa) p.gr.visible = pokaz;
   for (const o of stan.opary) o.sp.visible = pokaz;
   for (const m of stan.mgly) m.sp.visible = pokaz;
@@ -271,17 +421,15 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   const gracz = gra.bohater || gra.gracz || { x: -9999, y: -9999 };
   const hordaDuza = (gra.wrogowie && gra.wrogowie.length >= 14);
 
-  // Mikro-fale w wodzie
   for (const f of stan.fale) {
     f.faza = (f.faza + dt * 0.28) % 1;
     const rad = f.r * (0.75 + f.faza * 0.55);
-    const alfa = (1 - f.faza) * 0.5;
+    const alfa = (1 - f.faza) * 0.48;
     f.gr.clear();
-    f.gr.lineStyle(1.2, 0xc8d8dc, alfa);
+    f.gr.lineStyle(1.2, 0xc2d2d4, alfa);
     f.gr.drawEllipse(0, 0, rad, rad * 0.45);
   }
 
-  // Nurt strumyka
   for (const n of stan.smugiNurtu) {
     n.faza = (n.faza + dt * n.predkosc) % 1;
     const przes = (n.faza - 0.5) * 44;
@@ -289,10 +437,9 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
       n.bx + Math.cos(n.kat) * przes,
       n.by + Math.sin(n.kat) * przes
     );
-    n.gr.alpha = Math.sin(n.faza * Math.PI) * 0.55;
+    n.gr.alpha = Math.sin(n.faza * Math.PI) * 0.52;
   }
 
-  // Dynamiczne ognisko bieżącej nocy
   const oboz = (gra.oboz && gra.oboz.ognisko)
     ? gra.oboz.ognisko
     : KURHAN_PUNKTY.obozy[Math.max(0, Math.min(3, (gra.noc || 1) - 1))];
@@ -303,47 +450,57 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
     p.wys += p.vy * dt;
     if (p.wys > p.maxWys) p.wys = 0;
     const postep = p.wys / p.maxWys;
-    const x = oboz.x + p.ox + Math.sin(t * 2.4 + p.faza) * 9;
-    const y = oboz.y + p.oy - p.wys;
-    p.gr.position.set(x, y);
+    p.gr.position.set(oboz.x + p.ox + Math.sin(t * 2.4 + p.faza) * 9, oboz.y + p.oy - p.wys);
     p.gr.zIndex = oboz.y + p.oy + 2;
-    p.gr.alpha = Math.sin(postep * Math.PI) * 0.85;
+    p.gr.alpha = Math.sin(postep * Math.PI) * 0.86;
   }
 
-  // Iskry klątwy (mocniejsze w 4. nocy)
-  const mnoznikKlatwy = (gra.noc >= 4) ? 1 : 0.75;
+  for (const p of stan.iskryKoks) {
+    const blisko = Math.hypot(gracz.x - p.bx, gracz.y - p.by) < 1300;
+    p.gr.visible = !hordaDuza && blisko;
+    if (!p.gr.visible) continue;
+    p.wys += p.vy * dt;
+    if (p.wys > p.maxWys) p.wys = 0;
+    const postep = p.wys / p.maxWys;
+    p.gr.position.set(p.bx + p.ox + Math.sin(t * 2.8 + p.faza) * 6, p.by - p.wys);
+    p.gr.zIndex = p.by + 48;
+    p.gr.alpha = Math.sin(postep * Math.PI) * 0.82;
+  }
+
+  const mnoznikKlatwy = (gra.noc >= 4) ? 1 : 0.78;
   for (const p of stan.iskryKlatwa) {
     p.gr.visible = !hordaDuza;
     if (hordaDuza) continue;
     p.wys = (p.wys + p.vy * dt) % 95;
     const postep = p.wys / 95;
-    p.gr.position.set(
-      p.bx + p.ox + Math.sin(t * 1.5 + p.faza) * 6,
-      p.by + p.oy - p.wys
-    );
+    p.gr.position.set(p.bx + p.ox + Math.sin(t * 1.5 + p.faza) * 6, p.by + p.oy - p.wys);
     p.gr.zIndex = p.by + p.oy;
     p.gr.alpha = Math.sin(postep * Math.PI) * mnoznikKlatwy;
   }
 
-  // Opary z Kopca i Grobowca
   for (const o of stan.opary) {
     const przes = Math.sin(t * 0.55 + o.faza);
     o.sp.position.set(o.bx + przes * 18, o.by + 10 + Math.abs(przes) * 10);
-    o.sp.alpha = 0.5 + (1 - Math.abs(przes)) * 0.35;
+    o.sp.alpha = 0.44 + (1 - Math.abs(przes)) * 0.32;
   }
 
-  // Niska mgła: pasma z paralaksą (kamera.kx/ky — środek widoku w świecie), rozstępują się przy bohaterze
   const kam = gra.kamera || null;
   for (const m of stan.mgly) {
     const px = kam ? Math.max(-160, Math.min(160, (kam.kx - m.bx) * m.par)) : 0;
     const py = kam ? Math.max(-40, Math.min(40, (kam.ky - m.by) * m.par * 0.5)) : 0;
     const mx = m.bx + Math.sin(t * 0.18 + m.faza) * m.amp + px;
     m.sp.position.set(mx, m.by + py);
-    const dx = mx - gracz.x, dy = m.by - gracz.y, d = Math.hypot(dx * 0.35, dy);   // pasmo jest szerokie: liczy się głównie odległość w pionie
-    m.sp.alpha = 0.5 * (d < 110 ? 0.35 + 0.65 * d / 110 : 1);
+    const dx = mx - gracz.x, dy = m.by - gracz.y, d = Math.hypot(dx * 0.35, dy);
+    m.sp.alpha = 0.50 * (d < 120 ? 0.32 + 0.68 * d / 120 : 1);
   }
 
-  // Pył na pierwszym planie (współrzędne w oknie, przesuwany o 30% szybciej niż kamera)
+  for (const pw of stan.poswiaty || []) {
+    const puls = pw.typ === 'ogien'
+      ? (0.86 + 0.14 * Math.sin(t * 6.2 + pw.faza) * Math.cos(t * 2.9 + pw.faza))
+      : ((gra.noc >= 4 ? 1.25 : 0.92) * (0.78 + 0.22 * Math.sin(t * 2.1 + pw.faza)));
+    pw.sp.alpha = Math.min(0.65, pw.aBaz * puls);
+  }
+
   if (kam && stan.pyl && stan.pyl.length) {
     const W = kam.szer || 1600, H = kam.wys || 900;
     if (stan.kamPrev) {
@@ -359,11 +516,10 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
     }
   }
 
-  // Pyłki w świetle zniczy i latarni
   for (const p of stan.pylki || []) {
     p.wys = (p.wys + dt * 0.12 * p.w) % 1;
     const a = t * p.w + p.faza;
     p.sp.position.set(p.x + Math.cos(a) * p.r * 0.7, p.y - 10 - p.wys * 46 + Math.sin(a * 1.7) * 5);
-    p.sp.alpha = Math.sin(p.wys * Math.PI) * 0.8;
+    p.sp.alpha = Math.sin(p.wys * Math.PI) * 0.76;
   }
 }
