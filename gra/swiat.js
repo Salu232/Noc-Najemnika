@@ -801,7 +801,7 @@ if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEW
 if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
 for (const z of LAS_M?.przestaw || []) { const d = DRZEWA.find(q => q.nr === z.nr); if (d) { for (const q of PNIE_TYL) if (Math.abs(q.x - d.x) < 0.01 && Math.abs(q.y - d.y) < d.h * 0.45) { q.x += z.x - d.x; q.y += z.y - d.y; } d.x = z.x; d.y = z.y; if (z.h) d.h = z.h; } }   // v547 (Sal, raport F8): ręcznie przestawione drzewa
 if (LAS_M?.budowleLosowania) for (let i = PNIE_TYL.length - 1; i >= 0; i--) { const q = PNIE_TYL[i]; if (!DRZEWA.some(d => Math.abs(d.x - q.x) < 0.01 && Math.abs(d.y - q.y) < d.h * 0.45)) PNIE_TYL.splice(i, 1); }   // v548: po zdjętym drzewie nie zostaje niewidzialny pień
-for (const [x, y] of LAS_M.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
+for (const [x, y] of LAS_M?.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
 
 
 // Rzeczy przy drodze z arkusza obozu Przemka (rekwizyty-oboz.jpg): stos drewna, beczki
