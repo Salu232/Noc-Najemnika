@@ -300,7 +300,7 @@ export const GROB_A3 = M.grobA3 ? (() => { const G = M.grobA3, [cx, cy] = G.srod
 if (GROB_A3) { const G = GROB_A3;
   BUDOWLE.push(budPodst(...G.taras));   // grobowiec na tarasie ze schodami: bryła z podstawy (podstawy-budowli.js)
   for (const r of G.rekwizyty) { const p = r.xy ? { x: r.xy[0], y: r.xy[1] } : G.pt(r.en[0], r.en[1]);
-    BUDOWLE.push({ rys: r.rys, x: Math.round(p.x), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}) }); } }
+    BUDOWLE.push({ rys: r.rys, x: Math.round(p.x), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}), ...(r.tint ? { tint: r.tint } : {}) }); } }
 // czy punkt leży w obrębie dziedzińca A3 (plac, aleja, nisza, sarkofag, taras) z zapasem m: tam nie rosną losowe kępy i nie leżą detale
 export const wGrobowcuA3 = (x, y, m = 0) => { if (!GROB_A3) return false; const G = GROB_A3, { e, n } = G.en(x, y);
   return Math.abs(e) < G.polE + 230 + m && n > -G.aleja[1] - m && n < G.polN + 300 + m; };
@@ -470,7 +470,8 @@ export const KAMIEN_RYT = M.kamienRyt ? kopia(M.kamienRyt) : null;   // v230: el
 export const OGNISKO = M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
 export const START = M.start ? zMapy(M.start) : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
-export const STOS_DREWNA = zMapy(M.stosDrewna);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
+export const OBOZ_NOC = (M.obozWNocy || {})[NOC_KURHANU] || null;   // A3: graty obozu przesunięte w danej nocy (rozdzialy/kurhan.js, obozWNocy)
+export const STOS_DREWNA = zMapy(OBOZ_NOC && OBOZ_NOC.stos ? { ...M.stosDrewna, dx: OBOZ_NOC.stos[0], dy: OBOZ_NOC.stos[1] } : M.stosDrewna);   // audyt_v348 (03_Karawana #1 + Posłanie): stos drewna po prawej przy skrzyniach, poza drogą i poza placem posłania
 
 // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI).
 export const MGLY = Object.fromEntries(Object.entries(M.mgly).map(([k, m]) => [k, zMapy(m)]));   // E0.3e–f: mgły w plikach rozdziałów (Kurhan: przy obozie)
@@ -1064,7 +1065,7 @@ const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLA
 const MOST_KOLA = M.mostBarierki ? M.mostBarierki.flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
 const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
-export const OBOZ_KOLA = (M.obozKola || []).map(zMapy);   // E0.3k: w plikach rozdziałów (Krypta bez obozu)
+export const OBOZ_KOLA = (M.obozKola || []).map((k, i) => { const z = OBOZ_NOC && OBOZ_NOC.kola && OBOZ_NOC.kola[i]; return zMapy(z ? { ...k, dx: z[0], dy: z[1] } : k); });   // E0.3k: w plikach rozdziałów (Krypta bez obozu)
 // audyt_v348 (02_Bagno Paczka 2.5 #1 + Paczka 2.6 #1): twarde collidery u podstawy 2 latarni (r=16), 2 omszałych pniaków (r=24 + r=16), totemu wiedźmy (r=18) i brzegu zatopionego czółna (r=22)
 const BAGNO_P25_KOLA = M.kola ? kopia(M.kola) : [];   // E0.3d: w rozdzialy/bagno.js
 // audyt_v348 (03_Jezioro #2): collidery połamanego pomostu (słupek wejściowy r=18 + blokada głębokiej wody na końcu r=26) i 4 grup omszałych głazów przybrzeżnych

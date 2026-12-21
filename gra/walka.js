@@ -2597,7 +2597,7 @@ function rozstawPosagi() {
   if (bramy.length) return bramy.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
     const para = bramy[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });
   // v322 (Sal i Ati: „posągi asymetrycznie, losowo”): w nocy 3 straż grobowca: dwa po bokach wrót na tej samej wysokości i dwa po bokach alejki, przodem do środka
-  if (N.punkty) return N.punkty.map(([dx, y]) => { const p = { x: N.odX + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1 }; });
+  if (N.punkty) return N.punkty.map(([dx, y]) => { const p = { x: N.odX + dx, y }; zderzenia(p, 30); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: dx < 0 ? 1 : -1, cokol: N.cokoly || 0 }; });   // A3: cokol — posąg stoi na cokole (rysowanie.js)
   const ile = N.wokolOgniska || 0, l = [];
   for (let i = 0, proby = 0; l.length < ile && proby < 60; proby++) {
     const a = (i + 0.3 + proby * 0.07) / ile * Math.PI * 2 + 0.4, d = 370 + (proby % 3) * 30;   // Etap 1 (Patryk: „stoją przypadkowo”): stałe miejsca zamiast losowania

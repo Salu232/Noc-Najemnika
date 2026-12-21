@@ -2,7 +2,7 @@
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
-import { GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -687,6 +687,10 @@ void main() {
     g.globalCompositeOperation = 'source-over';
     const krawedz = (a, b, kolor, szer) => { g.strokeStyle = kolor; g.lineWidth = szer * S; g.beginPath(); const [x1, y1] = px(a), [x2, y2] = px(b); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
     for (const [a, b] of [[pt(-E, -N), pt(-aw, -N)], [pt(aw, -N), pt(E, -N)], [pt(E, -N), pt(E, N)], [pt(-E, -N), pt(-E, N)]]) { krawedz(a, b, 'rgba(20,18,16,0.85)', 16); krawedz(a, b, 'rgba(150,146,138,0.75)', 7); }
+    if (G.schodki) { const [n0, n1, ile] = G.schodki;   // szerokie kamienne wejście z drogi: stopnie schodzą w zapadnięty plac
+      for (let i = 0; i <= ile; i++) { const n = -(n0 + (n1 - n0) * i / ile), a = pt(-aw, n), b = pt(aw, n), a2 = pt(-aw, n - 7), b2 = pt(aw, n - 7);
+        krawedz(a, b, 'rgba(14,12,10,0.8)', 12); krawedz(a2, b2, 'rgba(170,166,158,0.7)', 6); }
+      for (const e of [-aw, aw]) krawedz(pt(e, -n0 + 6), pt(e, -n1 - 10), 'rgba(24,22,20,0.85)', 14); }   // policzki schodków
     const spC = new P.Sprite(tx(m)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 10); spC.tint = 0x000000; spC.alpha = 0.55; brukC.addChild(spC);
     const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = cieplej(0xccc8c0); brukC.addChild(sp);
   } catch (e) { console.warn('[A3] plac Grobowca:', e); }
@@ -1471,7 +1475,7 @@ void main() {
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
   const obozRzeczy = []; let obozZbudowany = false;
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
-  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', 118, -58, 74]] : []) {
+  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', ...(OBOZ_NOC && OBOZ_NOC.kociolek || [118, -58]), 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
@@ -1483,7 +1487,7 @@ void main() {
       cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.3 : 1.1); cs.height = szer * (BAGNO ? 0.4 : 0.32); cs.alpha = BAGNO ? 0.9 : 0.78;
       cr.anchor.set(0.5); cr.width = szer * 0.7; cr.height = szer * 0.18; cr.alpha = 0.9; cr.y = 2;
       sp.anchor.set(0.5, 0.9); sp.scale.set(szer / 320); sp.tint = RYS.oboz.pien.tint || 0xffffff;
-      c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + K.dx, OGNISKO.y + K.dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n: 'kowadlo' });
+      c.addChild(cs, cr, sp); const KN = OBOZ_NOC && OBOZ_NOC.kowadlo; c.position.set(OGNISKO.x + (KN ? KN[0] : K.dx), OGNISKO.y + (KN ? KN[1] : K.dy)); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n: 'kowadlo' });
     }
     const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
@@ -1603,7 +1607,7 @@ void main() {
     }
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
-      sp.position.set(bd.x, bd.y); sp.tint = cieplej(0xbcbcc6); ozdoby.addChild(sp);
+      sp.position.set(bd.x, bd.y); sp.tint = bd.tint || cieplej(0xbcbcc6); ozdoby.addChild(sp);
       if (bd.mostek && !bd.lustro) {   // Etap 1 (Patryk, 7 XII 06:11): pomost zawsze pod bohaterem (ozdoby), nad nim osobno tylko przednia poręcz: słupki, belka i zastrzał (piksele obrazu 400×343)
         const k = bd.szer / im.width, f = im.width / 400;
         const PORECZ = [[[21, 58], [40, 62], [40, 178], [22, 176]], [[5, 61], [10, 64], [250, 210], [250, 227], [5, 78]], [[92, 100], [108, 104], [108, 214], [93, 212]],
@@ -1630,7 +1634,7 @@ void main() {
     };
     const TINT_MURU_CIEN = { mur_prosty_nowy: 0x797b81, mur_popekany_nowy: 0x7c7f85 };
     const tintMur = (bd.cienSciany && TINT_MURU_CIEN[bd.rys]) || TINT_MURU[bd.rys] || (bd.mur ? 0x8e9198 : 0);
-    for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xbcbcc6 : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
+    if (bd.tint) { for (const sp of pl.lista) sp.tint = bd.tint; } else for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xbcbcc6 : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
     // A2 wg wzorca (Sal 21 XII: „wyrównaj styki murów i narożników, rozdziel tinty ścian oświetlonych SW/NE i zacienionych SE/NW”):
     // każdy kawałek muru, brama i narożnik ma w obrazie jaśniejszy i ciemniejszy koniec (pomiar: KONCE_MURU, jasność 15% przy brzegach).
     // Tint idzie paskami od lewego do prawego końca tak, żeby na każdym styku obie strony miały tę samą jasność: ściana oświetlona 39,8, zacieniona 33,9.
@@ -2462,11 +2466,11 @@ void main() {
     }
   }
   if (GROB_A3 && GROB_A3.drzwi) {   // A3: zimne opary ze szpary uchylonych wrót, spływające po schodach tarasu
-    const [dx0, dy0] = GROB_A3.drzwi;
-    for (let i = 0; i < 4; i++) {
-      const mSp = new P.Sprite(T.mgla[i % 3]); mSp.anchor.set(0.5); mSp.tint = 0xb4c4d4; mSp.alpha = 0.12;
-      const mx = dx0 - 40 - i * 38, my = dy0 + 60 + i * 52; mSp.width = 170 + i * 40; mSp.height = 70 + i * 12; mSp.position.set(mx, my); nad.addChild(mSp);
-      cmentarzMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (5 + i * 2), faza: i * 2.1, zakres: 60 });
+    const [dx0, dy0] = GROB_A3.drzwi, sch = GROB_A3.pt(0, GROB_A3.polN), ile = 6;   // od szpary wrót w dół schodów aż na plac
+    for (let i = 0; i < ile; i++) { const t = i / (ile - 1);
+      const mSp = new P.Sprite(T.mgla[i % 3]); mSp.anchor.set(0.5); mSp.tint = 0xb8c8da; mSp.alpha = 0.16;
+      const mx = dx0 + (sch.x - dx0) * t * 1.15, my = dy0 + 30 + (sch.y + 20 - dy0) * t * 1.1; mSp.width = 120 + t * 220; mSp.height = 46 + t * 60; mSp.position.set(mx, my); nad.addChild(mSp);
+      cmentarzMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (4 + i * 1.5), faza: i * 2.1, zakres: 40 + t * 50, opary: true });
     }
   }
   const blaskOgnia = new P.Sprite(T.cieplo); blaskOgnia.anchor.set(0.5); blaskOgnia.blendMode = P.BLEND_MODES.ADD;
@@ -3078,6 +3082,16 @@ void main() {
     };
   }
   const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; s.tusz = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
+  // A3: śpiący posąg na cokole jako zwykła rzeźba — szara kopia klatki (bez fioletowych świateł), robiona raz na teksturę
+  const kamienneKlatki = new Map();
+  const posagKamienny = (t) => { if (kamienneKlatki.has(t)) return kamienneKlatki.get(t); let wyn = null;
+    try { const src = t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame, o = t.orig || f, tr = t.trim;
+      if (src && !t.rotate) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d');
+        g.drawImage(src, f.x, f.y, f.width, f.height, tr ? tr.x : 0, tr ? tr.y : 0, f.width, f.height);
+        const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+        for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11, m = Math.min(l, (a[i] + a[i + 1]) * 0.5 + 6); a[i] = a[i + 1] = a[i + 2] = m; }
+        g.putImageData(d, 0, 0); wyn = P.Texture.from(c); } } catch (e) { wyn = null; }
+    kamienneKlatki.set(t, wyn); return wyn; };
   // v184 (Patryk: „zakryć efekt 2D”): bryła postaci z samego kształtu klatki. Shader patrzy, czy obok piksela w stronę światła
   // jest jeszcze postać: jeśli nie, to brzeg zwrócony do światła (świeci w kolorze źródła); po drugiej stronie brzeg w cieniu
   // (przyciemniony). Daje to obwódkę światła od ogniska i ciemniejszy bok, więc postać wygląda na wypukłą, a nie wyciętą z kartki.
@@ -5011,7 +5025,7 @@ void main() {
         if (!bliskoCm) continue;
         const Z = m.zakres || 240, dryf = ((czas * m.v + m.faza * 40) % Z) - Z / 2;
         m.sp.position.set(m.x0 + dryf, m.y0 + Math.sin(czas * 0.7 + m.faza) * 8);
-        m.sp.alpha = (0.10 + 0.04 * Math.sin(czas * 0.5 + m.faza)) * (1 - Math.min(0.6, gra.slonce || 0));
+        m.sp.alpha = (m.opary ? 0.24 + 0.07 * Math.sin(czas * 0.6 + m.faza) : 0.10 + 0.04 * Math.sin(czas * 0.5 + m.faza)) * (1 - Math.min(0.6, gra.slonce || 0));   // A3: opary z wrót gęstsze
       }
     }
     if (b.flash > 0) {
@@ -5619,9 +5633,11 @@ void main() {
     if (gra.posagi && filmW.posag) for (const st of gra.posagi) {
       if ((st.stan !== 'spi' && st.stan !== 'budzi') || st.x < L - 100 || st.x > Pr + 100 || st.y < G || st.y > D) continue;
       const fw = filmW.posag, k = klatkaW(fw, 'wstaje', 0), q = st.stan === 'budzi' ? Math.min(1, st.t / 2.5) : 0, drz = q ? Math.sin(czas * 55) * 2.5 * q : 0;
-      const ust = (sp) => { sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (st.strona === fw.patrzy ? 1 : -1), fw.skala); sp.rotation = 0; sp.position.set(st.x + drz, st.y); sp.zIndex = st.y; };
+      const lift = (st.cokol || 0) * (1 - q);   // A3: na cokole stoi wyżej, przy budzeniu schodzi
+      const ust = (sp) => { sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (st.strona === fw.patrzy ? 1 : -1), fw.skala); sp.rotation = 0; sp.position.set(st.x + drz, st.y - lift); sp.zIndex = st.y + (st.cokol ? 30 : 0); };
       const sp = pulaWrogow.wez(); ust(sp); sp.alpha = 1; sp.tint = 0x8c8a88;
-      const cs = pulaCieni.wez(); cs.position.set(st.x, st.y + 1); cs.width = 28 * fw.cien; cs.height = 28 * 1.3; cs.alpha = 1;
+      if (st.stan === 'spi' && st.cokol) { const kt = posagKamienny(k.t); if (kt) { sp.texture = kt; sp.tint = 0x8e949c; } }   // A3: przed 2. falą zwykła rzeźba: szary kamień bez fioletu
+      const cs = pulaCieni.wez(); cs.position.set(st.x, st.y + 1 - lift); cs.width = 28 * fw.cien; cs.height = 28 * 1.3; cs.alpha = 1;
       if (q) {
         const puls = 0.5 + 0.5 * Math.sin(czas * (8 + 10 * q));
         const s2 = pulaWrogow.wez(); ust(s2); s2.zIndex = st.y + 0.01; s2.tint = 0xb060ff; s2.alpha = (0.25 + 0.45 * q) * (0.5 + 0.5 * puls);

@@ -115,7 +115,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
@@ -168,7 +168,7 @@ export default {
   straznikKopalni: { x: 640, y: 3970, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
   posagiObozu: {
     2: { bramy: [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]], wokolOgniska: 3 },
-    3: { odX: 5421, punkty: [[-106, 3927], [262, 4141], [-262, 4017], [106, 4231]] },   // A3: 4 cokoły Gwardii w rogach zapadniętego placu (en ±260, ±110)
+    3: { odX: 5421, punkty: [[-163, 3747], [573, 4173], [-573, 3985], [163, 4411]], cokoly: 51 },   // A3: 4 posągi Gwardii na cokołach w rogach powiększonego placu (en ±520, ±290); cokoly: o ile wyżej stoją
     4: { wokolOgniska: 2 },
   },
   bezPortali: true,
@@ -198,7 +198,7 @@ export default {
           { x: 2520, y: 4340, r: 370 },                        // SPEC M1b (B4): Stary Młyn + zatoka przesunięte 180 px na północ (bez Karawany i pomostu Jeziora w kadrze)
         ],
         zdejmij: [
-          { x: 5540, pol: 680, y0: 3560, y1: 4560 },   // A3: dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagiem
+          { x: 5450, pol: 900, y0: 3420, y1: 4660 },   // A3: powiększony dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagami
           { x: 4240, pol: 280, y0: 3340, y1: 3820 },   // M1: czysty mostek i oba przyczółki
           { x: 4760, pol: 220, y0: 3740, y1: 4220 },   // M1: czyste podejście od mostka pod Grobowiec
           { x: 1808, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wjazd SW (1808, 3013)
@@ -297,35 +297,44 @@ export default {
       // A3 (Sal 21 XII, wzorzec a3_grobowiec.jpeg + szkic A3 v2.3): zapadnięty dziedziniec, taras z grobowcem, arkady, nisza Mnicha, sarkofag, Aleja Procesyjna.
       // en: [e, n] od ogniska obozu 3 (e na wschód szkicu = w dół w prawo, n na północ = w górę w prawo), xy: punkt na mapie. dy: przesunięcie w dół na ekranie.
       grobA3: {
-        srodek: [5421, 4079], polE: 400, polN: 210, aleja: [80, 386],   // środek = ognisko obozu 3 (obozy), plac 800 × 420 w osiach izo
-        taras: ['grobowiec-taras', 5691, 3907, 720],   // schody tarasu schodzą pośrodku północnej krawędzi placu (5569, 3993)
-        drzwi: [5701, 3808],                            // szpara wrót: zimne opary (rysowanie.js)
+        // A3 poprawki (Sal 21 XII 19:19): plac dużo większy (1280 × 800), grobowiec wyżej w głąb (w górę-prawo po osi iso), szerokie wejście ze schodkami od południa
+        srodek: [5421, 4079], polE: 640, polN: 400, aleja: [150, 580], schodki: [400, 490, 4],   // schodki: od n, do n, ile stopni (wejście z drogi w zapadnięty plac)
+        taras: ['grobowiec-taras', 5833, 3824, 760],   // schody tarasu schodzą pośrodku północnej krawędzi placu (5704, 3915)
+        drzwi: [5843, 3719],                            // szpara wrót: zimne opary spływające po schodach (rysowanie.js)
         rekwizyty: [
           { rys: 'pieczec-grob', en: [0, 0], dy: 117, szer: 280, h: 0.76, plaskie: true },   // ognisko na popękanej pieczęci
-          // ruiny arkad: po 2 łuki na bokach W i E (przejście pośrodku), 1 łuk na boku S na prawo od alei
-          { rys: 'kolumnada-grob', en: [-400, 115], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]] },
-          { rys: 'kolumnada-grob', en: [-400, -115], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]] },
-          { rys: 'kolumnada-grob', en: [400, 115], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]] },
-          { rys: 'kolumnada-grob', en: [400, -115], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]] },
-          { rys: 'kolumnada-grob', en: [250, -210], dy: 38, szer: 170, h: 1.264, kola: [[-48, -68, 22], [50, -9, 22]] },
-          { rys: 'gruz', en: [-250, -210], szer: 150, h: 0.746, kola: [[0, -18, 34, true]] },   // rozwalony murek S na lewo od alei
-          // zachodnia nisza Płaczącego Mnicha: łuk, posąg, czarna kałuża, płyta sarkofagu
-          { rys: 'kolumnada-grob', en: [-595, 20], dy: 38, szer: 215, h: 1.264, lustro: true, kola: [[-61, -86, 26], [63, -11, 26]] },
-          { rys: 'posag-mnich', en: [-560, 20], szer: 118, h: 1.273, kola: [[0, -24, 32]] },
-          { rys: 'kaluza', en: [-515, -60], szer: 150, h: 1.075, plaskie: true },
-          { rys: 'k-plyta', en: [-560, -130], szer: 120, h: 0.722, plaskie: true },
-          // wschód: rozwalona kolumnada i otwarty sarkofag (widok na Cmentarz)
-          { rys: 'sarkofag-otwarty', en: [560, 110], szer: 150, h: 0.877, kola: [[-20, -40, 30], [25, -22, 28]] },
-          { rys: 'gruz', en: [515, -185], szer: 120, h: 0.746, kola: [[0, -14, 28, true]] },
-          { rys: 'k-kamienie', en: [-410, -235], szer: 90, h: 0.651 },
-          { rys: 'k-kamienie', en: [420, -230], szer: 84, h: 0.651, lustro: true },
-          // 4 żelazne koksowniki: 2 przy schodach tarasu, 2 przy wjeździe Alei Procesyjnej
-          { rys: 'koksownik-grob', xy: [5413, 3955], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
-          { rys: 'koksownik-grob', xy: [5743, 4075], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
-          { rys: 'koksownik-grob', en: [-120, -300], szer: 72, h: 1.91, swieci: true, kola: [[0, -6, 17]] },
-          { rys: 'koksownik-grob', en: [120, -300], szer: 72, h: 1.91, swieci: true, kola: [[0, -6, 17]] },
+          // ruiny arkad w chłodnym, ciemnym kamieniu tarasu: po 2 łuki na bokach W i E (przejście pośrodku), 2 łuki na boku S po bokach wejścia
+          { rys: 'kolumnada-grob', en: [-640, 250], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'kolumnada-grob', en: [-640, -250], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'kolumnada-grob', en: [640, 250], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'kolumnada-grob', en: [640, -250], dy: 38, szer: 170, h: 1.264, lustro: true, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'kolumnada-grob', en: [-430, -400], dy: 38, szer: 170, h: 1.264, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'kolumnada-grob', en: [430, -400], dy: 38, szer: 170, h: 1.264, kola: [[-48, -68, 22], [50, -9, 22]], tint: 0x8a8e96 },
+          { rys: 'gruz', en: [-260, -410], szer: 140, h: 0.746, tint: 0x5c5e62, kola: [[0, -16, 32, true]] },   // rozwalony murek S przy lewym koksowniku (przyciemniony)
+          { rys: 'k-kamienie', en: [-650, -420], szer: 90, h: 0.651, tint: 0x6c6e72 },
+          { rys: 'k-kamienie', en: [655, 410], szer: 84, h: 0.651, lustro: true, tint: 0x6c6e72 },
+          // 4 kamienne cokoły Gwardii w rogach placu (posągi stoją na nich do 2. fali)
+          { rys: 'cokol-grob', xy: [5258, 3768], szer: 130, h: 0.6 },
+          { rys: 'cokol-grob', xy: [5994, 4194], szer: 130, h: 0.6 },
+          { rys: 'cokol-grob', xy: [4848, 4006], szer: 130, h: 0.6 },
+          { rys: 'cokol-grob', xy: [5584, 4432], szer: 130, h: 0.6 },
+          // zachodnia nisza Płaczącego Mnicha: łuk, posąg, czarna kałuża, sarkofag
+          { rys: 'kolumnada-grob', en: [-835, 20], dy: 38, szer: 215, h: 1.264, lustro: true, kola: [[-61, -86, 26], [63, -11, 26]], tint: 0x8a8e96 },
+          { rys: 'posag-mnich', en: [-800, 20], szer: 118, h: 1.273, kola: [[0, -24, 32]] },
+          { rys: 'kaluza', en: [-745, -75], szer: 170, h: 1.075, plaskie: true, tint: 0x2c3034 },
+          { rys: 'sarkofag-otwarty', en: [-800, -175], szer: 140, h: 0.877, lustro: true, tint: 0x9a9ea6, kola: [[20, -38, 28], [-24, -20, 26]] },
+          // wschód: otwarty sarkofag i gruz (widok na Cmentarz)
+          { rys: 'sarkofag-otwarty', en: [790, 110], szer: 150, h: 0.877, tint: 0x9a9ea6, kola: [[-20, -40, 30], [25, -22, 28]] },
+          { rys: 'gruz', en: [770, -210], szer: 120, h: 0.746, tint: 0x5c5e62, kola: [[0, -14, 28, true]] },   // gruz na dole po prawej obok kapliczki (przyciemniony)
+          // 4 żelazne koksowniki: 2 przy schodach tarasu, 2 przy wejściu z drogi
+          { rys: 'koksownik-grob', xy: [5538, 3871], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
+          { rys: 'koksownik-grob', xy: [5884, 3982], szer: 78, h: 1.91, swieci: true, kola: [[0, -6, 18]] },
+          { rys: 'koksownik-grob', xy: [4922, 4208], szer: 74, h: 1.91, swieci: true, kola: [[0, -6, 17]] },
+          { rys: 'koksownik-grob', xy: [5198, 4368], szer: 74, h: 1.91, swieci: true, kola: [[0, -6, 17]] },
         ],
       },
+      // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
+      obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] } },
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       zakatki: [
         { id: 'cmentarz', x: 6480, y: 4920, r: 720,
@@ -430,9 +439,9 @@ export default {
         { rys: 'latarnia', x: 2985, y: 2585, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         // Detale przy traktach i rozwidleniach (M2b: czysty układ bez tymczasowej barykady, gruzu i kamienia przy mostku — detale w osobnym etapie)
         { rys: 'drogowskaz', x: 1745, y: 3325, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
-        { rys: 'drogowskaz', x: 5500, y: 4500, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
+        { rys: 'drogowskaz', x: 5633, y: 4752, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
         // M1: usunięta kłoda (pien 4965, 4140) leżąca w poprzek podejścia Grobowca
-        { rys: 'kapliczka', x: 5875, y: 4405, szer: 98, h: 400/239, kola: [[0, -14, 28]] },
+        { rys: 'kapliczka', x: 5704, y: 4587, szer: 98, h: 400/239, kola: [[0, -14, 28]] },
         { rys: 'pal-czaszki', x: 5830, y: 4780, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'pal-czaszki', x: 1290, y: 3120, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'kamien-milowy', x: 1020, y: 4220, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
@@ -455,7 +464,7 @@ export default {
         { rys: 'skrzynia-zamknieta', x: 345, y: 3865, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 3885, y: 4775, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'kapliczka', x: 1450, y: 4620, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-        { rys: 'kapliczka', x: 5237, y: 3661, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 5082, y: 3538, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz', x: 7220, y: 3100, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },
         { rys: 'szkielet', x: 5180, y: 1260, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
       ],
@@ -501,10 +510,10 @@ export default {
         { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3820, y: 3330 },
         // B2: sztywna oś izometryczna (dy/dx = 0.58) przesunięta ~75 px w dół-lewo na środek desek mostku (4195, 3668)
         { x: 4035, y: 3575 }, { x: 4195, y: 3668 }, { x: 4355, y: 3761 },
-        // A3: oś pod dziedzińcem Grobowca (dy/dx = 0.58), wylot Alei Procesyjnej (5162, 4229), zakręt za narożnikiem S placu i na NE obok tarasu
-        { x: 5070, y: 4180 }, { x: 5150, y: 4228 }, { x: 5360, y: 4352 },
-        { x: 5600, y: 4495 }, { x: 5890, y: 4345 }, { x: 6070, y: 4230 },
-        { x: 6135, y: 4000 }, { x: 6170, y: 3720 }, { x: 6400, y: 3240 }, { x: 6620, y: 2700 },
+        // A3 (poprawki): trakt odsunięty od kolumnady, oś pod placem n = -580 (dy/dx = 0.58), wejście ze schodkami (5011, 4317), zakręt za narożnikiem S i na NE obok tarasu
+        { x: 4480, y: 3880 }, { x: 4640, y: 4040 }, { x: 4900, y: 4255 }, { x: 5364, y: 4522 },
+        { x: 5676, y: 4702 }, { x: 5944, y: 4547 }, { x: 6192, y: 4403 }, { x: 6330, y: 4100 },
+        { x: 6370, y: 3700 }, { x: 6400, y: 3240 }, { x: 6620, y: 2700 },
         { x: 6680, y: 2240 }, { x: 6500, y: 1820 }, { x: 6350, y: 1620 },
       ],
       rzeczy: [
@@ -527,7 +536,7 @@ export default {
         { id: 'slup', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
         { id: 'woz', nazwa: 'wóz', x: 1690, y: 4960, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
-        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5569, y: 4005, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5704, y: 3930, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
         { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6480, y: 5050, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
         { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4690, y: 1145, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
         { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3780, y: 4780, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
