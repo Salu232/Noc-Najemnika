@@ -659,7 +659,9 @@ void main() {
   // A3 (Sal 21 XII, wzorzec a3_grobowiec + szkic): zapadnięty, prostokątny w osiach izo plac Grobowca z Aleją Procesyjną.
   // Płyty sięgają pod schody tarasu (bez szczeliny między placem a tarasem), krawężnik i cień przy krawędziach dają wrażenie zapadnięcia.
   let alejaA3 = null;
-  if (GROB_A3 && kafelBruku) try {
+  const placA3 = GROB_A3 && GROB_A3.podloze && obrazyKurhanu[GROB_A3.podloze.rys] ? (() => {   // v550: podłoże dziedzińca z obrazu (stopnie, krawężniki, aleja), nad traktem
+    const Q = GROB_A3.podloze, sp = new P.Sprite(P.Texture.from(obrazyKurhanu[Q.rys])); sp.scale.set(1 / Q.sk); sp.position.set(GROB_A3.srodek[0] + Q.dx, GROB_A3.srodek[1] + Q.dy); sp.tint = Q.tint; return sp; })() : null;
+  if (GROB_A3 && kafelBruku && !placA3) try {
     const G = GROB_A3, E = G.polE, N = G.polN, [aw, al] = G.aleja, pt = (e, n) => { const q = G.pt(e, n); return [q.x, q.y]; };
     const T = G.taras, PT = { w: 1076, h: 734 }, kT = T[3] / PT.w;   // podnóże tarasu (punkty z podstawy grobowiec-taras): A lewy narożnik, B i C dół schodów, D prawy narożnik przodu
     const zT = (ix, iy) => [G.taras[1] + (ix - 548.5) * kT, G.taras[2] + (iy - 529.5) * kT];
@@ -715,6 +717,7 @@ void main() {
   // audyt_v348 (03_Grobowiec #1): przyciemnienie jasnoszarych wstęg dróg Kurhanu w ciemny, mokry, błotnisto-żwirowy trakt
   if (!RYS.krok1Czysty) for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
   if (alejaA3) droga.addChild(alejaA3);
+  if (placA3) droga.addChild(placA3);
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
@@ -1610,8 +1613,25 @@ void main() {
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   let linaWisielca = null;
+  // v550 (Sal: „widać, że jest to wklejone”): cień rzucony, czyli sylwetka obrazu położona na ziemi od księżyca z NW. Podstawa stoi skosem (SKOS_CIENIA: spadek w osi izo
+  // z lewej w prawo, lustro odwraca), więc każdy filar arkady rzuca cień od swojej stopy. bd.rzut: siła 0..1.
+  const cienieRzut = new P.Container(), SKOS_CIENIA = { 'kolumnada-grob': 0.6, 'murek-grob': 0.56, 'nisza-grob': 0.35, 'sarkofag-otwarty': 0.42, 'sarkofag-zamkniety': 0.5 }, sylwetki = new Map();
+  const cienRzucony = (im, bd) => {
+    const L = bd.lustro ? -1 : 1, kl = bd.rys + L, SK = 0.4, k = bd.szer / im.width, w = Math.ceil(bd.szer * SK) + 16, h = Math.ceil(im.height * k * SK) + 16;
+    let t = sylwetki.get(kl + bd.szer);
+    if (!t) { const a = document.createElement('canvas'); a.width = w; a.height = h; const ga = a.getContext('2d'); ga.translate(w / 2, h - 8); ga.scale(L * k * SK, k * SK); ga.drawImage(im, -im.width / 2, -im.height);
+      ga.setTransform(1, 0, 0, 1, 0, 0); ga.globalCompositeOperation = 'source-in'; ga.fillStyle = '#000'; ga.fillRect(0, 0, w, h);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.filter = 'blur(1.6px)'; g.drawImage(a, 0, 0); g.filter = 'none';
+      g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      t = tx(c); sylwetki.set(kl + bd.szer, t); }
+    const m = (SKOS_CIENIA[bd.rys] || 0) * L, y0 = m ? (bd.kola.length ? bd.kola.reduce((s, q) => s + q[1], 0) / bd.kola.length : -bd.szer * 0.2) : -Math.min(14, bd.szer * 0.12), sx = 0.62, sy = 0.3, s = 1 / SK;
+    // punkt obrazu (dx, y): wysokość nad stopą h = y0 + m·dx − y, cień w (dx + h·sx, y0 + m·dx + h·sy)
+    const sp = new P.Sprite(t), M = new P.Matrix(s * (1 + m * sx), s * (m + m * sy), -s * sx, -s * sy, bd.x + y0 * sx, bd.y + y0 * (1 + sy));
+    M.append(new P.Matrix(1, 0, 0, 1, -w / 2, -(h - 8))); sp.transform.setFromMatrix(M); sp.alpha = 0.62 * bd.rzut; cienieRzut.addChild(sp);
+  };
   for (const bd of BUDOWLE) {
     let im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    if (bd.rzut) cienRzucony(im, bd);
     if (bd.rys === 'wisielec' && !bd.lustro) {   // v320 (Ati: „kołysanie 2–3° wokół belki”): sznur wycięty z drzewa i kołysze się osobno
       const f = im.width / 1067, R = [832 * f, 567 * f, 56 * f, 172 * f], cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
       const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
@@ -1677,7 +1697,7 @@ void main() {
     const c = cienieBud;
     if (bd.rodzaj === 'skrzynia' || /^naroznik_.*_nowy$/.test(bd.rys)) continue;   // cień skrzyni jest osobny; 4 scalone narożniki bez wielkiej ciemnej plamy cienia przy styku ze ścianami
     if (wiel) {   // v253 (Ati, zasada 3: księżyc z NW): cień rzucony w prawo-dół, podstawa przeciągnięta o część wysokości bryły
-      const hb = Math.max(...pl.paski.map(q => q.z - q.gora), 40) * (bd.mur ? 0.42 : 0.5), dx = hb * 0.62, dy = hb * 0.3;
+      const hb = bd.wysCienia || Math.max(...pl.paski.map(q => q.z - q.gora), 40) * (bd.mur ? 0.42 : 0.5), dx = hb * 0.62, dy = hb * 0.3;
       c.beginFill(0x000000, bd.mur ? 0.3 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0.56 : 0.34);
       for (const w of wiel) c.drawPolygon(otoczka([...w, ...w.map(q => ({ x: q.x + dx, y: q.y + dy }))]).flatMap(q => [q.x, q.y]));
       c.beginFill(0x000000, (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0.76 : 0.4); for (const w of wiel) c.drawPolygon(w.flatMap(q => [q.x, q.y]));   // ciemniej tuż przy fundamencie (styk z ziemią)
@@ -1796,7 +1816,7 @@ void main() {
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
-  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieBud, podlogaC);
+  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
   let kamienSw = null;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
@@ -2487,7 +2507,7 @@ void main() {
     const gr = g.createLinearGradient(150, 60, 70, 235); gr.addColorStop(0, 'rgba(150,205,255,0.75)'); gr.addColorStop(0.35, 'rgba(120,180,235,0.4)'); gr.addColorStop(1, 'rgba(90,150,210,0)');
     g.fillStyle = gr; g.beginPath(); g.moveTo(136, 84); g.lineTo(162, 92); g.lineTo(150, 245); g.lineTo(12, 200); g.closePath(); g.fill();
     g.fillStyle = 'rgba(170,215,255,0.6)'; g.beginPath(); g.moveTo(136, 14); g.lineTo(158, 20); g.lineTo(160, 90); g.lineTo(136, 84); g.closePath(); g.fill();
-    const s = new P.Sprite(tx(c)); s.position.set(GROB_A3.drzwi[0] - 143, GROB_A3.drzwi[1] - 88); s.blendMode = P.BLEND_MODES.ADD; s.alpha = 0.8; nad.addChild(s); swiatloWrot = s;
+    const s = new P.Sprite(tx(c)); { const z = GROB_A3.drzwiSkala || 1; s.scale.set(z); s.position.set(GROB_A3.drzwi[0] - 143 * z, GROB_A3.drzwi[1] - 88 * z); } s.blendMode = P.BLEND_MODES.ADD; s.alpha = 0.8; nad.addChild(s); swiatloWrot = s;
   } catch (e) { console.warn('[A3] światło wrót:', e); }
   if (GROB_A3 && GROB_A3.drzwi) {   // A3: zimne opary ze szpary uchylonych wrót, spływające po schodach tarasu
     const [dx0, dy0] = GROB_A3.drzwi, sch = GROB_A3.pt(0, GROB_A3.polN), ile = 9;   // od szpary wrót w dół schodów aż na plac
@@ -2520,7 +2540,9 @@ void main() {
   const blaskBoh = new P.Sprite(T.cieplo); blaskBoh.anchor.set(0.5); blaskBoh.blendMode = P.BLEND_MODES.ADD; blaski.addChild(blaskBoh);
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
-  const latarnieWOW = BUDOWLE.filter(b => b.swieci).map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s); return { b, s, f: i * 2.3 }; });
+  const latarnieWOW = BUDOWLE.filter(b => b.swieci).map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
+    let k = null; if (b.plomien) { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
+    return { b, s, k, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
   // portale klątwy (27 XI): czarna rana w ziemi z fioletowym brzegiem i wirem, blask nad ciemnością, światło wycięte w mroku
@@ -5244,7 +5266,7 @@ void main() {
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         for (const q of pl.paski) {
           let cel = 1;
-          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? 0.42 : d < 120 ? 0.42 + (d - 45) / 75 * 0.58 : 1); }
+          for (const p of kryciDomy) { if (!(p.y < q.z - (bd.rys === 'grobowiec-taras' ? 80 : 0) && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? 0.42 : d < 120 ? 0.42 + (d - 45) / 75 * 0.58 : 1); }
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
         continue;
@@ -6266,7 +6288,8 @@ void main() {
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.plomien) plomykVfx(l.b.x, l.b.y - l.b.szer * 0.6, 32, l.f, 0.9);   // v548: żywy ogień w koszach A3
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f), y = l.b.y - l.b.szer * l.b.h * 0.78;
-        l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, 210 * m, 0.25 + 0.55 * n); });
+        l.s.position.set(l.b.x + 14, y); l.s.width = l.s.height = 150 * m; l.s.alpha = 0.25 + 0.6 * n; stawStempel(swiatlaWOW[i], l.b.x, y + 40, (l.k ? 300 : 210) * m, 0.25 + 0.55 * n);
+        if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); l.k.width = 430 * m; l.k.height = 235 * m; l.k.alpha = 0.42 + 0.3 * n; } });
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
         if (false && q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem

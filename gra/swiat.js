@@ -300,7 +300,7 @@ export const GROB_A3 = M.grobA3 ? (() => { const G = M.grobA3, [cx, cy] = G.srod
 if (GROB_A3) { const G = GROB_A3;
   BUDOWLE.push(budPodst(...G.taras));   // grobowiec na tarasie ze schodami: bryła z podstawy (podstawy-budowli.js)
   for (const r of G.rekwizyty) { const p = r.xy ? { x: r.xy[0], y: r.xy[1] } : G.pt(r.en[0], r.en[1]);
-    BUDOWLE.push({ rys: r.rys, x: Math.round(p.x + (r.dx || 0)), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}), ...(r.tint ? { tint: r.tint } : {}), ...(r.zBonus ? { zBonus: r.zBonus } : {}), ...(r.plomien ? { plomien: true } : {}) }); } }
+    BUDOWLE.push({ rys: r.rys, x: Math.round(p.x + (r.dx || 0)), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}), ...(r.tint ? { tint: r.tint } : {}), ...(r.zBonus ? { zBonus: r.zBonus } : {}), ...(r.plomien ? { plomien: true } : {}), ...(r.plaskie || r.rzut === false || r.rys === 'posag-mnich' ? {} : { rzut: r.rzut ?? 1 }) }); } }
 // czy punkt leży w obrębie dziedzińca A3 (plac, aleja, nisza, sarkofag, taras) z zapasem m: tam nie rosną losowe kępy i nie leżą detale
 export const wGrobowcuA3 = (x, y, m = 0) => { if (!GROB_A3) return false; const G = GROB_A3, { e, n } = G.en(x, y);
   return Math.abs(e) < G.polE + 230 + m && n > -G.aleja[1] - m && n < G.polN + 300 + m; };
