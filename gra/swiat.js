@@ -138,6 +138,8 @@ export const OBOZY = M.obozy ? M.obozy.map(zMapy) : [];   // E0.3f: obozy Kurhan
 // Nic do nich nie prowadzi i nic ich nie wskazuje z daleka; złote błyski widać dopiero z bliska. Kształty rysowane kodem, do czasu grafik Ati.
 // kamienie: stojące bryły (nagrobki, gruz), dx/dy od środka, w/h w jednostkach świata; zderzają się jak pnie (niskie: przewrót je przeskakuje).
 export const ZAKATKI = M.zakatki ? kopia(M.zakatki) : [];   // E0.3g: zakątki (cmentarz z grobami, wieża, jezioro, wisielec, kopalnia) w rozdzialy/kurhan.js
+export const WZORCE = M.wzorce ? kopia(M.wzorce).map(w => ({ ...w, wielObszar: w.obszar.map(([x, y]) => ({ x, y })) })) : [];   // v552: lokacje 1:1 z wzorców Sala (rozdzialy/kurhan-wzorce.js)
+const wWzorcu = (x, y, m = 0) => WZORCE.some(w => wWielokacie(x, y, w.wielObszar) || (m > 0 && najblizszyNaBrzegu({ x, y }, w.wielObszar).d < m));
 export const JEZIORA = ZAKATKI.filter(z => z.id === 'jezioro');
 export const wJeziorze = (x, y, zap = 0) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + zap), (y - z.y) / (z.r * 0.44 + zap)) < 1);
 // v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
@@ -774,6 +776,7 @@ DRZEWA.forEach((d, i) => { if (d.nr == null) d.nr = i; });   // v482b: numer z p
 if (LAS_M?.budowleLosowania) { const nowe = BUDOWLE.filter(b => !b.plaskie && !BUD_LOS.some(o => Math.hypot(o.x - b.x, o.y - b.y) < 2));   // v548: drzewa w miejscu przestawionych budowli znikają, reszta lasu stoi
   for (let i = DRZEWA.length - 1; i >= 0; i--) if (nowe.some(o => Math.hypot(DRZEWA[i].x - o.x, (DRZEWA[i].y - o.y) * 1.3) < o.szer * 0.7 + LAS_M.budowle)) DRZEWA.splice(i, 1); }
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (LAS_M.zdejmij.some(p => wPolu(DRZEWA[i].x, DRZEWA[i].y, p))) DRZEWA.splice(i, 1);   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
+if (WZORCE.length) for (let i = DRZEWA.length - 1; i >= 0; i--) if (wWzorcu(DRZEWA[i].x, DRZEWA[i].y, 80)) DRZEWA.splice(i, 1);   // v552: we wzorcach są własne drzewa
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
 // Rozsiane po pustkowiu, nie na drodze, w obozach, w mieście ani na kopcu. Kamienie z mchem są niskie: zatrzymują, przewrót je przeskakuje.
@@ -1028,6 +1031,7 @@ if (M.chataPolany) {
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
 }
 
+if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();
 // Kłoda leży, więc nie wystarczy jej jedno kółko u nasady (28 XI: przechodziło się przez jej pień). Kółka wzdłuż osi
@@ -1055,6 +1059,8 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 // v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
+for (const wz of WZORCE) for (const q of wz.wielokaty) { const w = q.map(([x, y]) => ({ x, y })); BUD_WIEL.push({ w, bud: { rys: 'wz-' + wz.id, x: wz.x, y: wz.y }, x0: Math.min(...w.map(p => p.x)), x1: Math.max(...w.map(p => p.x)), y0: Math.min(...w.map(p => p.y)), y1: Math.max(...w.map(p => p.y)) }); }   // v552: bryły z wzorców
+const WZ_KOLA = WZORCE.flatMap(w => w.kola.map(([x, y, promien]) => ({ x, y, promien, niski: false }))), WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
 const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy, lu]) => [{ x: z.x + dx - 50, y: z.y + dy - 4 + 25 * (lu || 1) }, { x: z.x + dx + 50, y: z.y + dy - 4 - 25 * (lu || 1) }]));   // v522: przęsło po skosie (lu 1 = „/”, −1 = „\”)   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
   ? { x: z.x + k.dx, y: z.y + k.dy - 4, promien: 34, niski: k.typ !== 'kamienny' && !k.mur }
@@ -1079,7 +1085,7 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
 const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...WZ_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
@@ -1184,6 +1190,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
     }
   }
   for (const [a, b] of PLOTY_ZAKATKOW) odepchnijOdOdcinka(p, a, b, r + 4);   // v517 (K1.4): płot cmentarza
+  for (const [a, b, t] of WZ_SCIANY) if (p.x > Math.min(a.x, b.x) - 60 && p.x < Math.max(a.x, b.x) + 60 && p.y > Math.min(a.y, b.y) - 60 && p.y < Math.max(a.y, b.y) + 60) odepchnijOdOdcinka(p, a, b, r + t);   // v552: płoty i mury z wzorców
   if (KOPIEC) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }

@@ -8,6 +8,7 @@
 // - Kopalnia (520, 3850) wbudowana w masyw skalny (6 brył skał/grzbietu z twardą blokadą tyłu i bezPrzeswitu).
 // - Rozbudowany Cmentarz (20 grobów, 21 przęseł płotu rombu, r = 720), 460 drzew, zero trzcin w suchym lesie.
 import polana from './polana.js';
+import wzorce from './kurhan-wzorce.js';
 const ETAPY = polana.fale;
 const noceFal = (() => {
   const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
@@ -118,8 +119,7 @@ export default {
     obrazyKurhanu: ['drzewa', 'drzewa-oliwka', 'bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'plac-grobowiec', 'plac-miasto', 'taras-murek', 'taras-murek-krotki', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'sarkofag-zamkniety', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-        ...Array.from({ length: 8 }, (_, i) => 'nagrobek-' + (i + 1)),
-        'ruiny-dom-2-omszaly', 'ruiny-kosciol',
+        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony']),
         'sciezka-lesna', 'mgla-warstwa',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
@@ -204,7 +204,7 @@ export default {
           { x: 4760, pol: 220, y0: 3740, y1: 4220 },   // M1: czyste podejście od mostka pod Grobowiec
           { x: 1808, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wjazd SW (1808, 3013)
           { x: 3632, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wyjazd SE (3632, 3013)
-          { x: 6480, pol: 650, y0: 4540, y1: 5300 },   // czysty cmentarz
+          { x: 6070, pol: 230, y0: 5250, y1: 5620 }, { x: 6990, pol: 190, y0: 5080, y1: 5360 },   // v552: droga pod bramę Cmentarza
           { x: 2440, pol: 340, y0: 4140, y1: 4580 },   // SPEC M1b: czyste podejście i front Młyna (zero wielkiego ułamanego pnia przed schodkami!)
         ],
         // SPEC M1d + M2: gęsta zasłona między Kopalnią a Chatą + 2 drzewa zasłaniające dach Chaty z kadru Bramy SW
@@ -275,7 +275,7 @@ export default {
         { id: 'mlyn', cel: { x: 2425, y: 4435 }, przez: [{ x: 1450, y: 4620 }, { x: 1960, y: 4480 }, { x: 2335, y: 4490 }], kolor: 0x766c5e, szer: 50 },   // SPEC M1d: wygięta końcówka wchodząca prostopadle prosto w schodki SW Młyna!
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5580, y: 1320 }], kolor: 0x929296, szer: 40 },
-        { id: 'cmentarz', cel: { x: 5765, y: 4930 }, przez: [{ x: 5680, y: 4580 }], kolor: 0x6e685e, szer: 42 },
+        { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5650, y: 4620 }, { x: 5560, y: 4960 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3745 }, { x: 4125, y: 4065 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
@@ -360,34 +360,9 @@ export default {
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] } },
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
+      wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       zakatki: [
-        { id: 'cmentarz', x: 6480, y: 4920, r: 720,
-          // K2b (Ati, 20 XII): brama wpięta dokładnie w zachodnią lukę płotu (między 5930,4865 a 6020,5005) + alejka z płyt pod ruiny kaplicy (7050,4800)
-          brama: { x: 5975, y: 4935, odb: 1 },
-          aleja: [{ x: 5940, y: 4935 }, { x: 6960, y: 4845 }],
-          plot: [[-550, -55, 1], [-450, -105, 1], [-350, -155, 1], [-250, -205, 1], [-150, -255, 1], [-50, -305, 1], [50, -355, 1], [150, -315, -1], [250, -265, -1], [350, -215, -1], [450, -165, -1], [-460, 85, -1], [-360, 135, -1], [-260, 185, -1], [-160, 235, -1], [-60, 285, -1], [40, 335, -1], [140, 295, 1], [240, 245, 1], [340, 195, 1], [440, 145, 1]],
-          kamienie: [
-          { dx: -43, dy: -225, w: 28, h: 46, typ: 'stara', sk: 1.07, fl: 1, rot: -0.009 },
-          { dx: 61, dy: -226, w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: -1, rot: -0.05 },
-          { dx: 171, dy: -233, w: 30, h: 50, typ: 'kamienny', sk: 0.95, fl: -1, rot: -0.031 },
-          { dx: -252, dy: -115, w: 28, h: 46, typ: 'stara', sk: 1.06, fl: -1, rot: 0.046 },
-          { dx: -148, dy: -122, w: 32, h: 48, typ: 'rozkopana', sk: 1.06, fl: 1, rot: 0.051 },
-          { dx: -44, dy: -120, w: 30, h: 50, typ: 'kamienny', sk: 0.99, fl: -1, rot: -0.03 },
-          { dx: 59, dy: -127, w: 28, h: 46, typ: 'stara', sk: 0.98, fl: -1, rot: -0.034 },
-          { dx: 173, dy: -131, w: 32, h: 48, typ: 'rozkopana', sk: 1.06, fl: -1, rot: 0.05 },
-          { dx: 279, dy: -131, w: 30, h: 50, typ: 'kamienny', sk: 1.04, fl: 1, rot: 0.055 },
-          { dx: -285, dy: 88, w: 30, h: 50, typ: 'kamienny', sk: 0.94, fl: 1, rot: -0.016 },
-          { dx: -174, dy: 88, w: 28, h: 46, typ: 'stara', sk: 0.95, fl: -1, rot: -0.03 },
-          { dx: -68, dy: 83, w: 32, h: 48, typ: 'rozkopana', sk: 0.95, fl: -1, rot: -0.007 },
-          { dx: 35, dy: 84, w: 30, h: 50, typ: 'kamienny', sk: 1.01, fl: -1, rot: -0.013 },
-          { dx: 139, dy: 76, w: 28, h: 46, typ: 'stara', sk: 1.03, fl: 1, rot: -0.038 },
-          { dx: 245, dy: 76, w: 32, h: 48, typ: 'rozkopana', sk: 1.02, fl: 1, rot: -0.042 },
-          { dx: 354, dy: 70, w: 30, h: 50, typ: 'kamienny', sk: 0.95, fl: -1, rot: 0.008 },
-          { dx: -60, dy: 191, w: 28, h: 46, typ: 'stara', sk: 0.95, fl: -1, rot: 0.003 },
-          { dx: 38, dy: 183, w: 32, h: 48, typ: 'rozkopana', sk: 0.99, fl: 1, rot: 0.046 },
-          { dx: 149, dy: 183, w: 30, h: 50, typ: 'kamienny', sk: 1.03, fl: 1, rot: -0.034 },
-          { dx: 459, dy: -5, w: 28, h: 46, typ: 'stara', sk: 0.99, fl: -1, rot: -0.006 },
-        ] },
+        { id: 'cmentarz', x: 6480, y: 4920, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
         { id: 'wieza', x: 4750, y: 1050, r: 300, kamienie: [] },
         { id: 'jezioro', x: 3420, y: 5020, r: 520, kamienie: [] },
         { id: 'jezioro', x: 2800, y: 4490, r: 300, kamienie: [], dalsze: true },   // SPEC M1b (B4): NW zatoka Jeziora pod przesuniętym Młynem (+180 px N)
@@ -443,8 +418,6 @@ export default {
         { rys: 'wieza-ruina', x: 4750, y: 1090, szer: 440, h: 905 / 922 },
         { rys: 'wisielec', x: 760, y: 1600, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
         { rys: 'lodz', x: 3785, y: 4865, szer: 220, h: 901 / 852 },   // SPEC M1b: łódź odsunięta +75 px w prawo na brzeg (strumyk nie wpływa już pod rufę!)
-        { podst: ['ruiny-kosciol', 7050, 4800, 270] },
-        { podst: ['ruiny-dom-2-omszaly', 7360, 4940, 250, true] },
         // Krąg menhirów na wschodzie
         { rys: 'menhir-1', x: 7040, y: 3000, szer: 80, h: 589 / 285 },
         { rys: 'menhir-2', x: 7220, y: 2930, szer: 74, h: 589 / 262 },
@@ -466,7 +439,6 @@ export default {
         { rys: 'drogowskaz', x: 5633, y: 4752, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
         // M1: usunięta kłoda (pien 4965, 4140) leżąca w poprzek podejścia Grobowca
         { rys: 'kapliczka', x: 6471, y: 4045, szer: 98, tint: 0xa99e83, h: 400/239, kola: [[0, -14, 28]] },
-        { rys: 'pal-czaszki', x: 5830, y: 4780, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'pal-czaszki', x: 1290, y: 3120, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'kamien-milowy', x: 1020, y: 4220, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
         { rys: 'kamien-milowy', x: 5460, y: 1290, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
@@ -561,7 +533,7 @@ export default {
         { id: 'woz', nazwa: 'wóz', x: 1690, y: 4960, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
         { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5704, y: 3930, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
-        { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6480, y: 5050, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
+        { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6330, y: 4960, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
         { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4690, y: 1145, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
         { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3780, y: 4780, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
         { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 680, y: 1630, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },

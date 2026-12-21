@@ -1,0 +1,10 @@
+# Skleja wz-*.json w gra/rozdzialy/kurhan-wzorce.js. Użycie: python3 wzorce-js.py <katalog z json> <id> [<id> ...]
+import sys, json, re, os
+D, P = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../gra/rozdzialy/kurhan-wzorce.js')
+W = {}
+if os.path.exists(P):
+    for l in open(P, encoding='utf8'):
+        m = re.match(r'  (\{"id":.*\}),$', l.rstrip('\n'))
+        if m: q = json.loads(m[1]); W[q['id']] = q
+for i in sys.argv[2:]: W[i] = json.load(open(f'{D}/wz-{i}.json'))
+open(P, 'w', encoding='utf8', newline='\n').write('// Plik z narzędzia (narzedzia/plac/wzorzec.py + wzorce-js.py), nie edytować ręcznie. Lokacje przeniesione 1:1 z wzorców Sala:\n// tło (rys), paski zasłon [ax, ay, w, h, x, y, głębia], ściany [x0, y0, x1, y1, grubość], koła [x, y, r], wielokąty, światła [x, y ziemi, wysokość ognia, siła], mgły.\nexport default [\n' + ''.join('  ' + json.dumps(W[k], separators=(',', ':')) + ',\n' for k in W) + '];\n'); print(P, list(W))
