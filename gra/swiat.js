@@ -291,6 +291,19 @@ const MURY_MIASTA = MU ? (() => {
 // w rogu E kupiec, kuźnia i zbrojownia (drzwi do alei B), z przodu (róg S) niskie: stajnia i spalony dom. Młyn i chata przed bramą SW.
 // E0.3g: lista budowli w rozdzialy/kurhan.js. { dom: [...] } to dom w rombie, { podst: [...] } budowla z podstawą, 'muryMiasta' to mury z rombu.
 export const BUDOWLE = M.budowle ? M.budowle.flatMap(b => b === 'muryMiasta' ? MURY_MIASTA : [b.dom ? dom(...b.dom) : b.podst ? budPodst(...b.podst) : zMapy(b)]) : [];
+// A3 (Sal 21 XII, wzorzec a3_grobowiec + szkic A3 v2.3): zapadnięty dziedziniec Grobowca w osiach izometrycznych.
+// e: na wschód szkicu (na ekranie w dół w prawo), n: na północ szkicu (w górę w prawo), środek = ognisko obozu 3. Liczby w rozdzialy/kurhan.js (grobA3).
+export const GROB_A3 = M.grobA3 ? (() => { const G = M.grobA3, [cx, cy] = G.srodek, c = Math.SQRT1_2;
+  const pt = (e, n) => ({ x: cx + (e + n) * c, y: cy + (e - n) * c * ISO });
+  const en = (x, y) => { const a = (x - cx) / c, b = (y - cy) / (c * ISO); return { e: (a + b) / 2, n: (a - b) / 2 }; };
+  return { ...G, pt, en }; })() : null;
+if (GROB_A3) { const G = GROB_A3;
+  BUDOWLE.push(budPodst(...G.taras));   // grobowiec na tarasie ze schodami: bryła z podstawy (podstawy-budowli.js)
+  for (const r of G.rekwizyty) { const p = r.xy ? { x: r.xy[0], y: r.xy[1] } : G.pt(r.en[0], r.en[1]);
+    BUDOWLE.push({ rys: r.rys, x: Math.round(p.x), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}) }); } }
+// czy punkt leży w obrębie dziedzińca A3 (plac, aleja, nisza, sarkofag, taras) z zapasem m: tam nie rosną losowe kępy i nie leżą detale
+export const wGrobowcuA3 = (x, y, m = 0) => { if (!GROB_A3) return false; const G = GROB_A3, { e, n } = G.en(x, y);
+  return Math.abs(e) < G.polE + 230 + m && n > -G.aleja[1] - m && n < G.polN + 300 + m; };
 // v253: miasto to romb (ROMB): bruk-ruin-izo na całym rombie, aleje A i B, rynek w środku. MIASTO zostaje dla zgodności (ramka miasta).
 // v254: sekrety Kurhanu: co daje E przy skrzyni, kapliczce, ołtarzu i szkielecie (walka.js sekrety)
 export const SEKRETY = BUDOWLE.filter(b => b.sekret);
@@ -769,6 +782,7 @@ export const DETALE = M.detale ? (() => {   // E0.3h: rodzaje, liczba i ziarno w
     if (odDrogi(x, y) < DROGA_SZER * 1.6 || wMiescie(x, y, 60) || odStrumyka(x, y) < STRUMYK_SZER * 0.75) continue;
     if (OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < 470) || ZAKATKI.some(o => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r)) continue;
     if (Math.abs(x - KOPIEC.x) < 900 && y < 1500) continue;
+    if (wGrobowcuA3(x, y, 40)) continue;   // A3: dziedziniec Grobowca czysty
     if (BUDOWLE.some(o => Math.abs(x - o.x) < o.szer * 0.7 && y < o.y + 60 && y > o.y - o.szer * o.h)) continue;
     if (wyn.some(d => Math.hypot(d.x - x, d.y - y) < 110)) continue;
     wyn.push({ rys: t[0], x, y, szer: t[1] * (0.85 + l() * 0.3), stoi: !!t[2], lustro: lu, niski: t[0] === 'k-kamienie' });
@@ -851,6 +865,7 @@ const OZ = M.ozdoby || null;
     if (naPolanie && los2() < OZ.pustySrodek) continue;                                  // audyt_v348 (01_Polana #1): środek polany czysty, kępki zgrupowane przy pniach, ścieżce i płocie
     if (x > chata.x0 - 40 && x < chata.x1 + 30 && y > chata.y0 && y < chata.y1) continue;
     if (Math.hypot(x - OGNISKO.x, (y - OGNISKO.y) * 1.4) < 120) continue;
+    if (wGrobowcuA3(x, y)) continue;                                                     // A3: na płytach dziedzińca Grobowca nic nie rośnie
     if (odDrogi(x, y) < DROGA_SZER * 0.9) continue;                                      // na drodze nic nie rośnie
     if (RZECZY.some(r => Math.hypot(r.x - x, r.y - y) < r.szer * 0.6)) continue;
     if (OZ.glebia && glebia(x, y) > OZ.glebia) continue;                                 // w wodzie nic nie leży

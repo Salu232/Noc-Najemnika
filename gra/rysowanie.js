@@ -2,7 +2,7 @@
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
-import { BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -656,6 +656,40 @@ void main() {
       gw.globalCompositeOperation = 'destination-in'; gw.save(); gw.translate(ex, ey); gw.scale(1, 0.45); gw.translate(-ex, -ey); gw.fillStyle = gr; gw.fillRect(0, 0, W, H / 0.45); gw.restore();
       wejsciePlacu = new P.Sprite(tx(w)); wejsciePlacu.scale.set(1 / S); wejsciePlacu.position.set(X0, Y0); wejsciePlacu.tint = sp.tint; }
   } catch (e) { /* bez placyku */ }
+  // A3 (Sal 21 XII, wzorzec a3_grobowiec + szkic): zapadnięty, prostokątny w osiach izo plac Grobowca z Aleją Procesyjną.
+  // Płyty sięgają pod schody tarasu (bez szczeliny między placem a tarasem), krawężnik i cień przy krawędziach dają wrażenie zapadnięcia.
+  if (GROB_A3 && kafelBruku) try {
+    const G = GROB_A3, E = G.polE, N = G.polN, [aw, al] = G.aleja, pt = (e, n) => { const q = G.pt(e, n); return [q.x, q.y]; };
+    const T = G.taras, PT = { w: 1076, h: 772 }, kT = T[3] / PT.w;   // podnóże tarasu (punkty z podstawy grobowiec-taras): A lewy narożnik, B i C dół schodów, D prawy narożnik przodu
+    const zT = (ix, iy) => [G.taras[1] + (ix - 499.1) * kT, G.taras[2] + (iy - 543.7) * kT];
+    const obrys = [pt(-E, -N), pt(-aw, -N), pt(-aw, -al), pt(aw, -al), pt(aw, -N), pt(E, -N), pt(E, N), zT(628, 694), zT(515, 740), zT(138, 620), pt(-E, N)];
+    const placS = [pt(-E, -N), pt(E, -N), pt(E, N), pt(-E, N)];
+    const xs = obrys.map(q => q[0]), ys = obrys.map(q => q[1]), S = 0.5, X0 = Math.min(...xs) - 60, Y0 = Math.min(...ys) - 60;
+    const W = Math.ceil((Math.max(...xs) - X0 + 60) * S), H = Math.ceil((Math.max(...ys) - Y0 + 60) * S);
+    const px = ([x, y]) => [(x - X0) * S, (y - Y0) * S], nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const sciezka = (g, L) => { g.beginPath(); L.forEach((q, i) => { const [x, y] = px(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+    let q = 733; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    const m = nowe(), gm = m.getContext('2d'); gm.fillStyle = '#fff'; sciezka(gm, obrys); gm.fill();
+    gm.globalCompositeOperation = 'destination-out';   // wykruszone płyty przy brzegach
+    for (let i = 0; i < 14; i++) { const t = l(), bok = (l() * 3) | 0, e = bok === 0 ? -E : bok === 1 ? E : -E + t * 2 * E, n = bok === 2 ? -N : -N + t * 2 * N;
+      if (bok === 2 && Math.abs(e) < aw + 30) continue; const [x, y] = px(pt(e, n)), r = (14 + l() * 20) * S; gm.beginPath(); gm.ellipse(x, y, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); gm.fill(); }
+    const c = nowe(), g = c.getContext('2d'), tw = kafelBruku.width * 0.45 * S;
+    const kb = document.createElement('canvas'); kb.width = kafelBruku.width; kb.height = kafelBruku.height;
+    { const gk = kb.getContext('2d'); gk.filter = 'brightness(1.4) contrast(1.1)'; gk.drawImage(kafelBruku, 0, 0); }
+    for (let y = 0; y < H; y += tw) for (let x = 0; x < W; x += tw) g.drawImage(kb, x, y, tw, tw);
+    g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${Math.round(6 * S)}px)`; g.drawImage(m, 0, 0); g.filter = 'none';
+    g.globalCompositeOperation = 'source-atop';
+    { const [ox, oy] = px(pt(0, 0)), gr = g.createRadialGradient(ox, oy, 80 * S, ox, oy, 560 * S); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    // zapadnięcie: cień rzucany do środka od dalszych krawędzi (W i N) i jasny krawężnik na bliższych (S i E)
+    g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 34 * S; g.filter = `blur(${Math.round(10 * S)}px)`;
+    g.beginPath(); [pt(-E, -N), pt(-E, N), pt(E, N)].forEach((q2, i) => { const [x, y] = px(q2); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.filter = 'none';
+    g.globalCompositeOperation = 'source-over';
+    const krawedz = (a, b, kolor, szer) => { g.strokeStyle = kolor; g.lineWidth = szer * S; g.beginPath(); const [x1, y1] = px(a), [x2, y2] = px(b); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    for (const [a, b] of [[pt(-E, -N), pt(-aw, -N)], [pt(aw, -N), pt(E, -N)], [pt(E, -N), pt(E, N)], [pt(-E, -N), pt(-E, N)]]) { krawedz(a, b, 'rgba(20,18,16,0.85)', 16); krawedz(a, b, 'rgba(150,146,138,0.75)', 7); }
+    const spC = new P.Sprite(tx(m)); spC.scale.set(1 / S); spC.position.set(X0, Y0 + 10); spC.tint = 0x000000; spC.alpha = 0.55; brukC.addChild(spC);
+    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = cieplej(0xccc8c0); brukC.addChild(sp);
+  } catch (e) { console.warn('[A3] plac Grobowca:', e); }
   const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
   if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
   if (RYS.krok1Czysty) brukC.visible = false;   // M1 (Krok 1): tymczasowo bez starej kostki (Miasto + Grobowiec)
@@ -2425,6 +2459,14 @@ void main() {
         nad.addChild(mSp);
         cmentarzMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (8 + i * 2), faza: i * 1.5 });
       }
+    }
+  }
+  if (GROB_A3 && GROB_A3.drzwi) {   // A3: zimne opary ze szpary uchylonych wrót, spływające po schodach tarasu
+    const [dx0, dy0] = GROB_A3.drzwi;
+    for (let i = 0; i < 4; i++) {
+      const mSp = new P.Sprite(T.mgla[i % 3]); mSp.anchor.set(0.5); mSp.tint = 0xb4c4d4; mSp.alpha = 0.12;
+      const mx = dx0 - 40 - i * 38, my = dy0 + 60 + i * 52; mSp.width = 170 + i * 40; mSp.height = 70 + i * 12; mSp.position.set(mx, my); nad.addChild(mSp);
+      cmentarzMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (5 + i * 2), faza: i * 2.1, zakres: 60 });
     }
   }
   const blaskOgnia = new P.Sprite(T.cieplo); blaskOgnia.anchor.set(0.5); blaskOgnia.blendMode = P.BLEND_MODES.ADD;
@@ -4967,7 +5009,7 @@ void main() {
       for (const m of cmentarzMgla) {
         m.sp.visible = bliskoCm;
         if (!bliskoCm) continue;
-        const dryf = ((czas * m.v + m.faza * 40) % 240) - 120;
+        const Z = m.zakres || 240, dryf = ((czas * m.v + m.faza * 40) % Z) - Z / 2;
         m.sp.position.set(m.x0 + dryf, m.y0 + Math.sin(czas * 0.7 + m.faza) * 8);
         m.sp.alpha = (0.10 + 0.04 * Math.sin(czas * 0.5 + m.faza)) * (1 - Math.min(0.6, gra.slonce || 0));
       }
