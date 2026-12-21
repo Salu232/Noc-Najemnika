@@ -660,9 +660,9 @@ void main() {
   // Płyty sięgają pod schody tarasu (bez szczeliny między placem a tarasem), krawężnik i cień przy krawędziach dają wrażenie zapadnięcia.
   if (GROB_A3 && kafelBruku) try {
     const G = GROB_A3, E = G.polE, N = G.polN, [aw, al] = G.aleja, pt = (e, n) => { const q = G.pt(e, n); return [q.x, q.y]; };
-    const T = G.taras, PT = { w: 1076, h: 772 }, kT = T[3] / PT.w;   // podnóże tarasu (punkty z podstawy grobowiec-taras): A lewy narożnik, B i C dół schodów, D prawy narożnik przodu
-    const zT = (ix, iy) => [G.taras[1] + (ix - 499.1) * kT, G.taras[2] + (iy - 543.7) * kT];
-    const obrys = [pt(-E, -N), pt(-aw, -N), pt(-aw, -al), pt(aw, -al), pt(aw, -N), pt(E, -N), pt(E, N), zT(628, 694), zT(515, 740), zT(138, 620), pt(-E, N)];
+    const T = G.taras, PT = { w: 1076, h: 734 }, kT = T[3] / PT.w;   // podnóże tarasu (punkty z podstawy grobowiec-taras): A lewy narożnik, B i C dół schodów, D prawy narożnik przodu
+    const zT = (ix, iy) => [G.taras[1] + (ix - 548.5) * kT, G.taras[2] + (iy - 529.5) * kT];
+    const obrys = [pt(-E, -N), pt(-aw, -N), pt(-aw, -al), pt(aw, -al), pt(aw, -N), pt(E, -N), pt(E, N), zT(630, 668), zT(515, 722), zT(160, 608), pt(-E, N)];
     const placS = [pt(-E, -N), pt(E, -N), pt(E, N), pt(-E, N)];
     const xs = obrys.map(q => q[0]), ys = obrys.map(q => q[1]), S = 0.5, X0 = Math.min(...xs) - 60, Y0 = Math.min(...ys) - 60;
     const W = Math.ceil((Math.max(...xs) - X0 + 60) * S), H = Math.ceil((Math.max(...ys) - Y0 + 60) * S);

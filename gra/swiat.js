@@ -796,6 +796,7 @@ for (const [x, y, sz, lu] of M.trzcinyUjscia || [])   // E0.3h: w rozdzialy/kurh
   DETALE.push({ rys: 'k-trzciny', x, y, szer: sz, stoi: true, lustro: !!lu, niski: false });
 if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEWA[i].x, DRZEWA[i].y) > LAS_M.glebia) DRZEWA.splice(i, 1);   // Etap 1: żadnych drzew na wodzie
 if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
+for (const z of LAS_M?.przestaw || []) { const d = DRZEWA.find(q => q.nr === z.nr); if (d) { d.x = z.x; d.y = z.y; if (z.h) d.h = z.h; } }   // v547 (Sal, raport F8): ręcznie przestawione drzewa
 for (const [x, y] of LAS_M.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
 
 
@@ -1062,7 +1063,7 @@ const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLA
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
 // Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję (z obrazu mostek.webp: przednia (25,145)→(240,295), tylna (150,85)→(370,215))
-const MOST_KOLA = M.mostBarierki ? M.mostBarierki.flatMap(([a, b]) => { const w = [], k = 330 / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 128 - (343 - y) * k });
+const MOST_KOLA = M.mostBarierki ? M.mostBarierki.flatMap(([a, b]) => { const w = [], k = (MOSTEK_SRODEK.szer || 330) / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 155.15 * k - (343 - y) * k });   // v547: skala z szerokości mostka
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
 const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
 export const OBOZ_KOLA = (M.obozKola || []).map((k, i) => { const z = OBOZ_NOC && OBOZ_NOC.kola && OBOZ_NOC.kola[i]; return zMapy(z ? { ...k, dx: z[0], dy: z[1] } : k); });   // E0.3k: w plikach rozdziałów (Krypta bez obozu)

@@ -656,6 +656,7 @@ function skalujOKrok(ob, q) { zapamietaj(ob); skalujObiekt(ob, Math.max(12, Math
 
 // ---------- v529: katalog „Dodaj” (miniatury wszystkich wczytanych grafik) ----------
 const KATEGORIE = [['budowle', 'Budowle / mury'], ['skaly', 'Skały'], ['drzewa', 'Drzewa'], ['krzaki', 'Krzaki i kępki'], ['detale', 'Detale / rekwizyty'], ['wlasne', 'Własne']];
+const DOMYSL_TINT = { 'filar-grob': 0x8a8e96, 'murek-grob': 0x8a8e96 };   // v547 (Sal): domyślny tint nowych klocków
 const DOMYSL_SZER = { budowle: 420, skaly: 120, drzewa: 230, krzaki: 70, detale: 100, wlasne: 240 };
 const RE_PLASKI = /^(ziemia_|mech_|bloto|liscie|kaluza|laty|plytyGrob|plytySciezka|tafla|grob-posadzka|bloto-rozwidlenie|k-plyta|droga-)/;
 function kategoriaNazwy(n) {
@@ -735,8 +736,9 @@ function postaw(sz, x, y, o = {}) {
   const sk = szer / sz.tex.frame.width; sp.scale.set(sk, sk); sp.position.set(Math.round(x), Math.round(y));
   if (!plaski) { sp.zIndex = y; rodzic.addChild(sp); }
   else rodzic.addChildAt(sp, Math.max(0, rodzic.children.length - 1));   // pod ostatnią warstwą ozdób (podłogi budowli), żeby skan budowli jej nie zgubił
+  const tint0 = DOMYSL_TINT[sz.nazwa] ?? 0xffffff; sp.tint = tint0;   // v547: klocki A3 (filar, murek) od razu w zimnym kamieniu
   dodajObiekt('dodany', sz.nazwa + ' [NOWY]', { rys: sz.nazwa, zrodlo: sz.klucz, plaski, kategoria: sz.kat, x: sp.x, y: sp.y, szer, h: sz.tex.frame.height / sz.tex.frame.width }, [sp],
-    { x: sp.x, y: sp.y, szer, lustro: false, tint: 0xffffff });
+    { x: sp.x, y: sp.y, szer, lustro: false, tint: tint0 });
   const ob = obiekty[obiekty.length - 1]; ob.dodane = true; ob.zmienione = true;
   if (o.lustro || (o.losowo && Math.random() < 0.5)) odbijObiekt(ob);
   return ob;
