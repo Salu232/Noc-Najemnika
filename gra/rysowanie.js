@@ -3647,14 +3647,17 @@ void main() {
   // v561: ślad ciosu potwora. Ostrze zostawia zimny łuk, pazury trzy ciemne rysy; tylko zwykłe cięcia (pięści kolosa, pociski i skoki mają swoje efekty).
   const OSTRZA = { szermierz: 1, rycerz: 1, posag: 1, umarlak: 1, wedrowiec: 1, bosakowiec: 1, calunnik: 1 };
   function smugaWroga(e, typ, czasy, fw) {
+    if (typ.nazwa === 'rycerz' && e.at && e.at.ciosy && fw.flow) {   // v630: seria i kombo z filmów: smuga przy każdym ciosie, przy szponie ognista
+      if (e.t < (e._smT ?? 9)) e._smN = 0; e._smT = e.t; const n = e._smN, q = e.t / (czasy.skok || 1); if (n < e.at.ciosy.length && q >= e.at.ciosy[n] - 0.05) { e._smN++; smugaCiecia(e, typ, fw, false, e.at.nazwa === 'seria' && n === 1); }
+      return; }
     if (e._smuga || e.t < (czasy.skok || 0.2) * 0.22 || typ.pocisk || typ.duch || typ.doskok || (typ.ciezki && !OSTRZA[typ.nazwa]) || (e.at && (e.at.leci || !/ciecie|miecz|pazur/.test(e.at.nazwa)))) return;
     e._smuga = true; smugaCiecia(e, typ, fw);
   }
-  function smugaCiecia(e, typ, fw, odDolu = false) {
-    const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos; if (!T) return;
+  function smugaCiecia(e, typ, fw, odDolu = false, szpon = false) {
+    const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !szpon && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos; if (!T) return;
     const w = Math.min(190, 62 + -fw.oko.y * 0.85), zn = kc >= 0 ? 1 : -1, lista = stanRys.smugiBerserk || (stanRys.smugiBerserk = []), ile = ostrze ? 1 : 3;
     for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (odDolu ? -1 : ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
-      sp.tint = ostrze ? 0xaebdc6 : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
+      sp.tint = ostrze ? 0xaebdc6 : szpon ? 0xff7a2c : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
   }
   // v629: krok szermierza zamiast chodu, póki krąży blisko bohatera. Faza kroku rośnie z drogą, a gdy odstępuje, cofa się. Zwraca true, gdy ma stać w tej postawie.
   function krokSzermierza(e, b, fw) {
