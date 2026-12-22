@@ -3,6 +3,7 @@
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { WZORCE, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -1543,17 +1544,29 @@ void main() {
   };
   const podlogaC = new P.Container();
   const alfaObrazu = new Map();
-  const plastry = (im, x, y, szer, ax, ay, dz, lustro = false, wiel = null) => {   // v234: lustro odbija bryłę w poziomie (miasto z kilku domów)
+  // v554: mury i bramy mają zmierzoną przednią krawędź na ziemi (PODSTAWY.przod) i wspólną linię głębi całej ściany (bd.zLin ze swiat.js)
+  const naLinii = (L, x) => { const n = L.length - 1; if (x <= L[0].x) return L[0].y; if (x >= L[n].x) return L[n].y; let y = -Infinity;
+    for (let i = 1; i <= n; i++) { const a = L[i - 1], b = L[i]; if (a.x <= x && b.x >= x) y = Math.max(y, b.x - a.x < 0.01 ? Math.max(a.y, b.y) : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)); }
+    return y; };
+  const wycinki = new Map();   // obraz pocięty wielokątem: [bez niego, tylko on (z zakładką)]
+  const wytnijWielokat = (kl, im, W, w0) => { if (wycinki.has(kl)) return wycinki.get(kl); const f = im.width / w0;
+    const rob = (sam) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!sam) { g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-out'; }
+      g.beginPath(); W.forEach(([x, y], i) => i ? g.lineTo(x * f, y * f) : g.moveTo(x * f, y * f)); g.closePath(); g.fill(); if (sam) { g.lineWidth = 4 * f; g.lineJoin = 'round'; g.stroke(); g.globalCompositeOperation = 'source-in'; g.drawImage(im, 0, 0); } return c; };
+    const r = [rob(false), rob(true)]; wycinki.set(kl, r); return r; };
+  const plastry = (im, x, y, szer, ax, ay, dz, lustro = false, wiel = null, lin = null) => {   // v234: lustro odbija bryłę w poziomie (miasto z kilku domów)
     const L = lustro ? -1 : 1;
     const k = szer / im.width, W = im.width, H = im.height;
     let A = alfaObrazu.get(im);                                                 // v253: ten sam obraz (kawałki muru) czytany raz
     if (!A) { const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H; const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); A = g2.getImageData(0, 0, W, H).data; alfaObrazu.set(im, A); }
     const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [], paski = [];
-    for (let x0 = 0; x0 < W; x0 += krok) {
-      const w = Math.min(krok, W - x0); let dol = -1, gora = -1;
-      for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
+    // v554: kawałki muru zachodzą na siebie, więc wszystkie tną się w tych samych miejscach świata (co 22 px); inaczej dalszy kawałek prześwituje wąskimi szwami
+    const ciecia = []; if (lin) { const G = 22, b = [0, W], dx = x - L * ax * W * k; for (let i = Math.ceil(Math.min(dx, dx + L * W * k) / G); i * G < Math.max(dx, dx + L * W * k); i++) b.push(L * (i * G - dx) / k); b.sort((p, q) => p - q); for (let i = 1; i < b.length; i++) if (b[i] - b[i - 1] > 0.01) ciecia.push([b[i - 1], b[i] - b[i - 1]]); }
+    else for (let x0 = 0; x0 < W; x0 += krok) ciecia.push([x0, Math.min(krok, W - x0)]);
+    for (const [x0, w] of ciecia) {
+      const p0 = Math.floor(x0), p1 = x0 + w; let dol = -1, gora = -1;
+      for (let yy = H - 1; yy >= 0 && dol < 0; yy--) for (let xx = p0; xx < p1; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { dol = yy; break; }
       if (dol < 0) continue;
-      for (let yy = 0; yy < H && gora < 0; yy++) for (let xx = x0; xx < x0 + w; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { gora = yy; break; }
+      for (let yy = 0; yy < H && gora < 0; yy++) for (let xx = p0; xx < p1; xx += 2) if (A[(yy * W + xx) * 4 + 3] > 110) { gora = yy; break; }
       const xa = x + L * (x0 - ax * W) * k, xb = x + L * (x0 + w - ax * W) * k, xs = (xa + xb) / 2, Y0 = y - ay * H * k;
       let ciecie = H, z = y + (dol - ay * H) * k - dz;
       if (wiel) {
@@ -1565,6 +1578,9 @@ void main() {
         }
         if (ciecie <= gora) continue;
       }
+      if (lin) { z = naLinii(lin.z, (Math.floor(xs / 22) + 0.5) * 22) - 2 + lin.bonus; ciecie = Math.max(0, Math.min(H, Math.round((Math.max(naLinii(lin.przod, xa), naLinii(lin.przod, xb)) - Y0) / k)));
+        if (ciecie < H && ciecie <= dol) { const sd = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, ciecie, w, H - ciecie))); sd.scale.set(k * L, k); sd.position.set(xa, Y0 + ciecie * k); podlogaC.addChild(sd); lista.push(sd); }
+        if (ciecie <= gora) continue; }
       const sp = new P.Sprite(new P.Texture(bt, new P.Rectangle(x0, 0, w, ciecie))); sp.scale.set(k * L, k);
       sp.position.set(xa, Y0); sp.zIndex = z; aktorzy.addChild(sp); lista.push(sp); stopy.push([xs, y + (dol - ay * H) * k, w * k]);
       paski.push({ sp, x0: Math.min(xa, xb), x1: Math.max(xa, xb), z, gora: Y0 + gora * k, dol: Y0 + Math.min(ciecie, dol) * k });
@@ -1634,8 +1650,16 @@ void main() {
       continue;
     }
     const wiel = bd.podst ? swiatPodstawy(bd) : null;
-    const pl = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
-    if (bd.zBonus) { for (const sp of pl.lista) sp.zIndex += bd.zBonus; for (const p of pl.paski) p.z += bd.zBonus; }
+    const pl = bd.zLin ? (() => {   // v554: mur, brama i narożnik: głębia ze wspólnej linii ściany; przejście bramy leży pod postaciami, tylne ramię narożnika ma własną głębię
+      const B = PODSTAWY[bd.rys], k = bd.szer / B.w, sw = (q) => q.map(([x, y]) => ({ x: bd.x + (bd.lustro ? -1 : 1) * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x);
+      let przod = im, tyl = null, prz = null;
+      if (B.przejscie) [przod, prz] = wytnijWielokat(bd.rys + '|p', im, B.przejscie, B.w);
+      if (B.tyl) [przod, tyl] = wytnijWielokat(bd.rys + '|t', im, B.tyl.wiel, B.w);
+      const sp = prz && new P.Sprite(P.Texture.from(prz)); if (sp) { sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / prz.width, bd.szer / prz.width); sp.position.set(bd.x, bd.y); podlogaC.addChild(sp); }
+      const a = plastry(przod, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.przod), z: bd.zLin, bonus: bd.zBonus || 0 });
+      if (tyl) { const b = plastry(tyl, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.tyl.przod), z: bd.zLinTyl, bonus: bd.zBonusTyl || 0 }); a.lista.push(...b.lista); a.paski.push(...b.paski); }
+      if (sp) a.lista.push(sp); return a; })() : plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
+    if (bd.zBonus && !bd.zLin) { for (const sp of pl.lista) sp.zIndex += bd.zBonus; for (const p of pl.paski) p.z += bd.zBonus; }
     // Paleta Kurhanu (na stałe): oświetlone ściany SW/NE = 0x8e9198, zacienione SE/NW (-15%) = 0x797b81 / 0x7c7f85, domy -> domyTint = 0xbcbcc6
     const TINT_MURU = {
       mur_prosty_nowy: 0x8e9198, mur_popekany_nowy: 0x92959c, brama_miasto_nowa: 0x9fa2aa,
@@ -2368,7 +2392,7 @@ void main() {
     {
       const imWz = new Image();
       imWz.onload = () => {
-        const texWz = P.Texture.from(imWz), { x, y } = zD(2655, 2245), szer = 242, k = szer / imWz.width;
+        const texWz = P.Texture.from(imWz), { x, y } = zD(...((ROZDZIAL.mapa.miasto || {}).wozRynku || [2655, 2245])), szer = 242, k = szer / imWz.width;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.14; cs1.height = szer * 0.40; cs1.alpha = 0.84; cs1.y = 8;
         const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = szer * 0.74; cs2.height = szer * 0.25; cs2.alpha = 0.94; cs2.y = 4;

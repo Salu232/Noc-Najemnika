@@ -246,12 +246,15 @@ export default {
       // A2 1:1 (Sal + Neon): romb s=1900, środek (2720, 2440), szczelne bramy SW (1808,3013) i SE (3632,3013) z basztami na styk
       miasto: {
         aleja: ALEJA, rynek: 0.14,
+        // v554 (Sal: „porównać do murów… chyba że one są za małe”): mury, baszty i bramy 1,5 raza większe, ten sam obrys miasta. wieze: przód narożnych wież,
+        // brama: x środka progu (oś traktu), przed / za: kawałki muru z lewej i z prawej strony bramy na ekranie. Trzecia brama w NW na trakt do Drzewa Wisielców.
         mury: {
-          nw: 6, ne: 6, baszta: 0.036, dwieBaszty: true, skrzydlo: -22,
-          nwBrama: 2,   // A2 wg wzorca (Sal 21 XII): 3. brama w ścianie NW, 3. z 5 kawałków (u ≈ 0,42), w osi traktu na Drzewo Wisielców
-          kolaBramy: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]],
-          se: { brama: [0.435, 0.525], przed: 2, przedRys: ['mur-prosty', 'mur-wyrwa'], za: 2, koniec: 0.94 },
-          sw: { brama: [0.475, 0.565], przed: 2, poczatek: 0.06, za: 2, zaRys: ['mur-wyrwa', 'mur-prosty'] },
+          skala: 1.5,
+          wieze: { W: [681, 2427], S: [2714, 3371], E: [4740, 2448], N: [2720, 1462] },
+          sw: { brama: 1795, przed: ['mur_prosty_nowy'], za: ['mur_prosty_nowy'] },
+          se: { brama: 3644, przed: ['mur_prosty_nowy'], za: ['mur_popekany_nowy'] },
+          nw: { brama: 1693, przed: ['mur_popekany_nowy'], za: ['mur_prosty_nowy'] },
+          ne: { przed: ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'] },
         },
         trakty: { doDrzwi: 46, boczne: 64 },
         ulice: [
@@ -267,18 +270,19 @@ export default {
           aleje: [[[1690, 2965], [1776, 2913], [2720, 2440]], [[2720, 2440], [3664, 2913], [3750, 2965]]],
           alejaNW: [60, 160],   // od rynku pod bramę NW i 160 za mur
           szerAlei: 132, szerDrozki: 74, odProgu: 70,
-          przez: { 'dom-spalony': [[0.2, 0.8]], 'dom-kupiec': [[0.205, 0.85], [0.205, 0.78]], 'dom-karczma': [[0.333, 0.315]], 'dom-piekarnia': [[0.19, 0.245], [0.263, 0.29], [0.333, 0.315]], 'dom-kuznia': [[0.67, 0.651]], 'dom-zbrojownia': [[0.69, 0.8]] },
+          przez: { 'dom-kupiec': [[0.2869, 0.7815], [0.3239, 0.705]], 'dom-karczma': [[0.333, 0.3149]], 'dom-piekarnia': [[0.1584, 0.231], [0.263, 0.2739], [0.333, 0.3149]], 'dom-kuznia': [[0.6701, 0.651]], 'dom-zbrojownia': [[0.7426, 0.8152]] },
           podloze: { rys: 'plac-miasto', x: 640, y: 1180, sk: 0.7, tint: 0xa8a8a6 },   // v551: wypieczone podłoże miasta (narzedzia/plac/miasto.py)
         },
         // krzaki, gruz, beczki i plamy błota przy wewnętrznej podstawie murów i na brzegach bruku (bez zderzeń)
         ozdobyMurow: {
           ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
-          bramy: [['sw', 0.4, 0.66], ['se', 0.34, 0.6], ['nw', 0.3, 0.54]],
-          // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie]
-          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461], ['k-ciernie', 12, 80, 110, 347 / 461], ['k-kamienie', 14, 70, 100, 300 / 461], ['gruz', 14, 150, 210, 344 / 461],
+          bramy: [['sw', 0.3, 0.72], ['se', 0.28, 0.7], ['nw', 0.25, 0.67]],
+          // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie, odcień]
+          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461], ['k-ciernie', 12, 80, 110, 347 / 461], ['k-kamienie', 14, 70, 100, 300 / 461], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
             ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
           rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['k-trawa', 1, 60, 85, 419 / 461]],
         },
+        wozRynku: [2580, 2195],   // v554: poza kręgiem walki (270 j. od ognia)
         gruzRynku: [[2835, 1935, 290, 1], [2400, 2700, 260, -1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica)
       },
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
@@ -397,24 +401,24 @@ export default {
         // A2 1:1 (Sal + Neon): wszystkie 10 budynków z poprawnymi obrotami (drzwi na bruk!)
         // A2 wg wzorca (Sal 21 XII, a2_ruiny_miasta): zwarte miasto pod samymi murami, (u, v) rombu. N: Ratusz; NE: Kościół; E: Kuźnia i Zbrojownia
         // w rogu; SE: Kupiec; SW: Spalony; W: Stajnia przy bramie SW, Piekarnia w rogu, Karczma nad nią, Kamienica przy bramie NW.
-        { dom: ['dom-ratusz', 0.8, 0.195, 580] },
-        { dom: ['dom-kosciol', 0.83, 0.43, 597] },
-        { dom: ['dom-kamienica', 0.565, 0.13, 477, true] },
-        { dom: ['dom-karczma', 0.262, 0.135, 677, true] },
-        { dom: ['dom-piekarnia', 0.095, 0.16, 557, true] },
-        { dom: ['dom-stajnia', 0.125, 0.335, 567, true] },
-        { dom: ['dom-spalony', 0.115, 0.775, 470, true] },
-        { dom: ['dom-kupiec', 0.31, 0.855, 460] },
-        { dom: ['dom-kuznia', 0.845, 0.66, 608] },
-        { dom: ['dom-zbrojownia', 0.865, 0.865, 492] },
+        { dom: ['dom-ratusz', 0.8036, 0.1974, 530] },
+        { dom: ['dom-kosciol', 0.8341, 0.4212, 545] },
+        { dom: ['dom-kamienica', 0.5746, 0.1254, 430, true] },
+        { dom: ['dom-karczma', 0.2834, 0.1219, 590, true] },
+        { dom: ['dom-piekarnia', 0.1235, 0.1344, 455, true] },
+        { dom: ['dom-stajnia', 0.17, 0.3406, 470, true] },
+        { dom: ['dom-spalony', 0.2186, 0.6314, 415, true] },
+        { dom: ['dom-kupiec', 0.4071, 0.7955, 450] },
+        { dom: ['dom-kuznia', 0.8461, 0.6328, 550] },
+        { dom: ['dom-zbrojownia', 0.9147, 0.8195, 410] },
         { podst: ['dom-mlyn', 2520, 4340, 410, true] },   // SPEC M1b (B4): Stary Młyn przesunięty 180 px N (osobny kadr od Karawany i pomostu Jeziora!)
         { podst: ['dom-chata', 1615, 3545, 410] },        // SPEC M1d (B4): Samotna Chata na NE z dala od skał Kopalni; trakt przesunięty +75 px na E
         { podst: ['studnia', 3088, 2466, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
         // Czysty rynek 1:1 wokół Ogniska (2720, 2440): posąg na lewo, studnia na prawo, pręgierz SW, wóz SE
         { rys: 'posag-rozbity', x: 2425, y: 2375, szer: 190, h: 271 / 371, rzut: 1 },
-        { rys: 'pregierz', x: 2530, y: 2640, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
-        { rys: 'woz-przewrocony', x: 2868, y: 2690, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
+        { rys: 'pregierz', x: 2400, y: 2535, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
+        { rys: 'woz-przewrocony', x: 3385, y: 2590, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
         { rys: 'kowadlo', x: 3545, y: 2395, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
         // Kopalnia wbudowana w szczelny masyw skalny (8 brył zamykających tył aż do x=0 i lewą przerwę przy szybie, bezPrzeswitu: true)
         { rys: 'skaly', x: 25, y: 3880, szer: 310, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 135]] },
@@ -438,14 +442,11 @@ export default {
         { rys: 'menhir-2', x: 7030, y: 3170, szer: 74, h: 589 / 262, lustro: true },
         { rys: 'menhir-lezy', x: 7230, y: 3240, szer: 125, h: 237 / 461 },
         // A3: grobowiec na tarasie dokłada swiat.js z grobA3.taras (stary: { podst: ['grobowiec', 5257, 3680, 460] })
-        // Nowe Bramy obronne 2.5D — skala 1:1 k=0.544 (szer=542 px), zgrane łańcuchowo ze skrzydełkami i Z-order (zBonus: 24)
-        { rys: 'brama_miasto_nowa', x: 1800, y: 3034, szer: 542, h: 820 / 998, zBonus: 24, kola: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]] },
-        { rys: 'brama_miasto_nowa', x: 3639, y: 3030, szer: 542, h: 820 / 998, lustro: true, zBonus: 24, kola: [[-240, -212, 38], [-195, -186, 40], [-144, -156, 48], [-100, -130, 38], [90, -72, 40], [138, -48, 48], [192, -28, 38], [234, -12, 34]] },
         // Latarnie Rynku s=1900 (czyste narożniki placu, zero nakładania na studnię i pręgierz!)
         { rys: 'latarnia', x: 2395, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'latarnia', x: 3050, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'latarnia', x: 2275, y: 2590, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 3185, y: 2565, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3240, y: 2580, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         // Detale przy traktach i rozwidleniach (M2b: czysty układ bez tymczasowej barykady, gruzu i kamienia przy mostku — detale w osobnym etapie)
         { rys: 'drogowskaz', x: 1745, y: 3325, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
         { rys: 'drogowskaz', x: 5633, y: 4752, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
@@ -467,7 +468,7 @@ export default {
         { rys: 'pobojowisko', x: 4380, y: 1860, szer: 210, h: 299/400 },
         { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400 },
         // Sekrety
-        { rys: 'skrzynia-zamknieta', x: 2795, y: 1895, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 2905, y: 1918, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 4780, y: 820, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 345, y: 3865, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 3885, y: 4775, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
@@ -532,9 +533,10 @@ export default {
       jezioroKola: [
         { x: 3075, y: 4865, promien: 18 }, { x: 3225, y: 4960, promien: 26 }, { x: 2915, y: 5145, promien: 44 }, { x: 3445, y: 4785, promien: 48 }, { x: 3900, y: 5075, promien: 46 }, { x: 2825, y: 5465, promien: 42 },
       ],
+      // v554: koła pod tym, co naprawdę stoi na rynku (dawne zostały w miejscach sprzed przebudowy: niewidzialna przeszkoda na trakcie do bramy SE,
+      // dwie przed cmentarzem): 2 × gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
       miastoKola: [
-        // K2 (do poprawy #24): zawężone promienie skrzyń/koksownika (2950/3025/3075) dla swobodnego przesmyku między koksownikiem a skrzyniami na rynku
-        { x: 3125, y: 2425, promien: 38 }, { x: 3195, y: 2435, promien: 36 }, { x: 2335, y: 2325, promien: 38 }, { x: 2400, y: 2335, promien: 36 }, { x: 2948, y: 2742, promien: 22 }, { x: 3032, y: 2754, promien: 20 }, { x: 3075, y: 2615, promien: 16 }, { x: 5812, y: 4905, promien: 20 }, { x: 5928, y: 4960, promien: 20 },
+        { x: 2802, y: 1925, promien: 38 }, { x: 2867, y: 1935, promien: 36 }, { x: 2369, y: 2691, promien: 34 }, { x: 2431, y: 2700, promien: 32 }, { x: 2538, y: 2187, promien: 22 }, { x: 2622, y: 2199, promien: 20 }, { x: 2755, y: 2115, promien: 16 },
       ],
       miejsca: [
         { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.', myslWedr: 'Jego ognisko. Rozpalił je, zanim przyszedłem.' },

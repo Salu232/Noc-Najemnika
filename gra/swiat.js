@@ -162,135 +162,62 @@ export const swiatPodstawy = (b) => { const P = PODSTAWY[b.rys], k = b.szer / P.
 // v553: żar w kuźni i piecu piekarni (wzorzec a2_ruiny_miasta) i dym z komina: punkty obrazu z podstawy-budowli.js w świecie
 export const punktBudowli = (b, [x, y]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }; };
 export const zPodstawy = (b, co) => PODSTAWY[b.rys] && PODSTAWY[b.rys][co];
-const KRAWEDZ_MURU = { 'mur-prosty': [[0, 0], [0, 1]], 'mur-wyrwa': [[0, 0], [1, 1]] };
-const mur = (rys, a, b) => {
-  const P = PODSTAWY[rys], [[i, j], [m, n]] = KRAWEDZ_MURU[rys], A = P.p[i][j], B = P.p[m][n], lustro = b.y > a.y;
-  const k = (b.x - a.x) / (B[0] - A[0]), dol = lustro ? b : a;   // dolny koniec krawędzi obrazu (A) leży na dolnym końcu odcinka
-  return { rys, x: dol.x - (lustro ? -1 : 1) * (A[0] - P.w / 2) * k, y: dol.y - (A[1] - P.h) * k, szer: P.w * k, h: P.h / P.w, lustro, podst: true, mur: true };
-};
-// odcinek boku miasta od a do b wypełniony kawałkami muru (co trzeci z wyrwą; przez gruz wyrwy da się przejść), bez przerw
-const bokMuru = (a, b, n, wzor = ['mur-prosty', 'mur-prosty', 'mur-wyrwa'], od = 0) => Array.from({ length: n }, (_, i) => {
-  const p = { x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }, q = { x: a.x + (b.x - a.x) * (i + 1) / n, y: a.y + (b.y - a.y) * (i + 1) / n };
-  return mur(wzor[(i + od) % wzor.length], p, q);
-});
-// baszta: środek wieży w c; jej mur idzie w prawo w górę („/”), z odbiciem w lewo w górę („\”). koniec: gdzie kończy się jej mur.
-const baszta = (c, lustro = false) => {
-  const P = PODSTAWY['mur-baszta'], w = P.p[0], cx = (w[0][0] + w[2][0]) / 2, cy = (w[0][1] + w[2][1]) / 2, Lm = lustro ? -1 : 1, k = 340 / P.w;
-  return { rys: 'mur-baszta', x: c.x - Lm * (cx - P.w / 2) * k, y: c.y - (cy - P.h) * k, szer: 340, h: P.h / P.w, lustro, podst: true, mur: true,
-    koniec: { x: c.x + Lm * (P.p[1][1][0] - cx) * k, y: c.y + (P.p[1][1][1] - cy) * k },
-    // v524: środek tylnej (przeciwnej do murku) krawędzi wieży: tu dochodzi mur z drugiej strony, bez dziury
-    tyl: { x: c.x + Lm * ((w[0][0] + w[1][0]) / 2 - cx) * k, y: c.y + ((w[0][1] + w[1][1]) / 2 - cy) * k } };
-};
 // Mury miasta: boki „/” (NW, SE) z obrazów, boki „\” (NE, SW) z odbić. Narożnik S to mur-naroznik, przy W i E baszty,
 // w N mury po prostu się schodzą (z tyłu, za ratuszem). Bramy to przerwy w murze z basztą po górnej stronie:
 // SW (v 0,44–0,56, od karawany) i SE (u 0,44–0,56, ku grobowcowi). E0.3o: liczby odcinków, bramy i rysunki w rozdzialy/kurhan.js (miasto.mury).
-// M2 NOWE MURY — 4 SCALONE NAROŻNIKI (S, W, E, N) + BRAMY 1:1 (k=0.544) + ŁAŃCUCHOWE ŚCIANY Z Z-ORDER (bliższy kamery przykrywa dalszy)
+// v554 (Sal 22 XII: „za duże te budynki… chyba że mury za małe”): mury, baszty i bramy w skali MU.skala (1 = sprzed v554: mur był wysoki na półtora
+// drzwi, a łuk bramy na bohatera). Narożne wieże stoją przodem podstawy w MU.wieze, bramy środkiem progu w MU.<bok>.brama (oś traktu), ściany
+// wypełniają przerwy. Punkty w pikselach obrazów: L, P: końce przedniej krawędzi muru, D, G: koniec dolnego i górnego ramienia narożnika,
+// os: przód wieży albo środek progu bramy. Bliższy kawałek przykrywa dalszy; zLin: wspólna linia głębi ściany (rysowanie.js, plastry).
 const MU = M.miasto && M.miasto.mury;
-let bramaNW = null;   // A2: środek przejścia trzeciej bramy (ściana NW), na linii muru
+let bramaNW = null;   // A2: środek progu trzeciej bramy (ściana NW)
 const MURY_MIASTA = MU ? (() => {
-  const kMur = 0.440, kBrama = 0.544, kS = 0.455, kW = 0.434, kE = 0.479, kN = 0.479, SLOPE = 0.483;
-  const SPEC = {
-    mur_prosty_nowy:   { w: 1003, h: 780, k: kMur,   xL: 90, yLb: 370, xR: 910, yRb: 766 },
-    mur_popekany_nowy: { w: 997,  h: 783, k: kMur,   xL: 90, yLb: 369, xR: 890, yRb: 766 },
-    brama_miasto_nowa: { w: 998,  h: 820, k: kBrama, xL: 65, yLb: 445, xR: 930, yRb: 798 },
+  const F = MU.skala || 1, NACH = 0.484, CZ = {
+    mur_prosty_nowy: { k: 0.44, L: [16, 332], P: [915, 767] }, mur_popekany_nowy: { k: 0.44, L: [16, 330], P: [911, 767] },
+    brama_miasto_nowa: { k: 0.544, L: [15, 422], P: [912, 806], os: [466, 614] },
+    naroznik_ruina_nowy: { k: 0.455, os: [491, 609], L: [10, 297], P: [973, 297] }, naroznik_N_nowy: { k: 0.479, os: [503, 540], L: [83, 716], P: [922, 716] },
+    naroznik_W_nowy: { k: 0.4335, os: [155, 575], D: [817, 827], G: [667, 300] }, naroznik_E_nowy: { k: 0.479, os: [600, 632], D: [87, 783], G: [10, 310] },
   };
-  const konce = (rys, lustro) => {
-    const s = SPEC[rys], k = s.k;
-    if (!lustro) return { dxL: (s.xL - s.w / 2) * k, dyLb: (s.yLb - s.h) * k, dxR: (s.xR - s.w / 2) * k, dyRb: (s.yRb - s.h) * k, szer: s.w * k, h: s.h / s.w };
-    return { dxL: -(s.xR - s.w / 2) * k, dyLb: (s.yRb - s.h) * k, dxR: -(s.xL - s.w / 2) * k, dyRb: (s.yLb - s.h) * k, szer: s.w * k, h: s.h / s.w };
-  };
-  const odL = (rys, lustro, px, py, zBonus = 0) => {
-    const o = konce(rys, lustro), x = px - o.dxL, y = py - o.dyLb;
-    return { rys, x, y, szer: o.szer, h: o.h, lustro, podst: true, mur: true, zBonus, Lx: px, Ly: py, Rx: x + o.dxR, Ry: y + o.dyRb };
-  };
-  const odR = (rys, lustro, px, py, zBonus = 0) => {
-    const o = konce(rys, lustro), x = px - o.dxR, y = py - o.dyRb;
-    return { rys, x, y, szer: o.szer, h: o.h, lustro, podst: true, mur: true, zBonus, Lx: x + o.dxL, Ly: y + o.dyLb, Rx: px, Ry: py };
-  };
-
-  const L = [], ovE = 22, ovW = 66, ovS = 155, ovBrama = 44, ovNar = 24;
-
-  // 1. Narożnik południowy S: dokładna pozycja (2714, 3380, szer 447, lustro false)
-  const narSX = 2720, narSY = 3392;
-  L.push({ rys: 'naroznik_ruina_nowy', x: 2714, y: 3380, szer: 447, h: 628 / 983, lustro: false, podst: true, mur: true, zBonus: 46 });
-  const sLx = narSX + (80 - 491.5) * kS, sLy = narSY + (329 - 628) * kS;
-  const sRx = narSX + (900 - 491.5) * kS, sRy = narSY + (332 - 628) * kS;
-
-  // 2. Ściana SW (od Narożnika W w dół do Narożnika S): rosnący zBonus (18 -> 21 -> Brama 24 -> 27 -> 30 -> S 33)
-  const sw4  = odR('mur_prosty_nowy',   false, sLx + ovNar, sLy + ovNar * SLOPE, 30);
-  const sw3  = odR('mur_prosty_nowy',   false, sw4.Lx + ovS, sw4.Ly + ovS * SLOPE, 27);
-  const brSW = odR('brama_miasto_nowa', false, sw3.Lx + ovBrama, sw3.Ly + ovBrama * SLOPE, 24);
-  const sw2  = odR('mur_prosty_nowy',   false, brSW.Lx + ovBrama, brSW.Ly + ovBrama * SLOPE, 21);
-  const sw1  = odR('mur_prosty_nowy',   false, sw2.Lx + ovW, sw2.Ly + ovW * SLOPE, 18);
-  L.push(sw1, sw2, sw3, sw4);
-
-  // Narożnik zachodni W: dokładna pozycja (809, 2540, szer 391, lustro false)
-  const narWX = (sw1.Lx + ovNar) - (825 - 451) * kW;
-  const narWY = (sw1.Ly + ovNar * SLOPE) - (822 - 836) * kW;
-  L.push({ rys: 'naroznik_W_nowy', x: 809, y: 2540, szer: 391, h: 836 / 902, lustro: false, podst: true, mur: true, zBonus: 15 });
-  const wNWx = narWX + (580 - 451) * kW, wNWy = narWY + (371 - 836) * kW;   // korekta +12 px w dół do osi górnego skrzydła W
-
-  // 3. Ściana SE (zacieniona: cienSciany: true, -15% tint)
-  const se1  = { ...odL('mur_prosty_nowy',   true, sRx - ovNar, sRy + ovNar * SLOPE, 30), cienSciany: true };
-  const se2  = { ...odL('mur_prosty_nowy',   true, se1.Rx - ovS, se1.Ry + ovS * SLOPE, 27), cienSciany: true };
-  const brSE = odL('brama_miasto_nowa', true, se2.Rx - ovBrama, se2.Ry + ovBrama * SLOPE, 24);
-  const se3  = { ...odL('mur_prosty_nowy',   true, brSE.Rx - ovBrama, brSE.Ry + ovBrama * SLOPE, 21), cienSciany: true };
-  const se4  = { ...odL('mur_popekany_nowy', true, se3.Rx - ovE, se3.Ry + ovE * SLOPE, 18), cienSciany: true };
-  L.push(se1, se2, se3, se4);
-
-  // Narożnik wschodni E: naroznik_E_nowy.png (758x794, k=0.479 -> szer=363 px)
-  const narEX = (se4.Rx - ovNar) - (95 - 379) * kE;
-  const narEY = (se4.Ry + ovNar * SLOPE) - (781 - 794) * kE;
-  L.push({ rys: 'naroznik_E_nowy', x: narEX, y: narEY, szer: 758 * kE, h: 794 / 758, lustro: false, podst: true, mur: true, zBonus: 15 });
-  const eNEx = narEX + (95 - 379) * kE, eNEy = narEY + (352 - 794) * kE;   // korekta +5 px w dół do osi górnego skrzydła E
-
-  // 4. Ściany NW i NE (5 segmentów łańcuchowo, zamykają się z błędem ~0 px w Narożniku N na x=2720)
-  const nTargetLx = 2720 + (80 - 503) * kN;
-  const nTargetRx = 2720 + (926 - 503) * kN;
-  const spanNW = (nTargetLx + ovNar) - (wNWx - ovNar);
-  const spanNE = (eNEx + ovNar) - (nTargetRx - ovNar);
-  const ovNW5 = (1786.4 - spanNW) / 4;
-  // A2 wg wzorca (Sal 21 XII): trzecia brama na ścianie NW (miasto.mury.nwBrama: który z 5 kawałków ściany NW zastępuje brama),
-  // w osi traktu na Drzewo Wisielców. Kawałki dalej zamykają się w narożniku N; każdy leży na prostej ściany (brama ma inny skos krawędzi).
-  const nwB = MU.nwBrama ?? -1, spanR = r => (SPEC[r].xR - SPEC[r].xL) * SPEC[r].k;
-  const ovNE5 = (1786.4 - spanNE) / 4;
-
-  // Ściana NW (zacieniona: cienSciany: true, -15% tint; wszystkie segmenty podniesione razem o y -= 7 bez ruszania narożnika N)
-  const wzorN = ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'];
-  let cx = wNWx - ovNar, cy = wNWy + ovNar * SLOPE, mNW = null;
-  if (nwB < 0) for (let i = 0; i < wzorN.length; i++) {
-    mNW = odL(wzorN[i], true, cx, cy, (4 - i) * 3);
-    L.push({ ...mNW, y: mNW.y - 7, cienSciany: true });
-    cx = mNW.Rx - ovNW5; cy = mNW.Ry + ovNW5 * SLOPE;
-  } else {
-    const wzorNW = wzorN.map((r, i) => i === nwB ? 'brama_miasto_nowa' : r), ov = (wzorNW.reduce((a, r) => a + spanR(r), 0) - spanNW) / 4;
-    const x0 = cx, y0 = cy, linia = x => y0 - (x - x0) * SLOPE;
-    for (let i = 0; i < wzorNW.length; i++) {
-      mNW = odL(wzorNW[i], true, cx, linia(cx), (4 - i) * 3);
-      const e = mNW.Ry - linia(mNW.Rx);
-      if (i === nwB) bramaNW = { x: (cx + mNW.Rx) / 2, y: linia((cx + mNW.Rx) / 2) };
-      if (i === nwB) L.push({ rys: mNW.rys, x: mNW.x, y: mNW.y - 7 - e / 2, szer: mNW.szer, h: mNW.h, lustro: true, zBonus: mNW.zBonus, kola: MU.kolaBramy || [], bramaNW: true, cel: 'cien' });
-      else L.push({ ...mNW, y: mNW.y - 7, cienSciany: true });
-      cx = mNW.Rx - ov;
+  const swp = (b, [px, py]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (px - P.w / 2) * k, y: b.y + (py - P.h) * k }; };
+  const kaw = (rys, lustro, [px, py], X, Y, inne) => { const P = PODSTAWY[rys], k = CZ[rys].k * F;   // kawałek, którego punkt obrazu stoi w (X, Y)
+    return { rys, x: X - (lustro ? -1 : 1) * (px - P.w / 2) * k, y: Y - (py - P.h) * k, szer: P.w * k, h: P.h / P.w, lustro, podst: true, mur: true, ...inne }; };
+  const W = kaw('naroznik_W_nowy', false, CZ.naroznik_W_nowy.os, ...MU.wieze.W), S = kaw('naroznik_ruina_nowy', false, CZ.naroznik_ruina_nowy.os, ...MU.wieze.S);
+  const E = kaw('naroznik_E_nowy', false, CZ.naroznik_E_nowy.os, ...MU.wieze.E), N = kaw('naroznik_N_nowy', false, CZ.naroznik_N_nowy.os, ...MU.wieze.N);
+  const zak = 20 * F;   // zakładka na dalszym sąsiedzie
+  // ściana od A do B (lewy i prawy koniec na ekranie) z kawałków r; dalszy koniec leży na sąsiedzie, nadmiar chowa się pod bliższym
+  const sciana = (A, B, r, lustro, inne) => {
+    const len = r.map(n => (CZ[n].P[0] - CZ[n].L[0]) * CZ[n].k * F), nad = (len.reduce((a, b) => a + b, 0) - (B.x - A.x) - zak) / r.length, o = [];
+    let x = lustro ? B.x + zak : A.x - zak;
+    for (let i = 0; i < r.length; i++) {
+      const n = lustro ? r[r.length - 1 - i] : r[i], l = lustro ? len[r.length - 1 - i] : len[i], x0 = lustro ? x - l : x, x1 = x0 + l;
+      const xs = (Math.max(x0, A.x) + Math.min(x1, B.x)) / 2, ys = A.y + (B.y - A.y) * (xs - A.x) / (B.x - A.x);   // w środku widocznego kawałka dokładnie na linii
+      const c = CZ[n], kon = lustro ? c.P : c.L;   // lewy koniec na ekranie
+      o.push(kaw(n, lustro, kon, x0, ys - (lustro ? -1 : 1) * NACH * (xs - x0), inne)); x += (lustro ? -1 : 1) * (l - nad);
     }
-    mNW = { ...mNW, Ry: linia(mNW.Rx) };
-  }
-  const narNY_NW = (mNW.Ry + ovNar * SLOPE) - (714 - 726) * kN;
-
-  // Ściana NE (i=0 przy E najniżej zBonus=12 -> i=4 przy N najwyżej zBonus=0)
-  cx = eNEx + ovNar; cy = eNEy + ovNar * SLOPE;
-  let mNE = null;
-  for (let i = 0; i < wzorN.length; i++) {
-    mNE = odR(wzorN[i], false, cx, cy, (4 - i) * 3);
-    L.push(mNE);
-    cx = mNE.Lx + ovNE5; cy = mNE.Ly + ovNE5 * SLOPE;
-  }
-  const narNY_NE = (mNE.Ly + ovNar * SLOPE) - (714 - 726) * kN;
-
-  // Narożnik północny N: naroznik_N_nowy.png (1006x726, k=0.479 -> szer=482 px) — najwyżej na mapie (zBonus: -3)
-  L.push({ rys: 'naroznik_N_nowy', x: 2720, y: (narNY_NW + narNY_NE) / 2, szer: 1006 * kN, h: 726 / 1006, lustro: false, podst: true, mur: true, zBonus: -3 });
-
-  return L;
+    return o;   // od dalszego do bliższego
+  };
+  const bok = (A, B, d, lustro, inne) => {
+    if (!d.brama) return sciana(A, B, d.przed, lustro, inne);
+    const c = CZ.brama_miasto_nowa, k = c.k * F, [l, p] = lustro ? [c.P, c.L] : [c.L, c.P], z = lustro ? -1 : 1;
+    const xL = d.brama + z * (l[0] - c.os[0]) * k, xP = d.brama + z * (p[0] - c.os[0]) * k, yl = A.y + z * NACH * (xL - A.x) - (l[1] - c.os[1]) * k, yp = B.y - z * NACH * (B.x - xP) - (p[1] - c.os[1]) * k;
+    const br = kaw('brama_miasto_nowa', lustro, c.os, d.brama, (yl + yp) / 2), a = sciana(A, swp(br, l), d.przed, lustro, inne), b = sciana(swp(br, p), B, d.za, lustro, inne);
+    return lustro ? [...b, br, ...a] : [...a, br, ...b];
+  };
+  const cien = { cienSciany: true };   // ściany SE i NW w cieniu (-15% tint)
+  const sw = bok(swp(W, CZ.naroznik_W_nowy.D), swp(S, CZ.naroznik_ruina_nowy.L), MU.sw, false), se = bok(swp(S, CZ.naroznik_ruina_nowy.P), swp(E, CZ.naroznik_E_nowy.D), MU.se, true, cien);
+  const nw = bok(swp(W, CZ.naroznik_W_nowy.G), swp(N, CZ.naroznik_N_nowy.L), MU.nw, true, cien), ne = bok(swp(N, CZ.naroznik_N_nowy.P), swp(E, CZ.naroznik_E_nowy.G), MU.ne, false);
+  { const b = nw.find(q => q.rys === 'brama_miasto_nowa'); if (b) bramaNW = swp(b, CZ.brama_miasto_nowa.os); }
+  // linia głębi: w każdym miejscu przednia krawędź tego kawałka, który jest na wierzchu
+  const linia = (lista) => { const P = lista.map(([b, pr]) => pr.map(q => swp(b, q)).sort((a, c) => a.x - c.x)), x0 = Math.min(...P.map(q => q[0].x)), x1 = Math.max(...P.map(q => q[q.length - 1].x)), o = [];
+    for (let x = x0; x <= x1; x += 4) for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; if (x < q[0].x || x > q[q.length - 1].x) continue;
+      let y = -Infinity; for (let j = 1; j < q.length; j++) if (q[j - 1].x <= x && q[j].x >= x) y = Math.max(y, q[j].x === q[j - 1].x ? Math.max(q[j].y, q[j - 1].y) : q[j - 1].y + (q[j].y - q[j - 1].y) * (x - q[j - 1].x) / (q[j].x - q[j - 1].x));
+      o.push({ x, y }); break; }
+    return o; };
+  const pr = b => [b, PODSTAWY[b.rys].przod], prT = b => [b, PODSTAWY[b.rys].tyl.przod];
+  const przod = linia([pr(W), ...sw.map(pr), pr(E), ...se.map(pr), pr(S)]), tyl = linia([pr(N), ...nw.map(pr), ...ne.map(pr), prT(W), prT(E)]);
+  [sw, se].forEach(L => L.forEach((b, i) => { b.zLin = przod; b.zBonus = 0.3 * (i + 1); })); [nw, ne].forEach(L => L.forEach((b, i) => { b.zLin = tyl; b.zBonus = 0.3 * (i + 1); }));
+  W.zLin = E.zLin = S.zLin = przod; N.zLin = tyl; W.zLinTyl = E.zLinTyl = tyl; W.zBonus = E.zBonus = N.zBonus = 0; W.zBonusTyl = E.zBonusTyl = S.zBonus = 3;
+  return [N, ...nw, ...ne, W, E, ...sw, ...se, S];
 })() : [];
 // domy miasta (12 od Atiego): ratusz i kościół przy północnym narożniku, w rogu W karczma, kamienica i piekarnia (odbite: drzwi do alei A),
 // w rogu E kupiec, kuźnia i zbrojownia (drzwi do alei B), z przodu (róg S) niskie: stajnia i spalony dom. Młyn i chata przed bramą SW.
@@ -449,8 +376,8 @@ if (M.miasto && M.miasto.ozdobyMurow && ROMB) {
   const bramy = O.bramy || [];   // [bok, od, do]: bok 'nw' (v=0), 'ne' (u=1), 'se' (v=1), 'sw' (u=0), przedział wzdłuż boku
   const rodzaje = O.rodzaje, suma = rodzaje.reduce((a, r) => a + r[1], 0);
   const losujRodzaj = () => { let x = l() * suma; for (const r of rodzaje) { x -= r[1]; if (x <= 0) return r; } return rodzaje[0]; };
-  const postaw = (p, r) => { const [rys, , s0, s1, hw, plaskie] = r, szer = s0 + l() * (s1 - s0);
-    BUDOWLE.push({ rys, x: Math.round(p.x), y: Math.round(p.y), szer: Math.round(szer), h: hw, lustro: l() < 0.5, ...(plaskie ? { plaskie: true } : { tint: 0x8a8472 }), ozdobaMiasta: true }); };
+  const postaw = (p, r) => { const [rys, , s0, s1, hw, plaskie, odcien] = r, szer = s0 + l() * (s1 - s0);
+    BUDOWLE.push({ rys, x: Math.round(p.x), y: Math.round(p.y), szer: Math.round(szer), h: hw, lustro: l() < 0.5, ...(plaskie ? { plaskie: true } : { tint: odcien || 0x8a8472 }), ozdobaMiasta: true }); };
   for (const [bok, f] of [['nw', t => [t, O.odMuru]], ['ne', t => [1 - O.odMuru, t]], ['se', t => [t, 1 - O.odMuru]], ['sw', t => [O.odMuru, t]]]) {
     for (let t = 0.06; t < 0.95; t += O.krok * (0.7 + l() * 0.6)) {
       if (bramy.some(([b, a, c]) => b === bok && t > a && t < c)) continue;
