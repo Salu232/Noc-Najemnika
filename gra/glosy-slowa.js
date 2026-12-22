@@ -2,6 +2,23 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v627: światło na skraju mgły
+  'mysl-starzec-4': [0.0, 0.6, 1.0, 1.14, 1.56, 2.5, 3.2, 3.3],
+  // v627: Starzec na Kurhanie (R3 §7)
+  'starzec-kurhan-1': [0.0, 0.62, 1.08, 1.26, 2.14, 2.44, 2.54, 2.76, 3.64, 4.34, 4.58],
+  'starzec-kurhan-2': [0.0, 0.44, 1.38, 1.78, 2.64, 3.14, 3.88, 4.28],
+  'starzec-kurhan-3': [0.0, 0.66, 0.84, 1.9, 2.42, 2.68],
+  'starzec-kurhan-4': [0.0, 0.2, 0.58, 0.72, 1.58, 1.9, 2.28, 2.96, 3.52],
+  'starzec-kurhan-5': [0.0, 0.52, 1.28, 1.98, 2.28, 2.98, 3.14],
+  'starzec-kurhan-6': [0.0, 0.52, 0.7, 1.54, 1.92],
+  'starzec-kurhan-7': [0.0, 0.74, 0.9, 1.8, 2.04, 2.74, 3.12],
+  'starzec-kurhan-8': [0.0, 0.42, 0.94, 1.14, 1.34, 2.08, 2.28],
+  'starzec-kurhan-9': [0.0, 0.74, 1.24, 2.06, 2.68, 3.32, 3.7],
+  'starzec-kurhan-10': [0.0, 0.38, 0.54, 1.38, 1.58, 2.22, 2.32, 2.88, 3.42, 3.9, 4.16, 4.36],
+  'starzec-kurhan-11': [0.0, 0.76, 1.02],
+  'starzec-kurhan-12': [0.0, 0.5, 0.74, 1.14, 1.3],
+  'starzec-kurhan-13': [0.0, 0.24, 0.78, 0.96, 1.12],
+  'starzec-kurhan-pyt': [0.0, 0.26, 0.46, 0.88, 1.66, 1.86],
   // v622: Kurhan, R3 §3 (nagrania z 14 XII)
   'mysl-95b': [0.0, 0.26, 0.52, 1.08, 1.22, 1.38, 1.56, 1.8, 2.14, 2.32, 2.44, 2.76, 4.18, 4.54, 4.68, 4.94, 5.48, 7.06, 7.54, 7.82, 8.26, 8.62, 8.82, 9.06, 9.34, 9.84, 9.94],
   'grobowiec-wejdz': [0.0, 0.52, 0.68, 0.86, 1.52, 1.7, 1.76],
@@ -174,6 +191,8 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v627: światło na skraju mgły
+  'Światło stoi na skraju mgły. Potem się odwraca.': 'mysl-starzec-4',
   // v622: Kurhan, R3 §3 (nagrania z 14 XII)
   'Te runy układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Znak i kamień pasują do siebie jak klucz i zamek.': 'mysl-95b',
   'Coś się tu poruszyło, jak ja wszedłem.': 'grobowiec-wejdz',
@@ -370,6 +389,10 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v627: światło na skraju mgły
+  'mysl-starzec-4': 4.06,
+  // v627: Starzec na Kurhanie (R3 §7)
+  'starzec-kurhan-1': 5.45, 'starzec-kurhan-2': 5.18, 'starzec-kurhan-3': 3.41, 'starzec-kurhan-4': 4.03, 'starzec-kurhan-5': 4.13, 'starzec-kurhan-6': 2.66, 'starzec-kurhan-7': 3.55, 'starzec-kurhan-8': 3.24, 'starzec-kurhan-9': 4.73, 'starzec-kurhan-10': 5.11, 'starzec-kurhan-11': 1.9, 'starzec-kurhan-12': 2.35, 'starzec-kurhan-13': 1.58, 'starzec-kurhan-pyt': 2.78,
   // v622: Kurhan, R3 §3 (nagrania z 14 XII)
   'mysl-95b': 10.58, 'grobowiec-wejdz': 2.42,
   // v511 (R1 Polana, paczka A)

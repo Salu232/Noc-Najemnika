@@ -34,7 +34,7 @@ export function dziennik(gra, dotyk = false) {
 
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
   for (const id of gra.odkryte) { const m = MIEJSCA.find(x => x.id === id); if (m) zrobione.push(duza(`obejrzyj ${m.nazwa}`)); }
-  for (let i = 0; i < Math.min(gra.etap, ETAPY.length); i++) zrobione.push(`Noc ${i + 1} odparta: ${ETAPY[i].nazwa}`);
+  for (let i = 0; i < Math.min(gra.etap, ETAPY.length); i++) zrobione.push(`${NOC_KURHANU ? 'Fala' : 'Noc'} ${i + 1} odparta: ${ETAPY[i].nazwa}`);
   for (let i = 0; i < Math.min(gra.kartki, KARTKI.length); i++) zrobione.push(`Przeczytaj kartkę ${i + 1} z ${KARTKI.length} ${CZYJE}`);
 
   if (gra.krypta) {   // E0.3ay: trwa przebieg krypty. Rozdział 4: zadania krypty zamiast nocy
@@ -80,7 +80,7 @@ export function dziennik(gra, dotyk = false) {
     if (!zadania.length) cel = DZ.obejrzane;
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
-    tytul = `Noc ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;
+    tytul = `${NOC_KURHANU ? 'Fala' : 'Noc'} ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;
     if (gra.faza === 'upadek') cel = 'Upadłeś. Za chwilę wstaniesz przy ogniu i noc zacznie się od nowa.';   // v599: od E0.8b wraca cała noc, nie fala
     else if (gra.faza === 'walka' && DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else if (gra.faza === 'walka') {
@@ -94,7 +94,7 @@ export function dziennik(gra, dotyk = false) {
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);
     if (gra.kartka) dodaj('Podnieś kartkę', KARTKA_LEZY, gra.kartka);
     if (gra.nowe && gra.nowe.length) dodaj('Przeczytaj nową kartkę', `Czeka w plecaku (${dotyk ? 'przycisk plecaka u góry' : 'I'}).`, null);
-    if (gra.faza === 'przerwa' && gra.etap >= 1) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    if (gra.faza === 'przerwa' && gra.etap >= 1 && !(gra.handlarz && gra.handlarz.zDala)) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     if (DZ.kociolIPochodnie) {
       const ziele = gra.plecak.ziele || 0, lezy = gra.lup.filter(l => l.typ === 'ziele');
       if (ziele >= ZIOLA.naMiksture && gra.faza !== 'walka') dodaj('Uwarz miksturę w kotle', `Masz ${ziele} wiązek ziela, kocioł z trzech robi miksturę. Kocioł stoi na pomoście przed chatą, ${E}.`, CHATA_WIEDZMY.kociol, { dodatkowe: true });

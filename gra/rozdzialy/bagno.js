@@ -176,6 +176,7 @@ export default {
     { plik: 'bagno/czolno-czlowiek.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], bez: ['BA_SAKWA'] }, { plik: 'bagno/czolno-czlowiek-pusto.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], gdy: ['BA_SAKWA'] }],
   // v506 (R2_BAGNO §5): Starzec po falach 1–3 (klucz = numer odpartej fali). Rozmowa jak z Wiedźmą (walka.js), potem sklep.
   // Wizyta 1: kwestie 1b/1c (odpowiedź z Polany: STARZEC_NIKT / STARZEC_ZAMKNIETY) dojdą z pytaniem Starca na Polanie.
+  starzecSlad: 'BA_STARZEC',
   wizytyStarca: {
     1: { baza: [{ t: 'Przeżyłeś. Mówiłem, że na bagnach będę.', g: 'starzec-bagno-1a' }],
       pytania: [{ id: 's1', pyt: 'Znasz Wiedźmę?', odp: [{ t: 'Znam jej ceny.', g: 'starzec-r2-s1' }] }] },

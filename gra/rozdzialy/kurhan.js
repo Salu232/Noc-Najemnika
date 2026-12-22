@@ -30,22 +30,33 @@ const noceFal = (() => {
        zlosc: N(1.32, 0.66, 1.1, 1.35), grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('upior', 1, 4), S(1, 7), U(7, 0, 0.35, 5), S(2, 2, 3, 5), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] }],
     [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.33, 0.64, 1.1, 1.38),
        grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 4, 0, 5)] },
-     { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Dzwon w katedrze. Nikt go nie ciągnie.'],
-       zlosc: N(1.35, 0.62, 1.12, 1.42), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 3, 3), S(1, 6), J('posag', 1, 0, 0, 5), S(1, 3, 0, 5), U(8, 1, 0.35, 5)] }],
+     { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.'],
+       zlosc: N(1.35, 0.62, 1.12, 1.42), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 3, 3), S(1, 6), J('posag', 1, 0, 0, 5), S(1, 3, 0, 5), U(8, 1, 0.35, 5)] },
+     // v627 (R3 §1, nazwy fal od Sala): na każde uderzenie dzwonu wstaje cała gromada naraz (dzwony: sekundy uderzeń, walka.js)
+     { ...p3, nazwa: 'Dzwony', mysl: 'Dzwon w katedrze. Nikt go nie ciągnie.', przed: [], dzwony: [11, 22], zlosc: N(1.36, 0.61, 1.13, 1.43),
+       grupy: [{ ...U(9), razem: true }, { ...U(9, 11), razem: true }, { ...U(10, 22), razem: true }, S(1, 14), J('upior', 1, 24)] }],
     [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
        grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 4, 3), S(1, 6), U(8, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 3, 0, 5), { ...J('calunnik', 1, 5), flaga: 'KU_BUDZENIE' }] },
-     { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Groby wokół rozkopane od środka.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Jeszcze jedna fala. Wytrzymaj do świtu.'],
-       zlosc: N(1.4, 0.58, 1.15, 1.5), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('posag', 1, 8), J('upior', 2, 5, 3), S(1, 10), U(8, 0, 0.35, 5), S(1, 3, 0, 5)] }],
+     { ...p3, nazwa: 'Cmentarz', mysl: 'Groby wokół rozkopane od środka.', przed: [], zlosc: N(1.38, 0.59, 1.14, 1.47),   // v627: głównie upiory
+       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), J('upior', 2, 3, 3), S(1, 8), U(8, 0, 0.35, 5), J('upior', 2, 1, 3, 5)] },
+     { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Ręka pali. Czuję je w niej, zanim je zobaczę.'],
+       zlosc: N(1.4, 0.58, 1.15, 1.5), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('posag', 1, 8), J('upior', 1, 5), S(1, 12), U(6, 0, 0.35, 5)] },   // v627: lżej o upiora, szermierza i kilku umarlaków, bo nie jest już ostatnia w nocy
+     { ...p3, nazwa: 'Wszyscy w jedną noc', mysl: null, przed: ['Jeszcze jedna fala. Wytrzymaj do świtu.'], zlosc: N(1.41, 0.57, 1.15, 1.5),   // v627: każdy rodzaj naraz
+       grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('posag', 1, 4), J('upior', 1, 6), S(1, 9), U(8, 0, 0.35, 6), S(1, 3, 0, 6), J('upior', 1, 4, 0, 6)] }],
     [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
        grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 4), S(1, 2, 0, 4)] },
-     { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.', 'Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'],
+     { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.'],
        zlosc: N(1.42, 0.56, 1.15, 1.52), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), U(8, 0, 0.35, 5), J('posag', 1, 0, 0, 5), S(2, 3, 3, 5)] },
+     { ...p3, nazwa: 'Ci, co klęczeli', mysl: null, przed: ['Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'], zlosc: N(1.42, 0.57, 1.14, 1.5),   // v627: mało sztuk, same silne ostrza
+       grupy: [U(5, 0, 0.35), S(1, 1), S(1, 10), J('posag', 1, 6), S(2, 0, 5, 3), U(5, 2, 0.35, 3)] },
+     { ...p3, nazwa: 'Przed kamieniem', mysl: null, przed: ['Trzy noce za mną. Ta jest najgorsza.'], zlosc: N(1.43, 0.56, 1.15, 1.53),   // v627
+       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), J('posag', 1, 0, 0, 5), U(8, 0, 0.35, 5), S(1, 3, 0, 5)] },
      { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
-       przed: ['Trzy noce za mną. Ta jest najgorsza.', 'Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
+       przed: ['Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
        grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }] }],
   ];
   for (const noc of NOCE) for (const e of noc) if (e.grupy && !e.grupy.some(g => g.typ === 'wedrowiec')) {
-    e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: 0.5 } : g);
+    e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: g.razem ? 0.12 : 0.5 } : g);
     e.grupy.push(S(1, 4), J('upior', 1, 9));
   }
   // v579 (Sal, 22 XII: „3 mapa musi być trudniejsza”): mnożniki [życie, ciosy, szybkość, odpoczynek] do liczb nocy wyżej, osobno dla Zwykłej i Trudnej (dane.js, TRUDNOSCI).
@@ -164,6 +175,12 @@ export default {
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Kości, mgłę upiorów, runy z posągów i medaliony kupi chętnie.' },
   kowal: {
     npc: true, styl: true, okuwka: true,
+    reakcje: [   // v627 (ECHA_SNY_WYBORY §5): pierwsze pasujące, każde raz na grę
+      { flaga: 'KO_POCHOWANI', gdy: { flagi: ['KU_POCHOWANI'] }, t: 'Łopata wróciła czysta. Rzadkość.' },
+      { flaga: 'KO_SREBRO', gdy: { flagi: ['KU_SREBRO'] }, t: 'Nie pytam, skąd. Oni zapytają.' },
+      { flaga: 'KO_KON', gdy: { flagi: ['PO_KON'] }, t: 'Dobre drewno. Kto strugał, jedną rękę miał słabszą.' },
+      { flaga: 'KO_SKAZA', gdy: { skazaOd: 0.5 }, t: 'Miecz podaj tą drugą.' },
+      { flaga: 'KO_CZYSTA', gdy: { skazaDo: 0.25 }, t: 'Równo tniesz. Bez niej też się da.' }],
     przekuj: true,
     ostrze: [{ cena: 40, lup: { kosc: 4 }, opis: 'Szlifowane kośćmi umarlaków: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 70, lup: { runa: 1, kosc: 2 }, opis: 'Hartowane w odłamku runy z posągu: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' },
@@ -192,6 +209,25 @@ export default {
     { id: 'rynek', noc: 3, x: 2720, y: 2430, mysl: 'Jeden został na nogach.' },
     { id: 'chata', noc: 3, x: 1316, y: 3580, serce: 'echo-chata' },   // bez słowa: tylko dwa uderzenia serca
   ],
+  // v627 (R3 §7): Starzec po każdej fali. Klucz: noc i fala (23 = noc 2, po fali 3). Reakcje na wybory i Skazę z ECHA_SNY_WYBORY §5. Pytanie o Wędrowca pada raz.
+  wizytyStarca: (() => {
+    const W = (g, t, ...dalej) => ({ baza: [{ t, g }, ...dalej], pytania: [{ id: 'wezel', gdy: { wedrowiec: 2, bez: ['KU_STARZEC_WEZEL'] }, flaga: 'KU_STARZEC_WEZEL', pyt: 'Kto siedzi przy naszym ogniu?', odp: [{ t: 'Ten od szarego węzła. Nie rozmawiam.', g: 'starzec-kurhan-pyt' }] }] });
+    return {
+      11: W('starzec-kurhan-1', 'Karawana kupców z południa. Tych, co mieli stoiska, znałem. Nie wrócą.', { gdy: { flagi: ['KU_POCHOWANI'] }, t: 'Ktoś zakopał kupców. Szkoda, byli mi winni.' }, { gdy: { flagi: ['KU_SREBRO'] }, t: 'Srebro z tamtego wozu. Przyjmę. Srebro nie pamięta. Oni tak.' }),
+      12: W('starzec-kurhan-2', 'Wozy zostały, ludzie nie. Dobry towar, zły kupiec.'),
+      21: { ...W('starzec-kurhan-3', 'Dzwonów miał handlarzy. Żaden nie wrócił.'), baza: [{ gdy: { flagi: ['KU_BRAMA'] }, t: 'Dzwonów miał handlarzy. Żaden nie wrócił.', g: 'starzec-kurhan-3' }, { gdy: { bez: ['KU_BRAMA'] }, t: 'Tu kiedyś był targ. Teraz są kamienie i ja.', g: 'starzec-kurhan-4' }] },
+      22: W('starzec-kurhan-5', 'Mury pamiętają targ. Ja pamiętam, ile płacili.', { gdy: { skazaOd: 0.5 }, t: 'Monety połóż na ziemi. Nie z ręki.' }, { gdy: { skazaDo: 0.25 }, t: 'Ręka ci nie rośnie. Albo jesteś ostrożny, albo kłamiesz.' }),
+      23: W('starzec-kurhan-6', 'Dalej będzie gorzej. Kupuj teraz.'),
+      31: W('starzec-kurhan-7', 'Grobowce nie kupują. Ich strażnicy też nie.'),
+      32: W('starzec-kurhan-8', 'Ktoś szeptał tu przed tobą. Nie odpowiadaj.'),
+      33: W('starzec-kurhan-9', 'Cmentarz długo czeka. Cierpliwi umarli to najgorsi.'),
+      34: W('starzec-kurhan-10', 'Idziesz pod kopiec. Tam rozłożę się ostatni raz. Dalej nikt nie płaci.'),
+      41: W('starzec-kurhan-11', 'Ostatni raz tanio.'),
+      42: W('starzec-kurhan-12', 'Zostaw sobie tyle, ile potrzebujesz.'),
+      43: W('starzec-kurhan-13', 'Nie oglądaj się za mną.'),
+    };
+  })(),
+  starzecZDala: { noc: 4, etap: 4, dalej: 320, czas: 8.5, mysl: 'Światło stoi na skraju mgły. Potem się odwraca.' },   // v627 (R3 §7, 4 / 4): nie podchodzi
   kartkiPoNocy: 3,
   bezKartek: true,
   // v622 (R3 §3, noc 3): wybór przy sarkofagu. budzi: w pierwszej fali nocy 3 dochodzi jeden Całunnik (grupa z flaga: 'KU_BUDZENIE')

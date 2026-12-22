@@ -451,6 +451,8 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'mysl-starzec-4',   // v627: światło na skraju mgły
+  'starzec-kurhan-1', 'starzec-kurhan-2', 'starzec-kurhan-3', 'starzec-kurhan-4', 'starzec-kurhan-5', 'starzec-kurhan-6', 'starzec-kurhan-7', 'starzec-kurhan-8', 'starzec-kurhan-9', 'starzec-kurhan-10', 'starzec-kurhan-11', 'starzec-kurhan-12', 'starzec-kurhan-13', 'starzec-kurhan-pyt',   // v627: Starzec na Kurhanie (R3 §7)
   'mysl-95b', 'grobowiec-wejdz',   // v622: Kurhan, R3 §3 (nagrania z 14 XII)
   'mysl-l1486', 'mysl-l1571', 'mysl-l2459', 'mysl-l2554', 'mysl-polana-amulet', 'mysl-polana-boss-1', 'mysl-polana-boss-2', 'mysl-polana-k2', 'mysl-polana-k3', 'mysl-polana-swit-1', 'mysl-polana-swit-2', 'kon-zabierz', 'kon-zostaw', 'rycerz-polana-1', 'rycerz-polana-2', 'rycerz-polana-3', 'rycerz-polana-4',   // v511: Polana, paczka A
   'wi-p3a', 'wi-p3b', 'wi-p3c', 'wi-p3d', 'wi-p4', 'wi-p5', 'wi-p5b', 'wi-p6', 'wi-p8', 'ksiega-wyrwij', 'ksiega-zostaw', 'mysl-starzec-bagno', 'starzec-bagno-1a', 'starzec-bagno-2a', 'starzec-bagno-3a', 'starzec-bagno-3b', 'starzec-r2-s1', 'starzec-r2-s2', 'starzec-r2-s3', 'starzec-r2-s4',   // v506: Bagno, paczka B

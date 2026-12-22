@@ -598,6 +598,16 @@ function handlarz(gra, dt, w) {
   // v600 (SKLEP_EKONOMIA §3): też przed zmrokiem. Na Polanie przychodzi, gdy zostaje już tylko totem (wcześniej „Chata, ognisko i nikogo”), na Bagnie i w Kurhanie czeka od początku.
   const przedNoca = gra.faza === 'wstep' && (!ROZDZIAL.starzecPoObejrzeniu || totemGotowy(gra));
   const jest = przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && (!gra.kopiec || stanZastawu(gra) === 'wygrany'));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
+  // v627 (R3 §7): przed zdradą nie podchodzi. Światło stoi na skraju mgły, potem się odwraca (starzecZDala w pliku rozdziału).
+  const ZD = ROZDZIAL.starzecZDala, zdala = !!ZD && ZD.noc === NOC_KURHANU && gra.etap === ZD.etap && gra.faza === 'przerwa';
+  if (zdala || h.zDala) {
+    if (zdala && !h.zDala) { const d = Math.hypot(m.x - OGNISKO.x, m.y - OGNISKO.y) || 1; h.zDala = { x: m.x + (m.x - OGNISKO.x) / d * ZD.dalej, y: m.y + (m.y - OGNISKO.y) / d * ZD.dalej, t: 0 }; h.widac = 0; }
+    h.zDala.t += dt; const stoi = zdala && h.zDala.t > 1.5 && h.zDala.t < ZD.czas;
+    h.widac = stoi ? Math.min(0.8, h.widac + dt / 2.5) : Math.max(0, h.widac - dt / 2); h.blisko = false; h.pokazuje = 0; h.liczy = 0;
+    if (stoi && h.widac > 0.5 && !h.zDala.mysl) { h.zDala.mysl = true; powiedz(gra, ZD.mysl, 4.5); }
+    if (!zdala && h.widac <= 0) h.zDala = null;
+    return;
+  }
   h.widac = jest ? Math.min(1, h.widac + dt / 1.6) : Math.max(0, h.widac - dt / 1.2);
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
@@ -621,7 +631,8 @@ function handlarz(gra, dt, w) {
     gra.akcja = 'handlarz';
     if (w.akcja) { w.akcja = false;
       const WS = ROZDZIAL.wizytyStarca;   // v506 (R2 §5): po falach 1–3 Starzec najpierw rozmawia, potem handluje
-      if (WS && WS[gra.etap] && gra.faza === 'przerwa' && !gra.starzecWizyty.includes(gra.etap)) { gra.handlarz = h; zacznijRozmowe(gra, 'starzec', gra.etap); }
+      const nr = NOC_KURHANU ? NOC_KURHANU * 10 + gra.etap : gra.etap;   // v627 (R3 §7): na Kurhanie klucz to noc i fala (23 = noc 2 po fali 3), po ostatniej fali także rano
+      if (WS && WS[nr] && (gra.faza === 'przerwa' || (NOC_KURHANU && gra.faza === 'wedrowka')) && !gra.starzecWizyty.includes(nr)) { gra.handlarz = h; zacznijRozmowe(gra, 'starzec', nr); }
       else { gra.handel = true; h.wizyty++; gra.zdarzenia.push({ typ: 'handel' }); } }
   }
 }
@@ -843,7 +854,8 @@ export const wedrowiecWie = gra => (gra.poszlaki || []).filter(f => POSZLAKI_WED
 export const ojciec = gra => (gra.poszlaki || []).filter(f => POSZLAKI_OJCA.includes(f)).length;
 // Warunek z pliku rozdziału: flagi (wszystkie), jednaZ (choć jedna), bez (żadnej), ojciec (≥), kartki (≥ zebranych).
 export function spelnia(gra, g) {
-  if (!g) return true; const P = gra.poszlaki || [];
+  if (!g) return true; const P = gra.poszlaki || [], sk = gra.przemiana || 0;
+  if ((g.skazaOd != null && sk < g.skazaOd) || (g.skazaDo != null && sk >= g.skazaDo)) return false;   // v627 (ECHA_SNY_WYBORY §5): długa Skaza od / poniżej
   return (!g.flagi || g.flagi.every(f => P.includes(f))) && (!g.jednaZ || g.jednaZ.some(f => P.includes(f))) && (!g.bez || !g.bez.some(f => P.includes(f)))
     && (g.ojciec == null || ojciec(gra) >= g.ojciec) && (g.wedrowiec == null || wedrowiecWie(gra) >= g.wedrowiec) && (g.kartki == null || (gra.kartki || 0) >= g.kartki);
 }
@@ -880,7 +892,7 @@ export function wybierzDecyzje(gra, n) {
 // Linia: { t, g (nagranie), b (pytanie bohatera nad odpowiedzią), mysl (myśl bohatera po rozmowie), dar }.
 export const zrodloRozmowy = r => r.kto === 'starzec' ? ROZDZIAL.wizytyStarca[r.wizyta] : ROZMOWA_WIEDZMY;
 const odpowiedz = (gra, p) => { const w = (p.warianty || []).find(v => spelnia(gra, v.gdy)); return (w ? w.odp : p.odp).concat(...(p.dopisz || []).filter(v => spelnia(gra, v.gdy)).map(v => v.odp)); };
-const listaRozmowy = (gra, r) => { const Z = zrodloRozmowy(r); return r.etap === 'odp' ? odpowiedz(gra, Z.pytania.find(p => p.id === r.pyt)) : Z[r.etap] || []; };
+const listaRozmowy = (gra, r) => { const Z = zrodloRozmowy(r); return r.etap === 'odp' ? odpowiedz(gra, Z.pytania.find(p => p.id === r.pyt)) : (Z[r.etap] || []).filter(l => !l.gdy || spelnia(gra, l.gdy)); };   // v627: linia z warunkiem (gdy)
 export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' ? listaRozmowy(gra, r)[r.i] || null : null; };
 export const pytaniaRozmowy = gra => gra.rozmowa ? zrodloRozmowy(gra.rozmowa).pytania.filter(p => !gra.rozmowa.zadane.includes(p.id) && spelnia(gra, p.gdy)) : [];
 export function zacznijRozmowe(gra, kto, wizyta = 0) {
@@ -889,7 +901,7 @@ export function zacznijRozmowe(gra, kto, wizyta = 0) {
 }
 export function zadajPytanie(gra, id) {
   const r = gra.rozmowa; if (!r || r.etap !== 'pytania' || !pytaniaRozmowy(gra).some(p => p.id === id)) return false;
-  r.etap = 'odp'; r.pyt = id; r.i = 0; r.zadane.push(id); r.krok++; return true;
+  r.etap = 'odp'; r.pyt = id; r.i = 0; r.zadane.push(id); r.krok++; dodajPoszlake(gra, zrodloRozmowy(r).pytania.find(p => p.id === id).flaga); return true;   // v627: pytanie z flagą
 }
 // Po skończonej liście: baza/odpowiedź → pytania (jeśli są) → koniec → zamknięcie. Puste części się przeskakuje.
 function przejdzDalej(gra) {
@@ -905,7 +917,7 @@ function zakonczRozmowe(gra) {
   const r = gra.rozmowa; gra.rozmowa = null;
   const mysli = r.mysli || [];
   if (r.kto === 'starzec') {                                             // v506: po rozmowie Starzec od razu handluje
-    gra.starzecWizyty.push(r.wizyta); dodajPoszlake(gra, 'BA_STARZEC');
+    gra.starzecWizyty.push(r.wizyta); dodajPoszlake(gra, ROZDZIAL.starzecSlad);   // v627: ślad tylko tam, gdzie go rozdział ma (Bagno: BA_STARZEC)
     gra.handel = true; if (gra.handlarz) gra.handlarz.wizyty++; gra.zdarzenia.push({ typ: 'handel' });
     for (const m of mysli) gra.poRozmowie.push({ t: gra.czas + 0.5, tekst: m });
     return true;
@@ -3043,6 +3055,7 @@ function aktualizujEtapy(gra, dt) {
     gra.walkaCzas += dt;
     kwestieWFali(gra);   // v505
     cieniePodWoda(gra); dzwonekFali(gra, dt);   // v605, v603
+    for (const t of (ETAPY[gra.etap] && ETAPY[gra.etap].dzwony) || []) if (gra.walkaCzas >= t && gra.walkaCzas - dt < t) { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'probka', n: 'dzwon-1', glos: 0.9 }, { typ: 'krukDzwon' }); }   // v627: fala „Dzwony”, uderzenie i zaraz po nim gromada
     for (const p of gra.portale || []) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
@@ -3676,7 +3689,7 @@ export function etapNazwa(gra) {
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : (NAPISY.drogaDo[NOC_KURHANU] ? 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU] : NAPISY.wejscieKopca)) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
-  return `Noc ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;
+  return `${NOC_KURHANU ? 'Fala' : 'Noc'} ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;
 }
 
 // do testów (testy/, narzędzia w przeglądarce): zranienie wroga z zewnątrz

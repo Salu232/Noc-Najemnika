@@ -6325,7 +6325,7 @@ void main() {
       blaskKartki.position.set(kk.x, kk.y - 6); blaskKartki.width = blaskKartki.height = 90 * pl; blaskKartki.alpha = 0.55 * pl;
     }
     {                                                                     // handlarz przy drodze
-      const hs = gra.handlarz, m = MIEJSCE_HANDLARZA, a = hs && handlK ? hs.widac : 0;
+      const hs = gra.handlarz, m = hs && hs.zDala || MIEJSCE_HANDLARZA, a = hs && handlK ? hs.widac : 0;   // v627: zDala, światło na skraju mgły
       handlS.visible = handlCien.visible = blaskLatarni.visible = a > 0.01; blaskFiolki.visible = false;
       if (a > 0.01) {
         // Patryk, 27 XI 11:33: monety podrzuca tylko po zakupie albo sprzedaży (film „czeka” raz, 3 s); poza tym stoi spokojnie,
