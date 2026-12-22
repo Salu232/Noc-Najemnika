@@ -674,6 +674,48 @@ function dzwonekFali(gra, dt) {
   }
   for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.punkt && gra.walkaCzas >= q.t - W && q.t - gra.walkaCzas > 1) { q.punkt = miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
 }
+// v604 (SKLEP_EKONOMIA §4): sidła. Stawia się je przed falą tam, gdzie stoi bohater. Zatrzaśnięte leżą do świtu, a przy powtórce nocy stoją znowu.
+const sidlaNocy = (gra) => (gra.sidla || []).filter(s => s.noc === NOC_KURHANU);
+export const sidlaStoja = (gra) => sidlaNocy(gra).filter(s => !s.zamkniete);
+export function mozeKupicSidla(gra) { const S = HANDLARZ.sidla; return !!ROZDZIAL.handel.sidla && (gra.plecak.sidla || 0) + sidlaStoja(gra).length < S.max && gra.grosze >= cenaStarca(gra, S.cena); }
+export function kupSidla(gra) {
+  if (!mozeKupicSidla(gra)) return false;
+  gra.grosze -= cenaStarca(gra, HANDLARZ.sidla.cena); gra.plecak.sidla = (gra.plecak.sidla || 0) + 1; dodajNaPasek(gra, 'sidla'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
+export function czemuNieSidla(gra) {
+  const b = gra.bohater, S = HANDLARZ.sidla, stoja = sidlaStoja(gra); if (!(gra.plecak.sidla > 0)) return 'Nie masz sideł.';
+  if (gra.faza !== 'wstep' && gra.faza !== 'przerwa') return 'Sidła stawia się przed falą.';
+  if (!zdazyPrzygotowac(gra, 'sidla')) return 'Na tę noc zrobiłeś już dwie rzeczy.';
+  if (stoja.length >= S.max) return 'Dwa już stoją.';
+  if (WODA && (wPlytkiej(b) || wGlebokiej(b)) || STRUMYK.length && wStrumyku(b)) return 'W wodzie nie staną.';
+  if (b.wChacie || Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < S.odOgnia) return 'Tu nie. Dalej od ognia, na drodze.';
+  if (stoja.some(s => Math.hypot(s.x - b.x, s.y - b.y) < S.odstep)) return 'Za blisko drugich.';
+  return '';
+}
+export function rozstawSidla(gra) {
+  const b = gra.bohater; if (b.stan !== 'wolny') return false;
+  const nie = czemuNieSidla(gra); if (nie) { powiedz(gra, nie, 2); return false; }
+  if (!--gra.plecak.sidla) delete gra.plecak.sidla; przygotuj(gra, 'sidla');
+  gra.sidla = sidlaNocy(gra).filter(s => !s.zamkniete || Math.hypot(s.x - b.x, s.y - b.y) > 40); gra.sidla.push({ x: b.x, y: b.y, x0: b.x, y0: b.y, noc: NOC_KURHANU, zamkniete: false, t: gra.czas });
+  gra.zdarzenia.push({ typ: 'sidla', co: 'rozstaw', x: b.x, y: b.y }); return true;
+}
+function zbierzSidla(gra, s) {
+  gra.sidla = gra.sidla.filter(o => o !== s); gra.plecak.sidla = (gra.plecak.sidla || 0) + 1; dodajNaPasek(gra, 'sidla');
+  if (!sidlaNocy(gra).length && gra.przygot) gra.przygot.lista = gra.przygot.lista.filter(id => id !== 'sidla');   // zebrane, zanim ktoś wszedł: miejsce w dwójce wraca
+  gra.zdarzenia.push({ typ: 'sidla', co: 'zbierz', x: s.x, y: s.y });
+}
+function sidlaWNocy(gra) {
+  const S = HANDLARZ.sidla; if (!gra.sidla || !gra.sidla.length) return;
+  if (gra.faza === 'swit') { const n = sidlaStoja(gra).length; if (n) gra.plecak.sidla = (gra.plecak.sidla || 0) + n; gra.sidla = []; return; }   // świt: te, w które nikt nie wszedł, wracają do plecaka
+  for (const s of sidlaStoja(gra)) for (const e of gra.wrogowie) {
+    if (e.typ.duch || !['idzie', 'odpoczynek', 'zamach', 'stoi', 'cofa', 'garda'].includes(e.stan) || gra.czas < (e.sidlaDo || 0)) continue;
+    if (Math.hypot(e.x - s.x, (e.y - s.y) / PION) > S.promien + e.promien * 0.4) continue;
+    s.zamkniete = true; s.t = gra.czas; s.x = e.x; s.y = e.y;
+    if (e.typ.boss) { e.sidlaDo = gra.czas + S.boss.czas; e.sidlaWolno = true; }
+    else { e.sidlaDo = gra.czas + S.stoi; e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = S.stoi; e.at = null; e.vx = e.vy = e.kx = e.ky = 0; e.widac = 1; e.krwawiOlej = { t: S.krwawi, zbior: 0, rani: S.rani }; }
+    gra.zdarzenia.push({ typ: 'sidla', co: 'zatrzask', x: s.x, y: s.y }); break;
+  }
+}
 // Portal otwiera się wokół bohatera (albo ogniska, gdy siedzi w chacie), z dala od innych otwartych portali.
 function miejscePortalu(gra) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
@@ -811,6 +853,7 @@ function powtorzNoc(gra, pochlonieta) {
   const S = SKAZA_PROGI, kara = (S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0])) * skazaNocy(gra);   // v602: świeca
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
   gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
+  gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
@@ -884,7 +927,7 @@ export function aktualizuj(gra, dt, w) {
   if (STRAZNIK) straznikKopalni(gra, dt);   // E0.3aa: było „czy to Kurhan”
   if (gra.krypta) krypta(gra, dt, w);   // E0.3ax: trwa przebieg krypty (startKrypty)
   potworyKopca(gra, dt);
-  aktualizujWrogow(gra, dt);
+  aktualizujWrogow(gra, dt); sidlaWNocy(gra);
   aktualizujPociski(gra, dt);
   aktualizujRzuty(gra, dt);
   aktualizujKrew(gra, dt);
@@ -1026,7 +1069,7 @@ function aktualizujBohatera(gra, dt, w) {
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }
-    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') uzyjMasci(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
+    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') uzyjMasci(gra); else if (id === 'sidla') rozstawSidla(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
     if (b.taniec && b.stan !== 'wolny' && b.stan !== 'cios') b.taniec = null;
     if (b.taniec && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios.faza === 'powrot'))) {   // taniec ostrzy: następne cięcie od razu
       b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true);
@@ -2293,6 +2336,7 @@ function aktualizujWrogow(gra, dt) {
     const slaby = OSLONA_OGNIA.slabe.includes(typ.nazwa), dOgnia = Math.hypot(e.x - OGNISKO.x, e.y - OGNISKO.y);
     e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r && e.stan !== 'wynurza' ? oslona.s : 0;
     szyb *= 1 - OSLONA_OGNIA.slabsze * e.wOgniu;
+    if (e.sidlaWolno) { if (gra.czas < e.sidlaDo) szyb *= HANDLARZ.sidla.boss.wolniej; else e.sidlaWolno = false; }   // v604: boss w sidłach
     // v221: wchodząc w blask, potwór odskakuje sparzony (krótko stoi i cofa się od ognia); widać, że ogień działa
     if (e.wOgniu > 0.1 && !e.bylWOgniu && e.stan === 'idzie' && gra.faza === 'walka' && gra.czas - (e.parzyT ?? -99) > 6) {
       e.parzy = OSLONA_OGNIA.parzy; e.parzyT = gra.czas; const kx = e.x - OGNISKO.x, ky = e.y - OGNISKO.y, kd = dOgnia || 1; e.kx = (e.kx || 0) + kx / kd * 160; e.ky = (e.ky || 0) + ky / kd * 160;
@@ -2538,7 +2582,7 @@ function aktualizujWrogow(gra, dt) {
     } else if (e.stan === 'cofa') { const c = krokCofania(e, dx, dy, d, szyb, doBoh); ax = c.ax; ay = c.ay;   // v594
     } else if (e.stan === 'zwarcie') { ax = 0; ay = 0; e.drzy = (Math.random() - 0.5) * 2; if (boh.stan !== 'zwarcie') { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
     } else if (e.stan === 'ogluszony') {
-      e.drzy = Math.sin(gra.czas * 40) * 1.5;
+      e.drzy = Math.sin(gra.czas * 40) * 1.5; if (e.sidlaDo > gra.czas) e.vx = e.vy = e.kx = e.ky = 0;   // v604: trzymają szczęki, cios go nie odrzuca
       if (e.t >= (e.ogluszCzas || 1.2)) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; e.ogluszCzas = 0; }
     }
 
@@ -3154,6 +3198,10 @@ function aktualizujCele(gra, dt, w) {
     if (w.akcja) { b.drewno = false; w.akcja = false; gra.ogien = Math.min(1, gra.ogien + OGIEN.polano); gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }); }
   }
   if (!gra.akcja) obozowisko(gra, w);   // v270
+  if (!gra.akcja && gra.sidla && (gra.faza === 'wstep' || gra.faza === 'przerwa')) {   // v604
+    const s = sidlaStoja(gra).find(o => Math.hypot(o.x - b.x, o.y - b.y) < 34);
+    if (s) { gra.akcja = 'sidlaZbierz'; if (w.akcja) { w.akcja = false; zbierzSidla(gra, s); } }
+  }
 }
 
 // v602 (SKLEP_EKONOMIA §2B): opał ze stosu do ogniska i świeca przy kapliczce albo na cmentarzu, tylko o zmierzchu
@@ -3298,7 +3346,7 @@ function potworyKopca(gra, dt) {
     }
     if (e.odskokDo && gra.czas < e.odskokDo) e.polcien = 1 - (e.odskokDo - gra.czas) / 0.7; else e.polcien = 0;
     if (e.krwawiOlej && e.stan !== 'martwy') {   // v499 (paczka 3): olej z wilczej krwi, rana sączy się 3 s (po 1 życia, bez odrzutu i przerwania)
-      const K = e.krwawiOlej; K.zbior += OLEJE.krwi.rani * dt; K.t -= dt;
+      const K = e.krwawiOlej; K.zbior += (K.rani || OLEJE.krwi.rani) * dt; K.t -= dt;
       if (K.zbior >= 1 && e.zycie > 0) { K.zbior -= 1; zranWroga(gra, e, 1, 0, 0, false, false, true); }
       if (K.t <= 0) e.krwawiOlej = null;
     }

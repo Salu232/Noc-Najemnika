@@ -59,6 +59,7 @@ export function dziennik(gra, dotyk = false) {
       if (zostalo > 0) {
         if (!p.includes('opal')) dodaj('Przygotuj opał na noc', b.drewno ? `Niesiesz opał. Przy ognisku ${E}.` : `Ognisko${LATARNIE.length ? ' i zapalone pochodnie nie zgasną' : ' nie zgaśnie'} do świtu. Drewno weź ze stosu (${E}) i zanieś do ognia. ${ile2}`, b.drewno ? OGNISKO : STOS_DREWNA, { dodatkowe: true });
         if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}. ${ile2}`, naj, { dodatkowe: true }); }
+        if (ROZDZIAL.handel && ROZDZIAL.handel.sidla && !p.includes('sidla')) dodaj('Rozstaw sidła', gra.plecak.sidla ? `Stań na drodze, którą przyjdą, i rozstaw je z paska albo z plecaka. Najwyżej dwa. ${ile2}` : `Sprzedaje je starzec. Pierwszy potwór, który wejdzie, stoi 2 sekundy i krwawi. ${ile2}`, null, { dodatkowe: true });
         if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami. ${ile2}`, null, { dodatkowe: true });
       } }
     for (const m of reszta) {

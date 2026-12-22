@@ -2353,6 +2353,8 @@ void main() {
     g.position.set(q.zx, q.zy); g.zIndex = q.zy; g.visible = false; aktorzy.addChild(g);
     const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb45c; s.position.set(q.zx, q.zy - 18); s.visible = false; blaski.addChild(s); return { g, f, s };
   });
+  // v604 (SKLEP_EKONOMIA §4): sidła na ziemi. Otwarte leżą pod nogami, zatrzaśnięte trzymają potwora od przodu
+  const sidlaG = VT['sidla-otwarte'] && VT['sidla-zamkniete'] ? Array.from({ length: 6 }, () => { const s = new P.Sprite(VT['sidla-otwarte'][0]); s.visible = false; aktorzy.addChild(s); return s; }) : [];
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
   // portale klątwy (27 XI): czarna rana w ziemi z fioletowym brzegiem i wirem, blask nad ciemnością, światło wycięte w mroku
   const portaleG = new P.Graphics(); swiat.addChildAt(portaleG, swiat.getChildIndex(aktorzy));
@@ -4919,6 +4921,9 @@ void main() {
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (swieceNocy.length) { const n = gra.przygot && gra.przygot.noc === NOC_KURHANU && gra.przygot.lista.includes('swieca') ? gra.przygot.swieca : -1;   // v602
       swieceNocy.forEach((q, i) => { q.g.visible = q.s.visible = i === n; if (i !== n) return; const p = 0.86 + 0.14 * Math.sin(czas * 7.3) * Math.sin(czas * 3.1 + 1); q.f.scale.set(0.95 + 0.1 * Math.sin(czas * 5.7), p); q.f.rotation = 0.08 * Math.sin(czas * 2.3); q.s.width = q.s.height = 126 * p; q.s.alpha = 0.5 * p; }); }
+    if (sidlaG.length) { const l = gra.sidla || [];   // v604
+      sidlaG.forEach((s, i) => { const q = l[i]; s.visible = !!q && q.noc === NOC_KURHANU; if (!s.visible) return; const z = q.zamkniete, w = gra.czas - q.t, tex = VT[z ? 'sidla-zamkniete' : 'sidla-otwarte'][0]; if (s.texture !== tex) s.texture = tex;
+        s.anchor.set(104 / 240, z ? 112 / 150 : 78 / 150); s.position.set(q.x, q.y); s.zIndex = z ? q.y + 3 : q.y - 14; const k = z ? 1 + 0.35 * Math.max(0, 1 - w / 0.16) : 1; s.scale.set(0.27 / Math.sqrt(k), 0.27 * k); s.alpha = z ? Math.max(0.75, 1 - w * 0.05) : 1; }); }
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     const zgasl = (id) => !!id && !!gra.sekrety && gra.sekrety[id] === NOC_KURHANU;   // v569: runy ołtarza przygasają, gdy tej nocy już odpowiedziały
     if (zimneOpary) zimneOpary.krok(dt, czas, { L, P: Pr, G, D }, (0.7 + 0.3 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.6 * (gra.slonce || 0)));

@@ -601,6 +601,7 @@ export const PRZEDMIOTY = {
   masc: { nazwa: 'Maść z żywicy', opis: 'Leczy 25 życia. Tylko w ciszy między falami, najwyżej dwa razy na noc.', kolor: '#c98a3a' },   // v600
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 3 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
   dzwonek: { nazwa: 'Dzwonek na sznurku', opis: 'Dzwoni po tej stronie, z której idzie następna grupa, dwie sekundy wcześniej.', kolor: '#c9a24a', wazny: true },   // v603 (SKLEP_EKONOMIA §4)
+  sidla: { nazwa: 'Sidła', opis: 'Pierwszy potwór, który w nie wejdzie, stoi 2 sekundy i krwawi. Bossa tylko spowalniają.', kolor: '#8a8f96' },   // v604
   kon: { nazwa: 'Drewniany koń', opis: 'Obgryziony po uszach, wygładzony od trzymania. Leżał pod słomą przy posłaniu w chacie.', kolor: '#9a7a52', wazny: true },   // v511 (R1 §3.8): przedmiot fabularny, bez statystyk
   amulet: { nazwa: 'Amulet rycerza', opis: 'Mały. Na wytartym sznurku, który ledwo trzymał. Półksiężyc i trzcina. Taki amulet nosi się na dziecięcej szyi, nie pod zbroją dorosłego.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
   // v499 (paczka 3, E0.7, Sal 18 XII: „bossowie i elity”): trofeum: true = łup z bossa lub elity (kieł kolosa, krew wiedźmy, odłamek runy,
@@ -625,7 +626,7 @@ export const STOL_NA_POLANIE = false;
 // Handel ze Skazą: świadomie bierzesz +4% długiej Skazy za mocny wywar do świtu (jeden naraz). Wartości do strojenia po teście.
 export const STOL_OBOZ = { r: 70 };
 // v602 (SKLEP_EKONOMIA §2B, Sal 22 XII): przed zmrokiem zdążysz zrobić dwie rzeczy na noc. swieca: Skaza rośnie razy tyle; opal: poniżej tej siły ognisko do świtu nie spadnie
-export const PRZED_ZMROKIEM = { ile: 2, swieca: 0.6, opal: 0.6, nazwy: { opal: 'opał', swieca: 'świeca', olej: 'olej', wywar: 'wywar' } };
+export const PRZED_ZMROKIEM = { ile: 2, swieca: 0.6, opal: 0.6, nazwy: { opal: 'opał', swieca: 'świeca', olej: 'olej', wywar: 'wywar', sidla: 'sidła' } };
 export const WYWARY_SKAZY = [
   { id: 'wywar-oddech', nazwa: 'Wywar z czarnego bzu', skaza: 0.04, oddech: 1.4, opis: 'Do świtu siły wracają o 40% szybciej: więcej uników i bloków.' },
   { id: 'wywar-parowanie', nazwa: 'Wywar z wilczego łyka', skaza: 0.04, kontra: 1.3, opis: 'Do świtu kontra po idealnym bloku rani o 30% mocniej.' },
@@ -660,6 +661,7 @@ export const HANDLARZ = {
   mikstury: [11, 14, 18, 23],   // v599 (SKLEP_EKONOMIA §2C, Sal 22 XII): kolejne kupione tej samej nocy; dalej już po ostatniej cenie
   nocDrozej: 4 / 3,            // v600 (SKLEP_EKONOMIA §2C): w ciszy między falami Starzec bierze o jedną trzecią więcej (mikstury mają własną drabinkę wyżej)
   dzwonek: { cena: 30, wczesniej: 2 },   // v603 (§4): jedna sztuka, tylko na Polanie; wczesniej: sekundy przed grupą
+  sidla: { cena: 14, max: 2, stoi: 2, rani: 1, krwawi: 3, promien: 20, odstep: 60, odOgnia: 120, boss: { wolniej: 0.5, czas: 3 } },   // v604 (§4): od Bagna, najwyżej 2 rozstawione; rani: życia na sekundę przez `krwawi` sekund
   masc: { cena: 6, leczy: 25, max: 2, naNoc: 2, ziele: 3 },   // v600 (§4): tylko w ciszy między falami, najwyżej 2 na noc; zamiast monet 3 wiązki ziela
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.
   towary: [

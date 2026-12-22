@@ -79,6 +79,7 @@ export const ZDARZENIA = {
   kurzBossa: { kat: 'bossowie', opis: 'Kurz spod szarżującego bossa.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   lotWiedzmy: { kat: 'bossowie', opis: 'Wiedźma przelatuje w mgle z miejsca na miejsce. x0,y0 → x1,y1.', pola: ['x0', 'x1', 'y0', 'y1'], wysyla: ['walka'], czyta: ['rysowanie'] },
   ostrzezenie: { kat: 'bossowie', opis: 'Ostrzeżenie przed bossem albo trudną falą. boss: czy boss.', pola: ['boss'], wysyla: ['walka'], czyta: ['dzwiek'] },
+  sidla: { kat: 'walka', opis: 'Sidła. co: rozstaw | zbierz | zatrzask (potwór wszedł).', pola: ['x', 'y', 'co'], wysyla: ['walka'], czyta: ['dzwiek'] },   // v604
   dzwonek: { kat: 'bossowie', opis: 'Dzwonek na sznurku ostrzega: zaraz wyjdzie grupa wrogów, x,y: skąd.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },   // v603
   portal: { kat: 'bossowie', opis: 'Otwiera się portal, z którego wychodzą wrogowie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
   portal_zamkniety: { kat: 'bossowie', opis: 'Portal się zamyka.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
