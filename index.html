@@ -583,6 +583,25 @@ html.za-kurtyna #mysl { visibility: hidden; }
 .klawiszologia .podp { font-size: 0.85em; opacity: 0.7; font-family: Georgia, serif; }
 #ekran-startu #sterowanie-menu { font-size: 14px; opacity: 0.75; border-color: rgba(232, 210, 160, 0.25); background: rgba(10, 8, 6, 0.55); }
 #ekran-startu #sterowanie-menu:hover { opacity: 1; }
+/* v613 (Blok 2, Sal 22 XII): kute menu główne. Rama od Atiego (menu_przycisk_ramka.png, 9 pól): narożniki 82 px na grafice 640 × 244 */
+#ekran-startu .akcje > .glowny, #ekran-startu .akcje > #sterowanie-menu, .sloty .slot, #ekran-startu .wybor-trudnosci { border: solid transparent; border-image: url("grafika/ui/menu-przycisk.webp") 82 fill stretch; background: none; border-radius: 0; box-shadow: none; }
+#ekran-startu .akcje > .glowny { border-width: 26px; padding: 0 18px; box-sizing: border-box; min-height: 84px; color: #f2dfb4; text-shadow: 0 2px 3px #000, 0 0 10px #000; letter-spacing: 0.02em; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8)); transition: filter .2s, color .2s; }
+#ekran-startu .akcje > #zacznij { padding: 0 18px; background: none; box-shadow: none; }
+#ekran-startu.z-filmem { padding-bottom: 9vh; }
+#ekran-startu.z-filmem .karta { gap: 12px; } #ekran-startu .akcje { gap: 10px; }
+@media (max-height: 700px) { #ekran-startu .akcje > .glowny { min-height: 66px; border-width: 21px; } .sloty .slot { min-height: 78px; border-width: 16px; } #ekran-startu .tytul-gry { font-size: clamp(34px, 5vw, 54px); } }
+#ekran-startu .akcje > .glowny:hover, #ekran-startu .akcje > .glowny:focus-visible { background: none; box-shadow: none; color: #ffedc0; filter: drop-shadow(0 0 14px rgba(224, 130, 50, 0.75)) brightness(1.22); }
+#ekran-startu .akcje > #sterowanie-menu { border-width: 16px; padding: 0 10px; box-sizing: border-box; min-height: 44px; font-family: var(--font-tytul); font-size: 15px; color: #d9c69a; opacity: 1; text-shadow: 0 1px 3px #000; }
+#ekran-startu .akcje > #sterowanie-menu:hover, #ekran-startu .akcje > #sterowanie-menu:focus-visible { filter: brightness(1.3); }
+.sloty .slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 150px; box-sizing: border-box; min-height: 92px; border-width: 20px; padding: 0; color: #e8d2a0; text-shadow: 0 1px 3px #000, 0 0 6px #000; filter: brightness(0.72) saturate(0.8); transition: filter .2s; }
+.sloty .slot > i { font-size: 0; }
+.sloty .slot > b { font: 700 13px/1.2 var(--font-tytul); letter-spacing: 0.12em; color: #c9a86a; }
+.sloty .slot > span { font: 700 15px/1.15 var(--font-tytul); text-wrap: balance; }
+.sloty .slot > span.pusto { font-weight: 400; font-style: italic; opacity: 0.65; }
+.sloty .slot > small { font: 400 12px/1.25 var(--font-tekst); opacity: 0.85; }
+.sloty .slot:hover, .sloty .slot:focus-visible { filter: brightness(1.05); }
+.sloty .slot.glowny { filter: drop-shadow(0 0 10px rgba(232, 140, 50, 0.7)) brightness(1.18); }
+#ekran-startu .wybor-trudnosci { border-width: 12px; padding: 0; }
 /* v575: wybór trudności w menu startu i w pauzie */
 .trudnosc { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; max-width: 430px; color: #e8d2a0; text-shadow: 0 2px 8px #000; }
 .trudnosc > span { font-family: var(--font-tytul); font-size: 15px; letter-spacing: 0.04em; }
@@ -694,8 +713,8 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* E0.2b: sloty kampanii w menu startu, ręczny zapis w pauzie, napis „Zapisano” */
 .sloty { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .sloty[hidden], .sloty-uwaga[hidden] { display: none; }
-.sloty .slot { font-size: 14px; padding: 7px 12px; background: rgba(20, 12, 6, 0.72); color: #e8d2a0; }
-.sloty .slot.glowny { box-shadow: 0 0 16px rgba(224, 160, 85, 0.35); }
+
+
 .sloty-uwaga { font-size: 13px; color: #e8d2a0; opacity: 0.8; margin: 0; text-shadow: 0 2px 8px #000; }
 #ekran-pauzy .akcje button:disabled { opacity: 0.5; cursor: default; filter: none; }
 .napis-zapisu { position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; font: 600 14px/1.3 Georgia, serif; color: #e8dcc0; background: rgba(20, 14, 10, 0.78); border: 1px solid rgba(200, 170, 110, 0.5); border-radius: 4px; pointer-events: none; transition: opacity 0.7s; }

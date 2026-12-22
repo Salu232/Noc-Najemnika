@@ -494,7 +494,8 @@ async function start() {
     const pokazSloty = () => {
       const wyb = aktywnySlot(), z = lista.find(s => s.slot === wyb);
       if (sl) { sl.hidden = false; sl.replaceChildren(...lista.map(s => { const b = document.createElement('button'); b.type = 'button'; b.className = (s.slot === wyb ? 'glowny' : 'drugi') + ' slot';
-        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)}${s.trud || ''} · ${kiedy(s.zapisano)}`;
+        b.setAttribute('aria-pressed', String(s.slot === wyb)); { const cz = (tag, t, k) => { const e = document.createElement(tag); e.textContent = t; if (k) e.className = k; b.append(e); };   // v613: karta slotu w trzech linijkach; łączniki czyta tylko czytnik ekranu
+          cz('b', `Slot ${s.slot}`); cz('i', ': '); if (s.pusty) cz('span', 'pusty', 'pusto'); else { cz('span', nazwaRozdzialu(s.rozdzial, s.nocKurhanu)); if (s.trud) { cz('i', ' · '); cz('small', s.trud.slice(3)); } cz('i', ' · '); cz('small', kiedy(s.zapisano)); } }
         b.addEventListener('click', () => { ustawAktywnySlot(s.slot); pokazSloty(); }); return b; })); }
       if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trud || ''}`; }
       if (uw) uw.hidden = !z || z.pusty;
