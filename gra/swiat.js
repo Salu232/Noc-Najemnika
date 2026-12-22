@@ -1199,7 +1199,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
-  if (r === 40 && WZORCE.length) naWolnaZiemie(p);   // v567: miejsce wstawania fali
+  if ((r === 40 || (r === 14 && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v572: też promień 14 (szermierz wybiegający z ciemności 240 j. za miejscem fali wstawał w skale); v567: miejsce wstawania fali
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
 }
 
@@ -1236,7 +1236,7 @@ function policzWolneP() {
   for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) {
     const x = (i + 0.5) * DP, y = (j + 0.5) * DP; if (x < 30 || y < 60 || x > SZER - 30 || y > WYS - 30) continue;
     const q = { x, y }; zderzenia(q, 15, true);   // v565: 15 (było 12), bo potwory o promieniu 13–15 stawały w szparach, które na mapie dróg wyglądały na wolne; bohater ma 18
-    if (Math.hypot(q.x - x, q.y - y) < 3) wolneP[j * PW + i] = 1;
+    if (Math.hypot(q.x - x, q.y - y) < 3 && !strefaChatyWiedzmy({ x, y })) wolneP[j * PW + i] = 1;   // v572: na pomost chaty wiedźmy potwory nie wchodzą (walka.js), a droga prowadziła przez niego i topielec stał na skraju do końca fali
   }
   if (cw) { cw.drzwiOdc = odc; cw.drzwiOtwarte = bylo; }
   // v566: małe wolne wysepki zamknięte w murach (do 40 pól) nie liczą się jako przejście: droga prowadziła do takiej kieszeni zamiast do celu
@@ -1295,19 +1295,26 @@ export function drogaPotwora(e, b) {
   }
   const i = (e.x / DP) | 0, j = (e.y / DP) | 0, c = j * PW + i;
   if (i < 0 || j < 0 || i >= PW || j >= PH) return null;
+  // v572: potwór trzyma się wybranej drogi, dopóki nie dojdzie do punktu (albo przez ułamek sekundy, gdy idzie prosto). Wcześniej wybierał od nowa w każdej klatce
+  // i na granicy dwóch pól raz szedł w lewo, raz w prawo: stał w miejscu, a fala się nie kończyła. n: ile wywołań (klatek) trzyma wybór.
+  const z = e.typ && e.obrana; if (odlP[c] >= 0 && odlP[c] <= 2) { e.obrana = null; return null; }
+  if (z && z.n-- > 0) { if (z.prosto) return naWprost(e, b); if (Math.hypot(z.x - e.x, z.y - e.y) > 7) return z; }
+  const wez = (n, o) => { if (o && e.typ) e.obrana = { ...o, n }; return o; }; e.obrana = null;
   if (odlP[c] < 0) {                                       // stoi na polu zajętym (przy ścianie, pod pniem): idzie na najlepsze wolne pole obok
     const naj = wolneObok(odlP, i, j, e, kom);
-    return naj < 0 ? zDaleka(i, j, c, bi, bj, e) : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
+    return naj < 0 ? zDaleka(i, j, c, bi, bj, e) : wez(40, { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP });
   }
-  if (odlP[c] <= 2 || widac(e.x, e.y, b.x, b.y, (e.promien || 0) > 15)) return null;
-  return wDol(odlP, i, j, c);
+  if (widac(e.x, e.y, b.x, b.y, (e.promien || 0) > 15)) { if (widac(e.x, e.y, b.x, b.y, true)) return null; if (!e.typ) return null; wez(25, { prosto: 1 }); return naWprost(e, b); }
+  return wez(15, wDol(odlP, i, j, c));
 }
+// obok przeszkody potwór idzie do bohatera po prostej, a nie łukiem (walka.js zatacza łuk, gdy dostaje null), bo łuk wprowadzał go na przeszkodę
+function naWprost(e, b) { const dx = b.x - e.x, dy = b.y - e.y, d = Math.hypot(dx, dy) || 1, m = Math.min(d, 120); return { x: e.x + dx / d * m, y: e.y + dy / d * m }; }
 // Najlepsze wolne pole obok zajętego. v566: pole po drugiej stronie muru się nie liczy, bo potwór przy cienkim murku szedł na nie i stał w miejscu.
 // v567: sprawdza to prosta od potwora do pola (nie same pola), a wynik pamięta, dopóki potwór stoi na tym samym polu i cel też.
 const PRZY_MURZE = new WeakMap();
 function prosto(e, n) {
-  const x = (n % PW + 0.5) * DP, y = (((n / PW) | 0) + 0.5) * DP, d = Math.hypot(x - e.x, y - e.y), k = Math.ceil(d / 9), q = {};
-  for (let s = 1; s < k; s++) { const px = e.x + (x - e.x) * s / k, py = e.y + (y - e.y) * s / k; q.x = px; q.y = py; zderzenia(q, 5, true); if (Math.hypot(q.x - px, q.y - py) > 2) return false; }
+  const x = (n % PW + 0.5) * DP, y = (((n / PW) | 0) + 0.5) * DP, d = Math.hypot(x - e.x, y - e.y), k = Math.ceil(d / 9), q = {}, r = Math.max(5, (e.promien || 8) - 3);   // v572: szparą, w której potwór się nie mieści, nie przejdzie (było 5 dla każdego)
+  for (let s = 1; s < k; s++) { const px = e.x + (x - e.x) * s / k, py = e.y + (y - e.y) * s / k; q.x = px; q.y = py; zderzenia(q, r, true); if (Math.hypot(q.x - px, q.y - py) > 2) return false; }
   return true;
 }
 function wolneObok(T, i, j, e, klucz) {
