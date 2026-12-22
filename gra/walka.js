@@ -789,6 +789,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
 
   if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
+  else { gra.odkryj = null; gra.przyjrzyj = null; }   // v597 (Sal: „nie mogę nic kupić u handlarza”): „Przyjrzyj się bliżej” z wieczoru zostawało na całą noc i zabierało E handlarzowi, ognisku i stołowi
   aktualizujBohatera(gra, dt, w);
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
   else if (gra.przyjrzyj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'przyjrzyj';   // v506

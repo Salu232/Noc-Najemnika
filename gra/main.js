@@ -13,6 +13,7 @@ import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pojedynkuje } from './pojedynek.js';   // v594
+import { KINO, kurtyna, odslonMape, zyweMenu, filmZMenu } from './kino.js';   // v598: kinowy start
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
@@ -150,7 +151,7 @@ async function start() {
   // v208 (Ati): w menu iskry unoszą się znad ogniska z obrazu, a po lewej płynie mgła. Działa tylko, gdy menu jest widać.
   (() => {
     const ekr = document.getElementById('ekran-startu'), cv = document.getElementById('menu-iskry');
-    if (!cv || document.documentElement.classList.contains('przejscie')) return;
+    if (!cv || MAPA === PIERWSZY || document.documentElement.classList.contains('przejscie')) return;   // v598: menu pierwszego rozdziału żyje w kino.js
     const c = cv.getContext('2d'), IW = 1376, IH = 768, OG = { x: 690, y: 615 };
     const iskry = [], mgla = Array.from({ length: 5 }, (_, i) => ({ x: Math.random(), y: 0.55 + i * 0.09, r: 0.25 + Math.random() * 0.2, v: 0.006 + Math.random() * 0.01 }));
     let ost = performance.now();
@@ -198,9 +199,9 @@ async function start() {
       };
       brama.addEventListener('pointerdown', wejdz); addEventListener('keydown', wejdz, true);
       // v213b (Patryk: „w tabliczce z klawiszami nie powinno być głosu”): głos gra tylko, dopóki widać menu; znika menu, cichnie głos
-      const ucisz = () => { if (document.getElementById('ekran-startu').hidden) { try { g.pause(); g.currentTime = 0; } catch (e) { /* */ } } };
+      const ucisz = () => { const es = document.getElementById('ekran-startu'); if (es.hidden || es.classList.contains('rusza')) { try { g.pause(); g.currentTime = 0; } catch (e) { /* */ } } };
       g.addEventListener('playing', ucisz);   // głos mógł ruszyć z opóźnieniem (wczytywanie), już po wyjściu z menu
-      new MutationObserver(ucisz).observe(document.getElementById('ekran-startu'), { attributes: true, attributeFilter: ['hidden'] });
+      new MutationObserver(ucisz).observe(document.getElementById('ekran-startu'), { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
   }
 
@@ -211,17 +212,12 @@ async function start() {
     pauza = false; zaczeta = true;
   }
   // v537: film na cały ekran (grafika/filmy/<plik>.mp4). Klik, spacja, Enter, E albo Esc pomija; koniec albo błąd filmu idzie dalej.
-  // wycisz: bez dźwięku filmu; glos: [plik w dzwiek/glos, sekunda] gra, jeśli plik jest (brak pliku nic nie psuje)
-  // nadMenu: tło nakładki przezroczyste, póki film nie ruszy (pod spodem dalej widać pętlę menu); gdy ruszy, woła nadMenu()
-  function grajFilm(plik, potem, { wycisz = false, glos: gl = null, nadMenu = null } = {}) {
+  // wycisz: bez dźwięku filmu. v598: film po „Zacznij przygodę” ma własną drogę (kino.js), tu zostaje świt po rycerzu.
+  function grajFilm(plik, potem, { wycisz = false } = {}) {
     const fs = $('film-pelny'), fw = $('film-pelny-wideo');
-    if (!fs || !fw) { if (nadMenu) nadMenu(); potem(); return; }
-    let po = false, a = null, tg = null;
-    fs.style.background = nadMenu ? 'transparent' : '';
-    fw.onplaying = () => { fs.style.background = ''; if (nadMenu) { nadMenu(); nadMenu = null; }
-      if (gl && !tg) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + gl[0] + '.mp3'); a.play().catch(() => {}); }, gl[1] * 1000); };
-    const dalej = () => { if (po) return; po = true; clearTimeout(tg); removeEventListener('keydown', klaw, true); fw.pause(); if (a) a.pause();
-      if (nadMenu) { nadMenu(); nadMenu = null; }
+    if (!fs || !fw) { potem(); return; }
+    let po = false;
+    const dalej = () => { if (po) return; po = true; removeEventListener('keydown', klaw, true); fw.pause();
       fs.classList.add('gasnie'); setTimeout(() => { pokaz('film-pelny', false); fs.classList.remove('gasnie'); fw.removeAttribute('src'); fw.load(); potem(); }, 900); };
     const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
     fw.muted = wycisz; fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
@@ -231,30 +227,27 @@ async function start() {
   $('zacznij').addEventListener('click', () => {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
     obudzDzwiek();
-    // v537/v538 (pomysł Sala z 16 XII, 20 XII): w menu najemnik siedzi przy ognisku (pętla), po „Zacznij przygodę” przyciski gasną,
-    // a on wstaje, bierze miecz i mówi „Czas w drogę.” (dzwiek/glos/czas-w-droge.mp3, gdy Sal nagra; 0,4 s po starcie filmu). Potem jak dotąd: klawisze i prolog.
-    // v209 (Patryk: „trzeba zaznaczyć jak się używa tych klawiszy, jakieś takie menu przed”): najpierw klawisze, potem prolog
-    const mf = $('menu-film');
-    if (MAPA === PIERWSZY && mf && !mf.hidden) {
-      $('ekran-startu').classList.add('rusza');
-      grajFilm('polana-wstep', () => otworzKarte(null), { glos: ['czas-w-droge', 0.4], nadMenu: () => { pokaz('ekran-startu', false); $('ekran-startu').classList.remove('rusza'); mf.pause(); } });
-    } else { pokaz('ekran-startu', false); otworzKarte(null); }
+    // v598 (Sal, 22 XII): w menu najemnik siedzi przy żywym ogniu, po „Zacznij przygodę” przyciski gasną, on wstaje i mówi „Czas w drogę.”
+    // (dzwiek/glos/czas-w-droge.mp3, gdy Sal nagra), czarna kurtyna, prolog i odsłona Polany. Karta klawiszy już nie staje na drodze: jest pod „Sterowanie” w menu i w pauzie.
+    if ($('ekran-startu').classList.contains('rusza')) return;
+    if (!KINO) { pokaz('ekran-startu', false); prolog(wznow); return; }
+    if (zywe) filmZMenu($('ekran-startu'), $('menu-film'), zywe, { glos: 'czas-w-droge', potem: () => { prolog(wznow); kurtyna(false, 500); } });
+    else kurtyna(true, 800, () => { pokaz('ekran-startu', false); prolog(wznow); kurtyna(false, 500); });
   });
-  // v538: pętla menu tylko na pierwszym rozdziale, gdy widać ekran startu (nie po przejściu z innego rozdziału)
+  // v598: menu pierwszego rozdziału: klatka 0 filmu wstępu (ten sam film rusza po kliknięciu, więc nie ma skoku), na niej ogień, blask, iskry i mgła (nie po przejściu z innego rozdziału)
+  let zywe = null;
   { const mf = $('menu-film'), es = $('ekran-startu');
     if (mf && es && MAPA === PIERWSZY && !es.hidden) {
-      mf.src = 'grafika/filmy/polana-menu-petla.mp4'; mf.hidden = false; es.classList.add('z-filmem');
-      mf.onerror = () => { mf.hidden = true; es.classList.remove('z-filmem'); };
-      const p = mf.play(); if (p && p.catch) p.catch(() => {});
-      const wst = document.createElement('link'); wst.rel = 'preload'; wst.as = 'video'; wst.href = 'grafika/filmy/polana-wstep.mp4'; document.head.append(wst);   // wstawanie gotowe na klik
+      es.classList.add('z-filmem'); zywe = zyweMenu(es, $('menu-iskry'));
+      mf.onerror = () => { mf.hidden = true; }; mf.src = 'grafika/filmy/polana-wstep.mp4'; mf.hidden = false;
     } }
   // v211: ta sama karta otwiera się z menu i z pauzy; wtedy przycisk wraca tam, skąd przyszedłeś
   let kartaZ = null;
-  const otworzKarte = (skad) => { kartaZ = skad; $('ruszam').innerHTML = skad ? 'Wróć <span class="podp">(Esc)</span>' : 'Ruszam <span class="podp">(Enter)</span>'; pokaz('ekran-klawiszy', true); $('ruszam').focus(); };
+  const otworzKarte = (skad) => { kartaZ = skad; $('ruszam').innerHTML = 'Wróć <span class="podp">(Esc)</span>'; pokaz('ekran-klawiszy', true); $('ruszam').focus(); };
   const ruszaj = () => {
     if ($('ekran-klawiszy').hidden) return;
     pokaz('ekran-klawiszy', false);
-    if (kartaZ) { pokaz(kartaZ, true); kartaZ = null; } else prolog(wznow);
+    if (kartaZ) { pokaz(kartaZ, true); kartaZ = null; }
   };
   $('ruszam').addEventListener('click', ruszaj);
   $('sterowanie-menu').addEventListener('click', () => { pokaz('ekran-startu', false); otworzKarte('ekran-startu'); });
@@ -333,7 +326,9 @@ async function start() {
       const p = film.play(); if (p && p.catch) p.catch(() => {});   // wyciszony film przeglądarka puszcza bez kliknięcia
     }
     let i = 0, czekaj = null, koniec = false;
-    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true); pokaz('prolog', false); if (film) { film.pause(); film.removeAttribute('src'); film.load(); } potem(); };
+    const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true);
+      // v598: prolog gaśnie w czerń, mapa odsłania się przez 1,2 s i dopiero wtedy bohater mówi pierwszą myśl
+      odslonMape(() => { pokaz('prolog', false); if (film) { film.pause(); film.removeAttribute('src'); film.load(); } }, potem, () => { if (gra.mysl && gra.mysl.tekst) gra.mysl.czas = Math.max(gra.mysl.czas, 6); }); };
     const nastepne = () => {
       clearTimeout(czekaj);
       if (i >= PROLOG.length) { zakoncz(); return; }
@@ -610,7 +605,7 @@ async function start() {
   }
 
   // ?tempo=0.25 zwalnia grę czterokrotnie: do oglądania animacji klatka po klatce i do testów
-  let mroczekW = null;
+  let mroczekW = null, zaslonietych = 0;
   const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
   let ostatni = performance.now(), zamrozenie = 0, zwol = null, odZamrozenia = 9;
   const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
@@ -650,7 +645,9 @@ async function start() {
       otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || !!ROZDZIAL.dzwiek.otoczenieWIzbie, walka: gra.faza === 'walka', pojedynek: gra.wrogowie.some(pojedynkuje), ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
     { // plan naprawczy 2.4 (29:43): światło dnia i nocy nigdy nie skacze w jednej klatce; obraz goni prawdziwy mrok płynnie (ok. 3–4 s na pełną zmianę)
       const mR = gra.mroczek || 0; if (mroczekW == null || Math.abs(mR - mroczekW) < 0.002) mroczekW = mR; else mroczekW += (mR - mroczekW) * Math.min(1, dtR / 1.1);
-      gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } }
+      // v598: mapa zasłonięta menu z filmem albo prologiem rysuje się co 12. klatkę (grafiki i tak się wczytują), żeby film szedł płynnie
+      const zaslonieta = !zaczeta && KINO && (!$('prolog').hidden || (!!zywe && !$('ekran-startu').hidden));
+      if (!zaslonieta || ++zaslonietych % 12 === 1) { gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } } }
     hud.aktualizuj(gra, dt, rys.opis);
     strzalkaCelu(dtR);
     pokazWybor();

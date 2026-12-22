@@ -528,11 +528,18 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #ekran-startu #od-bagna:hover { opacity: 0.9; }
 #ekran-startu .przycisk-bohater { display: none; }
 #menu-iskry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* v538 (Sal, 20 XII): w menu pierwszego rozdziału pętla filmu: najemnik siedzi przy ognisku (po lewej), więc tytuł i przyciski idą na prawo */
+/* v538/v598 (Sal, 20 i 22 XII): w menu pierwszego rozdziału klatka 0 filmu wstępu: najemnik siedzi przy ognisku (po lewej), więc tytuł i przyciski idą na prawo */
 #ekran-startu > #menu-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -1; }
-#ekran-startu.z-filmem { background: #050507; place-items: end end; padding: 0 7vw 12vh 0; }
-#ekran-startu.z-filmem::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(5, 5, 7, 0.62), rgba(5, 5, 7, 0) 55%); }
-#ekran-startu.z-filmem #menu-iskry { display: none; }
+#ekran-startu.z-filmem { background: #050507 url("grafika/menu-polana.webp") center / cover; place-items: end end; padding: 0 7vw 12vh 0; }
+#ekran-startu.z-filmem::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(5, 5, 7, 0.62), rgba(5, 5, 7, 0) 55%); transition: opacity 0.8s ease; }
+#ekran-startu.rusza { cursor: pointer; }
+#ekran-startu.rusza::before { opacity: 0; }
+#ekran-startu.z-filmem #menu-iskry { transition: opacity 0.4s ease; }
+#start-pomin { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: none; border: 1px solid #4a3e30; color: #a89a84; font: inherit; font-size: 14px; padding: 8px 14px; opacity: 0; visibility: hidden; transition: opacity 0.6s ease 0.8s; }
+#ekran-startu.rusza #start-pomin { opacity: 0.8; visibility: visible; }
+/* v598: czarna kurtyna nad filmem i prologiem; bez niej między scenami migała mapa */
+#kurtyna { position: fixed; inset: 0; z-index: 45; background: #050507; opacity: 0; pointer-events: none; }
+html.za-kurtyna #mysl { visibility: hidden; }
 #ekran-startu.z-filmem .karta { position: relative; justify-items: end; }
 #ekran-startu.z-filmem .akcje { align-items: flex-end; }
 #ekran-startu.rusza .karta { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
@@ -826,8 +833,9 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
 <script>try { const t = document.getElementById('tylko-pc'); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && !/[?&]telefon/.test(location.search)) { t.hidden = false; document.getElementById('tylko-pc-mimo').onclick = () => { t.hidden = true; }; } } catch (e) { /* */ }</script>
 <div id="brama" role="button" tabindex="0" aria-label="Wejdź do gry"><p>Noc zapada…</p><span>kliknij albo naciśnij klawisz</span></div>
 <div class="ekran" id="ekran-startu">
-  <video id="menu-film" muted loop playsinline preload="auto" aria-hidden="true" hidden></video>
+  <video id="menu-film" muted playsinline preload="auto" aria-hidden="true" hidden></video>
   <canvas id="menu-iskry" aria-hidden="true"></canvas>
+  <button type="button" id="start-pomin" tabindex="-1">Pomiń</button>
   <div class="karta">
     <p class="tytul-gry">Noc najemnika</p>
     <img class="portret" src="grafika/portret.webp" alt="Twarz najemnika w deszczu, w nocnym lesie" width="1040" height="400">
@@ -1093,6 +1101,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
   </div>
 </div>
 
+<div id="kurtyna" aria-hidden="true"></div>
 <div id="film-pelny" hidden><video id="film-pelny-wideo" playsinline preload="none" aria-hidden="true"></video><button type="button" class="pomin" id="film-pelny-pomin">Pomiń</button></div>
 <div class="ekran" id="ekran-konca" hidden>
   <div class="karta">
