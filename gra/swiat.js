@@ -760,7 +760,7 @@ if (LAS_M?.gatunki) {
   const G = LAS_M.gatunki, hx = (i, s = 0) => { let h = ((i + 1) * 2654435761 + s * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; };
   const od = (d, z) => Math.hypot(d.x - z.x, d.y - z.y), JZ = ZAKATKI.filter(z => z.id === 'jezioro'), KP = ZAKATKI.filter(z => z.id === 'kopalnia');
   const wStrefie = { woda: (d, r) => (TAFLA ? odJeziora(d.x, d.y) > -r * 1.2 : JZ.some(z => od(d, z) < z.r + r)) || STRUMYK.some(q => od(d, q) < r), kopalnia: (d, r) => KP.some(z => od(d, z) < r),
-    kopiec: (d, r) => !!KOPIEC && od(d, KOPIEC) < r, miasto: (d, r) => wMiescie(d.x, d.y, r), bor: () => true };
+    kopiec: (d, r) => !!KOPIEC && od(d, KOPIEC) < r, miasto: (d, r) => wMiescie(d.x, d.y, r), wisielec: (d, r) => ZAKATKI.some(z => z.id === 'wisielec' && od(d, z) < r), bor: () => true };
   const stoja = [];
   for (const d of DRZEWA.filter(d => !d.niski && /^(kd_|martwe_|zlamane)/.test(d.rys)).sort((a, b) => a.nr - b.nr)) {
     const n = d.nr, W = G.strefy.find(([id, r]) => wStrefie[id](d, r))[2];

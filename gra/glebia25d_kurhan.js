@@ -32,8 +32,7 @@ const KURHAN_PUNKTY = {
     { x: 7360, y: 4940, rx: 120, ry: 34, alfa: 0.58 },
     { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
     { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
-    // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, wisielec, łódź, menhiry, koksownik, skrzynie, totem, kamień)
-    { x: 760, y: 1608, rx: 135, ry: 36, alfa: 0.62 },
+    // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, łódź, menhiry, koksownik, skrzynie, totem, kamień)
     { x: 7220, y: 3060, rx: 195, ry: 72, alfa: 0.44 },
     { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
     { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
@@ -55,7 +54,7 @@ const KURHAN_PUNKTY = {
     { x: 6480, y: 4920, rx: 560, ry: 300, ilosc: 9 },
     { x: 520, y: 3910, rx: 320, ry: 185, ilosc: 5 },
     { x: 3420, y: 5140, rx: 460, ry: 220, ilosc: 7 },
-    { x: 680, y: 1620, rx: 280, ry: 150, ilosc: 4 },
+    { x: 745, y: 1560, rx: 380, ry: 190, ilosc: 6 },
     { x: 6450, y: 1470, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
     { x: 5350, y: 4070, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
     { x: 4820, y: 3985, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka

@@ -117,6 +117,12 @@ for Z in O.get('zaslony', []):
         zy = ln[0][1] if len(ln) == 1 else float(np.interp(X, [q[0] for q in ln], [q[1] for q in ln])); zy += Z.get('blizej', 0); G = sw((x0 + u / SK, y0 + t0 / SK))
         paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)] + ([Z['wnetrze']] if 'wnetrze' in Z else [])); ax += pw + 2
     q = s[..., 3:] ; pod[..., :3] = pod[..., :3] * (1 - q * .55) + np.array([.9, .2, .9]) * q * .55
+BUJ = []   # v568: wiszące rzeczy (pętla na dębie): gotowy obraz <czysty>-<rys>.png w tym samym atlasie, w grze kołyszą się wokół punktu 'os'
+for B in O.get('bujane', []):
+    q = cv2.imread(sys.argv[2].replace('.png', f"-{B['rys']}.png"), -1).astype(np.float32) / 255; c = np.power(q[..., :3], O.get('gamma', 1)) * O.get('jasnosc', 1); g = c.mean(2, keepdims=True); c = np.clip((g + (c - g) * O.get('nasycenie', 1)) * np.array(O.get('mnoznikBGR', [1, 1, 1]), np.float32), 0, 1); a = q[..., 3]
+    ys, xs = np.where(a > .03); u0, u1, v0, v1 = xs.min() - 1, xs.max() + 2, ys.min() - 1, ys.max() + 2; pw, ph = round((u1 - u0) * SK / K), round((v1 - v0) * SK / K); w_ = cv2.resize(np.dstack([c * a[..., None], a])[v0:v1, u0:u1], (pw, ph), interpolation=cv2.INTER_AREA); w_[..., :3] /= np.maximum(w_[..., 3:], .003)
+    if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
+    ATL[ay:ay + ph, ax:ax + pw] = np.clip(w_, 0, 1); rz = max(rz, ph); BUJ.append([ax, ay, pw, ph, round(float((B['os'][0] * K - u0) / (u1 - u0)), 4), round(float((B['os'][1] * K - v0) / (v1 - v0)), 4), *sw(B['os']), sw([0, B['linia']])[1], B['kat'], B['okres']]); ax += pw + 2
 ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
 D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5), 'ky': round(ky / SK, 5), 'srodek': O['swiat'], 'r': O['promien'], 'tint': int(O.get('tint', '0xffffff'), 16), 'obszar': [sw(p) for p in O.get('obszar', O['brzeg'])], 'paski': paski,
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
@@ -124,6 +130,7 @@ D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
+     **({'bujane': BUJ} if BUJ else {}),   # v568: [ax, ay, w, h, oś w obrazie x, y (0..1), świat x, y, głębia, kąt, okres]
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])], **({'runy': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky), q[4]] for q in O['runy']]} if 'runy' in O else {})}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
 # do tego podstawa w obrębie lokacji i zanik za brzegiem, żeby mgła wychodziła w las i kryła szew tła.

@@ -1586,7 +1586,6 @@ void main() {
     return pl; };
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
-  let linaWisielca = null;
   // v550 (Sal: „widać, że jest to wklejone”): cień rzucony, czyli sylwetka obrazu położona na ziemi od księżyca z NW. Podstawa stoi skosem (SKOS_CIENIA: spadek w osi izo
   // z lewej w prawo, lustro odwraca), więc każdy filar arkady rzuca cień od swojej stopy. bd.rzut: siła 0..1.
   const cienieRzut = new P.Container(), SKOS_CIENIA = { 'kolumnada-grob': 0.6, 'murek-grob': 0.56, 'nisza-grob': 0.35, 'sarkofag-otwarty': 0.42, 'sarkofag-zamkniety': 0.5 }, sylwetki = new Map();
@@ -1606,15 +1605,6 @@ void main() {
   for (const bd of BUDOWLE) {
     let im = obrazyKurhanu[bd.rys]; if (!im) continue;
     if (bd.rzut) cienRzucony(im, bd.kola ? bd : { ...bd, kola: [] });
-    if (bd.rys === 'wisielec' && !bd.lustro) {   // v320 (Ati: „kołysanie 2–3° wokół belki”): sznur wycięty z drzewa i kołysze się osobno
-      const f = im.width / 1067, R = [832 * f, 567 * f, 56 * f, 172 * f], cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
-      const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
-      const lc = document.createElement('canvas'); lc.width = Math.ceil(R[2]); lc.height = Math.ceil(R[3]); lc.getContext('2d').drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]);
-      cx.clearRect(R[0], R[1], R[2], R[3]);
-      const k = bd.szer / im.width, sp = new P.Sprite(P.Texture.from(lc)); sp.anchor.set((863 * f - R[0]) / R[2], 0); sp.scale.set(k);
-      sp.position.set(bd.x + (863 * f - im.width / 2) * k, bd.y - (im.height - R[1]) * k); sp.tint = cieplej(0xbcbcc6); sp.zIndex = bd.y + 1; aktorzy.addChild(sp); linaWisielca = sp;
-      im = cv;
-    }
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
       sp.position.set(bd.x, bd.y); sp.tint = bd.tint || cieplej(0xbcbcc6); ozdoby.addChild(sp);
@@ -1703,7 +1693,7 @@ void main() {
     }
     if (bd.lezy) { c.beginFill(0x000000, 0.55); c.drawEllipse(bd.x + bd.szer * 0.04, bd.y - bd.szer * bd.h * 0.3, bd.szer * 0.46, bd.szer * bd.h * 0.34); }   // leżący koń: cień pod całym ciałem
     if (bd.elipsa) { c.beginFill(0x000000, 0.35); c.drawEllipse(bd.elipsa.x, bd.elipsa.y + 10, bd.elipsa.rx * 1.08, bd.elipsa.ry * 1.25); }
-    if ((bd.rys === 'wisielec' || bd.rys === 'pregierz') && bd.kola) for (const [kx, ky, kr] of bd.kola.slice(0, 1)) {   // v350 (plan: szubienica lewituje): mocny cień kontaktowy, słup wrośnięty w ziemię
+    if (bd.rys === 'pregierz' && bd.kola) for (const [kx, ky, kr] of bd.kola.slice(0, 1)) {   // v350 (plan: szubienica lewituje): mocny cień kontaktowy, słup wrośnięty w ziemię
       const px = bd.x + (bd.lustro ? -kx : kx), py = bd.y + ky + kr * 0.55;
       c.beginFill(0x000000, 0.38); c.drawEllipse(px + kr * 0.5, py + 4, kr * 2.4, kr * 0.75); c.beginFill(0x000000, 0.68); c.drawEllipse(px, py, kr * 1.05, kr * 0.36); }
     if (bd.rys.startsWith('menhir')) {   // 7 XII (Patryk, 12:42): mocny cień kontaktowy u podstawy menhiru i leżącego głazu, kamień wrośnięty w ziemię
@@ -1831,9 +1821,11 @@ void main() {
   { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
+  const bujaneWz = [];
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
+    for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
     for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
@@ -6135,7 +6127,7 @@ void main() {
         }
       } }
       ozdobyZGifow(gra);
-      if (linaWisielca) linaWisielca.rotation = 0.042 * Math.sin(czas * 1.25) + 0.01 * Math.sin(czas * 3.3);
+      for (const b of bujaneWz) b.s.rotation = b.kat * (Math.sin(czas * 6.283 / b.okres) + 0.24 * Math.sin(czas * 16.6 / b.okres));   // v568: pętla na dębie
     for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
