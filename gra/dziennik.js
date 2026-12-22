@@ -51,6 +51,9 @@ export function dziennik(gra, dotyk = false) {
     const reszta = MIEJSCA.filter(m => m !== totem && !m.opcja);              // v222: zakątki Kurhanu dziennik przemilcza
     const ile = gra.odkryte.filter(id => reszta.some(m => m.id === id) || id === 'totem').length + (DZ.pierwszaKartka ? Math.min(1, gra.kartki) : 0), wszystkie = reszta.length + (totem ? 1 : 0) + (DZ.pierwszaKartka ? 1 : 0);
     tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
+    const starzec = gra.handlarz && gra.handlarz.widac > 0.5;   // v600: przed nocą, taniej niż między falami
+    if (starzec && totem && ile === wszystkie - 1 && !gra.odkryte.includes('totem')) cel = 'Starzec stoi przy drodze. Dotknięcie totemu budzi noc';
+    if (starzec) dodaj('Pohandluj ze starcem', `Przed nocą sprzedaje taniej, między falami weźmie o jedną trzecią więcej. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     for (const m of reszta) {
       if (gra.odkryte.includes(m.id)) continue;
       const zagadka = m.wsk || WSTEP.wskazowki[m.id] || '';

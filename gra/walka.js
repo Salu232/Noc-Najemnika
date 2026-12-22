@@ -208,11 +208,13 @@ function uzyjUmiejetnosci(gra, id, w) {
   k.odnowy[id] = U.odnowa * odnowaMn(gra);
   gra.zdarzenia.push({ typ: 'umiejetnosc', id });
 }
+// v600: ceny Starca w nocy, w ciszy między falami, o jedną trzecią wyższe; przed zmrokiem i po świcie zwykłe
+export const cenaStarca = (gra, cena) => gra.faza === 'przerwa' ? Math.round(cena * HANDLARZ.nocDrozej) : cena;
 export const cenaSprzetu = id => RZADKOSC[EKWIPUNEK[id].rz].cena;
-export function mozeKupicSprzetStarca(gra, id) { return gra.sklepSprzet.includes(id) && !posiada(gra, id) && gra.grosze >= cenaSprzetu(id); }
+export function mozeKupicSprzetStarca(gra, id) { return gra.sklepSprzet.includes(id) && !posiada(gra, id) && gra.grosze >= cenaStarca(gra, cenaSprzetu(id)); }
 export function kupSprzetStarca(gra, id) {
   if (!mozeKupicSprzetStarca(gra, id)) return false;
-  gra.grosze -= cenaSprzetu(id); gra.sklepSprzet = gra.sklepSprzet.filter(x => x !== id);
+  gra.grosze -= cenaStarca(gra, cenaSprzetu(id)); gra.sklepSprzet = gra.sklepSprzet.filter(x => x !== id);
   // v281 (plan 1.4, Patryk: „kupione miecze się nie zakładają”): kupione zakłada się od razu, jeśli starcza atrybutów
   // (stare idzie do plecaka). Za słaby: do plecaka, a handlarz mówi czego brakuje.
   const w = dodajSprzet(gra, id); if (w === 'plecak' && spelniaWymog(gra, id)) zalozSprzet(gra, id);
@@ -291,8 +293,8 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     totemy: TOTEMY.map((t, i) => ({ i, mgla: t.mgla, x: t.x, y: t.y, promien: t.promien, zycie: TOTEM.zycie, flash: 0, zniszczony: false })),
     latarnie: LATARNIE.map(() => ({ ogien: 0 })),                         // bagno: pochodnie na palach, 0 zgaszona, 1 świeżo zapalona
     lup: [], ogien: 1, ogienPrzygasl: false, wybor: null, ulepszenia: [], portale: [],
-    handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
-    zaplacone: [], zabiciFali: {}, wNocy: { mikstury: 0, rytualy: 0 },   // v599: za co ta noc już zapłaciła (fala → typ → ile) i co w niej drożeje
+    handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: ROZDZIAL.monetyNaStart || 0, handel: false,
+    zaplacone: [], zabiciFali: {}, wNocy: { mikstury: 0, rytualy: 0, masc: 0 },   // v599: za co ta noc już zapłaciła (fala → typ → ile) i co w niej drożeje
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
     ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
@@ -456,12 +458,12 @@ export function kupSprzet(gra, id) {
 }
 // v255: talizmany Kurhanu u starca (dane.js TALIZMANY_KURHANU): kupiony zostaje jak talizman z bossa, zakłada się sam, gdy jest wolne miejsce
 export function mozeKupicTalizman(gra, id) {
-  const t = TALIZMANY[id]; if (!t || !t.cena || gra.grosze < t.cena || wczytajTalizmany().ma.includes(id)) return false;
+  const t = TALIZMANY[id]; if (!t || !t.cena || gra.grosze < cenaStarca(gra, t.cena) || wczytajTalizmany().ma.includes(id)) return false;
   for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false; return true;
 }
 export function kupTalizman(gra, id) {
   if (!mozeKupicTalizman(gra, id)) return false;
-  const t = TALIZMANY[id], b = gra.bohater; gra.grosze -= t.cena; gra.handlarz.liczy = 3;
+  const t = TALIZMANY[id], b = gra.bohater; gra.grosze -= cenaStarca(gra, t.cena); gra.handlarz.liczy = 3;
   for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
   const z = wczytajTalizmany(); z.ma.push(id); if (z.zalozone.length < MIEJSCA_TALIZMANOW) z.zalozone.push(id);
   zapiszTalizmany(z); gra.talizmany = z.zalozone.slice();
@@ -472,11 +474,12 @@ export function kupTalizman(gra, id) {
 function dodajNaPasek(gra, id) {
   const m = gra.ksiega && gra.ksiega.miejsca;
   if (!m || m.includes(id)) return;
-  const wolne = wolnePole(m, id);   // v541/v542: przedmioty tylko na 6–8
+  // v541/v542: przedmioty tylko na 6–8. v600: gdy nie ma wolnego pola, wchodzi na miejsce rzutu, którego nie masz ani sztuki
+  const wolne = wolnePole(m, id) ?? polaDla(id).find(k => RZUTY_NA_PASKU.includes(m[k]) && !(gra.rzuty && gra.rzuty[m[k]]));
   if (wolne != null) m[wolne] = id;
 }
-export function mozeKupicPiolun(gra) { return gra.grosze >= PIOLUN.cena && (gra.plecak.piolun || 0) < PIOLUN.max; }
-export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.grosze -= PIOLUN.cena; gra.plecak.piolun = (gra.plecak.piolun || 0) + 1; dodajNaPasek(gra, 'piolun'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true; }
+export function mozeKupicPiolun(gra) { return gra.grosze >= cenaStarca(gra, PIOLUN.cena) && (gra.plecak.piolun || 0) < PIOLUN.max; }
+export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.grosze -= cenaStarca(gra, PIOLUN.cena); gra.plecak.piolun = (gra.plecak.piolun || 0) + 1; dodajNaPasek(gra, 'piolun'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true; }
 // audyt_v348 (01_Polana #7): możliwość użycia/zapalenia piołunu z ekwipunku w dowolnym momencie po kupieniu
 export function uzyjPiolunu(gra) {
   if ((gra.plecak.piolun || 0) <= 0) return false;
@@ -488,23 +491,23 @@ export function uzyjPiolunu(gra) {
   return true;
 }
 // v262: bomby i noże u starca (HANDLARZ.rzuty)
-export function mozeKupicRzut(gra, id) { const R = HANDLARZ.rzuty[id]; return !!R && gra.grosze >= R.cena && ((gra.rzuty && gra.rzuty[id]) || 0) + R.paczka <= R.max; }
+export function mozeKupicRzut(gra, id) { const R = HANDLARZ.rzuty[id]; return !!R && gra.grosze >= cenaStarca(gra, R.cena) && ((gra.rzuty && gra.rzuty[id]) || 0) + R.paczka <= R.max; }
 export function kupRzut(gra, id) {
   if (!mozeKupicRzut(gra, id)) return false;
-  const R = HANDLARZ.rzuty[id]; gra.grosze -= R.cena; gra.rzuty = gra.rzuty || {}; gra.rzuty[id] = (gra.rzuty[id] || 0) + R.paczka;
+  const R = HANDLARZ.rzuty[id]; gra.grosze -= cenaStarca(gra, R.cena); gra.rzuty = gra.rzuty || {}; gra.rzuty[id] = (gra.rzuty[id] || 0) + R.paczka;
   dodajNaPasek(gra, id);
   gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
-export function mozeKupicOdtrutke(gra) { return gra.grosze >= HANDLARZ.odtrutka.cena && (gra.odtrutki || 0) < HANDLARZ.odtrutka.max; }
+export function mozeKupicOdtrutke(gra) { return gra.grosze >= cenaStarca(gra, HANDLARZ.odtrutka.cena) && (gra.odtrutki || 0) < HANDLARZ.odtrutka.max; }
 export function kupOdtrutke(gra) {
   if (!mozeKupicOdtrutke(gra)) return false;
-  gra.grosze -= HANDLARZ.odtrutka.cena; gra.odtrutki = (gra.odtrutki || 0) + 1; dodajNaPasek(gra, 'odtrutka'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+  gra.grosze -= cenaStarca(gra, HANDLARZ.odtrutka.cena); gra.odtrutki = (gra.odtrutki || 0) + 1; dodajNaPasek(gra, 'odtrutka'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 // v599: w ciszy między falami każda kolejna mikstura tej nocy drożeje; w dzień cena stała
 export function cenaMikstury(gra) { const C = HANDLARZ.mikstury; return gra.faza === 'przerwa' ? C[Math.min(C.length - 1, gra.wNocy.mikstury)] : HANDLARZ.mikstura; }
 export function mozeKupic(gra) { return gra.grosze >= cenaMikstury(gra) && gra.bohater.mikstury < maxMikstur(gra); }
 export function mozeKupicTowar(gra, id) {
-  const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < t.cena) return false;
+  const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < cenaStarca(gra, t.cena)) return false;
   for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false;
   if (t.olej) return olejNaOstrzu(gra) !== id;
   return t.napoj ? !(gra.napoj && gra.napoj[id]) : !gra[id];
@@ -520,7 +523,7 @@ export function wypijWywar(gra, id) {
 export function olejNaOstrzu(gra) { return gra.olej && gra.olej.noc === NOC_KURHANU ? gra.olej.id : null; }
 export function kupTowar(gra, id) {
   if (!mozeKupicTowar(gra, id)) return false;
-  const t = HANDLARZ.towary.find(x => x.id === id); gra.grosze -= t.cena; gra.handlarz.liczy = 3;
+  const t = HANDLARZ.towary.find(x => x.id === id); gra.grosze -= cenaStarca(gra, t.cena); gra.handlarz.liczy = 3;
   for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
   if (t.olej) { gra.olej = { id, noc: NOC_KURHANU }; gra.zdarzenia.push({ typ: 'mikstura' }); }
   else if (t.napoj) { gra.napoj = { ...(gra.napoj || {}), [id]: true }; gra.zdarzenia.push({ typ: 'mikstura' }); }
@@ -532,11 +535,32 @@ export function kupMiksture(gra) {
   gra.grosze -= cenaMikstury(gra); if (gra.faza === 'przerwa') gra.wNocy.mikstury++; gra.bohater.mikstury++; dodajNaPasek(gra, 'mikstura'); gra.handlarz.liczy = 3;
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
+// v600 (SKLEP_EKONOMIA §4, Sal i Neon): maść z żywicy. Kupuje się za monety albo za ziele, smaruje się rany tylko w ciszy, najwyżej naNoc razy na noc.
+export function mozeKupicMasc(gra, zaZiele = false) { const M = HANDLARZ.masc; return (gra.plecak.masc || 0) < M.max && (zaZiele ? (gra.plecak.ziele || 0) >= M.ziele : gra.grosze >= cenaStarca(gra, M.cena)); }
+export function kupMasc(gra, zaZiele = false) {
+  if (!mozeKupicMasc(gra, zaZiele)) return false; const M = HANDLARZ.masc;
+  if (zaZiele) { gra.plecak.ziele -= M.ziele; if (!gra.plecak.ziele) delete gra.plecak.ziele; } else { gra.grosze -= cenaStarca(gra, M.cena); gra.zdarzenia.push({ typ: 'grosze' }); }
+  gra.plecak.masc = (gra.plecak.masc || 0) + 1; dodajNaPasek(gra, 'masc'); gra.handlarz.liczy = 3; return true;
+}
+// Dlaczego nie teraz (tekst do plecaka) albo '' gdy można
+export function czemuNieMasc(gra) {
+  const b = gra.bohater; if (!(gra.plecak.masc > 0)) return 'Nie masz maści.';
+  if (gra.faza === 'walka' || gra.wrogowie.some(e => e.stan !== 'martwy')) return 'Nie w walce. Tylko w ciszy.';
+  if (gra.wNocy.masc >= HANDLARZ.masc.naNoc) return 'Dwa razy tej nocy wystarczy.';
+  return b.zycie >= b.zycieMax ? 'Nie jesteś ranny.' : '';
+}
+export function uzyjMasci(gra) {
+  const b = gra.bohater; if (b.stan === 'upadl' || czemuNieMasc(gra)) return false;
+  gra.plecak.masc--; if (!gra.plecak.masc) delete gra.plecak.masc; gra.wNocy.masc++;
+  ulecz(b, HANDLARZ.masc.leczy); gra.zdarzenia.push({ typ: 'mikstura' }); return true;
+}
 export function odejdzOdHandlarza(gra) { gra.handel = false; }
 
 function handlarz(gra, dt, w) {
   const h = gra.handlarz, b = gra.bohater, m = MIEJSCE_HANDLARZA;
-  const jest = (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && !gra.kopiec);   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
+  // v600 (SKLEP_EKONOMIA §3): też przed zmrokiem. Na Polanie przychodzi, gdy zostaje już tylko totem (wcześniej „Chata, ognisko i nikogo”), na Bagnie i w Kurhanie czeka od początku.
+  const przedNoca = gra.faza === 'wstep' && (!ROZDZIAL.starzecPoObejrzeniu || totemGotowy(gra));
+  const jest = przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && !gra.kopiec);   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
   h.widac = jest ? Math.min(1, h.widac + dt / 1.6) : Math.max(0, h.widac - dt / 1.2);
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
@@ -547,6 +571,7 @@ function handlarz(gra, dt, w) {
   }
   const d = Math.hypot(b.x - m.x, b.y - m.y);
   if (!h.zobaczyl) { try { if (localStorage.getItem('noc-starzec-' + MAPA_TERAZ[0])) h.zobaczyl = true; } catch (e) { /* */ } }   // plan 4.4: kwestia o starcu raz na mapę, nie co noc. E0.3v: klucz p/b/k jak dotąd (pierwsza litera MAPA_TERAZ)
+  if (przedNoca && d < 420) h.zobaczyl = true;   // v600: spotkany o zmierzchu, więc w nocy nie dziwi się „w środku nocy”
   if (jest && !h.zobaczyl && d < 420 && !b.wChacie) {
     h.zobaczyl = true; try { localStorage.setItem('noc-starzec-' + MAPA_TERAZ[0], '1'); } catch (e) { /* */ }
     // v253: nie w pół rozmowy z wędrowcem ani w pół innej kwestii (nagrana by się urwała): staje w kolejce zaraz po rozmowie
@@ -753,7 +778,7 @@ function powtorzNoc(gra, pochlonieta) {
   }
   const S = SKAZA_PROGI, kara = S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0]);
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
-  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0 };   // v599: noc od nowa, ceny od nowa
+  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
@@ -969,7 +994,7 @@ function aktualizujBohatera(gra, dt, w) {
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }
-    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
+    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') uzyjMasci(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
     if (b.taniec && b.stan !== 'wolny' && b.stan !== 'cios') b.taniec = null;
     if (b.taniec && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios.faza === 'powrot'))) {   // taniec ostrzy: następne cięcie od razu
       b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true);
@@ -2625,18 +2650,19 @@ function iskry(gra, x, y, n) {
 // ---------- wstęp: odkrywanie polany i chaty ----------
 // Przy nieobejrzanym miejscu E (na telefonie przycisk akcji) daje myśl bohatera. Noc zapada, gdy wszystko
 // obejrzane i przeczytana pierwsza kartka (Patryk, 26 XI 12:06).
+const totemGotowy = gra => gra.kartki >= 1 && WYMAGANE.every(m => m.id === 'totem' || gra.odkryte.includes(m.id));
 function odkrywanie(gra, w, dt) {
   const b = gra.bohater;
   gra.odkryj = null;
   let naj = WSTEP.zasieg + b.promien;
   // totem z czaszką jest ostatni (Patryk, 27 XI 11:18): da się go obejrzeć dopiero po reszcie polany i pierwszej kartce, a jego dotknięcie budzi noc
-  const totemGotowy = gra.kartki >= 1 && WYMAGANE.every(m => m.id === 'totem' || gra.odkryte.includes(m.id));
+  const totemOk = totemGotowy(gra);
   gra.przyjrzyj = null;
   for (const m of MIEJSCA) {
     if (m.g && gra.odkryte.includes(m.id) && !gra.przyjrzane.includes(m.id) && gra.faza !== 'walka') {   // v506 (R2 §3): warstwa G po pierwszym obejrzeniu
       const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < naj) { naj = d; gra.odkryj = null; gra.przyjrzyj = m; } continue;
     }
-    if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemGotowy)) continue;
+    if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemOk)) continue;
     const d = Math.hypot(m.x - b.x, m.y - b.y);
     if (d < naj) { naj = d; gra.odkryj = m; gra.przyjrzyj = null; }
   }
@@ -2660,7 +2686,7 @@ function odkrywanie(gra, w, dt) {
   if (gra.krypta) return;   // E0.3ax: w krypcie bez podpowiedzi
   if (gra.podpowiedzZa <= 0 && gra.mysl.czas <= 0) {
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
-    const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemGotowy));
+    const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemOk));
     if (BEZ_KARTEK && !zostalo.length) return;                          // v222: Kurhan bez kartki
     // v555 (Sal: „komunikat powtarza się przy chodzeniu po cmentarzu”): najwyżej raz, a w Kurhanie tylko pierwszej nocy
     if (gra.odkryte.length === 0 && !zostalo.some(m => Math.hypot(m.x - b.x, m.y - b.y) < 500)) { if (!gra.bylPoczatek && NOC_KURHANU <= 1) { gra.bylPoczatek = true; powiedz(gra, PODPOWIEDZI.poczatek, 5); } }

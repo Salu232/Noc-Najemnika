@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -848,7 +848,7 @@ async function start() {
       const pr = PRZEDMIOTY[id];
       const zapal = id === 'piolun' ? () => { if (uzyjPiolunu(gra)) { zagraj({ typ: 'wypal' }); pokazPlecak(); } } : null;   // audyt_v348 (01_Polana #7): zapal piołun w dowolnym momencie
       const b = pole(ikonaPrzedmiotu(id, pr.kolor), pr.nazwa, ile, pr.opis + (pr.skladnik ? ' ' + pr.skladnik : '') + (pr.cena && !pr.wazny ? ` Starzec da ${pr.cena} ${pr.cena === 1 ? 'monetę' : pr.cena < 5 ? 'monety' : 'monet'} za sztukę.` : ''),
-        zapal ? () => akcjaOpisu('Zapal piołun', zapal) : null);
+        zapal ? () => akcjaOpisu('Zapal piołun', zapal) : id === 'masc' ? () => { const nie = czemuNieMasc(gra); if (nie) $('opis-rzeczy').textContent += ' ' + nie; else akcjaOpisu('Posmaruj rany', () => { if (uzyjMasci(gra)) { zagraj({ typ: 'mikstura' }); pokazPlecak(); } }); } : null);   // v600: maść
       if ((gra.nowyLup || []).includes(id)) b.classList.add('nowa');   // v271: świeżo ze skrzyni
       lista.append(b);
     }
@@ -921,7 +921,7 @@ async function start() {
     // v305 (Sal 4 XII 22:25): sześć pól jak pasek na dole, nad każdym klawisz z ustawień. Umiejętność, dar albo rzut przeciąga się
     // na pole (albo wybiera z lewej i klika pole); pole przeciągnięte na inne zamienia się z nim; kliknięte drugi raz się opróżnia.
     const mj = $('miejsca-ksiegi'); mj.textContent = '';
-    const NAZWY_RZ = { bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
+    const NAZWY_RZ = { mikstura: 'Mikstura', odtrutka: 'Odtrutka z bandażem', piolun: 'Gorzki piołun', masc: 'Maść z żywicy', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
     const nazwaPola = id => !id ? '' : UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].nazwa : NAZWY_RZ[id] || id;
     const ikonaPola = id => `grafika/przedmioty/${UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].ikona : id}.webp`;
     const podpis = t => { $('podpis-pola').textContent = t; };
@@ -1309,28 +1309,33 @@ async function start() {
       lista.append(k); gra.zakup = null;
     }
     if (zakladka === 'kup') {
+      if (gra.faza === 'przerwa' || gra.faza === 'wstep') { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; lista.append(h); }   // v600
       for (const id of ROZDZIAL.handel.sprzet ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc. E0.3z: handel.sprzet w pliku rozdziału
         const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
-        const d = towar(ik, `${E.nazwa}: ${grosze(cenaSprzetu(id))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
+        const d = towar(ik, `${E.nazwa}: ${grosze(cenaStarca(gra, cenaSprzetu(id)))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
         if (!spelniaWymog(gra, id)) { const w = document.createElement('p'); w.className = 'opis wymog'; w.textContent = `Wymaga: ${wymogTekst(id)} (masz ${wymogMasz(id)}). Kupione trafi do plecaka, założysz po dodaniu punktów.`; d.append(w); }   // v281 (plan 1.4)
         d.classList.add('rzadkosc'); d.style.setProperty('--rz', RZADKOSC[E.rz].kolor); lista.append(d);
       }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
       lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      { const M = HANDLARZ.masc, ma = gra.plecak.masc || 0, zi = gra.plecak.ziele || 0, ik = document.createElement('img'); ik.src = 'grafika/przedmioty/masc.webp'; ik.alt = '';   // v600: maść z żywicy, za monety albo za ziele
+        const d = towar(ik, `Maść z żywicy: ${grosze(cenaStarca(gra, M.cena))}`, ma >= M.max ? `Masz ${ma}, więcej nie weźmiesz.` : `Leczy ${M.leczy}, tylko w ciszy między falami, najwyżej ${M.naNoc} razy na noc. Masz ${ma} z ${M.max}.`, 'Kup', mozeKupicMasc(gra), () => kupMasc(gra));
+        if (zi > 0) { const z = document.createElement('button'); z.type = 'button'; z.className = 'drugi za-ziele'; z.textContent = `Za ${M.ziele} wiązki ziela (masz ${zi})`; z.disabled = !mozeKupicMasc(gra, true); z.addEventListener('click', () => { if (kupMasc(gra, true)) { pokazHandel(); hud.aktualizuj(gra, 0); } }); d.append(z); }
+        lista.append(d); }
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
-      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(cenaStarca(gra, od.cena))}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
       for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
         const R = HANDLARZ.rzuty[id], ma = (gra.rzuty && gra.rzuty[id]) || 0, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${id}.webp`; ik.alt = '';
         const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : klawPola(id);
-        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(R.cena)}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
+        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(cenaStarca(gra, R.cena))}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
       }
       { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311 + audyt_v348 */
-        lista.append(towar(pi, `Gorzki piołun: ${grosze(PIOLUN.cena)}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
+        lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
       for (const t of HANDLARZ.towary) {
         const ma = t.olej ? olejNaOstrzu(gra) === t.id : t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v499: oleje mają wspólną ikonę   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
-        const k = { cena: t.cena, lup: t.lup };
+        const k = { cena: cenaStarca(gra, t.cena), lup: t.lup };
         lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.olej ? 'Na ostrzu do świtu.' : t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis}${t.olej && olejNaOstrzu(gra) ? ' Zmyje olej, który masz teraz na ostrzu.' : ''} ${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }
       if (ROZDZIAL.handel.talizmany) {                                    // E0.3be. v255: talizmany Kurhanu (ikony od Atiego), zostają na następne gry
@@ -1338,7 +1343,7 @@ async function start() {
         for (const id in TALIZMANY) {
           const t = TALIZMANY[id]; if (!t.cena) continue;
           const ik = document.createElement('img'); ik.src = `grafika/przedmioty/tal-${id}.webp`; ik.alt = '';
-          const juz = ma.includes(id), k = { cena: t.cena, lup: t.lup };
+          const juz = ma.includes(id), k = { cena: cenaStarca(gra, t.cena), lup: t.lup };
           lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, juz ? `Już masz. Talizmany zmieniasz w plecaku (${etykieta('plecak')}).` : `Talizman. ${t.opis} ${brakuje(k)}`.trim(), juz ? 'Masz' : 'Kup', mozeKupicTalizman(gra, id), () => kupTalizman(gra, id)));
         }
       }
