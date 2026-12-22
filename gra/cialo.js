@@ -16,7 +16,7 @@ const WYNIK = { skew: 0, sx: 1, sy: 1, x: 0, y: 0 };
 const wynik = (c) => { WYNIK.skew = -c.l; WYNIK.sy = 1 + c.s; WYNIK.sx = 1 - c.s * 0.55; WYNIK.x = c.x; WYNIK.y = c.y; return WYNIK; };
 
 // Bohater. st: pamięć (stanRys), faza: klatka biegu 0..8 (stopa spada przy 1 i 5), v: prędkość z obrazu, rana: strona pchnięcia
-export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablokowal, sila = 1 }) {
+export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablokowal, sparowal, sila = 1 }) {
   const c = st.cialo || (st.cialo = Object.assign(nowe(), { stan: '', fz: '', cios: null, biegl: false, ranny: 0, blok: 0, krok: 0 }));
   const kat = (b.stan === 'cios' && b.cios ? b.cios.kat : b.kat) || 0, kc = Math.cos(kat), ks = Math.sin(kat), v = Math.hypot(vx, vy); let stopa = 0;
   c.cl = c.cs = c.cx = c.cy = 0;
@@ -50,13 +50,15 @@ export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablo
     }
   }
   if (rana && czas - c.ranny > 0.12) { c.ranny = czas; c.vl += rana * 3.6 * sila; c.vs -= 1.5 * sila; c.vx += rana * 120 * sila; }
-  if (zablokowal && czas - c.blok > 0.1) { c.blok = czas; c.vl -= kc * 1.9; c.vs -= 0.9; c.vx -= kc * 95; }
+  if (zablokowal && czas - c.blok > 0.1) { c.blok = czas; c.vl -= kc * 2.6; c.vs -= 1.7; c.vx -= kc * 130; c.vy -= ks * 80 * PERSP; }   // v593: ugina się pod ciosem
+  if (czas - c.blok < 0.24) { const q = 1 - (czas - c.blok) / 0.24, d = Math.sin(czas * 88) * q; c.x += d * 0.9; c.l += d * 0.011; }        // ostrze i ręce drżą
+  if (sparowal) { c.blok = -9; c.vl += kc * 4.6; c.vs += 1.5; c.vx += kc * 210; c.vy += ks * 130 * PERSP; }                               // v593: odbija miecz całym ciałem, w stronę wroga
   c.stan = b.stan; licz(c, dt);
   const w = wynik(c); w.stopa = stopa; return w;
 }
 
 // Potwór. odB: 1, gdy stoi na prawo od bohatera; krok: ile cykli chodu przeszedł (dwa kroki na cykl); zamach, skok: czasy z typu
-export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, czas }) {
+export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, kontra, czas }) {
   const c = e._cialo || (e._cialo = Object.assign(nowe(), { px: e.x, py: e.y, v: 0, ux: 0, stan: e.stan, nr: 0, faza: Math.random() * 6 }));
   const W = typ.boss ? 0.7 : typ.ciezki ? 0.6 : 1, kc = Math.cos(e.kat || 0), ks = Math.sin(e.kat || 0), dx = e.x - c.px, dy = e.y - c.py, d = Math.hypot(dx, dy); c.px = e.x; c.py = e.y; let stopa = 0;
   const v = dt > 0.001 ? Math.min(400, d / dt) : c.v; c.v += (v - c.v) * Math.min(1, dt * 10); if (d > 0.02) c.ux += (dx / d - c.ux) * Math.min(1, dt * 9);
@@ -69,7 +71,10 @@ export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony,
     const q = ogr(e.t / (skok || 0.2), 0, 1); c.cl = kc * 0.19 * W; c.cs = 0.03 * (1 - q); if (!lot) { c.cx = kc * 12 * W; c.cy = ks * 9 * W * PERSP; }
   } else {
     if (c.stan === 'skok') { c.vs -= typ.ciezki ? 1.7 : 1.1; c.vl += kc * 0.8 * W; }   // cios trafił albo poszedł w ziemię: ugina się pod własnym ciężarem
-    if (e.stan === 'ogluszony') { c.cl = 0.06 * Math.sin(czas * 5.2 + c.faza); c.cs = -0.03; }
+    if (e.stan === 'ogluszony') { c.cl = 0.06 * Math.sin(czas * 5.2 + c.faza); c.cs = -0.03;
+      if (kontra) {   // v593: sparowany traci równowagę: leci do tyłu, łapie się i jeszcze raz się zatacza
+        if (c.stan !== 'ogluszony') { c.vl += odB * 6.4 * W; c.vs += 0.9; c.vx += odB * 210 * W; }
+        const q = Math.max(0, 1 - e.t / 0.9); c.cl += odB * 0.24 * W * q * Math.cos(e.t * 7.5); c.cs -= 0.05 * q; c.cx = odB * 7 * W * q; } }
     else if (typ.duch) { c.cl = c.ux * 0.09 * Math.min(1, c.v / 60) + 0.035 * Math.sin(czas * 1.7 + c.faza); c.cs = 0.025 * Math.sin(czas * 2.3 + c.faza); }
     else if (c.v > 12 && e.stan !== 'wynurza' && e.stan !== 'przemiana') {
       const m = Math.min(1, c.v / 70); c.cl = c.ux * 0.075 * Math.min(1.35, c.v / 95) * W + 0.03 * W * m * Math.sin(krok * Math.PI * 2 + c.faza); c.cs = 0.018 * m * Math.cos(krok * Math.PI * 4);
