@@ -181,7 +181,7 @@ export default {
   // kowal.przekuj: Kowal przekuwa rękojeść ze skrzyni w miecz rycerza
   monetyNaStart: 12,   // v600 (SKLEP_EKONOMIA §3): razem z kapliczką 20, na jedną rzecz u Starca przed pierwszą nocą
   starzecPoObejrzeniu: true,   // v600: przed nocą przychodzi dopiero, gdy zostaje sam totem (wcześniej „Chata, ognisko i nikogo”)
-  handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
+  handel: { dzwonek: true, napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },
   kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
     ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },

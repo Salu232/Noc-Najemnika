@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -649,7 +649,7 @@ async function start() {
       const zaslonieta = !zaczeta && KINO && (!$('prolog').hidden || (!!zywe && !$('ekran-startu').hidden));
       if (!zaslonieta || ++zaslonietych % 12 === 1) { gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } } }
     hud.aktualizuj(gra, dt, rys.opis);
-    strzalkaCelu(dtR);
+    strzalkaCelu(dtR); znakiDzwonka();
     pokazWybor();
     pokazKartke();
     { const moze = zaczeta && !pauza && gra.faza === 'przerwa' && gra.fazaCzas > 7 && !(gra.zachod > 0 && gra.zachod < 1) && !gra.wybor && gra.czytana === null && !gra.handel && !gra.rozmowa && !gra.stol;
@@ -1325,6 +1325,8 @@ async function start() {
         const d = towar(ik, `Maść z żywicy: ${grosze(cenaStarca(gra, M.cena))}`, ma >= M.max ? `Masz ${ma}, więcej nie weźmiesz.` : `Leczy ${M.leczy}, tylko w ciszy między falami, najwyżej ${M.naNoc} razy na noc. Masz ${ma} z ${M.max}.`, 'Kup', mozeKupicMasc(gra), () => kupMasc(gra));
         if (zi > 0) { const z = document.createElement('button'); z.type = 'button'; z.className = 'drugi za-ziele'; z.textContent = `Za ${M.ziele} wiązki ziela (masz ${zi})`; z.disabled = !mozeKupicMasc(gra, true); z.addEventListener('click', () => { if (kupMasc(gra, true)) { pokazHandel(); hud.aktualizuj(gra, 0); } }); d.append(z); }
         lista.append(d); }
+      if (ROZDZIAL.handel.dzwonek) { const ik = document.createElement('img'); ik.src = 'grafika/przedmioty/dzwonek.webp'; ik.alt = '';   // v603: jedna sztuka, tylko na Polanie
+        lista.append(towar(ik, `Dzwonek na sznurku: ${grosze(cenaStarca(gra, HANDLARZ.dzwonek.cena))}`, maDzwonek(gra) ? 'Masz go przy sobie.' : `${PRZEDMIOTY.dzwonek.opis} Jedna sztuka, dalej już go nie kupisz.`, maDzwonek(gra) ? 'Kupiony' : 'Kup', mozeKupicDzwonek(gra), () => kupDzwonek(gra))); }
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
       lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(cenaStarca(gra, od.cena))}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
       for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
@@ -1439,6 +1441,16 @@ async function start() {
   }
   // v281 (plan 1.1, nagranie „cała gra 1”: bohater nie wiedział, jak wyjść z bagna): w wędrówce, gdy cel zadania jest poza ekranem,
   // przy krawędzi ekranu świeci strzałka w jego stronę. Cel bierze się z dziennika (pierwsze główne zadanie z miejscem).
+  // v603: dzwonek na sznurku: przy brzegu ekranu kołysze się dzwonek po stronie, z której idzie następna grupa
+  const DZW = $('dzwonki');
+  function znakiDzwonka() {
+    const l = pauza || gra.faza !== 'walka' ? [] : (gra.dzwonki || []).filter(d => d.t > 0).slice(-3), e = window.__ekran;
+    while (DZW.children.length < 3) { const d = document.createElement('div'); d.hidden = true; d.innerHTML = '<i></i><img src="grafika/przedmioty/dzwonek.webp" alt="">'; DZW.append(d); }
+    for (let i = 0; i < 3; i++) { const el = DZW.children[i], d = l[i]; el.hidden = !d || !e; if (el.hidden) continue;
+      const bx = e.ox + gra.bohater.x * e.zz, by = e.oy + gra.bohater.y * e.zz, k = Math.atan2(e.oy + d.y * e.zz - by, e.ox + d.x * e.zz - bx), c = Math.cos(k), s = Math.sin(k);
+      const x = Math.min(innerWidth - 60, Math.max(60, bx + c * innerWidth * 0.36)), y = Math.min(innerHeight - 110, Math.max(90, by + s * innerHeight * 0.36));
+      el.style.transform = `translate(${x}px, ${y}px)`; el.style.opacity = Math.min(1, d.t * 2.5); el.firstChild.style.transform = `rotate(${k}rad)`; }
+  }
   let celStrzalki = null, celStrzalkiT = 0;
   function strzalkaCelu(dt) {
     const el = $('strzalka-celu'), e = window.__ekran;

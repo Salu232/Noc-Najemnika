@@ -600,6 +600,7 @@ export const PRZEDMIOTY = {
   piolun: { nazwa: 'Czarny piołun', opis: 'Srebrne, gorzkie łodygi. Wypalony w żarze ogniska ucisza klątwę: usiądź przy ogniu i wciśnij E.', kolor: '#8a8098' },   // v311: rytuał piołunu
   masc: { nazwa: 'Maść z żywicy', opis: 'Leczy 25 życia. Tylko w ciszy między falami, najwyżej dwa razy na noc.', kolor: '#c98a3a' },   // v600
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 3 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
+  dzwonek: { nazwa: 'Dzwonek na sznurku', opis: 'Dzwoni po tej stronie, z której idzie następna grupa, dwie sekundy wcześniej.', kolor: '#c9a24a', wazny: true },   // v603 (SKLEP_EKONOMIA §4)
   kon: { nazwa: 'Drewniany koń', opis: 'Obgryziony po uszach, wygładzony od trzymania. Leżał pod słomą przy posłaniu w chacie.', kolor: '#9a7a52', wazny: true },   // v511 (R1 §3.8): przedmiot fabularny, bez statystyk
   amulet: { nazwa: 'Amulet rycerza', opis: 'Mały. Na wytartym sznurku, który ledwo trzymał. Półksiężyc i trzcina. Taki amulet nosi się na dziecięcej szyi, nie pod zbroją dorosłego.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
   // v499 (paczka 3, E0.7, Sal 18 XII: „bossowie i elity”): trofeum: true = łup z bossa lub elity (kieł kolosa, krew wiedźmy, odłamek runy,
@@ -658,6 +659,7 @@ export const HANDLARZ = {
   mikstura: 11,        // audyt_v348 (korekta ekonomii): realna po 1–2 falach lub bossie, ale wymaga liczenia grosza
   mikstury: [11, 14, 18, 23],   // v599 (SKLEP_EKONOMIA §2C, Sal 22 XII): kolejne kupione tej samej nocy; dalej już po ostatniej cenie
   nocDrozej: 4 / 3,            // v600 (SKLEP_EKONOMIA §2C): w ciszy między falami Starzec bierze o jedną trzecią więcej (mikstury mają własną drabinkę wyżej)
+  dzwonek: { cena: 30, wczesniej: 2 },   // v603 (§4): jedna sztuka, tylko na Polanie; wczesniej: sekundy przed grupą
   masc: { cena: 6, leczy: 25, max: 2, naNoc: 2, ziele: 3 },   // v600 (§4): tylko w ciszy między falami, najwyżej 2 na noc; zamiast monet 3 wiązki ziela
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.
   towary: [

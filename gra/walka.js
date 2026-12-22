@@ -653,8 +653,29 @@ export function wybierzUlepszenie(gra, id) {
   gra.zdarzenia.push({ typ: 'ulepszenie', id });
 }
 
+// v603 (SKLEP_EKONOMIA §4): dzwonek na sznurku. Miejsce, z którego wyjdzie grupa, wybiera się dwie sekundy wcześniej i dzwonek odzywa się po tej stronie.
+export const maDzwonek = (gra) => (gra.plecak.dzwonek || 0) > 0;
+export function mozeKupicDzwonek(gra) { return !!ROZDZIAL.handel.dzwonek && !maDzwonek(gra) && gra.grosze >= cenaStarca(gra, HANDLARZ.dzwonek.cena); }
+export function kupDzwonek(gra) {
+  if (!mozeKupicDzwonek(gra)) return false;
+  gra.grosze -= cenaStarca(gra, HANDLARZ.dzwonek.cena); gra.plecak.dzwonek = 1; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'dzwonek', x: gra.bohater.x, y: gra.bohater.y }); return true;
+}
+function dzwon(gra, x, y) {
+  const b = gra.bohater, k = Math.atan2(y - b.y, x - b.x); gra.dzwonki = (gra.dzwonki || []).filter(d => d.t > 0);
+  if (gra.dzwonki.some(d => d.t > 1 && Math.cos(d.kat - k) > 0.8)) return;   // ta sama strona przed chwilą
+  gra.dzwonki.push({ x, y, kat: k, t: HANDLARZ.dzwonek.wczesniej }); gra.zdarzenia.push({ typ: 'dzwonek', x, y });
+}
+function dzwonekFali(gra, dt) {
+  for (const d of gra.dzwonki || []) d.t -= dt;
+  if (!maDzwonek(gra)) return; const W = HANDLARZ.dzwonek.wczesniej;
+  for (const p of gra.portale || []) if (!p.otwarty && !p.zamkniety && !p.dzwonil && gra.walkaCzas >= p.od - W) {
+    p.dzwonil = true; if (p.od - gra.walkaCzas < 1) continue;                // pomocnicy bossa wychodzą od razu: bez dzwonka
+    const c = miejscePortalu(gra); p.x = c.x; p.y = c.y; p.wybrany = true; dzwon(gra, c.x, c.y);
+  }
+  for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.punkt && gra.walkaCzas >= q.t - W && q.t - gra.walkaCzas > 1) { q.punkt = miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
+}
 // Portal otwiera się wokół bohatera (albo ogniska, gdy siedzi w chacie), z dala od innych otwartych portali.
-function otworzPortal(gra, p) {
+function miejscePortalu(gra) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
   let naj = null, najOdl = -Infinity;   // v203: było -1, więc gdy wszystkie miejsca były złe (np. same wysepki), naj zostawał pusty i gra się sypała
   for (let k = 0; k < (WODA ? 16 : 12); k++) {
@@ -668,7 +689,12 @@ function otworzPortal(gra, p) {
     if (wIzbie(c) || (CHATA_WIEDZMY && wIzbieWiedzmy(c))) m -= 20000;  // v203: nigdy w izbie chaty (bot: ghul i kolos utknęli w izbie, fala stała 25 min)
     if (m > najOdl) { najOdl = m; naj = c; }
   }
-  p.x = naj.x; p.y = naj.y; p.otwarty = true; p.t = 0;
+  return naj;
+}
+function otworzPortal(gra, p) {
+  const b = gra.bohater, d = p.wybrany ? Math.hypot(p.x - b.x, p.y - b.y) : 0;   // v603: miejsce z dzwonka zostaje, chyba że bohater tymczasem na nim stanął albo odbiegł
+  if (d < PORTAL.od * 0.55 || d > PORTAL.do * 1.8) { const naj = miejscePortalu(gra); p.x = naj.x; p.y = naj.y; }
+  p.otwarty = true; p.t = 0;
   p.ukryty = !!ROZDZIAL.bezPortali;   // E0.3t: cecha w rozdzialy/kurhan.js. v251 (Ati i Patryk): w Kurhanie bez portali; umarli wstają z ziemi, upiory z mgły. v272 (Ati z nagrania, 20:49): noc 4 też (było NOC_KURHANU < 4)
   if (!p.ukryty) gra.zdarzenia.push({ typ: 'portal', x: p.x, y: p.y });
 }
@@ -1972,11 +1998,15 @@ function przydzielPortale(gra, lista) {
   }
   gra.kolejka.sort((a, b) => a.t - b.t);
 }
-function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec') {
+function miejsceZWody(gra) {
   const b = gra.bohater, plona = LATARNIE.filter((l, i) => gra.latarnie[i].ogien > 0.05).map(l => ({ ...l, r: LATARNIA.bezTopielcow }));
+  const sr = b.wChacie ? OGNISKO : b;   // v481 (do poprawy #33): brak głębokiej wody blisko? szuka dalej, zamiast wychodzić na ląd 300 j. w prawo
+  return punktZWody(sr, plona) || punktZWody(sr) || punktZWody(sr, plona, 700) || punktZWody(sr, [], 1400) || { x: b.x + 300, y: b.y };
+}
+function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec', punkt = null) {
+  const b = gra.bohater;
   for (let i = 0; i < ile; i++) {
-    const sr = b.wChacie ? OGNISKO : b;   // v481 (do poprawy #33): brak głębokiej wody blisko? szuka dalej, zamiast wychodzić na ląd 300 j. w prawo
-    const pw = punktZWody(sr, plona) || punktZWody(sr) || punktZWody(sr, plona, 700) || punktZWody(sr, [], 1400) || { x: b.x + 300, y: b.y };
+    const pw = punkt && Math.hypot(punkt.x - b.x, punkt.y - b.y) < 900 ? punkt : miejsceZWody(gra);   // v603: punkt: miejsce, przed którym ostrzegł dzwonek
     const e = nowyWrog(typ, pw, ETAPY[Math.min(gra.etap, ETAPY.length - 1)].zlosc);
     e.zWody = true; e.odWiedzmy = odWiedzmy; gra.wrogowie.push(e); gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
   }
@@ -2803,7 +2833,7 @@ function aktualizujEtapy(gra, dt) {
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
         const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
-        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off });
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       gra.portale = [];
       przydzielPortale(gra, gra.kolejka.filter(q => q.t < 1e9));
@@ -2811,6 +2841,7 @@ function aktualizujEtapy(gra, dt) {
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;
     kwestieWFali(gra);   // v505
+    dzwonekFali(gra, dt);   // v603
     for (const p of gra.portale || []) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
@@ -2834,7 +2865,7 @@ function aktualizujEtapy(gra, dt) {
     if (gra.kolejka.some(q => q.gdy != null)) {                          // v195d: drugi rzut fali, gdy z pierwszego zostało niewielu
       const zostalo = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length + gra.kolejka.filter(q => q.gdy == null && q.z !== 'boss').length;
       const rzut = gra.kolejka.filter(q => q.gdy != null && zostalo <= q.gdy);
-      if (rzut.length) { for (const q of rzut) { q.t = gra.walkaCzas + PORTAL.otwarcie + q.off; delete q.gdy; } przydzielPortale(gra, rzut); for (const p of gra.portale) if (!p.otwarty && !p.zamkniety && p.od < gra.walkaCzas) p.od = gra.walkaCzas; }
+      if (rzut.length) { for (const q of rzut) { q.t = gra.walkaCzas + PORTAL.otwarcie + q.off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0); delete q.gdy; } przydzielPortale(gra, rzut); for (const p of gra.portale) if (!p.otwarty && !p.zamkniety && p.od < gra.walkaCzas) p.od = gra.walkaCzas; }
     }
     const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');
     // v195b (Patryk: „portal długo stoi zamiast się zamknąć”): potwór, który musi poczekać, odpina się od swojego portalu
@@ -2882,7 +2913,7 @@ function aktualizujEtapy(gra, dt) {
         gra.zdarzenia.push({ typ: 'boss' });
         continue;
       }
-      if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
+      if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ, q.punkt); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
       const pt = gra.portale[q.z];
       // v251: posąg nie wychodzi z portalu, tylko budzi się jeden z rozstawionych w obozie (2,5 s fioletowego pękania, potem wstaje)
       if (q.typ === 'posag' && POSAGI_OBOZU) {   // E0.3x: rozdział z uśpionymi posągami (posagiObozu)

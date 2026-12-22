@@ -99,6 +99,7 @@ export function zagraj(z) {
     case 'zwarcie_koniec': stal(t, z.wygral ? 1318 : 523, 0.8, 0.2, z.wygral ? 1.15 : 0.6); ton(t, 0.22, 'sine', 130, 48, 0.5); szum(t, 0.12, 'highpass', 3600, 2000, 0.22); break;
     case 'garda_klang': if (z.n) { stal(t, 880 * STOPNIE[z.n - 1], 0.7, 0.2, 1); szum(t, 0.05, 'highpass', 4200, 2400, 0.24); break; } ton(t, 0.5, 'triangle', 1250, 1150, 0.32); ton(t, 0.4, 'sine', 2480, 2300, 0.16); szum(t, 0.08, 'highpass', 4200, 2400, 0.35); break;   // v478: KLANG parowania
     case 'garda_pek': ton(t, 0.35, 'sawtooth', 420, 120, 0.18); szum(t, 0.3, 'bandpass', 2200, 500, 0.5, 2); ton(t, 0.4, 'sine', 110, 45, 0.5); break;   // v478: garda rozbita
+    case 'dzwonek': if (t - (ostatnio.dzwonek ?? -9) < 0.6) break; ostatnio.dzwonek = t; for (const [o, g] of [[0, 1], [0.17, 0.6], [0.42, 0.85], [0.58, 0.45]]) { stal(t + o, 2349, 0.7, 0.13 * g, 1.1); stal(t + o + 0.004, 3136, 0.45, 0.05 * g); } break;   // v603: dzwonek na sznurku
     case 'parowanie': cisza(t, 0.12, 0.17, 0.4); { const w = STOPNIE[(z.n || 1) - 1] || 1; stal(t, 1180 * w, 1.05, 0.2, 1.15); stal(t + 0.012, 1766 * w, 0.5, 0.07); } break;   // v593: wszystko na mgnienie cichnie i zostaje czysty dźwięk stali
     case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
     case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;
