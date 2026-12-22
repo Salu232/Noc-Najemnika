@@ -134,7 +134,7 @@ export default {
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
-        'sciezka-lesna', 'mgla-warstwa',
+        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
@@ -216,6 +216,7 @@ export default {
           { x: 2520, y: 4340, r: 370 },                        // SPEC M1b (B4): Stary Młyn + zatoka przesunięte 180 px na północ (bez Karawany i pomostu Jeziora w kadrze)
         ],
         zdejmij: [
+          { x: 4803, y: 1989, r: 30 },                         // v582: dąb zasłaniał źródło i bród na szlaku do Strażnicy
           { x: 5450, pol: 900, y0: 3420, y1: 4660 },   // A3: powiększony dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagami
           { x: 4161, pol: 340, y0: 3300, y1: 3920 },   // M1 (v547: nowy mostek): czysty mostek i oba przyczółki
           { x: 4870, pol: 190, y0: 4280, y1: 4580 }, { x: 4930, pol: 150, y0: 4570, y1: 4720 },   // A3 (v548): Aleja Procesyjna za traktem
@@ -312,8 +313,8 @@ export default {
       tropy: [
         { id: 'kopalnia', cel: { x: 905, y: 4350 }, przez: [{ x: 1180, y: 4448 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
         { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1755, y: 4650 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
-        { id: 'straznica', cel: { x: 3985, y: 1560 }, przez: [{ x: 5130, y: 1950 }, { x: 4860, y: 1885 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4020, y: 1680 }], kolor: 0x929296, szer: 44 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu
-        { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
+        { id: 'straznica', od: [[5505, 2305], [5440, 2240]], cel: { x: 3985, y: 1440 }, przez: [{ x: 5368, y: 2200 }, { x: 5250, y: 2180 }, { x: 5150, y: 2118 }, { x: 5070, y: 2022 }, { x: 4965, y: 1938 }, { x: 4860, y: 1888 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4045, y: 1688 }, { x: 3935, y: 1612 }, { x: 3912, y: 1525 }], kolor: 0x929296, szer: 50 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu; v582: od wejścia obozu 4, pod kamieniem milowym, aż na płyty przed schodami
+        { id: 'cmentarz', cel: { x: 6075, y: 5150 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }, { x: 5880, y: 5300 }, { x: 6010, y: 5235 }], kolor: 0x6e685e, szer: 46 },   // v582: aż w bramę
         { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'menhiry', cel: { x: 6950, y: 3332 }, przez: [{ x: 6790, y: 3396 }], kolor: 0x888074, szer: 46 },   // v569 (B8): ukryty trop od traktu do Kręgu Menhirów
         { id: 'wisielec', od: 'bramaNW', cel: { x: 1078, y: 1838 }, przez: [{ x: 1340, y: 1838 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
@@ -347,7 +348,19 @@ export default {
           { rys: 'grob-latarnia', xy: [4222, 3868], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
         ],
       },
-      strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] }],   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
+      strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] },   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
+        // v582 (Sal: „skąd ta woda w tym wodospadzie wypływa?”): potok ze szczeliny pod Strażnicą, brodem przez szlak, wzdłuż wschodniego muru miasta na próg wodospadu przy mostku
+        { pkt: [[4893, 1592], [4935, 1650], [4968, 1735], [4958, 1830], [4930, 1925], [4922, 2030], [4932, 2140], [4926, 2260], [4893, 2380], [4815, 2487], [4690, 2572], [4540, 2650], [4395, 2740], [4270, 2845], [4140, 2940], [4030, 3030], [3935, 3098], [3850, 3150], [3792, 3205], [3772, 3240]],
+          pol: [[0, 40], [0.05, 44], [0.3, 42], [0.6, 54], [0.9, 64], [1, 74]], start: 34, koniec: 26, brzegi: true }],
+      zrodlo: { id: 'zrodlo', x: 4771, y: 1489.5, kx: 0.5, ky: 0.545, tint: 0xb6b6b8, splywy: [[4852, 1606, 4950, 1602, 1622]], kola: [] },   // v582: wodospad ze szczeliny (narzedzia/plac/zrodlo.py)
+      // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
+      drogiWierzch: [
+        ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
+        ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1742, 3105], [1776, 2913], 60, 130, 0.9],
+        ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
+        ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
+        ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
+      ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
       detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
       brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1],
@@ -411,10 +424,10 @@ export default {
         { rys: 'skaly', x: 7680, y: 4200, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'pien', x: 2965, y: 4150, szer: 210, h: 400/347, kola: LEZACY_PIEN },
         { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: LEZACY_PIEN },
-        { rys: 'kaluza', x: 4060, y: 4240, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
-        { rys: 'kaluza', x: 1520, y: 4680, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
+        { rys: 'kaluza', x: 4215, y: 4330, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
+        { rys: 'kaluza', x: 1300, y: 4650, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
         { rys: 'skaly', x: 5540, y: 2820, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pobojowisko', x: 4380, y: 1860, szer: 210, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'pobojowisko', x: 4560, y: 1712, szer: 210, h: 299/400, kola: POBOJOWISKO },
         { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
         { rys: 'skrzynia-zamknieta', x: 2905, y: 1918, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
@@ -454,14 +467,14 @@ export default {
       droga: [
         { x: 960, y: WYS + 60 }, { x: 1060, y: 5790 }, { x: 1175, y: 5560 }, { x: 1290, y: 5420 }, { x: 1455, y: 5318 }, { x: 1621, y: 5232 }, { x: 1745, y: 5135 }, { x: 1830, y: 5050 }, { x: 1880, y: 4965 }, { x: 1886, y: 4880 }, { x: 1825, y: 4775 }, { x: 1720, y: 4675 }, { x: 1590, y: 4540 }, { x: 1460, y: 4320 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
         // v567 (B4): namalowany trakt przed Samotną Chatą, dalej łukiem pod bramę SW
-        { x: 1410, y: 4080 }, { x: 1430, y: 3900 }, { x: 1520, y: 3808 }, { x: 1658, y: 3732 }, { x: 1800, y: 3695 }, { x: 1905, y: 3620 }, { x: 1930, y: 3490 }, { x: 1868, y: 3360 }, { x: 1790, y: 3220 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
-        { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3655, y: 3030 }, { x: 3575, y: 3150 }, { x: 3515, y: 3258 },
+        { x: 1410, y: 4080 }, { x: 1430, y: 3900 }, { x: 1520, y: 3808 }, { x: 1658, y: 3732 }, { x: 1800, y: 3695 }, { x: 1905, y: 3620 }, { x: 1930, y: 3490 }, { x: 1868, y: 3360 }, { x: 1806, y: 3225 }, { x: 1742, y: 3105 }, { x: 1728, y: 3010 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
+        { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3742, y: 2964 }, { x: 3738, y: 3032 }, { x: 3655, y: 3088 }, { x: 3562, y: 3155 }, { x: 3515, y: 3245 },   // v582: z obu bram trakt wychodzi prosto z bruku i dopiero dalej skręca
         // v563 (B2): obok skał wodospadu na namalowany trakt i środkiem pokładu kamiennego mostka
         { x: 3530, y: 3345 }, { x: 3600, y: 3398 }, { x: 3700, y: 3448 }, { x: 3821, y: 3471 }, { x: 3941, y: 3504 }, { x: 4044, y: 3556 }, { x: 4139, y: 3626 }, { x: 4225, y: 3692 }, { x: 4285, y: 3752 }, { x: 4335, y: 3850 },
         // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
         { x: 4350, y: 4060 }, { x: 4430, y: 4300 }, { x: 4580, y: 4520 }, { x: 4780, y: 4690 }, { x: 5060, y: 4795 }, { x: 5400, y: 4830 },
-        { x: 5700, y: 4800 }, { x: 6000, y: 4680 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6440, y: 2880 },
-        { x: 6200, y: 2620 }, { x: 5860, y: 2480 }, { x: 5560, y: 2360 }, { x: 5410, y: 2200 }, { x: 5450, y: 2075 },   // v562: pod urwiskiem płaskowyżu do wejścia obozu 4 (A4)
+        { x: 5700, y: 4796 }, { x: 5990, y: 4660 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6440, y: 2880 },
+        { x: 6200, y: 2620 }, { x: 5860, y: 2480 }, { x: 5560, y: 2360 }, { x: 5458, y: 2255 }, { x: 5432, y: 2150 }, { x: 5462, y: 2062 }, { x: 5545, y: 1978 },   // v562: pod urwiskiem płaskowyżu do wejścia obozu 4 (A4); v582: koleiny gasną dopiero na ubitej ziemi obozu
       ],
       rzeczy: [
         { rys: 'drewno', przy: 'stos', szer: 78, promien: 22 },

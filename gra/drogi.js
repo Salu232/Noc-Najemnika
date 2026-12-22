@@ -50,17 +50,20 @@ function siatka(pkt, skala, od, krycie, dlPasa, wysPasa) {
   const rzad = (i, u) => { const a = p[Math.max(0, i - okno)], b = p[Math.min(n, i + okno)], dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / dl, ny = (b.x - a.x) / dl, z = p[i];
     for (const r of R) { const x = z.x + nx * r * pol, y = (z.y + ny * r * pol) * F; poz.push(x, y); dane.push(u, 0.5 + r / 2, krycie(x, y, z.s, L)); bok.push(nx, ny); } return w++; };
   let pop = rzad(0, (od % 1 + 1) % 1); u0 = (od % 1 + 1) % 1;
-  const lacz = (a, b) => { for (let r = 0; r < R.length - 1; r++) { const A = a * R.length + r, B = b * R.length + r; ind.push(A, B, A + 1, B, B + 1, A + 1); } };
+  const lacz = (a, b) => { for (let r = 0; r < R.length - 1; r++) { const A = a * R.length + r, B = b * R.length + r; if (!(dane[A * 3 + 2] > 0 || dane[B * 3 + 2] > 0 || dane[A * 3 + 5] > 0 || dane[B * 3 + 5] > 0)) continue; ind.push(A, B, A + 1, B, B + 1, A + 1); } };
   for (let i = 1; i <= n; i++) { const u = u0 + (p[i].s - p[i - 1].s) / du, b = rzad(i, u); lacz(pop, b); pop = b; u0 = u; if (u >= 1) { u0 = u - 1; pop = rzad(i, u0); } }   // na końcu pasa wierzchołki się powtarzają
   return { poz: new Float32Array(poz), dane: new Float32Array(dane), bok: new Float32Array(bok), ind: new Uint16Array(ind) };
 }
 
-export function zrobDrogi(P, koleiny, bloto, drogi, tint) {   // drogi: [{ pkt, skala, od, krycie }]
+// v582: miejsce na drodze (miara siatki, widok z góry) najbliżej punktu, do odcinków kładzionych na wierzch lokacji
+export function naDrodze(pkt, [x, y]) { let s = 0, naj = 1e9, wyn = 0; pkt.forEach((p, i) => { if (i) s += Math.hypot(p.x - pkt[i - 1].x, (p.y - pkt[i - 1].y) / F); const d = Math.hypot(p.x - x, p.y - y); if (d < naj) { naj = d; wyn = s; } }); return wyn; }
+
+export function zrobDrogi(P, koleiny, bloto, drogi, tint) {   // drogi: [{ pkt, skala, od, krycie, wierzch }]; wierzch: na obrazach lokacji (osobny kontener), te same koleiny co pod spodem
   const faktura = (o, zawijanie) => { const b = new P.BaseTexture(o); b.wrapMode = zawijanie; b.mipmap = P.MIPMAP_MODES.ON; return new P.Texture(b); };
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM });
   const U = { uPas: faktura(koleiny, P.WRAP_MODES.REPEAT), uBloto: faktura(bloto, P.WRAP_MODES.MIRRORED_REPEAT), uSzum: T, uCzas: 0, uTint: new Float32Array([(tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255]) };
-  const sh = P.Shader.from(WIERZCH, KAWALEK, U), C = new P.Container();
+  const sh = P.Shader.from(WIERZCH, KAWALEK, U), C = new P.Container(), wierzch = new P.Container();
   for (const d of drogi) { if (!d.pkt || d.pkt.length < 2) continue; const s = siatka(d.pkt, d.skala, d.od || 0, d.krycie, koleiny.width, koleiny.height);
-    const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', s.poz, 2).addAttribute('aDane', s.dane, 3).addAttribute('aBok', s.bok, 2).addIndex(s.ind), sh); m.eventMode = 'none'; C.addChild(m); }
-  return { C, krok: (czas) => { U.uCzas = czas % 4096; } };
+    const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', s.poz, 2).addAttribute('aDane', s.dane, 3).addAttribute('aBok', s.bok, 2).addIndex(s.ind), sh); m.eventMode = 'none'; (d.wierzch ? wierzch : C).addChild(m); }
+  return { C, wierzch, krok: (czas) => { U.uCzas = czas % 4096; } };
 }

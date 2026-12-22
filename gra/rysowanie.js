@@ -3,7 +3,7 @@
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
-import { zrobDrogi } from './drogi.js';
+import { zrobDrogi, naDrodze } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { zrobKowala } from './kowal.js';
@@ -678,7 +678,10 @@ void main() {
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
+    const D = [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
+      D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
+    zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, D, RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
@@ -697,6 +700,8 @@ void main() {
       runaWz.doda('runa', droga);
       if (w.plyta && obrazyKurhanu['wz-' + w.id + '-plyta']) { const Q = w.plyta, s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-' + w.id + '-plyta'])), m = new P.Graphics(); s.position.set(Q.x, Q.y); s.scale.set(Q.kx, Q.ky); s.tint = w.tint || 0xffffff; m.beginFill(0xffffff); m.drawPolygon(Q.otwor.flat()); m.endFill(); s.mask = m; droga.addChild(s, m); plytaWz = { s, Q }; }
     } }
+  if (zyweDrogi) droga.addChild(zyweDrogi.wierzch);
+  { const z = zywaWoda && ROZDZIAL.mapa.zrodlo; if (z && ['', '-woda', '-nurt'].every(n => obrazyKurhanu['wz-zrodlo' + n])) try { const s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-zrodlo'])), n = zrobNurt(P, obrazyKurhanu, z, T.mgla); s.position.set(z.x, z.y); s.scale.set(z.kx, z.ky); s.tint = z.tint; nurtyWz.push(n); droga.addChild(s, n.obraz); } catch (e) { console.warn('[ZRODLO]', e); } }   // v582: potok wypływa ze skał pod Strażnicą
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && !zywaWoda && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
