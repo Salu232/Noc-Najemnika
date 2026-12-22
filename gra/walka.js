@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -122,9 +122,11 @@ export function uporzadkujPasek(gra) {
   const zle = []; for (let i = 0; i < m.length; i++) if (m[i] && !pasujeDoPola(m[i], i)) { zle.push(m[i]); m[i] = null; }   // najpierw zdejmij wszystkie nie na swoim, potem rozłóż
   for (const id of zle) { const j = wolnePole(m, id); if (j != null) m[j] = id; }
 }
+// v614: ile sztuk rzeczy z paska masz przy sobie
+export const ileNaPasku = (gra, id) => id === 'mikstura' ? gra.bohater.mikstury || 0 : id === 'odtrutka' ? gra.odtrutki || 0 : ['piolun', 'masc', 'sidla'].includes(id) ? (gra.plecak && gra.plecak[id]) || 0 : (gra.rzuty && gra.rzuty[id]) || 0;
 // wkłada aktywną umiejętność pod klawisz i+1; jeśli była pod innym, zamienia je miejscami
 export function wlozPod(gra, id, i) {
-  if (!RZUTY_NA_PASKU.includes(id) && (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id))) return false;   // v305: bomba, noże i trucizna też
+  if (!NA_PASEK.includes(id) && (!UMIEJETNOSCI[id] || !UMIEJETNOSCI[id].aktywna || !znaUm(gra, id))) return false;   // v305: bomba, noże i trucizna też
   if (i < 0 || i >= MIEJSCA_KSIEGI || !pasujeDoPola(id, i)) return false;   // v541/v542: umiejętność tylko 1–5, przedmiot tylko 6–8
   const m = gra.ksiega.miejsca, j = m.indexOf(id); if (j === i) { m[i] = null; return true; }   // drugi raz pod ten sam klawisz: wyjmuje
   if (j >= 0) m[j] = m[i]; m[i] = id; return true;
@@ -390,7 +392,7 @@ export function przeniesStan(gra, s) {
   if (s.ksiega && typeof s.ksiega === 'object') {   // v275
     const K = gra.ksiega; if (Array.isArray(s.ksiega.znane)) K.znane = s.ksiega.znane.filter(id => UMIEJETNOSCI[id] && !UMIEJETNOSCI[id].dar);
     if (Array.isArray(s.ksiega.miejsca)) { const st = s.ksiega.miejsca, przed = st.length < MIEJSCA_KSIEGI;   // v542: zapis 6-polowy: pola 1–3 zostają, 4–6 idą na 6–8
-    K.miejsca = [...Array(MIEJSCA_KSIEGI).keys()].map(i => { const id = st.length < 6 ? (i >= POLA_UM ? RZUTY_NA_PASKU[i - POLA_UM] : st[i]) : !przed ? st[i] : i < 3 ? st[i] : i >= POLA_UM ? st[i - POLA_UM + 3] : null; if (RZUTY_NA_PASKU.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; }); }
+    K.miejsca = [...Array(MIEJSCA_KSIEGI).keys()].map(i => { const id = st.length < 6 ? (i >= POLA_UM ? RZUTY_NA_PASKU[i - POLA_UM] : st[i]) : !przed ? st[i] : i < 3 ? st[i] : i >= POLA_UM ? st[i - POLA_UM + 3] : null; if (NA_PASEK.includes(id)) return id; return UMIEJETNOSCI[id] && UMIEJETNOSCI[id].aktywna && (K.znane.includes(id) || id === 'wir' || (UMIEJETNOSCI[id].dar && s.dary && s.dary[id])) ? id : null; }); }
     uporzadkujPasek(gra);   // v281: dar (Doskok) zostaje w swoim miejscu; v541/v542: umiejętności na 1–5, przedmioty na 6–8
     K.wirUlozony = !!s.ksiega.wirUlozony; K.doskokUlozony = !!s.ksiega.doskokUlozony;
   }

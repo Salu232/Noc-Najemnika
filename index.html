@@ -305,7 +305,6 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .sylwetka img, #sylwetka-plecaka img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .kowal-gora { display: flex; align-items: center; gap: 14px; }
 .plecak-uklad { display: flex; gap: 14px; align-items: flex-start; }
-.plecak-uklad .pola-plecaka { flex: 1; min-width: 0; }
 @media (max-height: 500px) { .sylwetka, #sylwetka-plecaka { width: 72px; height: 108px; } }
 .zakladka { flex: 1; padding: 6px 4px; font-size: 13px; border-radius: 3px; border: 1px solid rgba(224, 160, 85, 0.35); background: rgba(0,0,0,0.3); color: #d8c8b0; cursor: pointer; }
 .zakladka[aria-pressed="true"] { background: rgba(224, 160, 85, 0.25); color: #f0c890; border-color: rgba(224, 160, 85, 0.8); }
@@ -450,7 +449,6 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .dar { padding: 3px 9px; border-radius: 12px; border: 1px solid rgba(200, 154, 90, 0.35); background: rgba(40, 28, 18, 0.7); color: #e8d0a8; font: 12px var(--font-tekst); cursor: pointer; }
 .dar.pakt { border-color: rgba(180, 90, 220, 0.45); color: #d8b8f0; background: rgba(40, 18, 50, 0.6); }
 .dar[aria-pressed="true"] { border-color: #d9a441; box-shadow: 0 0 6px rgba(217, 164, 65, 0.45); }
-.pola-plecaka { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .pola-kartek { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-width: 320px; }
 .pola-kartek .pole .ikona { width: 70%; height: 70%; }
 .opis-rzeczy { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin-top: 12px; padding: 10px 12px; min-height: 76px; border: 1px solid rgba(200, 154, 90, 0.25); border-radius: 4px; background: rgba(8, 6, 5, 0.55); }
@@ -470,7 +468,7 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
   #ekran-plecaka .karta, #ekran-ksiegi .karta { border-width: 36px 40px 40px 40px; border-image-width: 36px 40px 40px 40px; }
   #ekran-plecaka #sylwetka-plecaka { width: 96px; height: 144px; } .postac-sprzet { grid-template-columns: 52px 1fr 52px; } .sloty-boczne { width: 52px; gap: 6px; }
   .opis-rzeczy { min-height: 0; margin-top: 8px; } #ekran-plecaka h2 { font-size: 18px; }
-  .pola-plecaka { grid-template-columns: repeat(5, 56px); } .pola-kartek { grid-template-columns: repeat(auto-fill, 40px); }
+  .pola-kartek { grid-template-columns: repeat(auto-fill, 40px); }
   .atrybuty > div { padding: 2px 0; font-size: 12px; } .opis-rzeczy img { width: 40px; height: 40px; }
 }
 /* stół w izbie (26 XI): przepisy z kosztem w łupach */
@@ -732,7 +730,6 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-kartki .kartka-dziennika p.wstep { color: #2e1f12; font-size: 1.06rem; }
 #ekran-kartki .akcje { display: flex; justify-content: center; }
 #ekran-kartki .akcje button.glowny { background: #3a2614; color: #f4e2b8; border-color: #6a4a2a; }
-#ekran-plecaka .karta { border-width: 46px 46px 50px 46px; border-image: url("grafika/plecak-tlo.webp") 92 fill / 46px 46px 50px 46px stretch; }
 .pole::after { content: ""; position: absolute; inset: -3px; background: url("grafika/pole-ramka.webp") center / 100% 100% no-repeat; pointer-events: none; opacity: 0.9; }
 .pole.rzadkosc::after { opacity: 0.55; }
 #ekran-ksiegi .karta { width: min(1040px, 100%); border: none; border-image: none; background: url("grafika/ksiega-tlo.webp") center / 100% 100% no-repeat; padding: 3.2% 10.5% 5.5% 19%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.8)); }
@@ -795,8 +792,42 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* plan naprawczy, Paczka 2 (Ati): księga, plecak i lista zadań na ciemnym, przypalonym papierze w tuszowanej ramce (ui-ramka, rogi się nie rozciągają),
    tekst w złamanej bieli #e6dcc8; sloty w kamiennej ramce z runami; ikona Skazy (czaszka w korzeniach) przy pasku Skazy */
-body #ekran-ksiegi .karta, body #ekran-plecaka .karta, body #ekran-dziennika .karta { background: none; filter: drop-shadow(0 10px 30px rgba(0,0,0,.8)); border-style: solid; border-width: 52px 56px 52px 56px; border-image: url("grafika/ui-ramka.webp") 110 120 fill / 52px 56px 52px 56px stretch; border-radius: 0; color: #e6dcc8; }
+body #ekran-ksiegi .karta, body #ekran-dziennika .karta { background: none; filter: drop-shadow(0 10px 30px rgba(0,0,0,.8)); border-style: solid; border-width: 52px 56px 52px 56px; border-image: url("grafika/ui-ramka.webp") 110 120 fill / 52px 56px 52px 56px stretch; border-radius: 0; color: #e6dcc8; }
 body #ekran-ksiegi .karta { padding: 0 10px 6px; }
+/* v614 (Blok 2, Sal 22 XII): plecak jako rozłożona skórzana sakwa (plecak_tlo.png, Ati). Okno ma stały rozmiar rysunku 1265 × 740, main.js powiększa je do ekranu (skalaSakwy) */
+#ekran-plecaka { padding: 0; overflow: hidden; }
+body #ekran-plecaka .karta { width: 1265px; height: 740px; max-width: none; max-height: none; box-sizing: border-box; padding: 102px 124px 104px 130px; overflow: visible; border: 0; background: url("grafika/ui/plecak-sakwa.webp") center / 100% 100% no-repeat; filter: none; color: #e6dcc8; display: block; position: relative; }
+.sakwa { display: grid; grid-template-columns: 292px 268px 1fr; grid-template-rows: 1fr auto; gap: 10px 24px; height: 100%; }
+.sakwa > section { min-width: 0; min-height: 0; } .sakwa-rzeczy { grid-column: 3; grid-row: 1 / 3; }
+body #ekran-plecaka .sakwa h2, .sakwa h3 { margin: 0 0 7px; padding-bottom: 3px; font-family: var(--font-tytul); font-weight: 700; font-size: 18px; line-height: 1.15; letter-spacing: 0.05em; color: #f0c890; text-shadow: 0 2px 3px #000; border-bottom: 2px dashed rgba(196, 150, 92, 0.4); }
+.sakwa h3 { font-size: 15px; color: #d8b482; margin-top: 11px; }
+body #ekran-plecaka .sakwa-rzeczy h2:not(:first-child) { margin-top: 10px; }
+.sakwa .postac-sprzet { grid-template-columns: 54px 1fr 54px; gap: 6px; }
+.sakwa .sloty-boczne { width: 54px; gap: 7px; }
+#ekran-plecaka #sylwetka-plecaka { width: 158px; height: 226px; display: grid; place-items: center; }
+#ekran-plecaka #sylwetka-plecaka img { width: 100%; height: 100%; object-fit: contain; scale: 1.32; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.8)); }
+.pola-sakwy { display: grid; grid-template-columns: repeat(7, 47px); gap: 6px; }
+.pola-sakwy.piec { grid-template-columns: repeat(5, 47px); gap: 6px 14px; }
+.pola-sakwy .zlacz { display: contents; }
+.sakwa .pole::after { inset: -2px; }
+.sakwa .pole b { font-size: 12.5px; right: 5px; bottom: 4px; line-height: 1; } .sakwa .pole i { top: 2px; left: 2px; }
+#pola-zapas { max-height: 100px; overflow-y: auto; padding: 2px; margin: -2px; } #pola-podreczne, #pola-trofea { max-height: 102px; overflow-y: auto; padding: 2px; margin: -2px; }
+.pas-sakwy { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pas-sakwy p { margin: 0; font-size: 12.5px; line-height: 1.35; color: #b8a684; }
+#pas-plecaka { display: grid; grid-template-columns: repeat(3, 56px); gap: 7px; padding: 5px 7px; background: linear-gradient(#3a2618, #20140c); border: 1px solid #0b0705; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(196, 150, 92, 0.35), 0 2px 5px rgba(0, 0, 0, 0.7); }
+.sakwa .atrybuty { grid-template-columns: 1fr; gap: 0; margin: 0; }
+.sakwa .atrybuty > div { padding: 1px 2px; font-size: 13.5px; line-height: 1.3; border-bottom-color: rgba(235, 227, 213, 0.1); cursor: help; }
+.sakwa .atrybuty > div:hover { background: rgba(224, 160, 85, 0.1); }
+.sakwa .atrybuty dt { color: #c9bda6; }
+.sakwa .dary-nocy { max-height: 58px; overflow-y: auto; margin: 0; }
+.sakwa .opis-rzeczy { grid-column: 1 / 3; grid-template-columns: auto 1fr auto; align-items: center; margin: 0; min-height: 0; height: 88px; box-sizing: border-box; padding: 8px 14px; background: rgba(10, 7, 5, 0.62); border: 1px solid #0b0705; box-shadow: inset 0 0 0 1px rgba(196, 150, 92, 0.3); overflow: auto; }
+.sakwa .opis-rzeczy strong { font-size: 16px; } .sakwa #opis-rzeczy { font-size: 13px; line-height: 1.35; }
+.opis-przyciski { display: grid; gap: 6px; justify-items: end; } .opis-przyciski #opis-akcja { margin: 0; white-space: nowrap; }
+#opis-pasek { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: #b8a684; white-space: nowrap; } #opis-pasek:empty { display: none; }
+#opis-pasek button { min-width: 28px; padding: 3px 7px; font: 700 13px/1.2 var(--font-tekst); border: 1px solid rgba(196, 150, 92, 0.5); border-radius: 3px; background: rgba(20, 13, 8, 0.8); color: #e8c890; } #opis-pasek button:hover { border-color: #f0c860; } #opis-pasek button[aria-pressed="true"] { background: #b8812c; color: #1a1008; }
+#ekran-plecaka #zamknij-plecak { grid-column: 3; grid-row: 2; justify-self: end; align-self: end; min-height: 54px; border: 18px solid transparent; border-image: url("grafika/ui/menu-przycisk.webp") 82 fill stretch; background: none; border-radius: 0; padding: 0 12px; font-size: 16px; color: #f2dfb4; text-shadow: 0 1px 3px #000; }
+#ekran-plecaka #zamknij-plecak:hover { filter: brightness(1.3); }
+body #ekran-plecaka .zamknij-x { position: absolute; top: 34px; right: 74px; margin: 0; z-index: 2; }
 body #ekran-ksiegi h2, body #ekran-ksiegi .um, body #ekran-ksiegi .miejsce, body #ekran-ksiegi .opis-um, body #ekran-ksiegi .opis-um p, body #ekran-ksiegi .zakladki button, body #ekran-ksiegi .lista-kartek button, body #ekran-ksiegi .strona-kartki, body #ekran-ksiegi .strona-kartki p, body #ekran-ksiegi .rozwoj .poziom, body #ekran-ksiegi .rozwoj .atr .ile, body #ekran-ksiegi .akcje button.drugi, body #ekran-ksiegi .rozwoj .zatwierdz button.drugi, body #ekran-ksiegi .zamknij-x { color: #e6dcc8; }
 body #ekran-ksiegi .zakladki button[aria-selected="true"] { color: #f4d58a; }
 body #ekran-ksiegi .podtytul, body #ekran-ksiegi .um small, body .podpis-pola, body #ekran-ksiegi .strona-kartki .nr, body #ekran-ksiegi .lista-kartek button:disabled { color: #b8a684; }
@@ -1015,27 +1046,35 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
 <div class="ekran" id="ekran-plecaka" hidden>
   <div class="karta">
     <button type="button" class="zamknij-x" id="zamknij-plecak-x" aria-label="Zamknij plecak">×</button>
-    <div class="plecak-kolumny">
-      <section class="kolumna-postaci" aria-label="Postać">
-        <h2>Najemnik</h2>
+    <div class="sakwa">
+      <section class="sakwa-rynsztunek" aria-label="Rynsztunek">
+        <h2>Rynsztunek</h2>
         <div class="postac-sprzet">
           <div class="sloty-boczne" id="sloty-lewe"></div>
           <div id="sylwetka-plecaka"></div>
           <div class="sloty-boczne" id="sloty-prawe"></div>
         </div>
+        <h3>Na zmianę</h3>
+        <div class="pola-sakwy piec" id="pola-zapas"></div>
+      </section>
+      <section class="sakwa-najemnik" aria-label="Najemnik">
+        <h2>Najemnik</h2>
         <dl class="atrybuty" id="atrybuty"></dl>
-        <h3 class="podtytul" id="naglowek-darow">Dary nocy</h3>
+        <h3 id="naglowek-darow">Dary nocy</h3>
         <div class="dary-nocy" id="dary-nocy"></div>
       </section>
-      <section class="kolumna-plecaka" aria-label="Plecak">
-        <h2>Plecak</h2>
-        <div class="pola-plecaka" id="pola-plecaka"></div>
-        <h3 class="podtytul">Kartki dziennika</h3>
-        <div class="pola-kartek" id="pola-kartek"></div>
-        <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Dotknij rzeczy, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p><button type="button" class="glowny" id="opis-akcja" hidden></button></div></div>
+      <section class="sakwa-rzeczy" aria-label="Rzeczy">
+        <h2>Podręczne</h2>
+        <div class="pas-sakwy"><div id="pas-plecaka"></div><p>Pasek na dole ekranu. Kliknij rzecz i wybierz dla niej klawisz.</p></div>
+        <div class="pola-sakwy" id="pola-podreczne"></div>
+        <h2>Trofea</h2>
+        <div class="pola-sakwy" id="pola-trofea"></div>
+        <h2>Pamiątki</h2>
+        <div class="pola-sakwy"><div class="zlacz" id="pola-pamiatki"></div><div class="zlacz" id="pola-kartek"></div></div>
       </section>
+      <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Kliknij rzecz, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p></div><div class="opis-przyciski"><button type="button" class="glowny" id="opis-akcja" hidden></button><div id="opis-pasek"></div></div></div>
+      <button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button>
     </div>
-    <div class="akcje"><button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button></div>
   </div>
 </div>
 

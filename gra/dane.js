@@ -858,6 +858,7 @@ export const UMIEJETNOSCI = {
 };
 export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
+export const NA_PASEK = [...RZUTY_NA_PASKU, 'mikstura', 'odtrutka', 'piolun', 'masc', 'sidla'];   // v614: wszystko, co wolno położyć na polach 6–8 (E0.9b)
 // v311 (Sal, Ati 5 XII 01:13, Patryk 02:19: „tak może być”): wysoki żar klątwy kusi i boli; piołun wypalony przy ognisku go ucisza.
 // Powyżej progu cięcia ranią mocniej, ale w walce klątwa wysysa życie (nie niżej niż minZycia). Siedząc przy ogniu z piołunem w plecaku: E wypala.
 // v539 (E0.8a, Sal 20 XII): długa Skaza (gra.przemiana, 0–1, zostaje w zapisie kampanii) ma progi 0/1/2/3; 100% to wypalenie.
