@@ -851,6 +851,13 @@ const dodajPoszlake = (gra, f) => { if (f && !gra.poszlaki.includes(f)) gra.posz
 // W walce czeka, aż będzie po niej. Przy Wędrowcu nigdy: niech żadna jego kwestia nie dostanie pola serce.
 const SERCE_CZAS = 2.6;   // dwa uderzenia, tyle trwa błysk na pasku Skazy i na dłoni
 const serceBije = (gra, miejsce) => { if (miejsce && !gra.bicia.includes(miejsce)) { gra.bicia.push(miejsce); gra.serceZa = 0.15; } };
+// v625 (ECHA_SNY_WYBORY §2): miejsce z wyborem (m.wybor) jest tylko przed nocą i tylko raz na grę (poznać po fladze odpowiedzi, także po wczytaniu zapisu).
+const wybrano = (gra, id) => { const W = ROZDZIAL.wybory && ROZDZIAL.wybory[id]; return !!W && W.opcje.some(o => o.flaga && gra.poszlaki.includes(o.flaga)); };
+export const miejsceCzeka = (gra, m) => (!m.noc || m.noc === NOC_KURHANU) && (!m.po || gra.odkryte.includes(m.po)) && (!m.wybor || (gra.faza === 'wstep' && !wybrano(gra, m.wybor)));
+// Skład fali po wyborach: grupa z flaga dochodzi tylko z tą flagą, mniej: { FLAGA: ile } odejmuje, slabszy: { FLAGA: ułamek życia }.
+const grupyFali = (gra, etap) => ETAPY[etap].grupy.filter(g => !g.flaga || gra.poszlaki.includes(g.flaga)).map(g => { let r = g;
+  for (const f in g.mniej || {}) if (gra.poszlaki.includes(f)) r = { ...r, ile: Math.max(0, r.ile - g.mniej[f]) };
+  for (const f in g.slabszy || {}) if (gra.poszlaki.includes(f)) r = { ...r, slab: g.slabszy[f] }; return r; });
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
 export function wybierzDecyzje(gra, n) {
   const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o) return false;
@@ -2170,11 +2177,12 @@ function miejsceZWody(gra) {
   const sr = b.wChacie ? OGNISKO : b;   // v481 (do poprawy #33): brak głębokiej wody blisko? szuka dalej, zamiast wychodzić na ląd 300 j. w prawo
   return punktZWody(sr, plona) || punktZWody(sr) || punktZWody(sr, plona, 700) || punktZWody(sr, [], 1400) || { x: b.x + 300, y: b.y };
 }
-function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec', punkt = null) {
+function przywolajTopielce(gra, ile, odWiedzmy = false, typ = 'topielec', punkt = null, slab = 1) {
   const b = gra.bohater;
   for (let i = 0; i < ile; i++) {
     const pw = punkt && Math.hypot(punkt.x - b.x, punkt.y - b.y) < 900 ? punkt : miejsceZWody(gra);   // v603: punkt: miejsce, przed którym ostrzegł dzwonek
     const e = nowyWrog(typ, pw, ETAPY[Math.min(gra.etap, ETAPY.length - 1)].zlosc);
+    if (slab !== 1) { e.zycie = Math.round(e.zycie * slab); e.zycieMax = Math.round(e.zycieMax * slab); }   // v625
     e.zWody = true; e.odWiedzmy = odWiedzmy; gra.wrogowie.push(e); gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
   }
 }
@@ -2867,7 +2875,7 @@ function odkrywanie(gra, w, dt) {
     if (m.g && (!m.g.noc || m.g.noc === NOC_KURHANU) && gra.odkryte.includes(m.id) && !gra.przyjrzane.includes(m.id) && gra.faza !== 'walka') {   // v506 (R2 §3): warstwa G po pierwszym obejrzeniu
       const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < naj) { naj = d; gra.odkryj = null; gra.przyjrzyj = m; } continue;
     }
-    if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemOk)) continue;
+    if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemOk) || !miejsceCzeka(gra, m)) continue;
     const d = Math.hypot(m.x - b.x, m.y - b.y);
     if (d < naj) { naj = d; gra.odkryj = m; gra.przyjrzyj = null; }
   }
@@ -2875,7 +2883,7 @@ function odkrywanie(gra, w, dt) {
     const m = gra.przyjrzyj, G = m.g; gra.przyjrzane.push(m.id); gra.przyjrzyj = null; w.akcja = false;
     dodajPoszlake(gra, G.flaga); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
     if (G.piolun) { gra.plecak.piolun = (gra.plecak.piolun || 0) + G.piolun; dodajNaPasek(gra, 'piolun'); }   // R2 §3.4: +2 piołun z beczki
-    if (G.wybor) gra.decyzja = G.wybor; else powiedz(gra, G.tekst, Math.max(5, G.tekst.length * 0.065));
+    if (G.wybor && !wybrano(gra, G.wybor)) gra.decyzja = G.wybor; else powiedz(gra, G.tekst, Math.max(5, G.tekst.length * 0.065));
     serceBije(gra, G.serce);
     if (G.kartka) {   // v622: kartka znaleziona przy oglądaniu (strażnica); wcześniejsze, których nie podniósł, idą do plecaka jako nowe
       for (let i = gra.kartki; i < G.kartka - 1; i++) gra.nowe = (gra.nowe || []).concat(i);
@@ -2884,7 +2892,7 @@ function odkrywanie(gra, w, dt) {
   }
   if (gra.odkryj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
-    powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
+    if (m.wybor) gra.decyzja = m.wybor; else powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
     if (m.nagroda && !(gra.zwiedzone || []).includes(m.id)) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
     if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
     if (NOC_KURHANU <= 1 && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1). E0.3ad: w Kurhanie tylko w 1. nocy; mapy bez obozów mają NOC_KURHANU 0 (było „!KURHAN ||”)
@@ -3011,11 +3019,11 @@ function aktualizujEtapy(gra, dt) {
       // i zrasta się zaraz po ostatnim. Kolejna grupka to nowy portal w innym miejscu.
       const kt = !BEZ_KARTEK && gra.etap > 0 && KARTKI[gra.etap];
       if (kt && !gra.kartka) { const p = { x: OGNISKO.x + kt.gdzie.dx, y: OGNISKO.y + kt.gdzie.dy }; zderzenia(p, 22); gra.kartka = { nr: gra.etap, x: p.x, y: p.y }; }
-      const grupy = ETAPY[gra.etap].grupy.filter(g => !g.flaga || gra.poszlaki.includes(g.flaga));   // v622: grupa z flagą dochodzi tylko po wyborze gracza (Całunnik z grobowca)
+      const grupy = grupyFali(gra, gra.etap);   // v625; v622: grupa z flagą dochodzi tylko po wyborze gracza (Całunnik z grobowca)
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
         const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
-        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off } : { typ: g.typ, z: zr, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off, slab: g.slab } : { typ: g.typ, z: zr, slab: g.slab, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       gra.portale = [];
       przydzielPortale(gra, gra.kolejka.filter(q => q.t < 1e9));
@@ -3095,7 +3103,7 @@ function aktualizujEtapy(gra, dt) {
         gra.zdarzenia.push({ typ: 'boss' });
         continue;
       }
-      if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ, q.punkt); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
+      if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ, q.punkt, q.slab); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
       const pt = gra.portale[q.z];
       // v251: posąg nie wychodzi z portalu, tylko budzi się jeden z rozstawionych w obozie (2,5 s fioletowego pękania, potem wstaje)
       if (q.typ === 'posag' && POSAGI_OBOZU) {   // E0.3x: rozdział z uśpionymi posągami (posagiObozu)

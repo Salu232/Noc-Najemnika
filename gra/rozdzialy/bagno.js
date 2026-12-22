@@ -17,14 +17,14 @@ ETAPY[0] = { ...ETAPY[0], nazwa: 'Coś w wodzie', mysl: 'Woda bulgocze. Coś pod
   trudna: { zycie: 1.55, obrazenia: 1.75 },   // v575: nadpisuje też liczby Polany, z której fala jest skopiowana
   zlosc: { szybkosc: 1.1, odpoczynek: 0.9, zycie: 1.4, obrazenia: 1.5 },   // v221b 1.06/0.98/1.0/1.0; v221b (Patryk: na bagnie mało miejsca na uniki): było 1.12/0.9/1.05/1.05
   grupy: [{ typ: 'topielec', ile: 10, z: ['woda'], co: 0.95, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 3, od: 5 },
-    { typ: 'topielec', ile: 5, z: ['woda'], co: 0.7, gdy: 3 }, { typ: 'pelzacz', ile: 2, z: W, co: 0.5, od: 2, gdy: 3 }] };   // v222b: było 8+2, potem 3+1   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
+    { typ: 'topielec', ile: 5, z: ['woda'], co: 0.7, gdy: 3 }, { typ: 'pelzacz', ile: 2, z: W, co: 0.5, od: 2, gdy: 3 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v222b: było 8+2, potem 3+1   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
 ETAPY[1] = { ...ETAPY[1], nazwa: 'Wiedźmy', mysl: 'We mgle ktoś śpiewa. Kilka głosów naraz.',
   wFali: [{ po: 24, tekst: 'Ładnie tniesz. Jeszcze nie dość ładnie.', kto: 'wiedzma' }, { klatwa: true, tekst: 'Karm ją, karm. Ona jeszcze pamięta, kto ją niósł.', kto: 'wiedzma' }],
   przed: ['Bagno oddycha. Słyszę je pod deskami.', 'Topielce wracają do wody, ale nie odpływają.', 'Pochodnie. Póki płoną, woda jest spokojniejsza.'],
   trudna: { zycie: 1.85, obrazenia: 1.9 },
   zlosc: { szybkosc: 1.19, odpoczynek: 0.69, zycie: 1.7, obrazenia: 1.65 },   // v222b: było 1.17/0.72/1.35/1.24; v221b: środek (v195d 1.15/0.74/1.3/1.22, v221 1.22/0.66/1.45/1.3); 17 potworów
   grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 2, z: W, co: 7, od: 6 },
-    { typ: 'topielec', ile: 6, z: ['woda'], co: 0.8, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }, { typ: 'wiedzma', ile: 2, z: W, co: 3, od: 3, gdy: 3 }] };   // v222b: fala wiedźm, 4 zamiast 2   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
+    { typ: 'topielec', ile: 6, z: ['woda'], co: 0.8, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }, { typ: 'wiedzma', ile: 2, z: W, co: 3, od: 3, gdy: 3 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v222b: fala wiedźm, 4 zamiast 2   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
 ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęło, idzie po mnie.',
   wFali: [{ po: 20, tekst: 'Nie broń się za bardzo. Chcę zobaczyć, co w tobie siedzi.', kto: 'wiedzma' }, { wrog: 'utopiec', tekst: 'Duży, wolny i uparty. Takie rzeczy ktoś tu hoduje.' }],
   poFali: [{ tekst: 'Chodź do chaty, najemniku. Kocioł stygnie.', kto: 'wiedzma' }],
@@ -32,7 +32,7 @@ ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęł
   trudna: { zycie: 1.95, obrazenia: 2.0 },
   zlosc: { szybkosc: 1.22, odpoczynek: 0.64, zycie: 1.8, obrazenia: 1.75 },   // v221b: łagodniej niż 3. fala polany (ciasno); 17 potworów (v195d 15, v221 20)
   grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 7 },
-    { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, gdy: 3 }, { typ: 'topielec', ile: 4, z: ['woda'], co: 0.9, od: 1, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 4, gdy: 3 }] };   // v195d: mini-boss utopiec z obstawą w drugim rzucie
+    { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, gdy: 3, slabszy: { BA_SAKWA_ZOSTAWIONA: 0.8 } }, { typ: 'topielec', ile: 4, z: ['woda'], co: 0.9, od: 1, gdy: 3 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 4, gdy: 3 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v195d: mini-boss utopiec z obstawą w drugim rzucie
 ETAPY[3] = {
   nazwa: 'Wiedźma',
   mysl: 'Mgła przed chatą gęstnieje. Ktoś w niej stoi.',
@@ -46,6 +46,7 @@ ETAPY[3] = {
     { typ: 'topielec', ile: 7, z: ['woda'], co: 3.2, od: 8 },
     { typ: 'pelzacz', ile: 2, z: W, co: 10, od: 12 },
     { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, od: 25 },
+    { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 15, flaga: 'BA_SAKWA' },   // v625: sakwa z zatopionej łodzi: w każdej fali jeden więcej
   ],
 };
 
@@ -166,7 +167,12 @@ export default {
   podpowiedzi: { poczatek: 'Kładki prowadzą między wyspami. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'Na stole w izbie coś leży. Kartka?' },   // v505 (R2 §3.2)
   // v506 (R2_BAGNO §3.2): wybór przy księdze w izbie (main.js, ekran decyzji). flaga do poszlak, mysl: odpowiedź bohatera (nagrana).
   wybory: { ksiega: { serce: 'ksiega', tytul: 'Księga Wiedźmy', tekst: 'W księdze imiona jedno pod drugim, przy każdym data i jedno słowo. Cztery razy „wzięła”. Przy piątym „oddał”. Imię rozmyte, jakby ktoś płakał na kartę. Pod spodem puste miejsce na szóste.',
-    opcje: [{ napis: 'Zostaw księgę', flaga: 'BA_STRONA_NIE', mysl: 'Nie moje.' }, { napis: 'Wyrwij stronę', flaga: 'BA_STRONA', mysl: 'Wyrywam. Lepiej mieć to przy sobie.' }] } },
+    opcje: [{ napis: 'Zostaw księgę', flaga: 'BA_STRONA_NIE', mysl: 'Nie moje.' }, { napis: 'Wyrwij stronę', flaga: 'BA_STRONA', mysl: 'Wyrywam. Lepiej mieć to przy sobie.' }] },
+    // v625 (ECHA_SNY_WYBORY §2). Skutki w falach (flaga BA_SAKWA, slabszy BA_SAKWA_ZOSTAWIONA)
+    czolno: { tytul: 'Zatopiona łódź', tekst: 'Na dnie łodzi ktoś siedzi. Jedną ręką trzyma burtę, jakby mógł jeszcze dopłynąć. Drugą trzyma sakwę.',
+      opcje: [{ napis: 'Zostaw mu ją', flaga: 'BA_SAKWA_ZOSTAWIONA', mysl: 'Śpij. Ja idę dalej.' }, { napis: 'Zabierz sakwę', flaga: 'BA_SAKWA', mysl: 'Puścił. Dopiero teraz.', monety: 30 }] } },
+  rekwizytyWyborow: [   // nakładka na bagno-czolno.png: to samo miejsce, skala i kotwica co czółno (mapa.czolno)
+    { plik: 'bagno/czolno-czlowiek.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], bez: ['BA_SAKWA'] }, { plik: 'bagno/czolno-czlowiek-pusto.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], gdy: ['BA_SAKWA'] }],
   // v506 (R2_BAGNO §5): Starzec po falach 1–3 (klucz = numer odpartej fali). Rozmowa jak z Wiedźmą (walka.js), potem sklep.
   // Wizyta 1: kwestie 1b/1c (odpowiedź z Polany: STARZEC_NIKT / STARZEC_ZAMKNIETY) dojdą z pytaniem Starca na Polanie.
   wizytyStarca: {
@@ -306,6 +312,7 @@ export default {
         { id: 'stos', opcja: true, nazwa: 'drewno', przy: 'stos', mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
         { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.',
           g: { flaga: 'BA_LODZ', tekst: 'Dno łódki wyrąbane od środka siekierą. Nie zatonęła. Ktoś ją zatopił, żeby nikt nie ominął chaty.' } },   // v506 (R2 §3.3)
+        { id: 'czolno', opcja: true, nazwa: 'zatopioną łódź', wybor: 'czolno', x: 1955, y: 1335 },   // v625
         { id: 'woz', serce: 'beczki', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.',
           g: { flaga: 'BA_BECZKI', piolun: 2, tekst: 'W jednej beczce piołun w woskowanych wiązkach, pieczęć z herbem rycerza. Na boku wypalone: dwadzieścia dwa. Co jesień jedna beczka.' } },   // v506 (R2 §3.4)
         { id: 'totem', nazwa: 'kamień ze znakiem', x: 2496, y: 1096, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.',

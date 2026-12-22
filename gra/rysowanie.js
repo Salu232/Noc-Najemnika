@@ -5,6 +5,7 @@ import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze At
 import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
 import { rysownikEch } from './echa-obraz.js';   // v624
+import { rysownikWyborow } from './wybory-obraz.js';   // v625
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
@@ -38,7 +39,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE } from './walka.js';
+import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
 const FILM_KLODY = {
@@ -2003,6 +2004,7 @@ void main() {
   const znaki = new P.Graphics();                  // zapowiedzi ataków, garda, ogłuszenie
   const blaski = new P.Container();
   const rysujEcha = ROZDZIAL.echa ? rysownikEch(P, { aktorzy, blaski, okna: Object.fromEntries(ROZDZIAL.echa.map(e => [e.id, e.okna])) }) : null;   // v624
+  const rysujWybory = ROZDZIAL.rekwizytyWyborow ? rysownikWyborow(P, { aktorzy, blaski, lista: ROZDZIAL.rekwizytyWyborow, noc: NOC_KURHANU }) : null;   // v625
   // SPEC M1/M2: detale narracyjne + 4 nowe wycięte grafiki Sala (po deklaracji blaski!)
   if (KURHAN) {
     const m1G = new P.Graphics();
@@ -5043,6 +5045,7 @@ void main() {
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
     if (rysujEcha) rysujEcha(gra, czas, dt);   // v624
+    if (rysujWybory) rysujWybory(gra, czas);   // v625
     skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB, Math.sign(bohS.scale.x) || 1); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
@@ -6095,7 +6098,7 @@ void main() {
     // Wstęp: nad nieobejrzanymi miejscami unoszą się drobne złote błyski, żeby było wiadomo, gdzie podejść.
     if (gra.faza === 'wstep') for (const m of MIEJSCA) {
       const wsk = gra.wskazane === m.id;                                // wskazane w podpowiedzi błyska mocniej
-      if (gra.odkryte.includes(m.id) || Math.random() > dt * (wsk ? 5 : 2.5)) continue;
+      if (gra.odkryte.includes(m.id) || Math.random() > dt * (wsk ? 5 : 2.5) || !miejsceCzeka(gra, m)) continue;
       if (m.opcja && Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 380) continue;   // v222: zakątek błyska dopiero z bliska
       obloczek(m.x + losuj(-18, 18), m.y - losuj(10, 40), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     }

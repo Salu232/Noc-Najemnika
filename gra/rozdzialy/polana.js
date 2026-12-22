@@ -30,11 +30,12 @@ const fale = [
     zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
     trudna: { szybkosc: 1.2, odpoczynek: 0.72, zycie: 1.2, obrazenia: 1.25 },
     grupy: [
-      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8 },
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8, mniej: { PO_SWIECA: 1 } },   // v625: świeca pod kapliczką
       { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2.0, od: 2.5 },
       { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 5 },
-      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, gdy: 3 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, gdy: 3, mniej: { PO_SWIECA: 1 } },
       { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2.2, od: 1.5, gdy: 3 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 4.5, gdy: 3, flaga: 'PO_SREBRO' },   // v625: zabrane srebro z miski
       { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 },
     ],
   },
@@ -193,7 +194,13 @@ export default {
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
   // v511 (R1 §3.8): wybór przy posłaniu (ekran decyzji, jak księga na Bagnie). przedmiot: trafia do plecaka.
   wybory: { kon: { serce: 'kon', tytul: 'Drewniany koń', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.',
-    opcje: [{ napis: 'Zabierz konia', flaga: 'PO_KON', mysl: 'Zabieram. Sam nie wiem po co.', przedmiot: 'kon' }, { napis: 'Zostaw', flaga: 'PO_KON_ZOSTAWIONY', mysl: 'Nie moje. Zostaje.' }] } },
+    opcje: [{ napis: 'Zabierz konia', flaga: 'PO_KON', mysl: 'Zabieram. Sam nie wiem po co.', przedmiot: 'kon' }, { napis: 'Zostaw', flaga: 'PO_KON_ZOSTAWIONY', mysl: 'Nie moje. Zostaje.' }] },
+    // v625 (ECHA_SNY_WYBORY §2). Skutki: druga fala wyżej w tym pliku (mniej, flaga). Myśl o monetach w komnacie ojca: rozdział 4
+    miska: { tytul: 'Miska pod kapliczką', tekst: 'Pod świecami gliniana miska. Kilkanaście srebrnych monet, sczerniałych od deszczu. Ktoś przynosił po jednej.',
+      opcje: [{ napis: 'Zapal świecę', flaga: 'PO_SWIECA', mysl: 'Nie wiem, za kogo. Niech się pali.' }, { napis: 'Zabierz srebro', flaga: 'PO_SREBRO', mysl: 'Srebro to srebro.', monety: 20 }] } },
+  rekwizytyWyborow: [
+    { plik: 'polana/miska-srebro.webp', x: 726, y: 912, szer: 34, bez: ['PO_SWIECA', 'PO_SREBRO'] }, { plik: 'polana/miska-pusta.webp', x: 726, y: 912, szer: 34, gdy: ['PO_SREBRO'] },
+    { plik: 'polana/miska-swieca.webp', x: 726, y: 912, szer: 34, gdy: ['PO_SWIECA'], plomien: [740.4, 898.5] }],
   // v511 (R1 §5.4–5.5): po śmierci Rycerza po kolei (s od śmierci), potem amulet (flaga PO_AMULET, nie liczy się do OJCIEC)
   poBossie: [{ t: 0.3, tekst: 'Nie dawaj… im ręki.', kto: 'rycerz' }, { t: 3, tekst: 'Bredzi.' }, { t: 5.2, tekst: 'Ale do końca patrzył na rękę, nie na ostrze.' },
     { t: 9.6, tekst: 'Upadł. Klątwa schodzi z niego jak dym.', serce: 'rycerz' }, { t: 14.8, tekst: 'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.', flaga: 'PO_AMULET' }],
@@ -250,7 +257,7 @@ export default {
       // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
       rzeczy: [
         // Polana P2b (Sal 18 XII 08:28: „wywal, po co w ogóle jest, jak przy chacie masz drewno”): bez stosu drewna przy drodze (drewno bierze się przy chacie)
-        { rys: 'pochodnia', x: 1506, y: 1238, szer: 30, promien: 0, swiatlo: true },   // v587: między gankiem a drewutnią; beczki są z wzorca chaty
+        { rys: 'pochodnia', x: 1506, y: 1238, szer: 34, promien: 0, swiatlo: true },   // v587: między gankiem a drewutnią; beczki są z wzorca chaty
       ],
       // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
       // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),
@@ -301,6 +308,7 @@ export default {
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
         { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dx: -58, dy: 46, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
           g: { flaga: 'PO_ZAB', serce: 'zab', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
+        { id: 'miska', opcja: true, nazwa: 'miskę', wybor: 'miska', x: 748, y: 955 },   // v625
         { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
           g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
       ],

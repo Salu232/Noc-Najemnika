@@ -25,9 +25,9 @@ const noceFal = (() => {
   const S = (ile = 1, od = 0, co = 3, gdy) => J('szermierz', ile, od, co, gdy);
   const NOCE = [
     [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [], zlosc: N(1.3, 0.7, 1.05, 1.3),
-       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), S(1, 6), U(7, 0, 0.4, 4), S(1, 2, 0, 4)] },
+       grupy: [{ ...U(7, 0, 0.35), mniej: { KU_POCHOWANI: 2 } }, { ...U(7, 0.2, 0.35), mniej: { KU_POCHOWANI: 2 } }, S(1, 6), U(7, 0, 0.4, 4), S(1, 2, 0, 4), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] },   // v625: kupcy przy wozie (wybór przed pierwszą nocą)
      { ...p2, nazwa: 'Więcej', mysl: 'Woźnice wstają spod wozu. Trzymaj się ognia.', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'],
-       zlosc: N(1.32, 0.66, 1.1, 1.35), grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('upior', 1, 4), S(1, 7), U(7, 0, 0.35, 5), S(2, 2, 3, 5)] }],
+       zlosc: N(1.32, 0.66, 1.1, 1.35), grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('upior', 1, 4), S(1, 7), U(7, 0, 0.35, 5), S(2, 2, 3, 5), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] }],
     [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.33, 0.64, 1.1, 1.38),
        grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 4, 0, 5)] },
      { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.', 'Dzwon w katedrze. Nikt go nie ciągnie.'],
@@ -196,7 +196,13 @@ export default {
   bezKartek: true,
   // v622 (R3 §3, noc 3): wybór przy sarkofagu. budzi: w pierwszej fali nocy 3 dochodzi jeden Całunnik (grupa z flaga: 'KU_BUDZENIE')
   wybory: { grobowiec: { tytul: 'Grobowiec', tekst: 'W sarkofagu bez wieka wgłębienie na kształt człowieka. Pod nim kawałek szarego płótna, a od wewnątrz na wieku ślady paznokci. Ktoś leżał tu długo. I wychodził.',
-    opcje: [{ napis: 'Wejdź głębiej i przeszukaj', flaga: 'KU_BUDZENIE', mysl: 'Coś się tu poruszyło, jak ja wszedłem.', monety: 12 }, { napis: 'Zostaw' }] } },
+    opcje: [{ napis: 'Wejdź głębiej i przeszukaj', flaga: 'KU_BUDZENIE', mysl: 'Coś się tu poruszyło, jak ja wszedłem.', monety: 12 }, { napis: 'Zostaw' }] },
+    // v625 (ECHA_SNY_WYBORY §2): tylko przed pierwszą nocą, po obejrzeniu wozu
+    kupcy: { tytul: 'Kupcy', tekst: 'Jednak są. Trzech kupców pod plandeką, ułożonych równo, jeden przy drugim. W skrzyni srebro i sukno. Do nocy niewiele czasu.',
+      opcje: [{ napis: 'Pochowaj ich', flaga: 'KU_POCHOWANI', mysl: 'Płytko, ale zawsze ziemia.' }, { napis: 'Zabierz srebro', flaga: 'KU_SREBRO', mysl: 'Im już niepotrzebne.', monety: 40 }] } },
+  rekwizytyWyborow: [
+    { plik: 'kurhan/skrzynia-otwarta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, bez: ['KU_SREBRO'] }, { plik: 'kurhan/skrzynia-zamknieta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, gdy: ['KU_SREBRO'] },
+    ...[[1766, 4876], [1818, 4850], [1870, 4824]].map(([x, y]) => ({ plik: 'kurhan/kopczyk.webp', x, y, z: y - 14, szer: 74, tint: 0xc8c2ba, kotwica: [0.5, 0.75], noc: 1, gdy: ['KU_POCHOWANI'] }))],
   podpowiedzi: { poczatek: 'Droga prowadzi na północ, ku kopcowi. Tam, gdzie coś błyszczy, warto się zatrzymać (E).' },
   wstep: { przyjscie: 'przyjscieKurhan', przyjscieNoce: 'przyjscieKurhanNoce', noc: 'nocKurhan' },
   napisy: { spanieWObozie: ['Śpisz przy ognisku.', 'Rany się goją. Noc poczeka, aż wstaniesz.'],
@@ -519,6 +525,7 @@ export default {
           g: { flaga: 'KU_SLUP', tekst: 'Pióra związane szarym płótnem. Ten sam węzeł co na Polanie. W ziemi przy słupie odcisk dłoni, zawiniętej w szmatę. Świeży.' } },
         { id: 'woz', nazwa: 'wóz', x: 1549, y: 4987, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.',
           g: { flaga: 'KU_KAJET', tekst: 'Pod plandeką kajet woźnicy, pisany ołówkiem. „Dołączył stary. Prawa ręka w szmacie. Płaci srebrem bez znaku, nie je z nami, nie pije. Wozy skręcają tam, gdzie pokaże.” Ostatni wpis: „Mówi, że jutro ostatni dzień drogi. Na północ.”' } },
+        { id: 'kupcy', opcja: true, noc: 1, po: 'woz', nazwa: 'plandekę', wybor: 'kupcy', x: 1750, y: 4975 },   // v625
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.',
           g: { flaga: 'KU_BRAMA', tekst: 'Nad bramą płyta z napisem DZWONÓW i znakiem: dzwon i otwarta dłoń. Pod nazwą ktoś wykuł drugi napis i zdrapał go dłutem do czysta. Została jedna końcówka: „…ętarz”.' } },
         { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5720, y: 3800, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.',
