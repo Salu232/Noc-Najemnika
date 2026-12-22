@@ -124,6 +124,14 @@ CHATA.plotBok = [[170, 690], [95, 740], [72, 795], [105, 900], [42, 908], [-14, 
 if (M.chataPolany && M.wzorce && M.wzorce.find(w => w.id === 'chata')) {
   const w = M.wzorce.find(q => q.id === 'chata'), p = {}; for (const n in w.punkty) p[n] = w.punkty[n].map(([x, y]) => ({ x, y }));
   const x0 = Math.min(...p.obrys.map(q => q.x)), x1 = Math.max(...p.obrys.map(q => q.x)), y0 = Math.min(...p.obrys.map(q => q.y)), y1 = Math.max(...p.obrys.map(q => q.y)), [da, db] = p.drzwi, D = { x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 };
+  // v601 (Sal: „można wychodzić na podest zamiast używać schodów”): ganek na słupkach, dla bohatera tylko schodami. wierzch: deski z góry; deski: gdzie stoi środek
+  // postaci na górze (z językiem przy schodach); bryly: czego nie przejdzie z dołu (przód ganku aż do ziemi, po obu stronach schodów).
+  if (p.ganek && p.schody) {
+    const [W0, E0, E1, W1] = p.ganek, [L0, R0, R1, L1] = p.schody, wys = 28, dl = Math.hypot(E1.x - E0.x, E1.y - E0.y), k = { x: (E1.x - E0.x) / dl, y: (E1.y - E0.y) / dl }, pt = (q, wzdluz, wprzod) => ({ x: q.x + k.x * wzdluz - k.y * wprzod, y: q.y + k.y * wzdluz + k.x * wprzod }), dol = (q, h) => ({ x: q.x, y: q.y + h });
+    const l0 = pt(L0, -8, 0), l1 = pt(L1, -8, 0), r0 = pt(R0, 8, 0), r1 = pt(R1, 8, 0);   // boki schodów cofnięte, żeby wejść dało się na całej ich szerokości
+    CHATA.ganek = { wierzch: p.ganek, przejscie: [pt(L0, 2, -26), pt(R0, -2, -26), pt(R0, -2, 26), pt(L0, 2, 26)], deski: [pt(W0, 8, 0), pt(E0, 8, -5), pt(L0, 8, -5), pt(L0, 8, 6), pt(R0, -8, 6), pt(R0, -8, -5), pt(E1, -28, -5), pt(W1, -28, 0)],
+      bryly: [[W0, E0, l0, l1, dol(l1, 6), dol(l0, 24), dol(E0, wys), dol(W0, 16), pt(W0, 0, -10)], [r0, pt(r0, 0, -30), W1, E1, dol(E1, wys), { x: r1.x + 5, y: r1.y - 6 }, r1]] };
+  }
   Object.assign(CHATA, { wz: w, obrys: p.obrys, podloga: p.podloga, drzwiLinia: p.drzwi, x: x0 - 24, y: y0 - 300 * CHATA.skala, podstawa: y1, okno: p.okno[0], komin: p.komin[0], drzwi: { x: p.wejscie[0].x, y: p.wejscie[0].y + 14 }, prog: p.prog[0], belka: p.belka[0],
     izba: { x0, y0, x1, y1 }, przejscie: { x0: da.x, y0: D.y - 14, x1: db.x, y1: D.y + 12 }, sciana: { a: { x: x0, y: y0 }, b: { x: x1, y: y1 } }, sciany: [], sprzety: [], ploty: [], plotBok: null,
     poslanie: { ...p.poslanie[0], r: 46 }, palenisko: p.palenisko[0], stol: { ...p.stol[0], r: 40 }, stosWz: p.stos[0], kartka: p.kartka[0], lozko: p.lozko[0], dach: p.dach, zaChata: (x, y) => { const [l, , r, t] = p.obrys; return y < (x < t.x ? l.y + (t.y - l.y) * Math.max(0, (x - l.x) / (t.x - l.x)) : t.y + (r.y - t.y) * Math.min(1, (x - t.x) / (r.x - t.x))) + 2; } });   // zaChata: czy punkt leży za tylnymi ścianami
@@ -1109,16 +1117,29 @@ function odepchnijOdWielokata(p, w, r) {
 
 // v587: chata z wzorca. W środku trzymamy postać na podłodze, na zewnątrz poza ścianami; przejście w progu tylko przy otwartych drzwiach.
 // Próg jest wąski, więc kto stanie przed nim, jest lekko naprowadzany na jego środek.
-function chataWzorca(p, r) {
-  const O = CHATA.obrys, P = CHATA.przejscie; if (p.x < P.x0 - 400 || p.x > P.x1 + 400 || p.y < CHATA.izba.y0 - 60 || p.y > CHATA.podstawa + 60) return;
+// v601: bohater na ganku stoi na deskach i schodzi tylko schodami, a z dołu wchodzi tylko schodami. Potwory wskakują tam dalej jak dotąd (inaczej ganek byłby kryjówką).
+// GAN pamięta, po której stronie krawędzi jest bohater; próbne kroki (bez promienia) tylko czytają.
+const GAN = { na: null, x: 0, y: 0 };
+function ganekWzorca(p, r) {
+  const G = CHATA.ganek, b = !!p.promien; let na = GAN.na;
+  if (na === null || Math.hypot(p.x - GAN.x, p.y - GAN.y) > 90) na = wWielokacie(p.x, p.y, G.wierzch);   // wyszedł z izby albo został przestawiony
+  else if (na !== wWielokacie(p.x, p.y, G.wierzch)) { if (wWielokacie(p.x, p.y, G.przejscie)) na = !na; }   // krawędź przekracza się tylko u szczytu schodów
+  if (na) { if (!wWielokacie(p.x, p.y, G.deski)) { const n = najblizszyNaBrzegu(p, G.deski); p.x = n.x; p.y = n.y; } }
+  else for (const w of G.bryly) odepchnijOdWielokata(p, w, r * 0.8);
+  if (b) { GAN.na = na; GAN.x = p.x; GAN.y = p.y; }
+}
+function chataWzorca(p, r, bohater) {
+  const O = CHATA.obrys, P = CHATA.przejscie; if (p.x < P.x0 - 400 || p.x > P.x1 + 400 || p.y < CHATA.izba.y0 - 60 || p.y > CHATA.podstawa + 60) { if (bohater && p.promien) GAN.na = null; return; }
   // v588 (Sal, nagranie: unik w izbie przelatywał przez ścianę za dom): przy szybkim ruchu i mniejszej liczbie klatek jeden krok jest dłuższy niż ściana gruba.
   // Kto był w izbie (wChacie z początku klatki), zostaje w izbie, dopóki nie wyjdzie przez próg; kto był na zewnątrz, nie wpadnie do środka przez ścianę.
   const D = CHATA.prog, wS = wWielokacie(p.x, p.y, O), wProgu = CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 46;
   const wyszedl = p.wChacie && CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 36 && p.y > D.y - 40;
   const srodek = p.wChacie ? !wyszedl || wS : wS && (wProgu || (p.wChacie === undefined && wWielokacie(p.x, p.y, CHATA.podloga)));
+  if (bohater && p.promien && (srodek || wS)) GAN.na = null;
   if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); return; }
   if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
   odepchnijOdWielokata(p, O, r);
+  if (bohater && CHATA.ganek) ganekWzorca(p, r);
 }
 // v591: chata wiedźmy tą samą zasadą co na Polanie (v588): kto był w izbie, wychodzi tylko przez otwarte drzwi, a z zewnątrz nikt nie wpada przez ścianę.
 // p.wIzbieW pamięta, po której stronie ściany postać jest; próbne punkty bez promienia tylko czytają.
@@ -1183,7 +1204,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     }
   }
   for (let k = 0; k < 2; k++) {                                       // dwa razy: w rogu dwie ściany pchają naraz
-    if (CHATA.wz) chataWzorca(p, r);
+    if (CHATA.wz) chataWzorca(p, r, bohater);
     for (const q of CHATA.sciany) odepchnijOdProstokata(p, q, r);
     for (const q of CHATA.sprzety) odepchnijOdProstokata(p, q, r);
     for (const b of BUDOWLE) if (b.prost) odepchnijOdProstokata(p, b.prost, r);   // v229: grobowiec
