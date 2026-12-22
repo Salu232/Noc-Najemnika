@@ -62,6 +62,7 @@ function zakupy(sklep) {
 let t = 0, etap = -1, F = null, reak = new WeakMap(), trzyma = false, zyc = b0().zycie, stoiT = 0, ostUp = 0, blokDo = 0, blokNa = null; const zak = new Set(), zycW = new Map(), ostUm = {}, zakUm = id => t - (ostUm[id] ?? -99) > (D.UMIEJETNOSCI[id].odnowa || D.WIR.odnowa) + 0.5;
 // „mistrz”: czeka na chwilę trafienia, paruje w oknie 0,18 s, przed ciosem dookoła i w tłoku robi unik, a po parowaniu bije kontrę (ciężkich ładowanym)
 const doCiosu = e => { const a = e.at || e.typ, z = a.zamach, sk = a.skok || 0.2, n = a.ciosy ? a.ciosy[Math.min(e.stan === 'skok' ? e.ileCiosow || 0 : 0, a.ciosy.length - 1)] : null, q = a.ciosy ? n * sk : e.typ.ciezki || e.typ.boss ? sk * (a.trafW || 0.5) : 0.05;
+  if (e.stan === 'szerm' && e.sz) return e.trafil ? 9 : e.sz.zamach + e.sz.stop + e.typ.szermierka.lot * 0.3 - e.t;   // v595: cięcie Wędrowca z bliska
   if (e.stan === 'zamach') return z - e.t + q; if (e.stan === 'skok' && (a.ciosy ? (e.ileCiosow || 0) < a.ciosy.length : !e.trafil)) return q - e.t; return 9; };
 function mistrz(w, b, naj, nd, blisko) {
   let gr = null, td = 9; for (const e of gra.wrogowie) { if (e.stan === 'martwy') continue; const c = doCiosu(e), a = e.at || e.typ, d = Math.hypot(e.x - b.x, e.y - b.y); if (c > 1 || d > Math.max(a.zasieg || 0, 110) + (a.strefa || 40)) continue;
@@ -93,8 +94,8 @@ while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodz
     F.maxW = Math.max(F.maxW, gra.wrogowie.length);
     const dx = naj.x - b.x, dy = naj.y - b.y; w.kat = Math.atan2(dy, dx);
     if (poziom === 'mistrz') mistrz(w, b, naj, nd, blisko); else {
-    let gr = null; for (const e of gra.wrogowie) if (e.stan === 'zamach' && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.ciezki || e.typ.boss ? 200 : 110)) {
-      const z = (e.at && e.at.zamach) || e.typ.zamach, r = reak.get(e); let q = r;
+    let gr = null; for (const e of gra.wrogowie) if ((e.stan === 'zamach' || (e.stan === 'szerm' && e.sz)) && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.ciezki || e.typ.boss ? 200 : 110)) {
+      const z = e.stan === 'szerm' ? e.sz.zamach + e.sz.stop + 0.07 : (e.at && e.at.zamach) || e.typ.zamach, r = reak.get(e); let q = r;
       if (!r || r.t > e.t) { q = { t: e.t, tak: Math.random() < P.reak, kiedy: z - 0.1 - Math.random() * 0.12 + (Math.random() < 0.5 ? -1 : 1) * P.blad }; reak.set(e, q); } q.t = e.t;
       if (q.tak && e.t >= q.kiedy) { gr = e; break; } }
     const wolny = b.stan === 'wolny' || b.blok;

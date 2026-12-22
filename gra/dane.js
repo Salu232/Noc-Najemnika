@@ -291,6 +291,10 @@ export const WROGOWIE = {
     boss: true, doskok: true, paruje: 0.4,   // v321 (Sal: „znacznie bardziej zaciekła”): paruje 0,3 → 0,4, życie 64 → 96, cios 22 → 26, odpoczynek 1,0 → 0,7
     zycie: [120, 120], szybkosc: [124, 136], promien: 16, skala: 1.3, zasiegAtaku: 200,
     zamach: 0.5, skok: 0.4, obrazenia: 26, odpoczynek: 0.7, ciezki: false,
+    pojedynek: { krag: 122, blisko: 185, krazy: [0.25, 0.7], zmianaStrony: 0.6, cofa: null, odbijaKrazac: false, cykl: [2, 3, 2, 3], otwarty: 1.1, kontra: 1.4 },   // v595: krąży w odległości miecza (pojedynek.js)
+    szermierka: { blisko: 165, skokCo: 4.5, zasieg: 92, wypad: 46, lot: 0.24, zna: 3, pamiecCiec: 5, szNisko: 0.32, szFinta: 0.45, fintaOd: 0.5,
+      wysoko: { zamach: 0.5, obrazenia: 1.05, odpoczynek: 0.4 }, nisko: { zamach: 0.58, obrazenia: 1.1, odpoczynek: 0.6, nisko: true },
+      finta: { zamach: 0.45, stop: 0.42, czeka: 0.18, krok: 62, obrazenia: 1.1, odpoczynek: 0.55 }, riposta: { zamach: 0.5, obrazenia: 0.95, odpoczynek: 0.45 } },
     wejscie: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.',
     padl: 'Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.',
   },

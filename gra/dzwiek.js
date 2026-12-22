@@ -93,6 +93,7 @@ export function zagraj(z) {
     case 'blok': ton(t, 0.14, 'sine', 150, 62, 0.5); stal(t, 610 + Math.random() * 90, 0.2, 0.13, 0.7); szum(t, 0.05, 'highpass', 3200, 2000, 0.24); szum(t + 0.03, 0.14, 'lowpass', 500, 180, 0.22); break;   // v593: tępe uderzenie i but w ziemi
     case 'garda_blysk': szum(t, 0.18, 'highpass', 5200, 3200, 0.14); ton(t, 0.16, 'sine', 2600, 3100, 0.05); break;   // v478: szelest stali przy wejściu w gardę
     case 'postawa': if (z.niska) { stal(t, 392, 0.55, 0.06, 0.5); szum(t, 0.3, 'bandpass', 900, 380, 0.16, 1.4); } else { stal(t, 1480, 0.4, 0.045, 1); szum(t, 0.16, 'highpass', 3400, 5600, 0.1); } break;   // v594: niska postawa brzmi nisko, wysoka wysoko
+    case 'ciecie_szermierza': szum(t, 0.17, 'bandpass', z.niska ? 480 : 800, z.niska ? 1500 : 2600, 0.36, 1.3); stal(t, z.niska ? 880 : 1318, 0.16, 0.03, 1); break;   // v595: świst jego ostrza
     case 'zwarcie': cisza(t, 0.3, 0.1, 0.6); stal(t, 740, 0.9, 0.2, 1); stal(t + 0.02, 787, 0.9, 0.12, 0.8); for (let k = 1; k < 5; k++) szum(t + 0.16 * k, 0.2, 'bandpass', 2600 + 300 * (k % 2), 1900, 0.09, 5); break;   // v594: ostrza zgrzytają o siebie
     case 'zwarcie_blysk': stal(t, 2217, 0.5, 0.17, 1); break;
     case 'zwarcie_koniec': stal(t, z.wygral ? 1318 : 523, 0.8, 0.2, z.wygral ? 1.15 : 0.6); ton(t, 0.22, 'sine', 130, 48, 0.5); szum(t, 0.12, 'highpass', 3600, 2000, 0.22); break;

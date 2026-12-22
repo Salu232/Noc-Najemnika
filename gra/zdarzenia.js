@@ -18,7 +18,8 @@ export const ZDARZENIA = {
   garda_pek: { kat: 'walka', opis: 'Ciężki cios, Wir, Szarża albo Doskok rozbija gardę wroga: krótkie ogłuszenie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },   // v539: dopisane po audycie Atiego
   garda_klang: { kat: 'walka', opis: 'Wróg odbił lekki cios bohatera. n: która wymiana w pojedynku (bez n: zwykła garda).', pola: ['n', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
-  postawa: { kat: 'walka', opis: 'v594: szermierz przyjmuje postawę przed cięciem. niska: miecz przy biodrze (odskocz), inaczej wysoko (paruj). kat: do bohatera.', pola: ['kat', 'niska', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  postawa: { kat: 'walka', opis: 'v594: szermierz przyjmuje postawę przed cięciem. niska: miecz przy biodrze (odskocz), inaczej wysoko (paruj). kat: do bohatera.', pola: ['kat', 'maly', 'niska', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  ciecie_szermierza: { kat: 'walka', opis: 'v595: Wędrowiec tnie z bliska. niska: cios od biodra.', pola: ['kat', 'niska', 'x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
   zwarcie: { kat: 'walka', opis: 'v594: oba miecze uderzyły naraz, ostrza się zwarły. kat: od bohatera do wroga.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   zwarcie_blysk: { kat: 'walka', opis: 'v594: chwila, w której trzeba kliknąć albo puścić LPM.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   zwarcie_koniec: { kat: 'walka', opis: 'v594: koniec zwarcia. wygral: bohater odepchnął wroga.', pola: ['kat', 'wygral', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },

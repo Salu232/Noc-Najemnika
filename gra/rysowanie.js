@@ -3603,9 +3603,12 @@ void main() {
   const OSTRZA = { szermierz: 1, rycerz: 1, posag: 1, umarlak: 1, wedrowiec: 1, bosakowiec: 1, calunnik: 1 };
   function smugaWroga(e, typ, czasy, fw) {
     if (e._smuga || e.t < (czasy.skok || 0.2) * 0.22 || typ.pocisk || typ.duch || typ.doskok || (typ.ciezki && !OSTRZA[typ.nazwa]) || (e.at && (e.at.leci || !/ciecie|miecz|pazur/.test(e.at.nazwa)))) return;
-    e._smuga = true; const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos; if (!T) return;
+    e._smuga = true; smugaCiecia(e, typ, fw);
+  }
+  function smugaCiecia(e, typ, fw, odDolu = false) {
+    const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos; if (!T) return;
     const w = Math.min(190, 62 + -fw.oko.y * 0.85), zn = kc >= 0 ? 1 : -1, lista = stanRys.smugiBerserk || (stanRys.smugiBerserk = []), ile = ostrze ? 1 : 3;
-    for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
+    for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (odDolu ? -1 : ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
       sp.tint = ostrze ? 0xaebdc6 : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
   }
   function rysujWrogaZFilmu(e, fw, b, gra) {
@@ -3621,6 +3624,14 @@ void main() {
     if (e.stan === 'wynurza' && (typ.nazwa === 'umarlak' || typ.nazwa === 'posag') && !e._wyszedl && !e.zPosagu) { e._wyszedl = true; vfx('vfx-wyjscie-ziemia-anim', e.x, e.y - 24, { szer: 180, czas: 1.2, alfa: 0.85 }); }   /* v312: ziemia pęka, kurz i dym (Ati) */
     if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
+    else if (e.stan === 'szerm' && e.sz) {   // v595: cięcia Wędrowca z bliska. Klatki z jego filmów: miecz nad głową albo przy biodrze, potem cięcie
+      const z = e.sz, st = z.zamach + z.stop, n = (a, i) => { const l = animW(fw, a); return fw.k[l[Math.min(i, l.length - 1)]]; }, q = Math.min(1, e.t / z.zamach); oczy = true;
+      if (e.t >= st) { const c = Math.min(0.999, (e.t - st) / typ.szermierka.lot); k = z.r === 'nisko' ? n('skok', 1 + Math.floor(c * 3)) : n('seria', 6 + Math.floor(c * 6)); if (!z.smuga) { z.smuga = true; smugaCiecia(e, typ, fw, z.r === 'nisko'); } }
+      else if (z.r === 'nisko') k = n('mlynek_z', 1 + Math.min(3, Math.floor(q * 6)));
+      else if (z.r === 'riposta' && e.t < z.zamach * 0.5) k = n('parowanie', 5 + Math.floor(e.t / (z.zamach * 0.5) * 4));
+      else k = n('zamach', Math.min(z.stop && e.t < z.zamach ? 6 : 7, 1 + Math.floor(Math.min(1, q * 1.5) * 6)));   // finta: miecz staje w górze
+    }
+    else if (e.stan === 'zwarcie' && !fw.anim.zwarcie && fw.anim.parowanie) { k = fw.k[animW(fw, 'parowanie')[9]]; oczy = true; }
     else if (typ.paruje && fw.anim.parowanie && gra.czas - (e.parujeOd ?? -9) < 0.6) k = klatkaW(fw, 'parowanie', (gra.czas - e.parujeOd) / 0.6);   // v240
     else if (e.stan === 'rzutNozy') { const N = WEDR_BOSS.noze; k = e.t < N.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / N.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - N.zamach) / (N.koniec - N.zamach))); oczy = true; }   // v270: noże z płaszcza
     else if (e.stan === 'wypad') { const Y = WEDR_BOSS.wypad; k = e.t < Y.zamach ? klatkaW(fw, 'zamach', Math.min(0.999, e.t / Y.zamach)) : klatkaW(fw, 'skok', Math.min(0.999, (e.t - Y.zamach) / Y.lot)); oczy = true;   // v272: przeszywający wypad
@@ -3708,7 +3719,7 @@ void main() {
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12; bl.tint = 0xffd8c8;
-    } else if (e.stan === 'zamach' && e.t < 0.22 && !typ.duch && !(pojedynkuje(e) && e.at && !e.at.nisko)) {           // plan 3.9: czerwony błysk tuż przed ciosem
+    } else if (((e.stan === 'zamach' && !(pojedynkuje(e) && e.at && !e.at.nisko)) || (e.stan === 'szerm' && e.at && e.at.nisko)) && e.t < 0.22 && !typ.duch) {           // plan 3.9: czerwony błysk tuż przed ciosem
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff2a18;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
     }
@@ -4009,7 +4020,7 @@ void main() {
         iskryStali(z.x, z.y, 12, kg, 0.8, 150, 380, b.y); iskryStali(z.x, z.y, 6, Math.PI / 2, 1.2, 40, 150, b.y);
       }
       else if (z.typ === 'postawa') {   // v594: miecz wysoko łapie zimne światło, miecz przy biodrze ciemną czerwień
-        const kx = Math.cos(z.kat) >= 0 ? 1 : -1, px = z.x - kx * (z.niska ? 40 : 34), py = z.y - (z.niska ? 20 : 97);   // koniec klingi: przy biodrze za plecami albo nad głową
+        const kx = Math.cos(z.kat) >= 0 ? 1 : -1, m = z.maly ? 1 : 0, px = z.x - kx * (z.niska ? (m ? 30 : 40) : m ? 22 : 34), py = z.y - (z.niska ? (m ? 26 : 20) : m ? 92 : 97);   // koniec klingi: przy biodrze za plecami albo nad głową
         blyskiStali.push(z.niska ? { x: px, y: py, kat: kx > 0 ? Math.PI - 0.35 : 0.35, t: 0, czas: 0.6, sk: 0.42, kol: 0xa8200e } : { x: px, y: py, kat: -Math.PI / 2 + kx * 0.3, t: -0.18, czas: 0.36, sk: 0.42, kol: 0xcfe2ff, jasny: true });
       }
       else if (z.typ === 'zwarcie') {
