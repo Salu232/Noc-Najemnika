@@ -1373,7 +1373,7 @@ async function start() {
         lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
       for (const t of HANDLARZ.towary) {
         const ma = t.olej ? olejNaOstrzu(gra) === t.id : t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
-        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v499: oleje mają wspólną ikonę   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
+        const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v612: każdy olej ma swoją ikonę (Ati)   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
         const k = { cena: cenaStarca(gra, t.cena), lup: t.lup };
         lista.append(towar(ik, `${t.nazwa}: ${cenaZLupem(k)}`, ma ? (t.olej ? 'Na ostrzu do świtu.' : t.napoj ? 'Już masz. Działa do końca następnej fali.' : 'Już masz.') : `${t.opis}${t.olej && olejNaOstrzu(gra) ? ' Zmyje olej, który masz teraz na ostrzu.' : ''} ${t.olej ? zajmie('olej') + ' ' : ''}${brakuje(k)}`.trim(), 'Kup', mozeKupicTowar(gra, t.id), () => kupTowar(gra, t.id)));
       }

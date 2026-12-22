@@ -687,9 +687,9 @@ export const HANDLARZ = {
     ...ROZDZIAL.handel.napoje,
     // v499 (paczka 3, E0.7: oleje na 1 noc zamiast napraw): trzy smary pod typy wrogów, na ostrzu jeden naraz, działa do świtu.
     // Kupno innego zmywa poprzedni. Wartości do strojenia po teście Sala.
-    { id: 'olej-hart', ikona: 'olej', olej: true, nazwa: 'Olej hartowniczy', cena: 14, lup: ROZDZIAL.handel.olejLup, opis: 'Do świtu cięcia ranią bossów i opancerzonych (rycerz, szermierz, kolos, posąg) o 30% mocniej.' },
-    { id: 'olej-kosci', ikona: 'olej', olej: true, nazwa: 'Olej z popiołu kości', cena: 12, opis: 'Do świtu cięcia ranią nieumarłych i topielców (ghul, umarlak, upiór, topielec i potwory kopca) o 30% mocniej.' },
-    { id: 'olej-krwi', ikona: 'olej', olej: true, nazwa: 'Olej z wilczej krwi', cena: 12, opis: 'Do świtu każde cięcie puszcza krew: trafiony traci jeszcze ok. 2 życia przez 3 s.' },
+    { id: 'olej-hart', olej: true, nazwa: 'Olej hartowniczy', cena: 14, lup: ROZDZIAL.handel.olejLup, opis: 'Do świtu cięcia ranią bossów i opancerzonych (rycerz, szermierz, kolos, posąg) o 30% mocniej.' },
+    { id: 'olej-kosci', olej: true, nazwa: 'Olej z popiołu kości', cena: 12, opis: 'Do świtu cięcia ranią nieumarłych i topielców (ghul, umarlak, upiór, topielec i potwory kopca) o 30% mocniej.' },
+    { id: 'olej-krwi', olej: true, nazwa: 'Olej z wilczej krwi', cena: 12, opis: 'Do świtu każde cięcie puszcza krew: trafiony traci jeszcze ok. 2 życia przez 3 s.' },
   ],
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.
