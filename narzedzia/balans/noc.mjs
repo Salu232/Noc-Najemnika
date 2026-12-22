@@ -67,7 +67,8 @@ function mistrz(w, b, naj, nd, blisko) {
   let gr = null, td = 9; for (const e of gra.wrogowie) { if (e.stan === 'martwy') continue; const c = doCiosu(e), a = e.at || e.typ, d = Math.hypot(e.x - b.x, e.y - b.y); if (c > 1 || d > Math.max(a.zasieg || 0, 110) + (a.strefa || 40)) continue;
     const kl = (e.stan === 'skok' ? 's' + (e.ileCiosow || 0) : 'z'), q0 = reak.get(e); let q = q0; if (!q || (q.kl !== kl && kl[0] === 'z') || (kl === 'z' && q.t > e.t)) { q = { tak: Math.random() < P.reak, j: (Math.random() - 0.5) * 2 * P.blad }; reak.set(e, q); } q.kl = kl; q.t = e.t;
     if (q.tak && c + q.j < td) { td = c + q.j; gr = e; } }
-  const wLot = b.stan === 'cios' && b.cios && b.cios.faza === 'ciecie', dook = gr && gr.at && gr.at.dookola;
+  if (b.stan === 'zwarcie') { trzyma = false; if (b.t > b.zwarcie.blysk + 0.18 && Math.random() < 0.2) w.atakStart = true; return; }
+  const wLot = b.stan === 'cios' && b.cios && b.cios.faza === 'ciecie', dook = gr && gr.at && (gr.at.dookola || gr.at.nisko);
   if (gr && dook && td < 0.24 && td > 0 && b.sila > 22 && !wLot) { const a = Math.atan2(b.y - gr.y, b.x - gr.x); w.unik = true; w.ruchX = Math.cos(a); w.ruchY = Math.sin(a); trzyma = false; return; }
   if (gr && !dook && td < 0.1 && td > -0.08 && !wLot && b.sila > 10) { w.blok = true; w.kat = Math.atan2(gr.y - b.y, gr.x - b.x); trzyma = false; return; }
   if (blisko >= 4 && b.klatwa >= 1 && (gra.przemiana || 0) < 0.7) { w.klatwa = true; return; }

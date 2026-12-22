@@ -17,6 +17,11 @@ export const ZDARZENIA = {
   garda_blysk: { kat: 'walka', opis: 'Telegraf gardy wroga (Rycerz): po serii lekkich ciosów wróg za chwilę stawia gardę.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   garda_pek: { kat: 'walka', opis: 'Ciężki cios, Wir, Szarża albo Doskok rozbija gardę wroga: krótkie ogłuszenie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },   // v539: dopisane po audycie Atiego
+  garda_klang: { kat: 'walka', opis: 'Wróg odbił lekki cios bohatera. n: która wymiana w pojedynku (bez n: zwykła garda).', pola: ['n', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  postawa: { kat: 'walka', opis: 'v594: szermierz przyjmuje postawę przed cięciem. niska: miecz przy biodrze (odskocz), inaczej wysoko (paruj). kat: do bohatera.', pola: ['kat', 'niska', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  zwarcie: { kat: 'walka', opis: 'v594: oba miecze uderzyły naraz, ostrza się zwarły. kat: od bohatera do wroga.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  zwarcie_blysk: { kat: 'walka', opis: 'v594: chwila, w której trzeba kliknąć albo puścić LPM.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  zwarcie_koniec: { kat: 'walka', opis: 'v594: koniec zwarcia. wygral: bohater odepchnął wroga.', pola: ['kat', 'wygral', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   garda_mocny: { kat: 'walka', opis: 'Żelazna garda zamieniła zwykły cios w mocny.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   grzeznie: { kat: 'walka', opis: 'Miecz grzęźnie w ciężkim wrogu.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   iskry_w: { kat: 'walka', opis: 'Iskry przy Wędrowcu-towarzyszu, gdy sparował potwora.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
@@ -25,7 +30,7 @@ export const ZDARZENIA = {
   liczba: { kat: 'walka', opis: 'Liczba obrażeń nad wrogiem. ile: ile, k: rodzaj (np. klatwa, mocny).', pola: ['ile', 'k', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   naladowany: { kat: 'walka', opis: 'Cios ładowany doszedł do pełna.', pola: [], wysyla: ['walka'], czyta: ['dzwiek'] },
   ogienDusi: { kat: 'walka', opis: 'Potwór przygasza ognisko: dym z ognia.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
-  parowanie: { kat: 'walka', opis: 'Udane parowanie ciosu wroga. kat: kierunek do wroga. Main robi krótkie zamrożenie klatki.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
+  parowanie: { kat: 'walka', opis: 'Udane parowanie ciosu wroga. kat: kierunek do wroga, n: która wymiana w pojedynku (0 poza nim). Main robi krótkie zamrożenie klatki.', pola: ['kat', 'n', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   parzy: { kat: 'walka', opis: 'Ogień ogniska parzy wroga i go odpycha.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   pocisk_zgasl: { kat: 'walka', opis: 'Pocisk albo nóż uderzył w przeszkodę i zgasł. noz: czy nóż.', pola: ['noz', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   przeciete: { kat: 'walka', opis: 'Jeden cios przeciął 3 lub więcej wrogów. ile: ilu.', pola: ['ile'], wysyla: ['walka'], czyta: ['rysowanie'] },

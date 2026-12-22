@@ -69,8 +69,7 @@ const fale = [
     trudna: { szybkosc: 1.35, odpoczynek: 0.45, zycie: 2.9, obrazenia: 1.75 },
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
-      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 4.5, od: 14 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 32 },
+      // v594 (SKLEP_EKONOMIA_PROPOZYCJA.md pkt 7: „zero tłumu”): pojedynek z Rycerzem jest sam na sam; było też 4 ghule od 14 s i bestia od 32 s
     ],
   },
 ];

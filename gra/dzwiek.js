@@ -37,6 +37,7 @@ function ton(t, czas, typ, od, doHz, szczyt) {
 
 // v593: stal o stal. Kilka nieharmonicznych tonów (jak w prawdziwej klindze), wysokie gasną szybciej. Idzie obok wspólnej głośności, żeby cisza przy parowaniu go nie przygasiła
 let stalG = null;
+const STOPNIE = [1, 1.122, 1.335];   // v594: każda kolejna wymiana brzmi wyżej
 function stal(t, baza, czas, szczyt, jasna = 1) {
   if (!stalG) { stalG = ac.createGain(); stalG.gain.value = 0.55; stalG.connect(ac.destination); }
   const st = 1 + (Math.random() - 0.5) * 0.05;
@@ -91,9 +92,13 @@ export function zagraj(z) {
     case 'grzeznie': ton(t, 0.18, 'square', 190, 120, 0.12); szum(t, 0.16, 'bandpass', 1800, 900, 0.3, 3); break;
     case 'blok': ton(t, 0.14, 'sine', 150, 62, 0.5); stal(t, 610 + Math.random() * 90, 0.2, 0.13, 0.7); szum(t, 0.05, 'highpass', 3200, 2000, 0.24); szum(t + 0.03, 0.14, 'lowpass', 500, 180, 0.22); break;   // v593: tępe uderzenie i but w ziemi
     case 'garda_blysk': szum(t, 0.18, 'highpass', 5200, 3200, 0.14); ton(t, 0.16, 'sine', 2600, 3100, 0.05); break;   // v478: szelest stali przy wejściu w gardę
-    case 'garda_klang': ton(t, 0.5, 'triangle', 1250, 1150, 0.32); ton(t, 0.4, 'sine', 2480, 2300, 0.16); szum(t, 0.08, 'highpass', 4200, 2400, 0.35); break;   // v478: KLANG parowania
+    case 'postawa': if (z.niska) { stal(t, 392, 0.55, 0.06, 0.5); szum(t, 0.3, 'bandpass', 900, 380, 0.16, 1.4); } else { stal(t, 1480, 0.4, 0.045, 1); szum(t, 0.16, 'highpass', 3400, 5600, 0.1); } break;   // v594: niska postawa brzmi nisko, wysoka wysoko
+    case 'zwarcie': cisza(t, 0.3, 0.1, 0.6); stal(t, 740, 0.9, 0.2, 1); stal(t + 0.02, 787, 0.9, 0.12, 0.8); for (let k = 1; k < 5; k++) szum(t + 0.16 * k, 0.2, 'bandpass', 2600 + 300 * (k % 2), 1900, 0.09, 5); break;   // v594: ostrza zgrzytają o siebie
+    case 'zwarcie_blysk': stal(t, 2217, 0.5, 0.17, 1); break;
+    case 'zwarcie_koniec': stal(t, z.wygral ? 1318 : 523, 0.8, 0.2, z.wygral ? 1.15 : 0.6); ton(t, 0.22, 'sine', 130, 48, 0.5); szum(t, 0.12, 'highpass', 3600, 2000, 0.22); break;
+    case 'garda_klang': if (z.n) { stal(t, 880 * STOPNIE[z.n - 1], 0.7, 0.2, 1); szum(t, 0.05, 'highpass', 4200, 2400, 0.24); break; } ton(t, 0.5, 'triangle', 1250, 1150, 0.32); ton(t, 0.4, 'sine', 2480, 2300, 0.16); szum(t, 0.08, 'highpass', 4200, 2400, 0.35); break;   // v478: KLANG parowania
     case 'garda_pek': ton(t, 0.35, 'sawtooth', 420, 120, 0.18); szum(t, 0.3, 'bandpass', 2200, 500, 0.5, 2); ton(t, 0.4, 'sine', 110, 45, 0.5); break;   // v478: garda rozbita
-    case 'parowanie': cisza(t, 0.12, 0.17, 0.4); stal(t, 1180, 1.05, 0.2, 1.15); stal(t + 0.012, 1766, 0.5, 0.07); break;   // v593: wszystko na mgnienie cichnie i zostaje czysty dźwięk stali
+    case 'parowanie': cisza(t, 0.12, 0.17, 0.4); { const w = STOPNIE[(z.n || 1) - 1] || 1; stal(t, 1180 * w, 1.05, 0.2, 1.15); stal(t + 0.012, 1766 * w, 0.5, 0.07); } break;   // v593: wszystko na mgnienie cichnie i zostaje czysty dźwięk stali
     case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
     case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;
     case 'totem_traf': ton(t, 0.16, 'triangle', 420, 260, 0.25); szum(t, 0.1, 'bandpass', 1600, 700, 0.25, 2); break;
@@ -398,7 +403,7 @@ export function otoczenie(s) {
   const t = ac.currentTime, on = wlaczony && s.gra;
   oto.wyj.gain.setTargetAtTime(on ? 1.3 : 0.0001, t, 0.6);
   oto.dzF.frequency.setTargetAtTime(s.wIzbie ? 700 : 7000, t, 0.25);
-  oto.dzG.gain.setTargetAtTime(s.wIzbie ? 0.13 : (s.walka ? 0.055 : 0.085), t, 0.3);   // 27 XI 12:00: deszcz minimalnie ciszej
+  oto.dzG.gain.setTargetAtTime(s.wIzbie ? 0.13 : (s.pojedynek ? 0.026 : s.walka ? 0.055 : 0.085), t, s.pojedynek ? 0.9 : 0.3);   // 27 XI 12:00: deszcz minimalnie ciszej
   oto.wiG.gain.setTargetAtTime(s.wIzbie ? 0.02 : 0.07, t, 0.4);
   oto.ogG.gain.setTargetAtTime(0.0001 + 0.3 * s.ogien, t, 0.3);
   // v254 (Ati: wiatr-ruiny cicho w pętli, trzask ogniska, kruk co 25–45 s poza walką)

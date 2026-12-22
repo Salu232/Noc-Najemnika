@@ -12,6 +12,7 @@ import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZE
 import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
+import { pojedynkuje } from './pojedynek.js';   // v594
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
@@ -646,7 +647,7 @@ async function start() {
       gra.ciszaMuz = walka ? 0 : (gra.ciszaMuz || 0) + dtR; const cisza = !!MU.cisza && (gra.faza === 'walka' || gra.faza === 'przerwa') && !zmierzch && gra.ciszaMuz > 6;   // v512: „Cisza przed falą” w nocy bez potworów (po 6 s, żeby krótka przerwa nie rwała walki)
       if (triumf) muzyka(pauza ? 0 : 1, MU.swit || 'switKurhan'); else muzyka(pauza ? 0 : walka ? (gra.etap >= 3 ? 2 : 1) : zmierzch || cisza ? 1 : 0, walka ? utworWalki(MU.walka) : cisza ? MU.cisza : utworSpokoju(MU)); }   // v512: świt z pliku rozdziału (swit)   // v247: Kurhan za dnia „kurhan-dzien”, świt po wędrowcu „kurhan-swit”. v223: na Kurhanie przy ognisku gra „Friendly Stranger”   // E0.3bd: utwory z pliku rozdziału (dzwiek.muzyka)
     { const b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
-      otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || !!ROZDZIAL.dzwiek.otoczenieWIzbie, walka: gra.faza === 'walka', ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
+      otoczenie({ gra: zaczeta && !pauza && gra.faza !== 'koniec', wIzbie: !!b.wChacie || !!ROZDZIAL.dzwiek.otoczenieWIzbie, walka: gra.faza === 'walka', pojedynek: gra.wrogowie.some(pojedynkuje), ogien: b.wChacie ? 0 : Math.max(0, 1 - d / 420) * (0.35 + 0.65 * (gra.ogien ?? 1)), napiecie: gra.faza === 'przerwa' && gra.etap > 0 && gra.fazaCzas < 12 ? 1 : 0 }); }
     { // plan naprawczy 2.4 (29:43): światło dnia i nocy nigdy nie skacze w jednej klatce; obraz goni prawdziwy mrok płynnie (ok. 3–4 s na pełną zmianę)
       const mR = gra.mroczek || 0; if (mroczekW == null || Math.abs(mR - mroczekW) < 0.002) mroczekW = mR; else mroczekW += (mR - mroczekW) * Math.min(1, dtR / 1.1);
       gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } }

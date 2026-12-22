@@ -337,6 +337,7 @@ export const WROGOWIE = {
     nazwa: 'rycerz',
     boss: true,
     poise: true,          // audyt_v348 (Paczka 2 #2/#4): odporny na przerwanie i odrzut z Szarży
+    pojedynek: true,      // v594: przed przemianą walczy jak szermierz (pojedynek.js)
     furiaProg: 0.45,      // audyt_v348 (Paczka 2 #4): faza furii poniżej 45% HP (szybsze ataki, krótsze przerwy)
     zycie: [64, 64],      // audyt_v348 (Balans Polany): ~22% mniej HP (było 82), realne okna kontry i leczenia
     szybkosc: [56, 62],
@@ -359,6 +360,7 @@ export const WROGOWIE = {
       1: [
         { nazwa: 'ciecie', zasieg: 105, cel: 55, strefa: 85, zamach: 0.75, skok: 0.55, odpoczynek: 1.4, obrazenia: 1 },      // szerokie cięcie przed sobą
         { nazwa: 'uderzenie', zasieg: 120, cel: 80, strefa: 70, zamach: 1.1, skok: 0.3, odpoczynek: 1.6, obrazenia: 1.35 },  // miecz w ziemię
+        { nazwa: 'nisko', zasieg: 130, cel: 60, strefa: 86, zamach: 0.75, skok: 0.36, odpoczynek: 1.4, obrazenia: 1.1, trafW: 0.4, nisko: true },   // v594: miecz przy biodrze, cios od dołu: odskocz
         { nazwa: 'kombo', zasieg: 110, cel: 55, strefa: 80, zamach: 0.7, skok: 0.75, odpoczynek: 1.5, obrazenia: 0.75, ciosy: [0.2, 0.8] },   // v475 (arkusz Sala): dwa cięcia pod rząd, poziome i z góry
       ],
       2: [

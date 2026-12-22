@@ -2,6 +2,7 @@
 import { trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
+import { pojedynkuje, POJEDYNEK, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
 function lupNaZiemi(gra, l) {
@@ -1037,6 +1038,7 @@ function aktualizujBohatera(gra, dt, w) {
       if (mozeUnik) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }
       else if (b.kolejkaAtaku) { b.stan = 'wolny'; zacznijCios(gra, w); }
     }
+  } else if (b.stan === 'zwarcie') { krokZwarcia(gra, b, w, dt);         // v594: ostrza zwarte
   } else if (b.stan === 'zachwiany') {
     b.t += dt; if (b.t >= b.trwanie) b.stan = 'wolny';
     else if (mozeUnik && b.t >= b.trwanie * 0.5) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }   // z drugiej połowy zachwiania da się wyturlać
@@ -1523,6 +1525,8 @@ function trafBohatera(gra, e, poOknie = false) {
   if (b.stan === 'upadl' || b.zycie <= 0) return;
   if (b.spi) return;
   if (b.plaszczDo && gra.czas < b.plaszczDo) return;                   // v280: Płaszcz wędrowca: potwory go nie widzą
+  if (b.stan === 'zwarcie' && b.zwarcie && b.zwarcie.e === e) return;
+  if (!(b.nietykalny > 0) && zwieraja(gra, e)) return;                  // v594: oba miecze naraz
   if (b.nietykalny > 0) {
     if (b.stan === 'unik' && !b.cienByl && znaUm(gra, 'cien')) { b.cienByl = true; b.sila = Math.min(BOHATER.sila, b.sila + UMIEJETNOSCI.cien.kondycja); gra.zdarzenia.push({ typ: 'zwolnij' }, { typ: 'cien' }); }   // v275: cień
     if (b.zycie > 0 && b.stan !== 'upadl') gra.zdarzenia.push({ typ: 'unikniety' });
@@ -1538,12 +1542,14 @@ function trafBohatera(gra, e, poOknie = false) {
   if (wKregu(gra, b)) zjedzOgien(gra, OSLONA_OGNIA.cios);   // v219: walka przy ogniu go dusi
   if (b.blok && Math.abs(rozn(katDoWroga, b.kat)) < BOHATER.blok.kat) {
     // audyt_v348 (01_Polana Paczka 2 #1): idealny blok (parowanie) działa też na sygnalizowane ciosy Kolosa i Bossa (poza falą 360°)
-    const moznaParowac = !(e.at && e.at.dookola);
+    const moznaParowac = !(e.at && (e.at.dookola || e.at.nisko));
     if (moznaParowac && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1) * (gra.trwale['przelom-krew'] ? PRZELOM.parowanie : 1)) {
       // idealny blok (parowanie): ogłusza wroga na 1,15–1,35 s, przerywa serię i otwiera okno na kontrę ×1.85
+      const nWym = pojedynkuje(e) ? e : null;
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = e.typ.boss ? (e.typ.ogluszPoParowaniu || BOHATER.blok.ogluszParowBoss || 1.15) : (BOHATER.blok.ogluszParow || 1.35);
       e.seria = 0; e.at = null; e.cel = null;
       e.kontraDo = gra.czas + (e.typ.boss ? 1.65 : 1.9);
+      const wymiana = nWym ? sparowany(gra, e) : 0;                       // v594: Rycerz w pojedynku: krótka chwila na odpowiedź, po 1–3 wymianach pełne otwarcie
       const odP = ciezki ? 90 : 260;
       e.vx = Math.cos(katDoWroga) * odP; e.vy = Math.sin(katDoWroga) * odP;
       b.sila = Math.min(BOHATER.sila, b.sila + 14);   // nagroda kondycji za idealne parowanie
@@ -1551,9 +1557,13 @@ function trafBohatera(gra, e, poOknie = false) {
       if (ma(gra, 'kontra')) { ulecz(b, 6); b.klatwa = Math.min(1, b.klatwa + 0.1); }   // v196: Krwawa kontra
       gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.10); gra.wstrzas = Math.max(gra.wstrzas, 5);
       iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 16);
-      gra.zdarzenia.push({ typ: 'parowanie', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2 - 40, kat: katDoWroga });
+      gra.zdarzenia.push({ typ: 'parowanie', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2 - 40, kat: katDoWroga, n: wymiana });
       if (znaUm(gra, 'garda')) b.gardaMocny = true;   // v275: żelazna garda
       return;
+    }
+    if (e.at && e.at.nisko) {   // v594: cios od biodra wchodzi pod gardę: trzeba było odskoczyć
+      b.stan = 'zachwiany'; b.t = 0; b.trwanie = 0.5; b.blok = false; zuzyjSile(b, 25); gra.zdarzenia.push({ typ: 'garda_pek', x: b.x, y: b.y });
+      zranBohatera(gra, ob * 0.7, odWroga, false); return;
     }
     zuzyjSile(b, BOHATER.blok.kosztNaCios * gra.mod.garda * (gra.trwale['przelom-runa'] ? PRZELOM.blok : 1) * (1 - cecha(gra, 'blok')) * (ciezki ? BOHATER.blok.mnoznikCiezki : 1));
     iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 10);
@@ -1714,6 +1724,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   { const G = e.typ.garda, b = gra.bohater;   // v478 (Pomysły pkt 7): garda bez losowania — po 2–3 lekkich ciosach, telegraf, parowanie z kontrą, ciężki cios ją łamie
     const kb = Math.atan2(b.y - e.y, b.x - e.x), zPrzodu = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat))) < 1.3;
     const lamie = !!(gra.lamieGarde || (!zKlatwy && b.cios && (b.cios.mocny || b.cios.wyskok)));
+    if (zPrzodu && !zKlatwy && odbija(gra, e, !lamie)) return;              // v594
     if (G && e.faza !== 2) {
       if (e.stan === 'garda') {
         if (lamie) {                                                          // ciężki cios / Wir / Szarża / Doskok: garda pęka, krótkie ogłuszenie na czystą serię
@@ -1746,6 +1757,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
     }
   }
+  if (pojedynkuje(e) && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
   if (ile >= 0.5) gra.zdarzenia.push({ typ: 'liczba', ile: Math.max(1, Math.round(ile)), x: e.x, y: e.y - 62 * (e.typ.skala || 1), k: zKlatwy ? 'klatwa' : ile >= (gra.bron ? gra.bron.obrazenia : 9) * 1.6 ? 'mocny' : '' });   // plan 3.5: liczby obrażeń
@@ -1794,7 +1806,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   // v191 (Patryk 1 XII: „mocny atak i szybko cofam się, nawet nie zdąży mnie trafić, i tak go ubijasz”): rycerz trafiony z przodu,
   // także w środku własnego zamachu (tak go bił: cios w zamach i odwrót, zanim spadł miecz), porzuca wolny cios i od razu odpowiada skokiem z cięciem tam, gdzie bohater jest pod koniec zamachu (0,42 s), do ~300 j.
   // Cofnięcie się nie wystarcza: trzeba odskoczyć w bok, zablokować albo nie bić na oślep. Raz na 3,4 s (w 2. fazie 2,6 s).
-  if (e.typ.boss && e.typ.ataki && e.zycie > 0 && !['przemiana', 'skok', 'martwy', 'ogluszony', 'garda'].includes(e.stan) && !(e.stan === 'zamach' && e.at && (e.at.leci || e.at.dookola)) && gra.czas - (e.ripostaT ?? -9) > (e.faza === 2 ? 4.2 : 5.0)) {
+  if (e.typ.boss && e.typ.ataki && e.zycie > 0 && !pojedynkuje(e) && !['przemiana', 'skok', 'martwy', 'ogluszony', 'garda', 'cofa', 'zwarcie'].includes(e.stan) && !(e.stan === 'zamach' && e.at && (e.at.leci || e.at.dookola)) && gra.czas - (e.ripostaT ?? -9) > (e.faza === 2 ? 4.2 : 5.0)) {
     const b = gra.bohater, kb = Math.atan2(b.y - e.y, b.x - e.x), roz = Math.abs(Math.atan2(Math.sin(kb - e.kat), Math.cos(kb - e.kat)));
     const wzor = e.typ.ataki[e.faza].find(a => a.nazwa === (e.faza === 2 ? 'pazur' : 'ciecie'));
     if (roz <= 1.2 && wzor) {
@@ -2304,6 +2316,7 @@ function aktualizujWrogow(gra, dt) {
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
           // v188 (Antigravity: boss „spaceruje”, gdy gracz odejdzie): kto trzyma się z daleka dłużej niż ~2 s, tego boss dopada:
           // w 1. fazie szarżą (bieg ×2,3 aż do ciosu), w 2. fazie doskokiem z dalszej odległości (do 460 zamiast 330).
+          const kr = pojedynkuje(e) && !droga ? krazenie(gra, e, dx, dy, d, szyb, dt) : null;   // v594: krąży, zamiast biec na bohatera
           e.kat = doBoh;                                                   // v189: idąc, patrzy na bohatera (plecy to naprawdę plecy)
           e.daleko = d > 200 ? (e.daleko || 0) + dt : 0;
           const dopada = e.daleko > (typ.nazwa === 'rycerz' ? 1.1 : e.faza === 2 ? 1.8 : 2.2);   // plan 3.4: rycerz szybciej dopada, nie da się go długo wodzić po mapie
@@ -2315,10 +2328,11 @@ function aktualizujWrogow(gra, dt) {
             const l = typ.ataki[e.faza].filter(a => a !== e.ostatni), dsk = l.find(a => a.leci);
             e.ileAtakow = (e.ileAtakow || 0) + 1;
             e.nast = e.faza === 2 && typ.dookola && e.ileAtakow % 3 === 0 ? typ.dookola   // v188: co trzeci atak w 2. fazie uderzenie dookoła
-              : dsk && wsc && Math.random() < 0.4 ? dsk : l[(Math.random() * l.length) | 0];
+              : dsk && wsc && Math.random() < 0.4 ? dsk : pojedynkuje(e) ? postawa(e, l) : l[(Math.random() * l.length) | 0];
           }
           const zasN = e.nast.leci && dopada ? 460 : e.nast.zasieg;
-          if (d < zasN + b.promien && !droga) {
+          if (kr) { ax = kr.ax; ay = kr.ay; e.daleko = 0; }
+          else if (d < zasN + b.promien && !droga) {
             // audyt_v348 (01_Polana Paczka 2 #4): faza furii poniżej 45% HP + serie 2–3 następujących po sobie ciosów
             const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);
             if (furia && !e.furiaByla) { e.furiaByla = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 10); powiedz(gra, 'Wpada w furię! Trzymaj gardę i paruj!', 3.2); }
@@ -2327,7 +2341,8 @@ function aktualizujWrogow(gra, dt) {
             e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 420), y: e.y + Math.sin(doBoh) * Math.min(d, 420) }   // doskok: krąg tam, gdzie stoi bohater
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.78, 0.58][wsc] * (furia ? 0.80 : 1);
-            e.seria = !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
+            if (pojedynkuje(e) && !e.at.dookola) gra.zdarzenia.push({ typ: 'postawa', x: e.x, y: e.y, niska: !!e.at.nisko, kat: doBoh });
+            e.seria = pojedynkuje(e) ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
           }
         } else if (d < (typ.falaZiemi ? typ.zasiegAtaku + 30 : typ.zasiegAtaku) + b.promien && !droga) {           // !droga: nie atakuje przez ścianę chaty (28 XI: bestia skakała na bohatera za chatą)
           // audyt_v348 (01_Polana Paczka 2 #3): drugi atak Kolosa — ciężkie uderzenie obszarowe w ziemię z ostrzeżeniem i falą uderzeniową
@@ -2428,6 +2443,8 @@ function aktualizujWrogow(gra, dt) {
     } else if (e.stan === 'przemiana') {
       e.drzy = (Math.random() - 0.5) * 3 * (1 - e.t / typ.przemiana.czas);
       if (e.t >= typ.przemiana.czas) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
+    } else if (e.stan === 'cofa') { const c = krokCofania(e, dx, dy, d, szyb, doBoh); ax = c.ax; ay = c.ay;   // v594
+    } else if (e.stan === 'zwarcie') { ax = 0; ay = 0; e.drzy = (Math.random() - 0.5) * 2; if (boh.stan !== 'zwarcie') { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
     } else if (e.stan === 'ogluszony') {
       e.drzy = Math.sin(gra.czas * 40) * 1.5;
       if (e.t >= (e.ogluszCzas || 1.2)) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; e.ogluszCzas = 0; }

@@ -53,6 +53,7 @@ export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablo
   if (zablokowal && czas - c.blok > 0.1) { c.blok = czas; c.vl -= kc * 2.6; c.vs -= 1.7; c.vx -= kc * 130; c.vy -= ks * 80 * PERSP; }   // v593: ugina się pod ciosem
   if (czas - c.blok < 0.24) { const q = 1 - (czas - c.blok) / 0.24, d = Math.sin(czas * 88) * q; c.x += d * 0.9; c.l += d * 0.011; }        // ostrze i ręce drżą
   if (sparowal) { c.blok = -9; c.vl += kc * 4.6; c.vs += 1.5; c.vx += kc * 210; c.vy += ks * 130 * PERSP; }                               // v593: odbija miecz całym ciałem, w stronę wroga
+  if (b.stan === 'zwarcie') { c.cl = kc * 0.12 + 0.02 * Math.sin(czas * 3.1); c.cx = kc * 5; c.cy = ks * 4; c.cs = -0.04; c.x += Math.sin(czas * 71) * 0.7; c.l += Math.sin(czas * 83) * 0.007; }   // v594: napiera całym ciałem, ręce drżą
   c.stan = b.stan; licz(c, dt);
   const w = wynik(c); w.stopa = stopa; return w;
 }
@@ -75,6 +76,7 @@ export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony,
       if (kontra) {   // v593: sparowany traci równowagę: leci do tyłu, łapie się i jeszcze raz się zatacza
         if (c.stan !== 'ogluszony') { c.vl += odB * 6.4 * W; c.vs += 0.9; c.vx += odB * 210 * W; }
         const q = Math.max(0, 1 - e.t / 0.9); c.cl += odB * 0.24 * W * q * Math.cos(e.t * 7.5); c.cs -= 0.05 * q; c.cx = odB * 7 * W * q; } }
+    else if (e.stan === 'zwarcie') { c.cl = kc * 0.12 * W - 0.02 * Math.sin(czas * 3.1); c.cs = -0.03; c.x += Math.sin(czas * 67 + 1) * 0.7; }   // v594
     else if (typ.duch) { c.cl = c.ux * 0.09 * Math.min(1, c.v / 60) + 0.035 * Math.sin(czas * 1.7 + c.faza); c.cs = 0.025 * Math.sin(czas * 2.3 + c.faza); }
     else if (c.v > 12 && e.stan !== 'wynurza' && e.stan !== 'przemiana') {
       const m = Math.min(1, c.v / 70); c.cl = c.ux * 0.075 * Math.min(1.35, c.v / 95) * W + 0.03 * W * m * Math.sin(krok * Math.PI * 2 + c.faza); c.cs = 0.018 * m * Math.cos(krok * Math.PI * 4);

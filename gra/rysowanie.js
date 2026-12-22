@@ -8,6 +8,7 @@ import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } fro
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
+import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
 import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
@@ -415,6 +416,7 @@ void main() {
       const L = (...a) => a.map(i => 'ra' + i);
       Object.assign(fw.anim, { zamach_kombo: L(0), skok_kombo: L(1, 2, 3, 4, 5), odpoczynek_kombo: L(5, 0),
         garda: L(6, 7, 8), zamach_kontra: L(8), skok_kontra: L(9, 10), odpoczynek_kontra: L(11),
+        zamach_nisko: L(2), skok_nisko: L(3), odpoczynek_nisko: L(3, 6), zwarcie: L(7),   // v594: postawa niska (miecz przy biodrze), cięcie od dołu, zwarte ostrza
         zamach_seria: L(12), skok_seria: L(13, 14, 15, 16, 17), odpoczynek_seria: L(17, 12) });
     } catch (e) { console.warn('[v475] rycerz-nowe-ataki.png', e); } };
     imR.onerror = () => console.warn('[v475] brak grafika/rycerz-nowe-ataki.png');
@@ -3633,6 +3635,8 @@ void main() {
       else { const q = Math.min(0.999, (e.t - M.zamach) / M.obrot); k = klatkaW(fw, fw.anim.mlynek ? 'mlynek' : fw.anim.seria ? 'seria' : 'skok', q);   // v279: film młynka
         znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
+    else if (e.stan === 'zwarcie' && fw.anim.zwarcie) { k = klatkaW(fw, 'zwarcie', 0); oczy = true; }   // v594
+    else if (e.stan === 'cofa' && e.t < POJEDYNEK.cofa.idzie) { k = klatkaPetliW(fw, 'chod', -e.anim * 70 / (fw.drogaChod || fw.droga)); oczy = true; }   // v594: odstępuje, twarzą do bohatera
     else if (e.stan === 'garda' && fw.anim.garda) { k = klatkaW(fw, 'garda', Math.min(0.999, e.t / ((typ.garda && typ.garda.telegraf) || 0.45))); oczy = true; }   // v475: Rycerz zbija cios; v478: unosi miecz w czasie telegrafu
     else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
     else if (e.stan === 'wezwanie') k = e.t < 0.6 && fw.anim.przyklek ? klatkaW(fw, 'przyklek', Math.min(0.999, e.t / 0.6)) : fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', e.t * 0.6) : klatkaW(fw, 'trafienie', 0.9);   // v270: wezwanie umarłych
@@ -3660,6 +3664,7 @@ void main() {
       k = { t: T[Math.floor(czas * 8 + e._gf) % T.length], ax: G.ax, ay: G.ay, s: G.s }; oczy = true; }
     else if (kierGD && WEDR_GD && !(typ.boss && e.faza === 2 && fw.anim.chod2)) k = klatkaWedrGD(kierGD, e.anim * 70, fw.droga);   // v526: wędrowiec-boss w pionie tyłem albo przodem (bez świecących oczu: ich miejsce jest liczone pod profil)
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
+    if (pojedynkuje(e)) oczy = false;   // v594: przed przemianą iskra oka lądowała na szyi albo ramieniu
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
     let rot = 0, skx = 1, sky = 1;
     // Wbicie i doskok mają już filmy (Veo z pierwszej i ostatniej klatki), więc przenikanie póz zniknęło.
@@ -3703,7 +3708,7 @@ void main() {
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12; bl.tint = 0xffd8c8;
-    } else if (e.stan === 'zamach' && e.t < 0.22 && !typ.duch) {           // plan 3.9: czerwony błysk tuż przed ciosem
+    } else if (e.stan === 'zamach' && e.t < 0.22 && !typ.duch && !(pojedynkuje(e) && e.at && !e.at.nisko)) {           // plan 3.9: czerwony błysk tuż przed ciosem
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff2a18;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
     }
@@ -3781,13 +3786,17 @@ void main() {
     }
     if (e.typ.ciezki && e.stan === 'zamach' && e.cel) {
       const q = ogr(e.t / (e.at || e.typ).zamach, 0, 1);
+      if (pojedynkuje(e) && !(e.at && e.at.dookola)) {   // v594: w pojedynku czyta się sylwetkę i miecz; na ziemi zostaje tylko cień zasięgu
+        znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.1 + 0.12 * q); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); e._uderzyl = false; return;
+      }
       { const zK = krag(e.cel.x, e.cel.y, (e.at || e.typ).strefa, q); znakiZiemia.lineStyle(zK ? 0 : 3, 0xff5a3a, 0.85); znakiZiemia.beginFill(0xff3a1a, 0.1 + 0.25 * q);
         znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); }
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0xff6a3a, 0.3); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa * q, (e.at || e.typ).strefa * PERSP * q); znakiZiemia.endFill();
     }
     if (e.typ.ciezki && e.stan === 'skok' && e.cel && !e._uderzyl && e.t >= (e.at || e.typ).skok * ((e.at && e.at.trafW) || 0)) {   // doskok: kurz dopiero przy lądowaniu
       e._uderzyl = true;
-      pierscienie.push({ x: e.cel.x, y: e.cel.y, r0: 20, r1: (e.at || e.typ).strefa * 1.4, t: 0, czas: 0.4, kolor: 0xd8c8b0, ziemia: true });
+      if (!pojedynkuje(e) || !e.at || e.at.nazwa === 'uderzenie' || e.at.dookola)   // v594: cięcie w pojedynku nie wali w ziemię
+        pierscienie.push({ x: e.cel.x, y: e.cel.y, r0: 20, r1: (e.at || e.typ).strefa * 1.4, t: 0, czas: 0.4, kolor: 0xd8c8b0, ziemia: true });
       kurz(e.cel.x, e.cel.y, 0, 6, 1.4); kurz(e.cel.x, e.cel.y, Math.PI, 6, 1.4);
       for (let i = 0; i < 8; i++) gra.slady.push({ typ: 'kropla', x: e.cel.x + losuj(-40, 40), y: e.cel.y + losuj(-20, 20), r: 0.1 });
     }
@@ -3994,6 +4003,26 @@ void main() {
       else if (z.typ === 'garda_blysk') {   // v478 (Pomysły pkt 7): telegraf gardy Rycerza — ostry biało-stalowy błysk na ostrzu
         blysk('iskry_gwiazda', z.x, z.y, null, 90, 0.35, true); blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.22, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 4, r1: 46, t: 0, czas: 0.3, kolor: 0xe8f0ff, gr: 2, alfa: 0.9 });
+      }
+      else if (z.typ === 'garda_klang' && z.n) {   // v594: w pojedynku tylko stal o stal, bez wybuchu; iskry lecą na bohatera
+        const kg = Math.atan2(b.y - 40 - z.y, b.x - z.x); blyskiStali.push({ x: z.x, y: z.y, kat: kg + Math.PI / 2 + losuj(-0.3, 0.3), t: 0, czas: 0.2 });
+        iskryStali(z.x, z.y, 12, kg, 0.8, 150, 380, b.y); iskryStali(z.x, z.y, 6, Math.PI / 2, 1.2, 40, 150, b.y);
+      }
+      else if (z.typ === 'postawa') {   // v594: miecz wysoko łapie zimne światło, miecz przy biodrze ciemną czerwień
+        const kx = Math.cos(z.kat) >= 0 ? 1 : -1, px = z.x - kx * (z.niska ? 40 : 34), py = z.y - (z.niska ? 20 : 97);   // koniec klingi: przy biodrze za plecami albo nad głową
+        blyskiStali.push(z.niska ? { x: px, y: py, kat: kx > 0 ? Math.PI - 0.35 : 0.35, t: 0, czas: 0.6, sk: 0.42, kol: 0xa8200e } : { x: px, y: py, kat: -Math.PI / 2 + kx * 0.3, t: -0.18, czas: 0.36, sk: 0.42, kol: 0xcfe2ff, jasny: true });
+      }
+      else if (z.typ === 'zwarcie') {
+        blyskiStali.push({ x: z.x, y: z.y, kat: z.kat + Math.PI / 2, t: 0, czas: 0.3 });
+        iskryStali(z.x, z.y, 14, z.kat, 1.1, 120, 360, b.y); iskryStali(z.x, z.y, 14, z.kat + Math.PI, 1.1, 120, 360, b.y); kurz(b.x, b.y, z.kat + Math.PI, 5, 1.1);
+      }
+      else if (z.typ === 'zwarcie_blysk') {   // to jest ta chwila
+        blyskiStali.push({ x: z.x, y: z.y, kat: 0, t: 0, czas: 0.36 }, { x: z.x, y: z.y, kat: Math.PI / 2, t: 0, czas: 0.36 });
+        pierscienie.push({ x: z.x, y: z.y, r0: 46, r1: 8, t: 0, czas: POJEDYNEK.zwOkno, kolor: 0xffffff, gr: 3, alfa: 0.9 }); napis('Teraz!', z.x, z.y - 74, 0xffffff);
+      }
+      else if (z.typ === 'zwarcie_koniec') { if (!z.wygral) stanRys.oberwalOd = czas; const kz = z.wygral ? z.kat : z.kat + Math.PI;
+        blyskiStali.push({ x: z.x, y: z.y, kat: kz, t: 0, czas: 0.26 }); iskryStali(z.x, z.y, 22, kz, 0.7, 180, 480, b.y);
+        if (z.wygral) { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; stanRys.noweParowanie = true; } stanRys.kop.x += Math.cos(kz) * 8; stanRys.kop.y += Math.sin(kz) * 8 * PERSP;
       }
       else if (z.typ === 'garda_klang') {   // v478: sparowany cios — iskry Berserk, cząsteczki stali, mikro-hitstop (walka.js)
         if (!vfx('vfx-parowanie-berserk', z.x, z.y, { szer: 210, czas: 0.32, kat: losuj(-0.3, 0.3), alfa: 0.95 })) vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 });
@@ -4351,7 +4380,7 @@ void main() {
           const qB = parN ? Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42) : Math.min(0.999, (czas - stanRys.blokCios) / 0.34);
           texN = NOWY_BOH.blok[4 + Math.min(3, Math.floor(qB * 4))];
           skXMult = 1.0333; skYMult = 1.0333;
-        } else if ((b.blok || ((parN || ciosBlokN) && b.stan === 'wolny')) && (NOWY_BOH.blokBok || NOWY_BOH.blokDol || NOWY_BOH.blokGora || NOWY_BOH.cofanieGarda || NOWY_BOH.blok)) {
+        } else if ((b.blok || b.stan === 'zwarcie' || ((parN || ciosBlokN) && b.stan === 'wolny')) && (NOWY_BOH.blokBok || NOWY_BOH.blokDol || NOWY_BOH.blokGora || NOWY_BOH.cofanieGarda || NOWY_BOH.blok)) {
           // Etap 1 (12 XII): 4-kierunkowy blok i chód w gardzie (blokDol S, blokGora W, blokBok A/D z flipX; 4 klatki, sztywny chwyt oburącz, footY=286/320)
           const tu = czas - stanRys.blokOd;
           const ruchBlok = !!(b.idzie || Math.hypot(b.vx || 0, b.vy || 0) > 4 || dd > 0.12);
@@ -5409,11 +5438,11 @@ void main() {
     }
     smugiBlask.lineStyle(0);
     for (let i = blyskiStali.length - 1; i >= 0; i--) {   // v593: błysk na styku ostrzy: długi promień wzdłuż klingi, krótki w poprzek i jasny środek
-      const q = blyskiStali[i]; q.t += dt; if (q.t >= q.czas) { blyskiStali.splice(i, 1); continue; }
+      const q = blyskiStali[i]; q.t += dt; if (q.t >= q.czas) { blyskiStali.splice(i, 1); continue; } if (q.t < 0) continue;
       const p = q.t / q.czas, ro = 0.45 + 0.55 * Math.min(1, p * 5), za = (1 - p) * (1 - p);
-      for (const [kr, dl, gr, al] of [[q.kat, 84, 5, 0.95], [q.kat + Math.PI / 2, 36, 3.6, 0.75], [q.kat, 46, 13, 0.25]]) { const c = Math.cos(kr), n = Math.sin(kr), L = dl * ro, G = gr * (1 - p * 0.7);
-        smugiBlask.beginFill(gr > 10 ? 0xffc070 : 0xfff6e2, al * za); smugiBlask.drawPolygon([q.x + c * L, q.y + n * L, q.x - n * G / 2, q.y + c * G / 2, q.x - c * L, q.y - n * L, q.x + n * G / 2, q.y - c * G / 2]); smugiBlask.endFill(); }
-      smugiBlask.beginFill(0xffffff, 0.85 * za); smugiBlask.drawCircle(q.x, q.y, 7 * (1 - p)); smugiBlask.endFill();
+      for (const [kr, dl, gr, al] of [[q.kat, 84, 5, 0.95], [q.kat + Math.PI / 2, 36, 3.6, 0.75], [q.kat, 46, 13, 0.25]]) { const c = Math.cos(kr), n = Math.sin(kr), sk = q.sk || 1, L = dl * ro * sk, G = gr * (1 - p * 0.7) * Math.sqrt(sk);
+        smugiBlask.beginFill(q.kol || (gr > 10 ? 0xffc070 : 0xfff6e2), al * za); smugiBlask.drawPolygon([q.x + c * L, q.y + n * L, q.x - n * G / 2, q.y + c * G / 2, q.x - c * L, q.y - n * L, q.x + n * G / 2, q.y - c * G / 2]); smugiBlask.endFill(); }
+      smugiBlask.beginFill(q.kol && !q.jasny ? q.kol : 0xffffff, 0.85 * za); smugiBlask.drawCircle(q.x, q.y, 7 * (1 - p) * Math.sqrt(q.sk || 1)); smugiBlask.endFill();
     }
     if (pz && pz.smuga && !(gem && pz.smuga.qf != null)) {
       // Smuga miecza. Patryk, 25 XI: „jakby wychodził z niego to ostrze co leci zamach i dziwacznie to wygląda”.
