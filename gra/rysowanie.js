@@ -679,7 +679,7 @@ void main() {
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
-  let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [];
+  let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
     if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
@@ -687,6 +687,9 @@ void main() {
       if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
     droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w, T.mgla); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
     if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
+    if (w.zar) for (const n of ['zar', 'zark']) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) continue; const [x, y, kx, ky, lin, sekret] = w.zar, bt = P.BaseTexture.from(im), pas = n === 'zar' ? im.width : 32;
+      for (let u = 0; u < im.width; u += pas) { const q = new P.Sprite(new P.Texture(bt, new P.Rectangle(u, 0, Math.min(pas, im.width - u), im.height))), X = x + (u + pas / 2) * kx, i = Math.max(1, lin.findIndex(p => p[0] >= X)), A = lin[i - 1], B = lin[i]; q.position.set(x + u * kx, y); q.scale.set(kx, ky); q.blendMode = P.BLEND_MODES.ADD;
+        const wBryle = X > lin[0][0] - pas && X < lin[lin.length - 1][0] + pas; if (n === 'zar') droga.addChild(q); else if (wBryle) q.zIndex = A[1] + (B[1] - A[1]) * Math.max(0, Math.min(1, (X - A[0]) / (B[0] - A[0]))) + 0.8; else continue; zarWz.push({ s: q, z: n === 'zar' ? null : q.zIndex, sekret, f: n === 'zar' ? 0 : 0.7 }); } }   // v569 (B8): światło run Kręgu Menhirów, na ziemi i na ołtarzu
     if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
       runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
       runaWz.doda('runa', droga);
@@ -1821,7 +1824,7 @@ void main() {
   { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
-  const bujaneWz = [];
+  const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
@@ -4854,7 +4857,9 @@ void main() {
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
-    if (znakiKlatwy) znakiKlatwy.krok(czas, { L, P: Pr, G, D }, 1 - 0.55 * (gra.slonce || 0));
+    const zgasl = (id) => !!id && !!gra.sekrety && gra.sekrety[id] === NOC_KURHANU;   // v569: runy ołtarza przygasają, gdy tej nocy już odpowiedziały
+    if (znakiKlatwy) znakiKlatwy.krok(czas, { L, P: Pr, G, D }, 1 - 0.55 * (gra.slonce || 0), zgasl);
+    for (const q of zarWz) { const cel = zgasl(q.sekret) ? 0.3 : 1; q.m = q.m == null ? cel : q.m + (cel - q.m) * Math.min(1, dt * 1.2); q.s.alpha = q.m * (0.8 + 0.16 * Math.sin(czas * 1.7 + q.f) + 0.04 * Math.sin(czas * 5.3 + q.f * 3)) * (1 - 0.45 * (gra.slonce || 0)); }
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
       const bliskoXY = (x, y) => Math.hypot(kam.x - x, kam.y - y) < 1500;   // v552: było na sztywno od starego miejsca cmentarza

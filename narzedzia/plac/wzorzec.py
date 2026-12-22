@@ -102,6 +102,7 @@ for Z in O.get('zaslony', []):
     for p in Z.get('prety', []): a = np.maximum(a, wiel(p) / 255. * PRET)
     if Z.get('maska'): a = np.maximum(a, maska(Z['maska']) / 255.)
     if Z.get('skrzydlo'): a = np.maximum(a, skrz[Z['skrzydlo']] * (1 - wierzch))
+    if Z.get('tylko'): a = a * np.clip(maska(Z['tylko']) / 255., 0, 1)   # v569: wielokąt przycięty do dokładnej sylwetki
     for p in Z.get('bez', []): a = a * (1 - wiel(p) / 255.)
     s = np.dstack([fm, cv2.resize((a * WID)[Y0:Y1, X0:X1], (w, h), interpolation=cv2.INTER_AREA)]); ln = Z['linia']; xs = np.where(s[..., 3].max(0) > .05)[0]
     if not len(xs): print('pusta', Z['id']); continue
@@ -124,12 +125,19 @@ for B in O.get('bujane', []):
     if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
     ATL[ay:ay + ph, ax:ax + pw] = np.clip(w_, 0, 1); rz = max(rz, ph); BUJ.append([ax, ay, pw, ph, round(float((B['os'][0] * K - u0) / (u1 - u0)), 4), round(float((B['os'][1] * K - v0) / (v1 - v0)), 4), *sw(B['os']), sw([0, B['linia']])[1], B['kat'], B['okres']]); ax += pw + 2
 ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
+if O.get('zar'):   # v569: światło namalowane na wzorcu (runy) jako warstwa ADD: na ziemi (-zar) i na bryle nad zasłoną (-zark); gra je rozjaśnia i przygasza
+    Q = O['zar']; u0, v0, u1, v1 = Q['kadr']; T = lambda i: i[int(v0 * K):int(v1 * K), int(u0 * K):int(u1 * K)]; run = cv2.imread(sys.argv[2].replace('.png', '-zar.png')).astype(np.float32); org = cv2.imread(sys.argv[2]).astype(np.float32)
+    def barwa(i): q = np.power(np.clip(i, 0, 255) / 255, O.get('gamma', 1)) * O.get('jasnosc', 1); g = q.mean(2, keepdims=True); return np.clip((g + (q - g) * O.get('nasycenie', 1)) * np.array(O.get('mnoznikBGR', [1, 1, 1]), np.float32), 0, 1)
+    r = np.clip((barwa(T(org) + T(run)) - barwa(T(org))) * [1.12, 1, 1.05], 0, 1); a = r.max(2, keepdims=True); o = np.dstack([r / np.maximum(a, .004), a]); yy, xx = np.mgrid[0:o.shape[0], 0:o.shape[1]]; o[..., 3] *= np.clip(np.minimum(np.minimum(xx, o.shape[1] - xx), np.minimum(yy, o.shape[0] - yy)) / 40, 0, 1)
+    br = T(wiel(Q['bryla'])) / 255. * np.clip(T(maska(Q['maska'])) / 255., 0, 1); g_ = o.copy(); g_[..., 3] *= 1 - br; o[..., 3] *= br; zapisz(f'wz-{I}-zar.webp', g_, 90); zapisz(f'wz-{I}-zark.webp', o, 90)
+    zar = [*sw((u0, v0)), round(kx / K, 5), round(ky / K, 5), [sw(p) for p in sorted(Q['linia'])], Q.get('sekret', '')]
 D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5), 'ky': round(ky / SK, 5), 'srodek': O['swiat'], 'r': O['promien'], 'tint': int(O.get('tint', '0xffffff'), 16), 'obszar': [sw(p) for p in O.get('obszar', O['brzeg'])], 'paski': paski,
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
      'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
+     **({'zar': zar} if O.get('zar') else {}),   # v569: fioletowe światło run [x, y, kx, ky, linia głębi bryły, sekret]
      **({'bujane': BUJ} if BUJ else {}),   # v568: [ax, ay, w, h, oś w obrazie x, y (0..1), świat x, y, głębia, kąt, okres]
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])], **({'runy': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky), q[4]] for q in O['runy']]} if 'runy' in O else {})}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),

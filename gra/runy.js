@@ -6,12 +6,12 @@ export function zrobRuny(P, T, WZORCE, blaski, aktorzy) {
   for (const w of WZORCE) for (const [x, y, rx, ry, ile] of w.runy || []) {
     const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = TON; s.position.set(x, y); blaski.addChild(s);
     const iskry = Array.from({ length: ile || 0 }, (_, i) => { const q = new P.Sprite(T.iskra); q.anchor.set(0.5); q.blendMode = P.BLEND_MODES.ADD; q.tint = TON_ISKRY; q.visible = false; q.zIndex = y + ry * 0.4; aktorzy.addChild(q); return { q, f: i * 1.618 % 1, t: 2.4 + (i * 0.73 % 1) * 1.8, n: -1, x: 0, y: 0 }; });
-    L.push({ x, y, rx, ry, s, iskry, f: x * 0.013 });
+    L.push({ x, y, rx, ry, s, iskry, sekret: w.zar && w.zar[5], f: x * 0.013 });
   }
   if (!L.length) return null;
-  return { krok(czas, K, moc) {
+  return { krok(czas, K, moc0, zgasl) {
     for (const r of L) {
-      const blisko = r.x > K.L - 200 && r.x < K.P + 200 && r.y > K.G - 200 && r.y < K.D + 200; r.s.visible = blisko;
+      const moc = moc0 * (r.sekret && zgasl && zgasl(r.sekret) ? 0.3 : 1), blisko = r.x > K.L - 200 && r.x < K.P + 200 && r.y > K.G - 200 && r.y < K.D + 200; r.s.visible = blisko;
       if (!blisko) { for (const i of r.iskry) i.q.visible = false; continue; }
       const o = 0.72 + 0.2 * Math.sin(czas * 1.7 + r.f) + 0.08 * Math.sin(czas * 5.3 + r.f * 2);
       r.s.width = r.rx * 2.6 * (0.94 + 0.06 * o); r.s.height = r.ry * 2.6 * (0.94 + 0.06 * o); r.s.alpha = 0.62 * o * moc;

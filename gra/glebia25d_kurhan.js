@@ -33,7 +33,6 @@ const KURHAN_PUNKTY = {
     { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
     { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
     // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, łódź, menhiry, koksownik, skrzynie, totem, kamień)
-    { x: 7220, y: 3060, rx: 195, ry: 72, alfa: 0.44 },
     { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
     { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
     { x: 480, y: 4906, rx: 52, ry: 18, alfa: 0.60 },
@@ -42,7 +41,6 @@ const KURHAN_PUNKTY = {
   strumyk: [],   // v563: płynącą wodę rysuje gra/woda.js
   klatwa: [
     { x: 6350, y: 1520, r: 58, ile: 10 },
-    { x: 7220, y: 3100, r: 68, ile: 10 },
     { x: 480, y: 4900, r: 38, ile: 6 },
   ],
   oparyProgu: [
