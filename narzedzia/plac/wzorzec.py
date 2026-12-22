@@ -137,6 +137,7 @@ D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
+     **({'opary': [[*sw(q[:2]), *sw(q[2:4]), *q[4:]] for q in O['opary']]} if O.get('opary') else {}),   # v570: zimny opar płynący z szybu [skąd, dokąd, moc] (gra/opary.js)
      **({'zar': zar} if O.get('zar') else {}),   # v569: fioletowe światło run [x, y, kx, ky, linia głębi bryły, sekret]
      **({'bujane': BUJ} if BUJ else {}),   # v568: [ax, ay, w, h, oś w obrazie x, y (0..1), świat x, y, głębia, kąt, okres]
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])], **({'runy': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky), q[4]] for q in O['runy']]} if 'runy' in O else {})}

@@ -21,10 +21,6 @@ const KURHAN_PUNKTY = {
   cienieKontaktowe: [
     { x: 1946, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
     { x: 3494, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
-    { x: 520, y: 3860, rx: 185, ry: 48, alfa: 0.68 },
-    { x: 290, y: 3630, rx: 160, ry: 50, alfa: 0.56 },
-    { x: 530, y: 3570, rx: 195, ry: 52, alfa: 0.58 },
-    { x: 770, y: 3670, rx: 145, ry: 46, alfa: 0.54 },
     { x: 4130, y: 3510, rx: 68, ry: 26, alfa: 0.52 },
     { x: 4350, y: 3660, rx: 68, ry: 26, alfa: 0.52 },
     { x: 5350, y: 3915, rx: 118, ry: 32, alfa: 0.62 },
@@ -46,11 +42,10 @@ const KURHAN_PUNKTY = {
   oparyProgu: [
     { x: 6690, y: 1360, szer: 150, wys: 56 },
     // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
-    { x: 520, y: 3868, szer: 215, wys: 78 },   // SPEC M1 (B5): dominujący zimny opar bijący z szybu Kopalni
   ],
   mglaStrefy: [
     { x: 6480, y: 4920, rx: 560, ry: 300, ilosc: 9 },
-    { x: 520, y: 3910, rx: 320, ry: 185, ilosc: 5 },
+    { x: 560, y: 4120, rx: 320, ry: 170, ilosc: 4 },
     { x: 3420, y: 5140, rx: 460, ry: 220, ilosc: 7 },
     { x: 745, y: 1560, rx: 380, ry: 190, ilosc: 6 },
     { x: 6450, y: 1470, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem

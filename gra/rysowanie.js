@@ -8,6 +8,7 @@ import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
+import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
 import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
@@ -2043,8 +2044,6 @@ void main() {
       };
       im.src = new URL(`../grafika/kurhan/${plik}`, import.meta.url).href;
     };
-    // B5: Tory kopalniane z przewróconym wózkiem i kilofem na placu przed szybem Kopalni
-    wstawNowy('tory-wozek-kopalnia.png', 575, 3925, 195, 0.78, 0xb4b0a6, 'aktorzy', 2, 0.72);
   }
   // audyt_v348 (02_Bagno Paczka 2.5 #3): 4 leniwie dryfujące błędne ogniki nad wodą na obrzeżach wyspy
   for (const [bx, by, kol] of RYS.ognikiStale) {   // E0.3an: lista z rozdziału (dziś tylko Bagno)
@@ -2307,6 +2306,7 @@ void main() {
   }
   let zywaMgla = null;   // v555 (Sal: „żeby ta mgła żyła na cmentarzu”): pasy płynącej mgły między postaciami (mgla.js); bez karty graficznej zostają stare kłęby
   if (!lekko) try { zywaMgla = zrobMgle(P, WZORCE, aktorzy); } catch (e) { console.warn('[MGŁA]', e); }
+  const zimneOpary = lekko ? null : zrobOpary(P, T.mgla, WZORCE, aktorzy);   // v570 (B5): zimny opar z szybu kopalni
   const znakiKlatwy = zrobRuny(P, T, WZORCE, blaski, aktorzy);   // v567 (B4): runa na progu Samotnej Chaty
   let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }   // v559: żywe płomienie w koszach i ruchome światło z wrót
   for (const w of WZORCE) if (!zywaMgla || !w.gestosc) w.mgly.forEach(([x, y, sz, wy], i) => { const m = new P.Sprite(T.mgla[i % 3]); m.anchor.set(0.5); m.tint = 0x9fb0b8; m.alpha = 0.14; m.width = sz; m.height = wy; m.position.set(x, y); nad.addChild(m); cmentarzMgla.push({ sp: m, x0: x, y0: y, v: (i % 2 ? 1 : -1) * (7 + i * 1.6), faza: i * 1.5, gesta: true }); });   // v552: pełzająca mgła wzorca
@@ -4858,6 +4858,7 @@ void main() {
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     const zgasl = (id) => !!id && !!gra.sekrety && gra.sekrety[id] === NOC_KURHANU;   // v569: runy ołtarza przygasają, gdy tej nocy już odpowiedziały
+    if (zimneOpary) zimneOpary.krok(dt, czas, { L, P: Pr, G, D }, (0.7 + 0.3 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.6 * (gra.slonce || 0)));
     if (znakiKlatwy) znakiKlatwy.krok(czas, { L, P: Pr, G, D }, 1 - 0.55 * (gra.slonce || 0), zgasl);
     for (const q of zarWz) { const cel = zgasl(q.sekret) ? 0.3 : 1; q.m = q.m == null ? cel : q.m + (cel - q.m) * Math.min(1, dt * 1.2); q.s.alpha = q.m * (0.8 + 0.16 * Math.sin(czas * 1.7 + q.f) + 0.04 * Math.sin(czas * 5.3 + q.f * 3)) * (1 - 0.45 * (gra.slonce || 0)); }
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
