@@ -151,7 +151,6 @@ export function zbudujKurhan25D(P, warstwy, dane) {
     kontenery: [],
     fale: [],
     smugiNurtu: [],
-    iskryOboz: [],
     iskryKoks: [],
     iskryKlatwa: [],
     opary: [],
@@ -209,29 +208,11 @@ export function zbudujKurhan25D(P, warstwy, dane) {
   warstwy.woda.addChild(wodaCont);
   stan.kontenery.push(wodaCont);
 
-  // 3. Y-sortowane iskry obozowe
-  for (let i = 0; i < 18; i++) {
-    const gr = new P.Graphics();
-    gr.beginFill(i % 3 === 0 ? 0xffd27a : 0xff7b29, 0.9);
-    gr.drawRect(-1.5, -1.5, 3, 3);
-    gr.endFill();
-    warstwy.aktorzy.addChild(gr);
-    stan.iskryOboz.push({
-      gr,
-      ox: (l() - 0.5) * 38,
-      oy: (l() - 0.5) * 14,
-      wys: l() * 80,
-      maxWys: 58 + l() * 58,
-      vy: 18 + l() * 24,
-      faza: l() * 6.28,
-    });
-  }
-
   // 3b. Iskry znad koksownika na rynku
   for (let i = 0; i < 8; i++) {
     const gr = new P.Graphics();
     gr.beginFill(i % 2 === 0 ? 0xffc864 : 0xff6e24, 0.85);
-    gr.drawRect(-1.3, -1.3, 2.6, 2.6);
+    gr.drawPolygon([0, -3.4, 0.9, -0.8, 0, 4, -0.9, -0.8]);   // v620: iskra zamiast kwadracika
     gr.endFill();
     warstwy.aktorzy.addChild(gr);
     stan.iskryKoks.push({
@@ -378,7 +359,6 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
 
   const pokaz = !!aktywna;
   for (const c of stan.kontenery) c.visible = pokaz;
-  for (const p of stan.iskryOboz) p.gr.visible = pokaz;
   for (const p of stan.iskryKoks) p.gr.visible = pokaz;
   for (const p of stan.iskryKlatwa) p.gr.visible = pokaz;
   for (const o of stan.opary) o.sp.visible = pokaz;
@@ -413,17 +393,6 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
   const oboz = (gra.oboz && gra.oboz.ognisko)
     ? gra.oboz.ognisko
     : KURHAN_PUNKTY.obozy[Math.max(0, Math.min(3, (gra.noc || 1) - 1))];
-
-  for (const p of stan.iskryOboz) {
-    p.gr.visible = !hordaDuza;
-    if (hordaDuza) continue;
-    p.wys += p.vy * dt;
-    if (p.wys > p.maxWys) p.wys = 0;
-    const postep = p.wys / p.maxWys;
-    p.gr.position.set(oboz.x + p.ox + Math.sin(t * 2.4 + p.faza) * 9, oboz.y + p.oy - p.wys);
-    p.gr.zIndex = oboz.y + p.oy + 2;
-    p.gr.alpha = Math.sin(postep * Math.PI) * 0.86;
-  }
 
   for (const p of stan.iskryKoks) {
     const blisko = Math.hypot(gracz.x - p.bx, gracz.y - p.by) < 1300;

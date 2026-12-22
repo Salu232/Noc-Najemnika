@@ -714,7 +714,7 @@ function inicjalizuj() {
     warstwyDoPrzelaczania: [], mgly: [], przodGalezie: [], przodPyly: [], promienieKsiezyca: [],
     drzewaTint: [], koronyCien: null, kaluzePolany: null, snopyChaty: null, krawedzieOgnia: [],
     pylkiSnopu: [], cienieOgniaG: null, statyczneCienie, pochodniePolany,
-    dnoBagna: null, odbiciaBagnaG: null, drzewaBrzegBagna: [], paleBagna: [], iskry: [],
+    dnoBagna: null, odbiciaBagnaG: null, drzewaBrzegBagna: [], paleBagna: [],
   };
 
   // 0. Dynamiczne cienie + mikro-AO obozu
@@ -735,23 +735,6 @@ function inicjalizuj() {
       sp.position.set(x, y); sp.zIndex = y; sp.alpha = 0; sp.visible = wlaczone;
       aktorzy.addChild(sp); s.warstwyDoPrzelaczania.push(sp);
       s.mgly.push({ sp, x0: x, y, amp: 55 + l() * 85, v: (0.045 + l() * 0.055) * (i % 2 ? 1 : -1), faza: l() * TAU, aBaz: (MAPA === 'bagno' ? 0.28 : 0.23) + l() * 0.14 });
-    }
-  }
-
-  // 1b. NOWOŚĆ: Y-sortowane iskry / żar z ogniska i kociołka (przelatują przed i za bohaterem)
-  {
-    const l = rng(3399);
-    const zrodlaIskier = [
-      { x: OGNISKO.x, y: OGNISKO.y - 10, spreadX: 34, maxH: 135, tint: 0xffa848, a: 0.75 },
-      { x: OGNISKO.x + 114, y: OGNISKO.y - 68, spreadX: 22, maxH: 72, tint: 0xff8c38, a: 0.55 },
-    ];
-    for (let i = 0; i < 18; i++) {
-      const z = zrodlaIskier[i % zrodlaIskier.length];
-      const sp = new P.Sprite(texKropka);
-      sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; sp.tint = z.tint;
-      const sz = 2.4 + l() * 3.2; sp.width = sp.height = sz; sp.visible = wlaczone;
-      aktorzy.addChild(sp); s.warstwyDoPrzelaczania.push(sp);
-      s.iskry.push({ sp, z, t: l() * 4, dur: 1.8 + l() * 2.1, ox: (l() - 0.5) * z.spreadX, drift: (l() - 0.5) * 42, aMax: z.a * (0.6 + l() * 0.4) });
     }
   }
 
@@ -961,18 +944,6 @@ export function klatkaGlebia25D(gra, zd) {
     const dOg = Math.hypot(mx - OGNISKO.x, (m.y - OGNISKO.y) * 1.4);
     const qOg = Math.min(1, Math.max(0.22, (dOg - 120) / 210));
     m.sp.alpha = m.aBaz * mglaSkalaPory * qB * qOg * (0.82 + 0.18 * Math.sin(czas * 0.45 + m.faza));
-  }
-
-  // 1b. Iskry / żar z ogniska i kociołka (Y-sortowane)
-  for (const ik of s.iskry) {
-    ik.t += dt;
-    if (ik.t >= ik.dur) ik.t %= ik.dur;
-    const q = ik.t / ik.dur;
-    const px = ik.z.x + ik.ox + Math.sin(czas * 3.1 + ik.drift) * 12 + ik.drift * q;
-    const py = ik.z.y - q * ik.z.maxH;
-    ik.sp.position.set(px, py);
-    ik.sp.zIndex = py + 12;
-    ik.sp.alpha = ik.aMax * Math.sin(q * Math.PI) * Math.min(1, ogS * 1.2);
   }
 
   // 2. Pierwszy plan

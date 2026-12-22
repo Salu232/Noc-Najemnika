@@ -6,6 +6,7 @@ import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobSzarze } from './szarza-obraz.js';
+import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
@@ -1061,6 +1062,7 @@ void main() {
       }
     }
   }
+  const texIskraOgnia = teksturaIskry(P);   // v620
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
   swiat.addChild(ziemia, plamy, ...(mokradlo && grunt ? [mokradlo.m, odbiciaB] : []), ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
@@ -1977,6 +1979,8 @@ void main() {
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
+  const iskryOgnia = zrobIskry(P, aktorzy, texIskraOgnia);   // v620
+  if (typeof window !== 'undefined') window.__iskry = iskryOgnia;
   const szarzaObraz = zrobSzarze(P, vfxZiemia, kurz);   // v619
   const klatwaObraz = zrobKlatwe(P, vfxZiemia, aktorzy);   // v618: wyładowanie Klątwy
   if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
@@ -2504,15 +2508,15 @@ void main() {
   // Przesuwa się 1,6 raza szybciej niż ziemia, więc obraz ma głębię. Obraz jest sklejony z lustrem, żeby powtarzał się bez szwu.
   // audyt_v348 (01_Polana Paczka 2.5 #2): unoszące się iskry/popiół na warstwie pierwszego planu (paralaksa 1.15x) + subtelna winieta z ciemnych gałęzi w rogach ekranu
   const przodIskry = [];
-  if (RYS.przod.iskry) for (let i = 0; i < 16; i++) {   // E0.3am: przód z rozdziału (rysunek.przod)
-    const sp = new P.Sprite(T.iskra); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD;
+  if (RYS.przod.iskry) for (let i = 0; i < 12; i++) {   // E0.3am: przód z rozdziału (rysunek.przod)
+    const sp = new P.Sprite(texIskraOgnia); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD;   // v620: było miękkie kółko, które wyglądało jak rozmyta plama
     sp.tint = i % 3 === 0 ? 0xffb860 : i % 3 === 1 ? 0xff7a30 : 0xc8b8a8;
     const odKociolka = i % 3 === 0;
     sp.bx = OGNISKO.x + (odKociolka ? 118 : 0) + (Math.random() - 0.5) * 260;
     sp.by = OGNISKO.y + (odKociolka ? -58 : 0) + (Math.random() - 0.5) * 180;
     sp.position.set(sp.bx, sp.by);
     sp.vy = 18 + Math.random() * 26; sp.vx = -8 - Math.random() * 14; sp.faza = Math.random() * 6.28; sp.life = Math.random();
-    sp.scale.set(0.35 + Math.random() * 0.45);
+    { const w = 0.35 + Math.random() * 0.3; sp.scale.set(w, w * 0.9); }
     przodC.addChild(sp); przodIskry.push(sp);
   }
   const winietaGalezi = new P.Graphics();
@@ -2830,7 +2834,7 @@ void main() {
       if (Math.random() < dt * 14) obloczek(OGNISKO.x + rnd(-18, 18), OGNISKO.y - rnd(10, 30), rnd(-14, 14), rnd(-70, -40), 6, rnd(26, 42), rnd(1.6, 2.4), 0.5, 0x9a96a4, false);
       if (Math.random() < dt * 8) obloczek(b.x + rnd(-10, 10), b.y - rnd(40, 70), rnd(-20, 20), rnd(-60, -30), 3, rnd(10, 16), rnd(0.6, 1.1), 0.6, 0x9a5ae0, false);
     }
-    if (ZY.iskry && (gra.ogien ?? 1) > 0.15 && Math.random() < dt * 7 * (gra.ogien ?? 1)) obloczek(OGNISKO.x + rnd(-16, 16), OGNISKO.y - rnd(20, 40), rnd(-18, 18), rnd(-150, -80), 1.6, 2.4, rnd(0.9, 1.7), 0.95, Math.random() < 0.5 ? 0xffc060 : 0xff8a30, false);   // plan 5.12: iskry lecą w górę i gasną
+    if (ZY.iskry && (gra.ogien ?? 1) > 0.15) { for (let k = dt * 15 * (gra.ogien ?? 1); k > 0; k--) if (Math.random() < k) iskryOgnia.sypnij(OGNISKO.x, OGNISKO.y - 26, OGNISKO.y + 3, 1, { rozrzut: 15 }); }   // plan 5.12: iskry lecą w górę i gasną; v620: ostre i drobne
     const przez = (n, szer, v, y, o = {}) => {   // od lewej albo prawej krawędzi przez cały kadr
       const wLewo = Math.random() < 0.5, x = o.calaMapa ? (wLewo ? SZER + szer : -szer) : wLewo ? a1.x + szer : a0.x - szer, vx = (wLewo ? -1 : 1) * v;   // v464: calaMapa = od krawędzi mapy do drugiej (lis)
       if (o.ziemia) { let ok = false; for (let p = 0; p < 8 && !ok; p++) { if (p) y = rnd(a0.y + H * 0.3, a1.y - H * 0.1); ok = true;   /* v312 (Patryk: lis szedł przez dom): biegnie tylko pasem bez przeszkód */
@@ -4039,10 +4043,10 @@ void main() {
         for (let i = 0; i < 2; i++) vfx('kruk-leci-anim', b.x + losuj(-80, 80), b.y - H * 0.35, { szer: 90, czas: (W * 0.6) / 240, fps: 12, add: false, flip: !!i, vx: (i ? -1 : 1) * 240, vy: -70, alfa: 1, wej: 0.01 });
       }
       else if (z.typ === 'zmierzchOgien') {   // v324: ognisko bucha snopem iskier
-        for (let i = 0; i < 26; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 25, losuj(-40, 40), losuj(-220, -110), 2, losuj(3, 6), losuj(0.6, 1.3), 0.9, 0xffb060, false);
+        iskryOgnia.sypnij(OGNISKO.x, OGNISKO.y - 25, OGNISKO.y + 3, 46, { moc: 2, strzal: 0.3, wiel: 1.25 });
         stanRys.buchOgnia = 1.6;
       }
-      else if (z.typ === 'dorzucone') { for (let i = 0; i < 16; i++) obloczek(OGNISKO.x + losuj(-14, 14), OGNISKO.y - 30, losuj(-50, 50), losuj(-240, -120), 1.6, 2.6, losuj(0.8, 1.5), 0.95, 0xffc060, false); for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.6, 0xffa050, false); }
+      else if (z.typ === 'dorzucone') { iskryOgnia.sypnij(OGNISKO.x, OGNISKO.y - 30, OGNISKO.y + 3, 30, { moc: 1.9, strzal: 0.35, wiel: 1.15 }); for (let i = 0; i < 8; i++) obloczek(z.x + losuj(-10, 10), z.y - 20, losuj(-30, 30), losuj(-90, -40), 3, losuj(8, 14), losuj(0.4, 0.8), 0.3, 0x7a6650, false); }
       else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
@@ -4186,7 +4190,7 @@ void main() {
       for (const sp of przodIskry) {
         sp.life += dt * 0.38;
         if (sp.life >= 1) { sp.life = 0; sp.x = sp.bx + (Math.random() - 0.5) * 90; sp.y = sp.by + (Math.random() - 0.5) * 40; }
-        sp.x += (sp.vx + Math.sin(czas * 2.2 + sp.faza) * 14) * dt;
+        const vxI = sp.vx + Math.sin(czas * 2.2 + sp.faza) * 14; sp.x += vxI * dt; sp.rotation = Math.atan2(-sp.vy, vxI) + Math.PI / 2;
         sp.y -= sp.vy * dt;
         sp.alpha = Math.sin(Math.PI * sp.life) * (0.35 + 0.45 * ogSil);
       }
@@ -5035,7 +5039,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
-    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b);   // v617, v618
+    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;
@@ -6216,6 +6220,7 @@ void main() {
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
       for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
+      for (const l of latarnieWOW) if (l.b.plomien && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * 0.78, sl = l.b.sila || 1;
         l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
         stawStempel(swiatlaWOW[i], l.b.x, y + 40, (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
