@@ -498,6 +498,13 @@ const najblizszyNaBrzegu = (p, w) => {                                // najbli�
   }
   return n;
 };
+// v588: podłoga izby co najmniej 8 jednostek od ściany z każdej strony (tylna krawędź podłogi leżała na samej ścianie i postać dociskana do niej liczyła się już jako „na dworze”)
+if (CHATA.wz) CHATA.podloga = CHATA.podloga.map(q => {
+  const n = najblizszyNaBrzegu(q, CHATA.obrys), w = wWielokacie(q.x, q.y, CHATA.obrys); if (w && n.d >= 8) return q;
+  let sx = 0, sy = 0; for (const o of CHATA.obrys) { sx += o.x / CHATA.obrys.length; sy += o.y / CHATA.obrys.length; }
+  for (let t = 0; t < 1; t += 0.02) { const p = { x: n.x + (sx - n.x) * t, y: n.y + (sy - n.y) * t }; if (wWielokacie(p.x, p.y, CHATA.obrys) && najblizszyNaBrzegu(p, CHATA.obrys).d >= 8) return p; }
+  return q;
+});
 const odOdcinka = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = ((x - a.x) * dx + (y - a.y) * dy) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a.x - t * dx, y - a.y - t * dy); };
 // plan naprawczy 1.4 (16:46–16:53: zwykła wiedźma weszła pod chatę na palach i na schody): pomost, kładka i pas pod palami nie dla potworów
 export const strefaChatyWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.pomost) || wWielokacie(p.x, p.y, CHATA_WIEDZMY.pod) || odOdcinka(p.x, p.y, CHATA_WIEDZMY.kladka.a, CHATA_WIEDZMY.kladka.b) < CHATA_WIEDZMY.kladka.szer);
@@ -1120,7 +1127,11 @@ function odepchnijOdWielokata(p, w, r) {
 // Próg jest wąski, więc kto stanie przed nim, jest lekko naprowadzany na jego środek.
 function chataWzorca(p, r) {
   const O = CHATA.obrys, P = CHATA.przejscie; if (p.x < P.x0 - 400 || p.x > P.x1 + 400 || p.y < CHATA.izba.y0 - 60 || p.y > CHATA.podstawa + 60) return;
-  const D = CHATA.prog, wS = wWielokacie(p.x, p.y, O), srodek = wS && (p.wChacie || wWielokacie(p.x, p.y, CHATA.podloga) || (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 46));
+  // v588 (Sal, nagranie: unik w izbie przelatywał przez ścianę za dom): przy szybkim ruchu i mniejszej liczbie klatek jeden krok jest dłuższy niż ściana gruba.
+  // Kto był w izbie (wChacie z początku klatki), zostaje w izbie, dopóki nie wyjdzie przez próg; kto był na zewnątrz, nie wpadnie do środka przez ścianę.
+  const D = CHATA.prog, wS = wWielokacie(p.x, p.y, O), wProgu = CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 46;
+  const wyszedl = p.wChacie && CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 36 && p.y > D.y - 40;
+  const srodek = p.wChacie ? !wyszedl || wS : wS && (wProgu || (p.wChacie === undefined && wWielokacie(p.x, p.y, CHATA.podloga)));
   if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); return; }
   if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
   odepchnijOdWielokata(p, O, r);
