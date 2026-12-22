@@ -15,6 +15,7 @@ import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
+import { dolaczFlow } from './flow-klatki.js';   // v629
 import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
@@ -423,11 +424,12 @@ void main() {
       Object.assign(fw.anim, { zamach_kombo: L(0), skok_kombo: L(1, 2, 3, 4, 5), odpoczynek_kombo: L(5, 0),
         garda: L(6, 7, 8), zamach_kontra: L(8), skok_kontra: L(9, 10), odpoczynek_kontra: L(11),
         zamach_nisko: L(2), skok_nisko: L(3), odpoczynek_nisko: L(3, 6), zwarcie: L(7),   // v594: postawa niska (miecz przy biodrze), cięcie od dołu, zwarte ostrza
-        zamach_seria: L(12), skok_seria: L(13, 14, 15, 16, 17), odpoczynek_seria: L(17, 12) });
+        zamach_seria: L(12), skok_seria: L(13, 14, 15, 16, 17), odpoczynek_seria: L(17, 12) }, fw.flow || {});   // v629: ruchy z filmów Flow mają pierwszeństwo
     } catch (e) { console.warn('[v475] rycerz-nowe-ataki.png', e); } };
     imR.onerror = () => console.warn('[v475] brak grafika/rycerz-nowe-ataki.png');
     imR.src = new URL('../grafika/rycerz-nowe-ataki.png', import.meta.url).href;
   }
+  dolaczFlow(P, filmW);   // v629: Rycerz (seria, nisko, garda, krok) i Wędrowiec (krok, nisko, zmyłka) z filmów Sala
   // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
   let WEDR_GD = null;
   if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDol').then(T => { if (T.length === 6) WEDR_GD = T; });
@@ -3654,6 +3656,14 @@ void main() {
     for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (odDolu ? -1 : ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
       sp.tint = ostrze ? 0xaebdc6 : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
   }
+  // v629: krok szermierza zamiast chodu, póki krąży blisko bohatera. Faza kroku rośnie z drogą, a gdy odstępuje, cofa się. Zwraca true, gdy ma stać w tej postawie.
+  function krokSzermierza(e, b, fw) {
+    if (!pojedynkuje(e) || (e.stan !== 'idzie' && e.stan !== 'cofa')) { e._krokT = null; return false; }
+    const d = Math.hypot(b.x - e.x, b.y - e.y); if (d > (e._krokT != null ? 270 : 225) && e.stan !== 'cofa') { e._krokT = null; return false; }
+    const dt = e._krokT == null ? 0 : Math.min(0.1, czas - e._krokT); e._krokT = czas;
+    const vx = e.vx || 0, vy = e.vy || 0, wPrzod = d > 1 ? (vx * (b.x - e.x) + vy * (b.y - e.y)) / d : 0, v = Math.hypot(vx, vy); if (e._krokZn == null || Math.abs(wPrzod) > 16) e._krokZn = wPrzod < -16 ? -1 : 1;
+    e._krokF = (e._krokF || 0) + e._krokZn * v * dt / (fw.drogaKrok || 100); return true;
+  }
   function rysujWrogaZFilmu(e, fw, b, gra) {
     const typ = e.typ;
     const sx = Math.cos(typ.pancerz && e.kier !== undefined ? e.kier : e.stan === 'idzie' || e.stan === 'wynurza' || e.stan === 'przemiana' || (e.stan === 'odpoczynek' && !typ.boss) ? Math.atan2(b.y - e.y, b.x - e.x) : e.kat) >= 0 ? 1 : -1;   // pełzacz patrzy tam, gdzie się obrócił
@@ -3669,7 +3679,10 @@ void main() {
     else if (e.stan === 'przemiana') k = fw.anim.przemiana ? klatkaW(fw, 'przemiana', e.t / typ.przemiana.czas) : klatkaPetliW(fw, 'trafienie', e.t * 0.9);
     else if (e.stan === 'szerm' && e.sz) {   // v595: cięcia Wędrowca z bliska. Klatki z jego filmów: miecz nad głową albo przy biodrze, potem cięcie
       const z = e.sz, st = z.zamach + z.stop, n = (a, i) => { const l = animW(fw, a); return fw.k[l[Math.min(i, l.length - 1)]]; }, q = Math.min(1, e.t / z.zamach); oczy = true;
-      if (e.t >= st) { const c = Math.min(0.999, (e.t - st) / typ.szermierka.lot); k = z.r === 'nisko' ? n('skok', 1 + Math.floor(c * 3)) : n('seria', 6 + Math.floor(c * 6)); if (!z.smuga) { z.smuga = true; smugaCiecia(e, typ, fw, z.r === 'nisko'); } }
+      if (e.t >= st) { const c = Math.min(0.999, (e.t - st) / typ.szermierka.lot); e._poSz = { r: z.r, od: gra.czas }; k = fw.anim.sz_ciecie ? klatkaW(fw, z.r === 'nisko' ? 'sz_nisko_c' : 'sz_ciecie', c) : z.r === 'nisko' ? n('skok', 1 + Math.floor(c * 3)) : n('seria', 6 + Math.floor(c * 6)); if (!z.smuga) { z.smuga = true; smugaCiecia(e, typ, fw, z.r === 'nisko'); } }
+      else if (fw.anim.sz_wysoko && z.r === 'nisko') k = klatkaW(fw, 'sz_nisko', Math.min(0.999, q * 1.25));   // v629: filmy Flow
+      else if (fw.anim.sz_wysoko && z.stop && e.t >= z.zamach) k = klatkaW(fw, 'sz_stop', Math.min(0.999, (e.t - z.zamach) / z.stop));   // zmyłka: zaczyna cięcie, zatrzymuje, obraca szablę
+      else if (fw.anim.sz_wysoko && !(z.r === 'riposta' && e.t < z.zamach * 0.5)) k = klatkaW(fw, 'sz_wysoko', Math.min(0.999, z.r === 'riposta' ? q * 2 - 1 : q * 1.2));
       else if (z.r === 'nisko') k = n('mlynek_z', 1 + Math.min(3, Math.floor(q * 6)));
       else if (z.r === 'riposta' && e.t < z.zamach * 0.5) k = n('parowanie', 5 + Math.floor(e.t / (z.zamach * 0.5) * 4));
       else k = n('zamach', Math.min(z.stop && e.t < z.zamach ? 6 : 7, 1 + Math.floor(Math.min(1, q * 1.5) * 6)));   // finta: miecz staje w górze
@@ -3690,6 +3703,8 @@ void main() {
         znakiZiemia.lineStyle(10, 0xf0e8ff, 0.5 * (1 - q)); znakiZiemia.arc(e.x, e.y, M.zasieg * 0.9, q * TAU * 1.5, q * TAU * 1.5 + 2.2); znakiZiemia.lineStyle(0); } }
     else if (e.stan === 'odpoczynek' && fw.anim.mlynek_k && e.poMlynku !== undefined && gra.czas - e.poMlynku < WEDR_BOSS.mlynek.odpoczynek) k = klatkaW(fw, 'mlynek_k', Math.min(0.999, (gra.czas - e.poMlynku) / WEDR_BOSS.mlynek.odpoczynek));   // v279: powrót do postawy po młynku
     else if (e.stan === 'zwarcie' && fw.anim.zwarcie) { k = klatkaW(fw, 'zwarcie', 0); oczy = true; }   // v594
+    else if (fw.anim.krok && krokSzermierza(e, b, fw)) { k = klatkaPetliW(fw, 'krok', e._krokF || 0); oczy = true; }   // v629: krąży z gotowym mieczem, zawsze przodem do bohatera (także gdy obchodzi go z góry)
+    else if (e.stan === 'odpoczynek' && e._poSz && fw.anim['odpoczynek_' + e._poSz.r] && gra.czas - e._poSz.od < 0.62) k = klatkaW(fw, 'odpoczynek_' + e._poSz.r, Math.min(0.999, e.t / 0.6));   // v629
     else if (e.stan === 'cofa' && e.t < POJEDYNEK.cofa.idzie) { k = klatkaPetliW(fw, 'chod', -e.anim * 70 / (fw.drogaChod || fw.droga)); oczy = true; }   // v594: odstępuje, twarzą do bohatera
     else if (e.stan === 'garda' && fw.anim.garda) { k = klatkaW(fw, 'garda', Math.min(0.999, e.t / ((typ.garda && typ.garda.telegraf) || 0.45))); oczy = true; }   // v475: Rycerz zbija cios; v478: unosi miecz w czasie telegrafu
     else if (e.stan === 'wezwanie' && VT['wedrowiec-przyzwanie-anim']) { const T = VT['wedrowiec-przyzwanie-anim']; k = { t: T[Math.floor(e.t * 9) % T.length], ax: 0.55, ay: 0.99, s: 0.53, fx: -1 }; oczy = true; }   /* v312: wezwanie umarłych z gifa Atiego (fiolet w dłoni) */
