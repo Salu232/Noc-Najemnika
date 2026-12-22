@@ -737,7 +737,7 @@ export const DOSWIADCZENIE = {
 };
 // Trzy atrybuty bez sufitu (E0.6a; do v542 każdy do 10 punktów). Liczby na punkt w pierwszej dziesiątce, dalej malejący zysk (KRZYWA_MOCY.atrybuty).
 export const ATRYBUTY = {
-  sila: { nazwa: 'Siła', ikona: 'atr-sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia mocniejsze o 4% i 3 życia więcej.' },
+  sila: { nazwa: 'Siła', ikona: 'atr-sila', cios: 0.04, zycie: 3, opis: 'Każdy punkt: cięcia, klątwa, Wir, Łańcuch i Grad noży mocniejsze o 4% i 3 życia więcej.' },
   zwinnosc: { nazwa: 'Zwinność', ikona: 'atr-zwinnosc', koszt: 0.03, zamach: 0.015, opis: 'Każdy punkt: unik i bieg tańsze o 3%, zamach i powrót miecza szybsze o 1,5%.' },
   intelekt: { nazwa: 'Intelekt', ikona: 'atr-intelekt', klatwa: 0.05, wir: 0.03, opis: 'Każdy punkt: klątwa ładuje się o 5% szybciej, Wir wraca o 3% prędzej.' },
 };
@@ -819,7 +819,7 @@ export const UMIEJETNOSCI = {
   taniec: { rozdzial: 'zwinnosc', prog: 6, aktywna: true, odnowa: 13, nazwa: 'Taniec ostrzy', ikona: 'um-taniec', opis: 'Trzy szybkie cięcia jedno po drugim, każde z krokiem naprzód.', ciecia: 3 },
   reka: { rozdzial: 'intelekt', prog: 0, aktywna: true, odnowa: 17, nazwa: 'Ręka umarłych', ikona: 'um-reka', opis: 'Z ziemi wyrastają ręce i trzymają każdego zwykłego potwora w promieniu 200 przez 2 s.', zasieg: 200, czas: 2 },
   opanowanie: { rozdzial: 'intelekt', prog: 3, aktywna: false, nazwa: 'Opanowanie', ikona: 'um-opanowanie', opis: 'Stała. Klątwa przybliża przemianę o połowę mniej.' },
-  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 8, nazwa: 'Łańcuch klątwy', ikona: 'um-lancuch', opis: 'Fioletowa błyskawica skacze po 4 wrogach, 2 rany każdemu. Kosztuje pół paska klątwy.', skoki: 4, obrazenia: 2, zasieg: 320, skok: 260, koszt: 0.5 },
+  lancuch: { rozdzial: 'intelekt', prog: 6, aktywna: true, odnowa: 8, nazwa: 'Łańcuch klątwy', ikona: 'um-lancuch', opis: 'Fioletowa błyskawica skacze po 4 wrogach, 2 rany każdemu (więcej z ostrzem i siłą). Kosztuje pół paska klątwy.', skoki: 4, obrazenia: 2, zasieg: 320, skok: 260, koszt: 0.5 },
   // v280: dar po wędrowcu (film Patryka z Flow): skok do najbliższego wroga i obrót 360°, każdy w kręgu dostaje i chwieje się
   doskok: { dar: true, aktywna: true, odnowa: 15, nazwa: 'Doskok wędrowca', ikona: 'um-doskok', opis: 'Dar wędrowca. Niski skok do najbliższego wroga i obrót z mieczem: każdy w kręgu dostaje ranę, zwykłe potwory chwieją się 1,2 s.', zasieg: 320, przysiad: 0.16, lot: 0.24, obrot: 0.36, wstaje: 0.32, krag: 150, obrazenia: 1.2, ogluszenie: 1.2, odrzut: 260 },
   wir: { dar: true, aktywna: true, nazwa: 'Wir z bagna', ikona: 'um-wir', opis: 'Dar wiedźmy. Wbijasz miecz w ziemię, wir wciąga potwory z daleka i wybucha pod tobą.' },

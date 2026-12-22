@@ -198,7 +198,7 @@ function uzyjUmiejetnosci(gra, id, w) {
       for (const e of gra.wrogowie) { if (nieDoTrafienia(e) || e.zycie <= 0 || trafieni.has(e)) continue; const d = Math.hypot(e.x - z.x, e.y - z.y); if (d < dn) { dn = d; naj = e; } }
       if (!naj) break;
       trafieni.add(naj); pkt.push({ x: naj.x, y: naj.y - 30 * naj.typ.skala });
-      zranWroga(gra, naj, U.obrazenia, Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); z = naj;
+      zranWroga(gra, naj, U.obrazenia * mocBohatera(gra), Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); z = naj;
     }
     if (pkt.length < 2) { ok = false; if (gra.mysl.czas < 0.5) powiedz(gra, 'Nikogo w zasięgu łańcucha.', 1.2); }
     else { b.klatwa -= U.koszt; gra.zdarzenia.push({ typ: 'lancuch', pkt }); }
@@ -1157,7 +1157,7 @@ function uderzKlatwa(gra) {
     const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) - e.promien;
     if (d > KLATWA.zasieg) continue;
     const kat = Math.atan2(dy, dx), blisko = 1 - Math.max(0, d) / KLATWA.zasieg;
-    zranWroga(gra, e, KLATWA.obrazenia, kat, KLATWA.odrzut * (0.5 + 0.5 * blisko), true, false, true);
+    zranWroga(gra, e, KLATWA.obrazenia * mocBohatera(gra), kat, KLATWA.odrzut * (0.5 + 0.5 * blisko), true, false, true);
     if (e.zycie > 0) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = KLATWA.ogluszenie; e.widac = 1; }   // kto przeżył, chwieje się i dostaje podwójnie
     ile++;
   }
@@ -1194,7 +1194,7 @@ function wybuchWiru(gra) {
     const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) - e.promien;
     if (d > WIR.zasiegWybuchu) continue;
     e.wciaga = 0;
-    gra.lamieGarde = true; zranWroga(gra, e, WIR.obrazenia * (e.typ.boss ? 0.5 : 1), Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), !e.typ.boss, false, true);   // plan 3.2: boss połowa, bez przerwania zamachu
+    gra.lamieGarde = true; zranWroga(gra, e, WIR.obrazenia * mocBohatera(gra) * (e.typ.boss ? 0.5 : 1), Math.atan2(dy, dx), WIR.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / WIR.zasiegWybuchu)), !e.typ.boss, false, true);   // plan 3.2: boss połowa, bez przerwania zamachu
     gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
     if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = WIR.ogluszenie; e.widac = 1; }
     ile++;
@@ -1452,8 +1452,10 @@ function zjedzOgien(gra, ile) {
 }
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
+// v578 (Sal, 22 XII, karta balansu): klątwa, Wir, Łańcuch i Grad noży rosną razem z cięciami od ostrza i siły (dawniej stałe rany, więc na Kurhanie prawie nie raniły)
+const mocBohatera = gra => (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atrEf(gra, 'sila'));
 function mnoznikCiosu(gra, wrog, c) {
-  let m = (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atrEf(gra, 'sila')) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
+  let m = mocBohatera(gra) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
   if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios; else if (skazaProg(gra) === 2) m *= SKAZA_PROGI.ciecie2;   /* v539 (E0.8a): próg 2 */   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
   { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
@@ -2480,7 +2482,7 @@ function aktualizujRzuty(gra, dt) {
       if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', x: r.x, y: r.y - r.z }); continue; }
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - r.x, e.y - r.y) > e.promien + 12) continue;
-        r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia : R.obrazenia, r.kat, R.odrzut, true, false, true); break;   // v321: widmowe noże słabsze
+        r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia * mocBohatera(gra) : R.obrazenia, r.kat, R.odrzut, true, false, true); break;   // v321: widmowe noże słabsze
       }
     }
   }
