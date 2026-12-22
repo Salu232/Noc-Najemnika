@@ -123,6 +123,7 @@ export const ZDARZENIA = {
   dorzucone: { kat: 'świat', opis: 'Polano dorzucone do ogniska.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   drewno: { kat: 'świat', opis: 'Bohater wziął polano.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek', 'hud'] },
   drzwi: { kat: 'świat', opis: 'Drzwi chaty. otwarte: otwarte czy zamknięte.', pola: ['otwarte'], wysyla: ['walka'], czyta: ['main', 'dzwiek'] },
+  echo: { kat: 'świat', opis: 'v624: echo jednej nocy na Kurhanie (gra/echa.js). co: wchodzi (scena rusza), rozsypka (bohater podszedł za blisko albo zaczęła się fala).', pola: ['co', 'x', 'y'], wysyla: ['echa'], czyta: ['dzwiek'] },
   kopiec_otwiera: { kat: 'świat', opis: 'Płyta kopca schodzi w ziemię.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
   krok_bagno: { kat: 'świat', opis: 'Krok na bagnie. deski: na deskach czy w wodzie. Wysyła rysowanie.', pola: ['deski'], wysyla: ['rysowanie'], czyta: ['rysowanie', 'dzwiek'] },
   kruk_leci: { kat: 'świat', opis: 'Kruk zrywa się do lotu. Wysyła rysowanie.', pola: ['x', 'y'], wysyla: ['rysowanie'], czyta: ['rysowanie', 'dzwiek'] },

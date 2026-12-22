@@ -183,6 +183,15 @@ export default {
     { gdzie: { dx: -36, dy: 104 }, tekst: 'Dzwony biją same. Pieczętarz stoi na rynku i patrzy w ziemię, a ziemia się rusza. Ręka u niego biała, czysta. Czysta! Mówił, że zdejmie z nas. Zdjął z siebie. Zamknąłem się na strażnicy. Kto to czyta: nie dawaj mu ręki i nie kładź jej na kamieniu. Kopiec jest zamknięty nie bez powodu.' },
   ],
   kartkiOpis: { zbior: 'Kartki strażnika drogi', jedna: 'Kartka strażnika drogi.', czyje: 'strażnika drogi' },
+  // v624 (ECHA_SNY_WYBORY §1): sceny z tamtej nocy. noc: od którego wieczoru widać (niedokończone wracają w kolejne). Ruchy postaci: gra/echa.js. okna: [x, y, szer, wys, skos]
+  echa: [
+    { id: 'mlyn', noc: 1, x: 2010, y: 4562, mysl: 'Nie bali się. Nie zdążyli.' },
+    { id: 'jezioro', noc: 1, x: 3530, y: 5052, mysl: 'Łódź dopłynęła. Pusta.' },
+    { id: 'brama', noc: 2, x: 2150, y: 2704, mysl: 'Stał sam. Nikt nie podszedł.', okna: [[2293, 2817, 21, 43, 0.58], [2287, 2695, 24, 43, 0.58], [2367, 2860, 21, 42, 0.58], [2360, 2740, 28, 45, 0.58]] },
+    { id: 'kosciol', noc: 2, x: 2985, y: 2236, mysl: 'Puścił linę. Dzwon nie przestał.' },
+    { id: 'rynek', noc: 3, x: 2720, y: 2430, mysl: 'Jeden został na nogach.' },
+    { id: 'chata', noc: 3, x: 1316, y: 3580, serce: 'echo-chata' },   // bez słowa: tylko dwa uderzenia serca
+  ],
   kartkiPoNocy: 3,
   bezKartek: true,
   // v622 (R3 §3, noc 3): wybór przy sarkofagu. budzi: w pierwszej fali nocy 3 dochodzi jeden Całunnik (grupa z flaga: 'KU_BUDZENIE')

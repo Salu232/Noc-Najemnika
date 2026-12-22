@@ -77,6 +77,7 @@ export function zagraj(z) {
   if (z.typ === 'pasek_pekl' && probka('awans-dzwiek', 0.8, 1)) return;
   if (z.typ === 'ulepszenie' && z.id !== 'talizman' && probka('kowal-mlot', 0.85, 0.3)) { if (probki['monety-handel']) probka('monety-handel', 0.5, 0.25, 0.15); return; }
   if (z.typ === 'bicie_serca') { serceDwa(t); return; }   // v621
+  if (z.typ === 'echo') { if (z.co === 'wchodzi') { szum(t, 2.4, 'bandpass', 300, 880, 0.07, 2.2); ton(t + 0.1, 2.2, 'sine', 392, 385, 0.022); } else szum(t, 1.2, 'highpass', 2200, 5200, 0.05); return; }   // v624: tchnienie, gdy echo wstaje; suchy szelest, gdy się sypie
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;

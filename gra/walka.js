@@ -3,6 +3,7 @@ import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrud
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
+import { krokEcha } from './echa.js';   // v624: echa jednej nocy
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
 function lupNaZiemi(gra, l) {
@@ -302,7 +303,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
-    rozmowa: null, porozmawiano: false, poszlaki: [], bicia: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
+    rozmowa: null, porozmawiano: false, poszlaki: [], bicia: [], echo: null, echaWidziane: [], echaRozsypane: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
              // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -364,7 +365,7 @@ export function ruszajDalej(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
+  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, echa: [...(gra.echaWidziane || [])], poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     zwiedzone: { mapa: MAPA_TERAZ, odkryte: [...new Set([...(gra.zwiedzone || []), ...gra.odkryte])].filter(id => id !== 'ognisko' && id !== 'stos'), przyjrzane: [...(gra.przyjrzane || [])] },   // v622
     przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
@@ -403,6 +404,7 @@ export function przeniesStan(gra, s) {
   }
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
   if (Array.isArray(s.poszlaki)) gra.poszlaki = s.poszlaki.filter(f => typeof f === 'string' && /^[A-Z0-9_]+$/.test(f));   // v506
+  if (Array.isArray(s.echa)) gra.echaWidziane = s.echa.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v624
   if (Array.isArray(s.bicia)) gra.bicia = s.bicia.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v621
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
@@ -2946,6 +2948,7 @@ function aktualizujEtapy(gra, dt) {
   const PK = ROZDZIAL.pomrukKopca;   // E0.3w: w rozdzialy/kurhan.js. v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
   if (PK && NOC_KURHANU === PK.noc && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? PK.pierwszyPo) - dt) <= 0) {
     gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
+  if (ROZDZIAL.echa) krokEcha(gra, dt, ROZDZIAL.echa, { noc: NOC_KURHANU, powiedz: t => gra.poRozmowie.push({ t: gra.czas + 0.4, tekst: t }), serce: m => serceBije(gra, m) });   // v624
   if (gra.serceZa > 0 && gra.faza !== 'walka' && (gra.serceZa -= dt) <= 0) { gra.serceTrwa = SERCE_CZAS; gra.zdarzenia.push({ typ: 'bicie_serca' }); }   // v621
   if (gra.serceTrwa > 0) gra.serceTrwa -= dt;
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
@@ -2953,7 +2956,7 @@ function aktualizujEtapy(gra, dt) {
   if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy
   if (gra.faza === 'wstep') {
     if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
-    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
+    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj && !gra.echo) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
       gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
       if (ROZDZIAL.dzwiek.nocZapada) gra.zdarzenia.push({ typ: 'probka', ...ROZDZIAL.dzwiek.nocZapada });   // E0.3w: dzwiek.nocZapada w rozdzialy/kurhan.js. v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
       rozsiejZiola(gra);

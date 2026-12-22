@@ -4,6 +4,7 @@
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
+import { rysownikEch } from './echa-obraz.js';   // v624
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
@@ -2001,6 +2002,7 @@ void main() {
   }
   const znaki = new P.Graphics();                  // zapowiedzi ataków, garda, ogłuszenie
   const blaski = new P.Container();
+  const rysujEcha = ROZDZIAL.echa ? rysownikEch(P, { aktorzy, blaski, okna: Object.fromEntries(ROZDZIAL.echa.map(e => [e.id, e.okna])) }) : null;   // v624
   // SPEC M1/M2: detale narracyjne + 4 nowe wycięte grafiki Sala (po deklaracji blaski!)
   if (KURHAN) {
     const m1G = new P.Graphics();
@@ -5040,6 +5042,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
+    if (rysujEcha) rysujEcha(gra, czas, dt);   // v624
     skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB, Math.sign(bohS.scale.x) || 1); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
