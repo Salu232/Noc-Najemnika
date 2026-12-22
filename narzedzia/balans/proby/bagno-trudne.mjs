@@ -1,0 +1,2 @@
+// Bagno i Kurhan pod dobrego gracza (mnożniki do dzisiejszych)
+export default (D, { mapa, noc }) => { const K = mapa === 'bagno' ? D.ETAPY.map((_, i) => i === 3 ? [1.4, 1.2] : [1.1, 1.2]) : mapa === 'kurhan' ? D.ETAPY.map(e => e.grupy.some(g => g.typ === 'wedrowiec') ? [2.4, 1.5] : [[1.4, 1.4], [1.55, 1.5], [1.75, 1.6], [1.95, 1.7]][noc - 1]) : []; K.forEach(([z, o], i) => { const l = D.ETAPY[i].zlosc || {}; D.ETAPY[i] = { ...D.ETAPY[i], zlosc: { ...l, zycie: (l.zycie || 1) * z, obrazenia: (l.obrazenia || 1) * o } }; }); };

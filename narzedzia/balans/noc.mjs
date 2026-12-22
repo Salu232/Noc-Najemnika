@@ -6,7 +6,7 @@ import fs from 'fs';
 const [, , mapa, nocT, poziom = 'dobry', ziT = '1', wej = '-', wyj = '-'] = process.argv, noc = +nocT || 1;
 let zi = (+ziT * 7919 + noc * 104729 + mapa.length * 1299721) >>> 0;
 Math.random = () => { zi = (zi + 0x6D2B79F5) >>> 0; let t = zi; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const P = { dobry: { reak: 0.8, blad: 0.05, czest: 0.35, pije: 0.45 }, slaby: { reak: 0.4, blad: 0.12, czest: 0.16, pije: 0.35 } }[poziom];
+const P = { dobry: { reak: 0.8, blad: 0.05, czest: 0.35, pije: 0.45 }, slaby: { reak: 0.4, blad: 0.12, czest: 0.16, pije: 0.35 }, mistrz: { reak: +process.env.REAK || 0.92, blad: 0.035, czest: 0.6, pije: 0.35 } }[poziom];
 const stan = wej !== '-' && fs.existsSync(wej) ? JSON.parse(fs.readFileSync(wej)) : null, pam = { ...(stan && stan.pam) };
 globalThis.localStorage = { getItem: k => (k in pam ? pam[k] : null), setItem: (k, v) => { pam[k] = String(v); }, removeItem: k => { delete pam[k]; } };
 globalThis.MAPA_NOCY = mapa; globalThis.location = { search: `?mapa=${mapa}&noc=${noc}`, href: `http://x/?mapa=${mapa}&noc=${noc}` };
@@ -58,6 +58,25 @@ function zakupy(sklep) {
   if (gra.etap > 0 && gra.grosze > 40) kupil('sila', () => W.kupTowar(gra, 'sila'));
 }
 let t = 0, etap = -1, F = null, reak = new WeakMap(), trzyma = false, zyc = b0().zycie, stoiT = 0, ostUp = 0, blokDo = 0, blokNa = null; const zak = new Set(), zycW = new Map(), ostUm = {}, zakUm = id => t - (ostUm[id] ?? -99) > (D.UMIEJETNOSCI[id].odnowa || D.WIR.odnowa) + 0.5;
+// „mistrz”: czeka na chwilę trafienia, paruje w oknie 0,18 s, przed ciosem dookoła i w tłoku robi unik, a po parowaniu bije kontrę (ciężkich ładowanym)
+const doCiosu = e => { const a = e.at || e.typ, z = a.zamach, sk = a.skok || 0.2, n = a.ciosy ? a.ciosy[Math.min(e.stan === 'skok' ? e.ileCiosow || 0 : 0, a.ciosy.length - 1)] : null, q = a.ciosy ? n * sk : e.typ.ciezki || e.typ.boss ? sk * (a.trafW || 0.5) : 0.05;
+  if (e.stan === 'zamach') return z - e.t + q; if (e.stan === 'skok' && (a.ciosy ? (e.ileCiosow || 0) < a.ciosy.length : !e.trafil)) return q - e.t; return 9; };
+function mistrz(w, b, naj, nd, blisko) {
+  let gr = null, td = 9; for (const e of gra.wrogowie) { if (e.stan === 'martwy') continue; const c = doCiosu(e), a = e.at || e.typ, d = Math.hypot(e.x - b.x, e.y - b.y); if (c > 1 || d > Math.max(a.zasieg || 0, 110) + (a.strefa || 40)) continue;
+    const kl = (e.stan === 'skok' ? 's' + (e.ileCiosow || 0) : 'z'), q0 = reak.get(e); let q = q0; if (!q || (q.kl !== kl && kl[0] === 'z') || (kl === 'z' && q.t > e.t)) { q = { tak: Math.random() < P.reak, j: (Math.random() - 0.5) * 2 * P.blad }; reak.set(e, q); } q.kl = kl; q.t = e.t;
+    if (q.tak && c + q.j < td) { td = c + q.j; gr = e; } }
+  const wLot = b.stan === 'cios' && b.cios && b.cios.faza === 'ciecie', dook = gr && gr.at && gr.at.dookola;
+  if (gr && dook && td < 0.24 && td > 0 && b.sila > 22 && !wLot) { const a = Math.atan2(b.y - gr.y, b.x - gr.x); w.unik = true; w.ruchX = Math.cos(a); w.ruchY = Math.sin(a); trzyma = false; return; }
+  if (gr && !dook && td < 0.1 && td > -0.08 && !wLot && b.sila > 10) { w.blok = true; w.kat = Math.atan2(gr.y - b.y, gr.x - b.x); trzyma = false; return; }
+  if (blisko >= 4 && b.klatwa >= 1 && (gra.przemiana || 0) < 0.7) { w.klatwa = true; return; }
+  if (nd > gra.bron.zasieg * 0.85) { const daleko = nd > 420 && t - stoiT < 14, c = daleko ? dom : drogaB(b, naj), cx = c.x - b.x, cy = c.y - b.y, cd = Math.hypot(cx, cy) || 1; if (cd > 25) { w.ruchX = cx / cd; w.ruchY = cy / cd; } if (nd <= 420) stoiT = t; return; }
+  stoiT = t; const oszol = naj.stan === 'ogluszony';
+  if (gr && td < 0.34) { trzyma = false; return; }                                  // zaraz cios: nie zaczyna cięcia, z którego nie zdąży z blokiem
+  if (b.stan === 'wolny' && b.sila > 14) { const um = gra.ksiega.miejsca.slice(0, 5).findIndex(id => id && (id !== 'grad' || mapa === 'kurhan') && zakUm(id));
+    if (um >= 0 && (blisko >= 3 || naj.typ.ciezki || naj.typ.boss) && Math.random() < 0.05) { w.um = um; ostUm[gra.ksiega.miejsca[um]] = t; F.uz++; } else if (Math.random() < P.czest) { w.atakStart = true; trzyma = oszol && (naj.typ.ciezki || naj.typ.boss); } }
+  if (b.stan === 'cios' && b.cios.faza !== 'laduje' && b.cios.faza !== 'zamach' && Math.random() < P.czest && b.sila > 20) w.atakStart = true;
+  if (trzyma && b.stan === 'cios' && b.cios.faza === 'laduje' && b.cios.naladowanie >= 1) trzyma = false; w.atakTrzyma = trzyma;
+}
 const nowaFala = () => { F = { e: gra.etap, od: t, rany: 0, traf: 0, blok: 0, mik: 0, min: 1, maxW: 0, uz: 0, kl: 0, g0: gra.grosze, d0: gra.statystyki.dosw || 0 }; };
 const limit = +process.env.LIMIT || 1500, t00 = Date.now();
 while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi' && t < limit && Date.now() - t00 < 100000) {
@@ -70,6 +89,7 @@ while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodz
   if (gra.faza === 'walka' && naj && b.stan !== 'upadl') {
     F.maxW = Math.max(F.maxW, gra.wrogowie.length);
     const dx = naj.x - b.x, dy = naj.y - b.y; w.kat = Math.atan2(dy, dx);
+    if (poziom === 'mistrz') mistrz(w, b, naj, nd, blisko); else {
     let gr = null; for (const e of gra.wrogowie) if (e.stan === 'zamach' && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.ciezki || e.typ.boss ? 200 : 110)) {
       const z = (e.at && e.at.zamach) || e.typ.zamach, r = reak.get(e); let q = r;
       if (!r || r.t > e.t) { q = { t: e.t, tak: Math.random() < P.reak, kiedy: z - 0.1 - Math.random() * 0.12 + (Math.random() < 0.5 ? -1 : 1) * P.blad }; reak.set(e, q); } q.t = e.t;
@@ -89,6 +109,7 @@ while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodz
         else if (Math.random() < P.czest) { w.atakStart = true; trzyma = (naj.typ.ciezki || naj.typ.boss) && Math.random() < 0.5; } }
       if (b.stan === 'cios' && b.cios.faza !== 'laduje' && b.cios.faza !== 'zamach' && Math.random() < P.czest && b.sila > 20) w.atakStart = true;
       if (trzyma && b.stan === 'cios' && b.cios.faza === 'laduje' && b.cios.naladowanie >= 1) trzyma = false; w.atakTrzyma = trzyma; }
+    }
     if (b.zycie < b.zycieMax * P.pije && b.mikstury > 0) w.mikstura = true;
   }
   if (gra.wybor) { const u = gra.wybor.find(x => !D.PAKTY.some(p => p.id === x)) || gra.wybor[0]; R.kup.push('karta:' + u); W.wybierzUlepszenie(gra, u); } if (gra.czytana !== null) W.zamknijKartke(gra);
