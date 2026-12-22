@@ -558,6 +558,18 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .klawiszologia .podp { font-size: 0.85em; opacity: 0.7; font-family: Georgia, serif; }
 #ekran-startu #sterowanie-menu { font-size: 14px; opacity: 0.75; border-color: rgba(232, 210, 160, 0.25); background: rgba(10, 8, 6, 0.55); }
 #ekran-startu #sterowanie-menu:hover { opacity: 1; }
+/* v575: wybór trudności w menu startu i w pauzie */
+.trudnosc { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; max-width: 430px; color: #e8d2a0; text-shadow: 0 2px 8px #000; }
+.trudnosc > span { font-family: var(--font-tytul); font-size: 15px; letter-spacing: 0.04em; }
+.wybor-trudnosci { display: flex; }
+#ekran-startu .wybor-trudnosci button, #ekran-pauzy .akcje .wybor-trudnosci button { width: auto; min-height: 0; margin: 0; padding: 7px 18px; font-size: 15px; color: #cdb98c; background: rgba(10, 8, 6, 0.6); border: 1px solid rgba(232, 210, 160, 0.35); border-image: none; border-radius: 0; box-shadow: none; cursor: pointer; }
+#ekran-startu .wybor-trudnosci button:first-child, #ekran-pauzy .akcje .wybor-trudnosci button:first-child { border-radius: 4px 0 0 4px; }
+#ekran-startu .wybor-trudnosci button:last-child, #ekran-pauzy .akcje .wybor-trudnosci button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+#ekran-startu .wybor-trudnosci button[aria-pressed="true"], #ekran-pauzy .akcje .wybor-trudnosci button[aria-pressed="true"] { color: #fff2d4; background: rgba(110, 36, 24, 0.9); border-color: rgba(224, 160, 85, 0.8); }
+.wybor-trudnosci button:focus-visible { outline: 2px solid #f0dcae; outline-offset: 2px; }
+.trudnosc .opis-trudnosci { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.35; opacity: 0.85; text-wrap: balance; }
+#ekran-startu.z-filmem .trudnosc { justify-content: flex-end; text-align: right; }
+#ekran-pauzy .trudnosc { max-width: none; }
 /* v211: prolog na tle leśnego traktu (Ati), powoli się przybliża */
 #prolog { background: #050507; overflow: hidden; }
 #prolog::before { content: ""; position: absolute; inset: -4%; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-tlo.webp") center / cover; animation: prologTlo 40s ease-out forwards; z-index: -1; }
@@ -859,6 +871,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="zacznij" hidden>Zacznij przygodę, mroczny najemniku</button>
+      <div class="trudnosc" role="group" aria-label="Trudność nowej gry"><span>Nowa gra:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p></div>
       <button type="button" class="glowny" id="kontynuuj" hidden>Kontynuuj</button>
       <div class="sloty" id="sloty" role="group" aria-label="Slot kampanii" hidden></div>
       <p class="sloty-uwaga" id="sloty-uwaga" hidden>„Zacznij przygodę” na zajętym slocie zastąpi go przy pierwszym zapisie.</p>
@@ -936,6 +949,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
+      <div class="trudnosc" role="group" aria-label="Trudność"><span>Trudność:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p><p class="opis-trudnosci stale">Zmiana działa na potwory, które dopiero przyjdą.</p></div>
       <button type="button" class="drugi" id="zapisz-gre" disabled>Zapisz grę</button>
       <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
