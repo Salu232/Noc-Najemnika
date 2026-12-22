@@ -479,7 +479,7 @@ export function kupPiolun(gra) { if (!mozeKupicPiolun(gra)) return false; gra.gr
 export function uzyjPiolunu(gra) {
   if ((gra.plecak.piolun || 0) <= 0) return false;
   gra.plecak.piolun--;
-  gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.piolun);   // v540 (E0.8b, Sal): piołun ok. −6% (było −50%)
+  gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.piolun);   // v540 (E0.8b, Sal): −6% (było −50%), v577: −10%
   const b = gra.bohater;
   gra.zdarzenia.push({ typ: 'wypal', x: b ? b.x : OGNISKO.x, y: b ? b.y : OGNISKO.y });
   powiedz(gra, 'Piołun dymi gorzko... Skaza słabnie.', 2.8);
@@ -753,7 +753,7 @@ function powtorzNoc(gra, pochlonieta) {
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
-// v540 (E0.8b): wypalenie, Skaza 100%: „Klątwa Cię pochłonęła”, porażka nocy i powtórka od jej początku ze Skazą 85%. Poza nocą tylko cofnięcie do 85%.
+// v540 (E0.8b): wypalenie, Skaza 100%: „Klątwa Cię pochłonęła”, porażka nocy i powtórka od jej początku ze Skazą 70% (v577, było 85%). Poza nocą tylko cofnięcie do 70%.
 function pilnujWypalenia(gra) {
   if ((gra.przemiana || 0) < 1 || gra.pochlonieta || gra.faza === 'upadek') return;
   const b = gra.bohater, wNocy = gra.nocStart && (gra.faza === 'walka' || gra.faza === 'przerwa') && !gra.krypta;
@@ -1992,7 +1992,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (!gra.skazaOdpoczeta && b.siedziT >= SKAZA_PROGI.odpoczynekPo && (gra.przemiana || 0) > 0) {   // v540 (E0.8b): odpoczynek przy ognisku −5% Skazy, raz na noc
     gra.skazaOdpoczeta = true; gra.przemiana = Math.max(0, gra.przemiana - SKAZA_PROGI.ognisko); }
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
-    const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −6% od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
+    const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −10% (v577) od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
     if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, b.wypalCel ?? PIOLUN.wypalDo); b.wypalCel = null;
       if (gra.wedr && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
       else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
@@ -2832,7 +2832,7 @@ function aktualizujEtapy(gra, dt) {
       gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
       // v540 (E0.8b, decyzja Sala 12 XII i 20 XII): śmierć w nocy = powtórka nocy od pierwszej fali ze stanem z jej początku
       // (mikstury, odtrutki, noże i bomby co najmniej jak wtedy, Skaza jak wtedy) i długa Skaza +5–8%. Monety zostają (było: połowa z fali przepadała).
-      // Sprzęt, poziom i ulepszenia zdobyte w tej nocy zostają (plan B3). Wypalenie (100%): Skaza wraca do 85%.
+      // Sprzęt, poziom i ulepszenia zdobyte w tej nocy zostają (plan B3). Wypalenie (100%): Skaza wraca do 70%.
       powtorzNoc(gra, !!gra.pochlonieta);
     }
   } else if (gra.faza === 'wedrowka') {

@@ -529,7 +529,7 @@ export const KARTKA = { zasieg: 42 };
 
 // Klątwa ma cenę (25 XI): każde jej użycie przybliża bohatera do przemiany. Widać to po żarze na nim,
 // a o świcie decyduje o zakończeniu (przemiana od progu w górę: żar już nie gaśnie).
-export const PRZEMIANA = { zaKlatwe: 0.15, prog: 0.5 };
+export const PRZEMIANA = { zaKlatwe: 0.10, prog: 0.5 };   // v577 (Sal, 22 XII, karta balansu: lżejsza Skaza): było 0,15
 
 // Wstęp (Patryk, 26 XI 12:06: „wstęp taki nijaki”, „lepiej tę mechanikę odkrywania zrobić”).
 // Prolog: kilka zdań na czarnym tle, potem bohater przychodzi drogą o zmierzchu. Noc zapada dopiero,
@@ -835,6 +835,7 @@ export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311:
 export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08, mikstury: 0.8,
   // v540 (E0.8b, decyzje Sala 20 XII): Skaza rośnie tylko od świadomego ryzyka (klątwa, wywary, przeklęte rzeczy, pakty) i od śmierci w nocy.
   // smierc: +5–8% przy powtórce nocy (bez zabierania monet). Wypalenie (100%): „Klątwa Cię pochłonęła”, powtórka nocy, Skaza cofnięta do wypalenieDo.
-  // Zbijanie: piołun −6%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
-  smierc: [0.05, 0.08], wypalenieDo: 0.85, piolun: 0.06, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
+  // v577 (Sal, 22 XII): piołun −10% (było −6%), po wypaleniu Skaza 70% (było 85%, przez co jedna klątwa od razu wypalała drugi raz).
+  // Zbijanie: piołun −10%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
+  smierc: [0.05, 0.08], wypalenieDo: 0.70, piolun: 0.10, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };
