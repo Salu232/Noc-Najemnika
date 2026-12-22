@@ -1199,7 +1199,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
-  if ((r === 40 || (r === 14 && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v572: też promień 14 (szermierz wybiegający z ciemności 240 j. za miejscem fali wstawał w skale); v567: miejsce wstawania fali
+  if ((r === 40 || ((r === 14 || r === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
 }
 

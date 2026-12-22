@@ -2825,7 +2825,7 @@ void main() {
     for (let i = lisy.length - 1; i >= 0; i--) { const f = lisy[i]; if (!f.c.parent || f.c.destroyed) { lisy.splice(i, 1); continue; }   // v460 (Sal: „lis biegnie i w połowie mapy znika”): czas liczony z szerokości kadru przy starcie, a kamera jedzie za bohaterem; dopóki lis jest w kadrze, biegnie dalej
       { const ahead = { x: f.c.x + Math.sign(f.vx) * 55, y: f.c.y }; zderzenia(ahead, 24);   // v464 (Sal 12:51: „żeby omijał drzewa, a nie biegł przez nie”): patrzy 55 j. przed siebie i skręca w bok od przeszkody
         const dy = ahead.y - f.c.y, cel = Math.abs(dy) > 0.5 ? Math.sign(dy) * 170 : 0; f.vy += (cel - f.vy) * Math.min(1, dt * 6);
-        const tu = { x: f.c.x, y: f.c.y }; zderzenia(tu, 18); f.c.x = tu.x; f.c.y = tu.y; f.c.zIndex = f.c.y; }
+        const tu = { x: f.c.x, y: f.c.y }; zderzenia(tu, 17)/* v573: 17, bo 18 stawia na wolnej ziemi (wezwani umarli), a lis by przeskakiwał */; f.c.x = tu.x; f.c.y = tu.y; f.c.zIndex = f.c.y; }
       if (f.t < 90 && f.c.x > a0.x - 160 && f.c.x < a1.x + 160 && f.c.y > a0.y - 160 && f.c.y < a1.y + 160) f.czas = Math.max(f.czas, f.t + 0.5); }
     if (ZY.zaby && zycie.zaba <= 0) { zycie.zaba = rnd(3, 6);   // v516: było: pojawiała się na 0,9 s w skoku i znikała
       if (zabySiedza.length < 3 && VT['zaba-skok']) for (let p = 0; p < 24; p++) {   // miejsce na brzegu: ląd, a 45–80 j. dalej woda
