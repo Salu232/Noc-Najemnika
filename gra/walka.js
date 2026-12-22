@@ -1119,7 +1119,7 @@ function aktualizujBohatera(gra, dt, w) {
     let naj = null, najP = ocena(b.x, b.y);
     const st = b.slizg || 1;                                              // najpierw w tę stronę, w którą ostatnio obchodził (bez drgania)
     if (il2 > 1e-6 && ((b.x - bx0) * ix + (b.y - by0) * iy) / il2 < 0.4) for (const a of [0.6 * st, -0.6 * st, 1.13 * st, -1.13 * st]) {
-      const c = Math.cos(a), s = Math.sin(a), q = { x: bx0 + ix * c - iy * s, y: by0 + ix * s + iy * c, wChacie: b.wChacie };
+      const c = Math.cos(a), s = Math.sin(a), q = { x: bx0 + ix * c - iy * s, y: by0 + ix * s + iy * c, wChacie: b.wChacie, wIzbieW: b.wIzbieW };   // v592 (Sal, nagranie: ze środka chaty wiedźmy przeskakiwało za tylną ścianę): próbny krok też wie, że jest w izbie
       zderzenia(q, b.promien, false, PROG_BOHATERA);
       if (WODA && wGlebokiej(q)) continue;
       if (((q.x - bx0) * ix + (q.y - by0) * iy) < -0.1 * il2) continue;     // nie cofa się
@@ -1130,7 +1130,7 @@ function aktualizujBohatera(gra, dt, w) {
 
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
   { const wd = gra.wedr; if (wd && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;
-      if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
+      if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m, wChacie: b.wChacie, wIzbieW: b.wIzbieW }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
   else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * ((wywarSkazy(gra) || {}).oddech || 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
@@ -1974,10 +1974,10 @@ function ruszPoslania(gra, dt) {
 }
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
 // v589 (Sal: „zrobić, że on siada na tej kłodzie”): przy ognisku z kłodami (swiat.js LAWKI) E prowadzi bohatera do najbliższej i sadza go twarzą do ognia.
-export const SIADANIE_NA_LAWCE = 0.75;
+export const SIADANIE_NA_LAWCE = 1.5, WSTAWANIE_Z_LAWKI = 0.95;   // v592: siada i wstaje z filmu Sala (rysowanie.js FILM_KLODY); gdy zaczyna się walka, zrywa się szybciej (WSTAWANIE_Z_OGNIA)
 function naLawce(b, q) {   // q 0..1: od stania przed kłodą do siedzenia na niej
   const L = b.lawka; q = Math.max(0, Math.min(1, q)); const e = q * q * (3 - 2 * q);
-  b.siadQ = e; b.x = L.stoi.x + (L.siad.x - L.stoi.x) * e; b.y = L.stoi.y + (L.siad.y - L.stoi.y) * e;
+  b.siadP = q; b.siadQ = e; b.x = L.stoi.x + (L.siad.x - L.stoi.x) * e; b.y = L.stoi.y + (L.siad.y - L.stoi.y) * e;
   if (!b.siedzi && q <= 0) { b.lawka = null; b.siadQ = 0; }
 }
 function najblizszaLawka(b) {   // droga przez ogień liczy się jak dłuższa
@@ -2019,7 +2019,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
     if (gra.faza === 'walka') b.wstajePosl = 0;
     return true;
   }
-  if (b.wstajeZOgnia > 0) { b.wstajeZOgnia = Math.max(0, b.wstajeZOgnia - dt); if (b.lawka) naLawce(b, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA); b.idzie = false; b.blok = false; b.odrzutX = b.odrzutY = 0; return true; }
+  if (b.wstajeZOgnia > 0) { b.wstajeZOgnia = Math.max(0, b.wstajeZOgnia - dt); if (b.lawka) naLawce(b, b.wstajeZOgnia / (b.wstajeCzas || WSTAWANIE_Z_OGNIA)); b.idzie = false; b.blok = false; b.odrzutX = b.odrzutY = 0; return true; }
   if (!b.siedzi && !b.spi) return false;
   const ruch = Math.hypot(w.ruchX, w.ruchY) > 0.3;
   if (b.spi) b.spiAnimT = (b.spiAnimT || 0) + dt;
@@ -2044,7 +2044,8 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (mozeWypalic && w.akcja) { w.akcja = false; gra.plecak.piolun--; b.wypala = PIOLUN.wypalCzas; b.wypalCel = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.piolun); gra.zdarzenia.push({ typ: 'wypal', x: OGNISKO.x, y: OGNISKO.y }); powiedz(gra, 'Piołun syczy w żarze. Gorzki dym... Ręka stygnie. Na razie.', PIOLUN.wypalCzas); return true; }
   if (gra.faza === 'walka' || (animSkonczona && (w.akcja || (ruch && za)))) {
     if (w.akcja) w.akcja = false;
-    if (b.siedzi) b.wstajeZOgnia = WSTAWANIE_Z_OGNIA;   // Paczka 1: pełne wstawanie klatki 8 -> 1
+    if (b.siedzi && b.lawka) { b.wstajeCzas = gra.faza === 'walka' ? WSTAWANIE_Z_OGNIA : WSTAWANIE_Z_LAWKI; b.wstajeZOgnia = Math.max(0.05, b.wstajeCzas * (b.siadP ?? 1)); }   // v592: kto wstaje w połowie siadania, cofa się od tego miejsca
+    else if (b.siedzi) b.wstajeZOgnia = WSTAWANIE_Z_OGNIA;   // Paczka 1: pełne wstawanie klatki 8 -> 1
     else if (b.spi && gra.faza !== 'walka') b.wstajePosl = POSLANIE_WSTAN_CZAS;
     b.siedzi = false; b.spi = false; powiedz(gra, 'Wstajesz.', 1.2);
   }

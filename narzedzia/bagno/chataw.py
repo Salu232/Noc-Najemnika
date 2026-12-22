@@ -67,6 +67,40 @@ for n, m in dict(caly=caly, chata=chata, przod=przod, kociol=kociol, poreczl=por
 # 5. cień na wodzie pod pomostem: woda z wzorca, miękko wtopiona (zamiast cienia kontaktowego gry, który ciemnił też deski)
 pc = wiel([[480, 665], [490, 775], [610, 828], [735, 885], [800, 935], [945, 1000], [1090, 985], [1270, 940], [1430, 868], [1570, 800], [1600, 690], [1290, 600], [900, 700]])
 cv2.imwrite(WY + '-podcien.png', (cv2.GaussianBlur(pc, (0, 0), 24 * K) * .7).astype(np.uint8))
+# 6. v592: izba „bez ściany od drzwi”: wysoka ściana zasłaniała podłogę i bohatera, więc w obrazie izby zostaje z niej niski próg, a za nim domalowana podłoga
+#    (deski z pomostu wzorca, ten sam kierunek), nogi stołka i stołu. Sama ściana jest osobno (-przod) i w grze lekko prześwituje przed bohaterem.
+def podloga(o):
+    baza = lambda x: 677 - .31 * (x - 880)
+    LATKA = [[1128, 668], [1222, 640], [1228, 690], [1222, 733], [1150, 752], [1108, 735], [1108, 690]]; m = wiel(LATKA).astype(np.float32) / 255; f = np.zeros((H, W, 3), np.float32); wg = np.full((H, W, 1), 1e-4, np.float32)
+    for dx, dy in [(a * 82 - (b % 2) * 37 - b * 7, -a * 24 + (b % 2) * 11 - b * 47) for a in range(-4, 5) for b in range(-2, 8)]:
+        M = np.float32([[1, 0, dx * K], [0, 1, dy * K]]); q = cv2.warpAffine(im, M, (W, H)).astype(np.float32); w = cv2.warpAffine(cv2.GaussianBlur(cv2.erode(m, np.ones((9, 9))), (0, 0), 5), M, (W, H))[..., None] ** 3; f += q * w; wg += w
+    f = f / wg
+    X, Y = np.meshgrid(np.arange(W) / K, np.arange(H) / K); cien = np.full((H, W), .74, np.float32)
+    def plama(p, r, s): nonlocal cien; cien = cien * (1 - s * cv2.GaussianBlur(wiel(p), (0, 0), r * K).astype(np.float32) / 255)
+    plama([[975, 440], [1085, 500], [1145, 474], [1040, 420]], 9, .55); plama([[985, 470], [1035, 470], [1030, 484], [992, 484]], 5, .35)          # pod stołem i stołkiem
+    plama([[1140, 455], [1284, 505], [1284, 535], [1140, 485]], 8, .4); plama([[882, 640], [1050, 588], [1050, 610], [882, 665]], 6, .3); plama([[1125, 560], [1256, 520], [1256, 545], [1125, 585]], 6, .3)
+    swiatlo = np.exp(-(((X - 1010) / 120) ** 2 + ((Y - 520) / 70) ** 2))[..., None] * np.array([.02, .10, .18])                                 # ciepło od świecy na stole
+    f = f * (cien[..., None] + swiatlo)
+    tyl = lambda x: 441 + .353 * (x - 1015) - 6; S2 = wiel([[1040, 330], [1290, 330], [1290, tyl(1290)], [1040, tyl(1040)]]).astype(np.float32)[..., None] / 255   # nad tą linią jest tylna ściana, nie podłoga
+    rs = np.random.default_rng(5); sz = sum(cv2.resize(rs.normal(0, 1, (H // d, W // d)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * s for d, s in ((60, 7), (22, 5), (7, 3))); tynk = np.array([70, 84, 92]) * (.8 + .1 * np.clip((X[..., None] - 1130) / 130, 0, 1)) + sz[..., None] * .8
+    f = f * (1 - S2) + tynk * S2
+    for g, c, d in ((13, (15, 19, 23), 4), (9.5, (44, 60, 78), 4), (1.6, (60, 80, 100), 7)): cv2.line(f, (int(1036 * K), int((tyl(1036) - d) * K)), (int(1290 * K), int((tyl(1290) - d) * K)), c, max(1, int(g * K)), cv2.LINE_AA)   # belka przy podłodze
+    def noga(o, x, y0, y1, g=5.5):
+        for v, c in ((g / 2 + 1.5, (14, 18, 22)), (g / 2, (42, 60, 80))): cv2.fillPoly(o, [np.array([[(x - v) * K, y0 * K], [(x + v) * K, y0 * K], [(x + v) * K, (y1 - (g / 2 + 1.5 - v)) * K], [(x - v) * K, (y1 + 2 - (g / 2 + 1.5 - v)) * K]]).astype(int)], c, cv2.LINE_AA)
+        cv2.fillPoly(o, [np.array([[(x - g / 2) * K, y0 * K], [(x - g * .1) * K, y0 * K], [(x - g * .1) * K, (y1 - 2) * K], [(x - g / 2) * K, (y1 - 1.5) * K]]).astype(int)], (58, 80, 104), cv2.LINE_AA)
+    noga(f, 1134, 412, 468, 6); noga(f, 1085, 436, 495, 8); noga(f, 996, 455, 478, 4.5); noga(f, 1026, 452, 474, 4.5); noga(f, 1012, 455, 484, 4.5)
+    PRZED = wiel([[983, 600], [992, 590], [1034, 590], [1044, 600], [1046, 680], [983, 690]], [[934, 634], [944, 622], [955, 610], [975, 622], [988, 636], [986, 700], [936, 700]], [[882, 600], [892, 588], [906, 592], [912, 620], [934, 690], [882, 700]], [[1144, 580], [1152, 558], [1160, 558], [1166, 572], [1178, 552], [1186, 552], [1198, 590], [1190, 602], [1146, 602]], [[1192, 548], [1200, 540], [1256, 516], [1284, 520], [1295, 535], [1294, 590], [1234, 600], [1194, 590]])
+    P0 = 24; pas = lambda a, b, d: [[a, baza(a) - d], [b, baza(b) - d]]
+    F = i(lub(wiel([[883, 494], [1256, 371], [1269, 368], [1269, 532], [1256, baza(1256) - P0], [1132, baza(1132) - P0], [1118, 602], [1056, 622], [1046, baza(1046) - P0], [883, baza(883) - P0]])), nie(PRZED)); F = i(F, nie(wiel([[884, 380], [1010, 380], [1035, 445], [1006, 455], [884, 497]])))
+    a = cv2.GaussianBlur(F, (0, 0), .8).astype(np.float32)[..., None] / 255
+    gora = np.clip((Y - (494 - .3298 * (X - 883))) / 14, 0, 1)[..., None]; tw = (S2 > .5) & (X[..., None] > 1147)                                     # tynk wtopiony od góry w prawdziwą ścianę
+    zr = cv2.warpAffine(o, np.float32([[1, 0, 0], [0, 1, 16 * K]]), (W, H)); f = np.where(tw, f * gora + zr * (1 - gora), f); r = o * (1 - a) + f * a
+    for x0, x1 in ((883, 1046), (1132, 1256)):                                                                                                  # ścięta góra progu: belka z ciemnym obrysem
+        b = np.zeros_like(r); c0, c1 = [tuple(int(v * K) for v in q) for q in pas(x0, x1, P0)]; mm = np.zeros((H, W), np.uint8); cv2.line(mm, c0, c1, 255, int(9 * K), cv2.LINE_AA); mm = i(mm, nie(PRZED)); r = r * (1 - mm[..., None] / 255.) + np.array([16, 20, 24]) * (mm[..., None] / 255.)
+        mm[:] = 0; cv2.line(mm, c0, c1, 255, int(6 * K), cv2.LINE_AA); mm = i(mm, nie(PRZED)); r = r * (1 - mm[..., None] / 255.) + np.array([62, 84, 104]) * (mm[..., None] / 255.)
+    for x in (1051, 1124): q = r.copy(); noga(q, x, baza(x) - 42, baza(x) - 1, 9); mm = nie(PRZED)[..., None] / 255.; r = q * mm + r * (1 - mm)                 # ucięte słupki po bokach drzwi
+    return np.clip(r, 0, 255).astype(np.uint8)
+izbaOb = podloga(wn)
 bgra = lambda n, o, m: cv2.imwrite(f'{WY}-{n}.png', np.dstack([o, cv2.GaussianBlur(m, (0, 0), .8)]))
-bgra('izba', wn, izba); bgra('zamk', im, cv2.dilate(dziura, np.ones((3, 3), np.uint8))); bgra('otw', wn, cv2.dilate(dziura, np.ones((3, 3), np.uint8)))
+bgra('izba', izbaOb, izba); bgra('zamk', im, cv2.dilate(dziura, np.ones((3, 3), np.uint8))); bgra('otw', wn, cv2.dilate(dziura, np.ones((3, 3), np.uint8)))
 cv2.imwrite(sys.argv[3], im); cv2.imwrite(WY + '-wn.png', wn); print('ok', W, H)

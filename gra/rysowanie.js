@@ -32,7 +32,13 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA } from './walka.js';
+import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE } from './walka.js';
+// v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
+// srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
+const FILM_KLODY = {
+  tyl: { cw: 266, ch: 343, kol: 8, siad: 28, petla: 13, x: 1365.47, y: 1300, skala: 0.33223, srX: 1401, srY: 1399, stX: 11, stY: -2, tempo: 8 },
+  przod: { cw: 266, ch: 308, kol: 8, siad: 24, petla: 18, x: 1533.84, y: 1240.47, skala: 0.33223, srX: 1580, srY: 1320, stX: -8, stY: 18, tempo: 6 },
+};
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
 
 const TAU = Math.PI * 2;
@@ -1015,6 +1021,11 @@ void main() {
     ladujStrip('smugaPion', 'smuga-ciecie-pion.png', 6, 320, 320);
     ladujStrip('smugaPoziom', 'smuga-ciecie-poziom.png', 6, 320, 320);
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
+    for (const t of LAWKI.length ? ['tyl', 'przod'] : []) {   // v592: klatki z filmów Sala
+      const F = FILM_KLODY[t], im = new Image();
+      im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 1500); };
+      im.src = new URL(`../grafika/bohater-kloda-${t}.webp`, import.meta.url).href;
+    }
     if (LAWKI.length) ladujStrip('siadTyl', 'bohater-nowy-siad-tyl.png', 1, 320, 256);   // v589: siedzi tyłem do nas na kłodzie przy ognisku
     ladujStrip('wirAnim', 'wir-bagienny-anim.png', 8, 256, 256);
     {
@@ -1791,7 +1802,7 @@ void main() {
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
-  const chataWz = kawalkiChaty(CHATA), chataWiedzmyWz = kawalkiChaty(CHATA_WIEDZMY), RYS_PRZOD_IZBY = 0.5;   // v591: ściana od drzwi w chacie wiedźmy jest wysoka, więc od środka lekko prześwituje i widać bohatera
+  const chataWz = kawalkiChaty(CHATA), chataWiedzmyWz = kawalkiChaty(CHATA_WIEDZMY), RYS_PRZOD_IZBY = 0.14;   // v592: ściana od drzwi w chacie wiedźmy jest wysoka, więc od środka zostaje z niej tylko lekki zarys (niski próg i podłoga są w obrazie izby)
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
@@ -3720,7 +3731,7 @@ void main() {
   function dymKlatwy(b, sx, m) {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
     const lw = (b.siadQ || 0) > 0.5 && b.lawka;   // v589: na kłodzie ręka leży na kolanie
-    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 19 : 14) : b.x + sx * 15, y = lw ? b.y - (lw.tyl ? 16 : 30) : b.y - 46;
+    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 29 : 14) : b.x + sx * 15, y = lw ? b.y - (lw.tyl ? 35 : 32) : b.y - 46;
     if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(8, 14), losuj(0.8, 1.3), (pelna ? 0.5 : 0.22 + 0.25 * q), 0x5a2a86, false);
     if (iskryKlatwy.length < 60 && Math.random() < m * dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
   }
@@ -3809,7 +3820,7 @@ void main() {
       const t = Math.round(255 - 40 * Math.min(1, (gra.mroczek || 0) / 0.8)), zA = Math.max(stanRys.zaChataW, f);
       wn.wlasna = (1 - f) * stanRys.zaChataW; for (const s of wn.odwr) { s.alpha = f * RYS_PRZOD_IZBY; s.visible = f > 0.01; if (s.texture !== s.waski) s.texture = s.waski; }
       if (izba) { izba.alpha = f; izba.visible = f > 0.01; izba.tint = (t << 16) | (Math.round(t * 0.97) << 8) | Math.round(t * 0.93); }
-      if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4); } }
+      if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4) * (1 - 0.8 * f); } }
     // kałuża po wiedźmie wsiąka w ziemię: po 20 s blednie przez 4 s i znika (Patryk, 25 XI 16:57)
     // każde inne ciało po WSIAKA s ciemnieje, spłaszcza się i znika; krew pod nim zostaje
     for (let i = trupy.length - 1; i >= 0; i--) {
@@ -4216,7 +4227,7 @@ void main() {
 
       if (!upadl && !b.spi && NOWY_BOH.idle) {
         const qLawki = b.lawka ? b.siadQ || 0 : 0;
-        let texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
+        let filmK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
@@ -4224,7 +4235,13 @@ void main() {
         if (b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0) {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
           const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
-          if (lawkaB && lawkaB.tyl && NOWY_BOH.siadTyl && NOWY_BOH.unikGora) {   // v589: na bliższych kłodach siada tyłem do nas. Nogi zostają za kłodą, więc z obniżaniem ucinamy je od dołu
+          const FK = lawkaB && FILM_KLODY[lawkaB.tyl ? 'tyl' : 'przod'];
+          if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
+            const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
+            texN = b.siedzi && pS >= 1 ? FK.T[FK.siad + (m < n ? m : 2 * n - 2 - m)] : FK.T[Math.min(FK.siad - 1, Math.floor(pS * FK.siad))];
+            const od = Math.max(0, 1 - pS / 0.3), lu = lawkaB.tyl && lawkaB.lustro ? -1 : 1, k = FK.skala;   // na początku dosuwa się z miejsca, w którym stanął
+            filmK = { ax: (FK.srX - FK.x) / (FK.cw * k), ay: (FK.srY - FK.y) / (FK.ch * k), k, lu, x: lawkaB.siad.x + (lawkaB.stoi.x - lawkaB.siad.x - lu * FK.stX) * od, y: lawkaB.siad.y + (lawkaB.stoi.y - lawkaB.siad.y - FK.stY) * od };
+          } else if (lawkaB && lawkaB.tyl && NOWY_BOH.siadTyl && NOWY_BOH.unikGora) {   // v589: na bliższych kłodach siada tyłem do nas. Nogi zostają za kłodą, więc z obniżaniem ucinamy je od dołu
             skXMult = skYMult = 1.08;
             if (qL > 0.96) { texN = NOWY_BOH.siadTyl[0]; anchorYN = 150 / 256; skYMult *= 1 + 0.012 * Math.sin(czas * 2.2); }
             else {
@@ -4579,7 +4596,8 @@ void main() {
           if (cB.stopa && !b.wChacie) kurz(b.x - Math.sign(ddx) * 6, b.y + 2, Math.atan2(-ddy, -ddx), b.biegnie ? 3 : 1, b.biegnie ? 0.85 : 0.5); }
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));
-        bohS.zIndex = b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
+        if (filmK) { bohS.anchor.set(filmK.ax, filmK.ay); bohS.scale.set(filmK.k * filmK.lu, filmK.k); bohS.position.set(filmK.x, filmK.y); }
+        bohS.zIndex = filmK ? b.y + (b.lawka.tyl ? ((b.siadP || 0) > 0.3 ? 84 : 0) : 42 * Math.min(1, (b.siadP || 0) * 6)) : b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
     if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)
@@ -6061,10 +6079,10 @@ void main() {
     });
     mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)); });   // v253
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
-      for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); }   // v555: bohater stoi przed świecą i zasłania płomień
-      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
+      for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
+      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * 0.78, sl = l.b.sila || 1;
-        l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0));   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
+        l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
         stawStempel(swiatlaWOW[i], l.b.x, y + 40, (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
         if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); const q = (l.b.plomien ? 1 : 0.85) * sl; l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1); } });
       if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); plamaOgniska.width = 780 * m; plamaOgniska.height = 430 * m; plamaOgniska.alpha = 0.34 + 0.3 * n; }
