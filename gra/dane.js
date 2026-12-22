@@ -154,14 +154,14 @@ export const WROGOWIE = {
   },
   kolos: {
     nazwa: 'kolos',
-    zycie: [48, 52],       // audyt_v348 (01_Polana Paczka 2 #3): wzmocniona elita (było 30)
+    zycie: [29, 32],       // v610 (SKLEP_EKONOMIA §6): było 48–52, zabijało się go 20–30 s. Za to bije mocniej
     szybkosc: [44, 50],
     promien: 30,
     skala: 2.3,
     zasiegAtaku: 105,
     zamach: 0.8,
     skok: 0.25,
-    obrazenia: 34,
+    obrazenia: 37,         // v610: było 34
     odpoczynek: 1.65,
     ciezki: true,          // miecz w nim grzęźnie (chyba że to wielki miecz albo mocny cios)
     poise: true,           // audyt_v348 (Paczka 2 #3): odporny na przerwanie ataku zwykłymi cięciami

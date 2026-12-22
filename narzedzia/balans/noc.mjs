@@ -56,6 +56,14 @@ function zakupy(sklep) {
     if (mapa === 'kurhan') for (const id of ['serce', 'pierscien', 'krzyz', 'pioro']) if (W.wczytajTalizmany().ma.length < 2 && kupil('tal-' + id, () => W.kupTalizman(gra, id))) co = true;
     if (!co) break; }
   for (const id of [...gra.rzeczy]) { const E = D.EKWIPUNEK[id], ma = gra.ekw[E.slot], w = x => x ? Object.keys(D.RZADKOSC).indexOf(D.EKWIPUNEK[x].rz) : -1; if (E.rz !== 'przeklety' && W.spelniaWymog(gra, id) && w(id) > w(ma)) W.zalozSprzet(gra, id); }
+  // v610: nowe wydatki (v603–v609): styl miecza, okuwka, talizman, zastaw przed nocą, drobiazgi na mapie
+  if (W.odbierzZastaw && W.stanZastawu(gra) === 'wygrany') { const L = W.rzeczyZaZastaw(gra), r = L.find(x => x.id.startsWith('sprzet:')) || L.find(x => x.id === 'mikstura') || L[0]; if (W.odbierzZastaw(gra, r ? r.id : null)) R.kup.push('zastaw+' + (r ? r.id : '')); }
+  if (W.mozeStyl && W.mozeStyl(gra)) kupil('styl', () => W.wybierzStyl(gra, poziom === 'slaby' ? 'styl-zabki' : 'styl-jelec'));
+  if (W.kupPekniety && gra.grosze >= 125) kupil('talizman', () => W.kupPekniety(gra));
+  if (W.wtopSrebro) while (gra.grosze >= 25 && kupil('okuwka', () => W.wtopSrebro(gra)));
+  if (W.kupDzwonek && gra.grosze > 60) kupil('dzwonek', () => W.kupDzwonek(gra));
+  if (W.kupLatarnie && gra.grosze > 75) kupil('latarnia', () => W.kupLatarnie(gra));
+  if (W.dajZastaw && gra.faza === 'wstep' && gra.grosze >= 45 && kupil('zastaw', () => W.dajZastaw(gra)));
   while (gra.grosze > 25 && b0().mikstury < W.maxMikstur(gra) && kupil('mikstura', () => W.kupMiksture(gra)));
   if (gra.etap > 0 && gra.grosze > 40) kupil('sila', () => W.kupTowar(gra, 'sila'));
 }
@@ -90,7 +98,7 @@ const limit = +process.env.LIMIT || 1500, t00 = Date.now();
 while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi' && t < limit && Date.now() - t00 < 100000) {
   const b = b0();
   if (gra.faza === 'przerwa') { const k = gra.etap + ':' + gra.statystyki.upadki; if (!zak.has(k)) { zak.add(k); zakupy(gra.etap > 0 || (mapa === 'kurhan' && noc > 1)); b.zycie = b.zycieMax; b.x = dom.x; b.y = dom.y; gra.fazaCzas = Math.min(gra.fazaCzas, 1.5); gra.kwestie = []; F = null; } }
-  if (gra.faza === 'swit') { if (!R.swit) { R.swit = 1; zakupy(false); } if (gra.kleczy) gra.porozmawiano = true; if (gra.fazaCzas > 0.2) gra.fazaCzas = 0.2; }
+  if (gra.faza === 'swit') { if (!R.swit) { R.swit = 1; zakupy(false); if (mapa === 'kurhan') { for (let k = 0; k < 4; k++) for (const id of ['ostrze', 'pancerz', 'pas']) kupil(id + (gra.sprzet[id] + 1), () => W.kupSprzet(gra, id)); if (W.wtopSrebro) while (kupil('okuwka', () => W.wtopSrebro(gra))); } } if (gra.kleczy) gra.porozmawiano = true; if (gra.fazaCzas > 0.2) gra.fazaCzas = 0.2; }
   if (gra.faza === 'walka' && !F) nowaFala();
   const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false };
   let naj = null, nd = 1e9, blisko = 0; for (const e of gra.wrogowie) { if (e.stan === 'wynurza' || e.stan === 'martwy') continue; const d = Math.hypot(e.x - b.x, e.y - b.y); if (d < 200) blisko++; if (d < nd) { nd = d; naj = e; } }

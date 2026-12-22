@@ -44,17 +44,18 @@ const fale = [
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.24, odpoczynek: 0.66, zycie: 1.35, obrazenia: 1.28 },
+    zlosc: { szybkosc: 1.18, odpoczynek: 0.77, zycie: 1.24, obrazenia: 1.16 },
     trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
     grupy: [
-      { typ: 'ghul', ile: 5, z: ['zachod'], co: 0.55 },
-      { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.55, od: 0.2 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 3.5 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5.5 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 4 },
-      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 0.65, od: 1, gdy: 4 },
-      { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 3, gdy: 4 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5, gdy: 4 },
+      // v610 (SKLEP_EKONOMIA §6): te same potwory w dwóch grupach. Druga rusza, gdy pierwsza padnie, i po 5 s oddechu (było: 13 naraz, a Kolos z resztą wchodził, gdy zostało 4)
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.55 },
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.55, od: 2 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 5 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 6 },
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 5, gdy: 0 },
+      { typ: 'ghul', ile: 6, z: ['zachod', 'wschod'], co: 1.8, od: 8, gdy: 0 },
+      { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 14, gdy: 0 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 11, gdy: 0 },
     ],
   },
   {
@@ -65,8 +66,8 @@ const fale = [
     wFali: [{ po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
-    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.4 },
-    trudna: { szybkosc: 1.35, odpoczynek: 0.45, zycie: 2.9, obrazenia: 1.75 },
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.28 },   // v610: ciosy 1.28 (było 1.4), żeby Polana była najłatwiejsza z trzech map
+    trudna: { szybkosc: 1.35, odpoczynek: 0.45, zycie: 2.3, obrazenia: 1.52 },   // v610: było 2.9 i 1.75
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
       // v594 (SKLEP_EKONOMIA_PROPOZYCJA.md pkt 7: „zero tłumu”): pojedynek z Rycerzem jest sam na sam; było też 4 ghule od 14 s i bestia od 32 s

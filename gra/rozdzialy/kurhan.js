@@ -51,8 +51,9 @@ const noceFal = (() => {
   // v579 (Sal, 22 XII: „3 mapa musi być trudniejsza”): mnożniki [życie, ciosy, szybkość, odpoczynek] do liczb nocy wyżej, osobno dla Zwykłej i Trudnej (dane.js, TRUDNOSCI).
   // Zmierzone automatem (narzedzia/balans): Kurhan trudniejszy niż Polana i rośnie z nocy na noc. Wędrowiec osobno.
   const SILA = {
-    zwykla: { noce: [[1.6, 2.0], [1.75, 2.15], [1.8, 2.05], [2.1, 2.5]], wedrowiec: [2.7, 2.0] },
-    trudna: { noce: [[1.8, 2.15, 1.05, 0.95], [2.2, 2.6, 1.05, 0.9], [2.3, 2.65, 1, 0.95], [2.3, 2.65]], wedrowiec: [3.8, 2.1] },
+    // v610 (SKLEP_EKONOMIA §6): noc 1 o ok. 12%, noc 2 o 7%, noc 3 o 5% silniejsze na Zwykłej (pełne +20% i +10% z planu próbne noce pokazały jako mur dla słabszego gracza)
+    zwykla: { noce: [[1.8, 2.25], [1.87, 2.3], [1.9, 2.13], [2.1, 2.5]], wedrowiec: [2.7, 2.0] },
+    trudna: { noce: [[1.95, 2.42, 1.03, 0.97], [1.97, 2.34, 1.04, 0.95], [2.03, 2.34, 1, 0.97], [2.35, 2.7]], wedrowiec: [3.8, 2.1] },
   };
   NOCE.forEach((noc, n) => { for (const e of noc) {
     const z = e.zlosc, licz = S => { const [zy, ob, sz = 1, od = 1] = e.grupy.some(g => g.typ === 'wedrowiec') ? S.wedrowiec : S.noce[n];
