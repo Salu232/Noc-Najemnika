@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { strefaChatyWiedzmy, START, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
+import { strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
@@ -864,6 +864,7 @@ function aktualizujBohatera(gra, dt, w) {
   gra.akcja = null;
   if (b.stan === 'upadl') return;
   if (wChacie(gra, dt, w)) return;
+  if (idzieDoLawki(gra, dt, w)) return;   // v589: idzie do kłody, żeby na niej usiąść
   if (odpoczynekWObozie(gra, dt, w)) return;   // v270: siedzi przy ogniu albo śpi na posłaniu; v287: przy ognisku na każdej mapie
   b.flash = Math.max(0, b.flash - dt);
   b.nietykalny = Math.max(0, b.nietykalny - dt);
@@ -1972,6 +1973,43 @@ function ruszPoslania(gra, dt) {
     const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl && NOC_KURHANU <= ROZDZIAL.wedrowiecPoslanie.doNocy ? 1 : 0;   /* E0.3y: wedrowiecPoslanie w rozdzialy/kurhan.js. v327 (Ati): w 4. noc już go nie rozkłada */ gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
 }
 function poslanieBohatera() { return { x: OGNISKO.x + POSLANIA.bohater.dx, y: OGNISKO.y + POSLANIA.bohater.dy }; }
+// v589 (Sal: „zrobić, że on siada na tej kłodzie”): przy ognisku z kłodami (swiat.js LAWKI) E prowadzi bohatera do najbliższej i sadza go twarzą do ognia.
+export const SIADANIE_NA_LAWCE = 0.75;
+function naLawce(b, q) {   // q 0..1: od stania przed kłodą do siedzenia na niej
+  const L = b.lawka; q = Math.max(0, Math.min(1, q)); const e = q * q * (3 - 2 * q);
+  b.siadQ = e; b.x = L.stoi.x + (L.siad.x - L.stoi.x) * e; b.y = L.stoi.y + (L.siad.y - L.stoi.y) * e;
+  if (!b.siedzi && q <= 0) { b.lawka = null; b.siadQ = 0; }
+}
+function najblizszaLawka(b) {   // droga przez ogień liczy się jak dłuższa
+  let n = null, nd = 1e9;
+  for (const l of LAWKI) {
+    const dx = l.stoi.x - b.x, dy = l.stoi.y - b.y, L = Math.hypot(dx, dy) || 1, t = Math.max(0, Math.min(1, ((OGNISKO.x - b.x) * dx + (OGNISKO.y - b.y) * dy) / (L * L)));
+    const d = L + (Math.hypot(b.x + dx * t - OGNISKO.x, b.y + dy * t - OGNISKO.y) < OGNISKO.promien ? 120 : 0);
+    if (d < nd) { nd = d; n = l; }
+  }
+  return n;
+}
+function usiadzPrzyOgniu(gra) {
+  const b = gra.bohater;
+  b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.siedziX = b.x; b.siedziY = b.y;
+  b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x);
+  powiedz(gra, gra.wedr && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5);
+}
+function idzieDoLawki(gra, dt, w) {
+  const b = gra.bohater, L = b.doLawki; if (!L) return false;
+  b.doLawkiT += dt;
+  if (gra.faza === 'walka' || b.stan !== 'wolny' || (b.doLawkiT > 0.45 && (w.akcja || Math.hypot(w.ruchX, w.ruchY) > 0.3))) { b.doLawki = null; b.idzie = false; b.vx = b.vy = 0; return false; }
+  const dx = L.stoi.x - b.x, dy = L.stoi.y - b.y, d = Math.hypot(dx, dy), v = BOHATER.szybkosc * 0.85, krok = v * dt;
+  if (d <= krok + 1 || b.doLawkiT > 3) {
+    b.doLawki = null; b.idzie = false; b.vx = b.vy = 0; b.x = L.stoi.x; b.y = L.stoi.y; b.lawka = L; b.siadQ = 0;
+    usiadzPrzyOgniu(gra); return true;
+  }
+  b.vx = dx / d * v; b.vy = dy / d * v; b.x += b.vx * dt; b.y += b.vy * dt; b.idzie = true; b.biegnie = false; b.blok = false;
+  b.ruchKat = b.kat = Math.atan2(dy, dx); b.chod += dt * 9 * 1.15; b.odrzutX = b.odrzutY = 0;
+  const ox = b.x - OGNISKO.x, oy = b.y - OGNISKO.y, od = Math.hypot(ox, oy) || 1, m = OGNISKO.promien + b.promien;   // ogień obchodzi bokiem
+  if (od < m) { b.x = OGNISKO.x + ox / od * m; b.y = OGNISKO.y + oy / od * m; }
+  return true;
+}
 function odpoczynekWObozie(gra, dt, w) {                                // zwraca true, gdy bohater siedzi, śpi albo wstaje (wtedy nic więcej się z nim nie dzieje)
   const b = gra.bohater;
   if (b.wstajePosl > 0) {
@@ -1981,7 +2019,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
     if (gra.faza === 'walka') b.wstajePosl = 0;
     return true;
   }
-  if (b.wstajeZOgnia > 0) { b.wstajeZOgnia = Math.max(0, b.wstajeZOgnia - dt); b.idzie = false; b.blok = false; b.odrzutX = b.odrzutY = 0; return true; }
+  if (b.wstajeZOgnia > 0) { b.wstajeZOgnia = Math.max(0, b.wstajeZOgnia - dt); if (b.lawka) naLawce(b, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA); b.idzie = false; b.blok = false; b.odrzutX = b.odrzutY = 0; return true; }
   if (!b.siedzi && !b.spi) return false;
   const ruch = Math.hypot(w.ruchX, w.ruchY) > 0.3;
   if (b.spi) b.spiAnimT = (b.spiAnimT || 0) + dt;
@@ -1989,6 +2027,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   const za = b.spi ? animSkonczona : (gra.czas - (b.siedziOd ?? 0) > 0.8);
   b.idzie = false; b.blok = false; b.sila = BOHATER.sila; b.siedziT = (b.siedziT || 0) + dt;
   if (b.spi) { b.odrzutX = b.odrzutY = 0; if (b.spiX != null) { b.x = b.spiX; b.y = b.spiY; } }   // paczka wdrożeniowa: we śnie zero dryfu w X/Y
+  else if (b.siedzi && b.lawka) { b.odrzutX = b.odrzutY = 0; naLawce(b, b.siedziT / SIADANIE_NA_LAWCE); }
   else if (b.siedzi) { b.odrzutX = b.odrzutY = 0; if (b.siedziX != null) { b.x = b.siedziX; b.y = b.siedziY; } }   // audyt_v348: stabilna pozycja siedzenia przy ognisku bez dryfu
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
   if (!gra.skazaOdpoczeta && b.siedziT >= SKAZA_PROGI.odpoczynekPo && (gra.przemiana || 0) > 0) {   // v540 (E0.8b): odpoczynek przy ognisku −5% Skazy, raz na noc
@@ -2015,7 +2054,7 @@ function obozowisko(gra, w) {                                          // E przy
   const b = gra.bohater; if (gra.faza === 'walka' || b.siedzi || b.spi || b.wstajePosl > 0 || b.wstajeZOgnia > 0 || b.drewno) return;   // v287 (Patryk: „dodaj na polanę z bagnem”)
   const p = poslanieBohatera(), pz = poslanieStan(gra), rano = gra.faza === 'swit' || gra.faza === 'wedrowka' || gra.faza === 'koniec';   // v325: posłanie na każdej mapie
   const przyPosl = Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r;
-  const przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r;
+  const przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r || LAWKI.some(l => Math.hypot(b.x - l.siad.x, b.y - l.siad.y) < 62);
   // audyt_v348: wyraźne rozdzielenie stref — przy posłaniu: rozłożenie/sen (działa na każdej mapie i o każdej porze poza walką), przy samym ognisku: usiądź przy ogniu
   if (przyPosl && pz.cel === 0 && pz.rozl === 0) {
     gra.akcja = 'rozloz';
@@ -2039,10 +2078,8 @@ function obozowisko(gra, w) {                                          // E przy
   } else if (przyOgniu) {
     gra.akcja = 'usiadz';
     if (w.akcja) {
-      w.akcja = false; b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0;
-      b.siedziX = b.x; b.siedziY = b.y;
-      b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x);
-      powiedz(gra, gra.wedr && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5);
+      w.akcja = false; b.doLawki = najblizszaLawka(b); b.doLawkiT = 0; b.lawka = null;
+      if (!b.doLawki) usiadzPrzyOgniu(gra);
     }
   }
 }

@@ -218,6 +218,8 @@ export default {
       chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
       // v587: chata z podwórkiem, studnią i ogniskiem 1:1 z wzorca Sala (polana-wzorce.js, lokacja „chata”): ognisko i drewutnia stoją tam, gdzie na wzorcu
       ognisko: { x: 1495, y: 1355, promien: 42 },
+      // v589 (Sal: „zrobić, że on siada na tej kłodzie”): trzy kłody z wzorca. siad: gdzie siedzi, stoi: gdzie staje przed kłodą od strony ognia; tyl: tyłem do nas, lustro: odbita poza
+      lawki: [{ siad: [1580, 1320], stoi: [1560, 1336], lustro: true }, { siad: [1401, 1399], stoi: [1415, 1383], tyl: true }, { siad: [1591, 1398], stoi: [1577, 1381], tyl: true, lustro: true }],
       start: { x: 1535, y: 1530 },
       stosDrewna: { x: 1560, y: 1198 },
       // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI). Bagno ma te same.

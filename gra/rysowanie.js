@@ -13,7 +13,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -1015,6 +1015,7 @@ void main() {
     ladujStrip('smugaPion', 'smuga-ciecie-pion.png', 6, 320, 320);
     ladujStrip('smugaPoziom', 'smuga-ciecie-poziom.png', 6, 320, 320);
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
+    if (LAWKI.length) ladujStrip('siadTyl', 'bohater-nowy-siad-tyl.png', 1, 320, 256);   // v589: siedzi tyłem do nas na kłodzie przy ognisku
     ladujStrip('wirAnim', 'wir-bagienny-anim.png', 8, 256, 256);
     {
       const imPP = new Image();
@@ -3789,7 +3790,8 @@ void main() {
   // ciemnofioletowy dym i lecą iskry; przy pełnym pasku (R gotowe) gęsto i szybciej.
   function dymKlatwy(b, sx, m) {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
-    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = b.x + sx * 15, y = b.y - 46;
+    const lw = (b.siadQ || 0) > 0.5 && b.lawka;   // v589: na kłodzie ręka leży na kolanie
+    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 19 : 14) : b.x + sx * 15, y = lw ? b.y - (lw.tyl ? 16 : 30) : b.y - 46;
     if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(8, 14), losuj(0.8, 1.3), (pelna ? 0.5 : 0.22 + 0.25 * q), 0x5a2a86, false);
     if (iskryKlatwy.length < 60 && Math.random() < m * dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
   }
@@ -4307,6 +4309,7 @@ void main() {
       else if (Math.abs(ddx) > 0.12) stanRys.kierX = ddx < 0 ? -1 : 1;
 
       if (!upadl && !b.spi && NOWY_BOH.idle) {
+        const qLawki = b.lawka ? b.siadQ || 0 : 0;
         let texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
@@ -4314,8 +4317,19 @@ void main() {
         const ruszaSie = !!(b.idzie || ((b.vx || 0) !== 0 || (b.vy || 0) !== 0 || dd > 0.12) && czas - (stanRys.poCiosie ?? -9) > 0.25);   // v561: po ciosie resztka rozpędu nie wrzuca na mgnienie klatki biegu
         if (b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0) {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
-          const arkSiad = NOWY_BOH.unikDol;
-          if (NOWY_BOH.siadanie) {
+          const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
+          if (lawkaB && lawkaB.tyl && NOWY_BOH.siadTyl && NOWY_BOH.unikGora) {   // v589: na bliższych kłodach siada tyłem do nas. Nogi zostają za kłodą, więc z obniżaniem ucinamy je od dołu
+            skXMult = skYMult = 1.08;
+            if (qL > 0.96) { texN = NOWY_BOH.siadTyl[0]; anchorYN = 150 / 256; skYMult *= 1 + 0.012 * Math.sin(czas * 2.2); }
+            else {
+              const st = NOWY_BOH.unikGora[7], Z = NOWY_BOH.zejscieTyl || (NOWY_BOH.zejscieTyl = Array.from({ length: 12 }, (_, i) => new P.Texture(st.baseTexture, new P.Rectangle(st.frame.x, st.frame.y, 320, 246 - Math.round(i / 11 * 82)))));
+              texN = Z[Math.min(11, Math.round(qL * 11))]; anchorYN = 244 / texN.frame.height; yOff = 41 * qL;
+            }
+          } else if (lawkaB && NOWY_BOH.siadanie) {   // na dalszej kłodzie siada przodem; bez klatek klęku na ziemi
+            const S8 = NOWY_BOH.siadanie;
+            texN = qL < 0.97 ? S8[qL < 0.2 ? 0 : qL < 0.62 ? 1 : 5] : S8[[5, 6, 7, 6][Math.floor((czas * 1.6)) % 4]];
+            anchorYN = 229 / 256; skXMult = 1.1302; skYMult = 1.1302;
+          } else if (NOWY_BOH.siadanie) {
             // Paczka 1 (11 XII, Patryk): bohater-nowy-siadanie.png — siadanie klatki 1->8 (potem oddycha na 6–8), wstawanie 8->1
             const S8 = NOWY_BOH.siadanie;
             if (b.wstajeZOgnia > 0) texN = S8[Math.max(0, Math.min(7, Math.floor((b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) * 8)))];
@@ -4339,7 +4353,7 @@ void main() {
             texN = NOWY_BOH.idle[0];
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
-          flipX = OGNISKO.x < b.x ? 1 : -1;
+          flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : OGNISKO.x < b.x ? 1 : -1;
         } else if (b.stan === 'klatwa' && NOWY_BOH.specjalR) {
           // audyt_v348 (Paczka 1 — Specjal R): 8-klatkowe pionowe wbicie miecza 2H w ziemię (klatki 1–4 zamach, klatka 5 = impakt 0.44 s, klatki 5–6 przytrzymanie ciężaru, klatki 7–8 powstanie)
           const tR = b.t || 0, tImp = KLATWA.ladowanie, tUdz = tImp + KLATWA.uderzenie;
@@ -4659,7 +4673,7 @@ void main() {
           if (cB.stopa && !b.wChacie) kurz(b.x - Math.sign(ddx) * 6, b.y + 2, Math.atan2(-ddy, -ddx), b.biegnie ? 3 : 1, b.biegnie ? 0.85 : 0.5); }
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));
-        bohS.zIndex = b.y; bohS.alpha = alfaB;
+        bohS.zIndex = b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? 42 * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
     if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)
