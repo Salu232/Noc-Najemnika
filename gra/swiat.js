@@ -679,9 +679,13 @@ export const TROPY = (M.tropy ? kopia(M.tropy) : []).map(t => {   // E0.3h: trop
 });
 export const STRUMYK = M.strumyk ? gladka(M.strumyk.map(zMapy)) : [];   // E0.3h: w rozdzialy/kurhan.js (v264b: koniec w stawie, staw go przykrywa)
 export const STRUMYK_SZER = 150;
+if (M.strumykPol) { const d = [0]; for (let i = 1; i < STRUMYK.length; i++) d.push(d[i - 1] + Math.hypot(STRUMYK[i].x - STRUMYK[i - 1].x, STRUMYK[i].y - STRUMYK[i - 1].y)); STRUMYK.forEach((p, i) => { const t = d[i] / d[d.length - 1], Q = M.strumykPol, j = Math.max(1, Q.findIndex(q => q[0] >= t)), [a, x] = Q[j - 1], [b, y] = Q[j]; p.p = x + (y - x) * (t - a) / (b - a); }); }   // v563: pół szerokości wody
+const WODA_WZ = WZORCE.find(w => w.woda), WODA_WIEL = WODA_WZ ? WODA_WZ.woda.map(q => q.map(([x, y]) => ({ x, y }))) : [], POKLAD = WODA_WZ ? WODA_WZ.poklad.map(([x, y]) => ({ x, y })) : null;
 // v299 (Sal: „staw z ujściem poza mapę, wtedy łódź ma sens”): ze stawu wypływa rzeczka na południe, za krawędź mapy
 export const UJSCIE = false && KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735, y: 4200 }, { x: 2700, y: 4380 }, { x: 2770, y: 4560 }, { x: 2720, y: 4720 }, { x: 2750, y: 4900 }]) : [];
-export const odStrumyka = (x, y) => { let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
+// v563: strumień ma zmienną szerokość, a przy mostku kształt z wzorca: 46 (próg brodzenia w walka.js) wypada zawsze na brzegu wody; na deskach mostka się nie brodzi
+export const odStrumyka = (x, y) => { if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return 200; if (WODA_WIEL.some(q => wWielokacie(x, y, q))) return 0; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return 60; }
+  let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y) - (p.p ? p.p - 46 : 0)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
 export const MOSTEK = MOSTEK_SRODEK;
 // v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
 // i placki błota na rozwidleniach tropów i ścieżek od drogi. Drzwi z DRZWI (te same co ścieżki), próg wysunięty przed podmurówkę.
@@ -702,7 +706,7 @@ export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_PO
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * LAS_M.odDrogi) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - DRZEWA[i].x, p.y - DRZEWA[i].y) < t.szer * 1.6))) DRZEWA.splice(i, 1);   // v253: tropy wolne od drzew
-for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * 1.3) DRZEWA.splice(i, 1);
+for (let i = DRZEWA.length - 1; i >= 0; i--) if (odStrumyka(DRZEWA[i].x, DRZEWA[i].y) < STRUMYK_SZER * (M.strumykPol ? 0.62 : 1.3)) DRZEWA.splice(i, 1);   // v563: wierzby i olchy stoją przy samej wodzie
 DRZEWA.forEach((d, i) => { if (d.nr == null) d.nr = i; });   // v482b: numer z posadzenia — gatunek nowych drzew Bagna (rysowanie: nr % 3) nie przeskakuje po zdjęciu drzew
 if (LAS_M?.budowleLosowania) { const nowe = BUDOWLE.filter(b => !b.plaskie && !BUD_LOS.some(o => Math.hypot(o.x - b.x, o.y - b.y) < 2));   // v548: drzewa w miejscu przestawionych budowli znikają, reszta lasu stoi
   for (let i = DRZEWA.length - 1; i >= 0; i--) if (nowe.some(o => Math.hypot(DRZEWA[i].x - o.x, (DRZEWA[i].y - o.y) * 1.3) < o.szer * 0.7 + LAS_M.budowle)) DRZEWA.splice(i, 1); }
@@ -988,7 +992,7 @@ if (M.chataPolany) {
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
 }
 
-if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
+if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50) || (STRUMYK.length && odStrumyka(L[i].x, L[i].y) < 64)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
 if (M.drogaCzysta) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.stoi && !o.plaskie) continue;   // v558: łaty mchu i liści nie leżą na trakcie ani na ścieżkach, stojące kępy zostają na poboczu
   if (odDrogi(o.x, o.y) < M.drogaCzysta || TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - o.x, p.y - o.y) < t.szer * 1.5)) || SCIEZKI.some(t => t.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 75))) L.splice(i, 1); }
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
@@ -1029,6 +1033,13 @@ const DETALE_KOLA = DETALE.filter(d => d.niski).flatMap(d => {   // v235; v517 (
   const z = KOLA_BUDOWLI[d.rys], f = z && SZER_KOL[d.rys] ? d.szer / SZER_KOL[d.rys] : 0, L = d.lustro ? -1 : 1;
   return f ? z.map(([dx, dy, r]) => ({ x: d.x + L * dx * f, y: d.y + dy * f, promien: r * f, niski: true })) : [{ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }];
 });
+// v563: głazy i trzciny z wzorca B2 na brzegach reszty strumienia: [nr w atlasie wz-mostek-glazy, x, y, skala, odbicie]; głazy mają kolizję
+export const BRZEG_STRUMYKA = []; if (WODA_WZ && WODA_WZ.glazy) {
+  let z = 563; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, G = WODA_WZ.glazy, K = G.map((g, i) => g[5] ? i : -1).filter(i => i >= 0), T = G.map((g, i) => g[5] ? -1 : i).filter(i => i >= 0);
+  for (const str of [-1, 1]) for (let i = 14; i < STRUMYK.length - 12; i += 2 + Math.floor(l() * 5)) { const p = STRUMYK[i], a = STRUMYK[i - 4], b = STRUMYK[i + 4], tx = b.x - a.x, ty = (b.y - a.y) / 0.62, dl = Math.hypot(tx, ty) || 1, trz = l() < 0.34, o = p.p * (trz ? 1.02 : 0.94 + l() * 0.24) * str;
+    const x = Math.round(p.x - ty / dl * o), y = Math.round(p.y + tx / dl * o * 0.62), n = trz ? T[Math.floor(l() * T.length)] : K[Math.floor(l() * K.length)], sk = trz ? 0.62 + l() * 0.3 : 0.5 + l() * 0.55;
+    if (wWzorcu(x, y, 10) || BUDOWLE.some(b => Math.hypot(b.x - x, (b.y - y) * 1.4) < b.szer * 0.6 + 24) || odDrogi(x, y) < 90 || BRZEG_STRUMYKA.some(q => Math.hypot(q[1] - x, (q[2] - y) * 1.6) < 46)) continue; BRZEG_STRUMYKA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } }
+const BRZEG_KOLA = BRZEG_STRUMYKA.filter(q => WODA_WZ.glazy[q[0]][5] && q[3] > 0.62).map(([n, x, y, sk]) => { const r = WODA_WZ.glazy[n][2] * WODA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; });
 const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
@@ -1045,7 +1056,7 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
 const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {

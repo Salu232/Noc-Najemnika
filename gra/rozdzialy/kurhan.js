@@ -119,11 +119,11 @@ export default {
     obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...(w.runa ? ['runa', 'runak', 'plyta'].map(n => 'wz-' + w.id + '-' + n) : [])]),
+        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.woda ? ['woda', 'nurt', 'kafel', 'glazy'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'sciezka-lesna', 'mgla-warstwa',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
-        'strumyk', 'mostek', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
+        'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
         ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)],
     potwory: { umarlak: 'umarlak', posag: 'posag', upior: 'upior', szermierz: 'szermierz', wedrowiec: 'wedrowiec' },
   },
@@ -291,20 +291,19 @@ export default {
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5130, y: 1930 }, { x: 4990, y: 1530 }], kolor: 0x929296, szer: 40 },
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
-        { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3745 }, { x: 4125, y: 4065 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
+        { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
-      mostek: { x: 4161, y: 3644, szer: 420 },   // v547 (Sal, F8): jeden mostek w (4161, 3796), szer. 420; środek kładki
-      // K3a: dociągnięte obie barierki mostka do linii słupków (bohater nie wchodzi stopami na żadną z nich)
-      mostBarierki: [[[34, 136], [248, 282]], [[138, 114], [352, 244]]],
+      mostek: { x: 3985, y: 3530, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
       drogaCzysta: 135,                               // v558: łaty z ziemi tyle j. od osi traktu
       bezDrogiPolnoc: true,
-      // Idealnie współliniowa oś mostku z wyjazdem z bramy SE (3530, 3020) -> (4245, 3572)
-      osMostku: { x: 4245, y: 3572, kier: [0.782, 0.623], t: [-375, -250, -125, 0, 125, 250, 375] },
       strumyk: [
-        { x: 5480, y: 2820 }, { x: 5080, y: 3060 }, { x: 4660, y: 3320 }, { przy: 'mostek' },
-        { x: 3960, y: 3860 }, { x: 3840, y: 4160 }, { x: 3740, y: 4460 }, { x: 3640, y: 4680 }, { x: 3550, y: 4840 }, { x: 3490, y: 4940 },
+        // v563 (B2): od źródła do wzorca, pod łukiem mostka środkiem namalowanej rzeki i dalej do jeziora
+        { x: 5516, y: 2806 }, { x: 5430, y: 2850 }, { x: 5240, y: 2950 }, { x: 5020, y: 3090 }, { x: 4820, y: 3230 }, { x: 4640, y: 3335 }, { x: 4540, y: 3375 }, { x: 4371, y: 3443 }, { x: 4242, y: 3490 },
+        { x: 4070, y: 3565 }, { x: 3941, y: 3659 }, { x: 3838, y: 3762 }, { x: 3690, y: 3890 }, { x: 3563, y: 3948 }, { x: 3410, y: 3995 }, { x: 3285, y: 4052 }, { x: 3208, y: 4130 }, { x: 3190, y: 4250 },
+        { x: 3240, y: 4400 }, { x: 3320, y: 4560 }, { x: 3390, y: 4700 }, { x: 3440, y: 4850 }, { x: 3450, y: 4940 },
       ],
+      strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [1, 86]],   // pół szerokości wody: [część długości, j.]
       progi: ['dom-chata', 'dom-mlyn'],   // v553: nowe domy mają własne stopnie
       // 320 ręcznych detali w lesie (zero trzcin w suchym lesie; trzciny tylko ręcznie przy wodzie poniżej)
       detale: {
@@ -314,7 +313,7 @@ export default {
         ],
         ile: 320, ziarno: 235,
       },
-      trzcinyUjscia: [[3050, 5540, 56, 0], [2520, 5675, 54, 0], [2315, 5735, 50, 1], [2910, 5725, 54, 1], [2720, 5790, 48, 0], [2440, 5880, 52, 1], [2180, 5840, 46, 0], [3135, 4820, 52, 0], [3290, 4765, 58, 1], [3580, 4755, 54, 0], [3815, 4895, 56, 1], [3960, 5030, 52, 0], [3995, 5240, 58, 1], [3845, 5460, 54, 0], [2960, 5010, 54, 1], [2865, 5220, 58, 0], [2805, 5395, 50, 1], [5260, 2980, 44, 0], [4920, 3175, 48, 1], [4610, 3380, 46, 0], [3980, 3845, 48, 1], [3880, 4050, 52, 0], [3790, 4290, 50, 1], [3710, 4510, 54, 0], [3625, 4710, 52, 1], [3555, 4870, 56, 0]],
+      trzcinyUjscia: [[3050, 5540, 56, 0], [2520, 5675, 54, 0], [2315, 5735, 50, 1], [2910, 5725, 54, 1], [2720, 5790, 48, 0], [2440, 5880, 52, 1], [2180, 5840, 46, 0], [3135, 4820, 52, 0], [3290, 4765, 58, 1], [3580, 4755, 54, 0], [3815, 4895, 56, 1], [3960, 5030, 52, 0], [3995, 5240, 58, 1], [3845, 5460, 54, 0], [2960, 5010, 54, 1], [2865, 5220, 58, 0], [2805, 5395, 50, 1]],   // v563: nad strumieniem trzciny i głazy z wzorca B2 (swiat.js, BRZEG_STRUMYKA)
       grobKola: [],   // A3: stare schody Grobowca (5257, 3680) zastąpione tarasem ze schodami (grobA3.taras, bryła z podstawy)
       // A3 (v557): cały Grobowiec 1:1 z wzorca Sala a3_grobowiec.jpeg (kurhan-wzorce.js, narzedzia/plac/grobowiec.py). Tu zostaje tylko światło i opary z wrót,
       // strefa bez kęp i latarnia przy mostku. Dawny układ z osobnych klocków (v548–v550): kopia _backup_przed_grobowiec557.
@@ -322,7 +321,7 @@ export default {
         srodek: [5421, 4079], polE: 560, polN: 400, aleja: [150, 860],
         drzwi: [5790, 3694], drzwiSkala: 1.45,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
         rekwizyty: [
-          { rys: 'grob-latarnia', xy: [4273, 3872], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy nowym mostku
+          { rys: 'grob-latarnia', xy: [4222, 3868], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
         ],
       },
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
@@ -411,11 +410,10 @@ export default {
         { rys: 'skaly', x: 4520, y: 920, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'skaly', x: 320, y: 780, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'skaly', x: 7680, y: 4200, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pien', x: 3150, y: 4160, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+        { rys: 'pien', x: 2965, y: 4150, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
         { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
         { rys: 'kaluza', x: 4060, y: 4240, szer: 190, h: 400/372, plaskie: true },
         { rys: 'kaluza', x: 1520, y: 4680, szer: 165, h: 400/372, plaskie: true },
-        { rys: 'mostek', x: 4161, y: 3807, szer: 420, h: 343 / 400, plaskie: true, mostek: true },
         { rys: 'skaly', x: 5540, y: 2820, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'pobojowisko', x: 4380, y: 1860, szer: 210, h: 299/400 },
         { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400 },
@@ -457,9 +455,9 @@ export default {
       droga: [
         { x: 960, y: WYS + 60 }, { x: 1050, y: 5620 }, { x: 1240, y: 5220 }, { x: 1280, y: 4820 }, { x: 1460, y: 4320 },
         { x: 1765, y: 3740 }, { x: 1776, y: 3320 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
-        { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3820, y: 3330 },
-        // B2: sztywna oś izometryczna (dy/dx = 0.58) przesunięta ~75 px w dół-lewo na środek desek mostku (4195, 3668)
-        { x: 3900, y: 3631 }, { x: 4104, y: 3750 }, { x: 4307, y: 3868 },   // v547: środek desek nowego mostka
+        { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3655, y: 3030 }, { x: 3575, y: 3150 }, { x: 3515, y: 3258 },
+        // v563 (B2): obok skał wodospadu na namalowany trakt i środkiem pokładu kamiennego mostka
+        { x: 3530, y: 3345 }, { x: 3600, y: 3398 }, { x: 3700, y: 3448 }, { x: 3821, y: 3471 }, { x: 3941, y: 3504 }, { x: 4044, y: 3556 }, { x: 4139, y: 3626 }, { x: 4225, y: 3692 }, { x: 4285, y: 3752 }, { x: 4335, y: 3850 },
         // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
         { x: 4350, y: 4060 }, { x: 4430, y: 4300 }, { x: 4580, y: 4520 }, { x: 4780, y: 4690 }, { x: 5060, y: 4795 }, { x: 5400, y: 4830 },
         { x: 5700, y: 4800 }, { x: 6000, y: 4680 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6440, y: 2880 },

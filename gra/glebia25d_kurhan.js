@@ -48,19 +48,8 @@ const KURHAN_PUNKTY = {
     { x: 3225, y: 4960, r: 28 },
     { x: 3710, y: 4850, r: 44 },
     { x: 2990, y: 5575, r: 20 },
-    { x: 4240, y: 3615, r: 26 },
   ],
-  strumyk: [
-    { x: 5280, y: 2940, kat: 2.55 },
-    { x: 4940, y: 3150, kat: 2.52 },
-    { x: 4590, y: 3365, kat: 2.50 },
-    { x: 4240, y: 3585, kat: 2.46 },
-    { x: 3980, y: 3835, kat: 2.28 },
-    { x: 3850, y: 4140, kat: 2.02 },
-    { x: 3745, y: 4450, kat: 1.98 },
-    { x: 3640, y: 4680, kat: 2.08 },
-    { x: 3540, y: 4860, kat: 2.15 },
-  ],
+  strumyk: [],   // v563: płynącą wodę rysuje gra/woda.js
   klatwa: [
     { x: 6350, y: 1520, r: 58, ile: 10 },
     { x: 7220, y: 3100, r: 68, ile: 10 },
@@ -79,7 +68,7 @@ const KURHAN_PUNKTY = {
     { x: 6450, y: 1470, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
     { x: 5350, y: 4070, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
     { x: 4820, y: 3985, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
-    { x: 4245, y: 3590, rx: 340, ry: 175, ilosc: 6 },   // K3a: opary nad strumykiem i mostkiem
+    { x: 3470, y: 3900, rx: 330, ry: 130, ilosc: 5 },   // v563: opary nad wodą poniżej kamiennego mostka
   ],
   koksownik: { x: 3075, y: 2615 },
   latarniePylki: [

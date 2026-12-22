@@ -64,6 +64,7 @@ for n in O.get('pelne', []): cb = cb * (1 - cv2.imread(sys.argv[2].replace('.png
 f *= (1 - cb)[..., None]   # brzeg ciemnieje razem z zanikiem, żeby nie świecił na tle lasu
 eb = np.minimum(np.minimum(np.arange(W), W - 1 - np.arange(W))[None, :], np.minimum(np.arange(H), H - 1 - np.arange(H))[:, None]) / K
 e = np.clip(eb / 45, 0, 1); al = al * e * e * (3 - 2 * e)
+if O.get('odGory'): y_, r_ = O['odGory']; e = np.clip((np.arange(H)[:, None] / K - y_) / r_, 0, 1); al = al * e * e * (3 - 2 * e)   # v563: pasek tytułu u góry wzorca ucina obraz prosto
 def maska(n): return cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), 0)   # v557: dokładny kształt bryły z pliku obok obrazu
 for n in O.get('pelne', []): al = np.maximum(al, maska(n) / 255.)   # bryła wystająca poza zanik tła zostaje cała
 SK = O['skala']; x0, y0, x1, y1 = O['kadr']; X0, Y0 = pt((x0, y0)); X1, Y1 = pt((x1, y1)); w, h = round((x1 - x0) * SK), round((y1 - y0) * SK)

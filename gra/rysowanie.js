@@ -6,7 +6,8 @@ import { zrobMgle } from './mgla.js';
 import { zrobDrogi } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
-import { WZORCE, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { zrobWode } from './woda.js';
+import { WZORCE, BRZEG_STRUMYKA, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -676,23 +677,25 @@ void main() {
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
-  let runaWz = null, plytaWz = null;
+  let runaWz = null, plytaWz = null, zywaWoda = null;
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
-  for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff; droga.addChild(sp);
+  for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
+    if (w.woda && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
+    droga.addChild(sp); if (zywaWoda && w.woda) droga.addChild(zywaWoda.obraz);
     if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
       runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
       runaWz.doda('runa', droga);
       if (w.plyta && obrazyKurhanu['wz-' + w.id + '-plyta']) { const Q = w.plyta, s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-' + w.id + '-plyta'])), m = new P.Graphics(); s.position.set(Q.x, Q.y); s.scale.set(Q.kx, Q.ky); s.tint = w.tint || 0xffffff; m.beginFill(0xffffff); m.drawPolygon(Q.otwor.flat()); m.endFill(); s.mask = m; droga.addChild(s, m); plytaWz = { s, Q }; }
     } }
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
-  if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
+  if (STRUMYK.length && !zywaWoda && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
   if (UJSCIE.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(UJSCIE), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, UJSCIE, 93, 110, 120, null, 0, { szer: STRUMYK_SZER * 0.9, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez ujścia */ }   // v299: rzeczka ze stawu za mapę
   // v272 (Patryk 4 XII 1:06: „żeby ta rzeczka płynęła”, Ati: smugi wzdłuż koryta w stronę stawu): jasne, miękkie smugi płyną z nurtem
   // po wodzie strumyka, pod mostkiem (warstwa drogi). Gasną przy źródle pod skałami i przy ujściu do stawu.
   const nurt = (() => {
-    if (!STRUMYK.length) return null;
+    if (!STRUMYK.length || zywaWoda) return null;
     const C = new P.Container(); droga.addChild(C);
     const dl = [0]; for (let i = 1; i < STRUMYK.length; i++) dl.push(dl[i - 1] + Math.hypot(STRUMYK[i].x - STRUMYK[i - 1].x, STRUMYK[i].y - STRUMYK[i - 1].y));
     const L = dl[dl.length - 1], smugi = [];
@@ -1984,6 +1987,10 @@ void main() {
   if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
   if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
     const sp = new P.Sprite(T.mgla[i % 3]); sp.anchor.set(0.5); sp.width = sz; sp.height = wy; sp.tint = 0x8a55e0; sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0; aktorzy.addChild(sp); const x = WEJSCIE_KOPCA.x + dx, y = WEJSCIE_KOPCA.y + dy; sp.zIndex = y + (i ? 0 : -30); return { sp, x, y, a, zak, f: i * 1.9 }; });
+  if (zywaWoda) { zywaWoda.bryzga.zIndex = Math.max(...WZORCE.filter(w => w.splyw).map(w => w.splyw[1])) + 6; aktorzy.addChild(zywaWoda.bryzga); }
+  { const w = WZORCE.find(q => q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
+    for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
+      if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map(q => ({ w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
@@ -2316,7 +2323,7 @@ void main() {
         for (const [x, y, wIdx, szer] of kompozycja) {
           // twarda blokada: nigdy na mostku (4240, 3585) ani w środku strumyka!
           if (Math.hypot(x - 4240, y - 3585) < 225) continue;
-          if (STRUMYK.some(q => Math.hypot(x - q.x, y - q.y) < 90)) continue;
+          if (STRUMYK.some(q => Math.hypot(x - q.x, y - q.y) < 90) || WZORCE.some(w => w.woda && wWielokacie(x, y, w.wielObszar))) continue;
           const tex = tRos[wIdx], k = szer / 240, fl = lk() < 0.5 ? -1 : 1;
           const c = new P.Container();
           const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = szer * 0.72; cs.height = szer * 0.22; cs.alpha = 0.56; cs.y = 2;
@@ -3869,7 +3876,7 @@ void main() {
       if (e.zWody && e.stan === 'wynurza') zan = Math.max(zan, 0.94 * (1 - e.widac));   // wyłazi spod wody
     }
     if (WODA) brodzenie(e, zan);
-    else if (STRUMYK.length && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
+    else if (STRUMYK.length && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); if (zywaWoda) zywaWoda.wNurcie.push(e); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
     { const kv = Math.hypot(e.kx || 0, e.ky || 0);                      // v176: odrzut, ciało sunie i kurzy spod stóp
       if (kv > 70 && zan < 0.04 && Math.random() < dtKl * 30) kurz(e.x, e.y, Math.atan2(e.ky, e.kx) + Math.PI, 1, Math.min(1.5, kv / 220)); }
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
@@ -5075,6 +5082,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; }
     if (zyweDrogi) zyweDrogi.krok(czas);
+    if (zywaWoda) zywaWoda.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
@@ -5923,6 +5931,7 @@ void main() {
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
+    if (zywaWoda) { if (b.brodzi && b.stan !== 'martwy') zywaWoda.wNurcie.push(b); zywaWoda.brodza(aktorzy, czas); }
     if ((WODA || STRUMYK.length > 0) && b.brodzi) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
       Z.lineStyle(1.5, 0xc4d0d8, 0.35 * f); Z.beginFill(0x0c1418, 0.2); Z.drawEllipse(b.x, b.y + 1, 30 * f, 30 * f * PERSP); Z.endFill(); Z.lineStyle(0); }
     if ((WODA || STRUMYK.length > 0) && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
