@@ -490,13 +490,13 @@ async function start() {
   { const k = $('kontynuuj'), sl = $('sloty'), uw = $('sloty-uwaga'), naMenu = MAPA === PIERWSZY;   // E0.3ay: sloty tylko na ekranie startu pierwszego rozdziału
     const kiedy = t => { try { return new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     let lista = [];
-    const zTrudnoscia = async () => { const l = await listaSlotow(); for (const s of l) if (!s.pusty) { const z = await wczytajSlot(s.slot); s.trudna = !!(z && z.postac && z.postac.trudnosc === 'trudna'); } return l; };   // v575
+    const zTrudnoscia = async () => { const l = await listaSlotow(); for (const s of l) if (!s.pusty) { const z = await wczytajSlot(s.slot); const t = z && z.postac && z.postac.trudnosc; s.trud = t && t !== 'zwykla' && TRUDNOSCI[t] ? ' · ' + TRUDNOSCI[t].nazwa : ''; } return l; };   // v575
     const pokazSloty = () => {
       const wyb = aktywnySlot(), z = lista.find(s => s.slot === wyb);
       if (sl) { sl.hidden = false; sl.replaceChildren(...lista.map(s => { const b = document.createElement('button'); b.type = 'button'; b.className = (s.slot === wyb ? 'glowny' : 'drugi') + ' slot';
-        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)}${s.trudna ? ' · Trudna' : ''} · ${kiedy(s.zapisano)}`;
+        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)}${s.trud || ''} · ${kiedy(s.zapisano)}`;
         b.addEventListener('click', () => { ustawAktywnySlot(s.slot); pokazSloty(); }); return b; })); }
-      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trudna ? ' · Trudna' : ''}`; }
+      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trud || ''}`; }
       if (uw) uw.hidden = !z || z.pusty;
     };
     if (k) k.onclick = async () => { const z = await wczytajSlot(aktywnySlot()); if (z) przejdz(z.rozdzial, z.rozdzial === 'kurhan' && z.nocKurhanu ? { ...z.postac, nocKurhanu: z.nocKurhanu } : z.postac, ';noc-wczytano=1'); };

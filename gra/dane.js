@@ -383,20 +383,24 @@ export const ETAPY = (ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZ
 // v241: kolejna noc Kurhanu bez przeładowania strony (swiat.js, ustawNocKurhanu)
 export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) ulozEtapy(ROZDZIAL.noceFal[n - 1]); }
 
-// v575 (Sal, 22 XII: „nie czuję w tych walkach wyzwania”, wybór na karcie): dwie trudności. Zwykła = liczby jak dotąd.
+// v575 (Sal, 22 XII: „nie czuję w tych walkach wyzwania”, wybór na karcie): dwie trudności. Zwykła = liczby z pliku rozdziału. v611 (SKLEP_EKONOMIA §6): Średnia = dokładnie w połowie między Zwykłą a Trudną, liczona sama (SILA_TRUDNOSCI).
 // Trudna: fala ma w pliku rozdziału pole `trudna` (nadpisuje liczby z `zlosc`), a Rycerz inne progi faz i gardę (niżej). Liczby zmierzone automatem: narzedzia/balans.
 // Wybór stoi w menu startu i w pauzie, idzie z postacią z mapy na mapę i do zapisu (stanDoPrzeniesienia: trudnosc).
 export const TRUDNOSCI = {
   zwykla: { nazwa: 'Zwykła', opis: 'Dla tych, którzy chcą poznać historię i nauczyć się walki.' },
+  srednia: { nazwa: 'Średnia', opis: 'W połowie drogi między Zwykłą a Trudną.' },
   trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz.' },
 };
 const RYCERZ_TRUDNOSC = {
   zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null },
   trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.85 },   // ogluszPoParowaniu: sekundy po idealnym bloku (zwykle BOHATER.blok.ogluszParowBoss)
 };
+{ const R = RYCERZ_TRUDNOSC, a = R.zwykla, c = R.trudna, pol = (x, y) => (x + y) / 2;   // v611: Rycerz na Średniej
+  R.srednia = { furiaProg: pol(a.furiaProg, c.furiaProg), garda: { ...a.garda, coIle: pol(a.garda.coIle, c.garda.coIle) }, przemiana: { ...a.przemiana, prog: pol(a.przemiana.prog, c.przemiana.prog), odpoczynek: pol(a.przemiana.odpoczynek, c.przemiana.odpoczynek) }, ogluszPoParowaniu: pol(BOHATER.blok.ogluszParowBoss, c.ogluszPoParowaniu) }; }
+const SILA_TRUDNOSCI = { zwykla: 0, srednia: 0.5, trudna: 1 };   // ile z różnicy między `zlosc` a `trudna` dostaje fala
 let trudnoscTeraz = 'zwykla';
 export const trudnosc = () => trudnoscTeraz;
-function ulozEtapy(fale) { const l = fale.map(e => trudnoscTeraz === 'trudna' && e.trudna ? { ...e, zlosc: { ...e.zlosc, ...e.trudna } } : e); ETAPY.length = 0; ETAPY.push(...l); }
+function ulozEtapy(fale) { const s = SILA_TRUDNOSCI[trudnoscTeraz], l = fale.map(e => { if (!s || !e.trudna) return e; const z = { ...e.zlosc }; for (const k in e.trudna) z[k] = (z[k] ?? 1) + (e.trudna[k] - (z[k] ?? 1)) * s; return { ...e, zlosc: z }; }); ETAPY.length = 0; ETAPY.push(...l); }
 export function ustawTrudnosc(id) {   // działa od razu na potwory, które dopiero przyjdą
   trudnoscTeraz = TRUDNOSCI[id] ? id : 'zwykla';
   ulozEtapy(ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZDZIAL.fale); Object.assign(WROGOWIE.rycerz, RYCERZ_TRUDNOSC[trudnoscTeraz]);
@@ -867,6 +871,6 @@ export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08,
   // Zbijanie: piołun −10%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
   smierc: [0.05, 0.08], wypalenieDo: 0.70, piolun: 0.10, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
 // v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Ile z monet i łupu daje potwór albo fala, za które w tej nocy już zapłacono.
-export const POWTORKA_PLACI = { zwykla: 0.5, trudna: 0 };
+export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.25, trudna: 0 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

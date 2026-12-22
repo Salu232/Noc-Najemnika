@@ -590,7 +590,8 @@ html.za-kurtyna #mysl { visibility: hidden; }
 .wybor-trudnosci { display: flex; }
 #ekran-startu .wybor-trudnosci button, #ekran-pauzy .akcje .wybor-trudnosci button { width: auto; min-height: 0; margin: 0; padding: 7px 18px; font-size: 15px; color: #cdb98c; background: rgba(10, 8, 6, 0.6); border: 1px solid rgba(232, 210, 160, 0.35); border-image: none; border-radius: 0; box-shadow: none; cursor: pointer; }
 #ekran-startu .wybor-trudnosci button:first-child, #ekran-pauzy .akcje .wybor-trudnosci button:first-child { border-radius: 4px 0 0 4px; }
-#ekran-startu .wybor-trudnosci button:last-child, #ekran-pauzy .akcje .wybor-trudnosci button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+#ekran-startu .wybor-trudnosci button:last-child, #ekran-pauzy .akcje .wybor-trudnosci button:last-child { border-radius: 0 4px 4px 0; }
+#ekran-startu .wybor-trudnosci button + button, #ekran-pauzy .akcje .wybor-trudnosci button + button { border-left: 0; }   /* v611: trzy przyciski */
 #ekran-startu .wybor-trudnosci button[aria-pressed="true"], #ekran-pauzy .akcje .wybor-trudnosci button[aria-pressed="true"] { color: #fff2d4; background: rgba(110, 36, 24, 0.9); border-color: rgba(224, 160, 85, 0.8); }
 .wybor-trudnosci button:focus-visible { outline: 2px solid #f0dcae; outline-offset: 2px; }
 .trudnosc .opis-trudnosci { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.35; opacity: 0.85; text-wrap: balance; }
