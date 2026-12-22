@@ -640,10 +640,14 @@ export const STOL = [
   { id: 'helm', nazwa: 'Wyściółka z przyłbicy', opis: 'Zaczynasz noc z jedną miksturą więcej.', koszt: { helm: 1, kiel: 1 }, max: 2 },
   // v509: przełomy u Kowala za trofea bossów (ETAP0, Kowal i Stół 13 XII): odczuwalna zmiana w walce, po jednym za trofeum. Liczby robocze.
   { id: 'przelom-kiel', nazwa: 'Przełom: wyważenie na kle', opis: 'Mocny cios ładuje się o 25% szybciej.', koszt: { kiel: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
-  { id: 'przelom-helm', nazwa: 'Przełom: grot z rogów przyłbicy', opis: 'Mocny cios łamie gardę na dłużej: wróg stoi ogłuszony o połowę dłużej.', koszt: { helm: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
+  { id: 'przelom-helm', wycofany: true, nazwa: 'Przełom: grot z rogów przyłbicy', opis: 'Mocny cios łamie gardę na dłużej: wróg stoi ogłuszony o połowę dłużej.', koszt: { helm: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
   { id: 'przelom-runa', nazwa: 'Przełom: runa w jelcu', opis: 'Blok zabiera o 30% mniej sił.', koszt: { runa: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
-  { id: 'przelom-krew', nazwa: 'Przełom: ostrze hartowane krwią wiedźmy', opis: 'Okno parowania o 30% szersze.', koszt: { krew: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
+  { id: 'przelom-krew', wycofany: true, nazwa: 'Przełom: ostrze hartowane krwią wiedźmy', opis: 'Okno parowania o 30% szersze.', koszt: { krew: 1 }, cena: 30, max: 1, kowal: true, przelom: true },
 ];
+// v606 (SKLEP_EKONOMIA §5): styl miecza, jeden z dwóch na zawsze, od Bagna przy kowadle. Zastąpił przełomy z rogów przyłbicy i z krwi wiedźmy (wycofany: kto je ma, zachowuje)
+export const STYL_MIECZA = { cena: 60, trofea: ['krew', 'helm'], zabki: { ile: 6, czas: 4, boss: 0.5 }, jelec: { blok: 1.5, garda: 1.5, otwarcie: 1.35 }, opcje: [
+  { id: 'styl-zabki', nazwa: 'Ząbkowane ostrze', opis: 'Ciężkie ciosy puszczają krew: 6 życia w 4 sekundy, bossom połowę.' },
+  { id: 'styl-jelec', nazwa: 'Ciężki jelec', opis: 'Idealny blok ogłusza o połowę dłużej, a ciężki cios od razu rozbija gardę.' }] };
 export const PRZELOM = { ladowanie: 0.75, ogluszenie: 1.5, blok: 0.7, parowanie: 1.3 };   // v509: mnożniki przełomów
 
 // Handlarz (Patryk, 26 XI: „kupić mikstury, sprzedać łup”): stary wędrowiec staje przy drodze po pierwszej fali

@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -404,6 +404,7 @@ export function przeniesStan(gra, s) {
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
+  { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; }   // v606
   zastosujTrwale(gra); zastosujBron(gra);
   gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
   if (s.mikstury != null) gra.bohater.mikstury = Math.min(maxMikstur(gra), liczba(s.mikstury));
@@ -421,8 +422,17 @@ function efektStolu(gra, id) {
 function zastosujTrwale(gra) { for (const r of STOL) for (let i = 0; i < (gra.trwale[r.id] || 0); i++) efektStolu(gra, r.id); }
 export function kosztStolu(gra, r) { const poz = (gra.trwale[r.id] || 0) + 1, k = {}; for (const id in r.koszt) k[id] = r.koszt[id] * poz; return k; }
 export function mozeZrobic(gra, r) {
-  if ((gra.trwale[r.id] || 0) >= r.max || (r.cena && (gra.grosze || 0) < r.cena)) return false;   // v509: przełomy u Kowala kosztują też monety
+  if (r.wycofany || (gra.trwale[r.id] || 0) >= r.max || (r.cena && (gra.grosze || 0) < r.cena)) return false;   // v509: przełomy u Kowala kosztują też monety
   const k = kosztStolu(gra, r); for (const id in k) if ((gra.plecak[id] || 0) < k[id]) return false; return true;
+}
+// v606 (SKLEP_EKONOMIA §5): styl miecza. Płaci się trofeum, którego masz więcej (po równo: krew wiedźmy)
+export const stylMiecza = (gra) => gra.trwale['styl-zabki'] ? 'zabki' : gra.trwale['styl-jelec'] ? 'jelec' : null;
+export function trofeumNaStyl(gra) { return STYL_MIECZA.trofea.filter(id => gra.plecak[id] > 0).sort((a, b) => gra.plecak[b] - gra.plecak[a])[0] || null; }
+export function mozeStyl(gra) { return !!(ROZDZIAL.kowal && ROZDZIAL.kowal.styl) && !stylMiecza(gra) && gra.grosze >= STYL_MIECZA.cena && !!trofeumNaStyl(gra); }
+export function wybierzStyl(gra, id) {
+  if (!mozeStyl(gra) || !STYL_MIECZA.opcje.some(o => o.id === id)) return false; const t = trofeumNaStyl(gra);
+  gra.grosze -= STYL_MIECZA.cena; if (!--gra.plecak[t]) delete gra.plecak[t]; gra.trwale[id] = 1;
+  gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'sprzet' }); return true;
 }
 export function zrobNaStole(gra, id) {
   const r = STOL.find(x => x.id === id); if (!r || !mozeZrobic(gra, r)) return false;
@@ -1520,6 +1530,9 @@ function tnij(gra, dt) {
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
     zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
+    if (c.mocny && wrog.zycie > 0 && !wrog.typ.duch && wrog.typ.nazwa !== 'posag' && stylMiecza(gra) === 'zabki') {   // v606: ząbkowane ostrze
+      const Z = STYL_MIECZA.zabki; wrog.krwawiOlej = { t: Z.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0, rani: Z.ile / Z.czas * (wrog.typ.boss ? Z.boss : 1) + (olejNaOstrzu(gra) === 'olej-krwi' ? OLEJE.krwi.rani : 0), czysto: true };
+    }
     if (c.rozplata && wrog.zycie > 0 && !wrog.typ.boss) { wrog.stan = 'ogluszony'; wrog.t = 0; wrog.ogluszCzas = UMIEJETNOSCI.rozplatanie.ogluszenie; }
     if (b.trucizna > 0 && wrog.zycie > 0 && wrog.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; wrog.zatruty = { t: T.trwa, tik: T.co }; }   // v267
     nowe++; c.trafienia++;
@@ -1587,7 +1600,7 @@ function mnoznikCiosu(gra, wrog, c) {
   { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
     if (ol === 'olej-hart' && (wrog.typ.boss || wrog.typ.ciezki)) m *= OLEJE.hart.mnoznik;
     else if (ol === 'olej-kosci' && OLEJE.kosci.wrogowie.includes(wrog.typ.nazwa)) m *= OLEJE.kosci.mnoznik;
-    else if (ol === 'olej-krwi') wrog.krwawiOlej = { t: OLEJE.krwi.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0 }; }
+    else if (ol === 'olej-krwi' && !(wrog.krwawiOlej && wrog.krwawiOlej.rani > OLEJE.krwi.rani)) wrog.krwawiOlej = { t: OLEJE.krwi.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0 }; }
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.poUniku) m *= 1.5;
@@ -1673,6 +1686,7 @@ function trafBohatera(gra, e, poOknie = false) {
       e.seria = 0; e.at = null; e.cel = null;
       e.kontraDo = gra.czas + (e.typ.boss ? 1.65 : 1.9);
       const wymiana = nWym ? sparowany(gra, e) : 0;                       // v594: Rycerz w pojedynku: krótka chwila na odpowiedź, po 1–3 wymianach pełne otwarcie
+      if (stylMiecza(gra) === 'jelec') { const dod = e.ogluszCzas * (STYL_MIECZA.jelec.blok - 1); e.ogluszCzas += dod; e.kontraDo += dod; if (e.wymianaDo > gra.czas) e.wymianaDo += dod; }   // v606
       const odP = ciezki ? 90 : 260;
       e.vx = Math.cos(katDoWroga) * odP; e.vy = Math.sin(katDoWroga) * odP;
       b.sila = Math.min(BOHATER.sila, b.sila + 14);   // nagroda kondycji za idealne parowanie
@@ -1851,7 +1865,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (G && e.faza !== 2) {
       if (e.stan === 'garda') {
         if (lamie) {                                                          // ciężki cios / Wir / Szarża / Doskok: garda pęka, krótkie ogłuszenie na czystą serię
-          e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = G.ogluszenie * (gra.trwale['przelom-helm'] && !gra.lamieGarde ? PRZELOM.ogluszenie : 1); e.at = null; e.vx = e.vy = 0; e.gardaKoniec = gra.czas; e.lekkie = 0;   // v509: przełom z rogów przyłbicy
+          e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = G.ogluszenie * (!gra.lamieGarde && (gra.trwale['przelom-helm'] || stylMiecza(gra) === 'jelec') ? PRZELOM.ogluszenie : 1); e.at = null; e.vx = e.vy = 0; e.gardaKoniec = gra.czas; e.lekkie = 0;   // v509: przełom z rogów przyłbicy
           gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, 0.09); gra.wstrzas = Math.max(gra.wstrzas || 0, 10);
           gra.zdarzenia.push({ typ: 'garda_pek', x: e.x, y: e.y });
         } else if (!zKlatwy && zPrzodu && e.t >= G.telegraf) {                // lekki cios w gotową gardę: parowanie i natychmiastowa kontra
@@ -1914,7 +1928,9 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const ciezkiAtakBoh = !!(gra.bohater && gra.bohater.cios && (gra.bohater.cios.wyskok || gra.bohater.cios.mocny));
   if (e.typ.boss && ciezkiAtakBoh && e.zycie > 0 && !['przemiana', 'skok', 'martwy', 'ogluszony'].includes(e.stan) && gra.czas - (e.staggerOd ?? -9) > 3.5) {
     e.staggerOd = gra.czas;
-    e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = 0.42; e.drzy = 3.2; e.at = null; e.cel = null; e.seria = 0;
+    const rozbita = pojedynkuje(e) && stylMiecza(gra) === 'jelec';   // v606: ciężki jelec: szermierz stoi otwarty, jak po pełnym sparowaniu
+    e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = rozbita ? STYL_MIECZA.jelec.otwarcie : 0.42; e.drzy = 3.2; e.at = null; e.cel = null; e.seria = 0;
+    if (rozbita) { e.wymiana = 0; e.wymianaDo = 0; gra.zdarzenia.push({ typ: 'garda_pek', x: e.x, y: e.y }); }
     gra.wstrzas = Math.max(gra.wstrzas || 0, 5.5);
     gra.zdarzenia.push({ typ: 'iskry_w', x: e.x, y: e.y - 54 });
   }
@@ -3361,8 +3377,10 @@ function potworyKopca(gra, dt) {
     }
     if (e.odskokDo && gra.czas < e.odskokDo) e.polcien = 1 - (e.odskokDo - gra.czas) / 0.7; else e.polcien = 0;
     if (e.krwawiOlej && e.stan !== 'martwy') {   // v499 (paczka 3): olej z wilczej krwi, rana sączy się 3 s (po 1 życia, bez odrzutu i przerwania)
-      const K = e.krwawiOlej; K.zbior += (K.rani || OLEJE.krwi.rani) * dt; K.t -= dt;
-      if (K.zbior >= 1 && e.zycie > 0) { K.zbior -= 1; zranWroga(gra, e, 1, 0, 0, false, false, true); }
+      const K = e.krwawiOlej; if (!e.typ.duch && e.typ.nazwa !== 'posag' && (K.kap = (K.kap || 0) - dt) <= 0) { K.kap = 0.2 + Math.random() * 0.15; gra.krew.push({ x: e.x + losuj(-7, 7), y: e.y, z: 20 * e.typ.skala, vx: losuj(-22, 22), vy: losuj(-14, 14), vz: losuj(10, 50), r: losuj(1.4, 2.6) }); }   // v606: krew kapie
+      K.zbior += (K.rani || OLEJE.krwi.rani) * dt; K.t -= dt;
+      if (K.zbior >= 1 && e.zycie > 0) { K.zbior -= 1; const c = !K.czysto ? 1 : (e.typ.boss ? 1.25 : 1) / (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1) ? POJEDYNEK.oslona : 1);   // v606: krew liczy się w całości, garda bossa jej nie zmniejsza
+        zranWroga(gra, e, c, 0, 0, false, false, true); }
       if (K.t <= 0) e.krwawiOlej = null;
     }
   }

@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
-import { PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
+import { stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -1261,13 +1261,15 @@ async function start() {
   // v509 (paczka 3 cz. 2): to samo okno dla Starca (gra.handel === true), Kowala w obozie Kurhanu ('kowal') i osełki przy ognisku ('oselka')
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
+    stylPyta = null;   // v606
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
     if (im) { const src = w === 'kowal' ? 'grafika/kowal-portret.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/handlarz-portret.webp'; if (!im.src.endsWith(src)) im.src = src; }
     $('slowa-handlarza').textContent = w === 'kowal' ? 'Kowal ociera ręce o fartuch. „Pokaż, co przyniosłeś. Trofea biorę, śmieci nie.”'
-      : w === 'oselka' ? 'Osełka, kowadło i młotek przy ognisku. Ostrze i kolczugę poprawisz sam. Trofea bossów zanieś Kowalowi.'
+      : w === 'oselka' ? `Osełka, kowadło i młotek przy ognisku. ${ROZDZIAL.kowal.styl ? 'Ostrze, kolczugę i styl miecza zrobisz sam. Resztę trofeów' : 'Ostrze i kolczugę poprawisz sam. Trofea bossów'} zanieś Kowalowi.`
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
+  let stylPyta = null;   // v606
   function pokazWarsztat(lista) {
     const kowal = warsztat() === 'kowal';
     const gora = document.createElement('div'); gora.className = 'kowal-gora';
@@ -1280,6 +1282,12 @@ async function start() {
       const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej się nie da.`;
       lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
     }
+    if (ROZDZIAL.kowal.styl) {                                            // v606: jeden z dwóch, na zawsze, więc pyta dwa razy
+      const S = STYL_MIECZA, st = stylMiecza(gra), tr = trofeumNaStyl(gra); lista.append(naglowek('Styl miecza: jeden z dwóch, na zawsze'));
+      for (const o of S.opcje) { const mam = st && o.id === 'styl-' + st, pyta = stylPyta === o.id && mozeStyl(gra), ik = document.createElement('img'); ik.src = `grafika/przedmioty/${o.id}.webp`; ik.alt = '';
+        const brak = [gra.grosze < S.cena ? `${S.cena - gra.grosze} monet` : '', tr ? '' : 'trofeum po Wiedźmie albo Rycerzu'].filter(Boolean).join(' i ');
+        lista.append(towar(ik, `${o.nazwa}${st ? '' : `: ${grosze(S.cena)} + ${tr ? PRZEDMIOTY[tr].nazwa.toLowerCase() : 'trofeum'} ×1`}`, `${o.opis} ${st ? (mam ? 'Tak kuty jest Twój miecz.' : 'Miecz ma już drugi styl.') : brak ? `Brakuje: ${brak}.` : pyta ? 'Drugiego już nie wybierzesz.' : ''}`.trim(), mam ? 'Masz' : pyta ? 'Na pewno' : 'Wybierz', mozeStyl(gra), () => { if (stylPyta !== o.id) { stylPyta = o.id; return true; } stylPyta = null; return wybierzStyl(gra, o.id); })); }
+    }
     if (!kowal) { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Przekucie rękojeści, klinga, talizman z kła i przełomy za trofea bossów: u Kowala z karawany w Kurhanie.'; lista.append(h); return; }
     if (ROZDZIAL.kowal.przekuj) {                                         // E0.3be. v274: rękojeść ze skrzyni → miecz rycerza
       const P2 = LUP_SPRZETU.przekuj, E = EKWIPUNEK[P2.w], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${P2.lup}.webp`; ik.alt = '';
@@ -1287,7 +1295,7 @@ async function start() {
       lista.append(towar(ik, `Przekuj w ${E.nazwa}: ${grosze(P2.cena)} i rękojeść`, juz ? 'Już go masz.' : `${opisSprzetu(E)} ${ma ? '' : 'Potrzebna rękojeść rycerskiego miecza (leży w jednej ze skrzyń).'}`.trim(), juz ? 'Masz' : 'Przekuj', mozePrzekuc(gra), () => przekuj(gra)));
     }
     for (const prz of [false, true]) {                                    // v509: klinga i talizman ze Stołu, potem przełomy za trofea
-      const R = STOL.filter(r => r.kowal && !!r.przelom === prz); if (!R.length) continue;
+      const R = STOL.filter(r => r.kowal && !!r.przelom === prz && (!r.wycofany || gra.trwale[r.id])); if (!R.length) continue;
       lista.append(naglowek(prz ? 'Przełomy za trofea bossów' : 'Z łupów, na stałe'));
       for (const r of R) {
         const poz = gra.trwale[r.id] || 0, k = { cena: r.cena || 0, lup: kosztStolu(gra, r) }, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${Object.keys(r.koszt)[0]}.webp`; ik.alt = '';
