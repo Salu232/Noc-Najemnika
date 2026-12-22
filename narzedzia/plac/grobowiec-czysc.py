@@ -82,4 +82,9 @@ im = cv2.copyMakeBorder(im, 0, ZP, 0, 0, cv2.BORDER_REFLECT_101); gm = cv2.copyM
 mgla([[1222, 1126], [1322, 1122], [1360, 1226], [1190, 1226]], 5); mgla([[790, 1128], [830, 1128], [830, 1226], [780, 1226]], 5)
 kopS([[600, 1114], [820, 1114], [820, 1230], [440, 1230], [560, 1160]], 232, -70)   # błoto obok alei
 kopS([[150, 1114], [606, 1114], [560, 1150], [452, 1230], [60, 1230]], 154, -95, 3)   # Aleja Procesyjna biegnie dalej w dół, do traktu
+# 6. v559 (Sal: „żeby ten ogień wyglądał żywiej”, „zmniejszyć ten blask”): namalowane płomienie nad koszami znikają (gra/plomien.js rysuje żywe), światło z wrót traci prześwietlenie
+bb, gg, rr = [im[..., i].astype(int) for i in range(3)]; og = np.zeros((H, Wd), np.uint8)
+for x0, y0, x1, y1 in [(1030, 298, 1082, 368), (1340, 408, 1394, 463), (474, 776, 522, 840), (778, 926, 832, 976), (1468, 916, 1518, 953)]: og[int(y0 * K):int(y1 * K), int(x0 * K):int(x1 * K)] = 255
+og = cv2.dilate((((rr - bb > 70) & (rr > 150)).astype(np.uint8) * 255) & og, np.ones((9, 9), np.uint8)); im = cv2.inpaint(im, og, 6, cv2.INPAINT_TELEA)
+q = np.maximum(mas([[1284, 262], [1350, 262], [1350, 408], [1290, 396]], 8), mas([[1286, 380], [1356, 408], [1336, 480], [1256, 575], [1140, 530], [1180, 430]], 16)); L_ = im.astype(np.float32).max(2, keepdims=True); im = np.clip(im * (1 - q * (1 - np.where(L_ > 78, (78 + (L_ - 78) * .5) / np.maximum(L_, 1), 1))), 0, 255).astype(np.uint8)
 cv2.imwrite(sys.argv[3], im); cv2.imwrite(sys.argv[3].replace('.png', '-grob.png'), gm)

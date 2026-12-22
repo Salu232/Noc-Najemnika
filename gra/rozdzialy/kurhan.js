@@ -426,7 +426,7 @@ export default {
         { rys: 'skrzynia-zamknieta', x: 345, y: 3865, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 3885, y: 4775, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'kapliczka', x: 1450, y: 4620, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-        { rys: 'kapliczka', x: 5082, y: 3538, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 5010, y: 3330, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz', x: 7220, y: 3100, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },
         { rys: 'szkielet', x: 5180, y: 1260, szer: 150, h: 400/339, kola: [[12, -25, 40, true]], sekret: 'szkielet', rodzaj: 'szkielet' },
       ],

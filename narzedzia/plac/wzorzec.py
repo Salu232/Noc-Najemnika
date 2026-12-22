@@ -101,15 +101,16 @@ for Z in O.get('zaslony', []):
     for p in Z.get('bez', []): a = a * (1 - wiel(p) / 255.)
     s = np.dstack([fm, cv2.resize((a * WID)[Y0:Y1, X0:X1], (w, h), interpolation=cv2.INTER_AREA)]); ln = Z['linia']; xs = np.where(s[..., 3].max(0) > .05)[0]
     if not len(xs): print('pusta', Z['id']); continue
+    # v559: pasek zachodzi 1 px na następny, inaczej na szwie prześwituje postać stojąca z tyłu
     pas = round(Z.get('pas', 24) * SK); L, P = xs[0], xs[-1] + 1
     if len(ln) == 1: pas = P - L
     for u in range(L, P, pas):
-        v = min(P, u + pas); ys = np.where(s[:, u:v, 3].max(1) > .05)[0]
+        v = min(P, u + pas); sr = (u + v) / 2; v = v if 'wnetrze' in Z else min(P, v + 1); ys = np.where(s[:, u:v, 3].max(1) > .05)[0]
         if not len(ys): continue
         t0, t1 = ys[0], ys[-1] + 1; pw, ph = v - u, t1 - t0
         if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
-        ATL[ay:ay + ph, ax:ax + pw] = s[t0:t1, u:v]; rz = max(rz, ph); X = x0 + (u + v) / 2 / SK
-        zy = ln[0][1] if len(ln) == 1 else float(np.interp(X, [q[0] for q in ln], [q[1] for q in ln])); G = sw((x0 + u / SK, y0 + t0 / SK))
+        ATL[ay:ay + ph, ax:ax + pw] = s[t0:t1, u:v]; rz = max(rz, ph); X = x0 + sr / SK   
+        zy = ln[0][1] if len(ln) == 1 else float(np.interp(X, [q[0] for q in ln], [q[1] for q in ln])); zy += Z.get('blizej', 0); G = sw((x0 + u / SK, y0 + t0 / SK))
         paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)] + ([Z['wnetrze']] if 'wnetrze' in Z else [])); ax += pw + 2
     q = s[..., 3:] ; pod[..., :3] = pod[..., :3] * (1 - q * .55) + np.array([.9, .2, .9]) * q * .55
 ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
@@ -117,6 +118,8 @@ D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
      'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
+     **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
+     **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])]}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
 # do tego podstawa w obrębie lokacji i zanik za brzegiem, żeby mgła wychodziła w las i kryła szew tła.
