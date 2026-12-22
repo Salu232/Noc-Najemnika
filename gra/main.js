@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
-import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
+import { ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -802,46 +802,50 @@ async function start() {
     }
     $('naglowek-darow').hidden = dary.hidden = !lista.length;
   }
-  // v273: pasek doświadczenia i trzy atrybuty; punkty dodane przy tym otwarciu plecaka można cofnąć, póki okno jest otwarte
-  function rozwoj() {
-    const r = $('rozwoj'), d = gra.dosw, a = gra.atr, prog = progPaska(gra); r.textContent = '';
-    const nag = document.createElement('div'); nag.className = 'poziom';
-    nag.innerHTML = `<span>Doświadczenie${d.napelnienia ? ` <b>· pełne paski: ${d.napelnienia}</b>` : ''}</span><span>${d.pkt} / ${prog}</span>`;
-    const ps = document.createElement('div'), sp = document.createElement('span'); ps.className = 'pasek-dosw'; sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
-    r.append(nag, ps);
-    if (d.wolne > 0) { const w = document.createElement('div'); w.className = 'wolne'; w.textContent = `Do rozdania: ${d.wolne} ${d.wolne === 1 ? 'punkt' : d.wolne < 5 ? 'punkty' : 'punktów'}`; r.append(w); }
+  // v273/v615: strona „Atrybuty”: doświadczenie, trzy atrybuty z progami umiejętności; punkty dodane przy tym otwarciu można cofnąć, póki księga jest otwarta
+  const kn = (tag, kl, tekst) => { const e = document.createElement(tag); if (kl) e.className = kl; if (tekst !== undefined) e.textContent = tekst; return e; };
+  const liczba = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const kolko = (ikona, kl = '') => { const k = kn('span', 'kolko ' + kl), im = kn('img'); im.alt = ''; im.src = `grafika/przedmioty/${ikona}.webp`; k.append(im); return k; };
+  function wLiczbach(wiersze) { const t = kn('dl', 'liczby'); for (const [n, w, po] of wiersze) { const d = kn('div'); d.append(kn('dt', '', n)); const dd = kn('dd', '', w); if (po && po !== w) { dd.append(' '); dd.append(kn('small', '', `→ ${po}`)); } d.append(dd); t.append(d); } return t; }
+  function stronaAtrybutow(lewa, prawa) {
+    const d = gra.dosw, a = gra.atr, prog = progPaska(gra);
+    lewa.append(kn('h2', '', 'Atrybuty'));
+    const nag = kn('div', 'poziom'); nag.append(kn('span', '', `Doświadczenie${d.napelnienia ? ` · pełne paski: ${d.napelnienia}` : ''}`), kn('span', '', `${d.pkt} / ${prog}`));
+    const ps = kn('div', 'pasek-dosw'), sp = kn('span'); sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
+    lewa.append(nag, ps, kn('p', 'punkty' + (d.wolne > 0 ? ' sa' : ''), d.wolne > 0 ? `Do rozdania: ${pkt(d.wolne)}` : 'Punkty dają pełne paski doświadczenia.'));
     const pr = x => String(Math.round(x * 1000) / 10).replace('.', ',');   // E0.6a: bez sufitu, punkty ponad 10 dają coraz mniej (efektPunktow)
     const opisy = {
       sila: n => `+${pr(ATRYBUTY.sila.cios * n)}% cięcia, +${String(n < 1 ? Math.round(ATRYBUTY.sila.zycie * n * 10) / 10 : Math.round(ATRYBUTY.sila.zycie * n)).replace('.', ',')} życia`,
       zwinnosc: n => `−${pr(ATRYBUTY.zwinnosc.koszt * n)}% kosztu uniku i biegu, zamach szybszy o ${pr(ATRYBUTY.zwinnosc.zamach * n)}%`,
       intelekt: n => `+${pr(ATRYBUTY.intelekt.klatwa * n)}% ładowania klątwy, Wir prędzej o ${pr(ATRYBUTY.intelekt.wir * n)}%`,
     };
+    const start = id => (atrPrzyOtwarciu || {})[id] ?? a[id];
     for (const id in ATRYBUTY) {
-      const A = ATRYBUTY[id], w = document.createElement('div'); w.className = 'atr';
-      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${A.ikona}.webp`;
-      const nz = document.createElement('div'); nz.className = 'nazwa'; nz.textContent = A.nazwa;
-      const sm = document.createElement('small'); const nast = efektPunktow(a[id] + 1) - efektPunktow(a[id]); sm.textContent = (a[id] ? `Teraz: ${opisy[id](efektPunktow(a[id]))}. ` : '') + `Punkt: ${opisy[id](nast)}` + (nast < 1 ? ' (ponad 10 punktów każdy daje mniej)' : ''); if (!a[id]) sm.className = 'pusty'; nz.append(sm);   // v281 (plan 2.1, 2.11): co da następny punkt, bez białego dymka
-      const ile = document.createElement('span'); ile.className = 'ile'; ile.textContent = `${a[id]}`;
-      const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Cofnij punkt: ${A.nazwa}`);
-      minus.disabled = !(a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id]));
-      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', `Dodaj punkt: ${A.nazwa}`);
-      plus.disabled = d.wolne <= 0;
-      minus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, -1)) pokazKsiege(); });
-      plus.addEventListener('click', e => { e.stopPropagation(); if (zmienAtrybut(gra, id, 1)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } });
-      if (a[id] > ((atrPrzyOtwarciu || {})[id] ?? a[id])) w.classList.add('czeka');
-      w.append(im, nz, ile, minus, plus); r.append(w);
+      const A = ATRYBUTY[id], w = kn('div', 'atr' + (a[id] > start(id) ? ' czeka' : ''));
+      const nz = kn('div', 'nazwa'); nz.append(kn('b', '', A.nazwa));
+      if (a[id]) nz.append(kn('small', '', `Teraz: ${opisy[id](efektPunktow(a[id]))}`));
+      const nast = efektPunktow(a[id] + 1) - efektPunktow(a[id]); nz.append(kn('small', 'nast', `Punkt: ${opisy[id](nast)}` + (nast < 1 ? ' (ponad 10 punktów każdy daje mniej)' : '')));   // v281 (plan 2.1, 2.11): co da następny punkt
+      const guzik = (znak, kl, opis, wyl, ile) => { const b = kn('button', kl, znak); b.type = 'button'; b.disabled = wyl; b.setAttribute('aria-label', `${opis}: ${A.nazwa}`); b.addEventListener('click', () => { if (zmienAtrybut(gra, id, ile)) { if (ile > 0) zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }); return b; };
+      w.append(kolko(A.ikona), nz, guzik('−', 'minus', 'Cofnij punkt', !(a[id] > start(id)), -1), kn('span', 'ile', `${a[id]}`), guzik('+', 'plus', 'Dodaj punkt', d.wolne <= 0, 1));
+      const tor = kn('div', 'tor'); for (let i = 1; i <= 10; i++) tor.append(kn('i', i <= a[id] ? 'jest' : ''));   // dziesięć kresek, nad nimi progi umiejętności
+      for (const u in UMIEJETNOSCI) if (UMIEJETNOSCI[u].rozdzial === id && UMIEJETNOSCI[u].prog) { const U = UMIEJETNOSCI[u], z = kolko(U.ikona, 'prog' + (a[id] >= U.prog ? ' jest' : '')); z.style.left = `${U.prog * 10}%`; z.title = `${A.nazwa} ${U.prog}: ${U.nazwa}`; tor.append(z); }
+      w.append(tor); lewa.append(w);
     }
-    // v281 (plan 2.2, Patryk: „jak już rozdasz to trzeba zaakceptować”): rozdane punkty czekają na „Zatwierdź”; „Cofnij” je zwraca.
-    // Zamknięcie księgi bez zatwierdzenia też je zwraca (napis o tym jest tu, przy przyciskach).
+    // v281 (plan 2.2, Patryk: „jak już rozdasz to trzeba zaakceptować”): rozdane punkty czekają na „Zatwierdź”; „Cofnij” je zwraca. Zamknięcie księgi też.
     if (punktyCzekaja()) {
-      const z = document.createElement('div'); z.className = 'zatwierdz';
-      const inf = document.createElement('span'); inf.textContent = 'Punkty czekają. Zatwierdź, bo zamknięcie księgi je cofnie.';
-      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Zatwierdź';
+      const z = kn('div', 'zatwierdz'), ok = kn('button', 'glowny', 'Zatwierdź'), cof = kn('button', 'drugi', 'Cofnij'); ok.type = cof.type = 'button';
       ok.addEventListener('click', () => { atrPrzyOtwarciu = { ...gra.atr }; zagraj({ typ: 'naucz' }); pokazKsiege(); });
-      const cof = document.createElement('button'); cof.type = 'button'; cof.className = 'drugi'; cof.textContent = 'Cofnij';
       cof.addEventListener('click', () => { cofnijPunkty(); pokazKsiege(); });
-      z.append(inf, ok, cof); r.append(z);
+      z.append(ok, cof, kn('span', '', 'Bez zatwierdzenia punkty wrócą, gdy zamkniesz księgę.')); lewa.append(z);
     }
+    prawa.append(kn('h2', '', 'W liczbach'));
+    const b = gra.bohater, r = ranaUm(gra, 'ciecie'), ef = id => efektPunktow(a[id]);
+    prawa.append(wLiczbach([['Zwykłe cięcie', liczba(r.zwykly)], ['Mocny cios', liczba(ranaUm(gra, 'mocny').zwykly)], ['Życie', `${Math.ceil(Math.max(0, b.zycie))} z ${b.zycieMax}`],
+      ['Koszt uniku i biegu', `−${pr(ATRYBUTY.zwinnosc.koszt * ef('zwinnosc'))}%`], ['Szybkość zamachu', `+${pr(ATRYBUTY.zwinnosc.zamach * ef('zwinnosc'))}%`], ['Ładowanie klątwy', `+${pr(ATRYBUTY.intelekt.klatwa * ef('intelekt') + cecha(gra, 'klatwa'))}%`]]));
+    prawa.append(kn('p', 'przypis', 'Cięcie i mocny cios liczone na zwykłym potworze, z Twoim mieczem, ostrzem od Kowala, olejem i Skazą.'), kn('h3', '', 'Progi umiejętności'));
+    for (const rz in ROZDZIALY) { const l = kn('div', 'progi'); l.append(kn('b', '', ATRYBUTY[rz].nazwa));
+      for (const u in UMIEJETNOSCI) if (UMIEJETNOSCI[u].rozdzial === rz) { const U = UMIEJETNOSCI[u], e = kn('button', 'progi-um' + (znaUm(gra, u) ? ' zna' : a[rz] >= U.prog ? ' moze' : '')); e.type = 'button'; e.append(kolko(U.ikona), kn('span', '', U.nazwa), kn('small', '', U.prog ? `od ${U.prog}` : 'od razu')); e.addEventListener('click', () => { wybranaUm = u; zakladkaKs = 'um'; pokazKsiege(); }); l.append(e); }
+      prawa.append(l); }
   }
   const punktyCzekaja = () => !!atrPrzyOtwarciu && Object.keys(ATRYBUTY).some(id => gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]));
   function cofnijPunkty() { if (!atrPrzyOtwarciu) return; for (const id in ATRYBUTY) while (gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]) && zmienAtrybut(gra, id, -1)); }
@@ -916,100 +920,97 @@ async function start() {
     if (!to(e, 'plecak') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
     if (pauza && !plecakOtwarty) return; przelaczPlecak();
   });
-  // v275: księga umiejętności (U albo przycisk obok plecaka). Gra stoi. Po lewej rozdziały, po prawej trzy miejsca pod klawisze i opis.
-  let ksiegaOtwarta = false, wybranaUm = null;
+  // v275: księga umiejętności (U albo przycisk obok plecaka). Gra stoi.
+  // v615 (Blok 2, Sal 22 XII): otwarta księga na dwie strony, trzy wstążki: Umiejętności (rysowane drzewka i opis z liczbami), Atrybuty, Ślady (kartki rycerza i to, co bohater wypatrzył).
+  let ksiegaOtwarta = false, wybranaUm = null, zakladkaKs = 'um';
+  const KSIEGA = { szer: 1176, wys: 684 };
+  function skalaKsiegi() { document.querySelector('#ekran-ksiegi .karta').style.zoom = String(Math.min(innerWidth / KSIEGA.szer, innerHeight / KSIEGA.wys, 1.8)); }
   const pkt = n => `${n} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów'}`;
+  const NAZWY_RZ = { mikstura: 'Mikstura', odtrutka: 'Odtrutka z bandażem', piolun: 'Gorzki piołun', masc: 'Maść z żywicy', sidla: 'Sidła', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
+  const nazwaPola = id => !id ? '' : UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].nazwa : NAZWY_RZ[id] || id;
+  const ikonaPola = id => UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].ikona : id;
   function pokazKsiege() {
-    rozwoj();
+    skalaKsiegi();
+    const lewa = $('ksiega-lewa'), prawa = $('ksiega-prawa'); lewa.textContent = prawa.textContent = ''; lewa.className = 'strona lewa z-' + zakladkaKs; prawa.className = 'strona prawa z-' + zakladkaKs;
+    for (const b of document.querySelectorAll('#ekran-ksiegi .wstazki button')) { b.setAttribute('aria-selected', String(b.dataset.zk === zakladkaKs)); const n = b.dataset.zk === 'um' ? gra.dosw.wolneKsiegi : b.dataset.zk === 'atr' ? gra.dosw.wolne : 0; b.classList.toggle('punkty', n > 0); }
+    if (zakladkaKs === 'atr') stronaAtrybutow(lewa, prawa); else if (zakladkaKs === 'sl') stronaSladow(lewa, prawa); else { stronaDrzewek(lewa); stronaUmiejetnosci(prawa); }
+  }
+  // lewa strona: trzy drzewka po trzy węzły, kreski atramentem, przy kresce próg atrybutu; pod spodem dary bossów
+  function stronaDrzewek(lewa) {
     const K = gra.ksiega, wol = gra.dosw.wolneKsiegi;
-    $('punkty-ksiegi').textContent = wol ? `Do nauki: ${pkt(wol)}. Każdy pełny pasek doświadczenia daje 1.` : 'Punkty do nauki dają pełne paski doświadczenia, po jednym.';
-    const roz = $('rozdzialy'); roz.textContent = '';
-    const wiersz = (id) => {
-      const U = UMIEJETNOSCI[id], zna = znaUm(gra, id), moze = mozeNauczyc(gra, id), b = document.createElement('button');
-      b.type = 'button'; b.className = 'um' + (zna ? ' zna' : moze ? ' moze' : (!U.dar && gra.atr[U.rozdzial] < U.prog) ? ' zamknieta' : '');
-      b.setAttribute('aria-pressed', String(wybranaUm === id));
-      const im = document.createElement('img'); im.alt = ''; im.src = `grafika/przedmioty/${U.ikona}.webp`;
-      const n = document.createElement('span'); n.textContent = U.nazwa;
-      const st = document.createElement('small'); st.textContent = zna ? (U.aktywna ? (K.miejsca.includes(id) ? `pod ${etykieta('um' + (K.miejsca.indexOf(id) + 1))}` : 'znasz') : 'stała, działa') : U.dar ? 'dar bossa' : gra.atr[U.rozdzial] < U.prog ? `od ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog}` : '1 punkt';
-      b.append(im, n, st); b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
-      if (zna && U.aktywna) { b.draggable = true; b.title = 'Przeciągnij na pole paska'; b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', 'um:' + id); e.dataTransfer.effectAllowed = 'move'; }); }   // v305
+    if (!wybranaUm || (!UMIEJETNOSCI[wybranaUm] && !NA_PASEK.includes(wybranaUm))) wybranaUm = Object.keys(UMIEJETNOSCI).find(id => mozeNauczyc(gra, id)) || K.znane[0] || 'szarza';
+    lewa.append(kn('p', 'punkty' + (wol ? ' sa' : ''), wol ? `Do nauki: ${pkt(wol)}` : 'Punkt do nauki daje każdy pełny pasek doświadczenia.'));
+    const wezel = id => {
+      const U = UMIEJETNOSCI[id], zna = znaUm(gra, id), moze = mozeNauczyc(gra, id), zam = !zna && !U.dar && gra.atr[U.rozdzial] < U.prog, b = kn('button', 'wezel' + (zna ? ' zna' : moze ? ' moze' : zam || U.dar ? ' zamkniety' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', String(wybranaUm === id)); b.append(kolko(U.ikona), kn('b', '', U.nazwa));
+      const i = K.miejsca.indexOf(id); b.append(kn('small', '', zna ? (U.aktywna ? (i >= 0 ? `pod ${etykieta('um' + (i + 1))}` : 'znasz') : 'działa stale') : U.dar ? 'dar bossa' : zam ? `od ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog}` : '1 punkt'));
+      b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
+      if (zna && U.aktywna) { b.draggable = true; b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', 'um:' + id); e.dataTransfer.effectAllowed = 'move'; }); }   // v305
       return b;
     };
+    const drz = kn('div', 'drzewka'); let ktora = 0;
     for (const r in ROZDZIALY) {
-      const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = `${ROZDZIALY[r]} · ${ATRYBUTY[r].nazwa} ${gra.atr[r]}`; roz.append(h);
-      for (const id in UMIEJETNOSCI) if (UMIEJETNOSCI[id].rozdzial === r) roz.append(wiersz(id));
+      const k = kn('div', 'drzewko'), h = kn('h3', '', ROZDZIALY[r]); h.append(kn('small', '', `${ATRYBUTY[r].nazwa} ${gra.atr[r]}`)); k.append(h); let pierwszy = true;
+      for (const id in UMIEJETNOSCI) if (UMIEJETNOSCI[id].rozdzial === r) {
+        if (!pierwszy) { const j = kn('div', 'kreska' + (gra.atr[r] >= UMIEJETNOSCI[id].prog ? ' jest' : '')), s = ktora++ % 2; j.innerHTML = `<svg viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path d="${s ? 'M10 0 C 6 7, 13 13, 10 18 M6 14 L10 19 L13.5 14.5' : 'M10.5 0 C 14 6, 7 12, 10 18 M6.5 14.5 L10 19 L14 14'}"/></svg>`; k.append(j); }
+        pierwszy = false; k.append(wezel(id)); }
+      drz.append(k);
     }
+    lewa.append(drz);
     const dary = Object.keys(UMIEJETNOSCI).filter(id => UMIEJETNOSCI[id].dar && znaUm(gra, id));
-    if (dary.length) { const h = document.createElement('h3'); h.className = 'podtytul'; h.textContent = 'Dary bossów'; roz.append(h); for (const id of dary) roz.append(wiersz(id)); }
-    // v305 (Sal 4 XII 22:25): sześć pól jak pasek na dole, nad każdym klawisz z ustawień. Umiejętność, dar albo rzut przeciąga się
-    // na pole (albo wybiera z lewej i klika pole); pole przeciągnięte na inne zamienia się z nim; kliknięte drugi raz się opróżnia.
-    const mj = $('miejsca-ksiegi'); mj.textContent = '';
-    const NAZWY_RZ = { mikstura: 'Mikstura', odtrutka: 'Odtrutka z bandażem', piolun: 'Gorzki piołun', masc: 'Maść z żywicy', sidla: 'Sidła', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
-    const nazwaPola = id => !id ? '' : UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].nazwa : NAZWY_RZ[id] || id;
-    const ikonaPola = id => `grafika/przedmioty/${UMIEJETNOSCI[id] ? UMIEJETNOSCI[id].ikona : id}.webp`;
-    const podpis = t => { $('podpis-pola').textContent = t; };
-    const wloz = (id, i) => { if (wlozPod(gra, id, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
+    if (dary.length) { const h = kn('h3', 'dary-nag', 'Dary bossów'), d = kn('div', 'dary-um'); for (const id of dary) d.append(wezel(id)); lewa.append(h, d); }
+  }
+  function stronaUmiejetnosci(prawa) {
+    const K = gra.ksiega, id = wybranaUm, U = UMIEJETNOSCI[id], zna = U && znaUm(gra, id), wloz = (co, i) => { if (wlozPod(gra, co, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
+    const nag = kn('div', 'um-naglowek'), tyt = kn('div'); tyt.append(kn('h2', '', nazwaPola(id))); nag.append(kolko(ikonaPola(id), 'duze'), tyt); prawa.append(nag);
+    const przyc = kn('div', 'przyciski-um');
+    const pod = (od, do_) => { przyc.append(kn('span', '', 'Pod klawisz:')); for (let i = od; i < do_; i++) { const b = kn('button', 'drugi klaw', etykieta('um' + (i + 1))), tu = K.miejsca[i] === id; b.type = 'button'; b.setAttribute('aria-pressed', String(tu)); b.title = tu ? 'Zdejmij z paska' : `Połóż pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => wloz(id, i)); przyc.append(b); } };
+    if (U) {
+      const odn = id === 'wir' ? WIR.odnowa : U.odnowa;
+      tyt.append(kn('p', 'rodzaj', U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : ''].filter(Boolean).join(' · ') : 'Działa stale, nie zajmuje paska'));
+      prawa.append(kn('p', 'opis', U.opis));
+      const r = ranaUm(gra, id);
+      if (r) { const g2 = { ...gra, atr: { ...gra.atr, sila: gra.atr.sila + 1 } }, n = ranaUm(g2, id), W = [['Rana zwykłego potwora', r.opis(r.zwykly), r.opis(n.zwykly)], ['Rana bossa', r.opis(r.boss), r.opis(n.boss)]];
+        if (r.dodatek) W.push(r.dodatek); const lb = wLiczbach(W); prawa.append(lb, kn('p', 'przypis', `Policzone dla Twojego miecza i Siły ${gra.atr.sila}.${lb.querySelector('small') ? ' Zielone: po następnym punkcie Siły.' : ''}`)); }
+      if (!U.dar && !zna) { if (gra.atr[U.rozdzial] < U.prog) prawa.append(kn('p', 'wymog', `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}).`));
+        const b = kn('button', 'glowny', gra.atr[U.rozdzial] < U.prog ? 'Jeszcze za wcześnie' : mozeNauczyc(gra, id) ? 'Naucz się (1 punkt)' : 'Brak punktu do nauki'); b.type = 'button'; b.disabled = !mozeNauczyc(gra, id); b.addEventListener('click', () => { if (naucz(gra, id)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); przyc.append(b); }
+      if (zna && U.aktywna) pod(0, POLA_UM);
+    } else { tyt.append(kn('p', 'rodzaj', `Masz ${ileNaPasku(gra, id)} · rzecz z plecaka`)); prawa.append(kn('p', 'opis', HANDLARZ.rzuty[id] ? HANDLARZ.rzuty[id].opis : id === 'mikstura' ? 'Leczy od razu.' : id === 'odtrutka' ? `Zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.` : PRZEDMIOTY[id].opis)); pod(POLA_UM, MIEJSCA_KSIEGI); }
+    if (przyc.children.length) prawa.append(przyc);
+    // v305 (Sal 4 XII 22:25): pola jak pasek na dole. Rzecz przeciąga się na pole (albo wybiera i klika pole); pole przeciągnięte na inne zamienia się z nim; kliknięte pole ze swoją rzeczą się opróżnia.
+    const dol = kn('div', 'pasek-ksiegi'); dol.append(kn('h3', '', 'Pasek na dole ekranu'));
+    const mj = kn('div', 'miejsca'), podpis = kn('p', 'podpis', 'Pola 1–5 są na umiejętności, 6–8 na rzeczy. Drugie kliknięcie opróżnia pole.'), stary = podpis.textContent;
     const ciagnij = (el, dane) => { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', dane); e.dataTransfer.effectAllowed = 'move'; }); };
     for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
-      const id = K.miejsca[i], d = document.createElement('div'); d.className = 'miejsce' + (id ? '' : ' puste') + (i < POLA_UM ? ' pole-um' : ' pole-przedmiot') + (i === POLA_UM ? ' pierwszy-przedmiot' : '');   // v541: 1–3 umiejętności, 4–6 przedmioty
-      const kl = document.createElement('b'); kl.textContent = etykieta('um' + (i + 1)); d.append(kl);
-      if (id) { const im = document.createElement('img'); im.alt = nazwaPola(id); im.src = ikonaPola(id); d.append(im);
-        if (!UMIEJETNOSCI[id]) { const n = ileNaPasku(gra, id), s2 = document.createElement('span'); s2.className = 'ile'; s2.textContent = `×${n}`; d.append(s2); if (!n) d.classList.add('zero'); }
-        ciagnij(d, 'pole:' + i); }
-      else { const n = document.createElement('span'); n.textContent = 'puste'; d.append(n); }
-      d.title = id ? `${etykieta('um' + (i + 1))}: ${nazwaPola(id)}` : `${etykieta('um' + (i + 1))}: puste (${i < POLA_UM ? 'na umiejętność' : 'na przedmiot'})`;
-      d.addEventListener('mouseenter', () => podpis(d.title)); d.addEventListener('mouseleave', () => podpis(''));
-      d.addEventListener('click', () => {
-        const w = wybranaUm;
-        // audyt_v348 (01_Polana Paczka 3): prostsze przypisywanie — klik w umiejętność lub rzut → klik w slot Q/E/3/4/5/6
-        const wolnoWlozyc = w && ((UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w)) || NA_PASEK.includes(w));
-        if (wolnoWlozyc && K.miejsca[i] !== w && pasujeDoPola(w, i)) wloz(w, i);
-        else if (id) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }
+      const co = K.miejsca[i], d = kn('button', 'miejsce' + (co ? '' : ' puste') + (i === POLA_UM ? ' pierwszy-przedmiot' : '')), kl = etykieta('um' + (i + 1)); d.type = 'button'; d.append(kn('b', '', kl));
+      if (co) { const im = kn('img'); im.alt = nazwaPola(co); im.src = `grafika/przedmioty/${ikonaPola(co)}.webp`; d.append(im); if (!UMIEJETNOSCI[co]) { const n = ileNaPasku(gra, co); d.append(kn('span', 'ile', `×${n}`)); if (!n) d.classList.add('zero'); } ciagnij(d, 'pole:' + i); }
+      const t = co ? `${kl}: ${nazwaPola(co)}` : `${kl}: puste (${i < POLA_UM ? 'na umiejętność' : 'na rzecz'})`; d.setAttribute('aria-label', t);
+      d.addEventListener('mouseenter', () => { podpis.textContent = t; }); d.addEventListener('mouseleave', () => { podpis.textContent = stary; });
+      d.addEventListener('click', () => {   // audyt_v348 (01_Polana Paczka 3): klik w umiejętność lub rzecz, potem w pole
+        const w = wybranaUm, wolno = w && ((UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w)) || NA_PASEK.includes(w));
+        if (wolno && co !== w && pasujeDoPola(w, i)) wloz(w, i); else if (co && co === w) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } else if (co) { wybranaUm = co; pokazKsiege(); }
       });
-      d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('nad'); });
-      d.addEventListener('dragleave', () => d.classList.remove('nad'));
+      d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('nad'); }); d.addEventListener('dragleave', () => d.classList.remove('nad'));
       d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('nad'); const x = e.dataTransfer.getData('text/plain') || '';
         if (x.startsWith('pole:')) { const j = +x.slice(5); if (j !== i && pasujeDoPola(K.miejsca[j], i) && pasujeDoPola(K.miejsca[i], j)) { const m = K.miejsca; [m[i], m[j]] = [m[j], m[i]]; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }
         else if (x.startsWith('um:')) wloz(x.slice(3), i); });
       mj.append(d);
     }
-    const rz = $('rzuty-ksiegi'); rz.textContent = '';
-    for (const id of NA_PASEK) if (!K.miejsca.includes(id) && (ileNaPasku(gra, id) || HANDLARZ.rzuty[id])) {   // rzuty zdjęte z paska: można je kliknąć albo przeciągnąć z powrotem; v614: też mikstura, odtrutka, piołun, maść i sidła, gdy je masz
-      const b = document.createElement('span'); b.className = 'rzut' + (wybranaUm === id ? ' wybrana' : ''); const im = document.createElement('img'); im.alt = ''; im.src = ikonaPola(id);
-      b.append(im, `${NAZWY_RZ[id]} ×${ileNaPasku(gra, id)}`); b.title = 'Kliknij i wybierz slot (albo naciśnij klawisz slotu)'; ciagnij(b, 'um:' + id);
-      b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
-      rz.append(b);
-    }
-    rz.hidden = !rz.children.length;
-    const op = $('opis-um'); op.textContent = '';
-    if (!wybranaUm) { const p = document.createElement('p'); p.textContent = 'Kliknij umiejętność lub narzędzie z lewej, a potem kliknij pole na pasku (albo naciśnij jego klawisz). Pola 1–5 są na umiejętności, 6–8 na przedmioty. Kliknięte pole się opróżnia.'; op.append(p); return; }
-    if (!UMIEJETNOSCI[wybranaUm]) {
-      const t = document.createElement('strong'); t.textContent = NAZWY_RZ[wybranaUm] || wybranaUm;
-      const p = document.createElement('p'); p.textContent = 'Narzędzie z ekwipunku — działa od razu (drzewko Zwinności dodatkowo je wzmacnia). Kliknij pole 6, 7 albo 8 na pasku lub naciśnij jego klawisz, żeby przypisać.';
-      op.append(t, p); return;
-    }
-    const U = UMIEJETNOSCI[wybranaUm], zna = znaUm(gra, wybranaUm);
-    const t = document.createElement('strong'); t.textContent = U.nazwa;
-    const p = document.createElement('p'); p.textContent = U.opis + (U.aktywna && U.odnowa ? ` Wraca po ${Math.round(U.odnowa * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)) * 10) / 10} s.` : '');
-    op.append(t, p);
-    if (!U.dar && !zna) { const w = document.createElement('p'); w.className = 'wymog'; w.textContent = `${ROZDZIALY[U.rozdzial]}: ${U.prog ? `wymaga ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}), ` : ''}kosztuje 1 punkt księgi.`; op.append(w); }
-    const pr = document.createElement('div'); pr.className = 'przyciski-um';
-    if (!zna && !U.dar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'glowny'; b.disabled = !mozeNauczyc(gra, wybranaUm); b.textContent = !b.disabled ? 'Naucz się' : U.prog && gra.atr[U.rozdzial] < U.prog ? `Potrzeba: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]})` : 'Brak punktu księgi'; /* plan 2.3 */ b.addEventListener('click', () => { if (naucz(gra, wybranaUm)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); pr.append(b); }
-    if (zna && U.aktywna) for (let i = 0; i < POLA_UM; i++) {   // v541: umiejętność tylko pod 1–3
- const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const tu = K.miejsca[i] === wybranaUm; b.textContent = tu ? `Wyjmij spod ${etykieta('um' + (i + 1))}` : `Pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => { wlozPod(gra, wybranaUm, i); zagraj({ typ: 'punkt_atr' }); pokazKsiege(); }); pr.append(b); }
-    op.append(pr);
+    const rz = kn('div', 'rzuty');
+    for (const co of NA_PASEK) if (!K.miejsca.includes(co) && ileNaPasku(gra, co)) { const b = kn('button', 'rzut' + (id === co ? ' wybrana' : '')), im = kn('img'); b.type = 'button'; im.alt = ''; im.src = `grafika/przedmioty/${co}.webp`; b.append(im, `×${ileNaPasku(gra, co)}`); b.title = nazwaPola(co); ciagnij(b, 'um:' + co); b.addEventListener('click', () => { wybranaUm = co; pokazKsiege(); }); rz.append(b); }
+    dol.append(mj, podpis); if (rz.children.length) { rz.prepend(kn('span', '', 'Poza paskiem:')); dol.append(rz); } prawa.append(dol);
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
     if (!otworz && punktyCzekaja()) { cofnijPunkty(); powiedz(gra, `Punkty wróciły do rozdania. Zatwierdź je w księdze (${etykieta('ksiega')}).`, 3); }
     ksiegaOtwarta = otworz; pokaz('ekran-ksiegi', otworz); pauza = otworz;
-    if (otworz) { atrPrzyOtwarciu = { ...gra.atr }; pokazKsiege(); }
+    if (otworz) { atrPrzyOtwarciu = { ...gra.atr }; zakladkaKs = gra.dosw.wolne && !gra.dosw.wolneKsiegi ? 'atr' : 'um'; pokazKsiege(); }
   }
   $('przycisk-ksiega').addEventListener('click', () => przelaczKsiege(true));
   $('zamknij-ksiege').addEventListener('click', () => przelaczKsiege(false));
   // audyt_v348 (01_Polana Paczka 3): szybkie przypisywanie wybranej umiejętności/rzutu klawiszem slotu (Q/E/3/4/5/6 lub 1–6) przy otwartej Księdze
   addEventListener('keydown', e => {
-    if (!ksiegaOtwarta || !wybranaUm) return;
+    if (!ksiegaOtwarta || !wybranaUm || zakladkaKs !== 'um') return;
     const k = (e.key || '').toUpperCase();
     const wolno = (UMIEJETNOSCI[wybranaUm] && UMIEJETNOSCI[wybranaUm].aktywna && znaUm(gra, wybranaUm)) || NA_PASEK.includes(wybranaUm);
     if (!wolno) return;
@@ -1022,31 +1023,28 @@ async function start() {
       }
     }
   });
-  // v295 (plan 2.6): kartki dziennika jako strony księgi. Zakładki Polana / Bagno / Kurhan, po lewej lista, po prawej treść.
-  let dzMapa = MAPA_TERAZ, dzKartka = null;
-  function pokazDziennikKsiegi() {
-    const zeb = kartkiZebrane(gra), NAZWY = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' };
-    const zak = $('zakladki-dz'); zak.textContent = '';
-    for (const m of ['polana', 'bagno', 'kurhan']) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(m === dzMapa));
-      const L = KARTKI_ROZDZIALOW[m]; b.textContent = L.length ? `${NAZWY[m]} ${Math.min(zeb[m] || 0, L.length)}/${L.length}` : NAZWY[m];
-      b.addEventListener('click', () => { dzMapa = m; dzKartka = null; pokazDziennikKsiegi(); }); zak.append(b); }
-    const L = KARTKI_ROZDZIALOW[dzMapa], ma = Math.min(zeb[dzMapa] || 0, L.length), lista = $('lista-kartek'); lista.textContent = '';
-    if (dzKartka === null && ma) dzKartka = ma - 1;
-    L.forEach((k, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.disabled = i >= ma;
-      b.textContent = i < ma ? `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…` : `Kartka ${i + 1}: jeszcze nie znaleziona`; b.setAttribute('aria-pressed', String(i === dzKartka));
-      b.addEventListener('click', () => { dzKartka = i; pokazDziennikKsiegi(); }); li.append(b); lista.append(li); });
-    const st = $('strona-kartki'); st.textContent = '';
-    const nr = document.createElement('p'); nr.className = 'nr'; const tx = document.createElement('p');
-    if (!L.length) { nr.textContent = 'Kurhan'; tx.textContent = 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'; }
-    else if (dzKartka === null) { nr.textContent = NAZWY[dzMapa]; tx.textContent = 'Nie masz jeszcze żadnej kartki z tego miejsca.'; }
-    else { nr.textContent = `${NAZWY[dzMapa]} · kartka ${dzKartka + 1} z ${L.length}`; tx.textContent = L[dzKartka].tekst; }
-    st.append(nr, tx);
+  // v295 (plan 2.6), v615: strona „Ślady”: kartki rycerza i to, co bohater wypatrzył przy bliższym obejrzeniu. Zakładki map, po lewej lista, po prawej treść.
+  let dzMapa = MAPA_TERAZ, dzWpis = null;
+  function stronaSladow(lewa, prawa) {
+    const zeb = kartkiZebrane(gra), NAZWY = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' }, P = gra.poszlaki || [];
+    lewa.append(kn('h2', '', 'Ślady')); const zak = kn('div', 'zakladki'); zak.setAttribute('role', 'tablist'); lewa.append(zak);
+    for (const m in NAZWY) { const b = kn('button', '', NAZWY[m]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(m === dzMapa)); b.addEventListener('click', () => { dzMapa = m; dzWpis = null; pokazKsiege(); }); zak.append(b); }
+    const L = KARTKI_ROZDZIALOW[dzMapa] || [], ma = Math.min(zeb[dzMapa] || 0, L.length), wpisy = [];
+    L.forEach((k, i) => wpisy.push(i < ma ? { nr: `Kartka ${i + 1} z ${L.length}`, tytul: `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…`, tekst: k.tekst, pismo: true } : { tytul: `Kartka ${i + 1}: jeszcze nie znaleziona`, brak: true }));
+    const slady = SLADY.filter(s => s.mapa === dzMapa && P.includes(s.flaga));
+    const lista = (nag, W, od) => { if (!W.length) return; lewa.append(kn('h3', '', nag)); const ol = kn('ol', 'lista'); W.forEach((w, i) => { const li = kn('li'), b = kn('button', '', w.tytul); b.type = 'button'; b.disabled = !!w.brak; b.setAttribute('aria-pressed', String(dzWpis === od + i)); b.addEventListener('click', () => { dzWpis = od + i; pokazKsiege(); }); li.append(b); ol.append(li); }); lewa.append(ol); };
+    const zS = slady.map(s => ({ nr: NAZWY[s.mapa], tytul: s.nazwa.charAt(0).toUpperCase() + s.nazwa.slice(1), tekst: s.tekst })), wsz = [...wpisy, ...zS];
+    if (dzWpis === null || !wsz[dzWpis] || wsz[dzWpis].brak) { const i = wsz.findIndex(w => !w.brak); dzWpis = i < 0 ? null : i; }
+    lista('Dziennik rycerza', wpisy, 0); lista('Co wypatrzyłem', zS, wpisy.length);
+    if (dzWpis === null) prawa.append(kn('p', 'nr', NAZWY[dzMapa]), kn('p', 'tresc', L.length ? 'Nie masz jeszcze żadnej kartki z tego miejsca.' : 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'));
+    else { const w = wsz[dzWpis]; prawa.append(kn('p', 'nr', w.nr)); if (!w.pismo) prawa.append(kn('h2', '', w.tytul)); prawa.append(kn('p', 'tresc' + (w.pismo ? ' pismo' : ''), w.tekst)); }
   }
-  $('ksiega-przelacz').addEventListener('click', () => { const dz = $('ksiega-dziennik'), naDz = dz.hidden;
-    dz.hidden = !naDz; document.querySelector('#ekran-ksiegi .plecak-kolumny').hidden = naDz; $('ksiega-przelacz').textContent = naDz ? 'Umiejętności' : 'Kartki dziennika';
-    if (naDz) { dzMapa = MAPA_TERAZ; dzKartka = null; pokazDziennikKsiegi(); } });
+  for (const b of document.querySelectorAll('#ekran-ksiegi .wstazki button')) b.addEventListener('click', () => { if (zakladkaKs === b.dataset.zk) return; zakladkaKs = b.dataset.zk; if (zakladkaKs === 'sl') { dzMapa = MAPA_TERAZ; dzWpis = null; } pokazKsiege(); });
+  addEventListener('resize', () => { if (ksiegaOtwarta) skalaKsiegi(); });
   $('zamknij-ksiege-x').addEventListener('click', () => przelaczKsiege(false));
   $('ekran-ksiegi').addEventListener('click', e => { if (e.target === e.currentTarget) przelaczKsiege(false); });
+  // v615: Esc zamyka Księgę; dotąd tylko zdejmował pauzę i walka szła dalej pod otwartym oknem
+  addEventListener('keydown', e => { if (ksiegaOtwarta && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); przelaczKsiege(false); } }, true);
   addEventListener('keydown', e => {
     if (!to(e, 'ksiega') || gra.czytana !== null || !$('ekran-zmiany-klawiszy').hidden) return;
     if (pauza && !ksiegaOtwarta) return; przelaczKsiege();

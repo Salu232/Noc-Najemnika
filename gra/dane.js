@@ -858,6 +858,8 @@ export const UMIEJETNOSCI = {
 };
 export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
+// v615: ślady w Księdze to gotowe teksty z plików rozdziałów (warstwa „Przyjrzyj się bliżej”, R1 §3 i R2 §3), nic dopisanego
+export const SLADY = Object.values(SPIS_ROZDZIALOW).flatMap(r => ((r.mapa && r.mapa.miejsca) || []).filter(m => m.g && m.g.flaga && m.g.tekst).map(m => ({ flaga: m.g.flaga, mapa: r.id, nazwa: m.nazwa, tekst: m.g.tekst })));
 export const NA_PASEK = [...RZUTY_NA_PASKU, 'mikstura', 'odtrutka', 'piolun', 'masc', 'sidla'];   // v614: wszystko, co wolno położyć na polach 6–8 (E0.9b)
 // v311 (Sal, Ati 5 XII 01:13, Patryk 02:19: „tak może być”): wysoki żar klątwy kusi i boli; piołun wypalony przy ognisku go ucisza.
 // Powyżej progu cięcia ranią mocniej, ale w walce klątwa wysysa życie (nie niżej niż minZycia). Siedząc przy ogniu z piołunem w plecaku: E wypala.

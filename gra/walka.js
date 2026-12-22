@@ -1655,6 +1655,22 @@ function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.og
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
 // v578 (Sal, 22 XII, karta balansu): klątwa, Wir, Łańcuch i Grad noży rosną razem z cięciami od ostrza i siły (dawniej stałe rany, więc na Kurhanie prawie nie raniły)
 const mocBohatera = gra => (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atrEf(gra, 'sila'));
+// v615: liczby do Księgi, na tych samych wzorach co w walce, bez dodatków chwili (ogień, ogłuszenie, kontra). null, gdy umiejętność nie rani.
+export function ranaUm(gra, id) {
+  const g = { ...gra, bohater: { ...gra.bohater, x: -1e5 } }, o = gra.bron.obrazenia, cel = boss => ({ typ: { nazwa: '', boss }, zycie: 9, zycieMax: 9 }), U = UMIEJETNOSCI[id] || {};
+  const mn = (boss, c = {}) => mnoznikCiosu(g, cel(boss), c), l = x => String(Math.round(x * 10) / 10).replace('.', ','), mocny = boss => Math.round(o * MOCNY.obrazenia) * mn(boss, { mocny: true });
+  const wynik = (f, razy, dodatek) => ({ zwykly: f(false), boss: f(true), opis: x => l(x) + (razy ? ` × ${razy}` : ''), dodatek });
+  if (id === 'ciecie') return wynik(boss => o * mn(boss));
+  if (id === 'mocny') return wynik(mocny);
+  if (id === 'rozplatanie') return wynik(mocny, 0, ['W kamień posągu', l(mocny(false) * 2)]);
+  if (id === 'szarza') return wynik(boss => Math.max(1, Math.round(o * U.obrazenia * mn(boss) * (boss ? 0.75 : 1))), 0, ['Cięcie na koniec, gdy nic jej nie zatrzyma', l(mocny(false))]);
+  if (id === 'taniec') return wynik(boss => o * mn(boss), U.ciecia);
+  if (id === 'grad') return wynik(() => U.obrazenia * mocBohatera(g), U.ile);
+  if (id === 'lancuch') return wynik(() => U.obrazenia * mocBohatera(g), 0, ['Ilu wrogów naraz', String(U.skoki)]);
+  if (id === 'doskok') return wynik(boss => Math.max(1, Math.round(o * U.obrazenia * mn(boss) * (boss ? 0.5 : 1))));
+  if (id === 'wir') return wynik(boss => WIR.obrazenia * mocBohatera(g) * (boss ? 0.5 : 1));
+  return null;
+}
 function mnoznikCiosu(gra, wrog, c) {
   let m = mocBohatera(gra) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
