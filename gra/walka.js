@@ -2572,7 +2572,8 @@ function odkrywanie(gra, w, dt) {
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
     const zostalo = WYMAGANE.filter(m => !gra.odkryte.includes(m.id) && (m.id !== 'totem' || totemGotowy));
     if (BEZ_KARTEK && !zostalo.length) return;                          // v222: Kurhan bez kartki
-    if (gra.odkryte.length === 0 && !zostalo.some(m => Math.hypot(m.x - b.x, m.y - b.y) < 500)) powiedz(gra, PODPOWIEDZI.poczatek, 5);
+    // v555 (Sal: „komunikat powtarza się przy chodzeniu po cmentarzu”): najwyżej raz, a w Kurhanie tylko pierwszej nocy
+    if (gra.odkryte.length === 0 && !zostalo.some(m => Math.hypot(m.x - b.x, m.y - b.y) < 500)) { if (!gra.bylPoczatek && NOC_KURHANU <= 1) { gra.bylPoczatek = true; powiedz(gra, PODPOWIEDZI.poczatek, 5); } }
     else if (zostalo.length) {
       const m = zostalo.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a);
       gra.wskazane = m.id; powiedz(gra, m.wsk || WSTEP.wskazowki[m.id], 4.5);

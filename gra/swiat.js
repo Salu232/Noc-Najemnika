@@ -457,7 +457,7 @@ export const CHATA_WIEDZMY = CW ? (() => {
     bryla: kopia(CW.bryla),
   };
 })() : null;
-const wWielokacie = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+export const wWielokacie = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
 const odWielokata = (x, y, w) => { if (wWielokacie(x, y, w)) return 0; let m = Infinity; for (let i = 0, j = w.length - 1; i < w.length; j = i++) m = Math.min(m, odOdcinka(x, y, w[j], w[i])); return m; };
 export const odIzbyWiedzmy = (p) => CHATA_WIEDZMY ? odWielokata(p.x, p.y, CHATA_WIEDZMY.izba) : Infinity;   // v191: do progu dachu z zapasem
 export const wIzbieWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.izba) || odWielokata(p.x, p.y, CHATA_WIEDZMY.izba) < 5);   // z zapasem: przy samej ścianie też w izbie (28 XI: w rogu znikał pod dachem)
@@ -1180,7 +1180,7 @@ function zderzeniaKrypty(p, r) {
 // drzwi izby liczą się jako przejście, bo potwory je wyważają) i odległość od bohatera liczona falą. Potwór, który nie widzi
 // bohatera wprost, idzie w dół tej odległości: obchodzi przeszkody i wchodzi do izby drzwiami.
 const DP = 20, PW = Math.ceil(SZER / DP), PH = Math.ceil(WYS / DP);
-let wolneP = null, odlP = null, odlKom = -1;
+let wolneP = null, luzP = null, odlP = null, odlKom = -1; const KUBLY = [];
 function policzWolneP() {
   wolneP = new Uint8Array(PW * PH);
   const cw = CHATA_WIEDZMY, bylo = cw && cw.drzwiOtwarte;
@@ -1192,25 +1192,31 @@ function policzWolneP() {
     if (Math.hypot(q.x - x, q.y - y) < 3) wolneP[j * PW + i] = 1;
   }
   if (cw) { cw.drzwiOdc = odc; cw.drzwiOtwarte = bylo; }
+  // v555 (groby i mury mają teraz kolizję, a posągi i tędzy wrogowie stawali w szparach dla chudych): luzP = pole, wokół którego też jest wolno.
+  // Droga przez pole przy ścianie kosztuje 3 zamiast 1, więc potwory trzymają się środka alejek, a szparą idą tylko, gdy innej drogi nie ma.
+  luzP = new Uint8Array(PW * PH); for (let j = 1; j < PH - 1; j++) for (let i = 1; i < PW - 1; i++) { const c = j * PW + i; luzP[c] = wolneP[c] && wolneP[c - 1] && wolneP[c + 1] && wolneP[c - PW] && wolneP[c + PW] && wolneP[c - PW - 1] && wolneP[c - PW + 1] && wolneP[c + PW - 1] && wolneP[c + PW + 1] ? 1 : 0; }
 }
 const SASIEDZI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function krok(i, j, a, b) { const n = (j + b) * PW + i + a; if (i + a < 0 || j + b < 0 || i + a >= PW || j + b >= PH || !wolneP[n]) return -1; if (a && b && (!wolneP[j * PW + i + a] || !wolneP[(j + b) * PW + i])) return -1; return n; }
 function policzOdl(bi, bj) {
   odlP = odlP || new Int16Array(PW * PH); odlP.fill(-1);
-  const kol = [], R = 75;   // SPEC M1 (Sekcja 0): okno BFS ±75 pól (±1500 px) wokół bohatera zamiast całej mapy 8000×6000
-  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = bi + a, j = bj + b; if (i >= 0 && j >= 0 && i < PW && j < PH && wolneP[j * PW + i] && odlP[j * PW + i] < 0) { odlP[j * PW + i] = 0; kol.push(j * PW + i); } }
-  for (let h = 0; h < kol.length; h++) {
-    const c = kol[h], i = c % PW, j = (c / PW) | 0;
-    for (const [a, b] of SASIEDZI) {
-      const ni = i + a, nj = j + b;
-      if (Math.abs(ni - bi) > R || Math.abs(nj - bj) > R) continue;
-      const n = krok(i, j, a, b); if (n >= 0 && odlP[n] < 0) { odlP[n] = odlP[c] + 1; kol.push(n); }
+  const R = 75;   // SPEC M1 (Sekcja 0): okno BFS ±75 pól (±1500 px) wokół bohatera zamiast całej mapy 8000×6000
+  for (const q of KUBLY) if (q) q.length = 0; let ile = 0; const daj = (n, d) => { odlP[n] = d; (KUBLY[d] || (KUBLY[d] = [])).push(n); ile++; };
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = bi + a, j = bj + b; if (i >= 0 && j >= 0 && i < PW && j < PH && wolneP[j * PW + i] && odlP[j * PW + i] < 0) daj(j * PW + i, 0); }
+  for (let d = 0; ile > 0; d++) { const kol = KUBLY[d]; if (!kol) continue;
+    for (let h = 0; h < kol.length; h++) { const c = kol[h]; ile--; if (odlP[c] !== d) continue;   // v555: kubełki według kosztu (przy ścianie 3, w środku 1)
+      const i = c % PW, j = (c / PW) | 0;
+      for (const [a, b] of SASIEDZI) {
+        const ni = i + a, nj = j + b;
+        if (Math.abs(ni - bi) > R || Math.abs(nj - bj) > R) continue;
+        const n = krok(i, j, a, b); if (n < 0) continue; const nd = d + (luzP[n] ? 1 : 3); if (odlP[n] < 0 || nd < odlP[n]) daj(n, nd);
+      }
     }
   }
 }
-function widac(ax, ay, bx, by) {                          // prosta od potwora do bohatera idzie tylko po wolnych polach
+function widac(ax, ay, bx, by, gruby = false) {                          // prosta od potwora do bohatera idzie tylko po wolnych polach
   const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 10);
-  for (let k = 1; k < n; k++) { const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n; if (!wolneP[((y / DP) | 0) * PW + ((x / DP) | 0)]) return false; }
+  for (let k = 1; k < n; k++) { const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n; const c = ((y / DP) | 0) * PW + ((x / DP) | 0); if (!wolneP[c] || (gruby && k < 13 && !luzP[c])) return false; }   // v555: tęgi wróg (promień > 15) potrzebuje luzu na najbliższych 120 j.
   return true;
 }
 // Punkt, ku któremu potwór ma iść, albo null: wtedy prosto na bohatera.
@@ -1225,7 +1231,7 @@ export function drogaPotwora(e, b) {
     for (let bb = -2; bb <= 2; bb++) for (let a = -2; a <= 2; a++) { const x = i + a, y = j + bb, n = y * PW + x; if (x >= 0 && y >= 0 && x < PW && y < PH && odlP[n] >= 0 && (naj < 0 || odlP[n] < odlP[naj])) naj = n; }
     return naj < 0 ? null : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
   }
-  if (odlP[c] <= 2 || widac(e.x, e.y, b.x, b.y)) return null;
+  if (odlP[c] <= 2 || widac(e.x, e.y, b.x, b.y, (e.promien || 0) > 15)) return null;
   let k = c, ki = i, kj = j;
   for (let s = 0; s < 3; s++) {                           // trzy pola w dół odległości: gładszy skręt niż pole po polu
     let naj = -1;

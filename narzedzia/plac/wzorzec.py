@@ -84,12 +84,30 @@ for Z in O.get('zaslony', []):
         if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
         ATL[ay:ay + ph, ax:ax + pw] = s[t0:t1, u:v]; rz = max(rz, ph); X = x0 + (u + v) / 2 / SK
         zy = ln[0][1] if len(ln) == 1 else float(np.interp(X, [q[0] for q in ln], [q[1] for q in ln])); G = sw((x0 + u / SK, y0 + t0 / SK))
-        paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)]); ax += pw + 2
+        paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)] + ([Z['wnetrze']] if 'wnetrze' in Z else [])); ax += pw + 2
     q = s[..., 3:] ; pod[..., :3] = pod[..., :3] * (1 - q * .55) + np.array([.9, .2, .9]) * q * .55
 ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
 D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5), 'ky': round(ky / SK, 5), 'srodek': O['swiat'], 'r': O['promien'], 'tint': int(O.get('tint', '0xffffff'), 16), 'obszar': [sw(p) for p in O.get('obszar', O['brzeg'])], 'paski': paski,
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
+     'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])]}
+# 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
+# do tego podstawa w obrębie lokacji i zanik za brzegiem, żeby mgła wychodziła w las i kryła szew tła.
+if O.get('mglaZywa'):
+    M = O['mglaZywa']; k = 32; zp = 192; dk = f.min(2) * np.clip(al * 1.2, 0, 1); q = 4; dk = cv2.resize(dk, (W // q, H // q), interpolation=cv2.INTER_AREA)
+    dk = cv2.morphologyEx(dk, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); dk = cv2.GaussianBlur(cv2.erode(dk, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))), (0, 0), 9)
+    ww = cv2.resize(al, (W // q, H // q), interpolation=cv2.INTER_AREA) > .5; p0, p1 = np.percentile(dk[ww], [M.get('od', 25), M.get('do', 90)]); mg = np.clip((dk - p0) / (p1 - p0), 0, 1)
+    pusto = np.zeros((H // q, W // q), np.uint8)
+    for p in M.get('bez', []): cv2.fillPoly(pusto, [np.array([[int(v[0] * K / q), int(v[1] * K / q)] for v in p])], 255)
+    mg = np.where(ww, M['podstawa'] + (1 - M['podstawa']) * mg, 0) * (1 - cv2.GaussianBlur(pusto, (0, 0), 6) / 255.)
+    dz = distance_transform_edt(~ww) * q / K * kx; ix = distance_transform_edt(~ww, return_distances=False, return_indices=True); mg = np.where(ww, mg, np.clip(1 - dz / zp, 0, 1) * np.maximum(cv2.GaussianBlur(mg.astype(np.float32), (0, 0), 5)[ix[0], ix[1]] * 1.5, M.get('brzeg', .4)))
+    X0w, Y0w = sw((0, 0)); gw, gh = int((2000 * kx + 2 * zp) // k), int((H / K * ky + 2 * zp) // k); dd = []
+    for j in range(gh):
+        for i in range(gw):
+            u, v = ((i + .5) * k - zp) / kx * K / q, ((j + .5) * k - zp) / ky * K / q; iu, iv = min(max(int(u), 0), W // q - 1), min(max(int(v), 0), H // q - 1); poza = max(abs(u - iu) / K * q * kx, abs(v - iv) / K * q * ky)
+            dd.append(str(int(round(9 * float(mg[iv, iu]) * max(0, 1 - poza / zp)))))
+    D['linie'] = [[sw(p) for p in Z['linia']] for Z in O.get('zaslony', []) if len(Z['linia']) > 1]   # mgła rzednie przy linii głębi płotów i murów, inaczej pas mgły ucina się na nich pionowo
+    D['gestosc'] = {'x': round(X0w - zp), 'y': round(Y0w - zp), 'k': k, 'w': gw, 'h': gh, 'd': ''.join(dd)}
 json.dump(D, open(os.path.join(OUT, f'wz-{I}.json'), 'w'), separators=(',', ':'), default=lambda v: v.item())
 # podgląd: zasłony na fioletowo, kolizje na zielono
 p = np.full((h, w, 3), .16, np.float32); p = p * (1 - pod[..., 3:]) + pod[..., :3] * pod[..., 3:]; p = (np.clip(p * 1.25, 0, 1) * 255).astype(np.uint8)
