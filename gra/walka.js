@@ -303,7 +303,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
-    rozmowa: null, porozmawiano: false, poszlaki: [], bicia: [], echo: null, echaWidziane: [], echaRozsypane: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
+    rozmowa: null, porozmawiano: false, poszlaki: [], bicia: [], echo: null, echaWidziane: [], echaRozsypane: [], sen: null, snyWidziane: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
              // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -365,7 +365,7 @@ export function ruszajDalej(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, echa: [...(gra.echaWidziane || [])], poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
+  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, echa: [...(gra.echaWidziane || [])], sny: [...(gra.snyWidziane || [])], poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     zwiedzone: { mapa: MAPA_TERAZ, odkryte: [...new Set([...(gra.zwiedzone || []), ...gra.odkryte])].filter(id => id !== 'ognisko' && id !== 'stos'), przyjrzane: [...(gra.przyjrzane || [])] },   // v622
     przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
@@ -405,6 +405,7 @@ export function przeniesStan(gra, s) {
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
   if (Array.isArray(s.poszlaki)) gra.poszlaki = s.poszlaki.filter(f => typeof f === 'string' && /^[A-Z0-9_]+$/.test(f));   // v506
   if (Array.isArray(s.echa)) gra.echaWidziane = s.echa.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v624
+  if (Array.isArray(s.sny)) gra.snyWidziane = s.sny.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v626
   if (Array.isArray(s.bicia)) gra.bicia = s.bicia.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v621
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
@@ -858,6 +859,15 @@ export const miejsceCzeka = (gra, m) => (!m.noc || m.noc === NOC_KURHANU) && (!m
 const grupyFali = (gra, etap) => ETAPY[etap].grupy.filter(g => !g.flaga || gra.poszlaki.includes(g.flaga)).map(g => { let r = g;
   for (const f in g.mniej || {}) if (gra.poszlaki.includes(f)) r = { ...r, ile: Math.max(0, r.ile - g.mniej[f]) };
   for (const f in g.slabszy || {}) if (gra.poszlaki.includes(f)) r = { ...r, slab: g.slabszy[f] }; return r; });
+// v626 (ECHA_SNY_WYBORY §3): sen przy posłaniu. Raz każdy, dopiero gdy bohater już leży. Kurhan: po = ile nocy musi być za nim; liczy się najpóźniejszy, bo sny idą wstecz.
+// gra.sen = sen z ROZDZIAL.sny; gra stoi, ekran i czas prowadzi main.js, kończy koniecSnu.
+const zaNim = gra => NOC_KURHANU ? NOC_KURHANU - 1 + (['swit', 'wedrowka', 'koniec'].includes(gra.faza) ? 1 : 0) : 0;
+function zasnij(gra) {
+  const b = gra.bohater; if (!ROZDZIAL.sny || gra.faza === 'walka' || gra.sen || gra.czas - b.spiOd < (b.wChacie ? 1.6 : POSLANIE_SEN_CZAS + 0.7) || (!b.wChacie && (b.spiAnimT || 0) < POSLANIE_SEN_CZAS)) return;
+  const s = ROZDZIAL.sny.filter(s => (s.po || 0) <= zaNim(gra)).pop(); if (!s || gra.snyWidziane.includes(s.id)) return;
+  gra.snyWidziane.push(s.id); gra.sen = s; gra.mysl.czas = 0; gra.zdarzenia.push({ typ: 'sen', co: s.dzwiek });
+}
+export function koniecSnu(gra) { gra.sen = null; }
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
 export function wybierzDecyzje(gra, n) {
   const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o) return false;
@@ -989,7 +999,7 @@ export function rytualOczyszczenia(gra, ids) {
 }
 export function aktualizuj(gra, dt, w) {
   // kartka podniesiona w walce czeka na ciszę po fali (Patryk, 26 XI 13:27: trzy kartki w minutę przerywały walkę)
-  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja) return;      // wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
+  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja || gra.sen) return;      // v626: sen; wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
   pilnujSkazy(gra); pilnujWypalenia(gra);
@@ -2957,6 +2967,7 @@ function aktualizujEtapy(gra, dt) {
   if (PK && NOC_KURHANU === PK.noc && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? PK.pierwszyPo) - dt) <= 0) {
     gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
   if (ROZDZIAL.echa) krokEcha(gra, dt, ROZDZIAL.echa, { noc: NOC_KURHANU, powiedz: t => gra.poRozmowie.push({ t: gra.czas + 0.4, tekst: t }), serce: m => serceBije(gra, m) });   // v624
+  if (gra.bohater.spi) zasnij(gra);   // v626
   if (gra.serceZa > 0 && gra.faza !== 'walka' && (gra.serceZa -= dt) <= 0) { gra.serceTrwa = SERCE_CZAS; gra.zdarzenia.push({ typ: 'bicie_serca' }); }   // v621
   if (gra.serceTrwa > 0) gra.serceTrwa -= dt;
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;

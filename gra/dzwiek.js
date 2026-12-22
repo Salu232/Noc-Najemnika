@@ -77,6 +77,7 @@ export function zagraj(z) {
   if (z.typ === 'pasek_pekl' && probka('awans-dzwiek', 0.8, 1)) return;
   if (z.typ === 'ulepszenie' && z.id !== 'talizman' && probka('kowal-mlot', 0.85, 0.3)) { if (probki['monety-handel']) probka('monety-handel', 0.5, 0.25, 0.15); return; }
   if (z.typ === 'bicie_serca') { serceDwa(t); return; }   // v621
+  if (z.typ === 'sen') { dzwiekSnu(t + 0.9, z.co); return; }   // v626
   if (z.typ === 'echo') { if (z.co === 'wchodzi') { szum(t, 2.4, 'bandpass', 300, 880, 0.07, 2.2); ton(t + 0.1, 2.2, 'sine', 392, 385, 0.022); } else szum(t, 1.2, 'highpass', 2200, 5200, 0.05); return; }   // v624: tchnienie, gdy echo wstaje; suchy szelest, gdy się sypie
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
@@ -271,6 +272,15 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   ostatnio[n] = t;
   const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
   return true;
+}
+// v626 (ECHA_SNY_WYBORY §3): dźwięki snów z kodu, cicho i z daleka. Gdy przyjdą nagrania (sen-noz, sen-skrobanie, sen-kroki, sen-szept), wystarczy dopisać je do listy próbek.
+function dzwiekSnu(t, co) {
+  if (probki['sen-' + co]) { probka('sen-' + co, 0.7, 0, 0.9); return; }
+  szum(t, 6.2, 'lowpass', 380, 210, 0.05);   // powietrze w izbie
+  if (co === 'noz') for (const [k, d] of [[0.2, 0.34], [1.05, 0.3], [1.8, 0.42], [2.9, 0.3], [3.6, 0.36], [4.6, 0.5]]) { szum(t + k, d, 'bandpass', 1500, 2600, 0.13, 1.4); ton(t + k + d * 0.9, 0.04, 'triangle', 620, 380, 0.03); }
+  if (co === 'skrobanie') { for (const k of [0.3, 0.55, 0.95, 1.7, 1.95, 2.2, 3.1, 3.45, 4.2, 4.4]) szum(t + k, 0.17, 'bandpass', 2900, 2100, 0.1, 3.2); szum(t + 0.5, 5.4, 'bandpass', 260, 520, 0.12, 1.6); }
+  if (co === 'kroki') for (let i = 0; i < 9; i++) { const k = 0.3 + i * 0.46 + (i % 2) * 0.05; ton(t + k, 0.1, 'sine', 128, 66, 0.15 - i * 0.008); szum(t + k, 0.06, 'lowpass', 640, 240, 0.1 - i * 0.006); }
+  if (co === 'szept') { szum(t + 0.2, 1.6, 'bandpass', 240, 320, 0.08, 6); szum(t + 2.4, 1.7, 'bandpass', 230, 330, 0.07, 6); for (const [k, d] of [[4.15, 0.16], [4.36, 0.2], [4.62, 0.14], [4.8, 0.2], [5.06, 0.14], [5.24, 0.34]]) szum(t + k, d, 'bandpass', 2100, 1500, 0.06, 2.4); }
 }
 // v621: bicie serca przy miejscach, gdzie chodzi o krew bohatera: dwa uderzenia z nagrania (nagranie ma trzy), cicho i głucho, jakby zza żeber, pod głosem myśli
 function serceDwa(t) {

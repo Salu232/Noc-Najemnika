@@ -171,6 +171,7 @@ export default {
     // v625 (ECHA_SNY_WYBORY §2). Skutki w falach (flaga BA_SAKWA, slabszy BA_SAKWA_ZOSTAWIONA)
     czolno: { tytul: 'Zatopiona łódź', tekst: 'Na dnie łodzi ktoś siedzi. Jedną ręką trzyma burtę, jakby mógł jeszcze dopłynąć. Drugą trzyma sakwę.',
       opcje: [{ napis: 'Zostaw mu ją', flaga: 'BA_SAKWA_ZOSTAWIONA', mysl: 'Śpij. Ja idę dalej.' }, { napis: 'Zabierz sakwę', flaga: 'BA_SAKWA', mysl: 'Puścił. Dopiero teraz.', monety: 30 }] } },
+  sny: [{ id: 'prog', grafika: 'sny/sen-2.webp', dzwiek: 'skrobanie', tekst: 'Nóż skrobie belkę, litera po literze. Ktoś stoi na progu tyłem do mnie. Płacze tak, żeby nikt nie słyszał.' }],   // v626 (ECHA_SNY_WYBORY §3): pierwszy sen w obozie
   rekwizytyWyborow: [   // nakładka na bagno-czolno.png: to samo miejsce, skala i kotwica co czółno (mapa.czolno)
     { plik: 'bagno/czolno-czlowiek.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], bez: ['BA_SAKWA'] }, { plik: 'bagno/czolno-czlowiek-pusto.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], gdy: ['BA_SAKWA'] }],
   // v506 (R2_BAGNO §5): Starzec po falach 1–3 (klucz = numer odpartej fali). Rozmowa jak z Wiedźmą (walka.js), potem sklep.

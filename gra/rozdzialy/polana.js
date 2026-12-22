@@ -198,6 +198,7 @@ export default {
     // v625 (ECHA_SNY_WYBORY §2). Skutki: druga fala wyżej w tym pliku (mniej, flaga). Myśl o monetach w komnacie ojca: rozdział 4
     miska: { tytul: 'Miska pod kapliczką', tekst: 'Pod świecami gliniana miska. Kilkanaście srebrnych monet, sczerniałych od deszczu. Ktoś przynosił po jednej.',
       opcje: [{ napis: 'Zapal świecę', flaga: 'PO_SWIECA', mysl: 'Nie wiem, za kogo. Niech się pali.' }, { napis: 'Zabierz srebro', flaga: 'PO_SREBRO', mysl: 'Srebro to srebro.', monety: 20 }] } },
+  sny: [{ id: 'kon', grafika: 'sny/sen-1.webp', dzwiek: 'noz', tekst: 'Ktoś struga przy ogniu. Z drewna wychodzi jedno ucho, potem drugie. Widzę tylko ręce. Jedna jest czarna.' }],   // v626 (ECHA_SNY_WYBORY §3): pierwszy sen w chacie
   rekwizytyWyborow: [
     { plik: 'polana/miska-srebro.webp', x: 726, y: 912, szer: 34, bez: ['PO_SWIECA', 'PO_SREBRO'] }, { plik: 'polana/miska-pusta.webp', x: 726, y: 912, szer: 34, gdy: ['PO_SREBRO'] },
     { plik: 'polana/miska-swieca.webp', x: 726, y: 912, szer: 34, gdy: ['PO_SWIECA'], plomien: [740.4, 898.5] }],

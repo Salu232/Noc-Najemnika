@@ -200,6 +200,9 @@ export default {
     // v625 (ECHA_SNY_WYBORY §2): tylko przed pierwszą nocą, po obejrzeniu wozu
     kupcy: { tytul: 'Kupcy', tekst: 'Jednak są. Trzech kupców pod plandeką, ułożonych równo, jeden przy drugim. W skrzyni srebro i sukno. Do nocy niewiele czasu.',
       opcje: [{ napis: 'Pochowaj ich', flaga: 'KU_POCHOWANI', mysl: 'Płytko, ale zawsze ziemia.' }, { napis: 'Zabierz srebro', flaga: 'KU_SREBRO', mysl: 'Im już niepotrzebne.', monety: 40 }] } },
+  sny: [   // v626 (ECHA_SNY_WYBORY §3): po = ile nocy za nim. Ostatni wypada dzień przed zdradą
+    { id: 'stopy', po: 1, grafika: 'sny/sen-3.webp', dzwiek: 'kroki', tekst: 'Bose stopy na zimnej podłodze. Do ognia daleko. Ktoś mówi: śpij, jeszcze noc.' },
+    { id: 'kolyska', po: 3, grafika: 'sny/sen-4.webp', dzwiek: 'szept', tekst: 'Ktoś pochyla się nade mną i długo milczy. Potem wyciąga rękę.', szept: 'On jest taki mały.' }],
   rekwizytyWyborow: [
     { plik: 'kurhan/skrzynia-otwarta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, bez: ['KU_SREBRO'] }, { plik: 'kurhan/skrzynia-zamknieta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, gdy: ['KU_SREBRO'] },
     ...[[1766, 4876], [1818, 4850], [1870, 4824]].map(([x, y]) => ({ plik: 'kurhan/kopczyk.webp', x, y, z: y - 14, szer: 74, tint: 0xc8c2ba, kotwica: [0.5, 0.75], noc: 1, gdy: ['KU_POCHOWANI'] }))],
