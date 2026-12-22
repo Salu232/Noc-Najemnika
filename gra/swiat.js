@@ -494,7 +494,7 @@ const odOdcinka = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx
 export const strefaChatyWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.pomost) || wWielokacie(p.x, p.y, CHATA_WIEDZMY.pod) || odOdcinka(p.x, p.y, CHATA_WIEDZMY.kladka.a, CHATA_WIEDZMY.kladka.b) < CHATA_WIEDZMY.kladka.szer);
 const PAS_PLYTKI = 0.35;                        // szerokość płytkiej wody za brzegiem, jako część promienia wyspy
 function naWyspie(x, y) { let q = 99; for (const w of WYSPY) { const dx = (x - w.x) / w.rx, dy = (y - w.y) / w.ry; q = Math.min(q, Math.sqrt(dx * dx + dy * dy)); } return q; }
-export function glebia(x, y) {
+export function glebia(x, y, tylkoLad = false) {   // v584: tylkoLad: bez desek (kładki, pomost, izba), sam brzeg ziemi: stąd rysowana linia wody (mokradlo.js)
   if (!WYSPY.length) return -1;                                         // E0.3m: woda tylko na mapie z wyspami (Bagno)
   let d = naWyspie(x, y);
   const cw = CHATA_WIEDZMY, st = cw.strefa;
@@ -502,11 +502,11 @@ export function glebia(x, y) {
   if (x > st.x0 && x < st.x1 && y > st.y0 && y < st.y1) {             // chata nad wodą: ląd tylko na podłodze i pomoście
     const e = Math.min(x - st.x0, st.x1 - x, y - st.y0, st.y1 - y), f = Math.min(1, e / 90);   // miękko od brzegów strefy
     if (d < 1.6) d += (1.6 - d) * f * f * (3 - 2 * f);
-    d = Math.min(d, 0.5 + odWielokata(x, y, cw.izba) / 6, 0.5 + odWielokata(x, y, cw.pomost) / 6);   // pomost bez zapasu: krawędź to krawędź
+    if (!tylkoLad) d = Math.min(d, 0.5 + odWielokata(x, y, cw.izba) / 6, 0.5 + odWielokata(x, y, cw.pomost) / 6);   // pomost bez zapasu: krawędź to krawędź
   }
-  if (DROGA_GOTOWA) d = Math.min(d, odDrogi(x, y) / (DROGA_SZER * 0.44));   // grobla: brzeg wody tam, gdzie kończy się narysowana droga (27 XI: stał obok niej w wodzie)
-  for (const k of KLADKI) d = Math.min(d, odOdcinka(x, y, k.a, k.b) / k.szer);
-  d = Math.min(d, odOdcinka(x, y, cw.kladka.a, cw.kladka.b) / cw.kladka.szer);
+  if (DROGA_GOTOWA) d = Math.min(d, odDrogi(x, y) / (M.groblaPol || DROGA_SZER * 0.44));   // grobla: brzeg wody tam, gdzie kończy się narysowana droga (27 XI: stał obok niej w wodzie)
+  if (!tylkoLad) { for (const k of KLADKI) d = Math.min(d, odOdcinka(x, y, k.a, k.b) / k.szer);
+    d = Math.min(d, odOdcinka(x, y, cw.kladka.a, cw.kladka.b) / cw.kladka.szer); }
   d *= 1 + 0.07 * szumBrzegu(x, y);
   return (d - 1) / PAS_PLYTKI;
 }

@@ -4,6 +4,7 @@
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
+import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
@@ -461,7 +462,10 @@ void main() {
   if (RYS.ziemiaTint != null) ziemia.tint = RYS.ziemiaTint;   // v253 (Ati, zasada 2): grunt ciemniejszy o 20%, bryły wychodzą do przodu
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
   let grunt = null;   // v583: trawa, ściółka i wydeptana ziemia (grunt.js); na mapie bez RYS.grunt i bez karty graficznej zostaje jeden kafel
-  if (karta && obrazZiemi && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])] }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
+  let mokradlo = null, brzegB = null;   // v584: żywa woda Bagna (mokradlo.js); bez karty graficznej zostaje woda liczona raz
+  { const I = n => obrazyKurhanu[n], MK = RYS.mokradlo; if (karta && WODA && MK && obrazZiemi && RYS.grunt && I(MK.kafel) && I(MK.rzesa) && I(RYS.grunt.laka) && I(RYS.grunt.las)) try { const pole = poleBrzegu(SZER, WYS, (x, y) => glebia(x, y, true) <= 0.02); brzegB = { pole, tex: teksturaPola(P, pole) };
+    mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); } catch (e) { console.warn('[MOKRADŁO]', e); mokradlo = brzegB = null; } }
+  if (karta && obrazZiemi && (!RYS.mokradlo || brzegB) && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])], barwa: RYS.grunt.barwa, brzeg: brzegB }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
   // v253 (Ati, 3 XII: bruk-ruin-izo; Ati i Patryk 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): bruk tylko
@@ -682,7 +686,7 @@ void main() {
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    const D = [{ pkt: DROGA, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    const D = [{ pkt: DROGA, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, D, RYS.droga.pas.tint);
@@ -808,10 +812,10 @@ void main() {
     // audyt_v348 (02_Bagno Paczka 1 #2): przyciemnienie drogi pod klimat Bagna, miękkie rozmyte krawędzie wtopione w mokre błoto
     const MZ = RYS.mokraZiemia;
     ziemia.tint = obrazZiemi ? (MZ.ziemiaObraz || 0xffffff) : MZ.ziemia; plamy.tint = MZ.plamy;   // v523: z obrazem ziemi też przyciemnienie (ciemny torf/oliwka pod kolor drzew)
-    droga.tint = MZ.droga; droga.alpha = MZ.drogaAlfa;
-    try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
+    if (!PAS_DROGI) { droga.tint = MZ.droga; droga.alpha = MZ.drogaAlfa; }
+    if (!PAS_DROGI) try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
   }
-  const ruchomaWoda = [];
+  const ruchomaWoda = [], odbiciaB = new P.Container();   // v584: odbiciaB: drzewa odbite w wodzie, pod ziemią wysp, więc lądem się przycinają
   if (WODA) {   // E0.3at: woda z brzegami i kładki tam, gdzie mapa ma wodę między wyspami
     const K = 8, w = Math.ceil(SZER / K), h = Math.ceil(WYS / K), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
@@ -827,7 +831,8 @@ void main() {
     }
     cx.putImageData(im, 0, 0);
     let wodaS;
-    if (obrazWody) {
+    if (mokradlo && grunt) wodaS = new P.Container();
+    else if (obrazWody) {
       // Woda z Gemini (Patryk, 27 XI 16:55): kafel 1024 px powtarzany jak ziemia (około 460 jednostek), przycięty do mapy głębokości
       // z miękkim brzegiem; im głębiej, tym ciemniej. Liczone raz, w połowie rozdzielczości świata.
       const S = 2, c2 = document.createElement('canvas'); c2.width = Math.ceil(SZER / S); c2.height = Math.ceil(WYS / S);
@@ -1036,7 +1041,7 @@ void main() {
     }
   }
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
-  swiat.addChild(ziemia, plamy, ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
+  swiat.addChild(ziemia, plamy, ...(mokradlo && grunt ? [mokradlo.m, odbiciaB] : []), ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   // audyt_v348 (01_Polana #5): usunięto wklejone 'pobojowisko' (kości/czaszka) — na Polanie stoi sama kapliczka z miękkim cieniem
@@ -1821,6 +1826,16 @@ void main() {
   // v317 + audyt_v348 (03_Jezioro #1–3): organiczna linia brzegu bez ostrych szpiców (smooth-union), szeroki mokry pas przejściowy,
   // głębia płytka→czarno-granatowa toń, chłodna poświata nieba, 3 nowe rekwizyty (pomost, głazy, trzciny), odbicia, deszcz i niska mgła wodna
   const trzcinyJeziora = [];
+  if (mokradlo && grunt) {   // v584: szuwary i kamyki w wodzie przy brzegach, kołki z żerdziami po bokach grobli (mokradlo.js); trzciny i głazy z wzorców Sala
+    const CW = CHATA_WIEDZMY, st = CW.strefa, odc = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a.x - dx * t, y - a.y - dy * t); };
+    const B = posadzBrzeg({ pole: brzegB.pole, W: SZER, H: WYS, droga: DROGA, omin: (x, y) => KLADKI.some(k => odc(x, y, k.a, k.b) < k.szer + 26) || (x > st.x0 - 30 && x < st.x1 + 20 && y > st.y0 - 40 && y < st.y1 + 170) || DROGA.some(q => Math.hypot(q.x - x, q.y - y) < 76) || MIEJSCA.some(m => Math.hypot(m.x - x, m.y - y) < 80) });
+    const at = ['wz-jezioro-glazy', 'wz-mostek-glazy'].map(n => obrazyKurhanu[n]).map((im, i) => im && { bt: P.BaseTexture.from(im), L: RYS.mokradlo.szuwary[i] }).filter(Boolean), wyb = kam => at.flatMap(a => a.L.filter(q => !!q[5] === kam).map(q => ({ t: new P.Texture(a.bt, new P.Rectangle(q[0], q[1], q[2], q[3])), dno: q[4] }))), TZ = wyb(false), KZ = wyb(true);
+    for (const s of B.szuwary) { const L = s.kam ? KZ : TZ; if (!L.length) break; const q = L[(s.nr * L.length) | 0], sp = new P.Sprite(q.t); sp.anchor.set(0.5, q.dno); sp.scale.set(s.sk * s.odb * 0.8, s.sk * 0.8); sp.position.set(s.x, s.y); sp.zIndex = s.y; sp.tint = s.kam ? 0x7c8678 : 0x8c9480; aktorzy.addChild(sp); if (!s.kam) trzcinyJeziora.push({ sp, faza: s.x * 0.03 + s.y * 0.02 }); }
+    const kl = obrazyKurhanu.kolki; if (kl) { const bt = P.BaseTexture.from(kl); bt.mipmap = P.MIPMAP_MODES.ON; const TK = [0, 1, 2, 3, 4, 5].map(i => new P.Texture(bt, new P.Rectangle(48 * i, 0, 48, 96))), TB = [0, 1, 2].map(i => new P.Texture(bt, new P.Rectangle(0, 97 + 20 * i, 288, 18)));
+      for (const b of B.zerdzie) { const s = new P.Sprite(TB[b.i]), c = Math.round(150 * b.c); s.anchor.set(0.5); s.width = b.dl; s.height = 9; s.rotation = b.kat; s.position.set(b.x, b.y); s.tint = (c << 16) | (c << 8) | Math.round(c * 0.94); ozdoby.addChild(s); }
+      for (const k of B.kolki) { const s = new P.Sprite(TK[k.i]); s.anchor.set(0.5, 88 / 96); s.scale.set(k.sk * k.odb, k.sk); s.position.set(k.x, k.y); s.zIndex = k.y; s.tint = 0x9a9c90; aktorzy.addChild(s); } }
+    mokradlo.odbicia = zrobOdbicia(P, odbiciaB, DRZEWA.map((d, i) => ({ z: drzewa[i], x: d.x, y: d.y, d })).filter(q => q.z && !q.d.niski && [20, 50, 90, 130].some(m => m < q.d.h && brzegB.pole.od(q.x, q.y + m) > 4)));
+  }
   // v564 (B3): jezioro 1:1 z wzorca Sala b3_jezioro.jpeg rysuje woda.js (zrobTafle); tu zostają kręgi deszczu, mgła nad wodą oraz głazy i trzciny na brzegu poza wzorcem
   const jezioroDeszcz = TAFLA ? new P.Graphics() : null, jezioroDeszczKregi = [], jezioroMgla = [], JEZ_SR = TAFLA ? { x: (Math.min(...TAFLA.brzeg.map(q => q.x)) + Math.max(...TAFLA.brzeg.map(q => q.x))) / 2, y: 5250 } : null;
   if (TAFLA) { droga.addChild(jezioroDeszcz);
@@ -4659,6 +4674,7 @@ void main() {
         sladyButowG.endFill();
       }
     }
+    if (mokradlo) { mokradlo.tik(dt); if (mokradlo.odbicia) mokradlo.odbicia(dt); }
     for (const w of ruchomaWoda) w.sp.tilePosition.set(czas * w.vx, czas * w.vy);   // v497: subtelny prąd przesuwa dwa wzory w różnych kierunkach
     if (RYS.rekwizyty) {   // E0.3av: ruch rekwizytów, odbicia, kręgi, ślady i błyskawice tam, gdzie rozdział ma rekwizyty
       for (const t of bagnoTatarak) t.sp.skew.x = Math.sin(czas * 1.9 + t.faza) * 0.055;

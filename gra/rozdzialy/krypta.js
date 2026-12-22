@@ -22,7 +22,7 @@ export default {
   rano: { dalej: null, warunki: [] },    // dalej jeszcze nic nie ma
   swit: polana.swit,
   dziennik: polana.dziennik,              // E0.3bf: dziennik poza salami krypty jak na polanie (jak dotąd)                     // E0.3bc: ekran świtu jak na polanie (krypta kończy się własnym ekranem rozdziału)
-  rysunek: { ...polana.rysunek, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false },
+  rysunek: { ...polana.rysunek, grunt: null, droga: null, oboz: null, zycie: { ...polana.rysunek.zycie, iskry: false, dzikie: false },
     przod: { mgla: 0x08080e, iskry: false, winieta: false, gestosc: 0.46 }, kruki: { naBeczce: false, stale: [] },
     kapliczka: false, wiedzmaGuslarz: false, deszcz: false },   // E0.3au: pod ziemią bez kapliczki, guślarza i deszczu   // E0.3am: czarna mgła, bez iskier i gałęzi, bez kruków   // E0.3aj: bez iskier, zwierząt, deszczu i błyskawic   // E0.3ag/ah: jak na Polanie, ale bez pnia i kociołka w obozie (jak dotąd)
   switPoBossie: polana.switPoBossie,     // E0.3ac: jak dotąd myśli o świcie jak na Polanie

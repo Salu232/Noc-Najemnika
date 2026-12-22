@@ -85,6 +85,13 @@ export default {
     dalej: 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.',
   },
   rysunek: { ...polana.rysunek, drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
+    // v584: żywa woda (mokradlo.js), wyspy z torfu i mchu z mokrym brzegiem (grunt.js), po grobli błotnista droga z koleinami jak na Polanie, tylko węższa
+    mokradlo: { kafel: 'wz-jezioro-kafel', rzesa: 'rzesa', tint: [0.82, 0.88, 0.72],
+      szuwary: [   // wycinki z arkuszy głazów i trzcin z wzorców jeziora i mostka: [x, y, w, h, dno, głaz]
+        [[0, 0, 176, 102, 0.92, 1], [178, 0, 91, 44, 0.845, 1], [453, 0, 110, 67, 0.91, 1], [565, 0, 110, 148, 1.0, 0], [677, 0, 263, 167, 0.959, 0], [0, 169, 159, 145, 1.0, 0]],
+        [[188, 0, 129, 68, 0.862, 1], [501, 0, 127, 95, 0.894, 1], [630, 0, 201, 202, 0.927, 0], [0, 204, 196, 222, 0.92, 0]]] },
+    grunt: { laka: 'torf', las: 'poszycie', ognisko: 150, droga: 46, barwa: [0.90, 0.92, 0.84, 0.85] },
+    droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xb0ac9c, skala: 0.40, zanik: 170 } },
     oboz: { pien: { ...polana.rysunek.oboz.pien, tint: 0x8a9286 }, kowadlo: { ...polana.rysunek.oboz.kowadlo } }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
     portal: { wir: true, ziemia: 0x9cb48c, szczelina: 0xb8ffb0, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
@@ -107,7 +114,7 @@ export default {
       latarnie: [[1505, 1405, 1], [1615, 1400, -1]],   // v483 (do poprawy #35): po obu stronach wejścia grobli na wyspę z ogniskiem (było 1218,1095 i 1470,1325)
       tatarak: [[1365, 905, 0.92, 1], [1455, 922, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
-      rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1560, 1495, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
+      rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1662, 1512, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
       czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1860, y: 1150, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
       zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
       odbiciaPali: [[1395, 780, 34], [1515, 796, 36], [1645, 798, 38], [1765, 786, 36]],
@@ -125,7 +132,7 @@ export default {
     [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
     [18, 'Podejdę do niej.'],
   ] },
-  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'bagno', portal: 'portal-wir',
+  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie'], paralaksa: 'bagno', portal: 'portal-wir',
     obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
       chata: 'chata-wiedzmy', wnetrze: 'chata-wiedzmy-wnetrze', woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
       czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec', chataNoc: 'chata-wiedzmy-noc', wnetrzeNoc: 'chata-wiedzmy-wnetrze-noc',
@@ -266,6 +273,7 @@ export default {
       ],
       // grobla: od południowego brzegu mapy na środkową wyspę, do kotła
       droga: [{ x: 1500, y: WYS + 60 }, { x: 1450, y: 2150 }, { x: 1540, y: 1850 }, { x: 1500, y: 1600 }, { x: 1560, y: 1420 }, { x: 1600, y: 1250 }],
+      groblaPol: 54,                                 // v584: pół szerokości suchego grzbietu grobli w j. świata (było 33: droga szła samym skrajem wody)
       drogaZanik: 170,                               // ostatnie jednostki rysunku drogi gasną w ubitej ziemi przy ognisku (28 XI 11:33)
       koniecGrobli: { x: 1490, y: WYS - 120 },       // v281: rano wyjście na dolnym końcu grobli
       handlarz: { x: 1505, y: 1268 },
@@ -324,6 +332,7 @@ export default {
         { x: 1860, y: 1150, promien: 18 },
         { x: 1985, y: 1325, promien: 22 },
       ],
+      luzBohatera: 6,                                // v584: jak na Kurhanie i Polanie: większy odstęp od pni i ścian, bez drżenia w kątach
       progBohatera: 0.02,                            // bohater nie wchodzi do wody wcale (27 XI 23:34)
       kartkaStart: { x: 1640, y: 705 },              // pierwsza kartka: w izbie wiedźmy, przy stole
       // Miejsca do obejrzenia. przy: punkt liczony w swiat.js (ognisko, stos, kociol), dx/dy: przesunięcie od niego.
