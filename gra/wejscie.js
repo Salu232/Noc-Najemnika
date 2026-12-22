@@ -166,6 +166,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   if (elementy.odtrutka) elementy.odtrutka.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.odtrutka = true; });
   for (const id of ['bomba', 'noze', 'trucizna']) if (elementy[id]) elementy[id].addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe[id] = true; });   // v262
   (elementy.um || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.um = i; }));   // v277: umiejętności z księgi
+  (elementy.pola || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'mouse' || e.button === 0) jednorazowe.um = i; }));   // v618 (Sal, 22 XII): klik w pole paska działa jak jego klawisz
   if (elementy.mikstura) elementy.mikstura.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.mikstura = true; });
   for (const el of [tnij, blok, unik, klatwa]) el.addEventListener('contextmenu', e => e.preventDefault());
   // przycisk czynności (Odpocznij, Wstań) działa i palcem, i myszą

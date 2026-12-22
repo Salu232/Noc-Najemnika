@@ -1156,7 +1156,7 @@ function aktualizujBohatera(gra, dt, w) {
     for (const id in K.odnowy) if (K.odnowy[id] > 0) K.odnowy[id] = Math.max(0, K.odnowy[id] - dt);
     if (b.umChce && gra.czas - b.umChceT > 0.4) b.umChce = null;
     if (w.um == null && b.umChce) { const id = b.umChce; b.umChce = null; uzyjUmiejetnosci(gra, id, w); }
-    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') uzyjMasci(gra); else if (id === 'sidla') rozstawSidla(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
+    if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') { const nie = czemuNieMasc(gra); if (nie) powiedz(gra, nie, 2); else uzyjMasci(gra); } /* v618: mówi, czemu nie teraz */ else if (id === 'sidla') rozstawSidla(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
     if (b.taniec && b.stan !== 'wolny' && b.stan !== 'cios') b.taniec = null;
     if (b.taniec && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios.faza === 'powrot'))) {   // taniec ostrzy: następne cięcie od razu
       b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true);

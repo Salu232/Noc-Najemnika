@@ -4,6 +4,7 @@
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
+import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
@@ -194,7 +195,7 @@ void main() {
   }
   // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
-  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.45, 0.05, 0.04], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.2, 0.13, 0.3], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
   let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
@@ -1004,7 +1005,7 @@ void main() {
     ladujStrip('atakPrawo', 'bohater-nowy-atak-prawo.png', 6, 384, 256);
     ladujStrip('poslanieSen', 'bohater-nowy-poslanie-sen.png', 8, 384, 256);
     ladujStrip('wirPiesc', 'bohater-nowy-wir-piesc.png', 8, 320, 256);
-    ladujStrip('specjalR', 'bohater-nowy-specjal-r.png', 8, 320, 256);
+    ladujStrip('klatwa', 'bohater-nowy-klatwa.png', 6, 320, 320);   // v618: było wbicie miecza (bohater-nowy-specjal-r.png zostaje w folderze na osobny atak)
     // Etap 1 (12 XII, Patryk): pełny zestaw 14 arkuszy bohatera (320×320, footY=286/320, wycięte z czystym kanałem alfa)
     ladujStrip('ladowanie', 'bohater-nowy-ladowanie.png', 4, 320, 320);
     ladujStrip('blokDol', 'bohater-nowy-blok-dol.png', 4, 320, 320);
@@ -1975,6 +1976,7 @@ void main() {
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
+  const klatwaObraz = zrobKlatwe(P, vfxZiemia, aktorzy);   // v618: wyładowanie Klątwy
   if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
 
   // nad ciemnością
@@ -3501,27 +3503,12 @@ void main() {
     fala({ x: z.x, y: z.y, czas: 0.5, r0: 20, r1: z.zasieg * 2, sila: 28, kolor: KOLOR_FALI.przemiana });
   }
   function uderzenieKlatwy(z) {
-    // audyt_v348 (01_Polana Paczka 3.2 #5): niższe krycie plamy klątwy pod bohaterem (gdzie: 'ziemia'), żeby sylwetka najemnika była zawsze czytelna
-    vfx('vfx-atak-specjalny', z.x, z.y, { szer: z.zasieg * 2.1, czas: 0.85, add: false, alfa: 0.42, ay: 0.6, gdzie: 'ziemia' });
-    setTimeout(() => { stanRys.kop.y += 16; stanRys.kop.x += losuj(-8, 8); stanRys.ucisk = 1.6; }, 250);
-    for (let i = 0; i < 0; i++) {
-      const a = losuj(0, TAU), r = losuj(20, z.zasieg * 0.9), x0 = z.x + Math.cos(a) * r, y0 = z.y + Math.sin(a) * r * PERSP;
-      const pkt = [x0, y0], wys = losuj(60, 150), n = 6;
-      for (let k = 1; k <= n; k++) pkt.push(x0 + losuj(-14, 14) + (z.x - x0) * 0.15 * k / n, y0 - wys * k / n);
-      pioruny.push({ pkt, t: 0, czas: losuj(0.18, 0.34) });
-    }
+    klatwaObraz.wybuch(z.x, z.y, z.zasieg); stanRys.kop.y += 10; stanRys.kop.x += losuj(-6, 6); stanRys.ucisk = 1.6;   // v618: czarny pierścień i odłamki zamiast plamy
     for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; kurz(z.x + Math.cos(a) * 14, z.y + Math.sin(a) * 7, a, 1, 2.2); }
     for (let i = 0; i < 10; i++) { const a = losuj(0, TAU), v = losuj(120, 260); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP, 2, 4, losuj(0.3, 0.5), 0.9, 0x1a0f24, true); }
-    // pęknięcia: rysowane raz do śladów na ziemi
+    // osmalona ziemia: krótkie kreski na zewnątrz, rysowane raz do śladów
     const g = new P.Graphics();
-    for (let i = 0; i < 10; i++) {
-      let a = i / 10 * TAU + losuj(-0.25, 0.25), x = z.x, y = z.y; const dl = losuj(50, z.zasieg * 0.85);
-      const pk = [[x, y]];
-      for (let d = 0; d < dl; d += 16) { a += losuj(-0.5, 0.5); x += Math.cos(a) * 16; y += Math.sin(a) * 16 * PERSP; pk.push([x, y]); }
-      for (const [szer, kol, al] of [[4, 0x0b0710, 0.45]]) {      // ślady mają pół rozdzielczości; bez fioletu, bo na stałe wyglądał jak bazgroły (25 XI)
-        g.lineStyle(szer, kol, al); g.moveTo(pk[0][0], pk[0][1]); for (const [px, py] of pk.slice(1)) g.lineTo(px, py);
-      }
-    }
+    for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + losuj(-0.1, 0.1), r = z.zasieg * losuj(0.5, 0.78), d = losuj(14, 46); g.lineStyle(losuj(2, 4.5), 0x0b0710, losuj(0.22, 0.42)); g.moveTo(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r * PERSP); g.lineTo(z.x + Math.cos(a) * (r + d), z.y + Math.sin(a) * (r + d) * PERSP); }
     renderer.render(g, { renderTexture: sladyRT, clear: false }); g.destroy();
     stanRys.zadyszka += 0.15;
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 1.5, sila: 30, kolor: KOLOR_FALI.klatwa });
@@ -4113,6 +4100,7 @@ void main() {
       }
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
       else if (z.typ === 'skaza_prog') skazaObraz.wybuch(b, z.prog, z.wczesniej);   // v617
+      else if (z.typ === 'klatwa_laduje') skazaObraz.koszt(b);   // v618: Klątwa podbija Skazę, więc tusz podnosi się spod stóp
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) { vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); gra.zdarzenia.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 }); } }   // v306: wędrowiec wchodzi w wirze
@@ -4389,22 +4377,9 @@ void main() {
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
           flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : OGNISKO.x < b.x ? 1 : -1;
-        } else if (b.stan === 'klatwa' && NOWY_BOH.specjalR) {
-          // audyt_v348 (Paczka 1 — Specjal R): 8-klatkowe pionowe wbicie miecza 2H w ziemię (klatki 1–4 zamach, klatka 5 = impakt 0.44 s, klatki 5–6 przytrzymanie ciężaru, klatki 7–8 powstanie)
-          const tR = b.t || 0, tImp = KLATWA.ladowanie, tUdz = tImp + KLATWA.uderzenie;
-          let idxR = 0;
-          if (tR < tImp * 0.25) idxR = 0;
-          else if (tR < tImp * 0.50) idxR = 1;
-          else if (tR < tImp * 0.75) idxR = 2;
-          else if (tR < tImp) idxR = 3;
-          else if (tR < tImp + KLATWA.uderzenie * 0.52) idxR = 4;   // klatka 5: wbicie ostrza w ziemię (zsynchronizowane z uderzKlatwa)
-          else if (tR < tUdz) idxR = 5;                             // klatka 6: ciężkie przytrzymanie w gruncie
-          else if (tR < tUdz + KLATWA.wstawanie * 0.52) idxR = 6;   // klatka 7: wyrywanie miecza
-          else idxR = 7;                                            // klatka 8: powrót do pozycji bojowej
-          texN = NOWY_BOH.specjalR[idxR];
-          anchorYN = 224 / 256;
-          skXMult = 1.5390; skYMult = 1.5390;
-          yOff = 0;
+        } else if (b.stan === 'klatwa' && NOWY_BOH.klatwa) {
+          texN = NOWY_BOH.klatwa[klatkaKlatwy(b.t || 0, KLATWA)];   // v618: wyładowanie z pięści (6 klatek od Atiego)
+          anchorYN = 286 / 320; skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
         } else if (b.stan === 'wir' && NOWY_BOH.wirPiesc) {
           // audyt_v348: 8-klatkowy cios pięścią w ziemię (1-2 zamach 10-12 FPS, 3-4 impakt, 5-6 wir błota 8-9 FPS, 7-8 powstanie) — stały pivot na linii stóp (224/256)
           const tW = b.t || 0, tKoniecWciag = WIR.wbija + WIR.wciaga + WIR.wybuch;
@@ -5044,7 +5019,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
-    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB);   // v617
+    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;

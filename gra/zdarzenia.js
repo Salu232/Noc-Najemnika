@@ -48,7 +48,7 @@ export const ZDARZENIA = {
   cien: { kat: 'umiejętności', opis: 'Cień. Bez x,y: umiejętność „cień” (unik przez atak oddaje siły). Z x,y: wróg wychodzi z cienia tam, gdzie nie ma portalu.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   doskok_obrot: { kat: 'umiejętności', opis: 'Doskok z obrotem: krąg ogłuszenia. krag: promień.', pola: ['krag', 'x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
   klatwa: { kat: 'umiejętności', opis: 'Wybuch klątwy wokół bohatera. ile: ilu trafiło, zasieg.', pola: ['ile', 'x', 'y', 'zasieg'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek', 'hud'] },
-  klatwa_laduje: { kat: 'umiejętności', opis: 'Klątwa się ładuje (bohater wbija rękę w ziemię).', pola: [], wysyla: ['walka'], czyta: ['dzwiek'] },
+  klatwa_laduje: { kat: 'umiejętności', opis: 'Klątwa się ładuje (bohater zaciska przeklętą pięść).', pola: [], wysyla: ['walka'], czyta: ['dzwiek', 'rysowanie'] },
   lancuch: { kat: 'umiejętności', opis: 'Łańcuch klątwy między wrogami. pkt: punkty łańcucha.', pola: ['pkt'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   mgla: { kat: 'umiejętności', opis: 'Obłok mgły: upiór się rozwiewa albo wyłania.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   napar: { kat: 'umiejętności', opis: 'Gorzki napar: żar klątwy przygasa.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek', 'hud'] },

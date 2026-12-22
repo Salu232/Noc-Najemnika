@@ -21,6 +21,7 @@ export function zrobSkaze(P, cienie, aktorzy) {
     wybuch(b, nowy, wczesniej) {   // próg w górę: tusz strzela dookoła; w dół: cień tylko blednie
       if (nowy <= wczesniej) return; puls = 1; for (let i = 0; i < 5 + nowy * 2; i++) struzka(b.x, b.y, los(66, 100), 0.92, los(0.7, 1.15), i / (5 + nowy * 2) * 6.283, los(20, 36));
     },
+    koszt(b) { for (let i = 0; i < 5; i++) struzka(b.x, b.y, los(40, 62), 0.8, los(0.5, 0.75), i / 5 * 6.283 + 0.4, los(16, 28)); },   // v618: gdy zbiera Klątwę
     krok(dt, b, p, ukryty) {
       prog = ukryty || b.zycie <= 0 ? 0 : p; const U = PROG[prog];
       if (sx === null) { sx = b.x; sy = b.y; }
