@@ -32,7 +32,6 @@ const KURHAN_PUNKTY = {
     { x: 7360, y: 4940, rx: 120, ry: 34, alfa: 0.58 },
     { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
     { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
-    { x: 4750, y: 1090, rx: 190, ry: 52, alfa: 0.60 },
     // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, wisielec, łódź, menhiry, koksownik, skrzynie, totem, kamień)
     { x: 760, y: 1608, rx: 135, ry: 36, alfa: 0.62 },
     { x: 7220, y: 3060, rx: 195, ry: 72, alfa: 0.44 },

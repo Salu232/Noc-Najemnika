@@ -15,6 +15,7 @@ precision mediump float;
 varying vec3 vD; varying vec2 vS; uniform sampler2D uSzum; uniform float uCzas;
 `;
 const OGIEN = POCZ + `
+uniform float uMoc;
 float los(float n) { return fract(sin(n * 91.345) * 4371.13); }
 void main() {
   float y = vD.y, s = vD.z, t = uCzas;
@@ -27,7 +28,7 @@ void main() {
   vec4 o = vec4(c * al, al * 0.9);
   for (int i = 0; i < 4; i++) { float k = float(i), z = t * (0.30 + 0.12 * los(k + s)) + los(k * 3.0 + s), q = fract(z), h = los(floor(z) + k * 7.0 + s);
     vec2 p = vec2((h - 0.5) * 0.9 + sin(q * 7.0 + h * 9.0) * 0.16 * q, 0.55 + q * 1.35); float r = length((vec2(vD.x, y) - p) * vec2(0.5, 1.15)); float e = smoothstep(0.034, 0.008, r) * (1.0 - q) * step(0.25, h); o += vec4(vec3(1.0, 0.55, 0.16) * e, e * 0.5); }
-  gl_FragColor = o;
+  gl_FragColor = o * uMoc;
 }`;
 const BLASK = POCZ + `
 uniform sampler2D uTlo; uniform vec4 uRama;
@@ -44,14 +45,15 @@ export function zrobPlomienie(P, wzorce, obrazy, aktorzy) {
   const L = wzorce.filter(w => w.plomienie || w.blask); if (!L.length) return null;
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }), UU = [], M = [];
   const dodaj = (geo, sh, z, tryb) => { const m = new P.Mesh(geo, sh); m.zIndex = z; m.eventMode = 'none'; if (tryb != null) m.blendMode = tryb; aktorzy.addChild(m); M.push(m); return m; };
-  const U = { uSzum: T, uCzas: 0 }; UU.push(U); const sh = P.Shader.from(W0, OGIEN, U); let nr = 0;
+  const U = { uSzum: T, uCzas: 0, uMoc: 1 }, WN = []; UU.push(U); const sh = P.Shader.from(W0, OGIEN, U); let nr = 0;
+  const wlasny = (id, nr) => { const u = { uSzum: T, uCzas: 0, uMoc: 1 }; UU.push(u); WN.push({ id, nr, u }); return P.Shader.from(W0, OGIEN, u); };   // v566: łuczywo na ścianie, która przygasa po wejściu do środka, gaśnie razem z nią
   for (const w of L) {
-    for (const [x, y, pol, wys, linia] of w.plomienie || []) { const s = (nr++ * 1.37) % 5 + 0.2, a = 1.15, g = 1.9; const m = dodaj(kwadrat(P, x - pol * a, y - wys * g, x + pol * a, y, [-a, g, s, a, g, s, a, 0, s, -a, 0, s]), sh, linia - 0.6); m.os = { x, y: y - wys / 2, r: 160 }; }
+    for (const [x, y, pol, wys, linia, wn] of w.plomienie || []) { const s = (nr++ * 1.37) % 5 + 0.2, a = 1.15, g = 1.9; const m = dodaj(kwadrat(P, x - pol * a, y - wys * g, x + pol * a, y, [-a, g, s, a, g, s, a, 0, s, -a, 0, s]), wn == null ? sh : wlasny(w.id, wn), linia - 0.6); m.os = { x, y: y - wys / 2, r: 160 }; }
     const im = obrazy['wz-' + w.id]; if (!w.blask || !im) continue;
     const [x0, y0, x1, y1, linia] = w.blask, Ub = { uSzum: T, uCzas: 0, uTlo: P.Texture.from(im), uRama: new Float32Array([w.x, w.y, im.width * w.kx, im.height * w.ky]) }; UU.push(Ub);
     const N = 6, poz = [], dane = [], ind = [], kr = (q) => Math.min(1, Math.min(q, N - q)); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { poz.push(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * j / N); dane.push(0, 0, kr(i) * (j === 0 ? 0.6 : j === N ? 0 : 1)); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; ind.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
     dodaj(new P.Geometry().addAttribute('aVertexPosition', new Float32Array(poz), 2).addAttribute('aDane', new Float32Array(dane), 3).addIndex(new Uint16Array(ind)), P.Shader.from(W0, BLASK, Ub), linia + 0.5, P.BLEND_MODES.ADD).os = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: 320 };
   }
-  return { krok(czas, k) { for (const u of UU) u.uCzas = czas % 2048; for (const m of M) m.visible = m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
+  return { wnetrza: WN, krok(czas, k) { for (const u of UU) u.uCzas = czas % 2048; for (const m of M) m.visible = m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
 }

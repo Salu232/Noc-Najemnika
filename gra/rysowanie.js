@@ -1531,7 +1531,7 @@ void main() {
     const k = szer / im.width, W = im.width, H = im.height;
     let A = alfaObrazu.get(im);                                                 // v253: ten sam obraz (kawałki muru) czytany raz
     if (!A) { const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H; const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.drawImage(im, 0, 0); A = g2.getImageData(0, 0, W, H).data; alfaObrazu.set(im, A); }
-    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [], paski = [];
+    const bt = P.BaseTexture.from(im), krok = Math.max(8, Math.round(22 / k)), lista = [], stopy = [], paski = []; if (k < 0.5) bt.mipmap = P.MIPMAP_MODES.ON;   // v566: mocno pomniejszone rysunki (skrzynie) nie ziarnią
     // v554: kawałki muru zachodzą na siebie, więc wszystkie tną się w tych samych miejscach świata (co 22 px); inaczej dalszy kawałek prześwituje wąskimi szwami
     const ciecia = []; if (lin) { const G = 22, b = [0, W], dx = x - L * ax * W * k; for (let i = Math.ceil(Math.min(dx, dx + L * W * k) / G); i * G < Math.max(dx, dx + L * W * k); i++) b.push(L * (i * G - dx) / k); b.sort((p, q) => p - q); for (let i = 1; i < b.length; i++) if (b[i] - b[i - 1] > 0.01) ciecia.push([b[i - 1], b[i] - b[i - 1]]); }
     else for (let x0 = 0; x0 < W; x0 += krok) ciecia.push([x0, Math.min(krok, W - x0)]);
@@ -1832,7 +1832,7 @@ void main() {
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
-    const wn = (w.wnetrza || []).map(q => ({ w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
+    const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) wn[nr].lista.push(s); } }
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
@@ -2317,7 +2317,7 @@ void main() {
   }
   let zywaMgla = null;   // v555 (Sal: „żeby ta mgła żyła na cmentarzu”): pasy płynącej mgły między postaciami (mgla.js); bez karty graficznej zostają stare kłęby
   if (!lekko) try { zywaMgla = zrobMgle(P, WZORCE, aktorzy); } catch (e) { console.warn('[MGŁA]', e); }
-  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); } catch (e) { console.warn('[OGIEŃ]', e); }   // v559: żywe płomienie w koszach i ruchome światło z wrót
+  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }   // v559: żywe płomienie w koszach i ruchome światło z wrót
   for (const w of WZORCE) if (!zywaMgla || !w.gestosc) w.mgly.forEach(([x, y, sz, wy], i) => { const m = new P.Sprite(T.mgla[i % 3]); m.anchor.set(0.5); m.tint = 0x9fb0b8; m.alpha = 0.14; m.width = sz; m.height = wy; m.position.set(x, y); nad.addChild(m); cmentarzMgla.push({ sp: m, x0: x, y0: y, v: (i % 2 ? 1 : -1) * (7 + i * 1.6), faza: i * 1.5, gesta: true }); });   // v552: pełzająca mgła wzorca
   if (GROB_A3 && GROB_A3.drzwi) try {   // v548: zimne światło ze szpary wrót: blask w progu i smuga po posadzce w dół schodów
     const c = document.createElement('canvas'); c.width = 260; c.height = 260; const g = c.getContext('2d'); g.filter = 'blur(9px)';
@@ -4862,7 +4862,7 @@ void main() {
     }
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
-      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; }
+      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });

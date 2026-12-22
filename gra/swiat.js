@@ -1218,7 +1218,7 @@ function zderzeniaKrypty(p, r) {
 // drzwi izby liczą się jako przejście, bo potwory je wyważają) i odległość od bohatera liczona falą. Potwór, który nie widzi
 // bohatera wprost, idzie w dół tej odległości: obchodzi przeszkody i wchodzi do izby drzwiami.
 const DP = 20, PW = Math.ceil(SZER / DP), PH = Math.ceil(WYS / DP);
-let wolneP = null, luzP = null, odlP = null, odlKom = -1; const KUBLY = [];
+let wolneP = null, luzP = null, odlP = null, odlKom = -1, odlP2 = null, odlKom2 = -1; const KUBLY = [];
 function policzWolneP() {
   wolneP = new Uint8Array(PW * PH);
   const cw = CHATA_WIEDZMY, bylo = cw && cw.drzwiOtwarte;
@@ -1230,17 +1230,25 @@ function policzWolneP() {
     if (Math.hypot(q.x - x, q.y - y) < 3) wolneP[j * PW + i] = 1;
   }
   if (cw) { cw.drzwiOdc = odc; cw.drzwiOtwarte = bylo; }
+  // v566: małe wolne wysepki zamknięte w murach (do 40 pól) nie liczą się jako przejście: droga prowadziła do takiej kieszeni zamiast do celu
+  { const znak = new Uint8Array(PW * PH), kol = [];
+    for (let c = 0; c < PW * PH; c++) { if (!wolneP[c] || znak[c]) continue; kol.length = 0; kol.push(c); znak[c] = 1;
+      for (let h = 0; h < kol.length; h++) { const i = kol[h] % PW, j = (kol[h] / PW) | 0; for (const [a, b] of SASIEDZI) { const n = krok(i, j, a, b); if (n >= 0 && !znak[n]) { znak[n] = 1; kol.push(n); } } }
+      if (kol.length <= 40) for (const n of kol) wolneP[n] = 0; } }
   // v555 (groby i mury mają teraz kolizję, a posągi i tędzy wrogowie stawali w szparach dla chudych): luzP = pole, wokół którego też jest wolno.
   // Droga przez pole przy ścianie kosztuje 3 zamiast 1, więc potwory trzymają się środka alejek, a szparą idą tylko, gdy innej drogi nie ma.
   luzP = new Uint8Array(PW * PH); for (let j = 1; j < PH - 1; j++) for (let i = 1; i < PW - 1; i++) { const c = j * PW + i; luzP[c] = wolneP[c] && wolneP[c - 1] && wolneP[c + 1] && wolneP[c - PW] && wolneP[c + PW] && wolneP[c - PW - 1] && wolneP[c - PW + 1] && wolneP[c + PW - 1] && wolneP[c + PW + 1] ? 1 : 0; }
 }
 const SASIEDZI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function krok(i, j, a, b) { const n = (j + b) * PW + i + a; if (i + a < 0 || j + b < 0 || i + a >= PW || j + b >= PH || !wolneP[n]) return -1; if (a && b && (!wolneP[j * PW + i + a] || !wolneP[(j + b) * PW + i])) return -1; return n; }
-function policzOdl(bi, bj) {
-  odlP = odlP || new Int16Array(PW * PH); odlP.fill(-1);
-  const R = 75;   // SPEC M1 (Sekcja 0): okno BFS ±75 pól (±1500 px) wokół bohatera zamiast całej mapy 8000×6000
+function policzOdl(bi, bj, odlP, R) {
+  odlP.fill(-1);
+  // R: SPEC M1 (Sekcja 0): okno BFS ±75 pól (±1500 px) wokół bohatera zamiast całej mapy 8000×6000; v566: cała mapa tylko dla potworów spoza okna
   for (const q of KUBLY) if (q) q.length = 0; let ile = 0; const daj = (n, d) => { odlP[n] = d; (KUBLY[d] || (KUBLY[d] = [])).push(n); ile++; };
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = bi + a, j = bj + b; if (i >= 0 && j >= 0 && i < PW && j < PH && wolneP[j * PW + i] && odlP[j * PW + i] < 0) daj(j * PW + i, 0); }
+  if (!ile) { let naj = -1, nd = 1e9;   // v566: cel (np. wędrowiec) stoi w zagłębieniu muru, bez wolnego pola obok: droga prowadzi do najbliższego wolnego pola, a nie donikąd
+    for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) { const i = bi + a, j = bj + b, d = a * a + b * b; if (i >= 0 && j >= 0 && i < PW && j < PH && d < nd && wolneP[j * PW + i]) { nd = d; naj = j * PW + i; } }
+    if (naj >= 0) daj(naj, 0); }
   for (let d = 0; ile > 0; d++) { const kol = KUBLY[d]; if (!kol) continue;
     for (let h = 0; h < kol.length; h++) { const c = kol[h]; ile--; if (odlP[c] !== d) continue;   // v555: kubełki według kosztu (przy ścianie 3, w środku 1)
       const i = c % PW, j = (c / PW) | 0;
@@ -1261,22 +1269,49 @@ function widac(ax, ay, bx, by, gruby = false) {                          // pros
 export function drogaPotwora(e, b) {
   if (!wolneP) policzWolneP();
   const bi = (b.x / DP) | 0, bj = (b.y / DP) | 0;
-  if (bj * PW + bi !== odlKom) { odlKom = bj * PW + bi; policzOdl(bi, bj); }
+  const kom = bj * PW + bi;
+  if (kom !== odlKom) {   // v566: dwie mapy na zmianę (bohater i wędrowiec), bo przy jednej liczyła się od nowa dla każdego potwora
+    [odlP, odlP2] = [odlP2, odlP]; [odlKom, odlKom2] = [odlKom2, odlKom];
+    if (kom !== odlKom) { odlKom = kom; odlP = odlP || new Int16Array(PW * PH); policzOdl(bi, bj, odlP, 75); }
+  }
   const i = (e.x / DP) | 0, j = (e.y / DP) | 0, c = j * PW + i;
   if (i < 0 || j < 0 || i >= PW || j >= PH) return null;
   if (odlP[c] < 0) {                                       // stoi na polu zajętym (przy ścianie, pod pniem): idzie na najlepsze wolne pole obok
-    let naj = -1;
-    for (let bb = -2; bb <= 2; bb++) for (let a = -2; a <= 2; a++) { const x = i + a, y = j + bb, n = y * PW + x; if (x >= 0 && y >= 0 && x < PW && y < PH && odlP[n] >= 0 && (naj < 0 || odlP[n] < odlP[naj])) naj = n; }
-    return naj < 0 ? null : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
+    const naj = wolneObok(odlP, i, j);
+    return naj < 0 ? zDaleka(i, j, c, bi, bj) : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
   }
   if (odlP[c] <= 2 || widac(e.x, e.y, b.x, b.y, (e.promien || 0) > 15)) return null;
+  return wDol(odlP, i, j, c);
+}
+// Najlepsze wolne pole obok zajętego. v566: pole dwa kroki dalej liczy się tylko wtedy, gdy między nim a potworem też jest wolno,
+// bo inaczej potwór przy cienkim murku szedł na pole po drugiej stronie i stał w miejscu.
+function wolneObok(T, i, j) {
+  for (const czysto of [true, false]) { let naj = -1;
+    for (let bb = -2; bb <= 2; bb++) for (let a = -2; a <= 2; a++) { const x = i + a, y = j + bb, n = y * PW + x; if (x < 0 || y < 0 || x >= PW || y >= PH || T[n] < 0 || (naj >= 0 && T[n] >= T[naj])) continue;
+      if (czysto && Math.max(Math.abs(a), Math.abs(bb)) > 1 && T[(j + Math.trunc(bb / 2)) * PW + i + Math.trunc(a / 2)] < 0 && T[(j + Math.sign(bb)) * PW + i + Math.sign(a)] < 0) continue; naj = n; }
+    if (naj >= 0) return naj; }
+  let naj = -1, nd = 1e9;   // w zagłębieniu, z którego nie widać wolnego pola: najbliższe do pięciu pól dalej
+  for (let bb = -5; bb <= 5; bb++) for (let a = -5; a <= 5; a++) { const x = i + a, y = j + bb, n = y * PW + x, d = a * a + bb * bb; if (x >= 0 && y >= 0 && x < PW && y < PH && d < nd && T[n] >= 0) { nd = d; naj = n; } }
+  return naj;
+}
+function wDol(T, i, j, c) {
   let k = c, ki = i, kj = j;
-  for (let s = 0; s < 3; s++) {                           // trzy pola w dół odległości: gładszy skręt niż pole po polu
+  for (let s = 0, ile = luzP[c] ? 3 : 1; s < ile; s++) {   // trzy pola w dół odległości: gładszy skręt niż pole po polu; v566: przy samej ścianie po jednym, bo skrót przez róg zatrzymywał potwora
     let naj = -1;
-    for (const [a, bb] of SASIEDZI) { const n = krok(ki, kj, a, bb); if (n >= 0 && odlP[n] >= 0 && odlP[n] < odlP[k] && (naj < 0 || odlP[n] < odlP[naj])) naj = n; }
+    for (const [a, bb] of SASIEDZI) { const n = krok(ki, kj, a, bb); if (n >= 0 && T[n] >= 0 && T[n] < T[k] && (naj < 0 || T[n] < T[naj])) naj = n; }
     if (naj < 0) break; k = naj; ki = k % PW; kj = (k / PW) | 0;
   }
   return k === c ? null : { x: (ki + 0.5) * DP, y: (kj + 0.5) * DP };
+}
+// v566: potwór dalej niż okno (1500 j.) szedł prosto na bohatera i stawał pod murem albo na skraju urwiska, a fala nie mogła się skończyć.
+// Teraz taki potwór ma drogę po całej mapie. Liczymy ją tylko wtedy, gdy ktoś jej potrzebuje, i na nowo dopiero, gdy bohater odejdzie o 600 j.
+const DALEKIE = [];   // dwie mapy: osobno dla bohatera i dla wędrowca, który idzie gdzie indziej
+function zDaleka(i, j, c, bi, bj) {
+  let q = DALEKIE.find(o => Math.max(Math.abs(bi - o.i), Math.abs(bj - o.j)) <= 30);
+  if (!q) { q = DALEKIE.length < 2 ? { t: new Int16Array(PW * PH) } : DALEKIE.shift(); q.i = bi; q.j = bj; policzOdl(bi, bj, q.t, Infinity); DALEKIE.push(q); }
+  if (q.t[c] >= 0) return wDol(q.t, i, j, c);
+  const naj = wolneObok(q.t, i, j);
+  return naj < 0 ? null : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
 }
 
 // Potwór wychodzi spod totemu tej strony (przed nim, w stronę polany).

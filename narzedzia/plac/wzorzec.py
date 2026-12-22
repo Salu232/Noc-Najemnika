@@ -81,6 +81,8 @@ def deski(o, A, B, C, D_, n, kol, los):   # ściana albo podłoga z desek: czwor
         cv2.polylines(o, [(q * 16).astype(np.int32)], True, (np.array(kol) * .28).tolist(), 2, cv2.LINE_AA, 4)
 # wnętrze budynku pod dachem (v556): tylko w tle, zasłony zachowują całą bryłę; widać je, gdy dach przygasa po wejściu
 ft = f.copy()
+for n in O.get('spod', []):   # v566: gotowy obraz wnętrza (BGRA obok obrazu wejściowego), leży tylko w tle pod bryłą
+    w_ = cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), -1).astype(np.float32) / 255; q = np.power(w_[..., :3], O.get('gamma', 1)) * O.get('jasnosc', 1); g = q.mean(2, keepdims=True); q = np.clip((g + (q - g) * O.get('nasycenie', 1)) * np.array(O.get('mnoznikBGR', [1, 1, 1]), np.float32), 0, 1); ft = ft * (1 - w_[..., 3:]) + q * w_[..., 3:]
 for Q in O.get('izby', []):
     W_, S_, E_, N_ = [np.array(q, float) for q in Q['w']]; h_ = np.array([0, -Q['wys']]); los = np.random.default_rng(3); o = np.ascontiguousarray(ft.copy()); kd = Q.get('kolor', [.17, .215, .245])
     deski(o, W_, N_, E_, S_, 9, np.array(kd) * .8, los); deski(o, W_ + h_, N_ + h_, N_, W_, 11, np.array(kd) * .92, los); deski(o, N_ + h_, E_ + h_, E_, N_, 12, np.array(kd) * .7, los)
@@ -120,7 +122,7 @@ D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
      'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
-     **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
+     **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])]}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
