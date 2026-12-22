@@ -988,6 +988,9 @@ void main() {
     ladujPlynny('biegLewo', 'bieg-lewo', () => ladujStrip('biegLewo', 'bohater-nowy-bieg-lewo.png', 8, 256, 256));
     ladujPlynny('biegPrawo', 'bieg-prawo', () => ladujStrip('biegPrawo', 'bohater-nowy-bieg-prawo.png', 8, 256, 256));
     ladujStrip('unik', 'bohater-nowy-unik.png', 8, 256, 256);
+    for (const k of ['Bok', 'Gora', 'Dol']) { const im = new Image();   // v596: pełny obrót (narzedzia/bohater/przewroty_z_arkuszy.py), klatki po 320×256; bez pliku zostaje dawny arkusz
+      im.onload = () => { const bt = P.BaseTexture.from(im); NOWY_BOH['przewrot' + k] = Array.from({ length: Math.round(im.width / 320) }, (_, i) => new P.Texture(bt, new P.Rectangle(i * 320, 0, 320, 256))); };
+      im.src = new URL(`../grafika/bohater-przewrot-${k.toLowerCase()}.webp`, import.meta.url).href; }
     ladujStrip('unikGora', 'bohater-nowy-unik-gora.png', 8, 320, 256);
     ladujStrip('unikDol', 'bohater-nowy-unik-dol.png', 8, 320, 256);
     ladujStrip('blok', 'bohater-nowy-blok.png', 8, 320, 256);
@@ -4386,7 +4389,10 @@ void main() {
           const wDolU = sU > 0.55 && Math.abs(sU) > Math.abs(cU) * 0.95 && !!NOWY_BOH.unikDol;
           if (wGoreU) { texN = NOWY_BOH.unikGora[idxU]; flipX = 1; skXMult = 1.0585; skYMult = 1.0585; yOff = 2; }
           else if (wDolU) { texN = NOWY_BOH.unikDol[idxU]; flipX = 1; skXMult = 1.0383; skYMult = 1.0383; yOff = 2; }
-          else if (NOWY_BOH.unik) { texN = NOWY_BOH.unik[idxU]; skXMult = 0.9954; skYMult = 0.9954; yOff = 3; }
+          const pelny = wGoreU ? NOWY_BOH.przewrotGora : wDolU ? NOWY_BOH.przewrotDol : NOWY_BOH.przewrotBok;
+          if (pelny) { const n = pelny.length; texN = pelny[pU < 0.05 ? 0 : pU < 0.11 ? 1 : pU < 0.8 ? 2 + Math.floor((pU - 0.11) / 0.69 * (n - 5)) : pU < 0.87 ? n - 3 : pU < 0.94 ? n - 2 : n - 1];
+            if (!wGoreU && !wDolU) { skXMult = skYMult = 0.9954; yOff = 3; } }
+          else if (NOWY_BOH.unik && !texN) { texN = NOWY_BOH.unik[idxU]; skXMult = 0.9954; skYMult = 0.9954; yOff = 3; }
         } else if ((parN || ciosBlokN) && NOWY_BOH.blok && !NOWY_BOH.blokBok) {   // v593: stary arkusz (inny kierunek i wmalowany wybuch) tylko, gdy brak nowych klatek gardy
           const qB = parN ? Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42) : Math.min(0.999, (czas - stanRys.blokCios) / 0.34);
           texN = NOWY_BOH.blok[4 + Math.min(3, Math.floor(qB * 4))];
