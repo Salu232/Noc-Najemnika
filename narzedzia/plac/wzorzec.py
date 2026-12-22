@@ -47,6 +47,12 @@ if O.get('skrzydla'):
     im = (im * (1 - wierzch[..., None]) + org * wierzch[..., None]).astype(np.uint8)
 for x0, y0, x1, y1, t in O.get('zamaluj', []):   # drobne smugi: kopia sąsiedniego kawałka [x0,y0,x1,y1,przesunięcie x]
     a, c = pt((x0, y0)), pt((x1, y1)); d = int(t * K); f = np.zeros((H, W), np.uint8); cv2.rectangle(f, a, c, 255, -1); f = cv2.GaussianBlur(f, (0, 0), 3)[..., None] / 255.; im = (im * (1 - f) + np.roll(im, -d, 1) * f).astype(np.uint8)
+for P, dx, dy in O.get('kopie', []): q = cv2.GaussianBlur(wiel(P), (0, 0), 1.6)[..., None] / 255.; im = (im * (1 - q) + np.roll(np.roll(im, -int(dx * K), 1), -int(dy * K), 0) * q).astype(np.uint8)   # jak zamaluj, ale wielokąt i dowolne przesunięcie
+# 3b. powiększenie jednej bryły wokół osi (v556: drzwi szopy były niższe od bohatera): wycięta maską, powiększona, wyostrzona i wklejona na starą
+for Q in O.get('powieksz', []):
+    q, (ox, oy) = Q['skala'], Q['os']; A = np.float32([[q, 0, ox * K * (1 - q)], [0, q, oy * K * (1 - q)]]); mq = cv2.GaussianBlur(cv2.erode(wiel(Q['maska']), np.ones((3, 3), np.uint8)), (0, 0), 1)
+    d2 = cv2.warpAffine(im, A, (W, H), flags=cv2.INTER_LANCZOS4); d2 = np.clip(cv2.addWeighted(d2, 1.55, cv2.GaussianBlur(d2, (0, 0), 1.6), -.55, 0), 0, 255); a = (cv2.warpAffine(mq, A, (W, H), flags=cv2.INTER_LINEAR) / 255.)[..., None]
+    im = (im * (1 - a) + d2 * a).astype(np.uint8)
 # 4. barwa
 f = im.astype(np.float32) / 255; f = np.power(f, O.get('gamma', 1)) * O.get('jasnosc', 1)
 g = f.mean(2, keepdims=True); f = g + (f - g) * O.get('nasycenie', 1); f = np.clip(f * np.array(O.get('mnoznikBGR', [1, 1, 1]), np.float32), 0, 1)
@@ -61,7 +67,22 @@ def skala(rgb, a):
     o = np.dstack([rgb * a[..., None], a])[Y0:Y1, X0:X1].astype(np.float32); o = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA if SK < K else cv2.INTER_CUBIC)
     q = o[..., 3:]; o[..., :3] = np.where(q > .003, o[..., :3] / np.maximum(q, .003), 0); return np.clip(o, 0, 1)
 def zapisz(n, o, q): cv2.imwrite(os.path.join(OUT, n), (o * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
-I = O['id']; tlo = skala(f, al); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
+def deski(o, A, B, C, D_, n, kol, los):   # ściana albo podłoga z desek: czworokąt A→B wzdłuż desek położonych obok siebie, A→D_ długość deski
+    A, B, C, D_ = [np.array(q, float) * K for q in (A, B, C, D_)]; e = np.cumsum(np.r_[0, los.uniform(.7, 1.3, n)]); e /= e[-1]
+    for i in range(n):
+        q = np.array([A + (B - A) * e[i], A + (B - A) * e[i + 1], D_ + (C - D_) * e[i + 1], D_ + (C - D_) * e[i]]); c = np.array(kol) * los.uniform(.78, 1.12); cv2.fillPoly(o, [(q * 16).astype(np.int32)], c.tolist(), cv2.LINE_AA, 4)
+        for _ in range(3): u, v0, v1 = los.uniform(.15, .85), *sorted(los.uniform(0, 1, 2)); g = q[0] + (q[1] - q[0]) * u; h_ = q[3] + (q[2] - q[3]) * u; cv2.line(o, *[tuple(int(z * 16) for z in g + (h_ - g) * v) for v in (v0, v1)], (c * .72).tolist(), 1, cv2.LINE_AA, 4)
+        cv2.polylines(o, [(q * 16).astype(np.int32)], True, (np.array(kol) * .28).tolist(), 2, cv2.LINE_AA, 4)
+# wnętrze budynku pod dachem (v556): tylko w tle, zasłony zachowują całą bryłę; widać je, gdy dach przygasa po wejściu
+ft = f.copy()
+for Q in O.get('izby', []):
+    W_, S_, E_, N_ = [np.array(q, float) for q in Q['w']]; h_ = np.array([0, -Q['wys']]); los = np.random.default_rng(3); o = np.ascontiguousarray(ft.copy()); kd = Q.get('kolor', [.17, .215, .245])
+    deski(o, W_, N_, E_, S_, 9, np.array(kd) * .8, los); deski(o, W_ + h_, N_ + h_, N_, W_, 11, np.array(kd) * .92, los); deski(o, N_ + h_, E_ + h_, E_, N_, 12, np.array(kd) * .7, los)
+    ob = [W_, S_, E_, E_ + h_, N_ + h_, W_ + h_]; m = cv2.GaussianBlur(wiel(ob), (0, 0), 1.2)[..., None] / 255.; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / K
+    cz = np.zeros((H, W), np.float32)   # cień w kątach i pod ścianami
+    for p, r in ((W_, N_), (N_, E_), (N_, N_ + h_)): v = r - p; t_ = np.clip(((xx - p[0]) * v[0] + (yy - p[1]) * v[1]) / (v @ v), 0, 1); cz = np.maximum(cz, np.exp(-(((xx - p[0] - t_ * v[0]) ** 2 + (yy - p[1] - t_ * v[1]) ** 2) / 380)))
+    ft = ft * (1 - m) + o * (1 - .45 * cz[..., None]) * m
+I = O['id']; tlo = skala(ft, al); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
 # 6. zasłony → paski w atlasie
 cx, cy = O['srodek']; wx, wy = O['swiat']; kx, ky = O['skX'], O['skY']
 def sw(p): return [round(wx + (p[0] - cx) * kx, 1), round(wy + (p[1] - cy) * ky, 1)]
@@ -100,6 +121,8 @@ if O.get('mglaZywa'):
     pusto = np.zeros((H // q, W // q), np.uint8)
     for p in M.get('bez', []): cv2.fillPoly(pusto, [np.array([[int(v[0] * K / q), int(v[1] * K / q)] for v in p])], 255)
     mg = np.where(ww, M['podstawa'] + (1 - M['podstawa']) * mg, 0) * (1 - cv2.GaussianBlur(pusto, (0, 0), 6) / 255.)
+    if M.get('rzadziej'):   # v556 (Sal: rzadsza między alejkami i grobami, gęstsza za ogrodzeniem): wielokąt wnętrza i mnożnik, brzeg płynny
+        rz_ = np.zeros((H // q, W // q), np.uint8); cv2.fillPoly(rz_, [np.array([[int(v[0] * K / q), int(v[1] * K / q)] for v in M['rzadziej']['w']])], 255); mg = mg * (1 - (1 - M['rzadziej']['ile']) * cv2.GaussianBlur(rz_, (0, 0), 9) / 255.)
     dz = distance_transform_edt(~ww) * q / K * kx; ix = distance_transform_edt(~ww, return_distances=False, return_indices=True); mg = np.where(ww, mg, np.clip(1 - dz / zp, 0, 1) * np.maximum(cv2.GaussianBlur(mg.astype(np.float32), (0, 0), 5)[ix[0], ix[1]] * 1.5, M.get('brzeg', .4)))
     X0w, Y0w = sw((0, 0)); gw, gh = int((2000 * kx + 2 * zp) // k), int((H / K * ky + 2 * zp) // k); dd = []
     for j in range(gh):

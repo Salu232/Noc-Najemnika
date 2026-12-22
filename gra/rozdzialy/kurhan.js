@@ -282,8 +282,8 @@ export default {
             ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
           rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['k-trawa', 1, 60, 85, 419 / 461]],
         },
-        wozRynku: [2580, 2195],   // v554: poza kręgiem walki (270 j. od ognia)
-        gruzRynku: [[2835, 1935, 290, 1], [2400, 2700, 260, -1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica)
+        wozRynku: [2450, 2125],   // v554: poza kręgiem walki (270 j. od ognia)
+        gruzRynku: [[2835, 1935, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
       },
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
@@ -402,7 +402,7 @@ export default {
         // A2 wg wzorca (Sal 21 XII, a2_ruiny_miasta): zwarte miasto pod samymi murami, (u, v) rombu. N: Ratusz; NE: Kościół; E: Kuźnia i Zbrojownia
         // w rogu; SE: Kupiec; SW: Spalony; W: Stajnia przy bramie SW, Piekarnia w rogu, Karczma nad nią, Kamienica przy bramie NW.
         { dom: ['dom-ratusz', 0.8036, 0.1974, 530] },
-        { dom: ['dom-kosciol', 0.8341, 0.4212, 545] },
+        { dom: ['dom-kosciol', 0.8444, 0.4251, 640] },
         { dom: ['dom-kamienica', 0.5746, 0.1254, 430, true] },
         { dom: ['dom-karczma', 0.2834, 0.1219, 590, true] },
         { dom: ['dom-piekarnia', 0.1235, 0.1344, 455, true] },
@@ -534,9 +534,9 @@ export default {
         { x: 3075, y: 4865, promien: 18 }, { x: 3225, y: 4960, promien: 26 }, { x: 2915, y: 5145, promien: 44 }, { x: 3445, y: 4785, promien: 48 }, { x: 3900, y: 5075, promien: 46 }, { x: 2825, y: 5465, promien: 42 },
       ],
       // v554: koła pod tym, co naprawdę stoi na rynku (dawne zostały w miejscach sprzed przebudowy: niewidzialna przeszkoda na trakcie do bramy SE,
-      // dwie przed cmentarzem): 2 × gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
+      // dwie przed cmentarzem): gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
       miastoKola: [
-        { x: 2802, y: 1925, promien: 38 }, { x: 2867, y: 1935, promien: 36 }, { x: 2369, y: 2691, promien: 34 }, { x: 2431, y: 2700, promien: 32 }, { x: 2538, y: 2187, promien: 22 }, { x: 2622, y: 2199, promien: 20 }, { x: 2755, y: 2115, promien: 16 },
+        { x: 2802, y: 1925, promien: 38 }, { x: 2867, y: 1935, promien: 36 }, { x: 2408, y: 2117, promien: 22 }, { x: 2492, y: 2129, promien: 20 }, { x: 2755, y: 2115, promien: 16 },
       ],
       miejsca: [
         { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Popiół jeszcze ciepły. Ktoś tu nocował, i to niedawno.', myslWedr: 'Jego ognisko. Rozpalił je, zanim przyszedłem.' },

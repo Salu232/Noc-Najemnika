@@ -1600,6 +1600,17 @@ void main() {
   if (kopiecPl && WEJSCIE_KOPCA) { const Pq = WEJSCIE_KOPCA.plyta; let z = 0; for (const q of kopiecPl.paski) if (q.x1 > Pq.x0 && q.x0 < Pq.x1) z = Math.max(z, q.z); plytaG.zIndex = z + 1; aktorzy.addChild(plytaG);
     if (plytaS) { plytaS.width = Pq.x1 - Pq.x0; plytaS.height = Pq.y1 - Pq.y0; plytaS.position.set(Pq.x0, Pq.y0); plytaS.zIndex = z + 1; plytaS.tint = cieplej(0xc8c8d0);
       plytaM.beginFill(0xffffff); plytaM.drawRect(Pq.x0 - 4, Pq.y0 - 4, Pq.x1 - Pq.x0 + 8, Pq.y1 - Pq.y0 + 4); plytaM.endFill(); plytaS.mask = plytaM; aktorzy.addChild(plytaS, plytaM); } }
+  // v556 (Sal: „front i dach nad graczem, w środku lekko przezroczyste”): otwarty budynek: cały obraz z głębią tylnej krawędzi, a nad postaciami części
+  // z własną głębią (PODSTAWY.otwarte.warstwy). Przygasają te same paski co zawsze (budowle, niżej), a pod nimi zostaje malunek wnętrza, nie trawa.
+  const otwartyDom = (im, bd, O) => { const B = PODSTAWY[bd.rys], k = bd.szer / B.w, L = bd.lustro ? -1 : 1, f = im.width / B.w, pl = { lista: [], stopy: [], paski: [] };
+    const swL = q => q.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x), daleko = [{ x: -1e6, y: 1e6 }, { x: 1e6, y: 1e6 }], [l, , pr, g] = B.p[0];
+    const t = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL([l, g, pr]), bonus: 0 }); for (const q of t.paski) q.tyl = true; pl.lista.push(...t.lista); pl.paski.push(...t.paski);   // z głębią tylnej krawędzi: zasłania to, co stoi za domem, a nie tego, kto jest w środku
+    O.warstwy.forEach((W, nr) => { const kl = bd.rys + '|o' + nr, xs = W.w.map(q => q[0]), ys = W.w.map(q => q[1]), x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), w = Math.min(B.w, Math.max(...xs)) - x0, h = Math.min(B.h, Math.max(...ys)) - y0; let c = wycinki.get(kl);
+      if (!c) { c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); const g = c.getContext('2d'); g.setTransform(f, 0, 0, f, -x0 * f, -y0 * f); const wiel = q => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+        wiel(W.w); g.globalCompositeOperation = 'source-in'; g.drawImage(im, 0, 0, B.w, B.h); if (W.bez) { g.globalCompositeOperation = 'destination-out'; wiel(W.bez); } wycinki.set(kl, c); }
+      const a = plastry(c, bd.x + L * (x0 + w / 2 - B.w / 2) * k, bd.y + (y0 + h - B.h) * k, w * k, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL(W.z), bonus: 1 + nr * 0.05 });
+      pl.lista.push(...a.lista); pl.stopy.push(...a.stopy); pl.paski.push(...a.paski); pl.ramka = a.ramka; });
+    return pl; };
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
   let linaWisielca = null;
@@ -1659,7 +1670,7 @@ void main() {
       const sp = prz && new P.Sprite(P.Texture.from(prz)); if (sp) { sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / prz.width, bd.szer / prz.width); sp.position.set(bd.x, bd.y); podlogaC.addChild(sp); }
       const a = plastry(przod, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.przod), z: bd.zLin, bonus: bd.zBonus || 0 });
       if (tyl) { const b = plastry(tyl, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.tyl.przod), z: bd.zLinTyl, bonus: bd.zBonusTyl || 0 }); a.lista.push(...b.lista); a.paski.push(...b.paski); }
-      if (sp) a.lista.push(sp); return a; })() : plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
+      if (sp) a.lista.push(sp); return a; })() : wiel && zPodstawy(bd, 'otwarte') ? otwartyDom(im, bd, zPodstawy(bd, 'otwarte')) : plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
     if (bd.zBonus && !bd.zLin) { for (const sp of pl.lista) sp.zIndex += bd.zBonus; for (const p of pl.paski) p.z += bd.zBonus; }
     // Paleta Kurhanu (na stałe): oświetlone ściany SW/NE = 0x8e9198, zacienione SE/NW (-15%) = 0x797b81 / 0x7c7f85, domy -> domyTint = 0xbcbcc6
     const TINT_MURU = {
@@ -5280,9 +5291,10 @@ void main() {
     for (const [pl, bd] of budowle) {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
-        for (const q of pl.paski) {
+        const otw = zPodstawy(bd, 'otwarte');   // v556: pod otwartym domem zostaje ten sam malunek, więc można przygasić mocniej, a dom nie znika
+        for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.42;
           let cel = 1;
-          for (const p of kryciDomy) { if (!(p.y < q.z - (bd.rys === 'grobowiec-taras' ? 80 : 0) && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? 0.42 : d < 120 ? 0.42 + (d - 45) / 75 * 0.58 : 1); }
+          for (const p of kryciDomy) { if (!(p.y < q.z - (bd.rys === 'grobowiec-taras' ? 80 : 0) && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? mn : d < 120 ? mn + (d - 45) / 75 * (1 - mn) : 1); }
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
         continue;

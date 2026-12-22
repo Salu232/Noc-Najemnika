@@ -159,6 +159,8 @@ const dom = (rys, u, v, szer, lustro = false) => { const p = ROMB.pt(u, v); retu
 // podstawa budowli w świecie: wielokąty z PODSTAWY przeniesione na miejsce budowli (z odbiciem)
 export const swiatPodstawy = (b) => { const P = PODSTAWY[b.rys], k = b.szer / P.w, Lm = b.lustro ? -1 : 1;
   return P.p.map(w => w.map(([x, y]) => ({ x: b.x + Lm * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }))); };
+const wSwiat = (b, w) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return w.map(([x, y]) => ({ x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k })); };
+const scianyPodstawy = (b) => { const O = PODSTAWY[b.rys].otwarte; return O ? O.kol.map(w => wSwiat(b, w)) : swiatPodstawy(b); };   // v556: do otwartego domu da się wejść
 // v553: żar w kuźni i piecu piekarni (wzorzec a2_ruiny_miasta) i dym z komina: punkty obrazu z podstawy-budowli.js w świecie
 export const punktBudowli = (b, [x, y]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }; };
 export const zPodstawy = (b, co) => PODSTAWY[b.rys] && PODSTAWY[b.rys][co];
@@ -1014,8 +1016,9 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
   return (z || b.kola || []).map(([dx, dy, r, niski]) => ({ x: b.x + L * dx * (z ? f : 1), y: b.y + dy * (z ? f : 1), promien: r * (z ? f : 1), niski: !!niski, sekret: b.rodzaj === 'skrzynia' ? b.sekret : null }))
     .filter(k => !b.wylom || k.x + k.promien < b.wylom[0] || k.x - k.promien > b.wylom[1]); });   // v239: wyłom w murze, którym przechodzi ulica
 // v253: podstawy budowli w świecie (wypukłe wielokąty z podstawy-budowli.js): zderzenia, głębia pasków i cienie (rysowanie.js)
-export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => swiatPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
+export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => scianyPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
 for (const wz of WZORCE) for (const q of wz.wielokaty) { const w = q.map(([x, y]) => ({ x, y })); BUD_WIEL.push({ w, bud: { rys: 'wz-' + wz.id, x: wz.x, y: wz.y }, x0: Math.min(...w.map(p => p.x)), x1: Math.max(...w.map(p => p.x)), y0: Math.min(...w.map(p => p.y)), y1: Math.max(...w.map(p => p.y)) }); }   // v552: bryły z wzorców
+const OTW_KOLA = BUDOWLE.filter(b => b.podst && zPodstawy(b, 'otwarte')).flatMap(b => (zPodstawy(b, 'otwarte').kola || []).map(([x, y, r]) => ({ ...wSwiat(b, [[x, y]])[0], promien: r * b.szer / PODSTAWY[b.rys].w })));   // v556: słupy otwartych budynków
 const WZ_KOLA = WZORCE.flatMap(w => w.kola.map(([x, y, promien]) => ({ x, y, promien, niski: false }))), WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
 const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy, lu]) => [{ x: z.x + dx - 50, y: z.y + dy - 4 + 25 * (lu || 1) }, { x: z.x + dx + 50, y: z.y + dy - 4 - 25 * (lu || 1) }]));   // v522: przęsło po skosie (lu 1 = „/”, −1 = „\”)   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
@@ -1041,7 +1044,7 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
 const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...WZ_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {

@@ -2,6 +2,7 @@
 // Poziome pasy co 56 j. ziemi sortują się z postaciami (zIndex = y ziemi), więc mgła jest i przed bohaterem, i za nim. W każdym pasie szum
 // płynie z wiatrem i zawija się; gęstość z mapy wzorca (w.gestosc, narzedzia/plac/wzorzec.py: tam, gdzie Sal namalował mgłę).
 // Bohater i wrogowie rozpychają ją (dziury w wierzchołkach), po bohaterze zostaje ślad, który zamyka się w ok. 3 s. Przy ogniu mgła jest ciepła.
+// v556 (Sal: „mleczne plamy”, „świeci jaśniej niż nagrobki”): słabsza o 38%, kolor chłodny, przygaszony szaro-niebieski, ciemniejszy od kamienia.
 const DZIUR = 14, SWIATEL = 6, PAS = 56, NAD = 124, POD = 20, KOL = 32, RZEDY = [0, 0.14, 0.4, 0.7, 1];
 const WIERZCH = `
 precision highp float;
@@ -31,7 +32,7 @@ void main() {
   float n = texture2D(uSzum, vS + w * 0.2 - vP + uCzas.xy).r, m = texture2D(uSzum, vS * 2.3 + w * 0.34 - vP * 1.6 + uCzas.zw).g;
   float a = smoothstep(0.30, 0.80, n * 0.68 + m * 0.42 - 0.05 + (vD.y - 0.5) * 0.22);
   float szczyt = 0.34 + 0.72 * n * n + 0.18 * m, pr = smoothstep(0.0, 0.15, vD.x) * (1.0 - smoothstep(szczyt * 0.25, szczyt, vD.x));
-  float al = clamp(a * pr * vD.y * uSila, 0.0, 0.92);
+  float al = min(a * pr * vD.y * uSila * 0.62, 0.5);   // v556 (Sal): 38% słabsza, żeby nakładające się pasy nie robiły mlecznych plam
   vec3 k = mix(uKolor * (0.82 + 0.36 * m), uCieply, vD.z * 0.75);
   gl_FragColor = vec4(k * al, al);
 }`;
@@ -60,7 +61,7 @@ function szum() {
 export function zrobMgle(P, wzorce, aktorzy) {
   const L = wzorce.filter(w => w.gestosc); if (!L.length) return null;
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM });
-  const U = { uSzum: T, uDziury: new Float32Array(DZIUR * 4), uSwiatla: new Float32Array(SWIATEL * 4), uCzas: new Float32Array(4), uCzas2: new Float32Array(4), uKolor: new Float32Array([0.56, 0.63, 0.62]), uCieply: new Float32Array([0.66, 0.46, 0.31]), uSila: 1 };
+  const U = { uSzum: T, uDziury: new Float32Array(DZIUR * 4), uSwiatla: new Float32Array(SWIATEL * 4), uCzas: new Float32Array(4), uCzas2: new Float32Array(4), uKolor: new Float32Array([0.36, 0.43, 0.50]), uCieply: new Float32Array([0.46, 0.33, 0.24]), uSila: 1 };
   const sh = P.Shader.from(WIERZCH, KAWALEK, U), slad = []; let ost = 0;
   const pasy = L.flatMap(w => {
     const G = w.gestosc, o = [], ile = (x, y) => {   // gęstość z siatki, między komórkami płynnie
