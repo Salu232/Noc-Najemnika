@@ -1,6 +1,7 @@
 // Rozdział 4, część 1: Krypta pod kopcem. Opis rozdziału jako dane (E0.3).
 // Dźwięki i muzyka Kurhanu, dopóki nie przyjdą własne.
 import polana from './polana.js';
+import kurhan from './kurhan.js';
 export default {
   id: 'krypta', numer: 4, akt: 1,
   nazwa: 'Krypta pod kopcem',
@@ -35,7 +36,7 @@ export default {
     otoczenieWIzbie: true },               // E0.3ay: odgłosy otoczenia jak w izbie (pod ziemią)
   fale: polana.fale,                     // na razie fale polany (jak dotąd: krypta nie miała własnych)
   handel: polana.handel,                 // jak dotąd: starzec i Kowal jak na Polanie
-  kowal: polana.kowal,
+  kowal: { ostrze: kurhan.kowal.ostrze, pancerz: kurhan.kowal.pancerz },   // v576: sprzęt przychodzi z Kurhanu (do 5. poziomu), więc te same poziomy
   kartkiNaMapie: 'polana',               // jak dotąd: kartki z Polany
   wstep: polana.wstep,                   // E0.3s: jak dotąd napisy i myśli Polany
   napisy: polana.napisy,

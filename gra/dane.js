@@ -681,7 +681,7 @@ export const HANDLARZ = {
 export const PORTAL = { otwarcie: 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, najdluzej: 2.6, od: 280, do: 420 };
 
 // ---------- v196: sprzęt u starca, karty z paktami, talizmany (dokument „ocena polany 4 i bagna 4”, kroki 4–8) ----------
-// Sprzęt (krok 4): trzy linie po trzy poziomy, monety plus łup. Zostaje do końca gry i przechodzi z polany na bagno.
+// Sprzęt (krok 4): trzy linie po trzy poziomy (v576: na Kurhanie ostrze i pancerz do piątego), monety plus łup. Zostaje do końca gry i przechodzi z polany na bagno.
 // Pancerz według Antigravity: najpierw +25 życia, bo to czuć od razu.
 export const SPRZET = {
   ostrze: { nazwa: 'Ostrze', poziomy: [

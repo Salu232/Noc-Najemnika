@@ -248,7 +248,8 @@ export function zmienAtrybut(gra, id, o) {
   const b = gra.bohater, m0 = b.zycieMax; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
   return true;
 }
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + Math.round(ATRYBUTY.sila.zycie * atrEf(gra, 'sila')) + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
+export const oslonaPancerza = p => (p >= 4 ? 0.75 : p >= 2 ? 0.85 : 1);   // v576: część ran, którą przepuszcza pancerz danego poziomu
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (p >= 5 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + Math.round(ATRYBUTY.sila.zycie * atrEf(gra, 'sila')) + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -1478,7 +1479,7 @@ function krewZaKrew(b) {
 
 function zranBohatera(gra, ile, odKata, ciezki) {
   const b = gra.bohater;
-  ile *= gra.mod.cialo * (poz(gra, 'pancerz') >= 2 ? 0.85 : 1) * (tal(gra, 'serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'));   // v255: kamienne serce, v274: napierśnik
+  ile *= gra.mod.cialo * oslonaPancerza(poz(gra, 'pancerz')) * (tal(gra, 'serce') ? 0.88 : 1) * (1 - cecha(gra, 'rany'));   // v255: kamienne serce, v274: napierśnik
   if (b.pije) b.pije = null;                                              // v191: rana wytrąca miksturę od ust
   b.zycie -= ile; b.flash = 0.25;
   b.smuga = Math.min(b.zycieMax - Math.max(0, b.zycie), b.smuga + ile);
