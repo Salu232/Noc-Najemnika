@@ -1071,7 +1071,7 @@ const TAFLA_WZ = WZORCE.find(w => w.tafla && w.glazy); export const BRZEG_JEZIOR
       if (y > WYS - 6 || WZORCE.some(w => wWielokacie(x, y, w.wielObszar)) || BUDOWLE.some(d => Math.hypot(d.x - x, (d.y - y) * 1.4) < d.szer * 0.55 + 20) || BRZEG_JEZIORA.some(e => Math.hypot(e[1] - x, (e[2] - y) * 1.6) < 60) || (STRUMYK.length && odStrumyka(x, y) < 70)) continue; BRZEG_JEZIORA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } s -= L; }); }
 if (TAFLA && TAFLA_WZ) BRZEG_JEZIORA.push(...(M.brzegDodatki || []));   // v565
 const BRZEG_KOLA = BRZEG_JEZIORA.filter(q => TAFLA_WZ.glazy[q[0]][5]).map(([n, x, y, sk]) => { const r = TAFLA_WZ.glazy[n][2] * TAFLA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; }).concat(BRZEG_STRUMYKA.filter(q => WODA_WZ.glazy[q[0]][5] && q[3] > 0.62).map(([n, x, y, sk]) => { const r = WODA_WZ.glazy[n][2] * WODA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; }));
-const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
+const KAPLICZKA_KOLO = M.kapliczka && !M.kapliczka.wzorzec ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
 // Etap 1 (Patryk: przez most się przechodzi jak przez grafikę): barierki mostka mają kolizję (z obrazu mostek.webp: przednia (25,145)→(240,295), tylna (150,85)→(370,215))

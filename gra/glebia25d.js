@@ -545,7 +545,7 @@ function zbudujKaluzePolany(P, swiat, idx) {
       if (kandydaci.length >= 4) break;
     }
   }
-  if (KAPLICZKA_POLANY) kandydaci.push({ x: KAPLICZKA_POLANY.x + 56, y: KAPLICZKA_POLANY.y + 38, rx: 34, ry: 14, rot: -0.15 });
+  if (KAPLICZKA_POLANY && !KAPLICZKA_POLANY.wzorzec) kandydaci.push({ x: KAPLICZKA_POLANY.x + 56, y: KAPLICZKA_POLANY.y + 38, rx: 34, ry: 14, rot: -0.15 });
   for (let i = 0; i < kandydaci.length; i++) {
     const k = kandydaci[i]; kaluze.push(k);
     const sp = new P.Sprite(texK[i % texK.length]);

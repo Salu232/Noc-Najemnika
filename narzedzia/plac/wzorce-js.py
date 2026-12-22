@@ -1,6 +1,8 @@
-# Skleja wz-*.json w gra/rozdzialy/kurhan-wzorce.js. Użycie: python3 wzorce-js.py <katalog z json> <id> [<id> ...]
+# Skleja wz-*.json w gra/rozdzialy/kurhan-wzorce.js. Użycie: python3 wzorce-js.py [--mapa polana] <katalog z json> <id> [<id> ...]   (v585: --mapa: gra/rozdzialy/<mapa>-wzorce.js)
 import sys, json, re, os
-D, P = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../gra/rozdzialy/kurhan-wzorce.js')
+MAPA = 'kurhan'
+if sys.argv[1] == '--mapa': MAPA = sys.argv[2]; del sys.argv[1:3]
+D, P = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), f'../../gra/rozdzialy/{MAPA}-wzorce.js')
 W = {}
 if os.path.exists(P):
     for l in open(P, encoding='utf8'):

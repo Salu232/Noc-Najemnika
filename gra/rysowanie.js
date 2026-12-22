@@ -677,8 +677,8 @@ void main() {
       gw.globalCompositeOperation = 'destination-in'; gw.save(); gw.translate(ex, ey); gw.scale(1, 0.45); gw.translate(-ex, -ey); gw.fillStyle = gr; gw.fillRect(0, 0, W, H / 0.45); gw.restore();
       wejsciePlacu = new P.Sprite(tx(w)); wejsciePlacu.scale.set(1 / S); wejsciePlacu.position.set(X0, Y0); wejsciePlacu.tint = sp.tint; }
   } catch (e) { /* bez placyku */ }
-  const droga = DROGI ? new P.Sprite(T.droga) : new P.Container();
-  if (DROGI) { droga.scale.set(O.SKALA_DROGI); droga.position.set(DROGI.x, DROGI.y); }
+  const droga = new P.Container(), drogaObraz = DROGI ? new P.Sprite(T.droga) : null;   // v585: obraz drogi jest dzieckiem, bo lokacje z wzorców leżą w tym samym pojemniku we współrzędnych świata (bez karty graficznej spadały obok)
+  if (DROGI) { drogaObraz.scale.set(O.SKALA_DROGI); drogaObraz.position.set(DROGI.x, DROGI.y); droga.addChild(drogaObraz); }
   if (RYS.krok1Czysty) brukC.visible = false;   // M1 (Krok 1): tymczasowo bez starej kostki (Miasto + Grobowiec)
   // audyt_v348 (03_Grobowiec #1): przyciemnienie jasnoszarych wstęg dróg Kurhanu w ciemny, mokry, błotnisto-żwirowy trakt
   if (!RYS.krok1Czysty) for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
@@ -812,7 +812,7 @@ void main() {
     // audyt_v348 (02_Bagno Paczka 1 #2): przyciemnienie drogi pod klimat Bagna, miękkie rozmyte krawędzie wtopione w mokre błoto
     const MZ = RYS.mokraZiemia;
     ziemia.tint = obrazZiemi ? (MZ.ziemiaObraz || 0xffffff) : MZ.ziemia; plamy.tint = MZ.plamy;   // v523: z obrazem ziemi też przyciemnienie (ciemny torf/oliwka pod kolor drzew)
-    if (!PAS_DROGI) { droga.tint = MZ.droga; droga.alpha = MZ.drogaAlfa; }
+    if (drogaObraz) { drogaObraz.tint = MZ.droga; drogaObraz.alpha = MZ.drogaAlfa; }
     if (!PAS_DROGI) try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
   }
   const ruchomaWoda = [], odbiciaB = new P.Container();   // v584: odbiciaB: drzewa odbite w wodzie, pod ziemią wysp, więc lądem się przycinają

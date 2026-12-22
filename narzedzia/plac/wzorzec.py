@@ -90,7 +90,9 @@ for Q in O.get('izby', []):
     cz = np.zeros((H, W), np.float32)   # cień w kątach i pod ścianami
     for p, r in ((W_, N_), (N_, E_), (N_, N_ + h_)): v = r - p; t_ = np.clip(((xx - p[0]) * v[0] + (yy - p[1]) * v[1]) / (v @ v), 0, 1); cz = np.maximum(cz, np.exp(-(((xx - p[0] - t_ * v[0]) ** 2 + (yy - p[1] - t_ * v[1]) ** 2) / 380)))
     ft = ft * (1 - m) + o * (1 - .45 * cz[..., None]) * m
-I = O['id']; tlo = skala(ft, al); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
+alt = al
+for n in O.get('tylkoZaslony', []): alt = alt * (1 - cv2.erode(maska(n), np.ones((5, 5), np.uint8)) / 255.)   # v585: smukła bryła (wieżyczka) jest tylko w zasłonach, więc gdy przygasa, widać za nią bohatera i las, a nie jej kopię w tle
+I = O['id']; tlo = skala(ft, alt); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
 # 6. zasłony → paski w atlasie
 cx, cy = O['srodek']; wx, wy = O['swiat']; kx, ky = O['skX'], O['skY']
 def sw(p): return [round(wx + (p[0] - cx) * kx, 1), round(wy + (p[1] - cy) * ky, 1)]

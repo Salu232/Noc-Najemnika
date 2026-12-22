@@ -7,6 +7,7 @@
 // 25 XI 13:12, Patryk: fale mocniejsze, potwory trudniejsze, od pierwszej fali więcej potworów.
 // Było: 2, 5, 12, kolos + 14 ghuli; złość tylko szybkość i odpoczynek. Teraz 5, 9, 16, dwa kolosy + 18 ghuli,
 // a złość dokłada też życie (mnożnik, zaokrąglony) i siłę ciosu.
+import wzorce from './polana-wzorce.js';   // v585
 const fale = [
   {
     // audyt_v348 (01_Polana Paczka 2 #4): Fala 1 — Rozgrzewka (spokojne tempo, nauka rytmu cięć, uniku i bloku)
@@ -137,7 +138,8 @@ export default {
     // ciemneDrzewa: { martwe, inne } mnożnik jasności drzew z arkusza albo null; noweDrzewa: [{ plik, ax, ay }] podmiana co 3. drzewa
     mokraZiemia: null, ciemneDrzewa: null, noweDrzewa: [],
     // E0.3au: kapliczka: kapliczka na skraju lasu (mapa.kapliczka); wiedzmaGuslarz: wiedźmy rysowane jako Skażony Guślarz; deszcz: krople na ekranie
-    kapliczka: true, wiedzmaGuslarz: true, deszcz: true,
+    kapliczka: false,   // v585: kapliczka ze stopniami jest z wzorca Sala (polana-wzorce.js), stara grafika już nie stoi
+    wiedzmaGuslarz: true, deszcz: true,
     rekwizyty: null },   // E0.3av: rekwizyty: położenia rekwizytów Bagna (latarnie, tatarak, żaby…) albo null   // E0.3ar: mglaNisko: płaty mgły płynące nisko nad ziemią między drzewami i postaciami   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
   // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
   // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
@@ -152,7 +154,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie'], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony'])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
@@ -230,7 +232,9 @@ export default {
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
       obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // v517 (K1.5): kowadło z osełką (rysunek.oboz.kowadlo) ma kolizję; Bagno bierze tę listę
       luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
-      kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
+      kapliczka: { x: 750, y: 900, wzorzec: true },   // v585: wzorzec: rysunek, stopnie i kolizje z mapa.wzorce; punkt zostaje dla miejsca do obejrzenia
+      wzorce,   // v585: lokacje 1:1 z wzorców Sala (polana-wzorce.js, narzedzia/polana)
+      // kapliczka: v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
       // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
       // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
       droga: [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
@@ -251,6 +255,7 @@ export default {
         ile: 230, prob: 6000, odstep: 92, odDrogi: 0.75,
         wolne: [{ x: 1600, y: 1260, rx: 980, ry: 700, r: 1 }],   // polana
         wMgle: 0.75,
+        przestaw: [{ nr: 69, x: 468, y: 996, h: 224 }],   // v585: świerk zasłaniał lewy róg stopni kapliczki
         samotne: [[980, 900, 'dab'], [2250, 860, 'brzoza'], [1080, 1640, 'swierk_c'], [2180, 1600, 'brzoza'], [2420, 1350, 'dab']],
         rysunki: [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]],   // v186: dąb, brzoza, trzeci świerk (Gemini)
         kloda: { t: [0.12, 0.34, 0.56, 0.78, 0.94], promien: 12, niski: true },   // Polana P1 (Sal 18 XII, do poprawy #25): kłoda blokuje na całej długości, przewrót ją przeskakuje
@@ -275,10 +280,6 @@ export default {
         // zasieg: część elipsy srodek, odOgniska: wolny plac z ogniskiem i posłaniem, skala kęp [od, do], własne ziarno
         laka: { grupy: 60, kepy: [4, 8], r: 54, zasieg: 1.0, odOgniska: 230, skala: [0.7, 1.05], ziarno: 1812,
           rysunki: ['trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7', 'trawa_c', 'trawa_e'] },
-        // Polana P2b: wokół podstawy kapliczki [dx, dy, rysunek, skala] (swiat.js). Najpierw płaskie łaty, potem trawy z boków, z tyłu i z przodu.
-        przyKapliczce: [[5, 2, 'ziemia_d', 1.1], [-22, 8, 'mech_c', 0.8], [34, 6, 'mech_a', 0.75], [6, 14, 'mech_d', 0.7],
-          [-38, -10, 'trawa_b', 0.85], [46, -8, 'trawa_e', 0.8], [-28, -20, 'trawa_d', 0.75], [36, -20, 'trawa_a', 0.7],
-          [-34, 6, 'trawa_w1', 0.9], [42, 8, 'trawa_w4', 0.85], [-12, 12, 'trawa_g', 0.7], [24, 14, 'trawa_b', 0.65], [-56, 16, 'trawa_w6', 0.75], [62, 18, 'trawa_w3', 0.7]],
       },
       // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
       miejsca: [
@@ -293,7 +294,7 @@ export default {
           g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
         { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
-        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dy: 40, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
+        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dx: -58, dy: 46, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
           g: { flaga: 'PO_ZAB', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
         { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
           g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
