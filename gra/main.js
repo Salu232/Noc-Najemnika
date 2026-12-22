@@ -82,6 +82,7 @@ async function start() {
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */
       const ark = await Promise.all(Array.from({ length: ARKUSZE_VFX }, (_, i) => zaladujObraz(new URL(`../grafika/vfx/pakiet-${i + 1}.webp`, import.meta.url).href, 'pakiet-' + (i + 1)).catch(() => null)));
       for (const [n, [a, x, y, w, h, k]] of Object.entries(PASKI_VFX)) { const im = ark[+a.slice(7) - 1]; if (im) obrazyVfx[n] = { arkusz: im, x, y, w, h, k }; }
+      { const im = await zaladujObraz(new URL('../grafika/vfx/upior-dym.webp', import.meta.url).href, 'upior-dym').catch(() => null); if (im) obrazyVfx['upior-idle-anim'] = { arkusz: im, x: 0, y: 0, w: 2048, h: 256, k: 8 }; }   // v561: miękki dym zamiast białych plam (narzedzia/upior-dym.py)
       obrazyVfx.paralaksa = !ROZDZIAL.grafika.paralaksa ? null : await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${ROZDZIAL.grafika.paralaksa}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([ROZDZIAL.grafika.portal, 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
   } catch (e) {
