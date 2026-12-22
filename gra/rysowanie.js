@@ -13,7 +13,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -64,7 +64,7 @@ const FILM_WROGA = {
   rycerz: { ciecie: 75, droga: 420, drogaChod: 190, smierc: 2.6, trafienie: 0.5, oko: { x: 6, y: -128 }, cien: 2.6 },   // boss z filmów Patryka (25 XI wieczorem); droga 420: lista chodu to 6 s filmu (ok. 6 kroków), przy 70 nogi przebierały 6 razy za szybko   // wiedźma z filmów Patryka (25 XI); bez obrazu rysowana jak ghul
 };
 
-export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {}, obrazyVfx = {} } = {}) {
+export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {}, obrazyVfx = {} } = {}) {
   const P = window.PIXI;
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
@@ -1307,83 +1307,10 @@ void main() {
     sp.zIndex = CHATA.y + podst * CHATA.skala; aktorzy.addChild(sp);
     if (bezDachu) { const s2 = new P.Sprite(tx(wytnij(bezDachu, [pk, true]))); s2.position.set(CHATA.x, CHATA.y); s2.scale.set(CHATA.skala); s2.zIndex = sp.zIndex + 0.001; s2.visible = false; aktorzy.addChild(s2); plotyIzby.push(s2); }
   }
-  // Chata wiedźmy na palach z Gemini (27 XI 16:55): z dachem stoi między aktorami (za nią to, co dalej na północ),
-  // a gdy bohater wejdzie do izby, dach gaśnie i widać wnętrze. Oba obrazy mają ten sam kadr. Bez obrazów: prostokąty kodem.
-  // v190 (Patryk 1 XII, nagranie bagna: przy chacie dalej „wrażenie 2D”): wysokie rzeczy pochylają się jak w kamerze patrzącej z góry.
-  // Im dalej od środka ekranu w bok, tym bardziej góra ucieka na zewnątrz (drzewa, chata), a cień i podstawa zostają na ziemi.
-  // Chata to siatka: przesuwa się tylko to, co nad linią podłogi (YB), więc pomost, schody i słupy w wodzie stoją, gdzie stały.
+  // v190 (Patryk 1 XII, nagranie bagna: „wrażenie 2D”): wysokie rzeczy pochylają się jak w kamerze patrzącej z góry:
+  // im dalej od środka ekranu w bok, tym bardziej góra ucieka na zewnątrz (drzewa, ozdoby stojące), a cień i podstawa zostają na ziemi.
   let POCHYL = new URLSearchParams(location.search).has('bezpochyl') ? 0 : 0.13 / 700;
   window.__pochyl = (k) => { POCHYL = 0.13 / 700 * k; };   // do testów
-  const siatkiChaty = [];
-  const siatka = (tex) => { const m = new P.SimplePlane(tex, 7, 15); siatkiChaty.push(m); return m; };
-  function pochylChate(kx, sila) {
-    const YB = CHATA_WIEDZMY.podstawa + 20;
-    for (const m of siatkiChaty) {
-      if (!m.visible || m.destroyed) continue;
-      const g = m.geometry, buf = g.getBuffer('aVertexPosition'), d = buf.data, nx = g.segWidth, ny = g.segHeight, W = g.width, H = g.height;
-      if (!W || d.length < nx * ny * 2) continue;
-      const sx = m.scale.x, sy = m.scale.y;
-      for (let j = 0; j < ny; j++) {
-        const ly = j / (ny - 1) * H, h = Math.max(0, YB - (m.y + ly * sy));
-        for (let i = 0; i < nx; i++) { const lx = i / (nx - 1) * W, k = (j * nx + i) * 2; d[k] = lx + POCHYL * sila * (m.x + lx * sx - kx) * h / sx; d[k + 1] = ly; }
-      }
-      buf.update();
-    }
-  }
-  // v193 (Antigravity przez Patryka, 1 XII: chata_wiedzmy_dach_noc.png i _wnetrze_noc.png): nocne wersje tych samych obrazów
-  // (ten sam kadr). Każdy kawałek chaty ma nocnego bliźniaka nad sobą, widocznego tym mocniej, im głębsza noc.
-  const blizniaki = [];
-  const nocny = (sp, obrazNoc, wielokaty, wytnijF, plaski) => {
-    if (!obrazNoc || !sp) return;
-    const t = P.Texture.from(wielokaty ? wytnijF(obrazNoc, wielokaty) : obrazNoc), b = plaski ? new P.Sprite(t) : siatka(t);
-    b.position.copyFrom(sp.position); b.scale.set(sp.scale.x * (sp.texture.width / t.width), sp.scale.y * (sp.texture.height / t.height)); b.visible = false;
-    aktorzy.addChild(b); blizniaki.push([sp, b]);
-  };
-  let chataW = null, wnetrzeW = null, izbaWPrzod = null, lataOtwarta = null, lataZamknieta = null, kociolZ = null, kociolW = null;
-  if (CHATA_WIEDZMY) {   // E0.3ao: tam, gdzie rozdział ma chatę wiedźmy
-    const cw = CHATA_WIEDZMY;
-    if (obrazChatyWiedzmy) {
-      const sk = cw.s * 2048 / obrazChatyWiedzmy.width;
-      chataW = siatka(P.Texture.from(obrazChatyWiedzmy)); chataW.position.set(cw.X0, cw.Y0); chataW.scale.set(sk); chataW.zIndex = cw.podstawa;
-      aktorzy.addChild(chataW);
-      // v188 (Antigravity przez Patryka: chata „świeci jak w dzień” na nocnym bagnie): nocą obraz chaty jest przyciemniony i chłodny,
-      // a jasna zostaje tylko część przy kotle, oknie i drzwiach: ta sama chata jeszcze raz, w pełnym kolorze, widoczna przez miękką plamę.
-      chataW.oswietlona = siatka(chataW.texture); chataW.oswietlona.position.set(cw.X0, cw.Y0); chataW.oswietlona.scale.set(sk);
-      const plama = new P.Sprite(T.maskaWiru); plama.anchor.set(0.5); plama.position.set(cw.kociol.x - 70, cw.kociol.y - 70); plama.width = 430; plama.height = 330;
-      chataW.oswietlona.mask = plama; chataW.oswietlona.zIndex = cw.podstawa + 0.001; aktorzy.addChild(chataW.oswietlona, plama); chataW.plama = plama;
-      // drugie światło: ognisko pod chatą rozjaśnia dół schodów i słupy od swojej strony
-      chataW.odOgnia = siatka(chataW.texture); chataW.odOgnia.position.set(cw.X0, cw.Y0); chataW.odOgnia.scale.set(sk);
-      const plama2 = new P.Sprite(T.maskaWiru); plama2.anchor.set(0.5); plama2.position.set(OGNISKO.x + 20, OGNISKO.y - 120); plama2.width = 420; plama2.height = 300;
-      chataW.odOgnia.mask = plama2; chataW.odOgnia.zIndex = cw.podstawa + 0.0005; aktorzy.addChild(chataW.odOgnia, plama2);
-      if (obrazWnetrzaWiedzmy) {
-        wnetrzeW = siatka(P.Texture.from(obrazWnetrzaWiedzmy)); wnetrzeW.position.set(cw.X0, cw.Y0); wnetrzeW.scale.set(cw.s * 2048 / obrazWnetrzaWiedzmy.width);
-        wnetrzeW.zIndex = -1; wnetrzeW.alpha = 0; wnetrzeW.visible = false; aktorzy.addChild(wnetrzeW);
-        // To, co w izbie stoi przed bohaterem (ściana frontowa, skrzydło drzwi, słup, deska, prawa ściana), osobno nad nim,
-        // i łaty drzwi: otwarte widziane z zewnątrz, zamknięte widziane ze środka (Patryk, 28 XI 02:41).
-        const wytnijWiele = (obraz, wielokaty) => {
-          const c = document.createElement('canvas'); c.width = obraz.width; c.height = obraz.height;
-          const g = c.getContext('2d'), k = obraz.width / 2048; g.beginPath();
-          for (const pk of wielokaty) { pk.forEach(([x, y], i) => i ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k)); g.closePath(); }
-          g.clip(); g.drawImage(obraz, 0, 0); return c;
-        };
-        const nowy = (obraz, wielokaty, plaski) => { const t = P.Texture.from(wytnijWiele(obraz, wielokaty)), sp = plaski ? new P.Sprite(t) : siatka(t); sp.position.set(cw.X0, cw.Y0); sp.scale.set(cw.s * 2048 / obraz.width); sp.visible = false; aktorzy.addChild(sp); return sp; };
-        izbaWPrzod = nowy(obrazWnetrzaWiedzmy, cw.przod);
-        lataOtwarta = nowy(obrazWnetrzaWiedzmy, [cw.lataDrzwi]); lataOtwarta.zIndex = cw.podstawa + 0.01;
-        lataZamknieta = nowy(obrazChatyWiedzmy, [cw.lataDrzwi]);
-        // kocioł z obu obrazów osobno, z głębią podstawy: kto stoi za nim, jest za nim (28 XI, Patryk: „koleny”, stał na kotle)
-        kociolZ = nowy(obrazChatyWiedzmy, [cw.obrysKotla], true); kociolZ.zIndex = cw.kociol.y; kociolZ.visible = true;
-        kociolW = nowy(obrazWnetrzaWiedzmy, [cw.obrysKotla], true); kociolW.zIndex = cw.kociol.y + 0.01;
-        nocny(wnetrzeW, obrazWnetrzaWiedzmyNoc); nocny(izbaWPrzod, obrazWnetrzaWiedzmyNoc, cw.przod, wytnijWiele); nocny(lataOtwarta, obrazWnetrzaWiedzmyNoc, [cw.lataDrzwi], wytnijWiele);
-        nocny(lataZamknieta, obrazChatyWiedzmyNoc, [cw.lataDrzwi], wytnijWiele); nocny(kociolZ, obrazChatyWiedzmyNoc, [cw.obrysKotla], wytnijWiele, true); nocny(kociolW, obrazWnetrzaWiedzmyNoc, [cw.obrysKotla], wytnijWiele, true);
-      }
-      nocny(chataW, obrazChatyWiedzmyNoc);
-    } else {
-      const g = new P.Graphics(); g.zIndex = cw.podstawa;
-      g.beginFill(0x3b3026); g.drawPolygon(cw.izba.flatMap(q => [q.x, q.y])); g.endFill(); g.beginFill(0x5a4630); g.drawPolygon(cw.pomost.flatMap(q => [q.x, q.y])); g.endFill();
-      g.beginFill(0x1c1c22); g.drawCircle(cw.kociol.x, cw.kociol.y - 20, 20); g.endFill();
-      aktorzy.addChild(g);
-    }
-  }
   // Drzwi chaty (Patryk, 24 XI 13:51): skrzydło wycięte z obrazu obraca się do środka na zawiasach po lewej,
   // za nim ciemna sień z blaskiem ognia. Zamknięte drzwi są po prostu częścią obrazu chaty.
   const SK = CHATA.skrzydlo, skW = Math.round((SK.x1 - SK.x0) / CHATA.skala), skH = Math.round((SK.y1 - SK.y0) / CHATA.skala);
@@ -1862,8 +1789,9 @@ void main() {
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
     for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
-  const chataWz = (() => { const w = CHATA.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
-    const [a, b] = CHATA.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6; return { izba: sp('izba', CHATA.izba.y0 - 6), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; })();
+  const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
+    const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
+  const chataWz = kawalkiChaty(CHATA), chataWiedzmyWz = kawalkiChaty(CHATA_WIEDZMY), RYS_PRZOD_IZBY = 0.5;   // v591: ściana od drzwi w chacie wiedźmy jest wysoka, więc od środka lekko prześwituje i widać bohatera
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
@@ -2387,7 +2315,7 @@ void main() {
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
   let plamaOgniska = null; if (ROZDZIAL.id === 'kurhan') { plamaOgniska = new P.Sprite(T.cieplo); plamaOgniska.anchor.set(0.5); plamaOgniska.blendMode = P.BLEND_MODES.ADD; plamaOgniska.tint = 0xff9a4a; plamaOgniska.position.set(OGNISKO.x, OGNISKO.y + 8); blaski.addChild(plamaOgniska); }   // v551: światło ogniska obozu na kamieniu
-  const kominy = BUDOWLE.filter(b => zPodstawy(b, 'komin')).map(b => punktBudowli(b, zPodstawy(b, 'komin')));
+  const kominy = [...BUDOWLE.filter(b => zPodstawy(b, 'komin')).map(b => punktBudowli(b, zPodstawy(b, 'komin'))), ...(CHATA_WIEDZMY ? [CHATA_WIEDZMY.komin] : [])];
   const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila, zywy]) => ({ x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila, zywy: zywy && zywyOgien })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
     let k = null; if (b.plomien || b.rys === 'latarnia') { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     return { b, s, k, f: i * 2.3 }; });
@@ -2714,7 +2642,7 @@ void main() {
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
     if (CHATA_WIEDZMY) {   // E0.3ak: chata wiedźmy jest tylko tam, gdzie rozdział ją ma (dziś Bagno)
       const cw = CHATA_WIEDZMY;
-      kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.55, rozmycie: 26 });   // v193: mocniejszy cień pod pomostem
+      if (!cw.wz) kont.push({ typ: 'wielokat', pkt: cw.pod.flatMap(q => [q.x + 6, q.y + 26]), alfa: 0.55, rozmycie: 26 });   // v193: mocniejszy cień pod pomostem
       for (const l of cw.slupy) kont.push({ typ: 'cien', x: l.x + 2, y: l.y + 3, w: 34, h: 12, alfa: 1 }, { typ: 'cien', x: l.x + 4, y: l.y + 4, w: 22, h: 7, alfa: 1 });
     }
     dorysujSlady(kont);
@@ -2818,7 +2746,7 @@ void main() {
   // ---------- v307 (gify Atiego, serie B–D): żywy świat ----------
   // Zwierzęta i drobiazgi pojawiają się poza ekranem albo przy bohaterze i przechodzą przez kadr. Każde ma swoją mapę i porę.
   // v322 (Sal i Ati: owady i chochliki przelatywały przez chatę wiedźmy): prostokąt chaty z obrazu (obraz 1400 px, 0,4 j. na piksel w skali 2048) z zapasem
-  const wChacieW = (x, y) => !!CHATA_WIEDZMY && x > 1270 && x < 1955 && y > 290 && y < 1125;
+  const wChacieW = (x, y) => !!CHATA_WIEDZMY && x > 1190 && x < 1955 && y > 290 && y < 1125;
   const zabySiedza = [];   // v516 (Sal: „dłużej siedziały i skakały do wody, bardziej żywe”): żaby na brzegu, siedzą kilka sekund i skaczą do wody
   const lisy = [];   // v460: lisy w biegu (dobiegają do krawędzi kadru, nie znikają w połowie)
   const zycie = { nietoperz: 6, szczur: 12, lis: 30, zaba: 3, wazka: 5, ognik: 0, lisc: 2, mgla: 2, kropla: 0, krag: 0, piorun: 25 }, ogniki = [], mgly = [];
@@ -3874,35 +3802,14 @@ void main() {
       pierscienie.push({ x, y, r0: 2, r1: 10 + Math.random() * 16, t: 0, czas: 0.9 + Math.random() * 0.8, kolor: 0x7c8c74, ziemia: true, gr: 1.5, alfa: 0.45 });
     }
     const b = gra.bohater;
-    if (chataW) {                                                      // izba wiedźmy: dach gaśnie w ćwierć sekundy
-      const otw = gra.drzwiW ? gra.drzwiW.o : 1, dr = CHATA_WIEDZMY.drzwi;
-      // v191 (Antigravity, bagno 3 0:50–1:02: w progu dach „przeskakuje ON/OFF”): wejście jak dotąd, ale wyjście dopiero wyraźnie
-      // za progiem (zapas 16 j.), więc drobne drgnięcia w drzwiach nie przełączają dachu tam i z powrotem; przenikanie ~0,3 s
-      const wProguW = (zap) => otw > 0.5 && b.y < dr.y + 10 + zap && b.y > dr.y - 14 && b.x > dr.x0 - zap && b.x < dr.x1 + zap;
-      const wI = stanRys.wIzbieW ? (odIzbyWiedzmy(b) < 16 || wProguW(16)) : (wIzbieWiedzmy(b) || wProguW(0));
-      stanRys.wIzbieW = wI;
-      stanRys.izbaWl = ogr((stanRys.izbaWl || 0) + (wI ? 1 : -1) * dt * 3.3, 0, 1);
-      { const q = stanRys.izbaWl; stanRys.izbaW = q * q * (3 - 2 * q); }
-      const iw = stanRys.izbaW;
-      chataW.alpha = 1 - iw; chataW.visible = iw < 1;
-      { const n = Math.min(1, (gra.mroczek || 0) / 0.7), k = (v) => Math.round(255 - (255 - v) * n), migot = 0.9 + 0.1 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1);
-        const noc = (k(0x74) << 16) | (k(0x7a) << 8) | k(0x88);                     // v191: ~48% jasności, chłodno (było ~58%, Antigravity: o 20% za jasna)
-        chataW.tint = noc; if (lataZamknieta) lataZamknieta.tint = noc;   // kocioł i otwarte drzwi leżą w świetle kotła: bez przyciemnienia
-        const o = chataW.oswietlona; o.visible = chataW.visible && n > 0.05; o.alpha = chataW.alpha * n * migot; o.tint = 0xffe8c8;
-        const f2 = chataW.odOgnia, og = gra.ogien ?? 1; f2.visible = o.visible && og > 0.05; f2.alpha = chataW.alpha * n * 0.75 * og * (0.92 + 0.08 * Math.sin(czas * 9.1)); f2.tint = 0xffc890;
-        // v193d (Patryk: „dalej to psuje”): te dwie plamy to kawałki STAREJ chaty w pełnym kolorze, leżały nad nową nocną
-        // i przy kotle i przy ognisku prześwitywała stara chata jak łata. Nowy obraz ma już namalowane światło, więc ich nie ma.
-        if (obrazChatyWiedzmyNoc) { o.visible = false; f2.visible = false; } }
-      if (wnetrzeW) { wnetrzeW.alpha = iw; wnetrzeW.visible = iw > 0; }
-      if (kociolW) { kociolW.alpha = iw; kociolW.visible = iw > 0; }   // pod spodem kocioł z obrazu z dachem, zawsze cały
-      if (izbaWPrzod) {
-        // stoi przed bohaterem i przed potworami w izbie (28 XI: potwór w izbie bliżej ściany niż bohater wychodził na ścianę)
-        let przedY = b.y; for (const e of gra.wrogowie) if (e.y > przedY && wIzbieWiedzmy(e)) przedY = e.y;
-        izbaWPrzod.alpha = iw; izbaWPrzod.visible = iw > 0; izbaWPrzod.zIndex = przedY + 1;
-        lataZamknieta.alpha = iw * (1 - otw); lataZamknieta.visible = lataZamknieta.alpha > 0.01; lataZamknieta.zIndex = przedY + 1.1;
-        lataOtwarta.alpha = (1 - iw) * otw; lataOtwarta.visible = lataOtwarta.alpha > 0.01;
-      }
-    }
+    if (chataWiedzmyWz) {   // v591: jak na Polanie: dach gaśnie po wejściu, drzwi uchylają się, a zza chaty (północna wyspa) widać bohatera przez dach
+      const cw = CHATA_WIEDZMY, { izba, zamk, otw, wn } = chataWiedzmyWz, o = gra.drzwiW ? gra.drzwiW.o : 1, e = o * o * (3 - 2 * o), wProguW = o > 0.5 && Math.abs(b.x - cw.prog.x) < 26 && Math.abs(b.y - cw.prog.y) < 14;
+      stanRys.izbaW = ogr((stanRys.izbaW || 0) + (b.wIzbieW || wProguW ? 1 : -1) * dt * 4, 0, 1); const f = stanRys.izbaW;
+      const za = f < 0.5 && !b.wIzbieW && cw.zaChata(b.x, b.y) && [20, 55, 85].some(h => wWielokacie(b.x, b.y - h, cw.dach)); stanRys.zaChataW = (stanRys.zaChataW ?? 1) + ((za ? 0.4 : 1) - (stanRys.zaChataW ?? 1)) * Math.min(1, dt * 7);
+      const t = Math.round(255 - 40 * Math.min(1, (gra.mroczek || 0) / 0.8)), zA = Math.max(stanRys.zaChataW, f);
+      wn.wlasna = (1 - f) * stanRys.zaChataW; for (const s of wn.odwr) { s.alpha = f * RYS_PRZOD_IZBY; s.visible = f > 0.01; if (s.texture !== s.waski) s.texture = s.waski; }
+      if (izba) { izba.alpha = f; izba.visible = f > 0.01; izba.tint = (t << 16) | (Math.round(t * 0.97) << 8) | Math.round(t * 0.93); }
+      if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4); } }
     // kałuża po wiedźmie wsiąka w ziemię: po 20 s blednie przez 4 s i znika (Patryk, 25 XI 16:57)
     // każde inne ciało po WSIAKA s ciemnieje, spłaszcza się i znika; krew pod nim zostaje
     for (let i = trupy.length - 1; i >= 0; i--) {
@@ -4199,9 +4106,7 @@ void main() {
       // audyt_v348 (01_Polana Paczka 2.5 #5): mikro-wiatr i pochylenie perspektywy tylko dla stojących; płaskie kępy tylko się uginają
       sp.skew.x = o.stoi ? -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (o.x - kx)))) + Math.sin(czas * 2.1 + o.x * 0.04 + o.y * 0.02) * 0.024 + o.ugiecie : o.ugiecie;
     }
-    if (blizniaki.length) { const nA = 1;   // v193: nocne bliźniaki kawałków chaty wiedźmy; v193c (Patryk: „niech chata będzie cały czas ta nowa”): zawsze w pełni
-      for (const [sp, bl] of blizniaki) { bl.visible = sp.visible && nA > 0.01 && sp.alpha > 0.01; bl.alpha = sp.alpha * nA; bl.zIndex = sp.zIndex + 0.0002; sp.renderable = false; } }   // v193d: stary obraz pod spodem w ogóle się nie rysuje (miękkie brzegi nowego pokazywały stary)
-    if (siatkiChaty.length) pochylChate(kx, 1);   // v193e (Patryk, film: „wchodzisz to się zmniejsza, wychodzisz to się zwiększa”): pochylenie stałe, także w izbie
+
 
     // bohater: poza, potem ciało (pochylenie, przysiad, oddech, odrzut po ranie i bloku)
     if (b.blok && !stanRys.blokowal) stanRys.blokOd = czas; stanRys.blokowal = b.blok;

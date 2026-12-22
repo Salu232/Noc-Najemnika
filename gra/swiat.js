@@ -459,31 +459,14 @@ export function punktNaWyspie(i) {
   return null;
 }
 export const KLADKI = M.kladki ? kopia(M.kladki) : [];   // E0.3d: w rozdzialy/bagno.js
-// Chata wiedźmy na palach z Gemini (Patryk, 27 XI 16:55): dwa obrazy w tym samym kadrze, z dachem i bez dachu (wnętrze).
-// E0.3p: obrysy w rozdzialy/bagno.js (mapa.chataWiedzmy) w pikselach obrazu; tu przeliczane na świat: piksel (ix, iy) leży w (X0 + s·ix, Y0 + s·iy).
-const CW = M.chataWiedzmy;
-export const CHATA_WIEDZMY = CW ? (() => {
-  const { X0, Y0, s } = CW, w = (ix, iy) => ({ x: X0 + s * ix, y: Y0 + s * iy }), W = P => P.map(([ix, iy]) => w(ix, iy));
-  return {
-    X0, Y0, s, w, x: CW.x, y: CW.y,
-    izba: W(CW.izba), pomost: W(CW.pomost),
-    dom: W(CW.dom),
-    drzwi: kopia(CW.drzwi),
-    drzwiOdc: W(CW.drzwiOdc),
-    skrzydlo: W(CW.skrzydlo),
-    lataDrzwi: kopia(CW.lataDrzwi),
-    przod: kopia(CW.przod),
-    kladka: { a: w(...CW.kladka.a), b: w(...CW.kladka.b), szer: CW.kladka.szer },
-    sciany: CW.sciany.map(W),
-    kociol: { ...w(...CW.kociol.p), promien: CW.kociol.promien, plaski: CW.kociol.plaski },
-    obrysKotla: kopia(CW.obrysKotla),
-    domZPomostem: W(CW.domZPomostem),
-    pod: W(CW.pod),
-    slupy: W(CW.slupy),
-    podstawa: CW.podstawa,
-    strefa: kopia(CW.strefa),
-    bryla: kopia(CW.bryla),
-  };
+// v591: chata wiedźmy na palach 1:1 z wzorca Sala. Kształty (izba, pomost, dom, pale, kocioł) są w punktach lokacji „chataw” (rozdzialy/bagno-wzorce.js),
+// strefa i bryla w rozdzialy/bagno.js (mapa.chataWiedzmy). izba: gdzie w środku da się stać; dom: ściany z wszystkim, co przy nich stoi.
+export const CHATA_WIEDZMY = M.chataWiedzmy ? (() => {
+  const w = M.wzorce.find(q => q.id === 'chataw'), p = {}; for (const n in w.punkty) p[n] = w.punkty[n].map(([x, y]) => ({ x, y }));
+  const [da, db] = p.drzwi, y0 = Math.min(...p.obrys.map(q => q.y));
+  return { wz: w, izba: p.podloga, pomost: p.pomost, dom: p.dom, obrys: p.obrys, dach: p.dach, pod: p.pod, slupy: p.slupy, prog: p.prog[0], komin: p.komin[0], drzwiLinia: p.drzwi, drzwi: { x0: da.x, x1: db.x, y: p.prog[0].y + 6 },
+    kladka: { a: p.kladka[0], b: p.kladka[1], szer: 30 }, kociol: { ...p.kociol[0], promien: 40, plaski: 2.2 }, gora: y0, strefa: kopia(M.chataWiedzmy.strefa), bryla: kopia(M.chataWiedzmy.bryla), drzwiOtwarte: false,
+    zaChata: (x, y) => { const [l, , r, t] = p.obrys; return y < (x < t.x ? l.y + (t.y - l.y) * Math.max(0, (x - l.x) / (t.x - l.x)) : t.y + (r.y - t.y) * Math.min(1, (x - t.x) / (r.x - t.x))) + 2; } };   // czy punkt leży za tylnymi ścianami
 })() : null;
 export const wWielokacie = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) { const a = w[i], b = w[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
 const odWielokata = (x, y, w) => { if (wWielokacie(x, y, w)) return 0; let m = Infinity; for (let i = 0, j = w.length - 1; i < w.length; j = i++) m = Math.min(m, odOdcinka(x, y, w[j], w[i])); return m; };
@@ -1137,6 +1120,18 @@ function chataWzorca(p, r) {
   if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
   odepchnijOdWielokata(p, O, r);
 }
+// v591: chata wiedźmy tą samą zasadą co na Polanie (v588): kto był w izbie, wychodzi tylko przez otwarte drzwi, a z zewnątrz nikt nie wpada przez ścianę.
+// p.wIzbieW pamięta, po której stronie ściany postać jest; próbne punkty bez promienia tylko czytają.
+function chataWiedzmyWzorca(p, r) {
+  const cw = CHATA_WIEDZMY, D = cw.prog, O = cw.dom, B = cw.bryla, zapisz = (v) => { if (p.promien) p.wIzbieW = v; };
+  if (p.x < B.x0 - 200 || p.x > B.x1 + 200 || p.y < B.y0 - 100 || p.y > B.y1 + 100) { if (p.wIzbieW !== undefined) p.wIzbieW = undefined; return; }
+  const wS = wWielokacie(p.x, p.y, O), blisko = cw.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 40, wyszedl = p.wIzbieW && blisko;
+  const srodek = p.wIzbieW ? !wyszedl || wS : wS && (blisko || (p.wIzbieW === undefined && wWielokacie(p.x, p.y, cw.izba)));
+  if (cw.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 30 : 24) && p.y > D.y - 34 && p.y < D.y + r + 8 && (p.wIzbieW !== undefined || p.y > D.y - 12)) {   // w progu: lekko na środek
+    const m = 9; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); zapisz(p.y < D.y); return; }
+  if (srodek) { if (!wWielokacie(p.x, p.y, cw.izba)) { const n = najblizszyNaBrzegu(p, cw.izba); p.x = n.x; p.y = n.y; } zapisz(true); return; }
+  odepchnijOdWielokata(p, O, r); zapisz(false);
+}
 export const wIzbie = (p) => CHATA.wz ? wWielokacie(p.x, p.y, CHATA.obrys) : p.x > CHATA.izba.x0 && p.x < CHATA.izba.x1 && p.y > CHATA.izba.y0 && p.y < CHATA.izba.y1 + 4;
 
 function odepchnijOdOdcinka(p, a, b, r) {
@@ -1213,19 +1208,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
   }
   if (CHATA_WIEDZMY) {   // E0.3m: chata wiedźmy na palach i woda wokół niej (Bagno)
     const cw = CHATA_WIEDZMY;
-    for (let k = 0; k < 2; k++) for (const lam of cw.sciany) for (let i = 0; i + 1 < lam.length; i++) {   // ściana frontowa: odcinki, przerwa na drzwi
-      const a = lam[i], b2 = lam[i + 1], dx = b2.x - a.x, dy = b2.y - a.y, L = dx * dx + dy * dy;
-      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), qx = a.x + t * dx, qy = a.y + t * dy, e = Math.hypot(p.x - qx, p.y - qy), m = r * 0.8;
-      if (e < m && e > 0.001) { p.x = qx + (p.x - qx) / e * m; p.y = qy + (p.y - qy) / e * m; }
-    }
-    if (wWielokacie(p.x, p.y, cw.domZPomostem) && !wWielokacie(p.x, p.y, cw.izba)) {   // w ścianach, meblach albo pod domem: na najbliższy brzeg izby albo na zewnątrz
-      const a = wWielokacie(p.x, p.y, cw.dom) ? najblizszyNaBrzegu(p, cw.izba) : { d: Infinity }, z = najblizszyNaBrzegu(p, cw.domZPomostem), q = a.d < z.d ? a : z;   // z pomostu nie do izby przez ścianę
-      const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1;
-      p.x = q.x + dx / L * 1.5; p.y = q.y + dy / L * 1.5;                  // za brzeg, w stronę, w którą już szedł
-    }
-    { const [a, b2] = cw.drzwiOtwarte ? cw.skrzydlo : cw.drzwiOdc, dx = b2.x - a.x, dy = b2.y - a.y, L = dx * dx + dy * dy;   // drzwi albo otwarte skrzydło
-      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), qx = a.x + t * dx, qy = a.y + t * dy, e = Math.hypot(p.x - qx, p.y - qy), m = r * 0.8;
-      if (e < m && e > 0.001) { p.x = qx + (p.x - qx) / e * m; p.y = qy + (p.y - qy) / e * m; } }
+    chataWiedzmyWzorca(p, r);
     { const k = cw.kociol, dx = p.x - k.x, dy = p.y - k.y, q = Math.hypot(dx, dy * k.plaski), m = r + k.promien; if (q < m && q > 0.001) { p.x = k.x + dx / q * m; p.y = k.y + dy / q * m; } }   // kocioł: elipsa
     for (const l of cw.slupy) { const dx = p.x - l.x, dy = p.y - l.y, q = Math.hypot(dx, dy), m = r + 7; if (q < m && q > 0.001) { p.x = l.x + dx / q * m; p.y = l.y + dy / q * m; } }   // słupy chaty
     for (const l of LATARNIE) { const dx = p.x - l.x, dy = p.y - l.y, q = Math.hypot(dx, dy), m = r + 8; if (q < m && q > 0.001) { p.x = l.x + dx / q * m; p.y = l.y + dy / q * m; } }   // pal pochodni

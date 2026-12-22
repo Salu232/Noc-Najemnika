@@ -40,7 +40,7 @@ function pokaz(id, widac) { $(id).hidden = !widac; }
 async function start() {
   const cv = $('gra');
   const obrazyKurhanu = {}, obrazyVfx = {};
-  let obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazTopielca = null, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy = null, obrazWnetrzaWiedzmy = null, obrazChatyWiedzmyNoc = null, obrazWnetrzaWiedzmyNoc = null, obrazWody = null, obrazKladki = null, obrazCzarownicy = null, obrazPelzacza = null, obrazUtopca = null;
+  let obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazTopielca = null, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazWody = null, obrazKladki = null, obrazCzarownicy = null, obrazPelzacza = null, obrazUtopca = null;
   try {
     [, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza] = await Promise.all([
       zaladujPixi(), zaladujObraz(new URL('../grafika/chata.webp', import.meta.url).href, 'chata'),
@@ -61,7 +61,7 @@ async function start() {
       zaladujObraz(new URL('../grafika/handlarz.webp', import.meta.url).href, 'handlarz').catch(() => null),   // handlarz przy drodze (filmy Patryka, 27 XI)
     ]);
     const OW = ROZDZIAL.grafika.obrazyWiedzmy;   // E0.3ba: chata i wnętrze wiedźmy, woda, kładka i potwory Bagna (pliki w rozdzialy/bagno.js)
-    if (OW) [obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc] = await Promise.all([OW.chata, OW.wnetrze, OW.woda, OW.topielec, OW.kladka, OW.czarownica, OW.pelzacz, OW.utopiec, OW.chataNoc, OW.wnetrzeNoc].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
+    if (OW) [obrazWody, obrazTopielca, obrazKladki, obrazCzarownicy, obrazPelzacza, obrazUtopca] = await Promise.all([OW.woda, OW.topielec, OW.kladka, OW.czarownica, OW.pelzacz, OW.utopiec].map(n =>   // bagno z Gemini (Patryk, 27 XI 16:55)
       zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
     // v222: Kurhan (grafiki Ati, 2 XII): kopiec z dolmenem i kamień ze znakiem
     if (ROZDZIAL.grafika.kopiec) { const K = Object.entries(ROZDZIAL.grafika.kopiec);   // E0.3ba: pliki kopca w rozdzialy/kurhan.js
@@ -98,7 +98,7 @@ async function start() {
   const obrazyKurhanuW = {};
   if (ROZDZIAL.grafika.potwory) { const N = Object.keys(ROZDZIAL.grafika.potwory);   // potwory kopca z pasków Atiego (narzedzia/kopiec-potwory.py) i Kurhanu z filmów Patryka (v232); E0.3ay/ba: pliki w rozdzialy/krypta.js i kurhan.js
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${ROZDZIAL.grafika.potwory[n]}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
-  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazChatyWiedzmy, obrazWnetrzaWiedzmy, obrazChatyWiedzmyNoc, obrazWnetrzaWiedzmyNoc, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
+  try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
   catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
 
   const wejscie = przygotujWejscie(cv, {

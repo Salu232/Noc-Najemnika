@@ -112,14 +112,14 @@ export default {
     // latarnie: [x, y, strona]; tatarak: [x, y, skala, strona]; pniaki: [x, y, szer, strona]; rzesa: [x, y, skala, strona, obrót];
     // czolno: { x, y, szer }; totem: { x, y, wys } przy schodach chaty; zaby: [x, y, celX, celY] skok do wody; odbiciaPali: [x, y, długość] falujące w wodzie
     rekwizyty: {
-      zanurzenie: [[1395, 775, 42, 16], [1515, 792, 44, 16], [1645, 795, 46, 17], [1765, 782, 48, 17], [1425, 710, 38, 14], [1780, 725, 40, 15], [1676, 848, 36, 14], [1808, 1025, 34, 13]],
+      zanurzenie: [[1253, 803, 22, 8], [1315, 832, 22, 8], [1384, 869, 22, 8], [1463, 895, 22, 8], [1609, 951, 22, 8], [1685, 919, 22, 8], [1718, 921, 22, 8], [1822, 872, 22, 8], [1906, 827, 22, 8]],   // v591: pale nowej chaty (wzorzec chataw)
       latarnie: [[1505, 1405, 1], [1615, 1400, -1]],   // v483 (do poprawy #35): po obu stronach wejścia grobli na wyspę z ogniskiem (było 1218,1095 i 1470,1325)
-      tatarak: [[1365, 905, 0.92, 1], [1455, 922, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
+      tatarak: [[1365, 905, 0.92, 1], [1418, 938, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
       rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1662, 1512, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
       czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1860, y: 1150, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
       zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
-      odbiciaPali: [[1395, 780, 34], [1515, 796, 36], [1645, 798, 38], [1765, 786, 36]],
+      odbiciaPali: [[1463, 900, 30], [1609, 956, 34], [1718, 926, 34], [1822, 877, 34]],
     } },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,
   // i tylko z daleka (wyżej niż `zDala` px nad dolnym brzegiem mapy)
@@ -136,8 +136,8 @@ export default {
   ] },
   grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie', ...wzorce.flatMap(w => ['bagno/wz-' + w.id, 'bagno/wz-' + w.id + '-zaslony', ...(w.zar ? ['bagno/wz-' + w.id + '-zar', 'bagno/wz-' + w.id + '-zark'] : []), ...Object.keys(w.osobne || {}).map(n => 'bagno/wz-' + w.id + '-' + n)])], paralaksa: 'bagno', portal: 'portal-wir',
     obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
-      chata: 'chata-wiedzmy', wnetrze: 'chata-wiedzmy-wnetrze', woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
-      czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec', chataNoc: 'chata-wiedzmy-noc', wnetrzeNoc: 'chata-wiedzmy-wnetrze-noc',
+      woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
+      czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec',
     } },
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
   dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false,
@@ -198,54 +198,12 @@ export default {
       drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // E0.3k: pień z siekierą, kociołek i kowadło przy ognisku (v587: własna lista, Polana ma je teraz gdzie indziej)
-      topielecNie: { x0: 1340, x1: 1930, y0: 400, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
-      // Chata wiedźmy na palach z Gemini (Patryk, 27 XI 16:55): dwa obrazy w tym samym kadrze, z dachem i bez dachu (wnętrze).
-      // Obraz 2048 px, w świecie 0,4 jednostki na piksel: piksel (ix, iy) leży w (X0 + 0,4·ix, Y0 + 0,4·iy).
-      // Chata stoi nad wodą przy północnym brzegu środkowej wyspy (Patryk, 27 XI 17:18: „stoję jakby na grafice” między palami).
-      // Chodzi się tylko po podłodze izby, po pomoście i po kładce; reszta pod chatą to głęboka woda.
-      // Wielokąty obrysowane na obrazie, w pikselach obrazu (2048). Ściana frontowa oddziela izbę od pomostu, z przerwą na drzwi.
-      // E0.3p: chata wiedźmy przeniesiona ze swiat.js bez zmian (punkty w pikselach obrazu chaty, swiat.js przelicza je na świat).
+      topielecNie: { x0: 1180, x1: 1950, y0: 370, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
+      // v591: chata wiedźmy na palach 1:1 z wzorca Sala (bagno-wzorce.js, lokacja „chataw”: tam obrysy izby, pomostu, ścian, pali i kotła).
+      // Stoi nad wodą przy północnym brzegu środkowej wyspy. Chodzi się tylko po podłodze izby, po pomoście i po kładce.
       chataWiedzmy: {
-        X0: 1208, Y0: 288, s: 0.4, x: 1630, y: 790,
-        // przed kotłem pomost kończy się na kamieniach (28 XI: przechodził przodem przez ogień), za kotłem jest przejście
-        // 28 XI 21:24 (Jozz, zrzuty): lewa część pomostu, od otwartego skrzydła drzwi w lewo, i koniec za kotłem za narożnym słupem
-        // nie są do chodzenia. Zostaje pas od drzwi do kotła; pomost kończy się na kotle. Było: od [405, 1172] do [1700, 1252].
-        pomost: [[990, 1258], [1040, 1412], [1345, 1338], [1372, 1292], [1470, 1283], [1470, 1150], [1450, 1148], [1330, 1212], [1014, 1252]],
-        // Podłoga izby tylko po deskach, które widać na obrazie wnętrza (Patryk, 28 XI 02:36: stał na stole, na półkach i na ścianie).
-        // Od tyłu półki i świeca, z lewej stół i ściana, z prawej beczki i dzbany, z przodu ściana frontowa z drzwiami.
-        // 28 XI 11:30 (Patryk, zrzut: stał przy stole i wyglądał, jakby stał na nim): obrys liczy środek bohatera, a on ma 18 j. szerokości w każdą
-        // stronę. Przy stole, beczkach i dzbanie brzeg jest więc o pół bohatera dalej od rysunku, żeby postać nie wchodziła na meble.
-        izba: [[965, 905], [1015, 905], [1015, 935], [1095, 935], [1095, 905], [1210, 900], [1215, 1080], [1290, 1150],
-        [1440, 1150], [1440, 1160], [1330, 1212], [1135, 1245], [1000, 1250], [880, 1230], [890, 1110], [940, 1060], [965, 995]],   // koniec stołu z korzeniami sięga x 912, noga y 986
-        // cały dom od ściany do ściany (Patryk, 28 XI 02:45: potwory przechodziły przez chatę): poza izbą nikt tu nie wejdzie
-        dom: [[430, 800], [1475, 800], [1475, 1144], [1330, 1206], [1135, 1239], [1000, 1244], [436, 1152]],   // przód tuż za podłogą izby: przez próg nie ma szczeliny
-        drzwi: { x0: 1608, x1: 1657, y: 788 },                             // otwór między skrzydłem a słupem
-        drzwiOdc: [[985, 1252], [1140, 1245]],                           // zamknięte drzwi: ściana; otwiera i zamyka E (walka.js)
-        skrzydlo: [[905, 1365], [990, 1272]],                            // otwarte skrzydło stoi na pomoście, po lewej od otworu
-        // obrazy (współrzędne obrazu 2048): łata drzwi i to, co w izbie stoi przed bohaterem (rysowanie.js)
-        lataDrzwi: [[870, 1060], [972, 972], [1122, 960], [1122, 1262], [995, 1292], [905, 1378], [868, 1352]],
-        przod: [[[400, 1000], [490, 930], [870, 1060], [972, 978], [995, 985], [995, 1290], [905, 1372], [840, 1352], [440, 1160], [400, 1140]],
-          [[1120, 912], [1180, 912], [1180, 1168], [1208, 1168], [1208, 1250], [1180, 1262], [1120, 1265]],
-          [[1208, 1200], [1455, 1085], [1455, 640], [1600, 640], [1600, 1150], [1460, 1140], [1208, 1252]]],
-        kladka: { a: [1170, 1390], b: [1500, 1870], szer: 40 },           // kładka z pomostu na wyspę (jest na obrazie)
-        sciany: [[[443, 1158], [1000, 1250]], [[1135, 1245], [1330, 1212], [1450, 1148]],   // frontowa: lewa i prawa od drzwi
-          [[443, 1158], [470, 1050], [480, 840]], [[1450, 1148], [1460, 1060], [1460, 840]]],   // boczne: do izby wchodzi się tylko drzwiami (27 XI: wszedł bokiem przy kotle)
-        // kocioł stoi na kamieniach (obraz: misa 1130–1240, kamienie i ogień 1245–1295). 28 XI 11:30 (Patryk, „koleny”: stał na kotle):
-        // podstawa i zderzenie to plama kamieni, spłaszczona jak podłoga w rzucie z góry; obraz kotła osobno, przed tym, kto stoi za nim.
-        kociol: { p: [1445, 1265], promien: 34, plaski: 2.4 },
-        obrysKotla: [[1415, 1080], [1475, 1080], [1478, 1126], [1502, 1134], [1514, 1160], [1510, 1238], [1520, 1262], [1506, 1292], [1440, 1302],
-          [1392, 1296], [1370, 1288], [1360, 1270], [1368, 1200], [1360, 1165], [1374, 1134], [1412, 1126]],
-        // Pod pomostem (Patryk, 27 XI 23:30: „ja chodze po tych słupkach jak po powiezchni”): ląd wyspy wchodził między słupy.
-        // Ten pas jest teraz wodą, a pomost i kładka zostają do chodzenia. Obrys od przedniej krawędzi pomostu do podstaw słupów z zapasem.
-        // v187 (Patryk, nagranie bagna 7:21: wiedźma „weszła w domek” i znikła): lewa część pomostu, za otwartym skrzydłem, leży pod
-        // obrazem chaty. Bohater tam nie chodził (woda w glebia), ale potwory i wiedźma tak, i chata je zasłaniała. Teraz pełna dla wszystkich.
-        // Liczy się razem z domem (domZPomostem): kto tam stanie, idzie na najbliższy brzeg całości, nie z powrotem pod ścianę.
-        domZPomostem: [[430, 800], [1475, 800], [1475, 1144], [1330, 1206], [1135, 1239], [1000, 1244], [990, 1262], [1035, 1415], [985, 1445], [340, 1160], [330, 1135], [436, 1140]],
-        pod: [[360, 1150], [990, 1440], [1730, 1240], [1750, 1600], [1680, 1830], [1360, 1960], [1210, 1880], [1040, 1900], [880, 1845], [660, 1725], [480, 1600], [360, 1330]],   // v191 (Antigravity, bagno 3 0:32: wchodził między pale z lewej): brzeg wody pod pomostem ~30 j. dalej od pali
-        slupy: [[480, 1460], [660, 1580], [873, 1700], [980, 1773], [1207, 1840], [1353, 1927], [1633, 1800], [1347, 1467], [1460, 1453], [1640, 1547]],   // podstawy słupów na obrazie: twarde
-        podstawa: 750,                                                     // zIndex chaty z dachem: kto stoi na pomoście, jest przed nią
-        strefa: { x0: 1270, y0: 545, x1: 1990, y1: 935 },                  // pod chatą i za nią woda; tu nie rosną drzewa ani trzciny
-        bryla: { x0: 1330, y0: 380, x1: 1935, y1: 885 },
+        strefa: { x0: 1170, y0: 540, x1: 1955, y1: 965 },                  // pod chatą i za nią woda; tu nie rosną drzewa ani trzciny
+        bryla: { x0: 1230, y0: 350, x1: 1935, y1: 950 },
       },
       totemy: [
         { mgla: 'wschod', wzorzec: true, x: 2520, y: 1046, wys: 200, promien: 44 },   // v590: kamień ze znakiem 1:1 z wzorca Sala (bagno-wzorce.js, lokacja „kamien”); rysunek i kolizja są we wzorcu
@@ -268,7 +226,7 @@ export default {
       kladki: [
         { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
         { a: { x: 2020, y: 1130 }, b: { x: 2215, y: 1090 }, szer: 24 },   // środek – wschód
-        { a: { x: 1965, y: 1020 }, b: { x: 1900, y: 470 }, szer: 22 },    // środek – północ, obok chaty
+        { a: { x: 1995, y: 1050 }, b: { x: 1945, y: 440 }, szer: 22 },    // środek – północ, obok chaty
         { a: { x: 720, y: 1165 }, b: { x: 760, y: 1635 }, szer: 22 },     // zachód – południowy zachód
         { a: { x: 2500, y: 1265 }, b: { x: 2420, y: 1655 }, szer: 22 },   // wschód – południowy wschód
         { a: { x: 430, y: 500 }, b: { x: 620, y: 840 }, szer: 22 },      // 28 XI: wysepka na północnym zachodzie wyglądała na ląd, a nie było na nią wejścia
@@ -297,7 +255,7 @@ export default {
         zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 },
           { x: 1400, y: 1450, r: 48 }, { x: 1700, y: 1450, r: 48 }],   // v488: oczyść miejsca pod dwa drzewa wskazane po bokach wejścia na wyspę
         poFiltrach: [[1370, 1380], [1750, 1380]],   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
-        naWyspie: 0.9, chataWiedzmy: [40, 60, 260], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
+        naWyspie: 0.9, chataWiedzmy: [40, 60, 195], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
         // E0.3l: audyt_v348 (02_Bagno): leżąca kłoda ma 3 zachodzące na siebie koła po skosie wzdłuż korpusu (t: miejsca na pniu 0–1);
@@ -318,7 +276,7 @@ export default {
         przyObozie: ['mech_d', 'trawa_c', 'trawa_d', 'trawa_f'],   // v504: błoto, mech i niskie kępy pod pniem z siekierą i stosem drewna
         przyPalach: [   // v193 (Antigravity); v195 (Antigravity, bagno 4): kępy nachodzące na sam dolny stopień i brzeg kładki
           { slup: 0, dx: 6, dy: 8, rys: 'trawa_c' }, { slup: 1, dx: -8, dy: 9, rys: 'trawa_d' }, { slup: 2, dx: 9, dy: 7, rys: 'trawa_f' },
-          { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 9, dx: 8, dy: 6, rys: 'trawa_d' },
+          { slup: 6, dx: -7, dy: 8, rys: 'trawa_c' }, { slup: 8, dx: 8, dy: 6, rys: 'trawa_d' },
           { kladka: true, dx: -34, dy: 14, rys: 'trawa_f' }, { kladka: true, dx: 30, dy: 10, rys: 'trawa_c' },
           { kladka: true, dx: -8, dy: 5, rys: 'trawa_d' }, { kladka: true, dx: 14, dy: 3, rys: 'trawa_f' }, { kladka: 0.88, dx: -30, dy: 6, rys: 'trawa_c' },
         ],
@@ -337,12 +295,12 @@ export default {
       ],
       luzBohatera: 6,                                // v584: jak na Kurhanie i Polanie: większy odstęp od pni i ścian, bez drżenia w kątach
       progBohatera: 0.02,                            // bohater nie wchodzi do wody wcale (27 XI 23:34)
-      kartkaStart: { x: 1640, y: 705 },              // pierwsza kartka: w izbie wiedźmy, przy stole
+      kartkaStart: { x: 1627, y: 661 },              // pierwsza kartka: w izbie wiedźmy, przy stole
       // Miejsca do obejrzenia. przy: punkt liczony w swiat.js (ognisko, stos, kociol), dx/dy: przesunięcie od niego.
       miejsca: [
         { id: 'ognisko', opcja: true, nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
         { id: 'kociol', nazwa: 'kocioł', przy: 'kociol', dy: 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
-        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1560, y: 690, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?',
+        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1544, y: 666, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?',
           g: { flaga: 'BA_KSIEGA', wybor: 'ksiega', tekst: 'W księdze imiona jedno pod drugim, przy każdym data i jedno słowo. Cztery razy „wzięła”. Przy piątym „oddał”. Imię rozmyte, jakby ktoś płakał na kartę. Pod spodem puste miejsce na szóste.' } },   // v506 (R2 §3.2)
         { id: 'stos', opcja: true, nazwa: 'drewno', przy: 'stos', mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
         { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.',
