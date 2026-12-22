@@ -1,4 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
+import { rysujMape, nazwaMiejsca } from './mapa.js';
 import { ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
@@ -1033,7 +1034,7 @@ async function start() {
     L.forEach((k, i) => wpisy.push(i < ma ? { nr: `Kartka ${i + 1} z ${L.length}`, tytul: `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…`, tekst: k.tekst, pismo: true } : { tytul: `Kartka ${i + 1}: jeszcze nie znaleziona`, brak: true }));
     const slady = SLADY.filter(s => s.mapa === dzMapa && P.includes(s.flaga));
     const lista = (nag, W, od) => { if (!W.length) return; lewa.append(kn('h3', '', nag)); const ol = kn('ol', 'lista'); W.forEach((w, i) => { const li = kn('li'), b = kn('button', '', w.tytul); b.type = 'button'; b.disabled = !!w.brak; b.setAttribute('aria-pressed', String(dzWpis === od + i)); b.addEventListener('click', () => { dzWpis = od + i; pokazKsiege(); }); li.append(b); ol.append(li); }); lewa.append(ol); };
-    const zS = slady.map(s => ({ nr: NAZWY[s.mapa], tytul: s.nazwa.charAt(0).toUpperCase() + s.nazwa.slice(1), tekst: s.tekst })), wsz = [...wpisy, ...zS];
+    const zS = slady.map(s => ({ nr: NAZWY[s.mapa], tytul: nazwaMiejsca(s.nazwa), tekst: s.tekst })), wsz = [...wpisy, ...zS];
     if (dzWpis === null || !wsz[dzWpis] || wsz[dzWpis].brak) { const i = wsz.findIndex(w => !w.brak); dzWpis = i < 0 ? null : i; }
     lista('Dziennik rycerza', wpisy, 0); lista('Co wypatrzyłem', zS, wpisy.length);
     if (dzWpis === null) prawa.append(kn('p', 'nr', NAZWY[dzMapa]), kn('p', 'tresc', L.length ? 'Nie masz jeszcze żadnej kartki z tego miejsca.' : 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'));
@@ -1077,46 +1078,16 @@ async function start() {
     if (otworz) { pauza = true; pokazDziennik(); } else pauza = false;
   }
   const jestDziennik = !!$('ekran-dziennika');
-  // plan 5.6 (Patryk: „można mapę dać”): mapa pod M. Zarys mapy, drogi, obozy, odkryte miejsca, cel; gra stoi, Esc albo M zamyka.
+  // plan 5.6 (Patryk: „można mapę dać”): mapa pod M (v616: rycina na pergaminie, rysuje ją mapa.js); gra stoi, Esc albo M zamyka.
   let mapaOtwarta = false;
   const mapaEl = document.createElement('div'); mapaEl.id = 'ekran-mapy'; mapaEl.hidden = true;
-  mapaEl.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)';
-  const mapaC = document.createElement('canvas'); mapaC.style.cssText = 'max-width:94vw;max-height:88vh;border:2px solid #6b5436;border-radius:6px;box-shadow:0 10px 40px #000';
+  mapaEl.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78)';
+  const mapaC = document.createElement('canvas'); mapaC.style.cssText = 'width:min(97vw,172vh);aspect-ratio:1344/756;filter:drop-shadow(0 12px 30px #000)';
   mapaEl.append(mapaC); document.body.append(mapaEl); mapaEl.addEventListener('click', () => przelaczMape(false));
-  function rysujMape() {
-    const sk = Math.min(1100 / SZER, 760 / WYS), W = Math.round(SZER * sk), H = Math.round(WYS * sk), m = 34;
-    mapaC.width = W + m * 2; mapaC.height = H + m * 2 + 30; const g = mapaC.getContext('2d'), X = x => m + x * sk, Y = y => m + 30 + y * sk;
-    g.fillStyle = '#2a2116'; g.fillRect(0, 0, mapaC.width, mapaC.height);
-    const gr = g.createRadialGradient(mapaC.width / 2, mapaC.height / 2, 50, mapaC.width / 2, mapaC.height / 2, mapaC.width * 0.7); gr.addColorStop(0, '#cbb488'); gr.addColorStop(1, '#8c7550');
-    g.fillStyle = gr; g.fillRect(m, m + 30, W, H); g.strokeStyle = '#4a3a24'; g.lineWidth = 2; g.strokeRect(m, m + 30, W, H);
-    g.fillStyle = '#e8dcc0'; g.font = '700 20px Alegreya SC, Georgia, serif'; g.textAlign = 'center';
-    const MM = ROZDZIAL.mapaM || {};   // E0.3bd: tytuł, woda i chata z pliku rozdziału
-    g.fillText((MM.tytul || ROZDZIAL.nazwa).replace('{noc}', NOC_KURHANU), mapaC.width / 2, 30);
-    const woda = '#5d6f6a';
-    if (MM.woda) { g.fillStyle = woda; g.fillRect(m, m + 30, W, H); g.fillStyle = '#9c8a5e'; for (const w of WYSPY) { g.beginPath(); g.ellipse(X(w.x), Y(w.y), w.rx * sk, w.ry * sk, 0, 0, 7); g.fill(); }
-      g.strokeStyle = '#4a3420'; g.lineWidth = 3; for (const k of KLADKI) { g.beginPath(); g.moveTo(X(k.a.x), Y(k.a.y)); g.lineTo(X(k.b.x), Y(k.b.y)); g.stroke(); } }
-    if (TAFLA) { g.fillStyle = woda; g.save(); g.beginPath(); g.rect(m, m + 30, W, H); g.clip(); g.beginPath(); TAFLA.brzeg.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.fill(); g.restore(); }   // v564
-    for (const j of JEZIORA || []) { g.fillStyle = woda; g.beginPath(); g.ellipse(X(j.x), Y(j.y), j.r * sk, j.r * sk * 0.6, 0, 0, 7); g.fill(); }
-    if (STRUMYK && STRUMYK.length) { g.strokeStyle = woda; g.lineWidth = 4; g.beginPath(); for (const L of [STRUMYK, ...ODNOGI]) L.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
-    if (DROGA && DROGA.length && !ROZDZIAL.bezMapy) { g.strokeStyle = '#6e5636'; g.lineWidth = 5; g.setLineDash([]); g.beginPath(); DROGA.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
-    if (ROMB) { g.strokeStyle = '#4a3a24'; g.lineWidth = 3; g.beginPath(); for (const p of [ROMB.W, ROMB.N, ROMB.E, ROMB.S, ROMB.W]) g.lineTo(X(p.x), Y(p.y)); g.stroke(); g.fillStyle = 'rgba(70,56,36,.18)'; g.fill(); }
-    const znak = (x, y, kol, r = 6) => { g.fillStyle = kol; g.strokeStyle = '#2a2116'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fill(); g.stroke(); };
-    const podpis = (t, x, y, kol = '#2a2116') => { g.font = '600 13px Alegreya, Georgia, serif'; g.fillStyle = kol; g.textAlign = 'center'; g.fillText(t, X(x), Y(y) - 10); };
-    if (MM.chata && CHATA) { g.fillStyle = '#4a3a24'; g.fillRect(X(CHATA.x), Y(CHATA.y + 300 * CHATA.skala), CHATA.obrazSzer * CHATA.skala * sk, 390 * CHATA.skala * sk); podpis('Chata', CHATA.x + CHATA.obrazSzer * CHATA.skala / 2, CHATA.y + 300 * CHATA.skala); }
-    if (KOPIEC) { g.fillStyle = '#5a4a30'; g.beginPath(); g.ellipse(X(KOPIEC.x), Y(KOPIEC.y), 70, 34, 0, 0, 7); g.fill(); g.font = '700 14px Alegreya SC, Georgia, serif'; g.fillStyle = '#2a2116'; g.textAlign = 'center'; g.fillText('Kopiec', X(KOPIEC.x), Y(KOPIEC.y) - 40); }
-    if (OBOZY.length) OBOZY.forEach((o, i) => { znak(o.x, o.y, i + 1 === NOC_KURHANU ? '#e07a2a' : i + 1 < NOC_KURHANU ? '#7a6a50' : '#b8a27a', 7); podpis(`Obóz ${i + 1}`, o.x, o.y + 34); });
-    else znak(OGNISKO.x, OGNISKO.y, '#e07a2a', 7);
-    for (const q of MIEJSCA) { const ok = gra.odkryte.includes(q.id);
-      if (ok) { znak(q.x, q.y, '#d4a838', 5); podpis(q.nazwa, q.x, q.y); }
-      else if (!q.opcja) { g.font = '700 18px Alegreya SC, Georgia, serif'; g.fillStyle = '#7a1e12'; g.textAlign = 'center'; g.fillText('?', X(q.x) + 14, Y(q.y) + 12); g.strokeStyle = 'rgba(122,30,18,.45)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(q.x) + 10, Y(q.y) + 6, 26, 0, 7); g.stroke(); g.setLineDash([]); } }
-    if (gra.handlarz && gra.handlarz.widac > 0.5) { znak(MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y, '#7ab0d0', 5); podpis('Starzec', MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); }
-    const b = gra.bohater; g.save(); g.translate(X(b.x), Y(b.y)); g.rotate(b.kat || 0); g.fillStyle = '#f4ecd8'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 7); g.lineTo(-3, 0); g.lineTo(-7, -7); g.closePath(); g.fill(); g.stroke(); g.restore();
-    g.font = '13px Alegreya, Georgia, serif'; g.fillStyle = '#e8dcc0'; g.textAlign = 'left'; g.fillText('Złoto: obejrzane miejsca.  ?: tu coś czeka (dziennik, L).  M albo Esc zamyka.', m, mapaC.height - 10);
-  }
   function przelaczMape(otworz = !mapaOtwarta) {
     if (ROZDZIAL.bezMapy) return;   // E0.3ay: w krypcie mapy pod M nie ma
     if (otworz && (!zaczeta || pauza || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || gra.handel || gra.rozmowa || gra.stol)) return;
-    mapaOtwarta = otworz; mapaEl.hidden = !otworz; pauza = otworz; if (otworz) rysujMape();
+    mapaOtwarta = otworz; mapaEl.hidden = !otworz; pauza = otworz; if (otworz) rysujMape(mapaC, gra);
   }
   addEventListener('keydown', e => {
     if (!$('ekran-zmiany-klawiszy').hidden || e.repeat) return;
