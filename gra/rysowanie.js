@@ -216,7 +216,7 @@ void main() {
   // Teraz krawędź idzie po górze czarnej belki, skrzydła drzwi i słupka (zmierzone na obrazie bez dachu).
   const PRZOD = [[150, 540], [230, 541], [280, 545], [392, 556], [404, 537], [405, 515], [425, 514], [428, 514], [428, 700], [503, 700], [503, 527], [525, 527], [525, 566],
     [600, 574], [650, 578], [700, 580], [740, 552], [740, 360], [951, 360], [951, 951], [150, 951]];
-  const bezDachu = obrazBezDachu ? O.chataWDzien(obrazBezDachu, true) : null;
+  const bezDachu = obrazBezDachu && !CHATA.wz ? O.chataWDzien(obrazBezDachu, true) : null;
   let maskaChaty = null;
   try {
     const d = plotnoChaty.getContext('2d').getImageData(0, 0, plotnoChaty.width, plotnoChaty.height).data;
@@ -225,6 +225,7 @@ void main() {
       maskaChaty[y * (plotnoChaty.width >> 2) + x] = d[((y * 4 + 2) * plotnoChaty.width + x * 4 + 2) * 4 + 3] > 128 ? 1 : 0;
   } catch (e) { /* bez maski: zostaje prostokąt */ }
   const chataZaslania = (x, y) => {
+    if (CHATA.wz) return false;   // v587: chata z wzorca sama blednie, gdy bohater stoi za nią
     const ix = (x - CHATA.x) / CHATA.skala, iy = (y - CHATA.y) / CHATA.skala;
     if (ix < 0 || iy < 0 || ix >= plotnoChaty.width || iy >= 692) return false;
     if (!maskaChaty) return ix > 140 && ix < 880 && iy > 120;
@@ -798,7 +799,7 @@ void main() {
   // Dym z komina i iskry z paleniska w izbie: chata ma wyglądać na zamieszkaną (Patryk, 25 XI 20:40, „dym z komina … jest w miejscu”).
   // Dym był namalowany na obrazie chaty i stał; teraz obłoki wychodzą z wylotu, rosną, płyną z wiatrem i bledną.
   const dymK = new P.Graphics(), dymy = [], iskryIzby = [];
-  const KOMIN = { x: CHATA.x + 768 * CHATA.skala, y: CHATA.y + 146 * CHATA.skala };
+  const KOMIN = CHATA.wz ? { ...CHATA.komin } : { x: CHATA.x + 768 * CHATA.skala, y: CHATA.y + 146 * CHATA.skala };
   let dymNa = 0, iskraNa = 0;
   const dymKominS = new P.Container(), dymKominL = [0, 1, 2].map(() => { const sp = new P.Sprite(); sp.anchor.set(0.22, 0.96); dymKominS.addChild(sp); return sp; }); dymKominS.visible = false;   // v461: 3 smugi w płynnej pętli
     // v312 (Patryk, 5 XII 02:30): smuga dymu z gifa nad kominem
@@ -1057,7 +1058,7 @@ void main() {
     if (mech) { const m = new P.Sprite(P.Texture.from(mech)), km = szer * 1.05 / mech.width; m.anchor.set(0.5, 0.6); m.scale.set(km); m.position.set(sp.x + 5, sp.y - 2); m.tint = 0x5e5c56; m.alpha = 0.55; ozdoby.addChild(m); }   // P2b: mech słabiej, żeby nie był plackiem
     if (kol) { const w = new P.Sprite(P.Texture.from(kol)), kk = szer * 0.9 / kol.width; w.anchor.set(0.5, 0.96); w.scale.set(kk); w.position.set(sp.x + 5, sp.y + 4); w.tint = 0x8a887e; w.zIndex = sp.y + 1; aktorzy.addChild(w); }
   }
-  if (CHATA_POLANY) {   // E0.3ao: tylko przy chacie Polany
+  if (CHATA_POLANY && !CHATA.wz) {   // E0.3ao: tylko przy chacie Polany
     // audyt_v348 (01_Polana Paczka 2.5 #5): miękki cień kontaktowy (AO) u podstawy chaty i wzdłuż płotu
     const g = new P.Graphics(), w = ([ix, iy]) => [CHATA.x + ix * CHATA.skala, CHATA.y + iy * CHATA.skala];
     g.beginFill(0x000000, 0.52); g.drawPolygon([[104, 372], [952, 372], [952, 704], [724, 716], [716, 922], [96, 922]].flatMap(w)); g.endFill();
@@ -1294,10 +1295,10 @@ void main() {
 
   // chata
   const chata = new P.Sprite(T.chata); chata.position.set(CHATA.x, CHATA.y); chata.scale.set(CHATA.skala); chata.zIndex = CHATA.podstawa;
-  aktorzy.addChild(chata, izbaPrzod);
+  aktorzy.addChild(chata, izbaPrzod); if (CHATA.wz) podworko.visible = false;   // v587: chata z wzorca (paski zasłon), stary obraz nie jest rysowany
   // v178 + audyt_v348 (01_Polana #3 v2): dokładne wielokąty po górnym i dolnym obrysie samego drewna płotów (łącznie ze słupkami furtki),
   // bez prostokątnego wycinka z błotem nad plecionką — błoto zostaje w 100% na warstwie podworko (zawsze pod bohaterem).
-  if (CHATA_POLANY) for (const [pk, podst] of [   // E0.3ao: płoty chaty Polany
+  if (CHATA_POLANY && !CHATA.wz) for (const [pk, podst] of [   // E0.3ao: płoty chaty Polany
     [[[92, 804], [130, 822], [190, 834], [255, 844], [320, 850], [376, 853], [377, 814], [395, 814], [396, 898], [250, 896], [105, 888], [92, 875]], 895],
     [[[508, 820], [526, 820], [527, 850], [580, 850], [645, 848], [698, 844], [704, 898], [610, 899], [510, 898]], 898],
   ]) {
@@ -1460,9 +1461,9 @@ void main() {
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
-  const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || [118, -58];
+  const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
-  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
+  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [...(RYS.oboz.pien.wzorzec ? [] : [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78]]), ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
@@ -1856,9 +1857,12 @@ void main() {
   const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
-    const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
+    const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
-    for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
+    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
+  // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
+  const chataWz = (() => { const w = CHATA.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
+    const [a, b] = CHATA.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6; return { izba: sp('izba', CHATA.izba.y0 - 6), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; })();
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
@@ -2336,7 +2340,10 @@ void main() {
   if (!lekko) try { zywaMgla = zrobMgle(P, WZORCE, aktorzy); } catch (e) { console.warn('[MGŁA]', e); }
   const zimneOpary = lekko ? null : zrobOpary(P, T.mgla, WZORCE, aktorzy);   // v570 (B5): zimny opar z szybu kopalni
   const znakiKlatwy = zrobRuny(P, T, WZORCE, blaski, aktorzy);   // v567 (B4): runa na progu Samotnej Chaty
-  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }   // v559: żywe płomienie w koszach i ruchome światło z wrót
+  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }
+  const zywyKrag = zywyOgien ? zywyOgien.wnetrza.filter(o => o.nr === 'ognisko').map(o => o.u) : [];   // v587: płomień w kręgu z wzorca zamiast starego obrazka; siła zależy od drewna (gra.ogien)
+  if (CHATA.wz) kragOgnia.visible = false; if (zywyKrag.length) { if (ogien) ogien.visible = ogienBlask.visible = false; kamienie.visible = false; }
+    // v559: żywe płomienie w koszach i ruchome światło z wrót
   for (const w of WZORCE) if (!zywaMgla || !w.gestosc) w.mgly.forEach(([x, y, sz, wy], i) => { const m = new P.Sprite(T.mgla[i % 3]); m.anchor.set(0.5); m.tint = 0x9fb0b8; m.alpha = 0.14; m.width = sz; m.height = wy; m.position.set(x, y); nad.addChild(m); cmentarzMgla.push({ sp: m, x0: x, y0: y, v: (i % 2 ? 1 : -1) * (7 + i * 1.6), faza: i * 1.5, gesta: true }); });   // v552: pełzająca mgła wzorca
   if (GROB_A3 && GROB_A3.drzwi) try {   // v548: zimne światło ze szpary wrót: blask w progu i smuga po posadzce w dół schodów
     const c = document.createElement('canvas'); c.width = 260; c.height = 260; const g = c.getContext('2d'); g.filter = 'blur(9px)';
@@ -2797,11 +2804,11 @@ void main() {
   }
   // audyt_v348 (02_Bagno Paczka 2.6 #2): 2 pewne kruki na dachu chaty wiedźmy i martwym dębie (zrywają się przy podejściu)
   if (RYS.kruki.stale.length && VT['kruk-siedzi']) {
-    for (const [kx0, ky0, kz0, sx] of RYS.kruki.stale) {
+    for (const [kx0, ky0, kz0, sx, plosz] of RYS.kruki.stale) {
       const sp = new P.Sprite(VT['kruk-siedzi'][0]); sp.anchor.set(0.5, 0.92);
       const k = KRUK.szer / sp.texture.width;
       sp.scale.set(k * sx, k); sp.tint = RYS.kruk; aktorzy.addChild(sp);
-      kruki.push({ d: null, sp, x: kx0, y: ky0, z: kz0, lot: null, k });
+      kruki.push({ d: null, plosz, sp, x: kx0, y: ky0, z: kz0, lot: null, k });
     }
   }
   if (typeof window !== 'undefined') window.__kruki = kruki;   // do testów
@@ -3904,12 +3911,12 @@ void main() {
     }
     // dach znika w ćwierć sekundy, gdy bohater wejdzie do izby, i wraca, gdy wyjdzie (jak w Tibii)
     const wProgu = b.x > CHATA.przejscie.x0 && b.x < CHATA.przejscie.x1 && b.y > CHATA.przejscie.y0 && b.y < CHATA.przejscie.y1 + 6;   // w progu dach już gaśnie
-    if (bezDachu) stanRys.bezDachu = ogr(stanRys.bezDachu + (b.wChacie || wProgu ? 1 : -1) * dt * 4, 0, 1);
+    if (bezDachu || CHATA.wz) stanRys.bezDachu = ogr(stanRys.bezDachu + (b.wChacie || wProgu ? 1 : -1) * dt * 4, 0, 1);
     const fD = stanRys.bezDachu;
     // audyt_v348 (01_Polana Paczka 2.5 #4): prześwitywanie dachu chaty (Occlusion Fade), gdy bohater wchodzi za połać dachu
-    const zaDachem = CHATA_POLANY && fD < 0.5 && b.y < CHATA.podstawa && b.y > CHATA.y + 30 * CHATA.skala && b.x > CHATA.x + 110 * CHATA.skala && b.x < CHATA.x + 880 * CHATA.skala;
+    const zaDachem = CHATA.wz ? fD < 0.5 && CHATA.zaChata(b.x, b.y) && [20, 55, 85].some(h => wWielokacie(b.x, b.y - h, CHATA.dach)) : CHATA_POLANY && fD < 0.5 && b.y < CHATA.podstawa && b.y > CHATA.y + 30 * CHATA.skala && b.x > CHATA.x + 110 * CHATA.skala && b.x < CHATA.x + 880 * CHATA.skala;
     stanRys.zaChataA = (stanRys.zaChataA ?? 1) + ((zaDachem ? 0.40 : 1) - (stanRys.zaChataA ?? 1)) * Math.min(1, dt * 7);
-    chata.alpha = (1 - fD) * stanRys.zaChataA; chata.visible = fD < 1;
+    chata.alpha = (1 - fD) * stanRys.zaChataA; chata.visible = fD < 1 && !CHATA.wz;
     izbaSpod.alpha = izbaPrzod.alpha = podworkoIzby.alpha = fD; izbaSpod.visible = izbaPrzod.visible = podworkoIzby.visible = fD > 0;
     for (const s2 of plotyIzby) { s2.alpha = fD; s2.visible = fD > 0; }
     { const n = Math.min(1, 0.5 + (gra.mroczek || 0) / 0.8), k = (v, m) => Math.round(255 - (255 - v) * m);   // v179: izba ciemniejsza, ciepła (obraz jest jasny jak w dzień)
@@ -3917,7 +3924,11 @@ void main() {
       // bez przyciemnienia, tak samo jasne jak z dachem; bez tego przy wejściu podwórko przeskakiwało, a na linii ścian był szew
       izbaSpod.tint = izbaPrzod.tint = podworkoIzby.tint = 0xffffff; izbaSpod.tint = 0xd4cdc4; void k; void n; }   // głębia 2.5D: podłoga izby lekko ciemniejsza od podwórka
     const oD = gra.drzwi ? gra.drzwi.o : 0, eD = oD * oD * (3 - 2 * oD);                 // skrzydło zwalnia na końcu obrotu
-    drzwiC.visible = oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
+    if (chataWz) { const { izba, zamk, otw, wn } = chataWz, nc = Math.min(1, (gra.mroczek || 0) / 0.8), t = Math.round(255 - 40 * nc), wzT = CHATA.wz.tint || 0xffffff; void wzT;
+      wn.wlasna = (1 - fD) * stanRys.zaChataA; for (const s of wn.odwr) { s.alpha = fD; s.visible = fD > 0.01; const q = fD > 0.99 ? s.pelny : s.waski; if (s.texture !== q) s.texture = q; }
+      if (izba) { izba.alpha = fD; izba.visible = fD > 0.01; izba.tint = (t << 16) | (Math.round(t * 0.97) << 8) | Math.round(t * 0.93); }
+      if (zamk) { zamk.visible = eD < 0.5; zamk.scale.x = zamk.sx * Math.max(0.02, 1 - 2 * eD); zamk.alpha = Math.max(stanRys.zaChataA, fD); } if (otw) { otw.visible = eD >= 0.5; otw.scale.x = otw.sx * Math.max(0.02, 2 * eD - 1); otw.alpha = Math.max(stanRys.zaChataA, fD); } }
+    drzwiC.visible = !CHATA.wz && oD > 0.001 && fD < 1; drzwiC.alpha = 1 - fD;
     drzwiIzby.alpha = fD * (1 - eD); drzwiIzby.visible = drzwiIzby.alpha > 0.01; drzwiIzbyPodloga.alpha = drzwiIzby.alpha; drzwiIzbyPodloga.visible = drzwiIzby.visible; drzwiIzbyPodloga.tint = izbaSpod.tint;
     lisc.scale.x = CHATA.skala * (1 - 0.8 * eD); lisc.skew.y = -0.32 * eD;              // obraca się do środka: węższe i uniesione z prawej
     const cien = Math.round(255 - 110 * eD), tI = izbaSpod.visible ? izbaSpod.tint : 0xffffff, m = (c) => Math.round(cien * c / 255);   // v179: skrzydło drzwi w izbie przyciemnione jak izba
@@ -4879,7 +4890,8 @@ void main() {
       }
     }
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
-      const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
+      const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
+      if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
@@ -5787,6 +5799,7 @@ void main() {
         const pW = Math.max(0, Math.min(0.999, bh.wstajePosl / POSLANIE_WSTAN_CZAS));
         idxP = Math.min(6, Math.floor(pW * 7));
       }
+      const wLozku = !!(CHATA.wz && bh.wChacie); if (wLozku) idxP = 7;   // v587: w izbie śpi na posłaniu w izbie, a nie przy ognisku
       const texP = NOWY_BOH.poslanieSen[idxP];
       ps.texture = texP;
       stanRys.poslanieSenAo1.texture = texP;
@@ -5795,6 +5808,7 @@ void main() {
       ps.tint = 0xc6b6a2;
       stanRys.poslanieSenRim.alpha = 0.15 * ogienSila * migPosl;
       pc.position.set(OGNISKO.x + POSLANIA.bohater.dx, OGNISKO.y + POSLANIA.bohater.dy + 14);
+      if (wLozku) pc.position.set(CHATA.lozko.x, CHATA.lozko.y);
       pc.zIndex = pc.y;
       pc.visible = true;
     } else if (stanRys.poslanieSenC) {
@@ -5886,6 +5900,7 @@ void main() {
         znaki.beginFill(kol, 0.95 * a); znaki.drawCircle(z.x, z.y, z.r); znaki.endFill();
       }
     }
+    for (const u of zywyKrag) u.uMoc = 0.25 + 0.75 * Math.min(1, ogienSila * 1.4);
     if (ogien) {
       const kl = R['ogien_' + String(Math.floor(czas * OGIEN_FPS) % OGIEN_KLATEK).padStart(2, '0')].t;
       ogien.texture = kl; ogienBlask.texture = kl; ogienBlask.alpha = (0.15 + 0.25 * ogienSila) * Math.max(0.4, gra.mroczek / 0.8);
@@ -6218,7 +6233,7 @@ void main() {
       sp.alpha = 1;
     }
     pulaLupu.koniec(); pulaCieniLupu.koniec(); pulaPodpisow.koniec();
-    const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk;
+    const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk && !(CHATA.wz && stanRys.bezDachu < 0.5 && wWielokacie(kk.x, kk.y, CHATA.obrys));   // v587: kartka w izbie nie prześwituje przez dach
     if (kk) {
       kartkaS.position.set(kk.x, kk.y - 2 - Math.abs(Math.sin(czas * 2)) * 3); kartkaS.zIndex = kk.y;
       const pl = 0.75 + 0.25 * Math.sin(czas * 3.1);

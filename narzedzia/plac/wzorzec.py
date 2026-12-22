@@ -91,14 +91,19 @@ for Q in O.get('izby', []):
     for p, r in ((W_, N_), (N_, E_), (N_, N_ + h_)): v = r - p; t_ = np.clip(((xx - p[0]) * v[0] + (yy - p[1]) * v[1]) / (v @ v), 0, 1); cz = np.maximum(cz, np.exp(-(((xx - p[0] - t_ * v[0]) ** 2 + (yy - p[1] - t_ * v[1]) ** 2) / 380)))
     ft = ft * (1 - m) + o * (1 - .45 * cz[..., None]) * m
 alt = al
-for n in O.get('tylkoZaslony', []): alt = alt * (1 - cv2.erode(maska(n), np.ones((5, 5), np.uint8)) / 255.)   # v585: smukła bryła (wieżyczka) jest tylko w zasłonach, więc gdy przygasa, widać za nią bohatera i las, a nie jej kopię w tle
+for n in O.get('tylkoZaslony', []): alt = alt * (1 - (cv2.dilate(maska(n), np.ones((3, 3), np.uint8)) if n in O.get('bezObrysu', []) else cv2.erode(maska(n), np.ones((5, 5), np.uint8))) / 255.)   # v585: smukła bryła (wieżyczka) jest tylko w zasłonach, więc gdy przygasa, widać za nią bohatera i las, a nie jej kopię w tle
 I = O['id']; tlo = skala(ft, alt); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
 # 6. zasłony → paski w atlasie
 cx, cy = O['srodek']; wx, wy = O['swiat']; kx, ky = O['skX'], O['skY']
 def sw(p): return [round(wx + (p[0] - cx) * kx, 1), round(wy + (p[1] - cy) * ky, 1)]
 paski, ATL, ax, ay, rz, PRET = [], np.zeros((O.get('atlasWys', 2048), 2048, 4), np.float32), 2, 2, 0, prety(im); pod = tlo.copy()
-fm = cv2.resize(f[Y0:Y1, X0:X1].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); WID = (al > .5).astype(np.float32)
+fm0 = cv2.resize(f[Y0:Y1, X0:X1].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); WID = (al > .5).astype(np.float32); OBR = {}
+def barwy(q): q = np.power(q.astype(np.float32) / 255, O.get('gamma', 1)) * O.get('jasnosc', 1); g = q.mean(2, keepdims=True); return np.clip((g + (q - g) * O.get('nasycenie', 1)) * np.array(O.get('mnoznikBGR', [1, 1, 1]), np.float32), 0, 1)
 for Z in O.get('zaslony', []):
+    fm = fm0
+    if Z.get('obraz'):   # v587: pasek z drugiego obrazu tego samego kadru (przód izby po wejściu)
+        if Z['obraz'] not in OBR: OBR[Z['obraz']] = cv2.resize(barwy(cv2.imread(sys.argv[2].replace('.png', f"-{Z['obraz']}.png")))[Y0:Y1, X0:X1], (w, h), interpolation=cv2.INTER_AREA)
+        fm = OBR[Z['obraz']]
     a = np.zeros((H, W), np.float32)
     for p in Z.get('pelne', []): a = np.maximum(a, wiel(p) / 255.)
     for p in Z.get('prety', []): a = np.maximum(a, wiel(p) / 255. * PRET)
@@ -118,7 +123,7 @@ for Z in O.get('zaslony', []):
         if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
         ATL[ay:ay + ph, ax:ax + pw] = s[t0:t1, u:v]; rz = max(rz, ph); X = x0 + sr / SK   
         zy = ln[0][1] if len(ln) == 1 else float(np.interp(X, [q[0] for q in ln], [q[1] for q in ln])); zy += Z.get('blizej', 0); G = sw((x0 + u / SK, y0 + t0 / SK))
-        paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)] + ([Z['wnetrze']] if 'wnetrze' in Z else [])); ax += pw + 2
+        paski.append([ax, ay, pw, ph, *G, round(wy + (zy - cy) * ky, 1)] + ([Z['wnetrze']] if 'wnetrze' in Z else []) + ([1] if Z.get('odwrotnie') else [])); ax += pw + 2   # v587: odwrotnie = pasek widać tylko wtedy, gdy ktoś jest w środku
     q = s[..., 3:] ; pod[..., :3] = pod[..., :3] * (1 - q * .55) + np.array([.9, .2, .9]) * q * .55
 BUJ = []   # v568: wiszące rzeczy (pętla na dębie): gotowy obraz <czysty>-<rys>.png w tym samym atlasie, w grze kołyszą się wokół punktu 'os'
 for B in O.get('bujane', []):
@@ -126,6 +131,10 @@ for B in O.get('bujane', []):
     ys, xs = np.where(a > .03); u0, u1, v0, v1 = xs.min() - 1, xs.max() + 2, ys.min() - 1, ys.max() + 2; pw, ph = round((u1 - u0) * SK / K), round((v1 - v0) * SK / K); w_ = cv2.resize(np.dstack([c * a[..., None], a])[v0:v1, u0:u1], (pw, ph), interpolation=cv2.INTER_AREA); w_[..., :3] /= np.maximum(w_[..., 3:], .003)
     if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
     ATL[ay:ay + ph, ax:ax + pw] = np.clip(w_, 0, 1); rz = max(rz, ph); BUJ.append([ax, ay, pw, ph, round(float((B['os'][0] * K - u0) / (u1 - u0)), 4), round(float((B['os'][1] * K - v0) / (v1 - v0)), 4), *sw(B['os']), sw([0, B['linia']])[1], B['kat'], B['okres']]); ax += pw + 2
+OSOBNE = {}   # v587: gotowe kawałki (izba, skrzydła drzwi) jako osobne pliki wz-<id>-<rys>.webp: [x, y, szer, wys] w świecie
+for n in O.get('osobne', []):
+    q = cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), -1); a = q[..., 3].astype(np.float32) / 255; ys, xs = np.where(a > .02); u0, u1, v0, v1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; pw, ph = round((u1 - u0) * SK / K), round((v1 - v0) * SK / K)
+    o = cv2.resize(np.dstack([barwy(q[..., :3]) * a[..., None], a])[v0:v1, u0:u1], (pw, ph), interpolation=cv2.INTER_AREA); o[..., :3] /= np.maximum(o[..., 3:], .003); zapisz(f'wz-{I}-{n}.webp', np.clip(o, 0, 1), 90); OSOBNE[n] = [*sw((u0 / K, v0 / K)), round((u1 - u0) / K * kx, 1), round((v1 - v0) / K * ky, 1)]
 ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
 if O.get('zar'):   # v569: światło namalowane na wzorcu (runy) jako warstwa ADD: na ziemi (-zar) i na bryle nad zasłoną (-zark); gra je rozjaśnia i przygasza
     Q = O['zar']; u0, v0, u1, v1 = Q['kadr']; T = lambda i: i[int(v0 * K):int(v1 * K), int(u0 * K):int(u1 * K)]; run = cv2.imread(sys.argv[2].replace('.png', '-zar.png')).astype(np.float32); org = cv2.imread(sys.argv[2]).astype(np.float32)
@@ -134,8 +143,9 @@ if O.get('zar'):   # v569: światło namalowane na wzorcu (runy) jako warstwa AD
     br = T(wiel(Q['bryla'])) / 255. * np.clip(T(maska(Q['maska'])) / 255., 0, 1); g_ = o.copy(); g_[..., 3] *= 1 - br; o[..., 3] *= br; zapisz(f'wz-{I}-zar.webp', g_, 90); zapisz(f'wz-{I}-zark.webp', o, 90)
     zar = [*sw((u0, v0)), round(kx / K, 5), round(ky / K, 5), [sw(p) for p in sorted(Q['linia'])], Q.get('sekret', '')]
 D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5), 'ky': round(ky / SK, 5), 'srodek': O['swiat'], 'r': O['promien'], 'tint': int(O.get('tint', '0xffffff'), 16), 'obszar': [sw(p) for p in O.get('obszar', O['brzeg'])], 'paski': paski,
-     'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
+     'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), *q[2:]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
      'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
+     **({'osobne': OSOBNE} if OSOBNE else {}), **({'punkty': {n: [sw(p) for p in q] for n, q in O['punkty'].items()}} if O.get('punkty') else {}),   # v587: nazwane punkty i wielokąty lokacji (chata Polany: obrys, podłoga, drzwi)
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),

@@ -119,6 +119,15 @@ CHATA.ploty = [
 ].map(([p, q]) => [zObrazu(p[0], p[1]), zObrazu(q[0], q[1])]);
 // v182 + audyt_v348 (01_Polana #4): poszerzony collider lewego płotu, żeby zatrzymywał postać na zewnętrznej krawędzi drewna
 CHATA.plotBok = [[170, 690], [95, 740], [72, 795], [105, 900], [42, 908], [-14, 825], [-14, 625], [80, 485], [168, 465]].map(([x, y]) => zObrazu(x, y));
+// v587: chata z wzorca Sala (polana-wzorce.js, lokacja „chata”). Ściany idą po skosie, więc zamiast prostokątów są wielokąty: obrys (ściany),
+// podloga (gdzie w izbie da się stać: bez posłania, paleniska i ławy) i drzwi (odcinek w progu). x, y, skala zostają ramą, której używają mapa pod M i ozdoby.
+if (M.chataPolany && M.wzorce && M.wzorce.find(w => w.id === 'chata')) {
+  const w = M.wzorce.find(q => q.id === 'chata'), p = {}; for (const n in w.punkty) p[n] = w.punkty[n].map(([x, y]) => ({ x, y }));
+  const x0 = Math.min(...p.obrys.map(q => q.x)), x1 = Math.max(...p.obrys.map(q => q.x)), y0 = Math.min(...p.obrys.map(q => q.y)), y1 = Math.max(...p.obrys.map(q => q.y)), [da, db] = p.drzwi, D = { x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 };
+  Object.assign(CHATA, { wz: w, obrys: p.obrys, podloga: p.podloga, drzwiLinia: p.drzwi, x: x0 - 24, y: y0 - 300 * CHATA.skala, podstawa: y1, okno: p.okno[0], komin: p.komin[0], drzwi: { x: p.wejscie[0].x, y: p.wejscie[0].y + 14 }, prog: p.prog[0], belka: p.belka[0],
+    izba: { x0, y0, x1, y1 }, przejscie: { x0: da.x, y0: D.y - 14, x1: db.x, y1: D.y + 12 }, sciana: { a: { x: x0, y: y0 }, b: { x: x1, y: y1 } }, sciany: [], sprzety: [], ploty: [], plotBok: null,
+    poslanie: { ...p.poslanie[0], r: 46 }, palenisko: p.palenisko[0], stol: { ...p.stol[0], r: 40 }, stosWz: p.stos[0], kartka: p.kartka[0], lozko: p.lozko[0], dach: p.dach, zaChata: (x, y) => { const [l, , r, t] = p.obrys; return y < (x < t.x ? l.y + (t.y - l.y) * Math.max(0, (x - l.x) / (t.x - l.x)) : t.y + (r.y - t.y) * Math.min(1, (x - t.x) / (r.x - t.x))) + 2; } });   // zaChata: czy punkt leży za tylnymi ścianami
+}
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
 // v197 (Patryk, 1 XII: „za blisko furtki chaty”): na polanie ognisko z kręgiem 140 niżej, na otwartym placyku
@@ -719,7 +728,7 @@ export const PROGI = (M.progi || []).map(n => {   // E0.3h: lista domów w rozdz
   return { x: m.x + nx * 22, y: m.y + ny * 22, prawy: nx > 0, n };   // v523: nazwa domu (próg Atiego pod chatą)
 }).filter(Boolean);
 export const BLOTA = [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; });   // E0.3l: tropy i ścieżki ma tylko Kurhan
-export const DROGA_POLNOC = M.bezDrogiPolnoc ? [] : DROGA.slice(DROGA.findIndex(p => p.y < CHATA.podstawa + 120));
+export const DROGA_POLNOC = M.bezDrogiPolnoc ? [] : DROGA.slice(DROGA.findIndex(p => p.y < (CHATA.wz ? 1020 : CHATA.podstawa) + 120));
 export const DROGA_POLNOC_V0 = 0;
 export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
@@ -934,7 +943,7 @@ if (OZ?.brzegDrogi) {
 }
 
 // v191b + audyt_v348 (01_Polana #1): kępy trawy wrośnięte naturalnie w podstawę płotu i ścian chaty (bez kolizji). Punkty to piksele obrazu chaty.
-for (const [ix, iy, rys] of OZ?.przyChacie || []) {
+for (const [ix, iy, rys] of CHATA.wz ? [] : OZ?.przyChacie || []) {
   const x = CHATA.x + ix * CHATA.skala, y = CHATA.y + iy * CHATA.skala;
   OZDOBY.push({ x, y, rys, odst: 40, lustro: (ix + iy) % 2 === 0, skala: 0.85 + ((ix * 7 + iy) % 5) * 0.06, plaskie: false, stoi: true, kepa: true, zChaty: true });   // kepa: bez zderzenia
 }
@@ -1009,7 +1018,7 @@ if (OZ?.podworko && M.chataPolany) {
 }
 // v516 (Sal, 19 XII: „kępa trawy na kominie”): stojące kępy tuż za tylną ścianą chaty (pod dachem) wystawały nad komin w przekroju izby.
 // Też zdejmowane po losowaniu, więc reszta ozdób stoi jak stała.
-if (M.chataPolany) {
+if (M.chataPolany && !CHATA.wz) {
   const x0 = CHATA.x + 10, x1 = CHATA.x + 951 * CHATA.skala, y0 = CHATA.y + 120 * CHATA.skala, y1 = CHATA.y + 330 * CHATA.skala + 10;
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
 }
@@ -1046,7 +1055,7 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => scianyPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
 for (const wz of WZORCE) for (const q of wz.wielokaty) { const w = q.map(([x, y]) => ({ x, y })); BUD_WIEL.push({ w, bud: { rys: 'wz-' + wz.id, x: wz.x, y: wz.y }, x0: Math.min(...w.map(p => p.x)), x1: Math.max(...w.map(p => p.x)), y0: Math.min(...w.map(p => p.y)), y1: Math.max(...w.map(p => p.y)) }); }   // v552: bryły z wzorców
 const OTW_KOLA = BUDOWLE.filter(b => b.podst && zPodstawy(b, 'otwarte')).flatMap(b => (zPodstawy(b, 'otwarte').kola || []).map(([x, y, r]) => ({ ...wSwiat(b, [[x, y]])[0], promien: r * b.szer / PODSTAWY[b.rys].w })));   // v556: słupy otwartych budynków
-const WZ_KOLA = [...((M.zrodlo && M.zrodlo.kola) || []).map(([x, y, promien]) => ({ x, y, promien, niski: true })), ...WZORCE.flatMap(w => [...w.kola.map(([x, y, promien]) => ({ x, y, promien, niski: false })), ...(w.cokoly || []).map(([x, y, promien]) => ({ x, y, promien, niski: false, miekki: true }))])], WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
+const WZ_KOLA = [...((M.zrodlo && M.zrodlo.kola) || []).map(([x, y, promien]) => ({ x, y, promien, niski: true })), ...WZORCE.flatMap(w => [...w.kola.map(([x, y, promien, niski]) => ({ x, y, promien, niski: !!niski })), ...(w.cokoly || []).map(([x, y, promien]) => ({ x, y, promien, niski: false, miekki: true }))])], WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
 const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy, lu]) => [{ x: z.x + dx - 50, y: z.y + dy - 4 + 25 * (lu || 1) }, { x: z.x + dx + 50, y: z.y + dy - 4 - 25 * (lu || 1) }]));   // v522: przęsło po skosie (lu 1 = „/”, −1 = „\”)   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
   ? { x: z.x + k.dx, y: z.y + k.dy - 4, promien: 34, niski: k.typ !== 'kamienny' && !k.mur }
@@ -1107,7 +1116,16 @@ function odepchnijOdWielokata(p, w, r) {
   else if (n.d < r && n.d > 0.0001) { p.x = n.x + (p.x - n.x) / n.d * r; p.y = n.y + (p.y - n.y) / n.d * r; }
 }
 
-export const wIzbie = (p) => p.x > CHATA.izba.x0 && p.x < CHATA.izba.x1 && p.y > CHATA.izba.y0 && p.y < CHATA.izba.y1 + 4;
+// v587: chata z wzorca. W środku trzymamy postać na podłodze, na zewnątrz poza ścianami; przejście w progu tylko przy otwartych drzwiach.
+// Próg jest wąski, więc kto stanie przed nim, jest lekko naprowadzany na jego środek.
+function chataWzorca(p, r) {
+  const O = CHATA.obrys, P = CHATA.przejscie; if (p.x < P.x0 - 400 || p.x > P.x1 + 400 || p.y < CHATA.izba.y0 - 60 || p.y > CHATA.podstawa + 60) return;
+  const D = CHATA.prog, wS = wWielokacie(p.x, p.y, O), srodek = wS && (p.wChacie || wWielokacie(p.x, p.y, CHATA.podloga) || (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 46));
+  if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); return; }
+  if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
+  odepchnijOdWielokata(p, O, r);
+}
+export const wIzbie = (p) => CHATA.wz ? wWielokacie(p.x, p.y, CHATA.obrys) : p.x > CHATA.izba.x0 && p.x < CHATA.izba.x1 && p.y > CHATA.izba.y0 && p.y < CHATA.izba.y1 + 4;
 
 function odepchnijOdOdcinka(p, a, b, r) {
   const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
@@ -1158,17 +1176,18 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     }
   }
   for (let k = 0; k < 2; k++) {                                       // dwa razy: w rogu dwie ściany pchają naraz
+    if (CHATA.wz) chataWzorca(p, r);
     for (const q of CHATA.sciany) odepchnijOdProstokata(p, q, r);
     for (const q of CHATA.sprzety) odepchnijOdProstokata(p, q, r);
     for (const b of BUDOWLE) if (b.prost) odepchnijOdProstokata(p, b.prost, r);   // v229: grobowiec
     for (const q of BUD_WIEL) if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r && !(p.przeskok && q.niski)) odepchnijOdWielokata(p, q.w, r);   // v253: podstawy budowli
-    if (!CHATA.drzwiOtwarte) {                                        // zamknięte drzwi: bohater w izbie zostaje w izbie, reszta na zewnątrz
+    if (!CHATA.wz && !CHATA.drzwiOtwarte) {                                        // zamknięte drzwi: bohater w izbie zostaje w izbie, reszta na zewnątrz
       const q = CHATA.przejscie;                                       // (wcześniej wypychały zawsze na zewnątrz, więc z izby przechodziło się przez nie)
       if (p.x > q.x0 - r && p.x < q.x1 + r && p.y > q.y0 - r && p.y < q.y1 + r) p.y = p.wChacie ? q.y0 - r : q.y1 + r;
     }
   }
   for (const [a, b] of CHATA.ploty) odepchnijOdOdcinka(p, a, b, r + 6);   // plecionka ma grubość (audyt_v348 #4)
-  { const w = CHATA.plotBok, n = najblizszyNaBrzegu(p, w);
+  if (CHATA.plotBok) { const w = CHATA.plotBok, n = najblizszyNaBrzegu(p, w);
     if (wWielokacie(p.x, p.y, w)) { const d = n.d || 1; p.x = n.x + (n.x - p.x) / d * r; p.y = n.y + (n.y - p.y) / d * r; }
     else if (n.d < r && n.d > 0.0001) { p.x = n.x + (p.x - n.x) / n.d * r; p.y = n.y + (p.y - n.y) / n.d * r; } }
   for (const t of RZECZY) if (t.promien) {

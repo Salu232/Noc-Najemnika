@@ -80,7 +80,7 @@ const fale = [
 // leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
 const KARTKI = [
   // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
-  { gdzie: { izba: true, x: 1680, y: 930 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
+  { gdzie: { izba: true, x: 1255, y: 1131 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
     tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
   { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie ktoś zdrapał, wióry jeszcze jasne. Nie wiem, kto i po co.', potem: 'Imiona. Chata zbierała ludzi długo przede mną.' },   // v511 (R1 §4.2)
   { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy. Następcy czego? Nie powiedziała.', potem: '„Szuka następcy.” To nie brzmi jak lekarstwo.' },
@@ -113,8 +113,8 @@ export default {
     ziemiaTint: null, bloto: 0xc8c8cc,
     droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xf4ece0, skala: 0.66 } },   // v583: droga z koleinami i kałużami jak na Kurhanie, węższa
     // v583: trawa na łące, ściółka pod drzewami, wydeptane przy ognisku, furtce i na ścieżce do drogi (grunt.js): szer i r w j. świata
-    grunt: { laka: 'laka', las: 'poszycie', ognisko: 190, place: [[1512, 1075, 90]], sciezki: [{ pkt: [[1512, 1050], [1530, 1160], [1570, 1290]], szer: 62 }, { pkt: [[1640, 1400], [1730, 1470], [1800, 1500]], szer: 54 }] }, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
-    oboz: { pien: { dx: -190, dy: 60, tint: 0xd4cdc4 }, kowadlo: { dx: 175, dy: 70 } },   /* v509: osełka i kowadło polowe */ drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
+    grunt: { laka: 'laka', las: 'poszycie', ognisko: 190, place: [[1340, 1390, 120]], sciezki: [{ pkt: [[1560, 1480], [1640, 1550], [1720, 1580]], szer: 62 }, { pkt: [[1890, 1070], [1970, 1050], [2060, 1070]], szer: 58 }] }, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
+    oboz: { pien: { dx: -329, dy: -41, tint: 0xd4cdc4, wzorzec: true }, kowadlo: { dx: 205, dy: 78 }, kociolek: [-136, -30] },   /* v587: pniak z siekierą jest z wzorca chaty (wzorzec: true = bez osobnej grafiki), kociołek po lewej stronie ognia */   /* v509: osełka i kowadło polowe */ drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
     // E0.3ai: portal: wir = wir w wodzie zamiast pękniętej ziemi; ziemia/szczelina: odcień obrazów (null = bez); obwodka i blask: żarzenie; kol/jasny: dym w szczelinie; drobiny, iskra, blysk: rysowane w środku
     portal: { wir: false, ziemia: null, szczelina: null, obwodka: 0x9a40ff, blask: null, kol: 0x2a0a40, jasny: 0xb070ff, drobiny: 0xff3a1a, iskra: 0xe8c8ff, blysk: 0xf0d8ff },
     // E0.3aj: życie na mapie. iskry: z ogniska; szubienica: skrzyp przy wisielcu; dzikie: false = poza iskrami i szubienicą nic (zwierzęta, liście, mgła, deszcz, wilk);
@@ -124,7 +124,7 @@ export default {
     // podDrzewem: [dx, dy, szer × promień, wys × promień] przy pniu; podRzecza: [dx, dy, szer × szerokość, wys × szerokość, alfa] pod beczkami i drewnem
     cienie: { drzewa: { w: 0.42, h: 0.12, alfa: 0.8 }, korzenie: false, podDrzewem: [[3, 2, 5.2, 1.7], [2, 1, 2.8, 0.95]], podRzecza: [[2, 3, 1.24, 0.38, 0.9], [1, 1, 0.78, 0.22, 1]] },
     // E0.3am: pierwszy plan (mgla: odcień kłębów mgły, iskry: unoszące się iskry, winieta: ciemne gałęzie w rogach); kruki: naBeczce = kruk na tylnej beczce przy ognisku, stale: [x, y, wysokość, strona] kruków siedzących od startu
-    przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: true, stale: [] },
+    przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: false, stale: [[1655, 1202, 74, -1, 95]] },   // v587: kruk siedzi na beczce przy drewutni z wzorca chaty
     // Sal 18 XII 11:06: ślady butów bohatera na ziemi (rysowanie.js): co krok jednostek drogi, leżą czas s (od połowy bledną), najwyżej ile naraz, wielkosc: mnożnik odcisku
     sladyButow: { krok: 30, czas: 10, alfa: 0.28, kolor: 0x15100a, ile: 80, wielkosc: 1.2 },   // Sal 11:15 „trochę za bardzo są widoczne”: alfa 0,55 → 0,28, wielkość 1,5 → 1,2
     // E0.3an: ognikiStale: [x, y, kolor] błędnych ogników dryfujących od startu; dymKlatwyOdRazu: dym klątwy z bohatera już przed totemem;
@@ -154,7 +154,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony'])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony', ...Object.keys(w.osobne || {}).map(n => 'polana/wz-' + w.id + '-' + n)])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
@@ -205,7 +205,7 @@ export default {
   // Paczka 3.2 #4: Guślarz podchodzi w widoczny obszar ekranu, zanim zacznie rzucać (zasięg ataku i dystans zamiast tych z WROGOWIE)
   daryNocyPoBossie: true,
   guslarzPodchodzi: { zasieg: 240, dystans: 155 },
-  poslanieBohatera: { dx: -15, dy: 96, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
+  poslanieBohatera: { dx: 0, dy: 122, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   startNaDrodze: { ulamek: 0.2 },        // E0.3u (było w walka.js): bohater wchodzi na drogę w 20% jej długości, przy skraju lasu (Patryk, 26 XI 12:27)
   // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
   // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
@@ -216,9 +216,10 @@ export default {
     return {
       rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy
       chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
-      // v197 (Patryk, 1 XII: „za blisko furtki chaty”): ognisko z kręgiem 140 niżej, na otwartym placyku
-      ognisko: { chata: [455, 1030], dy: 140, promien: 28 },
-      stosDrewna: { chata: [270, 725] },             // audyt_v348: stos drewna po prawej przy skrzyniach, poza drogą i placem posłania
+      // v587: chata z podwórkiem, studnią i ogniskiem 1:1 z wzorca Sala (polana-wzorce.js, lokacja „chata”): ognisko i drewutnia stoją tam, gdzie na wzorcu
+      ognisko: { x: 1495, y: 1355, promien: 42 },
+      start: { x: 1535, y: 1530 },
+      stosDrewna: { x: 1560, y: 1198 },
       // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI). Bagno ma te same.
       mgly: {
         zachod: { x: 560, y: 1380, r: 280 },
@@ -230,7 +231,7 @@ export default {
       // E0.3k: koła zderzeń przy ognisku: pień z siekierą (niski, przewrót go przeskakuje) i kociołek. audyt_v348 (01_Polana #3 + Posłanie):
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
-      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // v517 (K1.5): kowadło z osełką (rysunek.oboz.kowadlo) ma kolizję; Bagno bierze tę listę
+      obozKola: [{ przy: 'ognisko', dx: -136, dy: -34, promien: 24 }, { przy: 'ognisko', dx: 205, dy: 72, promien: 20 }],   // kociołek i kowadło z osełką (rysunek.oboz); pniak ma kolizję z wzorca chaty
       luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
       kapliczka: { x: 750, y: 900, wzorzec: true },   // v585: wzorzec: rysunek, stopnie i kolizje z mapa.wzorce; punkt zostaje dla miejsca do obejrzenia
       wzorce,   // v585: lokacje 1:1 z wzorców Sala (polana-wzorce.js, narzedzia/polana)
@@ -243,9 +244,7 @@ export default {
       // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
       rzeczy: [
         // Polana P2b (Sal 18 XII 08:28: „wywal, po co w ogóle jest, jak przy chacie masz drewno”): bez stosu drewna przy drodze (drewno bierze się przy chacie)
-        { rys: 'beczka', przy: 'ognisko', dx: -150, dy: -30, szer: 40, promien: 17 },
-        { rys: 'beczka', przy: 'ognisko', dx: -176, dy: -8, szer: 38, promien: 16, lustro: true },
-        { rys: 'pochodnia', chata: [455, 860], dx: -62, dy: 48, szer: 30, promien: 0, swiatlo: true },
+        { rys: 'pochodnia', x: 1506, y: 1238, szer: 30, promien: 0, swiatlo: true },   // v587: między gankiem a drewutnią; beczki są z wzorca chaty
       ],
       // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
       // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),
@@ -290,9 +289,9 @@ export default {
           g: { flaga: 'PO_SZARY', tekst: 'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.' } },
         { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.',
           g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
-        { id: 'belka', nazwa: 'belkę nad drzwiami', przy: 'prog', dy: -45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
+        { id: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
           g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
-        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
+        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 45, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
         { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dx: -58, dy: 46, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
           g: { flaga: 'PO_ZAB', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
