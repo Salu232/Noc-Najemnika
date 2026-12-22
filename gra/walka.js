@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
+import { PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -506,18 +506,24 @@ export function kupOdtrutke(gra) {
 // v599: w ciszy między falami każda kolejna mikstura tej nocy drożeje; w dzień cena stała
 export function cenaMikstury(gra) { const C = HANDLARZ.mikstury; return gra.faza === 'przerwa' ? C[Math.min(C.length - 1, gra.wNocy.mikstury)] : HANDLARZ.mikstura; }
 export function mozeKupic(gra) { return gra.grosze >= cenaMikstury(gra) && gra.bohater.mikstury < maxMikstur(gra); }
+// v602 (SKLEP_EKONOMIA §2B): dwie rzeczy na noc. Lista tej nocy: 'opal' | 'swieca' (tylko o zmierzchu), 'olej', 'wywar' (też w ciszy między falami). Zostaje przy powtórce nocy, jak olej.
+export function przygotowania(gra) { return gra.przygot && gra.przygot.noc === NOC_KURHANU ? gra.przygot.lista : []; }
+export function zdazyPrzygotowac(gra, id) { const l = przygotowania(gra); return l.includes(id) || l.length < PRZED_ZMROKIEM.ile; }
+function przygotuj(gra, id) { const l = przygotowania(gra); if (!l.includes(id)) gra.przygot = { ...(l.length ? gra.przygot : {}), noc: NOC_KURHANU, lista: [...l, id] }; }
+const skazaNocy = (gra) => przygotowania(gra).includes('swieca') ? PRZED_ZMROKIEM.swieca : 1;
+const ogienMin = (gra) => przygotowania(gra).includes('opal') ? PRZED_ZMROKIEM.opal : OGIEN.minimum;
 export function mozeKupicTowar(gra, id) {
   const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < cenaStarca(gra, t.cena)) return false;
   for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false;
-  if (t.olej) return olejNaOstrzu(gra) !== id;
+  if (t.olej) return olejNaOstrzu(gra) !== id && zdazyPrzygotowac(gra, 'olej');
   return t.napoj ? !(gra.napoj && gra.napoj[id]) : !gra[id];
 }
 // v499 (paczka 3): olej na ostrzu do świtu tej nocy (Kurhan: każda noc osobno). Zwraca id oleju albo null.
 export function wywarSkazy(gra) { const id = gra.wywarNoc && gra.wywarNoc.noc === NOC_KURHANU ? gra.wywarNoc.id : null; return id ? WYWARY_SKAZY.find(x => x.id === id) : null; }   // v501
-export function mozeWypicWywar(gra, id) { const w = wywarSkazy(gra); return !w && (gra.przemiana || 0) < 1 && !!WYWARY_SKAZY.find(x => x.id === id); }
+export function mozeWypicWywar(gra, id) { const w = wywarSkazy(gra); return !w && (gra.przemiana || 0) < 1 && zdazyPrzygotowac(gra, 'wywar') && !!WYWARY_SKAZY.find(x => x.id === id); }
 export function wypijWywar(gra, id) {
   if (!mozeWypicWywar(gra, id)) return false; const W = WYWARY_SKAZY.find(x => x.id === id);
-  gra.wywarNoc = { id, noc: NOC_KURHANU }; gra.przemiana = Math.min(1, (gra.przemiana || 0) + W.skaza);
+  przygotuj(gra, 'wywar'); gra.wywarNoc = { id, noc: NOC_KURHANU }; gra.przemiana = Math.min(1, (gra.przemiana || 0) + W.skaza);
   gra.zdarzenia.push({ typ: 'mikstura' }, { typ: 'przemiana_pakt' }); return true;
 }
 export function olejNaOstrzu(gra) { return gra.olej && gra.olej.noc === NOC_KURHANU ? gra.olej.id : null; }
@@ -525,7 +531,7 @@ export function kupTowar(gra, id) {
   if (!mozeKupicTowar(gra, id)) return false;
   const t = HANDLARZ.towary.find(x => x.id === id); gra.grosze -= cenaStarca(gra, t.cena); gra.handlarz.liczy = 3;
   for (const l in t.lup || {}) { gra.plecak[l] -= t.lup[l]; if (!gra.plecak[l]) delete gra.plecak[l]; }
-  if (t.olej) { gra.olej = { id, noc: NOC_KURHANU }; gra.zdarzenia.push({ typ: 'mikstura' }); }
+  if (t.olej) { przygotuj(gra, 'olej'); gra.olej = { id, noc: NOC_KURHANU }; gra.zdarzenia.push({ typ: 'mikstura' }); }
   else if (t.napoj) { gra.napoj = { ...(gra.napoj || {}), [id]: true }; gra.zdarzenia.push({ typ: 'mikstura' }); }
   else gra[id] = true;
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
@@ -641,7 +647,7 @@ export function wybierzUlepszenie(gra, id) {
   else if (id === 'skora') m.cialo *= 0.75;
   else if (id === 'wilk') m.oddech *= 1.4;
   else if (id === 'mikstura') { b.zycie = Math.min(b.zycieMax, b.zycie + 30); b.smuga = 0; b.mikstury = Math.min(maxMikstur(gra), b.mikstury + 1); }
-  if (PAKTY.some(p => p.id === id)) { gra.przemiana = Math.min(1, gra.przemiana + PAKT.przemiana); gra.zdarzenia.push({ typ: 'przemiana_pakt' }); }   // pakt: cena w przemianie
+  if (PAKTY.some(p => p.id === id)) { gra.przemiana = Math.min(1, gra.przemiana + PAKT.przemiana * skazaNocy(gra)); gra.zdarzenia.push({ typ: 'przemiana_pakt' }); }   // pakt: cena w przemianie
   zastosujBron(gra);
   gra.ulepszenia.push(id); gra.wybor = null;
   gra.zdarzenia.push({ typ: 'ulepszenie', id });
@@ -776,7 +782,7 @@ function powtorzNoc(gra, pochlonieta) {
     for (const id in N.rzuty) gra.rzuty[id] = Math.max(gra.rzuty[id] || 0, N.rzuty[id]);
     gra.przemiana = N.przemiana;
   }
-  const S = SKAZA_PROGI, kara = S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0]);
+  const S = SKAZA_PROGI, kara = (S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0])) * skazaNocy(gra);   // v602: świeca
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
   gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
@@ -1178,7 +1184,7 @@ function zacznijKlatwe(gra) {
   const b = gra.bohater;
   b.stan = 'klatwa'; b.t = 0; b.cios = null; b.blok = false; b.kolejkaAtaku = false; b.atakChce = null; b.rozped = 0;
   b.klatwa = 0; b.klatwaUderzyla = false;
-  gra.przemiana = Math.min(1, gra.przemiana + PRZEMIANA.zaKlatwe * (znaUm(gra, 'opanowanie') ? 0.5 : 1));   // cena klątwy; v275: opanowanie
+  gra.przemiana = Math.min(1, gra.przemiana + PRZEMIANA.zaKlatwe * (znaUm(gra, 'opanowanie') ? 0.5 : 1) * skazaNocy(gra));   // cena klątwy; v275: opanowanie
   b.nietykalny = KLATWA.ladowanie + KLATWA.uderzenie + KLATWA.wstawanie;
   gra.zdarzenia.push({ typ: 'klatwa_laduje' });   // v252: Wir z bagna to już osobny atak (klawisz 1), nie dopisek do klątwy
 }
@@ -1482,8 +1488,8 @@ export function oslonaOgnia(gra) {
 }
 const wKregu = (gra, p, o = oslonaOgnia(gra)) => Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y) < o.r;
 function zjedzOgien(gra, ile) {
-  if (gra.ogien == null || gra.ogien <= OGIEN.minimum) return;
-  gra.ogien = Math.max(OGIEN.minimum, gra.ogien - ile);
+  const dno = ogienMin(gra); if (gra.ogien == null || gra.ogien <= dno) return;   // v602: z opałem na noc nie zgaśnie
+  gra.ogien = Math.max(dno, gra.ogien - ile);
   if (gra.czas - (gra.dymOgniaT ?? -9) > 0.35) { gra.dymOgniaT = gra.czas; gra.zdarzenia.push({ typ: 'ogienDusi', x: OGNISKO.x, y: OGNISKO.y }); }
 }
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
@@ -3093,7 +3099,8 @@ function aktualizujCele(gra, dt, w) {
     gra.kartki++; gra.zdarzenia.push({ typ: 'kartka', x: gra.kartka.x, y: gra.kartka.y }); gra.kartka = null;
   }
   // ognisko gaśnie; drewno ze stosu pod chatą
-  if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
+  if ((gra.faza === 'walka' || gra.faza === 'przerwa') && przygotowania(gra).includes('opal')) gra.ogien = Math.min(1, gra.ogien + dt / 60);   // v602: opał na noc, ogień sam wraca do pełna
+  else if (gra.faza === 'walka' || gra.faza === 'przerwa') gra.ogien = Math.max(OGIEN.minimum, gra.ogien - dt / OGIEN.czas * (tal(gra, 'rycerz') ? 0.7 : 1));
   if (gra.ogien < OGIEN.przygasa && !gra.ogienPrzygasl) { gra.ogienPrzygasl = true; powiedz(gra, NAPISY.ogienPrzygasa, 3.5); }   // v272 (Ati z nagrania 16:07): w Kurhanie nie ma chaty (E0.3s: tekst w pliku rozdziału)
   if (gra.ogien > OGIEN.przygasa + 0.1) gra.ogienPrzygasl = false;
   if (gra.kopiec && gra.kopiec.t > 2.5 && gra.faza === 'wedrowka' && b.stan === 'wolny' && !gra.akcja && Math.hypot(b.x - WEJSCIE_KOPCA.x, b.y - WEJSCIE_KOPCA.y) < 140) {   // v276
@@ -3107,6 +3114,7 @@ function aktualizujCele(gra, dt, w) {
   if (CHATA_WIEDZMY) bagno(gra, dt, w);   // E0.3ac: chata wiedźmy (drzwi, pochodnie, kocioł) tam, gdzie mapa ją ma (dziś Bagno), zamiast „czy to Bagno”
   if (SEKRETY.length) sekrety(gra, w);   // E0.3z: mapa z sekretami (skrzynie, kapliczki, ołtarz, szkielet; dziś tylko Kurhan)
   if (b.stan !== 'wolny' || gra.akcja || b.wChacie) return;
+  if (gra.faza === 'wstep' && !gra.krypta && przedZmrokiem(gra, w)) return;   // v602
   if (!b.drewno && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70) {
     gra.akcja = 'drewno';
     if (w.akcja) { b.drewno = true; w.akcja = false; gra.zdarzenia.push({ typ: 'drewno' }); powiedz(gra, 'Polano pod pachą. Do ognia.', 2); }
@@ -3115,6 +3123,28 @@ function aktualizujCele(gra, dt, w) {
     if (w.akcja) { b.drewno = false; w.akcja = false; gra.ogien = Math.min(1, gra.ogien + OGIEN.polano); gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }); }
   }
   if (!gra.akcja) obozowisko(gra, w);   // v270
+}
+
+// v602 (SKLEP_EKONOMIA §2B): opał ze stosu do ogniska i świeca przy kapliczce albo na cmentarzu, tylko o zmierzchu
+function przedZmrokiem(gra, w) {
+  const b = gra.bohater, l = przygotowania(gra), zdaze = l.length < PRZED_ZMROKIEM.ile, E = () => { const e = w.akcja; w.akcja = false; return e; };
+  const i = l.includes('swieca') ? -1 : MIEJSCA_SWIEC.findIndex(q => Math.hypot(q.x - b.x, q.y - b.y) < 95);
+  if (i >= 0) {
+    gra.akcja = zdaze ? 'swieca' : 'niezdazy';
+    if (zdaze && E()) { przygotuj(gra, 'swieca'); gra.przygot.swieca = i; gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.45, odstep: 0.5 }); }
+    return true;
+  }
+  if (b.drewno && zdaze && !l.includes('opal') && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < 95) {
+    gra.akcja = 'opalDorzuc';
+    if (E()) { b.drewno = false; przygotuj(gra, 'opal'); gra.ogien = 1; gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }); }
+    return true;
+  }
+  if (!b.drewno && !l.includes('opal') && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70) {
+    gra.akcja = zdaze ? 'opal' : 'niezdazy';
+    if (zdaze && E()) { b.drewno = true; gra.zdarzenia.push({ typ: 'drewno' }); }
+    return true;
+  }
+  return !b.drewno && Math.hypot(b.x - STOS_DREWNA.x, b.y - STOS_DREWNA.y) < 70;   // opał już przy ogniu: o zmierzchu nie ma po co brać drugiego polana
 }
 
 // ---------- v327 (Sal i Ati, 5 XII 13:02): strażnik kopalni ----------
@@ -3376,7 +3406,7 @@ function bagno(gra, dt, w) {
   // pochodnie: mgła z wody gasi je szybciej w walce niż w ciszy
   LATARNIE.forEach((l, i) => {
     const L = gra.latarnie[i], przed = L.ogien;
-    if (L.ogien > 0) L.ogien = Math.max(0, L.ogien - dt / (gra.faza === 'walka' ? LATARNIA.plonieWalka : LATARNIA.plonieCisza) / (tal(gra, 'rycerz') ? 1.5 : 1));
+    if (L.ogien > 0 && !przygotowania(gra).includes('opal')) L.ogien = Math.max(0, L.ogien - dt / (gra.faza === 'walka' ? LATARNIA.plonieWalka : LATARNIA.plonieCisza) / (tal(gra, 'rycerz') ? 1.5 : 1));
     if (przed > 0.2 && L.ogien <= 0.2 && Math.hypot(l.x - b.x, l.y - b.y) < 700 && gra.mysl.czas <= 0) powiedz(gra, 'Mgła dusi pochodnię. Zaraz zgaśnie.', 2.5);
     const d = Math.hypot(l.x - b.x, l.y - b.y);
     if (!gra.widzialLatarnie && d < 260 && gra.faza !== 'wstep') { gra.widzialLatarnie = true; powiedz(gra, 'Pochodnia na palu. Topielce nie wyłażą tam, gdzie płonie ogień.', 4); }

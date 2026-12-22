@@ -237,6 +237,7 @@ export default {
       obozKola: [{ przy: 'ognisko', dx: -136, dy: -34, promien: 24 }, { przy: 'ognisko', dx: 205, dy: 72, promien: 20 }],   // kociołek i kowadło z osełką (rysunek.oboz); pniak ma kolizję z wzorca chaty
       luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
       kapliczka: { x: 750, y: 900, wzorzec: true },   // v585: wzorzec: rysunek, stopnie i kolizje z mapa.wzorce; punkt zostaje dla miejsca do obejrzenia
+      swiece: [{ x: 700, y: 946, zx: 737, zy: 931 }],   // v602: świeca przy kapliczce
       wzorce,   // v585: lokacje 1:1 z wzorców Sala (polana-wzorce.js, narzedzia/polana)
       // kapliczka: v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
       // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):

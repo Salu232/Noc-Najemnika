@@ -3,9 +3,9 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
-import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
-import { cenaMikstury } from './walka.js';
-import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
+import { PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
+import { cenaMikstury, przygotowania } from './walka.js';
+import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -51,9 +51,16 @@ export function dziennik(gra, dotyk = false) {
     const reszta = MIEJSCA.filter(m => m !== totem && !m.opcja);              // v222: zakątki Kurhanu dziennik przemilcza
     const ile = gra.odkryte.filter(id => reszta.some(m => m.id === id) || id === 'totem').length + (DZ.pierwszaKartka ? Math.min(1, gra.kartki) : 0), wszystkie = reszta.length + (totem ? 1 : 0) + (DZ.pierwszaKartka ? 1 : 0);
     tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
+    if (!totem && wszystkie > 1 && ile === wszystkie - 1) cel = 'Zostało jedno miejsce. Gdy je obejrzysz, zapadnie noc';   // v602: Kurhan nie ma totemu, a opał i świeca tylko o zmierzchu
     const starzec = gra.handlarz && gra.handlarz.widac > 0.5;   // v600: przed nocą, taniej niż między falami
     if (starzec && totem && ile === wszystkie - 1 && !gra.odkryte.includes('totem')) cel = 'Starzec stoi przy drodze. Dotknięcie totemu budzi noc';
     if (starzec) dodaj('Pohandluj ze starcem', `Przed nocą sprzedaje taniej, między falami weźmie o jedną trzecią więcej. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    { const p = przygotowania(gra), zostalo = PRZED_ZMROKIEM.ile - p.length, ile2 = `Na tę noc zdążysz zrobić dwie rzeczy, zostało: ${zostalo}.`;   // v602 (SKLEP_EKONOMIA §2B)
+      if (zostalo > 0) {
+        if (!p.includes('opal')) dodaj('Przygotuj opał na noc', b.drewno ? `Niesiesz opał. Przy ognisku ${E}.` : `Ognisko${LATARNIE.length ? ' i zapalone pochodnie nie zgasną' : ' nie zgaśnie'} do świtu. Drewno weź ze stosu (${E}) i zanieś do ognia. ${ile2}`, b.drewno ? OGNISKO : STOS_DREWNA, { dodatkowe: true });
+        if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}. ${ile2}`, naj, { dodatkowe: true }); }
+        if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami. ${ile2}`, null, { dodatkowe: true });
+      } }
     for (const m of reszta) {
       if (gra.odkryte.includes(m.id)) continue;
       const zagadka = m.wsk || WSTEP.wskazowki[m.id] || '';

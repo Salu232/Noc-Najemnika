@@ -316,6 +316,10 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 #zapas-napoju[hidden] { display: none; }
 #zapas-napoju span { display: inline-flex; align-items: center; gap: 2px; }
 #zapas-napoju img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+#zapas-przygot { flex-basis: 100%; color: #cfc4b0; }
+#zapas-przygot[hidden] { display: none; }
+#zapas-przygot b { color: #f0c890; font-weight: 600; }
+#zapas-przygot.komplet b { color: #9fc48a; }
 #zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
 #zapasy { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--tekst, #e9e1d2); text-shadow: 0 1px 3px #000; padding-left: 6px; }
 #zapas-wiru { color: #9aa894; } #zapas-wiru.gotowy { color: #a6f0a0; text-shadow: 0 0 6px rgba(90, 207, 106, 0.8), 0 1px 3px #000; }
@@ -793,7 +797,7 @@ body #ekran-ksiegi .rozwoj .atr .nazwa small { color: #9ac070; }
   <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
   <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku, z plecaka lub gorzki napar ją zbijają."><b>Skaza</b><div id="skaza"></div><span class="liczba-paska" id="liczba-skazy" style="font-size:9px;line-height:7px;"></span></div>
   <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
-  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="sakwa" class="anim8"></span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
+  <div id="zapasy"><span id="zapas-mikstur"></span><span id="zapas-groszy">0 monet</span><span id="sakwa" class="anim8"></span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span><span id="zapas-przygot" hidden></span></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>

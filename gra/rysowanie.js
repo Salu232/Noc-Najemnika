@@ -14,7 +14,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -2344,6 +2344,15 @@ void main() {
     let k = null; if (b.plomien || b.rys === 'latarnia') { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     return { b, s, k, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
+  // v602 (SKLEP_EKONOMIA §2B): świeca zapalona przed zmrokiem przy kapliczce albo na cmentarzu pali się do świtu
+  const swieceNocy = MIEJSCA_SWIEC.map(q => {
+    const g = new P.Graphics(); g.beginFill(0x000000, 0.35); g.drawEllipse(0, 1, 9, 3.4); g.endFill();
+    g.beginFill(0x2a2018); g.drawRoundedRect(-5.2, -14.6, 10.4, 16, 2.6); g.drawEllipse(0, 0.6, 7.4, 2.8); g.endFill(); g.beginFill(0xb08a58); g.drawEllipse(0, 0.2, 6.4, 2); g.drawRoundedRect(-4.2, -13.6, 8.4, 14, 2); g.endFill();
+    g.beginFill(0xd8b880); g.drawRoundedRect(-3.4, -13.2, 3.6, 12, 1.6); g.drawEllipse(0, -13.4, 3.8, 1.5); g.endFill(); g.beginFill(0x3a2616); g.drawRect(-0.6, -17, 1.2, 3.6); g.endFill();
+    const f = new P.Graphics(); f.beginFill(0xf08a2c, 0.9); f.moveTo(0, -12); f.quadraticCurveTo(4.4, -3.5, 0, 0.6); f.quadraticCurveTo(-4.4, -3.5, 0, -12); f.endFill(); f.beginFill(0xffdf98); f.moveTo(0, -8); f.quadraticCurveTo(2.4, -2.4, 0, 0); f.quadraticCurveTo(-2.4, -2.4, 0, -8); f.endFill(); f.y = -15.5; g.addChild(f);
+    g.position.set(q.zx, q.zy); g.zIndex = q.zy; g.visible = false; aktorzy.addChild(g);
+    const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb45c; s.position.set(q.zx, q.zy - 18); s.visible = false; blaski.addChild(s); return { g, f, s };
+  });
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
   // portale klątwy (27 XI): czarna rana w ziemi z fioletowym brzegiem i wirem, blask nad ciemnością, światło wycięte w mroku
   const portaleG = new P.Graphics(); swiat.addChildAt(portaleG, swiat.getChildIndex(aktorzy));
@@ -4908,6 +4917,8 @@ void main() {
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
+    if (swieceNocy.length) { const n = gra.przygot && gra.przygot.noc === NOC_KURHANU && gra.przygot.lista.includes('swieca') ? gra.przygot.swieca : -1;   // v602
+      swieceNocy.forEach((q, i) => { q.g.visible = q.s.visible = i === n; if (i !== n) return; const p = 0.86 + 0.14 * Math.sin(czas * 7.3) * Math.sin(czas * 3.1 + 1); q.f.scale.set(0.95 + 0.1 * Math.sin(czas * 5.7), p); q.f.rotation = 0.08 * Math.sin(czas * 2.3); q.s.width = q.s.height = 126 * p; q.s.alpha = 0.5 * p; }); }
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     const zgasl = (id) => !!id && !!gra.sekrety && gra.sekrety[id] === NOC_KURHANU;   // v569: runy ołtarza przygasają, gdy tej nocy już odpowiedziały
     if (zimneOpary) zimneOpary.krok(dt, czas, { L, P: Pr, G, D }, (0.7 + 0.3 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.6 * (gra.slonce || 0)));

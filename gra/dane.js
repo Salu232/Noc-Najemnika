@@ -623,6 +623,8 @@ export const STOL_NA_POLANIE = false;
 // v501 (paczka 3, E0.8, Sal 18 XII, karta: „przy ognisku w obozie”): Stół polowy przy pniu z siekierą obok ogniska, poza walką.
 // Handel ze Skazą: świadomie bierzesz +4% długiej Skazy za mocny wywar do świtu (jeden naraz). Wartości do strojenia po teście.
 export const STOL_OBOZ = { r: 70 };
+// v602 (SKLEP_EKONOMIA §2B, Sal 22 XII): przed zmrokiem zdążysz zrobić dwie rzeczy na noc. swieca: Skaza rośnie razy tyle; opal: poniżej tej siły ognisko do świtu nie spadnie
+export const PRZED_ZMROKIEM = { ile: 2, swieca: 0.6, opal: 0.6, nazwy: { opal: 'opał', swieca: 'świeca', olej: 'olej', wywar: 'wywar' } };
 export const WYWARY_SKAZY = [
   { id: 'wywar-oddech', nazwa: 'Wywar z czarnego bzu', skaza: 0.04, oddech: 1.4, opis: 'Do świtu siły wracają o 40% szybciej: więcej uników i bloków.' },
   { id: 'wywar-parowanie', nazwa: 'Wywar z wilczego łyka', skaza: 0.04, kontra: 1.3, opis: 'Do świtu kontra po idealnym bloku rani o 30% mocniej.' },

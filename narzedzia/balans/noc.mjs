@@ -84,6 +84,8 @@ function mistrz(w, b, naj, nd, blisko) {
 const nowaFala = () => { F = { e: gra.etap, od: t, rany: 0, traf: 0, blok: 0, mik: 0, min: 1, maxW: 0, uz: 0, kl: 0, g0: gra.grosze, d0: gra.statystyki.dosw || 0 }; };
 // v600: zakupy przed zmrokiem u Starca (taniej); na Polanie z monetami za kapliczkę. Wywary na falę dopiero w nocy.
 if (W.cenaStarca) { const f = gra.faza; gra.faza = 'wstep'; if (mapa === 'polana') gra.grosze += 8; zakupy(true); gra.faza = f; }
+// v602: dwie rzeczy przed zmrokiem: opał i (gdzie jest) świeca
+if (D.PRZED_ZMROKIEM) gra.przygot = { noc: s.NOC_KURHANU, lista: s.MIEJSCA_SWIEC.length ? ['opal', 'swieca'] : ['opal'], swieca: 0 };
 const limit = +process.env.LIMIT || 1500, t00 = Date.now();
 while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi' && t < limit && Date.now() - t00 < 100000) {
   const b = b0();

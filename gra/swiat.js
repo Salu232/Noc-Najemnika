@@ -154,6 +154,7 @@ export const OBOZY = M.obozy ? M.obozy.map(zMapy) : [];   // E0.3f: obozy Kurhan
 // v222 (Patryk, 2 XII: „żeby zobaczyć coś mapy, a nie tylko skupiać się na drodze… trochę eksploracji”): zakątki z dala od drogi.
 // Nic do nich nie prowadzi i nic ich nie wskazuje z daleka; złote błyski widać dopiero z bliska. Kształty rysowane kodem, do czasu grafik Ati.
 // kamienie: stojące bryły (nagrobki, gruz), dx/dy od środka, w/h w jednostkach świata; zderzają się jak pnie (niskie: przewrót je przeskakuje).
+export const MIEJSCA_SWIEC = M.swiece ? kopia(M.swiece) : [];   // v602: tu przed zmrokiem można zapalić świecę (x, y: gdzie stanąć; zx, zy: gdzie stoi świeca)
 export const ZAKATKI = M.zakatki ? kopia(M.zakatki) : [];   // E0.3g: zakątki (cmentarz z grobami, wieża, jezioro, wisielec, kopalnia) w rozdzialy/kurhan.js
 export const WZORCE = M.wzorce ? kopia(M.wzorce).map(w => ({ ...w, wielObszar: w.obszar.map(([x, y]) => ({ x, y })) })) : [];   // v552: lokacje 1:1 z wzorców Sala (rozdzialy/kurhan-wzorce.js)
 const wWzorcu = (x, y, m = 0) => WZORCE.some(w => wWielokacie(x, y, w.wielObszar) || (m > 0 && najblizszyNaBrzegu({ x, y }, w.wielObszar).d < m));

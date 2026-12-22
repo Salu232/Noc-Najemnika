@@ -378,6 +378,7 @@ export default {
       jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
         [4350, 5130], [4405, 5220], [4425, 5330], [4400, 5450], [4340, 5560], [4250, 5650], [4120, 5720], [3960, 5765], [3780, 5790], [3600, 5800], [3420, 5815], [3240, 5825], [3060, 5830], [2900, 5850], [2760, 5890], [2650, 5950], [2590, 6080],
         [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna
+      swiece: [{ x: 6335, y: 4980, zx: 6290, zy: 4985 }, { x: 1450, y: 4680, zx: 1412, zy: 4634 }, { x: 5010, y: 3390, zx: 4972, zy: 3344 }],   // v602: cmentarz i dwie kapliczki
       zakatki: [
         { id: 'cmentarz', x: 6480, y: 4920, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
         { id: 'wieza', x: 4750, y: 1050, r: 300, wzorzec: true, kamienie: [] },
