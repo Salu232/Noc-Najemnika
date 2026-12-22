@@ -989,6 +989,8 @@ if (M.chataPolany) {
 }
 
 if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
+if (M.drogaCzysta) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.stoi && !o.plaskie) continue;   // v558: łaty mchu i liści nie leżą na trakcie ani na ścieżkach, stojące kępy zostają na poboczu
+  if (odDrogi(o.x, o.y) < M.drogaCzysta || TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - o.x, p.y - o.y) < t.szer * 1.5)) || SCIEZKI.some(t => t.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 75))) L.splice(i, 1); }
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();
 // Kłoda leży, więc nie wystarczy jej jedno kółko u nasady (28 XI: przechodziło się przez jej pień). Kółka wzdłuż osi

@@ -3,6 +3,7 @@
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
+import { zrobDrogi } from './drogi.js';
 import { WZORCE, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
@@ -253,8 +254,8 @@ void main() {
   // v253: droga Kurhanu biegnie od karawany przez miasto do grobowca i kamienia. Jedno płótno miałoby 4,8 × 3,7 tys. pikseli
   // (ponad limit tekstur starszych telefonów, 4096, i 70 MB pamięci), więc rysujemy ją kaflami 1024 z zakładką na rozmycia,
   // tylko tam, gdzie biegnie. W mieście droga jest główną ulicą (Ati i Patryk 14:47: wydeptany pas z koleinami) i gaśnie dopiero na rynku.
-  const kafleDrogi = [];
-  if (MIASTO) {   // E0.3as: droga kaflami przez mapę z miastem (dziś Kurhan); w murach gaśnie, tam jest bruk
+  const kafleDrogi = [], PAS_DROGI = karta && RYS.droga && RYS.droga.pas && obrazyKurhanu[RYS.droga.pas.rys] || null;   // v558: drogi z wzoru chaty (drogi.js); bez karty graficznej zostają kafle
+  if (MIASTO && !PAS_DROGI) {   // E0.3as: droga kaflami przez mapę z miastem (dziś Kurhan); w murach gaśnie, tam jest bruk
     const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
     const romb = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]].map(([u, v]) => ROMB.pt(u, v));   // v259 (Patryk 18:48: „droga jak za miastem, a w mieście?”): polna droga gaśnie w bramach, w murach jest brukowana ulica (było: gasła dopiero na rynku)
     const X0 = Math.floor(R.x), Y0 = Math.floor(R.y);
@@ -666,6 +667,13 @@ void main() {
   if (RYS.krok1Czysty) brukC.visible = false;   // M1 (Krok 1): tymczasowo bez starej kostki (Miasto + Grobowiec)
   // audyt_v348 (03_Grobowiec #1): przyciemnienie jasnoszarych wstęg dróg Kurhanu w ciemny, mokry, błotnisto-żwirowy trakt
   if (!RYS.krok1Czysty) for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
+  let zyweDrogi = null;
+  if (PAS_DROGI) {
+    const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
+    const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
+    zyweDrogi = zrobDrogi(P, PAS_DROGI, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
+    droga.addChild(zyweDrogi.C);
+  }
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff; droga.addChild(sp); }
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
@@ -695,7 +703,7 @@ void main() {
   })();
   // SPEC M1: wszystkie tropy i ścieżki korzystają z nowego ciemnego błotnistego kafla Sala (droga-k3a.png) zamiast starej niebieskawej ścieżki
   const kafelTropu = obrazKaflaDrogi || obrazyKurhanu['sciezka-lesna'] || null;
-  if (!RYS.krok1Czysty) {
+  if (!RYS.krok1Czysty && !PAS_DROGI) {
   TROPY.forEach((t, i) => { try { const r = O.ramkaDrogi(t.pkt), sp = new P.Sprite(tx(O.obrazDrogi(null, kafelTropu, t.pkt, 61 + i, 110, 40, DROGA, 0, { szer: t.szer, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = RYS.droga ? RYS.droga.tint : 0xffffff; sp.alpha = 1; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChildAt(sp, 0); } catch (e) { /* bez tropu */ } });
   // audyt_v348 (Rozdz. 04): usunięta brązowa łata błota pod progiem bramy (zwiększony margines 420 j. + wykluczenie w mieście)
@@ -1727,7 +1735,7 @@ void main() {
   if (ROZDZIAL.id === 'kurhan' && !RYS.krok1Czysty) try {   // M1: tymczasowo ukryte łaty/kółka płyt/brzegowe kępki (wrócą w Kroku 2 i 3)
     const hs = (x, y) => (Math.imul((x | 0) + 11, 73856093) ^ Math.imul((y | 0) + 5, 19349663)) >>> 0;
     const plaski = (T, i, x, y, szer, wSrc, tint, al, kont, rot = 0, flip = 1) => { const sp = new P.Sprite(T[i % T.length]), k = szer / wSrc; sp.anchor.set(0.5); sp.scale.set(flip * k, k); sp.position.set(x, y); sp.rotation = rot; sp.tint = tint; sp.alpha = al; kont.addChild(sp); return sp; };
-    zaladujAti(P, 'laty').then(T => { if (!T.length) return;   // łaty błota co ok. 250 j. wzdłuż drogi, poza miastem (tam bruk) i wodą
+    if (!PAS_DROGI) zaladujAti(P, 'laty').then(T => { if (!T.length) return;   // łaty błota co ok. 250 j. wzdłuż drogi, poza miastem (tam bruk) i wodą
       let acc = 120;
       for (let i = 1; i < DROGA.length; i++) { const a = DROGA[i - 1], b = DROGA[i], L = Math.hypot(b.x - a.x, b.y - a.y); acc += L;
         if (acc < 250) continue; acc = 0; const h = hs(b.x, b.y), nx = -(b.y - a.y) / (L || 1), ny = (b.x - a.x) / (L || 1), o = ((h >> 5) % 37) - 18;
@@ -5025,6 +5033,7 @@ void main() {
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; }
+    if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
       const bliskoXY = (x, y) => Math.hypot(kam.x - x, kam.y - y) < 1500;   // v552: było na sztywno od starego miejsca cmentarza

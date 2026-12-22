@@ -79,7 +79,7 @@ export default {
     drogaPoszarpana: true,
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
-    droga: { tint: 0xe2e6ee, alfaLatki: 0.92 },     // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
+    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'droga-pas', tint: 0xfff0dc } },     // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa0988e }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
@@ -116,7 +116,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['droga-pas', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony']),
@@ -298,6 +298,7 @@ export default {
       mostek: { x: 4161, y: 3644, szer: 420 },   // v547 (Sal, F8): jeden mostek w (4161, 3796), szer. 420; środek kładki
       // K3a: dociągnięte obie barierki mostka do linii słupków (bohater nie wchodzi stopami na żadną z nich)
       mostBarierki: [[[34, 136], [248, 282]], [[138, 114], [352, 244]]],
+      drogaCzysta: 135,                               // v558: łaty z ziemi tyle j. od osi traktu
       bezDrogiPolnoc: true,
       // Idealnie współliniowa oś mostku z wyjazdem z bramy SE (3530, 3020) -> (4245, 3572)
       osMostku: { x: 4245, y: 3572, kier: [0.782, 0.623], t: [-375, -250, -125, 0, 125, 250, 375] },

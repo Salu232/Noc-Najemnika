@@ -38,7 +38,7 @@ void main() {
 }`;
 
 // kafelkowany szum 256×256: R gęstość (duże kłęby), G drobniejszy, B do zawijania
-function szum() {
+export function szum() {
   let z = 20261222; const los = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
   const N = 256, o = new Uint8Array(N * N * 4), kanal = (okt, k) => {
     const s = new Float32Array(N * N); let amp = 1;
