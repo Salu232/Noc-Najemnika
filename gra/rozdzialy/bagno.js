@@ -101,10 +101,11 @@ export default {
     // E0.3an (było w rysowanie.js): audyt_v348 (02_Bagno 2.5 #3) 4 ogniki nad wodą; dym klątwy od początku; v281 złote błyski na końcu grobli; bez blasku z drzwi
     ognikiStale: [[1070, 1245, 0x8cffc0], [2120, 1265, 0x80e8ff], [1345, 1515, 0x98ffa8], [1945, 860, 0x88f0d8]], dymKlatwyOdRazu: true, blyskiWyjscia: { x: 1490 }, swiatloDrzwi: 0,
     // E0.3at (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 1 #2–3) mokra ziemia, przygaszone drzewa i 3 drzewa bagienne
-    mokraZiemia: { ziemiaObraz: 0x7c8274,   /* v525 (Sal): grunt wysp ~30% ciemniej, mokry torf/oliwka (v523: 0x8c8a6e) */ ziemia: 0x93a184, plamy: 0x6a7460, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84, nowe: 0.58 },   /* v500: nowe drzewa ciemniejsze, wtopione w noc */
-    noweDrzewa: [{ plik: 'bagno-dab.png', ax: 0.50, ay: 0.87 },   // v486 (Sal 18 XII, karta): wierzba i olcha przeniesione do Kurhanu
-      // v485 (Sal 18 XII: „drzewa pomieszane z tych nowych grafik co Ati zrobił”, arkusz drzewa_kurhan_3warianty): dąb z dziuplą, złamany świerk, martwe drzewo z mchem
-      { plik: 'bagno-dab-dziuplasty.png', ax: 0.518, ay: 0.87 }, { plik: 'bagno-swierk-zlamany.png', ax: 0.537, ay: 0.87 }, { plik: 'bagno-martwe-mech.png', ax: 0.495, ay: 0.87 }],
+    mokraZiemia: { ziemiaObraz: 0x7c8274,   /* v525 (Sal): grunt wysp ~30% ciemniej, mokry torf/oliwka (v523: 0x8c8a6e) */ ziemia: 0x93a184, plamy: 0x6a7460, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84, nowe: 0.76 },   /* v500: nowe drzewa ciemniejsze, wtopione w noc */
+    // v586: pięć podtopionych drzew z obrazka Sala bagno_drzewa_wzor.jpeg (narzedzia/bagno/drzewa.py), bo stare cztery stoją też na Kurhanie (las-*).
+    // wys: wysokość względem miejsca z losowania; woda: chętniej przy brzegu
+    noweDrzewa: [{ plik: 'bagno/drz-olcha.webp', ax: 0.466, ay: 0.93, wys: 1.08, woda: true }, { plik: 'bagno/drz-brzoza.webp', ax: 0.294, ay: 0.955, wys: 1.02 },
+      { plik: 'bagno/drz-wierzba.webp', ax: 0.439, ay: 0.93, wys: 0.92, woda: true }, { plik: 'bagno/drz-splecione.webp', ax: 0.502, ay: 0.95, wys: 1.0 }, { plik: 'bagno/drz-prochno.webp', ax: 0.504, ay: 0.925, wys: 0.7 }],
     kapliczka: false, wiedzmaGuslarz: false,   // E0.3au: bez kapliczki i guślarza (jak dotąd)
     // E0.3av (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 2.5–2.6) rekwizyty. zanurzenie: [x, y, rx, ry] cienie pod palami chaty i kładką;
     // latarnie: [x, y, strona]; tatarak: [x, y, skala, strona]; pniaki: [x, y, szer, strona]; rzesa: [x, y, skala, strona, obrót];

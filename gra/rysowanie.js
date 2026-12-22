@@ -1126,6 +1126,7 @@ void main() {
     for (const i of kolej) {
       const d = DRZEWA[i], waga = new Array(nG).fill(0);
       for (const j of kolej) { if (gatunek[j] < 0) continue; const e = DRZEWA[j], r = Math.hypot(e.x - d.x, (e.y - d.y) * 1.3); if (r < 340) waga[gatunek[j]] += 1 / Math.max(40, r); }
+      if (brzegB) RYS.noweDrzewa.forEach((q, g) => { if (q.woda && [0, 45, 90].every(m => brzegB.pole.od(d.x, d.y + m) < 0) && [-70, 70].every(m => brzegB.pole.od(d.x + m, d.y) < 0)) waga[g] += 0.004; });   // v586: olcha na szczudłach i wierzba wolą brzeg wody
       let best = (d.nr ?? i) % nG; for (let g = 0; g < nG; g++) if (waga[g] < waga[best] - 1e-9) best = g;
       gatunek[i] = best;
     }
@@ -1138,11 +1139,11 @@ void main() {
           if (d.niski || gatunek[i] !== idx) continue;   // v485: tyle gatunków, ile plików (Bagno: 6)   // v483: numer z posadzenia (swiat.js), żeby zdjęte drzewa nie zmieniały gatunku reszcie
           const sp = drzewa[i];
           if (!sp) continue;
-          const k = (d.h * 1.12) / (im.height * nd.ay);
+          const k = (d.h * 1.12 * (nd.wys || 1)) / (im.height * nd.ay);   // v586: wys: niski spróchniały pień, wyższa olcha
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [0.9, 1.04, 0.97] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
+          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [0.97, 1.0, 0.93] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
           sp.tint = (Math.round(((ts >> 16) & 255) * mB * zl[0]) << 16) | (Math.min(255, Math.round(((ts >> 8) & 255) * mB * zl[1])) << 8) | Math.round((ts & 255) * mB * zl[2]);
           if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: im.width * k, tint: sp.tint });   // v521
         }
@@ -2687,10 +2688,8 @@ void main() {
       // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
       for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
       if (d.nowaNasada || (RYS.noweDrzewa && RYS.noweDrzewa.length && !d.niski && d.promien > 0)) {   // v500: AO pod korzeniami wszystkich nowych drzew Bagna; v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
-        kont.push({ typ: 'cien', x: d.x, y: d.y + 2, w: d.h * 0.95, h: d.h * 0.3, alfa: 0.55 },   // v501: szeroka, miękka plama: korzenie wchodzą w błoto
-          { typ: 'cien', x: d.x, y: d.y + 4, w: d.h * 0.76, h: d.h * 0.24, alfa: 0.92 },
-          { typ: 'cien', x: d.x - 24, y: d.y + 2, w: d.h * 0.42, h: d.h * 0.15, alfa: 0.82 },
-          { typ: 'cien', x: d.x + 26, y: d.y + 3, w: d.h * 0.38, h: d.h * 0.14, alfa: 0.82 });
+        kont.push({ typ: 'cien', x: d.x, y: d.y - 2, w: d.h * 0.72, h: d.h * 0.2, alfa: 0.5 },   // v586: pnie Sala są smuklejsze niż stare rozłożyste korzenie, więc i cień węższy (stary zostawał czarną kreską obok pnia)
+          { typ: 'cien', x: d.x, y: d.y - 1, w: d.h * 0.46, h: d.h * 0.13, alfa: 0.7 });
       }
     }
     // audyt_v348 (01_Polana Paczka 2.5 #5 + 02_Bagno Paczka 1 #3): mocniejszy wielowarstwowy cień kontaktowy (AO) pod beczkami i stosem polan
