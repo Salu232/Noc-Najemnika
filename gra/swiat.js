@@ -1191,6 +1191,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
+  if (r === 40 && WZORCE.length) naWolnaZiemie(p);   // v567: miejsce wstawania fali
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
 }
 
@@ -1218,7 +1219,7 @@ function zderzeniaKrypty(p, r) {
 // drzwi izby liczą się jako przejście, bo potwory je wyważają) i odległość od bohatera liczona falą. Potwór, który nie widzi
 // bohatera wprost, idzie w dół tej odległości: obchodzi przeszkody i wchodzi do izby drzwiami.
 const DP = 20, PW = Math.ceil(SZER / DP), PH = Math.ceil(WYS / DP);
-let wolneP = null, luzP = null, odlP = null, odlKom = -1, odlP2 = null, odlKom2 = -1; const KUBLY = [];
+let wolneP = null, luzP = null, ziemiaP = null, odlP = null, odlKom = -1, odlP2 = null, odlKom2 = -1; const KUBLY = [];
 function policzWolneP() {
   wolneP = new Uint8Array(PW * PH);
   const cw = CHATA_WIEDZMY, bylo = cw && cw.drzwiOtwarte;
@@ -1231,13 +1232,23 @@ function policzWolneP() {
   }
   if (cw) { cw.drzwiOdc = odc; cw.drzwiOtwarte = bylo; }
   // v566: małe wolne wysepki zamknięte w murach (do 40 pól) nie liczą się jako przejście: droga prowadziła do takiej kieszeni zamiast do celu
+  let glowne = null;   // największy kawałek wolnej ziemi: tu mogą wstawać potwory
   { const znak = new Uint8Array(PW * PH), kol = [];
     for (let c = 0; c < PW * PH; c++) { if (!wolneP[c] || znak[c]) continue; kol.length = 0; kol.push(c); znak[c] = 1;
       for (let h = 0; h < kol.length; h++) { const i = kol[h] % PW, j = (kol[h] / PW) | 0; for (const [a, b] of SASIEDZI) { const n = krok(i, j, a, b); if (n >= 0 && !znak[n]) { znak[n] = 1; kol.push(n); } } }
-      if (kol.length <= 40) for (const n of kol) wolneP[n] = 0; } }
+      if (kol.length <= 40) for (const n of kol) wolneP[n] = 0; else if (kol.length > (glowne ? glowne.length : 0)) glowne = Int32Array.from(kol); } }
   // v555 (groby i mury mają teraz kolizję, a posągi i tędzy wrogowie stawali w szparach dla chudych): luzP = pole, wokół którego też jest wolno.
   // Droga przez pole przy ścianie kosztuje 3 zamiast 1, więc potwory trzymają się środka alejek, a szparą idą tylko, gdy innej drogi nie ma.
   luzP = new Uint8Array(PW * PH); for (let j = 1; j < PH - 1; j++) for (let i = 1; i < PW - 1; i++) { const c = j * PW + i; luzP[c] = wolneP[c] && wolneP[c - 1] && wolneP[c + 1] && wolneP[c - PW] && wolneP[c + PW] && wolneP[c - PW - 1] && wolneP[c - PW + 1] && wolneP[c + PW - 1] && wolneP[c + PW + 1] ? 1 : 0; }
+  ziemiaP = new Uint8Array(PW * PH); if (glowne) for (const c of glowne) if (luzP[c]) ziemiaP[c] = 1;
+}
+// v567: miejsce, w którym wstaje fala (walka.js otworzPortal pyta o promień 40), nie może wypaść w skale ani pod murem: potwór stał tam
+// do końca i fala się nie kończyła. Wtedy bierze najbliższe wolne miejsce, z którego da się dojść do reszty mapy.
+function naWolnaZiemie(p) {
+  if (!wolneP) policzWolneP();
+  const i = (p.x / DP) | 0, j = (p.y / DP) | 0; if (ziemiaP[j * PW + i]) return; let naj = -1, nd = 1e9;
+  for (let r = 1; r < 60 && r * r <= nd; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a += Math.abs(b) === r ? 1 : 2 * r) { const x = i + a, y = j + b, d = a * a + b * b; if (x >= 0 && y >= 0 && x < PW && y < PH && d < nd && ziemiaP[y * PW + x]) { nd = d; naj = y * PW + x; } }
+  if (naj >= 0) { p.x = (naj % PW + 0.5) * DP; p.y = (((naj / PW) | 0) + 0.5) * DP; }
 }
 const SASIEDZI = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function krok(i, j, a, b) { const n = (j + b) * PW + i + a; if (i + a < 0 || j + b < 0 || i + a >= PW || j + b >= PH || !wolneP[n]) return -1; if (a && b && (!wolneP[j * PW + i + a] || !wolneP[(j + b) * PW + i])) return -1; return n; }
@@ -1277,22 +1288,25 @@ export function drogaPotwora(e, b) {
   const i = (e.x / DP) | 0, j = (e.y / DP) | 0, c = j * PW + i;
   if (i < 0 || j < 0 || i >= PW || j >= PH) return null;
   if (odlP[c] < 0) {                                       // stoi na polu zajętym (przy ścianie, pod pniem): idzie na najlepsze wolne pole obok
-    const naj = wolneObok(odlP, i, j);
-    return naj < 0 ? zDaleka(i, j, c, bi, bj) : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
+    const naj = wolneObok(odlP, i, j, e, kom);
+    return naj < 0 ? zDaleka(i, j, c, bi, bj, e) : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
   }
   if (odlP[c] <= 2 || widac(e.x, e.y, b.x, b.y, (e.promien || 0) > 15)) return null;
   return wDol(odlP, i, j, c);
 }
-// Najlepsze wolne pole obok zajętego. v566: pole dwa kroki dalej liczy się tylko wtedy, gdy między nim a potworem też jest wolno,
-// bo inaczej potwór przy cienkim murku szedł na pole po drugiej stronie i stał w miejscu.
-function wolneObok(T, i, j) {
-  for (const czysto of [true, false]) { let naj = -1;
-    for (let bb = -2; bb <= 2; bb++) for (let a = -2; a <= 2; a++) { const x = i + a, y = j + bb, n = y * PW + x; if (x < 0 || y < 0 || x >= PW || y >= PH || T[n] < 0 || (naj >= 0 && T[n] >= T[naj])) continue;
-      if (czysto && Math.max(Math.abs(a), Math.abs(bb)) > 1 && T[(j + Math.trunc(bb / 2)) * PW + i + Math.trunc(a / 2)] < 0 && T[(j + Math.sign(bb)) * PW + i + Math.sign(a)] < 0) continue; naj = n; }
-    if (naj >= 0) return naj; }
-  let naj = -1, nd = 1e9;   // w zagłębieniu, z którego nie widać wolnego pola: najbliższe do pięciu pól dalej
-  for (let bb = -5; bb <= 5; bb++) for (let a = -5; a <= 5; a++) { const x = i + a, y = j + bb, n = y * PW + x, d = a * a + bb * bb; if (x >= 0 && y >= 0 && x < PW && y < PH && d < nd && T[n] >= 0) { nd = d; naj = n; } }
-  return naj;
+// Najlepsze wolne pole obok zajętego. v566: pole po drugiej stronie muru się nie liczy, bo potwór przy cienkim murku szedł na nie i stał w miejscu.
+// v567: sprawdza to prosta od potwora do pola (nie same pola), a wynik pamięta, dopóki potwór stoi na tym samym polu i cel też.
+const PRZY_MURZE = new WeakMap();
+function prosto(e, n) {
+  const x = (n % PW + 0.5) * DP, y = (((n / PW) | 0) + 0.5) * DP, d = Math.hypot(x - e.x, y - e.y), k = Math.ceil(d / 9), q = {};
+  for (let s = 1; s < k; s++) { const px = e.x + (x - e.x) * s / k, py = e.y + (y - e.y) * s / k; q.x = px; q.y = py; zderzenia(q, 5, true); if (Math.hypot(q.x - px, q.y - py) > 2) return false; }
+  return true;
+}
+function wolneObok(T, i, j, e, klucz) {
+  const c = j * PW + i, z = PRZY_MURZE.get(e); if (z && z.c === c && z.klucz === klucz && z.T === T) return z.naj;
+  const L = []; for (let bb = -5; bb <= 5; bb++) for (let a = -5; a <= 5; a++) { const x = i + a, y = j + bb, n = y * PW + x; if (x >= 0 && y >= 0 && x < PW && y < PH && T[n] >= 0) L.push([Math.max(Math.abs(a), Math.abs(bb)) <= 2 ? T[n] : 1e6 + a * a + bb * bb, n]); }
+  L.sort((a, b) => a[0] - b[0]); let naj = L.length ? L[0][1] : -1; for (const [, n] of L) if (prosto(e, n)) { naj = n; break; }
+  PRZY_MURZE.set(e, { c, klucz, T, naj }); return naj;
 }
 function wDol(T, i, j, c) {
   let k = c, ki = i, kj = j;
@@ -1306,11 +1320,11 @@ function wDol(T, i, j, c) {
 // v566: potwór dalej niż okno (1500 j.) szedł prosto na bohatera i stawał pod murem albo na skraju urwiska, a fala nie mogła się skończyć.
 // Teraz taki potwór ma drogę po całej mapie. Liczymy ją tylko wtedy, gdy ktoś jej potrzebuje, i na nowo dopiero, gdy bohater odejdzie o 600 j.
 const DALEKIE = [];   // dwie mapy: osobno dla bohatera i dla wędrowca, który idzie gdzie indziej
-function zDaleka(i, j, c, bi, bj) {
+function zDaleka(i, j, c, bi, bj, e) {
   let q = DALEKIE.find(o => Math.max(Math.abs(bi - o.i), Math.abs(bj - o.j)) <= 30);
   if (!q) { q = DALEKIE.length < 2 ? { t: new Int16Array(PW * PH) } : DALEKIE.shift(); q.i = bi; q.j = bj; policzOdl(bi, bj, q.t, Infinity); DALEKIE.push(q); }
   if (q.t[c] >= 0) return wDol(q.t, i, j, c);
-  const naj = wolneObok(q.t, i, j);
+  const naj = wolneObok(q.t, i, j, e, q.j * PW + q.i);
   return naj < 0 ? null : { x: (naj % PW + 0.5) * DP, y: (((naj / PW) | 0) + 0.5) * DP };
 }
 

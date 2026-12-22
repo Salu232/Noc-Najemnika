@@ -124,7 +124,7 @@ export default {
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
-        ...['chata', 'kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)],
+        ...['kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)],
     potwory: { umarlak: 'umarlak', posag: 'posag', upior: 'upior', szermierz: 'szermierz', wedrowiec: 'wedrowiec' },
   },
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
@@ -203,6 +203,7 @@ export default {
           { x: 4760, pol: 220, y0: 3740, y1: 4220 },   // M1: czyste podejście od mostka pod Grobowiec
           { x: 1808, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wjazd SW (1808, 3013)
           { x: 3632, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wyjazd SE (3632, 3013)
+          { x: 1702, pol: 30, y0: 4020, y1: 4080 },   // v567: kopczyk z kamieni przy trakcie ma być widoczny
           { x: 6070, pol: 230, y0: 5250, y1: 5620 }, { x: 6990, pol: 190, y0: 5080, y1: 5360 },   // v552: droga pod bramę Cmentarza
           { x: 2440, pol: 340, y0: 4140, y1: 4580 },   // SPEC M1b: czyste podejście i front Młyna (zero wielkiego ułamanego pnia przed schodkami!)
         ],
@@ -211,7 +212,7 @@ export default {
         // v548: las losuje się względem zamrożonej listy budowli [x, y, szer] z v546 (na niej Sal układał w F8), więc przesunięcie budowli nie przetasowuje już całego lasu
         budowleLosowania: [[1730,4930,380],[1840,5095,200],[920,4910,175],[2702,1987,610],[3195,2193,590],[2218,2040,370],[1582,2426,470],[1295,2601,410],[1649,2791,430],[2473,3229,380],[2996,3215,400],[3651,2347,440],[4117,2583,420],[2520,4489,410],[1615,3638,410],[2925,2533,175],[2714,3380,447],[1133,2708,441],[1428,2851,441],[2171,3174,441],[2377,3274,441],[809,2540,391],[3062,3275,441],[3267,3176,441],[4011,2852,441],[4342,2690,439],[4634,2525,363],[1025,2354,441],[1329,2206,439],[1693,2047,543],[2051,1857,439],[2360,1710,441],[4342,2331,441],[4030,2178,439],[3711,2022,441],[3398,1869,439],[3080,1712,441],[2720,1551,482],[2530,2450,140],[2590,2580,145],[2835,2595,185],[3545,2395,135],[25,3880,310],[140,3960,320],[255,3825,245],[130,3760,340],[290,3610,340],[530,3550,390],[770,3650,310],[840,3820,260],[520,3850,420],[4750,1090,440],[760,1600,480],[3785,4865,220],[7050,4902,270],[7360,5040,250],[7040,3000,80],[7220,2930,74],[7400,3000,78],[7410,3160,80],[7030,3170,74],[7230,3240,125],[1800,3034,542],[3639,3030,542],[2475,2325,62],[2965,2325,62],[2475,2585,62],[2985,2585,62],[1745,3325,78],[5633,4752,72],[5704,4587,98],[5830,4780,58],[1290,3120,58],[1020,4220,72],[5460,1290,72],[4520,920,280],[320,780,280],[7680,4200,280],[5760,1960,320],[3150,4160,210],[6040,2480,210],[4060,4240,190],[1520,4680,165],[4240,3713,330],[5540,2820,280],[4380,1860,210],[2540,820,220],[2795,1895,60],[4780,820,60],[345,3865,60],[3885,4775,60],[1450,4620,110],[5082,3538,110],[7220,3100,140],[5180,1260,150],[5860,3985,760],[5421,4196,280],[5145,3752,170],[4792,3957,170],[6050,4277,170],[5697,4482,170],[4834,4105,170],[5442,4457,170],[4947,4141,140],[4664,3985,90],[6174,4179,84],[5258,3768,130],[5994,4194,130],[4848,4006,130],[5584,4432,130],[4845,3766,215],[4869,3743,118],[4841,3804,170],[4732,3823,140],[6057,4358,150],[5817,4481,120],[5538,3871,78],[5884,3982,78],[4922,4208,74],[5198,4368,74],[996,2432,94],[1119,2379,85],[1216,2312,70],[1265,2265,103],[2057,1839,104],[2096,1777,164],[2206,1754,94],[2263,1685,106],[2432,1616,96],[2481,1570,71],[2554,1547,116],[2616,1482,114],[2766,1452,182],[2876,1532,97],[2978,1605,109],[3072,1624,97],[3194,1705,70],[3235,1757,92],[3353,1801,79],[3407,1839,201],[3496,1879,79],[3569,1941,98],[3650,1989,109],[3780,2038,171],[3832,2100,80],[3937,2161,204],[4084,2224,204],[4183,2270,127],[4278,2324,159],[4338,2387,157],[4431,2433,121],[2753,3425,109],[2827,3385,173],[2904,3338,122],[2988,3308,94],[3026,3244,92],[3146,3178,91],[3234,3123,186],[3852,2791,101],[3937,2736,105],[4027,2700,95],[4105,2656,175],[4159,2626,118],[4260,2542,97],[4372,2497,196],[1014,2442,89],[1217,2581,172],[1443,2686,121],[1503,2731,110],[1626,2796,93],[2228,3144,105],[2313,3208,88],[2470,3291,192],[2565,3355,94],[2678,3409,129],[1751,2818,156],[1987,2910,96],[3193,2781,143],[3429,2699,70],[2206,2089,112],[2069,2009,65],[1888,2308,97],[1732,2453,72],[1890,2615,77],[2664,2930,140],[2789,2689,83],[2789,3018,156],[2649,2645,88],[3566,2366,70],[3422,2329,158],[3291,2609,85],[3728,2751,95]],
         przestaw: [{ nr: 121, x: 4526, y: 4277, h: 243 }, { nr: 244, x: 5215, y: 4975, h: 303 }],
-        poFiltrach: [[1040, 3660], [1140, 3800], [1005, 3915], [965, 3530], [1070, 3585], [1725, 3415], [1625, 3365]],
+        poFiltrach: [[790, 3490], [905, 3395], [1110, 3265], [1640, 3215], [1735, 3390], [2065, 3590], [1180, 4015]],   // v567: drzewa wokół podwórza Samotnej Chaty, jak na wzorze
         // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): rysunki las-* (narzedzia/plac/drzewa.py) dobrane do miejsca jak na wzorach.
         // strefy: [nazwa, promień, { rysunek: waga }] w kolejności sprawdzania; pien: pół grubości pnia przy ziemi / wysokość drzewa (z tego kolizja).
         gatunki: {
@@ -288,7 +289,6 @@ export default {
       tropy: [
         { id: 'kopalnia', cel: { x: 605, y: 3955 }, przez: [{ x: 1020, y: 4220 }, { x: 840, y: 4085 }], kolor: 0x8a7a68, szer: 66 },   // SPEC M1b: wyraźniejszy szlak górniczy od kamienia milowego (1020,4220)
         { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1450, y: 4620 }, { x: 1620, y: 4590 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
-        { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 3985, y: 1560 }, przez: [{ x: 5130, y: 1950 }, { x: 4860, y: 1885 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4020, y: 1680 }], kolor: 0x929296, szer: 44 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
@@ -304,7 +304,7 @@ export default {
         { x: 3288, y: 4390 }, { x: 3330, y: 4510 }, { x: 3308, y: 4640 }, { x: 3340, y: 4760 }, { x: 3318, y: 4870 }, { x: 3340, y: 5010 },   // v564 (B3): ujście w zatoczce między pomostem a łodzią
       ],
       strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [0.8, 82], [0.9, 68], [1, 74]],   // pół szerokości wody: [część długości, j.]
-      progi: ['dom-chata'],   // v553: nowe domy mają własne stopnie
+      progi: [],   // v553: nowe domy mają własne stopnie
       // 320 ręcznych detali w lesie (zero trzcin w suchym lesie; trzciny tylko ręcznie przy wodzie poniżej)
       detale: {
         rodzaje: [
@@ -358,7 +358,6 @@ export default {
         { dom: ['dom-kupiec', 0.4071, 0.7955, 450] },
         { dom: ['dom-kuznia', 0.8461, 0.6328, 550] },
         { dom: ['dom-zbrojownia', 0.9147, 0.8195, 410] },
-        { podst: ['dom-chata', 1615, 3545, 410] },        // SPEC M1d (B4): Samotna Chata na NE z dala od skał Kopalni; trakt przesunięty +75 px na E
         { podst: ['studnia', 3088, 2466, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
         // Czysty rynek 1:1 wokół Ogniska (2720, 2440): posąg na lewo, studnia na prawo, pręgierz SW, wóz SE
@@ -445,7 +444,8 @@ export default {
       totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 480, y: 4900, wys: 175, promien: 30 }],
       droga: [
         { x: 960, y: WYS + 60 }, { x: 1050, y: 5620 }, { x: 1240, y: 5220 }, { x: 1280, y: 4820 }, { x: 1460, y: 4320 },
-        { x: 1765, y: 3740 }, { x: 1776, y: 3320 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
+        // v567 (B4): namalowany trakt przed Samotną Chatą, dalej łukiem pod bramę SW
+        { x: 1410, y: 4080 }, { x: 1430, y: 3900 }, { x: 1520, y: 3808 }, { x: 1658, y: 3732 }, { x: 1800, y: 3695 }, { x: 1905, y: 3620 }, { x: 1930, y: 3490 }, { x: 1868, y: 3360 }, { x: 1790, y: 3220 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
         { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3655, y: 3030 }, { x: 3575, y: 3150 }, { x: 3515, y: 3258 },
         // v563 (B2): obok skał wodospadu na namalowany trakt i środkiem pokładu kamiennego mostka
         { x: 3530, y: 3345 }, { x: 3600, y: 3398 }, { x: 3700, y: 3448 }, { x: 3821, y: 3471 }, { x: 3941, y: 3504 }, { x: 4044, y: 3556 }, { x: 4139, y: 3626 }, { x: 4225, y: 3692 }, { x: 4285, y: 3752 }, { x: 4335, y: 3850 },
@@ -477,7 +477,7 @@ export default {
         { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3782, y: 4918, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
         { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 680, y: 1630, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
         { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2300, y: 4600, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },
-        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1320, y: 3780, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },
+        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1440, y: 3545, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },
         { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 520, y: 3910, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
       ],
     };

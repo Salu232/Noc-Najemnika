@@ -109,7 +109,7 @@ for Z in O.get('zaslony', []):
     pas = round(Z.get('pas', 24) * SK); L, P = xs[0], xs[-1] + 1
     if len(ln) == 1: pas = P - L
     for u in range(L, P, pas):
-        v = min(P, u + pas); sr = (u + v) / 2; v = v if 'wnetrze' in Z else min(P, v + 1); ys = np.where(s[:, u:v, 3].max(1) > .05)[0]
+        v = min(P, u + pas); sr = (u + v) / 2; v = min(P, v + 1); ys = np.where(s[:, u:v, 3].max(1) > .05)[0]
         if not len(ys): continue
         t0, t1 = ys[0], ys[-1] + 1; pw, ph = v - u, t1 - t0
         if ax + pw + 2 > 2048: ax = 2; ay += rz + 2; rz = 0
@@ -124,7 +124,7 @@ D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5
      **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      **({'plomienie': [[*sw(q[:2]), round(q[2] * kx, 1), round(q[3] * ky, 1), sw([0, q[4]])[1], *q[5:]] for q in O['plomienie']]} if O.get('plomienie') else {}),   # v559: żywy ogień i ruchome światło z wrót (gra/plomien.js)
      **({'blask': [*sw(O['blask'][:2]), *sw(O['blask'][2:4]), sw([0, O['blask'][4]])[1]]} if O.get('blask') else {}),
-     'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])]}
+     'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])], **({'runy': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky), q[4]] for q in O['runy']]} if 'runy' in O else {})}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
 # do tego podstawa w obrębie lokacji i zanik za brzegiem, żeby mgła wychodziła w las i kryła szew tła.
 if O.get('mglaZywa'):

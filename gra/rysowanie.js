@@ -7,6 +7,7 @@ import { zrobDrogi } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
+import { zrobRuny } from './runy.js';
 import { zrobKolo } from './kolo.js';
 import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
@@ -1833,7 +1834,7 @@ void main() {
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
-    for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) wn[nr].lista.push(s); } }
+    for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
@@ -2030,10 +2031,6 @@ void main() {
       m1G.beginFill(0x504c46, 0.9); m1G.drawCircle(3895 + Math.cos(ang) * 20, 4815 + Math.sin(ang) * 10, 4.5); m1G.endFill();
     }
     ozdoby.addChild(m1G);
-    // B4 (Samotna Chata): fioletowa poświata na nowym progu z runą przed schodkami SE
-    const chBl = new P.Sprite(T.cieplo); chBl.anchor.set(0.5); chBl.blendMode = P.BLEND_MODES.ADD;
-    chBl.tint = 0x9b52ff; chBl.alpha = 0.56; chBl.width = 135; chBl.height = 70;
-    chBl.position.set(1712, 3622); blaski.addChild(chBl);
     // M2b: czysta oś Mostka (bez czerwonej plamy światła i bez koła w wodzie — detale dorobimy na osobnym etapie!)
 
     const wstawNowy = (plik, x, y, szer, ay, tint, warstwa, zOff = 0, cienAlfa = 0.72) => {
@@ -2051,8 +2048,6 @@ void main() {
       };
       im.src = new URL(`../grafika/kurhan/${plik}`, import.meta.url).href;
     };
-    // B4: Kamienny próg z wyrytą fioletową runą klątwy dokładnie przed schodkami SE Samotnej Chaty (widoczny nad podestem!)
-    wstawNowy('prog-runa-chata.png', 1712, 3622, 114, 0.58, 0xe0d8ec, 'aktorzy', 12, 0.45);
     // B5: Tory kopalniane z przewróconym wózkiem i kilofem na placu przed szybem Kopalni
     wstawNowy('tory-wozek-kopalnia.png', 575, 3925, 195, 0.78, 0xb4b0a6, 'aktorzy', 2, 0.72);
   }
@@ -2317,6 +2312,7 @@ void main() {
   }
   let zywaMgla = null;   // v555 (Sal: „żeby ta mgła żyła na cmentarzu”): pasy płynącej mgły między postaciami (mgla.js); bez karty graficznej zostają stare kłęby
   if (!lekko) try { zywaMgla = zrobMgle(P, WZORCE, aktorzy); } catch (e) { console.warn('[MGŁA]', e); }
+  const znakiKlatwy = zrobRuny(P, T, WZORCE, blaski, aktorzy);   // v567 (B4): runa na progu Samotnej Chaty
   let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }   // v559: żywe płomienie w koszach i ruchome światło z wrót
   for (const w of WZORCE) if (!zywaMgla || !w.gestosc) w.mgly.forEach(([x, y, sz, wy], i) => { const m = new P.Sprite(T.mgla[i % 3]); m.anchor.set(0.5); m.tint = 0x9fb0b8; m.alpha = 0.14; m.width = sz; m.height = wy; m.position.set(x, y); nad.addChild(m); cmentarzMgla.push({ sp: m, x0: x, y0: y, v: (i % 2 ? 1 : -1) * (7 + i * 1.6), faza: i * 1.5, gesta: true }); });   // v552: pełzająca mgła wzorca
   if (GROB_A3 && GROB_A3.drzwi) try {   // v548: zimne światło ze szpary wrót: blask w progu i smuga po posadzce w dół schodów
@@ -4862,10 +4858,11 @@ void main() {
     }
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
-      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
+      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
+    if (znakiKlatwy) znakiKlatwy.krok(czas, { L, P: Pr, G, D }, 1 - 0.55 * (gra.slonce || 0));
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
       const bliskoXY = (x, y) => Math.hypot(kam.x - x, kam.y - y) < 1500;   // v552: było na sztywno od starego miejsca cmentarza
