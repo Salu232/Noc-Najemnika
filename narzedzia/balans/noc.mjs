@@ -12,9 +12,11 @@ globalThis.localStorage = { getItem: k => (k in pam ? pam[k] : null), setItem: (
 globalThis.MAPA_NOCY = mapa; globalThis.location = { search: `?mapa=${mapa}&noc=${noc}`, href: `http://x/?mapa=${mapa}&noc=${noc}` };
 const G = new URL('../../gra/', import.meta.url).href;
 const W = await import(G + 'walka.js'), D = await import(G + 'dane.js'), s = await import(G + 'swiat.js');
-// PROBA=plik.mjs: próbne liczby (zmienia tylko obiekty w pamięci, nie pliki gry): export default (D, { mapa, noc, W, s }) => { ... }
+// PROBA=plik.mjs: próbne liczby (zmienia tylko obiekty w pamięci, nie pliki gry; liczby fal zmieniaj w miejscu, w e.zlosc): export default (D, { mapa, noc, W, s }) => { ... }
 if (process.env.PROBA) (await import(new URL('file://' + process.env.PROBA).href)).default(D, { mapa, noc, W, s });
-const gra = W.nowaGra(); if (stan && stan.gra) W.przeniesStan(gra, stan.gra);
+// TRUDNOSC=trudna: trudność z menu gry (v575); bez niej Zwykła. Zapisany stan dostaje tę samą
+const TRUD = process.env.TRUDNOSC || 'zwykla'; D.ustawTrudnosc(TRUD);
+const gra = W.nowaGra(); if (stan && stan.gra) W.przeniesStan(gra, { ...stan.gra, trudnosc: TRUD });
 const D_STOL = !!(s.ROZDZIAL.rysunek && s.ROZDZIAL.rysunek.oboz && s.ROZDZIAL.rysunek.oboz.pien);
 const dt = 1 / 60, R = { mapa, noc, poziom, zi: +ziT, fale: [], kup: [], ile: {}, zab: {}, upadki: 0, niesm: 0 };
 // droga bohatera (na bagnie potwory pływają, on nie): BFS po siatce jego kolizji
@@ -72,7 +74,7 @@ function mistrz(w, b, naj, nd, blisko) {
   if (nd > gra.bron.zasieg * 0.85) { const daleko = nd > 420 && t - stoiT < 14, c = daleko ? dom : drogaB(b, naj), cx = c.x - b.x, cy = c.y - b.y, cd = Math.hypot(cx, cy) || 1; if (cd > 25) { w.ruchX = cx / cd; w.ruchY = cy / cd; } if (nd <= 420) stoiT = t; return; }
   stoiT = t; const oszol = naj.stan === 'ogluszony';
   if (gr && td < 0.34) { trzyma = false; return; }                                  // zaraz cios: nie zaczyna cięcia, z którego nie zdąży z blokiem
-  if (b.stan === 'wolny' && b.sila > 14) { const um = gra.ksiega.miejsca.slice(0, 5).findIndex(id => id && (id !== 'grad' || mapa === 'kurhan') && zakUm(id));
+  if (b.stan === 'wolny' && b.sila > 14) { const um = gra.ksiega.miejsca.slice(0, 5).findIndex(id => id && zakUm(id));
     if (um >= 0 && (blisko >= 3 || naj.typ.ciezki || naj.typ.boss) && Math.random() < 0.05) { w.um = um; ostUm[gra.ksiega.miejsca[um]] = t; F.uz++; } else if (Math.random() < P.czest) { w.atakStart = true; trzyma = oszol && (naj.typ.ciezki || naj.typ.boss); } }
   if (b.stan === 'cios' && b.cios.faza !== 'laduje' && b.cios.faza !== 'zamach' && Math.random() < P.czest && b.sila > 20) w.atakStart = true;
   if (trzyma && b.stan === 'cios' && b.cios.faza === 'laduje' && b.cios.naladowanie >= 1) trzyma = false; w.atakTrzyma = trzyma;
@@ -104,7 +106,7 @@ while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodz
       if (cd > 25) { w.ruchX = cx / cd; w.ruchY = cy / cd; } if (nd <= 420) stoiT = t;
     } else { stoiT = t;
       if (b.stan === 'wolny' && b.sila > 14) {
-        const um = gra.ksiega.miejsca.slice(0, 5).findIndex(id => id && (id !== 'grad' || mapa === 'kurhan') && !((gra.ksiega.odnowa && gra.ksiega.odnowa[id]) > 0) && !((b.odnowaUm && b.odnowaUm[id]) > 0) && zakUm(id));
+        const um = gra.ksiega.miejsca.slice(0, 5).findIndex(id => id && !((gra.ksiega.odnowa && gra.ksiega.odnowa[id]) > 0) && !((b.odnowaUm && b.odnowaUm[id]) > 0) && zakUm(id));
         if (um >= 0 && (blisko >= 3 || naj.typ.ciezki || naj.typ.boss) && Math.random() < 0.05) { w.um = um; ostUm[gra.ksiega.miejsca[um]] = t; F.uz++; }
         else if (Math.random() < P.czest) { w.atakStart = true; trzyma = (naj.typ.ciezki || naj.typ.boss) && Math.random() < 0.5; } }
       if (b.stan === 'cios' && b.cios.faza !== 'laduje' && b.cios.faza !== 'zamach' && Math.random() < P.czest && b.sila > 20) w.atakStart = true;

@@ -375,7 +375,26 @@ export const WROGOWIE = {
 // E0.3b: fale nocy są w plikach rozdziałów (gra/rozdzialy/): `fale` albo `noceFal` (Kurhan: osobna lista fal na każdą noc).
 export const ETAPY = (ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZDZIAL.fale).slice();
 // v241: kolejna noc Kurhanu bez przeładowania strony (swiat.js, ustawNocKurhanu)
-export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) { ETAPY.length = 0; ETAPY.push(...ROZDZIAL.noceFal[n - 1]); } }
+export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) ulozEtapy(ROZDZIAL.noceFal[n - 1]); }
+
+// v575 (Sal, 22 XII: „nie czuję w tych walkach wyzwania”, wybór na karcie): dwie trudności. Zwykła = liczby jak dotąd.
+// Trudna: fala ma w pliku rozdziału pole `trudna` (nadpisuje liczby z `zlosc`), a Rycerz inne progi faz i gardę (niżej). Liczby zmierzone automatem: narzedzia/balans.
+// Wybór stoi w menu startu i w pauzie, idzie z postacią z mapy na mapę i do zapisu (stanDoPrzeniesienia: trudnosc).
+export const TRUDNOSCI = {
+  zwykla: { nazwa: 'Zwykła', opis: 'Dla tych, którzy chcą poznać historię i nauczyć się walki.' },
+  trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz.' },
+};
+const RYCERZ_TRUDNOSC = {
+  zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null },
+  trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.85 },   // ogluszPoParowaniu: sekundy po idealnym bloku (zwykle BOHATER.blok.ogluszParowBoss)
+};
+let trudnoscTeraz = 'zwykla';
+export const trudnosc = () => trudnoscTeraz;
+function ulozEtapy(fale) { const l = fale.map(e => trudnoscTeraz === 'trudna' && e.trudna ? { ...e, zlosc: { ...e.zlosc, ...e.trudna } } : e); ETAPY.length = 0; ETAPY.push(...l); }
+export function ustawTrudnosc(id) {   // działa od razu na potwory, które dopiero przyjdą
+  trudnoscTeraz = TRUDNOSCI[id] ? id : 'zwykla';
+  ulozEtapy(ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZDZIAL.fale); Object.assign(WROGOWIE.rycerz, RYCERZ_TRUDNOSC[trudnoscTeraz]);
+}
 
 // Rozmowa z pokonaną wiedźmą (Patryk, 27 XI 17:37: „coś o klątwie zdradzi, (…) o jakimś specjalnym ataku”).
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.

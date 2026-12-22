@@ -9,7 +9,7 @@ import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeA
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
-import { ustawEtapyKurhanu } from './dane.js';
+import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
@@ -110,6 +110,7 @@ async function start() {
   // wybór miecza: waga to gust; zapamiętany w tej przeglądarce
   let bron = DOMYSLNA_BRON;
   try { const z = localStorage.getItem('noc-bron'); if (z && BRONIE[z]) bron = z; } catch (e) { /* bez pamięci */ }
+  try { ustawTrudnosc(localStorage.getItem('noc-trudnosc')); } catch (e) { /* bez pamięci: Zwykła */ }   // v575: ostatni wybór; postać z zapisu niesie swoją trudność (przeniesStan)
   let gra = nowaGra(bron), pauza = true, zaczeta = false;
   function pokazBronie() {
     for (const grupa of document.querySelectorAll('.bronie')) {
@@ -123,6 +124,20 @@ async function start() {
     for (const o of document.querySelectorAll('.opis-broni')) o.textContent = `${BRONIE[bron].nazwa}. ${BRONIE[bron].opis}`;
   }
   pokazBronie();
+  // v575 (Sal, 22 XII): trudność w menu startu (nowa gra) i w pauzie (ta podróż, od potworów, które dopiero przyjdą)
+  function pokazTrudnosc() {
+    for (const grupa of document.querySelectorAll('.trudnosc')) {
+      const p = grupa.querySelector('.wybor-trudnosci');
+      if (!p.children.length) for (const k in TRUDNOSCI) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.trudnosc = k; b.textContent = TRUDNOSCI[k].nazwa;
+        b.addEventListener('click', () => { ustawTrudnosc(k); try { localStorage.setItem('noc-trudnosc', k); } catch (e) { /* */ } pokazTrudnosc(); });
+        p.appendChild(b);
+      }
+      for (const b of p.children) b.setAttribute('aria-pressed', String(b.dataset.trudnosc === trudnosc()));
+      grupa.querySelector('.opis-trudnosci').textContent = TRUDNOSCI[trudnosc()].opis;
+    }
+  }
+  pokazTrudnosc();
   window.__gra = () => gra;                       // do testów: podgląd stanu z konsoli
   window.__kr = () => KRYPTA_STAN;               // do testów krypty: urny i zamknięte przejścia
   window.__muzyka = stanMuzyki;
@@ -401,8 +416,9 @@ async function start() {
     if (!stanZPolany) try { const z = localStorage.getItem('noc-stan'); if (z) stanZPolany = JSON.parse(z); } catch (e) { /* bez pamięci */ }
     try { localStorage.removeItem('noc-stan'); } catch (e) { /* */ }
     const naProbe = !stanZPolany; zPolany = !naProbe;
-    if (naProbe && WR.stanNaProbe) stanZPolany = structuredClone(WR.stanNaProbe);
+    if (naProbe && WR.stanNaProbe) stanZPolany = { ...structuredClone(WR.stanNaProbe), trudnosc: trudnosc() };
     if (stanZPolany) przeniesStan(gra, stanZPolany);
+    pokazTrudnosc();
     const ES = WR.ekranStartu;
     if (ES) {
       document.title = ES.tytulStrony;
@@ -477,18 +493,19 @@ async function start() {
   { const k = $('kontynuuj'), sl = $('sloty'), uw = $('sloty-uwaga'), naMenu = MAPA === PIERWSZY;   // E0.3ay: sloty tylko na ekranie startu pierwszego rozdziału
     const kiedy = t => { try { return new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     let lista = [];
+    const zTrudnoscia = async () => { const l = await listaSlotow(); for (const s of l) if (!s.pusty) { const z = await wczytajSlot(s.slot); s.trudna = !!(z && z.postac && z.postac.trudnosc === 'trudna'); } return l; };   // v575
     const pokazSloty = () => {
       const wyb = aktywnySlot(), z = lista.find(s => s.slot === wyb);
       if (sl) { sl.hidden = false; sl.replaceChildren(...lista.map(s => { const b = document.createElement('button'); b.type = 'button'; b.className = (s.slot === wyb ? 'glowny' : 'drugi') + ' slot';
-        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)} · ${kiedy(s.zapisano)}`;
+        b.setAttribute('aria-pressed', String(s.slot === wyb)); b.textContent = s.pusty ? `Slot ${s.slot}: pusty` : `Slot ${s.slot}: ${nazwaRozdzialu(s.rozdzial, s.nocKurhanu)}${s.trudna ? ' · Trudna' : ''} · ${kiedy(s.zapisano)}`;
         b.addEventListener('click', () => { ustawAktywnySlot(s.slot); pokazSloty(); }); return b; })); }
-      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}`; }
+      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trudna ? ' · Trudna' : ''}`; }
       if (uw) uw.hidden = !z || z.pusty;
     };
     if (k) k.onclick = async () => { const z = await wczytajSlot(aktywnySlot()); if (z) przejdz(z.rozdzial, z.rozdzial === 'kurhan' && z.nocKurhanu ? { ...z.postac, nocKurhanu: z.nocKurhanu } : z.postac, ';noc-wczytano=1'); };
     const staryKontynuuj = () => { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ }   // gdy sloty nie działają: jak przed E0.2
       if (k && z && z.mapa) { k.hidden = false; k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.mapa)}`; k.onclick = () => przejdz(z.mapa, z.stan); } };
-    if (naMenu) (async () => { await migrujStareZapisy(); lista = await listaSlotow(); ustawAktywnySlot(await najnowszySlot(lista) || 1); pokazSloty(); })()
+    if (naMenu) (async () => { await migrujStareZapisy(); lista = await zTrudnoscia(); ustawAktywnySlot(await najnowszySlot(lista) || 1); pokazSloty(); })()
       .catch(e => { console.warn('[zapis] sloty niedostępne, stary „Kontynuuj”:', e); if (sl) sl.hidden = true; staryKontynuuj(); }); }
   for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
     const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');
@@ -503,7 +520,7 @@ async function start() {
     if (ROZDZIAL.noce > 1 && gra.bossPadl && NOC_KURHANU > 1) {   // E0.3bb: rozdział z kilkoma nocami   // v272 (Ati z nagrania 27:54): po wędrowcu „Jeszcze raz” to Kurhan od pierwszej nocy, nie znów noc 4
       const przes = ustawNocKurhanu(1); ustawEtapyKurhanu(1); odswiezWymagane(); rys.przestawObozy(przes);
     }
-    gra = nowaGra(bron); if (stanZPolany) przeniesStan(gra, stanZPolany);   // E0.3ay: rzeczy przyniesione z poprzedniego rozdziału (na Polanie ich nie ma)
+    gra = nowaGra(bron); if (stanZPolany) przeniesStan(gra, { ...stanZPolany, trudnosc: trudnosc() });   // v575: zostaje trudność z pauzy. E0.3ay: rzeczy przyniesione z poprzedniego rozdziału (na Polanie ich nie ma)
     Object.assign(gra.dary, dary); rys.wyczysc(); pokaz('ekran-konca', false); pauza = false;
   });
 

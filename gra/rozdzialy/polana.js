@@ -13,6 +13,7 @@ const fale = [
     nazwa: 'Coś przy totemach',
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
     zlosc: { szybkosc: 0.96, odpoczynek: 1.12, zycie: 0.85, obrazenia: 0.85 },
+    trudna: { szybkosc: 1.06, odpoczynek: 0.95, zycie: 1.0, obrazenia: 1.1 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
     grupy: [
       { typ: 'ghul', ile: 4, z: ['zachod'], co: 1.1 },
       { typ: 'ghul', ile: 3, z: ['wschod'], co: 1.1, od: 3.5 },
@@ -26,6 +27,7 @@ const fale = [
     przerwa: 26,
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
     zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
+    trudna: { szybkosc: 1.2, odpoczynek: 0.72, zycie: 1.2, obrazenia: 1.25 },
     grupy: [
       { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8 },
       { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2.0, od: 2.5 },
@@ -42,6 +44,7 @@ const fale = [
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
     zlosc: { szybkosc: 1.24, odpoczynek: 0.66, zycie: 1.35, obrazenia: 1.28 },
+    trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
     grupy: [
       { typ: 'ghul', ile: 5, z: ['zachod'], co: 0.55 },
       { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.55, od: 0.2 },
@@ -62,6 +65,7 @@ const fale = [
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
     zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.4 },
+    trudna: { szybkosc: 1.35, odpoczynek: 0.45, zycie: 2.9, obrazenia: 1.75 },
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
       { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 4.5, od: 14 },

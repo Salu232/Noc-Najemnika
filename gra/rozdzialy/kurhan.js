@@ -45,6 +45,9 @@ const noceFal = (() => {
     e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: 0.5 } : g);
     e.grupy.push(S(1, 4), J('upior', 1, 9));
   }
+  // v575: trudność „Trudna”: [życie, ciosy] razy liczby Zwykłej, rosną z nocy na noc; Wędrowiec osobno (dane.js, TRUDNOSCI)
+  const TRUDNA = [[1.4, 1.4], [1.55, 1.5], [1.75, 1.6], [1.95, 1.7]], TRUDNY_WEDROWIEC = [3.4, 1.5];
+  NOCE.forEach((noc, n) => { for (const e of noc) { const [zy, ob] = e.grupy.some(g => g.typ === 'wedrowiec') ? TRUDNY_WEDROWIEC : TRUDNA[n]; e.trudna = { zycie: (e.zlosc.zycie || 1) * zy, obrazenia: (e.zlosc.obrazenia || 1) * ob }; } });
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
   for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
   return NOCE;
