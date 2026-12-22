@@ -115,11 +115,11 @@ export default {
     [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
-    kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
+    // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
     obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony']),
+        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...(w.runa ? ['runa', 'runak', 'plyta'].map(n => 'wz-' + w.id + '-' + n) : [])]),
         'sciezka-lesna', 'mgla-warstwa',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
@@ -169,7 +169,7 @@ export default {
   posagiObozu: {
     2: { bramy: [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]], wokolOgniska: 3 },
     3: { odX: 5421, punkty: wzorce.find(w => w.id === 'grobowiec').cokoly.map(([x, y]) => [x - 5421, y]), cokoly: 63 },   // v557: 4 posągi Gwardii na cokołach z wzorca A3; cokoly: o ile wyżej stoją
-    4: { wokolOgniska: 2 },
+    4: { odX: 6350, punkty: [[-224, 1370], [220, 1628]] },   // v562: dwa posągi po bokach kamienia ze znakiem (A4)
   },
   bezPortali: true,
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },
@@ -191,7 +191,6 @@ export default {
         kloda: { t: [0.15, 0.45, 0.75, 0.92], promien: 12, niski: true },
         wolne: [
           { x: 7220, y: 3100, r: 380, sy: 1.3 },               // krąg menhirów
-          { przy: 'kopiec', pol: 980, y0: 80, y1: 1780 },      // kopiec i kamień ze znakiem
           { przy: 'totem', r: 245 },                           // czysty pas wokół Totemu
           { x: 520, y: 3850, r: 300 },                         // czysty plac przed kopalnią
           { x: 1615, y: 3545, r: 270 },                        // SPEC M1d (B4): Samotna Chata lekko na NE (z dala od skał Kopalni z lewej!)
@@ -290,7 +289,7 @@ export default {
         { id: 'kopalnia', cel: { x: 605, y: 3955 }, przez: [{ x: 1020, y: 4220 }, { x: 840, y: 4085 }], kolor: 0x8a7a68, szer: 66 },   // SPEC M1b: wyraźniejszy szlak górniczy od kamienia milowego (1020,4220)
         { id: 'mlyn', cel: { x: 2425, y: 4435 }, przez: [{ x: 1450, y: 4620 }, { x: 1960, y: 4480 }, { x: 2335, y: 4490 }], kolor: 0x766c5e, szer: 50 },   // SPEC M1d: wygięta końcówka wchodząca prostopadle prosto w schodki SW Młyna!
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
-        { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5580, y: 1320 }], kolor: 0x929296, szer: 40 },
+        { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5130, y: 1930 }, { x: 4990, y: 1530 }], kolor: 0x929296, szer: 40 },
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3745 }, { x: 4125, y: 4065 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
@@ -327,7 +326,8 @@ export default {
         ],
       },
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
-      obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] } },
+      obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] },
+        4: { kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       zakatki: [
@@ -407,13 +407,12 @@ export default {
         { rys: 'kapliczka', x: 6471, y: 4045, szer: 98, tint: 0xa99e83, h: 400/239, kola: [[0, -14, 28]] },
         { rys: 'pal-czaszki', x: 1290, y: 3120, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
         { rys: 'kamien-milowy', x: 1020, y: 4220, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
-        { rys: 'kamien-milowy', x: 5460, y: 1290, szer: 72, h: 400/244, kola: [[0, -14, 26, true]] },
+        { rys: 'kamien-milowy', x: 5262, y: 2150, szer: 72, tint: 0x8f8e88, h: 400/244, kola: [[0, -14, 26, true]] },
         { rys: 'skaly', x: 4520, y: 920, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'skaly', x: 320, y: 780, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'skaly', x: 7680, y: 4200, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'grzbiet', x: 5760, y: 1960, szer: 320, h: 224/400, bezPrzeswitu: true, kola: [[0, -35, 120, true]] },
         { rys: 'pien', x: 3150, y: 4160, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
-        { rys: 'pien', x: 6040, y: 2480, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
+        { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
         { rys: 'kaluza', x: 4060, y: 4240, szer: 190, h: 400/372, plaskie: true },
         { rys: 'kaluza', x: 1520, y: 4680, szer: 165, h: 400/372, plaskie: true },
         { rys: 'mostek', x: 4161, y: 3807, szer: 420, h: 343 / 400, plaskie: true, mostek: true },
@@ -434,23 +433,12 @@ export default {
         { x: 1450, y: 5020, nazwa: 'karawana' },
         { romb: [0.5, 0.5], nazwa: 'ruiny' },
         { x: 5421, y: 4079, nazwa: 'grobowiec' },   // A3: ognisko na pieczęci w środku zapadniętego placu
-        { x: 6650, y: 1950, nazwa: 'kamień' },
+        { x: 5758, y: 1850, nazwa: 'kamień' },   // v562: ognisko obozu 4 z wzorca A4
       ],
-      kopiec: { x: 6350, y: 1100, szer: 1420, zderzenie: { x: 6350, y: 711, rx: 615, ry: 295 },
-        boki: [
-          { x: 5820, y: 860, rx: 150, ry: 150 },
-          { x: 6895, y: 820, rx: 160, ry: 160 },
-          { x: 5990, y: 1022, rx: 250, ry: 52 },
-          { x: 6725, y: 1022, rx: 245, ry: 52 },
-        ],
-        menhiry: [
-          [5930, 992, 34], [6770, 992, 34],
-          [5743, 740, 30], [6930, 690, 30],
-          [6105, 550, 28], [6650, 520, 28],
-          [6234, 1006, 26], [6486, 1006, 26],
-        ] },
-      wejscieKopca: { x: 6360, y: 1035, plyta: { x0: 6254, x1: 6464, y0: 742, y1: 988 } },
-      kamienRyt: { x: 6350, y: 1520, szer: 300, zderzenie: { x: 6350, y: 1468, rx: 138, ry: 110 } },
+      // v562 (wzorzec Sala a4_kopiec_kamien_znak): kopiec, portal, płaskowyż i obóz 4 są w kurhan-wzorce.js („kopiec”); tu tylko punkty, których szuka gra
+      kopiec: { x: 6713, y: 1325, wz: true, boki: [], menhiry: [] },
+      wejscieKopca: { x: 6698, y: 1345 },
+      kamienRyt: { x: 6350, y: 1520, szer: 300, zderzenie: { x: 6348, y: 1524, rx: 88, ry: 32 } },
       stosDrewna: { przy: 'ognisko', dx: 215, dy: -32 },
       obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: -330, dy: 54, promien: 24 }],
       handlarzPrzyObozie: true,
@@ -474,8 +462,8 @@ export default {
         { x: 3900, y: 3631 }, { x: 4104, y: 3750 }, { x: 4307, y: 3868 },   // v547: środek desek nowego mostka
         // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
         { x: 4350, y: 4060 }, { x: 4430, y: 4300 }, { x: 4580, y: 4520 }, { x: 4780, y: 4690 }, { x: 5060, y: 4795 }, { x: 5400, y: 4830 },
-        { x: 5700, y: 4800 }, { x: 6000, y: 4680 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6620, y: 2700 },
-        { x: 6680, y: 2240 }, { x: 6500, y: 1820 }, { x: 6350, y: 1620 },
+        { x: 5700, y: 4800 }, { x: 6000, y: 4680 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6440, y: 2880 },
+        { x: 6200, y: 2620 }, { x: 5860, y: 2480 }, { x: 5560, y: 2360 }, { x: 5410, y: 2200 }, { x: 5450, y: 2075 },   // v562: pod urwiskiem płaskowyżu do wejścia obozu 4 (A4)
       ],
       rzeczy: [
         { rys: 'drewno', przy: 'stos', szer: 78, promien: 22 },

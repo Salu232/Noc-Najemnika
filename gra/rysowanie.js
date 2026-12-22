@@ -676,8 +676,14 @@ void main() {
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
+  let runaWz = null, plytaWz = null;
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
-  for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff; droga.addChild(sp); }
+  for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff; droga.addChild(sp);
+    if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
+      runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
+      runaWz.doda('runa', droga);
+      if (w.plyta && obrazyKurhanu['wz-' + w.id + '-plyta']) { const Q = w.plyta, s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-' + w.id + '-plyta'])), m = new P.Graphics(); s.position.set(Q.x, Q.y); s.scale.set(Q.kx, Q.ky); s.tint = w.tint || 0xffffff; m.beginFill(0xffffff); m.drawPolygon(Q.otwor.flat()); m.endFill(); s.mask = m; droga.addChild(s, m); plytaWz = { s, Q }; }
+    } }
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
     sp.tint = 0xf0f0f6; sp.scale.set(O.SKALA_DROGI); sp.position.set(r.x, r.y); droga.addChild(sp); } catch (e) { /* bez strumyka */ }
@@ -1786,7 +1792,7 @@ void main() {
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
   try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
-  let kamienSw = null;
+  let kamienSw = runaWz;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
     sp.scale.set(KAMIEN_RYT.szer / 668); sp.position.set(KAMIEN_RYT.x, KAMIEN_RYT.y - 50); ozdoby.addChild(sp);
@@ -1975,6 +1981,9 @@ void main() {
       jezioroMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (10 + i * 2.5), faza: i * 1.4 });
     }
   } catch (e) { /* bez stawu: dno jak dawniej */ }
+  if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
+  if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
+    const sp = new P.Sprite(T.mgla[i % 3]); sp.anchor.set(0.5); sp.width = sz; sp.height = wy; sp.tint = 0x8a55e0; sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0; aktorzy.addChild(sp); const x = WEJSCIE_KOPCA.x + dx, y = WEJSCIE_KOPCA.y + dy; sp.zIndex = y + (i ? 0 : -30); return { sp, x, y, a, zak, f: i * 1.9 }; });
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map(q => ({ w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
@@ -5298,6 +5307,8 @@ void main() {
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear(); vfxPuleSchowaj();
+    if (plytaWz) { const { s, Q } = plytaWz, q = gra.kopiec ? Math.min(1, gra.kopiec.t / 1.8) : 0; s.visible = q < 1; s.position.set(Q.x + (gra.kopiec && q < 1 ? losuj(-1.5, 1.5) : 0), Q.y + Q.h * q * q);   // v562: płyta portalu z wzorca A4
+      if (gra.kopiec && q < 1 && Math.random() < dt * 40) obloczek(Q.prog[0] + losuj(-50, 40), Q.prog[1] + losuj(-14, 10), losuj(-34, 34), losuj(-40, -12), 2.2, 4, 1.3, 0.7, 0xa09888, false); }
     if (plytaG.parent) {                                                  // v276: płyta kopca
       plytaG.clear(); const Pq = WEJSCIE_KOPCA.plyta, q = gra.kopiec ? Math.min(1, gra.kopiec.t / (kopiecOtw ? 1.2 : 2.5)) : 0;
       if (kopiecOtw && (q >= 1) !== kopiecOtwarty) {                    // v280: podmiana na otwarty kopiec, kurz zasłania przejście
@@ -6041,7 +6052,8 @@ void main() {
     if (kamienSw) {                                                       // v327: noc 1 uśpiony, 2 słabe tlenie, 3 pulsuje + fioletowa mgła nad kopcem, 4 żywy płomień run
       const n = NOC_KURHANU, otw = !!gra.kopiec, puls = n >= 4 ? 0.72 + 0.28 * Math.sin(czas * 4.2) : n === 3 ? 0.55 + 0.45 * Math.sin(czas * 2.4) : 0.75 + 0.25 * Math.sin(czas * 1.3);
       kamienSw.alpha = otw ? 1 : [0, 0, 0.4, 0.75, 1][n] * puls;
-      if (!otw && n >= 3 && Math.random() < dt * (n >= 4 ? 5 : 3)) obloczek(KOPIEC.x + losuj(-480, 480), KOPIEC.y - losuj(120, 380), losuj(-14, 14), losuj(-22, -8), losuj(30, 46), losuj(80, 130), losuj(3, 4.5), n >= 4 ? 0.22 : 0.16, 0x7a3ad0, false);
+      if (runaWz) for (const m of runaWz.opary) { const w = [0, 0, 0.25, 0.6, 1][n] * (0.75 + 0.25 * Math.sin(czas * 0.7 + m.f)); m.sp.alpha = m.a * w; m.sp.position.set(m.x + Math.sin(czas * 0.11 + m.f) * m.zak, m.y + Math.sin(czas * 0.23 + m.f * 2) * 14); }   // v562: fioletowa mgła nad kopcem, miękka, bez kół
+      else if (!otw && n >= 3 && Math.random() < dt * (n >= 4 ? 5 : 3)) obloczek(KOPIEC.x + losuj(-480, 480), KOPIEC.y - losuj(120, 380), losuj(-14, 14), losuj(-22, -8), losuj(30, 46), losuj(80, 130), losuj(3, 4.5), n >= 4 ? 0.22 : 0.16, 0x7a3ad0, false);
       if (!otw && n >= 4 && Math.random() < dt * 4) obloczek(KAMIEN_RYT.x + losuj(-110, 110), KAMIEN_RYT.y - losuj(40, 90), losuj(-8, 8), losuj(-60, -30), 2, 4, losuj(0.8, 1.4), 0.9, 0xc070ff, true);
     }
     const buch = stanRys.buchOgnia > 0 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, stanRys.buchOgnia / 1.6)) * (0.85 + 0.15 * Math.sin(czas * 17)) : 1;   // v324: zmierzch: ognisko bucha

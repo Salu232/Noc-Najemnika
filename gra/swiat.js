@@ -1151,7 +1151,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   }
   for (const [a, b] of PLOTY_ZAKATKOW) odepchnijOdOdcinka(p, a, b, r + 4);   // v517 (K1.4): płot cmentarza
   for (const [a, b, t] of WZ_SCIANY) if (p.x > Math.min(a.x, b.x) - 60 && p.x < Math.max(a.x, b.x) + 60 && p.y > Math.min(a.y, b.y) - 60 && p.y < Math.max(a.y, b.y) + 60) odepchnijOdOdcinka(p, a, b, r + t);   // v552: płoty i mury z wzorców
-  if (KOPIEC) for (const z of [KOPIEC.zderzenie, ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)
+  if (KOPIEC) for (const z of [...(KOPIEC.zderzenie ? [KOPIEC.zderzenie] : []), ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }

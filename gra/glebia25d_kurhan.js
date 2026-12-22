@@ -7,7 +7,7 @@
 // - Drzewa kd_*, budowle i detale zachowują czytelność tuszu — ściągnięta wyłącznie
 //   niebieska dominanta bez zbijania jasności w czerń.
 // - Zsynchronizowane współrzędne ze zwartym miastem s=1620, nowym mostkiem (4240, 3585),
-//   Grobowcem (5350, 4120), Jeziorem (3420, 5020), Cmentarzem (6480, 4920) i Kopcem (6350, 1100).
+//   Grobowcem (5350, 4120), Jeziorem (3420, 5020), Cmentarzem (6480, 4920) i Kopcem (6713, 1325).
 // ============================================================================
 
 const KURHAN_PUNKTY = {
@@ -15,7 +15,7 @@ const KURHAN_PUNKTY = {
     { nazwa: 'Karawana', x: 1450, y: 5020 },
     { nazwa: 'Ruiny', x: 2720, y: 2550 },
     { nazwa: 'Grobowiec', x: 5350, y: 4120 },
-    { nazwa: 'Kamien', x: 6650, y: 1950 },
+    { nazwa: 'Kamien', x: 5758, y: 1850 },
   ],
   // Subtelne cienie kontaktowe AO pod progami i masywami (bez ciemnych plam na środku placu)
   cienieKontaktowe: [
@@ -33,7 +33,6 @@ const KURHAN_PUNKTY = {
     { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
     { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
     { x: 4750, y: 1090, rx: 190, ry: 52, alfa: 0.60 },
-    { x: 6360, y: 1055, rx: 145, ry: 38, alfa: 0.66 },
     // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, wisielec, łódź, menhiry, koksownik, skrzynie, totem, kamień)
     { x: 2180, y: 3725, rx: 165, ry: 44, alfa: 0.58 },
     { x: 1320, y: 3685, rx: 160, ry: 42, alfa: 0.58 },
@@ -43,7 +42,6 @@ const KURHAN_PUNKTY = {
     { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
     { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
     { x: 480, y: 4906, rx: 52, ry: 18, alfa: 0.60 },
-    { x: 6350, y: 1526, rx: 112, ry: 36, alfa: 0.58 },
   ],
   wodaFale: [
     { x: 3075, y: 4865, r: 34 },
@@ -69,7 +67,7 @@ const KURHAN_PUNKTY = {
     { x: 480, y: 4900, r: 38, ile: 6 },
   ],
   oparyProgu: [
-    { x: 6360, y: 1090, szer: 185, wys: 62 },
+    { x: 6690, y: 1360, szer: 150, wys: 56 },
     // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
     { x: 520, y: 3868, szer: 215, wys: 78 },   // SPEC M1 (B5): dominujący zimny opar bijący z szybu Kopalni
   ],
@@ -78,7 +76,7 @@ const KURHAN_PUNKTY = {
     { x: 520, y: 3910, rx: 320, ry: 185, ilosc: 5 },
     { x: 3420, y: 5140, rx: 460, ry: 220, ilosc: 7 },
     { x: 680, y: 1620, rx: 280, ry: 150, ilosc: 4 },
-    { x: 6350, y: 1340, rx: 520, ry: 190, ilosc: 7 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
+    { x: 6450, y: 1470, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
     { x: 5350, y: 4070, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
     { x: 4820, y: 3985, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
     { x: 4245, y: 3590, rx: 340, ry: 175, ilosc: 6 },   // K3a: opary nad strumykiem i mostkiem
@@ -391,8 +389,8 @@ export function zbudujKurhan25D(P, warstwy, dane) {
   for (const z of KURHAN_PUNKTY.latarniePylki) {
     dodajPosw(texCieploK, z.x, z.y + 4, 150, 92, 0.16, l() * 6.28, 'ogien');
   }
-  dodajPosw(texFioletK, 6360, 1085, 290, 145, 0.24, 1.1, 'klatwa');
-  dodajPosw(texFioletK, 6350, 1520, 240, 125, 0.20, 2.5, 'klatwa');
+  dodajPosw(texFioletK, 6680, 1362, 230, 110, 0.24, 1.1, 'klatwa');
+  dodajPosw(texFioletK, 6350, 1535, 300, 130, 0.20, 2.5, 'klatwa');
   dodajPosw(texFioletK, 7220, 3090, 320, 165, 0.17, 4.0, 'klatwa');
   warstwy.ziemia.addChild(poswCont);
   stan.kontenery.push(poswCont);
