@@ -116,7 +116,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'grobowiec-taras', 'plac-grobowiec', 'plac-miasto', 'taras-murek', 'taras-murek-krotki', 'kolumnada-grob', 'sarkofag-otwarty', 'pieczec-grob', 'koksownik-grob', 'posag-mnich', 'cokol-grob', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'sarkofag-zamkniety', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony']),
@@ -168,7 +168,7 @@ export default {
   straznikKopalni: { x: 640, y: 3970, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
   posagiObozu: {
     2: { bramy: [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]], wokolOgniska: 3 },
-    3: { odX: 5421, punkty: [[-131, 3875], [435, 4134], [-390, 4012], [155, 4285]], cokoly: 51 },   // v547: na cokołach #103–#106 z raportu F8 (x − 5421, y − 21)   // A3: 4 posągi Gwardii na cokołach w rogach powiększonego placu (en ±520, ±290); cokoly: o ile wyżej stoją
+    3: { odX: 5421, punkty: wzorce.find(w => w.id === 'grobowiec').cokoly.map(([x, y]) => [x - 5421, y]), cokoly: 63 },   // v557: 4 posągi Gwardii na cokołach z wzorca A3; cokoly: o ile wyżej stoją
     4: { wokolOgniska: 2 },
   },
   bezPortali: true,
@@ -211,7 +211,7 @@ export default {
         // v547 (Sal, raport F8): 2 drzewa przestawione ręcznie (nr z losowania)
         // v548: las losuje się względem zamrożonej listy budowli [x, y, szer] z v546 (na niej Sal układał w F8), więc przesunięcie budowli nie przetasowuje już całego lasu
         budowleLosowania: [[1730,4930,380],[1840,5095,200],[920,4910,175],[2702,1987,610],[3195,2193,590],[2218,2040,370],[1582,2426,470],[1295,2601,410],[1649,2791,430],[2473,3229,380],[2996,3215,400],[3651,2347,440],[4117,2583,420],[2520,4489,410],[1615,3638,410],[2925,2533,175],[2714,3380,447],[1133,2708,441],[1428,2851,441],[2171,3174,441],[2377,3274,441],[809,2540,391],[3062,3275,441],[3267,3176,441],[4011,2852,441],[4342,2690,439],[4634,2525,363],[1025,2354,441],[1329,2206,439],[1693,2047,543],[2051,1857,439],[2360,1710,441],[4342,2331,441],[4030,2178,439],[3711,2022,441],[3398,1869,439],[3080,1712,441],[2720,1551,482],[2530,2450,140],[2590,2580,145],[2835,2595,185],[3545,2395,135],[25,3880,310],[140,3960,320],[255,3825,245],[130,3760,340],[290,3610,340],[530,3550,390],[770,3650,310],[840,3820,260],[520,3850,420],[4750,1090,440],[760,1600,480],[3785,4865,220],[7050,4902,270],[7360,5040,250],[7040,3000,80],[7220,2930,74],[7400,3000,78],[7410,3160,80],[7030,3170,74],[7230,3240,125],[1800,3034,542],[3639,3030,542],[2475,2325,62],[2965,2325,62],[2475,2585,62],[2985,2585,62],[1745,3325,78],[5633,4752,72],[5704,4587,98],[5830,4780,58],[1290,3120,58],[1020,4220,72],[5460,1290,72],[4520,920,280],[320,780,280],[7680,4200,280],[5760,1960,320],[3150,4160,210],[6040,2480,210],[4060,4240,190],[1520,4680,165],[4240,3713,330],[5540,2820,280],[4380,1860,210],[2540,820,220],[2795,1895,60],[4780,820,60],[345,3865,60],[3885,4775,60],[1450,4620,110],[5082,3538,110],[7220,3100,140],[5180,1260,150],[5860,3985,760],[5421,4196,280],[5145,3752,170],[4792,3957,170],[6050,4277,170],[5697,4482,170],[4834,4105,170],[5442,4457,170],[4947,4141,140],[4664,3985,90],[6174,4179,84],[5258,3768,130],[5994,4194,130],[4848,4006,130],[5584,4432,130],[4845,3766,215],[4869,3743,118],[4841,3804,170],[4732,3823,140],[6057,4358,150],[5817,4481,120],[5538,3871,78],[5884,3982,78],[4922,4208,74],[5198,4368,74],[996,2432,94],[1119,2379,85],[1216,2312,70],[1265,2265,103],[2057,1839,104],[2096,1777,164],[2206,1754,94],[2263,1685,106],[2432,1616,96],[2481,1570,71],[2554,1547,116],[2616,1482,114],[2766,1452,182],[2876,1532,97],[2978,1605,109],[3072,1624,97],[3194,1705,70],[3235,1757,92],[3353,1801,79],[3407,1839,201],[3496,1879,79],[3569,1941,98],[3650,1989,109],[3780,2038,171],[3832,2100,80],[3937,2161,204],[4084,2224,204],[4183,2270,127],[4278,2324,159],[4338,2387,157],[4431,2433,121],[2753,3425,109],[2827,3385,173],[2904,3338,122],[2988,3308,94],[3026,3244,92],[3146,3178,91],[3234,3123,186],[3852,2791,101],[3937,2736,105],[4027,2700,95],[4105,2656,175],[4159,2626,118],[4260,2542,97],[4372,2497,196],[1014,2442,89],[1217,2581,172],[1443,2686,121],[1503,2731,110],[1626,2796,93],[2228,3144,105],[2313,3208,88],[2470,3291,192],[2565,3355,94],[2678,3409,129],[1751,2818,156],[1987,2910,96],[3193,2781,143],[3429,2699,70],[2206,2089,112],[2069,2009,65],[1888,2308,97],[1732,2453,72],[1890,2615,77],[2664,2930,140],[2789,2689,83],[2789,3018,156],[2649,2645,88],[3566,2366,70],[3422,2329,158],[3291,2609,85],[3728,2751,95]],
-        przestaw: [{ nr: 121, x: 4526, y: 4277, h: 243 }, { nr: 244, x: 5013, y: 4691, h: 303 }],
+        przestaw: [{ nr: 121, x: 4526, y: 4277, h: 243 }, { nr: 244, x: 5215, y: 4975, h: 303 }],
         poFiltrach: [[1040, 3660], [1140, 3800], [1005, 3915], [965, 3530], [1070, 3585], [1725, 3415], [1625, 3365]],
         // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): rysunki las-* (narzedzia/plac/drzewa.py) dobrane do miejsca jak na wzorach.
         // strefy: [nazwa, promień, { rysunek: waga }] w kolejności sprawdzania; pien: pół grubości pnia przy ziemi / wysokość drzewa (z tego kolizja).
@@ -291,7 +291,7 @@ export default {
         { id: 'mlyn', cel: { x: 2425, y: 4435 }, przez: [{ x: 1450, y: 4620 }, { x: 1960, y: 4480 }, { x: 2335, y: 4490 }], kolor: 0x766c5e, szer: 50 },   // SPEC M1d: wygięta końcówka wchodząca prostopadle prosto w schodki SW Młyna!
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5580, y: 1320 }], kolor: 0x929296, szer: 40 },
-        { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5650, y: 4620 }, { x: 5560, y: 4960 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
+        { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3745 }, { x: 4125, y: 4065 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
@@ -316,60 +316,12 @@ export default {
       },
       trzcinyUjscia: [[3050, 5540, 56, 0], [2520, 5675, 54, 0], [2315, 5735, 50, 1], [2910, 5725, 54, 1], [2720, 5790, 48, 0], [2440, 5880, 52, 1], [2180, 5840, 46, 0], [3135, 4820, 52, 0], [3290, 4765, 58, 1], [3580, 4755, 54, 0], [3815, 4895, 56, 1], [3960, 5030, 52, 0], [3995, 5240, 58, 1], [3845, 5460, 54, 0], [2960, 5010, 54, 1], [2865, 5220, 58, 0], [2805, 5395, 50, 1], [5260, 2980, 44, 0], [4920, 3175, 48, 1], [4610, 3380, 46, 0], [3980, 3845, 48, 1], [3880, 4050, 52, 0], [3790, 4290, 50, 1], [3710, 4510, 54, 0], [3625, 4710, 52, 1], [3555, 4870, 56, 0]],
       grobKola: [],   // A3: stare schody Grobowca (5257, 3680) zastąpione tarasem ze schodami (grobA3.taras, bryła z podstawy)
-      // A3 (Sal 21 XII, wzorzec a3_grobowiec.jpeg + szkic A3 v2.3): zapadnięty dziedziniec, taras z grobowcem, arkady, nisza Mnicha, sarkofag, Aleja Procesyjna.
-      // en: [e, n] od ogniska obozu 3 (e na wschód szkicu = w dół w prawo, n na północ = w górę w prawo), xy: punkt na mapie. dy: przesunięcie w dół na ekranie.
+      // A3 (v557): cały Grobowiec 1:1 z wzorca Sala a3_grobowiec.jpeg (kurhan-wzorce.js, narzedzia/plac/grobowiec.py). Tu zostaje tylko światło i opary z wrót,
+      // strefa bez kęp i latarnia przy mostku. Dawny układ z osobnych klocków (v548–v550): kopia _backup_przed_grobowiec557.
       grobA3: {
-        // v550 (Sal 21 XII 23:45: „nie masz żadnej głębi 2.5D, widać że wklejone, grobowiec nie jest zwrócony w stronę placu”): grobowiec sprostowany do osi izo placu,
-        // taras jest ścianą NE dziedzińca od arkady do arkady, podłoże wypieczone ze stopniami (plac-grobowiec.webp), rekwizyty rzucają cień (rzut).
-        // Układ sprzed zmiany (v548): kopia _backup_przed_glebia550.
-        srodek: [5421, 4079], polE: 640, polN: 400, aleja: [150, 860],
-        podloze: { rys: 'plac-grobowiec', dx: -867.8, dy: -511.1, sk: 0.8, tint: 0xa6a8aa },   // lewy górny róg względem środka, sk: pikseli na jednostkę świata
-        taras: ['grobowiec-taras', 5775, 3912, 940, false, { tint: 0x9a9ea6, wysCienia: 150 }],   // obraz: środek x 5824, dół y 4148
-        drzwi: [5811, 3806], drzwiSkala: 1.35,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
+        srodek: [5421, 4079], polE: 560, polN: 400, aleja: [150, 860],
+        drzwi: [5790, 3694], drzwiSkala: 1.45,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
         rekwizyty: [
-          { rys: 'pieczec-grob', en: [0, 0], dy: 117, szer: 280, h: 0.76, plaskie: true },   // ognisko na popękanej pieczęci
-          // ściana tarasu przedłużona do narożników N i E
-          { rys: 'taras-murek', xy: [5283, 3707], szer: 147.7, h: 306 / 220, tint: 0x9a9ea6, rzut: 0, kola: [[-60, -98, 24], [-20, -74, 24], [20, -50, 24], [60, -26, 24]] },
-          { rys: 'taras-murek-krotki', xy: [6114, 4172], szer: 50.4, h: 199 / 75, tint: 0x9a9ea6, rzut: 0, kola: [[-14, -42, 22], [12, -26, 20]] },
-          // bok W: arkada, nisza Mnicha, arkada
-          { rys: 'kolumnada-grob', en: [-664, -245], dy: 38, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
-          { rys: 'nisza-grob', en: [-672, 12], dy: 33, szer: 250, h: 1.29, lustro: true, tint: 0x9a9ea6, kola: [[-99, -74, 30], [-56, -67, 30], [-17, -55, 30], [23, -40, 30], [72, -31, 32]] },   // nisza Sala
-          { rys: 'kolumnada-grob', en: [-664, 268], dy: 38, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
-          // bok S: po obu stronach alei niskie murki i ułamane filary
-          { rys: 'filar-grob', en: [-664, -372], dy: 5, szer: 78, h: 2.05, kola: [[0, -20, 25]], tint: 0x8f949c },
-          { rys: 'murek-grob', en: [-530, -372], dy: 39, szer: 200, h: 0.757, kola: [[-72, -84, 20], [-32, -62, 20], [10, -40, 20], [52, -20, 20]], tint: 0x8f949c },
-          { rys: 'filar-niski', en: [-385, -372], dy: 6, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
-          { rys: 'filar-niski', en: [-185, -372], dy: 6, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
-          { rys: 'filar-niski', en: [185, -372], dy: 6, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
-          { rys: 'murek-grob', en: [310, -372], dy: 36, szer: 190, h: 0.757, kola: [[-68, -80, 19], [-30, -59, 19], [10, -38, 19], [49, -19, 19]], tint: 0x8f949c },
-          { rys: 'filar-grob', en: [440, -372], dy: 5, szer: 74, h: 2.05, kola: [[0, -20, 25]], tint: 0x8f949c },
-          { rys: 'murek-grob', en: [535, -372], dy: 31, szer: 160, h: 0.757, kola: [[-57, -67, 17], [-25, -50, 17], [8, -32, 17], [42, -16, 17]], tint: 0x8f949c },
-          // bok E: arkada przy narożniku S, szeroka wyrwa z gruzem, arkada przy narożniku E
-          { rys: 'kolumnada-grob', en: [608, -238], dy: 38, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
-          { rys: 'kolumnada-grob', en: [608, 268], dy: 38, szer: 236, h: 1.264, lustro: true, kola: [[-67, -94, 29], [69, -12, 29]], tint: 0x8f949c },
-          { rys: 'filar-niski', en: [608, -70], dy: 6, szer: 78, h: 1.1, kola: [[0, -21, 26]], tint: 0x8f949c },
-          { rys: 'gruz', en: [690, 130], szer: 130, h: 0.746, tint: 0x94856a, kola: [[0, -14, 28, true]] },
-          { rys: 'gruz', en: [-300, -440], szer: 120, h: 0.746, tint: 0x94856a, kola: [[0, -14, 26, true]] },
-          { rys: 'k-kamienie', en: [705, -190], szer: 90, h: 0.651, tint: 0x6c6e72 },
-          { rys: 'k-kamienie', en: [-745, -400], szer: 90, h: 0.651, tint: 0x6c6e72 },
-          { rys: 'k-kamienie', en: [560, -450], szer: 84, h: 0.651, lustro: true, tint: 0x6c6e72 },
-          // 4 kamienne cokoły Gwardii tam, gdzie postawił je Sal (raport F8)
-          { rys: 'cokol-grob', xy: [5290, 3896], szer: 130, h: 0.6, tint: 0x9a9ea6 },
-          { rys: 'cokol-grob', xy: [5856, 4155], szer: 130, h: 0.6, tint: 0x9a9ea6 },
-          { rys: 'cokol-grob', xy: [5031, 4033], szer: 130, h: 0.6, tint: 0x9a9ea6 },
-          { rys: 'cokol-grob', xy: [5576, 4306], szer: 130, h: 0.6, tint: 0x9a9ea6 },
-          // Płaczący Mnich w niszy, przed nim czarna kałuża, obok zamknięty sarkofag
-          { rys: 'posag-mnich', en: [-672, 12], dy: -19, dx: 16, szer: 106, h: 1.273, tint: 0x9a9ea6, zBonus: 80 },   // stoi w niszy (kolizję daje nisza)
-          { rys: 'kaluza', en: [-610, -130], dy: 40, szer: 130, h: 1.075, plaskie: true, tint: 0x5c666e },
-          { rys: 'sarkofag-zamkniety', en: [-598, 200], dy: 22, szer: 128, h: 0.838, tint: 0x9a9ea6, kola: [[-32, -42, 28], [2, -24, 28]] },
-          // za wschodnią wyrwą: otwarty sarkofag i koksownik
-          { rys: 'sarkofag-otwarty', en: [800, -60], dy: 40, szer: 160, h: 0.877, tint: 0x9a9ea6, kola: [[-21, -42, 32], [26, -23, 30]] },
-          { rys: 'kosz-grob', en: [750, -330], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
-          // kosze z ogniem na murkach schodów tarasu i koksowniki u wejścia z alei (miejsca Sala)
-          { rys: 'kosz-grob', xy: [5538, 3762], szer: 80, h: 1.094, swieci: true, plomien: true, zBonus: 170, rzut: false },
-          { rys: 'kosz-grob', xy: [5864, 3964], szer: 80, h: 1.094, swieci: true, plomien: true, zBonus: 130, rzut: false },
-          { rys: 'kosz-grob', xy: [4949, 4212], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
-          { rys: 'kosz-grob', xy: [5198, 4367], szer: 80, h: 1.094, swieci: true, plomien: true, kola: [[0, -6, 17]] },
           { rys: 'grob-latarnia', xy: [4273, 3872], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy nowym mostku
         ],
       },
@@ -519,10 +471,9 @@ export default {
         { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3820, y: 3330 },
         // B2: sztywna oś izometryczna (dy/dx = 0.58) przesunięta ~75 px w dół-lewo na środek desek mostku (4195, 3668)
         { x: 3900, y: 3631 }, { x: 4104, y: 3750 }, { x: 4307, y: 3868 },   // v547: środek desek nowego mostka
-        // A3 (poprawki): trakt odsunięty od kolumnady, oś pod placem n = -580 (dy/dx = 0.58), wejście ze schodkami (5011, 4317), zakręt za narożnikiem S i na NE obok tarasu
-        { x: 4480, y: 3880 }, { x: 4640, y: 4040 }, { x: 4900, y: 4255 }, { x: 5364, y: 4522 },
-        { x: 5676, y: 4702 }, { x: 5944, y: 4547 }, { x: 6192, y: 4403 }, { x: 6330, y: 4100 },
-        { x: 6370, y: 3700 }, { x: 6400, y: 3240 }, { x: 6620, y: 2700 },
+        // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
+        { x: 4350, y: 4060 }, { x: 4430, y: 4300 }, { x: 4580, y: 4520 }, { x: 4780, y: 4690 }, { x: 5060, y: 4795 }, { x: 5400, y: 4830 },
+        { x: 5700, y: 4800 }, { x: 6000, y: 4680 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6620, y: 2700 },
         { x: 6680, y: 2240 }, { x: 6500, y: 1820 }, { x: 6350, y: 1620 },
       ],
       rzeczy: [
@@ -546,7 +497,7 @@ export default {
         { id: 'slup', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
         { id: 'woz', nazwa: 'wóz', x: 1690, y: 4960, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
-        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5704, y: 3930, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
+        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5720, y: 3800, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
         { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6330, y: 4960, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
         { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4690, y: 1145, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
         { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3780, y: 4780, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },

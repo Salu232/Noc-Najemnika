@@ -59,9 +59,13 @@ g = f.mean(2, keepdims=True); f = g + (f - g) * O.get('nasycenie', 1); f = np.cl
 # 5. brzeg tła
 d = distance_transform_edt(wiel(O['brzeg']) < 128) / K; n = gaussian_filter(np.random.default_rng(5).normal(0, 1, (H // 16, W // 16)), 2.2); n = cv2.resize((n / n.std()).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
 t = np.clip(1 - (d + n * O.get('strzep', 9) * (d > 0)) / O['zanik'], 0, 1); al = t * t * (3 - 2 * t)
-f *= (1 - O.get('ciemnyBrzeg', 0) * np.clip(d / O['zanik'], 0, 1))[..., None]   # brzeg ciemnieje razem z zanikiem, żeby nie świecił na tle lasu
+cb = O.get('ciemnyBrzeg', 0) * np.clip(d / O['zanik'], 0, 1)
+for n in O.get('pelne', []): cb = cb * (1 - cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), 0) / 255.)
+f *= (1 - cb)[..., None]   # brzeg ciemnieje razem z zanikiem, żeby nie świecił na tle lasu
 eb = np.minimum(np.minimum(np.arange(W), W - 1 - np.arange(W))[None, :], np.minimum(np.arange(H), H - 1 - np.arange(H))[:, None]) / K
 e = np.clip(eb / 45, 0, 1); al = al * e * e * (3 - 2 * e)
+def maska(n): return cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), 0)   # v557: dokładny kształt bryły z pliku obok obrazu
+for n in O.get('pelne', []): al = np.maximum(al, maska(n) / 255.)   # bryła wystająca poza zanik tła zostaje cała
 SK = O['skala']; x0, y0, x1, y1 = O['kadr']; X0, Y0 = pt((x0, y0)); X1, Y1 = pt((x1, y1)); w, h = round((x1 - x0) * SK), round((y1 - y0) * SK)
 def skala(rgb, a):
     o = np.dstack([rgb * a[..., None], a])[Y0:Y1, X0:X1].astype(np.float32); o = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA if SK < K else cv2.INTER_CUBIC)
@@ -86,12 +90,13 @@ I = O['id']; tlo = skala(ft, al); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86
 # 6. zasłony → paski w atlasie
 cx, cy = O['srodek']; wx, wy = O['swiat']; kx, ky = O['skX'], O['skY']
 def sw(p): return [round(wx + (p[0] - cx) * kx, 1), round(wy + (p[1] - cy) * ky, 1)]
-paski, ATL, ax, ay, rz, PRET = [], np.zeros((2048, 2048, 4), np.float32), 2, 2, 0, prety(im); pod = tlo.copy()
+paski, ATL, ax, ay, rz, PRET = [], np.zeros((O.get('atlasWys', 2048), 2048, 4), np.float32), 2, 2, 0, prety(im); pod = tlo.copy()
 fm = cv2.resize(f[Y0:Y1, X0:X1].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); WID = (al > .5).astype(np.float32)
 for Z in O.get('zaslony', []):
     a = np.zeros((H, W), np.float32)
     for p in Z.get('pelne', []): a = np.maximum(a, wiel(p) / 255.)
     for p in Z.get('prety', []): a = np.maximum(a, wiel(p) / 255. * PRET)
+    if Z.get('maska'): a = np.maximum(a, maska(Z['maska']) / 255.)
     if Z.get('skrzydlo'): a = np.maximum(a, skrz[Z['skrzydlo']] * (1 - wierzch))
     for p in Z.get('bez', []): a = a * (1 - wiel(p) / 255.)
     s = np.dstack([fm, cv2.resize((a * WID)[Y0:Y1, X0:X1], (w, h), interpolation=cv2.INTER_AREA)]); ln = Z['linia']; xs = np.where(s[..., 3].max(0) > .05)[0]
@@ -111,6 +116,7 @@ ATL = ATL[:ay + rz + 2]; zapisz(f'wz-{I}-zaslony.webp', ATL, 90)
 D = {'id': I, 'x': sw((x0, y0))[0], 'y': sw((x0, y0))[1], 'kx': round(kx / SK, 5), 'ky': round(ky / SK, 5), 'srodek': O['swiat'], 'r': O['promien'], 'tint': int(O.get('tint', '0xffffff'), 16), 'obszar': [sw(p) for p in O.get('obszar', O['brzeg'])], 'paski': paski,
      'sciany': [[*sw(q[:2]), *sw(q[2:4]), q[4]] for q in O.get('sciany', [])], 'kola': [[*sw(q[:2]), q[2]] for q in O.get('kola', [])], 'wielokaty': [[sw(p) for p in q] for q in O.get('wielokaty', [])],
      'wnetrza': [{'w': [sw(p) for p in q['w']], 'alfa': q['alfa']} for q in O.get('wnetrza', [])],   # v555: gdy ktoś jest w środku, paski z tym numerem przygasają
+     **({'cokoly': [[*map(round, sw(q[:2])), q[2]] for q in O['cokoly']]} if O.get('cokoly') else {}),   # v557: cokoły posągów, które budzą się w walce (kolizja miękka)
      'swiatla': [[*sw(q[:2]), *q[2:]] for q in O.get('swiatla', [])], 'mgly': [[*sw(q[:2]), round(q[2] * kx), round(q[3] * ky)] for q in O.get('mgly', [])]}
 # 7. mapa gęstości żywej mgły (gra/mgla.js): komórki 32 j. świata, cyfry 0–9. Namalowana mgła = jasne miejsca bez ciemnych szczegółów (kanał ciemny),
 # do tego podstawa w obrębie lokacji i zanik za brzegiem, żeby mgła wychodziła w las i kryła szew tła.

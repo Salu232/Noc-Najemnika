@@ -232,7 +232,6 @@ export const GROB_A3 = M.grobA3 ? (() => { const G = M.grobA3, [cx, cy] = G.srod
   const en = (x, y) => { const a = (x - cx) / c, b = (y - cy) / (c * ISO); return { e: (a + b) / 2, n: (a - b) / 2 }; };
   return { ...G, pt, en }; })() : null;
 if (GROB_A3) { const G = GROB_A3;
-  BUDOWLE.push(budPodst(...G.taras));   // grobowiec na tarasie ze schodami: bryła z podstawy (podstawy-budowli.js)
   for (const r of G.rekwizyty) { const p = r.xy ? { x: r.xy[0], y: r.xy[1] } : G.pt(r.en[0], r.en[1]);
     BUDOWLE.push({ rys: r.rys, x: Math.round(p.x + (r.dx || 0)), y: Math.round(p.y + (r.dy || 0)), szer: r.szer, h: r.h, lustro: !!r.lustro, kola: r.kola || [], ...(r.plaskie ? { plaskie: true } : {}), ...(r.swieci ? { swieci: true } : {}), ...(r.tint ? { tint: r.tint } : {}), ...(r.zBonus ? { zBonus: r.zBonus } : {}), ...(r.plomien ? { plomien: true } : {}), ...(r.plaskie || r.rzut === false || r.rys === 'posag-mnich' ? {} : { rzut: r.rzut ?? 1 }) }); } }
 // czy punkt leży w obrębie dziedzińca A3 (plac, aleja, nisza, sarkofag, taras) z zapasem m: tam nie rosną losowe kępy i nie leżą detale
@@ -989,7 +988,7 @@ if (M.chataPolany) {
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
 }
 
-if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
+if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
 const KOM = 128, siatka = new Map();
 // Kłoda leży, więc nie wystarczy jej jedno kółko u nasady (28 XI: przechodziło się przez jej pień). Kółka wzdłuż osi
@@ -1019,7 +1018,7 @@ const BUD_KOLA = BUDOWLE.flatMap(b => { if (b.podst) return []; const z = KOLA_B
 export const BUD_WIEL = BUDOWLE.filter(b => b.podst).flatMap(b => scianyPodstawy(b).map(w => ({ w, bud: b, x0: Math.min(...w.map(q => q.x)), x1: Math.max(...w.map(q => q.x)), y0: Math.min(...w.map(q => q.y)), y1: Math.max(...w.map(q => q.y)) })));
 for (const wz of WZORCE) for (const q of wz.wielokaty) { const w = q.map(([x, y]) => ({ x, y })); BUD_WIEL.push({ w, bud: { rys: 'wz-' + wz.id, x: wz.x, y: wz.y }, x0: Math.min(...w.map(p => p.x)), x1: Math.max(...w.map(p => p.x)), y0: Math.min(...w.map(p => p.y)), y1: Math.max(...w.map(p => p.y)) }); }   // v552: bryły z wzorców
 const OTW_KOLA = BUDOWLE.filter(b => b.podst && zPodstawy(b, 'otwarte')).flatMap(b => (zPodstawy(b, 'otwarte').kola || []).map(([x, y, r]) => ({ ...wSwiat(b, [[x, y]])[0], promien: r * b.szer / PODSTAWY[b.rys].w })));   // v556: słupy otwartych budynków
-const WZ_KOLA = WZORCE.flatMap(w => w.kola.map(([x, y, promien]) => ({ x, y, promien, niski: false }))), WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
+const WZ_KOLA = WZORCE.flatMap(w => [...w.kola.map(([x, y, promien]) => ({ x, y, promien, niski: false })), ...(w.cokoly || []).map(([x, y, promien]) => ({ x, y, promien, niski: false, miekki: true }))]), WZ_SCIANY = WZORCE.flatMap(w => w.sciany.map(([x0, y0, x1, y1, t]) => [{ x: x0, y: y0 }, { x: x1, y: y1 }, t]));
 const PLOTY_ZAKATKOW = ZAKATKI.flatMap(z => (z.plot || []).map(([dx, dy, lu]) => [{ x: z.x + dx - 50, y: z.y + dy - 4 + 25 * (lu || 1) }, { x: z.x + dx + 50, y: z.y + dy - 4 - 25 * (lu || 1) }]));   // v522: przęsło po skosie (lu 1 = „/”, −1 = „\”)   // v517 (K1.4): przęsło 118 j., odcinek trochę krótszy
 const GLAZY = ZAKATKI.flatMap(z => z.kamienie.map(k => z.id === 'cmentarz' && k.typ   // v517 (K1.4): groby na cmentarzu z grafiki mają ok. 90 j. szerokości: koło 34 zamiast ~13, wysoki kamienny nagrobek nie jest „niski”
   ? { x: z.x + k.dx, y: z.y + k.dy - 4, promien: 34, niski: k.typ !== 'kamienny' && !k.mur }
@@ -1093,7 +1092,7 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
       if (d.sekret && ZNIKNIETE_SEKRETY.has(d.sekret)) continue;       // audyt_v348: zebrana skrzynka nie ma już kolizji
       if (p.przeskok && d.niski) continue;                             // v204: przewrót przeskakuje pniak, kłodę i krzak
       const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = r + d.promien;
-      if (q < m && q > 0.001) { p.x = d.x + dx / q * m; p.y = d.y + dy / q * m; }
+      if (q < m && q > 0.001) { const w = d.miekki ? Math.min(m, q + 8) : m; p.x = d.x + dx / q * w; p.y = d.y + dy / q * w; }   // v557: miekki = cokół Gwardii, obudzony posąg schodzi z niego, zamiast wyskoczyć
     }
   }
   for (let k = 0; k < 2; k++) {                                       // dwa razy: w rogu dwie ściany pchają naraz
