@@ -5406,9 +5406,17 @@ void main() {
         spS.rotation = rot;
         const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
+        const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
+        if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
         spS.position.set(b.x + dx, b.y + dy);
         listaSB.push({ sp: spS, tex: texArr, t: 0, czas: czasS, dx, dy, alfa });
+        if (srebroS) {   // drugi, zimny blask na tej samej smudze: tym mocniejszy, im więcej srebra
+          const spO = new P.Sprite(texArr[0]); spO.anchor.set(0.5, 0.5); spO.blendMode = P.BLEND_MODES.ADD; spO.rotation = rot; spO.tint = 0xcfe2ff;
+          spO.scale.set(kS * sx * 1.04, kS * sy * 1.04); spO.position.set(b.x + dx, b.y + dy);
+          (zaPlecy ? vfxZiemia : blyskiC).addChild(spO);
+          listaSB.push({ sp: spO, tex: texArr, t: 0, czas: czasS * (1 + srebroS * 0.35), dx, dy, alfa: alfa * srebroS * 0.75 });
+        }
       }
       for (let i = listaSB.length - 1; i >= 0; i--) {
         const m = listaSB[i]; m.t += dt;

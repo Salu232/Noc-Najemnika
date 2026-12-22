@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -404,7 +404,7 @@ export function przeniesStan(gra, s) {
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
-  { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; }   // v606
+  { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; const n = Math.min(OKUWKA.ceny.length, liczba(s.trwale && s.trwale.okuwka)); if (n) gra.trwale.okuwka = n; }   // v606, v607
   zastosujTrwale(gra); zastosujBron(gra);
   gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
   if (s.mikstury != null) gra.bohater.mikstury = Math.min(maxMikstur(gra), liczba(s.mikstury));
@@ -424,6 +424,14 @@ export function kosztStolu(gra, r) { const poz = (gra.trwale[r.id] || 0) + 1, k 
 export function mozeZrobic(gra, r) {
   if (r.wycofany || (gra.trwale[r.id] || 0) >= r.max || (r.cena && (gra.grosze || 0) < r.cena)) return false;   // v509: przełomy u Kowala kosztują też monety
   const k = kosztStolu(gra, r); for (const id in k) if ((gra.plecak[id] || 0) < k[id]) return false; return true;
+}
+// v607: srebrna okuwka
+export const okuwka = (gra) => gra.trwale.okuwka || 0;
+export const jestOkuwka = () => !!(ROZDZIAL.kowal && ROZDZIAL.kowal.okuwka) && NOC_KURHANU >= OKUWKA.odNocy;
+export function mozeOkuwka(gra) { return jestOkuwka() && okuwka(gra) < OKUWKA.ceny.length && gra.grosze >= OKUWKA.ceny[okuwka(gra)]; }
+export function wtopSrebro(gra) {
+  if (!mozeOkuwka(gra)) return false;
+  gra.grosze -= OKUWKA.ceny[okuwka(gra)]; gra.trwale.okuwka = okuwka(gra) + 1; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'ulepszenie', id: 'sprzet' }); return true;
 }
 // v606 (SKLEP_EKONOMIA §5): styl miecza. Płaci się trofeum, którego masz więcej (po równo: krew wiedźmy)
 export const stylMiecza = (gra) => gra.trwale['styl-zabki'] ? 'zabki' : gra.trwale['styl-jelec'] ? 'jelec' : null;
@@ -1596,6 +1604,7 @@ const mocBohatera = gra => (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.
 function mnoznikCiosu(gra, wrog, c) {
   let m = mocBohatera(gra) * (1 + cecha(gra, 'ciecie'));   // v273: siła, v274: miecz
   if (gra.napoj && gra.napoj.sila) m *= 1.25;
+  if (okuwka(gra) && OKUWKA.wrogowie.includes(wrog.typ.nazwa)) m *= 1 + OKUWKA.cios * okuwka(gra);   // v607
   if ((gra.przemiana || 0) >= PIOLUN.prog) m *= PIOLUN.cios; else if (skazaProg(gra) === 2) m *= SKAZA_PROGI.ciecie2;   /* v539 (E0.8a): próg 2 */   /* plan naprawczy 1.3: wysoka Skaza */   /* v311: wysoki żar kusi */
   { const ol = olejNaOstrzu(gra);   // v499 (paczka 3): oleje na noc pod typ wroga
     if (ol === 'olej-hart' && (wrog.typ.boss || wrog.typ.ciezki)) m *= OLEJE.hart.mnoznik;

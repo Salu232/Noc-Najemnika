@@ -648,6 +648,8 @@ export const STOL = [
 export const STYL_MIECZA = { cena: 60, trofea: ['krew', 'helm'], zabki: { ile: 6, czas: 4, boss: 0.5 }, jelec: { blok: 1.5, garda: 1.5, otwarcie: 1.35 }, opcje: [
   { id: 'styl-zabki', nazwa: 'Ząbkowane ostrze', opis: 'Ciężkie ciosy puszczają krew: 6 życia w 4 sekundy, bossom połowę.' },
   { id: 'styl-jelec', nazwa: 'Ciężki jelec', opis: 'Idealny blok ogłusza o połowę dłużej, a ciężki cios od razu rozbija gardę.' }] };
+// v607 (SKLEP_EKONOMIA §5): srebrna okuwka u Kowala, od trzeciej nocy na Kurhanie. Każde wtopienie: +cios dla potworów z grobów i dla Wędrowca (posągi są z kamienia, więc nie)
+export const OKUWKA = { ceny: [40, 60, 90, 130], cios: 0.04, odNocy: 3, wrogowie: ['umarlak', 'upior', 'szermierz', 'woskowy', 'calunnik', 'zebozer', 'bosakowiec', 'wedrowiec'] };
 export const PRZELOM = { ladowanie: 0.75, ogluszenie: 1.5, blok: 0.7, parowanie: 1.3 };   // v509: mnożniki przełomów
 
 // Handlarz (Patryk, 26 XI: „kupić mikstury, sprzedać łup”): stary wędrowiec staje przy drodze po pierwszej fali
