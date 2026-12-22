@@ -3,6 +3,7 @@
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
+import { zrobSkaze } from './skaza-obraz.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
@@ -1973,6 +1974,8 @@ void main() {
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
+  const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
+  if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
 
   // nad ciemnością
   const mgla = new P.Container();
@@ -4109,6 +4112,7 @@ void main() {
         stanRys.ucisk = 1;
       }
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
+      else if (z.typ === 'skaza_prog') skazaObraz.wybuch(b, z.prog, z.wczesniej);   // v617
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) { vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); gra.zdarzenia.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 }); } }   // v306: wędrowiec wchodzi w wirze
@@ -5040,6 +5044,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
+    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB);   // v617
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;
