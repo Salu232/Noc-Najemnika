@@ -1,0 +1,295 @@
+// Rozdział 1: Polana we mgle. Opis rozdziału jako dane (E0.3): kod pyta o to, co tu jest, a nie „czy to Polana”.
+// Etapy nocy: wrogów przybywa stopniowo (Patryk, 23 XI).
+// z: z których mgieł wychodzą, co: odstęp między kolejnymi w sekundach.
+// Patryk, 24 XI 18:06: „z początku fali przeciętne, ale z każdą nową falą jest ich więcej i są bardziej agresywne”.
+// zlosc: mnożnik szybkości i czasu odpoczynku po ataku (mniej odpoczynku to częstsze ataki).
+// Do 24 XI etapy miały 1, 3, 16 i 1 + 8 potworów, wszystkie tak samo szybkie.
+// 25 XI 13:12, Patryk: fale mocniejsze, potwory trudniejsze, od pierwszej fali więcej potworów.
+// Było: 2, 5, 12, kolos + 14 ghuli; złość tylko szybkość i odpoczynek. Teraz 5, 9, 16, dwa kolosy + 18 ghuli,
+// a złość dokłada też życie (mnożnik, zaokrąglony) i siłę ciosu.
+const fale = [
+  {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 1 — Rozgrzewka (spokojne tempo, nauka rytmu cięć, uniku i bloku)
+    nazwa: 'Coś przy totemach',
+    mysl: 'Ręka pali. Powietrze pęka jak lód.',
+    zlosc: { szybkosc: 0.96, odpoczynek: 1.12, zycie: 0.85, obrazenia: 0.85 },
+    grupy: [
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 1.1 },
+      { typ: 'ghul', ile: 3, z: ['wschod'], co: 1.1, od: 3.5 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, gdy: 2 },
+    ],
+  },
+  {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 2 — Test (mieszanka szybkich bestii i wolniejszych ghuli + wiedźma)
+    nazwa: 'Kilku',
+    mysl: 'Więcej oczu. Trzymaj się ognia.',
+    przerwa: 26,
+    przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
+    zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
+    grupy: [
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2.0, od: 2.5 },
+      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 5 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, gdy: 3 },
+      { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2.2, od: 1.5, gdy: 3 },
+      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 },
+    ],
+  },
+  {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 3 — Kryzys (uderzenie z dwóch stron naraz + wzmocniony Kolos z obstawą)
+    nazwa: 'Horda',
+    mysl: 'Idą wszystkie naraz.',
+    przerwa: 24,
+    przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
+    zlosc: { szybkosc: 1.24, odpoczynek: 0.66, zycie: 1.35, obrazenia: 1.28 },
+    grupy: [
+      { typ: 'ghul', ile: 5, z: ['zachod'], co: 0.55 },
+      { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.55, od: 0.2 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 3.5 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5.5 },
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, gdy: 4 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 0.65, od: 1, gdy: 4 },
+      { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 3, gdy: 4 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 5, gdy: 4 },
+    ],
+  },
+  {
+    // audyt_v348 (01_Polana Paczka 2 #4): Fala 4 — Boss Rycerz (walka na śmierć i życie: serie 2–3 ciosów + furia < 45% HP)
+    nazwa: 'Rycerz',
+    mysl: 'Przy drodze ktoś stoi. Nie oddycha jak człowiek.',
+    // v511 (R1 §5.2): Rycerz mówi łamanym głosem, najwyżej cztery linijki (czwarta przy śmierci: poBossie niżej)
+    wFali: [{ po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
+    przerwa: 30,
+    przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.4 },
+    grupy: [
+      { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 4.5, od: 14 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 32 },
+    ],
+  },
+];
+
+// Kartki z dziennika rycerza (25 XI, historia Patryka): przeklęty najemnik szuka w przeklętym domku sposobu
+// na własną klątwę. Przed nim był tu rycerz, który jej uległ (boss ostatniej nocy). Jedna kartka na każdą falę;
+// leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
+const KARTKI = [
+  // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
+  { gdzie: { izba: true, x: 1680, y: 930 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
+    tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
+  { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie ktoś zdrapał, wióry jeszcze jasne. Nie wiem, kto i po co.', potem: 'Imiona. Chata zbierała ludzi długo przede mną.' },   // v511 (R1 §4.2)
+  { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy. Następcy czego? Nie powiedziała.', potem: '„Szuka następcy.” To nie brzmi jak lekarstwo.' },
+  { gdzie: { dx: -320, dy: -10 }, tekst: 'Jeśli to czytasz, jesteś tu, bo ja przestałem być sobą. Nie sięgaj po klątwę, choćby było ciężko. Każde uderzenie nią to krok bliżej mnie. Będę czekał przy ogniu ostatniej nocy. Nie idź za bagna. Cokolwiek ci tam obiecają, obiecują dla siebie. Wybacz, jeśli cię nie poznam.' },
+];
+
+export default {
+  id: 'polana', numer: 1, akt: 1,
+  nazwa: 'Polana',                       // slot zapisu, „Kontynuuj”, mapa pod M
+  naglowek: 'Rozdział I · Polana we mgle',   // E0.3ay: nagłówek dziennika (L)
+  noce: 1,
+  rano: { dalej: 'bagno', warunki: ['boss'] },   // dokąd prowadzi zapis o poranku i po czym
+  // E0.3bc (było w main.js): ekran świtu. tytul: napis albo { boss, inaczej }. teksty: pierwszy pasujący z boss (po bossie), rozmowa
+  // (po rozmowie z wiedźmą), inaczej; każdy to napis albo [z żarem klątwy, bez żaru]. ruszaj: przycisk drogi dalej, dalej: tekst pod nim
+  // (oba tylko, gdy rano.dalej i spełnione rano.warunki).
+  swit: {
+    tytul: { boss: 'Świt nad polaną', inaczej: 'Świt' },
+    teksty: {
+      boss: ['Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, ale żar pod Twoją skórą już nie gaśnie. Ręka pali, kiedy nie tniesz.',
+        'Rycerz leży w trawie, a słońce pierwszy raz od dawna dotyka polany. Klątwa zeszła z tego miejsca, a żar pod Twoją skórą przygasa. Nie sięgałeś po nią bez potrzeby.'],
+      inaczej: ['Mgła cofa się do lasu, ale żar pod skórą już nie gaśnie. Ręka pali, kiedy nie tniesz. Rycerz pisał, że domek szuka następcy.',
+        'Mgła cofa się do lasu, a żar pod skórą przygasa. Nie sięgałeś po klątwę bez potrzeby. Może jednak da się ją zdjąć.'],
+    },
+    ruszaj: 'Ruszaj na bagno',
+    dalej: 'To dopiero pierwszy etap. Rycerz pisał o bagnach wiedźmy: tam jest następny ślad.',
+  },
+  // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
+  // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
+  rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane
+    ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
+    oboz: { pien: { dx: -190, dy: 60, tint: 0xd4cdc4 }, kowadlo: { dx: 175, dy: 70 } },   /* v509: osełka i kowadło polowe */ drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
+    // E0.3ai: portal: wir = wir w wodzie zamiast pękniętej ziemi; ziemia/szczelina: odcień obrazów (null = bez); obwodka i blask: żarzenie; kol/jasny: dym w szczelinie; drobiny, iskra, blysk: rysowane w środku
+    portal: { wir: false, ziemia: null, szczelina: null, obwodka: 0x9a40ff, blask: null, kol: 0x2a0a40, jasny: 0xb070ff, drobiny: 0xff3a1a, iskra: 0xe8c8ff, blysk: 0xf0d8ff },
+    // E0.3aj: życie na mapie. iskry: z ogniska; szubienica: skrzyp przy wisielcu; dzikie: false = poza iskrami i szubienicą nic (zwierzęta, liście, mgła, deszcz, wilk);
+    // miasto: szczury w mieście, wilk omija miasto; mokryDeszcz: większe krople na wodzie; wilkMysl: myśl bohatera przy pierwszym wilku
+    zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: true, miasto: false, lis: true, zaby: false, wazki: false, ogniki: false, liscie: true, mgla: false, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: true },
+    // E0.3ak: cienie przy ziemi. drzewa: cień korony (× wysokość drzewa); korzenie: drzewa kd_ (Kurhan) mają plamę pod całym splotem korzeni;
+    // podDrzewem: [dx, dy, szer × promień, wys × promień] przy pniu; podRzecza: [dx, dy, szer × szerokość, wys × szerokość, alfa] pod beczkami i drewnem
+    cienie: { drzewa: { w: 0.42, h: 0.12, alfa: 0.8 }, korzenie: false, podDrzewem: [[3, 2, 5.2, 1.7], [2, 1, 2.8, 0.95]], podRzecza: [[2, 3, 1.24, 0.38, 0.9], [1, 1, 0.78, 0.22, 1]] },
+    // E0.3am: pierwszy plan (mgla: odcień kłębów mgły, iskry: unoszące się iskry, winieta: ciemne gałęzie w rogach); kruki: naBeczce = kruk na tylnej beczce przy ognisku, stale: [x, y, wysokość, strona] kruków siedzących od startu
+    przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: true, stale: [] },
+    // Sal 18 XII 11:06: ślady butów bohatera na ziemi (rysowanie.js): co krok jednostek drogi, leżą czas s (od połowy bledną), najwyżej ile naraz, wielkosc: mnożnik odcisku
+    sladyButow: { krok: 30, czas: 10, alfa: 0.28, kolor: 0x15100a, ile: 80, wielkosc: 1.2 },   // Sal 11:15 „trochę za bardzo są widoczne”: alfa 0,55 → 0,28, wielkość 1,5 → 1,2
+    // E0.3an: ognikiStale: [x, y, kolor] błędnych ogników dryfujących od startu; dymKlatwyOdRazu: dym klątwy z bohatera już przed totemem;
+    // blyskiWyjscia: { x } złote błyski rano na dole mapy (wyjście dalej) albo null; swiatloDrzwi: mnożnik blasku z otwartych drzwi chaty
+    ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,
+    // E0.3ap: spiLezac: bez filmu snu (oboz-sen) bohater śpi widoczny, leżąc (ostatnia klatka upadku), zamiast znikać w posłaniu;
+    // drzewaPrzygasaja: korony przygasają, gdy zasłaniają bohatera i potwory
+    spiLezac: false, drzewaPrzygasaja: true,
+    mglaNisko: false,
+    // E0.3at: mokraZiemia: { ziemia, plamy, droga, drogaAlfa, drogaRozmycie } ciemniejsza mokra ziemia i rozmyta droga albo null;
+    // ciemneDrzewa: { martwe, inne } mnożnik jasności drzew z arkusza albo null; noweDrzewa: [{ plik, ax, ay }] podmiana co 3. drzewa
+    mokraZiemia: null, ciemneDrzewa: null, noweDrzewa: [],
+    // E0.3au: kapliczka: kapliczka na skraju lasu (mapa.kapliczka); wiedzmaGuslarz: wiedźmy rysowane jako Skażony Guślarz; deszcz: krople na ekranie
+    kapliczka: true, wiedzmaGuslarz: true, deszcz: true,
+    rekwizyty: null },   // E0.3av: rekwizyty: położenia rekwizytów Bagna (latarnie, tatarak, żaby…) albo null   // E0.3ar: mglaNisko: płaty mgły płynące nisko nad ziemią między drzewami i postaciami   // E0.3ah: pień w obozie, stos drewna (null = bez przyciemnienia), ciała (szarość), kruki
+  // E0.3ae (było w walka.js): rano bohater wychodzi drogą na północ (za chatą, przez las); na skraju mapy zdarzenie zmienia mapę.
+  // Podpowiedź w drodze co `co` sekund, gdy nic nie mówi.
+  wyjscieRano: { strona: 'polnoc', zdarzenie: 'na-bagno', podpowiedz: 'Za chatą, po prawej, droga idzie na północ przez las. Tamtędy na bagna.', co: 22,
+    wyruszenie: 'Bagna wiedźmy są na północy. Za chatą zaczyna się droga przez las.' },   // E0.3bb (było w walka.js): myśl po „Ruszaj na bagno”
+  // E0.3bb (było w main.js): przyciski prób w pauzie. przeskok: „Próba: …” (cel i napis); skokDoKonca: przycisk „do wiedźmy” (etap ostatniej ciszy) albo brak
+  proby: { przeskok: { cel: 'bagno', napis: 'Próba: przeskocz na bagno' } },
+  // E0.3ac (było w walka.js): myśli bohatera o świcie po bossie (czas w s, tekst albo [przy żarze, bez żaru])
+  switPoBossie: { kwestie: [
+    [4.5, 'Świt. Mgła cofa się do lasu.'],
+    [9, 'Klątwa zeszła z tej polany. Czuję to w ziemi.'],
+    [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
+    [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
+  ] },
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
+  // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
+  // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
+  // przenika jak zmierzch; ognisko: { utwor, blizej, zachod }: przy ognisku (bliżej niż px) albo gdy słońce zaszło dalej niż zachod.
+  // mapaM: mapa pod M: tytul ({noc}: numer nocy), woda: całe tło wodą z wyspami i kładkami, chata: chata na mapie.
+  dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true,
+    muzyka: { walka: { boss: 'polanaBoss', inaczej: 'polanaWalka' }, spokoj: 'polanaZmierzch', cisza: 'polanaCisza', swit: 'polanaSwit' } },   // v512: cisza: noc bez potworów; swit: po bossie (zamiast switKurhan)
+  // E0.3bf (było w dziennik.js): dziennik (L). izba: miejsca w izbie i napis, jak do niej wejść ({E}: klawisz albo napis na dole);
+  // pierwszaKartka: gdzie leży pierwsza kartka (null: nie ma jej w zadaniach ani w liczniku zmierzchu); obejrzane: cel, gdy wszystko obejrzane;
+  // poslanie: zadanie „Odpocznij na posłaniu” w ciszy; starzec: gdzie stoi; wiedzmaKleczy: zadanie rozmowy z klęczącą wiedźmą;
+  // kociolIPochodnie: zadania kotła, ziela i pochodni; rano: droga dalej po świcie (dokad: drogaPolnoc, koniecGrobli albo obozy: [, gdzie…]);
+  // kopiec: zadanie po Wędrowcu, gdy kopiec stoi otworem
+  dziennik: {
+    izba: { miejsca: ['palenisko', 'poslanie'], tekst: 'W izbie chaty: podejdź do drzwi, otwórz je ({E}) i wejdź.' },
+    pierwszaKartka: 'Leży na podłodze w izbie chaty. Otwórz drzwi ({E}), wejdź i podejdź do niej, podniesie się sama.',
+    obejrzane: 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.',
+    poslanie: true, starzec: 'Stoi przy drodze',
+    rano: { tytul: 'Ranek', cel: 'Idź na bagno: drogą na północ, przez las.', zadanie: 'Idź drogą na bagna',
+      opis: 'Za chatą, po prawej, droga skręca na północ przez las. Idź nią do górnego skraju mapy.', dokad: 'drogaPolnoc' },
+  },
+  mapaM: { tytul: 'Polana', chata: true },
+  fale,                                  // fale nocy po kolei (E0.3b, wcześniej ETAPY w dane.js)
+  // E0.3c: co u starca i u Kowala zależy od rozdziału (reszta towarów i cen w dane.js: HANDLARZ, SPRZET)
+  // E0.3be (było w main.js): handel.nicNaSprzedaz: napis w sprzedaży, gdy nie ma czego sprzedać; handel.talizmany: starzec sprzedaje talizmany;
+  // kowal.przekuj: Kowal przekuwa rękojeść ze skrzyni w miecz rycerza
+  handel: { napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
+    nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },
+  kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
+    ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
+      { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],
+    pancerz: [{ cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
+      { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
+  },
+  kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
+  // v511 (R1 §3.8): wybór przy posłaniu (ekran decyzji, jak księga na Bagnie). przedmiot: trafia do plecaka.
+  wybory: { kon: { tytul: 'Drewniany koń', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.',
+    opcje: [{ napis: 'Zabierz konia', flaga: 'PO_KON', mysl: 'Zabieram. Sam nie wiem po co.', przedmiot: 'kon' }, { napis: 'Zostaw', flaga: 'PO_KON_ZOSTAWIONY', mysl: 'Nie moje. Zostaje.' }] } },
+  // v511 (R1 §5.4–5.5): po śmierci Rycerza po kolei (s od śmierci), potem amulet (flaga PO_AMULET, nie liczy się do OJCIEC)
+  poBossie: [{ t: 0.3, tekst: 'Nie dawaj… im ręki.', kto: 'rycerz' }, { t: 3, tekst: 'Bredzi.' }, { t: 5.2, tekst: 'Ale do końca patrzył na rękę, nie na ostrze.' },
+    { t: 9.6, tekst: 'Upadł. Klątwa schodzi z niego jak dym.' }, { t: 14.8, tekst: 'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.', flaga: 'PO_AMULET' }],
+  switMysli: ['Ręka dalej czarna. Tak samo, jak wczoraj.', 'Plotka kłamała. Starzec miał rację: ktoś ją puścił, żeby ludzie tu przychodzili.'],   // v511 (R1 §6)
+  // E0.3r: podpowiedzi wstępu (było w walka.js): pierwsza, gdy nic jeszcze nie obejrzane i nic nie jest blisko; druga, gdy zostaje tylko kartka
+  podpowiedzi: { poczatek: 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'W izbie coś leży na podłodze. Kartka?' },
+  // E0.3s (było w walka.js): myśl przy przyjściu i gdy zapada noc (klucze tekstów w WSTEP, dane.js, jak prolog.tekst)
+  wstep: { przyjscie: 'przyjscie', noc: 'noc' },
+  napisy: { tytulNocy: 'Noc na polanie', ogienPrzygasa: 'Ogień przygasa. Drewno leży pod ścianą chaty.', wRanek: 'Ranek · droga na bagno' },   // E0.3s: tytuł nocy u góry, myśl przy gasnącym ognisku, napis rano w drodze
+  // E0.3t (było w walka.js): audyt_v348 (01_Polana Paczka 3): Dary Nocy dopiero po bossie (wybór 1 mocnego daru jako nagroda);
+  // Paczka 3.2 #4: Guślarz podchodzi w widoczny obszar ekranu, zanim zacznie rzucać (zasięg ataku i dystans zamiast tych z WROGOWIE)
+  daryNocyPoBossie: true,
+  guslarzPodchodzi: { zasieg: 240, dystans: 155 },
+  poslanieBohatera: { dx: -15, dy: 96, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
+  startNaDrodze: { ulamek: 0.2 },        // E0.3u (było w walka.js): bohater wchodzi na drogę w 20% jej długości, przy skraju lasu (Patryk, 26 XI 12:27)
+  // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.
+  // Obrys chaty (piksele obrazu chata.webp) i losowanie drzew zostają na razie w swiat.js.
+  // Punkty: { x, y } wprost albo { chata: [px, py] } (piksel obrazu chaty) albo { przy: 'ognisko' | 'stos' | 'totem' | 'prog' |
+  // 'palenisko' | 'poslanie' | 'kapliczka' } (punkt liczony w swiat.js); dx/dy przesuwają od niego.
+  mapa: (() => {
+    const WYS = 2400;   // wysokość mapy, jak WYS w swiat.js
+    return {
+      rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy
+      chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
+      // v197 (Patryk, 1 XII: „za blisko furtki chaty”): ognisko z kręgiem 140 niżej, na otwartym placyku
+      ognisko: { chata: [455, 1030], dy: 140, promien: 28 },
+      stosDrewna: { chata: [270, 725] },             // audyt_v348: stos drewna po prawej przy skrzyniach, poza drogą i placem posłania
+      // Mgły na skraju lasu. Z nich wychodzą potwory (pomysł Patryka, 23 XI). Bagno ma te same.
+      mgly: {
+        zachod: { x: 560, y: 1380, r: 280 },
+        wschod: { x: 2660, y: 1180, r: 280 },
+        poludnie: { x: 1720, y: 2060, r: 300 },
+      },
+      // 27 XI: zostaje jeden totem z czaszką, jako znak dawnego mieszkańca (wstęp: „Kość i pióra na palu”). Bez x i y stoi na swojej mgle.
+      totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', wys: 175, promien: 30 }],
+      // E0.3k: koła zderzeń przy ognisku: pień z siekierą (niski, przewrót go przeskakuje) i kociołek. audyt_v348 (01_Polana #3 + Posłanie):
+      // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
+      // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
+      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // v517 (K1.5): kowadło z osełką (rysunek.oboz.kowadlo) ma kolizję; Bagno bierze tę listę
+      kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
+      // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
+      // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
+      droga: [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
+        { x: 2050, y: 1110 }, { x: 2090, y: 900 }, { x: 2120, y: 640 }, { x: 2095, y: 390 }, { x: 2140, y: 160 }, { x: 2165, y: -60 }],
+      // drewno stawiane względem drogi: f to miejsce na drodze (0 skraj lasu, 1 furtka), bok to strona, od to odległość od środka drogi
+      // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
+      rzeczy: [
+        // Polana P2b (Sal 18 XII 08:28: „wywal, po co w ogóle jest, jak przy chacie masz drewno”): bez stosu drewna przy drodze (drewno bierze się przy chacie)
+        { rys: 'beczka', przy: 'ognisko', dx: -150, dy: -30, szer: 40, promien: 17 },
+        { rys: 'beczka', przy: 'ognisko', dx: -176, dy: -8, szer: 38, promien: 16, lustro: true },
+        { rys: 'pochodnia', chata: [455, 860], dx: -62, dy: 48, szer: 30, promien: 0, swiatlo: true },
+      ],
+      // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
+      // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),
+      // rysunki: gatunki z wagami (suma 100), odDrogi: drzewa dalej od drogi niż szerokość drogi × odDrogi.
+      // wMgle: prześwity przy mgłach (r mgły × wMgle). samotne: drzewa na skraju polany [x, y, rysunek].
+      las: {
+        ile: 230, prob: 6000, odstep: 92, odDrogi: 0.75,
+        wolne: [{ x: 1600, y: 1260, rx: 980, ry: 700, r: 1 }],   // polana
+        wMgle: 0.75,
+        samotne: [[980, 900, 'dab'], [2250, 860, 'brzoza'], [1080, 1640, 'swierk_c'], [2180, 1600, 'brzoza'], [2420, 1350, 'dab']],
+        rysunki: [['swierk_a', 26], ['swierk_b', 26], ['swierk_c', 20], ['dab', 11], ['brzoza', 11], ['pien', 3], ['kloda', 3]],   // v186: dąb, brzoza, trzeci świerk (Gemini)
+        kloda: { t: [0.12, 0.34, 0.56, 0.78, 0.94], promien: 12, niski: true },   // Polana P1 (Sal 18 XII, do poprawy #25): kłoda blokuje na całej długości, przewrót ją przeskakuje
+      },
+      // E0.3j: ozdoby (liczby przeniesione ze swiat.js bez zmian). polana i las: rysunki na otwartym środku i w lesie.
+      // ile: najwięcej ozdób, prob: ile losowań, srodek: elipsa otwartego środka (q: próg), pustySrodek: szansa, że na środku nic nie wyrośnie.
+      // przyPniach: kępy przy pniach drzew, brzegDrogi: kępy na brzegach drogi, przyChacie: kępy przy płocie i ścianach chaty [px, py obrazu chaty, rysunek].
+      ozdoby: {
+        // Polana P3 (Sal 18 XII): do starych kęp dochodzą wysokie kępy trawy Sala (trawa_w0…w7, zawsze stoją i uginają się pod krokiem)
+        polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],   // audyt_v348 (01_Polana #1): bez ciemnych plam na otwartej polanie
+        las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
+        ile: 420, prob: 9000, krzakiBezKolizji: true,   // Polana P1 (Sal 18 XII, do poprawy #25): krzaki i kępy nie blokują przejścia, bohater chowa się za nimi
+        srodek: { x: 1600, y: 1260, rx: 980, ry: 700, q: 0.92 }, pustySrodek: 0.95,   // audyt_v348 (01_Polana #1): środek polany czysty
+        przyPniach: { trawy: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'], odDrogi: 0.55 },
+        brzegDrogi: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g', 'trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7'],
+        przyChacie: [[-40, 640, 'trawa_b'], [-36, 790, 'trawa_f'], [70, 928, 'trawa_d'],   // Polana P4: trzy pierwsze były na plecionce bocznego płotu, teraz pod nim z zewnątrz
+          [120, 912, 'trawa_a'], [220, 914, 'trawa_e'], [330, 912, 'trawa_c'],
+          [575, 912, 'trawa_c'], [670, 914, 'trawa_g'], [710, 860, 'trawa_d'], [956, 470, 'trawa_c'], [880, 382, 'trawa_b'], [170, 384, 'trawa_e']],
+        // Polana P4 (do poprawy #9): podwórko z bocznym płotem [px, py obrazu chaty]: tu nie stoi żadna kępa z losowania ani z łąki (swiat.js)
+        podworko: [[80, 485], [168, 465], [170, 690], [720, 692], [720, 905], [105, 905], [42, 912], [-14, 825], [-14, 625]],
+        // Polana P3b (Sal 18 XII 09:02): łąka wysokich kęp na otwartej polanie (swiat.js): grupy kęp, w grupie kepy [od, do] w promieniu r,
+        // zasieg: część elipsy srodek, odOgniska: wolny plac z ogniskiem i posłaniem, skala kęp [od, do], własne ziarno
+        laka: { grupy: 60, kepy: [4, 8], r: 54, zasieg: 1.0, odOgniska: 230, skala: [0.7, 1.05], ziarno: 1812,
+          rysunki: ['trawa_w0', 'trawa_w1', 'trawa_w2', 'trawa_w3', 'trawa_w4', 'trawa_w5', 'trawa_w6', 'trawa_w7', 'trawa_c', 'trawa_e'] },
+        // Polana P2b: wokół podstawy kapliczki [dx, dy, rysunek, skala] (swiat.js). Najpierw płaskie łaty, potem trawy z boków, z tyłu i z przodu.
+        przyKapliczce: [[5, 2, 'ziemia_d', 1.1], [-22, 8, 'mech_c', 0.8], [34, 6, 'mech_a', 0.75], [6, 14, 'mech_d', 0.7],
+          [-38, -10, 'trawa_b', 0.85], [46, -8, 'trawa_e', 0.8], [-28, -20, 'trawa_d', 0.75], [36, -20, 'trawa_a', 0.7],
+          [-34, 6, 'trawa_w1', 0.9], [42, 8, 'trawa_w4', 0.85], [-12, 12, 'trawa_g', 0.7], [24, 14, 'trawa_b', 0.65], [-56, 16, 'trawa_w6', 0.75], [62, 18, 'trawa_w3', 0.7]],
+      },
+      // Miejsca do obejrzenia we wstępie. Ognisko i totem na polanie, reszta w chacie.
+      miejsca: [
+        // v511 (R1 §3): g = warstwa „Przyjrzyj się bliżej” po pierwszym obejrzeniu (flaga do poszlak, OJCIEC liczy PO_STRAZ, PO_PIOLUN, PO_IMIE, PO_SKRAWEK, PO_ZAB, PO_KON)
+        { id: 'ognisko', nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Kamienie ułożone równo, jeden przy drugim. Ktoś dbał, żeby ten ogień nie zgasł.',
+          g: { flaga: 'PO_STRAZ', tekst: 'Kamienie wytarte tylko z jednej strony. Ktoś siadał zawsze tak samo, twarzą na północ, plecami do chaty. Pilnował drogi, nie ognia.' } },
+        { id: 'totem', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra na palu. Dotykam go i ręka zapłonęła. Z lasu coś odpowiada.',
+          g: { flaga: 'PO_SZARY', tekst: 'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.' } },
+        { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.',
+          g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
+        { id: 'belka', nazwa: 'belkę nad drzwiami', przy: 'prog', dy: -45, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
+          g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
+        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 55, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
+          g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
+        { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dy: 40, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
+          g: { flaga: 'PO_ZAB', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
+        { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
+          g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
+      ],
+    };
+  })(),
+};
