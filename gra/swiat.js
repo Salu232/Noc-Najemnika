@@ -141,7 +141,17 @@ export const ZAKATKI = M.zakatki ? kopia(M.zakatki) : [];   // E0.3g: zakątki (
 export const WZORCE = M.wzorce ? kopia(M.wzorce).map(w => ({ ...w, wielObszar: w.obszar.map(([x, y]) => ({ x, y })) })) : [];   // v552: lokacje 1:1 z wzorców Sala (rozdzialy/kurhan-wzorce.js)
 const wWzorcu = (x, y, m = 0) => WZORCE.some(w => wWielokacie(x, y, w.wielObszar) || (m > 0 && najblizszyNaBrzegu({ x, y }, w.wielObszar).d < m));
 export const JEZIORA = ZAKATKI.filter(z => z.id === 'jezioro');
-export const wJeziorze = (x, y, zap = 0) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + zap), (y - z.y) / (z.r * 0.44 + zap)) < 1);
+// v564 (B3): jezioro ma jedną linię brzegu (rozdzialy/kurhan.js, jezioroBrzeg), wspólną dla kolizji, rysunku i lasu. Pole odległości co 10 j.: plus w wodzie, minus na lądzie.
+// poklady: deski pomostów nad wodą, po których się chodzi. Rysuje gra/woda.js (zrobTafle).
+export const TAFLA = M.jezioroBrzeg ? (() => { const B = M.jezioroBrzeg.map(([x, y]) => ({ x, y })), K = 10, Z = 130, x0 = Math.min(...B.map(p => p.x)) - Z, y0 = Math.min(...B.map(p => p.y)) - Z, w = Math.ceil((Math.max(...B.map(p => p.x)) + Z - x0) / K) + 1, h = Math.ceil((Math.max(...B.map(p => p.y)) + Z - y0) / K) + 1;
+  const pole = L => { const o = new Float32Array(w * h).fill(-1e9); for (const q of L) { const n = q.length, E = q.map((a, i) => { const b = q[(i + 1) % n], dx = b.x - a.x, dy = b.y - a.y; return [a.x, a.y, dx, dy, 1 / (dx * dx + dy * dy || 1), b.y]; });
+    for (let j = 0; j < h; j++) { const y = y0 + j * K; for (let i = 0; i < w; i++) { const x = x0 + i * K; let m = 1e18, c = false; for (const e of E) { const px = x - e[0], py = y - e[1], t = Math.max(0, Math.min(1, (px * e[2] + py * e[3]) * e[4])), ux = px - t * e[2], uy = py - t * e[3], d = ux * ux + uy * uy; if (d < m) m = d; if ((e[1] > y) !== (e[5] > y) && x < e[2] * py / e[3] + e[0]) c = !c; }
+      m = Math.sqrt(m); o[j * w + i] = Math.max(o[j * w + i], c ? m : -m); } } } return o; };
+  const poklady = WZORCE.flatMap(q => q.tafla ? q.tafla.poklad.map(p => p.map(([x, y]) => ({ x, y }))) : []), woda = pole([B]), deski = pole(poklady);
+  const z = (T, x, y) => { const u = (x - x0) / K, v = (y - y0) / K; if (u < 0 || v < 0 || u >= w - 1 || v >= h - 1) return -999; const i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * w + i; return (T[n] * (1 - a) + T[n + 1] * a) * (1 - b) + (T[n + w] * (1 - a) + T[n + w + 1] * a) * b; };
+  return { brzeg: B, poklady, x0, y0, k: K, w, h, woda, glab: (x, y) => z(woda, x, y), deska: (x, y) => z(deski, x, y) }; })() : null;
+export const odJeziora = (x, y) => TAFLA ? TAFLA.glab(x, y) : -999;
+export const wJeziorze = (x, y, zap = 0) => TAFLA ? odJeziora(x, y) > -zap : JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + zap), (y - z.y) / (z.r * 0.44 + zap)) < 1);
 // v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
 // względem szerokości. kola: zderzenia [dx, dy, promień, niski] od podstawy. Bez podstawy: sortowanie po najniższym pikselu paska.
 // v253 (Patryk, 3 XII: „mapa i miasto 2.5D … ma mapa być cała brana pod 2.5D”; ustalenia z Atim na tablicy zespołu, docs/kurhan.md):
@@ -684,7 +694,7 @@ const WODA_WZ = WZORCE.find(w => w.woda), WODA_WIEL = WODA_WZ ? WODA_WZ.woda.map
 // v299 (Sal: „staw z ujściem poza mapę, wtedy łódź ma sens”): ze stawu wypływa rzeczka na południe, za krawędź mapy
 export const UJSCIE = false && KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735, y: 4200 }, { x: 2700, y: 4380 }, { x: 2770, y: 4560 }, { x: 2720, y: 4720 }, { x: 2750, y: 4900 }]) : [];
 // v563: strumień ma zmienną szerokość, a przy mostku kształt z wzorca: 46 (próg brodzenia w walka.js) wypada zawsze na brzegu wody; na deskach mostka się nie brodzi
-export const odStrumyka = (x, y) => { if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return 200; if (WODA_WIEL.some(q => wWielokacie(x, y, q))) return 0; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return 60; }
+export const odStrumyka = (x, y) => { if (TAFLA && TAFLA.deska(x, y) > -20) return 200; if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return 200; if (WODA_WIEL.some(q => wWielokacie(x, y, q))) return 0; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return 60; }
   let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y) - (p.p ? p.p - 46 : 0)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
 export const MOSTEK = MOSTEK_SRODEK;
 // v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
@@ -711,6 +721,7 @@ DRZEWA.forEach((d, i) => { if (d.nr == null) d.nr = i; });   // v482b: numer z p
 if (LAS_M?.budowleLosowania) { const nowe = BUDOWLE.filter(b => !b.plaskie && !BUD_LOS.some(o => Math.hypot(o.x - b.x, o.y - b.y) < 2));   // v548: drzewa w miejscu przestawionych budowli znikają, reszta lasu stoi
   for (let i = DRZEWA.length - 1; i >= 0; i--) if (nowe.some(o => Math.hypot(DRZEWA[i].x - o.x, (DRZEWA[i].y - o.y) * 1.3) < o.szer * 0.7 + LAS_M.budowle)) DRZEWA.splice(i, 1); }
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (LAS_M.zdejmij.some(p => wPolu(DRZEWA[i].x, DRZEWA[i].y, p))) DRZEWA.splice(i, 1);   // v350: nic nie rośnie z dachu grobowca   // v264: strumyk wolny od drzew
+if (TAFLA) for (let i = DRZEWA.length - 1; i >= 0; i--) if (odJeziora(DRZEWA[i].x, DRZEWA[i].y) > -44) DRZEWA.splice(i, 1);   // v564: drzewa stoją za mokrym brzegiem
 if (WZORCE.length) for (let i = DRZEWA.length - 1; i >= 0; i--) if (wWzorcu(DRZEWA[i].x, DRZEWA[i].y, 80)) DRZEWA.splice(i, 1);   // v552: we wzorcach są własne drzewa
 DROGA_GOTOWA = true;
 // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego, 8 rodzajów): sucha trawa, ciernie, krzak, kamienie z mchem, płyta, czaszka, trzciny, korzeń.
@@ -747,7 +758,7 @@ export const LAS_WYS = 1.12;
 if (LAS_M?.gatunki) {
   const G = LAS_M.gatunki, hx = (i, s = 0) => { let h = ((i + 1) * 2654435761 + s * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; };
   const od = (d, z) => Math.hypot(d.x - z.x, d.y - z.y), JZ = ZAKATKI.filter(z => z.id === 'jezioro'), KP = ZAKATKI.filter(z => z.id === 'kopalnia');
-  const wStrefie = { woda: (d, r) => JZ.some(z => od(d, z) < z.r + r) || STRUMYK.some(q => od(d, q) < r), kopalnia: (d, r) => KP.some(z => od(d, z) < r),
+  const wStrefie = { woda: (d, r) => (TAFLA ? odJeziora(d.x, d.y) > -r * 1.2 : JZ.some(z => od(d, z) < z.r + r)) || STRUMYK.some(q => od(d, q) < r), kopalnia: (d, r) => KP.some(z => od(d, z) < r),
     kopiec: (d, r) => !!KOPIEC && od(d, KOPIEC) < r, miasto: (d, r) => wMiescie(d.x, d.y, r), bor: () => true };
   const stoja = [];
   for (const d of DRZEWA.filter(d => !d.niski && /^(kd_|martwe_|zlamane)/.test(d.rys)).sort((a, b) => a.nr - b.nr)) {
@@ -992,7 +1003,7 @@ if (M.chataPolany) {
   for (let i = OZDOBY.length - 1; i >= 0; i--) { const o = OZDOBY[i]; if (!o.plaskie && !o.zChaty && o.x > x0 - 30 && o.x < x1 + 20 && o.y > y0 && o.y < y1) { OZDOBY.splice(i, 1); } }
 }
 
-if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50) || (STRUMYK.length && odStrumyka(L[i].x, L[i].y) < 64)) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
+if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50) || (STRUMYK.length && odStrumyka(L[i].x, L[i].y) < 64) || odJeziora(L[i].x, L[i].y) > -40) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
 if (M.drogaCzysta) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.stoi && !o.plaskie) continue;   // v558: łaty mchu i liści nie leżą na trakcie ani na ścieżkach, stojące kępy zostają na poboczu
   if (odDrogi(o.x, o.y) < M.drogaCzysta || TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - o.x, p.y - o.y) < t.szer * 1.5)) || SCIEZKI.some(t => t.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 75))) L.splice(i, 1); }
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
@@ -1038,8 +1049,14 @@ export const BRZEG_STRUMYKA = []; if (WODA_WZ && WODA_WZ.glazy) {
   let z = 563; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, G = WODA_WZ.glazy, K = G.map((g, i) => g[5] ? i : -1).filter(i => i >= 0), T = G.map((g, i) => g[5] ? -1 : i).filter(i => i >= 0);
   for (const str of [-1, 1]) for (let i = 14; i < STRUMYK.length - 12; i += 2 + Math.floor(l() * 5)) { const p = STRUMYK[i], a = STRUMYK[i - 4], b = STRUMYK[i + 4], tx = b.x - a.x, ty = (b.y - a.y) / 0.62, dl = Math.hypot(tx, ty) || 1, trz = l() < 0.34, o = p.p * (trz ? 1.02 : 0.94 + l() * 0.24) * str;
     const x = Math.round(p.x - ty / dl * o), y = Math.round(p.y + tx / dl * o * 0.62), n = trz ? T[Math.floor(l() * T.length)] : K[Math.floor(l() * K.length)], sk = trz ? 0.62 + l() * 0.3 : 0.5 + l() * 0.55;
-    if (wWzorcu(x, y, 10) || BUDOWLE.some(b => Math.hypot(b.x - x, (b.y - y) * 1.4) < b.szer * 0.6 + 24) || odDrogi(x, y) < 90 || BRZEG_STRUMYKA.some(q => Math.hypot(q[1] - x, (q[2] - y) * 1.6) < 46)) continue; BRZEG_STRUMYKA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } }
-const BRZEG_KOLA = BRZEG_STRUMYKA.filter(q => WODA_WZ.glazy[q[0]][5] && q[3] > 0.62).map(([n, x, y, sk]) => { const r = WODA_WZ.glazy[n][2] * WODA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; });
+    if (WZORCE.some(w => !w.tafla && wWielokacie(x, y, w.wielObszar)) || odJeziora(x, y) > -14 || BUDOWLE.some(b => Math.hypot(b.x - x, (b.y - y) * 1.4) < b.szer * 0.6 + 24) || odDrogi(x, y) < 90 || BRZEG_STRUMYKA.some(q => Math.hypot(q[1] - x, (q[2] - y) * 1.6) < 46)) continue; BRZEG_STRUMYKA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } }
+// v564: głazy i trzciny z wzorca B3 na tej części brzegu jeziora, której wzorzec nie obejmuje: [numer w atlasie, x, y, skala, odbicie]
+const TAFLA_WZ = WZORCE.find(w => w.tafla && w.glazy); export const BRZEG_JEZIORA = []; if (TAFLA && TAFLA_WZ) {
+  let z = 564, s = 0; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, G = TAFLA_WZ.glazy, KM = G.map((g, i) => g[5] ? i : -1).filter(i => i >= 0), TR = G.map((g, i) => g[5] ? -1 : i).filter(i => i >= 0), B = TAFLA.brzeg;
+  B.forEach((a, i) => { const b = B[(i + 1) % B.length], L = Math.hypot(b.x - a.x, b.y - a.y); for (; s < L; s += 70 + l() * 130) { const t = s / L, x0 = a.x + (b.x - a.x) * t, y0 = a.y + (b.y - a.y) * t, trz = l() < 0.62, o = trz ? -4 + l() * 16 : -10 + l() * 40, nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L, q = odJeziora(x0 + nx * 12, y0 + ny * 12) > 0 ? 1 : -1;   // o: w głąb wody
+      const x = Math.round(x0 + nx * q * o), y = Math.round(y0 + ny * q * o), n = trz ? TR[Math.floor(l() * TR.length)] : KM[Math.floor(l() * KM.length)], sk = trz ? 0.7 + l() * 0.35 : 0.4 + l() * 0.5;
+      if (y > WYS - 6 || WZORCE.some(w => wWielokacie(x, y, w.wielObszar)) || BUDOWLE.some(d => Math.hypot(d.x - x, (d.y - y) * 1.4) < d.szer * 0.55 + 20) || BRZEG_JEZIORA.some(e => Math.hypot(e[1] - x, (e[2] - y) * 1.6) < 60) || (STRUMYK.length && odStrumyka(x, y) < 70)) continue; BRZEG_JEZIORA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } s -= L; }); }
+const BRZEG_KOLA = BRZEG_JEZIORA.filter(q => TAFLA_WZ.glazy[q[0]][5]).map(([n, x, y, sk]) => { const r = TAFLA_WZ.glazy[n][2] * TAFLA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; }).concat(BRZEG_STRUMYKA.filter(q => WODA_WZ.glazy[q[0]][5] && q[3] > 0.62).map(([n, x, y, sk]) => { const r = WODA_WZ.glazy[n][2] * WODA_WZ.kx * sk * 0.36; return { x, y: y - r * 0.35, promien: Math.round(r), niski: true }; }));
 const KAPLICZKA_KOLO = M.kapliczka ? [{ x: KAPLICZKA_POLANY.x, y: KAPLICZKA_POLANY.y - 16, promien: 30 }] : [];   // v329: kapliczka na Polanie ma kolizję
 // paczka wdrożeniowa (7 XII): pień z toporem i kociołek przy ognisku mają małą kolizję u podstawy (rysowanie.js, zbudujOboz)
 // Etap 1 (Patryk: przez schody grobowca się przechodzi): murki i słupki po bokach schodów grobowca mają kolizję, środkiem schodów da się wejść
@@ -1090,6 +1107,10 @@ function odepchnijOdOdcinka(p, a, b, r) {
 export const PROG_BOHATERA = M.progBohatera ?? 1;
 export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
   if (M.sale) return zderzeniaKrypty(p, r);   // E0.3aw: mapa z sal i korytarzy (Krypta)
+  if (TAFLA && p.y > TAFLA.y0) {   // v564: do jeziora się nie wchodzi, po deskach pomostów się chodzi; z wody najkrótszą drogą na brzeg albo z powrotem na deski
+    const f = (x, y) => Math.min(TAFLA.glab(x, y) + r * 0.7, 7 - TAFLA.deska(x, y));
+    for (let i = 0; i < 4; i++) { const b = f(p.x, p.y); if (b <= 0) break; let gx = f(p.x + 5, p.y) - f(p.x - 5, p.y), gy = f(p.x, p.y + 5) - f(p.x, p.y - 5); const g = Math.hypot(gx, gy); if (g < 1e-3) { gx = 0; gy = 1; } else { gx /= g; gy /= g; } p.x -= gx * (b + 0.05); p.y -= gy * (b + 0.05); }
+  }
   if (JEZIORA.length) {   // E0.3m: jezioro ma tylko Kurhan. v317: po jeziorze Kurhanu nikt nie chodzi; elipsy wody jak na rysunku (rysowanie.js, kształt 0,86), razem jako jeden kształt
     const wWodzie = (x, y) => JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + r), (y - z.y) / (z.r * 0.44 + r * 0.6)) < 1);
     if (wWodzie(p.x, p.y)) {                                             // najbliższy brzeg: promienie w 32 strony, krok 6

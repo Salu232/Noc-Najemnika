@@ -119,7 +119,7 @@ export default {
     obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.woda ? ['woda', 'nurt', 'kafel', 'glazy'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
+        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.woda || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'sciezka-lesna', 'mgla-warstwa',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
@@ -291,7 +291,7 @@ export default {
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5130, y: 1930 }, { x: 4990, y: 1530 }], kolor: 0x929296, szer: 40 },
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
-        { id: 'lodz', cel: { x: 3825, y: 4820 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 3975, y: 4445 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
+        { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
         { id: 'wisielec', od: 'bramaNW', cel: { x: 760, y: 1680 }, przez: [{ x: 1330, y: 1830 }, { x: 1040, y: 1700 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
       mostek: { x: 3985, y: 3530, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
@@ -300,10 +300,10 @@ export default {
       strumyk: [
         // v563 (B2): od źródła do wzorca, pod łukiem mostka środkiem namalowanej rzeki i dalej do jeziora
         { x: 5516, y: 2806 }, { x: 5430, y: 2850 }, { x: 5240, y: 2950 }, { x: 5020, y: 3090 }, { x: 4820, y: 3230 }, { x: 4640, y: 3335 }, { x: 4540, y: 3375 }, { x: 4371, y: 3443 }, { x: 4242, y: 3490 },
-        { x: 4070, y: 3565 }, { x: 3941, y: 3659 }, { x: 3838, y: 3762 }, { x: 3690, y: 3890 }, { x: 3563, y: 3948 }, { x: 3410, y: 3995 }, { x: 3285, y: 4052 }, { x: 3208, y: 4130 }, { x: 3190, y: 4250 },
-        { x: 3240, y: 4400 }, { x: 3320, y: 4560 }, { x: 3390, y: 4700 }, { x: 3440, y: 4850 }, { x: 3450, y: 4940 },
+        { x: 4070, y: 3565 }, { x: 3941, y: 3659 }, { x: 3838, y: 3762 }, { x: 3690, y: 3890 }, { x: 3563, y: 3948 }, { x: 3410, y: 3995 }, { x: 3290, y: 4055 }, { x: 3228, y: 4140 }, { x: 3232, y: 4260 },
+        { x: 3288, y: 4390 }, { x: 3330, y: 4510 }, { x: 3308, y: 4640 }, { x: 3340, y: 4760 }, { x: 3318, y: 4870 }, { x: 3340, y: 5010 },   // v564 (B3): ujście w zatoczce między pomostem a łodzią
       ],
-      strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [1, 86]],   // pół szerokości wody: [część długości, j.]
+      strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [0.8, 82], [0.9, 68], [1, 74]],   // pół szerokości wody: [część długości, j.]
       progi: ['dom-chata', 'dom-mlyn'],   // v553: nowe domy mają własne stopnie
       // 320 ręcznych detali w lesie (zero trzcin w suchym lesie; trzciny tylko ręcznie przy wodzie poniżej)
       detale: {
@@ -313,7 +313,6 @@ export default {
         ],
         ile: 320, ziarno: 235,
       },
-      trzcinyUjscia: [[3050, 5540, 56, 0], [2520, 5675, 54, 0], [2315, 5735, 50, 1], [2910, 5725, 54, 1], [2720, 5790, 48, 0], [2440, 5880, 52, 1], [2180, 5840, 46, 0], [3135, 4820, 52, 0], [3290, 4765, 58, 1], [3580, 4755, 54, 0], [3815, 4895, 56, 1], [3960, 5030, 52, 0], [3995, 5240, 58, 1], [3845, 5460, 54, 0], [2960, 5010, 54, 1], [2865, 5220, 58, 0], [2805, 5395, 50, 1]],   // v563: nad strumieniem trzciny i głazy z wzorca B2 (swiat.js, BRZEG_STRUMYKA)
       grobKola: [],   // A3: stare schody Grobowca (5257, 3680) zastąpione tarasem ze schodami (grobA3.taras, bryła z podstawy)
       // A3 (v557): cały Grobowiec 1:1 z wzorca Sala a3_grobowiec.jpeg (kurhan-wzorce.js, narzedzia/plac/grobowiec.py). Tu zostaje tylko światło i opary z wrót,
       // strefa bez kęp i latarnia przy mostku. Dawny układ z osobnych klocków (v548–v550): kopia _backup_przed_grobowiec557.
@@ -329,19 +328,14 @@ export default {
         4: { kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
+      // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
+      jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
+        [4350, 5130], [4405, 5220], [4425, 5330], [4400, 5450], [4340, 5560], [4250, 5650], [4120, 5720], [3960, 5765], [3780, 5790], [3600, 5800], [3420, 5815], [3240, 5825], [3060, 5830], [2900, 5850], [2760, 5890], [2650, 5950], [2590, 6080],
+        [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], [2240, 5240], [2215, 5110], [2200, 4980], [2190, 4860], [2205, 4760], [2250, 4680], [2330, 4625], [2420, 4580], [2510, 4545], [2600, 4500], [2680, 4450],
+        [2780, 4400], [2900, 4360], [3000, 4350], [3080, 4380], [3120, 4450], [3132, 4540], [3115, 4630], [3060, 4700], [2980, 4760], [2880, 4800], [2780, 4825], [2680, 4850], [2600, 4900], [2550, 4970], [2525, 5060], [2530, 5150], [2560, 5210]],
       zakatki: [
         { id: 'cmentarz', x: 6480, y: 4920, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
         { id: 'wieza', x: 4750, y: 1050, r: 300, kamienie: [] },
-        { id: 'jezioro', x: 3420, y: 5020, r: 520, kamienie: [] },
-        { id: 'jezioro', x: 2800, y: 4490, r: 300, kamienie: [], dalsze: true },   // SPEC M1b (B4): NW zatoka Jeziora pod przesuniętym Młynem (+180 px N)
-        { id: 'jezioro', x: 3060, y: 4720, r: 280, kamienie: [], dalsze: true },   // SPEC M1b (B4): kanał łączący zatokę młyńską z głównym Jeziorem
-        { id: 'jezioro', x: 3400, y: 5490, r: 660, kamienie: [], dalsze: true },
-        { id: 'jezioro', x: 3095, y: 5275, r: 350, kamienie: [], dalsze: true },
-        { id: 'jezioro', x: 3720, y: 5250, r: 350, kamienie: [], dalsze: true },
-        { id: 'jezioro', x: 2990, y: 5530, r: 275, kamienie: [], ujscie: true },
-        { id: 'jezioro', x: 2850, y: 5620, r: 250, kamienie: [], ujscie: true },
-        { id: 'jezioro', x: 2630, y: 5720, r: 225, kamienie: [], ujscie: true },
-        { id: 'jezioro', x: 2420, y: 5810, r: 225, kamienie: [], ujscie: true },
         { id: 'wisielec', x: 680, y: 1580, r: 240, kamienie: [] },
         { id: 'kopalnia', x: 520, y: 3850, r: 240, kamienie: [] },
       ],
@@ -385,7 +379,6 @@ export default {
         // Zakątki
         { rys: 'wieza-ruina', x: 4750, y: 1090, szer: 440, h: 905 / 922 },
         { rys: 'wisielec', x: 760, y: 1600, szer: 480, h: 1080 / 1067, kola: [[-98, -30, 40], [-98, -70, 36]], drzewo: true },
-        { rys: 'lodz', x: 3785, y: 4865, szer: 220, h: 901 / 852 },   // SPEC M1b: łódź odsunięta +75 px w prawo na brzeg (strumyk nie wpływa już pod rufę!)
         // Krąg menhirów na wschodzie
         { rys: 'menhir-1', x: 7040, y: 3000, szer: 80, h: 589 / 285 },
         { rys: 'menhir-2', x: 7220, y: 2930, szer: 74, h: 589 / 262 },
@@ -421,7 +414,7 @@ export default {
         { rys: 'skrzynia-zamknieta', x: 2905, y: 1918, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 4780, y: 820, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 345, y: 3865, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 3885, y: 4775, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 3886, y: 4848, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'kapliczka', x: 1450, y: 4620, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
         { rys: 'kapliczka', x: 5010, y: 3330, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz', x: 7220, y: 3100, szer: 140, h: 400/339, kola: [[0, -50, 48], [-50, -52, 26], [52, -52, 26], [0, -26, 26]], sekret: 'oltarz', rodzaj: 'oltarz' },
@@ -467,10 +460,6 @@ export default {
         { rys: 'drewno', przy: 'stos', szer: 78, promien: 22 },
         { rys: 'beczka', x: 398, y: 3882, szer: 36, promien: 15 },   // SPEC M1b: beczka dosunięta ze Skrzynią-3 bliżej lewej wnęki skalnej Kopalni
       ],
-      palCumowniczy: { x: 2990, y: 5575 },
-      jezioroKola: [
-        { x: 3075, y: 4865, promien: 18 }, { x: 3225, y: 4960, promien: 26 }, { x: 2915, y: 5145, promien: 44 }, { x: 3445, y: 4785, promien: 48 }, { x: 3900, y: 5075, promien: 46 }, { x: 2825, y: 5465, promien: 42 },
-      ],
       // v554: koła pod tym, co naprawdę stoi na rynku (dawne zostały w miejscach sprzed przebudowy: niewidzialna przeszkoda na trakcie do bramy SE,
       // dwie przed cmentarzem): gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
       miastoKola: [
@@ -487,7 +476,7 @@ export default {
         { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5720, y: 3800, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
         { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6330, y: 4960, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },
         { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4690, y: 1145, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
-        { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3780, y: 4780, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
+        { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3782, y: 4918, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
         { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 680, y: 1630, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
         { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2180, y: 3860, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },
         { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1320, y: 3780, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },

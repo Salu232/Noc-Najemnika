@@ -8,7 +8,7 @@ import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { SLOWA_GLOSU } from './glosy-slowa.js';
-import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
+import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
@@ -1059,6 +1059,7 @@ async function start() {
     const woda = '#5d6f6a';
     if (MM.woda) { g.fillStyle = woda; g.fillRect(m, m + 30, W, H); g.fillStyle = '#9c8a5e'; for (const w of WYSPY) { g.beginPath(); g.ellipse(X(w.x), Y(w.y), w.rx * sk, w.ry * sk, 0, 0, 7); g.fill(); }
       g.strokeStyle = '#4a3420'; g.lineWidth = 3; for (const k of KLADKI) { g.beginPath(); g.moveTo(X(k.a.x), Y(k.a.y)); g.lineTo(X(k.b.x), Y(k.b.y)); g.stroke(); } }
+    if (TAFLA) { g.fillStyle = woda; g.save(); g.beginPath(); g.rect(m, m + 30, W, H); g.clip(); g.beginPath(); TAFLA.brzeg.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.fill(); g.restore(); }   // v564
     for (const j of JEZIORA || []) { g.fillStyle = woda; g.beginPath(); g.ellipse(X(j.x), Y(j.y), j.r * sk, j.r * sk * 0.6, 0, 0, 7); g.fill(); }
     if (STRUMYK && STRUMYK.length) { g.strokeStyle = woda; g.lineWidth = 4; g.beginPath(); STRUMYK.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
     if (DROGA && DROGA.length && !ROZDZIAL.bezMapy) { g.strokeStyle = '#6e5636'; g.lineWidth = 5; g.setLineDash([]); g.beginPath(); DROGA.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }

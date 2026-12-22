@@ -34,21 +34,13 @@ const KURHAN_PUNKTY = {
     { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
     { x: 4750, y: 1090, rx: 190, ry: 52, alfa: 0.60 },
     // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, wisielec, łódź, menhiry, koksownik, skrzynie, totem, kamień)
-    { x: 2180, y: 3725, rx: 165, ry: 44, alfa: 0.58 },
-    { x: 1320, y: 3685, rx: 160, ry: 42, alfa: 0.58 },
     { x: 760, y: 1608, rx: 135, ry: 36, alfa: 0.62 },
-    { x: 3710, y: 4855, rx: 108, ry: 34, alfa: 0.54 },
     { x: 7220, y: 3060, rx: 195, ry: 72, alfa: 0.44 },
     { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
     { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
     { x: 480, y: 4906, rx: 52, ry: 18, alfa: 0.60 },
   ],
-  wodaFale: [
-    { x: 3075, y: 4865, r: 34 },
-    { x: 3225, y: 4960, r: 28 },
-    { x: 3710, y: 4850, r: 44 },
-    { x: 2990, y: 5575, r: 20 },
-  ],
+  wodaFale: [],   // v564: kręgi na jeziorze rysuje gra/woda.js
   strumyk: [],   // v563: płynącą wodę rysuje gra/woda.js
   klatwa: [
     { x: 6350, y: 1520, r: 58, ile: 10 },

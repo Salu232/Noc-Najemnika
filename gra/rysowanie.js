@@ -6,8 +6,8 @@ import { zrobMgle } from './mgla.js';
 import { zrobDrogi } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
-import { zrobWode } from './woda.js';
-import { WZORCE, BRZEG_STRUMYKA, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { zrobWode, zrobTafle } from './woda.js';
+import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -677,11 +677,13 @@ void main() {
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
-  let runaWz = null, plytaWz = null, zywaWoda = null;
+  let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null;
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
     if (w.woda && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
-    droga.addChild(sp); if (zywaWoda && w.woda) droga.addChild(zywaWoda.obraz);
+    if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
+      if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
+    droga.addChild(sp); if (zywaWoda && w.woda) droga.addChild(zywaWoda.obraz); if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
     if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
       runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
       runaWz.doda('runa', droga);
@@ -1809,181 +1811,14 @@ void main() {
   // Błotny brzeg (dno-jeziora Atiego) w poszarpanym owalu, w nim woda (woda-bagno w chłodnym odcieniu) z ciemnym brzegiem i zmarszczkami.
   // v317 + audyt_v348 (03_Jezioro #1–3): organiczna linia brzegu bez ostrych szpiców (smooth-union), szeroki mokry pas przejściowy,
   // głębia płytka→czarno-granatowa toń, chłodna poświata nieba, 3 nowe rekwizyty (pomost, głazy, trzciny), odbicia, deszcz i niska mgła wodna
-  let jezioroGotowe = false, jezioroWodaEfekty = null;
-  const jezioroTrzciny = [], jezioroDeszczKregi = [], jezioroMgla = [];
-  const JEZ = ZAKATKI.filter(z => z.id === 'jezioro');
-  if (JEZ.length && obrazyKurhanu['woda-staw'] && obrazyKurhanu['dno-jeziora']) try {
-    const S = 0.5, M = 300, rx = z => z.r * 0.95, ry = z => z.r * 0.95 * 0.55;
-    const X0 = Math.min(...JEZ.map(z => z.x - rx(z))) - M, X1 = Math.max(...JEZ.map(z => z.x + rx(z))) + M;
-    const Y0 = Math.min(...JEZ.map(z => z.y - ry(z))) - M, Y1 = Math.max(...JEZ.map(z => z.y + ry(z))) + M;
-    const W = Math.ceil((X1 - X0) * S), H = Math.ceil((Y1 - Y0) * S);
-    const nowe = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-    let q = 29; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-    const fazy = JEZ.map(() => [l() * 6, l() * 6, l() * 6]);
-    const ksztalt = (gx, f) => { gx.beginPath(); JEZ.forEach((z, j) => { const fz = fazy[j];
-      for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 1 + 0.055 * Math.sin(a * 3 + fz[0]) + 0.035 * Math.sin(a * 5 + fz[1]) + 0.02 * Math.sin(a * 8 + fz[2]);
-        const x = (z.x - X0 + Math.cos(a) * rx(z) * f * r) * S, y = (z.y - Y0 + Math.sin(a) * ry(z) * f * r) * S; if (i) gx.lineTo(x, y); else gx.moveTo(x, y); } gx.closePath(); }); };
-    // Smooth-union maska (metaball blur + łagodny próg), który zaokrągla wszystkie styki płatów w naturalne zatoczki bez ostrych szpiców
-    const gladkaMaska = (f, blurPx, softEdge) => {
-      const m = nowe(), gm = m.getContext('2d');
-      gm.filter = `blur(${Math.round(blurPx * S)}px)`; gm.fillStyle = '#fff'; ksztalt(gm, f); gm.fill('nonzero'); gm.filter = 'none';
-      const id = gm.getImageData(0, 0, W, H), d = id.data;
-      const lo = 128 - softEdge, hi = 128 + softEdge;
-      for (let i = 3; i < d.length; i += 4) {
-        const a = d[i];
-        d[i] = a <= lo ? 0 : a >= hi ? 255 : Math.round((a - lo) / (hi - lo) * 255);
-      }
-      gm.putImageData(id, 0, 0);
-      return m;
-    };
-    const wzor = (gx, im, k) => { const t = im.width * k * S; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) gx.drawImage(im, x, y, t, t); };
-
-    // 1. Szeroki, ciemny, mokry pas przejściowy (mokre błoto + żwir + miękki gradient w trawę, zero twardej linii)
-    const c = nowe(), g = c.getContext('2d');
-    g.filter = 'brightness(0.72) saturate(0.78)'; wzor(g, obrazyKurhanu['dno-jeziora'], 0.65); g.filter = 'none';
-    g.fillStyle = 'rgba(14, 18, 15, 0.44)'; g.fillRect(0, 0, W, H);
-    const mb = nowe(), gb = mb.getContext('2d'); gb.filter = `blur(${Math.round(36 * S)}px)`; gb.fillStyle = '#fff'; ksztalt(gb, 1.16); gb.fill('nonzero');
-    g.globalCompositeOperation = 'destination-in'; g.drawImage(mb, 0, 0); g.globalCompositeOperation = 'source-over';
-    // Jeszcze ciemniejszy, mokry pas bezpośrednio przy linii wody (efekt nasączonej ziemi/błota)
-    const mokry = nowe(), gmk = mokry.getContext('2d');
-    gmk.fillStyle = 'rgba(8, 12, 10, 0.56)'; gmk.fillRect(0, 0, W, H);
-    const mmk = nowe(), gmmk = mmk.getContext('2d'); gmmk.filter = `blur(${Math.round(20 * S)}px)`; gmmk.fillStyle = '#fff'; ksztalt(gmmk, 0.96); gmmk.fill('nonzero');
-    gmk.globalCompositeOperation = 'destination-in'; gmk.drawImage(mmk, 0, 0);
-    g.drawImage(mokry, 0, 0);
-
-    // 2. Tafla wody: płytka mulista strefa brzegowa -> głęboka czarno-granatowa toń + chłodna zamglona poświata nieba
-    const w = nowe(), gw = w.getContext('2d');
-    gw.filter = 'brightness(1.35) saturate(0.45)'; wzor(gw, obrazyKurhanu['woda-staw'], 0.85); gw.filter = 'none';
-    gw.fillStyle = 'rgba(32, 48, 56, 0.46)'; gw.fillRect(0, 0, W, H);
-    // Przejście głębi: w centrum jeziora głęboka, niemal czarno-granatowa toń
-    for (const z of JEZ) {
-      const cx = (z.x - X0) * S, cy = (z.y - Y0) * S;
-      const gr = gw.createRadialGradient(cx, cy, rx(z) * 0.12 * S, cx, cy, rx(z) * 0.95 * S);
-      gr.addColorStop(0, 'rgba(3, 8, 17, 0.86)');
-      gr.addColorStop(0.58, 'rgba(7, 16, 28, 0.62)');
-      gr.addColorStop(1, 'rgba(26, 38, 36, 0.0)');
-      gw.fillStyle = gr; gw.fillRect(0, 0, W, H);
-    }
-    // Chłodna, zamglona poświata nieba na otwartej tafli (K2: dynamicznie ze środka JEZ[0] pod mapę 8000×6000)
-    const skyCx = (JEZ[0].x - X0) * S, skyCy = (JEZ[0].y - Y0) * S;
-    const skyGr = gw.createRadialGradient(skyCx, skyCy, 20 * S, skyCx, skyCy, 520 * S);
-    skyGr.addColorStop(0, 'rgba(118, 152, 182, 0.20)');
-    skyGr.addColorStop(0.6, 'rgba(74, 102, 130, 0.09)');
-    skyGr.addColorStop(1, 'rgba(20, 32, 48, 0)');
-    gw.fillStyle = skyGr; gw.fillRect(0, 0, W, H);
-    // K2 (Ati, 20 XII): usunięte proceduralne szare/białe łuki na tafli — zastąpione 2 warstwami bezszwowej tuszowanej tekstury wody poniżej
-
-    // Miękka smooth-union maska wody (płytki brzeg prześwituje lekko dnem, zero twardego wektora!)
-    const mw = gladkaMaska(0.87, 26, 34);
-    gw.globalCompositeOperation = 'destination-in'; gw.drawImage(mw, 0, 0);
-    // Ciemny cień zanurzenia wzdłuż krawędzi brzegu (miękki gradient, bez czarnej kreski tuszu)
-    const cien = nowe(), gc = cien.getContext('2d'); gc.fillStyle = 'rgba(5, 10, 14, 0.52)'; gc.fillRect(0, 0, W, H);
-    gc.globalCompositeOperation = 'destination-out'; gc.filter = `blur(${Math.round(22 * S)}px)`; gc.translate(0, 8 * S); ksztalt(gc, 0.78); gc.fill('nonzero');
-    gw.globalCompositeOperation = 'source-atop'; gw.drawImage(cien, 0, 0);
-
-    g.drawImage(w, 0, 0);
-    const sp = new P.Sprite(tx(c)); sp.scale.set(1 / S); sp.position.set(X0, Y0); sp.tint = 0xe2e6ee; droga.addChildAt(sp, 0);
-    // K2 (Ati, 20 XII): 2 powolne warstwy bezszwowej tuszowanej tekstury wody (woda-bagno-tekstura.png) przycięte miękką maską jeziora
-    {
-      const imJez = new Image();
-      imJez.onload = () => {
-        try {
-          const btJ = P.BaseTexture.from(imJez); btJ.wrapMode = P.WRAP_MODES.REPEAT; btJ.mipmap = P.MIPMAP_MODES.ON;
-          const texJ = new P.Texture(btJ), texMaskJ = tx(mw);
-          const swJ = W / S, shJ = H / S, idxSp = droga.getChildIndex(sp) + 1;
-          for (const [alfa, tint, skT, vx, vy] of [[0.34, 0xaabcc8, 0.60, 4.2, -1.3], [0.18, 0x889cae, 0.82, -2.4, 0.9]]) {
-            const mSp = new P.Sprite(texMaskJ); mSp.scale.set(1 / S); mSp.position.set(X0, Y0);
-            const tSp = new P.TilingSprite(texJ, swJ, shJ); tSp.position.set(X0, Y0);
-            tSp.tileScale.set(skT); tSp.alpha = alfa; tSp.tint = tint; tSp.mask = mSp;
-            droga.addChildAt(mSp, idxSp); droga.addChildAt(tSp, idxSp + 1);
-            ruchomaWoda.push({ sp: tSp, vx, vy });
-          }
-        } catch (e) { console.warn('[K2] woda Kurhanu:', e); }
-      };
-      imJez.src = new URL('../grafika/ati/woda-bagno-tekstura.png', import.meta.url).href;
-    }
-    jezioroWodaEfekty = new P.Graphics();
-    droga.addChildAt(jezioroWodaEfekty, 1);
-    jezioroGotowe = true;
-
-    // 3. SPEC M1 (B3 + B4): rekwizyty brzegowe przeniesione 1:1 na nowe Jezioro 8000×6000 (dx=+660, dy=+1020) + kładka nad NW zatoką Młyna
-    // 3a. Połamany, spróchniały pomost nad Jeziorem (3165, 4920) + drewniana kładka nad zatoką Starego Młyna (2705, 4635)
-    {
-      const imPm = new Image();
-      imPm.onload = () => {
-        const texPm = P.Texture.from(imPm);
-        for (const [x, y, szer, fl] of [
-          [3165, 4920, 238, 1],   // B3: zatopiony pomost Jeziora (SPEC 3165, 4920)
-          [2720, 4445, 224, 1],   // SPEC M1b (B4): drewniana kładka nad zatoką Młyna (przęsło zachodnie od wejścia Młyna)
-          [2885, 4530, 224, 1],   // SPEC M1b (B4): drewniana kładka nad zatoką Młyna (przęsło wschodnie dociągnięte na drugi brzeg!)
-        ]) {
-          const k = szer / imPm.width;
-          const cPm = new P.Container();
-          const csPm = new P.Sprite(T.cien); csPm.anchor.set(0.5); csPm.width = szer * 0.92; csPm.height = 46; csPm.alpha = 0.65; csPm.y = 14;
-          const spPm = new P.Sprite(texPm); spPm.anchor.set(0.5, 0.55); spPm.scale.set(k * fl, k); spPm.tint = 0xc2c6be;
-          cPm.addChild(csPm, spPm); cPm.position.set(x, y); cPm.zIndex = y - 35; aktorzy.addChild(cPm);
-        }
-      };
-      imPm.onerror = () => console.warn('[JEZIORO] brak jezioro-pomost.png');
-      imPm.src = new URL('../grafika/jezioro-pomost.png', import.meta.url).href;
-    }
-
-    // 3b. 4 grupy omszałych głazów przybrzeżnych (przesunięte 1:1 na nowe Jezioro = jezioroKola!)
-    {
-      const imGl = new Image();
-      imGl.onload = () => {
-        const texGl = P.Texture.from(imGl);
-        for (const [x, y, szer, fl] of [
-          [2915, 5145, 152, 1], [3445, 4785, 162, -1], [3900, 5075, 156, 1], [2825, 5465, 144, -1],
-        ]) {
-          const k = szer / imGl.width, cGl = new P.Container();
-          const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.15; cs1.height = szer * 0.34; cs1.alpha = 0.85; cs1.y = 5;
-          const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = szer * 0.72; cs2.height = szer * 0.22; cs2.alpha = 0.94; cs2.y = 2;
-          const spGl = new P.Sprite(texGl); spGl.anchor.set(0.5, 0.82); spGl.scale.set(k * fl, k); spGl.tint = 0xbec4be;
-          cGl.addChild(cs1, cs2, spGl); cGl.position.set(x, y); cGl.zIndex = y; aktorzy.addChild(cGl);
-        }
-      };
-      imGl.onerror = () => console.warn('[JEZIORO] brak jezioro-glazy.png');
-      imGl.src = new URL('../grafika/jezioro-glazy.png', import.meta.url).href;
-    }
-
-    // 3c. Wysokie trzciny WYŁĄCZNIE na granicy wody (nowe Jezioro 8000×6000 + NW zatoka Młyna) — zero trzcin w suchym lesie!
-    {
-      const imTr = new Image();
-      imTr.onload = () => {
-        const texTr = P.Texture.from(imTr);
-        const punktyTr = [
-          // brzegi głównego Jeziora (+660, +1020)
-          [3035, 4915, 0.95, 1], [3105, 4845, 0.88, -1], [3265, 4795, 1.08, 1], [3355, 4775, 0.92, -1],
-          [3545, 4795, 1.05, 1], [3635, 4825, 0.86, -1], [3825, 4935, 1.12, 1], [3885, 5015, 0.94, -1],
-          [3955, 5195, 1.06, 1], [2975, 5045, 1.02, -1], [2885, 5245, 1.15, 1], [2865, 5365, 0.92, -1],
-          [2725, 5545, 1.00, 1], [3025, 5585, 0.88, -1],
-          // brzegi NW zatoki Młyna (+180 px N, wyłącznie przy linii wody!)
-          [2635, 4525, 0.92, 1], [2705, 4605, 0.96, -1], [2835, 4395, 0.90, 1], [2955, 4565, 0.96, -1],
-        ];
-        for (const [x, y, sc, fl] of punktyTr) {
-          const k = (112 * sc) / imTr.height;
-          const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.position.set(x, y + 3); cs.width = 76 * sc; cs.height = 20 * sc; cs.alpha = 0.62; cienie.addChild(cs);
-          const sp = new P.Sprite(texTr); sp.anchor.set(0.50, 0.88); sp.scale.set(k * fl, k); sp.position.set(x, y); sp.zIndex = y; sp.tint = 0xb6beb4;
-          aktorzy.addChild(sp);
-          jezioroTrzciny.push({ sp, faza: x * 0.03 + y * 0.02 });
-        }
-      };
-      imTr.onerror = () => console.warn('[JEZIORO] brak jezioro-trzciny.png');
-      imTr.src = new URL('../grafika/jezioro-trzciny.png', import.meta.url).href;
-    }
-
-    // 4. Niska warstwa mgły wodnej sunącej nad taflą nowego Jeziora (przesunięta +660, +1020)
-    for (let i = 0; i < 6; i++) {
-      const mSp = new P.Sprite(T.mgla[i % 3]);
-      mSp.anchor.set(0.5); mSp.tint = 0xa8bac8; mSp.alpha = 0.22;
-      const mx = 3010 + (i % 3) * 380 + (i > 2 ? 140 : 0), my = 5000 + Math.floor(i / 3) * 320;
-      mSp.width = 560 + (i % 2) * 140; mSp.height = 220 + (i % 3) * 40;
-      mSp.position.set(mx, my);
-      nad.addChild(mSp);
-      jezioroMgla.push({ sp: mSp, x0: mx, y0: my, v: (i % 2 ? 1 : -1) * (10 + i * 2.5), faza: i * 1.4 });
-    }
-  } catch (e) { /* bez stawu: dno jak dawniej */ }
+  const trzcinyJeziora = [];
+  // v564 (B3): jezioro 1:1 z wzorca Sala b3_jezioro.jpeg rysuje woda.js (zrobTafle); tu zostają kręgi deszczu, mgła nad wodą oraz głazy i trzciny na brzegu poza wzorcem
+  const jezioroDeszcz = TAFLA ? new P.Graphics() : null, jezioroDeszczKregi = [], jezioroMgla = [], JEZ_SR = TAFLA ? { x: (Math.min(...TAFLA.brzeg.map(q => q.x)) + Math.max(...TAFLA.brzeg.map(q => q.x))) / 2, y: 5250 } : null;
+  if (TAFLA) { droga.addChild(jezioroDeszcz);
+    for (const [i, [mx, my]] of [[3000, 5330], [3460, 5420], [3900, 5330], [2420, 5000], [3240, 5640], [3820, 5620], [2900, 4600]].entries()) { const s = new P.Sprite(T.mgla[i % 3]); s.anchor.set(0.5); s.tint = 0xa8bac8; s.alpha = 0; s.width = 560 + (i % 2) * 140; s.height = 200 + (i % 3) * 40; nad.addChild(s); jezioroMgla.push({ sp: s, x0: mx, y0: my, v: 10 + i * 2.5, faza: i * 1.4 }); }
+    const w = WZORCE.find(q => q.tafla), im = obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);
+      for (const [n, x, y, sk, odb] of BRZEG_JEZIORA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s); if (!glaz) trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
+        const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * (glaz ? 1.25 : 0.9); c.height = c.width * 0.3; c.alpha = 0.5; c.position.set(x, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } }
   if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
   if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
     const sp = new P.Sprite(T.mgla[i % 3]); sp.anchor.set(0.5); sp.width = sz; sp.height = wy; sp.tint = 0x8a55e0; sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0; aktorzy.addChild(sp); const x = WEJSCIE_KOPCA.x + dx, y = WEJSCIE_KOPCA.y + dy; sp.zIndex = y + (i ? 0 : -30); return { sp, x, y, a, zak, f: i * 1.9 }; });
@@ -1997,16 +1832,6 @@ void main() {
     for (const [ax, ay, aw, ah, x, y, z, nr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) wn[nr].lista.push(s); } }
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
-    if (z.id === 'jezioro' && jezioroGotowe) continue;
-    if (z.id === 'jezioro') {
-      const g = new P.Graphics(); g.position.set(z.x, z.y);
-      g.beginFill(0x2a241c, 0.55); g.drawEllipse(0, 0, z.r, z.r * 0.58); g.endFill();
-      g.beginFill(0x4a4032, 0.45); g.drawEllipse(-20, 10, z.r * 0.78, z.r * 0.42); g.endFill();
-      let q = 11; const l = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
-      g.lineStyle(2, 0x1a140e, 0.6);
-      for (let i = 0; i < 60; i++) { let x = (l() - 0.5) * z.r * 1.5, y = (l() - 0.5) * z.r * 0.8; g.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (l() - 0.5) * 70; y += (l() - 0.5) * 40; g.lineTo(x, y); } }
-      ozdoby.addChildAt(g, 0);
-    }
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
       const g = new P.Graphics(); g.position.set(z.x, z.y); g.zIndex = z.y - 2;
       g.beginFill(0x000000, 0.35); g.drawEllipse(0, 4, 120, 26); g.endFill();
@@ -5007,57 +4832,16 @@ void main() {
       if (Math.random() < dt * 0.065) gra.zdarzenia.push({ typ: 'probka', n: 'zaba-kumkanie', glos: 0.22, odstep: 14 });
     }
     // audyt_v348 (03_Jezioro #2–3): kołysanie trzcin, falujące odbicia drzew na tafli, gęsty deszcz na jeziorze i niska mgła wodna z paralaksą 1.14×
-    if (jezioroGotowe) {   // E0.3aq: jezioro, koksownik, latarnie grobowca i cmentarz powstają tylko na mapie, która je ma (dziś Kurhan)
-      const bliskoJez = Math.hypot(kam.x - 2740, kam.y - 4200) < 1500;
-      for (const tr of jezioroTrzciny) {
-        if (tr.sp.visible) tr.sp.skew.x = Math.sin(czas * 1.9 + tr.faza) * 0.052;
+    if (TAFLA) {   // E0.3aq: jezioro powstaje tylko na mapie, która je ma (dziś Kurhan)
+      const dJez = Math.hypot(kam.x - JEZ_SR.x, (kam.y - JEZ_SR.y) * 1.2), zKam = Math.max(0, Math.min(1, (2100 - dJez) / 500)); jezioroDeszcz.clear();
+      if (zKam > 0) {
+        for (const tr of trzcinyJeziora) if (tr.sp.visible) tr.sp.skew.x = Math.sin(czas * 1.9 + tr.faza) * 0.045;
+        if (jezioroDeszczKregi.length < 26 && Math.random() < dt * 24) { const rx = kam.x + (Math.random() - 0.5) * 1500, ry = kam.y + (Math.random() - 0.5) * 900; if (odJeziora(rx, ry) > 16 && TAFLA.deska(rx, ry) < -8) jezioroDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.52 + Math.random() * 0.34, r1: 10 + Math.random() * 9 }); }
+        for (let i = jezioroDeszczKregi.length - 1; i >= 0; i--) { const k = jezioroDeszczKregi[i]; k.t += dt; if (k.t >= k.czas) { jezioroDeszczKregi.splice(i, 1); continue; } const q = k.t / k.czas, r = 2 + (k.r1 - 2) * q; jezioroDeszcz.lineStyle(1.15, 0xb6d0e4, 0.28 * (1 - q)); jezioroDeszcz.drawEllipse(k.x, k.y, r, r * PERSP); }
       }
-      if (jezioroWodaEfekty) {
-        jezioroWodaEfekty.clear();
-        if (bliskoJez) {
-          // Ciemne, falujące odbicia sylwetek drzew brzegowych na północnym i bocznych brzegach tafli
-          for (const [rx0, ry0, rw, rh] of [
-            [2620, 3815, 58, 22], [2785, 3805, 68, 24], [2955, 3845, 56, 20],
-            [2360, 3960, 52, 20], [2290, 4155, 60, 24], [3210, 4095, 58, 22],
-          ]) {
-            for (let s = 0; s < 3; s++) {
-              const wy = ry0 + s * 10, wx = rx0 + Math.sin(czas * 2.2 + s * 1.3 + rx0 * 0.02) * 4.5;
-              jezioroWodaEfekty.beginFill(0x040910, 0.28 - s * 0.06);
-              jezioroWodaEfekty.drawEllipse(wx, wy, rw * (1 - s * 0.14), rh * 0.42);
-              jezioroWodaEfekty.endFill();
-            }
-          }
-          // Gęste, losowe kręgi od kropel deszczu na całej widocznej tafli jeziora
-          if (jezioroDeszczKregi.length < 24 && Math.random() < dt * 22) {
-            const rx = kam.x + (Math.random() - 0.5) * 980, ry = kam.y + (Math.random() - 0.5) * 620;
-            if (wJeziorze(rx, ry, -24)) jezioroDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.52 + Math.random() * 0.34, r1: 10 + Math.random() * 9 });
-          }
-          for (let i = jezioroDeszczKregi.length - 1; i >= 0; i--) {
-            const k = jezioroDeszczKregi[i]; k.t += dt;
-            if (k.t >= k.czas) { jezioroDeszczKregi.splice(i, 1); continue; }
-            const q = k.t / k.czas, r = 2 + (k.r1 - 2) * q;
-            jezioroWodaEfekty.lineStyle(1.15, 0xb6d0e4, 0.30 * (1 - q));
-            jezioroWodaEfekty.drawEllipse(k.x, k.y, r, r * PERSP);
-            jezioroWodaEfekty.lineStyle(0);
-          }
-        }
-      }
-      // Niska mgła wodna z lekką paralaksą (1.14×) nad powierzchnią jeziora
-      // v523 (Tura 1: „miękkie wygaszenie krawędzi mgły”): dryf wahadłem zamiast modulo (pasmo nie przeskakuje o 420 j.),
-      // a jasność gaśnie miękko ku brzegowi jeziora (elipsa tafli) i z odległością kamery, bez twardego włącz/wyłącz
-      const dJez = Math.hypot(kam.x - 2740, kam.y - 4200);
-      for (const m of jezioroMgla) {
-        const zKam = Math.max(0, Math.min(1, (1700 - dJez) / 500));
-        m.sp.visible = zKam > 0;
-        if (!m.sp.visible) continue;
-        const dryf = Math.sin(czas * Math.abs(m.v) / 210 + m.faza) * 190;
-        const parX = (m.x0 - kam.x) * 0.14, parY = (m.y0 - kam.y) * 0.14;
-        const px = m.x0 + dryf + parX, py = m.y0 + Math.sin(czas * 0.6 + m.faza) * 10 + parY;
-        m.sp.position.set(px, py);
-        let e = 9; for (const z of JEZ) e = Math.min(e, Math.hypot((px - z.x) / (z.r * 0.95), (py - z.y) / (z.r * 0.52)));
-        const brzeg = Math.max(0, Math.min(1, (1.2 - e) / 0.6));
-        m.sp.alpha = (0.18 + 0.08 * Math.sin(czas * 0.45 + m.faza)) * (1 - Math.min(0.6, (gra.slonce || 0))) * brzeg * brzeg * (3 - 2 * brzeg) * zKam;
-      }
+      // niska mgła nad wodą: dryf wahadłem, gaśnie miękko ku brzegowi i z odległością kamery (v523)
+      for (const m of jezioroMgla) { m.sp.visible = zKam > 0; if (!m.sp.visible) continue; const px = m.x0 + Math.sin(czas * m.v / 210 + m.faza) * 190 + (m.x0 - kam.x) * 0.1, py = m.y0 + Math.sin(czas * 0.6 + m.faza) * 10 + (m.y0 - kam.y) * 0.1, b = Math.max(0, Math.min(1, (odJeziora(px, py) + 50) / 130));
+        m.sp.position.set(px, py); m.sp.alpha = (0.17 + 0.07 * Math.sin(czas * 0.45 + m.faza)) * (1 - Math.min(0.6, (gra.slonce || 0))) * b * b * (3 - 2 * b) * zKam; }
     }
     if (grobLatarnie.length) {
       const ncG = Math.max(0.35, (gra.mroczek || 0) / 0.8);
@@ -5082,7 +4866,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; }
     if (zyweDrogi) zyweDrogi.krok(czas);
-    if (zywaWoda) zywaWoda.tik(dt);
+    if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
