@@ -1052,6 +1052,7 @@ const DETALE_KOLA = DETALE.filter(d => d.niski).flatMap(d => {   // v235; v517 (
   const z = KOLA_BUDOWLI[d.rys], f = z && SZER_KOL[d.rys] ? d.szer / SZER_KOL[d.rys] : 0, L = d.lustro ? -1 : 1;
   return f ? z.map(([dx, dy, r]) => ({ x: d.x + L * dx * f, y: d.y + dy * f, promien: r * f, niski: true })) : [{ x: d.x, y: d.y - 10, promien: d.szer * 0.28, niski: true }];
 });
+const DROBNE_KOLA = M.detaleKola ? [...DETALE.filter(d => !d.niski), ...BUDOWLE.filter(b => !b.podst && !b.kola && !KOLA_BUDOWLI[b.rys])].filter(d => M.detaleKola[d.rys]).map(d => { const r = d.szer * M.detaleKola[d.rys]; return { x: d.x, y: d.y - r * 0.6, promien: Math.round(r), niski: true }; }) : [];   // v581
 // v563: głazy i trzciny z wzorca B2 na brzegach reszty strumienia: [nr w atlasie wz-mostek-glazy, x, y, skala, odbicie]; głazy mają kolizję
 export const BRZEG_STRUMYKA = []; if (WODA_WZ && WODA_WZ.glazy) {
   let z = 563; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, G = WODA_WZ.glazy, K = G.map((g, i) => g[5] ? i : -1).filter(i => i >= 0), T = G.map((g, i) => g[5] ? -1 : i).filter(i => i >= 0);
@@ -1083,7 +1084,7 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
 const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...DROBNE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
@@ -1115,7 +1116,20 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // Bohater na bagnie nie wchodzi do wody wcale (Patryk, 27 XI 23:34: „stoje jak na mapie”, „a to jest woda”): granica to brzeg (głębia 0),
 // a nie próg głębokiej wody. Potwory dalej brną.
 export const PROG_BOHATERA = M.progBohatera ?? 1;
-export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
+const LUZ_BOHATERA = M.luzBohatera || 0;   // v581
+// v581: bohater pchany w kąt między dwiema ścianami ześlizgiwał się i wracał w każdej klatce (drżał). Gdy przez kilka klatek idzie w tę samą stronę,
+// a stoi w miejscu, próbne kroki ześlizgu (walka.js pyta o nie bez promienia) nic nie dają, dopóki nie zmieni kierunku albo się nie ruszy.
+const KROKI_B = []; let klin = null, ostatniB = { x: 0, y: 0 };
+function pilnujKlina(p) {
+  const k = Math.atan2(p.vy || 0, p.vx || 0), o = KROKI_B[KROKI_B.length - 1];
+  if (o && (Math.cos(k - o.k) < 0.996 || Math.hypot(p.x - o.x, p.y - o.y) > 12)) KROKI_B.length = 0;
+  KROKI_B.push({ x: p.x, y: p.y, k }); if (KROKI_B.length > 7) KROKI_B.shift();
+  if (klin && (Math.cos(k - klin.k) < 0.996 || Math.hypot(p.x - klin.x, p.y - klin.y) > 6)) klin = null;
+  if (KROKI_B.length === 7) { let dl = 0; for (let i = 1; i < 7; i++) dl += Math.hypot(KROKI_B[i].x - KROKI_B[i - 1].x, KROKI_B[i].y - KROKI_B[i - 1].y); if (dl > 2.5 && Math.hypot(p.x - KROKI_B[0].x, p.y - KROKI_B[0].y) < dl * 0.35) klin = { x: p.x, y: p.y, k }; }
+}
+export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje tylko bohater (walka.js); plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
+  const bohater = prog !== null, r0 = r; if (bohater) r += LUZ_BOHATERA; else prog = 1;   // v581
+  if (bohater && LUZ_BOHATERA) { if (p.promien) { pilnujKlina(p); } else if (klin) { p.x = ostatniB.x; p.y = ostatniB.y; return; } }
   if (M.sale) return zderzeniaKrypty(p, r);   // E0.3aw: mapa z sal i korytarzy (Krypta)
   if (TAFLA && p.y > TAFLA.y0) {   // v564: do jeziora się nie wchodzi, po deskach pomostów się chodzi; z wody najkrótszą drogą na brzeg albo z powrotem na deski
     const f = (x, y) => Math.min(TAFLA.glab(x, y) + r * 0.7, 7 - TAFLA.deska(x, y));
@@ -1199,8 +1213,9 @@ export function zderzenia(p, r, plywa = false, prog = 1) {   // plywa: potwory n
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
-  if ((r === 40 || ((r === 14 || r === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
+  if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
+  if (bohater && p.promien) { ostatniB.x = p.x; ostatniB.y = p.y; }
 }
 
 // Krypta: chodzi się tylko w salach i korytarzach (krypta.js wPrzejsciu), do tego rekwizyty (prostokąt przy podstawie albo koło),

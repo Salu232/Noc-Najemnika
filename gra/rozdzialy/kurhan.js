@@ -10,6 +10,9 @@
 import polana from './polana.js';
 import wzorce from './kurhan-wzorce.js';
 const ETAPY = polana.fale;
+// v581: kolizje rzeczy, których obrazek leży wyżej niż punkt podstawy albo które kolizji nie miały [dx, dy, promień, niski]
+const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-55, -48, 26, true], [-15, -44, 30, true], [28, -44, 30, true], [60, -50, 22, true]];
+const KAMIENNY_KRAG = [[-58, -56, 28, true], [-22, -70, 32, true], [22, -72, 32, true], [60, -62, 26, true], [-24, -44, 24, true], [26, -44, 24, true]];
 const noceFal = (() => {
   const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
   const kolosy = { ...p3, nazwa: 'Kamienie wstają', mysl: 'Ziemia drży. Coś ciężkiego idzie od kopca.', przerwa: 26,
@@ -345,6 +348,8 @@ export default {
         ],
       },
       strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] }],   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
+      luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
+      detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
       brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1],
         [2, 2124, 5028, 0.5, -1], [6, 2256, 5250, 0.72, 1], [4, 2304, 5424, 0.8, 1]],   // v580: brzeg przy trakcie obok karawany
         // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
@@ -404,13 +409,13 @@ export default {
         { rys: 'kamien-milowy', x: 5262, y: 2150, szer: 72, tint: 0x8f8e88, h: 400/244, kola: [[0, -14, 26, true]] },
         { rys: 'skaly', x: 320, y: 780, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'skaly', x: 7680, y: 4200, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pien', x: 2965, y: 4150, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
-        { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: [[0, -22, 75, true]] },
-        { rys: 'kaluza', x: 4060, y: 4240, szer: 190, h: 400/372, plaskie: true },
-        { rys: 'kaluza', x: 1520, y: 4680, szer: 165, h: 400/372, plaskie: true },
+        { rys: 'pien', x: 2965, y: 4150, szer: 210, h: 400/347, kola: LEZACY_PIEN },
+        { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: LEZACY_PIEN },
+        { rys: 'kaluza', x: 4060, y: 4240, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
+        { rys: 'kaluza', x: 1520, y: 4680, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
         { rys: 'skaly', x: 5540, y: 2820, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pobojowisko', x: 4380, y: 1860, szer: 210, h: 299/400 },
-        { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400 },
+        { rys: 'pobojowisko', x: 4380, y: 1860, szer: 210, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
         { rys: 'skrzynia-zamknieta', x: 2905, y: 1918, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 4722, y: 806, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
