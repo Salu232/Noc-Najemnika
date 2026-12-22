@@ -60,16 +60,17 @@ const TAFLA_SPOD = POCZATEK + FALA + `
 uniform sampler2D uPole; uniform vec4 uRama;
 float pole(vec2 p) { return (texture2D(uPole, (p - uRama.xy) / uRama.zw).r - 0.5) * 256.0; }
 void main() {
-  vec2 p = vS; float t = uCzas, s1 = texture2D(uSzum, p / vec2(330.0, 215.0)).g - 0.5, s2 = texture2D(uSzum, p / vec2(71.0, 47.0)).r - 0.5, d = pole(p) + s1 * 30.0 + s2 * 11.0;
-  float a = smoothstep(-66.0, -26.0, d); if (a < 0.01) discard;
+  vec2 p = vS; float t = uCzas, s1 = texture2D(uSzum, p / vec2(330.0, 215.0)).g - 0.5, s2 = texture2D(uSzum, p / vec2(71.0, 47.0)).r - 0.5, d = pole(p) + s1 * 26.0 + s2 * 6.0;
+  float a = smoothstep(-74.0, -10.0, d + s2 * 16.0); if (a < 0.01) discard;                                                                       // v580: błoto wtapia się w trawę zamiast czarnej, poszarpanej kreski
   vec2 f = fala(p, t); vec3 k1 = texture2D(uWoda, (p + f + vec2(t * 3.2, t * 0.7)) / uRozm).rgb, k2 = texture2D(uWoda, (p * 1.27 - f * 1.2 + vec2(-t * 2.6, t * 0.5)) / uRozm + 0.41).rgb, m = texture2D(uWoda, p / uRozm, 5.0).rgb, c = m + (k1 - m) * 1.25 + (k2 - m) * 0.95;
   float gl = smoothstep(4.0, 125.0, d), duze = texture2D(uSzum, p / vec2(1500.0, 760.0) + vec2(t * 0.0012, 0.0)).r;
   c *= mix(1.18, 0.60, gl) * (0.80 + 0.42 * duze); c += vec3(0.020, 0.034, 0.042) * smoothstep(0.52, 0.80, duze);
   float skarpa = smoothstep(16.0, -26.0, pole(p - vec2(f.x * 1.6, 44.0)) + s2 * 16.0); c *= 1.0 - 0.52 * skarpa * smoothstep(-6.0, 10.0, d);           // brzeg od północy odbija się ciemno
   c += smoothstep(0.24, 0.62, blyski(p + f, t)) * vec3(0.070, 0.090, 0.098) * (1.0 - 0.7 * skarpa);
   float lin = d - 7.0 - 2.6 * sin(t * 0.7 + s1 * 14.0); c += smoothstep(1.9, 0.0, abs(lin)) * smoothstep(-0.02, 0.2, s2) * vec3(0.13, 0.155, 0.16);     // cienkie fale przy brzegu
-  vec2 b = vec2(p.x, p.y / 0.62) / 470.0; vec3 z = mix(texture2D(uBloto, b).rgb, texture2D(uBloto, b, 3.5).rgb, 0.4) * mix(0.70, 0.30, smoothstep(-40.0, -4.0, d)) * (0.8 + 0.5 * (s1 + 0.5));
-  gl_FragColor = vec4(mix(z * uTint, c * uTint, smoothstep(-2.0, 3.5, d)) * a, a);
+  vec2 b = vec2(p.x, p.y / 0.62) / 470.0; vec3 z = mix(texture2D(uBloto, b).rgb, texture2D(uBloto, b, 3.5).rgb, 0.4) * mix(1.4, 0.62, smoothstep(-44.0, 2.0, d)) * (0.8 + 0.5 * (s1 + 0.5));
+  float w = smoothstep(-3.0, 4.0, d) * mix(0.42, 1.0, smoothstep(0.0, 34.0, d + s1 * 12.0));                                                  // v580: płycizna, przez wodę przy brzegu widać dno
+  gl_FragColor = vec4(mix(z * uTint, c * uTint, w) * a, a);
 }`;
 const TAFLA_WZOR = POCZATEK + FALA + `
 void main() {

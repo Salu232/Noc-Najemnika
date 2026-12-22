@@ -345,7 +345,9 @@ export default {
         ],
       },
       strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] }],   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
-      brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1]],   // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
+      brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1],
+        [2, 2124, 5028, 0.5, -1], [6, 2256, 5250, 0.72, 1], [4, 2304, 5424, 0.8, 1]],   // v580: brzeg przy trakcie obok karawany
+        // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
       obozWNocy: { 1: { kociolek: [-48, -92], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-48, -96], [-248, 176]] },
