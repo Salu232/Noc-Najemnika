@@ -653,6 +653,7 @@ export const HANDLARZ = {
   zasieg: 62,          // jak blisko podejść, żeby handlować (E)
   pokaz: 170,          // z tej odległości wyjmuje fiolkę
   mikstura: 11,        // audyt_v348 (korekta ekonomii): realna po 1–2 falach lub bossie, ale wymaga liczenia grosza
+  mikstury: [11, 14, 18, 23],   // v599 (SKLEP_EKONOMIA §2C, Sal 22 XII): kolejne kupione tej samej nocy; dalej już po ostatniej cenie
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.
   towary: [
     { id: 'sila', nazwa: 'Wywar z wilczej jagody', cena: 12, opis: 'Do końca następnej fali cięcia ranią o ćwierć mocniej.', napoj: true },
@@ -844,4 +845,7 @@ export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08,
   // v577 (Sal, 22 XII): piołun −10% (było −6%), po wypaleniu Skaza 70% (było 85%, przez co jedna klątwa od razu wypalała drugi raz).
   // Zbijanie: piołun −10%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
   smierc: [0.05, 0.08], wypalenieDo: 0.70, piolun: 0.10, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
+// v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Ile z monet i łupu daje potwór albo fala, za które w tej nocy już zapłacono.
+export const POWTORKA_PLACI = { zwykla: 0.5, trudna: 0 };
+export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -77,9 +77,9 @@ function losujSprzet(gra, lista) {
   let suma = 0; for (const id of l) suma += RZADKOSC[EKWIPUNEK[id].rz].szansa || 1;
   let x = Math.random() * suma; for (const id of l) { x -= RZADKOSC[EKWIPUNEK[id].rz].szansa || 1; if (x <= 0) return id; } return l[l.length - 1];
 }
-function wypadSprzetu(gra, e) {
+function wypadSprzetu(gra, e, placi = 1) {
   const n = e.typ.nazwa, L = LUP_SPRZETU;
-  const id = L.boss[n] ? (posiada(gra, L.boss[n]) ? null : L.boss[n]) : (L.z[n] && Math.random() < (L.szansa[n] || 0) ? losujSprzet(gra, L.z[n]) : null);
+  const id = L.boss[n] ? (posiada(gra, L.boss[n]) ? null : L.boss[n]) : (L.z[n] && Math.random() < (L.szansa[n] || 0) * placi ? losujSprzet(gra, L.z[n]) : null);
   // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków).
   // E0.3ad: co, przez kogo i gdzie względem kamienia w rozdzialy/kurhan.js (sprzetWbity), zamiast „czy to Kurhan”
   const SW = ROZDZIAL.sprzetWbity, wbity = SW && n === SW.kto && id === SW.id && KAMIEN_RYT;
@@ -292,6 +292,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     latarnie: LATARNIE.map(() => ({ ogien: 0 })),                         // bagno: pochodnie na palach, 0 zgaszona, 1 świeżo zapalona
     lup: [], ogien: 1, ogienPrzygasl: false, wybor: null, ulepszenia: [], portale: [],
     handlarz: { widac: 0, pokazuje: 0, liczy: 0, blisko: false, zobaczyl: false, wizyty: 0 }, grosze: 0, handel: false,
+    zaplacone: [], zabiciFali: {}, wNocy: { mikstury: 0, rytualy: 0 },   // v599: za co ta noc już zapłaciła (fala → typ → ile) i co w niej drożeje
     dosw: { pkt: 0, napelnienia: 0, wolne: 0, wolneKsiegi: 0 }, atr: { sila: 0, zwinnosc: 0, intelekt: 0 },   // v273
     ekw: { helm: null, napiersnik: null, rekawice: null, buty: null, bron: null }, rzeczy: [], bronStart: null, sklepSprzet: towarySprzetu(),   // v274
     ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
@@ -499,7 +500,9 @@ export function kupOdtrutke(gra) {
   if (!mozeKupicOdtrutke(gra)) return false;
   gra.grosze -= HANDLARZ.odtrutka.cena; gra.odtrutki = (gra.odtrutki || 0) + 1; dodajNaPasek(gra, 'odtrutka'); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
-export function mozeKupic(gra) { return gra.grosze >= HANDLARZ.mikstura && gra.bohater.mikstury < maxMikstur(gra); }
+// v599: w ciszy między falami każda kolejna mikstura tej nocy drożeje; w dzień cena stała
+export function cenaMikstury(gra) { const C = HANDLARZ.mikstury; return gra.faza === 'przerwa' ? C[Math.min(C.length - 1, gra.wNocy.mikstury)] : HANDLARZ.mikstura; }
+export function mozeKupic(gra) { return gra.grosze >= cenaMikstury(gra) && gra.bohater.mikstury < maxMikstur(gra); }
 export function mozeKupicTowar(gra, id) {
   const t = HANDLARZ.towary.find(x => x.id === id); if (!t || gra.grosze < t.cena) return false;
   for (const l in t.lup || {}) if ((gra.plecak[l] || 0) < t.lup[l]) return false;
@@ -526,7 +529,7 @@ export function kupTowar(gra, id) {
 }
 export function kupMiksture(gra) {
   if (!mozeKupic(gra)) return false;
-  gra.grosze -= HANDLARZ.mikstura; gra.bohater.mikstury++; dodajNaPasek(gra, 'mikstura'); gra.handlarz.liczy = 3;
+  gra.grosze -= cenaMikstury(gra); if (gra.faza === 'przerwa') gra.wNocy.mikstury++; gra.bohater.mikstury++; dodajNaPasek(gra, 'mikstura'); gra.handlarz.liczy = 3;
   gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 export function odejdzOdHandlarza(gra) { gra.handel = false; }
@@ -750,7 +753,7 @@ function powtorzNoc(gra, pochlonieta) {
   }
   const S = SKAZA_PROGI, kara = S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0]);
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
-  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null;
+  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0 };   // v599: noc od nowa, ceny od nowa
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
@@ -765,10 +768,14 @@ function pilnujWypalenia(gra) {
 }
 // v540 (E0.8b): rytuał oczyszczenia na Stole: jedno dowolne trofeum, Skaza −30%
 export function trofeaWPlecaku(gra) { return Object.keys(PRZEDMIOTY).filter(id => PRZEDMIOTY[id].trofeum && (gra.plecak[id] || 0) > 0); }
-export function mozeRytual(gra) { return (gra.przemiana || 0) > 0 && trofeaWPlecaku(gra).length > 0; }
-export function rytualOczyszczenia(gra, id) {
-  if (!mozeRytual(gra) || !PRZEDMIOTY[id] || !PRZEDMIOTY[id].trofeum || !(gra.plecak[id] > 0)) return false;
-  gra.plecak[id]--; if (!gra.plecak[id]) delete gra.plecak[id];
+// v599 (SKLEP_EKONOMIA §5, Sal 22 XII): kolejny rytuał tej samej nocy kosztuje o jedno trofeum więcej (1, 2, 3…). ids: lista oddanych trofeów (mogą się powtarzać)
+export function kosztRytualu(gra) { return 1 + ((gra.wNocy && gra.wNocy.rytualy) || 0); }
+export function mozeRytual(gra) { return (gra.przemiana || 0) > 0 && trofeaWPlecaku(gra).reduce((s, id) => s + gra.plecak[id], 0) >= kosztRytualu(gra); }
+export function rytualOczyszczenia(gra, ids) {
+  const l = Array.isArray(ids) ? ids : [ids]; if (!mozeRytual(gra) || l.length !== kosztRytualu(gra)) return false;
+  if (l.some(id => !PRZEDMIOTY[id] || !PRZEDMIOTY[id].trofeum || (gra.plecak[id] || 0) < l.filter(x => x === id).length)) return false;
+  for (const id of l) { gra.plecak[id]--; if (!gra.plecak[id]) delete gra.plecak[id]; }
+  gra.wNocy.rytualy++;
   gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.rytual);
   gra.zdarzenia.push({ typ: 'wypal', x: gra.bohater.x, y: gra.bohater.y }); return true;
 }
@@ -1874,7 +1881,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     dodajDosw(gra, DOSWIADCZENIE.za[e.typ.nazwa] || 0, e.x, e.y);   // v273: doświadczenie za każdego zabitego
     // audyt_v348 (korekta ekonomii): drobni wrogowie mają 60% szansy na drop monet; elity i bossowie zawsze dają pełną nagrodę
-    const gr = GROSZE[e.typ.nazwa] || 0;
+    const placi = zaplacZaPotwora(gra, e.typ.nazwa), gp = (GROSZE[e.typ.nazwa] || 0) * placi, gr = Math.floor(gp) + (Math.random() < gp % 1 ? 1 : 0);   // v599: fala płaci raz
     if (gr && (e.typ.boss || e.typ.ciezki || Math.random() < 0.60)) {
       gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr;
       gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }, { typ: 'grosze' });
@@ -1889,9 +1896,9 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     // rzeczy do plecaka (26 XI): pazur z ghula, kieł z kolosa, krew z wiedźmy, z rycerza przyłbica i amulet (te nie znikają)
     for (const id in PRZEDMIOTY) {
       const pr = PRZEDMIOTY[id];
-      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa) lupNaZiemi(gra, { typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
+      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa * placi) lupNaZiemi(gra, { typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
     }
-    wypadSprzetu(gra, e);   // v274: miecze i zbroje z potworów i bossów
+    wypadSprzetu(gra, e, placi);   // v274: miecze i zbroje z potworów i bossów
     // ciało pada od bohatera (rysowanie najpierw pokazuje upadek, potem zostawia ślad na ziemi)
     const odBoh = Math.cos(kat) >= 0 ? 1 : -1;
     if (e.typ.duch) { gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }, { typ: 'smierc', ciezki: false }); return; }   // upiór nie zostawia ciała: rozwiewa się
@@ -1903,6 +1910,15 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     // v172 (Patryk 30 XI): ostatni zabity w fali pada w zwolnionym tempie
     if (gra.faza === 'walka' && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) gra.zdarzenia.push({ typ: 'zwolnij' });
   }
+}
+
+// v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Za n-tego ghula z tej fali płaci się w całości tylko, gdy w poprzednich próbach tej nocy
+// nie padło w niej już n ghuli; inaczej część z POWTORKA_PLACI (Zwykła połowa, Trudna nic). Mikstury z ziemi i doświadczenie zostają bez zmian.
+function zaplacZaPotwora(gra, nazwa) {
+  if (gra.faza !== 'walka' || gra.krypta) return 1;
+  const Z = gra.zaplacone[gra.etap] || (gra.zaplacone[gra.etap] = {}), n = gra.zabiciFali[nazwa] = (gra.zabiciFali[nazwa] || 0) + 1;
+  if (n > (Z[nazwa] || 0)) { Z[nazwa] = n; return 1; }
+  return powtorkaPlaci();
 }
 
 // ---------- wiedźma bagna: czary ----------
@@ -2742,7 +2758,7 @@ function aktualizujEtapy(gra, dt) {
       gra.faza = 'walka'; gra.walkaCzas = 0; gra.kolejka = []; gra.ostrzezono = false; gra.handel = false;
       // audyt_v348 (01_Polana Paczka 3.2 #3): okrzyk startu fali (np. "Idą wszystkie naraz.") dopiero dokładnie w momencie startu fali (licznik = 0)
       if (ETAPY[gra.etap] && ETAPY[gra.etap].mysl) powiedz(gra, ETAPY[gra.etap].mysl, 4.5);
-      gra.groszePrzedFala = gra.grosze;
+      gra.groszePrzedFala = gra.grosze; gra.zabiciFali = {};   // v599: liczenie potworów fali od nowa
       // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
       if (gra.etap === 0) { const bb = gra.bohater; gra.nocStart = { przemiana: gra.przemiana || 0, mikstury: bb.mikstury, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) } }; }
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.
@@ -2866,7 +2882,7 @@ function aktualizujEtapy(gra, dt) {
       if (st.t >= POSAG_BUDZI) { st.stan = 'pusty'; const e = nowyWrog('posag', { x: st.x, y: st.y }, st.zlosc); e.strona = st.strona; e.zPosagu = true; gra.wrogowie.push(e); gra.wstrzas = Math.max(gra.wstrzas, 6); }
     }
     if (!gra.kolejka.length && !gra.wrogowie.length && !(gra.posagi || []).some(st => st.stan === 'budzi')) {
-      { const n = (GROSZE.zaFale || [])[gra.etap] || 0, b = gra.bohater;   // nagroda za odpartą falę (Patryk, 27 XI 17:28: przed trzecią falą za mało na zakupy)
+      { const Z = gra.zaplacone[gra.etap] || (gra.zaplacone[gra.etap] = {}), n = Math.round(((GROSZE.zaFale || [])[gra.etap] || 0) * (Z.fala ? powtorkaPlaci() : 1)), b = gra.bohater; Z.fala = true;   // nagroda za odpartą falę (Patryk, 27 XI 17:28: przed trzecią falą za mało na zakupy)
         if (n) { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: b.x, y: b.y - 40 }); }
         dodajDosw(gra, DOSWIADCZENIE.zaFale, b.x, b.y); }   // v273: odparta fala
       gra.zdarzenia.push({ typ: 'fala_odparta', etap: gra.etap, ostatnia: gra.etap + 1 >= ETAPY.length });   // E0.4b: tylko powiadomienie (kontrakt zdarzeń), nikt go jeszcze nie czyta

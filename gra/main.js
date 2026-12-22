@@ -1,5 +1,5 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
-import { pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -659,7 +659,7 @@ async function start() {
     if (zd.some(z => z.typ === 'do_plecaka')) { const p = $('przycisk-plecak'); p.classList.remove('wpada'); void p.offsetWidth; p.classList.add('wpada'); }   // v271: łup ze skrzyni wpadł do plecaka
     if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { ustawWarsztat(); pokazHandel(); } }
     if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
-    if (!!gra.stol !== stolPokazany) { stolPokazany = !!gra.stol; pokaz('ekran-stolu', stolPokazany); if (stolPokazany) pokazStol(); }
+    if (!!gra.stol !== stolPokazany) { stolPokazany = !!gra.stol; pokaz('ekran-stolu', stolPokazany); ofiara = []; if (stolPokazany) pokazStol(); }
   }
   // Plecak (26 XI): I albo przycisk; gra stoi. Pola: mikstury, rzeczy z potworów i łup z rycerza, przeczytane kartki.
   let plecakOtwarty = false, kartkaZPlecaka = false;
@@ -1179,7 +1179,7 @@ async function start() {
   addEventListener('keydown', e => { if (!gra.rozmowa || gra.rozmowa.etap !== 'pytania' || $('ekran-rozmowy').hidden) return;   // v505: 1–8 wybiera pytanie
     const n = /^[1-9]$/.test(e.key) ? +e.key - 1 : -1, p = pytaniaRozmowy(gra)[n]; if (p && zadajPytanie(gra, p.id)) { e.preventDefault(); pokazRozmowe(); } });
   { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
-  let stolPokazany = false;
+  let stolPokazany = false, ofiara = [];   // v599: trofea położone na rytuał, gdy kosztuje więcej niż jedno
   function pokazStol() {
     const lista = $('przepisy'); lista.textContent = '';
     { const tyt = document.querySelector('#ekran-stolu h2'); if (tyt) tyt.textContent = 'Stół przy ognisku'; }   // v501: Stół polowy w obozie
@@ -1193,14 +1193,16 @@ async function start() {
         b.addEventListener('click', () => { if (wypijWywar(gra, W.id)) pokazStol(); });
         d.append(t, b, o); lista.append(d);
       }
-      { // v540 (E0.8b, Sal 20 XII): rytuał oczyszczenia za jedno dowolne trofeum, Skaza −30%
+      { // v540 (E0.8b, Sal 20 XII): rytuał oczyszczenia za jedno dowolne trofeum, Skaza −30%. v599: każdy kolejny tej nocy o jedno trofeum więcej
         const d = document.createElement('div'); d.className = 'przepis';
         const t = document.createElement('strong'); t.textContent = `Rytuał oczyszczenia: Skaza −${Math.round(SKAZA_PROGI.rytual * 100)}%`;
         const tr = trofeaWPlecaku(gra), o = document.createElement('p'); o.className = 'opis';
-        o.textContent = !tr.length ? 'Oddajesz jedno trofeum. Nie masz żadnego.' : (gra.przemiana || 0) <= 0 ? 'Oddajesz jedno trofeum. Skazy nie masz.' : 'Oddajesz jedno trofeum. Wybierz które:';
-        d.append(t, o);
-        for (const id of tr) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = `${PRZEDMIOTY[id].nazwa} (${gra.plecak[id]})`; b.disabled = !mozeRytual(gra);
-          b.addEventListener('click', () => { if (rytualOczyszczenia(gra, id)) pokazStol(); }); d.append(b); }
+        const kr = kosztRytualu(gra), ile = `${kr} ${kr === 1 ? 'trofeum' : kr < 5 ? 'trofea' : 'trofeów'}`, masz = tr.reduce((s, id) => s + gra.plecak[id], 0);
+        ofiara = ofiara.filter((id, i) => (gra.plecak[id] || 0) > ofiara.slice(0, i).filter(x => x === id).length).slice(0, kr);
+        o.textContent = `Oddajesz ${ile}, następny rytuał tej nocy o jedno więcej. ` + ((gra.przemiana || 0) <= 0 ? 'Skazy nie masz.' : !masz ? 'Nie masz żadnego.' : masz < kr ? `Masz tylko ${masz}.` : ofiara.length ? `Na stole: ${ofiara.map(id => PRZEDMIOTY[id].nazwa).join(', ')}. Dołóż jeszcze ${kr - ofiara.length}.` : 'Wybierz które:');
+        const rz = document.createElement('div'); rz.className = 'trofea-rytualu'; d.append(t, o, rz);   // v599: przyciski obok siebie (wcześniej leżały jeden na drugim)
+        for (const id of tr) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const zost = gra.plecak[id] - ofiara.filter(x => x === id).length; b.textContent = `${PRZEDMIOTY[id].nazwa} (${zost})`; b.disabled = !mozeRytual(gra) || zost <= 0;
+          b.addEventListener('click', () => { ofiara.push(id); if (ofiara.length >= kr) { rytualOczyszczenia(gra, ofiara); ofiara = []; } pokazStol(); }); rz.append(b); }
         lista.append(d); }
       const h2 = document.createElement('p'); h2.className = 'komunikat-handlu'; h2.textContent = 'Z łupów: ulepszenia na stałe.'; lista.append(h2); }
     for (const r of STOL.filter(x => !x.kowal)) {   // v509: klinga, talizman i przełomy u Kowala
@@ -1315,7 +1317,7 @@ async function start() {
       }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
-      lista.append(towar(mi, `Mikstura: ${grosze(HANDLARZ.mikstura)}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
       lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(od.cena)}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
       for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)

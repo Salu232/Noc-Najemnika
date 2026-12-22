@@ -3,7 +3,8 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
-import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, HANDLARZ, BOHATER } from './dane.js';
+import { ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
+import { cenaMikstury } from './walka.js';
 import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
@@ -67,12 +68,12 @@ export function dziennik(gra, dotyk = false) {
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
     tytul = `Noc ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;
-    if (gra.faza === 'upadek') cel = 'Upadłeś. Za chwilę wstaniesz przy ogniu i fala zacznie się od nowa.';
+    if (gra.faza === 'upadek') cel = 'Upadłeś. Za chwilę wstaniesz przy ogniu i noc zacznie się od nowa.';   // v599: od E0.8b wraca cała noc, nie fala
     else if (gra.faza === 'walka' && DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else if (gra.faza === 'walka') {
       const zostalo = gra.wrogowie.filter(w => w.stan !== 'martwy').length + gra.kolejka.length;
       cel = boss ? `Pokonaj: ${boss.typ.czary ? 'wiedźma z bagna' : 'rycerz'} (${Math.max(0, Math.round(boss.zycie / boss.zycieMax * 100))}% życia)` : `Przetrwaj falę: zostało ${zostalo} ${zostalo === 1 ? 'potwór' : zostalo % 10 >= 2 && zostalo % 10 <= 4 && (zostalo % 100 < 10 || zostalo % 100 >= 20) ? 'potwory' : 'potworów'}`;
-    } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s`;
+    } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s${gra.zaplacone && gra.zaplacone[gra.etap] && gra.zaplacone[gra.etap].fala ? powtorkaPlaci() ? ' · powtórka: połowa monet i łupu' : ' · powtórka: bez monet i łupu' : ''}`;   // v599: fala płaci raz
 
     const ranny = b.zycie < (b.zycieMax || BOHATER.zycie) * 0.7;
     if (ranny && b.mikstury > 0) dodaj('Wypij miksturę', `Ranny jesteś. Mikstura leczy od razu (${dotyk ? 'przycisk z fiolką' : 'Q'}). Masz ${b.mikstury}.`, null);
@@ -80,7 +81,7 @@ export function dziennik(gra, dotyk = false) {
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);
     if (gra.kartka) dodaj('Podnieś kartkę dziennika', 'Kartka z dziennika rycerza leży na ziemi. Podejdź do niej, podniesie się sama.', gra.kartka);
     if (gra.nowe && gra.nowe.length) dodaj('Przeczytaj nową kartkę', `Czeka w plecaku (${dotyk ? 'przycisk plecaka u góry' : 'I'}).`, null);
-    if (gra.faza === 'przerwa' && gra.etap >= 1) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${HANDLARZ.mikstura} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    if (gra.faza === 'przerwa' && gra.etap >= 1) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     if (DZ.kociolIPochodnie) {
       const ziele = gra.plecak.ziele || 0, lezy = gra.lup.filter(l => l.typ === 'ziele');
       if (ziele >= ZIOLA.naMiksture && gra.faza !== 'walka') dodaj('Uwarz miksturę w kotle', `Masz ${ziele} wiązek ziela, kocioł z trzech robi miksturę. Kocioł stoi na pomoście przed chatą, ${E}.`, CHATA_WIEDZMY.kociol, { dodatkowe: true });

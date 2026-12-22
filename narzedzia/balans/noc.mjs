@@ -44,7 +44,7 @@ const kupil = (id, f) => { const g = gra.grosze; if (f()) { R.kup.push(`${gra.et
 function zakupy(sklep) {
   for (const l of gra.lup) { if (l.typ === 'mikstura') b0().mikstury = Math.min(W.maxMikstur(gra), b0().mikstury + 1); else gra.plecak[l.typ] = (gra.plecak[l.typ] || 0) + 1; }
   gra.lup.length = 0; rozwoj();
-  if (D_STOL) while ((gra.przemiana || 0) > 0.45 && W.mozeRytual(gra)) { const tr = W.trofeaWPlecaku(gra).sort((a, c) => (c === 'krew') - (a === 'krew'))[0]; const q = gra.przemiana; W.rytualOczyszczenia(gra, tr); R.kup.push(`rytual-${tr}:${Math.round(q * 100)}→${Math.round(gra.przemiana * 100)}%`); }
+  if (D_STOL) while ((gra.przemiana || 0) > 0.45 && W.mozeRytual(gra)) { const wsz = W.trofeaWPlecaku(gra).sort((a, c) => (c === 'krew') - (a === 'krew')).flatMap(id => Array(gra.plecak[id]).fill(id)), tr = wsz.slice(0, W.kosztRytualu ? W.kosztRytualu(gra) : 1); const q = gra.przemiana; if (!W.rytualOczyszczenia(gra, W.kosztRytualu ? tr : tr[0])) break;   /* v599: kolejny rytuał kosztuje więcej trofeów */ R.kup.push(`rytual-${tr}:${Math.round(q * 100)}→${Math.round(gra.przemiana * 100)}%`); }
   if (!R.ogien) { R.ogien = 1; gra.przemiana = Math.max(0, (gra.przemiana || 0) - D.SKAZA_PROGI.ognisko); }   // odpoczynek przy ogniu raz na noc
   if (!sklep) return;
   const p = potrzebne(), g0 = gra.grosze; for (const id of W.lupNaSprzedaz(gra)) while ((gra.plecak[id] || 0) > (p[id] || 0) && W.sprzedaj(gra, id));
