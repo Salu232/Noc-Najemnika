@@ -2225,7 +2225,7 @@ export const POSLANIE_WSTAN_CZAS = 0.85; // płynne wstawanie (klatki 7 -> 1) pr
 const poslanieStan = (gra) => gra.poslanie || (gra.poslanie = { rozl: 0, cel: 0 });
 function ruszPoslania(gra, dt) {
   const p = poslanieStan(gra), b = gra.bohater, d = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y);
-  if (p.cel === 1 && (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') && d > 450) p.cel = 0;
+  if (p.cel === 1 && (ROZDZIAL.poslanieWIzbie || (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') && d > 450)) p.cel = 0;
   p.rozl += Math.sign(p.cel - p.rozl) * Math.min(Math.abs(p.cel - p.rozl), dt / POSLANIE_CZAS);
   if (ROZDZIAL.wedrowiecPoslanie) { const noc = (gra.faza === 'przerwa' && (gra.etap > 0 || (gra.zachod || 0) > 0.3)) || gra.faza === 'walka' || gra.faza === 'upadek' || (gra.faza === 'swit' && (gra.switT || 0) < 3.5);
     const wd = gra.wedrPoslanie ?? 0, cel = noc && !gra.bossPadl && NOC_KURHANU <= ROZDZIAL.wedrowiecPoslanie.doNocy ? 1 : 0;   /* E0.3y: wedrowiecPoslanie w rozdzialy/kurhan.js. v327 (Ati): w 4. noc już go nie rozkłada */ gra.wedrPoslanie = wd + Math.sign(cel - wd) * Math.min(Math.abs(cel - wd), dt / 1.3); }
@@ -2312,7 +2312,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
 function obozowisko(gra, w) {                                          // E przy ogniu albo przy posłaniu (aktualizujCele, gdy nic innego nie czeka)
   const b = gra.bohater; if (gra.faza === 'walka' || b.siedzi || b.spi || b.wstajePosl > 0 || b.wstajeZOgnia > 0 || b.drewno) return;   // v287 (Patryk: „dodaj na polanę z bagnem”)
   const p = poslanieBohatera(), pz = poslanieStan(gra), rano = gra.faza === 'swit' || gra.faza === 'wedrowka' || gra.faza === 'koniec';   // v325: posłanie na każdej mapie
-  const przyPosl = Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r;
+  const przyPosl = !ROZDZIAL.poslanieWIzbie && Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r;   // v623 (Sal: „posłanie łapie z zewnątrz przy ognisku”): na Polanie śpi się tylko w izbie chaty (wChacie)
   const przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r || LAWKI.some(l => Math.hypot(b.x - l.siad.x, b.y - l.siad.y) < 62);
   // audyt_v348: wyraźne rozdzielenie stref — przy posłaniu: rozłożenie/sen (działa na każdej mapie i o każdej porze poza walką), przy samym ognisku: usiądź przy ogniu
   if (przyPosl && pz.cel === 0 && pz.rozl === 0) {

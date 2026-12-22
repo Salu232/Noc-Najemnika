@@ -207,6 +207,7 @@ export default {
   // Paczka 3.2 #4: Guślarz podchodzi w widoczny obszar ekranu, zanim zacznie rzucać (zasięg ataku i dystans zamiast tych z WROGOWIE)
   daryNocyPoBossie: true,
   guslarzPodchodzi: { zasieg: 240, dystans: 155 },
+  poslanieWIzbie: true,   // v623 (Sal, 22 XII): posłanie działa tylko w środku chaty, przy ognisku się tylko siada
   poslanieBohatera: { dx: 0, dy: 122, obrot: -1.05, szer: 110, r: 82 },   // E0.3t: miejsce posłania bohatera przy ognisku (audyt_v348, było w walka.js)
   startNaDrodze: { ulamek: 0.2 },        // E0.3u (było w walka.js): bohater wchodzi na drogę w 20% jej długości, przy skraju lasu (Patryk, 26 XI 12:27)
   // E0.3e: układ mapy Polany (liczby przeniesione ze swiat.js bez zmian). swiat.js bierze je stąd przez ROZDZIAL.mapa.

@@ -695,6 +695,12 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-handlarza #towary { overflow-y: auto; min-height: 0; padding-right: 6px; }
 #ekran-handlarza .akcje { position: static; background: none; padding: 8px 0 0; margin: 0; }
 #ekran-handlarza .zamknij-x { position: absolute; top: 4px; right: 6px; float: none; margin: 0; }
+/* v623 (Sal: „zakładki są dość wysokie, żeby od razu było widać więcej towarów”): niskie zakładki, sakiewka obok nich zamiast nad nimi, mniejszy portret */
+#ekran-handlarza #towary { gap: 6px; align-content: start; } #ekran-handlarza #towary .przepis.towar { padding: 6px 12px; row-gap: 2px; }
+#ekran-handlarza .zakladki { display: flex; gap: 5px; height: 22px; position: sticky; top: 0; z-index: 2; } #ekran-handlarza .zakladka { flex: none; padding: 0 12px; font-size: 12.5px; line-height: 20px; background-color: rgba(20, 14, 10, 0.94); } #ekran-handlarza .zakladka[aria-pressed="true"] { background-color: #5a3e24; }
+#ekran-handlarza .komunikat-handlu { margin: 0; padding: 5px 12px; font-size: 14px; }
+#ekran-handlarza .karta { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; } #ekran-handlarza #towary, #ekran-handlarza .akcje { grid-column: 1 / -1; } #ekran-handlarza .grosze { align-self: end; margin: 0 14px 10px 0; }
+@media (min-height: 501px) { #ekran-handlarza .handlarz-glowa img { width: 74px; height: 74px; } }
 /* v291 (plan 2.6, Ati): kartka dziennika na postarzanym pergaminie, ciemny atrament */
 #ekran-kartki .karta.kartka-dziennika { max-width: 620px; width: min(620px, 100%); border: none; border-radius: 0; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; padding: 9% 11% 8%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.7)); }
 #ekran-kartki .kartka-dziennika img { display: none; }
