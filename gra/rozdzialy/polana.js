@@ -109,7 +109,10 @@ export default {
   // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
   // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane
-    ziemiaTint: null, droga: null, bloto: 0xc8c8cc, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
+    ziemiaTint: null, bloto: 0xc8c8cc,
+    droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xf4ece0, skala: 0.66 } },   // v583: droga z koleinami i kałużami jak na Kurhanie, węższa
+    // v583: trawa na łące, ściółka pod drzewami, wydeptane przy ognisku, furtce i na ścieżce do drogi (grunt.js): szer i r w j. świata
+    grunt: { laka: 'laka', las: 'poszycie', ognisko: 190, place: [[1512, 1075, 90]], sciezki: [{ pkt: [[1512, 1050], [1530, 1160], [1570, 1290]], szer: 62 }, { pkt: [[1640, 1400], [1730, 1470], [1800, 1500]], szer: 54 }] }, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
     oboz: { pien: { dx: -190, dy: 60, tint: 0xd4cdc4 }, kowadlo: { dx: 175, dy: 70 } },   /* v509: osełka i kowadło polowe */ drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
     // E0.3ai: portal: wir = wir w wodzie zamiast pękniętej ziemi; ziemia/szczelina: odcień obrazów (null = bez); obwodka i blask: żarzenie; kol/jasny: dym w szczelinie; drobiny, iskra, blysk: rysowane w środku
     portal: { wir: false, ziemia: null, szczelina: null, obwodka: 0x9a40ff, blask: null, kol: 0x2a0a40, jasny: 0xb070ff, drobiny: 0xff3a1a, iskra: 0xe8c8ff, blysk: 0xf0d8ff },
@@ -149,7 +152,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'droga-kafel.webp', paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie'], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
@@ -226,6 +229,7 @@ export default {
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
       obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // v517 (K1.5): kowadło z osełką (rysunek.oboz.kowadlo) ma kolizję; Bagno bierze tę listę
+      luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
       kapliczka: { x: 750, y: 900 },                 // v323: ukryty kąt Polany na skraju lasu, z dala od mgieł i drogi (v329: ma kolizję)
       // v197 (Patryk, 1 XII: „z ostrego rozwidlenia V na jeden łagodny łuk omijający chatę i placyk z ogniskiem”):
       // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.

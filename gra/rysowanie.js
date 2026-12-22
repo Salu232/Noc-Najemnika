@@ -4,6 +4,7 @@
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { zrobMgle } from './mgla.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
+import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { zrobKowala } from './kowal.js';
@@ -257,11 +258,12 @@ void main() {
     const k = szer / f.w; sp.scale.set(lustro ? -k : k, k); return sp;
   };
   // E0.3as: jedna droga łukiem w jednym obrazie (v197: bez rozwidlenia na północ); na mapie z miastem (dziś Kurhan) droga idzie kaflami niżej
-  const DROGI = MIASTO ? null : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
+  const PAS_DROGI = karta && RYS.droga && RYS.droga.pas && obrazKaflaDrogi && obrazyKurhanu[RYS.droga.pas.rys] || null;   // v560: błoto z koleinami i kałużami (drogi.js); bez karty graficznej zostają kafle
+  const DROGI = MIASTO || PAS_DROGI ? null : { c: O.obrazDrogi(obrazDrogi, obrazKaflaDrogi), x: O.RAMKA_DROGI.x, y: O.RAMKA_DROGI.y };
   // v253: droga Kurhanu biegnie od karawany przez miasto do grobowca i kamienia. Jedno płótno miałoby 4,8 × 3,7 tys. pikseli
   // (ponad limit tekstur starszych telefonów, 4096, i 70 MB pamięci), więc rysujemy ją kaflami 1024 z zakładką na rozmycia,
   // tylko tam, gdzie biegnie. W mieście droga jest główną ulicą (Ati i Patryk 14:47: wydeptany pas z koleinami) i gaśnie dopiero na rynku.
-  const kafleDrogi = [], PAS_DROGI = karta && RYS.droga && RYS.droga.pas && obrazKaflaDrogi && obrazyKurhanu[RYS.droga.pas.rys] || null;   // v560: błoto z koleinami i kałużami (drogi.js); bez karty graficznej zostają kafle
+  const kafleDrogi = [];
   if (MIASTO && !PAS_DROGI) {   // E0.3as: droga kaflami przez mapę z miastem (dziś Kurhan); w murach gaśnie, tam jest bruk
     const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
     const romb = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]].map(([u, v]) => ROMB.pt(u, v));   // v259 (Patryk 18:48: „droga jak za miastem, a w mieście?”): polna droga gaśnie w bramach, w murach jest brukowana ulica (było: gasła dopiero na rynku)
@@ -458,6 +460,8 @@ void main() {
   if (obrazZiemi) ziemia.tileScale.set(0.45);
   if (RYS.ziemiaTint != null) ziemia.tint = RYS.ziemiaTint;   // v253 (Ati, zasada 2): grunt ciemniejszy o 20%, bryły wychodzą do przodu
   const plamy = new P.Sprite(T.plamy); plamy.scale.set(O.SKALA_PLAM);
+  let grunt = null;   // v583: trawa, ściółka i wydeptana ziemia (grunt.js); na mapie bez RYS.grunt i bez karty graficznej zostaje jeden kafel
+  if (karta && obrazZiemi && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])] }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
   // v253 (Ati, 3 XII: bruk-ruin-izo; Ati i Patryk 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): bruk tylko
@@ -678,7 +682,7 @@ void main() {
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    const D = [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    const D = [{ pkt: DROGA, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, D, RYS.droga.pas.tint);
@@ -1032,7 +1036,7 @@ void main() {
     }
   }
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
-  swiat.addChild(ziemia, plamy, brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
+  swiat.addChild(ziemia, plamy, ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   // audyt_v348 (01_Polana #5): usunięto wklejone 'pobojowisko' (kości/czaszka) — na Polanie stoi sama kapliczka z miękkim cieniem
