@@ -167,7 +167,7 @@ function uzyjUmiejetnosci(gra, id, w) {
     b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, false);
     if (b.stan === 'cios') { b.cios.rozplata = true; zacznijCiecie(gra, true); } else ok = false;
   } else if (id === 'grad') {
-    const kat = celKat(gra, w), R = HANDLARZ.rzuty.noze; b.kat = kat; gra.lecace = gra.lecace || [];
+    const kat = celKat(gra, w), R = U.lot; b.kat = kat;   /* v574: było HANDLARZ.rzuty.noze, poza Kurhanem puste: umiejętność wyrzucała błąd */ gra.lecace = gra.lecace || [];
     for (let i = 0; i < U.ile; i++) { const a = kat + (i - (U.ile - 1) / 2) * U.rozrzut; gra.lecace.push({ id: 'noze', widmo: true, x: b.x + Math.cos(a) * 22, y: b.y + Math.sin(a) * 22, vx: Math.cos(a) * R.szybkosc, vy: Math.sin(a) * R.szybkosc, z: 48, t: 0, kat: a }); }
     gra.zdarzenia.push({ typ: 'rzut', id: 'noze' });
   } else if (id === 'taniec') {
@@ -2456,7 +2456,7 @@ function rzuc(gra, id) {
 function aktualizujRzuty(gra, dt) {
   if (!gra.lecace || !gra.lecace.length) return;
   for (const r of gra.lecace) {
-    const R = HANDLARZ.rzuty[r.id]; r.t += dt;
+    const R = r.widmo ? UMIEJETNOSCI.grad.lot : HANDLARZ.rzuty[r.id]; r.t += dt;   // v574
     if (r.id === 'bomba') {
       const p = Math.min(1, r.t / R.lot); r.x = r.x0 + (r.x1 - r.x0) * p; r.y = r.y0 + (r.y1 - r.y0) * p; r.z = 8 + Math.sin(p * Math.PI) * 110 * (1 - 0.3 * p);
       if (r.t < R.lot + R.lont) continue;
