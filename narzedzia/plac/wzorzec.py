@@ -67,6 +67,7 @@ e = np.clip(eb / 45, 0, 1); al = al * e * e * (3 - 2 * e)
 if O.get('odGory'): y_, r_ = O['odGory']; e = np.clip((np.arange(H)[:, None] / K - y_) / r_, 0, 1); al = al * e * e * (3 - 2 * e)   # v563: pasek tytułu u góry wzorca ucina obraz prosto
 def maska(n): return cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), 0)   # v557: dokładny kształt bryły z pliku obok obrazu
 for n in O.get('pelne', []): al = np.maximum(al, maska(n) / 255.)   # bryła wystająca poza zanik tła zostaje cała
+for q, r_ in O.get('wytnij', []): al = al * (1 - cv2.GaussianBlur(wiel(q), (0, 0), r_ * K) / 255.)   # v565: namalowana woda za linią brzegu w świecie
 SK = O['skala']; x0, y0, x1, y1 = O['kadr']; X0, Y0 = pt((x0, y0)); X1, Y1 = pt((x1, y1)); w, h = round((x1 - x0) * SK), round((y1 - y0) * SK)
 def skala(rgb, a):
     o = np.dstack([rgb * a[..., None], a])[Y0:Y1, X0:X1].astype(np.float32); o = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA if SK < K else cv2.INTER_CUBIC)

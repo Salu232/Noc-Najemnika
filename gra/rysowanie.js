@@ -6,8 +6,9 @@ import { zrobMgle } from './mgla.js';
 import { zrobDrogi } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
-import { zrobWode, zrobTafle } from './woda.js';
-import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
+import { zrobKolo } from './kolo.js';
+import { WZORCE, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -677,13 +678,14 @@ void main() {
     zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
-  let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null;
+  let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [];
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
-    if (w.woda && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
+    if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
     if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
       if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
-    droga.addChild(sp); if (zywaWoda && w.woda) droga.addChild(zywaWoda.obraz); if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
+    droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w, T.mgla); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
+    if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
     if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
       runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
       runaWz.doda('runa', droga);
@@ -1823,7 +1825,9 @@ void main() {
   if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
     const sp = new P.Sprite(T.mgla[i % 3]); sp.anchor.set(0.5); sp.width = sz; sp.height = wy; sp.tint = 0x8a55e0; sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0; aktorzy.addChild(sp); const x = WEJSCIE_KOPCA.x + dx, y = WEJSCIE_KOPCA.y + dy; sp.zIndex = y + (i ? 0 : -30); return { sp, x, y, a, zak, f: i * 1.9 }; });
   if (zywaWoda) { zywaWoda.bryzga.zIndex = Math.max(...WZORCE.filter(w => w.splyw).map(w => w.splyw[1])) + 6; aktorzy.addChild(zywaWoda.bryzga); }
-  { const w = WZORCE.find(q => q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
+  for (const n of nurtyWz) for (const b of n.bryzgi) aktorzy.addChild(b.C);
+  for (const w of WZORCE) if (w.kolo && obrazyKurhanu['wz-' + w.id + '-kolo']) try { const k = zrobKolo(P, obrazyKurhanu['wz-' + w.id + '-kolo'], w, karta); kolaWz.push(k); aktorzy.addChild(k.C); } catch (e) { console.warn('[KOŁO]', e); }   // v565 (B4): koło wodne, które się kręci
+  { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
@@ -2030,10 +2034,6 @@ void main() {
     const chBl = new P.Sprite(T.cieplo); chBl.anchor.set(0.5); chBl.blendMode = P.BLEND_MODES.ADD;
     chBl.tint = 0x9b52ff; chBl.alpha = 0.56; chBl.width = 135; chBl.height = 70;
     chBl.position.set(1712, 3622); blaski.addChild(chBl);
-    // B4 (Stary Młyn): pojedyncza ciepła latarnia przy wejściu od strony kładki
-    const mlBl = new P.Sprite(T.cieplo); mlBl.anchor.set(0.5); mlBl.blendMode = P.BLEND_MODES.ADD;
-    mlBl.tint = 0xff9e3c; mlBl.alpha = 0.48; mlBl.width = 190; mlBl.height = 110;
-    mlBl.position.set(2585, 4380); blaski.addChild(mlBl);
     // M2b: czysta oś Mostka (bez czerwonej plamy światła i bez koła w wodzie — detale dorobimy na osobnym etapie!)
 
     const wstawNowy = (plik, x, y, szer, ay, tint, warstwa, zOff = 0, cienAlfa = 0.72) => {
@@ -2051,8 +2051,6 @@ void main() {
       };
       im.src = new URL(`../grafika/kurhan/${plik}`, import.meta.url).href;
     };
-    // B4: Koło wodne Starego Młyna zanurzone w zatoce Jeziora
-    wstawNowy('kolo-wodne-mlyn.png', 2628, 4395, 118, 0.80, 0xb8b8ae, 'aktorzy', 8, 0.55);
     // B4: Kamienny próg z wyrytą fioletową runą klątwy dokładnie przed schodkami SE Samotnej Chaty (widoczny nad podestem!)
     wstawNowy('prog-runa-chata.png', 1712, 3622, 114, 0.58, 0xe0d8ec, 'aktorzy', 12, 0.45);
     // B5: Tory kopalniane z przewróconym wózkiem i kilofem na placu przed szybem Kopalni
@@ -4866,7 +4864,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) s.alpha = q.a; }
     if (zyweDrogi) zyweDrogi.krok(czas);
-    if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt);
+    if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {

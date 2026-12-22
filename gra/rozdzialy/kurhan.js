@@ -119,7 +119,7 @@ export default {
     obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
-        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.woda || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
+        ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'sciezka-lesna', 'mgla-warstwa',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'oltarz', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
@@ -287,7 +287,7 @@ export default {
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
         { id: 'kopalnia', cel: { x: 605, y: 3955 }, przez: [{ x: 1020, y: 4220 }, { x: 840, y: 4085 }], kolor: 0x8a7a68, szer: 66 },   // SPEC M1b: wyraźniejszy szlak górniczy od kamienia milowego (1020,4220)
-        { id: 'mlyn', cel: { x: 2425, y: 4435 }, przez: [{ x: 1450, y: 4620 }, { x: 1960, y: 4480 }, { x: 2335, y: 4490 }], kolor: 0x766c5e, szer: 50 },   // SPEC M1d: wygięta końcówka wchodząca prostopadle prosto w schodki SW Młyna!
+        { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1450, y: 4620 }, { x: 1620, y: 4590 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
         { id: 'chata', cel: { x: 1695, y: 3600 }, przez: [{ x: 1755, y: 3630 }], kolor: 0x766c5e, szer: 44 },   // SPEC M1d: krótka ścieżka z traktu prostopadle w 2 kamienne schodki SE Chaty!
         { id: 'straznica', cel: { x: 4815, y: 1140 }, przez: [{ x: 5130, y: 1930 }, { x: 4990, y: 1530 }], kolor: 0x929296, szer: 40 },
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
@@ -304,7 +304,7 @@ export default {
         { x: 3288, y: 4390 }, { x: 3330, y: 4510 }, { x: 3308, y: 4640 }, { x: 3340, y: 4760 }, { x: 3318, y: 4870 }, { x: 3340, y: 5010 },   // v564 (B3): ujście w zatoczce między pomostem a łodzią
       ],
       strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [0.8, 82], [0.9, 68], [1, 74]],   // pół szerokości wody: [część długości, j.]
-      progi: ['dom-chata', 'dom-mlyn'],   // v553: nowe domy mają własne stopnie
+      progi: ['dom-chata'],   // v553: nowe domy mają własne stopnie
       // 320 ręcznych detali w lesie (zero trzcin w suchym lesie; trzciny tylko ręcznie przy wodzie poniżej)
       detale: {
         rodzaje: [
@@ -323,6 +323,8 @@ export default {
           { rys: 'grob-latarnia', xy: [4222, 3868], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
         ],
       },
+      strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] }],   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
+      brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1]],   // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] },
         4: { kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
@@ -331,8 +333,7 @@ export default {
       // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
       jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
         [4350, 5130], [4405, 5220], [4425, 5330], [4400, 5450], [4340, 5560], [4250, 5650], [4120, 5720], [3960, 5765], [3780, 5790], [3600, 5800], [3420, 5815], [3240, 5825], [3060, 5830], [2900, 5850], [2760, 5890], [2650, 5950], [2590, 6080],
-        [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], [2240, 5240], [2215, 5110], [2200, 4980], [2190, 4860], [2205, 4760], [2250, 4680], [2330, 4625], [2420, 4580], [2510, 4545], [2600, 4500], [2680, 4450],
-        [2780, 4400], [2900, 4360], [3000, 4350], [3080, 4380], [3120, 4450], [3132, 4540], [3115, 4630], [3060, 4700], [2980, 4760], [2880, 4800], [2780, 4825], [2680, 4850], [2600, 4900], [2550, 4970], [2525, 5060], [2530, 5150], [2560, 5210]],
+        [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna
       zakatki: [
         { id: 'cmentarz', x: 6480, y: 4920, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
         { id: 'wieza', x: 4750, y: 1050, r: 300, kamienie: [] },
@@ -357,7 +358,6 @@ export default {
         { dom: ['dom-kupiec', 0.4071, 0.7955, 450] },
         { dom: ['dom-kuznia', 0.8461, 0.6328, 550] },
         { dom: ['dom-zbrojownia', 0.9147, 0.8195, 410] },
-        { podst: ['dom-mlyn', 2520, 4340, 410, true] },   // SPEC M1b (B4): Stary Młyn przesunięty 180 px N (osobny kadr od Karawany i pomostu Jeziora!)
         { podst: ['dom-chata', 1615, 3545, 410] },        // SPEC M1d (B4): Samotna Chata na NE z dala od skał Kopalni; trakt przesunięty +75 px na E
         { podst: ['studnia', 3088, 2466, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
@@ -478,7 +478,7 @@ export default {
         { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4690, y: 1145, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.' },
         { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3782, y: 4918, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
         { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 680, y: 1630, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.' },
-        { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2180, y: 3860, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },
+        { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2300, y: 4600, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.' },
         { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1320, y: 3780, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.' },
         { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 520, y: 3910, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
       ],

@@ -80,11 +80,11 @@ void main() {
 }`;
 
 // pkt: łamana strumienia z polem p (pół szerokości wody); wynik: siatka w widoku z góry, skrócona w pionie jak drogi
-function wstega(pkt) {
+function wstega(pkt, koniec = 300, ujscie = 430, start = 80) {
   const q = pkt.map(p => ({ x: p.x, y: p.y / F, p: p.p })), S = [0]; for (let i = 1; i < q.length; i++) S.push(S[i - 1] + Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y)); const L = S[S.length - 1];
   const n = Math.max(2, Math.round(L / 22)), P = []; let j = 0; for (let i = 0; i <= n; i++) { const s = L * i / n; while (j < S.length - 2 && S[j + 1] < s) j++; const k = (s - S[j]) / ((S[j + 1] - S[j]) || 1), z = c => q[j][c] + (q[j + 1][c] - q[j][c]) * k; P.push({ x: z('x'), y: z('y'), p: z('p'), s }); }
   const poz = [], dane = [], nurt = [], ind = [], R = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1], okno = 6;
-  P.forEach((z, i) => { const a = P[Math.max(0, i - okno)], b = P[Math.min(n, i + okno)], dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, tx = (b.x - a.x) / dl, ty = (b.y - a.y) / dl, k = Math.min(1, z.s / 80, (L - z.s) / 300), uj = Math.max(0, 1 - (L - z.s) / 430);
+  P.forEach((z, i) => { const a = P[Math.max(0, i - okno)], b = P[Math.min(n, i + okno)], dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, tx = (b.x - a.x) / dl, ty = (b.y - a.y) / dl, k = Math.min(1, z.s / start, (L - z.s) / koniec), uj = ujscie ? Math.max(0, 1 - (L - z.s) / ujscie) : 0;
     for (const r of R) { const o = r * z.p / 0.66 * (1 + 0.7 * uj * uj * uj); poz.push(z.x - ty * o, (z.y + tx * o) * F); dane.push(0, r, k, uj); nurt.push(tx, ty * F, tx >= 0 ? 1 : -1); }
     if (i) for (let r = 0; r < R.length - 1; r++) { const A = (i - 1) * R.length + r, B = i * R.length + r; ind.push(A, B, A + 1, B, B + 1, A + 1); } });
   return { poz: new Float32Array(poz), dane: new Float32Array(dane), nurt: new Float32Array(nurt), ind: new Uint16Array(ind) };
@@ -115,7 +115,26 @@ export function zrobTafle(P, obrazy, w, T, bloto, kafelSk = [717, 392]) {
   } };
 }
 
-export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka) {
+// stopa wodospadu: mgiełka i krople, które wyskakują z piany i opadają łukiem; [x, y, x, y, głębia]
+function zrobBryzge(P, [ax, ay, bx, by, z], mgielka, gesto = 1) {
+  const C = new P.Container(), opary = [], krople = []; if (z) C.zIndex = z;
+  for (let i = 0; i < Math.round(7 * gesto); i++) { const s = new P.Sprite(mgielka[i % mgielka.length]); s.anchor.set(0.5); s.tint = 0xaec4cc; s.alpha = 0; C.addChild(s); opary.push({ s, f: i / 7 / gesto, u: (i * 0.37) % 1, v: 0.16 + (i % 3) * 0.03 }); }
+  const kg = new P.Graphics(); C.addChild(kg); for (let i = 0; i < Math.round(26 * gesto); i++) krople.push({ f: Math.random(), u: Math.random(), vx: Math.random() - 0.45, h: 14 + Math.random() * 30, v: 1.3 + Math.random() * 0.7, r: 0.8 + Math.random() * 1.1 });
+  return { C, tik(dt) {
+    for (const o of opary) { o.f += dt * o.v; if (o.f > 1) { o.f -= 1; o.u = Math.random(); } const k = o.f; o.s.position.set(ax + (bx - ax) * o.u + k * 34, ay + (by - ay) * o.u - 4 - k * 46); o.s.width = 90 + k * 110; o.s.height = 46 + k * 62; o.s.alpha = 0.34 * Math.sin(Math.PI * k); }
+    kg.clear(); for (const c of krople) { c.f += dt * c.v; if (c.f > 1) { c.f -= 1; c.u = Math.random(); } const k = c.f; kg.beginFill(0xdfeef4, 0.62 * (1 - k * k)); kg.drawCircle(ax + (bx - ax) * c.u + c.vx * 44 * k, ay + (by - ay) * c.u + 6 - c.h * 4 * k * (1 - k), c.r); kg.endFill(); }
+  } };
+}
+
+// v565 (B4): woda z nurtem dla jednego wzorca (obraz + mapa nurtu) i bryzgi; bez wstęgi strumienia
+export function zrobNurt(P, obrazy, w, mgielka) {
+  const WR = P.WRAP_MODES, fak = (o, mip) => { const b = new P.BaseTexture(o); b.wrapMode = WR.CLAMP; b.mipmap = mip; return new P.Texture(b); }, I = n => obrazy['wz-' + w.id + '-' + n], im = I('woda'), W = im.width * w.kx, H = im.height * w.ky;
+  const S = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: WR.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }), u = { uWoda: fak(im, P.MIPMAP_MODES.ON), uNurt: fak(I('nurt'), P.MIPMAP_MODES.OFF), uSzum: S, uBloto: S, uCzas: 0, uTint: barwa(w.tint), uRozm: new Float32Array([W, H]) };
+  const bryzgi = (w.splywy || []).map((q, i) => zrobBryzge(P, q, mgielka, i ? 0.5 : 0.9));
+  return { obraz: prostokat(P, w.x, w.y, W, H, P.Shader.from(WIERZCH, OBRAZ, u)), bryzgi, tik(dt) { u.uCzas = (u.uCzas + dt) % 4000; for (const b of bryzgi) b.tik(dt); } };
+}
+
+export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka, odnogi = []) {
   const fak = (o, zaw, mip = P.MIPMAP_MODES.ON) => { const b = new P.BaseTexture(o); b.wrapMode = zaw; b.mipmap = mip; return new P.Texture(b); }, WR = P.WRAP_MODES;
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: WR.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }), I = n => obrazy['wz-' + w.id + '-' + n];
   const t = w.tint, tint = new Float32Array([(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255]), UU = [], im = I('woda'), W = im.width * w.kx, H = im.height * w.ky;
@@ -123,18 +142,14 @@ export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka) {
   const u1 = { uWoda: fak(im, WR.CLAMP), uNurt: nur, uSzum: T, uBloto: T, uCzas: 0, uTint: tint, uRozm: new Float32Array([W, H]) }; UU.push(u1);
   const obraz = siatka({ poz: new Float32Array([w.x, w.y, w.x + W, w.y, w.x + W, w.y + H, w.x, w.y + H]), dane: new Float32Array([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0]), nurt: new Float32Array(12), ind: new Uint16Array([0, 1, 2, 0, 2, 3]) }, P.Shader.from(WIERZCH, OBRAZ, u1));
   const u2 = { uWoda: fak(I('kafel'), WR.REPEAT), uNurt: nur, uSzum: T, uBloto: fak(bloto, WR.REPEAT), uCzas: 0, uTint: tint, uRozm: new Float32Array([704, 385]) }; UU.push(u2);
-  const strumien = siatka(wstega(strumyk), P.Shader.from(WIERZCH, WSTEGA, u2));
-  // stopa wodospadu: mgiełka i krople, które wyskakują z piany i opadają łukiem
-  const bryzga = new P.Container(), [ax, ay, bx, by] = w.splyw, opary = [], krople = [];
-  for (let i = 0; i < 7; i++) { const s = new P.Sprite(mgielka[i % mgielka.length]); s.anchor.set(0.5); s.tint = 0xaec4cc; s.alpha = 0; bryzga.addChild(s); opary.push({ s, f: i / 7, u: (i * 0.37) % 1, v: 0.16 + (i % 3) * 0.03 }); }
-  const kg = new P.Graphics(); bryzga.addChild(kg); for (let i = 0; i < 26; i++) krople.push({ f: Math.random(), u: Math.random(), vx: Math.random() - 0.45, h: 14 + Math.random() * 30, v: 1.3 + Math.random() * 0.7, r: 0.8 + Math.random() * 1.1 });
+  const strumien = new P.Container(), shW = P.Shader.from(WIERZCH, WSTEGA, u2); strumien.addChild(siatka(wstega(strumyk), shW), ...odnogi.map(o => siatka(wstega(o, 90, 0, 150), shW)));
+  const bry = zrobBryzge(P, w.splyw, mgielka), bryzga = bry.C;
   const plama = plamaWody(P), nogi = [];
   return { obraz, strumien, bryzga, wNurcie: [], brodza(C, czas) {   // wNurcie: kto w tej klatce stoi w wodzie
     const L = this.wNurcie; L.forEach((e, i) => { let s = nogi[i]; if (!s) { s = new P.Sprite(plama); s.anchor.set(0.5, 0.56); nogi.push(s); C.addChild(s); } const r = e.promien || 18, f = Math.sin(czas * 5.1 + i * 2) * 0.05; s.visible = true; s.position.set(e.x + Math.sin(czas * 3.3 + i) * 1.6, e.y - 5); s.width = r * (4.1 + f * 3); s.height = r * (1.5 + f); s.zIndex = e.y + 0.6; s.alpha = 0.92; });
     for (let i = L.length; i < nogi.length; i++) nogi[i].visible = false; L.length = 0;
   }, tik(dt) {
     for (const u of UU) u.uCzas = (u.uCzas + dt) % 4000;
-    for (const o of opary) { o.f += dt * o.v; if (o.f > 1) { o.f -= 1; o.u = Math.random(); } const k = o.f; o.s.position.set(ax + (bx - ax) * o.u + k * 34, ay + (by - ay) * o.u - 4 - k * 46); o.s.width = 90 + k * 110; o.s.height = 46 + k * 62; o.s.alpha = 0.34 * Math.sin(Math.PI * k); }
-    kg.clear(); for (const c of krople) { c.f += dt * c.v; if (c.f > 1) { c.f -= 1; c.u = Math.random(); } const k = c.f; kg.beginFill(0xdfeef4, 0.62 * (1 - k * k)); kg.drawCircle(ax + (bx - ax) * c.u + c.vx * 44 * k, ay + (by - ay) * c.u + 6 - c.h * 4 * k * (1 - k), c.r); kg.endFill(); }
+    bry.tik(dt);
   } };
 }
