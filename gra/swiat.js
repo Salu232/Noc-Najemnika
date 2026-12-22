@@ -159,6 +159,9 @@ const dom = (rys, u, v, szer, lustro = false) => { const p = ROMB.pt(u, v); retu
 // podstawa budowli w świecie: wielokąty z PODSTAWY przeniesione na miejsce budowli (z odbiciem)
 export const swiatPodstawy = (b) => { const P = PODSTAWY[b.rys], k = b.szer / P.w, Lm = b.lustro ? -1 : 1;
   return P.p.map(w => w.map(([x, y]) => ({ x: b.x + Lm * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }))); };
+// v553: żar w kuźni i piecu piekarni (wzorzec a2_ruiny_miasta) i dym z komina: punkty obrazu z podstawy-budowli.js w świecie
+export const punktBudowli = (b, [x, y]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }; };
+export const zPodstawy = (b, co) => PODSTAWY[b.rys] && PODSTAWY[b.rys][co];
 const KRAWEDZ_MURU = { 'mur-prosty': [[0, 0], [0, 1]], 'mur-wyrwa': [[0, 0], [1, 1]] };
 const mur = (rys, a, b) => {
   const P = PODSTAWY[rys], [[i, j], [m, n]] = KRAWEDZ_MURU[rys], A = P.p[i][j], B = P.p[m][n], lustro = b.y > a.y;
@@ -319,9 +322,9 @@ export const wMiescie = (x, y, m = 0) => { if (!ROMB) return false; const { u, v
 // najbliższej ulicy, { rys: [ściana, gdzie] }: ściana podstawy 0 L–P (lewa przednia na obrazie bez odbicia), 1 P–R (prawa przednia),
 // 2 R–T, 3 T–L; gdzie: 0..1 od pierwszego rogu ściany.
 export const DRZWI = {   // v253: z obrazów domów (Ati: drzwi, schody), ściana bez odbicia
-  'dom-ratusz': [0, 0.35], 'dom-kosciol': [0, 0.45], 'dom-karczma': [0, 0.45], 'dom-piekarnia': [0, 0.6], 'dom-kuznia': [0, 0.6],
-  'dom-stajnia': [0, 0.3], 'dom-kupiec': [0, 0.45], 'dom-zbrojownia': [0, 0.45], 'dom-mlyn': [1, 0.5], 'dom-chata': [1, 0.65],
-  'dom-kamienica': [1, 0.55], 'dom-spalony': [0, 0.3],
+  'dom-ratusz': [0, 0.55], 'dom-kosciol': [0, 0.37], 'dom-karczma': [0, 0.5], 'dom-piekarnia': [0, 0.68], 'dom-kuznia': [0, 0.52],   // v553: nowe domy Sala, drzwi zawsze na lewej przedniej ścianie
+  'dom-stajnia': [0, 0.83], 'dom-kupiec': [0, 0.74], 'dom-zbrojownia': [0, 0.54], 'dom-mlyn': [1, 0.5], 'dom-chata': [1, 0.65],
+  'dom-kamienica': [0, 0.44], 'dom-spalony': [0, 0.35],
 };
 // v263 (Patryk 22:22–22:27: „ścieżka do chaty i bruk do kościoła idą w róg budynku, sprawdź dokładnie”): każde wejście zmierzone na obrazie:
 // dół otworu drzwi rzutowany wzdłuż osi rombu na krawędź podstawy. Kościół: łuk z dzwonem w szczycie (było 0,78, róg), chata: drzwi między
@@ -805,6 +808,32 @@ if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZE
 for (const z of LAS_M?.przestaw || []) { const d = DRZEWA.find(q => q.nr === z.nr); if (d) { for (const q of PNIE_TYL) if (Math.abs(q.x - d.x) < 0.01 && Math.abs(q.y - d.y) < d.h * 0.45) { q.x += z.x - d.x; q.y += z.y - d.y; } d.x = z.x; d.y = z.y; if (z.h) d.h = z.h; } }   // v547 (Sal, raport F8): ręcznie przestawione drzewa
 if (LAS_M?.budowleLosowania) for (let i = PNIE_TYL.length - 1; i >= 0; i--) { const q = PNIE_TYL[i]; if (!DRZEWA.some(d => Math.abs(d.x - q.x) < 0.01 && Math.abs(d.y - q.y) < d.h * 0.45)) PNIE_TYL.splice(i, 1); }   // v548: po zdjętym drzewie nie zostaje niewidzialny pień
 for (const [x, y] of LAS_M?.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
+// v553 (Sal: „wybierz z naszych grafik jakie drzewa najlepiej dobrać do Kurhanu”): gatunek zależy od miejsca, jak na wzorach (woda, kopalnia, kopiec, miasto, bór),
+// dwa takie same nie stoją obok siebie, w głębi boru drzewa są większe niż przy drodze. d.las = { n, sk, flip } rysuje rysowanie.js;
+// kolizja idzie za grubością narysowanego pnia (koło u nasady i drugie za pniem). Dane: rozdzialy/kurhan.js, las.gatunki.
+export const LAS_WYS = 1.12;
+if (LAS_M?.gatunki) {
+  const G = LAS_M.gatunki, hx = (i, s = 0) => { let h = ((i + 1) * 2654435761 + s * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; };
+  const od = (d, z) => Math.hypot(d.x - z.x, d.y - z.y), JZ = ZAKATKI.filter(z => z.id === 'jezioro'), KP = ZAKATKI.filter(z => z.id === 'kopalnia');
+  const wStrefie = { woda: (d, r) => JZ.some(z => od(d, z) < z.r + r) || STRUMYK.some(q => od(d, q) < r), kopalnia: (d, r) => KP.some(z => od(d, z) < r),
+    kopiec: (d, r) => !!KOPIEC && od(d, KOPIEC) < r, miasto: (d, r) => wMiescie(d.x, d.y, r), bor: () => true };
+  const stoja = [];
+  for (const d of DRZEWA.filter(d => !d.niski && /^(kd_|martwe_|zlamane)/.test(d.rys)).sort((a, b) => a.nr - b.nr)) {
+    const n = d.nr, W = G.strefy.find(([id, r]) => wStrefie[id](d, r))[2];
+    let best = d.rys === 'kd_2' ? 'las-kikut' : null, bw = Infinity;
+    if (!best) Object.keys(W).forEach((r, k) => {
+      let w = -Math.log(0.02 + hx(n, 21 + k * 5) * 0.98) / W[r] * 30;   // losowanie z wagą, stałe z numeru drzewa
+      for (const o of stoja) if (o.las.n === r) { const dd = Math.hypot(o.x - d.x, (o.y - d.y) * 1.3); if (dd < 380) w += (380 - dd) / 380 * 0.9; }
+      if (w < bw) { bw = w; best = r; }
+    });
+    const glab = Math.max(0, Math.min(1, (odDrogi(d.x, d.y) - 170) / 420)), l = hx(n, 3);
+    d.las = { n: best, sk: best === 'las-kikut' ? 0.9 + l * 0.25 : 0.92 + l * l * 0.26 + glab * 0.2, flip: hx(n, 4) < 0.5 ? -1 : 1 };
+    d.hW = d.h * LAS_WYS * d.las.sk; d.promien = Math.round(Math.max(18, Math.min(42, d.hW * G.pien[best] * 0.88)));
+    stoja.push(d);
+  }
+  PNIE_TYL.length = 0;
+  for (const d of stoja) { PNIE_TYL.push({ x: d.x, y: d.y - d.promien * 1.6, promien: d.promien }); if (d.las.n === 'las-kikut') PNIE_TYL.push({ x: d.x, y: d.y - d.hW * 0.4, promien: Math.round(d.hW * 0.15) }); }
+}
 
 
 // Rzeczy przy drodze z arkusza obozu Przemka (rekwizyty-oboz.jpg): stos drewna, beczki

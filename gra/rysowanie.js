@@ -2,7 +2,7 @@
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
-import { WZORCE, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { WZORCE, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, odIzbyWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
@@ -235,11 +235,11 @@ void main() {
     if (arkKd) { const bk = P.BaseTexture.from(arkKd);
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
-    // v520 (Sal 19 XII): drzewa z Bagna na Kurhanie — wierzba (jezioro, strumyk, cmentarz), olcha (Kopiec, droga, skraj lasu), złamany świerk (ruiny, kopalnia)
-    for (const [n, ax] of [['bagno-wierzba', 0.50], ['bagno-olcha', 0.62], ['bagno-swierk-zlamany', 0.537]]) {
+    // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
+    for (const [n, ax, ay] of [['las-dab', 0.518, 0.87], ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.5, 0.929], ['las-zlamany', 0.534, 0.87], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
       const im = obrazyKurhanu[n]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
-      R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay: 0.87, t: new P.Texture(bt) };
+      R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, t: new P.Texture(bt) };
     }
   }
   const rysunek = (n, x, y, szer, lustro) => {         // sprite rysunku z arkusza, postawiony podstawą w (x, y), szeroki na szer
@@ -1079,62 +1079,28 @@ void main() {
   // drzewa
   // głębia 2.5D (plan Patryka, 5 XII, C): drzewa na skraju mapy chłodniejsze i mniej kontrastowe, potwory i ciosy na polanie odcinają się mocniej
   const tintSkraju = (x, y) => { const de = Math.min(x, SZER - x, y, WYS - y), q = Math.max(0, Math.min(1, (520 - de) / 420)), m = (v0, v1) => Math.round(v0 + (v1 - v0) * q); return (m(255, 178) << 16) | (m(255, 184) << 8) | m(255, 196); };
-  // v520: które martwe drzewa Kurhanu zamienić na drzewa z Bagna (tylko wygląd; kolizja i d.rys zostają). Co drugie drzewo w strefie, stały wybór z numeru.
-  const DRZEWA_BAGNA_K = new Map(), DRZEWA_KD = new Map(), DRZEWA_SKALA = new Map();
-  if (R && R['bagno-wierzba'] && ROZDZIAL.id === 'kurhan') {
-    // v522 (Sal, W2.1: „złamane świerki stoją po 2–3 identyczne obok siebie”): wygląd każdego drzewa wybierany po kolei tak, żeby ten sam
-    // rodzaj nie stał blisko (najrzadszy w promieniu 420; świerk/wierzba/olcha tylko w swoich strefach i min. 330 j. od drugiego takiego samego);
-    // do tego losowe odbicie i skala 0,88–1,12. Tylko wygląd: kolizja, d.rys i rozstawienie zostają.
-    const JZ = ZAKATKI.filter(z => z.id === 'jezioro'), CM = ZAKATKI.find(z => z.id === 'cmentarz'), KP = ZAKATKI.find(z => z.id === 'kopalnia');
-    const hx = (i, s = 0) => { let h = ((i + 1) * 2654435761 + s * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h % 10000) / 10000; };
-    // K3a (Ati, 20 XII): naturalny miks 3 drzew z Bagna (~62%) z ciemnymi oliwkowymi drzewami Kurhanu (~38%), bez białych kikutów i bez skupisk tego samego wzoru
-    const BAGNO_DRZEWA = ['bagno-wierzba', 'bagno-olcha', 'bagno-swierk-zlamany'].filter(n => R[n]);
-    const KD_CIEMNE = ['kd_0', 'kd_1', 'kd_3', 'kd_4', 'kd_5'].filter(n => R[n]);
-    const kolej = DRZEWA.map((d, i) => i).filter(i => !DRZEWA[i].niski && /^(kd_|martwe_|zlamane)/.test(DRZEWA[i].rys)).sort((a, b) => (DRZEWA[a].nr ?? a) - (DRZEWA[b].nr ?? b));
-    const wybrane = [];   // [x, y, rodzaj]
-    for (const i of kolej) {
-      const d = DRZEWA[i], n = d.nr ?? i, los = hx(n, 1);
-      if (d.rys === 'kd_2') { wybrane.push([d.x, d.y, 'kd_2']); DRZEWA_SKALA.set(i, { sk: 0.9 + hx(n, 3) * 0.2, flip: hx(n, 4) < 0.5 ? -1 : 1 }); continue; }
-      const przyWodzie = JZ.some(z => Math.hypot(d.x - z.x, d.y - z.y) < z.r + 360) || STRUMYK.some(q => Math.hypot(d.x - q.x, d.y - q.y) < 320) || (CM && Math.hypot(d.x - CM.x, d.y - CM.y) < CM.r + 300);
-      const przyRuinach = wMiescie(d.x, d.y, 420) || (KP ? Math.hypot(d.x - KP.x, d.y - KP.y) < 700 : false);
-      const wezBagno = (przyWodzie ? los < 0.66 : los < 0.60) && BAGNO_DRZEWA.length > 0;
-      const kandydaci = wezBagno ? [...BAGNO_DRZEWA] : [...KD_CIEMNE];
-      let best = null, bw = Infinity;
-      kandydaci.forEach((r, ki) => {
-        let w = 0; for (const [x, y, q] of wybrane) if (q === r) { const dd = Math.hypot(x - d.x, (y - d.y) * 1.3); if (dd < 460) w += 1 / Math.max(40, dd); }
-        if (wezBagno) {
-          if (przyWodzie && r === 'bagno-wierzba') w -= 0.0026;
-          else if (przyRuinach && r === 'bagno-swierk-zlamany') w -= 0.0022;
-          else if (!przyWodzie && !przyRuinach && r === 'bagno-olcha' && hx(n, 5) < 0.55) w -= 0.0016;
-        }
-        w += hx(n, 7 + ki) * 0.0014;
-        if (w < bw) { bw = w; best = r; }
-      });
-      wybrane.push([d.x, d.y, best]);
-      if (/^kd_/.test(best)) DRZEWA_KD.set(i, best); else DRZEWA_BAGNA_K.set(i, best);
-      DRZEWA_SKALA.set(i, { sk: 0.88 + hx(n, 3) * 0.24, flip: hx(n, 4) < 0.5 ? -1 : 1 });
-    }
-  }
   if (typeof window !== 'undefined') {   // v521 (Sal): lista drzew z Bagna do „wkopania” w glebia25d.js (cień przy nasadzie + kępki przed korzeniami)
     window.__drzewaWkop = [];
     window.__teksturyKepek = R ? ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'].filter(n => R[n]).map(n => ({ t: R[n].t, ax: R[n].ax, ay: R[n].ay, w: R[n].w })) : [];
   }
-  if (typeof window !== 'undefined') window.__drzewaBagnaK = [...DRZEWA_BAGNA_K.keys()].map(i => ({ x: DRZEWA[i].x, y: DRZEWA[i].y, h: DRZEWA[i].h }));   // v520: dla twardych cieni G4 (glebia25d.js)
+  const lasDod = [], lasMgla = [];   // v553: podłoża i mgła przy drzewach Kurhanu (poza kadrem ukryte)
+  const TPOD = obrazyKurhanu['las-podloze'] ? [0, 1].map(k => new P.Texture(P.BaseTexture.from(obrazyKurhanu['las-podloze']), new P.Rectangle(0, k * 200, 460, 200))) : null;
+  const TMGK = obrazyKurhanu['las-mgla'] ? [0, 1, 2, 3, 4, 5].map(k => new P.Texture(P.BaseTexture.from(obrazyKurhanu['las-mgla']), new P.Rectangle(k * 340, 0, 340, 130))) : null;
+  const LAS_TINT = (x, y) => { const ts = tintSkraju(x, y); return (Math.round(((ts >> 16) & 255) * 0.78) << 16) | (Math.round(((ts >> 8) & 255) * 0.75) << 8) | Math.round((ts & 255) * 0.69); };
   const drzewa = DRZEWA.map((d, i) => {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
-      const nB = DRZEWA_BAGNA_K.get(i);
-      if (nB) {   // v520: drzewo z Bagna, podstawa pnia w (d.x, d.y), korzenie poniżej; ta sama wysokość co martwe drzewo
-        const vs = DRZEWA_SKALA.get(i) || { sk: 1, flip: d.lustro ? -1 : 1 };
-        const f = R[nB], k = (d.h * 1.12 * vs.sk) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
-        sp.scale.set(vs.flip * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = 0x9a9ea6;
-        if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: f.w * k, tint: 0x8a8e86 });
+      const lk = d.las && R[d.las.n] ? d.las : null;   // wybór gatunku i kolizja pnia: swiat.js (LAS_M.gatunki)
+      if (lk) {   // v553: drzewo Kurhanu wtopione: podłoże (ziemia, mech, źdźbła) pod korzeniami, kępki przed nimi, co trzecie z kłębem mgły za pniem
+        const f = R[lk.n], h = d.hW, k = h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
+        sp.scale.set(lk.flip * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = LAS_TINT(d.x, d.y);
+        if (TPOD) { const p = new P.Sprite(TPOD[(d.nr ?? i) & 1]); p.anchor.set(0.5); p.position.set(d.x, d.y + h * 0.045); p.width = h * (/kikut/.test(lk.n) ? 1.35 : 1.12); p.height = h * 0.42; p.scale.x *= -lk.flip; p.tint = 0xa8aaa4; p.alpha = 0.9; ozdoby.addChild(p); lasDod.push(p); }
+        if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y + h * 0.03, w: h * 0.95, tint: 0x7c8070, bezCienia: true });
+        if (TMGK && ((d.nr ?? i) * 7) % 5 < 2) { const nm = ((d.nr ?? i) * 13) % 6, m = new P.Sprite(TMGK[nm]); m.anchor.set(0.5, 0.75); m.position.set(d.x + ((d.nr ?? i) % 2 ? 60 : -60), d.y - 26); m.zIndex = d.y - 26; m.width = 420 + nm * 34; m.height = 120 + nm * 9; m.tint = 0x8fa2ae; m.alpha = 0.3; aktorzy.addChild(m); lasMgla.push({ sp: m, x0: m.x, faza: nm * 1.1 + (d.nr ?? i) * 0.37 }); }
         aktorzy.addChild(sp); return sp;
       }
-      const vs = DRZEWA_SKALA.get(i), rysK = DRZEWA_KD.get(i) || d.rys;   // v522: wariant i skala z mieszania (Kurhan)
-      const f = R[rysK], k = d.h * (vs ? vs.sk : 1) / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
-      sp.scale.set((vs ? vs.flip : (d.lustro ? -1 : 1)) * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
-      if (vs && typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: f.w * k * 0.7, tint: 0x8a8c90, bezCienia: true });   // v522 (W2.3): kępki także przy korzeniach martwych drzew
-      if (/^kd_/.test(rysK)) sp.tint = 0xa4a6b0;   // paleta Kurhanu (na stałe): drzewaKdTint = 0xa4a6b0
+      const f = R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
+      sp.scale.set((d.lustro ? -1 : 1) * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y;
+      if (/^kd_/.test(d.rys)) sp.tint = 0xa4a6b0;   // paleta Kurhanu (na stałe): drzewaKdTint = 0xa4a6b0
       else if (RYS.ciemneDrzewa) {   // E0.3at: mnożniki z danych rozdziału
         // audyt_v348 (02_Bagno Paczka 1 #3): przygaszenie zbyt jasnych martwych drzew (w tym po lewej od chaty) do nocnej palety Bagna
         const ts = tintSkraju(d.x, d.y), mB = /^(martwe|zlamane)/.test(d.rys) ? RYS.ciemneDrzewa.martwe : RYS.ciemneDrzewa.inne;
@@ -1479,6 +1445,8 @@ void main() {
     // a mech wszędzie przygaszony do jasności i nasycenia reszty ściółki (mnożnik ścina głównie zieleń i żółć)
     if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; }   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
     if (ROZDZIAL.id === 'kurhan') {
+      if (o.podKd && TPOD) { sp.destroy(); continue; }   // v553: podłoże las-podloze zamiast starych łat
+      if (/^krzak/.test(o.rys)) sp.tint = 0x6f6f60; else
       if (o.podKd) { sp.tint = /^(ziemia_d|mech_d)/.test(o.rys) ? 0x4e4a40 : 0x6a685a; o.alfaPodKd = /^(ziemia_d|mech_d)/.test(o.rys) ? 0.5 : 0.55; }
       else if (/^(ziemia_d|mech_d)/.test(o.rys)) sp.tint = 0x625e54;   // te same jasne łaty poza drzewami
       else if (/^mech_/.test(o.rys)) sp.tint = 0x8a8478;
@@ -1675,7 +1643,7 @@ void main() {
     };
     const TINT_MURU_CIEN = { mur_prosty_nowy: 0x797b81, mur_popekany_nowy: 0x7c7f85 };
     const tintMur = (bd.cienSciany && TINT_MURU_CIEN[bd.rys]) || TINT_MURU[bd.rys] || (bd.mur ? 0x8e9198 : 0);
-    if (bd.tint) { for (const sp of pl.lista) sp.tint = bd.tint; } else for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xb8ad9c : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
+    if (bd.tint) { for (const sp of pl.lista) sp.tint = bd.tint; } else for (const sp of pl.lista) sp.tint = tintMur ? tintMur : /^dom-/.test(bd.rys) ? 0xc4bbad : bd.rys.startsWith('bagno-') ? 0x8a8e86 : cieplej((bd.rys === 'brama-miasta' || bd.rys === 'wieza-ruina') ? 0x8e9198 : (bd.rys === 'drogowskaz' || bd.rys === 'pien') ? 0x7a7874 : bd.rys.startsWith('menhir') ? 0x8c8986 : bd.rys === 'posag-rozbity' ? 0x868a90 : bd.rys === 'skrzynie' ? 0x928e88 : (bd.rys === 'ruiny-kosciol' || bd.rys === 'ruiny-dom-2-omszaly') ? 0x76726a : 0xbcbcc6);   // audyt_v348 (04_Miasto #4 + 05_Cmentarz #3): mocne przyciemnienie i zdesaturowanie ruin kaplicy pod ciepły/brudny nocny ton mapy
     // A2 wg wzorca (Sal 21 XII: „wyrównaj styki murów i narożników, rozdziel tinty ścian oświetlonych SW/NE i zacienionych SE/NW”):
     // każdy kawałek muru, brama i narożnik ma w obrazie jaśniejszy i ciemniejszy koniec (pomiar: KONCE_MURU, jasność 15% przy brzegach).
     // Tint idzie paskami od lewego do prawego końca tak, żeby na każdym styku obie strony miały tę samą jasność: ściana oświetlona 39,8, zacieniona 33,9.
@@ -1817,7 +1785,8 @@ void main() {
     // K3a: zero przypadkowych kłód/krzaków na deskach mostka i w czystym dziedzińcu Grobowca
     if (GROBOWIEC && (Math.hypot(d.x - GROB_CX, d.y - GROB_CY) < 420 || Math.hypot(d.x - 4240, d.y - 3585) < 220)) continue;
     const im = obrazyKurhanu[d.rys]; if (!im) continue;
-    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : 0xb4b4be;   // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
+    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : d.rys === 'k-krzak' ? 0x5e5a4c : d.rys === 'k-trzciny' ? 0x7f7c68 : d.rys === 'k-trawa' ? 0x86806c : 0xb4b4be;   // v553: suche krzaki i trzciny nie świecą na biało
+      // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
@@ -2550,7 +2519,8 @@ void main() {
   const blaskBossa = new P.Sprite(T.cieplo); blaskBossa.anchor.set(0.5); blaskBossa.blendMode = P.BLEND_MODES.ADD; blaskBossa.tint = 0xff5a20; blaski.addChild(blaskBossa);   // żar klątwy w rycerzu
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
   let plamaOgniska = null; if (ROZDZIAL.id === 'kurhan') { plamaOgniska = new P.Sprite(T.cieplo); plamaOgniska.anchor.set(0.5); plamaOgniska.blendMode = P.BLEND_MODES.ADD; plamaOgniska.tint = 0xff9a4a; plamaOgniska.position.set(OGNISKO.x, OGNISKO.y + 8); blaski.addChild(plamaOgniska); }   // v551: światło ogniska obozu na kamieniu
-  const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila]) => ({ x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
+  const kominy = BUDOWLE.filter(b => zPodstawy(b, 'komin')).map(b => punktBudowli(b, zPodstawy(b, 'komin')));
+  const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila]) => ({ x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
     let k = null; if (b.plomien || b.rys === 'latarnia') { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     return { b, s, k, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
@@ -4315,10 +4285,12 @@ void main() {
         // audyt_v348 (01_Polana Paczka 2.5 #4 i #5): delikatne kołysanie koron drzew na wietrze + prześwitywanie (Occlusion Fade), gdy bohater jest za drzewem
         const wiatr = Math.sin(czas * 1.45 + d.x * 0.017 + d.y * 0.011) * 0.022 + Math.sin(czas * 2.85 + d.x * 0.031) * 0.009;
         sp.skew.x = -Math.asin(Math.max(-0.4, Math.min(0.4, POCHYL * (d.x - kx)))) + wiatr;
-        const zaDrz = b.y < d.y && b.y > d.y - d.h * 0.92 && Math.abs(b.x - d.x) < d.h * 0.34;
+        const hW = d.hW || d.h, zaDrz = b.y < d.y && b.y > d.y - hW * 0.92 && Math.abs(b.x - d.x) < hW * 0.34;
         sp.alpha += ((zaDrz ? 0.42 : 1) - sp.alpha) * Math.min(1, dt * 7);   // 18 XII (Sal: „za bardzo znikają te drzewa”): 0,38 → 0,42: drzewo nie znika, a bohater dalej prześwituje
       }
     }
+    for (const p of lasDod) p.visible = p.x > L - 100 && p.x < Pr + 100 && p.y > G - 100 && p.y < D;
+    for (const m of lasMgla) { m.sp.visible = m.x0 > L - 200 && m.x0 < Pr + 200 && m.sp.y > G - 60 && m.sp.y < D; if (m.sp.visible) { m.sp.x = m.x0 + Math.sin(czas * 0.11 + m.faza) * 46; m.sp.alpha = (0.3 + 0.08 * Math.sin(czas * 0.4 + m.faza)) * (1 - Math.min(0.55, gra.slonce || 0)); } }
     const dtU = Math.min(dt, 0.05);
     for (const [sp, o] of ozdobyS) {
       sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D;
@@ -5056,6 +5028,7 @@ void main() {
         l.bl.alpha = 0.56 * mL * ncG;
       }
     }
+    for (const k of kominy) if (Math.hypot(k.x - kam.x, k.y - kam.y) < 1500 && Math.random() < dt * 2.1) obloczek(k.x + losuj(-5, 5), k.y, losuj(-20, -6), losuj(-36, -20), 5, losuj(24, 38), losuj(2, 3.2), 0.17, 0x8e8c88, false);   // v553: dym z kominów kuźni i piekarni
     if (miastoKoksownik) {
       const mk = miastoKoksownik, ncK = Math.max(0.4, (gra.mroczek || 0) / 0.8);
       const pul = 0.88 + 0.08 * Math.sin(czas * 9.5 + mk.faza) + 0.05 * Math.sin(czas * 15.2);
@@ -5268,7 +5241,7 @@ void main() {
       return p.x > xL && p.x < xR && p.y - minW > yT;
     });
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
-    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, DRZEWA[i].h * 1.1, 50, wszyscy), 0.42);   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
+    for (let i = 0; i < drzewa.length; i++) przygas(drzewa[i], RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, wszyscy), 0.42);   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
     for (const [pl, bd] of budowle) {
