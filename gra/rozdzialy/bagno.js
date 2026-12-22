@@ -4,6 +4,7 @@
 // Upiór (WROGOWIE.upior) jest w kodzie, ale w żadnej fali. Złość jak na polanie.
 // Do 22:35 było tu: fale z polany (ghule, bestie, kolos, rycerz) i doklejone topielce 3, 5, 7, 4.
 import polana from './polana.js';
+import wzorce from './bagno-wzorce.js';   // v590
 const ETAPY = polana.fale.slice();   // E0.3b: fale bagna to fale polany z podmienionymi potworami, liczbami i tekstami
 const W = ['zachod', 'wschod', 'poludnie'];
 // v505 (R2_BAGNO §6a, §6; nagrania 16–17 XII): wFali = kwestie w trakcie fali (walka.js, kwestieWFali). Wiedźma z daleka: z pogłosem, jej portret.
@@ -133,7 +134,7 @@ export default {
     [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
     [18, 'Podejdę do niej.'],
   ] },
-  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie'], paralaksa: 'bagno', portal: 'portal-wir',
+  grafika: { ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie', ...wzorce.flatMap(w => ['bagno/wz-' + w.id, 'bagno/wz-' + w.id + '-zaslony', ...(w.zar ? ['bagno/wz-' + w.id + '-zar', 'bagno/wz-' + w.id + '-zark'] : []), ...Object.keys(w.osobne || {}).map(n => 'bagno/wz-' + w.id + '-' + n)])], paralaksa: 'bagno', portal: 'portal-wir',
     obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
       chata: 'chata-wiedzmy', wnetrze: 'chata-wiedzmy-wnetrze', woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
       czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec', chataNoc: 'chata-wiedzmy-noc', wnetrzeNoc: 'chata-wiedzmy-wnetrze-noc',
@@ -247,13 +248,14 @@ export default {
         bryla: { x0: 1330, y0: 380, x1: 1935, y1: 885 },
       },
       totemy: [
-        { mgla: 'wschod', rys: 'totem_czaszka', x: 2580, y: 1050, wys: 175, promien: 30 },   // bagno: kamień ze znakiem (na razie rysunek totemu)
+        { mgla: 'wschod', wzorzec: true, x: 2520, y: 1046, wys: 200, promien: 44 },   // v590: kamień ze znakiem 1:1 z wzorca Sala (bagno-wzorce.js, lokacja „kamien”); rysunek i kolizja są we wzorcu
       ],
+      wzorce,   // v590: lokacje 1:1 z wzorców Sala (narzedzia/bagno)
       // Woda jest wszędzie, ląd to wyspy (elipsy), grobla od południa (droga) i kładki między wyspami.
       wyspy: [
         { x: 1600, y: 1150, rx: 430, ry: 260 },      // środkowa: ognisko; chata wiedźmy stoi nad wodą przy jej północnym brzegu
         { x: 720, y: 980, rx: 300, ry: 190 },        // zachodnia: wóz rycerza
-        { x: 2520, y: 1080, rx: 300, ry: 190 },      // wschodnia: kamień ze znakiem
+        { x: 2530, y: 1080, rx: 335, ry: 205 },      // wschodnia: kamień ze znakiem (v590: było 300 × 190, krąg z wzorca potrzebuje miejsca)
         { x: 760, y: 1790, rx: 260, ry: 160 },       // południowo-zachodnia
         { x: 2400, y: 1820, rx: 280, ry: 170 },      // południowo-wschodnia
         { x: 1650, y: 380, rx: 340, ry: 150 },       // północna
@@ -262,10 +264,10 @@ export default {
         { x: 2050, y: 2200, rx: 170, ry: 90 },
       ],
       // Pochodnie na palach (27 XI 20:54): po jednej na zewnętrznych wyspach.
-      latarnie: [{ x: 820, y: 900 }, { x: 2440, y: 1020 }, { x: 700, y: 1740 }, { x: 2470, y: 1770 }, { x: 1520, y: 360 }],
+      latarnie: [{ x: 820, y: 900 }, { x: 2278, y: 1022 }, { x: 700, y: 1740 }, { x: 2470, y: 1770 }, { x: 1520, y: 360 }],
       kladki: [
         { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
-        { a: { x: 2020, y: 1130 }, b: { x: 2235, y: 1090 }, szer: 24 },   // środek – wschód
+        { a: { x: 2020, y: 1130 }, b: { x: 2215, y: 1090 }, szer: 24 },   // środek – wschód
         { a: { x: 1965, y: 1020 }, b: { x: 1900, y: 470 }, szer: 22 },    // środek – północ, obok chaty
         { a: { x: 720, y: 1165 }, b: { x: 760, y: 1635 }, szer: 22 },     // zachód – południowy zachód
         { a: { x: 2500, y: 1265 }, b: { x: 2420, y: 1655 }, szer: 22 },   // wschód – południowy wschód
@@ -347,7 +349,7 @@ export default {
           g: { flaga: 'BA_LODZ', tekst: 'Dno łódki wyrąbane od środka siekierą. Nie zatonęła. Ktoś ją zatopił, żeby nikt nie ominął chaty.' } },   // v506 (R2 §3.3)
         { id: 'woz', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.',
           g: { flaga: 'BA_BECZKI', piolun: 2, tekst: 'W jednej beczce piołun w woskowanych wiązkach, pieczęć z herbem rycerza. Na boku wypalone: dwadzieścia dwa. Co jesień jedna beczka.' } },   // v506 (R2 §3.4)
-        { id: 'totem', nazwa: 'kamień ze znakiem', x: 2580 - 30, y: 1050 + 25, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.',
+        { id: 'totem', nazwa: 'kamień ze znakiem', x: 2496, y: 1096, mysl: 'Półksiężyc i trzcina wyryte w kamieniu. Znak z amuletu. Ręka płonie, woda wokół się burzy.', wsk: 'Na wschodniej wyspie stoi kamień. Amulet ciąży w dłoni.',
           g: { flaga: 'BA_AMULET', tekst: 'Amulet pasuje w wyżłobienie jak klucz w zamek. Ten sam kamień, ta sama ręka. Obwód za mały na dorosłą szyję. Robiono go dla kogoś bardzo małego.' } },   // v506 (R2 §3.5)
       ],
     };

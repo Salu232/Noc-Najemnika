@@ -1207,6 +1207,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     if (q < m && q > 0.001) { p.x = t.x + dx / q * m; p.y = t.y + dy / q * m; }
   }
   for (const t of TOTEMY) {
+    if (t.wzorzec) continue;   // v590: kamień ma kształt we wzorcu
     const dx = p.x - t.x, dy = p.y - t.y, q = Math.hypot(dx, dy), m = r + t.promien;
     if (q < m && q > 0.001) { p.x = t.x + dx / q * m; p.y = t.y + dy / q * m; }
   }

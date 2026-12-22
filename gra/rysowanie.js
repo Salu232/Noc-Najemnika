@@ -1971,6 +1971,7 @@ void main() {
   // Totemy z fioletowym dymem: tu wychodzą potwory zamiast z mgły. Każdy zaczyna pętlę w innym miejscu.
   const totemyS = [], PLOMIEN_TOTEMU = { dx: 0, dy: 42 };
   if (R && R.totem_czaszka_00) TOTEMY.forEach((t, i) => {
+    if (t.wzorzec) return;   // v590: kamień ze znakiem Bagna stoi w całości z wzorca
     const f = R[t.rys + '_00'], sp = rysunek(t.rys + '_00', t.x, t.y, t.wys / (f.h * f.ay) * f.w); sp.zIndex = t.y; aktorzy.addChild(sp);
     totemyS.push({ sp, t, i, faza: i * 7 });
   });
@@ -2443,7 +2444,7 @@ void main() {
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
   const wypadyC = new P.Container(), wypadyN = new P.Container();   // v271: łup wyskakujący ze skrzyni (nad ciemnością) i nazwy nad nim
   nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, wypadyC, wypadyN, napisy);
-  mgla.visible = totemyS.length === 0;           // z totemami mgły nie ma: potwory wychodzą spod totemów
+  mgla.visible = totemyS.length === 0 && !TOTEMY.some(t => t.wzorzec);           // z totemami mgły nie ma: potwory wychodzą spod totemów
 
   // ciemność z wyciętym światłem (rysowana do osobnej tekstury w połowie rozdzielczości)
   const ciemnoscC = new P.Container();
@@ -2709,7 +2710,7 @@ void main() {
     for (const d of DRZEWA) if (d.rys === 'kloda' && ROZDZIAL.id === 'bagno') { const k = d.h / (209 * 0.943), sx = d.lustro ? -1 : 1;
       for (const t of [0.15, 0.45, 0.75, 0.95]) { const px = 45 + 190 * t - 52.5, py = 180 - 95 * t - 197;
         kont.push({ typ: 'cien', x: d.x + sx * px * k, y: d.y + py * k + 5, w: d.h * 0.42, h: d.h * 0.13, alfa: 0.95 }, { typ: 'cien', x: d.x + sx * px * k, y: d.y + py * k + 4, w: d.h * 0.24, h: d.h * 0.07, alfa: 1 }); } }
-    for (const t of TOTEMY) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
+    for (const t of TOTEMY) if (!t.wzorzec) kont.push({ typ: 'cien', x: t.x + 2, y: t.y + 2, w: (t.promien || 20) * 2.8, h: (t.promien || 20) * 0.9, alfa: 1 });
     for (const l of LATARNIE) kont.push({ typ: 'cien', x: l.x + 1, y: l.y + 2, w: 30, h: 10, alfa: 1 });
     if (CHATA_WIEDZMY) {   // E0.3ak: chata wiedźmy jest tylko tam, gdzie rozdział ją ma (dziś Bagno)
       const cw = CHATA_WIEDZMY;
@@ -4673,7 +4674,7 @@ void main() {
           if (cB.stopa && !b.wChacie) kurz(b.x - Math.sign(ddx) * 6, b.y + 2, Math.atan2(-ddy, -ddx), b.biegnie ? 3 : 1, b.biegnie ? 0.85 : 0.5); }
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));
-        bohS.zIndex = b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? 42 * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
+        bohS.zIndex = b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
     if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)
@@ -6148,7 +6149,7 @@ void main() {
       }
     }
     TOTEMY.forEach((t, i) => {                                            // totemy świecą fioletem, żeby było widać, skąd przyjdą
-      const puls = 0.85 + 0.15 * Math.sin(czas * 2.1 + i * 1.7), jest = totemyS.length > 0 && !(gra.totemy && gra.totemy[i].zniszczony);
+      const puls = 0.85 + 0.15 * Math.sin(czas * 2.1 + i * 1.7), jest = (totemyS.length > 0 || t.wzorzec) && !(gra.totemy && gra.totemy[i].zniszczony);
       const bud = stanRys.totemBudzi != null ? Math.max(0, 1 - (czas - stanRys.totemBudzi) / 4) : 0;   // rozbłysk, gdy jego dotknięcie budzi noc
       stawStempel(swiatlaTotemow[i], t.x, t.y - 50, 150 * puls * (1 + 1.5 * bud), jest ? 0.3 + 0.6 * bud : 0);   // już tylko znak, nie brama: słabsze światło
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
