@@ -4075,6 +4075,15 @@ void main() {
         pierscienie.push({ x: z.x, y: z.y, r0: 16, r1: 130, t: 0, czas: 0.4, kolor: 0xffe0a0, ziemia: true, gr: 4, alfa: 0.85 });
         napis('Garda pęka!', z.x - 40, z.y - 130, 0xffd27a);
       }
+      else if (z.typ === 'talizman_pek') {   // v608: zimny trzask na piersi, okruchy lecą na boki, a drobny proch długo opada
+        const px = z.x, py = z.y - 56;
+        for (const [k, c, sk] of [[Math.PI / 4, 0.42, 0.7], [-Math.PI / 4, 0.42, 0.7], [Math.PI / 2, 0.55, 1]]) blyskiStali.push({ x: px, y: py, kat: k, t: 0, czas: c, sk, kol: 0xd8c8ff, jasny: true });
+        pierscienie.push({ x: z.x, y: z.y, r0: 14, r1: 170, t: 0, czas: 0.7, kolor: 0xcdb8ff, ziemia: true, gr: 3, alfa: 0.7 });
+        for (let k = 0; k < 26; k++) { const a = losuj(0, TAU), v = losuj(120, 380); iskryMiecza.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8 - 40, t: 0, czas: losuj(0.3, 0.7), kol: k % 3 ? 0xc8b0ff : 0xffffff, g: 420 }); }
+        for (let k = 0; k < 9; k++) { const a = losuj(0, TAU), v = losuj(50, 150); strzepy.push({ x: z.x, y: z.y, z: losuj(48, 62), vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(90, 210), r: losuj(0, TAU), vr: losuj(-14, 14), w: losuj(4, 7.5), h: losuj(3, 5), kol: [0xb9aed0, 0x8d7440, 0x6e6484][k % 3], t: 0, czas: losuj(1.6, 2.4) }); }
+        for (let k = 0; k < 46; k++) { const a = losuj(0, TAU), v = losuj(6, 70); strzepy.push({ x: z.x + losuj(-9, 9), y: z.y + losuj(-4, 4), z: losuj(40, 74), vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(-10, 130), r: 0, vr: 0, w: losuj(1.2, 2.4), h: losuj(1.2, 2.2), kol: k % 4 ? 0xcfc6de : 0xf4eeff, t: 0, czas: losuj(1.1, 2.2) }); }
+        napis('Talizman pęka!', z.x - 52, z.y - 130, 0xd8c8ff);
+      }
       else if (z.typ === 'cien') for (let k = 0; k < 9; k++) obloczek(z.x + losuj(-26, 26), z.y - losuj(0, 70), losuj(-30, 30), losuj(-30, -6), 6, losuj(22, 34), losuj(0.7, 1.2), 0.7, 0x050306, false);   // v251: szermierz z ciemności
       else if (z.typ === 'posag_budzi') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.8, kolor: 0x9a40ff, ziemia: true, gr: 3, alfa: 0.8 });
       else if (z.typ === 'parowanie') { stanRys.pchniecie = 1; stanRys.parowanieOd = czas; stanRys.noweParowanie = true; if (z.x != null) {   // v593: jasny krzyż światła na styku ostrzy, wachlarz iskier w stronę wroga, wróg się zatacza (cialo.js)

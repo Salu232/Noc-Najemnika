@@ -602,6 +602,7 @@ export const PRZEDMIOTY = {
   ziele: { nazwa: 'Ziele z bagna', opis: 'Gorzkie, pachnie mułem i miodem. Trzy wiązki w kotle wiedźmy dają miksturę.', kolor: '#6a8a3a', z: 'topielec', szansa: 0.3, cena: 3 },   // rośnie też w włosach topielców   // 27 XI: rośnie na wyspach bagna, nie wypada z potworów
   dzwonek: { nazwa: 'Dzwonek na sznurku', opis: 'Dzwoni po tej stronie, z której idzie następna grupa, dwie sekundy wcześniej.', kolor: '#c9a24a', wazny: true },   // v603 (SKLEP_EKONOMIA §4)
   'latarnia-ogien': { nazwa: 'Latarnia z błędnym ogniem', opis: 'Potwory pod wodą widać, zanim wyjdą na brzeg.', kolor: '#8fe0a8', wazny: true },   // v605
+  'pekniety-talizman': { nazwa: 'Pęknięty talizman', opis: 'Raz ratuje przed śmiertelnym ciosem: zostajesz z 1 życia, a on rozpada się w proch.', kolor: '#c9b8ff', wazny: true },   // v608 (SKLEP_EKONOMIA §4)
   sidla: { nazwa: 'Sidła', opis: 'Pierwszy potwór, który w nie wejdzie, stoi 2 sekundy i krwawi. Bossa tylko spowalniają.', kolor: '#8a8f96' },   // v604
   kon: { nazwa: 'Drewniany koń', opis: 'Obgryziony po uszach, wygładzony od trzymania. Leżał pod słomą przy posłaniu w chacie.', kolor: '#9a7a52', wazny: true },   // v511 (R1 §3.8): przedmiot fabularny, bez statystyk
   amulet: { nazwa: 'Amulet rycerza', opis: 'Mały. Na wytartym sznurku, który ledwo trzymał. Półksiężyc i trzcina. Taki amulet nosi się na dziecięcej szyi, nie pod zbroją dorosłego.', kolor: '#b8b8c8', z: 'rycerz', szansa: 1, wazny: true },
@@ -669,6 +670,8 @@ export const HANDLARZ = {
   nocDrozej: 4 / 3,            // v600 (SKLEP_EKONOMIA §2C): w ciszy między falami Starzec bierze o jedną trzecią więcej (mikstury mają własną drabinkę wyżej)
   dzwonek: { cena: 30, wczesniej: 2 },   // v603 (§4): jedna sztuka, tylko na Polanie; wczesniej: sekundy przed grupą
   latarnia: { cena: 45, wczesniej: 3.2 },   // v605 (§4): jedna sztuka, tylko na Bagnie; wczesniej: tyle sekund przed wyjściem widać cień pod wodą
+  talizman: { cena: 100, chwila: 1.2 },   // v608 (§4): jedna sztuka, tylko na Kurhanie, nie wraca po przegranej; chwila: tyle sekund po ocaleniu nic go nie rani
+  skup: { kurhan: { ziele: 2 } },   // v608 (§4): na Kurhanie Starzec skupuje ziele po 2
   sidla: { cena: 14, max: 2, stoi: 2, rani: 1, krwawi: 3, promien: 20, odstep: 60, odOgnia: 120, boss: { wolniej: 0.5, czas: 3 } },   // v604 (§4): od Bagna, najwyżej 2 rozstawione; rani: życia na sekundę przez `krwawi` sekund
   masc: { cena: 6, leczy: 25, max: 2, naNoc: 2, ziele: 3 },   // v600 (§4): tylko w ciszy między falami, najwyżej 2 na noc; zamiast monet 3 wiązki ziela
   // Patryk, 27 XI 12:00: „nic oprócz potów na życie nie kupisz, a możesz mieć tylko 3”. Wywary działają do końca następnej fali.

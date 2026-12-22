@@ -404,7 +404,7 @@ export function przeniesStan(gra, s) {
   if (s.dary && typeof s.dary === 'object') for (const id in s.dary) if (DARY[id] && s.dary[id]) gra.dary[id] = true;
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
-  { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; const n = Math.min(OKUWKA.ceny.length, liczba(s.trwale && s.trwale.okuwka)); if (n) gra.trwale.okuwka = n; }   // v606, v607
+  { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; const n = Math.min(OKUWKA.ceny.length, liczba(s.trwale && s.trwale.okuwka)); if (n) gra.trwale.okuwka = n; if (s.trwale && s.trwale.pekniety) gra.trwale.pekniety = 1; }   // v606, v607, v608
   zastosujTrwale(gra); zastosujBron(gra);
   gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
   if (s.mikstury != null) gra.bohater.mikstury = Math.min(maxMikstur(gra), liczba(s.mikstury));
@@ -455,9 +455,10 @@ export function zrobNaStole(gra, id) {
 // v295 (plan 2.8): sprzedaje cały łup, który starzec kupuje; ziele zostaje (kocioł), składniki kowala i tak nie są na sprzedaż
 export function lupNaSprzedaz(gra) { return Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum && x !== 'ziele' && (gra.plecak[x] || 0) > 0); }   // v499: trofea pod kłódką
 export function sprzedajWszystko(gra) { let n = 0; for (const id of lupNaSprzedaz(gra)) while (gra.plecak[id] > 0 && sprzedaj(gra, id)) n++; return n; }
+export const cenaSkupu = (id) => (HANDLARZ.skup[ROZDZIAL.id] && HANDLARZ.skup[ROZDZIAL.id][id]) || PRZEDMIOTY[id].cena;   // v608: ziele na Kurhanie po 2
 export function sprzedaj(gra, id) {
   const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || pr.trofeum || !(gra.plecak[id] > 0)) return false;   // v499: trofeum się nie sprzedaje
-  gra.plecak[id]--; gra.grosze += pr.cena; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+  gra.plecak[id]--; gra.grosze += cenaSkupu(id); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0) + (poz(gra, 'pas') >= 3 ? 1 : 0);
 // v196 (krok 4): kowal u starca
@@ -691,6 +692,24 @@ function dzwonekFali(gra, dt) {
     const c = miejscePortalu(gra); p.x = c.x; p.y = c.y; p.wybrany = true; dzwon(gra, c.x, c.y);
   }
   for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.dzwonil && gra.walkaCzas >= q.t - W && (q.punkt || q.t - gra.walkaCzas > 1)) { q.dzwonil = true; q.punkt = q.punkt || miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
+}
+// v608 (SKLEP_EKONOMIA §4): pęknięty talizman. Jedna sztuka na całą grę: raz ratuje przed śmiercią, a gdy pęknie, nie wraca nawet po przegranej nocy.
+export const maPekniety = (gra) => (gra.plecak['pekniety-talizman'] || 0) > 0;
+export function mozeKupicPekniety(gra) { return !!ROZDZIAL.handel.pekniety && !gra.trwale.pekniety && gra.grosze >= cenaStarca(gra, HANDLARZ.talizman.cena); }
+export function kupPekniety(gra) {
+  if (!mozeKupicPekniety(gra)) return false;
+  gra.grosze -= cenaStarca(gra, HANDLARZ.talizman.cena); gra.plecak['pekniety-talizman'] = 1; gra.trwale.pekniety = 1; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
+// życie spadło do zera: talizman bierze cios na siebie, bez niego bohater pada
+function ginie(gra) {
+  const b = gra.bohater; if (b.stan === 'upadl') return;
+  if (!maPekniety(gra)) { upadek(gra); return; }
+  delete gra.plecak['pekniety-talizman'];
+  b.zycie = 1; b.smuga = 0; b.krwawi = null; b.truje = 0; b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; b.ciosyCzekaja = [];
+  b.nietykalny = Math.max(b.nietykalny || 0, HANDLARZ.talizman.chwila); b.odporny = Math.max(b.odporny || 0, HANDLARZ.talizman.chwila);
+  gra.wstrzas = Math.max(gra.wstrzas, 10);
+  gra.zdarzenia.push({ typ: 'zwolnij' }, { typ: 'talizman_pek', x: b.x, y: b.y });
+  powiedz(gra, 'Talizman rozpadł się w proch.', 3);
 }
 // v605 (SKLEP_EKONOMIA §4): latarnia z błędnym ogniem. Miejsce wyjścia z wody wybiera się wcześniej, a cień płynie do niego pod wodą (rysowanie.js)
 export const maLatarnie = (gra) => (gra.plecak['latarnia-ogien'] || 0) > 0;
@@ -1639,7 +1658,7 @@ function zranBohatera(gra, ile, odKata, ciezki) {
   gra.zdarzenia.push({ typ: 'rana' });
   for (let i = 0; i < 6; i++) gra.krew.push({ x: b.x, y: b.y, z: 40, vx: losuj(-120, 120), vy: losuj(-80, 80), vz: losuj(60, 180), r: losuj(1.5, 3) });
   if (ciezki && b.zycie > 0) { b.stan = 'zachwiany'; b.t = 0; b.trwanie = 0.4; b.cios = null; }
-  if (b.zycie <= 0) upadek(gra);
+  if (b.zycie <= 0) ginie(gra);
 }
 
 // v250: potwór dosięgnął wędrowca. Paruje albo odskakuje, inaczej dostaje ranę; przy zerze przyklęka (nie ginie, jest potrzebny w nocy 4).
@@ -2750,6 +2769,7 @@ function aktualizujPociski(gra, dt) {
     }
     gra.kaluze = gra.kaluze.filter(k => k.t < k.zap + k.trwa);
   }
+  if (b.zycie <= 0 && b.stan !== 'upadl') ginie(gra);   // v608: trucizna i chwyt topielca też zabijają. Dotąd bohater chodził z zerem życia i żaden cios go nie sięgał
 }
 
 function aktualizujKrew(gra, dt) {
