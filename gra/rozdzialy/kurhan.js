@@ -79,7 +79,7 @@ export default {
     drogaPoszarpana: true,
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
-    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'droga-pas', tint: 0xfff0dc } },     // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
+    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff } },     // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa0988e }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
@@ -116,7 +116,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     kopiec: { kopiec: 'kurhan/kurhan', kamien: 'kurhan/kamien-zgaszony', kamienSwieci: 'kurhan/kamien-swiecacy', kopiecOtw: 'kurhan/kopiec-otwarty', plyta: 'kurhan/kopiec-plyta' },
-    obrazyKurhanu: ['droga-pas', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'kopalnia', 'wieza-ruina', 'wisielec', 'lodz', 'menhir-1', 'menhir-2', 'menhir-3', 'menhir-lezy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony']),

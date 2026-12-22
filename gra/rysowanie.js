@@ -255,7 +255,7 @@ void main() {
   // v253: droga Kurhanu biegnie od karawany przez miasto do grobowca i kamienia. Jedno płótno miałoby 4,8 × 3,7 tys. pikseli
   // (ponad limit tekstur starszych telefonów, 4096, i 70 MB pamięci), więc rysujemy ją kaflami 1024 z zakładką na rozmycia,
   // tylko tam, gdzie biegnie. W mieście droga jest główną ulicą (Ati i Patryk 14:47: wydeptany pas z koleinami) i gaśnie dopiero na rynku.
-  const kafleDrogi = [], PAS_DROGI = karta && RYS.droga && RYS.droga.pas && obrazyKurhanu[RYS.droga.pas.rys] || null;   // v558: drogi z wzoru chaty (drogi.js); bez karty graficznej zostają kafle
+  const kafleDrogi = [], PAS_DROGI = karta && RYS.droga && RYS.droga.pas && obrazKaflaDrogi && obrazyKurhanu[RYS.droga.pas.rys] || null;   // v560: błoto z koleinami i kałużami (drogi.js); bez karty graficznej zostają kafle
   if (MIASTO && !PAS_DROGI) {   // E0.3as: droga kaflami przez mapę z miastem (dziś Kurhan); w murach gaśnie, tam jest bruk
     const R = O.RAMKA_DROGI, K = 1024, Z = 80, S = O.SKALA_DROGI, m = 170;
     const romb = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]].map(([u, v]) => ROMB.pt(u, v));   // v259 (Patryk 18:48: „droga jak za miastem, a w mieście?”): polna droga gaśnie w bramach, w murach jest brukowana ulica (było: gasła dopiero na rynku)
@@ -672,7 +672,7 @@ void main() {
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    zyweDrogi = zrobDrogi(P, PAS_DROGI, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
+    zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, [{ pkt: DROGA, skala: 1, od: 0.1, krycie: zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))], RYS.droga.pas.tint);
     droga.addChild(zyweDrogi.C);
   }
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
