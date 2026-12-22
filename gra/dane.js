@@ -410,7 +410,9 @@ export function ustawTrudnosc(id) {   // działa od razu na potwory, które dopi
 // Treść to propozycja Claude'a, do zmiany. Ostatnia kwestia daje dar.
 // v505 (R2_BAGNO §7, nagrania Patryka głosem Gacrux z 16 XII): baza → pytania (każde raz, w dowolnej kolejności) → zakończenie z darem.
 // v506 (R2_BAGNO §3.7, WDROZENIE §4): poszlaki, które liczy licznik OJCIEC. Polana (PO_*) dojdzie z warstwami G rozdziału 1.
-export const POSZLAKI_OJCA = ['PO_STRAZ', 'PO_PIOLUN', 'PO_IMIE', 'PO_SKRAWEK', 'PO_ZAB', 'PO_KON', 'BA_KSIEGA', 'BA_BECZKI', 'BA_AMULET'];   // v511: + Polana (R1 §3.9)
+export const POSZLAKI_OJCA = ['PO_STRAZ', 'PO_PIOLUN', 'PO_IMIE', 'PO_SKRAWEK', 'PO_ZAB', 'PO_KON', 'BA_KSIEGA', 'BA_BECZKI', 'BA_AMULET', 'KU_KOLYSKA'];   // v511: + Polana (R1 §3.9); v622: + kołyska (R3)
+// v622 (R3 §3, WDROZENIE §5): co bohater wie o Wędrowcu. Progi: 2 (pytanie Starca), 3 (odmowa przy kamieniu), 4 („Kłamiesz od pierwszej nocy”)
+export const POSZLAKI_WEDROWCA = ['PO_SZARY', 'KU_KAJET', 'KU_SLUP', 'KU_MLYN', 'KU_BRAMA', 'KU_WISIELEC', 'KU_GROB', 'KU_OPASKI', 'KU_KARTKA4', 'KU_ZWIAD'];
 export const ROZMOWA_WIEDZMY = {
   baza: [
     { t: 'Dość. Dość, najemniku. Nie wyszłam cię zabić. Chciałam zobaczyć, ile w tobie jeszcze człowieka.', g: 'wiedzma-1' },

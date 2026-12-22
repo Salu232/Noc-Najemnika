@@ -900,7 +900,7 @@ async function start() {
       const czytal = i < gra.kartki;
       const ki = document.createElement('img'); ki.className = 'ikona'; ki.alt = ''; ki.src = 'grafika/kartka.webp';
       const nowa = (gra.nowe || []).includes(i);
-      const b = pole(ki, `Kartka ${i + 1}`, 0, nowa ? 'Nowa, jeszcze nieprzeczytana.' : czytal ? 'Kartka z dziennika rycerza.' : 'Tej kartki jeszcze nie znalazłeś.',
+      const b = pole(ki, `Kartka ${i + 1}`, 0, nowa ? 'Nowa, jeszcze nieprzeczytana.' : czytal ? (ROZDZIAL.kartkiOpis ? ROZDZIAL.kartkiOpis.jedna : 'Kartka z dziennika rycerza.') : 'Tej kartki jeszcze nie znalazłeś.',
         czytal ? () => { kartkaZPlecaka = true; gra.nowe = (gra.nowe || []).filter(n => n !== i); gra.czytana = i; pokazKartke(); } : null);
       if (nowa) b.classList.add('nowa');
       if (!czytal) b.classList.add('nieznana');
@@ -1036,8 +1036,8 @@ async function start() {
     const lista = (nag, W, od) => { if (!W.length) return; lewa.append(kn('h3', '', nag)); const ol = kn('ol', 'lista'); W.forEach((w, i) => { const li = kn('li'), b = kn('button', '', w.tytul); b.type = 'button'; b.disabled = !!w.brak; b.setAttribute('aria-pressed', String(dzWpis === od + i)); b.addEventListener('click', () => { dzWpis = od + i; pokazKsiege(); }); li.append(b); ol.append(li); }); lewa.append(ol); };
     const zS = slady.map(s => ({ nr: NAZWY[s.mapa], tytul: nazwaMiejsca(s.nazwa), tekst: s.tekst })), wsz = [...wpisy, ...zS];
     if (dzWpis === null || !wsz[dzWpis] || wsz[dzWpis].brak) { const i = wsz.findIndex(w => !w.brak); dzWpis = i < 0 ? null : i; }
-    lista('Dziennik rycerza', wpisy, 0); lista('Co wypatrzyłem', zS, wpisy.length);
-    if (dzWpis === null) prawa.append(kn('p', 'nr', NAZWY[dzMapa]), kn('p', 'tresc', L.length ? 'Nie masz jeszcze żadnej kartki z tego miejsca.' : 'W Kurhanie rycerz już nie pisał. Jego historię opowiadają kamienie, groby i wędrowiec.'));
+    lista((ROZDZIALY_GRY[dzMapa].kartkiOpis || {}).zbior || 'Dziennik rycerza', wpisy, 0); lista('Co wypatrzyłem', zS, wpisy.length);
+    if (dzWpis === null) prawa.append(kn('p', 'nr', NAZWY[dzMapa]), kn('p', 'tresc', 'Nie masz jeszcze żadnej kartki z tego miejsca.'));
     else { const w = wsz[dzWpis]; prawa.append(kn('p', 'nr', w.nr)); if (!w.pismo) prawa.append(kn('h2', '', w.tytul)); prawa.append(kn('p', 'tresc' + (w.pismo ? ' pismo' : ''), w.tekst)); }
   }
   for (const b of document.querySelectorAll('#ekran-ksiegi .wstazki button')) b.addEventListener('click', () => { if (zakladkaKs === b.dataset.zk) return; zakladkaKs = b.dataset.zk; if (zakladkaKs === 'sl') { dzMapa = MAPA_TERAZ; dzWpis = null; } pokazKsiege(); });

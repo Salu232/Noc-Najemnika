@@ -23,6 +23,7 @@ const DZ = ROZDZIAL.dziennik;   // E0.3bf: teksty i zadania dziennika z pliku ro
 const zE = (t, dotyk) => t.replace('{E}', dotyk ? 'napis na dole' : 'E');
 const wIzbie = (id, dotyk) => DZ.izba.miejsca.includes(id) ? zE(DZ.izba.tekst, dotyk) : '';
 
+const CZYJE = ROZDZIAL.kartkiOpis ? ROZDZIAL.kartkiOpis.czyje : 'dziennika rycerza', KARTKA_LEZY = `Kartka ${ROZDZIAL.kartkiOpis ? CZYJE : 'z ' + CZYJE} leży na ziemi. Podejdź do niej, podniesie się sama.`;
 // Zadania na teraz. dotyk: telefon (przycisk zamiast klawisza E).
 export function dziennik(gra, dotyk = false) {
   const b = gra.bohater, E = dotyk ? 'dotknij napisu na dole ekranu' : 'naciśnij E';
@@ -34,7 +35,7 @@ export function dziennik(gra, dotyk = false) {
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
   for (const id of gra.odkryte) { const m = MIEJSCA.find(x => x.id === id); if (m) zrobione.push(duza(`obejrzyj ${m.nazwa}`)); }
   for (let i = 0; i < Math.min(gra.etap, ETAPY.length); i++) zrobione.push(`Noc ${i + 1} odparta: ${ETAPY[i].nazwa}`);
-  for (let i = 0; i < Math.min(gra.kartki, KARTKI.length); i++) zrobione.push(`Przeczytaj kartkę ${i + 1} z ${KARTKI.length} dziennika rycerza`);
+  for (let i = 0; i < Math.min(gra.kartki, KARTKI.length); i++) zrobione.push(`Przeczytaj kartkę ${i + 1} z ${KARTKI.length} ${CZYJE}`);
 
   if (gra.krypta) {   // E0.3ay: trwa przebieg krypty. Rozdział 4: zadania krypty zamiast nocy
     const K = gra.krypta, walka = gra.wrogowie.some(w => w.stan !== 'martwy');
@@ -91,7 +92,7 @@ export function dziennik(gra, dotyk = false) {
     if (ranny && b.mikstury > 0) dodaj('Wypij miksturę', `Ranny jesteś. Mikstura leczy od razu (${dotyk ? 'przycisk z fiolką' : 'Q'}). Masz ${b.mikstury}.`, null);
     if (gra.faza !== 'walka' && ranny && DZ.poslanie && !b.wChacie) dodaj('Odpocznij na posłaniu', 'W ciszy między falami sen w izbie leczy rany, a noc czeka, aż wyjdziesz. ' + wIzbie('poslanie', dotyk), CHATA.poslanie);
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);
-    if (gra.kartka) dodaj('Podnieś kartkę dziennika', 'Kartka z dziennika rycerza leży na ziemi. Podejdź do niej, podniesie się sama.', gra.kartka);
+    if (gra.kartka) dodaj('Podnieś kartkę', KARTKA_LEZY, gra.kartka);
     if (gra.nowe && gra.nowe.length) dodaj('Przeczytaj nową kartkę', `Czeka w plecaku (${dotyk ? 'przycisk plecaka u góry' : 'I'}).`, null);
     if (gra.faza === 'przerwa' && gra.etap >= 1) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     if (DZ.kociolIPochodnie) {
@@ -121,6 +122,7 @@ export function dziennik(gra, dotyk = false) {
       const kon = R.dokad === 'koniecGrobli' ? KONIEC_GROBLI : DROGA_POLNOC.length ? DROGA_POLNOC[DROGA_POLNOC.length - 2] : null;
       dodaj(R.zadanie, R.opis, kon); }
   }
+  if (gra.kartka && ROZDZIAL.kartkiPoNocy && ['wstep', 'swit', 'wedrowka'].includes(gra.faza)) dodaj('Podnieś kartkę', KARTKA_LEZY, gra.kartka);   // v622
   // najbliższe najpierw (to, co czeka na resztę, zawsze na końcu)
   const odl = z => (z.czeka ? 1e9 : 0) + (z.gdzie ? Math.hypot(z.gdzie.x - b.x, z.gdzie.y - b.y) : -1);
   if (gra.faza === 'wstep') zadania.sort((a, c) => odl(a) - odl(c));

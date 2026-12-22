@@ -6098,7 +6098,7 @@ void main() {
     }
     // v506 (R2 §3): obejrzane miejsce z warstwą G błyska rzadko i chłodno z bliska: można się przyjrzeć bliżej
     if (gra.faza !== 'walka' && gra.przyjrzane) for (const m of MIEJSCA) {
-      if (!m.g || !gra.odkryte.includes(m.id) || gra.przyjrzane.includes(m.id) || Math.random() > dt * 1.6) continue;
+      if (!m.g || (m.g.noc && m.g.noc !== NOC_KURHANU) || !gra.odkryte.includes(m.id) || gra.przyjrzane.includes(m.id) || Math.random() > dt * 1.6) continue;
       if (Math.hypot(m.x - gra.bohater.x, m.y - gra.bohater.y) > 420) continue;
       obloczek(m.x + losuj(-16, 16), m.y - losuj(10, 40), losuj(-5, 5), losuj(-26, -12), 1.4, 2.4, losuj(0.8, 1.3), 0.8, 0xc8dcff, false);
     }

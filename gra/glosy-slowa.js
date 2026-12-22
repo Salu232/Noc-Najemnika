@@ -2,6 +2,9 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v622: Kurhan, R3 §3 (nagrania z 14 XII)
+  'mysl-95b': [0.0, 0.26, 0.52, 1.08, 1.22, 1.38, 1.56, 1.8, 2.14, 2.32, 2.44, 2.76, 4.18, 4.54, 4.68, 4.94, 5.48, 7.06, 7.54, 7.82, 8.26, 8.62, 8.82, 9.06, 9.34, 9.84, 9.94],
+  'grobowiec-wejdz': [0.0, 0.52, 0.68, 0.86, 1.52, 1.7, 1.76],
   // v339: Kopiec, nagrania Patryka z 6 XII (kopiec_bohater_1 i 2, pocięte na kwestie)
   'kopiec-k01': [0.0, 0.6, 1.68, 1.9, 3.8, 4.28, 5.64, 5.74, 6.16, 6.4, 6.88, 7.74, 8.02, 10.28, 10.58, 10.98, 11.54, 11.92, 12.26, 12.58],
   'kopiec-k02': [0.2, 0.4, 1.12, 1.26, 1.64, 3.22, 4.04, 4.18, 4.66, 6.58, 7.06, 7.2, 7.7, 8.52, 8.62, 8.9, 9.48, 9.78, 10.08],
@@ -171,6 +174,9 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v622: Kurhan, R3 §3 (nagrania z 14 XII)
+  'Te runy układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Znak i kamień pasują do siebie jak klucz i zamek.': 'mysl-95b',
+  'Coś się tu poruszyło, jak ja wszedłem.': 'grobowiec-wejdz',
   // v511 (R1_POLANA, nagrania 14 XII): Polana, paczka A
   'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.': 'mysl-5',
   'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.': 'mysl-97',
@@ -364,6 +370,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v622: Kurhan, R3 §3 (nagrania z 14 XII)
+  'mysl-95b': 10.58, 'grobowiec-wejdz': 2.42,
   // v511 (R1 Polana, paczka A)
   'prolog-3': 14.05, 'mysl-l1486': 4.39, 'mysl-l1571': 4.47, 'mysl-l2459': 5.88, 'mysl-l2554': 5.56, 'mysl-polana-amulet': 5.77, 'mysl-polana-boss-1': 0.65, 'mysl-polana-boss-2': 3.68, 'mysl-polana-k2': 4.1, 'mysl-polana-k3': 3.4, 'mysl-polana-swit-1': 3.19, 'mysl-polana-swit-2': 5.38, 'kon-zabierz': 2.56, 'kon-zostaw': 2.06, 'rycerz-polana-1': 1.88, 'rycerz-polana-2': 2.72, 'rycerz-polana-3': 3.71, 'rycerz-polana-4': 2.3,
   // v505 (R2 Bagno)
