@@ -597,7 +597,12 @@ function handlarz(gra, dt, w) {
   const h = gra.handlarz, b = gra.bohater, m = MIEJSCE_HANDLARZA;
   // v600 (SKLEP_EKONOMIA §3): też przed zmrokiem. Na Polanie przychodzi, gdy zostaje już tylko totem (wcześniej „Chata, ognisko i nikogo”), na Bagnie i w Kurhanie czeka od początku.
   const przedNoca = gra.faza === 'wstep' && (!ROZDZIAL.starzecPoObejrzeniu || totemGotowy(gra));
-  const jest = przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && (!gra.kopiec || stanZastawu(gra) === 'wygrany'));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
+  const razem = !!gra.wedr && !gra.wedr.nieMa;   // v628: gracz nigdy nie widzi go razem z Wędrowcem
+  if (gra.wedr && gra.faza === 'przerwa') {   // v628: przed ostatnią falą nocy odchodzi po handlu, żeby Wędrowiec zdążył wrócić do ognia
+    const d = Math.hypot(b.x - m.x, b.y - m.y); h.zDalekaT = d > 165 ? (h.zDalekaT || 0) + dt : 0;
+    if (ostatniaCisza(gra) && h.odszedl !== gra.etap && rozmowaCzeka(gra) && (h.byl === gra.etap ? h.zDalekaT > 1.5 : gra.przerwaT > 13 && h.zDalekaT > 1.5)) { h.odszedl = gra.etap; gra.fazaCzas = Math.max(gra.fazaCzas, 22); }
+  }
+  const jest = !razem && (przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1 && h.odszedl !== gra.etap) || (gra.faza === 'wedrowka' && (!gra.kopiec || stanZastawu(gra) === 'wygrany')));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
   // v627 (R3 §7): przed zdradą nie podchodzi. Światło stoi na skraju mgły, potem się odwraca (starzecZDala w pliku rozdziału).
   const ZD = ROZDZIAL.starzecZDala, zdala = !!ZD && ZD.noc === NOC_KURHANU && gra.etap === ZD.etap && gra.faza === 'przerwa';
   if (zdala || h.zDala) {
@@ -618,7 +623,7 @@ function handlarz(gra, dt, w) {
   }
   const d = Math.hypot(b.x - m.x, b.y - m.y);
   if (!h.zobaczyl) { try { if (localStorage.getItem('noc-starzec-' + MAPA_TERAZ[0])) h.zobaczyl = true; } catch (e) { /* */ } }   // plan 4.4: kwestia o starcu raz na mapę, nie co noc. E0.3v: klucz p/b/k jak dotąd (pierwsza litera MAPA_TERAZ)
-  if (przedNoca && d < 420) h.zobaczyl = true;   // v600: spotkany o zmierzchu, więc w nocy nie dziwi się „w środku nocy”
+  if ((przedNoca || gra.faza === 'swit' || gra.faza === 'wedrowka') && d < 420) h.zobaczyl = true;   // v600: spotkany o zmierzchu, więc w nocy nie dziwi się „w środku nocy”
   if (jest && !h.zobaczyl && d < 420 && !b.wChacie) {
     h.zobaczyl = true; try { localStorage.setItem('noc-starzec-' + MAPA_TERAZ[0], '1'); } catch (e) { /* */ }
     // v253: nie w pół rozmowy z wędrowcem ani w pół innej kwestii (nagrana by się urwała): staje w kolejce zaraz po rozmowie
@@ -629,7 +634,7 @@ function handlarz(gra, dt, w) {
   else if (d > HANDLARZ.pokaz + 60) h.blisko = false;
   if (!gra.akcja && jest && h.widac > 0.9 && b.stan === 'wolny' && !b.spi && !b.wChacie && d < HANDLARZ.zasieg + b.promien) {
     gra.akcja = 'handlarz';
-    if (w.akcja) { w.akcja = false;
+    if (w.akcja) { w.akcja = false; h.byl = gra.etap;   // v628
       const WS = ROZDZIAL.wizytyStarca;   // v506 (R2 §5): po falach 1–3 Starzec najpierw rozmawia, potem handluje
       const nr = NOC_KURHANU ? NOC_KURHANU * 10 + gra.etap : gra.etap;   // v627 (R3 §7): na Kurhanie klucz to noc i fala (23 = noc 2 po fali 3), po ostatniej fali także rano
       if (WS && WS[nr] && (gra.faza === 'przerwa' || (NOC_KURHANU && gra.faza === 'wedrowka')) && !gra.starzecWizyty.includes(nr)) { gra.handlarz = h; zacznijRozmowe(gra, 'starzec', nr); }
@@ -855,6 +860,7 @@ export const ojciec = gra => (gra.poszlaki || []).filter(f => POSZLAKI_OJCA.incl
 // Warunek z pliku rozdziału: flagi (wszystkie), jednaZ (choć jedna), bez (żadnej), ojciec (≥), kartki (≥ zebranych).
 export function spelnia(gra, g) {
   if (!g) return true; const P = gra.poszlaki || [], sk = gra.przemiana || 0;
+  if (g.starzec && !(gra.starzecWizyty.length || (gra.handlarz && gra.handlarz.wizyty))) return false;   // v628: po spotkaniu ze Starcem
   if ((g.skazaOd != null && sk < g.skazaOd) || (g.skazaDo != null && sk >= g.skazaDo)) return false;   // v627 (ECHA_SNY_WYBORY §5): długa Skaza od / poniżej
   return (!g.flagi || g.flagi.every(f => P.includes(f))) && (!g.jednaZ || g.jednaZ.some(f => P.includes(f))) && (!g.bez || !g.bez.some(f => P.includes(f)))
     && (g.ojciec == null || ojciec(gra) >= g.ojciec) && (g.wedrowiec == null || wedrowiecWie(gra) >= g.wedrowiec) && (g.kartki == null || (gra.kartki || 0) >= g.kartki);
@@ -890,17 +896,21 @@ export function wybierzDecyzje(gra, n) {
 // Rozmowa (v505 Wiedźma, R2_BAGNO §7; v506 też Starzec na kładce, §5): baza → pytania (każde raz, z warunkami) → zakończenie.
 // gra.rozmowa = { kto, wizyta, krok, etap: 'baza' | 'pytania' | 'odp' | 'koniec', i, pyt, zadane }. krok rośnie przy każdej zmianie (dla ekranu).
 // Linia: { t, g (nagranie), b (pytanie bohatera nad odpowiedzią), mysl (myśl bohatera po rozmowie), dar }.
-export const zrodloRozmowy = r => r.kto === 'starzec' ? ROZDZIAL.wizytyStarca[r.wizyta] : ROZMOWA_WIEDZMY;
+// v628 (R3 §5): Wędrowiec przy ogniu. Dochodzą etapy 'wybor' (Z.wybor: raz na grę, bez „Nic więcej”) i 'odpW', a w linii: kto: 'b' (mówi bohater), przerwa (tylko w ciszy przed falą),
+// nieMowil (tylko gdy nie zagadał o zmierzchu). Zadane pytania pamięta gra.rozmowaWedr, więc można do niego wrócić.
+export const zrodloRozmowy = r => r.kto === 'starzec' ? ROZDZIAL.wizytyStarca[r.wizyta] : r.kto === 'wedrowiec' ? ROZDZIAL.rozmowyWedrowca[r.wizyta] : ROZMOWA_WIEDZMY;
+const liniaPada = (gra, l) => (!l.gdy || spelnia(gra, l.gdy)) && (!l.przerwa || gra.faza === 'przerwa') && (!l.nieMowil || !(gra.wedr && gra.wedr.powiedzial));
 const odpowiedz = (gra, p) => { const w = (p.warianty || []).find(v => spelnia(gra, v.gdy)); return (w ? w.odp : p.odp).concat(...(p.dopisz || []).filter(v => spelnia(gra, v.gdy)).map(v => v.odp)); };
-const listaRozmowy = (gra, r) => { const Z = zrodloRozmowy(r); return r.etap === 'odp' ? odpowiedz(gra, Z.pytania.find(p => p.id === r.pyt)) : (Z[r.etap] || []).filter(l => !l.gdy || spelnia(gra, l.gdy)); };   // v627: linia z warunkiem (gdy)
-export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' ? listaRozmowy(gra, r)[r.i] || null : null; };
-export const pytaniaRozmowy = gra => gra.rozmowa ? zrodloRozmowy(gra.rozmowa).pytania.filter(p => !gra.rozmowa.zadane.includes(p.id) && spelnia(gra, p.gdy)) : [];
+const listaRozmowy = (gra, r) => { const Z = zrodloRozmowy(r); return r.etap === 'odpW' ? Z.wybor.find(p => p.id === r.pyt).odp : r.etap === 'odp' ? odpowiedz(gra, Z.pytania.find(p => p.id === r.pyt)) : (Z[r.etap] || []).filter(l => liniaPada(gra, l)); };   // v627: linia z warunkiem (gdy)
+export const liniaRozmowy = gra => { const r = gra.rozmowa; return r && r.etap !== 'pytania' && r.etap !== 'wybor' ? listaRozmowy(gra, r)[r.i] || null : null; };
+export const pytaniaRozmowy = gra => gra.rozmowa && gra.rozmowa.etap === 'wybor' ? zrodloRozmowy(gra.rozmowa).wybor : gra.rozmowa ? zrodloRozmowy(gra.rozmowa).pytania.filter(p => !gra.rozmowa.zadane.includes(p.id) && spelnia(gra, p.gdy)) : [];
 export function zacznijRozmowe(gra, kto, wizyta = 0) {
   gra.rozmowa = { kto, wizyta, krok: 0, etap: 'baza', i: 0, pyt: null, zadane: [] };
   if (!liniaRozmowy(gra)) przejdzDalej(gra);
 }
 export function zadajPytanie(gra, id) {
-  const r = gra.rozmowa; if (!r || r.etap !== 'pytania' || !pytaniaRozmowy(gra).some(p => p.id === id)) return false;
+  const r = gra.rozmowa; if (!r || (r.etap !== 'pytania' && r.etap !== 'wybor') || !pytaniaRozmowy(gra).some(p => p.id === id)) return false;
+  if (r.etap === 'wybor') { r.etap = 'odpW'; r.pyt = id; r.i = 0; r.krok++; dodajPoszlake(gra, zrodloRozmowy(r).wybor.find(p => p.id === id).flaga); return true; }   // v628
   r.etap = 'odp'; r.pyt = id; r.i = 0; r.zadane.push(id); r.krok++; dodajPoszlake(gra, zrodloRozmowy(r).pytania.find(p => p.id === id).flaga); return true;   // v627: pytanie z flagą
 }
 // Po skończonej liście: baza/odpowiedź → pytania (jeśli są) → koniec → zamknięcie. Puste części się przeskakuje.
@@ -908,14 +918,56 @@ function przejdzDalej(gra) {
   const r = gra.rozmowa;
   for (let n = 0; n < 4; n++) {
     if (r.etap === 'koniec') return zakonczRozmowe(gra);
+    if (r.etap === 'baza' && zrodloRozmowy(r).wybor && !zrodloRozmowy(r).wybor.some(p => gra.poszlaki.includes(p.flaga))) { r.etap = 'wybor'; r.i = 0; return false; }   // v628
     r.etap = r.etap !== 'pytania' && pytaniaRozmowy(gra).length ? 'pytania' : 'koniec'; r.i = 0;
     if (r.etap === 'pytania' || listaRozmowy(gra, r).length) return false;
   }
   return zakonczRozmowe(gra);
 }
+// v628 (R3 §5): z Wędrowcem gada się w ciszy przed ostatnią falą nocy, po handlu Starca, a jak się nie zdążyło albo doszło nowe pytanie, to rano przy ogniu.
+export function rozmowaCzeka(gra) {
+  const R = ROZDZIAL.rozmowyWedrowca && ROZDZIAL.rozmowyWedrowca[NOC_KURHANU], P = gra.rozmowaWedr; if (!R || !gra.wedr) return false;
+  return !P || R.pytania.some(p => !P.zadane.includes(p.id) && spelnia(gra, p.gdy));
+}
+const ostatniaCisza = gra => gra.faza === 'przerwa' && gra.etap >= 1 && gra.etap === ETAPY.length - 1;
+export function mozeZagadac(gra) {
+  const wd = gra.wedr, b = gra.bohater; if (!wd || wd.nieMa || wd.zw || (wd.widac ?? 1) < 0.9 || !['siedzi', 'siada', 'stoi'].includes(wd.stan) || b.stan !== 'wolny' || b.spi || b.siedzi || b.drewno) return false;
+  return (ostatniaCisza(gra) || gra.faza === 'swit' || gra.faza === 'wedrowka') && Math.hypot(b.x - wd.x, b.y - wd.y) < 105 && rozmowaCzeka(gra);
+}
+function zagadajWedrowca(gra) {
+  const P = gra.rozmowaWedr, r = { kto: 'wedrowiec', wizyta: NOC_KURHANU, krok: 0, etap: P ? 'pytania' : 'baza', i: 0, pyt: null, zadane: P ? P.zadane : [] };
+  if (!P) gra.rozmowaWedr = { zadane: r.zadane }; gra.rozmowa = r; gra.mysl.czas = 0; gra.kolejkaMysli = []; gra.zdarzenia.push({ typ: 'rozmowa' });
+}
+// v628 (STAREC_WATEK): gdy w mgle pojawia się latarnia, Wędrowiec idzie „na zwiad” i wraca, kiedy odejdzie. Gracz nigdy nie widzi ich razem. Za dnia go nie ma.
+function zwiad(gra, dt) {
+  const w = gra.wedr, b = gra.bohater, h = gra.handlarz, O = OGNISKO, m = MIEJSCE_HANDLARZA, dalej = Math.hypot(b.x - O.x, b.y - O.y), F = gra.faza;
+  if (F === 'wstep') { if (dalej < 300) gra.bylPrzyOgniu = true; else if (gra.bylPrzyOgniu && dalej > 480) gra.wyszedl = true; }   // o zmierzchu: jak bohater odejdzie od obozu, zmieniają się przy ogniu
+  const ZD = ROZDZIAL.starzecZDala, zdala = ZD && ZD.noc === NOC_KURHANU && gra.etap === ZD.etap;
+  const brak = F === 'wstep' ? !!gra.wyszedl
+    : F === 'przerwa' ? gra.etap >= 1 && !zdala && gra.fazaCzas > NOC.ostrzezenie && !(h.odszedl === gra.etap && h.widac < 0.1)
+    : F === 'wedrowka' || F === 'odchodzi' ? w.nieMa || !(rozmowaCzeka(gra) && !w.ranoPo && dalej < 700 && (gra.dzienT = (gra.dzienT || 0) + dt) < 150) : false;
+  const wolny = ['siedzi', 'siada', 'stoi', 'idzie', 'wstaje'].includes(w.stan);
+  if (gra.zwiadKat == null) {   // kierunek bez ławek i głazów po drodze, jak najdalej od Starca
+    const a0 = Math.atan2(O.y - m.y, O.x - m.x), S = { x: O.x + WEDROWIEC.siedzi.dx, y: O.y + WEDROWIEC.siedzi.dy }; let naj = -1; gra.zwiadKat = a0; gra.zwiadDl = 200;
+    for (let k = 0; k < 17; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.24; let r = 10; for (; r < 215; r += 9) { const x = S.x + Math.cos(a) * r, y = S.y + Math.sin(a) * r, q = { x, y }; zderzenia(q, 14); if (Math.hypot(q.x - x, q.y - y) > 1.5 || Math.hypot(x - O.x, y - O.y) < 42) break; }
+      if (r > naj + 25) { naj = r; gra.zwiadKat = a; gra.zwiadDl = Math.max(40, r - 12); } if (r >= 200) break; }
+  }
+  const cel = l => ({ x: O.x + WEDROWIEC.siedzi.dx + Math.cos(gra.zwiadKat) * l, y: O.y + WEDROWIEC.siedzi.dy + Math.sin(gra.zwiadKat) * l });
+  if (brak && !w.nieMa && wolny) {
+    if (!w.zw) { w.zw = { t: 0 }; if (!w.zwiadMowil && dalej < 420 && F !== 'wedrowka') { w.zwiadMowil = 1; powiedz(gra, 'Zwiad. Zaraz wracam.', 3.2, 'wedrowiec'); } if (dalej > 900) w.widac = 0; }
+    w.zw.t += dt; if (w.zw.t > 1.5) w.widac = Math.max(0, (w.widac ?? 1) - dt / 1.3);
+    if ((w.widac ?? 1) <= 0) { w.nieMa = true; w.zw = null; }
+  } else if (!brak && (w.nieMa || w.zw)) {
+    if (w.nieMa) { const q = cel(Math.min(gra.zwiadDl, 170)); w.x = q.x; w.y = q.y; w.stan = 'stoi'; w.t = 0; w.widac = 0; w.objazd = null; w.ostP = null; }
+    w.nieMa = false; w.zw = null; const q = gra.kolejkaMysli || [], czeka = q.findIndex(k => k.tekst === 'Zwiad. Zaraz wracam.');   // nie zdążył powiedzieć, że idzie: nic nie mówi
+    if (czeka >= 0) q.splice(czeka, 1); else if (w.zwiadMowil === 1 && F === 'przerwa' && gra.fazaCzas > NOC.ostrzezenie) { w.zwiadMowil = 2; powiedz(gra, 'Nic. Cisza.', 2.8, 'wedrowiec'); }
+  } else if (!brak) w.widac = Math.min(1, (w.widac ?? 1) + dt / 0.9);
+  return w.zw ? cel(gra.zwiadDl) : null;   // dokąd idzie
+}
 function zakonczRozmowe(gra) {
   const r = gra.rozmowa; gra.rozmowa = null;
   const mysli = r.mysli || [];
+  if (r.kto === 'wedrowiec') { gra.wedr.ranoPo = true; if (gra.faza === 'przerwa') gra.fazaCzas = Math.max(gra.fazaCzas, 12); return true; }   // v628: po rozmowie fala nie rusza od razu
   if (r.kto === 'starzec') {                                             // v506: po rozmowie Starzec od razu handluje
     gra.starzecWizyty.push(r.wizyta); dodajPoszlake(gra, ROZDZIAL.starzecSlad);   // v627: ślad tylko tam, gdzie go rozdział ma (Bagno: BA_STARZEC)
     gra.handel = true; if (gra.handlarz) gra.handlarz.wizyty++; gra.zdarzenia.push({ typ: 'handel' });
@@ -935,6 +987,7 @@ function zakonczRozmowe(gra) {
 // Zwraca true, gdy rozmowa się skończyła. dosc: „Nic więcej” na liście pytań.
 export function dalejRozmowa(gra, dosc = false) {
   const r = gra.rozmowa; if (!r) return true;
+  if (r.etap === 'wybor') return false;   // v628: trzeba wybrać
   r.krok++;
   if (r.etap === 'pytania') { if (dosc || !pytaniaRozmowy(gra).length) { r.etap = 'koniec'; r.i = 0; if (!listaRozmowy(gra, r).length) return zakonczRozmowe(gra); } return false; }
   const l = liniaRozmowy(gra); if (l && l.mysl) (r.mysli = r.mysli || []).push(l.mysl);
@@ -981,6 +1034,7 @@ function powtorzNoc(gra, pochlonieta) {
   }
   const S = SKAZA_PROGI, kara = (S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0])) * skazaNocy(gra);   // v602: świeca
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
+  gra.handlarz.odszedl = gra.handlarz.byl = null;   // v628
   gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
@@ -1027,7 +1081,8 @@ export function aktualizuj(gra, dt, w) {
 
   if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
   else { gra.odkryj = null; gra.przyjrzyj = null; }   // v597 (Sal: „nie mogę nic kupić u handlarza”): „Przyjrzyj się bliżej” z wieczoru zostawało na całą noc i zabierało E handlarzowi, ognisku i stołowi
-  aktualizujBohatera(gra, dt, w);
+  const zagada = mozeZagadac(gra); if (zagada && w.akcja) { w.akcja = false; zagadajWedrowca(gra); return; }   // v628
+  aktualizujBohatera(gra, dt, w); if (zagada && gra.bohater.stan === 'wolny') gra.akcja = 'wedrowiec';
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
   else if (gra.przyjrzyj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'przyjrzyj';   // v506
   {                                                                     // stół w izbie: poza walką
@@ -1369,7 +1424,7 @@ function aktualizujBohatera(gra, dt, w) {
   }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
 
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
-  { const wd = gra.wedr; if (wd && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;
+  { const wd = gra.wedr; if (wd && !wd.nieMa && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;
       if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m, wChacie: b.wChacie, wIzbieW: b.wIzbieW }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
@@ -1864,9 +1919,9 @@ function upadek(gra) {
 // v240: wędrowiec u boku bohatera (dane.js WEDROWIEC). Stany: siedzi, siada, wstaje (to samo co siada od tyłu), idzie, zamach, ciecie, odpoczynek.
 function wedrowiec(gra, dt) {
   const w = gra.wedr, b = gra.bohater, W = WEDROWIEC; w.t += dt; w.anim += dt;
-  const walka = gra.faza === 'walka';
-  if (!w.powiedzial && gra.faza === 'wstep' && Math.hypot(b.x - w.x, b.y - w.y) < 120 && gra.mysl.czas <= 0) {   // zagaduje przy ognisku, raz na noc
-    w.powiedzial = true; powiedz(gra, WEDROWIEC.kwestie[NOC_KURHANU - 1] || WEDROWIEC.kwestie[0], 5.5, 'wedrowiec');
+  const walka = gra.faza === 'walka', naZwiad = zwiad(gra, dt); if (w.nieMa) return;   // v628
+  if (!w.powiedzial && WEDROWIEC.kwestie[NOC_KURHANU - 1] && gra.faza === 'wstep' && !w.zw && Math.hypot(b.x - w.x, b.y - w.y) < 120 && gra.mysl.czas <= 0) {   // zagaduje przy ognisku, raz na noc
+    w.powiedzial = true; powiedz(gra, WEDROWIEC.kwestie[NOC_KURHANU - 1], 5.5, 'wedrowiec');
   }
   // v250: obrona i przyklęknięcie (trafWedrowca). W tych stanach nie atakuje i nie chodzi.
   if (w.stan === 'paruje' || w.stan === 'trafiony' || w.stan === 'odskok' || w.stan === 'przyklek' || w.stan === 'kleczy' || w.stan === 'wstaje_k') {
@@ -1915,7 +1970,8 @@ function wedrowiec(gra, dt) {
   }
   let doc = null;
   if (cel) doc = { x: cel.x - Math.sign(cel.x - w.x || 1) * (W.zasieg * 0.7), y: cel.y };
-  else if (walka || gra.faza === 'wedrowka' || gra.faza === 'odchodzi') { if (Math.hypot(b.x - w.x, b.y - w.y) > W.przyBohaterze) doc = { x: b.x - (b.strona || 1) * 70, y: b.y - 20 }; }
+  else if (naZwiad) doc = naZwiad;   // v628
+  else if (walka) { if (Math.hypot(b.x - w.x, b.y - w.y) > W.przyBohaterze) doc = { x: b.x - (b.strona || 1) * 70, y: b.y - 20 }; }
   else doc = { x: OGNISKO.x + W.siedzi.dx, y: OGNISKO.y + W.siedzi.dy };   // przed walką i w przerwie: do ogniska
   if (w.stan === 'siedzi' || w.stan === 'siada') {
     const wstac = cel || (doc && Math.hypot(doc.x - w.x, doc.y - w.y) > 12);
@@ -1928,7 +1984,7 @@ function wedrowiec(gra, dt) {
   if (doc) {
     const dDoc = Math.hypot(doc.x - w.x, doc.y - w.y);
     if (dDoc < 8) {
-      if (!walka && gra.faza !== 'wedrowka' && gra.faza !== 'odchodzi') { w.stan = 'siada'; w.t = 0; w.strona = OGNISKO.x >= w.x ? 1 : -1; }
+      if (!walka && !naZwiad) { w.stan = 'siada'; w.t = 0; w.strona = OGNISKO.x >= w.x ? 1 : -1; }
       else w.stan = 'stoi';
       return;
     }
@@ -1938,14 +1994,14 @@ function wedrowiec(gra, dt) {
     if (w.drogaT <= 0) {
       w.drogaT = 0.5; const ruszyl = w.ostP ? Math.hypot(w.x - w.ostP.x, w.y - w.ostP.y) : 99; w.ostP = { x: w.x, y: w.y };
       w.objazd = (!walka || ruszyl < 20) && dDoc > 30 ? drogaPotwora(w, doc) : null;
-      w.stoiT = ruszyl < 10 && dDoc > 30 ? (w.stoiT || 0) + 0.5 : 0;
-      if (w.stoiT >= 4 && !walka) { const p = { x: doc.x, y: doc.y }; zderzenia(p, 14); w.x = p.x; w.y = p.y; w.stoiT = 0; w.objazd = null; return; }
+      w.stoiT = (ruszyl < 10 || (!walka && dDoc > (w.ostD ?? 1e9) - 6 && ruszyl < 45)) && dDoc > 8 ? (w.stoiT || 0) + 0.5 : 0; w.ostD = dDoc;   // v628: drepcze w miejscu przy ławce, a do celu nie bliżej
+      if (w.stoiT >= (naZwiad ? 1.5 : 2.5) && !walka) { w.x = doc.x; w.y = doc.y; w.stoiT = 0; w.ostD = null; w.objazd = null; w.widac = 0; return; }   // v628: wyłania się z ciemności przy celu zamiast skoku
     }
     const cel2 = w.objazd && Math.hypot(w.objazd.x - w.x, w.objazd.y - w.y) > 10 ? w.objazd : doc;
     const dx = cel2.x - w.x, dy = cel2.y - w.y, d = Math.hypot(dx, dy) || 1;
     const v = Math.min(dDoc / dt, cel || dDoc > 200 ? W.szybkosc : W.szybkosc * 0.6);
     w.biegnie = v > W.szybkosc * 0.8;
-    const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; zderzenia(p, 14);
+    const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; if (walka || dDoc > 62) zderzenia(p, 14);   // v628: jego kłoda ma kolizję i odbijała go od miejsca przy ogniu
     w.droga += Math.hypot(p.x - w.x, p.y - w.y); w.x = p.x; w.y = p.y;
     if (Math.abs(dx) > 4) w.strona = dx > 0 ? 1 : -1;
     w.stan = 'idzie';
@@ -2283,7 +2339,7 @@ function usiadzPrzyOgniu(gra) {
   const b = gra.bohater;
   b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.siedziX = b.x; b.siedziY = b.y;
   b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x);
-  powiedz(gra, gra.wedr && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5);
+  powiedz(gra, gra.wedr && !gra.wedr.nieMa && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5);
 }
 function idzieDoLawki(gra, dt, w) {
   const b = gra.bohater, L = b.doLawki; if (!L) return false;
@@ -2325,7 +2381,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
     const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −10% (v577) od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
     if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, b.wypalCel ?? PIOLUN.wypalDo); b.wypalCel = null;
-      if (gra.wedr && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
+      if (gra.wedr && !gra.wedr.nieMa && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
       else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
     if (gra.faza !== 'walka') return true;
   }
@@ -2466,7 +2522,7 @@ function specjalWedrowca(gra, e, d, doBoh, dt) {
 function aktualizujWrogow(gra, dt) {
   const boh = gra.bohater, zywi = gra.wrogowie;
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
-  const wd = gra.wedr, wedrCelem = wd && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
+  const wd = gra.wedr, wedrCelem = wd && !wd.nieMa && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
@@ -3175,10 +3231,6 @@ function aktualizujEtapy(gra, dt) {
         rozsiejZiola(gra); rozsiejPiolun(gra);
         gra.faza = 'przerwa'; gra.fazaCzas = ETAPY[gra.etap].przerwa || NOC.przerwa; gra.przerwaT = 0; gra.kwestieZa = 1.2; gra.kwestie = (ETAPY[gra.etap].przed || []).slice();
         { const pf = ETAPY[gra.etap - 1].poFali; if (pf) { gra.kwestie.unshift(...pf.map(k => ({ tekst: k.tekst, kto: k.kto || null }))); gra.kwestieZa = 0.6; } }   // v505: wiedźma woła po fali 3
-        if (gra.wedr && gra.etap === 1 && WEDROWIEC.rozmowy[NOC_KURHANU]) {   // v252: rozmowa z wędrowcem po pierwszej fali. E0.3y: gdy Wędrowiec jest w obozie (bez „czy to Kurhan”; jest tylko tam)
-          const r = WEDROWIEC.rozmowy[NOC_KURHANU];
-          gra.kwestie = r.map(([k, t]) => ({ kto: k === 'w' ? 'wedrowiec' : null, tekst: t, rozmowa: true })).concat(gra.kwestie); gra.fazaCzas += r.reduce((a, [, t]) => { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[t]]; return a + (d ? Math.max(2.8, d + 0.8) : 4.6); }, 0);
-        }
         if (!gra.kwestie.length && ETAPY[gra.etap] && ETAPY[gra.etap].mysl && gra.etap === 0) powiedz(gra, ETAPY[gra.etap].mysl, NOC.przerwa);
         // audyt_v348 (01_Polana Paczka 3): na Polanie po falach 1–3 rozwój idzie przez Handlarza (brak Darów Nocy między falami — dopiero po Bossie!)
         if (darPoFali(gra.etap, ETAPY.length)) {   // E0.6a: jedna reguła Darów Nocy we wszystkich rozdziałach (dane.js, DARY_NOCY; do poprawy #34)

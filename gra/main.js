@@ -8,7 +8,7 @@ import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
-import { SLOWA_GLOSU } from './glosy-slowa.js';
+import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, ODNOGI, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
@@ -452,7 +452,7 @@ async function start() {
     gra = nowaGra(bron); przeniesStan(gra, stan); Object.assign(gra.dary, stary.dary);
     const nb = gra.bohater; nb.x = b.x; nb.y = b.y; nb.kat = b.kat; nb.strona = b.strona;
     gra.mroczek = Math.min(stary.mroczek ?? 0.12, WSTEP.zmierzch);
-    if (gra.wedr && stary.wedr) { const w = stary.wedr; Object.assign(gra.wedr, { x: w.x, y: w.y, strona: w.strona, stan: 'idzie', t: 0 }); }
+    if (gra.wedr && stary.wedr && !stary.wedr.nieMa) { const w = stary.wedr; Object.assign(gra.wedr, { x: w.x, y: w.y, strona: w.strona, stan: 'idzie', t: 0 }); }
     rys.wyczysc();
     const nazwa = ROZDZIAL.napisy.nazwyNocy[NOC_KURHANU - 1];   // E0.3bb: nazwy nocy z pliku rozdziału
     const n = document.createElement('div'); n.className = 'napis-nocy';
@@ -1113,25 +1113,31 @@ async function start() {
     // v505 (R2_BAGNO §7): kwestie wiedźmy, potem lista pytań (każde raz), na końcu dar
     const r = gra.rozmowa, k = r.krok, linia = liniaRozmowy(gra), ostatnia = !!(linia && linia.dar);
     const el = $('slowa-wiedzmy'), pyt = $('pytania-rozmowy'), pb = $('pytanie-bohatera');
-    el.textContent = ''; el.classList.remove('z-glosem'); pyt.textContent = ''; pyt.hidden = !!linia;
-    const zadane = r.etap === 'odp' && r.i === 0 && zrodloRozmowy(r).pytania.find(p => p.id === r.pyt);
+    el.textContent = ''; el.classList.remove('z-glosem'); pyt.textContent = ''; pyt.hidden = !!linia; $('dalej-rozmowy').hidden = false;
+    const wedr = r.kto === 'wedrowiec', ja = !!(linia && linia.kto === 'b');   // v628 (R3 §5): w rozmowie z Wędrowcem bohater też ma swoje linie
+    const zadane = r.etap === 'odp' && r.i === 0 && !ja && zrodloRozmowy(r).pytania.find(p => p.id === r.pyt);
     const pytB = linia && linia.b || (zadane ? zadane.pyt : '');                // v506: pytanie bohatera nad odpowiedzią (też dopytania w środku)
     pb.hidden = !pytB; pb.textContent = pytB ? `Ty: „${pytB}”` : '';
     const starzec = r.kto === 'starzec';                                  // v506: ten sam ekran dla Starca na kładce
-    document.querySelector('#ekran-rozmowy h2').textContent = starzec ? 'Starzec z latarnią' : 'Wiedźma z bagna';
-    { const im = $('portret-wiedzmy'), src = starzec ? 'grafika/handlarz-portret.webp' : 'grafika/wiedzma-bagna-portret.webp'; if (!im.src.endsWith(src)) { im.hidden = false; im.src = src; } }
+    document.querySelector('#ekran-rozmowy h2').textContent = ja ? 'Ty' : starzec ? 'Starzec z latarnią' : wedr ? 'Wędrowiec' : 'Wiedźma z bagna';
+    { const im = $('portret-wiedzmy'), src = ja ? 'grafika/portret-maly.webp' : wedr ? 'grafika/portret-wedrowca.webp' : starzec ? 'grafika/handlarz-portret.webp' : 'grafika/wiedzma-bagna-portret.webp'; if (!im.src.endsWith(src)) { im.hidden = false; im.src = src; } }
     $('dar-wiedzmy').hidden = !ostatnia;
     if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
     if (!linia) {                                                         // pytania
       uciszGlos();
-      el.textContent = starzec ? (NOC_KURHANU ? 'Starzec czeka z latarnią. Zapytaj albo przejdź do handlu.' : 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.') : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
+      if (r.etap === 'wybor') {   // v628: wybór w środku rozmowy, bez „Nic więcej”
+        const B = zrodloRozmowy(r).baza; el.textContent = '„' + B[B.length - 1].t + '”'; $('dalej-rozmowy').hidden = true;
+        pytaniaRozmowy(gra).forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = p.pyt; b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
+        pyt.querySelector('button').focus(); return;
+      }
+      el.textContent = wedr ? 'Wędrowiec patrzy w ogień. Zapytaj albo skończ rozmowę.' : starzec ? (NOC_KURHANU ? 'Starzec czeka z latarnią. Zapytaj albo przejdź do handlu.' : 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.') : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
       pytaniaRozmowy(gra).forEach((p, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = `${n + 1}. „${p.pyt}”`;
         b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
       $('dalej-rozmowy').textContent = starzec ? 'Pokaż towary' : 'Nic więcej';
       (pyt.querySelector('button') || $('dalej-rozmowy')).focus();
       return;
     }
-    const nazwa = linia.g, kiedy = SLOWA_GLOSU[nazwa], wyrazy = linia.t.split(' ');
+    const nazwa = linia.g || GLOSY_MYSLI[linia.t], kiedy = SLOWA_GLOSU[nazwa], wyrazy = linia.t.split(' ');
     // słowa w spanach, jak w prologu: podświetla się to, które wiedźma właśnie mówi (30 XI)
     if (kiedy && kiedy.length === wyrazy.length) { el.append('„'); wyrazy.forEach((w, i) => { if (i) el.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; el.append(sp); }); el.append('”'); }
     else el.textContent = '„' + linia.t + '”';
@@ -1180,7 +1186,7 @@ async function start() {
     ak.querySelector('button').focus();
   }
   setInterval(() => { if ((gra.decyzja || null) !== decyzjaPokazana) { decyzjaPokazana = gra.decyzja || null; pokaz('ekran-decyzji', !!decyzjaPokazana); if (decyzjaPokazana) pokazDecyzje(); } }, 100);
-  addEventListener('keydown', e => { if (!gra.rozmowa || gra.rozmowa.etap !== 'pytania' || $('ekran-rozmowy').hidden) return;   // v505: 1–8 wybiera pytanie
+  addEventListener('keydown', e => { if (!gra.rozmowa || !['pytania', 'wybor'].includes(gra.rozmowa.etap) || $('ekran-rozmowy').hidden) return;   // v505: 1–8 wybiera pytanie
     const n = /^[1-9]$/.test(e.key) ? +e.key - 1 : -1, p = pytaniaRozmowy(gra)[n]; if (p && zadajPytanie(gra, p.id)) { e.preventDefault(); pokazRozmowe(); } });
   { const im = $('portret-wiedzmy'), brak = () => { im.hidden = true; }; im.addEventListener('error', brak); if (im.complete && !im.naturalWidth) brak(); }   // portret przyjdzie od Patryka
   // v602 (SKLEP_EKONOMIA §2B): olej i wywar to jedna z dwóch rzeczy na noc

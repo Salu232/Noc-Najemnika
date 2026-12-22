@@ -3588,10 +3588,10 @@ void main() {
     else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.gd ? 1 : zn), fw.skala * (k.s || 1)); sp.rotation = 0;   // v526: tył i przód bez odbicia (miecz w prawej ręce)
-    sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = 1; sp.tint = k.tint || 0xffffff;
+    sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = w.widac ?? 1; sp.tint = k.tint || 0xffffff;   // v628: na zwiad znika w ciemności
     if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
       sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
-    const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = 1;
+    const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = w.widac ?? 1;
     if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
       const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
       znaki.beginFill(0x000000, 0.55).drawRect(x0 - 1, y0 - 1, 46, 6).endFill();
@@ -5159,7 +5159,7 @@ void main() {
     const kryci = [b.stan !== 'upadl' && !bezB ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
     // plan 6.1: korony i mury przygasają też nad zwykłymi potworami, żeby nie zasłaniały walki
     const wszyscy = gra.faza === 'walka' ? [...kryci, ...gra.wrogowie.filter(e => !e.typ.boss && e.stan !== 'martwy' && e.zycie > 0).slice(0, 40)] : kryci;
-    const kryciDomy = gra.wedr ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
+    const kryciDomy = gra.wedr && !gra.wedr.nieMa ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
     const zaslania = (sp, dy, dh, minW, lista = kryci) => lista.some(p => {
       if (!(dy > p.y && dy - p.y < dh)) return false;
       const w = Math.abs(sp.width), h = Math.abs(sp.height), ax = sp.scale.x < 0 ? 1 - sp.anchor.x : sp.anchor.x;
@@ -5604,7 +5604,7 @@ void main() {
 
     // wrogowie
     pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
-    if (gra.wedr && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
+    if (gra.wedr && !gra.wedr.nieMa && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
     // v251: posągi w obozie: nieruchoma szara klatka; budzony pulsuje fioletem, drży i sypie kamiennym pyłem
     if (filmW.posag) for (const st of STRAZ_CZEKA.length && NOC_KURHANU < 3 ? [...(gra.posagi || []), ...STRAZ_CZEKA] : gra.posagi || []) {
       if ((st.stan !== 'spi' && st.stan !== 'budzi') || st.x < L - 100 || st.x > Pr + 100 || st.y < G || st.y > D) continue;

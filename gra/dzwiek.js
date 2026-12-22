@@ -451,6 +451,7 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'wed-n1-2', 'wed-n1-p1', 'wed-n1-p2', 'wed-n1-p3', 'wed-n1-p4', 'wed-n1-p5', 'wed-n1-p6', 'wed-n2-4a', 'wed-n2-4b', 'wed-n2-8', 'wed-n2-p1', 'wed-n2-p2', 'wed-n2-p3', 'wed-n2-p4', 'wed-n2-p5', 'wed-n3-4', 'wed-n3-p1', 'wed-n3-p2', 'wed-n3-p3a', 'wed-n3-p3b', 'wed-n3-p4', 'wed-n3-k3', 'wed-wd-reka-a', 'wed-wd-reka-b', 'wedrowiec-2b', 'wedrowiec-3b', 'boh-n1-2', 'boh-n2-4', 'wedrowiec-zwiad-1', 'wedrowiec-zwiad-2',   // v628: rozmowy z Wędrowcem (R3 §5)
   'mysl-starzec-4',   // v627: światło na skraju mgły
   'starzec-kurhan-1', 'starzec-kurhan-2', 'starzec-kurhan-3', 'starzec-kurhan-4', 'starzec-kurhan-5', 'starzec-kurhan-6', 'starzec-kurhan-7', 'starzec-kurhan-8', 'starzec-kurhan-9', 'starzec-kurhan-10', 'starzec-kurhan-11', 'starzec-kurhan-12', 'starzec-kurhan-13', 'starzec-kurhan-pyt',   // v627: Starzec na Kurhanie (R3 §7)
   'mysl-95b', 'grobowiec-wejdz',   // v622: Kurhan, R3 §3 (nagrania z 14 XII)

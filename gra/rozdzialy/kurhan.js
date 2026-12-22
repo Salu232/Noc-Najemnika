@@ -227,6 +227,48 @@ export default {
       43: W('starzec-kurhan-13', 'Nie oglądaj się za mną.'),
     };
   })(),
+  // v628 (R3 §5): Wędrowiec przy ogniu, noc po nocy. baza leci sama, potem wybór (tylko noc 1) i pytania z poszlak. Bez g: nagranie szukane po tekście (GLOSY_MYSLI).
+  // Reakcje z ECHA_SNY_WYBORY §5 stoją na początku nocy 2 i w nocy 1. Serce nigdy przy nim nie bije.
+  rozmowyWedrowca: {
+    1: { baza: [
+        { t: 'Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.', nieMowil: true },
+        { gdy: { flagi: ['KU_POCHOWANI'] }, t: 'Płytko, ale równo. Mnie kiedyś kopali głębiej.' }, { gdy: { flagi: ['KU_SREBRO'] }, t: 'Dobrze, że bierzesz. Martwi trzymają za mocno.' },
+        { kto: 'b', t: 'Kim jesteś?', g: 'boh-n1-2' }, { t: 'Wędrowiec. Szedłem na północ z tą karawaną. Zostałem sam. Zawsze ktoś zostaje.', g: 'wed-n1-2' },
+        { t: 'Znałem kiedyś człowieka z takim znakiem na ręce. Nie wiem, co się z nim stało.', g: 'wedrowiec-2b' },
+        { t: 'Umarli mnie nie ruszają. Za długo chodzę po tej ziemi. Pokaż jeszcze raz tę rękę.', g: 'wedrowiec-3b' }],
+      wybor: [{ id: 'pokaz', pyt: 'Pokaż rękę', flaga: 'REKA_POKAZANA', odp: [{ t: 'Czernieje od dołu. Dobrze. Jeszcze masz czas.', g: 'wed-wd-reka-a' }] },
+        { id: 'schowaj', pyt: 'Schowaj rękę', flaga: 'REKA_SCHOWANA', odp: [{ t: 'Jak chcesz. I tak ją zobaczę, kiedy zacznie palić.', g: 'wed-wd-reka-b' }] }],
+      pytania: [
+        { id: 'n1p1', pyt: 'Skąd wiesz o kopcu?', odp: [{ t: 'Wszyscy w okolicy wiedzą. Tylko nikt nie mówi.', g: 'wed-n1-p1' }] },
+        { id: 'n1p2', gdy: { flagi: ['KU_KAJET'] }, pyt: 'Woźnica pisał o starym, co nie jadł i pokazywał drogę.', odp: [{ t: 'Wielu nie je w drodze. Strach. A drogę znałem, bo szedłem nią wcześniej.', g: 'wed-n1-p2' }] },
+        { id: 'n1p3', gdy: { jednaZ: ['KU_SLUP', 'PO_SZARY'] }, pyt: 'Szare płótno na słupie. Taką samą masz na ręce.', odp: [{ t: 'Z jednej beli szyli pół traktu. Każdy ma swoją szmatę.', g: 'wed-n1-p3' }] },
+        { id: 'n1p4', gdy: { flagi: ['KU_MLYN'] }, pyt: 'W młynie ktoś bił się klątwą.', odp: [{ t: 'Z takimi jak ty. Kiedyś było ich więcej.', g: 'wed-n1-p4' }] },
+        { id: 'n1p5', gdy: { flagi: ['KU_KOLYSKA'] }, pyt: 'W chacie przy trakcie leżała kołyska i klamra rycerza.', odp: [{ t: 'Rycerz? Nie znam rycerzy. Ludzie zostawiają, co im ciążyło.', g: 'wed-n1-p5' }] },
+        { id: 'n1p6', gdy: { starzec: true }, pyt: 'Handlarz na skraju. Znasz go?', odp: [{ t: 'Handlarze chodzą za wojskiem i za padliną. Nie dla mnie.', g: 'wed-n1-p6' }] }] },
+    2: { baza: [
+        { gdy: { skazaOd: 0.5 }, t: 'Ciemnieje. Przy mnie nie musisz jej chować.' }, { gdy: { skazaDo: 0.25 }, t: 'Oszczędzasz tę rękę. Po co? I tak przyjdzie jej użyć.' },
+        { t: 'Dobrze tniesz. Kto cię tego uczył?' }, { kto: 'b', t: 'Nikt. Sam się nauczyłem, kiedy trzeba było przeżyć.' }, { t: 'Widać. Bijesz jak ktoś, kto nie ma nic do stracenia.' },
+        { t: 'Rodzice?', g: 'wed-n2-4a' }, { kto: 'b', t: 'Nie znałem. Obcy mnie chowali.', g: 'boh-n2-4' }, { t: 'Każdy kogoś miał. Nawet jeśli o nim nie wie.', g: 'wed-n2-4b' },
+        { kto: 'b', t: 'Znasz tę drogę. Tu nikt nie chodzi od lat.' }, { t: 'Kiedyś chodzili tu wszyscy. Szedłem nią, zanim to miasto umarło.' }, { kto: 'b', t: 'To miasto umarło sto lat temu.' },
+        { t: 'Dziad mnie tędy prowadził, jak byłem mały. Opowiadał tak, że pamiętam, jakbym sam szedł.', g: 'wed-n2-8' }],
+      pytania: [
+        { id: 'n2p1', pyt: 'Za dnia cię nie ma.', odp: [{ t: 'Zwiad. Drogę trzeba znać.', g: 'wed-n2-p1' }] },
+        { id: 'n2p2', pyt: 'Czemu nie pokazujesz prawej?', odp: [{ t: 'Stara rana. Brzydka. Nie chcę ci psuć wieczoru.', g: 'wed-n2-p2' }] },
+        { id: 'n2p3', gdy: { flagi: ['KU_BRAMA'] }, pyt: 'Na bramie stoi: Dzwonów. Mówiłeś o nim jak o znajomym.', odp: [{ t: 'Z opowieści, chłopcze. Z opowieści.', g: 'wed-n2-p3' }] },
+        { id: 'n2p4', gdy: { flagi: ['KU_WISIELEC'] }, pyt: 'Wisielec. Nikt nie wie, kto go zdjął.', odp: [{ t: 'Ktoś musiał.', g: 'wed-n2-p4' }] },
+        { id: 'n2p5', gdy: { flagi: ['KU_ZWIAD'] }, pyt: 'Na skraju obozu stała latarnia. Ktoś stał obok niej.', odp: [{ t: 'Wiele rzeczy stoi na skraju. Pilnuj ognia.', g: 'wed-n2-p5' }] }],
+      koniec: [{ t: 'Pilnuj lewej strony. Idą znowu.', przerwa: true }] },
+    3: { baza: [
+        { kto: 'b', t: 'Nic nie jesz. Od trzech dni.' }, { t: 'Jem, kiedy śpisz. Nie lubię, jak ktoś patrzy.' }, { kto: 'b', t: 'Ja prawie nie śpię.' }, { t: 'Wtedy jem rzadziej. Daj starcowi spokój.', g: 'wed-n3-4' },
+        { t: 'Jeszcze jedna fala. Potem kamień i będzie po wszystkim.', przerwa: true }, { kto: 'b', t: 'Dla mnie czy dla ciebie?', przerwa: true }, { t: 'Dla nas obu, chłopcze.', przerwa: true },
+        { t: 'Jutro będzie po wszystkim. Położysz dłoń na kamieniu i klątwa zejdzie. Zaufaj mi.' }, { t: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.' }],
+      pytania: [
+        { id: 'n3k3', gdy: { kartki: 3 }, pyt: 'Pieczętarz mówił to samo. „Położy dłoń na kamieniu, klątwa zejdzie.” Dzień przed śmiercią miasta.', odp: [{ t: 'Martwi piszą różnie.', g: 'wed-n3-k3' }] },
+        { id: 'n3p1', gdy: { flagi: ['KU_OPASKI'] }, pyt: 'Umarli mają szare płótno na rękach. Takie jak twoje.', odp: [{ t: 'Wszyscy tu coś noszą.', g: 'wed-n3-p1' }] },
+        { id: 'n3p2', gdy: { flagi: ['KU_GROB'] }, pyt: 'W grobowcu leżał ktoś, kto wychodził i wracał.', odp: [{ t: 'Kiedy człowiek za długo żyje, każde miejsce jest dobre do leżenia.', g: 'wed-n3-p2' }] },
+        { id: 'n3p3', gdy: { flagi: ['PO_KON'] }, pyt: 'To z Polany. Dla dziecka.', odp: [{ t: 'Zostaw to. Dziecięce rzeczy niosą pecha.', g: 'wed-n3-p3a' }, { b: 'Czemu się spiąłeś?', t: 'Nie spiąłem się.', g: 'wed-n3-p3b' }] },
+        { id: 'n3p4', gdy: { wedrowiec: 4 }, flaga: 'W_ZDEMASKOWANY', pyt: 'Kłamiesz od pierwszej nocy. Kim jesteś?', odp: [{ t: 'Tym, co ci pomaga. Przez trzy noce. Wystarczy?', g: 'wed-n3-p4' }] }] },
+  },
   starzecZDala: { noc: 4, etap: 4, dalej: 320, czas: 8.5, mysl: 'Światło stoi na skraju mgły. Potem się odwraca.' },   // v627 (R3 §7, 4 / 4): nie podchodzi
   kartkiPoNocy: 3,
   bezKartek: true,

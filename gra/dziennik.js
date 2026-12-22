@@ -4,7 +4,7 @@
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
 import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
-import { cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
+import { rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
 import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
@@ -94,7 +94,8 @@ export function dziennik(gra, dotyk = false) {
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);
     if (gra.kartka) dodaj('Podnieś kartkę', KARTKA_LEZY, gra.kartka);
     if (gra.nowe && gra.nowe.length) dodaj('Przeczytaj nową kartkę', `Czeka w plecaku (${dotyk ? 'przycisk plecaka u góry' : 'I'}).`, null);
-    if (gra.faza === 'przerwa' && gra.etap >= 1 && !(gra.handlarz && gra.handlarz.zDala)) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    if (gra.faza === 'przerwa' && gra.etap >= 1 && !(gra.handlarz && (gra.handlarz.zDala || gra.handlarz.odszedl === gra.etap))) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    if (gra.faza === 'przerwa' && gra.etap === ETAPY.length - 1 && gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Wrócił do ognia. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     if (DZ.kociolIPochodnie) {
       const ziele = gra.plecak.ziele || 0, lezy = gra.lup.filter(l => l.typ === 'ziele');
       if (ziele >= ZIOLA.naMiksture && gra.faza !== 'walka') dodaj('Uwarz miksturę w kotle', `Masz ${ziele} wiązek ziela, kocioł z trzech robi miksturę. Kocioł stoi na pomoście przed chatą, ${E}.`, CHATA_WIEDZMY.kociol, { dodatkowe: true });
@@ -114,6 +115,7 @@ export function dziennik(gra, dotyk = false) {
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
     if (stanZastawu(gra) === 'wygrany' && gra.faza === 'wedrowka') dodaj('Odbierz zastaw u starca', `Oddaje ${HANDLARZ.zastaw.kwota} monet i jedną rzecz z wozu do wyboru. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
+    if (gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Siedzi przy ogniu. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     const R = DZ.rano, KP = DZ.kopiec;   // E0.3bf: droga dalej po świcie z pliku rozdziału
     if (KP && gra.kopiec) { tytul = KP.tytul; cel = KP.cel; dodaj(KP.zadanie, KP.opis, WEJSCIE_KOPCA); }
     else if (R.obozy) { const c = OBOZY[NOC_KURHANU], gdzie = R.obozy[NOC_KURHANU];

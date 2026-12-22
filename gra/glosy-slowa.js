@@ -2,6 +2,37 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v628: rozmowy z Wędrowcem (R3 §5)
+  'wed-n1-2': [0.0, 1.9, 2.36, 2.54, 2.98, 3.18, 3.3, 4.76, 5.44, 6.7, 7.26, 7.52],
+  'wed-n1-p1': [0.0, 0.86, 0.98, 1.66, 3.14, 3.72, 4.12, 4.46],
+  'wed-n1-p2': [0.0, 0.78, 1.04, 1.32, 1.46, 2.6, 4.42, 4.62, 5.24, 6.38, 6.66, 7.22, 7.48],
+  'wed-n1-p3': [0.0, 0.3, 0.88, 1.46, 1.96, 2.24, 3.64, 4.44, 4.62, 4.94],
+  'wed-n1-p4': [0.0, 0.3, 0.78, 1.06, 2.4, 2.86, 3.14, 3.42],
+  'wed-n1-p5': [0.0, 1.42, 1.82, 2.24, 3.64, 4.26, 5.36, 5.48, 5.66],
+  'wed-n1-p6': [0.0, 0.92, 1.36, 1.56, 2.32, 2.46, 2.68, 4.1, 4.44, 4.74],
+  'wed-n2-4a': [0.0],
+  'wed-n2-4b': [0.0, 0.94, 1.48, 2.66, 3.38, 3.74, 4.02, 4.12, 4.42],
+  'wed-n2-8': [0.0, 0.72, 1.02, 1.52, 2.24, 2.38, 2.74, 4.5, 5.38, 6.18, 6.44, 7.36, 7.8, 8.18],
+  'wed-n2-p1': [0.0, 1.8, 2.76, 3.02],
+  'wed-n2-p2': [0.0, 0.94, 2.44, 4.28, 4.56, 4.88, 5.04, 5.46],
+  'wed-n2-p3': [0.0, 0.32, 1.28, 2.4, 2.68],
+  'wed-n2-p4': [0.0, 0.88],
+  'wed-n2-p5': [0.0, 0.86, 1.24, 1.84, 2.0, 3.8, 4.64],
+  'wed-n3-4': [0.0, 0.68, 0.96, 2.42, 2.98, 3.72],
+  'wed-n3-p1': [0.0, 0.76, 0.92, 1.18],
+  'wed-n3-p2': [0.0, 0.34, 0.98, 1.14, 1.78, 2.72, 3.72, 4.26, 4.66, 5.14, 5.36],
+  'wed-n3-p3a': [0.0, 0.6, 1.64, 2.3, 2.68, 3.14],
+  'wed-n3-p3b': [0.0, 0.26, 1.04],
+  'wed-n3-p4': [0.0, 0.68, 0.76, 0.94, 2.62, 2.92, 3.28, 4.56],
+  'wed-n3-k3': [0.0, 0.86, 1.42],
+  'wed-wd-reka-a': [0.0, 0.78, 0.98, 2.16, 3.62, 4.06, 4.34],
+  'wed-wd-reka-b': [0.0, 0.34, 1.68, 1.9, 2.22, 2.38, 2.96, 3.16, 3.6],
+  'wedrowiec-2b': [0.0, 0.62, 1.02, 1.5, 1.62, 1.9, 2.38, 2.54, 3.94, 4.26, 4.5, 4.64, 4.8, 4.86, 4.96],
+  'wedrowiec-3b': [0.0, 0.66, 0.84, 1.04, 2.4, 2.66, 3.1, 3.5, 3.66, 3.82, 5.54, 6.18, 6.36, 6.68, 6.86],
+  'boh-n1-2': [0.0, 0.18],
+  'boh-n2-4': [0.0, 0.26, 1.58, 2.06, 2.2],
+  'wedrowiec-zwiad-1': [0.0, 1.24, 1.74],
+  'wedrowiec-zwiad-2': [0.0, 1.26],
   // v627: światło na skraju mgły
   'mysl-starzec-4': [0.0, 0.6, 1.0, 1.14, 1.56, 2.5, 3.2, 3.3],
   // v627: Starzec na Kurhanie (R3 §7)
@@ -191,6 +222,9 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v628: rozmowy z Wędrowcem (R3 §5)
+  'Zwiad. Zaraz wracam.': 'wedrowiec-zwiad-1',
+  'Nic. Cisza.': 'wedrowiec-zwiad-2',
   // v627: światło na skraju mgły
   'Światło stoi na skraju mgły. Potem się odwraca.': 'mysl-starzec-4',
   // v622: Kurhan, R3 §3 (nagrania z 14 XII)
@@ -389,6 +423,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v628: rozmowy z Wędrowcem (R3 §5)
+  'wed-n1-2': 8.45, 'wed-n1-p1': 5.26, 'wed-n1-p2': 8.23, 'wed-n1-p3': 6.17, 'wed-n1-p4': 4.2, 'wed-n1-p5': 6.74, 'wed-n1-p6': 5.35, 'wed-n2-4a': 1.18, 'wed-n2-4b': 5.02, 'wed-n2-8': 9.0, 'wed-n2-p1': 4.13, 'wed-n2-p2': 6.31, 'wed-n2-p3': 3.89, 'wed-n2-p4': 1.87, 'wed-n2-p5': 5.59, 'wed-n3-4': 4.49, 'wed-n3-p1': 1.97, 'wed-n3-p2': 6.29, 'wed-n3-p3a': 3.89, 'wed-n3-p3b': 1.68, 'wed-n3-p4': 5.74, 'wed-n3-k3': 2.57, 'wed-wd-reka-a': 4.94, 'wed-wd-reka-b': 4.49, 'wedrowiec-2b': 5.66, 'wedrowiec-3b': 7.46, 'boh-n1-2': 1.42, 'boh-n2-4': 3.07, 'wedrowiec-zwiad-1': 2.52, 'wedrowiec-zwiad-2': 2.3,
   // v627: światło na skraju mgły
   'mysl-starzec-4': 4.06,
   // v627: Starzec na Kurhanie (R3 §7)

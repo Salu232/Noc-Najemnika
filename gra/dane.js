@@ -497,19 +497,8 @@ export const WEDROWIEC = { szybkosc: 150, zasieg: 80, zamach: 0.45, ciecie: 0.35
   // v250 (Patryk, 3 XII: „jego też muszą atakować i musi się bronić”): towarzysz z życiem. Część potworów idzie na niego (naNiego) i ci, których rani.
   // Paruje (szansa paruje) i odskakuje (odskok); reszta ciosów rani go (przyjmuje: część obrażeń). Przy zerze przyklęka na kleczy s, potem wstaje z połową życia.
   zycie: 70, promien: 16, naNiego: 0.3, paruje: 0.4, odskok: 0.2, przyjmuje: 0.45, kleczy: 9, leczy: 5,
-  // co mówi przy ognisku, kiedy podejdziesz (raz na noc); w drugiej i trzeciej nocy wskazówki przed zdradą (docs/kurhan.md)
-  kwestie: ['Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.',
-    'Znałem kiedyś człowieka z takim samym znakiem na ręce. Dawno temu.',
-    'Umarli mnie nie ruszają. Za długo chodzę po tej ziemi. Pokaż jeszcze raz tę rękę.',
-    'Jutro będzie po wszystkim. Położysz dłoń na kamieniu i klątwa zejdzie. Zaufaj mi.'],
-  // v252 (Patryk, 3 XII: „musi być też jakaś rozmowa między nimi, jak się kończy fala”): po pierwszej fali każdej nocy
-  // krótka rozmowa przy ogniu ('w' wędrowiec, 'b' bohater). Z każdą nocą wędrowiec mówi mniej, a wskazówki są wyraźniejsze.
-  rozmowy: {
-    1: [['w', 'Dobrze tniesz. Kto cię tego uczył?'], ['b', 'Nikt. Sam się nauczyłem, kiedy trzeba było przeżyć.'], ['w', 'Widać. Bijesz jak ktoś, kto nie ma nic do stracenia.']],
-    2: [['b', 'Znasz tę drogę. Tu nikt nie chodzi od lat.'], ['w', 'Kiedyś chodzili tu wszyscy. Szedłem nią, zanim to miasto umarło.'], ['b', 'To miasto umarło sto lat temu.'], ['w', 'Pilnuj lewej strony. Idą znowu.']],
-    3: [['b', 'Nic nie jesz. Od trzech dni.'], ['w', 'Jem, kiedy śpisz. Nie lubię, jak ktoś patrzy.'], ['b', 'Ja prawie nie śpię.']],
-    4: [['w', 'Jeszcze jedna fala. Potem kamień i będzie po wszystkim.'], ['b', 'Dla mnie czy dla ciebie?'], ['w', 'Dla nas obu, chłopcze.']],
-  } };
+  // co mówi o zmierzchu, kiedy podejdziesz (tylko pierwszej nocy). v628: reszta jest w rozmowach przy ogniu, rozdzialy/kurhan.js, rozmowyWedrowca
+  kwestie: ['Dobrze, że jesteś. Sam bym ich nie odpędził. Siadaj, ogień starczy dla dwóch.'] };
 
 // Ulepszenia (Dary Nocy): wybór jednej z kart. Działają do końca nocy (nowa noc = nowa gra, także w Kurhanie).
 // E0.6a (do poprawy #34): jedna reguła we wszystkich rozdziałach zamiast „Polana po bossie, reszta po każdej fali”.
