@@ -116,7 +116,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
-    obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'karawana', 'karawana-kon', 'karawana-skrzynie', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
@@ -292,7 +292,7 @@ export default {
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
         { id: 'kopalnia', cel: { x: 905, y: 4350 }, przez: [{ x: 1180, y: 4448 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
-        { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1450, y: 4620 }, { x: 1620, y: 4590 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
+        { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1755, y: 4650 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
         { id: 'straznica', cel: { x: 3985, y: 1560 }, przez: [{ x: 5130, y: 1950 }, { x: 4860, y: 1885 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4020, y: 1680 }], kolor: 0x929296, szer: 44 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu
         { id: 'cmentarz', cel: { x: 6035, y: 5235 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }], kolor: 0x6e685e, szer: 42 },
         { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
@@ -331,7 +331,10 @@ export default {
       strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] }],   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
       brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1]],   // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
-      obozWNocy: { 3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [-175, -40], kola: [null, [-95, -84], [-185, 44]] },
+      // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
+      obozWNocy: { 1: { kociolek: [-48, -92], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-48, -96], [-248, 176]] },
+        2: { kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], null, [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
+        3: { kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
         4: { kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
@@ -346,10 +349,7 @@ export default {
         { id: 'kopalnia', x: 520, y: 3850, r: 240, kamienie: [], wzorzec: true },
       ],
       budowle: [
-        // Obóz 1 — Karawana (SPEC M1 A1: skrzynie 1840,5095, padły koń odsunięty na 920,4910 z dala od kowadła 1120,5080)
-        { rys: 'karawana', x: 1730, y: 4930, szer: 380, h: 673 / 1168, kola: [[40, -40, 55], [125, -50, 48], [-45, -30, 40], [-130, -10, 22]] },
-        { rys: 'karawana-skrzynie', x: 1840, y: 5095, szer: 200, h: 521 / 768, kola: [[-35, -28, 38], [40, -28, 38]] },
-        { rys: 'karawana-kon', lezy: true, x: 920, y: 4910, szer: 175, h: 467 / 704, kola: [[0, -24, 34, true]] },
+        // Obóz 1 — Karawana: v571 (A1) wóz, koń, skrzynie, kłody i kuźnia polowa w lokacji z wzorca (kurhan-wzorce.js)
         // A2 1:1 (Sal + Neon): wszystkie 10 budynków z poprawnymi obrotami (drzwi na bruk!)
         // A2 wg wzorca (Sal 21 XII, a2_ruiny_miasta): zwarte miasto pod samymi murami, (u, v) rombu. N: Ratusz; NE: Kościół; E: Kuźnia i Zbrojownia
         // w rogu; SE: Kupiec; SW: Spalony; W: Stajnia przy bramie SW, Piekarnia w rogu, Karczma nad nią, Kamienica przy bramie NW.
@@ -429,7 +429,7 @@ export default {
       },
       totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 480, y: 4900, wys: 175, promien: 30 }],
       droga: [
-        { x: 960, y: WYS + 60 }, { x: 1050, y: 5620 }, { x: 1240, y: 5220 }, { x: 1280, y: 4820 }, { x: 1460, y: 4320 },
+        { x: 960, y: WYS + 60 }, { x: 1060, y: 5790 }, { x: 1175, y: 5560 }, { x: 1290, y: 5420 }, { x: 1455, y: 5318 }, { x: 1621, y: 5232 }, { x: 1745, y: 5135 }, { x: 1830, y: 5050 }, { x: 1880, y: 4965 }, { x: 1886, y: 4880 }, { x: 1825, y: 4775 }, { x: 1720, y: 4675 }, { x: 1590, y: 4540 }, { x: 1460, y: 4320 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
         // v567 (B4): namalowany trakt przed Samotną Chatą, dalej łukiem pod bramę SW
         { x: 1410, y: 4080 }, { x: 1430, y: 3900 }, { x: 1520, y: 3808 }, { x: 1658, y: 3732 }, { x: 1800, y: 3695 }, { x: 1905, y: 3620 }, { x: 1930, y: 3490 }, { x: 1868, y: 3360 }, { x: 1790, y: 3220 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
         { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3655, y: 3030 }, { x: 3575, y: 3150 }, { x: 3515, y: 3258 },
@@ -455,7 +455,7 @@ export default {
         { id: 'kamien', nazwa: 'kamień ze znakiem', przy: 'kamien', dy: 85, mysl: 'Te runy na głazach… układają się w ten sam znak co na mojej dłoni. To nie jest zwykła choroba. Klątwa jest pieczęcią. Kluczem do Kopca.', wsk: 'Na północy, przed kopcem, leży płaski kamień.' },
         { id: 'kopiec', nazwa: 'kurhan', przy: 'kopiec', dy: 10, mysl: 'Wejście z trzech głazów. Z ciemności ciągnie chłodem i czymś starszym niż las.', wsk: 'Za kamieniem wznosi się wielki kopiec.' },
         { id: 'slup', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.' },
-        { id: 'woz', nazwa: 'wóz', x: 1690, y: 4960, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
+        { id: 'woz', nazwa: 'wóz', x: 1549, y: 4987, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.' },
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.' },
         { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5720, y: 3800, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.' },
         { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6330, y: 4960, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.' },

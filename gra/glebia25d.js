@@ -100,6 +100,7 @@ function pilnujKowadla(aktorzy, swiat) {
     kowadloKol.y = ky - 8;
   }
 
+  if (MAPA === 'kurhan') return;   // v571: Kowal i kowadło z wzorca A1 mają swój rozmiar (gra/kowal.js)
   let traf = znajdzKowadloRekurencyjnie(aktorzy, kx, ky, 'aktorzy');
   if (!traf && swiat) traf = znajdzKowadloRekurencyjnie(swiat, kx, ky, 'swiat');
 

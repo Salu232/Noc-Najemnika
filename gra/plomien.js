@@ -2,6 +2,7 @@
 // żywe płomienie w koszach lokacji z wzorców i ruchome, przygaszone światło z uchylonych wrót Grobowca. Dane: w.plomienie i w.blask (narzedzia/plac/wzorzec.py).
 // Płomień to szum lecący w górę: języki się rozdwajają, gasną i sypią iskrami. Stoi za przodem kosza, więc pręty go przykrywają, a postać za koszem widać przez ogień.
 import { szum } from './mgla.js';
+import { NOC_KURHANU } from './swiat.js';
 const W0 = `
 precision highp float;
 attribute vec2 aVertexPosition; attribute vec3 aDane; uniform mat3 projectionMatrix; uniform mat3 translationMatrix; varying vec3 vD; varying vec2 vS;
@@ -48,12 +49,12 @@ export function zrobPlomienie(P, wzorce, obrazy, aktorzy) {
   const U = { uSzum: T, uCzas: 0, uMoc: 1 }, WN = []; UU.push(U); const sh = P.Shader.from(W0, OGIEN, U); let nr = 0;
   const wlasny = (id, nr) => { const u = { uSzum: T, uCzas: 0, uMoc: 1 }; UU.push(u); WN.push({ id, nr, u }); return P.Shader.from(W0, OGIEN, u); };   // v566: łuczywo na ścianie, która przygasa po wejściu do środka, gaśnie razem z nią
   for (const w of L) {
-    for (const [x, y, pol, wys, linia, wn] of w.plomienie || []) { const s = (nr++ * 1.37) % 5 + 0.2, a = 1.15, g = 1.9; const m = dodaj(kwadrat(P, x - pol * a, y - wys * g, x + pol * a, y, [-a, g, s, a, g, s, a, 0, s, -a, 0, s]), wn == null ? sh : wlasny(w.id, wn), linia - 0.6); m.os = { x, y: y - wys / 2, r: 160 }; }
+    for (const [x, y, pol, wys, linia, wn, noc] of w.plomienie || []) { const s = (nr++ * 1.37) % 5 + 0.2, a = 1.15, g = 1.9; const m = dodaj(kwadrat(P, x - pol * a, y - wys * g, x + pol * a, y, [-a, g, s, a, g, s, a, 0, s, -a, 0, s]), wn == null ? sh : wlasny(w.id, wn), linia - 0.6); m.os = { x, y: y - wys / 2, r: 160 }; m.noc = noc; }   // v571: noc = ogień tylko w tej nocy (kuźnia polowa w obozie 1)
     const im = obrazy['wz-' + w.id]; if (!w.blask || !im) continue;
     const [x0, y0, x1, y1, linia] = w.blask, Ub = { uSzum: T, uCzas: 0, uTlo: P.Texture.from(im), uRama: new Float32Array([w.x, w.y, im.width * w.kx, im.height * w.ky]) }; UU.push(Ub);
     const N = 6, poz = [], dane = [], ind = [], kr = (q) => Math.min(1, Math.min(q, N - q)); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { poz.push(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * j / N); dane.push(0, 0, kr(i) * (j === 0 ? 0.6 : j === N ? 0 : 1)); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; ind.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
     dodaj(new P.Geometry().addAttribute('aVertexPosition', new Float32Array(poz), 2).addAttribute('aDane', new Float32Array(dane), 3).addIndex(new Uint16Array(ind)), P.Shader.from(W0, BLASK, Ub), linia + 0.5, P.BLEND_MODES.ADD).os = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: 320 };
   }
-  return { wnetrza: WN, krok(czas, k) { for (const u of UU) u.uCzas = czas % 2048; for (const m of M) m.visible = m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
+  return { wnetrza: WN, krok(czas, k) { for (const u of UU) u.uCzas = czas % 2048; for (const m of M) m.visible = (!m.noc || m.noc === NOC_KURHANU) && m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
 }

@@ -6,6 +6,7 @@ import { zrobMgle } from './mgla.js';
 import { zrobDrogi } from './drogi.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
+import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
@@ -1444,21 +1445,23 @@ void main() {
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
-  const obozRzeczy = []; let obozZbudowany = false;
+  const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
-  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', ...(OBOZ_NOC && OBOZ_NOC.kociolek || [118, -58]), 74]] : []) {
+  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78], ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
-    if (RYS.oboz && RYS.oboz.kowadlo) {                                  // v509 (paczka 3 cz. 2): kowadło z osełką (grafika Atiego); w Kurhanie stanowisko Kowala
+    if (RYS.oboz && RYS.oboz.kowadlo && ROZDZIAL.kowal && ROZDZIAL.kowal.npc) {   // v571 (A1): Kowal i jego kowadło z wzorca Sala
+      kowalNpc = zrobKowala(P, TEX_CIEN); const c = kowalNpc.c; c.position.set(OGNISKO.x + RYS.oboz.kowadlo.dx, OGNISKO.y + RYS.oboz.kowadlo.dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, n: 'kowadlo' });
+    } else if (RYS.oboz && RYS.oboz.kowadlo) {                                  // v509 (paczka 3 cz. 2): kowadło z osełką (grafika Atiego); w Kurhanie stanowisko Kowala
       const K = RYS.oboz.kowadlo, szer = K.szer || 84, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), cr = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kowal-kowadlo.webp', import.meta.url).href);
       cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.3 : 1.1); cs.height = szer * (BAGNO ? 0.4 : 0.32); cs.alpha = BAGNO ? 0.9 : 0.78;
       cr.anchor.set(0.5); cr.width = szer * 0.7; cr.height = szer * 0.18; cr.alpha = 0.9; cr.y = 2;
       sp.anchor.set(0.5, 0.9); sp.scale.set(szer / 320); sp.tint = RYS.oboz.pien.tint || 0xffffff;
-      c.addChild(cs, cr, sp); const KN = OBOZ_NOC && OBOZ_NOC.kowadlo; c.position.set(OGNISKO.x + (KN ? KN[0] : K.dx), OGNISKO.y + (KN ? KN[1] : K.dy)); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n: 'kowadlo' });
+      c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + K.dx, OGNISKO.y + K.dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n: 'kowadlo' });
     }
     const stoj = (n, x, y, wys, lu = 1, ay = 0.85, cien = 0.5) => { const T = VT[n] && VT[n][0]; if (!T) return null; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T), k = wys / T.height;
       cs.anchor.set(0.5); cs.width = T.width * k * 0.7; cs.height = cs.width * 0.28; cs.alpha = cien; sp.anchor.set(0.5, ay); sp.scale.set(k * lu, k);
@@ -5819,6 +5822,7 @@ void main() {
         if (sn) { sn.visible = !!spi; if (spi) { sn.texture = TS[Math.floor(czas * 2.5) % TS.length]; const kn = 95 / sn.texture.width; sn.scale.set(kn * lu, kn); sn.position.set(0, -6); } } }
       else { c.alpha = 1; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); } });
     if (!obozZbudowany) zbudujOboz();
+    if (kowalNpc) kowalNpc.krok(dt, czas, gra.faza !== 'walka');
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
     { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.42 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }   // 18 XII (Sal, Bagno: „za bardzo znikają te drzewa”): 0,4 → 0,42
     for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); const kc = KOCIOLEK_CIEMN; o.sp.tint = P.utils.rgb2hex([kc, (0.86 + 0.1 * q) * kc * 0.97, (0.74 + 0.12 * q) * kc * 0.9]); }   // v523: jasny krąg kamieni pod kociołkiem przygaszony (Bagno przy chacie, Karawana)
@@ -6313,11 +6317,11 @@ void main() {
   }
 
   // v241: następna noc Kurhanu w tej samej grze: ognisko, krąg i drewno idą do nowego obozu, ozdoby z jego miejsca znikają
-  function przestawObozy({ dx = 0, dy = 0 } = {}) {
+  function przestawObozy({ dx = 0, dy = 0, stos = [dx, dy] } = {}) {
     for (const s of [kamienie, ogien, ogienBlask, kragOgnia, ...poslania]) if (s) { s.x += dx; s.y += dy; }
     kamienie.zIndex = OGNISKO.y - 1; if (ogien) ogien.zIndex = OGNISKO.y; if (ogienBlask) ogienBlask.zIndex = OGNISKO.y + 0.4; plomienie.zIndex = OGNISKO.y + 0.5;
-    for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { r.sp.x += dx; r.sp.y += dy; r.sp.zIndex = r.y; if (r.cien) { r.cien.x += dx; r.cien.y += dy; if (r.cien.kontakt) { r.cien.kontakt.x += dx; r.cien.kontakt.y += dy; } } }
-    for (const o of obozRzeczy) { o.c.x += dx; o.c.y += dy; o.c.zIndex = o.c.y; }
+    for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { const [sx, sy] = stos; r.sp.x += sx; r.sp.y += sy; r.sp.zIndex = r.y; if (r.cien) { r.cien.x += sx; r.cien.y += sy; if (r.cien.kontakt) { r.cien.kontakt.x += sx; r.cien.kontakt.y += sy; } } }
+    for (const o of obozRzeczy) { const [mx, my] = o.n === 'oboz-kociolek' ? KOCIOLEK_M() : o.n === 'kowadlo' ? [RYS.oboz.kowadlo.dx, RYS.oboz.kowadlo.dy] : [RYS.oboz.pien.dx, RYS.oboz.pien.dy]; o.c.position.set(OGNISKO.x + mx, OGNISKO.y + my); o.c.zIndex = o.c.y; }   // v571: miejsca nowej nocy (obozWNocy)
     for (const [sp, o] of ozdobyS) if (o.ukryta) sp.visible = false;
   }
 
