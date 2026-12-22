@@ -54,3 +54,9 @@ for i, (cx, cy) in enumerate([(126, 384), (327, 382), (550, 378), (772, 380), (1
     G = np.clip(nd.gaussian_filter(nd.grey_dilation(m, size=(3, 3)), 4)*1.6, 0, 1)*.5; A = m+G*(1-m); k = (np.array([14, 8, 18.])*m[..., None]+np.array([112, 86, 150.])*(G*(1-m))[..., None])/np.maximum(A, 1e-3)[..., None]; P.append(np.dstack([k, A*255]).clip(0, 255).astype('uint8'))
 Image.fromarray(np.hstack(P), 'RGBA').save(f'{OUT}/vfx/klatwa-pierscien.webp', quality=88, method=6)
 im = Image.open(f'{WE}/ikona_klatwa_wyladowanie.jpg').convert('RGB'); w, h = im.size; k = np.asarray(im.crop((round(w*.055), round(h*.055), round(w*.945), round(h*.945))).resize((128, 128), Image.LANCZOS)).astype(float); sz = k.mean(2, keepdims=True); Image.fromarray((sz+(k-sz)*.62).clip(0, 255).astype("uint8")).save(f'{OUT}/ikona-klatwa.webp', quality=90, method=6)
+# v619: smuga szarży 6 × (340 × 240). Czerń zostaje czernią, szara stal jaśnieje, dookoła słaba, chłodna poświata, żeby było ją widać na nocnej ziemi.
+a = wcz('smuga_szarza'); mn = a.min(2); P = []; yy, xx = np.mgrid[:240, :340]
+for x0, x1 in [(30, 205), (226, 439), (451, 665), (676, 886), (902, 1106), (1147, 1257)]:
+    f = a[258:498, x0:x1]; z = np.full((240, 340, 3), 255.); z[:, 340-14-f.shape[1]:340-14] = f; m = z.min(2); al = np.clip((244-m)/110, 0, 1); k = np.where(m[..., None] > 70, np.clip(z*1.18, 0, 235), z*.8)
+    G = np.clip(nd.gaussian_filter(nd.grey_dilation(al, size=(3, 3)), 3)*1.4, 0, 1)*.26; A = al+G*(1-al); k = (k*al[..., None]+np.array([176, 184, 194.])*(G*(1-al))[..., None])/np.maximum(A, 1e-3)[..., None]; P.append(np.dstack([k, A*255]).clip(0, 255).astype('uint8'))
+Image.fromarray(np.hstack(P), 'RGBA').save(f'{OUT}/smuga-szarzy.png', optimize=True)

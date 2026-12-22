@@ -5,6 +5,7 @@ import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze At
 import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
+import { zrobSzarze } from './szarza-obraz.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
@@ -1042,7 +1043,7 @@ void main() {
       imPP.src = new URL('../grafika/poslanie_puste.png', import.meta.url).href;
     }
     ladujStrip('guslarz', 'guslarz-polana.png', 4, 256, 256);
-    ladujStrip('szarza', 'bohater-nowy-szarza.png', 6, 320, 320);   // v472 (#18): atak szarży (stopy 286/320)
+    ladujStrip('szarza', 'bohater-nowy-szarza.png', 6, 416, 320);   // v619: szersze klatki, miecz już nie jest ucięty na brzegu;   // v472 (#18): atak szarży (stopy 286/320)
     { const im = new Image(); im.onload = () => { try { const bt = P.BaseTexture.from(im), w = im.width / 6; VT['smuga-szarzy'] = Array.from({ length: 6 }, (_, i) => new P.Texture(bt, new P.Rectangle(i * w, 0, w, im.height))); } catch (e) { console.warn('[v472] smuga-szarzy', e); } }; im.src = new URL('../grafika/smuga-szarzy.png', import.meta.url).href; }
     ladujStrip('guslarzSmierc', 'guslarz-smierc.png', 8, 320, 256);   // v469 (Sal, 18 XII): śmierć Guślarza, 8 klatek, stopy w (110, 244)
     ladujStrip('guslarzPocisk', 'guslarz-pocisk.png', 6, 320, 160);   // v467 (Sal, 18 XII): pocisk Guślarza z obrazka (szare tło wycięte)
@@ -1976,6 +1977,7 @@ void main() {
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
+  const szarzaObraz = zrobSzarze(P, vfxZiemia, kurz);   // v619
   const klatwaObraz = zrobKlatwe(P, vfxZiemia, aktorzy);   // v618: wyładowanie Klątwy
   if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
 
@@ -3014,6 +3016,19 @@ void main() {
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
+  // v619 (Sal, 22 XII: „Czytelność sylwetki w 2. fazie”): spod zwęglonej zbroi Rycerza przebija żar. Ten sam rysunek osiem razy pod spodem, jednym kolorem, wystaje na 2–3 px dookoła sylwetki i miecza;
+  // przy zamachu mocniejszy, żeby cios było widać w ciemnej trawie. Do tego rzadkie iskry i płatki popiołu.
+  let zarC = null, zarCM = null, zarNa = 0;
+  function obwodkaZaru(e, sp, dt) {
+    if (!zarC) { zarC = new P.Container(); zarCM = new P.filters.ColorMatrixFilter(); zarCM.resolution = renderer.resolution; const mgl = new P.filters.BlurFilter(1.5, 2); mgl.resolution = renderer.resolution; zarC.filters = [zarCM, mgl]; for (let i = 0; i < 8; i++) zarC.addChild(new P.Sprite()); aktorzy.addChild(zarC); }
+    const bije = e.stan === 'zamach' || e.stan === 'skok' || e.stan === 'szerm'; e._zar = (e._zar || 0) + ((bije ? 1 : 0) - (e._zar || 0)) * Math.min(1, dt * 9);
+    const oddech = 0.5 + 0.5 * Math.sin(czas * 2.1), r = 2.2 + 0.4 * oddech + 0.5 * e._zar, c = 0.72 + 0.2 * e._zar;
+    zarCM.matrix = [0, 0, 0, 0, c, 0, 0, 0, 0, 0.44 * c, 0, 0, 0, 0, 0.2 * c, 0, 0, 0, 1, 0];
+    zarC.children.forEach((s, i) => { const a = i / 8 * TAU; s.texture = sp.texture; s.anchor.copyFrom(sp.anchor); s.scale.copyFrom(sp.scale); s.rotation = sp.rotation; s.skew.x = sp.skew.x; s.position.set(sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r); });
+    zarC.visible = true; zarC.zIndex = sp.zIndex - 0.01; zarC.alpha = Math.min(1, sp.alpha * (0.4 + 0.1 * oddech + 0.27 * e._zar));
+    zarNa -= dt; if (zarNa <= 0) { zarNa = 0.16; const x = e.x + losuj(-26, 26), y = e.y - losuj(20, 105);
+      if (Math.random() < 0.45) obloczek(x, y, losuj(-10, 10), losuj(-46, -24), 1.1, 1.9, losuj(0.7, 1.2), 0.8, 0xff8a3c, false); else obloczek(x, y, losuj(-14, 14), losuj(-30, -12), 1.4, 2.6, losuj(1, 1.7), 0.35, 0x8a8078, false); }
+  }
   const pulaBlyskow = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffd8c8; return s; });   // potwór rozbłyska, gdy dostaje
   const pulaEch = pula(echaS, () => { const s = new P.Sprite(); s.tint = 0x9fb4cc; return s; });
   const pulaLupu = pula(aktorzy, () => { const s = new P.Sprite(); return s; });
@@ -3736,6 +3751,7 @@ void main() {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot; s2.skew.x = csk;
       s2.position.copyFrom(sp.position); s2.zIndex = e.y + 0.005; s2.alpha = przenik; sp.alpha = 1 - 0.6 * przenik;
     }
+    if (typ.nazwa === 'rycerz' && e.faza === 2 && e.stan !== 'martwy') obwodkaZaru(e, sp, dtKl);   // v619
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12; bl.tint = 0xffd8c8;
@@ -4084,8 +4100,8 @@ void main() {
         iskryStali(z.x, z.y, 16, kp, 0.75, 170, 430, b.y); iskryStali(z.x, z.y, 8, Math.PI / 2, 1.2, 40, 160, b.y); zapora(b, kp + Math.PI, 0.7);
         stanRys.kop.x += Math.cos(kp) * 6; stanRys.kop.y += Math.sin(kp) * 6 * PERSP; stanRys.ucisk = Math.max(stanRys.ucisk, 0.8);
       } }
-      else if (z.typ === 'szarza') { stanRys.szarza = { od: czas, kat: z.kat };   // v472 (#18): smuga szarży z arkusza (tusz, bez ADD)
-        vfx(VT['smuga-szarzy'] ? 'smuga-szarzy' : 'vfx-szarza', z.x, z.y - 40, { szer: 230, czas: 0.42, add: false, ax: 0.85, kat: z.kat, flipY: Math.cos(z.kat) < 0, za: gra.bohater, dy: -40, alfa: 0.85 }); }
+      else if (z.typ === 'szarza') { stanRys.szarza = { od: czas, kat: z.kat }; szarzaObraz.start(b, z.kat);   // v472 (#18): smuga szarży z arkusza (tusz, bez ADD)
+        vfx(VT['smuga-szarzy'] ? 'smuga-szarzy' : 'vfx-szarza', z.x, z.y - 40, { szer: 270, czas: 0.46, add: false, ax: 0.72, kat: z.kat, flipY: Math.cos(z.kat) < 0, za: gra.bohater, dy: -40, alfa: 0.95, gdzie: 'ziemia' }); }
       else if (z.typ === 'kurzUniku') {                                   // v198 (Antigravity): kontakt z ziemią przy przewrocie
         if (z.woda) { for (let i = 0; i < (z.ladowanie ? 7 : 5); i++) { const a = z.kat + losuj(-1, 1), v = losuj(40, 110); obloczek(z.x + losuj(-8, 8), z.y - losuj(0, 6), Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(30, 70), 2, losuj(6, 11), losuj(0.3, 0.5), 0.5, 0x6a7a6c, false); }
           pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.45, kolor: 0x9ab0a0, ziemia: true, gr: 2, alfa: 0.5 }); }
@@ -5019,7 +5035,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
-    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt);   // v617, v618
+    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;
@@ -5400,12 +5416,13 @@ void main() {
         if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
         spS.position.set(b.x + dx, b.y + dy);
-        listaSB.push({ sp: spS, tex: texArr, t: 0, czas: czasS, dx, dy, alfa });
+        const poBiegu = stanRys.szarza && czas - stanRys.szarza.od < 0.1 ? -0.17 : 0;   // v619: przy szarży najpierw widać wypad, smuga cięcia dopiero na końcu
+        listaSB.push({ sp: spS, tex: texArr, t: poBiegu, czas: czasS, dx, dy, alfa });
         if (srebroS) {   // drugi, zimny blask na tej samej smudze: tym mocniejszy, im więcej srebra
           const spO = new P.Sprite(texArr[0]); spO.anchor.set(0.5, 0.5); spO.blendMode = P.BLEND_MODES.ADD; spO.rotation = rot; spO.tint = 0xcfe2ff;
           spO.scale.set(kS * sx * 1.04, kS * sy * 1.04); spO.position.set(b.x + dx, b.y + dy);
           (zaPlecy ? vfxZiemia : blyskiC).addChild(spO);
-          listaSB.push({ sp: spO, tex: texArr, t: 0, czas: czasS * (1 + srebroS * 0.35), dx, dy, alfa: alfa * srebroS * 0.75 });
+          listaSB.push({ sp: spO, tex: texArr, t: poBiegu, czas: czasS * (1 + srebroS * 0.35), dx, dy, alfa: alfa * srebroS * 0.75 });
         }
       }
       for (let i = listaSB.length - 1; i >= 0; i--) {
@@ -5414,7 +5431,7 @@ void main() {
         const q = m.t / m.czas;
         m.sp.texture = m.tex[Math.max(0, Math.min(m.tex.length - 1, Math.floor(q * m.tex.length)))];
         const cz = m.za || b; m.sp.position.set(cz.x + m.dx, cz.y + m.dy);
-        m.sp.alpha = m.alfa * (q > 0.72 ? Math.max(0, 1 - (q - 0.72) / 0.28) : 1);
+        m.sp.alpha = m.t < 0 ? 0 : m.alfa * (q > 0.72 ? Math.max(0, 1 - (q - 0.72) / 0.28) : 1);
       }
     }
     const ukryjSmugeStara = !!NOWY_BOH.smugaSkos;
@@ -5575,7 +5592,7 @@ void main() {
     }
 
     // wrogowie
-    pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start();
+    pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
     if (gra.wedr && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
     // v251: posągi w obozie: nieruchoma szara klatka; budzony pulsuje fioletem, drży i sypie kamiennym pyłem
     if (filmW.posag) for (const st of STRAZ_CZEKA.length && NOC_KURHANU < 3 ? [...(gra.posagi || []), ...STRAZ_CZEKA] : gra.posagi || []) {
@@ -6381,7 +6398,7 @@ void main() {
       for (const f of fale) f.t += dt;
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
-        ostatniCios = b.cios; const m = b.cios.mocny;
+        ostatniCios = b.cios; const m = b.cios.mocny; if (!(stanRys.szarza && czas - stanRys.szarza.od < 0.12))   // v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
         fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
