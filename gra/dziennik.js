@@ -3,8 +3,8 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
-import { PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
-import { cenaMikstury, przygotowania } from './walka.js';
+import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
+import { cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
 import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
@@ -60,6 +60,7 @@ export function dziennik(gra, dotyk = false) {
         if (!p.includes('opal')) dodaj('Przygotuj opał na noc', b.drewno ? `Niesiesz opał. Przy ognisku ${E}.` : `Ognisko${LATARNIE.length ? ' i zapalone pochodnie nie zgasną' : ' nie zgaśnie'} do świtu. Drewno weź ze stosu (${E}) i zanieś do ognia. ${ile2}`, b.drewno ? OGNISKO : STOS_DREWNA, { dodatkowe: true });
         if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}. ${ile2}`, naj, { dodatkowe: true }); }
         if (ROZDZIAL.handel && ROZDZIAL.handel.sidla && !p.includes('sidla')) dodaj('Rozstaw sidła', gra.plecak.sidla ? `Stań na drodze, którą przyjdą, i rozstaw je z paska albo z plecaka. Najwyżej dwa. ${ile2}` : `Sprzedaje je starzec. Pierwszy potwór, który wejdzie, stoi 2 sekundy i krwawi. ${ile2}`, null, { dodatkowe: true });
+        if (mozeZastaw(gra)) dodaj('Zostaw zastaw u starca', `${HANDLARZ.zastaw.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu. Upadniesz: przepada.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
         if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami. ${ile2}`, null, { dodatkowe: true });
       } }
     for (const m of reszta) {
@@ -111,6 +112,7 @@ export function dziennik(gra, dotyk = false) {
     if (DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
+    if (stanZastawu(gra) === 'wygrany' && gra.faza === 'wedrowka') dodaj('Odbierz zastaw u starca', `Oddaje ${HANDLARZ.zastaw.kwota} monet i jedną rzecz z wozu do wyboru. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
     const R = DZ.rano, KP = DZ.kopiec;   // E0.3bf: droga dalej po świcie z pliku rozdziału
     if (KP && gra.kopiec) { tytul = KP.tytul; cel = KP.cel; dodaj(KP.zadanie, KP.opis, WEJSCIE_KOPCA); }
     else if (R.obozy) { const c = OBOZY[NOC_KURHANU], gdzie = R.obozy[NOC_KURHANU];

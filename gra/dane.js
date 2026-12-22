@@ -671,6 +671,7 @@ export const HANDLARZ = {
   dzwonek: { cena: 30, wczesniej: 2 },   // v603 (§4): jedna sztuka, tylko na Polanie; wczesniej: sekundy przed grupą
   latarnia: { cena: 45, wczesniej: 3.2 },   // v605 (§4): jedna sztuka, tylko na Bagnie; wczesniej: tyle sekund przed wyjściem widać cień pod wodą
   talizman: { cena: 100, chwila: 1.2 },   // v608 (§4): jedna sztuka, tylko na Kurhanie, nie wraca po przegranej; chwila: tyle sekund po ocaleniu nic go nie rani
+  zastaw: { kwota: 25, rzeczDo: 30 },   // v609 (§4): przed nocą zostawiasz `kwota`; po nocy bez upadku wraca i jedna rzecz z wozu warta najwyżej `rzeczDo`
   skup: { kurhan: { ziele: 2 } },   // v608 (§4): na Kurhanie Starzec skupuje ziele po 2
   sidla: { cena: 14, max: 2, stoi: 2, rani: 1, krwawi: 3, promien: 20, odstep: 60, odOgnia: 120, boss: { wolniej: 0.5, czas: 3 } },   // v604 (§4): od Bagna, najwyżej 2 rozstawione; rani: życia na sekundę przez `krwawi` sekund
   masc: { cena: 6, leczy: 25, max: 2, naNoc: 2, ziele: 3 },   // v600 (§4): tylko w ciszy między falami, najwyżej 2 na noc; zamiast monet 3 wiązki ziela

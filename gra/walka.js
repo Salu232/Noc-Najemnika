@@ -363,7 +363,7 @@ export function ruszajDalej(gra) {
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
   return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, poszlaki: [...(gra.poszlaki || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
-    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) } };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
 export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
@@ -405,6 +405,7 @@ export function przeniesStan(gra, s) {
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
   { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; const n = Math.min(OKUWKA.ceny.length, liczba(s.trwale && s.trwale.okuwka)); if (n) gra.trwale.okuwka = n; if (s.trwale && s.trwale.pekniety) gra.trwale.pekniety = 1; }   // v606, v607, v608
+  if (s.zastaw && ['lezy', 'wygrany', 'przepadl'].includes(s.zastaw.stan) && typeof s.zastaw.noc === 'string') gra.zastaw = { noc: s.zastaw.noc, stan: s.zastaw.stan };   // v609
   zastosujTrwale(gra); zastosujBron(gra);
   gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
   if (s.mikstury != null) gra.bohater.mikstury = Math.min(maxMikstur(gra), liczba(s.mikstury));
@@ -585,7 +586,7 @@ function handlarz(gra, dt, w) {
   const h = gra.handlarz, b = gra.bohater, m = MIEJSCE_HANDLARZA;
   // v600 (SKLEP_EKONOMIA §3): też przed zmrokiem. Na Polanie przychodzi, gdy zostaje już tylko totem (wcześniej „Chata, ognisko i nikogo”), na Bagnie i w Kurhanie czeka od początku.
   const przedNoca = gra.faza === 'wstep' && (!ROZDZIAL.starzecPoObejrzeniu || totemGotowy(gra));
-  const jest = przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && !gra.kopiec);   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
+  const jest = przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1) || (gra.faza === 'wedrowka' && (!gra.kopiec || stanZastawu(gra) === 'wygrany'));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
   h.widac = jest ? Math.min(1, h.widac + dt / 1.6) : Math.max(0, h.widac - dt / 1.2);
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
@@ -692,6 +693,37 @@ function dzwonekFali(gra, dt) {
     const c = miejscePortalu(gra); p.x = c.x; p.y = c.y; p.wybrany = true; dzwon(gra, c.x, c.y);
   }
   for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.dzwonil && gra.walkaCzas >= q.t - W && (q.punkt || q.t - gra.walkaCzas > 1)) { q.dzwonil = true; q.punkt = q.punkt || miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
+}
+// v609 (SKLEP_EKONOMIA §4): zastaw u Starca. Raz na noc, tylko przed zmrokiem. gra.zastaw = { noc, stan }: 'lezy' → świt bez upadku → 'wygrany' (czeka u Starca, idzie też na następną mapę), upadek → 'przepadl'.
+const nocTeraz = () => ROZDZIAL.id + '-' + NOC_KURHANU;
+export function stanZastawu(gra) { const Z = gra.zastaw; return !Z ? null : Z.stan === 'wygrany' ? 'wygrany' : Z.noc === nocTeraz() ? Z.stan : null; }
+export function mozeZastaw(gra) { return gra.faza === 'wstep' && !stanZastawu(gra) && gra.grosze >= HANDLARZ.zastaw.kwota; }
+export function dajZastaw(gra) {
+  if (!mozeZastaw(gra)) return false; const b = gra.bohater;
+  gra.grosze -= HANDLARZ.zastaw.kwota; gra.zastaw = { noc: nocTeraz(), stan: 'lezy' }; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'zastaw', co: 'zostawiony', x: b.x, y: b.y }); return true;
+}
+function rozliczZastaw(gra, ocalal) {
+  if (stanZastawu(gra) !== 'lezy') return; const b = gra.bohater;
+  gra.zastaw.stan = ocalal ? 'wygrany' : 'przepadl'; gra.zdarzenia.push({ typ: 'zastaw', co: ocalal ? 'ocalal' : 'przepadl', x: b.x, y: b.y });
+}
+// rzeczy z wozu do wyboru: to, co Starzec tu sprzedaje, ma swoją zwykłą cenę do `rzeczDo` i da się unieść. Wzięcie idzie przez zwykły zakup, więc limity są te same.
+export function rzeczyZaZastaw(gra) {
+  const H = ROZDZIAL.handel, L = [], dodaj = (id, cena, kup) => { if (cena > HANDLARZ.zastaw.rzeczDo) return; const g = gra.grosze; gra.grosze = 1e6; const da = kup.moze(gra); gra.grosze = g; if (da) L.push({ id, wez: kup.wez }); };
+  if (H.sprzet) for (const id of gra.sklepSprzet) dodaj('sprzet:' + id, cenaSprzetu(id), { moze: g => mozeKupicSprzetStarca(g, id), wez: g => kupSprzetStarca(g, id) });
+  if (H.dzwonek) dodaj('dzwonek', HANDLARZ.dzwonek.cena, { moze: mozeKupicDzwonek, wez: kupDzwonek });
+  if (H.sidla) dodaj('sidla', HANDLARZ.sidla.cena, { moze: mozeKupicSidla, wez: kupSidla });
+  dodaj('mikstura', HANDLARZ.mikstura, { moze: mozeKupic, wez: kupMiksture });
+  for (const id in HANDLARZ.rzuty) dodaj('rzut:' + id, HANDLARZ.rzuty[id].cena, { moze: g => mozeKupicRzut(g, id), wez: g => kupRzut(g, id) });
+  dodaj('odtrutka', HANDLARZ.odtrutka.cena, { moze: mozeKupicOdtrutke, wez: kupOdtrutke });
+  dodaj('piolun', PIOLUN.cena, { moze: mozeKupicPiolun, wez: kupPiolun });
+  dodaj('masc', HANDLARZ.masc.cena, { moze: g => mozeKupicMasc(g), wez: g => kupMasc(g) });
+  return L;
+}
+// id: jedna z rzeczyZaZastaw albo null (same monety)
+export function odbierzZastaw(gra, id) {
+  if (stanZastawu(gra) !== 'wygrany') return false; const b = gra.bohater;
+  if (id != null) { const r = rzeczyZaZastaw(gra).find(x => x.id === id); if (!r) return false; const g = gra.grosze; gra.grosze = 1e6; const wzial = r.wez(gra); gra.grosze = g; if (!wzial) return false; }
+  gra.grosze += HANDLARZ.zastaw.kwota; gra.zastaw = null; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }, { typ: 'zastaw', co: 'odebrany', x: b.x, y: b.y }); return true;
 }
 // v608 (SKLEP_EKONOMIA §4): pęknięty talizman. Jedna sztuka na całą grę: raz ratuje przed śmiercią, a gdy pęknie, nie wraca nawet po przegranej nocy.
 export const maPekniety = (gra) => (gra.plecak['pekniety-talizman'] || 0) > 0;
@@ -907,6 +939,7 @@ function powtorzNoc(gra, pochlonieta) {
   gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
   gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
+  rozliczZastaw(gra, false);   // v609
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
 // v540 (E0.8b): wypalenie, Skaza 100%: „Klątwa Cię pochłonęła”, porażka nocy i powtórka od jej początku ze Skazą 70% (v577, było 85%). Poza nocą tylko cofnięcie do 70%.
@@ -3055,7 +3088,7 @@ function aktualizujEtapy(gra, dt) {
       gra.zdarzenia.push({ typ: 'fala_odparta', etap: gra.etap, ostatnia: gra.etap + 1 >= ETAPY.length });   // E0.4b: tylko powiadomienie (kontrakt zdarzeń), nikt go jeszcze nie czyta
       gra.etap++; gra.napoj = null;                                     // wywary handlarza działają jedną falę
       if (gra.etap >= ETAPY.length) {
-        gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0;
+        gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; rozliczZastaw(gra, true);
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
         if (ROZDZIAL.switMysli) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań

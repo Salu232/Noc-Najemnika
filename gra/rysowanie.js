@@ -4075,6 +4075,7 @@ void main() {
         pierscienie.push({ x: z.x, y: z.y, r0: 16, r1: 130, t: 0, czas: 0.4, kolor: 0xffe0a0, ziemia: true, gr: 4, alfa: 0.85 });
         napis('Garda pęka!', z.x - 40, z.y - 130, 0xffd27a);
       }
+      else if (z.typ === 'zastaw' && (z.co === 'przepadl' || z.co === 'ocalal')) napis(z.co === 'ocalal' ? 'Zastaw ocalał' : 'Zastaw przepadł', z.x - 50, z.y - 124, z.co === 'ocalal' ? 0xffd27a : 0xd89080);   // v609
       else if (z.typ === 'talizman_pek') {   // v608: zimny trzask na piersi, okruchy lecą na boki, a drobny proch długo opada
         const px = z.x, py = z.y - 56;
         for (const [k, c, sk] of [[Math.PI / 4, 0.42, 0.7], [-Math.PI / 4, 0.42, 0.7], [Math.PI / 2, 0.55, 1]]) blyskiStali.push({ x: px, y: py, kat: k, t: 0, czas: c, sk, kol: 0xd8c8ff, jasny: true });

@@ -103,6 +103,7 @@ export function zagraj(z) {
       stal(t, 620, 0.16, 0.2 * mocno, 1.6); stal(t + 0.012, 1480, 0.1, 0.16 * mocno, 1.8); if (mocno === 1) { stal(t + 0.05, 410, 0.3, 0.1, 0.8); stal(t + 0.11, 930, 0.12, 0.05, 1.2); } break; }
     case 'dzwonek': if (t - (ostatnio.dzwonek ?? -9) < 0.6) break; ostatnio.dzwonek = t; for (const [o, g] of [[0, 1], [0.17, 0.6], [0.42, 0.85], [0.58, 0.45]]) { stal(t + o, 2349, 0.7, 0.13 * g, 1.1); stal(t + o + 0.004, 3136, 0.45, 0.05 * g); } break;   // v603: dzwonek na sznurku
     case 'parowanie': cisza(t, 0.12, 0.17, 0.4); { const w = STOPNIE[(z.n || 1) - 1] || 1; stal(t, 1180 * w, 1.05, 0.2, 1.15); stal(t + 0.012, 1766 * w, 0.5, 0.07); } break;   // v593: wszystko na mgnienie cichnie i zostaje czysty dźwięk stali
+    case 'zastaw': if (z.co === 'przepadl') { ton(t, 0.7, 'triangle', 196, 98, 0.22); szum(t, 0.4, 'lowpass', 500, 160, 0.25); } else if (z.co === 'ocalal') { stal(t, 1568, 0.7, 0.08); stal(t + 0.12, 2093, 0.9, 0.08); } break;   // v609
     case 'talizman_pek': cisza(t, 0.25, 0.5, 0.9); stal(t, 1870, 0.5, 0.2, 1.3); stal(t + 0.05, 2640, 0.9, 0.11); szum(t + 0.02, 0.9, 'highpass', 5200, 2600, 0.16, 0.8); ton(t, 0.9, 'sine', 70, 34, 0.7); break;   // v608: pęka i sypie się w proch
     case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
     case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;

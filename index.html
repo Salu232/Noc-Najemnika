@@ -507,6 +507,12 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 }
 .grosze { margin: 4px 0 10px; font-size: 15px; color: #d8b45a; }
 .grosze::before { content: ""; display: inline-block; width: 26px; height: 26px; margin-right: 6px; vertical-align: -7px; background: url(grafika/przedmioty/sakiewka.webp) center / contain no-repeat; }
+.zastaw-wygrany { border: 1px solid rgba(232, 186, 96, 0.55); background: linear-gradient(rgba(120, 84, 30, 0.28), rgba(40, 28, 14, 0.35)); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; }
+.zastaw-wygrany .zastaw-tytul { margin: 0 0 12px; color: #f2d9a0; font-weight: 600; }
+.zastaw-rzeczy { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.zastaw-rzeczy button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 14px; padding: 6px 8px; }
+.zastaw-rzeczy img { width: 38px; height: 38px; object-fit: contain; flex: none; }
+.zastaw-sam { margin-top: 10px; font-size: 13px; }   /* v609 */
 .przepis.towar .za-ziele { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; font-size: 13px; }   /* v600 */
 .przepis .trofea-rytualu { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }   /* v599 */
 .przepis .trofea-rytualu button { margin: 0; }
