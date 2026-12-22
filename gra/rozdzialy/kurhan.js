@@ -45,9 +45,17 @@ const noceFal = (() => {
     e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: 0.5 } : g);
     e.grupy.push(S(1, 4), J('upior', 1, 9));
   }
-  // v575: trudność „Trudna”: [życie, ciosy] razy liczby Zwykłej, rosną z nocy na noc; Wędrowiec osobno (dane.js, TRUDNOSCI)
-  const TRUDNA = [[1.4, 1.4], [1.55, 1.5], [1.75, 1.6], [1.95, 1.7]], TRUDNY_WEDROWIEC = [3.4, 1.5];
-  NOCE.forEach((noc, n) => { for (const e of noc) { const [zy, ob] = e.grupy.some(g => g.typ === 'wedrowiec') ? TRUDNY_WEDROWIEC : TRUDNA[n]; e.trudna = { zycie: (e.zlosc.zycie || 1) * zy, obrazenia: (e.zlosc.obrazenia || 1) * ob }; } });
+  // v579 (Sal, 22 XII: „3 mapa musi być trudniejsza”): mnożniki [życie, ciosy, szybkość, odpoczynek] do liczb nocy wyżej, osobno dla Zwykłej i Trudnej (dane.js, TRUDNOSCI).
+  // Zmierzone automatem (narzedzia/balans): Kurhan trudniejszy niż Polana i rośnie z nocy na noc. Wędrowiec osobno.
+  const SILA = {
+    zwykla: { noce: [[1.6, 2.0], [1.75, 2.15], [1.8, 2.05], [2.1, 2.5]], wedrowiec: [2.7, 2.0] },
+    trudna: { noce: [[1.8, 2.15, 1.05, 0.95], [2.2, 2.6, 1.05, 0.9], [2.3, 2.65, 1, 0.95], [2.3, 2.65]], wedrowiec: [3.8, 2.1] },
+  };
+  NOCE.forEach((noc, n) => { for (const e of noc) {
+    const z = e.zlosc, licz = S => { const [zy, ob, sz = 1, od = 1] = e.grupy.some(g => g.typ === 'wedrowiec') ? S.wedrowiec : S.noce[n];
+      return { szybkosc: z.szybkosc * sz, odpoczynek: z.odpoczynek * od, zycie: (z.zycie || 1) * zy, obrazenia: (z.obrazenia || 1) * ob }; };
+    e.trudna = licz(SILA.trudna); e.zlosc = licz(SILA.zwykla);
+  } });
   const KURHAN_TYP = { ghul: 'umarlak', kolos: 'posag', wiedzma: 'upior', bestia: 'szermierz' };
   for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
   return NOCE;
