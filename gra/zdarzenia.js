@@ -66,6 +66,7 @@ export const ZDARZENIA = {
   wir_wybuch: { kat: 'umiejętności', opis: 'Wir wybucha. zasieg, ile, bomba: z bomby.', pola: ['bomba', 'ile', 'x', 'y', 'zasieg'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   wynurza: { kat: 'umiejętności', opis: 'Coś wynurza się z ziemi (ręka umarłych pod wrogiem, wróg z ziemi albo z mgły).', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   wypal: { kat: 'umiejętności', opis: 'Skaza zbita: piołun (z plecaka albo w żarze ogniska, −6%) albo rytuał oczyszczenia na Stole (−30%, v540).', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
+  bicie_serca: { kat: 'umiejętności', opis: 'v621: dwa ciche uderzenia serca przy miejscu, gdzie chodzi o krew bohatera. Raz na miejsce, nigdy w walce, nigdy przy Wędrowcu. Pasek Skazy i znak czytają gra.serceTrwa.', pola: [], wysyla: ['walka'], czyta: ['dzwiek', 'rysowanie'] },
   skaza_prog: { kat: 'umiejętności', opis: 'Długa Skaza zmieniła próg (w górę albo w dół). prog: 0–3 (od 25/50/75%), wczesniej: poprzedni próg, wypalenie: Skaza doszła do 100%. Ten sam numer stale w gra.skazaProg. v617: rysowanie strzela strużkami tuszu, gdy próg rośnie (skaza-obraz.js).', pola: ['prog', 'wczesniej', 'wypalenie'], wysyla: ['walka'], czyta: ['rysowanie'] },   // v539 (E0.8a)
   klatwa_wyladowanie: { kat: 'umiejętności', opis: 'Nazwa od Sala. Znaczenie i pola ustali E0.8.', pola: [], wysyla: [], czyta: [], zarezerwowane: 'E0.8' },
   // ——— bossowie

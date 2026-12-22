@@ -302,7 +302,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     ksiega: { znane: [], miejsca: [null, null, null, null, null, 'bomba', 'noze', 'trucizna'], odnowy: {}, wirUlozony: false },   // v275 + audyt_v348 (Paczka 3.2 #1): mikstura od startu na pasku 1–6
     plecak: {},                                                               // nowa gra: pusty plecak (Patryk, 26 XI: bez zapisów, dopóki gra nie urośnie)
     dary: { ...ROZDZIAL.daryOdStartu }, kleczy: null, wirOdnowa: 0, sekrety: {},   // v254: sekrety Kurhanu: id → noc użycia   // E0.3u: daryOdStartu w rozdzialy/kurhan.js. v242 (Patryk, 3 XII 0:36): Kurhan jest po bagnie, więc Wir z bagna jest od startu
-    rozmowa: null, porozmawiano: false, poszlaki: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
+    rozmowa: null, porozmawiano: false, poszlaki: [], bicia: [], przyjrzane: [], decyzja: null, starzecWizyty: [], poRozmowie: [],   // v506: poszlaki (R2_BAGNO §3), wybory, wizyty Starca
              // bagno: dar od wiedźmy, pokonana wiedźma na kolanach, rozmowa z nią
     kartka: null, czytana: null, kartki: 0, przemiana: 0,   // dziennik rycerza i cena klątwy (25 XI)
     mod: { zasieg: 1, szybkosc: 1, garda: 1, oddech: 1, klatwa: 1, cialo: 1 },
@@ -364,7 +364,7 @@ export function ruszajDalej(gra) {
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
 export function stanDoPrzeniesienia(gra) {
-  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, poszlaki: [...(gra.poszlaki || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
+  return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
@@ -398,6 +398,7 @@ export function przeniesStan(gra, s) {
   }
   if (SEKRETY.length && s.sekrety && typeof s.sekrety === 'object') for (const k in s.sekrety) if (typeof s.sekrety[k] === 'number' || s.sekrety[k] === true) { gra.sekrety[k] = s.sekrety[k]; if (k.startsWith('skrzynia-')) ZNIKNIETE_SEKRETY.add(k); }
   if (Array.isArray(s.poszlaki)) gra.poszlaki = s.poszlaki.filter(f => typeof f === 'string' && /^[A-Z_]+$/.test(f));   // v506
+  if (Array.isArray(s.bicia)) gra.bicia = s.bicia.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v621
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
@@ -838,10 +839,14 @@ export function spelnia(gra, g) {
     && (g.ojciec == null || ojciec(gra) >= g.ojciec) && (g.kartki == null || (gra.kartki || 0) >= g.kartki);
 }
 const dodajPoszlake = (gra, f) => { if (f && !gra.poszlaki.includes(f)) gra.poszlaki.push(f); };
+// v621 (ECHA_SNY_WYBORY §4, Sal 22 XII): bicie serca. Tylko tam, gdzie chodzi o jego krew (pole serce przy miejscu, wyborze albo myśli po bossie), raz na miejsce.
+// W walce czeka, aż będzie po niej. Przy Wędrowcu nigdy: niech żadna jego kwestia nie dostanie pola serce.
+const SERCE_CZAS = 2.6;   // dwa uderzenia, tyle trwa błysk na pasku Skazy i na dłoni
+const serceBije = (gra, miejsce) => { if (miejsce && !gra.bicia.includes(miejsce)) { gra.bicia.push(miejsce); gra.serceZa = 0.15; } };
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
 export function wybierzDecyzje(gra, n) {
   const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o) return false;
-  gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.przedmiot) gra.plecak[o.przedmiot] = 1; if (o.mysl) powiedz(gra, o.mysl, 3.5); return true;   // v511: przedmiot fabularny (drewniany koń)
+  gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.przedmiot) gra.plecak[o.przedmiot] = 1; if (o.mysl) powiedz(gra, o.mysl, 3.5); serceBije(gra, W.serce); return true;   // v511: przedmiot fabularny (drewniany koń)
 }
 
 // Rozmowa (v505 Wiedźma, R2_BAGNO §7; v506 też Starzec na kładce, §5): baza → pytania (każde raz, z warunkami) → zakończenie.
@@ -976,7 +981,7 @@ export function aktualizuj(gra, dt, w) {
     const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
     if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
   }
-  if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); dodajPoszlake(gra, m.flaga); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6, m.kto || null); }   // v511: też kto i flaga (Rycerz po śmierci, amulet)   // v505/v506: myśli po rozmowie, po kolei
+  if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); dodajPoszlake(gra, m.flaga); serceBije(gra, m.serce); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6, m.kto || null); }   // v511: też kto i flaga (Rycerz po śmierci, amulet)   // v505/v506: myśli po rozmowie, po kolei
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
@@ -2077,7 +2082,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (!e.typ.boss && wKregu(gra, e)) zjedzOgien(gra, OSLONA_OGNIA.cialo);   // v219: ciało padające przy ognisku przygasza płomień
     if (e.typ.boss) {                                                       // rycerz pada: klątwa schodzi z niego, a o świcie z polany
       gra.bossPadl = { x: e.x, y: e.y };
-      if (ROZDZIAL.poBossie && !e.typ.padl) for (const k of ROZDZIAL.poBossie) gra.poRozmowie.push({ t: gra.czas + k.t, tekst: k.tekst, kto: k.kto, flaga: k.flaga });   // v511 (R1 §5.4): ostatnie słowa Rycerza i myśli po kolei
+      if (ROZDZIAL.poBossie && !e.typ.padl) for (const k of ROZDZIAL.poBossie) gra.poRozmowie.push({ t: gra.czas + k.t, tekst: k.tekst, kto: k.kto, flaga: k.flaga, serce: k.serce });   // v511 (R1 §5.4): ostatnie słowa Rycerza i myśli po kolei
       else powiedz(gra, e.typ.padl || 'Upadł. Klątwa schodzi z niego jak dym.', e.typ.padl ? 6 : 4.5, e.typ.padl ? e.typ.nazwa : null);
       gra.zdarzenia.push({ typ: 'bossPadl', x: e.x, y: e.y });
       zdobadzTalizman(gra, e.typ.nazwa); punktKsiegi(gra, 'za bossa');
@@ -2862,10 +2867,11 @@ function odkrywanie(gra, w, dt) {
     dodajPoszlake(gra, G.flaga); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
     if (G.piolun) { gra.plecak.piolun = (gra.plecak.piolun || 0) + G.piolun; dodajNaPasek(gra, 'piolun'); }   // R2 §3.4: +2 piołun z beczki
     if (G.wybor) gra.decyzja = G.wybor; else powiedz(gra, G.tekst, Math.max(5, G.tekst.length * 0.065));
+    serceBije(gra, G.serce);
   }
   if (gra.odkryj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
-    powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });   // plan 4.7: przy wędrowcu inna kwestia
+    powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
     if (m.nagroda) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
     if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
     if (NOC_KURHANU <= 1 && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1). E0.3ad: w Kurhanie tylko w 1. nocy; mapy bez obozów mają NOC_KURHANU 0 (było „!KURHAN ||”)
@@ -2924,6 +2930,8 @@ function aktualizujEtapy(gra, dt) {
   const PK = ROZDZIAL.pomrukKopca;   // E0.3w: w rozdzialy/kurhan.js. v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
   if (PK && NOC_KURHANU === PK.noc && !gra.bossPadl && gra.faza !== 'walka' && (gra.pomrukZa = (gra.pomrukZa ?? PK.pierwszyPo) - dt) <= 0) {
     gra.pomrukZa = PK.co + Math.random() * PK.rozrzut; gra.zdarzenia.push({ typ: 'pomruk' }); gra.wstrzas = Math.max(gra.wstrzas, PK.wstrzas); }
+  if (gra.serceZa > 0 && gra.faza !== 'walka' && (gra.serceZa -= dt) <= 0) { gra.serceTrwa = SERCE_CZAS; gra.zdarzenia.push({ typ: 'bicie_serca' }); }   // v621
+  if (gra.serceTrwa > 0) gra.serceTrwa -= dt;
   if (gra.pietnoBlysk > 0) gra.pietnoBlysk -= dt; if (gra.tytulNocy && (gra.tytulNocy.t -= dt) <= 0) gra.tytulNocy = null;
   if (POSAGI_OBOZU && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // E0.3x: posagiObozu w rozdzialy/kurhan.js. Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy

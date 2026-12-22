@@ -12,6 +12,10 @@ export function zrobSkaze(P, cienie, aktorzy) {
   const dol = new P.Container(); cienie.addChild(dol);
   const plamy = Array.from({ length: 14 }, () => { const s = new P.Sprite(); s.anchor.set(0.5); s.visible = false; s.t = 9; dol.addChild(s); return s; }), cien = new P.Sprite(); cien.anchor.set(0.5); cien.visible = false; dol.addChild(cien);
   const struzki = Array.from({ length: 14 }, () => { const s = new P.Sprite(); s.anchor.set(0.5, 0.985); s.visible = false; s.t = 9; s.czas = 1; aktorzy.addChild(s); return s; });
+  // v621: znak na dłoni świeci w rytm serca (miękki, mały blask; tekstura rysowana raz)
+  const pl = document.createElement('canvas'); pl.width = pl.height = 64; { const c = pl.getContext('2d'), gr = c.createRadialGradient(32, 32, 1, 32, 32, 31); gr.addColorStop(0, 'rgba(236,214,255,1)'); gr.addColorStop(0.22, 'rgba(170,110,255,.8)'); gr.addColorStop(1, 'rgba(90,30,190,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
+  const znak = new P.Sprite(P.Texture.from(pl)); znak.anchor.set(0.5); znak.blendMode = P.BLEND_MODES.ADD; znak.visible = false; aktorzy.addChild(znak); let bije = 9;
+  const rytm = t => { let m = 0; for (const [od, sila] of [[0.05, 1], [0.34, 0.7], [1.35, 1], [1.64, 0.7]]) { const q = t - od; if (q >= 0) m = Math.max(m, sila * Math.exp(-q * 5.5)); } return m; };
   const los = (a, b) => a + Math.random() * (b - a);
   function struzka(x, y, w, alfa, czas, kat = Math.random() * 6.283, r = los(8, 24)) {
     const s = struzki.find(q => !q.visible); if (!s || !T) return;
@@ -22,7 +26,9 @@ export function zrobSkaze(P, cienie, aktorzy) {
       if (nowy <= wczesniej) return; puls = 1; for (let i = 0; i < 5 + nowy * 2; i++) struzka(b.x, b.y, los(66, 100), 0.92, los(0.7, 1.15), i / (5 + nowy * 2) * 6.283, los(20, 36));
     },
     koszt(b) { for (let i = 0; i < 5; i++) struzka(b.x, b.y, los(40, 62), 0.8, los(0.5, 0.75), i / 5 * 6.283 + 0.4, los(16, 28)); },   // v618: gdy zbiera Klątwę
-    krok(dt, b, p, ukryty) {
+    serce() { bije = 0; },
+    krok(dt, b, p, ukryty, lu = 1) {   // lu: w którą stronę patrzy rysunek bohatera (dłoń ze znakiem jest po stronie, w którą patrzy)
+      if (bije < 2.6) { bije += dt; const m = rytm(bije); znak.visible = !ukryty && m > 0.03; znak.alpha = Math.min(0.95, m); znak.scale.set(0.3 + m * 0.16); znak.position.set(b.x + 19 * lu, b.y - 41); znak.zIndex = b.y + 3; } else znak.visible = false;
       prog = ukryty || b.zycie <= 0 ? 0 : p; const U = PROG[prog];
       if (sx === null) { sx = b.x; sy = b.y; }
       const d = Math.hypot(b.x - sx, b.y - sy), stoi = !b.idzie && b.stan !== 'unik';

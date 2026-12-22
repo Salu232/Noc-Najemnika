@@ -192,11 +192,11 @@ export default {
   },
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę
   // v511 (R1 §3.8): wybór przy posłaniu (ekran decyzji, jak księga na Bagnie). przedmiot: trafia do plecaka.
-  wybory: { kon: { tytul: 'Drewniany koń', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.',
+  wybory: { kon: { serce: 'kon', tytul: 'Drewniany koń', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.',
     opcje: [{ napis: 'Zabierz konia', flaga: 'PO_KON', mysl: 'Zabieram. Sam nie wiem po co.', przedmiot: 'kon' }, { napis: 'Zostaw', flaga: 'PO_KON_ZOSTAWIONY', mysl: 'Nie moje. Zostaje.' }] } },
   // v511 (R1 §5.4–5.5): po śmierci Rycerza po kolei (s od śmierci), potem amulet (flaga PO_AMULET, nie liczy się do OJCIEC)
   poBossie: [{ t: 0.3, tekst: 'Nie dawaj… im ręki.', kto: 'rycerz' }, { t: 3, tekst: 'Bredzi.' }, { t: 5.2, tekst: 'Ale do końca patrzył na rękę, nie na ostrze.' },
-    { t: 9.6, tekst: 'Upadł. Klątwa schodzi z niego jak dym.' }, { t: 14.8, tekst: 'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.', flaga: 'PO_AMULET' }],
+    { t: 9.6, tekst: 'Upadł. Klątwa schodzi z niego jak dym.', serce: 'rycerz' }, { t: 14.8, tekst: 'Za mały. Nosił go przy skórze jak coś, z czym nie chciał się rozstać.', flaga: 'PO_AMULET' }],
   switMysli: ['Ręka dalej czarna. Tak samo, jak wczoraj.', 'Plotka kłamała. Starzec miał rację: ktoś ją puścił, żeby ludzie tu przychodzili.'],   // v511 (R1 §6)
   // E0.3r: podpowiedzi wstępu (było w walka.js): pierwsza, gdy nic jeszcze nie obejrzane i nic nie jest blisko; druga, gdy zostaje tylko kartka
   podpowiedzi: { poczatek: 'Droga prowadzi do chaty. Tam, gdzie coś błyszczy, warto się zatrzymać (E).', kartka: 'W izbie coś leży na podłodze. Kartka?' },
@@ -294,12 +294,12 @@ export default {
           g: { flaga: 'PO_SZARY', tekst: 'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.' } },
         { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.',
           g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
-        { id: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
+        { id: 'belka', serce: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
           g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
         { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 45, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
         { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dx: -58, dy: 46, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
-          g: { flaga: 'PO_ZAB', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
+          g: { flaga: 'PO_ZAB', serce: 'zab', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
         { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
           g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
       ],

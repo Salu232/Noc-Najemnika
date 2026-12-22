@@ -4120,6 +4120,7 @@ void main() {
       }
       else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
       else if (z.typ === 'skaza_prog') skazaObraz.wybuch(b, z.prog, z.wczesniej);   // v617
+      else if (z.typ === 'bicie_serca') skazaObraz.serce();   // v621
       else if (z.typ === 'klatwa_laduje') skazaObraz.koszt(b);   // v618: Klątwa podbija Skazę, więc tusz podnosi się spod stóp
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
@@ -5039,7 +5040,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
-    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
+    skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB, Math.sign(bohS.scale.x) || 1); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;

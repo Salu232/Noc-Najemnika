@@ -76,6 +76,7 @@ export function zagraj(z) {
   if (z.typ === 'mikstura' && probka('mikstura-lyk', 0.85, 0.3)) return;
   if (z.typ === 'pasek_pekl' && probka('awans-dzwiek', 0.8, 1)) return;
   if (z.typ === 'ulepszenie' && z.id !== 'talizman' && probka('kowal-mlot', 0.85, 0.3)) { if (probki['monety-handel']) probka('monety-handel', 0.5, 0.25, 0.15); return; }
+  if (z.typ === 'bicie_serca') { serceDwa(t); return; }   // v621
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
@@ -269,6 +270,12 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   ostatnio[n] = t;
   const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
   return true;
+}
+// v621: bicie serca przy miejscach, gdzie chodzi o krew bohatera: dwa uderzenia z nagrania (nagranie ma trzy), cicho i głucho, jakby zza żeber, pod głosem myśli
+function serceDwa(t) {
+  const b = probki['serce-klatwa']; if (!b) return;
+  const zr = ac.createBufferSource(), g = ac.createGain(), lp = ac.createBiquadFilter(); zr.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 420;
+  g.gain.setValueAtTime(0.62, t); g.gain.setValueAtTime(0.62, t + 1.9); g.gain.linearRampToValueAtTime(0.0001, t + 2.28); zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t, 0, 2.3);
 }
 function wczytajUtwor() {
   fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))

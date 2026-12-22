@@ -64,7 +64,9 @@ export function przygotujHud() {
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     const skProc = Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100);   // audyt_v348 (01_Polana #8): dokładnie ta sama zmienna procentowa co Skaza w karcie postaci
     ustaw('skaza', skProc, v => { const e = document.getElementById('skaza'); if (e) e.style.width = v + '%'; const l = document.getElementById('liczba-skazy'); if (l) l.textContent = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });
-    ustaw('zar', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
+    ustaw('zar', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
+    ustaw('pietno', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0 || (gra.serceTrwa || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; });
+    ustaw('serce', (gra.serceTrwa || 0) > 0, v => { for (const id of ['pasek-skazy', 'pietno']) { const p = document.getElementById(id); if (p) p.classList.toggle('bije', v); } });   // v621: bicie serca
     ustaw('etap', etapNazwa(gra), v => { el.etap.textContent = v; });
     ustaw('tytulNocy', gra.tytulNocy ? gra.tytulNocy.tekst : '', v => { const t = document.getElementById('tytul-nocy'); if (!t) return; if (v) t.querySelector('span').textContent = v; t.classList.toggle('widac', !!v); });   // v324
     // cel na teraz pod nazwą etapu (dziennik zadań, 28 XI); liczony 4 razy na sekundę, bo sekundy ciszy i liczba potworów i tak skaczą co chwilę
