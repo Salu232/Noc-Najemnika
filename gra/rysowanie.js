@@ -33,7 +33,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE } from './walka.js';
+import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
 const FILM_KLODY = {
@@ -2353,6 +2353,22 @@ void main() {
     g.position.set(q.zx, q.zy); g.zIndex = q.zy; g.visible = false; aktorzy.addChild(g);
     const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb45c; s.position.set(q.zx, q.zy - 18); s.visible = false; blaski.addChild(s); return { g, f, s };
   });
+  // v605 (SKLEP_EKONOMIA §4): latarnia z błędnym ogniem. Cienie płyną pod wodą do miejsca, z którego wyjdą, a przy pasie bohatera tli się zielony ogień
+  const cienieWody = !WODA ? [] : Array.from({ length: 8 }, () => { const g = new P.Container(), c = new P.Sprite(), s = new P.Sprite(T.cieplo), g2 = new P.Container(), c2 = new P.Sprite(), o = new P.Graphics(); g.addChild(c); g2.addChild(c2); g.scale.y = g2.scale.y = 0.7; c.tint = 0x23503e; c2.tint = 0x3fae78; c2.blendMode = P.BLEND_MODES.ADD; swiat.addChildAt(g, swiat.getChildIndex(aktorzy)); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x5cffa0; o.blendMode = P.BLEND_MODES.ADD; for (const [r, a, k] of [[4.2, 0.3, 0x9dffc4], [1.6, 0.95, 0xeafff2]]) { o.beginFill(k, a); o.drawCircle(-2.6, 0, r); o.drawCircle(2.6, 0.4, r); o.endFill(); } blaski.addChild(s, g2, o); g.visible = g2.visible = s.visible = o.visible = false; return { g, c, g2, c2, s, o, krag: 0 }; });
+  const blednyOgien = WODA ? (() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x6affac; s.visible = false; blaski.addChild(s); const o = new P.Graphics(); o.blendMode = P.BLEND_MODES.ADD; o.beginFill(0x8effc0, 0.35); o.drawCircle(0, 0, 5); o.endFill(); o.beginFill(0xe8fff0, 0.9); o.drawCircle(0, 0, 2.1); o.endFill(); o.visible = false; blaski.addChild(o); return { s, o, moc: 0 }; })() : null;
+  function rysujCieniePodWoda(gra, czas, dt) {
+    const l = maLatarnie(gra) && gra.faza === 'walka' ? gra.kolejka.filter(q => q.cien) : [];
+    cienieWody.forEach((q, i) => { const c = l[i] && l[i].cien, fw = c && (filmW[l[i].typ] || filmW.topielec); q.g.visible = q.g2.visible = q.s.visible = q.o.visible = !!fw; if (!fw) return;
+      const w = Math.min(1, (gra.czas - c.od) / c.T), u = w * w * (3 - 2 * w), pocz = Math.min(1, (gra.czas - c.od) / 0.7), kr = w >= 1;
+      const dx = c.x - c.x0, dy = c.y - c.y0, dl = Math.hypot(dx, dy) || 1, x = c.x0 + dx * u + (kr ? Math.cos(czas * 1.6 + c.faza) * 12 : -dy / dl * Math.sin(w * 5 + c.faza) * 9), y = c.y0 + dy * u + (kr ? Math.sin(czas * 1.6 + c.faza) * 7 : dx / dl * Math.sin(w * 5 + c.faza) * 6);
+      const kat = (kr ? czas * 1.6 + c.faza + Math.PI / 2 : Math.atan2(dy, dx)) + 0.12 * Math.sin(czas * 4 + c.faza), k = klatkaPetliW(fw, 'chod', czas * 0.55 + c.faza), lewo = Math.cos(kat) < 0 ? -1 : 1, sk = fw.skala * 0.92;
+      for (const [g, sp, al] of [[q.g, q.c, 0.72], [q.g2, q.c2, 0.34 + 0.06 * Math.sin(czas * 3 + c.faza)]]) { g.position.set(x, y); g.alpha = pocz * al; sp.texture = k.t; sp.anchor.set(k.ax, k.ay * 0.55); sp.rotation = kat + Math.PI / 2; sp.scale.set(sk * lewo * (fw.patrzy < 0 ? -1 : 1), sk); }
+      const gl = k.t.frame.height * k.ay * 0.45 * sk; q.o.position.set(x + Math.cos(kat) * gl, y + Math.sin(kat) * gl * 0.7); q.o.rotation = kat + Math.PI / 2; q.o.alpha = pocz * (0.7 + 0.3 * Math.sin(czas * 9 + c.faza));
+      q.s.position.set(x, y); q.s.width = 190; q.s.height = 120; q.s.alpha = pocz * (0.42 + 0.08 * Math.sin(czas * 3 + c.faza));
+      if ((q.krag -= dt) <= 0) { q.krag = 0.55; pierscienie.push({ x, y, r0: 5, r1: 34, t: 0, czas: 1, kolor: 0x9fe8c0, ziemia: true, gr: 1.6, alfa: 0.4 }); } });
+    if (blednyOgien) { const B = blednyOgien, b = gra.bohater, ma = maLatarnie(gra) && !b.wChacie && b.stan !== 'upadl'; B.s.visible = B.o.visible = ma; if (!ma) return;
+      B.moc += ((l.length ? 1 : 0.35) - B.moc) * Math.min(1, dt * 3); const m = B.moc * (0.85 + 0.15 * Math.sin(czas * 6.1) * Math.sin(czas * 2.3)), x = b.x - 12 + Math.sin(czas * 1.7) * 2.5, y = b.y - 27 + Math.sin(czas * 2.9) * 1.8; B.o.position.set(x, y); B.o.alpha = 0.5 + 0.5 * m; B.s.position.set(x, y); B.s.width = B.s.height = 60 + 70 * m; B.s.alpha = 0.6 * m; }
+  }
   // v604 (SKLEP_EKONOMIA §4): sidła na ziemi. Otwarte leżą pod nogami, zatrzaśnięte trzymają potwora od przodu
   const sidlaG = VT['sidla-otwarte'] && VT['sidla-zamkniete'] ? Array.from({ length: 6 }, () => { const s = new P.Sprite(VT['sidla-otwarte'][0]); s.visible = false; aktorzy.addChild(s); return s; }) : [];
   const blaskiTotemow = TOTEMY.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0x9a50ff; blaski.addChild(s); return s; });
@@ -4921,6 +4937,7 @@ void main() {
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (swieceNocy.length) { const n = gra.przygot && gra.przygot.noc === NOC_KURHANU && gra.przygot.lista.includes('swieca') ? gra.przygot.swieca : -1;   // v602
       swieceNocy.forEach((q, i) => { q.g.visible = q.s.visible = i === n; if (i !== n) return; const p = 0.86 + 0.14 * Math.sin(czas * 7.3) * Math.sin(czas * 3.1 + 1); q.f.scale.set(0.95 + 0.1 * Math.sin(czas * 5.7), p); q.f.rotation = 0.08 * Math.sin(czas * 2.3); q.s.width = q.s.height = 126 * p; q.s.alpha = 0.5 * p; }); }
+    if (WODA) rysujCieniePodWoda(gra, czas, dt);   // v605
     if (sidlaG.length) { const l = gra.sidla || [];   // v604
       sidlaG.forEach((s, i) => { const q = l[i]; s.visible = !!q && q.noc === NOC_KURHANU; if (!s.visible) return; const z = q.zamkniete, w = gra.czas - q.t, tex = VT[z ? 'sidla-zamkniete' : 'sidla-otwarte'][0]; if (s.texture !== tex) s.texture = tex;
         s.anchor.set(104 / 240, z ? 112 / 150 : 78 / 150); s.position.set(q.x, q.y); s.zIndex = z ? q.y + 3 : q.y - 14; const k = z ? 1 + 0.35 * Math.max(0, 1 - w / 0.16) : 1; s.scale.set(0.27 / Math.sqrt(k), 0.27 * k); s.alpha = z ? Math.max(0.75, 1 - w * 0.05) : 1; }); }

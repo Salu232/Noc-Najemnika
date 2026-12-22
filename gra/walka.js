@@ -672,7 +672,22 @@ function dzwonekFali(gra, dt) {
     p.dzwonil = true; if (p.od - gra.walkaCzas < 1) continue;                // pomocnicy bossa wychodzą od razu: bez dzwonka
     const c = miejscePortalu(gra); p.x = c.x; p.y = c.y; p.wybrany = true; dzwon(gra, c.x, c.y);
   }
-  for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.punkt && gra.walkaCzas >= q.t - W && q.t - gra.walkaCzas > 1) { q.punkt = miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
+  for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.dzwonil && gra.walkaCzas >= q.t - W && (q.punkt || q.t - gra.walkaCzas > 1)) { q.dzwonil = true; q.punkt = q.punkt || miejsceZWody(gra); dzwon(gra, q.punkt.x, q.punkt.y); }   // Bagno: topielce z wody
+}
+// v605 (SKLEP_EKONOMIA §4): latarnia z błędnym ogniem. Miejsce wyjścia z wody wybiera się wcześniej, a cień płynie do niego pod wodą (rysowanie.js)
+export const maLatarnie = (gra) => (gra.plecak['latarnia-ogien'] || 0) > 0;
+export function mozeKupicLatarnie(gra) { return !!ROZDZIAL.handel.latarnia && !maLatarnie(gra) && gra.grosze >= cenaStarca(gra, HANDLARZ.latarnia.cena); }
+export function kupLatarnie(gra) {
+  if (!mozeKupicLatarnie(gra)) return false;
+  gra.grosze -= cenaStarca(gra, HANDLARZ.latarnia.cena); gra.plecak['latarnia-ogien'] = 1; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
+function cieniePodWoda(gra) {
+  if (!WODA || !maLatarnie(gra)) return; const W = HANDLARZ.latarnia.wczesniej, b = gra.bohater;
+  for (const q of gra.kolejka) if (q.z === 'woda' && q.gdy == null && !q.cien && gra.walkaCzas >= q.t - W && q.t - gra.walkaCzas > 0.3) {
+    const p = q.punkt = q.punkt || miejsceZWody(gra), k0 = Math.atan2(p.y - b.y, p.x - b.x); let od = null;
+    for (let i = 0; i < 14 && !od; i++) { const k = k0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.4, r = 150 - i * 4, o = { x: p.x + Math.cos(k) * r, y: p.y + Math.sin(k) * r * PION }; if (wGlebokiej(o) && wGlebokiej({ x: (o.x + p.x) / 2, y: (o.y + p.y) / 2 })) od = o; }
+    q.cien = { x0: od ? od.x : p.x, y0: od ? od.y : p.y, x: p.x, y: p.y, od: gra.czas, T: q.t - gra.walkaCzas, faza: Math.random() * 6 };
+  }
 }
 // v604 (SKLEP_EKONOMIA §4): sidła. Stawia się je przed falą tam, gdzie stoi bohater. Zatrzaśnięte leżą do świtu, a przy powtórce nocy stoją znowu.
 const sidlaNocy = (gra) => (gra.sidla || []).filter(s => s.noc === NOC_KURHANU);
@@ -2885,7 +2900,7 @@ function aktualizujEtapy(gra, dt) {
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;
     kwestieWFali(gra);   // v505
-    dzwonekFali(gra, dt);   // v603
+    cieniePodWoda(gra); dzwonekFali(gra, dt);   // v605, v603
     for (const p of gra.portale || []) {
       if (!p.otwarty && !p.zamkniety && gra.walkaCzas >= p.od) otworzPortal(gra, p);
       if (p.otwarty) { p.t += dt; if (p.zamyka) { p.zamyka += dt; if (p.zamyka > PORTAL.zamykanie) { p.otwarty = false; p.zamkniety = true; } } }
