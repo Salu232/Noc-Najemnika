@@ -865,7 +865,11 @@ export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08,
   // v577 (Sal, 22 XII): piołun −10% (było −6%), po wypaleniu Skaza 70% (było 85%, przez co jedna klątwa od razu wypalała drugi raz).
   // Zbijanie: piołun −10%, odpoczynek przy ognisku −5% (raz na noc, po odpoczynekPo s siedzenia albo snu), rytuał na Stole za 1 dowolne trofeum −30%.
   smierc: [0.05, 0.08], wypalenieDo: 0.70, piolun: 0.10, ognisko: 0.05, odpoczynekPo: 3, rytual: 0.3 };
-// v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Ile z monet i łupu daje potwór albo fala, za które w tej nocy już zapłacono.
-export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.25, trudna: 0 };
+// v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Ile z monet daje potwór albo fala, za które w tej nocy już zapłacono.
+// v667 (Sal 23 XII: „nic praktycznie nie wypada po 2 padnięciu, nie masz zbytnio co kupić”): połowa monet na każdej trudności (było: Średnia 1/4, Trudna nic),
+// a rzeczy i sprzęt wypadają w powtórce normalnie. Na Trudnej wraca cała noc, więc bez tego druga próba była zawsze biedniejsza od pierwszej.
+export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.5, trudna: 0.5 };
+// v667: ostatni potwór każdej zwykłej fali zawsze coś zostawia: miksturę, gdy bohater ma ich mniej niż `mikstur`, a inaczej `ile` sztuk zwykłego łupu z potworów tej fali (bez trofeów).
+export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

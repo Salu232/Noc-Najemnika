@@ -3,7 +3,7 @@
 // Tu tylko liczenie: co jest do zrobienia teraz, co już zrobione i gdzie to jest względem bohatera. Okno składa main.js.
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
-import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
+import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER } from './dane.js';
 import { powrotDoBossa, nazwaFali, rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
 import { ROZDZIAL, KAMIEN_RYT, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
@@ -88,7 +88,7 @@ export function dziennik(gra, dotyk = false) {
       const zostalo = gra.wrogowie.filter(w => w.stan !== 'martwy').length + gra.kolejka.length;
       cel = boss ? `Pokonaj: ${boss.typ.czary ? 'wiedźma z bagna' : 'rycerz'} (${Math.max(0, Math.round(boss.zycie / boss.zycieMax * 100))}% życia)` : `Przetrwaj falę: zostało ${zostalo} ${zostalo === 1 ? 'potwór' : zostalo % 10 >= 2 && zostalo % 10 <= 4 && (zostalo % 100 < 10 || zostalo % 100 >= 20) ? 'potwory' : 'potworów'}`;
     } else if (gra.kamien && gra.kamien.krok !== 'czeka' && KA) { tytul = 'Kamień'; cel = KA.zadanie[0] + '.'; dodaj(KA.zadanie[0], KA.zadanie[1], KAMIEN_RYT);   // v631
-    } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s${gra.zaplacone && gra.zaplacone[gra.etap] && gra.zaplacone[gra.etap].fala ? powtorkaPlaci() ? ' · powtórka: połowa monet i łupu' : ' · powtórka: bez monet i łupu' : ''}`;   // v599: fala płaci raz
+    } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s${gra.zaplacone && gra.zaplacone[gra.etap] && gra.zaplacone[gra.etap].fala ? ' · powtórka: połowa monet' : ''}`;   // v599: fala płaci raz
 
     const ranny = b.zycie < (b.zycieMax || BOHATER.zycie) * 0.7;
     if (ranny && b.mikstury > 0) dodaj('Wypij miksturę', `Ranny jesteś. Mikstura leczy od razu (${dotyk ? 'przycisk z fiolką' : 'Q'}). Masz ${b.mikstury}.`, null);

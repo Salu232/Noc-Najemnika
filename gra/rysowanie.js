@@ -17,6 +17,7 @@ import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
+import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
 import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
 import { dolaczFlow } from './flow-klatki.js';   // v629
 import { dolaczBohFlow } from './boh-flow.js';   // v633
@@ -2985,6 +2986,7 @@ void main() {
   }
 
   // krąg z kolcami pod uderzeniem kolosa: jeden na kolosa, chowany co klatkę, jeśli nikt go nie użył
+  const ostrzezenia = zrobOstrzezenia(P, znakiZiemia, nad, napisy);   // v667: znak „odskocz” nad bohaterem i maź Wiedźmy
   const kregi = []; let kregiUzyte = 0;
   function krag(x, y, r, q) {
     if (!R || !R.krag_kolce) return false;
@@ -4350,7 +4352,7 @@ void main() {
       const ogS = gra.ogien == null ? 1 : gra.ogien, mig = 0.9 + 0.1 * Math.sin(czas * 9.3 + b.x * 0.02);
       const zrodla = [
         [OGNISKO.x, OGNISKO.y, 260, 0.95 * (0.4 + 0.6 * ogS)],
-        [OGNISKO.x + 118, OGNISKO.y - 58, 135, 0.55],
+        [OGNISKO.x + KOCIOLEK_M()[0], OGNISKO.y + KOCIOLEK_M()[1], 135, 0.55],
       ];
       if (CHATA_POLANY) {   // E0.3ao: okno i pochodnie przy chacie Polany
         zrodla.push([CHATA.okno.x, CHATA.okno.y + 45, 165, 0.6]);
@@ -5361,15 +5363,9 @@ void main() {
         el(0.7, 0xd8c79c, 0.16 * a, -3, -1); el(0.45, 0xff9c40, 0.2 * a * go, -4, -2); el(0.22, 0xffe0a0, 0.25 * a * go, -6, -3);
         continue;
       }
-      if (!k.zyje) { const q = k.t / k.zap;
-        Z.lineStyle(1.5, 0x6f8a3a, 0.25 + 0.35 * q); el(1, 0x2a3414, 0.06 + 0.12 * q); Z.lineStyle(0);
-        for (const sk of [1, 0.8, 0.6]) el(sk * q, 0x2a3414, 0.16); }
-      else { const z = k.t - k.zap, a = Math.min(1, z / 0.2) * Math.min(1, (k.trwa - z) / 0.6);
-        Z.lineStyle(1.5, 0x5f7a30, 0.35 * a); el(1.08, 0x232c14, 0.17 * a); Z.lineStyle(0);   // słaby brzeg, żeby było widać granicę
-        for (const sk of [0.95, 0.82, 0.66, 0.48]) el(sk, 0x232c14, 0.17 * a);
-        el(0.5, 0x4c6424, 0.22 * a, -6, -2); el(0.25, 0x6a8034, 0.18 * a, -9, -3);
+      if (k.zyje) { const z = k.t - k.zap, a = Math.min(1, z / 0.2) * Math.min(1, (k.trwa - z) / 0.6);   // v667: samą maź rysuje ostrzezenia.js, tu zostają pęcherze
         for (let i = 0; i < 5; i++) { const f = (czas * 0.8 + i * 0.29 + k.x * 0.01) % 1, bx = k.x + Math.sin(i * 2.3 + k.y) * k.r * 0.55, by = k.y + Math.cos(i * 1.7 + k.x) * k.r * PERSP * 0.5;
-          Z.lineStyle(1, 0x9ab060, 0.45 * a * (1 - f)); Z.beginFill(0x3a4a1c, 0.3 * a * (1 - f)); Z.drawCircle(bx, by, 1.5 + 4 * f); Z.endFill(); }
+          Z.lineStyle(1.2, 0xc8dc7c, 0.7 * a * (1 - f)); Z.beginFill(0x5a7426, 0.45 * a * (1 - f)); Z.drawCircle(bx, by, 1.5 + 4 * f); Z.endFill(); }
         Z.lineStyle(0); }
     }
     {                                                                    // kółko kondycji przy głowie (27 XI 19:11, Przemek: „kondycja powinna być bardziej czytelna”)
@@ -5445,7 +5441,7 @@ void main() {
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
     if (stanRys.pulaGus) stanRys.pulaGus.koniec();
-    for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
+    ostrzezenia.klatka(gra, czas, dt); for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
     { const bb = gra.bohater; if (bb && bb.stan === 'doskok' && stanRys.stanVfx !== 'doskok' && bb.doskok) vfx('vfx-szarza', bb.x, bb.y - 20, { szer: 170, czas: 0.3, add: false, ax: 0.85, kat: Math.atan2(bb.doskok.vy, bb.doskok.vx), za: bb, dy: -20, alfa: 0.9 }); if (bb) stanRys.stanVfx = bb.stan; }   // plan naprawczy: szarża Berserka
     ruszKruki(dt, gra); ruszZycie(dt, gra);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:

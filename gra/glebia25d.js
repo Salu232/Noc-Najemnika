@@ -20,6 +20,8 @@ const PERSP = 0.62;
 const TAU = Math.PI * 2;
 const AKTYWNA_MAPA = MAPA === 'polana' || MAPA === 'bagno';
 const KURHAN = MAPA === 'kurhan';
+// v667: miejsca pnia, kociołka i kowadła z pliku rozdziału (rysunek.oboz), te same, których używa rysowanie.js
+const OBOZ_PKT = (() => { const o = (ROZDZIAL && ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz) || {}, p = (q, x, y) => ({ x: OGNISKO.x + (q ? q.dx ?? q[0] : x), y: OGNISKO.y + (q ? q.dy ?? q[1] : y) }); return { pien: p(o.pien, -190, 60), kociolek: p(o.kociolek, 118, -58), kowadlo: p(o.kowadlo, 175, 70) }; })();
 const MA_KOWADLO = !!(ROZDZIAL && ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz && ROZDZIAL.rysunek.oboz.kowadlo);
 const WYLACZ_STARTOWO = typeof location !== 'undefined' && (
   new URLSearchParams(location.search).has('bezglebi') ||
@@ -629,9 +631,9 @@ function inicjalizuj() {
   }
   if (MAPA === 'polana') {
     statyczneCienie.push(
-      { x: OGNISKO.x - 190, y: OGNISKO.y + 60, r: 22, dl: 36 },
-      { x: OGNISKO.x + 118, y: OGNISKO.y - 62, r: 24, dl: 46 },
-      { x: OGNISKO.x + 175, y: OGNISKO.y + 70, r: 18, dl: 30 },
+      { ...OBOZ_PKT.pien, r: 22, dl: 36 },   // v667: cienie i blask idą za rzeczami obozu z pliku rozdziału (zostawały w starych miejscach)
+      { ...OBOZ_PKT.kociolek, r: 24, dl: 46 },
+      { ...OBOZ_PKT.kowadlo, r: 18, dl: 30 },
     );
   } else if (MAPA === 'bagno' && ROZDZIAL && ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz) {
     const ob = ROZDZIAL.rysunek.oboz;
@@ -731,7 +733,7 @@ function inicjalizuj() {
         const sz = 1.8 + l() * 1.8; sp.width = sp.height = sz; blaskC.addChild(sp);
         s.pylkiSnopu.push({ sp, ox: (l() - 0.5) * 84, d: 20 + l() * 76, v: 0.35 + l() * 0.55, faza: l() * TAU });
       }
-      for (const p of [{ x: OGNISKO.x - 186, y: OGNISKO.y + 44, r: 64 }, { x: OGNISKO.x + 170, y: OGNISKO.y + 52, r: 58 }, { x: OGNISKO.x + 114, y: OGNISKO.y - 68, r: 66 }]) {
+      for (const p of [{ x: OBOZ_PKT.pien.x + 4, y: OBOZ_PKT.pien.y - 16, r: 64 }, { x: OBOZ_PKT.kowadlo.x - 5, y: OBOZ_PKT.kowadlo.y - 18, r: 58 }, { x: OBOZ_PKT.kociolek.x - 4, y: OBOZ_PKT.kociolek.y - 10, r: 66 }]) {
         const bl = new P.Sprite(texKropka); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xe88a38;
         bl.position.set(p.x, p.y); bl.width = p.r; bl.height = p.r * 0.72; bl.alpha = 0.14;
         blaskC.addChild(bl); s.krawedzieOgnia.push({ sp: bl, faza: p.x * 0.03 });
@@ -786,8 +788,8 @@ function rysujMikroAOIOboz(cg, OGNISKO, ROZDZIAL, MAPA, czas, ogS, skalaSwitu) {
   if (!cg || skalaSwitu <= 0.05) return;
   const puls = 0.85 + 0.15 * Math.sin(czas * 8.2);
   const punkty = [
-    { x: OGNISKO.x + 114, y: OGNISKO.y - 62, rx: 28, ry: 12 },
-    { x: OGNISKO.x + 175, y: OGNISKO.y + 66, rx: 24, ry: 10 },
+    { x: OBOZ_PKT.kociolek.x - 4, y: OBOZ_PKT.kociolek.y - 4, rx: 28, ry: 12 },
+    { x: OBOZ_PKT.kowadlo.x, y: OBOZ_PKT.kowadlo.y - 4, rx: 24, ry: 10 },
   ];
   if (MAPA === 'bagno' && ROZDZIAL && ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz && ROZDZIAL.rysunek.oboz.pien) {
     const p = ROZDZIAL.rysunek.oboz.pien;

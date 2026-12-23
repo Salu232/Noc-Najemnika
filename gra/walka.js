@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -2238,9 +2238,10 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     // rzeczy do plecaka (26 XI): pazur z ghula, kieł z kolosa, krew z wiedźmy, z rycerza przyłbica i amulet (te nie znikają)
     for (const id in PRZEDMIOTY) {
       const pr = PRZEDMIOTY[id];
-      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa * placi) lupNaZiemi(gra, { typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
+      if (pr.z === e.typ.nazwa && Math.random() < pr.szansa) lupNaZiemi(gra, { typ: id, x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: pr.z === 'rycerz' });
     }
-    wypadSprzetu(gra, e, placi);   // v274: miecze i zbroje z potworów i bossów
+    wypadSprzetu(gra, e);   // v274: miecze i zbroje z potworów i bossów
+    if (gra.faza === 'walka' && !gra.krypta && ETAPY[gra.etap] && !ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) lupFali(gra, e);   // v667
     // ciało pada od bohatera (rysowanie najpierw pokazuje upadek, potem zostawia ślad na ziemi)
     const odBoh = Math.cos(kat) >= 0 ? 1 : -1;
     if (e.typ.duch) { gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }, { typ: 'smierc', ciezki: false }); return; }   // upiór nie zostawia ciała: rozwiewa się
@@ -2255,7 +2256,14 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
 }
 
 // v599 (SKLEP_EKONOMIA §2A, Sal 22 XII): fala płaci raz. Za n-tego ghula z tej fali płaci się w całości tylko, gdy w poprzednich próbach tej nocy
-// nie padło w niej już n ghuli; inaczej część z POWTORKA_PLACI (Zwykła połowa, Trudna nic). Mikstury z ziemi i doświadczenie zostają bez zmian.
+// nie padło w niej już n ghuli; inaczej część z POWTORKA_PLACI (połowa monet). v667: rzeczy, sprzęt, mikstury i doświadczenie wypadają w powtórce normalnie.
+// v667 (Sal: „większość to mikstury wypadają i tak mało, bo trzeba się sporo leczyć”): ostatni potwór fali zawsze coś zostawia (dane.js, LUP_FALI)
+function lupFali(gra, e) {
+  const naZiemi = gra.lup.filter(l => l.typ === 'mikstura').length, typy = new Set(ETAPY[gra.etap].grupy.map(g => g.typ));
+  const rzeczy = Object.keys(PRZEDMIOTY).filter(id => typy.has(PRZEDMIOTY[id].z) && PRZEDMIOTY[id].szansa && !PRZEDMIOTY[id].trofeum && !PRZEDMIOTY[id].wazny);
+  if (gra.bohater.mikstury + naZiemi < LUP_FALI.mikstur || !rzeczy.length) { if (naZiemi < LUP.naZiemiMax) lupNaZiemi(gra, { typ: 'mikstura', x: e.x + losuj(-14, 14), y: e.y + 10, t: 0 }); return; }
+  for (let i = 0; i < LUP_FALI.ile; i++) lupNaZiemi(gra, { typ: rzeczy[(Math.random() * rzeczy.length) | 0], x: e.x + losuj(-34, 34), y: e.y + losuj(-14, 18), t: 0, trwa: true });
+}
 function zaplacZaPotwora(gra, nazwa) {
   if (gra.faza !== 'walka' || gra.krypta) return 1;
   const Z = gra.zaplacone[gra.etap] || (gra.zaplacone[gra.etap] = {}), n = gra.zabiciFali[nazwa] = (gra.zabiciFali[nazwa] || 0) + 1;
@@ -2303,12 +2311,14 @@ function wybierzCzar(gra, e) {
   const mgla = l.find(c => c.nazwa === 'mgla');
   e.czar = e.ostatni = mgla && d < e.typ.dystans && Math.random() < 0.6 ? mgla : l[(Math.random() * l.length) | 0] || e.typ.czary[e.faza][0];
 }
+const KALUZA_ZAP = 1.15;   // v667 (Sal: „gracz nie wie, że wiedźma stawia pod nim to, co żre”): sekundy ostrzeżenia (było 0,8 i ledwo widoczna ciemna plama)
 function rzucCzar(gra, e, kat) {
   const c = e.czar; e.czar = null;
   if (c.nazwa === 'topielce') { przywolajTopielce(gra, c.ile, true); gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-wezwanie', wiedzma: true, kwestia: true }); powiedz(gra, 'Woda się rusza. Woła je.', 2.2); return; }
   if (c.nazwa === 'kaluze') {                                         // v191: kałuże pod bohaterem i obok
     const b = gra.bohater; gra.kaluze = gra.kaluze || [];
-    for (let i = 0; i < c.ile; i++) { const a = Math.random() * Math.PI * 2, o = i ? 75 + Math.random() * 40 : 0; gra.kaluze.push({ x: b.x + Math.cos(a) * o, y: b.y + Math.sin(a) * o * PERSP_K, r: 46, t: -i * 0.15, zap: 0.8, trwa: 3.2, rani: 14 }); }
+    for (let i = 0; i < c.ile; i++) { const a = Math.random() * Math.PI * 2, o = i ? 75 + Math.random() * 40 : 0; gra.kaluze.push({ x: b.x + Math.cos(a) * o, y: b.y + Math.sin(a) * o * PERSP_K, r: 46, t: -i * 0.15, zap: KALUZA_ZAP, trwa: 3.2, rani: 14 }); }
+    gra.zdarzenia.push({ typ: 'probka', n: 'kociol-bulgot', glos: 0.9, odstep: 0.8 });   // v667: słychać, zanim zacznie żreć
     gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: true }); return;
   }
   if (c.nazwa === 'mgla') { e.stan = 'mgla'; e.t = 0; e.widac = 1; return; }

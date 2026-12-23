@@ -95,7 +95,7 @@ export default {
         [[188, 0, 129, 68, 0.862, 1], [501, 0, 127, 95, 0.894, 1], [630, 0, 201, 202, 0.927, 0], [0, 204, 196, 222, 0.92, 0]]] },
     grunt: { laka: 'torf', las: 'poszycie', ognisko: 150, droga: 46, barwa: [0.90, 0.92, 0.84, 0.85] },
     droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xb0ac9c, skala: 0.40, zanik: 170 } },
-    oboz: { pien: { dx: -190, dy: 60, tint: 0x8a9286 }, kowadlo: { dx: 175, dy: 70 } }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
+    oboz: { pien: { dx: -362, dy: -84, tint: 0x8a9286 }, kowadlo: { dx: 288, dy: -112 }, kociolek: [188, -146] }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
     portal: { wir: true, odmiana: '-ziel', ziemia: 0xa8b09a, szczelina: null, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, podDrzewem: [[2, 3, 6.2, 2.1], [1, 1, 3.5, 1.2]], podRzecza: [[2, 3, 1.38, 0.44, 1], [1, 1, 0.92, 0.28, 1], [0, 2, 0.65, 0.18, 1]] },   // E0.3ak: mocniejsze cienie przy pniach i rzeczach
@@ -118,7 +118,7 @@ export default {
       tatarak: [[1365, 905, 0.92, 1], [1418, 938, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
       rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1662, 1512, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
-      czolno: { x: 1995, y: 1345, szer: 138 }, lodki: [{ x: 1080, y: 1150, szer: 118, odbij: true, tint: 0x8f9a90, obrot: 0.1 }],   /* v653: łódka przy zachodniej kładce: myśl i poszlaka o niej były od v506, a w wodzie nic nie leżało */ totem: { x: 1860, y: 1150, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
+      czolno: { x: 1995, y: 1345, szer: 138 }, lodki: [{ x: 1080, y: 1150, szer: 118, odbij: true, tint: 0x8f9a90, obrot: 0.1 }],   /* v653: łódka przy zachodniej kładce: myśl i poszlaka o niej były od v506, a w wodzie nic nie leżało */ totem: { x: 1948, y: 1212, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
       zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
       odbiciaPali: [[1463, 900, 30], [1609, 956, 34], [1718, 926, 34], [1822, 877, 34]],
     } },
@@ -202,10 +202,11 @@ export default {
       rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy (jak Polana)
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
-      stosDrewna: { x: 1395, y: 1085 },
+      stosDrewna: { x: 1360, y: 982 },
       drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
-      obozKola: [{ przy: 'ognisko', dx: -190, dy: 60, promien: 22, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: 175, dy: 64, promien: 20 }],   // E0.3k: pień z siekierą, kociołek i kowadło przy ognisku (v587: własna lista, Polana ma je teraz gdzie indziej)
+      // v667 (Sal: „te przedmioty przeszkadzają przy ognisku, ciężko z przewrotami, mało miejsca, bo wyspa”): pień, stos, kociołek i kowadło stoją pod północnym brzegiem, środek wyspy pusty
+      obozKola: [{ przy: 'ognisko', dx: -362, dy: -84, promien: 22, niski: true }, { przy: 'ognisko', dx: 188, dy: -150, promien: 27 }, { przy: 'ognisko', dx: 288, dy: -118, promien: 20 }],   // E0.3k: pień z siekierą, kociołek i kowadło przy ognisku (v587: własna lista, Polana ma je teraz gdzie indziej)
       topielecNie: { x0: 1180, x1: 1950, y0: 370, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
       // v591: chata wiedźmy na palach 1:1 z wzorca Sala (bagno-wzorce.js, lokacja „chataw”: tam obrysy izby, pomostu, ścian, pali i kotła).
       // Stoi nad wodą przy północnym brzegu środkowej wyspy. Chodzi się tylko po podłodze izby, po pomoście i po kładce.
@@ -248,7 +249,7 @@ export default {
       handlarz: { x: 1505, y: 1268 },
       // 28 XI 02:50: stos to rysunek drewna; wozu nie ma w żadnym arkuszu, więc stoi beczka z tym samym herbem
       rzeczy: [
-        { rys: 'drewno', x: 1395, y: 1085, szer: 78, promien: 22 },
+        { rys: 'drewno', x: 1360, y: 982, szer: 78, promien: 22 },
         { rys: 'beczka', x: 765, y: 1012, szer: 40, promien: 17 },
         { rys: 'beczka', x: 737, y: 1034, szer: 36, promien: 15, lustro: true },
       ],
@@ -262,7 +263,7 @@ export default {
         wolne: [{ x: 1600, y: 1150, rx: 430, ry: 260, r: 0.85 }],   // środkowa wyspa wolna: tu się walczy
         zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 },
           { x: 1400, y: 1450, r: 48 }, { x: 1700, y: 1450, r: 48 }],   // v488: oczyść miejsca pod dwa drzewa wskazane po bokach wejścia na wyspę
-        poFiltrach: [[1370, 1380], [1750, 1380]],   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
+        poFiltrach: [[1318, 1376, 1], [1800, 1376, 1]],   // v667: szerzej i na samym brzegu (trzecia liczba: nie przesuwaj w głąb wyspy), korony nie zasłaniają placu;   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
         naWyspie: 0.9, chataWiedzmy: [40, 60, 195], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [16, 19, 0.065], tylPnia: 0,   // v663 (Sal: „za duża kolizja i nie przejdę”): koło tylko u nasady pnia (było [26, 34, 0.13] i drugie koło za pniem)
@@ -300,7 +301,7 @@ export default {
         { x: 1311, y: 1259, promien: 16 },
         { x: 1905, y: 1250, promien: 24 },
         { x: 1879, y: 1254, promien: 16 },
-        { x: 1860, y: 1150, promien: 18 },
+        { x: 1948, y: 1212, promien: 18 },
         { x: 1985, y: 1325, promien: 22 },
       ],
       luzBohatera: 6,                                // v584: jak na Kurhanie i Polanie: większy odstęp od pni i ścian, bez drżenia w kątach
