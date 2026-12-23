@@ -1148,11 +1148,11 @@ async function start() {
     if (!linia) {                                                         // pytania
       uciszGlos();
       if (r.etap === 'wybor') {   // v628: wybór w środku rozmowy, bez „Nic więcej”
-        const B = zrodloRozmowy(r).baza; el.textContent = '„' + B[B.length - 1].t + '”'; $('dalej-rozmowy').hidden = true;
+        const Z = zrodloRozmowy(r), B = Z.wyborNaKoncu ? Z.koniec : Z.baza;   /* v637 */ el.textContent = '„' + B[B.length - 1].t + '”'; $('dalej-rozmowy').hidden = true;
         pytaniaRozmowy(gra).forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = p.pyt; b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
         pyt.querySelector('button').focus(); return;
       }
-      el.textContent = wedr ? 'Wędrowiec patrzy w ogień. Zapytaj albo skończ rozmowę.' : starzec ? (NOC_KURHANU ? 'Starzec czeka z latarnią. Zapytaj albo przejdź do handlu.' : 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.') : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
+      el.textContent = wedr ? 'Wędrowiec patrzy w ogień. Zapytaj albo skończ rozmowę.' : starzec ? (MAPA_TERAZ !== 'bagno' ? 'Starzec czeka z latarnią. Zapytaj albo przejdź do handlu.' : 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.') : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
       pytaniaRozmowy(gra).forEach((p, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = `${n + 1}. „${p.pyt}”`;
         b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
       $('dalej-rozmowy').textContent = starzec ? 'Pokaż towary' : 'Nic więcej';

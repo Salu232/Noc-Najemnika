@@ -233,8 +233,10 @@ const UTWORY = { wiedzma: { plik: 'wiedzma-boss-2', od: 3, mapa: 'bagno' }, bagn
   zmierzchKurhan: { plik: 'kurhan-ambient', od: 3, kurhan: true },   // plan naprawczy: R3 ambient Kurhanu (był kurhan-zmierzch, od 18)
   // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
   // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
-  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 } };   // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
-const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan', 'polanaZmierzch', 'polanaCisza', 'polanaSwit', 'bagnoZmierzch', 'bagnoSwit'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 },
+  kurhanSwit: { plik: 'kurhan-swit-2', od: 3, kurhan: true, swit: true } };   // v636: świt Sala po wędrowcu (wędrowiec_świt.mp3, 16 XII), koniec przenika w początek jak na Polanie i Bagnie
+  // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
+const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan', 'polanaZmierzch', 'polanaCisza', 'polanaSwit', 'bagnoZmierzch', 'bagnoSwit', 'kurhanSwit'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
 const NA_KURHANIE = ROZDZIAL.dzwiek.zestaw === 'kurhan';   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
@@ -451,6 +453,8 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'mysl-stygnie',   // v636: było nagrane 5 XII, a nie grało
+  'starzec-p1', 'starzec-p2', 'starzec-p3a', 'starzec-p3b', 'starzec-p4', 'starzec-p5', 'starzec-p6', 'starzec-koniec', 'starzec-koniec-nikt', 'starzec-koniec-zamk', 'starzec-bagno-1b', 'starzec-bagno-1c', 'starzec-polana-1', 'starzec-polana-2', 'starzec-polana-2a', 'starzec-polana-2b', 'starzec-polana-3a', 'starzec-polana-3b', 'starzec-polana-wyjscie-1', 'mysl-starzec-1', 'mysl-starzec-2', 'mysl-starzec-3',   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
   'wed-n4-1', 'wed-n4-2', 'wed-n4-o1-a', 'wed-n4-o1-b', 'wed-n4-o1-c', 'wed-n4-o1-d', 'wed-n4-o1-e', 'wed-n4-o2-60', 'wed-n4-o2-80', 'wed-n4-o2-a', 'wed-n4-o2-b', 'wed-n4-o2-c', 'wedrowiec-6b', 'wedrowiec-13b', 'boh-n4-o1-1', 'boh-n4-o1-2', 'boh-n4-o1-3', 'boh-n4-o1-4', 'boh-n4-o2-1', 'boh-n4-o2-1b', 'boh-n4-o2-2', 'mysl-n4-o1-m1', 'mysl-n4-o1-m2', 'mysl-n4-o1-m3', 'mysl-n4-o2-m1', 'mysl-n4-o2-m2', 'mysl-n4-o2-m3', 'mysl-77b', 'mysl-77c', 'mysl-kamien-nakarmiony', 'mysl-kamien-nieruszony', 'mysl-kamien-pekl', 'mysl-wedrowiec-po-smierci', 'mysl-starzec-latarnia',   // v631: scena przy kamieniu (R3 §6)
   'wed-n1-2', 'wed-n1-p1', 'wed-n1-p2', 'wed-n1-p3', 'wed-n1-p4', 'wed-n1-p5', 'wed-n1-p6', 'wed-n2-4a', 'wed-n2-4b', 'wed-n2-8', 'wed-n2-p1', 'wed-n2-p2', 'wed-n2-p3', 'wed-n2-p4', 'wed-n2-p5', 'wed-n3-4', 'wed-n3-p1', 'wed-n3-p2', 'wed-n3-p3a', 'wed-n3-p3b', 'wed-n3-p4', 'wed-n3-k3', 'wed-wd-reka-a', 'wed-wd-reka-b', 'wedrowiec-2b', 'wedrowiec-3b', 'boh-n1-2', 'boh-n2-4', 'wedrowiec-zwiad-1', 'wedrowiec-zwiad-2',   // v628: rozmowy z Wędrowcem (R3 §5)
   'mysl-starzec-4',   // v627: światło na skraju mgły

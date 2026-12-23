@@ -175,10 +175,10 @@ export default {
   rekwizytyWyborow: [   // nakładka na bagno-czolno.png: to samo miejsce, skala i kotwica co czółno (mapa.czolno)
     { plik: 'bagno/czolno-czlowiek.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], bez: ['BA_SAKWA'] }, { plik: 'bagno/czolno-czlowiek-pusto.webp', x: 1995, y: 1345, z: 1345.1, szer: 138, kotwica: [0.5, 0.72], gdy: ['BA_SAKWA'] }],
   // v506 (R2_BAGNO §5): Starzec po falach 1–3 (klucz = numer odpartej fali). Rozmowa jak z Wiedźmą (walka.js), potem sklep.
-  // Wizyta 1: kwestie 1b/1c (odpowiedź z Polany: STARZEC_NIKT / STARZEC_ZAMKNIETY) dojdą z pytaniem Starca na Polanie.
+  // Wizyta 1: kwestie 1b/1c według odpowiedzi z Polany (v637, STARZEC_NIKT / STARZEC_ZAMKNIETY).
   starzecSlad: 'BA_STARZEC',
   wizytyStarca: {
-    1: { baza: [{ t: 'Przeżyłeś. Mówiłem, że na bagnach będę.', g: 'starzec-bagno-1a' }],
+    1: { baza: [{ t: 'Przeżyłeś. Mówiłem, że na bagnach będę.', g: 'starzec-bagno-1a' }, { gdy: { flagi: ['STARZEC_NIKT'] }, t: 'Mówiłeś, że nikt. Ja bym sprawdził.', g: 'starzec-bagno-1b' }, { gdy: { flagi: ['STARZEC_ZAMKNIETY'] }, t: 'Nie moja sprawa, pamiętam. Pamiętam wszystkie.', g: 'starzec-bagno-1c' }],
       pytania: [{ id: 's1', pyt: 'Znasz Wiedźmę?', odp: [{ t: 'Znam jej ceny.', g: 'starzec-r2-s1' }] }] },
     2: { baza: [{ t: 'Woda kłamie nocą. Ale nigdy do końca.', g: 'starzec-bagno-2a' }],
       pytania: [{ id: 's2', gdy: { kartki: 3 }, pyt: 'Rycerz też cię pytał o drogę.', odp: [{ t: 'Pytał, czy ktoś na niego czeka. Powiedział, że nie. Nie uwierzyłem.', g: 'starzec-r2-s2' }] },

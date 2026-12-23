@@ -183,6 +183,27 @@ export default {
   // kowal.przekuj: Kowal przekuwa rękojeść ze skrzyni w miecz rycerza
   monetyNaStart: 12,   // v600 (SKLEP_EKONOMIA §3): razem z kapliczką 20, na jedną rzecz u Starca przed pierwszą nocą
   starzecPoObejrzeniu: true,   // v600: przed nocą przychodzi dopiero, gdy zostaje sam totem (wcześniej „Chata, ognisko i nikogo”)
+  // v637 (R1_POLANA §4.3, Paczka B): Starzec z latarnią po falach 1–3 (klucz = numer odpartej fali). Najpierw rozmowa, potem sklep (walka.js jak na Bagnie).
+  // Pytanie raz zadane nie wraca (flaga PO_S…). wyborNaKoncu: jego jedyne pytanie; odpowiedź pamięta na Bagnie. wejscie: myśl, gdy w mgle widać światło; wyjscie: tuż przed następną falą.
+  wizytyStarca: (() => {
+    const P = (nr, pyt, odp, gdy = {}) => ({ id: 'sp' + nr, flaga: 'PO_S' + nr, gdy: { ...gdy, bez: ['PO_S' + nr] }, pyt, odp });
+    const P13 = [P(1, 'Skąd się tu wziąłeś?', [{ t: 'Chodzę, gdzie ludzie płacą. Najlepiej płacą tam, gdzie boli.', g: 'starzec-p1' }]),
+      P(2, 'Ta chata zdejmuje klątwę?', [{ t: 'Nie. Kto mówi inaczej, mówi, bo mu się opłaca. Ktoś tę plotkę puścił i ktoś ją karmi. Ja tylko sprzedaję tym, co przychodzą.', g: 'starzec-p2' }]),
+      P(3, 'Widziałeś tu kogoś takiego jak ja?', [{ t: 'Widziałem już takich jak ty.', g: 'starzec-p3a' }, { b: 'Co się z nimi stało?', t: 'Zależy, kto ile wytrzymał.', g: 'starzec-p3b' }])];
+    const P45 = [P(4, 'Mieszkał tu ktoś w zbroi.', [{ t: 'Ten w żelazie? Płacił bez targu. Tacy mają krótko.', g: 'starzec-p4' }]),
+      P(5, 'Szare płótno na totemie. Czyje?', [{ t: 'Nie moje. I nie biorę w zastaw nic, co tak związane. Następne pytanie.', g: 'starzec-p5' }], { flagi: ['PO_SZARY'] })];
+    const P6 = P(6, 'Ten w żelazie miał dziecko?', [{ t: 'Nie pytam klientów, co mają w domu. Pytam, czy zapłacą.', g: 'starzec-p6' }], { jednaZ: ['PO_ZAB', 'PO_KON', 'PO_SKRAWEK'] });
+    return {
+      1: { wejscie: 'Z mgły idzie światło. Za wolne na potwora.',
+        baza: [{ t: 'Spokojnie. Ja tylko sprzedaję. Mam tyle czasu, ile mgła mi da.', g: 'starzec-polana-1' }, { t: 'Latarnia trzyma je z dala, ale nie długo. Targujemy się szybko.', g: 'starzec-polana-2' }], pytania: P13,
+        koniec: [{ t: 'A ty? Ktoś na ciebie czeka?', g: 'starzec-koniec' }], wyborNaKoncu: true,
+        wybor: [{ id: 'nikt', pyt: 'Nikt.', flaga: 'STARZEC_NIKT', odp: [{ b: 'Nikt.', t: 'Tacy też mówili.', g: 'starzec-koniec-nikt' }] }, { id: 'zamk', pyt: 'Nie twoja sprawa.', flaga: 'STARZEC_ZAMKNIETY', odp: [{ b: 'Nie twoja sprawa.', t: 'Słusznie.', g: 'starzec-koniec-zamk' }] }],
+        wyjscie: [{ t: 'Idą. Słyszysz? Ja też nie chcę. Wrócę, jak je odeprzesz.', kto: 'starzec' }, { t: 'Światło gaśnie w mgle. Nikt go nie goni.' }] },
+      2: { baza: [{ t: 'Żyjesz. Dobrze. Martwi nie kupują.', g: 'starzec-polana-2a' }], pytania: [...P13, ...P45], wyjscie: [{ t: 'Nie siadam przy ogniu. Ogień zbiera ciekawskich.', kto: 'starzec' }] },
+      3: { baza: [{ t: 'Trzeci raz. Zwykle kończą na drugim. Nie podejdę bliżej. Mgła się układa, jakby czekała.', g: 'starzec-polana-3a' }], pytania: [...P13, ...P45, P6],
+        wyjscie: [{ t: 'Co przyjdzie teraz, nie kupuje. Bierze.', kto: 'starzec' }, { t: 'Wie, kiedy iść. Zawsze wie.' }, { t: 'Światło stoi na skraju mgły. Potem się odwraca.' }] },
+    };
+  })(),
   handel: { dzwonek: true, napoje: [], olejLup: { pazur: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },
   kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)

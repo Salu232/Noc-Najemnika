@@ -603,7 +603,7 @@ function handlarz(gra, dt, w) {
     const d = Math.hypot(b.x - m.x, b.y - m.y); h.zDalekaT = d > 165 ? (h.zDalekaT || 0) + dt : 0;
     if (ostatniaCisza(gra) && h.odszedl !== gra.etap && rozmowaCzeka(gra) && (h.byl === gra.etap ? h.zDalekaT > 1.5 : gra.przerwaT > 13 && h.zDalekaT > 1.5)) { h.odszedl = gra.etap; gra.fazaCzas = Math.max(gra.fazaCzas, 22); }
   }
-  const jest = !razem && (przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1 && h.odszedl !== gra.etap) || (gra.faza === 'wedrowka' && ((!gra.kopiec && !gra.kamien) || stanZastawu(gra) === 'wygrany')));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
+  const jest = !razem && (przedNoca || (gra.faza === 'przerwa' && gra.etap >= 1 && h.odszedl !== gra.etap && !(h.wyszedl === gra.etap && !gra.handel && gra.fazaCzas < NOC.ostrzezenie + 1.5)) || (gra.faza === 'wedrowka' && ((!gra.kopiec && !gra.kamien) || stanZastawu(gra) === 'wygrany')));   // po pierwszej fali, w ciszy między falami; plan 2.9: też po świcie, żeby sprzedać łup z nocy
   // v627 (R3 §7): przed zdradą nie podchodzi. Światło stoi na skraju mgły, potem się odwraca (starzecZDala w pliku rozdziału).
   const ZD = ROZDZIAL.starzecZDala, zdala = !!ZD && ZD.noc === NOC_KURHANU && gra.etap === ZD.etap && gra.faza === 'przerwa';
   if (zdala || h.zDala) {
@@ -615,6 +615,12 @@ function handlarz(gra, dt, w) {
     return;
   }
   h.widac = jest ? Math.min(1, h.widac + dt / 1.6) : Math.max(0, h.widac - dt / 1.2);
+  // v637 (R1 §4.3): światło w mgle przed pierwszą wizytą, a na odchodne jedno zdanie Starca i myśl bohatera, tuż przed następną falą (tylko gdy ze sobą rozmawiali)
+  const WI = !NOC_KURHANU && gra.faza === 'przerwa' && jest && ROZDZIAL.wizytyStarca && ROZDZIAL.wizytyStarca[gra.etap];
+  if (WI && WI.wejscie && h.wszedl !== gra.etap && !gra.starzecWizyty.includes(gra.etap)) { h.wszedl = gra.etap; powiedz(gra, WI.wejscie, 3.5); }
+  if (WI && WI.wyjscie && h.wyszedl !== gra.etap && gra.starzecWizyty.includes(gra.etap) && !gra.handel && !gra.rozmowa && gra.fazaCzas < NOC.ostrzezenie + 7 && Math.hypot(b.x - m.x, b.y - m.y) < 900) {
+    h.wyszedl = gra.etap; let t = gra.czas + 0.1; for (const l of WI.wyjscie) { gra.poRozmowie.push({ t, tekst: l.t, kto: l.kto }); t += 0.6; }   // kolejka czeka, aż poprzednia kwestia wybrzmi
+  }
   h.pokazuje = Math.max(0, h.pokazuje - dt); h.liczy = Math.max(0, h.liczy - dt);
   if (h.widac <= 0) { h.blisko = false; return; }
   // audyt_v348 (01_Polana #9): kolizja na podstawie handlarza (z poprawnym Y-sortingiem z przodu i z tyłu)
@@ -918,9 +924,11 @@ export function zadajPytanie(gra, id) {
 // Po skończonej liście: baza/odpowiedź → pytania (jeśli są) → koniec → zamknięcie. Puste części się przeskakuje.
 function przejdzDalej(gra) {
   const r = gra.rozmowa;
+  const naKoncu = zrodloRozmowy(r).wyborNaKoncu;   // v637 (R1 §4.3): Starzec na Polanie pyta na samym końcu („A ty? Ktoś na ciebie czeka?”)
   for (let n = 0; n < 4; n++) {
-    if (r.etap === 'koniec') return zakonczRozmowe(gra);
-    if (r.etap === 'baza' && zrodloRozmowy(r).wybor && !zrodloRozmowy(r).wybor.some(p => gra.poszlaki.includes(p.flaga))) { r.etap = 'wybor'; r.i = 0; return false; }   // v628
+    if (naKoncu && r.etap === 'koniec' && !zrodloRozmowy(r).wybor.some(p => gra.poszlaki.includes(p.flaga))) { r.etap = 'wybor'; r.i = 0; return false; }
+    if (r.etap === 'koniec' || (naKoncu && r.etap === 'odpW')) return zakonczRozmowe(gra);
+    if (!naKoncu && r.etap === 'baza' && zrodloRozmowy(r).wybor && !zrodloRozmowy(r).wybor.some(p => gra.poszlaki.includes(p.flaga))) { r.etap = 'wybor'; r.i = 0; return false; }   // v628
     r.etap = r.etap !== 'pytania' && pytaniaRozmowy(gra).length ? 'pytania' : 'koniec'; r.i = 0;
     if (r.etap === 'pytania' || listaRozmowy(gra, r).length) return false;
   }
