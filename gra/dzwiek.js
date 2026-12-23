@@ -102,6 +102,8 @@ export function zagraj(z) {
       break;
     case 'szal': if (z.pierwszy) { ton(t, 0.55, 'sawtooth', 74, 132, 0.16); ton(t + 0.04, 0.5, 'sawtooth', 79, 121, 0.12); szum(t, 0.6, 'bandpass', 320, 900, 0.34, 2.2); } break;   // v671: warkot watahy
     case 'szal_koniec': ton(t + 0.05, 0.35, 'sawtooth', 210, 95, 0.07); szum(t + 0.05, 0.35, 'bandpass', 900, 380, 0.16, 2); break;   // v671: skowyt i odskok
+    case 'nic': ton(t, 0.7, 'sine', 392, 523, 0.09); ton(t + 0.12, 0.6, 'sine', 587, 784, 0.06); szum(t, 0.7, 'bandpass', 1400, 2400, 0.07, 5); break;   // v674: nić się wiąże
+    case 'nic_pekla': ton(t, 0.12, 'triangle', 1500, 420, 0.26); ton(t + 0.02, 0.4, 'sine', 784, 196, 0.14); szum(t, 0.12, 'highpass', 3600, 2200, 0.2); break;   // v674: struna pęka
     case 'utkwila': ton(t, 0.16, 'sine', 120, 48, 0.4); szum(t, 0.14, 'lowpass', 900, 260, 0.36); for (let i = 1; i < 4; i++) szum(t + 0.16 * i, 0.1, 'bandpass', 620 + 90 * i, 380, 0.14, 2.4); break;   // v673: łapy w ziemi i drapanie
     case 'naladowany': ton(t, 0.2, 'sine', 520, 980, 0.18); break;
     case 'trafienie': ton(t, 0.12, 'sine', 140, 45, 0.6); szum(t, 0.08, 'lowpass', 2200, 500, 0.35); break;

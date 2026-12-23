@@ -3858,6 +3858,10 @@ void main() {
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff2a18;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
     }
+    if (e.podNicia && e.stan !== 'martwy') {   // v674: osłona nici Guślarza: zielona poświata na sylwetce
+      const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0x64d048;
+      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.009; bl.alpha = sp.alpha * (0.42 + 0.14 * Math.sin(czasRys * 5 + e.x));
+    }
     if (e.szal && e.stan !== 'martwy') {   // v671: szał krwi: cała sylwetka żarzy się czerwienią
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff3a20;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.008; bl.alpha = sp.alpha * (0.55 + 0.2 * Math.sin(czasRys * 9 + e.x));
@@ -3879,6 +3883,22 @@ void main() {
       }
     }
     zapowiedzKolosa(e, gra);
+  }
+  // v674: nić Guślarza: trzy splecione pasma od jego dłoni do osłanianego potwora i światełka, które po niej płyną
+  function rysujNici(gra) {
+    for (const g of gra.wrogowie) {
+      const o = g.nic; if (!o || g.stan === 'martwy') continue;
+      const kier = o.x >= g.x ? 1 : -1, x0 = g.x + kier * 16, y0 = g.y - 46, x1 = o.x, y1 = o.y - 30 * o.typ.skala, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const q = g.nicT < 1 ? 1 - (1 - g.nicT) ** 2 : 1, n = Math.max(6, Math.round(L * q / 14)), puls = 0.8 + 0.2 * Math.sin(czas * 6);
+      const pkt = (u, f) => { const luk = Math.sin(Math.PI * u), w = (Math.sin(u * 13 - czas * 5 + f) * 6 + Math.sin(u * 5 + czas * 2.3) * 5) * luk; return [x0 + dx * u + nx * w, y0 + dy * u + ny * w + luk * Math.min(26, L * 0.09)]; };
+      for (const [f, gr, kol, a] of [[0, 11, 0x2c6a26, 0.2], [0, 2.4, 0x58a840, 0.6], [2.1, 1.5, 0xa0cc78, 0.5], [4.2, 1.5, 0x3f8a34, 0.6]]) {
+        smugiBlask.lineStyle(gr, kol, a * puls);
+        for (let i = 0; i <= n; i++) { const [x, y] = pkt(q * i / n, f); if (i) smugiBlask.lineTo(x, y); else smugiBlask.moveTo(x, y); }
+      }
+      smugiBlask.lineStyle(0);
+      for (let i = 0; i < 4; i++) { const u = (czas * 0.55 + i / 4) % 1; if (u > q) continue; const [x, y] = pkt(u, 0), a = Math.sin(Math.PI * u);
+        smugiBlask.beginFill(0x7cf060, 0.3 * a); smugiBlask.drawCircle(x, y, 6); smugiBlask.endFill(); smugiBlask.beginFill(0xe8ffd8, 0.9 * a); smugiBlask.drawCircle(x, y, 2); smugiBlask.endFill(); }
+    }
   }
   // v169 (Patryk 30 XI, nagranie 17:11: wiedźma „stoi w tej wodzie”, ma wyglądać, że przez nią idzie): przy linii wody jasny krąg,
   // w ruchu rozchodzą się fale i pryskają krople, im głębiej i szybciej, tym więcej.
@@ -4150,6 +4170,10 @@ void main() {
       else if (z.typ === 'iskry_w') { vfx('parowanie-iskra', z.x, z.y, { szer: 200, czas: 0.4 }); /* v306 */   // v240: wędrowiec paruje cios; v251 (Ati): wyraźniej, metaliczny błysk, potwór ogłuszony do dobicia
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
+      }
+      else if (z.typ === 'nic_pekla') {   // v674: nić pęka na całej długości
+        for (let i = 0; i <= 12; i++) { const u = i / 12; obloczek(z.x + (z.x2 - z.x) * u + losuj(-6, 6), z.y - 44 + (z.y2 - z.y) * u, losuj(-60, 60), losuj(-70, 30), 2, losuj(3, 8), losuj(0.3, 0.6), 0.75, 0x7cf060, false); }
+        pierscienie.push({ x: z.x2, y: z.y2, r0: 10, r1: 70, t: 0, czas: 0.35, kolor: 0x9cf078, gr: 3, alfa: 0.7 });
       }
       else if (z.typ === 'utkwila') { const px = z.x + Math.cos(z.kat) * 26; for (let i = 0; i < 14; i++) obloczek(px + losuj(-22, 22), z.y + losuj(-4, 6), losuj(-90, 90), losuj(-120, -40), 2, losuj(5, 12), losuj(0.35, 0.7), 0.55, 0x4a3a2a, false); }   // v673: ziemia spod pazurów
       else if (z.typ === 'szal') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - losuj(15, 50), losuj(-35, 35), losuj(-55, -20), 2, losuj(7, 13), losuj(0.4, 0.75), 0.5, 0xb02418, false); }   // v671
@@ -5414,6 +5438,7 @@ void main() {
       }
     }
     if (stanRys.pulaGus) stanRys.pulaGus.start();
+    rysujNici(gra);
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
       if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
         const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;
@@ -5428,7 +5453,7 @@ void main() {
         if (!stanRys.pulaGus) stanRys.pulaGus = pula(smugi.parent, () => { const o = new P.Sprite(); o.blendMode = P.BLEND_MODES.NORMAL; return o; });
         const T = NOWY_BOH.guslarzPocisk, o = stanRys.pulaGus.wez();
         o.texture = T[Math.floor(czas * 14 + p.t * 3) % T.length]; o.anchor.set(0.82, 0.4); o.position.set(p.x, y);
-        o.rotation = Math.atan2(uy * PERSP, ux); const sk = 78 / 320; o.scale.set(sk, sk); o.zIndex = 1e6; o.alpha = 0.82; o.tint = 0x9aa890;   // v468 (Sal: wpasować w otoczenie): ciemniej, mniejszy, przygaszony
+        o.rotation = Math.atan2(uy * PERSP, ux); const sk = (p.odbita ? 96 : 78) / 320; o.scale.set(sk, sk); o.zIndex = 1e6; o.alpha = p.odbita ? 1 : 0.82; o.tint = p.odbita ? 0xffffff : 0x9aa890;   // v468 (Sal: wpasować w otoczenie): ciemniej, mniejszy, przygaszony
         smugi.lineStyle(0); smugi.beginFill(0x000000, 0.22); smugi.drawEllipse(p.x, p.y, 10, 4); smugi.endFill();
         continue; }
       if (p.gus) {   // v465 (do poprawy: Guślarz ma inny pocisk niż fioletowa kula wiedźmy): blady, zielonkawy ognik zgnilizny z dymnym ogonem, bez piorunów

@@ -879,6 +879,10 @@ export const WATAHA = { od: 3, promien: 210, zasieg: 330, szybciej: 1.33, cofka:
 // v673: moc Bestii. przerwa: tyle sekund po lądowaniu jednej, zanim skoczy następna; krag: w tej odległości krąży ta, która czeka na kolej;
 // grzeznie: tyle sekund trzymają ją pazury po chybionym skoku; odslonieta: mnożnik ran w tym czasie; powala: tyle sekund bohater dochodzi do siebie po skoku bez bloku (wtedy nic go nie bije)
 export const SKOK_BESTII = { przerwa: 0.6, krag: 215, grzeznie: 1.5, odslonieta: 1.5, powala: 0.7 };
+// v674: moc Guślarza. zasieg: tak daleko sięga nić do najsilniejszego potwora; snuje: tyle sekund się zawiązuje; oslona: mnożnik ran potwora pod nicią;
+// chwieje: tyle sekund chwieje się osłaniany, gdy bohater przetnie nić, raniąc Guślarza; nastepna: przerwa, gdy osłaniany padł; wraca: po ilu sekundach wiąże nową po przecięciu (0: już nie);
+// kula: odbita doskonałym blokiem wraca do niego (szybciej: mnożnik prędkości, rani: obrażenia)
+export const NIC = { zasieg: 430, snuje: 0.7, oslona: 0.5, chwieje: 1, nastepna: 2.5, wraca: 0, kula: { szybciej: 1.5, rani: 3 } };
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

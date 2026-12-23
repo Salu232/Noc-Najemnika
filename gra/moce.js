@@ -1,6 +1,6 @@
 // v671 (PLAN_FALE_POLANA §2, Sal 23 XII: „potwory mocno określić mocą, czym się wyróżniają”): moce potworów z Polany.
 // Włącza je cecha `moce` w rozdziale (gra/rozdzialy/polana.js). Liczby w dane.js (WATAHA). Tu sama logika, bez rysowania.
-import { WATAHA, SKOK_BESTII } from './dane.js';
+import { WATAHA, SKOK_BESTII, NIC } from './dane.js';
 
 const ghulNaNogach = e => e.typ.nazwa === 'ghul' && e.zycie > 0 && e.stan !== 'martwy' && e.stan !== 'wynurza';
 
@@ -47,6 +47,36 @@ export function ladujeBestia(gra, e) {
   if (e.doszla) return;
   e.utkwila = true; e.odpoczynek = SKOK_BESTII.grzeznie; e.vx = e.vy = 0;
   gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat });
+}
+// Nić Guślarza: łączy go z najsilniejszym potworem w pobliżu (e.nic), a ten dostaje połowę ran (podNicia)
+const niePadl = e => e.zycie > 0 && e.stan !== 'martwy' && e.stan !== 'wynurza';
+export function niciGuslarzy(gra, dt) {
+  for (const e of gra.wrogowie) e.podNicia = false;
+  for (const g of gra.wrogowie) {
+    if (g.typ.nazwa !== 'wiedzma') continue;
+    if (!niePadl(g)) { g.nic = null; continue; }
+    if (g.nic && (!niePadl(g.nic) || Math.hypot(g.nic.x - g.x, g.nic.y - g.y) > NIC.zasieg * 1.25)) { g.nic = null; g.nicPo = gra.czas + NIC.nastepna; }
+    if (!g.nic) {
+      if (g.stan === 'ogluszony' || gra.czas < (g.nicPo || 0)) continue;
+      let naj = null;
+      for (const o of gra.wrogowie) if (o !== g && !o.typ.pocisk && !o.typ.boss && niePadl(o) && Math.hypot(o.x - g.x, o.y - g.y) < NIC.zasieg && !gra.wrogowie.some(x => x.nic === o) && (!naj || o.zycieMax > naj.zycieMax)) naj = o;
+      if (!naj) continue;
+      g.nic = naj; g.nicT = 0; gra.zdarzenia.push({ typ: 'nic', x: g.x, y: g.y });
+    }
+    g.nicT = Math.min(1, g.nicT + dt / NIC.snuje); if (g.nicT >= 1) g.nic.podNicia = true;
+  }
+}
+// Bohater zranił Guślarza: nić pęka, a osłaniany się chwieje
+export function pekaNic(gra, g) {
+  const o = g.nic; g.nic = null; g.nicPo = NIC.wraca ? gra.czas + NIC.wraca : Infinity;
+  if (o && g.nicT >= 1 && niePadl(o)) { o.podNicia = false; o.stan = 'ogluszony'; o.t = 0; o.ogluszCzas = NIC.chwieje; o.at = null; o.cel = null; o.lot = null; o.celSkoku = null; o.vx = o.vy = 0; }
+  gra.zdarzenia.push({ typ: 'nic_pekla', x: g.x, y: g.y, x2: o ? o.x : g.x, y2: o ? o.y : g.y });
+}
+// Doskonały blok odsyła kulę do Guślarza
+export function odbijKule(gra, p) {
+  const b = gra.bohater, g = p.od; if (!g || !niePadl(g)) return;
+  const k = Math.atan2(g.y - b.y, g.x - b.x), v = Math.hypot(p.vx, p.vy) * NIC.kula.szybciej;
+  gra.pociski.push({ x: b.x + Math.cos(k) * 26, y: b.y + Math.sin(k) * 26, gus: true, odbita: true, od: g, z: 45, vx: Math.cos(k) * v, vy: Math.sin(k) * v, v, t: 0, zycie: 2.2, promien: p.promien, obrazenia: NIC.kula.rani });
 }
 export const ruchMocy = (gra, e, ...r) => e.typ.nazwa === 'ghul' ? ruchGhula(gra, e, ...r) : e.typ.nazwa === 'bestia' ? ruchBestii(gra, e, ...r) : null;
 

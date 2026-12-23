@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { WATAHA, SKOK_BESTII, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { szalGhuli, padlGhul, ruchMocy, ladujeBestia } from './moce.js';   // v671
+import { WATAHA, SKOK_BESTII, NIC, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -1904,6 +1904,7 @@ function trafBohatera(gra, e, poOknie = false) {
       iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 16);
       gra.zdarzenia.push({ typ: 'parowanie', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2 - 40, kat: katDoWroga, n: wymiana });
       if (znaUm(gra, 'garda')) b.gardaMocny = true;   // v275: żelazna garda
+      if (e.kula && e.kula.od) odbijKule(gra, e.kula);   // v674
       return;
     }
     if (e.at && e.at.nisko) {   // v594: cios od biodra wchodzi pod gardę: trzeba było odskoczyć
@@ -2112,6 +2113,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
     }
   }
+  if (e.podNicia) ile *= NIC.oslona;                                       // v674: nić Guślarza osłania
+  if (e.nic && !zKlatwy) pekaNic(gra, e);
   if (e.utkwila && !zKlatwy) ile = Math.round(ile * SKOK_BESTII.odslonieta);   // v673: Bestia z pazurami w ziemi
   if (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
@@ -2280,7 +2283,7 @@ function zaplacZaPotwora(gra, nazwa) {
 function rzucKule(gra, e, kat) {
   const pc = e.typ.pocisk, sx = Math.cos(kat) >= 0 ? 1 : -1;
   const gus = e.typ.nazwa === 'wiedzma' && !!ROZDZIAL.guslarzPodchodzi;   // v465 (do poprawy: start pocisku Guślarza): czubek laski w klatce rzutu (kl. 4 arkusza guslarz-polana: x 215, y 164 z 256; skala 100/256, kotwica 128/244) = 34 j. w bok i 31 j. w górę
-  gra.pociski.push({ x: e.x + sx * (gus ? 34 : 14), y: e.y, gus, z: gus ? 31 : 95, vx: Math.cos(kat) * pc.szybkosc, vy: Math.sin(kat) * pc.szybkosc, t: 0, zycie: pc.zycie, promien: pc.promien, obrazenia: e.obrazenia });
+  gra.pociski.push({ x: e.x + sx * (gus ? 34 : 14), y: e.y, gus, od: ROZDZIAL.moce ? e : null, z: gus ? 31 : 95, vx: Math.cos(kat) * pc.szybkosc, vy: Math.sin(kat) * pc.szybkosc, t: 0, zycie: pc.zycie, promien: pc.promien, obrazenia: e.obrazenia });
   gra.zdarzenia.push({ typ: 'rzut', x: e.x, y: e.y, wiedzma: !!e.typ.czary });
 }
 // Topielce z głębokiej wody najbliżej bohatera, z dala od płonących pochodni (te same zasady co w falach).
@@ -2572,6 +2575,7 @@ function aktualizujWrogow(gra, dt) {
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
   const wd = gra.wedr, wedrCelem = wd && !wd.nieMa && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
   if (ROZDZIAL.moce) szalGhuli(gra, dt, gra.faza === 'walka' && !(ETAPY[gra.etap] && ETAPY[gra.etap].uczy));   // v671
+  if (ROZDZIAL.moce) niciGuslarzy(gra, dt);   // v674
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
@@ -2957,11 +2961,17 @@ function aktualizujPociski(gra, dt) {
     if (p.t > p.zycie) { p.zgas = true; continue; }
     const q = { x: p.x, y: p.y }; zderzenia(q, 2, true);   // true: nad głęboką wodą leci dalej (28 XI: gasła nad każdym rozlewiskiem)
     if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz }); continue; }
+    if (p.odbita) {                                                       // v674: kula odbita doskonałym blokiem goni Guślarza
+      const g = p.od; if (g.stan === 'martwy' || g.zycie <= 0) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z }); continue; }
+      const k = Math.atan2(g.y - p.y, g.x - p.x); p.vx = Math.cos(k) * p.v; p.vy = Math.sin(k) * p.v;
+      if (Math.hypot(g.x - p.x, g.y - p.y) < g.promien + p.promien + 6) { p.zgas = true; zranWroga(gra, g, p.obrazenia, k, 200, true); gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z }); }
+      continue;
+    }
     if (b.stan !== 'upadl' && Math.hypot(b.x - p.x, b.y - p.y) < b.promien + p.promien) {
       if (b.nietykalny > 0) continue;                                      // unik: kula przelatuje
       p.zgas = true;
       const k = Math.atan2(p.vy, p.vx);
-      trafBohatera(gra, { x: b.x - Math.cos(k) * 30, y: b.y - Math.sin(k) * 30, typ: { ciezki: false }, obrazenia: p.obrazenia, vx: 0, vy: 0, stan: 'pocisk' });
+      trafBohatera(gra, { x: b.x - Math.cos(k) * 30, y: b.y - Math.sin(k) * 30, typ: { ciezki: false }, obrazenia: p.obrazenia, vx: 0, vy: 0, stan: 'pocisk', kula: p });
       gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz });
     }
   }
