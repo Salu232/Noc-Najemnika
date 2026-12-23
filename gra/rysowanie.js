@@ -3740,7 +3740,7 @@ void main() {
   }
   function rysujWrogaZFilmu(e, fw, b, gra) {
     const typ = e.typ;
-    const sx = Math.cos(typ.pancerz && e.kier !== undefined ? e.kier : e.stan === 'idzie' || e.stan === 'wynurza' || e.stan === 'przemiana' || (e.stan === 'odpoczynek' && !typ.boss) ? Math.atan2(b.y - e.y, b.x - e.x) : e.kat) >= 0 ? 1 : -1;   // pełzacz patrzy tam, gdzie się obrócił
+    const sx = Math.cos(typ.pancerz && e.kier !== undefined ? e.kier : e.stan === 'idzie' || e.stan === 'wynurza' || e.stan === 'przemiana' || (e.stan === 'odpoczynek' && !typ.boss && !e.utkwila) ? Math.atan2(b.y - e.y, b.x - e.x) : e.kat) >= 0 ? 1 : -1;   // pełzacz patrzy tam, gdzie się obrócił
     if (e.flash > (e._fl || 0) + 0.001) e._trafOd = czas;                 // nowy cios: błysk urósł
     e._fl = e.flash;
     const odTraf = czas - (e._trafOd === undefined ? -9 : e._trafOd);
@@ -3800,6 +3800,7 @@ void main() {
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
     else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek') && !(typ.odpAnim && e.stan === 'odpoczynek' && e.t < typ.odpAnim)) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
     else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
+    else if (e.utkwila && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t > e.odpoczynek - 0.4 ? 1 - (e.odpoczynek - e.t) : 0.3);   // v673
     else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
     else if (typ.nazwa === 'upior' && VT['upior-idle-anim']) { const T = VT['upior-idle-anim']; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v310 (Sal): upiór unosi się z gifa Atiego (fioletowe oczy, mgła u dołu), atak, trafienie i śmierć zostają z filmu */
       k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; oczy = true; }
@@ -3825,7 +3826,7 @@ void main() {
     if (e.stan === 'skok') smugaWroga(e, typ, czasy, fw); else e._smuga = false;
     const sp = pulaWrogow.wez(); sp.skew.x = csk;
     if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * (k.gd ? 1 : zn) * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot;
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * (k.gd ? 1 : zn) * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot + (e.utkwila ? sx * (0.2 + 0.03 * Math.sin(czas * 17)) : 0);
     let zan = 0;
     if (WODA && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
@@ -3840,7 +3841,7 @@ void main() {
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && WODA ? Math.min(1, e.widac * 3) : e.widac;
-    sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
+    sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy + (e.utkwila ? 5 : 0)); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.tint = k.tint || fw.zastepczy || 0xffffff;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
@@ -3863,15 +3864,15 @@ void main() {
     }
     const cs = pulaCieni.wez(); cs.position.set(e.x, e.y + 1); cs.width = e.promien * fw.cien; cs.height = e.promien * 1.3; cs.alpha = sp.alpha * Math.max(0, 1 - zan * 4);   // w wodzie bez cienia
     const zanY = zan * k.t.frame.height * k.ay * fw.skala;                 // o tyle głowa jest niżej
-    if (oczy && zan < 0.8) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
+    if (oczy && zan < 0.8 && !e.utkwila) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
       const oko = pulaOczu.wez(); oko.texture = typ.ciezki ? T.okoBursztyn : T.okoCzerwone;
       oko.position.set(e.x + (e.drzy || 0) + cx + sx * fw.oko.x - Math.sin(csk) * -fw.oko.y, e.y + cy + fw.oko.y * sky + zanY);   // v561: oczy idą za głową
       const mocOka = e.stan === 'zamach' ? 1.7 + Math.sin(czas * 40) * 0.3 : 1;
       oko.width = oko.height = (typ.ciezki ? 16 : e.szal ? 15 + 2 * Math.sin(czas * 13 + e.x) : 11) * mocOka; oko.alpha = sp.alpha * (e.szal ? 1 : 0.8); oko.tint = typ.pocisk ? 0xc890ff : 0xffffff;   // wiedźma ma fioletowe oczy
     }
-    const gw = e.stan === 'ogluszony' && VT['status-oglusz'] ? vfxStaly('status-oglusz', blyskiC) : null;   // v306: złote gwiazdki z gifa Atiego
+    const gw = (e.stan === 'ogluszony' || e.utkwila) && VT['status-oglusz'] ? vfxStaly('status-oglusz', blyskiC) : null;   // v306: złote gwiazdki z gifa Atiego
     if (gw) { const T = VT['status-oglusz']; gw.sp.texture = T[Math.floor(czas * 12 + e.anim * 5) % T.length]; gw.sp.blendMode = P.BLEND_MODES.ADD; gw.sp.anchor.set(0.5); gw.sp.scale.set(78 / T[0].width * 1.05); gw.c.position.set(e.x + sx * fw.oko.x * 0.6, e.y + fw.oko.y - 14); gw.c.alpha = 0.55 * Math.min(1, e.t * 5); }
-    else if (e.stan === 'ogluszony') {                                          // wiruje mu w głowie (i dostaje podwójne obrażenia)
+    else if (e.stan === 'ogluszony' || e.utkwila) {                                          // wiruje mu w głowie (i dostaje podwójne obrażenia)
       for (let i = 0; i < 3; i++) {
         const a = czas * 6 + i * TAU / 3, x = e.x + sx * fw.oko.x * 0.6 + Math.cos(a) * 12, y = e.y + fw.oko.y - 16 + Math.sin(a) * 4;
         znaki.lineStyle(0); znaki.beginFill(0xffe2a0, 0.9); znaki.drawCircle(x, y, 2.4); znaki.endFill();
@@ -4150,6 +4151,7 @@ void main() {
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
+      else if (z.typ === 'utkwila') { const px = z.x + Math.cos(z.kat) * 26; for (let i = 0; i < 14; i++) obloczek(px + losuj(-22, 22), z.y + losuj(-4, 6), losuj(-90, 90), losuj(-120, -40), 2, losuj(5, 12), losuj(0.35, 0.7), 0.55, 0x4a3a2a, false); }   // v673: ziemia spod pazurów
       else if (z.typ === 'szal') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - losuj(15, 50), losuj(-35, 35), losuj(-55, -20), 2, losuj(7, 13), losuj(0.4, 0.75), 0.5, 0xb02418, false); }   // v671
       else if (z.typ === 'szal_koniec') pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 190, t: 0, czas: 0.5, kolor: 0xd86a50, gr: 3, alfa: 0.55 });
       else if (z.typ === 'garda_blysk') {   // v478 (Pomysły pkt 7): telegraf gardy Rycerza — ostry biało-stalowy błysk na ostrzu

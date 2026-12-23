@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { WATAHA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { szalGhuli, padlGhul, ruchGhula } from './moce.js';   // v671
+import { WATAHA, SKOK_BESTII, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { szalGhuli, padlGhul, ruchMocy, ladujeBestia } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -1866,7 +1866,7 @@ function trafWedrowca(gra, e) {
 function trafBohatera(gra, e, poOknie = false) {
   const b = gra.bohater;
   if (b.stan === 'upadl' || b.zycie <= 0) return;
-  if (b.spi) return;
+  if (b.spi || gra.czas < (b.lezyDo || 0)) return;                        // v673: powalonego nikt nie dobija
   if (b.plaszczDo && gra.czas < b.plaszczDo) return;                   // v280: Płaszcz wędrowca: potwory go nie widzą
   if (b.stan === 'zwarcie' && b.zwarcie && b.zwarcie.e === e) return;
   if (!(b.nietykalny > 0) && zwieraja(gra, e)) return;                  // v594: oba miecze naraz
@@ -1880,6 +1880,7 @@ function trafBohatera(gra, e, poOknie = false) {
   if (!poOknie && !b.blok && BOHATER.blok.oknoPo > 0 && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios && b.cios.faza !== 'ciecie'))) {
     (b.ciosyCzekaja || (b.ciosyCzekaja = [])).push({ e, t: gra.czas, at: e.at }); return;   // at: atak z chwili trafienia (siła, dookoła)
   }
+  e.doszla = true;                                                        // v673: skok Bestii doszedł (w ciało albo w blok)
   const katDoWroga = Math.atan2(e.y - b.y, e.x - b.x), odWroga = katDoWroga + Math.PI;
   const ciezki = !!e.typ.ciezki, ob = e.obrazenia * (e.at ? e.at.obrazenia : 1) * (1 - OSLONA_OGNIA.slabsze * (e.wOgniu || 0));   // boss: każdy atak bije inaczej; v219: w blasku ognia słabsi biją lżej
   if (wKregu(gra, b)) zjedzOgien(gra, OSLONA_OGNIA.cios);   // v219: walka przy ogniu go dusi
@@ -1922,7 +1923,9 @@ function trafBohatera(gra, e, poOknie = false) {
     } else if (ciezki) zranBohatera(gra, ob * BOHATER.blok.ranaCiezka, odWroga, false);
     return;
   }
-  zranBohatera(gra, ob, odWroga, ciezki);
+  const powala = ROZDZIAL.moce && e.typ.nazwa === 'bestia';              // v673: skok bez bloku zwala bohatera z nóg
+  zranBohatera(gra, ob, odWroga, ciezki || powala);
+  if (powala && b.stan === 'zachwiany') { b.trwanie = SKOK_BESTII.powala; b.lezyDo = gra.czas + SKOK_BESTII.powala; }
   if (e.typ.chwyt && b.zycie > 0 && gra.czas - (b.chwytKoniec ?? -9) > 2.5) {   // po puszczeniu 2,5 s spokoju, żeby nie trzymały na zmianę bez końca                                     // topielec chwyta: bohater stoi, dopóki go nie przetnie
     b.chwyt = e.typ.chwyt * (poz(gra, 'pancerz') >= 3 ? 0.5 : 1) * (tal(gra, 'wiedzma') ? 0.6 : 1); b.chwytWrog = e; b.odrzutX = b.odrzutY = 0;
     if (b.stan === 'unik') b.stan = 'wolny';
@@ -2109,6 +2112,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
       gra.zdarzenia.push({ typ: 'blok' }, { typ: 'iskry_w', x: e.x + (b.x > e.x ? 18 : -18), y: e.y - 50 }); return;
     }
   }
+  if (e.utkwila && !zKlatwy) ile = Math.round(ile * SKOK_BESTII.odslonieta);   // v673: Bestia z pazurami w ziemi
   if (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
@@ -2575,7 +2579,7 @@ function aktualizujWrogow(gra, dt) {
     const typ = e.typ;
     if (e.naWedr && (!wedrCelem || typ.boss || e.wciaga > 0)) { if (!wd || ['kleczy', 'przyklek'].includes(wd.stan)) e.naWedr = false; }
     const b = e.naWedr && wedrCelem && !typ.boss && !(e.wciaga > 0) ? wd : boh;   // v250: część potworów idzie na wędrowca
-    e.flash = Math.max(0, e.flash - dt);
+    e.flash = Math.max(0, e.flash - dt); if (e.utkwila && (e.stan !== 'odpoczynek' || e.t >= e.odpoczynek - dt)) { e.utkwila = false; e.drzy = 0; }   // v673
     if (e.zatruty && e.zycie > 0 && e.stan !== 'martwy') {               // v267: trucizna z ostrza: rana co sekundę, bez odrzutu i bez przerywania
       const Z = e.zatruty; Z.t -= dt; Z.tik -= dt;
       if (Z.tik <= 0) { Z.tik += HANDLARZ.rzuty.trucizna.co; zranWroga(gra, e, HANDLARZ.rzuty.trucizna.obrazenia, 0, 0, false, false, true); gra.zdarzenia.push({ typ: 'trucizna_tik', x: e.x, y: e.y - 30 * e.typ.skala }); }
@@ -2698,7 +2702,7 @@ function aktualizujWrogow(gra, dt) {
         } else if (e.odwazny == null) e.wahaOd = null;
         if (typ.dystans && !typ.pocisk && d < typ.dystans && !droga) { ax -= dx / d * szyb * 1.3; ay -= dy / d * szyb * 1.3; }   // Całunnik trzyma dystans
         const wgZasady = e.pom && b === boh && !droga ? ruchPomyslu(gra, e, b, dx, dy, d, szyb) : null;   // v642: zasada fali (gra/pomysly-fal.js)
-        const wgMocy = ROZDZIAL.moce && b === boh && !droga ? ruchGhula(gra, e, dx, dy, d, szyb, dt) : null;   // v671: moc Ghula (gra/moce.js)
+        const wgMocy = ROZDZIAL.moce && b === boh && !droga ? ruchMocy(gra, e, dx, dy, d, szyb, dt) : null;   // v671: moce potworów (gra/moce.js)
         if (wgMocy) { ax = wgMocy.ax; ay = wgMocy.ay; e.kat = doBoh; }
         else if (wgZasady) { ax = wgZasady.ax; ay = wgZasady.ay; e.kat = doBoh; }
         else if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
@@ -2775,7 +2779,7 @@ function aktualizujWrogow(gra, dt) {
       e.drzy = (Math.random() - 0.5) * 2.4;
       if (typ.pocisk) { ax = 0; ay = 0; e.drzy *= 0.4; }
       if (e.t >= (e.at || e.czar || typ).zamach) {
-        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; e.krazy = null; if (e.nauka > 0) e.nauka--;
+        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; e.krazy = null; e.doszla = b !== boh; if (e.nauka > 0) e.nauka--;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
         if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
@@ -2811,9 +2815,10 @@ function aktualizujWrogow(gra, dt) {
         e.trafil = true; if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera (v250: albo wędrowca)
       }
       if (typ.doskok && e.lot) { e.vx = e.lot.vx; e.vy = e.lot.vy; }       // leci równo do celu, ściany chaty go zatrzymują
-      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; } }
+      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } }
     } else if (e.stan === 'odpoczynek') {
-      const utkwil = typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
+      if (e.utkwila) { e.vx = e.vy = e.kx = e.ky = 0; e.drzy = Math.sin(gra.czas * 34) * 1.6 * (0.4 + e.t / e.odpoczynek); }   // v673: szarpie pazury z ziemi
+      const utkwil = e.utkwila || typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
       ax = utkwil ? 0 : dx / d * szyb * 0.35; ay = utkwil ? 0 : dy / d * szyb * 0.35;
       // v177 + audyt_v348 (01_Polana Paczka 2 #4): seria 2–3 następujących po sobie ciosów + przyspieszenie w furii (< 45% HP)
       const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);

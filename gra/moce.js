@@ -1,6 +1,6 @@
 // v671 (PLAN_FALE_POLANA §2, Sal 23 XII: „potwory mocno określić mocą, czym się wyróżniają”): moce potworów z Polany.
 // Włącza je cecha `moce` w rozdziale (gra/rozdzialy/polana.js). Liczby w dane.js (WATAHA). Tu sama logika, bez rysowania.
-import { WATAHA } from './dane.js';
+import { WATAHA, SKOK_BESTII } from './dane.js';
 
 const ghulNaNogach = e => e.typ.nazwa === 'ghul' && e.zycie > 0 && e.stan !== 'martwy' && e.stan !== 'wynurza';
 
@@ -32,8 +32,26 @@ export function padlGhul(gra, padly) {
   gra.zdarzenia.push({ typ: 'szal_koniec', x: padly.x, y: padly.y });
 }
 
+// Bestie skaczą na zmianę: ta, która nie ma kolei, krąży w odległości skoku. null: może iść i skakać
+function ruchBestii(gra, e, dx, dy, d, szyb) {
+  if (d > SKOK_BESTII.krag + 60) return null;
+  const zajete = gra.czas < (gra.skokBestiiPo || 0) || gra.wrogowie.some(o => o !== e && o.typ.nazwa === 'bestia' && (o.stan === 'zamach' || o.stan === 'skok'));
+  if (!zajete) return null;
+  if (!e.bok) e.bok = Math.random() < 0.5 ? -1 : 1;
+  const r = Math.max(-1, Math.min(1, (d - SKOK_BESTII.krag) / 40));
+  return { ax: (-dy / d * e.bok * 0.6 + dx / d * r * 0.6) * szyb, ay: (dx / d * e.bok * 0.6 + dy / d * r * 0.6) * szyb };
+}
+// Koniec skoku: jeśli nie doszła do bohatera (unik albo pudło), pazury grzęzną w ziemi
+export function ladujeBestia(gra, e) {
+  gra.skokBestiiPo = gra.czas + SKOK_BESTII.przerwa;
+  if (e.doszla) return;
+  e.utkwila = true; e.odpoczynek = SKOK_BESTII.grzeznie; e.vx = e.vy = 0;
+  gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat });
+}
+export const ruchMocy = (gra, e, ...r) => e.typ.nazwa === 'ghul' ? ruchGhula(gra, e, ...r) : e.typ.nazwa === 'bestia' ? ruchBestii(gra, e, ...r) : null;
+
 // Ruch ghula, gdy nie idzie zwyczajnie: cofa się po śmierci druha albo, gdy został sam, krąży i zbiera odwagę. null: idzie jak zawsze
-export function ruchGhula(gra, e, dx, dy, d, szyb, dt) {
+function ruchGhula(gra, e, dx, dy, d, szyb, dt) {
   if (e.typ.nazwa !== 'ghul') return null;
   if (e.cofka > 0) { e.cofka -= dt; return { ax: -dx / d * szyb * 0.9, ay: -dy / d * szyb * 0.9 }; }
   if (e.nauka > 0 || e.szal || d > WATAHA.sam.krag + 30) return null;

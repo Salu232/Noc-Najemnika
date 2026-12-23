@@ -14,6 +14,7 @@ export const ZDARZENIA = {
   blok: { kat: 'walka', opis: 'Blok: bohater przyjął cios na ostrze, miecz odbił się od pancerza, szarża zatrzymana na ciężkim wrogu albo Wędrowiec-towarzysz sparował potwora (wtedy bez x, y, kat). Wersja „blok przebity” to osobne blok_przebity (zarezerwowane, E0.5).', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   szal: { kat: 'walka', opis: 'v671: ghul wpada w szał krwi (oczy na czerwono). pierwszy: tylko przy nim gra dźwięk.', pola: ['pierwszy', 'x', 'y'], wysyla: ['moce'], czyta: ['rysowanie', 'dzwiek'] },
   szal_koniec: { kat: 'walka', opis: 'v671: padł ghul w szale, reszta odskakuje i szał gaśnie.', pola: ['x', 'y'], wysyla: ['moce'], czyta: ['rysowanie', 'dzwiek'] },
+  utkwila: { kat: 'walka', opis: 'v673: Bestia nie trafiła i pazury ugrzęzły w ziemi (odsłonięta). kat: kierunek skoku.', pola: ['kat', 'x', 'y'], wysyla: ['moce'], czyta: ['rysowanie', 'dzwiek'] },
   brak_tchu: { kat: 'walka', opis: 'Gracz chce unik bez sił: dźwięk i błysk kółka kondycji.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   chwyt: { kat: 'walka', opis: 'Wróg chwycił bohatera. calun: chwyt Całunnika.', pola: ['calun', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   garda_blysk: { kat: 'walka', opis: 'Telegraf gardy wroga (Rycerz): po serii lekkich ciosów wróg za chwilę stawia gardę.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
