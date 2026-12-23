@@ -7,7 +7,8 @@ import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
-import { obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
+import { opcje, zapiszOpcje, glosnoscZ } from './opcje.js';
+import { ustawGlosnosci, obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
 import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, ODNOGI, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
@@ -22,6 +23,7 @@ import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy,
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
 const PIXI_ADRESY = [
+  new URL('./lib/pixi-legacy.min.js', import.meta.url).href,   // v640: z folderu gry, żeby działała bez internetu; adresy z sieci tylko na zapas
   'https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.2/dist/pixi-legacy.min.js',
   'https://unpkg.com/pixi.js-legacy@7.4.2/dist/pixi-legacy.min.js',
 ];
@@ -192,7 +194,7 @@ async function start() {
     const brama = document.getElementById('brama');
     if (document.documentElement.classList.contains('przejscie') || document.getElementById('ekran-startu').hidden || navigator.webdriver) brama.remove();   // boty testowe bez bramy
     else {
-      const g = new Audio('dzwiek/glos/menu.mp3'); g.volume = 0.9; g.preload = 'auto';
+      const g = new Audio('dzwiek/glos/menu.mp3'); g.volume = 0.9 * glosnoscZ('glosy'); g.preload = 'auto';
       const wejdz = (e) => {
         if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
         removeEventListener('keydown', wejdz, true); brama.removeEventListener('pointerdown', wejdz);
@@ -223,7 +225,7 @@ async function start() {
     const dalej = () => { if (po) return; po = true; removeEventListener('keydown', klaw, true); fw.pause();
       fs.classList.add('gasnie'); setTimeout(() => { pokaz('film-pelny', false); fs.classList.remove('gasnie'); fw.removeAttribute('src'); fw.load(); potem(); }, 900); };
     const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
-    fw.muted = wycisz; fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
+    fw.muted = wycisz; fw.volume = glosnoscZ('reszta'); fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
     fw.src = 'grafika/filmy/' + plik + '.mp4'; fw.currentTime = 0; pokaz('film-pelny', true);
     const p = fw.play(); if (p && p.catch) p.catch(() => { fw.muted = true; fw.play().catch(dalej); });
   }
@@ -264,6 +266,14 @@ async function start() {
       s.addEventListener('keydown', e => e.stopPropagation());
     }
   }
+  // v640: trzy suwaki głośności i wyłącznik wstrząsów ekranu, zapis w przeglądarce
+  for (const co of ['muzyka', 'glosy', 'reszta']) {
+    const s = $('gl-' + co), o = $('gl-' + co + '-w'); s.value = opcje[co]; o.textContent = opcje[co] + '%';
+    s.addEventListener('input', () => { opcje[co] = +s.value; o.textContent = s.value + '%'; zapiszOpcje(); ustawGlosnosci(); });
+    s.addEventListener('keydown', e => e.stopPropagation());
+  }
+  { const b = $('przycisk-wstrzasy'), napisz = () => { b.textContent = opcje.wstrzasy ? 'Wstrząsy ekranu: włączone' : 'Wstrząsy ekranu: wyłączone'; }; napisz();
+    b.addEventListener('click', () => { opcje.wstrzasy = !opcje.wstrzasy; zapiszOpcje(); napisz(); }); }
   // v296 (plan 2.5, Patryk: „mechanizm całej klawiatury”): ekran zmiany klawiszy z pauzy i z Rzemiosła miecza
   { let klZ = null, czeka = null;
     const lista = $('lista-klawiszy'), kom = $('kl-komunikat');

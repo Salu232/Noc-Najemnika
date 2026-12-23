@@ -51,7 +51,7 @@ const noceFal = (() => {
        grupy: [U(5, 0, 0.35), S(1, 1), S(1, 10), J('posag', 1, 6), S(2, 0, 5, 3), U(5, 2, 0.35, 3)] },
      { ...p3, nazwa: 'Przed kamieniem', mysl: 'Zostali tylko oni i kamień.', przed: ['Trzy noce za mną. Ta jest najgorsza.'], zlosc: N(1.43, 0.56, 1.15, 1.53),   // v627
        grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), J('posag', 1, 0, 0, 5), U(8, 0, 0.35, 5), S(1, 3, 0, 5)] },
-     { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
+     { ...kolosy, nazwa: 'Zdrada', skryta: true, mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
        przed: ['Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
        grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }] }],
   ];

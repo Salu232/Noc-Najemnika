@@ -3771,12 +3771,14 @@ function bagno(gra, dt, w) {
   }
 }
 
+// v640: nazwa fali z polem `skryta` („Zdrada”) pokazuje się dopiero, gdy wróg z niej stoi na mapie albo już padł; wcześniej sam numer
+export const nazwaFali = (gra, e) => ETAPY[e].skryta && !gra.bossPadl && !gra.wrogowie.some(w => w.typ.boss) ? '' : ': ' + ETAPY[e].nazwa;
 export function etapNazwa(gra) {
   if (gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : (NAPISY.drogaDo[NOC_KURHANU] ? 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU] : NAPISY.wejscieKopca)) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
   if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
-  return `${NOC_KURHANU ? 'Fala' : 'Noc'} ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}: ${ETAPY[Math.min(gra.etap, ETAPY.length - 1)].nazwa}`;
+  return `${NOC_KURHANU ? 'Fala' : 'Noc'} ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}${nazwaFali(gra, Math.min(gra.etap, ETAPY.length - 1))}`;
 }
 
 // do testów (testy/, narzędzia w przeglądarce): zranienie wroga z zewnątrz

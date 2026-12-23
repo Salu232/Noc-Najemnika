@@ -2,6 +2,7 @@
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
+import { opcje } from './opcje.js';
 import { zrobMgle } from './mgla.js';
 import { zrobSkaze } from './skaza-obraz.js';
 import { rysownikEch } from './echa-obraz.js';   // v624
@@ -1041,7 +1042,7 @@ void main() {
       im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 1500); };
       im.src = new URL(`../grafika/bohater-kloda-${t}.webp`, import.meta.url).href;
     }
-    if (LAWKI.length) ladujStrip('siadTyl', 'bohater-nowy-siad-tyl.png', 1, 320, 256);   // v589: siedzi tyłem do nas na kłodzie przy ognisku
+    ladujStrip('siadTyl', 'bohater-nowy-siad-tyl.png', 1, 320, 256);   // v589: siedzi tyłem do nas na kłodzie przy ognisku
     ladujStrip('wirAnim', 'wir-bagienny-anim.png', 8, 256, 256);
     {
       const imPP = new Image();
@@ -2360,8 +2361,9 @@ void main() {
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
   let plamaOgniska = null; if (ROZDZIAL.id === 'kurhan') { plamaOgniska = new P.Sprite(T.cieplo); plamaOgniska.anchor.set(0.5); plamaOgniska.blendMode = P.BLEND_MODES.ADD; plamaOgniska.tint = 0xff9a4a; plamaOgniska.position.set(OGNISKO.x, OGNISKO.y + 8); blaski.addChild(plamaOgniska); }   // v551: światło ogniska obozu na kamieniu
   const kominy = [...BUDOWLE.filter(b => zPodstawy(b, 'komin')).map(b => punktBudowli(b, zPodstawy(b, 'komin'))), ...(CHATA_WIEDZMY ? [CHATA_WIEDZMY.komin] : [])];
-  const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila, zywy]) => ({ x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila, zywy: zywy && zywyOgien })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
-    let k = null; if (b.plomien || b.rys === 'latarnia') { k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
+  const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila, zywy, nadWoda]) => ({ nadWoda, x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila, zywy: zywy && zywyOgien })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
+    let k = null; if ((b.plomien || b.rys === 'latarnia') && !b.nadWoda) {   // v640: latarnia wisząca nad wodą nie rzuca plamy na ziemię
+      k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     return { b, s, k, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   // v602 (SKLEP_EKONOMIA §2B): świeca zapalona przed zmrokiem przy kapliczce albo na cmentarzu pali się do świtu
@@ -4229,7 +4231,7 @@ void main() {
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
     const kx = ogr(kam.x, pw, SZER - pw), ky = ogr(kam.y, ph, WYS - ph + zapas);
-    const drz = gra.wstrzas * 0.8;
+    const drz = opcje.wstrzasy ? gra.wstrzas * 0.8 : 0; if (!opcje.wstrzasy) stanRys.kop.x = stanRys.kop.y = 0;   // v640: wyłącznik w pauzie
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
     for (const w of [swiat, nad]) { w.scale.set(zz); w.position.set(ox, oy); }
@@ -4413,7 +4415,7 @@ void main() {
         const ruszaSie = !!(b.idzie || ((b.vx || 0) !== 0 || (b.vy || 0) !== 0 || dd > 0.12) && czas - Math.max(stanRys.poCiosie ?? -9, (stanRys.oberwalOd ?? -9) + 0.2) > 0.25);   // v561: po ciosie resztka rozpędu nie wrzuca na mgnienie klatki biegu
         if (b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0) {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
-          const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
+          let naZiemiTyl = false; const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
           const FK = lawkaB && FILM_KLODY[lawkaB.tyl ? 'tyl' : 'przod'];
           if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
             const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
@@ -4431,6 +4433,12 @@ void main() {
             const S8 = NOWY_BOH.siadanie;
             texN = qL < 0.97 ? S8[qL < 0.2 ? 0 : qL < 0.62 ? 1 : 5] : S8[[5, 6, 7, 6][Math.floor((czas * 1.6)) % 4]];
             anchorYN = 229 / 256; skXMult = 1.1302; skYMult = 1.1302;
+          } else if (NOWY_BOH.siadTyl && NOWY_BOH.unikGora && b.y - OGNISKO.y > 0.45 * Math.abs(b.x - OGNISKO.x)) {   // v640: ogień jest nad nim, więc siada na ziemi tyłem do nas, a twarzą do ognia (te same klatki co na bliższej kłodzie)
+            const p = b.siedzi ? Math.min(1, (b.siedziT || 0) / SIADANIE_Z_OGNIA) : b.wstajeZOgnia > 0 ? Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : 1, q = p * p * (3 - 2 * p);
+            skXMult = skYMult = 1.08; naZiemiTyl = true;
+            if (q > 0.96) { texN = NOWY_BOH.siadTyl[0]; anchorYN = 172 / 256; skYMult *= 1 + 0.012 * Math.sin(czas * 2.2); }
+            else { const st = NOWY_BOH.unikGora[7], Z = NOWY_BOH.zejscieTyl || (NOWY_BOH.zejscieTyl = Array.from({ length: 12 }, (_, i) => new P.Texture(st.baseTexture, new P.Rectangle(st.frame.x, st.frame.y, 320, 246 - Math.round(i / 11 * 82)))));
+              texN = Z[Math.min(11, Math.round(q * 11))]; anchorYN = 244 / texN.frame.height; yOff = 20 * q; }
           } else if (NOWY_BOH.siadanie) {
             // Paczka 1 (11 XII, Patryk): bohater-nowy-siadanie.png — siadanie klatki 1->8 (potem oddycha na 6–8), wstawanie 8->1
             const S8 = NOWY_BOH.siadanie;
@@ -4455,7 +4463,7 @@ void main() {
             texN = NOWY_BOH.idle[0];
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
-          flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : OGNISKO.x < b.x ? 1 : -1;
+          flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : naZiemiTyl ? 1 : OGNISKO.x < b.x ? 1 : -1;
         } else if (b.stan === 'klatwa' && NOWY_BOH.klatwa) {
           texN = NOWY_BOH.klatwa[klatkaKlatwy(b.t || 0, KLATWA)];   // v618: wyładowanie z pięści (6 klatek od Atiego)
           anchorYN = 286 / 320; skXMult = 1.1302; skYMult = 1.1302; yOff = 0;

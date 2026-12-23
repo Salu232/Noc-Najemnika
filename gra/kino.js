@@ -1,3 +1,4 @@
+import { glosnoscZ } from './opcje.js';
 // v598 (Sal, 22 XII): kinowy start. W menu stoi klatka 0 filmu „polana-wstep”, a żyje na niej ogień, jego blask, iskry i mgła.
 // Klik gasi przyciski, ten sam film rusza z tej samej klatki (bez skoku), potem czarna kurtyna, prolog i odsłona Polany.
 // Kurtyna leży nad filmem i prologiem, więc między scenami nigdy nie mignie mapa.
@@ -104,9 +105,9 @@ export function filmZMenu(ekran, film, zywe, { glos, zaGlos = 0.4, potem }) {
   const koniec = ms => {
     if (po) return; po = true; clearTimeout(tg); removeEventListener('keydown', klaw, true); ekran.removeEventListener('click', klik);
     const v0 = film.volume, t0 = performance.now();
-    const cisz = () => { const q = Math.min(1, (performance.now() - t0) / ms); film.volume = v0 * (1 - q); if (a) a.volume = 1 - q; if (q < 1) requestAnimationFrame(cisz); };
+    const cisz = () => { const q = Math.min(1, (performance.now() - t0) / ms); film.volume = v0 * (1 - q); if (a) a.volume = glosnoscZ('glosy') * (1 - q); if (q < 1) requestAnimationFrame(cisz); };
     requestAnimationFrame(cisz);
-    kurtyna(true, ms, () => { film.pause(); if (a) a.pause(); ekran.hidden = true; ekran.classList.remove('rusza'); zywe.gas(); film.removeAttribute('src'); film.load(); film.volume = 1; potem(); });
+    kurtyna(true, ms, () => { film.pause(); if (a) a.pause(); ekran.hidden = true; ekran.classList.remove('rusza'); zywe.gas(); film.removeAttribute('src'); film.load(); film.volume = glosnoscZ('reszta'); potem(); });
   };
   const wolno = () => performance.now() - od > 500;                     // podwójne kliknięcie w „Zacznij przygodę” nie pomija filmu
   const klik = () => { if (wolno()) koniec(400); };
@@ -116,10 +117,10 @@ export function filmZMenu(ekran, film, zywe, { glos, zaGlos = 0.4, potem }) {
   if (film.hidden || film.error) { setTimeout(() => koniec(800), 400); return; }
   film.onerror = () => koniec(800); film.onended = () => koniec(800);
   film.onplaying = () => { if (ruszyl) return; ruszyl = true; zywe.gas();
-    if (glos) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + glos + '.mp3'); a.play().catch(() => {}); }, zaGlos * 1000); };
+    if (glos) tg = setTimeout(() => { if (po) return; a = new Audio('dzwiek/glos/' + glos + '.mp3'); a.volume = glosnoscZ('glosy'); a.play().catch(() => {}); }, zaGlos * 1000); };
   const pilnuj = () => { if (po) return;
     if (film.duration && film.currentTime >= film.duration - 0.85) { koniec(800); return; }
     if (!ruszyl && performance.now() - od > 5000) { koniec(800); return; }   // film utknął: nie trzymamy gracza w menu bez przycisków
     requestAnimationFrame(pilnuj); };
-  setTimeout(() => { if (po) return; film.muted = false; const p = film.play(); if (p && p.catch) p.catch(() => { film.muted = true; film.play().catch(() => koniec(800)); }); pilnuj(); }, 400);
+  setTimeout(() => { if (po) return; film.muted = false; film.volume = glosnoscZ('reszta'); const p = film.play(); if (p && p.catch) p.catch(() => { film.muted = true; film.play().catch(() => koniec(800)); }); pilnuj(); }, 400);
 }

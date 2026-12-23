@@ -4,7 +4,7 @@
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
 import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
-import { rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
+import { nazwaFali, rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
 import { ROZDZIAL, KAMIEN_RYT, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
@@ -81,7 +81,7 @@ export function dziennik(gra, dotyk = false) {
     if (!zadania.length) cel = DZ.obejrzane;
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
-    tytul = `${NOC_KURHANU ? 'Fala' : 'Noc'} ${e + 1} z ${ETAPY.length}: ${ETAPY[e].nazwa}`;
+    tytul = `${NOC_KURHANU ? 'Fala' : 'Noc'} ${e + 1} z ${ETAPY.length}${nazwaFali(gra, e)}`;
     if (gra.faza === 'upadek') cel = 'Upadłeś. Za chwilę wstaniesz przy ogniu i noc zacznie się od nowa.';   // v599: od E0.8b wraca cała noc, nie fala
     else if (gra.faza === 'walka' && DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else if (gra.faza === 'walka') {

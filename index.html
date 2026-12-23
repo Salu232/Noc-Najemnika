@@ -1059,6 +1059,11 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
       <label>Pasek umiejętności <input type="range" id="skala-um" min="60" max="160" step="5" value="100"><output id="skala-um-w">100%</output></label>
       <label>Pasek życia z portretem <input type="range" id="skala-hud" min="60" max="160" step="5" value="100"><output id="skala-hud-w">100%</output></label>
     </div>
+    <div class="wielkosci" role="group" aria-label="Głośność">
+      <label>Muzyka <input type="range" id="gl-muzyka" min="0" max="100" step="5" value="100"><output id="gl-muzyka-w">100%</output></label>
+      <label>Głosy <input type="range" id="gl-glosy" min="0" max="100" step="5" value="100"><output id="gl-glosy-w">100%</output></label>
+      <label>Walka i otoczenie <input type="range" id="gl-reszta" min="0" max="100" step="5" value="100"><output id="gl-reszta-w">100%</output></label>
+    </div>
     <p class="tylko-dotyk">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
     <p class="etykieta">Miecz</p>
     <div class="bronie" role="group" aria-label="Wybór miecza"></div>
@@ -1071,6 +1076,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
       <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
       <button type="button" class="drugi" id="przycisk-liczby">Liczby obrażeń: włączone</button>
+      <button type="button" class="drugi" id="przycisk-wstrzasy">Wstrząsy ekranu: włączone</button>
       <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
       <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>

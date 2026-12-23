@@ -1,18 +1,28 @@
 import { ROZDZIAL } from './swiat.js';   // E0.3: odgłosy, ambient i zestaw dźwięków z opisu rozdziału (gra/rozdzialy/)
+import { glosnoscZ } from './opcje.js';   // v640: suwaki głośności z pauzy
 // Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
-let ac = null, glosnosc = null, szumBufor = null, wlaczony = true;
+// v640: calosc (cisza przy parowaniu przygasza wszystko) ← glosnosc (reszta dźwięków) i muzG (muzyka); głosy idą osobno, elementem audio
+let ac = null, calosc = null, glosnosc = null, muzG = null, szumBufor = null, wlaczony = true;
 
 export function obudzDzwiek() {
   try {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); glosnosc = ac.createGain(); glosnosc.gain.value = 0.55; glosnosc.connect(ac.destination);
+      ac = new AC(); calosc = ac.createGain(); calosc.gain.value = 0.55; calosc.connect(ac.destination);
+      glosnosc = ac.createGain(); glosnosc.connect(calosc); muzG = ac.createGain(); muzG.connect(calosc); ustawGlosnosci();
       szumBufor = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate);
       const d = szumBufor.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       wczytajUtwor(); wczytajProbki();
     }
     if (ac.state === 'suspended') ac.resume();
   } catch (e) { ac = null; }
+}
+
+// v640: wołane po ruszeniu suwaka w pauzie; działa od razu, także na muzykę i kwestię, które już grają
+export function ustawGlosnosci() {
+  if (glosTeraz) glosTeraz.volume = glosnoscZ('glosy');
+  if (!ac) return;
+  glosnosc.gain.value = glosnoscZ('reszta'); muzG.gain.value = glosnoscZ('muzyka'); if (stalG) stalG.gain.value = 0.55 * glosnoscZ('reszta');
 }
 
 export function przelaczDzwiek() { wlaczony = !wlaczony; if (!wlaczony) uciszGlos(); return wlaczony; }
@@ -39,14 +49,14 @@ function ton(t, czas, typ, od, doHz, szczyt) {
 let stalG = null;
 const STOPNIE = [1, 1.122, 1.335];   // v594: każda kolejna wymiana brzmi wyżej
 function stal(t, baza, czas, szczyt, jasna = 1) {
-  if (!stalG) { stalG = ac.createGain(); stalG.gain.value = 0.55; stalG.connect(ac.destination); }
+  if (!stalG) { stalG = ac.createGain(); stalG.gain.value = 0.55 * glosnoscZ('reszta'); stalG.connect(ac.destination); }
   const st = 1 + (Math.random() - 0.5) * 0.05;
   for (const [m, g, d] of [[1, 1, 1], [1.483, 0.62, 0.8], [2.09, 0.5 * jasna, 0.62], [2.756, 0.34 * jasna, 0.42], [3.91, 0.2 * jasna, 0.26]]) {
     const o = ac.createOscillator(), w = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(baza * m * st * 1.012, t); o.frequency.exponentialRampToValueAtTime(baza * m * st, t + 0.05);
     obwiednia(w, t, szczyt * g, 0.002, czas * d); o.connect(w); w.connect(stalG); o.start(t); o.stop(t + czas * d + 0.05);
   }
 }
-function cisza(t, dno, trwa, wraca) { const g = glosnosc.gain; g.cancelScheduledValues(t); g.setValueAtTime(0.55, t); g.linearRampToValueAtTime(0.55 * dno, t + 0.012); g.setValueAtTime(0.55 * dno, t + trwa); g.linearRampToValueAtTime(0.55, t + trwa + wraca); }
+function cisza(t, dno, trwa, wraca) { const g = calosc.gain; g.cancelScheduledValues(t); g.setValueAtTime(0.55, t); g.linearRampToValueAtTime(0.55 * dno, t + 0.012); g.setValueAtTime(0.55 * dno, t + trwa); g.linearRampToValueAtTime(0.55, t + trwa + wraca); }
 
 export function zagraj(z) {
   if (!ac || !wlaczony || ac.state !== 'running') return;
@@ -307,7 +317,7 @@ function muzykaUtworu(moc, rodzaj) {
     if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : 5500;   // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
-    zr.connect(lp); lp.connect(g); g.connect(glosnosc); zr.start(t0);
+    zr.connect(lp); lp.connect(g); g.connect(muzG); zr.start(t0);
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
@@ -325,7 +335,7 @@ export function muzyka(moc, rodzaj = 'walka') {
   if (!ac || ac.state !== 'running') return;
   if (utwor) { muzykaUtworu(moc, rodzaj); return; }
   if (SPOKOJNE.includes(rodzaj)) moc = 0;                                  // bez plików zmierzch jest cichy, muzyka z kodu tylko do walki
-  if (!muz) { const g = ac.createGain(); g.gain.value = 0.0001; g.connect(glosnosc); g.connect(poglos()); muz = { g, nast: ac.currentTime + 0.1, krok: 0 }; }
+  if (!muz) { const g = ac.createGain(); g.gain.value = 0.0001; g.connect(muzG); g.connect(poglos()); muz = { g, nast: ac.currentTime + 0.1, krok: 0 }; }
   const cel = wlaczony && moc > 0 ? (moc > 1 ? 0.62 : 0.5) : 0.0001;
   muz.g.gain.setTargetAtTime(cel, ac.currentTime, moc > 0 ? 0.6 : 1.4);
   if (moc <= 0) { muz.nast = ac.currentTime + 0.1; muz.krok = 0; return; }
@@ -474,7 +484,7 @@ export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = nu
 export function glos(nazwa) {
   uciszGlos();
   if (!wlaczony || !GLOSY.has(nazwa)) return null;
-  const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = 1;
+  const a = new Audio(new URL(`../dzwiek/glos/${nazwa}.mp3`, import.meta.url).href); a.volume = glosnoscZ('glosy');
   a.play().catch(() => a.dispatchEvent(new Event('error'))); glosTeraz = a; return a;   // v205: przeglądarka nie puściła (bez kliknięcia po przejściu na bagno): jak brak głosu
 }
 // do testów: co teraz gra i jak głośno (window.__muzyka w main.js)

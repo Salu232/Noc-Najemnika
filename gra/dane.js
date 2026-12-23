@@ -387,9 +387,9 @@ export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) ulozEtapy(ROZDZIAL.
 // Trudna: fala ma w pliku rozdziału pole `trudna` (nadpisuje liczby z `zlosc`), a Rycerz inne progi faz i gardę (niżej). Liczby zmierzone automatem: narzedzia/balans.
 // Wybór stoi w menu startu i w pauzie, idzie z postacią z mapy na mapę i do zapisu (stanDoPrzeniesienia: trudnosc).
 export const TRUDNOSCI = {
-  zwykla: { nazwa: 'Zwykła', opis: 'Dla tych, którzy chcą poznać historię i nauczyć się walki.' },
-  srednia: { nazwa: 'Średnia', opis: 'W połowie drogi między Zwykłą a Trudną.' },
-  trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz.' },
+  zwykla: { nazwa: 'Zwykła', opis: 'Dla tych, którzy chcą poznać historię i nauczyć się walki. Po przegranej z bossem wracasz od razu do tej walki.' },
+  srednia: { nazwa: 'Średnia', opis: 'W połowie drogi między Zwykłą a Trudną. Po przegranej z bossem wracasz od razu do tej walki.' },
+  trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz. Każda przegrana cofa całą noc.' },
 };
 const RYCERZ_TRUDNOSC = {
   zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null },
