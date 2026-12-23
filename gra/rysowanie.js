@@ -3844,6 +3844,7 @@ void main() {
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.tint = k.tint || fw.zastepczy || 0xffffff;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
+    if (e.szal) sp.tint = mieszajKolor(sp.tint, 0xff5a48, 0.4 + 0.12 * Math.sin(czasRys * 11 + e.x));   // v671: szał krwi
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot; s2.skew.x = csk;
       s2.position.copyFrom(sp.position); s2.zIndex = e.y + 0.005; s2.alpha = przenik; sp.alpha = 1 - 0.6 * przenik;
@@ -3856,13 +3857,17 @@ void main() {
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff2a18;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
     }
+    if (e.szal && e.stan !== 'martwy') {   // v671: szał krwi: cała sylwetka żarzy się czerwienią
+      const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff3a20;
+      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.008; bl.alpha = sp.alpha * (0.55 + 0.2 * Math.sin(czasRys * 9 + e.x));
+    }
     const cs = pulaCieni.wez(); cs.position.set(e.x, e.y + 1); cs.width = e.promien * fw.cien; cs.height = e.promien * 1.3; cs.alpha = sp.alpha * Math.max(0, 1 - zan * 4);   // w wodzie bez cienia
     const zanY = zan * k.t.frame.height * k.ay * fw.skala;                 // o tyle głowa jest niżej
     if (oczy && zan < 0.8) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
       const oko = pulaOczu.wez(); oko.texture = typ.ciezki ? T.okoBursztyn : T.okoCzerwone;
       oko.position.set(e.x + (e.drzy || 0) + cx + sx * fw.oko.x - Math.sin(csk) * -fw.oko.y, e.y + cy + fw.oko.y * sky + zanY);   // v561: oczy idą za głową
       const mocOka = e.stan === 'zamach' ? 1.7 + Math.sin(czas * 40) * 0.3 : 1;
-      oko.width = oko.height = (typ.ciezki ? 16 : 11) * mocOka; oko.alpha = sp.alpha * 0.8; oko.tint = typ.pocisk ? 0xc890ff : 0xffffff;   // wiedźma ma fioletowe oczy
+      oko.width = oko.height = (typ.ciezki ? 16 : e.szal ? 15 + 2 * Math.sin(czas * 13 + e.x) : 11) * mocOka; oko.alpha = sp.alpha * (e.szal ? 1 : 0.8); oko.tint = typ.pocisk ? 0xc890ff : 0xffffff;   // wiedźma ma fioletowe oczy
     }
     const gw = e.stan === 'ogluszony' && VT['status-oglusz'] ? vfxStaly('status-oglusz', blyskiC) : null;   // v306: złote gwiazdki z gifa Atiego
     if (gw) { const T = VT['status-oglusz']; gw.sp.texture = T[Math.floor(czas * 12 + e.anim * 5) % T.length]; gw.sp.blendMode = P.BLEND_MODES.ADD; gw.sp.anchor.set(0.5); gw.sp.scale.set(78 / T[0].width * 1.05); gw.c.position.set(e.x + sx * fw.oko.x * 0.6, e.y + fw.oko.y - 14); gw.c.alpha = 0.55 * Math.min(1, e.t * 5); }
@@ -4145,6 +4150,8 @@ void main() {
         blysk('iskry_wybuch', z.x, z.y, null, 170, 0.42, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y, Math.random() * TAU, 130, 0.36, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
+      else if (z.typ === 'szal') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - losuj(15, 50), losuj(-35, 35), losuj(-55, -20), 2, losuj(7, 13), losuj(0.4, 0.75), 0.5, 0xb02418, false); }   // v671
+      else if (z.typ === 'szal_koniec') pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 190, t: 0, czas: 0.5, kolor: 0xd86a50, gr: 3, alfa: 0.55 });
       else if (z.typ === 'garda_blysk') {   // v478 (Pomysły pkt 7): telegraf gardy Rycerza — ostry biało-stalowy błysk na ostrzu
         blysk('iskry_gwiazda', z.x, z.y, null, 90, 0.35, true); blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.22, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 4, r1: 46, t: 0, czas: 0.3, kolor: 0xe8f0ff, gr: 2, alfa: 0.9 });

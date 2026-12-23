@@ -49,7 +49,7 @@ for (let pr = 0; pr < +ILE; pr++) {
     aktualizuj(gra, dt, w); t += dt; const F = `${podejscie}/${et + 1}`;
     const ub = z0 - b.zycie; if (fz === 'walka') { dod(F, 'czas', dt); if (ub > 0.001) { dod(F, 'rany', ub); dod(F, ub < 0.6 && wMazi ? 'ż:maź' : 'ż:' + (bijacy ? bijacy.typ.nazwa : 'pocisk'), ub); } if (b.mikstury < m0) dod(F, 'wypite', 1); }
     if (gra.grosze > g0) dod(F, 'monety', gra.grosze - g0);
-    for (const z of gra.zdarzenia) { if (z.typ === 'lup_wypadl') dod(F, 'łup:' + (z.id || z.co), 1); if (z.typ === 'bossPadl') dod(F, 'wygrana', 1); } gra.zdarzenia.length = 0; if (gra.slady.length > 500) gra.slady.length = 0;
+    for (const z of gra.zdarzenia) { if (z.typ === 'lup_wypadl') dod(F, 'łup:' + (z.id || z.co), 1); if (z.typ === 'bossPadl') dod(F, 'wygrana', 1); if (z.typ === 'szal' && z.pierwszy) dod(F, 'moc:szał', 1); if (z.typ === 'szal_koniec') dod(F, 'moc:szał_przerwany', 1); } if (gra.szal) dod(F, 'moc:szał_s', dt); gra.zdarzenia.length = 0; if (gra.slady.length > 500) gra.slady.length = 0;
     if (gra.statystyki.upadki > up0) { dod(F, 'upadek', 1); podejscie++; if (process.env.JEDNO) break; }
     if (fz === 'walka' && gra.faza !== 'walka') dod(F, 'fal', 1);
   }

@@ -872,6 +872,10 @@ export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.5, trudna: 0.5 };
 // v667: ostatni potwór każdej zwykłej fali zawsze coś zostawia: miksturę, gdy bohater ma ich mniej niż `mikstur`, a inaczej `ile` sztuk zwykłego łupu z potworów tej fali (bez trofeów).
 // v669 (PLAN_FALE_POLANA §4, Sal 23 XII): fala z `uczy` pokazuje znaki „Blok” i „Odskocz!” nad bohaterem. zamach: tak szybko płynie zapowiedź ataku potwora z grupy z `nauka` (tyle pierwszych ataków)
 export const NAUKA = { zamach: 0.62, ile: 3 };
+// v671 (PLAN_FALE_POLANA §2): moc Ghula. od: tyle ghuli w `promien` od bohatera budzi szał; zasieg: kogo obejmuje na starcie; szybciej: zapowiedź ataku i odpoczynek;
+// cofka: tyle sekund odskakują po śmierci jednego; przerwa: do następnego szału; wyrwanie: tyle sekund trzeba utrzymać dystans, żeby sam zgasł.
+// sam: ghul bez drugiego w `druh` krąży na odległość `krag` przez `krazy` sekund, zanim się odważy
+export const WATAHA = { od: 3, promien: 210, zasieg: 330, szybciej: 1.33, cofka: 0.9, przerwa: 3, wyrwanie: 1.4, sam: { druh: 420, krag: 150, krazy: [0.9, 1.8] } };
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

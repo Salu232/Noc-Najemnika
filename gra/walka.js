@@ -1,5 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { WATAHA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { szalGhuli, padlGhul, ruchGhula } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -2202,7 +2203,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     return;
   }
   if (e.zycie <= 0) {
-    e.stan = 'martwy';
+    e.stan = 'martwy'; if (gra.szal) padlGhul(gra, e);   // v671
     gra.statystyki.zabici++;   /* v540 (E0.8b): bez Skazy za zwykłe zabicie (było SKAZA.zaPotwora) */
     if (e.typ.wybuch) { (gra.wybuchy || (gra.wybuchy = [])).push({ x: e.x, y: e.y, t: 0, ...e.typ.wybuch }); gra.zdarzenia.push({ typ: 'woskZaraz', x: e.x, y: e.y, r: e.typ.wybuch.r, za: e.typ.wybuch.za }); }
     if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327
@@ -2566,6 +2567,7 @@ function aktualizujWrogow(gra, dt) {
   const boh = gra.bohater, zywi = gra.wrogowie;
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
   const wd = gra.wedr, wedrCelem = wd && !wd.nieMa && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
+  if (ROZDZIAL.moce) szalGhuli(gra, dt, gra.faza === 'walka' && !(ETAPY[gra.etap] && ETAPY[gra.etap].uczy));   // v671
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
@@ -2598,7 +2600,8 @@ function aktualizujWrogow(gra, dt) {
       if (!gra.ogienParzyl) { gra.ogienParzyl = true; powiedz(gra, 'Ogień je parzy. Przy nim są wolniejsze.', 3.5); }
     }
     e.bylWOgniu = e.wOgniu > 0;
-    e.t += e.stan === 'zamach' && e.nauka > 0 ? dt * NAUKA.zamach : e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : e.stan === 'odpoczynek' && e.wOgniu ? dt * (1 - OSLONA_OGNIA.odpoczynek * e.wOgniu) : dt;   // v221: w blasku dłużej zbiera się po ataku   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
+    e.t += e.stan === 'zamach' && e.nauka > 0 ? dt * NAUKA.zamach : e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : e.stan === 'odpoczynek' && e.wOgniu ? dt * (1 - OSLONA_OGNIA.odpoczynek * e.wOgniu) : dt;
+    if (e.szal && (e.stan === 'zamach' || e.stan === 'odpoczynek')) e.t += dt * (WATAHA.szybciej - 1);   // v671: szał krwi   // v221: w blasku dłużej zbiera się po ataku   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
 
     if (typ.pancerz) {                                                    // pełzacz obraca się wolno, a w ataku wcale: da się go obejść
       if (e.kier === undefined) e.kier = doBoh;
@@ -2695,7 +2698,9 @@ function aktualizujWrogow(gra, dt) {
         } else if (e.odwazny == null) e.wahaOd = null;
         if (typ.dystans && !typ.pocisk && d < typ.dystans && !droga) { ax -= dx / d * szyb * 1.3; ay -= dy / d * szyb * 1.3; }   // Całunnik trzyma dystans
         const wgZasady = e.pom && b === boh && !droga ? ruchPomyslu(gra, e, b, dx, dy, d, szyb) : null;   // v642: zasada fali (gra/pomysly-fal.js)
-        if (wgZasady) { ax = wgZasady.ax; ay = wgZasady.ay; e.kat = doBoh; }
+        const wgMocy = ROZDZIAL.moce && b === boh && !droga ? ruchGhula(gra, e, dx, dy, d, szyb, dt) : null;   // v671: moc Ghula (gra/moce.js)
+        if (wgMocy) { ax = wgMocy.ax; ay = wgMocy.ay; e.kat = doBoh; }
+        else if (wgZasady) { ax = wgZasady.ax; ay = wgZasady.ay; e.kat = doBoh; }
         else if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
           // wściekłość (Patryk, 26 XI 0:56): poniżej 25% życia krócej odpoczywa, poniżej 10% jeszcze krócej; doskok częściej, ale nie dwa razy pod rząd
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
@@ -2770,7 +2775,7 @@ function aktualizujWrogow(gra, dt) {
       e.drzy = (Math.random() - 0.5) * 2.4;
       if (typ.pocisk) { ax = 0; ay = 0; e.drzy *= 0.4; }
       if (e.t >= (e.at || e.czar || typ).zamach) {
-        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; if (e.nauka > 0) e.nauka--;
+        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; e.krazy = null; if (e.nauka > 0) e.nauka--;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
         if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)

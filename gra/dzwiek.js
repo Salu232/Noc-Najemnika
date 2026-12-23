@@ -100,6 +100,8 @@ export function zagraj(z) {
       if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
       else if (z.ciezki) szum(t, 0.22, 'bandpass', 350, 1300, 0.35, 1.2); else szum(t, 0.13, 'bandpass', 700, 2200, 0.25, 1.3);
       break;
+    case 'szal': if (z.pierwszy) { ton(t, 0.55, 'sawtooth', 74, 132, 0.16); ton(t + 0.04, 0.5, 'sawtooth', 79, 121, 0.12); szum(t, 0.6, 'bandpass', 320, 900, 0.34, 2.2); } break;   // v671: warkot watahy
+    case 'szal_koniec': ton(t + 0.05, 0.35, 'sawtooth', 210, 95, 0.07); szum(t + 0.05, 0.35, 'bandpass', 900, 380, 0.16, 2); break;   // v671: skowyt i odskok
     case 'naladowany': ton(t, 0.2, 'sine', 520, 980, 0.18); break;
     case 'trafienie': ton(t, 0.12, 'sine', 140, 45, 0.6); szum(t, 0.08, 'lowpass', 2200, 500, 0.35); break;
     case 'grzeznie': ton(t, 0.18, 'square', 190, 120, 0.12); szum(t, 0.16, 'bandpass', 1800, 900, 0.3, 3); break;
