@@ -1,5 +1,5 @@
 # v669: szare manekiny z serią trzech cięć (dwa skośne i końcowe z góry). Wzór póz dla Gemini, tak samo jak przy przewrocie (manekin_przewrot.py).
-# python3 -I manekin_ciecia.py <kąt kamery> <wynik_a.png> <wynik_b.png> [bok komórki]   kąt: 0 zza pleców (góra), 105 z boku (patrzy w prawo), 180 od przodu (dół)
+# python3 -I manekin_ciecia.py <kąt kamery> <wynik_a.png> <wynik_b.png> [bok komórki] [skala]   kąt: 30 zza pleców, lekko w prawo (góra), 105 z boku (patrzy w prawo), 150 od przodu, lekko w prawo (dół); równo 0 i 180 chowa miecz za ciałem
 # osie bohatera: x w jego prawo, y do przodu, z w górę, w cm. Łokcie i kolana liczą się same z długości kości, więc proporcje są we wszystkich pozach te same.
 import sys, numpy as np
 from PIL import Image
@@ -25,6 +25,8 @@ B = [
  dict(L=(-14, 30, 10, 0), P=(15, -26, 12, 5), b=(0, 6, 86), t=(0, 6), skB=0, skR=0, d=(0, 34, 172), m=(0, .30, .95), g=0),                     # końcowe: ostrze przechodzi nad głową
  dict(L=(-15, 50, 8, 0), P=(16, -30, 10, 15), b=(0, 10, 76), t=(0, 16), skB=6, skR=6, d=(4, 46, 82), m=(0, .80, -.55), g=0),                   # wyjście z wypadu
 ]
+# te same pozy widziane zza pleców i od przodu: tu ostrze chowałoby się za ciałem albo celowało prosto w kamerę, więc ma inny kierunek: (góra czy dół, arkusz, nr) → m
+INACZEJ = {('gora', 0, 0): (.55, -.35, .75), ('gora', 1, 2): (-.95, .10, -.25), ('dol', 0, 2): (-.95, -.30, -.10)}
 def obr(st): a = np.radians(st); return V(np.cos(a), -np.sin(a), 0), V(np.sin(a), np.cos(a), 0)   # (w prawo, do przodu) po obrocie w prawo
 def zgiecie(a, c, l1, l2, dokad):   # staw między a i c przy długościach kości l1, l2, wygięty w stronę „dokad”
     w = c-a; d = np.linalg.norm(w)
@@ -74,4 +76,5 @@ def plansza(pozy, fi, bok=640, s=2.33):
     W = Image.new('RGB', (3*bok, 2*bok)); [W.paste(k, (i % 3*bok, i//3*bok)) for i, k in enumerate(r)]; return W
 if __name__ == '__main__':
     b = int(sys.argv[4]) if len(sys.argv) > 4 else 640
-    for z, w in ((A, sys.argv[2]), (B, sys.argv[3])): plansza(z, float(sys.argv[1]), b).save(w)
+    fi = float(sys.argv[1]); kier = 'gora' if fi < 70 else 'dol' if fi > 125 else 'bok'
+    for nr, (z, w) in enumerate(((A, sys.argv[2]), (B, sys.argv[3]))): plansza([{**q, 'm': INACZEJ.get((kier, nr, i), q['m'])} for i, q in enumerate(z)], float(sys.argv[1]), b, float(sys.argv[5]) if len(sys.argv) > 5 else 2.33).save(w)
