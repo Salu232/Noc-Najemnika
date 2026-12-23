@@ -1,4 +1,4 @@
-# v655: przewrót w górę z póz narysowanych przez Gemini na wzór manekinów (manekin_przewrot_gora.py). Zielone tło, układ 3 × 2.
+# v655: przewrót w górę z póz narysowanych przez Gemini na wzór manekinów (manekin_przewrot.py). Zielone tło, układ 3 × 2.
 # python3 -I przewrot_gora_gemini.py <plan.json> <wynik.webp> [podglad.jpg]
 # plan: {"arkusze": {"A": "a.png", "B": "b.png"}, "klatki": [["A", 0, 1.0, 0, 0], ...]}   klatka: arkusz, numer pozy 0–5, wielkość, przesunięcie w bok i w pionie (piksele wyniku)
 import sys, json, numpy as np

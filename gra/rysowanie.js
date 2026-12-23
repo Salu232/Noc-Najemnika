@@ -1814,12 +1814,19 @@ void main() {
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
+  // v660 (Sal, Polana: „ta kłoda obcina zarys bohatera, jak odpowiednio staniesz”): ukośna rzecz z wzorca (kłoda, płot) to kilka pasków, każdy z własną głębią. Bohater przy niej
+  // sortował się z każdym osobno i jeden bok miał przed paskiem, drugi za. Teraz paski obok bohatera pytają razem: czy stoi przed linią tej rzeczy, czy za nią.
+  const skosneWz = [], dodajSkos = (w, s, x, z, sz) => { let g = skosneWz[skosneWz.length - 1]; if (!g || g.w !== w || Math.abs(g.x1 - x) > 1.7 || Math.abs(g.p[g.p.length - 1].z - z) > 40) skosneWz.push(g = { w, p: [], x0: x, x1: x, z0: z, z1: z, ruszone: false }); g.p.push({ s, z, x: x + sz / 2 }); g.x1 = x + sz; g.z0 = Math.min(g.z0, z); g.z1 = Math.max(g.z1, z); };
+  const ulozSkosne = b => { for (const g of skosneWz) {
+    if (g.p.length < 2 || b.x < g.x0 - 45 || b.x > g.x1 + 45 || b.y < g.z0 - 60 || b.y > g.z1 + 60 || b.siedzi || b.lawka || b.wChacie) { if (g.ruszone) { for (const q of g.p) q.s.zIndex = q.z; g.ruszone = false; } continue; }
+    let i = 0; while (i < g.p.length - 2 && g.p[i + 1].x < b.x) i++; const A = g.p[i], B = g.p[i + 1], q0 = Math.max(0, Math.min(1, (b.x - A.x) / (B.x - A.x || 1))), przed = b.y >= A.z + (B.z - A.z) * q0;
+    for (const q of g.p) q.s.zIndex = Math.abs(q.x - b.x) > 60 ? q.z : przed ? Math.min(q.z, b.y - 0.2) : Math.max(q.z, b.y + 0.2); g.ruszone = true; } };
   const przeswit = zrobPrzeswit();   // v654
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
-    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } else if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
+    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } else { dodajSkos(w, s, x, z, aw * w.kx); if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
@@ -2409,7 +2416,9 @@ void main() {
   const portalZiemiaC = new P.Container(); swiat.addChildAt(portalZiemiaC, swiat.getChildIndex(portaleG));
   // v183 (Antigravity, 30 XI): na bagnie zamiast pękniętej ziemi wir w wodzie (grafika/portal-wir.webp). Obraz stoi, a środek
   // wiru kręci się: druga kopia obrazu obracana w kole (spłaszczonym jak obraz) i widoczna tylko w środku, przez miękką maskę.
-  const RP = RYS.portal, wirBagna = RP.wir && texPZ && texPZ.width < 700;   // E0.3ai: kolory portali z rozdziału
+  // v659 (grafiki Sala z Gemini: „te teleporty teraz biednie wyglądają”): rozdarta ziemia i rana w powietrzu w trzech warstwach (narzedzia/portal.py): całość, wnętrze (trzy kopie
+  // rosnące ku nam, stąd głębia) i żar na brzegu. RP.odmiana: '-ziel' = ta sama grafika w zgniłej zieleni (Bagno). Wir został tylko dla portali w wodzie.
+  const RP = RYS.portal, wirBagna = RP.wir && texPZ && texPZ.width < 700, texPor = n => P.Texture.from(new URL(`../grafika/portal-${n}${RYS.portal.odmiana || ''}.webp`, import.meta.url).href);   // E0.3ai: kolory portali z rozdziału
   const portaleZ = Array.from({ length: NPORT }, () => {
     if (wirBagna) {
       const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
@@ -2420,8 +2429,9 @@ void main() {
       const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); m.width = W * sk * 0.62; m.height = H * sk * 0.62; k.addChild(m); sp.mask = m;
       k.wir = obr; return k;
     }
-    const s = new P.Sprite(texPZ || P.Texture.EMPTY); s.anchor.set(0.5, 0.55); s.visible = false; if (RP.ziemia != null) s.tint = RP.ziemia; portalZiemiaC.addChild(s); return s;
+    return null;
   });
+  const rozpadliny = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPor('rozpadlina')); s.anchor.set(0.5, 0.53); s.visible = false; if (RP.ziemia != null) s.tint = RP.ziemia; portalZiemiaC.addChild(s); return s; });
   // v252 + audyt_v348: wir bagienny na podłożu (płasko w portalZiemiaC pod bohaterem/obiektami) — ciągły ciężki obrót, ciemny lej w środku, miękka maska na krawędziach i fade-in/fade-out
   const wirSp = (() => {
     const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
@@ -2435,8 +2445,12 @@ void main() {
     const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); k.addChild(m); sp.mask = m;
     k.baza = baza; k.sp = sp; k.obr = obr; k.lej = lej; k.maska = m; return k;
   })();
-  const portaleS = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; if (RP.szczelina != null) s.tint = RP.szczelina; aktorzy.addChild(s); return s; });
-  const portaleSB = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPS || P.Texture.EMPTY); s.anchor.set(0.5, 0.97); s.visible = false; s.blendMode = P.BLEND_MODES.ADD; s.tint = RP.obwodka; aktorzy.addChild(s); return s; });   // żarząca się obwódka
+  const portaleS = Array.from({ length: NPORT }, () => {
+    const k = new P.Container(); k.visible = false; aktorzy.addChild(k); const kot = [0.33, 0.985], w = 281, h = 760;   // kotwica: dolny koniec rany tkwi w rozpadlinie
+    k.rana = new P.Sprite(texPor('rana')); k.rana.anchor.set(...kot); k.addChild(k.rana);
+    k.glab = [0, 1, 2].map(() => { const s = new P.Sprite(texPor('rana-glab')); s.anchor.set(0.485, 0.496); s.position.set((0.485 - kot[0]) * w, (0.496 - kot[1]) * h); k.addChild(s); return s; });
+    k.zar = new P.Sprite(texPor('rana-zar')); k.zar.anchor.set(...kot); k.zar.blendMode = P.BLEND_MODES.ADD; k.addChild(k.zar); return k;
+  });
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
@@ -5025,6 +5039,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
       if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
+    ulozSkosne(b);
     przeswit.krok(dt, b, gra.wedr && !gra.wedr.nieMa ? [...gra.wrogowie, gra.wedr] : gra.wrogowie);
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
@@ -6202,40 +6217,40 @@ void main() {
     const latwo3 = (q) => q * q * (3 - 2 * q);
     const portalZObrazow = (p, i, g, bl, dt) => {
       const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1, kol = RP.kol, jasny = RP.jasny;
-      const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6);
-      const z = portaleZ[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
+      const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6), wWodzie = p._woda ??= !!(wirBagna && portaleZ[i] && glebia(p.x, p.y) > 0);
+      const z = wWodzie ? portaleZ[i] : rozpadliny[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
       if (z.wir) {                                                     // wir: kręci się, przy otwarciu szybciej, i wciąga wodę falami do środka
         z.wir.rotation = -(czas * 1.1 + i * 1.7) - 2.5 * (1 - zi);
         if (Math.random() < dt * 1.6 * zk * zi) pierscienie.push({ x: p.x, y: p.y, r0: 95, r1: 18, t: 0, czas: 1.3, kolor: 0x7adf7a, ziemia: true, gr: 2, alfa: 0.35 });
         if (Math.random() < dt * 5 * zk * zi) obloczek(p.x + losuj(-40, 40), p.y + losuj(-14, 14), 0, losuj(-22, -10), 2, losuj(6, 10), losuj(0.5, 0.9), 0.35, 0x5aa860, false);   // bąble i zgniła para
+        z.scale.set(0.24 * (0.45 + 0.55 * zi) * (0.85 + 0.15 * zz2), 0.24 * (0.3 + 0.7 * zi) * (0.85 + 0.15 * zz2));
+      } else {                                                         // v659: ziemia pęka wzdłuż: najpierw wąska rysa, potem się rozwiera; przy zamykaniu schodzi się z powrotem
+        z.scale.set(0.30 * (0.55 + 0.45 * zi), 0.30 * (0.12 + 0.88 * zi) * (0.35 + 0.65 * zk));
+        if (Math.random() < dt * 7 * zk * zi) obloczek(p.x + losuj(-70, 70), p.y + losuj(-8, 8), losuj(-7, 7), losuj(-34, -16), 5, losuj(14, 26), losuj(1.0, 1.8), 0.34, 0x0a070c, false);   // ciemny dym z głębi
+        if (Math.random() < dt * 9 * zk * zi) obloczek(p.x + losuj(-55, 55), p.y + losuj(-6, 6), losuj(-6, 6), losuj(-70, -34), 1.6, 0.6, losuj(0.8, 1.5), 0.9, RP.iskra, false);   // iskry unoszące się ze szczeliny
       }
-      z.scale.set(0.24 * (0.45 + 0.55 * zi) * (0.85 + 0.15 * zz2), 0.24 * (0.3 + 0.7 * zi) * (0.85 + 0.15 * zz2));
       let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
-      const oddech = 1 + 0.06 * Math.sin(czas * 5 + i * 1.3), sx = 0.3 * o * zk * zk * oddech, sy = 0.22 * Math.min(1, 0.4 + 0.6 * o) * (0.4 + 0.6 * zk);
-      const sz = portaleS[i], sb = portaleSB[i], H = 722 * sy, W = 242 * sx / 2, sr = p.y - 4 - H / 2, gora = p.y - 4 - H;
+      const oddech = 1 + 0.045 * Math.sin(czas * 3.1 + i * 1.3), sx = 0.42 * o * zk * zk * oddech, sy = 0.31 * Math.min(1, 0.4 + 0.6 * o) * (0.4 + 0.6 * zk);
+      const sz = portaleS[i], H = 760 * sy, W = 281 * sx / 2 * 0.5, sr = p.y + 4 - H / 2, gora = p.y + 4 - H;
       if (o > 0.01 && zk > 0.02) {
-        sz.visible = sb.visible = true; sz.position.set(p.x, p.y - 4); sz.scale.set(sx, sy); sz.zIndex = p.y - 3;
-        sb.position.set(p.x, p.y - 4); sb.scale.set(sx * 1.12, sy * 1.04); sb.zIndex = p.y - 3.01; sb.alpha = (0.35 + 0.25 * Math.sin(czas * 7 + i)) * zk;
+        sz.visible = true; sz.position.set(p.x - 6, p.y + 4); sz.scale.set(sx, sy); sz.skew.x = 0.018 * Math.sin(czas * 1.7 + i * 2.1); sz.zIndex = p.y - 3;
+        sz.glab.forEach((s, n) => { const q = (czas * 0.22 + n / 3) % 1; s.scale.set(0.22 + 0.80 * q); s.alpha = Math.sin(Math.PI * q) * 0.7; s.rotation = 0.05 * Math.sin(czas * 0.9 + n * 2); s.zIndex = n; });   // wnętrze płynie ku nam
+        const bl2 = Math.sin(czas * 23 + i) * Math.sin(czas * 7.3 + i * 3) > 0.62 ? 0.5 : 0; sz.zar.alpha = Math.min(1, 0.34 + 0.22 * Math.sin(czas * 5.2 + i * 1.9) + bl2) * zk;   // żar pulsuje i co jakiś czas strzela
       }
       g.clear(); g.zIndex = p.y - 2.9;
       if (H > 4 && W > 3) {
-        for (let k = 0; k < 4; k++) {                                    // w środku: drobiny jak oczy w ciemności
-          const q = (czas * 0.35 + k * 0.27 + i * 0.13) % 1, yy = gora + H * (0.25 + 0.5 * q), xx = p.x + Math.sin(czas * 2 + k * 1.7) * W * 0.25 * Math.sin(Math.PI * q);
-          g.beginFill(RP.drobiny, 0.7 * Math.sin(Math.PI * q)); g.drawCircle(xx, yy, 1.6); g.endFill();
-        }
         if (Math.random() < dt * 4 * zk && W > 6) {                      // wyładowanie z brzegu do ziemi
-          const st = Math.random() < 0.5 ? -1 : 1, y0 = gora + H * losuj(0.3, 0.8); let x = p.x + st * W * 0.7, y = y0;
-          g.lineStyle(2, RP.iskra, 0.95); g.moveTo(x, y);
-          for (let j = 0; j < 5; j++) { x += st * losuj(6, 16); y += losuj(2, 12); g.lineTo(x, y); }
+          const st = Math.random() < 0.5 ? -1 : 1, os = p.x - 6 + H * 0.02, L = [[os + st * W * 0.8, gora + H * losuj(0.35, 0.75)]];   // v659: cienka, łamana iskra z poświatą zamiast grubej kreski
+          for (let j = 0; j < 6; j++) { const [a, b] = L[L.length - 1]; L.push([a + st * losuj(1, 6), b + losuj(-3, 9)]); }
+          for (const [gr, ko, al] of [[4, RP.obwodka, 0.28], [1.1, RP.iskra, 0.9]]) { g.lineStyle(gr, ko, al); g.moveTo(...L[0]); for (const q of L.slice(1)) g.lineTo(...q); }
           g.lineStyle(0);
         }
-        const tr = p.t - 0.55; if (tr > 0 && tr < 0.3) { const fl = 1 - tr / 0.3; g.beginFill(RP.blysk, 0.4 * fl); g.drawEllipse(p.x, sr, 8 + 26 * (1 - fl), H * 0.5); g.endFill(); }   // błysk rozdarcia
       }
       if (!p._pek && p.t > 0.55) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; kurz(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 9, a, 1, 1.6); } }
       if (p.t < 0.55 && Math.random() < dt * 14) obloczek(p.x + losuj(-30, 30), p.y + losuj(-8, 8), losuj(-6, 6), losuj(-40, -20), 3, losuj(10, 16), losuj(0.7, 1.1), 0.45, 0x0c0610, false);   // rysa dymi
       if (p.zamyka && !p._zrosl) { p._zrosl = true; for (let k = 0; k < 14; k++) obloczek(p.x + losuj(-14, 14), p.y - losuj(10, 120), losuj(-30, 30), losuj(-50, -10), 4, losuj(14, 24), losuj(0.8, 1.4), 0.6, 0x08040a, false); }   // zasklepia się w czarny dym
       const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
-      bl.position.set(p.x, p.y - 30 - H * 0.35); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 1.5 + 50 * zi); bl.alpha = 0.55 * Math.max(zi * 0.5, Math.min(1, o)) * zk;
+      bl.position.set(p.x, p.y - 30 - H * 0.35); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 1.5 + 50 * zi); bl.alpha = (0.26 + 0.6 * Math.max(0, 1 - Math.abs(p.t - 0.62) / 0.16)) * Math.max(zi * 0.5, Math.min(1, o)) * zk;   // v659: słabiej, żeby wnętrze rany zostało czarne; mocny błysk tylko w chwili rozdarcia
       stawStempel(swiatlaPortali[i], p.x, p.y - 20 - H * 0.4, (90 + H * 0.8) * puls, 0.75 * Math.max(zi * 0.4, Math.min(1, o)) * zk);
       if (o > 0.5 && Math.random() < dt * 16 * zk) {                    // dym wciągany do środka
         const a = Math.random() * TAU, d = losuj(60, 110), x0 = p.x + Math.cos(a) * d, y0 = sr + Math.sin(a) * d * 0.6;
@@ -6246,9 +6261,9 @@ void main() {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
       for (let i = 0; i < NPORT; i++) {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
-        bl.visible = g.visible = !!p; portaleZ[i].visible = portaleS[i].visible = portaleSB[i].visible = false;
+        bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = portaleS[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
-        if (texPZ && texPS) { portalZObrazow(p, i, g, bl, dt); continue; }
+        if (portaleS[i].rana.texture.baseTexture.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
         const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
