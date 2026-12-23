@@ -270,7 +270,7 @@ function wczytajProbki() {
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v318: dźwięki Atiego pod gify (grzmot, żaba, nietoperz, kocioł, kowal, awans, wir wędrowca, mikstura, piołun, serce klątwy, szubienica, szczur)
-  for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca', 'sen-noz', 'sen-skrobanie',
+  for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca', 'sen-noz', 'sen-skrobanie', 'sen-kroki',
     ...ROZDZIAL.dzwiek.odglosy])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
@@ -463,6 +463,7 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'starzec-reakcja-1', 'starzec-reakcja-2', 'starzec-reakcja-3', 'starzec-reakcja-4',   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
   'mysl-stygnie',   // v636: było nagrane 5 XII, a nie grało
   'starzec-p1', 'starzec-p2', 'starzec-p3a', 'starzec-p3b', 'starzec-p4', 'starzec-p5', 'starzec-p6', 'starzec-koniec', 'starzec-koniec-nikt', 'starzec-koniec-zamk', 'starzec-bagno-1b', 'starzec-bagno-1c', 'starzec-polana-1', 'starzec-polana-2', 'starzec-polana-2a', 'starzec-polana-2b', 'starzec-polana-3a', 'starzec-polana-3b', 'starzec-polana-wyjscie-1', 'mysl-starzec-1', 'mysl-starzec-2', 'mysl-starzec-3',   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
   'wed-n4-1', 'wed-n4-2', 'wed-n4-o1-a', 'wed-n4-o1-b', 'wed-n4-o1-c', 'wed-n4-o1-d', 'wed-n4-o1-e', 'wed-n4-o2-60', 'wed-n4-o2-80', 'wed-n4-o2-a', 'wed-n4-o2-b', 'wed-n4-o2-c', 'wedrowiec-6b', 'wedrowiec-13b', 'boh-n4-o1-1', 'boh-n4-o1-2', 'boh-n4-o1-3', 'boh-n4-o1-4', 'boh-n4-o2-1', 'boh-n4-o2-1b', 'boh-n4-o2-2', 'mysl-n4-o1-m1', 'mysl-n4-o1-m2', 'mysl-n4-o1-m3', 'mysl-n4-o2-m1', 'mysl-n4-o2-m2', 'mysl-n4-o2-m3', 'mysl-77b', 'mysl-77c', 'mysl-kamien-nakarmiony', 'mysl-kamien-nieruszony', 'mysl-kamien-pekl', 'mysl-wedrowiec-po-smierci', 'mysl-starzec-latarnia',   // v631: scena przy kamieniu (R3 §6)

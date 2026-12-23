@@ -2,6 +2,11 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
+  'starzec-reakcja-1': [0.0, 0.54, 1.18, 2.32, 3.32, 3.78, 3.9],
+  'starzec-reakcja-2': [0.0, 0.62, 0.76, 1.16, 1.82, 2.68, 3.34, 3.5, 4.62, 5.08],
+  'starzec-reakcja-3': [0.0, 0.5, 0.94, 1.06, 1.66, 1.9, 2.06],
+  'starzec-reakcja-4': [0.0, 0.56, 0.72, 0.94, 1.64, 2.08, 2.5, 3.56, 3.84],
   // v636: było nagrane 5 XII, a nie grało
   'mysl-stygnie': [0.0, 1.08, 2.3, 2.92],
   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
@@ -527,6 +532,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
+  'starzec-reakcja-1': 4.8, 'starzec-reakcja-2': 5.81, 'starzec-reakcja-3': 2.69, 'starzec-reakcja-4': 4.82,
   // v636: było nagrane 5 XII, a nie grało
   'mysl-stygnie': 4.08,
   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)

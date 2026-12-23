@@ -220,10 +220,10 @@ export default {
   wizytyStarca: (() => {
     const W = (g, t, ...dalej) => ({ baza: [{ t, g }, ...dalej], pytania: [{ id: 'wezel', gdy: { wedrowiec: 2, bez: ['KU_STARZEC_WEZEL'] }, flaga: 'KU_STARZEC_WEZEL', pyt: 'Kto siedzi przy naszym ogniu?', odp: [{ t: 'Ten od szarego węzła. Nie rozmawiam.', g: 'starzec-kurhan-pyt' }] }] });
     return {
-      11: W('starzec-kurhan-1', 'Karawana kupców z południa. Tych, co mieli stoiska, znałem. Nie wrócą.', { gdy: { flagi: ['KU_POCHOWANI'] }, t: 'Ktoś zakopał kupców. Szkoda, byli mi winni.' }, { gdy: { flagi: ['KU_SREBRO'] }, t: 'Srebro z tamtego wozu. Przyjmę. Srebro nie pamięta. Oni tak.' }),
+      11: W('starzec-kurhan-1', 'Karawana kupców z południa. Tych, co mieli stoiska, znałem. Nie wrócą.', { gdy: { flagi: ['KU_POCHOWANI'] }, t: 'Ktoś zakopał kupców. Szkoda, byli mi winni.', g: 'starzec-reakcja-1' }, { gdy: { flagi: ['KU_SREBRO'] }, t: 'Srebro z tamtego wozu. Przyjmę. Srebro nie pamięta. Oni tak.', g: 'starzec-reakcja-2' }),
       12: W('starzec-kurhan-2', 'Wozy zostały, ludzie nie. Dobry towar, zły kupiec.'),
       21: { ...W('starzec-kurhan-3', 'Dzwonów miał handlarzy. Żaden nie wrócił.'), baza: [{ gdy: { flagi: ['KU_BRAMA'] }, t: 'Dzwonów miał handlarzy. Żaden nie wrócił.', g: 'starzec-kurhan-3' }, { gdy: { bez: ['KU_BRAMA'] }, t: 'Tu kiedyś był targ. Teraz są kamienie i ja.', g: 'starzec-kurhan-4' }] },
-      22: W('starzec-kurhan-5', 'Mury pamiętają targ. Ja pamiętam, ile płacili.', { gdy: { skazaOd: 0.5 }, t: 'Monety połóż na ziemi. Nie z ręki.' }, { gdy: { skazaDo: 0.25 }, t: 'Ręka ci nie rośnie. Albo jesteś ostrożny, albo kłamiesz.' }),
+      22: W('starzec-kurhan-5', 'Mury pamiętają targ. Ja pamiętam, ile płacili.', { gdy: { skazaOd: 0.5 }, t: 'Monety połóż na ziemi. Nie z ręki.', g: 'starzec-reakcja-3' }, { gdy: { skazaDo: 0.25 }, t: 'Ręka ci nie rośnie. Albo jesteś ostrożny, albo kłamiesz.', g: 'starzec-reakcja-4' }),
       23: W('starzec-kurhan-6', 'Dalej będzie gorzej. Kupuj teraz.'),
       31: W('starzec-kurhan-7', 'Grobowce nie kupują. Ich strażnicy też nie.'),
       32: W('starzec-kurhan-8', 'Ktoś szeptał tu przed tobą. Nie odpowiadaj.'),
