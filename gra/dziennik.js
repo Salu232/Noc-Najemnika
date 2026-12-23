@@ -4,7 +4,7 @@
 // Nic nie zmienia w grze, więc da się to sprawdzić w Node (testy/dziennik.mjs).
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
 import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
-import { nazwaFali, rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
+import { powrotDoBossa, nazwaFali, rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
 import { ROZDZIAL, KAMIEN_RYT, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
@@ -82,12 +82,12 @@ export function dziennik(gra, dotyk = false) {
   } else if (gra.faza === 'przerwa' || gra.faza === 'walka' || gra.faza === 'upadek') {
     const e = Math.min(gra.etap, ETAPY.length - 1), boss = gra.wrogowie.find(w => w.typ.boss && w.stan !== 'martwy');   // v208 (Ati, bagno 5 9:49): martwy boss nie miga już „7% życia”
     tytul = `${NOC_KURHANU ? 'Fala' : 'Noc'} ${e + 1} z ${ETAPY.length}${nazwaFali(gra, e)}`;
-    if (gra.faza === 'upadek') cel = 'Upadłeś. Za chwilę wstaniesz przy ogniu i noc zacznie się od nowa.';   // v599: od E0.8b wraca cała noc, nie fala
+    if (gra.faza === 'upadek') cel = powrotDoBossa(gra) ? 'Upadłeś. Za chwilę wstaniesz przy ogniu i staniesz do tej walki jeszcze raz.' : 'Upadłeś. Za chwilę wstaniesz przy ogniu i noc zacznie się od nowa.';   // v599: od E0.8b wraca cała noc, nie fala
     else if (gra.faza === 'walka' && DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else if (gra.faza === 'walka') {
       const zostalo = gra.wrogowie.filter(w => w.stan !== 'martwy').length + gra.kolejka.length;
       cel = boss ? `Pokonaj: ${boss.typ.czary ? 'wiedźma z bagna' : 'rycerz'} (${Math.max(0, Math.round(boss.zycie / boss.zycieMax * 100))}% życia)` : `Przetrwaj falę: zostało ${zostalo} ${zostalo === 1 ? 'potwór' : zostalo % 10 >= 2 && zostalo % 10 <= 4 && (zostalo % 100 < 10 || zostalo % 100 >= 20) ? 'potwory' : 'potworów'}`;
-    } else if (gra.kamien && KA) { tytul = 'Kamień'; cel = KA.zadanie[0] + '.'; dodaj(KA.zadanie[0], KA.zadanie[1], KAMIEN_RYT);   // v631
+    } else if (gra.kamien && gra.kamien.krok !== 'czeka' && KA) { tytul = 'Kamień'; cel = KA.zadanie[0] + '.'; dodaj(KA.zadanie[0], KA.zadanie[1], KAMIEN_RYT);   // v631
     } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s${gra.zaplacone && gra.zaplacone[gra.etap] && gra.zaplacone[gra.etap].fala ? powtorkaPlaci() ? ' · powtórka: połowa monet i łupu' : ' · powtórka: bez monet i łupu' : ''}`;   // v599: fala płaci raz
 
     const ranny = b.zycie < (b.zycieMax || BOHATER.zycie) * 0.7;

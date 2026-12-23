@@ -11,16 +11,21 @@ const L = KAMIEN_LICZBY, FLAGI = ['KAMIEN_NAKARMIONY', 'KAMIEN_NIERUSZONY', 'SZC
 export const nakarmiony = gra => (gra.poszlaki || []).includes('KAMIEN_NAKARMIONY');
 const filmowe = ['dochodzi', 'prosba', 'scena'];
 export const scenaKamienia = gra => !!gra.kamien && filmowe.includes(gra.kamien.krok);
-export const przyKamieniu = gra => !!gra.kamien && ['wstaje', 'idz', 'dochodzi', 'prosba', 'wybor', 'scena', 'gotowe'].includes(gra.kamien.krok);
+export const przyKamieniu = gra => !!gra.kamien && ['wstaje', 'idz', 'dochodzi', 'prosba', 'wybor', 'scena', 'gotowe', 'czeka'].includes(gra.kamien.krok);
 
 // koniec ciszy przed ostatnią falą: zamiast walki zaczyna się scena. Zwraca true, dopóki walka ma czekać
 export function trzymaFale(gra, D, noc) {
   if (!D || D.noc !== noc || D.etap !== gra.etap) return false;
   if (!gra.kamien) { gra.poszlaki = gra.poszlaki.filter(f => !FLAGI.includes(f)); gra.kamien = { krok: 'wstaje', t: 0, i: -1, linie: D.wstaje, sw: 1, czeka: 0 }; }
-  return gra.kamien.krok !== 'gotowe';
+  return gra.kamien.krok !== 'gotowe' && gra.kamien.krok !== 'czeka';
 }
 export function zapomnijKamien(gra) { gra.kamien = null; gra.poszlaki = (gra.poszlaki || []).filter(f => !FLAGI.includes(f)); }   // powtórka nocy: wybór od nowa
 
+// v641: powrót do samej walki po przegranej. Wybór przy kamieniu zostaje, sceny drugi raz nie ma; Wędrowiec stoi przy kamieniu, dopóki nie skończy się cisza
+export function kamienDoWalki(gra) {
+  const K = gra.kamien; if (!K) return; gra.poszlaki = (gra.poszlaki || []).filter(f => f !== 'SZCZELINA');
+  gra.kamien = { krok: 'czeka', wybor: K.wybor, t: 0, i: -1, linie: [], sw: K.wybor === 'KAMIEN_NIERUSZONY' ? 0 : 1.1, czeka: 0 };
+}
 const punkt = q => ({ x: KAMIEN_RYT.x + q.dx, y: KAMIEN_RYT.y + q.dy });
 // dokąd idzie Wędrowiec (walka.js, wedrowiec): od chwili, gdy zawołał
 export function celWedrowca(gra, D) { const K = gra.kamien; return D && K && (K.krok !== 'wstaje' || K.i >= 1) && przyKamieniu(gra) ? punkt(D.wedr) : null; }

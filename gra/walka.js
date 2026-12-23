@@ -4,7 +4,7 @@ import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrog
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
 import { krokEcha } from './echa.js';   // v624: echa jednej nocy
-import { KAMIEN_LICZBY, nakarmiony, scenaKamienia, przyKamieniu, trzymaFale, zapomnijKamien, celWedrowca, krokKamienia, startWalki, mowaBossa, celeKamienia, zranKamien, walkaKamienia, poWygranej, dzienKamienia } from './kamien.js';   // v631: scena przy kamieniu
+import { KAMIEN_LICZBY, nakarmiony, scenaKamienia, przyKamieniu, trzymaFale, zapomnijKamien, kamienDoWalki, celWedrowca, krokKamienia, startWalki, mowaBossa, celeKamienia, zranKamien, walkaKamienia, poWygranej, dzienKamienia } from './kamien.js';   // v631: scena przy kamieniu
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
 function lupNaZiemi(gra, l) {
@@ -1043,8 +1043,12 @@ function pilnujSkazy(gra) {
     gra.skazaProg = prog; gra.skazaWypalona = wyp;
   }
 }
+// v641 (Sal, 23 XII, karta „Wszystkie trzy poprawki”): kto na Zwykłej albo Średniej padnie w walce z bossem, wraca do początku tej walki,
+// z zapasami, z jakimi do niej wszedł. Na Trudnej i w zwykłych falach dalej wraca cała noc.
+export const powrotDoBossa = gra => trudnosc() !== 'trudna' && !!gra.bossStart && gra.etap === ETAPY.length - 1;
+const zapasyTeraz = gra => ({ przemiana: gra.przemiana || 0, mikstury: gra.bohater.mikstury, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) } });
 function powtorzNoc(gra, pochlonieta) {
-  const N = gra.nocStart, b = gra.bohater;
+  const doBossa = powrotDoBossa(gra), N = doBossa ? gra.bossStart : gra.nocStart, b = gra.bohater;
   if (N) {
     b.mikstury = Math.min(maxMikstur(gra), Math.max(b.mikstury, N.mikstury)); gra.odtrutki = Math.max(gra.odtrutki || 0, N.odtrutki);
     for (const id in N.rzuty) gra.rzuty[id] = Math.max(gra.rzuty[id] || 0, N.rzuty[id]);
@@ -1053,10 +1057,10 @@ function powtorzNoc(gra, pochlonieta) {
   const S = SKAZA_PROGI, kara = (S.smierc[0] + Math.random() * (S.smierc[1] - S.smierc[0])) * skazaNocy(gra);   // v602: świeca
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
   gra.handlarz.odszedl = gra.handlarz.byl = null;   // v628
-  if (ROZDZIAL.kamien && ROZDZIAL.kamien.noc === NOC_KURHANU) { zapomnijKamien(gra); if (!gra.wedr && ROZDZIAL.wedrowiecPrzyOgnisku) gra.wedr = nowyWedrowiec(); }   // v631: noc od nowa, więc i on znowu siedzi przy ogniu, i wybór od nowa
-  gra.pochlonieta = false; gra.etap = 0; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 };   // v599: noc od nowa, ceny od nowa
+  if (ROZDZIAL.kamien && ROZDZIAL.kamien.noc === NOC_KURHANU) { if (doBossa) kamienDoWalki(gra); else zapomnijKamien(gra); if (!gra.wedr && ROZDZIAL.wedrowiecPrzyOgnisku) gra.wedr = nowyWedrowiec(); const q = doBossa && celWedrowca(gra, ROZDZIAL.kamien); if (q && gra.wedr) Object.assign(gra.wedr, { x: q.x, y: q.y, stan: 'stoi' }); }   // v631: noc od nowa, więc i on znowu siedzi przy ogniu, i wybór od nowa
+  gra.pochlonieta = false; if (doBossa) gra.napoj = N.napoj; else { gra.etap = 0; gra.bossStart = null; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 }; }   // v599: noc od nowa, ceny od nowa
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
-  gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
+  gra.faza = 'przerwa'; gra.fazaCzas = doBossa ? ETAPY[gra.etap].przerwa ?? NOC.przerwa : NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   rozliczZastaw(gra, false);   // v609
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
@@ -3123,7 +3127,8 @@ function aktualizujEtapy(gra, dt) {
       if (ETAPY[gra.etap] && ETAPY[gra.etap].mysl && !gra.kamien) powiedz(gra, ETAPY[gra.etap].mysl, 4.5);
       gra.groszePrzedFala = gra.grosze; gra.zabiciFali = {};   // v599: liczenie potworów fali od nowa
       // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
-      if (gra.etap === 0) { const bb = gra.bohater; gra.nocStart = { przemiana: gra.przemiana || 0, mikstury: bb.mikstury, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) } }; }
+      if (gra.etap === 0) gra.nocStart = zapasyTeraz(gra);
+      gra.bossStart = gra.etap === ETAPY.length - 1 && ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) ? { ...zapasyTeraz(gra), napoj: gra.napoj } : null;   // v641
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.
       // Przeklęty przyciąga przeklęte. Druga wersja po teście Patryka (27 XI 10:35: „muszą znikać, jak już wyrzucą potwory”):
       // każdy portal otwiera się tuż przed swoją grupką (najwyżej 4 potwory w krótkim odstępie), tam gdzie bohater stoi w tej chwili,
