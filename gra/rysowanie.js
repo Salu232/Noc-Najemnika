@@ -1,6 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
+import { zrobRozdarcia } from './rozdarcie.js';
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { opcje } from './opcje.js';
 import { zrobMgle } from './mgla.js';
@@ -2433,6 +2434,8 @@ void main() {
     return null;
   });
   const rozpadliny = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPor('rozpadlina')); s.anchor.set(0.5, 0.53); s.visible = false; if (RP.ziemia != null) s.tint = RP.ziemia; portalZiemiaC.addChild(s); return s; });
+  // v668: ziemia pod portalem rozchodzi się naprawdę (gra/rozdarcie.js); stary obrazek zostaje tylko wtedy, gdy karta nie umie
+  const rozdarcia = zrobRozdarcia(P, { renderer, rodzic: portalZiemiaC, blaski, odmiana: RP.odmiana || '', zar: RP.obwodka, grunt: () => [ziemia, plamy, ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, ozdoby, podworko, slady, krewC] });
   // v252 + audyt_v348: wir bagienny na podłożu (płasko w portalZiemiaC pod bohaterem/obiektami) — ciągły ciężki obrót, ciemny lej w środku, miękka maska na krawędziach i fade-in/fade-out
   const wirSp = (() => {
     const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
@@ -6236,7 +6239,8 @@ void main() {
         if (Math.random() < dt * 5 * zk * zi) obloczek(p.x + losuj(-40, 40), p.y + losuj(-14, 14), 0, losuj(-22, -10), 2, losuj(6, 10), losuj(0.5, 0.9), 0.35, 0x5aa860, false);   // bąble i zgniła para
         z.scale.set(0.24 * (0.45 + 0.55 * zi) * (0.85 + 0.15 * zz2), 0.24 * (0.3 + 0.7 * zi) * (0.85 + 0.15 * zz2));
       } else {                                                         // v659: ziemia pęka wzdłuż: najpierw wąska rysa, potem się rozwiera; przy zamykaniu schodzi się z powrotem
-        z.scale.set(0.30 * (0.55 + 0.45 * zi), 0.30 * (0.12 + 0.88 * zi) * (0.35 + 0.65 * zk));
+        if (rozdarcia?.gotowe()) { z.visible = false; rozdarcia.klatka(p, zk, dt); }
+        else z.scale.set(0.30 * (0.55 + 0.45 * zi), 0.30 * (0.12 + 0.88 * zi) * (0.35 + 0.65 * zk));
         if (Math.random() < dt * 7 * zk * zi) obloczek(p.x + losuj(-70, 70), p.y + losuj(-8, 8), losuj(-7, 7), losuj(-34, -16), 5, losuj(14, 26), losuj(1.0, 1.8), 0.34, 0x0a070c, false);   // ciemny dym z głębi
         if (Math.random() < dt * 9 * zk * zi) obloczek(p.x + losuj(-55, 55), p.y + losuj(-6, 6), losuj(-6, 6), losuj(-70, -34), 1.6, 0.6, losuj(0.8, 1.5), 0.9, RP.iskra, false);   // iskry unoszące się ze szczeliny
       }
@@ -6270,6 +6274,7 @@ void main() {
     };
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
+      rozdarcia?.ruszaj(dt);
       for (let i = 0; i < NPORT; i++) {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
         bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = portaleS[i].visible = false;
