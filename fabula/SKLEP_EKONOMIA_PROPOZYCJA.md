@@ -27,7 +27,7 @@ Do tego w plecaku zostaje 20–50 wiązek ziela, z którymi po Bagnie nie ma co 
 
 ## 2. Trzy zasady, na których stoi reszta
 
-**A. Fala płaci raz.** [ja] Srebro i łup z danej fali dostajesz tylko za pierwszym razem. Przy powtórce nocy te same fale nic nie dają, dopóki nie dojdziesz dalej niż poprzednio. To, co kupiłeś, zostaje. Na Zwykłej powtórka może dawać połowę, żeby słabszy gracz nie utknął.
+**A. Fala płaci raz.** [ja] Srebro i łup z danej fali dostajesz tylko za pierwszym razem. Przy powtórce nocy te same fale nic nie dają, dopóki nie dojdziesz dalej niż poprzednio. To, co kupiłeś, zostaje. Na Zwykłej powtórka może dawać połowę, żeby słabszy gracz nie utknął. **Zmiana v667 (po nagraniu Sala z Bagna, 23.12):** powtórka daje połowę monet na każdej trudności, a rzeczy i sprzęt wypadają normalnie.
 
 **B. Przed zmrokiem zdążysz zrobić dwie rzeczy.** [ja] Przygotowanie ogranicza czas, a nie tylko srebro. Z tej listy wybierasz dwie na noc:
 - naostrzyć i naoliwić miecz (olej)
