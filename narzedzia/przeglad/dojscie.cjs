@@ -1,0 +1,7 @@
+// czy każdą rzecz do ruszenia da się dosięgnąć: node dost.cjs <mapa>   (po kol2.cjs, który liczy siatkę)
+const pol=require('./pol.cjs');(async()=>{const mapa=process.argv[2];const{p,koniec}=await pol({mapa,w:900,h:640});
+const src=await p.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).find(n=>/gra\/swiat\.js/.test(n)));
+console.log(await p.evaluate(async src=>{const m=await import(src),g=window.__gra(),S=window.__siatka;if(!S)return 'brak siatki';const{D,n,k,K}=S,od=(x,y)=>{let d=1e9;const r=60;for(let j=Math.max(0,(y/K|0)-r);j<Math.min(k,(y/K|0)+r);j++)for(let i=Math.max(0,(x/K|0)-r);i<Math.min(n,(x/K|0)+r);i++)if(D[j*n+i])d=Math.min(d,Math.hypot(i*K-x,j*K-y));return Math.round(d)};
+const L=[],spr=(nz,o)=>{if(o&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&o.x>0){const d=od(o.x,o.y);L.push([nz,Math.round(o.x),Math.round(o.y),d])}};
+for(const q of m.MIEJSCA)spr('miejsce '+q.id,q);for(const[kk,v]of Object.entries(g)){if(kk==='bohater')continue;if(Array.isArray(v))v.slice(0,60).forEach((o,i)=>o&&typeof o==='object'&&spr(kk+(o.id?' '+o.id:o.typ&&typeof o.typ==='string'?' '+o.typ:''),o));else if(v&&typeof v==='object')spr(kk,v)}
+const zle=L.filter(q=>q[3]>30).sort((a,b)=>b[3]-a[3]);return 'razem '+L.length+' rodzaje '+[...new Set(L.map(q=>q[0].split(' ')[0]))].join(',')+'\ndalej niz 30: '+zle.slice(0,40).map(q=>q.join(' ')).join(' | ')},src));await koniec()})().catch(e=>{console.log(String(e).slice(0,300));process.exit(1)})

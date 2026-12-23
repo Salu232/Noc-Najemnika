@@ -1,0 +1,33 @@
+// v654 (Sal: „tu nie widać bohatera za studnią”): prześwit w zasłonach wzorców (młyn, grobowiec, wóz, kamień z runą, menhiry).
+// Zasłona jest pocięta na pionowe paski. Gdy pasek stoi przed postacią i zakrywa ją prawie całą, blednie kawałek zasłony wokół niej, a reszta zostaje.
+// Płoty, barierki i arkady mają dziury: postać widać przez nie i tak, więc nie bledną. Ile pasek zasłania, czytamy raz z obrazka.
+// Obiekty z wnetrza (chata, wiata, kaplica) mają własne zasady w rysowanie.js i tu nie trafiają.
+// min 0.36: pod zasłoną jest ten sam malunek, więc przy mocniejszym blednięciu bohater wyglądałby, jakby stał na dachu
+export const PRZESWIT = { min: 0.36, pelny: 42, brzeg: 125, wysokosci: [16, 40, 64, 88], polowa: 15, wlacz: 0.7, wylacz: 0.45, zasieg: 900, postaci: 6 };
+export function zrobPrzeswit() {
+  const paski = [], RZ = 8; const schowani = new WeakSet(); let blisko = [], odl = 0, pl = null;
+  const krycie = (q) => {   // średnia nieprzezroczystość paska co 8 px obrazka, od góry
+    if (q.kr) return q.kr; const n = Math.max(1, Math.ceil(q.ah / RZ));
+    if (!pl) { pl = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); }
+    pl.canvas.width = 4; pl.canvas.height = n; q.kr = new Float32Array(n);
+    try { pl.drawImage(q.obraz, q.ax, q.ay, q.aw, q.ah, 0, 0, 4, n); const d = pl.getImageData(0, 0, 4, n).data; for (let i = 0; i < n; i++) q.kr[i] = (d[i * 16 + 3] + d[i * 16 + 7] + d[i * 16 + 11] + d[i * 16 + 15]) / 1020; } catch (e) { /* obrazek nie do odczytu: pasek nie blednie */ }
+    return q.kr;
+  };
+  const zakrywa = (q, y) => { if (y <= q.y0 || y >= q.y1) return 0; const k = krycie(q); return k[Math.min(k.length - 1, Math.floor((y - q.y0) / (q.y1 - q.y0) * k.length))]; };
+  return {
+    dodaj(s, obraz, ax, ay, aw, ah, z, waski) { paski.push({ s, obraz, ax, ay, aw, ah, z, waski, pelny: s.texture, x0: s.x, x1: s.x + aw * s.scale.x, y0: s.y, y1: s.y + ah * s.scale.y, a: 1, kr: null }); },
+    krok(dt, bohater, inni) {
+      const W = PRZESWIT; odl -= dt;
+      if (odl <= 0) { odl = 0.4; const nowe = paski.filter(q => q.a < 1 || (Math.abs(q.x0 - bohater.x) < W.zasieg && Math.abs(q.z - bohater.y) < W.zasieg)); blisko = nowe; }
+      const kto = [bohater, ...inni.filter(e => e !== bohater && e.stan !== 'martwy' && Math.abs(e.x - bohater.x) < 620 && Math.abs(e.y - bohater.y) < 420).slice(0, W.postaci)];
+      for (const q of blisko) q.cel = 1;
+      for (const p of kto) {
+        const przed = blisko.filter(q => q.z > p.y + 1 && q.x1 > p.x - W.brzeg && q.x0 < p.x + W.brzeg && q.y0 < p.y - 30 && q.y1 > p.y - 100);
+        let suma = 0; if (przed.length) for (const h of W.wysokosci) for (const dx of [-W.polowa, 0, W.polowa]) { let m = 0; for (const q of przed) if (q.x0 <= p.x + dx && q.x1 > p.x + dx) m = Math.max(m, zakrywa(q, p.y - h)); suma += m; }
+        const ile = suma / (W.wysokosci.length * 3), za = ile > (schowani.has(p) ? W.wylacz : W.wlacz); schowani[za ? 'add' : 'delete'](p);
+        if (za) for (const q of przed) { const d = Math.abs((q.x0 + q.x1) / 2 - p.x); q.cel = Math.min(q.cel, d < W.pelny ? W.min : d < W.brzeg ? W.min + (d - W.pelny) / (W.brzeg - W.pelny) * (1 - W.min) : 1); }
+      }
+      for (const q of blisko) { if (q.a === q.cel) continue; q.a += (q.cel - q.a) * Math.min(1, dt * 8); if (Math.abs(q.a - q.cel) < 0.012) q.a = q.cel; q.s.alpha = q.a; const t = q.a === 1 ? q.pelny : q.waski; if (q.s.texture !== t) q.s.texture = t; }
+    },
+  };
+}

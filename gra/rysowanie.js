@@ -15,6 +15,7 @@ import { zrobSladyBloto } from './slady-bloto.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
+import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
 import { dolaczFlow } from './flow-klatki.js';   // v629
@@ -1813,11 +1814,12 @@ void main() {
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
+  const przeswit = zrobPrzeswit();   // v654
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
-    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
+    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } else if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
@@ -5023,6 +5025,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
       if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
+    przeswit.krok(dt, b, gra.wedr && !gra.wedr.nieMa ? [...gra.wrogowie, gra.wedr] : gra.wrogowie);
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
     if (swieceNocy.length) { const n = gra.przygot && gra.przygot.noc === NOC_KURHANU && gra.przygot.lista.includes('swieca') ? gra.przygot.swieca : -1;   // v602
@@ -5250,7 +5253,7 @@ void main() {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         const otw = zPodstawy(bd, 'otwarte');   // v556: pod otwartym domem zostaje ten sam malunek, więc można przygasić mocniej, a dom nie znika
-        for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.42;
+        for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
           let cel = 1;
           for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? mn : d < 120 ? mn + (d - 45) / 75 * (1 - mn) : 1); }
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);

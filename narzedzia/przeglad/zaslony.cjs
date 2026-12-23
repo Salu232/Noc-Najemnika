@@ -1,0 +1,5 @@
+// bohater w podanych miejscach, wycinki: node za.cjs <mapa> <suf> x,y …
+const pol=require('./pol.cjs');(async()=>{const [,,mapa,suf,...pk]=process.argv;const{p,koniec}=await pol({mapa,w:900,h:640});let i=0;await p.evaluate(()=>{const c=document.getElementById('kol');if(c)c.remove()});
+for(const t of pk){const[x,y]=t.split(',').map(Number);await p.evaluate(([x,y])=>{const g=window.__gra();g.bohater.x=x;g.bohater.y=y},[x,y]);let o='';for(let k=0;k<25;k++){await p.waitForTimeout(120);const q=await p.evaluate(()=>{const e=window.__ekran;return Math.round(e.ox)+','+Math.round(e.oy)});if(q===o)break;o=q}
+const e=await p.evaluate(()=>{const e=window.__ekran,b=window.__gra().bohater;return[e.ox,e.oy,e.zz,b.x,b.y]});console.log(t,'->',Math.round(e[3]),Math.round(e[4]));
+await p.screenshot({path:`${__dirname}/za-${suf}-${i++}.png`,clip:{x:Math.max(0,e[3]*e[2]+e[0]-150),y:Math.max(0,e[4]*e[2]+e[1]-190),width:300,height:280}})}await koniec()})().catch(e=>{console.log(String(e).slice(0,300));process.exit(1)})
