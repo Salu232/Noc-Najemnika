@@ -95,7 +95,11 @@ for Q in O.get('izby', []):
     for p, r in ((W_, N_), (N_, E_), (N_, N_ + h_)): v = r - p; t_ = np.clip(((xx - p[0]) * v[0] + (yy - p[1]) * v[1]) / (v @ v), 0, 1); cz = np.maximum(cz, np.exp(-(((xx - p[0] - t_ * v[0]) ** 2 + (yy - p[1] - t_ * v[1]) ** 2) / 380)))
     ft = ft * (1 - m) + o * (1 - .45 * cz[..., None]) * m
 alt = al
-for n in O.get('tylkoZaslony', []): alt = alt * (1 - (cv2.dilate(maska(n), np.ones((3, 3), np.uint8)) if n in O.get('bezObrysu', []) else cv2.erode(maska(n), np.ones((5, 5), np.uint8))) / 255.)   # v585: smukła bryła (wieżyczka) jest tylko w zasłonach, więc gdy przygasa, widać za nią bohatera i las, a nie jej kopię w tle
+def spod_bryly(n):   # v655: 'szew' (wielokąty wzdłuż dolnego brzegu bryły): tam obraz pod spodem zachodzi 5 px pod bryłę, żeby na styku nie prześwitywała trawa jasną nitką
+    if n not in O.get('bezObrysu', []): return cv2.erode(maska(n), np.ones((5, 5), np.uint8))
+    r = cv2.dilate(maska(n), np.ones((3, 3), np.uint8))
+    return np.where(wiel(O['szew']) > 128, cv2.erode(maska(n), np.ones((5, 5), np.uint8)), r) if 'szew' in O else r
+for n in O.get('tylkoZaslony', []): alt = alt * (1 - spod_bryly(n) / 255.)   # v585: smukła bryła (wieżyczka) jest tylko w zasłonach, więc gdy przygasa, widać za nią bohatera i las, a nie jej kopię w tle
 I = O['id']; tlo = skala(ft, alt); zapisz(f'wz-{I}.webp', tlo, O.get('jakosc', 86))
 # 6. zasłony → paski w atlasie
 cx, cy = O['srodek']; wx, wy = O['swiat']; kx, ky = O['skX'], O['skY']

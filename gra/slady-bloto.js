@@ -4,9 +4,9 @@ const F = 0.62;   // skrót ziemi w pionie
 function odcisk() {   // but czubkiem w prawo, 64 × 36
   const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d');
   const but = (dx, dy, m = 0) => { g.beginPath(); g.ellipse(40 + dx, 17 + dy, 16 - m, 8.6 - m, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(15 + dx, 17 + dy, 8.8 - m, 7.2 - m, 0, 0, 7); g.fill(); };
-  g.filter = 'blur(1.6px)'; g.fillStyle = 'rgba(176,160,132,0.75)'; but(0.6, 3.6);   // wypchnięte błoto łapie światło
+  g.filter = 'blur(1.6px)'; g.fillStyle = 'rgba(150,128,98,0.5)'; but(0.6, 3.4);   // wypchnięte błoto łapie światło
   g.filter = 'blur(0.9px)'; g.fillStyle = 'rgba(10,7,4,1)'; but(0, 0);
-  g.filter = 'blur(0.8px)'; g.fillStyle = 'rgba(70,82,88,0.75)'; but(0, 1.6, 3.4);   // na dnie zbiera się deszcz
+  g.filter = 'blur(0.8px)'; g.fillStyle = 'rgba(58,47,34,0.6)'; but(0, 1.6, 3.4);   // mokre dno; v655: brązowe jak błoto (szarosine wyglądało jak kamyki)
   return c;
 }
 const odOdcinka = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
