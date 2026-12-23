@@ -31,9 +31,10 @@ for (let pr = 0; pr < +ILE; pr++) {
       w.ruchX = Math.cos(a); w.ruchY = Math.sin(a); w.unik = b.stan === 'wolny' && b.sila > 30; trzyma = false; w.kat = a;
     } else if (naj) {
       const dx = naj.x - b.x, dy = naj.y - b.y; w.kat = Math.atan2(dy, dx);
-      const groza = zyw.find(e => e.stan === 'zamach' && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.ciezki ? 170 : 100) && e.t > ((e.at && e.at.zamach) || e.typ.zamach) - 0.14);
+      const groza = zyw.find(e => e.stan === 'zamach' && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.doskok ? 265 : e.typ.ciezki ? 170 : 100) && e.t > ((e.at && e.at.zamach) || e.typ.zamach) - 0.14);
       if (groza && !groza.widz) { groza.widz = 1; groza.czuje = Math.random() < 0.7; } if (!groza) for (const e of zyw) if (e.stan !== 'zamach') e.widz = 0;
       if (groza && groza.czuje && groza.typ.ciezki && b.sila > 30) { w.unik = true; w.ruchX = -dx / nd; w.ruchY = -dy / nd; trzyma = false; }
+      else if (groza && groza.czuje && groza.typ.doskok && b.sila > 30) { const g = Math.atan2(b.y - groza.y, b.x - groza.x) + (Math.random() < 0.5 ? 1.5 : -1.5); w.unik = true; w.ruchX = Math.cos(g); w.ruchY = Math.sin(g); trzyma = false; }   // v668: skok Bestii: w bok
       else if (groza && groza.czuje && b.sila > 20 && !(b.stan === 'cios' && b.cios.faza === 'ciecie')) { w.blok = true; w.kat = Math.atan2(groza.y - b.y, groza.x - b.x); trzyma = false; }
       else if (nd > gra.bron.zasieg * 0.85) {
         const c = prosto(b, naj) ? naj : droga(b, naj), cx = c.x - b.x, cy = c.y - b.y, cd = Math.hypot(cx, cy) || 1; w.ruchX = cx / cd; w.ruchY = cy / cd;
