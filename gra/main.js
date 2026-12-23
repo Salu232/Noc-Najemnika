@@ -319,8 +319,6 @@ async function start() {
       $('naglowek-klawisz').textContent = `Dziennik · ${etykieta('dziennik')}`; $('przycisk-ksiega').textContent = `Księga (${etykieta('ksiega')})`;
       $('zamknij-plecak').textContent = `Zamknij (${etykieta('plecak')})`; $('zamknij-ksiege').textContent = `Zamknij (${etykieta('ksiega')})`; $('zamknij-dziennik').textContent = `Zamknij (${etykieta('dziennik')})`;
       ['um1', 'um2', 'um3', 'um4', 'um5', 'um6', 'um7', 'um8'].forEach((id, i) => { const k = document.querySelector(`#slot-${i + 1} .klw`); if (k) k.textContent = etykieta(id); });
-      const ruch = ['gora', 'lewo', 'dol', 'prawo'].map(etykieta).join('');
-      $('pauza-klawisze').textContent = `${ruch} chodzi, mysz celuje, lewy przycisk tnie (przytrzymany ładuje mocny cios), prawy blokuje, ${etykieta('unik')} to unik (trzymany dłużej: bieg), ${etykieta('sprint')} trzymany to sprint, ${etykieta('klatwa')} to klątwa, ${['um1', 'um2', 'um3', 'um4', 'um5', 'um6'].map(etykieta).join(' ')} pola paska (co w nich leży, ustawiasz w księdze), ${etykieta('dziennik')} dziennik, ${etykieta('ksiega')} księga, ${etykieta('plecak')} plecak. ${etykieta('pelnyEkran')} przełącza pełny ekran. Esc to pauza, w pełnym ekranie przytrzymaj Esc, żeby z niego wyjść. Wszystko zmienisz w „Klawisze”.`;
       if (!$('ekran-zmiany-klawiszy').hidden) rysuj();
     });
   }
@@ -790,7 +788,7 @@ async function start() {
       ['karta-sily', 'Kondycja', `${BOHATER.sila}`, gra.mod.oddech > 1 ? `+${Math.round((gra.mod.oddech - 1) * 100)}%` : '', 'Ciosy, bloki, uniki i bieg je zużywają. Wracają same, gdy odpoczywasz.'],
       ['karta-ciecie', 'Cięcie', `${gra.bron.obrazenia}`, (ostrze || gra.atr.sila || cecha(gra, 'ciecie')) ? `+${Math.round(((1 + 0.15 * ostrze) * (1 + ATRYBUTY.sila.cios * ef('sila')) * (1 + cecha(gra, 'ciecie')) - 1) * 100)}%` : '', `Rana od zwykłego cięcia (${gra.bron.nazwa || 'miecz'}). Mocny cios rani ${MOCNY.obrazenia} razy więcej. Ostrze u kowala dokłada.`],
       ['karta-odpornosc', 'Odporność', odpor ? `${odpor}%` : '0%', '', 'O tyle lżejsze są rany od potworów. Daje ją kolczuga, Twarda skóra i kamienne serce.'],
-      ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy od razu. Pas u kowala mieści więcej fiolek.'],
+      ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy. Pas u kowala mieści więcej fiolek.'],
       ['karta-klatwa', 'Skaza', `${Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100)}%`, '', 'Przekleństwo w tobie (pasek SKAZA na HUD-zie). Rośnie od klątwy, wywarów, przeklętych rzeczy i śmierci w nocy. Zbija ją piołun, odpoczynek przy ognisku i rytuał na Stole. Progi: 25%, 50%, 75%; przy 100% klątwa cię pochłania.', Math.max(0, Math.min(1, gra.przemiana || 0))],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury i rzeczy do rzucania, a Kowal ulepsza sprzęt.'],
       ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `razem ${statystykiRazem(gra).zabici}`, 'Tej nocy i w całej podróży, od polany.'],
@@ -820,6 +818,8 @@ async function start() {
   // v273/v615: strona „Atrybuty”: doświadczenie, trzy atrybuty z progami umiejętności; punkty dodane przy tym otwarciu można cofnąć, póki księga jest otwarta
   const kn = (tag, kl, tekst) => { const e = document.createElement(tag); if (kl) e.className = kl; if (tekst !== undefined) e.textContent = tekst; return e; };
   const liczba = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  // v657 (uwagi jozza, Sal: „trochę jak dla dziecka daliśmy”): w oknach zostaje nazwa, obraz, pierwsze zdanie i liczby; reszta w dymku po najechaniu
+  const zdania = s => (s.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [s]).map(x => x.trim()), pierwsze = s => zdania(s.replace(/^Stała\. /, ''))[0];
   const kolko = (ikona, kl = '') => { const k = kn('span', 'kolko ' + kl), im = kn('img'); im.alt = ''; im.src = `grafika/przedmioty/${ikona}.webp`; k.append(im); return k; };
   function wLiczbach(wiersze) { const t = kn('dl', 'liczby'); for (const [n, w, po] of wiersze) { const d = kn('div'); d.append(kn('dt', '', n)); const dd = kn('dd', '', w); if (po && po !== w) { dd.append(' '); dd.append(kn('small', '', `→ ${po}`)); } d.append(dd); t.append(d); } return t; }
   function stronaAtrybutow(lewa, prawa) {
@@ -827,7 +827,7 @@ async function start() {
     lewa.append(kn('h2', '', 'Atrybuty'));
     const nag = kn('div', 'poziom'); nag.append(kn('span', '', `Doświadczenie${d.napelnienia ? ` · pełne paski: ${d.napelnienia}` : ''}`), kn('span', '', `${d.pkt} / ${prog}`));
     const ps = kn('div', 'pasek-dosw'), sp = kn('span'); sp.style.width = `${Math.round(d.pkt / prog * 100)}%`; ps.append(sp);
-    lewa.append(nag, ps, kn('p', 'punkty' + (d.wolne > 0 ? ' sa' : ''), d.wolne > 0 ? `Do rozdania: ${pkt(d.wolne)}` : 'Punkty dają pełne paski doświadczenia.'));
+    lewa.append(nag, ps, kn('p', 'punkty' + (d.wolne > 0 ? ' sa' : ''), d.wolne > 0 ? `Do rozdania: ${pkt(d.wolne)}` : '\u00a0')); nag.title = 'Punkty dają pełne paski doświadczenia.';
     const pr = x => String(Math.round(x * 1000) / 10).replace('.', ',');   // E0.6a: bez sufitu, punkty ponad 10 dają coraz mniej (efektPunktow)
     const opisy = {
       sila: n => `+${pr(ATRYBUTY.sila.cios * n)}% cięcia, +${String(n < 1 ? Math.round(ATRYBUTY.sila.zycie * n * 10) / 10 : Math.round(ATRYBUTY.sila.zycie * n)).replace('.', ',')} życia`,
@@ -836,10 +836,9 @@ async function start() {
     };
     const start = id => (atrPrzyOtwarciu || {})[id] ?? a[id];
     for (const id in ATRYBUTY) {
-      const A = ATRYBUTY[id], w = kn('div', 'atr' + (a[id] > start(id) ? ' czeka' : ''));
+      const A = ATRYBUTY[id], w = kn('div', 'atr' + (a[id] > start(id) ? ' czeka' : '')); w.dataset.atr = id;
       const nz = kn('div', 'nazwa'); nz.append(kn('b', '', A.nazwa));
-      if (a[id]) nz.append(kn('small', '', `Teraz: ${opisy[id](efektPunktow(a[id]))}`));
-      const nast = efektPunktow(a[id] + 1) - efektPunktow(a[id]); nz.append(kn('small', 'nast', `Punkt: ${opisy[id](nast)}` + (nast < 1 ? ' (ponad 10 punktów każdy daje mniej)' : '')));   // v281 (plan 2.1, 2.11): co da następny punkt
+      const nast = efektPunktow(a[id] + 1) - efektPunktow(a[id]); w.title = `${a[id] ? `Teraz: ${opisy[id](efektPunktow(a[id]))}\n` : ''}Następny punkt: ${opisy[id](nast)}` + (nast < 1 ? '\nPonad 10 punktów każdy daje mniej.' : '');   // v281 (plan 2.1, 2.11): co da następny punkt
       const guzik = (znak, kl, opis, wyl, ile) => { const b = kn('button', kl, znak); b.type = 'button'; b.disabled = wyl; b.setAttribute('aria-label', `${opis}: ${A.nazwa}`); b.addEventListener('click', () => { if (zmienAtrybut(gra, id, ile)) { if (ile > 0) zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } }); return b; };
       w.append(kolko(A.ikona), nz, guzik('−', 'minus', 'Cofnij punkt', !(a[id] > start(id)), -1), kn('span', 'ile', `${a[id]}`), guzik('+', 'plus', 'Dodaj punkt', d.wolne <= 0, 1));
       const tor = kn('div', 'tor'); for (let i = 1; i <= 10; i++) tor.append(kn('i', i <= a[id] ? 'jest' : ''));   // dziesięć kresek, nad nimi progi umiejętności
@@ -851,15 +850,20 @@ async function start() {
       const z = kn('div', 'zatwierdz'), ok = kn('button', 'glowny', 'Zatwierdź'), cof = kn('button', 'drugi', 'Cofnij'); ok.type = cof.type = 'button';
       ok.addEventListener('click', () => { atrPrzyOtwarciu = { ...gra.atr }; zagraj({ typ: 'naucz' }); pokazKsiege(); });
       cof.addEventListener('click', () => { cofnijPunkty(); pokazKsiege(); });
-      z.append(ok, cof, kn('span', '', 'Bez zatwierdzenia punkty wrócą, gdy zamkniesz księgę.')); lewa.append(z);
+      ok.title = 'Bez zatwierdzenia punkty wrócą, gdy zamkniesz księgę.'; z.append(ok, cof); lewa.append(z);
     }
     prawa.append(kn('h2', '', 'W liczbach'));
-    const b = gra.bohater, r = ranaUm(gra, 'ciecie'), ef = id => efektPunktow(a[id]);
-    prawa.append(wLiczbach([['Zwykłe cięcie', liczba(r.zwykly)], ['Mocny cios', liczba(ranaUm(gra, 'mocny').zwykly)], ['Życie', `${Math.ceil(Math.max(0, b.zycie))} z ${b.zycieMax}`],
-      ['Koszt uniku i biegu', `−${pr(ATRYBUTY.zwinnosc.koszt * ef('zwinnosc'))}%`], ['Szybkość zamachu', `+${pr(ATRYBUTY.zwinnosc.zamach * ef('zwinnosc'))}%`], ['Ładowanie klątwy', `+${pr(ATRYBUTY.intelekt.klatwa * ef('intelekt') + cecha(gra, 'klatwa'))}%`]]));
-    prawa.append(kn('p', 'przypis', 'Cięcie i mocny cios liczone na zwykłym potworze, z Twoim mieczem, ostrzem od Kowala, olejem i Skazą.'), kn('h3', '', 'Progi umiejętności'));
+    const b = gra.bohater, ef = id => efektPunktow(a[id]);
+    // v657: po najechaniu na atrybut albo jego „+” liczby pokazują na zielono, co da następny punkt
+    const liczby = nast => { const g2 = nast ? { ...gra, atr: { ...a, [nast]: a[nast] + 1 } } : gra, ef2 = id => efektPunktow(g2.atr[id]), zyc = nast === 'sila' ? Math.round(ATRYBUTY.sila.zycie * (ef2('sila') - ef('sila')) * 10) / 10 : 0;
+      const w = [['Zwykłe cięcie', G => liczba(ranaUm(G, 'ciecie').zwykly)], ['Mocny cios', G => liczba(ranaUm(G, 'mocny').zwykly)], ['Życie', G => `${Math.ceil(Math.max(0, b.zycie))} z ${G === gra ? b.zycieMax : liczba(b.zycieMax + zyc)}`],
+        ['Koszt uniku i biegu', G => `−${pr(ATRYBUTY.zwinnosc.koszt * efektPunktow(G.atr.zwinnosc))}%`], ['Szybkość zamachu', G => `+${pr(ATRYBUTY.zwinnosc.zamach * efektPunktow(G.atr.zwinnosc))}%`], ['Ładowanie klątwy', G => `+${pr(ATRYBUTY.intelekt.klatwa * efektPunktow(G.atr.intelekt) + cecha(gra, 'klatwa'))}%`]];
+      const l = wLiczbach(w.map(([n, f]) => nast ? [n, f(gra), f(g2)] : [n, f(gra)])); l.title = 'Cięcie i mocny cios liczone na zwykłym potworze, z Twoim mieczem, ostrzem od Kowala, olejem i Skazą.'; return l; };
+    let lb = liczby(null); const zmien = nast => { const n = liczby(nast); lb.replaceWith(n); lb = n; }; prawa.append(lb);
+    for (const w of lewa.querySelectorAll('.atr')) { w.addEventListener('mouseenter', () => zmien(w.dataset.atr)); w.addEventListener('mouseleave', () => zmien(null)); }
+    prawa.append(kn('h3', '', 'Progi umiejętności'));
     for (const rz in ROZDZIALY) { const l = kn('div', 'progi'); l.append(kn('b', '', ATRYBUTY[rz].nazwa));
-      for (const u in UMIEJETNOSCI) if (UMIEJETNOSCI[u].rozdzial === rz) { const U = UMIEJETNOSCI[u], e = kn('button', 'progi-um' + (znaUm(gra, u) ? ' zna' : a[rz] >= U.prog ? ' moze' : '')); e.type = 'button'; e.append(kolko(U.ikona), kn('span', '', U.nazwa), kn('small', '', U.prog ? `od ${U.prog}` : 'od razu')); e.addEventListener('click', () => { wybranaUm = u; zakladkaKs = 'um'; pokazKsiege(); }); l.append(e); }
+      for (const u in UMIEJETNOSCI) if (UMIEJETNOSCI[u].rozdzial === rz) { const U = UMIEJETNOSCI[u], e = kn('button', 'progi-um' + (znaUm(gra, u) ? ' zna' : a[rz] >= U.prog ? ' moze' : '')); e.type = 'button'; e.append(kolko(U.ikona), kn('span', '', U.nazwa)); if (U.prog) e.title = `${ATRYBUTY[rz].nazwa} ${U.prog}`; e.addEventListener('click', () => { wybranaUm = u; zakladkaKs = 'um'; pokazKsiege(); }); l.append(e); }
       prawa.append(l); }
   }
   const punktyCzekaja = () => !!atrPrzyOtwarciu && Object.keys(ATRYBUTY).some(id => gra.atr[id] > (atrPrzyOtwarciu[id] ?? gra.atr[id]));
@@ -876,7 +880,7 @@ async function start() {
     $('sloty-prawe').replaceChildren(slotEkw('bron'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[0], t), slotTalizmanu(t.zalozone[1], t));
     atrybuty();
     const mi = document.createElement('img'); mi.className = 'ikona'; mi.alt = ''; mi.src = 'grafika/ikona-mikstura.webp';
-    if (gra.bohater.mikstury) podr.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy od razu. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, () => wyborPola('mikstura'), etykieta('mikstura')));
+    if (gra.bohater.mikstury) podr.append(pole(mi, 'Mikstura', gra.bohater.mikstury, `Leczy. Masz ${gra.bohater.mikstury}, uniesiesz najwyżej ${maxMikstur(gra)}.`, () => wyborPola('mikstura'), etykieta('mikstura')));
     if (gra.odtrutki) podr.append(pole(ikonaPrzedmiotu('odtrutka', '#ddd'), 'Odtrutka', gra.odtrutki, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.`, () => wyborPola('odtrutka'), etykieta('odtrutka')));
     for (const id in HANDLARZ.rzuty) if (gra.rzuty && gra.rzuty[id]) podr.append(pole(ikonaPrzedmiotu(id, '#888'), HANDLARZ.rzuty[id].nazwa, gra.rzuty[id], `${gra.dotyk ? 'Przycisk nad odtrutką' : klawPola(id)}: ${HANDLARZ.rzuty[id].opis}`, () => wyborPola(id), naPasku(id)));   // v262; v311: klawisz z pola paska
     for (const id in PRZEDMIOTY) {                                      // łup z potworów (v269: też trofea Kurhanu i bagna)
@@ -954,11 +958,12 @@ async function start() {
   function stronaDrzewek(lewa) {
     const K = gra.ksiega, wol = gra.dosw.wolneKsiegi;
     if (!wybranaUm || (!UMIEJETNOSCI[wybranaUm] && !NA_PASEK.includes(wybranaUm))) wybranaUm = Object.keys(UMIEJETNOSCI).find(id => mozeNauczyc(gra, id)) || K.znane[0] || 'szarza';
-    lewa.append(kn('p', 'punkty' + (wol ? ' sa' : ''), wol ? `Do nauki: ${pkt(wol)}` : 'Punkt do nauki daje każdy pełny pasek doświadczenia.'));
+    { const pn = kn('p', 'punkty' + (wol ? ' sa' : ''), wol ? `Do nauki: ${pkt(wol)}` : '\u00a0'); if (wol) pn.title = 'Punkt do nauki daje każdy pełny pasek doświadczenia.'; lewa.append(pn); }
     const wezel = id => {
       const U = UMIEJETNOSCI[id], zna = znaUm(gra, id), moze = mozeNauczyc(gra, id), zam = !zna && !U.dar && gra.atr[U.rozdzial] < U.prog, b = kn('button', 'wezel' + (zna ? ' zna' : moze ? ' moze' : zam || U.dar ? ' zamkniety' : '')); b.type = 'button';
       b.setAttribute('aria-pressed', String(wybranaUm === id)); b.append(kolko(U.ikona), kn('b', '', U.nazwa));
-      const i = K.miejsca.indexOf(id); b.append(kn('small', '', zna ? (U.aktywna ? (i >= 0 ? `pod ${etykieta('um' + (i + 1))}` : 'znasz') : 'działa stale') : U.dar ? 'dar bossa' : zam ? `od ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog}` : '1 punkt'));
+      const i = K.miejsca.indexOf(id); if (zna && U.aktywna && i >= 0) b.append(kn('small', 'klawisz', etykieta('um' + (i + 1))));   // v657: próg i koszt nauki tylko w dymku
+      b.title = zna ? (U.aktywna ? (i >= 0 ? `Pod klawiszem ${etykieta('um' + (i + 1))}` : 'Znasz. Połóż ją pod klawisz.') : 'Działa stale') : U.dar ? 'Dar bossa' : `${zam ? `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]})\n` : ''}Nauka: 1 punkt`;
       b.addEventListener('click', () => { wybranaUm = id; pokazKsiege(); });
       if (zna && U.aktywna) { b.draggable = true; b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', 'um:' + id); e.dataTransfer.effectAllowed = 'move'; }); }   // v305
       return b;
@@ -982,26 +987,26 @@ async function start() {
     const pod = (od, do_) => { przyc.append(kn('span', '', 'Pod klawisz:')); for (let i = od; i < do_; i++) { const b = kn('button', 'drugi klaw', etykieta('um' + (i + 1))), tu = K.miejsca[i] === id; b.type = 'button'; b.setAttribute('aria-pressed', String(tu)); b.title = tu ? 'Zdejmij z paska' : `Połóż pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => wloz(id, i)); przyc.append(b); } };
     if (U) {
       const odn = id === 'wir' ? WIR.odnowa : U.odnowa;
-      tyt.append(kn('p', 'rodzaj', U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : U.koszt ? `koszt: ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska klątwy` : ''].filter(Boolean).join(' · ') : 'Działa stale, nie zajmuje paska'));
-      { const r = kn('img', 'rycina'); r.alt = ''; r.src = `grafika/ryciny/${id}.webp`; r.addEventListener('error', () => r.remove()); prawa.append(r); }   // v643: rycina z ruchem (grafiki Sala z Gemini)
-      prawa.append(kn('p', 'opis', U.opis));
+      const zasady = U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : U.koszt ? `koszt: ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska klątwy` : ''].filter(Boolean).join('\n') : 'Działa stale, nie zajmuje paska'; nag.title = zasady; nag.classList.add('z-dymkiem');
+      { const r = kn('img', 'rycina'); r.alt = ''; r.src = `grafika/ryciny/${id}.webp`; r.addEventListener('error', () => r.remove()); r.title = zasady; prawa.append(r); }   // v643: rycina z ruchem (grafiki Sala z Gemini)
+      { const o = kn('p', 'opis', pierwsze(U.opis)); if (zdania(U.opis).length > 1) o.title = U.opis.replace(/^Stała\. /, ''); prawa.append(o); }
       const r = ranaUm(gra, id);
       if (r) { const g2 = { ...gra, atr: { ...gra.atr, sila: gra.atr.sila + 1 } }, n = ranaUm(g2, id), W = [['Rana zwykłego potwora', r.opis(r.zwykly), r.opis(n.zwykly)], ['Rana bossa', r.opis(r.boss), r.opis(n.boss)]];
-        if (r.dodatek) W.push(r.dodatek); const lb = wLiczbach(W); prawa.append(lb, kn('p', 'przypis', `Policzone dla Twojego miecza i Siły ${gra.atr.sila}.${lb.querySelector('small') ? ' Zielone: po następnym punkcie Siły.' : ''}`)); }
-      if (!U.dar && !zna) { if (gra.atr[U.rozdzial] < U.prog) przyc.append(kn('p', 'wymog', `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}).`));
-        const b = kn('button', 'glowny', gra.atr[U.rozdzial] < U.prog ? 'Jeszcze za wcześnie' : mozeNauczyc(gra, id) ? 'Naucz się (1 punkt)' : 'Brak punktu do nauki'); b.type = 'button'; b.disabled = !mozeNauczyc(gra, id); b.addEventListener('click', () => { if (naucz(gra, id)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); przyc.append(b); }
+        if (r.dodatek) W.push(r.dodatek); const lb = wLiczbach(W); lb.title = `Policzone dla Twojego miecza i Siły ${gra.atr.sila}.${lb.querySelector('small') ? '\nZielone: po następnym punkcie Siły.' : ''}`; prawa.append(lb); }
+      if (!U.dar && !zna) { 
+        const b = kn('button', 'glowny', gra.atr[U.rozdzial] < U.prog ? 'Jeszcze za wcześnie' : mozeNauczyc(gra, id) ? 'Naucz się (1 punkt)' : 'Brak punktu do nauki'); b.type = 'button'; b.disabled = !mozeNauczyc(gra, id); b.addEventListener('click', () => { if (naucz(gra, id)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); const ob = kn('span', 'obwodka'); ob.title = gra.atr[U.rozdzial] < U.prog ? `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]})` : mozeNauczyc(gra, id) ? '' : 'Punkt do nauki daje każdy pełny pasek doświadczenia.'; ob.append(b); przyc.append(ob); }
       if (zna && U.aktywna) pod(0, POLA_UM);
-    } else { tyt.append(kn('p', 'rodzaj', `Masz ${ileNaPasku(gra, id)} · rzecz z plecaka`)); prawa.append(kn('p', 'opis', HANDLARZ.rzuty[id] ? HANDLARZ.rzuty[id].opis : id === 'mikstura' ? 'Leczy od razu.' : id === 'odtrutka' ? `Zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.` : PRZEDMIOTY[id].opis)); pod(POLA_UM, MIEJSCA_KSIEGI); }
+    } else { tyt.append(kn('p', 'rodzaj', `Masz ${ileNaPasku(gra, id)} · rzecz z plecaka`)); prawa.append(kn('p', 'opis', HANDLARZ.rzuty[id] ? HANDLARZ.rzuty[id].opis : id === 'mikstura' ? 'Leczy.' : id === 'odtrutka' ? `Zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.` : PRZEDMIOTY[id].opis)); pod(POLA_UM, MIEJSCA_KSIEGI); }
     if (przyc.children.length) prawa.append(przyc);
     // v305 (Sal 4 XII 22:25): pola jak pasek na dole. Rzecz przeciąga się na pole (albo wybiera i klika pole); pole przeciągnięte na inne zamienia się z nim; kliknięte pole ze swoją rzeczą się opróżnia.
-    const dol = kn('div', 'pasek-ksiegi'); dol.append(kn('h3', '', 'Pasek na dole ekranu'));
-    const mj = kn('div', 'miejsca'), podpis = kn('p', 'podpis', 'Pola 1–5 są na umiejętności, 6–8 na rzeczy. Drugie kliknięcie opróżnia pole.'), stary = podpis.textContent;
+    const dol = kn('div', 'pasek-ksiegi'); { const h = kn('h3', '', 'Pasek na dole ekranu'); h.title = 'Pola 1–5 są na umiejętności, 6–8 na rzeczy.\nDrugie kliknięcie opróżnia pole.'; dol.append(h); }
+    const mj = kn('div', 'miejsca');
     const ciagnij = (el, dane) => { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', dane); e.dataTransfer.effectAllowed = 'move'; }); };
     for (let i = 0; i < MIEJSCA_KSIEGI; i++) {
       const co = K.miejsca[i], d = kn('button', 'miejsce' + (co ? '' : ' puste') + (i === POLA_UM ? ' pierwszy-przedmiot' : '')), kl = etykieta('um' + (i + 1)); d.type = 'button'; d.append(kn('b', '', kl));
       if (co) { const im = kn('img'); im.alt = nazwaPola(co); im.src = `grafika/przedmioty/${ikonaPola(co)}.webp`; d.append(im); if (!UMIEJETNOSCI[co]) { const n = ileNaPasku(gra, co); d.append(kn('span', 'ile', `×${n}`)); if (!n) d.classList.add('zero'); } ciagnij(d, 'pole:' + i); }
       const t = co ? `${kl}: ${nazwaPola(co)}` : `${kl}: puste (${i < POLA_UM ? 'na umiejętność' : 'na rzecz'})`; d.setAttribute('aria-label', t);
-      d.addEventListener('mouseenter', () => { podpis.textContent = t; }); d.addEventListener('mouseleave', () => { podpis.textContent = stary; });
+      d.title = t;
       d.addEventListener('click', () => {   // audyt_v348 (01_Polana Paczka 3): klik w umiejętność lub rzecz, potem w pole
         const w = wybranaUm, wolno = w && ((UMIEJETNOSCI[w] && UMIEJETNOSCI[w].aktywna && znaUm(gra, w)) || NA_PASEK.includes(w));
         if (wolno && co !== w && pasujeDoPola(w, i)) wloz(w, i); else if (co && co === w) { K.miejsca[i] = null; zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } else if (co) { wybranaUm = co; pokazKsiege(); }
@@ -1014,7 +1019,7 @@ async function start() {
     }
     const rz = kn('div', 'rzuty');
     for (const co of NA_PASEK) if (!K.miejsca.includes(co) && ileNaPasku(gra, co)) { const b = kn('button', 'rzut' + (id === co ? ' wybrana' : '')), im = kn('img'); b.type = 'button'; im.alt = ''; im.src = `grafika/przedmioty/${co}.webp`; b.append(im, `×${ileNaPasku(gra, co)}`); b.title = nazwaPola(co); ciagnij(b, 'um:' + co); b.addEventListener('click', () => { wybranaUm = co; pokazKsiege(); }); rz.append(b); }
-    dol.append(mj, podpis); if (rz.children.length) { rz.prepend(kn('span', '', 'Poza paskiem:')); dol.append(rz); } prawa.append(dol);
+    dol.append(mj); if (rz.children.length) { rz.prepend(kn('span', '', 'Poza paskiem:')); dol.append(rz); } prawa.append(dol);
     { const r = prawa.querySelector('.rycina'); if (r && r.offsetHeight) { const el = [...prawa.children].filter(c => c !== dol).pop(), luz = dol.offsetTop - el.offsetTop - el.offsetHeight - 10; r.style.height = Math.max(90, Math.min(186, r.offsetHeight + luz)) + 'px'; } }   // v643: rycina bierze tyle miejsca, ile zostawia tekst
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
@@ -1282,13 +1287,14 @@ async function start() {
   // Handlarz (27 XI): przy drodze między falami. Gra stoi, dopóki nie odejdziesz.
   let handelPokazany = false;
   const grosze = n => `${n} ${n === 1 ? 'moneta' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'monety' : 'monet'}`   // Patryk, 27 XI 12:36: „nie grosze, tylko monety”;
-  function towar(ikona, nazwa, opis, przycisk, mozna, naKlik) {
+  function towar(ikona, nazwa, opis, przycisk, mozna, naKlik, krotko) {   // v657: krotko: jedno zdanie na tabliczce; całość w dymku, „Masz 1 z 3” jako licznik przy ikonie, brak monet na czerwono
     const d = document.createElement('div'); d.className = 'przepis';
     const t = document.createElement('strong'); const cN = /^(.*: )(\d+ monet\S*)$/.exec(nazwa); if (cN) { const s = document.createElement('span'); s.className = 'cena cena-m'; s.textContent = cN[2]; t.append(cN[1], s); } else { t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m'); }   // plan naprawczy (Paczka 2): moneta przy cenie
-    const o = document.createElement('p'); o.className = 'opis'; o.textContent = opis;
+    const o = document.createElement('p'); o.className = 'opis'; opis = opis.trim(); o.textContent = krotko ?? pierwsze(opis); if (opis !== o.textContent) d.title = zdania(opis).join('\n');
+    if (/Brakuje: /.test(opis) || (cN && !/^Sprzedaj/.test(przycisk) && parseInt(cN[2], 10) > gra.grosze)) t.classList.add('za-drogo'); const lc = /Masz (\d+) z (\d+)\./.exec(opis);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
     b.addEventListener('click', () => { if (naKlik()) { pokazHandel(); hud.aktualizuj(gra, 0); } });
-    if (ikona) { d.classList.add('towar'); ikona.className = 'obraz'; d.append(ikona); }   // duża ikona po lewej (arkusz Gemini, 27 XI)
+    if (ikona) { d.classList.add('towar'); ikona.className = 'obraz'; d.append(ikona); if (lc) { const l = document.createElement('span'); l.className = 'licznik'; l.textContent = `${lc[1]}/${lc[2]}`; d.append(l); } }   // duża ikona po lewej (arkusz Gemini, 27 XI)
     if (/^(Zastaw na|Wszystkie części)/.test(nazwa)) d.classList.add('caly');   // v634: przez całą tablicę
     d.append(t, b, o); return d;
   }
@@ -1323,26 +1329,21 @@ async function start() {
     if (im) { const src = w === 'kowal' ? 'grafika/ui/kowal-popiersie.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }
     const rk = w === 'kowal' && (ROZDZIAL.kowal.reakcje || []).find(q => !gra.poszlaki.includes(q.flaga) && spelnia(gra, q.gdy)); if (rk) gra.poszlaki.push(rk.flaga);   // v627 (ECHA_SNY_WYBORY §5): każda reakcja raz
     $('slowa-handlarza').textContent = rk ? `Kowal ociera ręce o fartuch. „${rk.t}”` : w === 'kowal' ? 'Kowal ociera ręce o fartuch. „Pokaż, co przyniosłeś. Trofea biorę, śmieci nie.”'
-      : w === 'oselka' ? `Osełka, kowadło i młotek przy ognisku. ${ROZDZIAL.kowal.styl ? 'Ostrze, kolczugę i styl miecza zrobisz sam. Resztę trofeów' : 'Ostrze i kolczugę poprawisz sam. Trofea bossów'} zanieś Kowalowi.`
+      : w === 'oselka' ? `${ROZDZIAL.kowal.styl ? 'Ostrze, kolczugę i styl miecza zrobisz sam. Resztę trofeów' : 'Ostrze i kolczugę poprawisz sam. Trofea bossów'} zanieś Kowalowi.`
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
   // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
   function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
-  // v651: „Brakuje: …” na końcu opisu dostaje własny kolor, żeby było widać, czego trzeba
-  function zBrakiem(d) { const o = d.querySelector('.opis'), i = o ? o.textContent.lastIndexOf('Brakuje:') : -1; if (i >= 0) { const b = document.createElement('span'); b.className = 'brakuje'; b.textContent = o.textContent.slice(i); o.textContent = o.textContent.slice(0, i); o.append(b); } return d; }
   function pokazWarsztat(lista) {
-    const kowal = warsztat() === 'kowal';
-    const gora = document.createElement('div'); gora.className = 'kowal-gora';
-    const p = document.createElement('p'); p.className = 'pusto'; p.textContent = 'Sprzęt zostaje z tobą w kolejnych rozdziałach. Każdy poziom widać na tobie.';
-    gora.append(sylwetka(), p); lista.append(gora);
+    const kowal = warsztat() === 'kowal';   // v657: sylwetka i zdanie o sprzęcie znikły, liczy się lista
     for (const id in SPRZET) {
       const L = SPRZET[id], poz = gra.sprzet[id] || 0, k = kosztSprzetu(gra, id);
       const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';
-      const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
-      const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej się nie da.`;
-      lista.append(zBrakiem(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id))));
+      const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : '';
+      const opis = k ? `${k.opis} ${brakuje(k)} ${teraz}`.trim() : `${teraz} Więcej się nie da.`;
+      lista.append((towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id))));
     }
     if (ROZDZIAL.kowal.styl) {                                            // v606: jeden z dwóch, na zawsze, więc pyta dwa razy
       const S = STYL_MIECZA, st = stylMiecza(gra), tr = trofeumNaStyl(gra); lista.append(naglowek('Styl miecza: jeden z dwóch, na zawsze'));
@@ -1350,7 +1351,7 @@ async function start() {
         const brak = [gra.grosze < S.cena ? `${S.cena - gra.grosze} monet` : '', tr ? '' : 'trofeum po Wiedźmie albo Rycerzu'].filter(Boolean).join(' i ');
         lista.append(towar(ik, `${o.nazwa}${st ? '' : `: ${grosze(S.cena)} + ${tr ? PRZEDMIOTY[tr].nazwa.toLowerCase() : 'trofeum'} ×1`}`, `${o.opis} ${st ? (mam ? 'Tak kuty jest Twój miecz.' : 'Miecz ma już drugi styl.') : brak ? `Brakuje: ${brak}.` : pyta ? 'Drugiego już nie wybierzesz.' : ''}`.trim(), mam ? 'Masz' : pyta ? 'Na pewno' : 'Wybierz', mozeStyl(gra), () => { if (stylPyta !== o.id) { stylPyta = o.id; return true; } stylPyta = null; return wybierzStyl(gra, o.id); })); }
     }
-    if (!kowal) { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Przekucie rękojeści, klinga, talizman z kła i przełomy za trofea bossów: u Kowala z karawany w Kurhanie.'; lista.append(h); return; }
+    if (!kowal) return;
     if (jestOkuwka()) {                                                   // v607
       const n = okuwka(gra), m = OKUWKA.ceny.length, c = OKUWKA.ceny[n], ik = document.createElement('img'); ik.src = 'grafika/przedmioty/okuwka.webp'; ik.alt = '';
       lista.append(towar(ik, `Srebrna okuwka ${'●'.repeat(n)}${'○'.repeat(m - n)}${c ? `: ${grosze(c)}` : ''}`, `Srebro wtopione w ostrze. Każde wtopienie: cięcia o ${Math.round(OKUWKA.cios * 100)}% mocniejsze dla potworów z grobów i dla Wędrowca.${n ? ` Masz ${Math.round(OKUWKA.cios * 100 * n)}%.` : ''}${c && gra.grosze < c ? ` ${brakuje({ cena: c })}` : ''}`, c ? 'Wtop' : 'Gotowe', mozeOkuwka(gra), () => wtopSrebro(gra)));
@@ -1397,21 +1398,21 @@ async function start() {
     }
     if (zakladka === 'kup' && gra.faza === 'wstep' && stanZastawu(gra) !== 'wygrany') {   // v609: zastaw przed nocą
       const Z = HANDLARZ.zastaw, st = stanZastawu(gra), ik = document.createElement('img'); ik.src = 'grafika/przedmioty/zastaw.webp'; ik.alt = '';
-      lista.append(towar(ik, `Zastaw na tę noc: ${grosze(Z.kwota)}`, st ? 'Leży u Starca. Dożyj świtu bez upadku i odbierz go rano razem z rzeczą z wozu.' : `Zostawiasz mu ${Z.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu (wartą do ${Z.rzeczDo}), wybierzesz sam. Upadniesz: przepada.`, st ? 'Zostawiony' : 'Zostaw', mozeZastaw(gra), () => dajZastaw(gra)));
+      lista.append(towar(ik, `Zastaw na tę noc: ${grosze(Z.kwota)}`, st ? 'Leży u Starca. Dożyj świtu bez upadku i odbierz go rano razem z rzeczą z wozu.' : `Zostawiasz mu ${Z.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu (wartą do ${Z.rzeczDo}), wybierzesz sam. Upadniesz: przepada.`, st ? 'Zostawiony' : 'Zostaw', mozeZastaw(gra), () => dajZastaw(gra), st ? 'Leży u Starca.' : 'Dożyj świtu bez upadku, a odda monety i dorzuci rzecz z wozu.'));
     }
     if (zakladka === 'kup') {
-      if (gra.faza === 'przerwa' || gra.faza === 'wstep') { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; pasek.append(h); }   // v600
+      if (gra.faza === 'przerwa' || gra.faza === 'wstep') { pasek.firstChild.title = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; }   // v600
       for (const id of ROZDZIAL.handel.sprzet ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc. E0.3z: handel.sprzet w pliku rozdziału
         const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
-        const d = towar(ik, `${E.nazwa}: ${grosze(cenaStarca(gra, cenaSprzetu(id)))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
-        if (!spelniaWymog(gra, id)) { const w = document.createElement('p'); w.className = 'opis wymog'; w.textContent = `Wymaga: ${wymogTekst(id)} (masz ${wymogMasz(id)}). Kupione trafi do plecaka, założysz po dodaniu punktów.`; d.append(w); }   // v281 (plan 1.4)
+        const d = towar(ik, `${E.nazwa}: ${grosze(cenaStarca(gra, cenaSprzetu(id)))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id), `${opisCech(E)}.`);
+        if (!spelniaWymog(gra, id)) { const w = document.createElement('p'); w.className = 'opis wymog'; w.textContent = `Wymaga: ${wymogTekst(id)}`; w.title = `Masz ${wymogMasz(id)}. Kupione trafi do plecaka, założysz po dodaniu punktów.`; d.append(w); }   // v281 (plan 1.4)
         d.classList.add('rzadkosc'); d.style.setProperty('--rz', RZADKOSC[E.rz].kolor); lista.append(d);
       }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
-      lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy od razu (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
       { const M = HANDLARZ.masc, ma = gra.plecak.masc || 0, zi = gra.plecak.ziele || 0, ik = document.createElement('img'); ik.src = 'grafika/przedmioty/masc.webp'; ik.alt = '';   // v600: maść z żywicy, za monety albo za ziele
-        const d = towar(ik, `Maść z żywicy: ${grosze(cenaStarca(gra, M.cena))}`, ma >= M.max ? `Masz ${ma}, więcej nie weźmiesz.` : `Leczy ${M.leczy}, tylko w ciszy między falami, najwyżej ${M.naNoc} razy na noc. Masz ${ma} z ${M.max}.`, 'Kup', mozeKupicMasc(gra), () => kupMasc(gra));
+        const d = towar(ik, `Maść z żywicy: ${grosze(cenaStarca(gra, M.cena))}`, ma >= M.max ? `Masz ${ma}, więcej nie weźmiesz.` : `Leczy ${M.leczy}, tylko w ciszy między falami, najwyżej ${M.naNoc} razy na noc. Masz ${ma} z ${M.max}.`, 'Kup', mozeKupicMasc(gra), () => kupMasc(gra), ma >= M.max ? undefined : `Leczy ${M.leczy} między falami.`);
         if (zi > 0) { const z = document.createElement('button'); z.type = 'button'; z.className = 'drugi za-ziele'; z.textContent = `Za ${M.ziele} wiązki ziela (masz ${zi})`; z.disabled = !mozeKupicMasc(gra, true); z.addEventListener('click', () => { if (kupMasc(gra, true)) { pokazHandel(); hud.aktualizuj(gra, 0); } }); d.append(z); }
         lista.append(d); }
       if (ROZDZIAL.handel.dzwonek) { const ik = document.createElement('img'); ik.src = 'grafika/przedmioty/dzwonek.webp'; ik.alt = '';   // v603: jedna sztuka, tylko na Polanie
@@ -1423,14 +1424,14 @@ async function start() {
       if (ROZDZIAL.handel.sidla) { const M = HANDLARZ.sidla, ma = gra.plecak.sidla || 0, st = sidlaStoja(gra).length, ik = document.createElement('img'), k = gra.ksiega && gra.ksiega.miejsca.includes('sidla') ? klawPola('sidla') : ''; ik.src = 'grafika/przedmioty/sidla.webp'; ik.alt = '';   // v604
         lista.append(towar(ik, `Sidła: ${grosze(cenaStarca(gra, M.cena))}`, ma + st >= M.max ? `${st ? `Stoją ${st}, w plecaku ${ma}.` : `Masz ${ma}.`} Więcej niż dwóch nie rozstawisz.` : `${PRZEDMIOTY.sidla.opis} Rozstawiasz przed falą tam, gdzie stoisz${gra.dotyk ? '' : k ? `: ${k} albo z plecaka` : ', z plecaka'}. ${zajmie('sidla')}`, 'Kup', mozeKupicSidla(gra), () => kupSidla(gra))); }
       const od = HANDLARZ.odtrutka, oi = document.createElement('img'); oi.src = 'grafika/przedmioty/odtrutka.webp'; oi.alt = '';
-      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(cenaStarca(gra, od.cena))}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra)));
+      lista.append(towar(oi, `Odtrutka z bandażem: ${grosze(cenaStarca(gra, od.cena))}`, `${gra.dotyk ? 'Przycisk obok mikstury' : etykieta('odtrutka')}: zmywa truciznę, wyrywa z chwytu topielca, leczy ${od.leczy} i przez ${od.chroni} s chroni przed kałużami. Masz ${gra.odtrutki || 0} z ${od.max}.`, 'Kup', mozeKupicOdtrutke(gra), () => kupOdtrutke(gra), `Zmywa truciznę, wyrywa z chwytu, leczy ${od.leczy}.`));
       for (const id in HANDLARZ.rzuty) {                                  // v262: bomba i noże (Kurhan)
         const R = HANDLARZ.rzuty[id], ma = (gra.rzuty && gra.rzuty[id]) || 0, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${id}.webp`; ik.alt = '';
         const pelno = ma + R.paczka > R.max, klaw = gra.dotyk ? 'Przycisk nad odtrutką' : klawPola(id);
-        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(cenaStarca(gra, R.cena))}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id)));
+        lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(cenaStarca(gra, R.cena))}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id), pelno ? undefined : pierwsze(R.opis)));
       }
       { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311 + audyt_v348 */
-        lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra))); }
+        lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra), ma >= PIOLUN.max ? undefined : 'Zbija Skazę.')); }
       for (const t of HANDLARZ.towary) {
         const ma = t.olej ? olejNaOstrzu(gra) === t.id : t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v612: każdy olej ma swoją ikonę (Ati)   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
@@ -1466,7 +1467,7 @@ async function start() {
       let cos = false;
       { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + PRZEDMIOTY[id].cena * gra.plecak[id], 0);   // v295 (plan 2.8)
         if (L.length > 1) { const im = document.createElement('img'); im.src = `grafika/przedmioty/${L[0]}.webp`; im.alt = '';
-          lista.append(towar(im, `Wszystkie części: ${grosze(suma)}`, 'Sprzedaje jednym kliknięciem wszystkie części z listy poniżej poza zielem. Trofea są pod kłódką i zostają.', 'Sprzedaj wszystkie części', true, () => sprzedajWszystko(gra))); } }   // v499 (paczka 3)
+          lista.append(towar(im, `Wszystkie części: ${grosze(suma)}`, 'Sprzedaje jednym kliknięciem wszystkie części z listy poniżej poza zielem. Trofea są pod kłódką i zostają.', 'Sprzedaj wszystkie części', true, () => sprzedajWszystko(gra), 'Bez ziela i trofeów.')); } }   // v499 (paczka 3)
       for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum)) {   // v255: także łup Kurhanu; v499: bez trofeów
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
@@ -1475,7 +1476,7 @@ async function start() {
       }
       const skl = Object.keys(PRZEDMIOTY).filter(x => (PRZEDMIOTY[x].skladnik || PRZEDMIOTY[x].trofeum) && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno; v499: trofea pod kłódką
       if (skl.length) {
-        const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Trofea i składniki: do Kowala i na Stół, nie na sprzedaż. Założonego sprzętu też się nie sprzedaje.'; lista.append(h);
+        const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = 'Do Kowala i na Stół'; h.title = 'Trofeów, składników i założonego sprzętu się nie sprzedaje.'; lista.append(h);
         for (const id of skl) { const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
           const d = towar(im, `${pr.trofeum ? '🔒 ' : ''}${pr.nazwa} ×${gra.plecak[id]}`, pr.trofeum ? `Trofeum z ${pr.z === 'rycerz' ? 'rycerza' : pr.z === 'wiedzma' ? 'wiedźmy' : pr.z === 'kolos' ? 'kolosa' : 'posągu'}. ${pr.skladnik || 'Klucz do Kowala i Stołu, nie do sprzedania.'}` : pr.skladnik, pr.trofeum ? 'Trofeum' : 'Składnik', false, () => false);
           if (pr.trofeum) d.classList.add('trofeum'); lista.append(d); }
@@ -1572,7 +1573,7 @@ start();
 // plan 2.11 (Ati, Patryk): zamiast białych dymków przeglądarki własny ciemny dymek w stylu gry, dla każdego elementu z title
 {
   const d = document.createElement('div'); d.id = 'dymek-gry'; d.hidden = true;
-  d.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;max-width:320px;padding:6px 10px;background:rgba(14,10,8,.94);border:1px solid #6b5436;border-radius:4px;color:#e8dcc0;font:15px/1.35 Alegreya,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.6)';
+  d.style.cssText = 'white-space:pre-line;position:fixed;z-index:9999;pointer-events:none;max-width:320px;padding:6px 10px;background:rgba(14,10,8,.94);border:1px solid #6b5436;border-radius:4px;color:#e8dcc0;font:15px/1.35 Alegreya,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.6)';
   document.body.append(d); let nad = null;
   const przenies = el => { if (el.hasAttribute && el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.setAttribute('data-dymek', t); else el.removeAttribute('data-dymek'); if (el === nad && !d.hidden) d.textContent = t; } };
   for (const el of document.querySelectorAll('[title]')) przenies(el);

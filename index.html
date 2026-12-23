@@ -755,7 +755,9 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-handlarza.oselka .towar .obraz { width: 64px; height: 64px; padding: 6px; grid-row: 1 / 3; }
 #ekran-handlarza.oselka .przepis strong { font-size: 16.5px; } #ekran-handlarza.oselka .przepis.towar .opis { font-size: 14px; }
 #ekran-handlarza.oselka #towary > .komunikat-handlu { font-size: 13.5px; background: none; border: 0; padding: 0 6px; color: #c9b185; font-style: italic; text-shadow: 0 1px 2px #000; }
-.opis .brakuje { color: #e98a72; }
+/* v657: mniej tekstu w oknach: brak monet to czerwona cena, „Masz 1 z 3” to licznik przy ikonie, reszta w dymku */
+#ekran-handlarza.starzec .za-drogo, #ekran-handlarza.starzec .za-drogo .cena { color: #e98a72; } .przepis.towar { position: relative; } .przepis.towar .licznik { position: absolute; left: 6px; bottom: 2px; padding: 0 4px; font: 700 11.5px/1.35 var(--font-tekst); color: #f3e2ba; background: rgba(12, 8, 5, 0.82); border-radius: 3px; pointer-events: none; }
+#ekran-ksiegi .drzewka .kolko { width: 72px; height: 72px; } #ekran-ksiegi .drzewka { margin-top: 0; row-gap: 12px; } #ekran-ksiegi .drzewka .wezel { padding: 9px 0 7px; } #ekran-ksiegi .drzewka .wezel b { font-size: 16px; } #ekran-ksiegi .wezel small.klawisz { min-width: 16px; padding: 0 4px; text-align: center; font: 700 12px/1.4 var(--font-tekst); color: #fff0d0; background: #6e2417; border-radius: 3px; } #ekran-ksiegi .obwodka { display: inline-block; } #ekran-ksiegi .obwodka button:disabled { pointer-events: none; }
 /* v634: okno wyboru w okutej ramie, z rysunkiem tego, o czym decydujesz */
 #ekran-decyzji .karta { position: relative; box-sizing: border-box; width: 880px; min-height: 467px; max-width: none; padding: 56px 100px 72px 366px; border: 0; box-shadow: none; background: url("grafika/ui/okno-wyboru.webp") 0 0 / 100% 100%; display: grid; grid-template-rows: 62px auto 1fr; }
 #ekran-decyzji #obraz-decyzji { position: absolute; left: 129px; top: 152px; width: 173px; height: 168px; object-fit: contain; }
@@ -837,7 +839,7 @@ body #ekran-dziennika .karta { background: none; filter: drop-shadow(0 10px 30px
 #ekran-ksiegi .przyciski-um .glowny:disabled, #ekran-ksiegi .zatwierdz .glowny:disabled { border-image-source: url("grafika/ui/ksiega-pieczec-szara.webp"); color: #33291f; font-size: 14px; opacity: 0.92; }
 /* opis umiejętności */
 #ekran-ksiegi .um-naglowek { display: flex; align-items: center; gap: 16px; padding: 4px; } #ekran-ksiegi .um-naglowek h2 { margin: 0; font-size: 28px; } #ekran-ksiegi .rodzaj { margin: 4px 0 0; font-size: 13px; color: var(--atr2); }
-#ekran-ksiegi .rycina { display: block; width: 100%; height: 120px; margin: 2px auto 0; object-fit: contain; opacity: 0.9; pointer-events: none; } #ekran-ksiegi .rycina + .opis { margin-top: 4px; } #ekran-ksiegi .um-naglowek.z-rycina { padding: 2px 12px 0 0; } #ekran-ksiegi .z-rycina > div { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 14px; } #ekran-ksiegi .z-rycina .rodzaj { margin: 0; text-align: right; font-size: 12px; white-space: nowrap; } #ekran-ksiegi .przyciski-um .wymog { margin: 0; }
+#ekran-ksiegi .rycina { display: block; width: 100%; height: 120px; margin: 2px auto 0; object-fit: contain; opacity: 0.9; } #ekran-ksiegi .rycina + .opis { margin-top: 4px; } #ekran-ksiegi .um-naglowek.z-rycina { padding: 2px 12px 0 0; } #ekran-ksiegi .z-rycina > div { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 14px; } #ekran-ksiegi .z-rycina .rodzaj { margin: 0; text-align: right; font-size: 12px; white-space: nowrap; } #ekran-ksiegi .przyciski-um .wymog { margin: 0; }
 #ekran-ksiegi .opis { margin: 10px 0 8px; font: 15.5px/1.42 Georgia, serif; color: var(--atr); }
 #ekran-ksiegi .liczby { margin: 0; } #ekran-ksiegi .liczby > div { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 2px; border-bottom: 1px dotted rgba(70, 44, 22, 0.5); font-size: 14px; } #ekran-ksiegi .liczby dt { margin: 0; } #ekran-ksiegi .liczby dd { margin: 0; font: 700 16px/1.2 var(--font-tytul); color: var(--rub); } #ekran-ksiegi .liczby small { font-size: 13px; color: var(--zie); }
 #ekran-ksiegi .przypis { margin: 5px 0 0; font: italic 12px/1.35 Georgia, serif; color: var(--atr2); } #ekran-ksiegi .wymog { margin: 9px 0 0; font-size: 13.5px; font-weight: 600; color: #5a2c8a; }
@@ -1112,7 +1114,6 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 <div class="ekran" id="ekran-pauzy" hidden>
   <div class="karta">
     <h2>Pauza</h2>
-    <p class="tylko-pc" id="pauza-klawisze"></p>
     <div class="tylko-pc wielkosci" role="group" aria-label="Wielkość interfejsu">
       <label>Pasek umiejętności <input type="range" id="skala-um" min="60" max="160" step="5" value="100"><output id="skala-um-w">100%</output></label>
       <label>Pasek życia z portretem <input type="range" id="skala-hud" min="60" max="160" step="5" value="100"><output id="skala-hud-w">100%</output></label>
@@ -1128,7 +1129,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
     <p class="opis-broni"></p>
     <div class="akcje">
       <button type="button" class="glowny" id="wroc">Wróć do gry</button>
-      <div class="trudnosc" role="group" aria-label="Trudność"><span>Trudność:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p><p class="opis-trudnosci stale">Zmiana działa na potwory, które dopiero przyjdą.</p></div>
+      <div class="trudnosc" role="group" aria-label="Trudność" title="Zmiana działa na potwory, które dopiero przyjdą."><span>Trudność:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p></div>
       <button type="button" class="drugi" id="zapisz-gre" disabled>Zapisz grę</button>
       <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
