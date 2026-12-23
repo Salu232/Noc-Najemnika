@@ -19,12 +19,20 @@ def pozy(p):
         m = nd.binary_dilation(np.isin(lab, kom[k]), iterations=2); q = a.copy(); q[~m] = 0; ys, xs = np.where(q[..., 3] > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         w.append((q[y0:y1, x0:x1], (x0 - (k % 3) * W / 3, y0 - (k // 3) * H / 2), W / 3))
     return w
-def skala(a, z):
-    q = a.copy(); q[..., :3] *= q[..., 3:] / 255; roz = (max(1, round(a.shape[1] * z)), max(1, round(a.shape[0] * z))); k = [np.asarray(Image.fromarray(q[..., i].astype('float32')).resize(roz, Image.LANCZOS)) for i in range(4)]
+def skala(a, z, sy=1):
+    q = a.copy(); q[..., :3] *= q[..., 3:] / 255; roz = (max(1, round(a.shape[1] * z)), max(1, round(a.shape[0] * z * sy))); k = [np.asarray(Image.fromarray(q[..., i].astype('float32')).resize(roz, Image.LANCZOS)) for i in range(4)]
     al = np.clip(k[3], 0, 255); return Image.fromarray(np.dstack([np.clip(k[i] / np.maximum(al, 1) * 255, 0, 255) for i in range(3)] + [al]).astype('uint8'))
-plan = json.load(open(sys.argv[1])); A = {n: pozy(p) for n, p in plan['arkusze'].items()}; kl = []
+plan = json.load(open(sys.argv[1])); A = {n: pozy(p) for n, p in plan['arkusze'].items()}; kl = []; P0 = []
 for n, i, w, dx, dy in plan['klatki']:
-    a, (x, y), kom = A[n][i]; z = CM / (PXCM * kom) * w; im = skala(a, z); m = a[..., 3]; cx = (m.sum(0) * np.arange(a.shape[1])).sum() / m.sum(); kl.append((im, (cx * z - dx) / im.width, ((ZIEMIA * kom - y) * z - dy) / im.height))
+    a, (x, y), kom = A[n][i]; z = CM / (PXCM * kom) * w; m = a[..., 3]; cx = (m.sum(0) * np.arange(a.shape[1])).sum() / m.sum()
+    P0.append((a, z, cx * z - dx, (ZIEMIA * kom - y) * z - dy))   # obraz, wielkość, oś i linia ziemi w pikselach wyniku
+def dodaj(a, z, ox, oy, sy=1):
+    im = skala(a, z, sy); kl.append((im, ox / im.width, oy * sy / im.height))
+for j, (a, z, ox, oy) in enumerate(P0):
+    dodaj(a, z, ox, oy)
+    if plan.get('posrednie') and j + 1 < len(P0):   # klatka pośrednia: ta sama poza lekko ściśnięta albo wyciągnięta w stronę następnej, dół przesunięty w pół drogi
+        a2, z2, _, oy2 = P0[j + 1]; h, h2 = a.shape[0] * z, a2.shape[0] * z2; g = plan.get('gietkosc', .1); sy = float(np.clip((h2 / h) ** .45, 1 - g, 1 + g)); dol = .55 * (h - oy) + .45 * (h2 - oy2)   # dol: ile piksele obrazu schodzą pod linię ziemi
+        im = skala(a, z, sy); kl.append((im, ox / im.width, (im.height - dol) / im.height))
 X = 0; W = Image.new('RGBA', (sum(i.width + 2 for i, _, _ in kl), max(i.height for i, _, _ in kl) + 2)); o = {}
 for j, (im, ax, ay) in enumerate(kl): W.paste(im, (X, 0)); o['u%d' % j] = [X, 0, im.width, im.height, round(ax, 4), round(ay, 4), 1]; X += im.width + 2
 W.save(sys.argv[2], quality=92, method=6, exact=False); print(W.size); print(json.dumps(o, separators=(',', ':')))
