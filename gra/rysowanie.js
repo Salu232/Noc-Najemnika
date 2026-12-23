@@ -4008,7 +4008,7 @@ void main() {
       else if (z.typ === 'lancuch') lancuchy.push({ pkt: z.pkt, t: 0 });   // v275
       else if (z.typ === 'reka_umarlych') {   // v289 (plan 3.14): kościane ręce z gifa wychodzą spod każdego złapanego potwora i trzymają go
         const cz = UMIETNOSCI_REKA_CZAS(); let ile = 0;
-        for (const e of gra.wrogowie) if (e.stan === 'ogluszony' && e.t < 0.1 && !e.typ.boss && Math.hypot(e.x - z.x, e.y - z.y) - (e.promien || 20) <= z.zasieg) { ile++;
+        for (const e of gra.wrogowie) if ((e.typ.boss ? e.rekaDo > gra.czas : e.stan === 'ogluszony' && e.t < 0.1) && Math.hypot(e.x - z.x, e.y - z.y) - (e.promien || 20) <= z.zasieg) { ile++;
           vfx('reka-umarlych-anim', e.x, e.y, { szer: 130 + (e.promien || 20) * 2.2, czas: cz, fps: 9, gdzie: 'aktorzy', za: e, dy: 6, add: false, ay: 0.72, rosnie: 0.25 }); }
         if (!ile) vfx('reka-umarlych-anim', z.x + Math.cos(b.kat) * 70, z.y + Math.sin(b.kat) * 40, { szer: 170, czas: 0.9, fps: 9, gdzie: 'aktorzy', add: false, ay: 0.72, rosnie: 0.2 });
         pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg, t: 0, czas: 0.5, kolor: 0x8aa080, ziemia: true, gr: 2, alfa: 0.4 }); napis('Ręka umarłych', b.x - 40, b.y - 110, 0xb8d0a8); }

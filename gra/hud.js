@@ -1,7 +1,7 @@
 // Pasek życia z „Krwią za krew”, wytrzymałość, klątwa, nazwa etapu i myśl bohatera. Zwykły HTML nad płótnem.
 import { PRZED_ZMROKIEM, BOHATER, UMIEJETNOSCI, PIOLUN, MIEJSCA_KSIEGI } from './dane.js';
 import { ROZDZIAL } from './swiat.js';
-import { przygotowania, etapNazwa, kosztUniku, progPaska, czemuNieMasc } from './walka.js';
+import { przygotowania, etapNazwa, kosztUniku, progPaska, czemuNieMasc, stacNaUm } from './walka.js';
 import { dziennik } from './dziennik.js';
 import { etykieta } from './klawisze.js';
 import { glos, aktualnyGlos, uciszGlos, GLOSY } from './dzwiek.js';
@@ -55,8 +55,8 @@ export function przygotujHud() {
     // v293 (plan 2.12) + audyt_v348 (01_Polana Paczka 3.2 #1): pasek szybkiego dostępu 1–6 (umiejętności, mikstury, piołun, odtrutka i rzuty)
     { const K = gra.ksiega, r = gra.rzuty || {}, NAZWY = { mikstura: 'Mikstura lecznicza', piolun: 'Gorzki piołun', masc: 'Maść z żywicy', sidla: 'Sidła', odtrutka: 'Odtrutka z bandażem', bomba: 'Bomba z prochem', noze: 'Noże do rzucania', trucizna: 'Trucizna na ostrze', napar: 'Gorzki napar' };
       const ileRzeczy = id => id === 'mikstura' ? (b.mikstury || 0) : id === 'piolun' || id === 'masc' || id === 'sidla' ? ((gra.plecak && gra.plecak[id]) || 0) : id === 'odtrutka' ? (gra.odtrutki || 0) : (r[id] || 0);
-      const opis = [...Array(MIEJSCA_KSIEGI).keys()].map(i =>   /* v542: 5 + 3 pola */ { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${ileRzeczy(id)}${(id === 'masc' && czemuNieMasc(gra)) || (id === 'sidla' && gra.faza !== 'wstep' && gra.faza !== 'przerwa') ? ':nie' : ''}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}`; }).join(',');
-      ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n, nie] = x.split(':'), um = !!UMIEJETNOSCI[id]; e.classList.toggle('nieteraz', !!nie && +n > 0);   // v618: maść i sidła przygasają, gdy nie można ich teraz użyć
+      const opis = [...Array(MIEJSCA_KSIEGI).keys()].map(i =>   /* v542: 5 + 3 pola */ { const id = K && K.miejsca[i]; if (!id) return ''; if (!UMIEJETNOSCI[id]) return `${id}:${ileRzeczy(id)}${(id === 'masc' && czemuNieMasc(gra)) || (id === 'sidla' && gra.faza !== 'wstep' && gra.faza !== 'przerwa') ? ':nie' : ''}`; const od = id === 'wir' ? gra.wirOdnowa : (K.odnowy[id] || 0); return `${id}:${od > 0 ? Math.ceil(od) : 0}${stacNaUm(gra, id) ? '' : ':nie'}`; }).join(',');
+      ustaw('pasekUm', opis, v => v.split(',').forEach((x, i) => { const e = document.getElementById(`slot-${i + 1}`); if (!e) return; const [id, n, nie] = x.split(':'), um = !!UMIEJETNOSCI[id]; e.classList.toggle('nieteraz', !!nie && (um || +n > 0));   // v618: maść i sidła przygasają, gdy nie można ich teraz użyć
         e.classList.toggle('pusta', !id); e.classList.toggle('brak', !!id && !um && !+n); e.classList.toggle('odnowa', um && +n > 0); e.classList.toggle('gotowy', um && !!id && !+n);
         e.style.backgroundImage = id ? `url(grafika/przedmioty/${um ? UMIEJETNOSCI[id].ikona : id}.webp)` : '';
         e.querySelector('.od').textContent = um && +n > 0 ? n : ''; e.querySelector('.ile').textContent = !um && +n > 0 ? `×${n}` : '';

@@ -67,7 +67,7 @@ function zakupy(sklep) {
   while (gra.grosze > 25 && b0().mikstury < W.maxMikstur(gra) && kupil('mikstura', () => W.kupMiksture(gra)));
   if (gra.etap > 0 && gra.grosze > 40) kupil('sila', () => W.kupTowar(gra, 'sila'));
 }
-let t = 0, etap = -1, F = null, reak = new WeakMap(), trzyma = false, zyc = b0().zycie, stoiT = 0, ostUp = 0, blokDo = 0, blokNa = null; const zak = new Set(), zycW = new Map(), ostUm = {}, zakUm = id => t - (ostUm[id] ?? -99) > (D.UMIEJETNOSCI[id].odnowa || D.WIR.odnowa) + 0.5;
+let t = 0, etap = -1, F = null, reak = new WeakMap(), trzyma = false, zyc = b0().zycie, stoiT = 0, ostUp = 0, blokDo = 0, blokNa = null; const zak = new Set(), zycW = new Map(), ostUm = {}, zakUm = id => t - (ostUm[id] ?? -99) > (D.UMIEJETNOSCI[id].odnowa || D.WIR.odnowa) + 0.5 && (!W.stacNaUm || W.stacNaUm(gra, id));
 // „mistrz”: czeka na chwilę trafienia, paruje w oknie 0,18 s, przed ciosem dookoła i w tłoku robi unik, a po parowaniu bije kontrę (ciężkich ładowanym)
 const doCiosu = e => { const a = e.at || e.typ, z = a.zamach, sk = a.skok || 0.2, n = a.ciosy ? a.ciosy[Math.min(e.stan === 'skok' ? e.ileCiosow || 0 : 0, a.ciosy.length - 1)] : null, q = a.ciosy ? n * sk : e.typ.ciezki || e.typ.boss ? sk * (a.trafW || 0.5) : 0.05;
   if (e.stan === 'szerm' && e.sz) return e.trafil ? 9 : e.sz.zamach + e.sz.stop + e.typ.szermierka.lot * 0.3 - e.t;   // v595: cięcie Wędrowca z bliska

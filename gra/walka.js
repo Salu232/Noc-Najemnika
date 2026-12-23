@@ -133,17 +133,16 @@ export function wlozPod(gra, id, i) {
   const m = gra.ksiega.miejsca, j = m.indexOf(id); if (j === i) { m[i] = null; return true; }   // drugi raz pod ten sam klawisz: wyjmuje
   if (j >= 0) m[j] = m[i]; m[i] = id; return true;
 }
+// v638: czy starczy kondycji (Miecz, Ruch) albo paska klątwy (Klątwa)
+export const stacNaUm = (gra, id) => { const U = UMIEJETNOSCI[id], b = gra.bohater; return !U || (b.sila >= (U.kosztSily || 0) && b.klatwa >= (U.koszt || 0)); };
 function uzyjUmiejetnosci(gra, id, w) {
   const U = UMIEJETNOSCI[id], k = gra.ksiega, b = gra.bohater;
   if ((k.odnowy[id] || 0) > 0) { gra.mrugUm = id; return; }   // v281 (plan 1.6): zamiast zdania mruga ikona z sekundami
   if (b.wChacie || b.chwyt > 0 || b.spi) return;
   if (!(b.stan === 'wolny' || (b.stan === 'cios' && (b.cios.faza === 'zamach' || b.cios.faza === 'laduje')))) { if (!b.umChce) { b.umChce = id; b.umChceT = gra.czas; } return; }   // zajęty: czeka chwilę jak cios
-  if (id === 'lancuch' && b.klatwa < U.koszt) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Za mało klątwy. Łańcuch bierze pół paska.', 1.5); return; }
-  let ok = true;
+  if (!stacNaUm(gra, id)) { gra.mrugUm = id; if (gra.mysl.czas < 0.5) powiedz(gra, U.koszt ? `Za mało klątwy. ${U.nazwa} bierze ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska.` : 'Za mało kondycji.', 1.5); return; }
+  let ok = true; const silaPrzed = b.sila;   // v638: umiejętność bierze dokładnie swój koszt, a nie koszt i jeszcze koszt cięć w środku
   if (id === 'szarza') {
-    const kosztS = U.kosztSily || 28;
-    if (b.sila < kosztS) { if (gra.mysl.czas < 0.5) powiedz(gra, 'Za mało kondycji na szarżę.', 1.2); return; }
-    zuzyjSile(b, kosztS);
     b.stan = 'wolny'; b.cios = null; const kat = celKat(gra, w); b.kat = kat;
     b.odrzutX += Math.cos(kat) * U.pchniecie; b.odrzutY += Math.sin(kat) * U.pchniecie * PION; b.nietykalny = Math.max(b.nietykalny, U.czas);
     const ux = Math.cos(kat), uy = Math.sin(kat);
@@ -158,7 +157,10 @@ function uzyjUmiejetnosci(gra, id, w) {
       gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
       if (ciezkiCel && (!zatrzymany || wzd < zatrzymany.wzd)) zatrzymany = { e, wzd };
     }
-    if (zatrzymany) {
+    if (zatrzymany && zatrzymany.e.typ.boss) {   // v638: na bossie szarża dobiega do niego i kończy się cięciem
+      const q = Math.max(0, Math.min(1, (zatrzymany.wzd - zatrzymany.e.promien - 40) / U.dl)); b.odrzutX = ux * U.pchniecie * q; b.odrzutY = uy * U.pchniecie * q * PION;
+      b.nietykalny = 0.05; zacznijCios(gra, w, false); if (b.stan === 'cios') zacznijCiecie(gra, true);
+    } else if (zatrzymany) {
       b.odrzutX = -ux * 110; b.odrzutY = -uy * 110 * PION;
       b.nietykalny = 0.05;
       gra.wstrzas = Math.max(gra.wstrzas || 0, 5);
@@ -180,11 +182,13 @@ function uzyjUmiejetnosci(gra, id, w) {
   } else if (id === 'reka') {
     let ile = 0;
     for (const e of gra.wrogowie) {
-      if (nieDoTrafienia(e) || e.typ.boss || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - e.promien > U.zasieg) continue;
+      if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - e.promien > U.zasieg) continue;
+      if (e.typ.boss) { e.rekaDo = gra.czas + U.czas; ile++; gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y }); continue; }   // v638: bossa nie utrzymają, ale zwalnia
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.czas; e.vx = e.vy = 0; e.widac = 1; ile++;
       gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
     }
-    gra.zdarzenia.push({ typ: 'reka_umarlych', x: b.x, y: b.y, zasieg: U.zasieg, ile });
+    if (ile) gra.zdarzenia.push({ typ: 'reka_umarlych', x: b.x, y: b.y, zasieg: U.zasieg, ile });
+    else { ok = false; if (gra.mysl.czas < 0.5) powiedz(gra, 'Nikogo w zasięgu rąk.', 1.2); }   // v638: kosztuje, więc na pusto nie rusza
   } else if (id === 'doskok') {                                          // v280: dar po wędrowcu
     const kat = celKat(gra, w); let cel = null, ocena = Infinity;
     for (const e of gra.wrogowie) {                                       // najbliższy w zasięgu, wrogowie przed bohaterem liczą się bliżej
@@ -201,14 +205,18 @@ function uzyjUmiejetnosci(gra, id, w) {
     for (let i = 0; i < U.skoki; i++) {
       let naj = null, dn = i ? U.skok : U.zasieg;
       for (const e of gra.wrogowie) { if (nieDoTrafienia(e) || e.zycie <= 0 || trafieni.has(e)) continue; const d = Math.hypot(e.x - z.x, e.y - z.y); if (d < dn) { dn = d; naj = e; } }
+      let ile = U.obrazenia;
+      if (!naj && i) { ile *= U.powrot; for (const e of trafieni) { if (nieDoTrafienia(e) || e.zycie <= 0 || (e === z && trafieni.size > 1)) continue; const d = Math.hypot(e.x - z.x, e.y - z.y); if (d < dn) { dn = d; naj = e; } } }   // v638: brakuje nowych celów, wraca do trafionych
       if (!naj) break;
-      trafieni.add(naj); pkt.push({ x: naj.x, y: naj.y - 30 * naj.typ.skala });
-      zranWroga(gra, naj, U.obrazenia * mocBohatera(gra), Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); z = naj;
+      trafieni.add(naj); pkt.push({ x: naj.x + (naj === z ? (i % 2 ? 26 : -26) : 0), y: naj.y - (naj === z ? 52 : 30) * naj.typ.skala });
+      zranWroga(gra, naj, ile * mocBohatera(gra), Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); z = naj;
     }
     if (pkt.length < 2) { ok = false; if (gra.mysl.czas < 0.5) powiedz(gra, 'Nikogo w zasięgu łańcucha.', 1.2); }
-    else { b.klatwa -= U.koszt; gra.zdarzenia.push({ typ: 'lancuch', pkt }); }
+    else gra.zdarzenia.push({ typ: 'lancuch', pkt });
   }
-  if (!ok) return;
+  if (!ok) { b.sila = silaPrzed; return; }
+  if (U.kosztSily) { b.sila = silaPrzed; zuzyjSile(b, U.kosztSily); }
+  if (U.koszt) b.klatwa = Math.max(0, b.klatwa - U.koszt);
   k.odnowy[id] = U.odnowa * odnowaMn(gra);
   gra.zdarzenia.push({ typ: 'umiejetnosc', id });
 }
@@ -1271,8 +1279,9 @@ function aktualizujBohatera(gra, dt, w) {
     if (w.um != null) { const id = K.miejsca[w.um]; if (id === 'wir') w.wir = true; else if (id === 'mikstura') w.mikstura = true; else if (id === 'odtrutka') w.odtrutka = true; else if (id === 'piolun') uzyjPiolunu(gra); else if (id === 'masc') { const nie = czemuNieMasc(gra); if (nie) powiedz(gra, nie, 2); else uzyjMasci(gra); } /* v618: mówi, czemu nie teraz */ else if (id === 'sidla') rozstawSidla(gra); else if (RZUTY_NA_PASKU.includes(id)) w[id] = true; else if (id) uzyjUmiejetnosci(gra, id, w); else if (gra.mysl.czas < 0.5) powiedz(gra, `To pole paska jest puste. Umiejętności i rzuty wkładasz w księdze.`, 2); }
     if (b.taniec && b.stan !== 'wolny' && b.stan !== 'cios') b.taniec = null;
     if (b.taniec && (b.stan === 'wolny' || (b.stan === 'cios' && b.cios.faza === 'powrot'))) {   // taniec ostrzy: następne cięcie od razu
-      b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true);
-      if (b.stan === 'cios') { zacznijCiecie(gra, false); b.odrzutX += Math.cos(b.cios.kat) * 220; b.odrzutY += Math.sin(b.cios.kat) * 220 * PION; }
+      const s0 = b.sila; b.sila = BOHATER.sila;   // v638: koszt tańca wzięty raz, na początku
+      b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, true); b.sila = s0;
+      if (b.stan === 'cios') { b.cios.taniec = true; zacznijCiecie(gra, false); b.sila = s0; b.nietykalny = Math.max(b.nietykalny, b.cios.czasCiecia + 0.1); b.odrzutX += Math.cos(b.cios.kat) * 220; b.odrzutY += Math.sin(b.cios.kat) * 220 * PION; }
       if (--b.taniec.n <= 0) b.taniec = null;
     }
   }
@@ -1775,10 +1784,10 @@ export function ranaUm(gra, id) {
   if (id === 'ciecie') return wynik(boss => o * mn(boss));
   if (id === 'mocny') return wynik(mocny);
   if (id === 'rozplatanie') return wynik(mocny, 0, ['W kamień posągu', l(mocny(false) * 2)]);
-  if (id === 'szarza') return wynik(boss => Math.max(1, Math.round(o * U.obrazenia * mn(boss) * (boss ? 0.75 : 1))), 0, ['Cięcie na koniec, gdy nic jej nie zatrzyma', l(mocny(false))]);
-  if (id === 'taniec') return wynik(boss => o * mn(boss), U.ciecia);
+  if (id === 'szarza') return wynik(boss => Math.max(1, Math.round(o * U.obrazenia * mn(boss) * (boss ? 0.75 : 1))) + mocny(boss));   // v638: zderzenie i cięcie razem
+  if (id === 'taniec') return wynik(boss => o * mn(boss, { taniec: true }), U.ciecia);
   if (id === 'grad') return wynik(() => U.obrazenia * mocBohatera(g), U.ile);
-  if (id === 'lancuch') return wynik(() => U.obrazenia * mocBohatera(g), 0, ['Ilu wrogów naraz', String(U.skoki)]);
+  if (id === 'lancuch') return wynik(boss => U.obrazenia * mocBohatera(g) * (boss ? 1 + (U.skoki - 1) * U.powrot : 1), 0, ['Ilu wrogów naraz', String(U.skoki)]);
   if (id === 'doskok') return wynik(boss => Math.max(1, Math.round(o * U.obrazenia * mn(boss) * (boss ? 0.5 : 1))));
   if (id === 'wir') return wynik(boss => WIR.obrazenia * mocBohatera(g) * (boss ? 0.5 : 1));
   return null;
@@ -1794,6 +1803,7 @@ function mnoznikCiosu(gra, wrog, c) {
     else if (ol === 'olej-krwi' && !(wrog.krwawiOlej && wrog.krwawiOlej.rani > OLEJE.krwi.rani)) wrog.krwawiOlej = { t: OLEJE.krwi.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0 }; }
   if (gra.napoj && gra.napoj.woda && ['upior', 'posag', 'szermierz'].includes(wrog.typ.nazwa)) m *= 1.4;   // v255: woda święcona
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
+  if (c.taniec) m *= UMIEJETNOSCI.taniec.mnoznik;   // v638
   if (c.poUniku) m *= 1.5;
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
@@ -2564,6 +2574,7 @@ function aktualizujWrogow(gra, dt) {
     const slaby = OSLONA_OGNIA.slabe.includes(typ.nazwa), dOgnia = Math.hypot(e.x - OGNISKO.x, e.y - OGNISKO.y);
     e.wOgniu = slaby && oslona.s > 0 && dOgnia < oslona.r && e.stan !== 'wynurza' ? oslona.s : 0;
     szyb *= 1 - OSLONA_OGNIA.slabsze * e.wOgniu;
+    if (gra.czas < (e.rekaDo || 0)) szyb *= UMIEJETNOSCI.reka.boss;   // v638: Ręka umarłych na bossie
     if (e.sidlaWolno) { if (gra.czas < e.sidlaDo) szyb *= HANDLARZ.sidla.boss.wolniej; else e.sidlaWolno = false; }   // v604: boss w sidłach
     // v221: wchodząc w blask, potwór odskakuje sparzony (krótko stoi i cofa się od ognia); widać, że ogień działa
     if (e.wOgniu > 0.1 && !e.bylWOgniu && e.stan === 'idzie' && gra.faza === 'walka' && gra.czas - (e.parzyT ?? -99) > 6) {

@@ -969,7 +969,7 @@ async function start() {
     const pod = (od, do_) => { przyc.append(kn('span', '', 'Pod klawisz:')); for (let i = od; i < do_; i++) { const b = kn('button', 'drugi klaw', etykieta('um' + (i + 1))), tu = K.miejsca[i] === id; b.type = 'button'; b.setAttribute('aria-pressed', String(tu)); b.title = tu ? 'Zdejmij z paska' : `Połóż pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => wloz(id, i)); przyc.append(b); } };
     if (U) {
       const odn = id === 'wir' ? WIR.odnowa : U.odnowa;
-      tyt.append(kn('p', 'rodzaj', U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : ''].filter(Boolean).join(' · ') : 'Działa stale, nie zajmuje paska'));
+      tyt.append(kn('p', 'rodzaj', U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : U.koszt ? `koszt: ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska klątwy` : ''].filter(Boolean).join(' · ') : 'Działa stale, nie zajmuje paska'));
       prawa.append(kn('p', 'opis', U.opis));
       const r = ranaUm(gra, id);
       if (r) { const g2 = { ...gra, atr: { ...gra.atr, sila: gra.atr.sila + 1 } }, n = ranaUm(g2, id), W = [['Rana zwykłego potwora', r.opis(r.zwykly), r.opis(n.zwykly)], ['Rana bossa', r.opis(r.boss), r.opis(n.boss)]];
