@@ -107,8 +107,8 @@ export default {
     mokraZiemia: { ziemiaObraz: 0x7c8274,   /* v525 (Sal): grunt wysp ~30% ciemniej, mokry torf/oliwka (v523: 0x8c8a6e) */ ziemia: 0x93a184, plamy: 0x6a7460, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84, nowe: 0.76 },   /* v500: nowe drzewa ciemniejsze, wtopione w noc */
     // v586: pięć podtopionych drzew z obrazka Sala bagno_drzewa_wzor.jpeg (narzedzia/bagno/drzewa.py), bo stare cztery stoją też na Kurhanie (las-*).
     // wys: wysokość względem miejsca z losowania; woda: chętniej przy brzegu
-    noweDrzewa: [{ plik: 'bagno/drz-olcha.webp', ax: 0.466, ay: 0.93, wys: 1.08, woda: true }, { plik: 'bagno/drz-brzoza.webp', ax: 0.294, ay: 0.955, wys: 1.02 },
-      { plik: 'bagno/drz-wierzba.webp', ax: 0.439, ay: 0.93, wys: 0.92, woda: true }, { plik: 'bagno/drz-splecione.webp', ax: 0.502, ay: 0.95, wys: 1.0 }, { plik: 'bagno/drz-prochno.webp', ax: 0.504, ay: 0.925, wys: 0.7 }],
+    noweDrzewa: [{ plik: 'bagno/drz-olcha-lad.webp', ax: 0.473, ay: 0.869, wys: 1.08, woda: true, cien: 0.3 }, { plik: 'bagno/drz-brzoza.webp', ax: 0.294, ay: 0.955, wys: 1.02, cien: 0.6 },
+      { plik: 'bagno/drz-wierzba.webp', ax: 0.439, ay: 0.93, wys: 0.92, woda: true, cien: 0.7 }, { plik: 'bagno/drz-splecione.webp', ax: 0.502, ay: 0.95, wys: 1.0, cien: 0.7 }, { plik: 'bagno/drz-prochno.webp', ax: 0.504, ay: 0.925, wys: 0.7, cien: 0.5 }],   // v663 (Sal: „jakby nie były wtopione w podłoże”): olcha z kopcem torfu pod korzeniami (narzedzia/bagno/olcha-lad.py), cien: ile czerni pod drzewem
     kapliczka: false, wiedzmaGuslarz: false,   // E0.3au: bez kapliczki i guślarza (jak dotąd)
     // E0.3av (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 2.5–2.6) rekwizyty. zanurzenie: [x, y, rx, ry] cienie pod palami chaty i kładką;
     // latarnie: [x, y, strona]; tatarak: [x, y, skala, strona]; pniaki: [x, y, szer, strona]; rzesa: [x, y, skala, strona, obrót];
@@ -266,7 +266,9 @@ export default {
         poFiltrach: [[1370, 1380], [1750, 1380]],   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
         naWyspie: 0.9, chataWiedzmy: [40, 60, 195], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
-        nasada: [26, 34, 0.13],   // audyt_v348 (02_Bagno)
+        nasada: [16, 19, 0.065], tylPnia: 0,   // v663 (Sal: „za duża kolizja i nie przejdę”): koło tylko u nasady pnia (było [26, 34, 0.13] i drugie koło za pniem)
+        przestaw: [{ nr: 38, x: 1200, y: 1200 }],   // v663: to drzewo stało tuż przy pniaku z obozu i nie było między nimi przejścia
+        obejscie: 46,   // v663 (Sal: „żeby można było okrążyć to drzewo”): tyle ziemi musi być z każdej strony pnia; drzewo stojące za blisko wody przesuwa się w głąb wyspy
         // E0.3l: audyt_v348 (02_Bagno): leżąca kłoda ma 3 zachodzące na siebie koła po skosie wzdłuż korpusu (t: miejsca na pniu 0–1);
         // blokują pień, nie blokują beczek ani kładki. Bez tego kłoda ma jedno małe niskie koło w środku (przewrót je przeskakuje).
         kloda: { t: [0.22, 0.50, 0.78], promien: 14 },

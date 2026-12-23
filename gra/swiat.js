@@ -774,7 +774,14 @@ if (LAS_M?.glebia) for (let i = DRZEWA.length - 1; i >= 0; i--) if (glebia(DRZEW
 if (LAS_M?.kladki) for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i]; if (KLADKI.some(k => odOdcinka(d.x, d.y, k.a, k.b) < LAS_M.kladki)) DRZEWA.splice(i, 1); }
 for (const z of LAS_M?.przestaw || []) { const d = DRZEWA.find(q => q.nr === z.nr); if (d) { for (const q of PNIE_TYL) if (Math.abs(q.x - d.x) < 0.01 && Math.abs(q.y - d.y) < d.h * 0.45) { q.x += z.x - d.x; q.y += z.y - d.y; } d.x = z.x; d.y = z.y; if (z.h) d.h = z.h; } }   // v547 (Sal, raport F8): ręcznie przestawione drzewa
 if (LAS_M?.budowleLosowania) for (let i = PNIE_TYL.length - 1; i >= 0; i--) { const q = PNIE_TYL[i]; if (!DRZEWA.some(d => Math.abs(d.x - q.x) < 0.01 && Math.abs(d.y - q.y) < d.h * 0.45)) PNIE_TYL.splice(i, 1); }   // v548: po zdjętym drzewie nie zostaje niewidzialny pień
-for (const [x, y] of LAS_M?.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
+for (const [x, y] of LAS_M?.poFiltrach || []) DRZEWA.push({ x, y, h: 255, wariant: 1, rys: 'kd_0', promien: LAS_M.nasada ? 17 : 26, nr: DRZEWA.length, nowaNasada: true });   // v492 + M1b: rys 'kd_0' żeby mikser drzew Kurhanu podmienił na prawdziwe drzewo z Bagna!
+// v663 (Sal, Bagno: „żeby można było okrążyć to drzewo”): dookoła pnia zostaje tyle ziemi, żeby bohater przeszedł. Drzewo tuż przy wodzie odsuwa się od niej w głąb wyspy (najwyżej 60 j.).
+if (LAS_M?.obejscie) for (const d of DRZEWA) if (!d.niski) {
+  const R = LAS_M.obejscie, P0 = M.progBohatera ?? 1, x0 = d.x, y0 = d.y, mokre = (x, y) => { let gx = 0, gy = 0, n = 0; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); if (glebia(x + c * R, y + s * R) > P0 - 0.02) { gx -= c; gy -= s; n++; } } return { gx, gy, n }; };
+  let q = mokre(d.x, d.y), naj = { n: q.n, x: x0, y: y0 }; const inne = (x, y) => DRZEWA.every(e => e === d || e.niski || Math.hypot(e.x - x, e.y - y) > 92) && LATARNIE.every(l => Math.hypot(l.x - x, l.y - y) > 60) && KLADKI.every(k => odOdcinka(x, y, k.a, k.b) > 62);
+  for (let i = 0; i < 12 && q.n; i++) { const g = Math.hypot(q.gx, q.gy); if (g < 0.01) break; const x = d.x + q.gx / g * 5, y = d.y + q.gy / g * 5; if (!inne(x, y)) break; d.x = x; d.y = y; q = mokre(x, y); if (q.n < naj.n) naj = { n: q.n, x, y }; }
+  d.x = naj.x; d.y = naj.y; d.bylo = [x0, y0, naj.n];
+}
 // v553 (Sal: „wybierz z naszych grafik jakie drzewa najlepiej dobrać do Kurhanu”): gatunek zależy od miejsca, jak na wzorach (woda, kopalnia, kopiec, miasto, bór),
 // dwa takie same nie stoją obok siebie, w głębi boru drzewa są większe niż przy drodze. d.las = { n, sk, flip } rysuje rysowanie.js;
 // kolizja idzie za grubością narysowanego pnia (koło u nasady i drugie za pniem). Dane: rozdzialy/kurhan.js, las.gatunki.
@@ -1100,7 +1107,7 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 // audyt_v348 (04_Miasto #1–3 + 05_Cmentarz #2): collidery gruzowisk/wozu/koksownika w mieście oraz 2 kamiennych filarów bramy cmentarza (środek w pełni drożny!)
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
-const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
+const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada && LAS_M.tylPnia !== 0 ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
 for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...DROBNE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).

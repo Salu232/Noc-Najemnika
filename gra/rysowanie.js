@@ -1160,7 +1160,7 @@ void main() {
       for (const j of kolej) { if (gatunek[j] < 0) continue; const e = DRZEWA[j], r = Math.hypot(e.x - d.x, (e.y - d.y) * 1.3); if (r < 340) waga[gatunek[j]] += 1 / Math.max(40, r); }
       if (brzegB) RYS.noweDrzewa.forEach((q, g) => { if (q.woda && [0, 45, 90].every(m => brzegB.pole.od(d.x, d.y + m) < 0) && [-70, 70].every(m => brzegB.pole.od(d.x + m, d.y) < 0)) waga[g] += 0.004; });   // v586: olcha na szczudłach i wierzba wolą brzeg wody
       let best = (d.nr ?? i) % nG; for (let g = 0; g < nG; g++) if (waga[g] < waga[best] - 1e-9) best = g;
-      gatunek[i] = best;
+      gatunek[i] = best; d.czern = RYS.noweDrzewa[best].cien;   // v663
     }
     RYS.noweDrzewa.forEach((nd, idx) => {
       const im = new Image();
@@ -2726,10 +2726,10 @@ void main() {
     for (const d of DRZEWA) {
       const p = CI.korzenie && /^kd_/.test(d.rys) ? d.h * 0.1 : d.promien || 15;
       // audyt_v348 (02_Bagno Paczka 1 #3): na Bagnie mocniejszy ciemny cień kontaktowy AO u podstawy drzew na brzegu wyspy (rozdzialy/*.js: cienie.podDrzewem)
-      for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: 1 });
+      const cz = d.czern ?? 1; for (const [dx, dy, w, h] of CI.podDrzewem) kont.push({ typ: 'cien', x: d.x + dx, y: d.y + dy, w: p * w, h: p * h, alfa: cz });
       if (d.nowaNasada || (RYS.noweDrzewa && RYS.noweDrzewa.length && !d.niski && d.promien > 0)) {   // v500: AO pod korzeniami wszystkich nowych drzew Bagna; v492: szeroki, miękki AO pod rozłożonymi korzeniami nowych drzew przy wejściu
-        kont.push({ typ: 'cien', x: d.x, y: d.y - 2, w: d.h * 0.72, h: d.h * 0.2, alfa: 0.5 },   // v586: pnie Sala są smuklejsze niż stare rozłożyste korzenie, więc i cień węższy (stary zostawał czarną kreską obok pnia)
-          { typ: 'cien', x: d.x, y: d.y - 1, w: d.h * 0.46, h: d.h * 0.13, alfa: 0.7 });
+        kont.push({ typ: 'cien', x: d.x, y: d.y - 2, w: d.h * 0.72, h: d.h * 0.2, alfa: 0.5 * cz },   // v586: pnie Sala są smuklejsze niż stare rozłożyste korzenie, więc i cień węższy (stary zostawał czarną kreską obok pnia)
+          { typ: 'cien', x: d.x, y: d.y - 1, w: d.h * 0.46, h: d.h * 0.13, alfa: 0.7 * cz });
       }
     }
     // audyt_v348 (01_Polana Paczka 2.5 #5 + 02_Bagno Paczka 1 #3): mocniejszy wielowarstwowy cień kontaktowy (AO) pod beczkami i stosem polan
@@ -2929,7 +2929,7 @@ void main() {
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = ZY.mokryDeszcz && glebia(x, y) > 0;   // deszcz pada zawsze
       vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
-    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3) { vfx('woda-kregi', x, y, { szer: rnd(65, 100), czas: 1.8, add: false, alfa: 0.13, gdzie: 'ziemia' }); break; } } }   // v496: teksturowe kręgi przygaszone i mniejsze
+    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3 && !strefaChatyWiedzmy({ x, y })) { vfx('woda-kregi', x, y, { szer: rnd(65, 100), czas: 1.8, add: false, alfa: 0.13, gdzie: 'ziemia' }); break; } } }   // v496: teksturowe kręgi przygaszone i mniejsze
     ruszWilka(dt, gra, a0, a1);
     if (ZY.pioruny && !lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); gra.zdarzenia.push({ typ: 'probka', n: 'blyskawica-grzmot', glos: 0.7, odstep: 8, po: 0.5 }); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
   }
@@ -3966,7 +3966,7 @@ void main() {
     if (kr) kr.klatka(gra, dt, czas, zdarzenia);
     // bagno: deszcz i bąble robią kręgi na głębokiej wodzie
     if (WODA && pierscienie.length < 40) for (let i = 0; i < 3; i++) if (Math.random() < dt * 4) {
-      const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05) continue;
+      const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05 || strefaChatyWiedzmy({ x, y })) continue;   // v663: nie na deskach pod chatą wiedźmy
       pierscienie.push({ x, y, r0: 2, r1: 10 + Math.random() * 16, t: 0, czas: 0.9 + Math.random() * 0.8, kolor: 0x7c8c74, ziemia: true, gr: 1.5, alfa: 0.45 });
     }
     const b = gra.bohater;
@@ -4877,7 +4877,7 @@ void main() {
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
         if (bagnoDeszczKregi.length < 18 && Math.random() < dt * 14) {
           const rx = kam.x + (Math.random() - 0.5) * 900, ry = kam.y + (Math.random() - 0.5) * 560;
-          if (glebia(rx, ry) > 0.15) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.55 + Math.random() * 0.35, r1: 9 + Math.random() * 8 });
+          if (glebia(rx, ry) > 0.15 && !strefaChatyWiedzmy({ x: rx, y: ry })) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.55 + Math.random() * 0.35, r1: 9 + Math.random() * 8 });
         }
         for (let i = bagnoDeszczKregi.length - 1; i >= 0; i--) {
           const k = bagnoDeszczKregi[i]; k.t += dt;
@@ -6149,12 +6149,13 @@ void main() {
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
       }
       {   // v501 (Sal: „nic nie widać, żeby bulgotało”): małe bąble rosną i pękają na powierzchni wywaru w misie, bez poświaty
-        if (!kociolBable) { kociolBable = new P.Graphics(); blyskiC.addChild(kociolBable); kociolBable.lista = []; }
-        const L = kociolBable.lista; if (L.length < 7 && Math.random() < dt * 9) L.push({ x: losuj(-14, 14), y: losuj(-3, 3), t: 0, d: losuj(0.5, 1.0), r: losuj(2, 4.2) });
+        // v663 (Sal: „te kółka nie pasują”): bez czarnych obwódek; płaskie, mętne kopułki w barwie wywaru z małym odblaskiem, każda pęka w krąg na powierzchni. W warstwie postaci, więc bohater przed kotłem je zasłania
+        if (!kociolBable) { kociolBable = new P.Graphics(); kociolBable.zIndex = k.y + 14; aktorzy.addChild(kociolBable); kociolBable.lista = []; }
+        const L = kociolBable.lista; if (L.length < 9 && Math.random() < dt * 10) { const a = losuj(0, 6.283), m = Math.sqrt(Math.random()); L.push({ x: Math.cos(a) * m * 17, y: Math.sin(a) * m * 4.2, t: 0, d: losuj(0.55, 1.2), r: losuj(1.1, 2.6) }); }
         kociolBable.clear();
-        for (const q of L) { q.t += dt; const f = q.t / q.d, r = q.r * Math.min(1, f * 1.6);
-          if (f < 0.85) { kociolBable.lineStyle(0.9, 0x24301c, 0.85); kociolBable.beginFill(0xa8c878, 0.8); kociolBable.drawCircle(k.x - 4 + q.x, k.y - 44 + q.y, r); kociolBable.endFill(); }
-          else { kociolBable.lineStyle(1, 0xd0e2a8, 0.85 * (1 - f) / 0.15); kociolBable.drawCircle(k.x - 4 + q.x, k.y - 44 + q.y - 1, r * 1.5); } }   // pęka: cienki krąg
+        for (const q of L) { q.t += dt; const f = q.t / q.d, r = q.r * Math.min(1, 0.35 + f), x = k.x - 3 + q.x, y = k.y - 45 + q.y;
+          if (f < 0.8) { kociolBable.lineStyle(0); kociolBable.beginFill(0x5d7434, 0.75); kociolBable.drawEllipse(x, y + r * 0.25, r * 1.15, r * 0.55); kociolBable.endFill(); kociolBable.beginFill(0x9db35e, 0.7); kociolBable.drawEllipse(x, y - r * 0.2, r * 0.9, r * 0.7); kociolBable.endFill(); kociolBable.beginFill(0xe4efb4, 0.75); kociolBable.drawEllipse(x - r * 0.3, y - r * 0.45, r * 0.28, r * 0.2); kociolBable.endFill(); }
+          else { const u = (f - 0.8) / 0.2; kociolBable.lineStyle(0.6, 0xc3d58a, 0.6 * (1 - u)); kociolBable.drawEllipse(x, y, r * (1.1 + u * 1.6), r * (0.4 + u * 0.55)); } }
         kociolBable.lista = L.filter(q => q.t < q.d);
       }
       if (false) { const kp = vfxStaly('kociol-para', blyskiC); if (kp) {   /* v500: bez zielonych kółek (animacja naparu) */ const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
