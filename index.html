@@ -826,6 +826,10 @@ body #ekran-plecaka .zamknij-x { position: absolute; top: 34px; right: 74px; mar
 /* audyt_v348 (01_Polana Paczka 3 / 3.2): jaśniejsze, czytelniejsze ikony w slotach paska i Księgi */
 #pasek-um .slot { background-size: 84% !important; background-position: center !important; background-repeat: no-repeat !important; }
 #pasek-um .slot:not(.pusta):not(.brak):not(.nieteraz) { filter: brightness(1.22) contrast(1.08); }
+/* v631: scena przy kamieniu: paski schodzą z ekranu, zostaje obraz i słowa */
+.pasek, #naglowek, #pasek-um, #dzwonki, #strzalka-celu { transition: opacity .6s; } body.film .pasek, body.film #naglowek, body.film #pasek-um, body.film #dzwonki, body.film #strzalka-celu, body.film #boss { opacity: 0 !important; pointer-events: none; }
+body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 3; transition: height .7s; pointer-events: none; } body::before { top: 0; } body::after { bottom: 0; } body.film::before, body.film::after { height: 7vh; }
+#opcje-decyzji .zgaszona { opacity: .55; cursor: default; } #opcje-decyzji .zgaszona small { display: block; margin-top: 4px; font-style: italic; }
 </style>
 
 <canvas id="gra" aria-label="Polana nocą: chata, ognisko, las i mgła, z której wychodzą potwory"></canvas>

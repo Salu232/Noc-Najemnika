@@ -71,6 +71,7 @@ export const ZDARZENIA = {
   klatwa_wyladowanie: { kat: 'umiejętności', opis: 'Nazwa od Sala. Znaczenie i pola ustali E0.8.', pola: [], wysyla: [], czyta: [], zarezerwowane: 'E0.8' },
   // ——— bossowie
   boss: { kat: 'bossowie', opis: 'Boss wchodzi na pole walki.', pola: [], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek', 'hud'] },
+  kamien: { kat: 'bossowie', opis: 'Kamień ze znakiem, noc 4 (kamien.js). co: dotyk, ciagnie, biala, huk, gasnie (scena), traf, pekl, puls (walka), krew (otwarcie płyty).', pola: ['co', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v631
   bossPadl: { kat: 'bossowie', opis: 'Boss pada. wiedzma: czy to wiedźma. Main włącza mocne zwolnienie.', pola: ['wiedzma', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   falaOgnia: { kat: 'bossowie', opis: 'Fala ognia z uderzenia bossa dookoła. r: promień.', pola: ['r', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   falaWiedzmy: { kat: 'bossowie', opis: 'Wiedźma odpycha falą. r: promień.', pola: ['r', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },

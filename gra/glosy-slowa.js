@@ -2,6 +2,41 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v631: scena przy kamieniu (R3 §6)
+  'wed-n4-1': [0.0, 0.22, 1.78, 2.64, 4.2, 4.8],
+  'wed-n4-2': [0.0, 0.7, 0.94, 2.64, 3.34],
+  'wed-n4-o1-a': [0.0, 2.1, 2.66, 3.16, 5.06],
+  'wed-n4-o1-b': [0.0, 0.8, 1.48, 2.02, 2.28, 2.86, 3.02, 3.2],
+  'wed-n4-o1-c': [0.0, 1.12, 2.22, 2.6, 2.76, 2.98, 3.12],
+  'wed-n4-o1-d': [0.0, 0.84, 0.98, 1.18, 1.56, 1.76, 2.22, 2.36, 3.02, 3.24, 3.74, 3.88, 5.02, 5.32, 5.88, 6.04, 6.86, 7.1],
+  'wed-n4-o1-e': [0.0, 0.55, 1.09, 1.64, 2.18, 3.16, 4.0, 4.56, 4.6],
+  'wed-n4-o2-60': [0.0, 0.46, 0.98, 1.72, 2.26, 2.76, 2.86, 3.02, 3.92, 4.3, 4.4, 5.44, 5.54],
+  'wed-n4-o2-80': [0.0, 0.4, 0.62, 1.02, 1.6, 1.74, 1.8, 1.94],
+  'wed-n4-o2-a': [0.0, 0.26, 0.5, 0.66, 2.02, 2.56],
+  'wed-n4-o2-b': [0.0, 0.44, 1.5, 1.6, 2.38, 2.78, 3.02, 3.44, 3.64, 3.88],
+  'wed-n4-o2-c': [0.0, 0.26, 0.7, 0.86, 2.54],
+  'wedrowiec-6b': [0.0, 0.24, 0.9, 0.9, 1.58, 1.74, 1.84, 2.02, 2.94, 3.32, 3.82, 4.48, 4.84, 5.36, 5.66, 5.78, 6.64, 7.12, 7.2, 7.4, 8.2, 8.28],
+  'wedrowiec-13b': [0.0, 0.72, 0.94, 1.42, 1.88, 1.98, 2.24, 2.68, 2.8, 3.72, 4.12, 4.66, 4.86, 5.04, 5.18, 5.38],
+  'boh-n4-o1-1': [0.0],
+  'boh-n4-o1-2': [0.0, 0.84, 1.04, 1.12, 1.3],
+  'boh-n4-o1-3': [0.0, 0.32, 0.42, 0.5],
+  'boh-n4-o1-4': [0.0],
+  'boh-n4-o2-1': [0.0, 1.38, 2.06, 2.5, 2.6],
+  'boh-n4-o2-1b': [0.0, 0.7, 0.82],
+  'boh-n4-o2-2': [0.0, 0.28, 1.2, 1.64, 1.84],
+  'mysl-n4-o1-m1': [0.0, 0.54, 0.72, 2.1, 2.52],
+  'mysl-n4-o1-m2': [0.0, 0.2, 0.34, 0.68, 0.86, 1.26, 1.38, 1.82, 2.0, 3.48, 3.92, 4.18, 4.8, 4.9, 5.38, 5.56],
+  'mysl-n4-o1-m3': [0.0, 0.52, 1.56, 2.1, 2.42, 2.54, 3.12, 3.28, 3.62, 3.7],
+  'mysl-n4-o2-m1': [0.0, 0.46, 1.82, 2.24, 3.5, 3.88, 4.18, 4.58, 4.74],
+  'mysl-n4-o2-m2': [0.0, 0.38, 0.52, 0.82, 0.98, 2.1, 2.56, 2.96, 4.1, 4.74, 4.86],
+  'mysl-n4-o2-m3': [0.0, 0.38, 1.86, 3.3, 3.76, 3.88],
+  'mysl-77b': [0.0, 1.48, 2.08, 2.3, 2.48, 2.72, 2.98, 3.48, 3.58, 5.14, 5.42, 6.66, 6.88, 7.22],
+  'mysl-77c': [0.0, 2.02, 2.76, 3.0, 3.22, 4.68, 4.86, 6.86, 7.36, 7.66],
+  'mysl-kamien-nakarmiony': [0.0, 0.42, 0.6, 2.18, 2.6, 2.74, 4.76, 5.58, 6.88, 7.24, 7.44, 7.82, 9.2, 9.44, 9.7],
+  'mysl-kamien-nieruszony': [0.0, 0.4, 1.64, 1.96, 2.38, 2.58],
+  'mysl-kamien-pekl': [0.0, 1.36, 1.76, 2.12],
+  'mysl-wedrowiec-po-smierci': [0.0, 0.2, 0.8, 1.0, 1.44, 2.96, 3.46, 4.06, 4.2, 4.58, 4.98, 6.6, 6.8, 7.28, 7.72, 8.02, 9.5, 9.74, 9.94],
+  'mysl-starzec-latarnia': [0.0, 0.22, 0.68, 0.94, 2.52, 4.48],
   // v628: rozmowy z Wędrowcem (R3 §5)
   'wed-n1-2': [0.0, 1.9, 2.36, 2.54, 2.98, 3.18, 3.3, 4.76, 5.44, 6.7, 7.26, 7.52],
   'wed-n1-p1': [0.0, 0.86, 0.98, 1.66, 3.14, 3.72, 4.12, 4.46],
@@ -222,6 +257,41 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v631: scena przy kamieniu (R3 §6)
+  'Po falach. Chodź, chłopcze. Kamień czeka.': 'wed-n4-1',
+  'Dłoń na znaku. Reszta sama.': 'wed-n4-2',
+  'Dobrze. Puść się, chłopcze. Puść.': 'wed-n4-o1-a',
+  'Sto lat. Sto lat czekałem na tę rękę.': 'wed-n4-o1-b',
+  'Nie. Zdejmę. Tylko nie tak, jak myślisz.': 'wed-n4-o1-c',
+  'Zrzucił ją na ciebie jak worek z rzeki, żeby samemu nie zdechnąć. Ty płacisz od dziecka. Za dwóch.': 'wed-n4-o1-d',
+  'Żebyś nie umierał głupi. Dłoń, chłopcze. Zrobię to szybko.': 'wed-n4-o1-e',
+  'Twój ojciec też. Nie położył jej na kamieniu. Położył na tobie. W kołysce.': 'wed-n4-o2-60',
+  'Nie ty pierwszy stoisz tu z tą ręką.': 'wed-n4-o2-80',
+  'Tak mnie tu nazywali. Zanim przestali.': 'wed-n4-o2-a',
+  'Tak myślałem. Za mądry. Cała wasza rodzina jest za mądra.': 'wed-n4-o2-b',
+  'To zrobimy po staremu. Wstańcie.': 'wed-n4-o2-c',
+  'Nie ty pierwszy stoisz tu z tą ręką. Twój ojciec też. Nie położył dłoni na kamieniu. Położył ją na tobie. W kołysce.': 'wedrowiec-6b',
+  'Idź na dół. Zobacz, co twój ojciec tam zostawił. Wtedy pogadamy, który z nas był gorszy.': 'wedrowiec-13b',
+  'Kłamałeś!': 'boh-n4-o1-1',
+  'Co?! O czym ty mówisz?!': 'boh-n4-o1-2',
+  'Czemu mi to mówisz?': 'boh-n4-o1-3',
+  'Nie.': 'boh-n4-o1-4',
+  'Czekaj. Najpierw powiedz, kim jesteś.': 'boh-n4-o2-1',
+  'Pieczętarz z Dzwonowa.': 'boh-n4-o2-1b',
+  'Nie dotknę. Nie tym razem.': 'boh-n4-o2-2',
+  'Kamień jest ciepły. Za ciepły.': 'mysl-n4-o1-m1',
+  'To nie schodzi ze mnie. To ze mnie wychodzi. Jakby ktoś wyciągał mi kość z ręki.': 'mysl-n4-o1-m2',
+  'Wyrywam dłoń. Klątwa wraca jak łańcuch, z hukiem w kościach.': 'mysl-n4-o1-m3',
+  'Kamień milczy. Płyta stoi. Nic nie otworzy się samo.': 'mysl-n4-o2-m1',
+  'Skoro nie dałem mu ręki, muszę otworzyć sam. Wiedząc, co robię.': 'mysl-n4-o2-m2',
+  'Płyta ustępuje. Powoli. Tak, jak chciałem.': 'mysl-n4-o2-m3',
+  'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce. Nie pytał. Nie miałem wyboru.': 'mysl-77b',
+  'Ojciec. Przeniósł ją na mnie. W kołysce. Tylko tyle wiem.': 'mysl-77c',
+  'Ręka jest ciężka. Cięższa niż przedtem. I… cichsza. Jakby mnie mniej bolało. Nie lubię tego.': 'mysl-kamien-nakarmiony',
+  'Wiem mniej. Ale ręka jest moja.': 'mysl-kamien-nieruszony',
+  'Pękł. Ale ręka pamięta.': 'mysl-kamien-pekl',
+  'Po Wędrowcu nie został trup. Został płaszcz i szary pasek płótna. Na kamieniu biały ślad dłoni, jakby z wosku.': 'mysl-wedrowiec-po-smierci',
+  'Przy kamieniu stoi latarnia. Zgaszona. Nikogo.': 'mysl-starzec-latarnia',
   // v628: rozmowy z Wędrowcem (R3 §5)
   'Zwiad. Zaraz wracam.': 'wedrowiec-zwiad-1',
   'Nic. Cisza.': 'wedrowiec-zwiad-2',
@@ -423,6 +493,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v631: scena przy kamieniu (R3 §6)
+  'wed-n4-1': 5.74, 'wed-n4-2': 4.15, 'wed-n4-o1-a': 6.36, 'wed-n4-o1-b': 4.18, 'wed-n4-o1-c': 4.2, 'wed-n4-o1-d': 7.92, 'wed-n4-o1-e': 5.4, 'wed-n4-o2-60': 6.5, 'wed-n4-o2-80': 2.71, 'wed-n4-o2-a': 3.74, 'wed-n4-o2-b': 4.63, 'wed-n4-o2-c': 3.43, 'wedrowiec-6b': 9.38, 'wedrowiec-13b': 6.24, 'boh-n4-o1-1': 1.32, 'boh-n4-o1-2': 2.11, 'boh-n4-o1-3': 1.22, 'boh-n4-o1-4': 0.82, 'boh-n4-o2-1': 3.55, 'boh-n4-o2-1b': 1.7, 'boh-n4-o2-2': 2.54, 'mysl-n4-o1-m1': 3.31, 'mysl-n4-o1-m2': 6.24, 'mysl-n4-o1-m3': 4.34, 'mysl-n4-o2-m1': 5.35, 'mysl-n4-o2-m2': 5.4, 'mysl-n4-o2-m3': 4.61, 'mysl-77b': 7.75, 'mysl-77c': 8.23, 'mysl-kamien-nakarmiony': 10.25, 'mysl-kamien-nieruszony': 3.19, 'mysl-kamien-pekl': 2.86, 'mysl-wedrowiec-po-smierci': 10.68, 'mysl-starzec-latarnia': 5.23,
   // v628: rozmowy z Wędrowcem (R3 §5)
   'wed-n1-2': 8.45, 'wed-n1-p1': 5.26, 'wed-n1-p2': 8.23, 'wed-n1-p3': 6.17, 'wed-n1-p4': 4.2, 'wed-n1-p5': 6.74, 'wed-n1-p6': 5.35, 'wed-n2-4a': 1.18, 'wed-n2-4b': 5.02, 'wed-n2-8': 9.0, 'wed-n2-p1': 4.13, 'wed-n2-p2': 6.31, 'wed-n2-p3': 3.89, 'wed-n2-p4': 1.87, 'wed-n2-p5': 5.59, 'wed-n3-4': 4.49, 'wed-n3-p1': 1.97, 'wed-n3-p2': 6.29, 'wed-n3-p3a': 3.89, 'wed-n3-p3b': 1.68, 'wed-n3-p4': 5.74, 'wed-n3-k3': 2.57, 'wed-wd-reka-a': 4.94, 'wed-wd-reka-b': 4.49, 'wedrowiec-2b': 5.66, 'wedrowiec-3b': 7.46, 'boh-n1-2': 1.42, 'boh-n2-4': 3.07, 'wedrowiec-zwiad-1': 2.52, 'wedrowiec-zwiad-2': 2.3,
   // v627: światło na skraju mgły

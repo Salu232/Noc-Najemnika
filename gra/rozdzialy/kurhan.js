@@ -138,7 +138,6 @@ export default {
     [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],
     [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
     [13.5, ['Ręka pali mocniej niż kiedykolwiek.', 'Żar przygasa. Ale teraz wiem, skąd się wziął.']],
-    [18, 'Kopiec stoi otworem. Odpowiedzi są w środku.'],
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
@@ -270,10 +269,43 @@ export default {
         { id: 'n3p4', gdy: { wedrowiec: 4 }, flaga: 'W_ZDEMASKOWANY', pyt: 'Kłamiesz od pierwszej nocy. Kim jesteś?', odp: [{ t: 'Tym, co ci pomaga. Przez trzy noce. Wystarczy?', g: 'wed-n3-p4' }] }] },
   },
   starzecZDala: { noc: 4, etap: 4, dalej: 320, czas: 8.5, mysl: 'Światło stoi na skraju mgły. Potem się odwraca.' },   // v627 (R3 §7, 4 / 4): nie podchodzi
+  // v631 (R3 §6): scena przy kamieniu, silnik w gra/kamien.js. Każda kwestia: { t, kto: 'w' (Wędrowiec), gdy, ef, dzwiek, wstrzas, czas (bez słów) }. dx/dy od środka kamienia.
+  kamien: { noc: 4, etap: 4, wybor: 'kamien', wedr: { dx: -128, dy: 74 }, bohater: { dx: -22, dy: 62, kat: -Math.PI / 2 },
+    wstaje: [{ t: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.' }, { kto: 'w', t: 'Po falach. Chodź, chłopcze. Kamień czeka.' }],
+    zadanie: ['Idź za Wędrowcem do kamienia', 'Kamień ze znakiem stoi na placu nad obozem, po schodach.'],
+    prosba: [{ kto: 'w', t: 'Dłoń na znaku. Reszta sama.' }],
+    sceny: {
+      KAMIEN_NAKARMIONY: [
+        { t: 'Kamień jest ciepły. Za ciepły.', ef: 'dotyk', dzwiek: 'serce-klatwa', glos: 0.6 },
+        { kto: 'w', t: 'Dobrze. Puść się, chłopcze. Puść.', ef: 'ciagnie' },
+        { t: 'To nie schodzi ze mnie. To ze mnie wychodzi. Jakby ktoś wyciągał mi kość z ręki.', ef: 'ciagnie' },
+        { ef: 'biala', czas: 2.4, dzwiek: 'serce-klatwa', glos: 0.9, wstrzas: 9 },
+        { kto: 'w', t: 'Sto lat. Sto lat czekałem na tę rękę.', ef: 'biala' }, { t: 'Kłamałeś!', ef: 'biala' }, { kto: 'w', t: 'Nie. Zdejmę. Tylko nie tak, jak myślisz.', ef: 'biala' },
+        { kto: 'w', t: 'Nie ty pierwszy stoisz tu z tą ręką. Twój ojciec też. Nie położył dłoni na kamieniu. Położył ją na tobie. W kołysce.', ef: 'biala' },
+        { t: 'Co?! O czym ty mówisz?!', ef: 'biala' }, { kto: 'w', t: 'Zrzucił ją na ciebie jak worek z rzeki, żeby samemu nie zdechnąć. Ty płacisz od dziecka. Za dwóch.', ef: 'biala' },
+        { t: 'Czemu mi to mówisz?', ef: 'biala' }, { kto: 'w', t: 'Żebyś nie umierał głupi. Dłoń, chłopcze. Zrobię to szybko.', ef: 'biala' },
+        { t: 'Wyrywam dłoń. Klątwa wraca jak łańcuch, z hukiem w kościach.', ef: 'huk', dzwiek: 'grobowiec-drzwi', glos: 0.9, wstrzas: 18 }, { t: 'Nie.', ef: 'huk' },
+        { kto: 'w', t: 'Wstańcie. Jeszcze mi służycie.', ef: 'huk', po: 0.1 }],
+      KAMIEN_NIERUSZONY: [
+        { t: 'Czekaj. Najpierw powiedz, kim jesteś.' }, { t: 'Pieczętarz z Dzwonowa.', gdy: { wieKim: true } }, { kto: 'w', t: 'Tak mnie tu nazywali. Zanim przestali.', gdy: { wieKim: true }, po: 1.2 },
+        { kto: 'w', t: 'Tak myślałem. Za mądry. Cała wasza rodzina jest za mądra.' }, { t: 'Nie dotknę. Nie tym razem.' },
+        { ef: 'gasnie', czas: 2.6, wstrzas: 6, dzwiek: 'grobowiec-drzwi', glos: 0.5 }, { kto: 'w', t: 'To zrobimy po staremu. Wstańcie.', ef: 'gasnie', po: 0.1 }] },
+    start: 'Już jesteś mój, chłopcze.', pekl: 'Pękł. Ale ręka pamięta.',
+    mowa: {
+      KAMIEN_NAKARMIONY: [{ prog: 0.8, kwestie: [['w', 'Skup się, chłopcze.']], palil: [['w', 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.']] }, { prog: 0.6, kwestie: [], palil: [['w', 'Skup się, chłopcze.']] }, { prog: 0.3, kwestie: [['w', 'Jesteś twardy, chłopcze... Może jednak dobrze postąpił.']] }],
+      KAMIEN_NIERUSZONY: [{ prog: 0.8, kwestie: [['w', 'Nie ty pierwszy stoisz tu z tą ręką.']] }, { prog: 0.6, kwestie: [['w', 'Twój ojciec też. Nie położył jej na kamieniu. Położył na tobie. W kołysce.']] }, { prog: 0.3, kwestie: [['w', 'Jesteś twardy, chłopcze... Może jednak dobrze postąpił.']] }] },
+    ojciec: { KAMIEN_NAKARMIONY: 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce. Nie pytał. Nie miałem wyboru.', KAMIEN_NIERUSZONY: 'Ojciec. Przeniósł ją na mnie. W kołysce. Tylko tyle wiem.' },
+    zamkniete: ['Kamień milczy. Płyta stoi. Nic nie otworzy się samo.', 'Skoro nie dałem mu ręki, muszę otworzyć sam. Wiedząc, co robię.'],
+    zadaniePlyta: ['Otwórz płytę', 'Podejdź do kamienia ze znakiem. Bez Wędrowca nic nie otworzy się samo.'],
+    krew: 'Rozcinam dłoń i przykładam do rowka. Krew, nie klątwa.',
+    poOtwarciu: { KAMIEN_NAKARMIONY: ['Ręka jest ciężka. Cięższa niż przedtem. I… cichsza. Jakby mnie mniej bolało. Nie lubię tego.', 'Kopiec stoi otworem. Odpowiedzi są w środku.'], KAMIEN_NIERUSZONY: ['Płyta ustępuje. Powoli. Tak, jak chciałem.', 'Wiem mniej. Ale ręka jest moja.', 'Kopiec stoi otworem. Odpowiedzi są w środku.'] },
+    slady: ['Po Wędrowcu nie został trup. Został płaszcz i szary pasek płótna. Na kamieniu biały ślad dłoni, jakby z wosku.', 'Przy kamieniu stoi latarnia. Zgaszona. Nikogo.'] },
   kartkiPoNocy: 3,
   bezKartek: true,
   // v622 (R3 §3, noc 3): wybór przy sarkofagu. budzi: w pierwszej fali nocy 3 dochodzi jeden Całunnik (grupa z flaga: 'KU_BUDZENIE')
-  wybory: { grobowiec: { tytul: 'Grobowiec', tekst: 'W sarkofagu bez wieka wgłębienie na kształt człowieka. Pod nim kawałek szarego płótna, a od wewnątrz na wieku ślady paznokci. Ktoś leżał tu długo. I wychodził.',
+  wybory: { kamien: { tytul: 'Kamień', tekst: '„Dłoń na znaku. Reszta sama.”',   // v631: Wstrzymaj dłoń dopiero po 3 śladach Wędrowca albo po „Kim jesteś?”
+      opcje: [{ napis: 'Przyłóż dłoń', flaga: 'KAMIEN_NAKARMIONY' }, { napis: 'Wstrzymaj dłoń', flaga: 'KAMIEN_NIERUSZONY', gdyJedno: [{ wedrowiec: 3 }, { flagi: ['W_ZDEMASKOWANY'] }], zgaszona: 'Nie mam dość pewności, żeby mu odmówić.' }] },
+    grobowiec: { tytul: 'Grobowiec', tekst: 'W sarkofagu bez wieka wgłębienie na kształt człowieka. Pod nim kawałek szarego płótna, a od wewnątrz na wieku ślady paznokci. Ktoś leżał tu długo. I wychodził.',
     opcje: [{ napis: 'Wejdź głębiej i przeszukaj', flaga: 'KU_BUDZENIE', mysl: 'Coś się tu poruszyło, jak ja wszedłem.', monety: 12 }, { napis: 'Zostaw' }] },
     // v625 (ECHA_SNY_WYBORY §2): tylko przed pierwszą nocą, po obejrzeniu wozu
     kupcy: { tytul: 'Kupcy', tekst: 'Jednak są. Trzech kupców pod plandeką, ułożonych równo, jeden przy drugim. W skrzyni srebro i sukno. Do nocy niewiele czasu.',

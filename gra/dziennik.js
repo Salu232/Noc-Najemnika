@@ -5,7 +5,7 @@
 import { SKRZYNIA_KAPLICY, KRATA, KR_SCHODY_DOL, ZNAKI, SALA } from './krypta.js';
 import { HANDLARZ, PRZED_ZMROKIEM, ETAPY, KARTKI, WSTEP, ZIOLA, OGIEN, BOHATER, powtorkaPlaci } from './dane.js';
 import { rozmowaCzeka, cenaMikstury, przygotowania, stanZastawu, mozeZastaw } from './walka.js';
-import { ROZDZIAL, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
+import { ROZDZIAL, KAMIEN_RYT, WEJSCIE_KOPCA, NOC_KURHANU, OBOZY, MIEJSCA, KRYPTA_STAN, CHATA, CHATA_WIEDZMY, OGNISKO, STOS_DREWNA, MIEJSCA_SWIEC, MIEJSCE_HANDLARZA, LATARNIE, DROGA_POLNOC, KARTKA_START, KONIEC_GROBLI } from './swiat.js';
 
 // Kierunek na mapie: góra ekranu to północ (droga na bagno idzie w górę mapy).
 const STRONY = ['na wschód', 'na północny wschód', 'na północ', 'na północny zachód', 'na zachód', 'na południowy zachód', 'na południe', 'na południowy wschód'];
@@ -17,6 +17,7 @@ export function kierunek(b, cel) {
   return `${jak}, ${STRONY[i]}`;
 }
 
+const KA = ROZDZIAL.kamien;   // v631: scena przy kamieniu
 const duza = s => s.charAt(0).toUpperCase() + s.slice(1);
 // Miejsca w izbie: trzeba wiedzieć, że do środka wchodzi się drzwiami
 const DZ = ROZDZIAL.dziennik;   // E0.3bf: teksty i zadania dziennika z pliku rozdziału
@@ -86,6 +87,7 @@ export function dziennik(gra, dotyk = false) {
     else if (gra.faza === 'walka') {
       const zostalo = gra.wrogowie.filter(w => w.stan !== 'martwy').length + gra.kolejka.length;
       cel = boss ? `Pokonaj: ${boss.typ.czary ? 'wiedźma z bagna' : 'rycerz'} (${Math.max(0, Math.round(boss.zycie / boss.zycieMax * 100))}% życia)` : `Przetrwaj falę: zostało ${zostalo} ${zostalo === 1 ? 'potwór' : zostalo % 10 >= 2 && zostalo % 10 <= 4 && (zostalo % 100 < 10 || zostalo % 100 >= 20) ? 'potwory' : 'potworów'}`;
+    } else if (gra.kamien && KA) { tytul = 'Kamień'; cel = KA.zadanie[0] + '.'; dodaj(KA.zadanie[0], KA.zadanie[1], KAMIEN_RYT);   // v631
     } else cel = b.wChacie ? 'Cisza. W izbie noc czeka, aż wyjdziesz.' : `Cisza przed falą: ${Math.max(0, Math.ceil(gra.fazaCzas))} s${gra.zaplacone && gra.zaplacone[gra.etap] && gra.zaplacone[gra.etap].fala ? powtorkaPlaci() ? ' · powtórka: połowa monet i łupu' : ' · powtórka: bez monet i łupu' : ''}`;   // v599: fala płaci raz
 
     const ranny = b.zycie < (b.zycieMax || BOHATER.zycie) * 0.7;
@@ -118,6 +120,7 @@ export function dziennik(gra, dotyk = false) {
     if (gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Siedzi przy ogniu. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     const R = DZ.rano, KP = DZ.kopiec;   // E0.3bf: droga dalej po świcie z pliku rozdziału
     if (KP && gra.kopiec) { tytul = KP.tytul; cel = KP.cel; dodaj(KP.zadanie, KP.opis, WEJSCIE_KOPCA); }
+    else if (KP && gra.kamien && KA) { tytul = KP.tytul; cel = KA.zadaniePlyta[0] + '.'; dodaj(KA.zadaniePlyta[0], KA.zadaniePlyta[1], KAMIEN_RYT); }   // v631
     else if (R.obozy) { const c = OBOZY[NOC_KURHANU], gdzie = R.obozy[NOC_KURHANU];
       tytul = R.tytul; cel = 'Idź ' + gdzie + '. Tam rozbijesz obóz na noc.'; dodaj('Idź do następnego obozu', 'Rozbij obóz ' + gdzie + '.', c); }
     else { tytul = R.tytul; cel = R.cel;

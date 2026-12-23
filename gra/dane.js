@@ -296,7 +296,7 @@ export const WROGOWIE = {
       wysoko: { zamach: 0.5, obrazenia: 1.05, odpoczynek: 0.4 }, nisko: { zamach: 0.58, obrazenia: 1.1, odpoczynek: 0.6, nisko: true },
       finta: { zamach: 0.45, stop: 0.42, czeka: 0.18, krok: 62, obrazenia: 1.1, odpoczynek: 0.55 }, riposta: { zamach: 0.5, obrazenia: 0.95, odpoczynek: 0.45 } },
     wejscie: 'Polubiłem cię, chłopcze. Dlatego tak długo zwlekałem.',
-    padl: 'Nie szukałeś lekarstwa pierwszy... Twój ojciec je znalazł. W kołysce.',
+    padl: 'Idź na dół. Zobacz, co twój ojciec tam zostawił. Wtedy pogadamy, który z nas był gorszy.',   // v631 (R3 §6), było o kołysce
   },
   // Wiedźma, boss bagna (Patryk, 27 XI 17:37: „boss tej lokalizacji i jak się ją pokona, wtedy będzie można z nią porozmawiać”).
   // Walczy z daleka jak wiedźmy z polany, ale ma czary: kula, wachlarz kul, topielce z wody i mgła (znika i staje gdzie indziej).
@@ -737,7 +737,7 @@ export const ZAR_OGNISKA = { zasieg: 330, cios: 1.25, oddech: 1.25 };
 // Talizmany (krok 8): pokonany boss zostawia talizman, który zostaje w tej przeglądarce między grami. Dwa miejsca.
 export const TALIZMANY = {
   rycerz: { nazwa: 'Talizman rycerza', opis: 'Srebrny półksiężyc z trzciną. Ognisko gaśnie o 30% wolniej, pochodnie płoną o połowę dłużej.', boss: 'rycerz' },
-  plaszcz: { nazwa: 'Płaszcz wędrowca', opis: 'Szary, postrzępiony, pachnie dymem. Przez 1 s po uniku potwory tracą cię z oczu: ich ciosy chybiają.', boss: 'wedrowiec' },   // v280
+  plaszcz: { nazwa: 'Płaszcz wędrowca', opis: 'Szary, wytarty, pachnie ziemią. Nosiło go się sto lat, bo ziemia nikogo innego nie chciała. Przez 1 s po uniku potwory tracą cię z oczu: ich ciosy chybiają.', boss: 'wedrowiec' },   // v280
   wiedzma: { nazwa: 'Kieł wiedźmy', opis: 'Kieł w oplocie z fioletowym kamieniem. Chwyt topielca o 40% krótszy, trucizna rani o 30% słabiej.', boss: 'czarownica' },
 };
 // v255: talizmany do kupienia u starca w Kurhanie (ikony od Atiego): zostają jak te z bossów, dwa miejsca na wszystkie

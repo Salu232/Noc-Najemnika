@@ -3659,6 +3659,37 @@ void main() {
     for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (odDolu ? -1 : ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
       sp.tint = ostrze ? 0xaebdc6 : szpon ? 0xff7a2c : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
   }
+  // v631 (R3 §6): kamień ze znakiem na 4. nocy: pasek życia, rysy, biały ślad dłoni, to co płynie z ręki, odłamki i zgaszona latarnia po wszystkim
+  let kamRys = null;
+  function rysujKamien(gra, dt) {
+    const K = gra.kamien, X = KAMIEN_RYT.x, Y = KAMIEN_RYT.y, b = gra.bohater; if (!K) { if (kamRys) { kamRys.C.visible = kamRys.pas.visible = false; } return; }
+    if (!kamRys) {
+      const C = new P.Container(), rysy = new P.Graphics(), slad = new P.Graphics(), pas = new P.Graphics(), lat = obrazyKurhanu['grob-latarnia'] ? new P.Sprite(P.Texture.from(obrazyKurhanu['grob-latarnia'])) : null, odl = new P.Container();
+      C.zIndex = (runaWz ? runaWz.z : Y) + 0.6; C.addChild(rysy, slad); pas.zIndex = 99999; aktorzy.addChild(C, pas, odl); odl.zIndex = Y + 40;
+      for (const [x0, y0, kr] of [[-6, -150, [[14, 34], [-12, 30], [16, 40], [-8, 26]]], [6, -112, [[26, 14], [10, 30], [20, 16]]], [-8, -86, [[-24, 20], [-6, 32], [-14, 18]]]])
+        for (const [sz, kol, a] of [[7, 0x0b0910, 0.9], [2.2, 0x6d4aa0, 0.55]]) { rysy.lineStyle(sz, kol, a); let x = x0, y = y0; rysy.moveTo(x, y); for (const [dx, dy] of kr) { x += dx; y += dy; rysy.lineTo(x, y); } }
+      slad.lineStyle(0); slad.beginFill(0xe9e2d2, 0.62); slad.drawEllipse(0, 0, 7, 8); for (const [dx, dy, r] of [[-6.5, -11, -0.22], [-2, -14, -0.06], [2.6, -13.5, 0.08], [6.6, -10.5, 0.26]]) { slad.drawEllipse(dx, dy, 1.9, 5); } slad.drawEllipse(-9.5, -1.5, 4.4, 2); slad.endFill();
+      C.position.set(X, Y); slad.position.set(-22, -46); slad.scale.set(0.85, 0.95);
+      if (lat) { lat.anchor.set(0.5, 0.95); lat.scale.set(54 / lat.texture.height); lat.tint = 0x8b8a94; lat.position.set(X + 118, Y + 52); lat.zIndex = Y + 52; aktorzy.addChild(lat); }
+      const im = obrazyKurhanu['k-kamienie']; if (im) for (const [dx, dy, s, o] of [[-96, 34, 40, 0.2], [58, 52, 34, 2.1], [104, 6, 30, 3.4], [-40, 58, 24, 1.2]]) { const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(0.5, 0.8); q.scale.set(s / im.width * (o > 2 ? -1 : 1), s / im.width); q.tint = 0x8c8696; q.position.set(X + dx, Y + dy); odl.addChild(q); }
+      kamRys = { C, rysy, slad, pas, lat, odl, p: 0 };
+    }
+    const R = kamRys, pekl = K.pekl != null, dzien = gra.faza === 'wedrowka' || gra.faza === 'odchodzi'; R.C.visible = true;
+    R.rysy.alpha = pekl ? 1 : K.zycie != null && K.zycie < 100 ? Math.max(0, 0.75 * (1 - K.zycie / 100)) : 0; R.odl.visible = pekl; R.slad.visible = K.wybor === 'KAMIEN_NAKARMIONY' ? K.krok !== 'scena' || K.ef === 'huk' : dzien; if (R.lat) R.lat.visible = dzien;
+    R.pas.visible = K.krok === 'walka' && K.zycie > 0; if (R.pas.visible) { const w = 92, q = K.zycie / 100, bl = gra.czas - (K.traf ?? -9) < 0.12; R.pas.clear(); R.pas.beginFill(0x08060c, 0.8); R.pas.drawRect(X - w / 2 - 2, Y + 44, w + 4, 8); R.pas.beginFill(bl ? 0xffffff : 0x9a63e8, 0.95); R.pas.drawRect(X - w / 2, Y + 46, w * q, 4); R.pas.endFill(); }
+    // z ręki do kamienia (ciągnie), bielejąca dłoń, moc płynąca do Wędrowca w kręgu
+    const rx = X - 22, ry = Y - 40;
+    if (K.krok === 'scena' && (K.ef === 'ciagnie' || K.ef === 'biala' || K.ef === 'dotyk') && Math.random() < dt * (K.ef === 'dotyk' ? 10 : 34)) obloczek(rx + losuj(-9, 9), ry + losuj(-4, 16), losuj(-6, 14), losuj(-70, -28), 2, losuj(3, 6), losuj(0.7, 1.3), 0.9, K.ef === 'biala' && Math.random() < 0.6 ? 0xf0e8ff : 0xb070ff, true);
+    if (K.leczy) { const e = gra.wrogowie.find(o => o.typ.boss); if (e && Math.random() < dt * 22) { const t = losuj(0.6, 0.9), x = X + losuj(-20, 20), y = Y - losuj(30, 90); obloczek(x, y, (e.x - x) / t, (e.y - 40 - y) / t, 3, 6, t, 0.8, 0xa86cff, true); } }
+    if (K.laduje > 0 && Math.random() < dt * 40) { const a = losuj(0, 6.28), r = losuj(120, 230); obloczek(X + Math.cos(a) * r, Y + Math.sin(a) * r * 0.62, -Math.cos(a) * r * 1.3, -Math.sin(a) * r * 0.8, 2, 5, 0.7, 0.8, 0xb070ff, true); }
+  }
+  function kamienZdarzenie(z) {
+    const X = z.x, Y = z.y, krag = (r1, czasT, kolor) => pierscienie.push({ x: X, y: Y, r0: 40, r1, t: 0, czas: czasT, kolor, ziemia: true });
+    if (z.co === 'puls') krag(300, 0.9, 0xa86cff); else if (z.co === 'biala') krag(260, 1.4, 0xe8dcff); else if (z.co === 'huk') { krag(340, 0.7, 0x8a3ae0); krag(220, 0.5, 0xffffff); } else if (z.co === 'gasnie') krag(200, 1.6, 0x30283c);
+    else if (z.co === 'traf') { for (let i = 0; i < 7; i++) obloczek(X + losuj(-46, 46), Y - losuj(10, 70), losuj(-60, 60), losuj(-70, 10), 2, 4, 0.5, 0.9, i % 2 ? 0xb070ff : 0x8a8494, i % 2 === 1); }
+    else if (z.co === 'pekl') { krag(360, 0.8, 0xb070ff); for (let i = 0; i < 46; i++) obloczek(X + losuj(-60, 60), Y - losuj(0, 150), losuj(-150, 150), losuj(-120, 40), losuj(3, 6), losuj(6, 13), losuj(0.7, 1.5), 0.85, i % 3 ? 0x8a8494 : 0xb070ff, i % 3 === 0); }
+    else if (z.co === 'krew') for (let i = 0; i < 12; i++) obloczek(X + losuj(-8, 14), Y - losuj(26, 44), losuj(-20, 20), losuj(6, 46), 1.6, 2.6, losuj(0.4, 0.8), 0.95, 0x8e1414, false);
+  }
   // v629: krok szermierza zamiast chodu, póki krąży blisko bohatera. Faza kroku rośnie z drogą, a gdy odstępuje, cofa się. Zwraca true, gdy ma stać w tej postawie.
   function krokSzermierza(e, b, fw) {
     if (!pojedynkuje(e) || (e.stan !== 'idzie' && e.stan !== 'cofa')) { e._krokT = null; return false; }
@@ -3999,6 +4030,7 @@ void main() {
       else if (z.typ === 'falaOgnia') { fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.r * 1.3, szer1: 60, sila: 18, blask: 0.5, kolor: KOLOR_FALI.przemiana }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.r, t: 0, czas: 0.45, kolor: 0xff6a2a, ziemia: true }, { x: z.x, y: z.y, r0: 10, r1: z.r * 0.8, t: 0, czas: 0.3, kolor: 0xffd090, ziemia: true }); for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; kurz(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, a, 1, 2); } }
       else if (z.typ === 'kurzBossa') kurz(z.x + losuj(-14, 14), z.y + losuj(-4, 4), losuj(0, TAU), 1, 1.4);   // v188: szarża rycerza wzbija kurz
       else if (z.typ === 'przemiana') { fala({ x: z.x, y: z.y, czas: 0.9, r0: 20, r1: 340, szer1: 90, sila: 26, blask: 0.4, kolor: KOLOR_FALI.przemiana }); ekranFala = 1; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 260, t: 0, czas: 0.8, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 80, r0: 10, r1: 140, t: 0, czas: 0.5, kolor: 0xffb070 }); }
+      else if (z.typ === 'kamien') kamienZdarzenie(z);
       else if (z.typ === 'bossPadl') { bossTrup = { x: z.x, y: z.y, od: czas }; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 300, t: 0, czas: 1.1, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 60, r0: 10, r1: 160, t: 0, czas: 0.7, kolor: 0x2a1410 }); }
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
       else if (z.typ === 'pocisk_zgasl' && z.noz) blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.2, true);   // v270: nóż odbity
@@ -4183,12 +4215,13 @@ void main() {
 
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
-    const celX = edK ? edK.x : b.x, celY = edK ? edK.y : b.y - 40;
+    const film = gra.kamien ? gra.kamien.film || 0 : 0, fq = film * film * (3 - 2 * film);   // v631: kamera na kamień i dwie postacie
+    const celX = edK ? edK.x : b.x + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
     if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
     kolko += (kolkoCel - kolko) * Math.min(1, dt * 8);
-    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
+    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 + 0.32 * fq) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
@@ -5981,10 +6014,10 @@ void main() {
     if (stanRys.buchOgnia > 0) stanRys.buchOgnia = Math.max(0, stanRys.buchOgnia - dt);
     if (kamienSw) {                                                       // v327: noc 1 uśpiony, 2 słabe tlenie, 3 pulsuje + fioletowa mgła nad kopcem, 4 żywy płomień run
       const n = NOC_KURHANU, otw = !!gra.kopiec, puls = n >= 4 ? 0.72 + 0.28 * Math.sin(czas * 4.2) : n === 3 ? 0.55 + 0.45 * Math.sin(czas * 2.4) : 0.75 + 0.25 * Math.sin(czas * 1.3);
-      kamienSw.alpha = otw ? 1 : [0, 0, 0.4, 0.75, 1][n] * puls;
-      if (runaWz) for (const m of runaWz.opary) { const w = [0, 0, 0.25, 0.6, 1][n] * (0.75 + 0.25 * Math.sin(czas * 0.7 + m.f)); m.sp.alpha = m.a * w; m.sp.position.set(m.x + Math.sin(czas * 0.11 + m.f) * m.zak, m.y + Math.sin(czas * 0.23 + m.f * 2) * 14); }   // v562: fioletowa mgła nad kopcem, miękka, bez kół
+      const K = gra.kamien, ksw = K && K.wybor ? K.sw : 1; kamienSw.alpha = Math.min(1.6, (otw ? 1 : [0, 0, 0.4, 0.75, 1][n] * puls) * ksw); if (n >= 4) rysujKamien(gra, dt);   // v631
+      if (runaWz) for (const m of runaWz.opary) { const w = [0, 0, 0.25, 0.6, 1][n] * (0.75 + 0.25 * Math.sin(czas * 0.7 + m.f)); m.sp.alpha = m.a * w * Math.min(1.5, ksw); m.sp.position.set(m.x + Math.sin(czas * 0.11 + m.f) * m.zak, m.y + Math.sin(czas * 0.23 + m.f * 2) * 14); }   // v562: fioletowa mgła nad kopcem, miękka, bez kół
       else if (!otw && n >= 3 && Math.random() < dt * (n >= 4 ? 5 : 3)) obloczek(KOPIEC.x + losuj(-480, 480), KOPIEC.y - losuj(120, 380), losuj(-14, 14), losuj(-22, -8), losuj(30, 46), losuj(80, 130), losuj(3, 4.5), n >= 4 ? 0.22 : 0.16, 0x7a3ad0, false);
-      if (!otw && n >= 4 && Math.random() < dt * 4) obloczek(KAMIEN_RYT.x + losuj(-110, 110), KAMIEN_RYT.y - losuj(40, 90), losuj(-8, 8), losuj(-60, -30), 2, 4, losuj(0.8, 1.4), 0.9, 0xc070ff, true);
+      if (!otw && n >= 4 && Math.random() < dt * 4 * ksw) obloczek(KAMIEN_RYT.x + losuj(-110, 110), KAMIEN_RYT.y - losuj(40, 90), losuj(-8, 8), losuj(-60, -30), 2, 4, losuj(0.8, 1.4), 0.9, 0xc070ff, true);
     }
     const buch = stanRys.buchOgnia > 0 ? 1 + 0.45 * Math.sin(Math.PI * Math.min(1, stanRys.buchOgnia / 1.6)) * (0.85 + 0.15 * Math.sin(czas * 17)) : 1;   // v324: zmierzch: ognisko bucha
     const migot = 0.88 + Math.sin(czas * 9.1) * 0.05 + Math.sin(czas * 13.7 + 1) * 0.04 + Math.sin(czas * 3.3) * 0.03, migotO = migot * ogienSkala * buch;
