@@ -2,6 +2,8 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v647: szept matki (ElevenLabs, głos 1.2 wybrany przez Sala 23 XII)
+  'sen-szept': [0.0, 0.22, 0.38, 0.74],
   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'fala-polana-1': [0.0, 0.38, 1.62, 2.14, 2.72, 2.92],
   'fala-polana-2': [0.0, 0.64, 2.1, 2.46, 2.6],
@@ -584,6 +586,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v647: szept matki (ElevenLabs, głos 1.2 wybrany przez Sala 23 XII)
+  'sen-szept': 1.73,
   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'fala-polana-1': 3.65, 'fala-polana-2': 3.31, 'fala-polana-3': 1.51, 'fala-polana-4': 4.32, 'fala-bagno-1': 3.31, 'fala-bagno-2': 4.27, 'fala-bagno-3': 3.0, 'fala-bagno-4': 4.06, 'fala-bagno-5': 3.41, 'wybor-miska-1': 3.17, 'wybor-miska-2': 1.56, 'wybor-czolno-1': 2.42, 'wybor-czolno-2': 2.83, 'wybor-kupcy-1': 2.93, 'wybor-kupcy-2': 1.49, 'echo-1': 2.62, 'echo-2': 2.66, 'echo-3': 3.02, 'echo-4': 2.83, 'echo-5': 1.61, 'sen-1': 10.01, 'sen-2': 8.83, 'sen-3': 7.03, 'sen-4': 5.3, 'kamien-krew': 4.73,
   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)

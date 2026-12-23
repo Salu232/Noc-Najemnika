@@ -295,7 +295,7 @@ function dzwiekSnu(t, co) {
   if (co === 'noz') for (const [k, d] of [[0.2, 0.34], [1.05, 0.3], [1.8, 0.42], [2.9, 0.3], [3.6, 0.36], [4.6, 0.5]]) { szum(t + k, d, 'bandpass', 1500, 2600, 0.13, 1.4); ton(t + k + d * 0.9, 0.04, 'triangle', 620, 380, 0.03); }
   if (co === 'skrobanie') { for (const k of [0.3, 0.55, 0.95, 1.7, 1.95, 2.2, 3.1, 3.45, 4.2, 4.4]) szum(t + k, 0.17, 'bandpass', 2900, 2100, 0.1, 3.2); szum(t + 0.5, 5.4, 'bandpass', 260, 520, 0.12, 1.6); }
   if (co === 'kroki') for (let i = 0; i < 9; i++) { const k = 0.3 + i * 0.46 + (i % 2) * 0.05; ton(t + k, 0.1, 'sine', 128, 66, 0.15 - i * 0.008); szum(t + k, 0.06, 'lowpass', 640, 240, 0.1 - i * 0.006); }
-  if (co === 'szept' && !GLOSY.has('sen-szept')) { t += 1.8;   /* v646: szept dopiero po zdaniach bohatera */ szum(t + 0.2, 1.6, 'bandpass', 240, 320, 0.08, 6); szum(t + 2.4, 1.7, 'bandpass', 230, 330, 0.07, 6); for (const [k, d] of [[4.15, 0.16], [4.36, 0.2], [4.62, 0.14], [4.8, 0.2], [5.06, 0.14], [5.24, 0.34]]) szum(t + k, d, 'bandpass', 2100, 1500, 0.06, 2.4); }
+  if (co === 'szept') { t += 1.8;   /* v646: szept dopiero po zdaniach bohatera; v647: oddech zostaje, słowa mówi nagranie matki */ szum(t + 0.2, 1.6, 'bandpass', 240, 320, 0.08, 6); szum(t + 2.4, 1.7, 'bandpass', 230, 330, 0.07, 6); if (!GLOSY.has('sen-szept')) for (const [k, d] of [[4.15, 0.16], [4.36, 0.2], [4.62, 0.14], [4.8, 0.2], [5.06, 0.14], [5.24, 0.34]]) szum(t + k, d, 'bandpass', 2100, 1500, 0.06, 2.4); }
 }
 // v621: bicie serca przy miejscach, gdzie chodzi o krew bohatera: dwa uderzenia z nagrania (nagranie ma trzy), cicho i głucho, jakby zza żeber, pod głosem myśli
 function serceDwa(t) {
@@ -466,6 +466,7 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'sen-szept',   // v647: szept matki (ElevenLabs, głos 1.1 wybrany przez Sala 23 XII)
   'fala-polana-1', 'fala-polana-2', 'fala-polana-3', 'fala-polana-4', 'fala-bagno-1', 'fala-bagno-2', 'fala-bagno-3', 'fala-bagno-4', 'fala-bagno-5', 'wybor-miska-1', 'wybor-miska-2', 'wybor-czolno-1', 'wybor-czolno-2', 'wybor-kupcy-1', 'wybor-kupcy-2', 'echo-1', 'echo-2', 'echo-3', 'echo-4', 'echo-5', 'sen-1', 'sen-2', 'sen-3', 'sen-4', 'kamien-krew',   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'starzec-reakcja-1', 'starzec-reakcja-2', 'starzec-reakcja-3', 'starzec-reakcja-4',   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
   'mysl-stygnie',   // v636: było nagrane 5 XII, a nie grało

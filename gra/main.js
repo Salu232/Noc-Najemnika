@@ -1208,7 +1208,7 @@ async function start() {
     const dodaj = (tx, k, kl) => { const e = document.createElement('span'); e.textContent = tx; if (kl) e.className = kl; e.style.animationDelay = k + 's'; T.append(e); };
     for (const q of zd) { dodaj(q, slowa ? Math.max(0.4, OD + slowa[nr] - 0.3) : kiedy); nr += q.trim().split(' ').length; kiedy += Math.max(1.1, q.length * 0.042); }
     if (slowa) { kiedy = OD + DLUGOSC_GLOSU[nazwa]; senGlosy.push(setTimeout(() => glos(nazwa), OD * 1000)); }
-    if (s.szept) { kiedy = slowa ? kiedy + 0.5 : Math.max(kiedy, 5); dodaj('„' + s.szept + '”', kiedy, 'szept'); if (maGlos('sen-szept')) senGlosy.push(setTimeout(() => glos('sen-szept'), kiedy * 1000)); kiedy += 1 + (slowa ? 0.6 : 0); }
+    if (s.szept) { kiedy = slowa ? kiedy + 0.8 : Math.max(kiedy, 5); dodaj('„' + s.szept + '”', kiedy, 'szept'); if (maGlos('sen-szept')) senGlosy.push(setTimeout(() => { const a = glos('sen-szept'); if (a) a.volume *= 0.75; }, kiedy * 1000)); kiedy += maGlos('sen-szept') ? DLUGOSC_GLOSU['sen-szept'] + 0.4 : 1 + (slowa ? 0.6 : 0); }
     const ile = Math.max(7, kiedy + 1.9); $('ekran-snu').style.setProperty('--sen', ile + 's'); pokaz('ekran-snu', true); senT = performance.now(); senKoniec = setTimeout(zbudz, ile * 1000);
   }
   setInterval(() => { if (gra.sen && !senKoniec) pokazSen(gra.sen); }, 80);
