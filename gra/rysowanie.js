@@ -1160,7 +1160,7 @@ void main() {
       for (const j of kolej) { if (gatunek[j] < 0) continue; const e = DRZEWA[j], r = Math.hypot(e.x - d.x, (e.y - d.y) * 1.3); if (r < 340) waga[gatunek[j]] += 1 / Math.max(40, r); }
       if (brzegB) RYS.noweDrzewa.forEach((q, g) => { if (q.woda && [0, 45, 90].every(m => brzegB.pole.od(d.x, d.y + m) < 0) && [-70, 70].every(m => brzegB.pole.od(d.x + m, d.y) < 0)) waga[g] += 0.004; });   // v586: olcha na szczudłach i wierzba wolą brzeg wody
       let best = (d.nr ?? i) % nG; for (let g = 0; g < nG; g++) if (waga[g] < waga[best] - 1e-9) best = g;
-      gatunek[i] = best; d.czern = RYS.noweDrzewa[best].cien;   // v663
+      gatunek[i] = best; d.czern = RYS.noweDrzewa[best]?.cien;   // v663; v664: Polana i Kurhan nie mają listy noweDrzewa
     }
     RYS.noweDrzewa.forEach((nd, idx) => {
       const im = new Image();
