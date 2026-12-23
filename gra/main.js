@@ -1309,17 +1309,17 @@ async function start() {
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
     stylPyta = null;   // v606
-    $('ekran-handlarza').classList.toggle('starzec', !warsztat()); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634
+    const wOknie = warsztat() !== 'oselka'; $('ekran-handlarza').classList.toggle('starzec', wOknie); $('ekran-handlarza').classList.toggle('kuznia', warsztat() === 'kowal'); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634; v644: Kowal w swojej kuźni
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
-    if (im) { const src = w === 'kowal' ? 'grafika/kowal-portret.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }
+    if (im) { const src = w === 'kowal' ? 'grafika/ui/kowal-popiersie.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }
     const rk = w === 'kowal' && (ROZDZIAL.kowal.reakcje || []).find(q => !gra.poszlaki.includes(q.flaga) && spelnia(gra, q.gdy)); if (rk) gra.poszlaki.push(rk.flaga);   // v627 (ECHA_SNY_WYBORY §5): każda reakcja raz
     $('slowa-handlarza').textContent = rk ? `Kowal ociera ręce o fartuch. „${rk.t}”` : w === 'kowal' ? 'Kowal ociera ręce o fartuch. „Pokaż, co przyniosłeś. Trofea biorę, śmieci nie.”'
       : w === 'oselka' ? `Osełka, kowadło i młotek przy ognisku. ${ROZDZIAL.kowal.styl ? 'Ostrze, kolczugę i styl miecza zrobisz sam. Resztę trofeów' : 'Ostrze i kolczugę poprawisz sam. Trofea bossów'} zanieś Kowalowi.`
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
   // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
-  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = warsztat() ? '' : String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
+  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = warsztat() === 'oselka' ? '' : String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
   function pokazWarsztat(lista) {
