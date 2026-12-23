@@ -16,6 +16,7 @@ import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzial
 import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
 import { pojedynkuje } from './pojedynek.js';   // v594
 import { KINO, kurtyna, odslonMape, zyweMenu, filmZMenu } from './kino.js';   // v598: kinowy start
+import { probaKlatki, probaStart, zaznacz as zaznaczMiejsce, pobierzRaport, PROBA } from './proba.js';   // v649: dziennik próby, tylko odczyt
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
 import { TROPY, tropGotowy } from './tropy.js';   // v635: strona śladów w Księdze
@@ -214,6 +215,7 @@ async function start() {
   function wznow() {
     obudzDzwiek();
     pokaz('ekran-startu', false); pokaz('ekran-pauzy', false); pokaz('ekran-plecaka', false); plecakOtwarty = false;
+    if (!zaczeta) probaStart(gra, wejscie.dotyk);
     pauza = false; zaczeta = true;
   }
   // v537: film na cały ekran (grafika/filmy/<plik>.mp4). Klik, spacja, Enter, E albo Esc pomija; koniec albo błąd filmu idzie dalej.
@@ -646,6 +648,7 @@ async function start() {
     if (!pauza && gra.faza !== 'koniec') { aktualizuj(gra, dt, w); if (zat0 > 0 && gra.zatrzymanie > 0) gra.zatrzymanie = Math.max(0, gra.zatrzymanie - (dtR - dt)); }
     const zd = gra.zdarzenia.splice(0);
     pomiarKlatki(gra, zd);                        // E0.1: tylko odczyt (bez ?pomiar od razu wraca)
+    if (zaczeta) probaKlatki(gra, zd, w, pauza);   // v649: tylko odczyt
     sprawdzZdarzenia(zd);                         // E0.4a: tylko odczyt (bez ?test od razu wraca)
     pilnujOgniska();                              // E0.2b: autozapis, gdy rano siadasz przy ogniu albo kładziesz się na posłaniu (tylko odczyt gry)
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
@@ -1479,6 +1482,11 @@ async function start() {
     }
   }
   // v295 (plan 2.14): wyjście do menu z pauzy; drugie kliknięcie potwierdza, bo postęp tej nocy przepada
+  // v649: „Raport z próby” w pauzie i F2 w grze (zaznacza miejsce, w którym coś jest nie tak)
+  { const b = $('raport-proby'), znak = $('znak-proby'); let gasi = 0;
+    if (!PROBA) b.hidden = true;
+    b.addEventListener('click', () => { const n = pobierzRaport(gra); b.textContent = 'Zapisany w pobranych'; b.title = n; setTimeout(() => { b.textContent = 'Raport z próby'; }, 2500); });
+    addEventListener('keydown', e => { if (e.key !== 'F2' || e.repeat || !zaczeta) return; const n = zaznaczMiejsce(gra); if (!n) return; e.preventDefault(); znak.textContent = `Miejsce ${n} zapisane w raporcie`; znak.hidden = false; clearTimeout(gasi); gasi = setTimeout(() => { znak.hidden = true; }, 1800); }, true); }
   { const b = $('wyjdz-do-menu'); let pewny = 0;
     if (b) b.addEventListener('click', () => { if (performance.now() - pewny < 4000) { location.reload(); return; } pewny = performance.now(); b.textContent = 'Na pewno? Ta noc przepadnie. Kliknij jeszcze raz';
       setTimeout(() => { if (performance.now() - pewny >= 3900) b.textContent = 'Wyjdź do menu'; }, 4000); }); }

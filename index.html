@@ -124,6 +124,7 @@ body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events:
 #pasek-um .slot .ile { position: absolute; right: 3px; bottom: 1px; font: 700 12px/1 var(--font-tytul); color: #f3ead8; text-shadow: 0 1px 2px #000; }
 #pasek-um .slot.gotowy { box-shadow: inset 0 0 8px rgba(255, 210, 140, 0.35); }
 html:not(.dotyk) #zapas-wiru { display: none !important; }
+#znak-proby { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); margin: 0; padding: 7px 16px; z-index: 60; font-size: 15px; color: #e9e2d2; background: rgba(12, 10, 8, 0.82); border: 1px solid #6b5a3a; border-radius: 4px; pointer-events: none; } #znak-proby[hidden] { display: none; }   /* v649 */
 html:not(.dotyk) #mysl { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 16px); }
 html:not(.dotyk) #boss { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 6px); }
 html:not(.dotyk) body:has(#boss:not([hidden])) #mysl { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + min(600px, 100vw - 32px) * 0.153 + 34px); }
@@ -929,6 +930,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 <div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
+<p id="znak-proby" role="status" hidden></p>
 <p id="info"></p>
 <div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>
 <button type="button" id="akcja" hidden></button>
@@ -1100,6 +1102,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
       <button type="button" class="drugi" id="przycisk-wstrzasy">Wstrząsy ekranu: włączone</button>
       <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
+      <button type="button" class="drugi" id="raport-proby" title="Zapisuje do pliku przebieg testu: walki, upadki, zakupy i miejsca zaznaczone klawiszem F2">Raport z próby</button>
       <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>
       <button type="button" class="drugi" id="do-kurhanu">Próba: Kurhan (mapa do zwiedzania)</button>
       <button type="button" class="drugi" id="do-krypty" hidden>Krypta pod kopcem (rozdział 4, próba)</button>
