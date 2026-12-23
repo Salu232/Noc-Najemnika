@@ -3094,7 +3094,6 @@ void main() {
   const wolneNapisy = [], aktywneNapisy = [];
   const liczbyObrazen = () => { try { return localStorage.getItem('noc-liczby') !== '0'; } catch (e) { return true; } };   // plan 3.5: wyłączane w pauzie
   function napis(tekst, x, y, kolor = 0xf0e6d6, ikona = null) {
-    for (const n of aktywneNapisy) if (n.czas < 0.55 && Math.abs(n.t.x - x) < 90 && Math.abs(n.y - y) < 24) y = n.y - 26;   // plan 3.6: napisy w kolejce, następny wyżej
     let t = wolneNapisy.pop();
     if (!t) { t = new P.Text(tekst, styleNapisu); t.anchor.set(0.5, 1); napisy.addChild(t); } else t.text = tekst;
     t.style.fill = kolor; t.visible = true; t.position.set(x, y); t.alpha = 1;
@@ -3104,7 +3103,20 @@ void main() {
       t.ikona.visible = false; t.updateText(true); const w = t.texture.orig.width, h = t.texture.orig.height;   // sam tekst, bez ikony
       t.ikona.texture = ikona; t.ikona.scale.set(26 / 128); t.ikona.position.set(w / 2 + 3, -h / 2); t.ikona.visible = true;   // ikony z arkusza mają 128 px
     } else if (t.ikona) t.ikona.visible = false;
-    aktywneNapisy.push({ t, czas: 0, y });
+    // plan 3.6: następny napis staje wyżej. v666 (film Sala, 15:07): liczy się prawdziwa szerokość napisu, bo długie nachodziły na siebie
+    const sk = 1.1 / Math.max(0.8, zoom); t.scale.set(sk); const w = t.width, h = 25 * sk;
+    for (let i = 0, jest = true; i < 8 && jest; i++) { jest = false;
+      for (const n of aktywneNapisy) if (n.czas < 0.8 && Math.abs(n.t.x - x) < (n.w + w) / 2 + 6 && Math.abs(n.t.y - y) < h) { y = n.t.y - h - 1; jest = true; } }
+    t.y = y; const n = { t, czas: 0, y, w }; aktywneNapisy.push(n); return n;
+  }
+  // v666 (film Sala, 15:07: po bossie siedem napisów naraz zlało się w jedną plamę): zdobycze (rzeczy, mikstury, punkty) czekają w kolejce
+  // i pokazują się po jednej nad głową bohatera, a te same naraz łączą się w „×2”
+  const kolejkaZdobyczy = []; let przerwaZdobyczy = 0;
+  function zdobycz(tekst, kolor) { const o = kolejkaZdobyczy.find(q => q.tekst === tekst); if (o) o.ile++; else kolejkaZdobyczy.push({ tekst, kolor, ile: 1 }); }
+  function ruszZdobycze(dt, b) {
+    przerwaZdobyczy -= dt; if (!kolejkaZdobyczy.length || przerwaZdobyczy > 0) return;
+    const q = kolejkaZdobyczy.shift(), n = napis(q.tekst + (q.ile > 1 ? ` ×${q.ile}` : ''), b.x, b.y - 124, q.kolor);
+    n.za = b; n.dy = n.y - b.y; n.trwa = 1.6; przerwaZdobyczy = 0.8;
   }
 
   // v271 (Patryk 4 XII 0:43: „otworzyłem skrzynkę ale nic nie dostałem, musi coś wypadać i znikać”): łup ze skrzyni i monety z sakwy
@@ -4034,9 +4046,9 @@ void main() {
       else if (z.typ === 'cien') { napis('Cień', b.x - 10, b.y - 110, 0xc8c0ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 80, t: 0, czas: 0.4, kolor: 0x9090c0 }); }
       else if (z.typ === 'garda_mocny') napis('Żelazna garda', b.x - 40, b.y - 110, 0xf0d8a0);
       else if (z.typ === 'widmo') widma.push({ x: z.x, y: z.y, kat: z.kat, dl: z.dl, t: 0 });   // v274
-      else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); napis(EKWIPUNEK[z.id].nazwa, z.x - 30, z.y - 80, k); }
-      else if (z.typ === 'punkt_ksiegi') { napis(`+1 punkt księgi: ${z.za}`, b.x - 40, b.y - 150, 0xe8c4ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: 0xb98cff }); }   // v298 (3.1)
-      else if (z.typ === 'pasek_pekl') { vfx('vfx-awans-anim', b.x, b.y, { szer: 190, czas: 1.2, za: b, dy: -70, alfa: 0.75 }); /* v306 */ napis(`Pasek pełny! +${DOSWIADCZENIE.punkty} punkty atrybutów${z.ksiega ? ' i punkt księgi' : ''}`, b.x - 40, b.y - 120, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
+      else if (z.typ === 'sprzet_wypadl') { const k = parseInt(RZADKOSC[EKWIPUNEK[z.id].rz].kolor.slice(1), 16); pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: k, ziemia: true }); if (gra.lup.some(l => l.id === z.id && l.wbity)) napis(EKWIPUNEK[z.id].nazwa, z.x, z.y - 80, k); }   // v666: nad rzeczą na ziemi nazwa już stoi; miecz wbity w ziemię jej nie ma
+      else if (z.typ === 'punkt_ksiegi') { zdobycz(`+1 punkt księgi: ${z.za}`, 0xe8c4ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 110, t: 0, czas: 0.6, kolor: 0xb98cff }); }   // v298 (3.1)
+      else if (z.typ === 'pasek_pekl') { vfx('vfx-awans-anim', b.x, b.y, { szer: 190, czas: 1.2, za: b, dy: -70, alfa: 0.75 }); /* v306 */ zdobycz(`Pasek pełny! +${DOSWIADCZENIE.punkty} punkty atrybutów${z.ksiega ? ' i punkt księgi' : ''}`, 0xf0c860); for (let i = 0; i < 3; i++) pierscienie.push({ x: b.x, y: b.y - 40, r0: 10 + i * 8, r1: 90 + i * 40, t: 0, czas: 0.5 + i * 0.2, kolor: 0xf0c860 }); pierscienie.push({ x: b.x, y: b.y, r0: 20, r1: 140, t: 0, czas: 0.7, kolor: 0xd9a441, ziemia: true }); }   // v273
       else if (z.typ === 'grosze_z') napis(`+${z.ile}`, z.x - 12, z.y - 70, 0xe8c060, ikonaRzeczy('moneta'));
       else if (z.typ === 'grzeznie') napis('Miecz grzęźnie', b.x, b.y - 96, 0xc9ccd2);
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
@@ -4101,7 +4113,7 @@ void main() {
         napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a);
         for (let i = 0; i < 7; i++) obloczek(b.x + losuj(-8, 8), b.y - losuj(44, 62), losuj(-8, 8), losuj(-34, -16), 1.6, losuj(4, 7), losuj(0.5, 0.85), 0.32, i % 2 ? 0x6e1614 : 0x8e2420, false); }
       else if (z.typ === 'liczba') { if (liczbyObrazen()) { napis(String(z.ile), z.x + losuj(-14, 14), z.y, z.k === 'mocny' ? 0xffd24a : z.k === 'klatwa' ? 0xc58cff : 0xf4f0e8); aktywneNapisy[aktywneNapisy.length - 1].skala = z.k === 'mocny' ? 0.95 : 0.7; } }   // plan 3.5
-      else if (z.typ === 'podniesione') napis(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.x, z.y - 40, z.rzecz ? 0xe8d8b0 : 0xf0b0b0);
+      else if (z.typ === 'podniesione') { if (!z.mowi) zdobycz(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.rzecz ? 0xe8d8b0 : 0xf0b0b0); }   // v666: mowi: bohater sam wypowiada nazwę, więc bez drugiego napisu
       else if (z.typ === 'parzy') { for (let i = 0; i < 7; i++) obloczek(z.x + losuj(-12, 12), z.y - losuj(20, 50), losuj(-30, 30), losuj(-80, -40), 2, losuj(6, 11), losuj(0.35, 0.6), 0.7, 0xff8a40, false); for (let i = 0; i < 3; i++) obloczek(z.x + losuj(-10, 10), z.y - 30, losuj(-15, 15), losuj(-50, -25), 4, losuj(12, 18), losuj(0.6, 1), 0.4, 0x4a4440, false); }   // v221: sparzony: żar i dym
       else if (z.typ === 'ogienDusi') { for (let i = 0; i < 6; i++) obloczek(z.x + losuj(-14, 14), z.y - 24, losuj(-25, 25), losuj(-70, -30), 3, losuj(9, 15), losuj(0.5, 0.9), 0.55, 0x3a3430, false); }   // v219: żar przydeptany walką
       else if (z.typ === 'napar') { vfx('vfx-mikstura-anim', b.x, b.y, { szer: 130, czas: 0.8, za: b, dy: -50, alfa: 0.7 }); for (let i = 0; i < 10; i++) obloczek(b.x + losuj(-14, 14), b.y - losuj(30, 60), losuj(-25, 25), losuj(-70, -30), 3, losuj(8, 14), losuj(0.6, 1), 0.55, 0x9a5ae0, false); }   // v311: gorzki napar: fiolet ulatuje
@@ -5918,10 +5930,12 @@ void main() {
     }
 
     // napisy unoszą się i gasną
+    ruszZdobycze(dt, b);
     for (let i = aktywneNapisy.length - 1; i >= 0; i--) {
       const n = aktywneNapisy[i]; n.czas += dt;
-      n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1 * (n.skala || 1));
-      if (n.czas > 1) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
+      const tr = n.trwa || 1; if (n.za) { n.t.x = n.za.x; n.y = n.za.y + n.dy; }
+      n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - tr + 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1 * (n.skala || 1));
+      if (n.czas > tr) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie

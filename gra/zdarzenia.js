@@ -109,7 +109,7 @@ export const ZDARZENIA = {
   naucz: { kat: 'łup i rozwój', opis: 'Bohater nauczył się umiejętności. id.', pola: ['id'], wysyla: ['walka'], czyta: ['main', 'dzwiek'] },
   odtrutka: { kat: 'łup i rozwój', opis: 'Odtrutka wypita.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['main', 'hud'] },
   pasek_pekl: { kat: 'łup i rozwój', opis: 'Poziom w górę: pasek doświadczenia pełny. poziom: nowy poziom, ksiega: ile punktów księgi przyszło.', pola: ['ksiega', 'poziom', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
-  podniesione: { kat: 'łup i rozwój', opis: 'Bohater podniósł rzecz. rzecz: id.', pola: ['rzecz', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  podniesione: { kat: 'łup i rozwój', opis: 'Bohater podniósł rzecz. rzecz: id; mowi: bohater sam wypowiada nazwę (v666).', pola: ['rzecz', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   punkt_ksiegi: { kat: 'łup i rozwój', opis: 'Punkt księgi. za: za co (pasek, boss, okolica).', pola: ['x', 'y', 'za'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   schyla: { kat: 'łup i rozwój', opis: 'Bohater się schyla (zwija posłanie).', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   sprzet_wypadl: { kat: 'łup i rozwój', opis: 'Z wroga wypadł sprzęt. id: jaki.', pola: ['id', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },

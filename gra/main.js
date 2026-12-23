@@ -94,6 +94,7 @@ async function start() {
     if (ROZDZIAL.handel?.sidla) await Promise.all(['sidla-otwarte', 'sidla-zamkniete'].map(async n => { const im = await zaladujObraz(new URL(`../grafika/przedmioty/${n}.webp`, import.meta.url).href, n).catch(() => null); if (im) obrazyVfx[n] = im; }));   // v604
     [obrazPortaluZiemi, obrazPortaluSzczeliny] = await Promise.all([ROZDZIAL.grafika.portal, 'portal-szczelina'].map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)));
   } catch (e) {
+    document.documentElement.classList.remove('przejscie');   // v666: przy błędzie widać ekran z opisem, a nie obraz wczytywania bez końca
     $('ladowanie').textContent = 'Nie udało się wczytać gry: ' + e.message + '. Odśwież stronę.';
     return;
   }
@@ -107,7 +108,7 @@ async function start() {
   if (ROZDZIAL.grafika.potwory) { const N = Object.keys(ROZDZIAL.grafika.potwory);   // potwory kopca z pasków Atiego (narzedzia/kopiec-potwory.py) i Kurhanu z filmów Patryka (v232); E0.3ay/ba: pliki w rozdzialy/krypta.js i kurhan.js
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${ROZDZIAL.grafika.potwory[n]}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
   try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
-  catch (e) { $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
+  catch (e) { document.documentElement.classList.remove('przejscie'); $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
 
   const wejscie = przygotujWejscie(cv, {
     ekranNaSwiat: rys.ekranNaSwiat,
@@ -449,7 +450,7 @@ async function start() {
     pokaz('ekran-startu', false); document.documentElement.classList.remove('przejscie');
     const budz = () => { obudzDzwiek(); removeEventListener('pointerdown', budz, true); removeEventListener('keydown', budz, true); };
     addEventListener('pointerdown', budz, true); addEventListener('keydown', budz, true);
-    if (NOC_KURHANU > 1) setTimeout(wznow, 0); else prolog(wznow);   // E0.3ba: noc z obozów (Kurhan) od drugiej. v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
+    if (NOC_KURHANU > 1) setTimeout(wznow, 0); else { $('prolog').classList.add('z-mostu'); prolog(wznow); }   // E0.3ba: noc z obozów (Kurhan) od drugiej. v281: z bagna prolog Kurhanu. v231: między nocami Kurhanu bez prologu (po zainicjowaniu reszty main.js)
   } else document.documentElement.classList.remove('przejscie');
   // „Ruszaj na bagno”: ekran końca znika, bohater idzie drogą przez las; na skraju mapy ściemnia się i wczytuje bagno
   $('na-bagno').addEventListener('click', () => { ruszajDalej(gra); pokaz('ekran-konca', false); pauza = false; });   // v272: z bagna do Kurhanu. E0.3bb: myśl na wyruszenie z pliku rozdziału
@@ -1160,7 +1161,7 @@ async function start() {
     // v505 (R2_BAGNO §7): kwestie wiedźmy, potem lista pytań (każde raz), na końcu dar
     const r = gra.rozmowa, k = r.krok, linia = liniaRozmowy(gra), ostatnia = !!(linia && linia.dar);
     const el = $('slowa-wiedzmy'), pyt = $('pytania-rozmowy'), pb = $('pytanie-bohatera');
-    el.textContent = ''; el.classList.remove('z-glosem'); pyt.textContent = ''; pyt.hidden = !!linia; $('dalej-rozmowy').hidden = false;
+    el.textContent = ''; el.classList.remove('z-glosem'); pyt.textContent = ''; pyt.hidden = !!linia; $('dalej-rozmowy').hidden = false; $('ekran-rozmowy').classList.toggle('pytania', !linia); $('ekran-rozmowy').classList.toggle('wybor', !linia && r.etap === 'wybor');   // v666
     const wedr = r.kto === 'wedrowiec', ja = !!(linia && linia.kto === 'b');   // v628 (R3 §5): w rozmowie z Wędrowcem bohater też ma swoje linie
     const zadane = r.etap === 'odp' && r.i === 0 && !ja && zrodloRozmowy(r).pytania.find(p => p.id === r.pyt);
     const pytB = linia && linia.b || (zadane ? zadane.pyt : '');                // v506: pytanie bohatera nad odpowiedzią (też dopytania w środku)
@@ -1340,7 +1341,7 @@ async function start() {
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
   // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
-  function skalaOkien() { document.querySelector('#ekran-stolu .karta').style.zoom = document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
+  function skalaOkien() { document.querySelector('#ekran-stolu .karta').style.zoom = document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); document.querySelector('#ekran-rozmowy .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 800, 2)); document.querySelector('#ekran-konca .karta').style.zoom = String(Math.min(innerWidth / 1060, innerHeight / 660, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
   function pokazWarsztat(lista) {

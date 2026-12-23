@@ -91,7 +91,7 @@ function wypadSprzetu(gra, e, placi = 1) {
 function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id], R = RZADKOSC[p.rz]; gra.lup.splice(gra.lup.indexOf(l), 1);
   const co = dodajSprzet(gra, l.id); gra.bohater.schyla = 0.9;
-  gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.id }, { typ: 'do_plecaka' });
+  gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.id, mowi: true }, { typ: 'do_plecaka' });
   powiedz(gra, `${p.nazwa} (${R.nazwa.toLowerCase()}). ${co === 'zalozony' ? 'Od razu na mnie.' : co === 'slaby' ? `Jeszcze za ciężki: ${wymogTekst(l.id)}. Do plecaka.` : ((gra.ilePlecak = (gra.ilePlecak || 0) + 1) <= 2 ? 'Do plecaka (I), porównam z tym, co noszę.' : 'Do plecaka.')}`, 3);   // plan 4.4
 }
 // starzec: co noc dwa przedmioty (te same przy każdej wizycie tej nocy)
@@ -3378,7 +3378,7 @@ function aktualizujCele(gra, dt, w) {
       if (b.stan !== 'upadl' && Math.hypot(l.x - b.x, l.y - b.y) < LUP.zasiegPodniesienia + b.promien) {
         const pr = PRZEDMIOTY[l.typ], pierwszy = !gra.plecak[l.typ];
         gra.plecak[l.typ] = (gra.plecak[l.typ] || 0) + 1; gra.lup.splice(i, 1);
-        gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.typ }); b.schyla = 0.9;
+        gra.zdarzenia.push({ typ: 'podniesione', x: l.x, y: l.y, rzecz: l.typ, mowi: pierwszy && !pr.wazny }); b.schyla = 0.9;
         if (pierwszy || pr.wazny) powiedz(gra, pr.wazny ? pr.opis : `${pr.nazwa}.${(gra.ilePlecak = (gra.ilePlecak || 0) + 1) <= 2 ? ' Do plecaka (I).' : ''}`, pr.wazny ? 5 : 2.5);
       }
       continue;
