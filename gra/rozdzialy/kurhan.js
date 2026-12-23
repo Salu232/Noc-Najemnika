@@ -41,15 +41,15 @@ const noceFal = (() => {
        grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), J('upior', 2, 3, 3), S(1, 8), U(8, 0, 0.35, 5), J('upior', 2, 1, 3, 5)] },
      { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Ręka pali. Czuję je w niej, zanim je zobaczę.'],
        zlosc: N(1.4, 0.58, 1.15, 1.5), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('posag', 1, 8), J('upior', 1, 5), S(1, 12), U(6, 0, 0.35, 5)] },   // v627: lżej o upiora, szermierza i kilku umarlaków, bo nie jest już ostatnia w nocy
-     { ...p3, nazwa: 'Wszyscy w jedną noc', mysl: null, przed: ['Jeszcze jedna fala. Wytrzymaj do świtu.'], zlosc: N(1.41, 0.57, 1.15, 1.5),   // v627: każdy rodzaj naraz
+     { ...p3, nazwa: 'Wszyscy w jedną noc', mysl: 'Cały cmentarz naraz. Nikt nie został w ziemi.', przed: ['Jeszcze jedna fala. Wytrzymaj do świtu.'], zlosc: N(1.41, 0.57, 1.15, 1.5),   // v627: każdy rodzaj naraz
        grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('posag', 1, 4), J('upior', 1, 6), S(1, 9), U(8, 0, 0.35, 6), S(1, 3, 0, 6), J('upior', 1, 4, 0, 6)] }],
     [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
        grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 4), S(1, 2, 0, 4)] },
      { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.'],
        zlosc: N(1.42, 0.56, 1.15, 1.52), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), U(8, 0, 0.35, 5), J('posag', 1, 0, 0, 5), S(2, 3, 3, 5)] },
-     { ...p3, nazwa: 'Ci, co klęczeli', mysl: null, przed: ['Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'], zlosc: N(1.42, 0.57, 1.14, 1.5),   // v627: mało sztuk, same silne ostrza
+     { ...p3, nazwa: 'Ci, co klęczeli', mysl: 'Wstają z kolan. Każdy z ostrzem.', przed: ['Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'], zlosc: N(1.42, 0.57, 1.14, 1.5),   // v627: mało sztuk, same silne ostrza
        grupy: [U(5, 0, 0.35), S(1, 1), S(1, 10), J('posag', 1, 6), S(2, 0, 5, 3), U(5, 2, 0.35, 3)] },
-     { ...p3, nazwa: 'Przed kamieniem', mysl: null, przed: ['Trzy noce za mną. Ta jest najgorsza.'], zlosc: N(1.43, 0.56, 1.15, 1.53),   // v627
+     { ...p3, nazwa: 'Przed kamieniem', mysl: 'Zostali tylko oni i kamień.', przed: ['Trzy noce za mną. Ta jest najgorsza.'], zlosc: N(1.43, 0.56, 1.15, 1.53),   // v627
        grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), J('posag', 1, 0, 0, 5), U(8, 0, 0.35, 5), S(1, 3, 0, 5)] },
      { ...kolosy, nazwa: 'Zdrada', mysl: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.',
        przed: ['Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
