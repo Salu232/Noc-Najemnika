@@ -127,7 +127,7 @@ export default {
     // E0.3am: pierwszy plan (mgla: odcień kłębów mgły, iskry: unoszące się iskry, winieta: ciemne gałęzie w rogach); kruki: naBeczce = kruk na tylnej beczce przy ognisku, stale: [x, y, wysokość, strona] kruków siedzących od startu
     przod: { mgla: 0xb8c0cc, iskry: true, winieta: true, gestosc: 0.46 }, kruki: { naBeczce: false, stale: [[1655, 1202, 74, -1, 95]] },   // v587: kruk siedzi na beczce przy drewutni z wzorca chaty
     // Sal 18 XII 11:06: ślady butów bohatera na ziemi (rysowanie.js): co krok jednostek drogi, leżą czas s (od połowy bledną), najwyżej ile naraz, wielkosc: mnożnik odcisku
-    sladyButow: { krok: 30, czas: 10, alfa: 0.28, kolor: 0x15100a, ile: 80, wielkosc: 1.2 },   // Sal 11:15 „trochę za bardzo są widoczne”: alfa 0,55 → 0,28, wielkość 1,5 → 1,2
+    sladyButow: { bloto: { czas: 40, alfa: 0.85, ile: 170, plac: [1470, 1350, 400, 175], droga: 58 },   /* v632 (Sal: „dobre by było zostawianie śladów na tym błocie”): na podwórku, drodze i ścieżkach głębokie odciski, które deszcz powoli rozmywa; na trawie dalej ledwo widać */ krok: 30, czas: 10, alfa: 0.28, kolor: 0x15100a, ile: 80, wielkosc: 1.2 },   // Sal 11:15 „trochę za bardzo są widoczne”: alfa 0,55 → 0,28, wielkość 1,5 → 1,2
     // E0.3an: ognikiStale: [x, y, kolor] błędnych ogników dryfujących od startu; dymKlatwyOdRazu: dym klątwy z bohatera już przed totemem;
     // blyskiWyjscia: { x } złote błyski rano na dole mapy (wyjście dalej) albo null; swiatloDrzwi: mnożnik blasku z otwartych drzwi chaty
     ognikiStale: [], dymKlatwyOdRazu: false, blyskiWyjscia: null, swiatloDrzwi: 1,
@@ -245,6 +245,7 @@ export default {
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
       obozKola: [{ przy: 'ognisko', dx: -136, dy: -34, promien: 24 }, { przy: 'ognisko', dx: 205, dy: 72, promien: 20 }],   // kociołek i kowadło z osełką (rysunek.oboz); pniak ma kolizję z wzorca chaty
+      ciasnoPrzyOgniu: 160,   // v632
       luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
       kapliczka: { x: 750, y: 900, wzorzec: true },   // v585: wzorzec: rysunek, stopnie i kolizje z mapa.wzorce; punkt zostaje dla miejsca do obejrzenia
       swiece: [{ x: 700, y: 946, zx: 737, zy: 931 }],   // v602: świeca przy kapliczce
@@ -254,11 +255,12 @@ export default {
       // jedna droga z południa, łukiem na wschód od placyku i chaty, dalej przez las na północ (na bagno). Do furtki idzie się po placyku.
       droga: [{ x: 820, y: WYS + 60 }, { x: 1010, y: 2140 }, { x: 1260, y: 1880 }, { x: 1530, y: 1690 }, { x: 1780, y: 1520 }, { x: 1960, y: 1320 },
         { x: 2050, y: 1110 }, { x: 2090, y: 900 }, { x: 2120, y: 640 }, { x: 2095, y: 390 }, { x: 2140, y: 160 }, { x: 2165, y: -60 }],
+      drogiWierzch: [['droga', [1260, 1880], [2120, 640], 260, 160]],   // v632 (Sal: „nie zgrywa się z podłożem”): droga leży na brzegu podwórka, więc jej lewy skraj jest tak samo poszarpany jak prawy
       // drewno stawiane względem drogi: f to miejsce na drodze (0 skraj lasu, 1 furtka), bok to strona, od to odległość od środka drogi
       // v197: beczki i pochodnia stoją przy placyku z ogniskiem i ścieżce do furtki, a nie przy drodze
       rzeczy: [
         // Polana P2b (Sal 18 XII 08:28: „wywal, po co w ogóle jest, jak przy chacie masz drewno”): bez stosu drewna przy drodze (drewno bierze się przy chacie)
-        { rys: 'pochodnia', x: 1506, y: 1238, szer: 34, promien: 0, swiatlo: true },   // v587: między gankiem a drewutnią; beczki są z wzorca chaty
+        { rys: 'pochodnia', x: 1506, y: 1238, szer: 34, promien: 9, swiatlo: true },   // v587: między gankiem a drewutnią; beczki są z wzorca chaty
       ],
       // E0.3i: las (liczby przeniesione ze swiat.js bez zmian). ile: najwięcej drzew, prob: ile losowań, odstep: najmniejsza odległość
       // między drzewami (kepy: [szansa, duży, mały] odstęp losowany), wolne: pola bez drzew (elipsa rx/ry/r, pas pol/y0/y1, koło r/sy),

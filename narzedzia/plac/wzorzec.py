@@ -59,6 +59,10 @@ g = f.mean(2, keepdims=True); f = g + (f - g) * O.get('nasycenie', 1); f = np.cl
 # 5. brzeg tła
 d = distance_transform_edt(wiel(O['brzeg']) < 128) / K; n = gaussian_filter(np.random.default_rng(5).normal(0, 1, (H // 16, W // 16)), 2.2); n = cv2.resize((n / n.std()).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
 t = np.clip(1 - (d + n * O.get('strzep', 9) * (d > 0)) / O['zanik'], 0, 1); al = t * t * (3 - 2 * t)
+if O.get('doTla'):   # v632 (Sal: „nie zgrywa się z podłożem”): trawa przy brzegu obrazu przechodzi w barwę trawy z gry, błoto i bryły zostają: { kolor: [b, g, r], w: ile w głąb, sila }
+    Q = O['doTla']; m_ = gaussian_filter(f, (14 * K, 14 * K, 0)); w_ = np.clip(1 - distance_transform_edt(wiel(O['brzeg']) >= 128) / K / Q['w'], 0, 1); tr = np.clip((m_[..., 1] / np.maximum(m_[..., 2], .02) - Q.get('prog', .98)) / .10, 0, 1)
+    for n_ in O.get('pelne', []): tr = tr * (1 - cv2.imread(sys.argv[2].replace('.png', f'-{n_}.png'), 0) / 255.)
+    w_ = (gaussian_filter(w_ * w_ * (3 - 2 * w_) * tr, 6 * K) * Q.get('sila', 1))[..., None]; f = np.clip(f * (1 + (np.clip(np.array(Q['kolor'], np.float32) / np.maximum(m_, .03), .5, 2.4) - 1) * w_), 0, 1)
 cb = O.get('ciemnyBrzeg', 0) * np.clip(d / O['zanik'], 0, 1)
 for n in O.get('pelne', []): cb = cb * (1 - cv2.imread(sys.argv[2].replace('.png', f'-{n}.png'), 0) / 255.)
 f *= (1 - cb)[..., None]   # brzeg ciemnieje razem z zanikiem, żeby nie świecił na tle lasu

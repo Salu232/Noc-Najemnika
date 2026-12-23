@@ -10,6 +10,7 @@ import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
+import { zrobSladyBloto } from './slady-bloto.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
@@ -1317,6 +1318,7 @@ void main() {
   // Sal 18 XII 11:06 („jak chodzi bohater, to zostawia ślady po sobie”): ślady butów na ziemi (RYS.sladyButow z rozdziału), jak w błocie Bagna,
   // ale słabsze i dłużej leżą. Lewa i prawa stopa na zmianę, co SB.krok jednostek drogi; w izbie chaty nie.
   const SB = RYS.sladyButow, sladyButow = []; let sladyButowG = null, sbDyst = 0, sbStrona = 1;
+  const sladyBloto = SB && SB.bloto ? zrobSladyBloto(P, SB.bloto, DROGA, (RYS.grunt && RYS.grunt.sciezki) || []) : null; if (sladyBloto) swiat.addChildAt(sladyBloto.C, swiat.getChildIndex(slady) + 1);
   if (SB) { sladyButowG = new P.Graphics(); swiat.addChildAt(sladyButowG, swiat.getChildIndex(slady) + 1); }
 
   // chata
@@ -4773,10 +4775,11 @@ void main() {
         if (sbDyst >= SB.krok) {
           sbDyst -= SB.krok; sbStrona = -sbStrona;
           const ka = Math.atan2(ddy, ddx), bok = sbStrona * 5.5;
-          sladyButow.push({ x: b.x - Math.sin(ka) * bok, y: b.y + Math.cos(ka) * bok * 0.6, kat: ka, t: 0 });
+          if (!sladyBloto || !sladyBloto.stopa(b.x - Math.sin(ka) * bok, b.y + Math.cos(ka) * bok * 0.6, ddx, ddy, sbStrona, b.sprint ? 1.15 : 1)) sladyButow.push({ x: b.x - Math.sin(ka) * bok, y: b.y + Math.cos(ka) * bok * 0.6, kat: ka, t: 0 });
           if (sladyButow.length > SB.ile) sladyButow.shift();
         }
       }
+      if (sladyBloto) sladyBloto.tik(dt);
       sladyButowG.clear();
       for (let i = sladyButow.length - 1; i >= 0; i--) {
         const s = sladyButow[i]; s.t += dt;

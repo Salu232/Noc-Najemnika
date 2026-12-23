@@ -1168,6 +1168,7 @@ function odepchnijOdOdcinka(p, a, b, r) {
 // a nie próg głębokiej wody. Potwory dalej brną.
 export const PROG_BOHATERA = M.progBohatera ?? 1;
 const LUZ_BOHATERA = M.luzBohatera || 0;   // v581
+const CIASNO = M.ciasnoPrzyOgniu || 0;   // v632 (Sal: „nie można przejść między ogniskiem a kłodą”): przy ogniu i kłodach wokół niego bohater nie trzyma dodatkowego odstępu
 // v581: bohater pchany w kąt między dwiema ścianami ześlizgiwał się i wracał w każdej klatce (drżał). Gdy przez kilka klatek idzie w tę samą stronę,
 // a stoi w miejscu, próbne kroki ześlizgu (walka.js pyta o nie bez promienia) nic nie dają, dopóki nie zmieni kierunku albo się nie ruszy.
 const KROKI_B = []; let klin = null, ostatniB = { x: 0, y: 0 };
@@ -1200,7 +1201,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     for (const d of lista) {
       if (d.sekret && ZNIKNIETE_SEKRETY.has(d.sekret)) continue;       // audyt_v348: zebrana skrzynka nie ma już kolizji
       if (p.przeskok && d.niski) continue;                             // v204: przewrót przeskakuje pniak, kłodę i krzak
-      const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = r + d.promien;
+      const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = (bohater && CIASNO && d.niski && Math.hypot(d.x - OGNISKO.x, d.y - OGNISKO.y) < CIASNO ? r0 : r) + d.promien;
       if (q < m && q > 0.001) { const w = d.miekki ? Math.min(m, q + 8) : m; p.x = d.x + dx / q * w; p.y = d.y + dy / q * w; }   // v557: miekki = cokół Gwardii, obudzony posąg schodzi z niego, zamiast wyskoczyć
     }
   }
@@ -1252,7 +1253,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     const dx = (p.x - z.x) / (z.rx + r), dy = (p.y - z.y) / (z.ry + r), q = Math.hypot(dx, dy);
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
-  const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = r + OGNISKO.promien;
+  const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = (bohater && CIASNO ? r0 : r) + OGNISKO.promien;
   if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
   if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
