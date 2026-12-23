@@ -10,15 +10,19 @@
 import wzorce from './polana-wzorce.js';   // v585
 const fale = [
   {
-    // audyt_v348 (01_Polana Paczka 2 #4): Fala 1 — Rozgrzewka (spokojne tempo, nauka rytmu cięć, uniku i bloku)
+    // v669 (PLAN_FALE_POLANA §4, Sal 23 XII: „1 fala jest słaba i ona nawet nie uczy gracza”): trzy akty. Najpierw dwa ghule (cios i blok), potem Bestia sama (unik), na końcu razem.
+    // akt: następny rusza, gdy zostanie `gdy` potworów z poprzedniego; nauka: tyle pierwszych ataków potwór zapowiada dłużej; uczy: znaki nad bohaterem (ostrzezenia.js)
     nazwa: 'Coś przy totemach',
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
-    zlosc: { szybkosc: 0.96, odpoczynek: 1.12, zycie: 0.85, obrazenia: 0.85 },
-    trudna: { szybkosc: 1.06, odpoczynek: 0.95, zycie: 1.0, obrazenia: 1.1 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
+    zlosc: { szybkosc: 1.0, odpoczynek: 1.0, zycie: 1.0, obrazenia: 1.0 },
+    trudna: { szybkosc: 1.08, odpoczynek: 0.9, zycie: 1.12, obrazenia: 1.18 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
+    uczy: true,
     grupy: [
-      { typ: 'ghul', ile: 4, z: ['zachod'], co: 1.1 },
-      { typ: 'ghul', ile: 3, z: ['wschod'], co: 1.1, od: 3.5 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, gdy: 2 },
+      { typ: 'ghul', ile: 2, z: ['zachod'], co: 3.5, nauka: 2 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 1, akt: 1, gdy: 0, nauka: 1 },
+      { typ: 'ghul', ile: 3, z: ['zachod'], co: 0.8, od: 1.5, akt: 2, gdy: 0 },
+      { typ: 'ghul', ile: 3, z: ['wschod'], co: 0.8, od: 3, akt: 2, gdy: 0 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 6, akt: 2, gdy: 0 },
     ],
   },
   {

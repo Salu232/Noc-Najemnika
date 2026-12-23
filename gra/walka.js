@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -2598,7 +2598,7 @@ function aktualizujWrogow(gra, dt) {
       if (!gra.ogienParzyl) { gra.ogienParzyl = true; powiedz(gra, 'Ogień je parzy. Przy nim są wolniejsze.', 3.5); }
     }
     e.bylWOgniu = e.wOgniu > 0;
-    e.t += e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : e.stan === 'odpoczynek' && e.wOgniu ? dt * (1 - OSLONA_OGNIA.odpoczynek * e.wOgniu) : dt;   // v221: w blasku dłużej zbiera się po ataku   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
+    e.t += e.stan === 'zamach' && e.nauka > 0 ? dt * NAUKA.zamach : e.stan === 'zamach' && gra.dotyk ? dt / TELEFON.zamach : e.stan === 'odpoczynek' && e.wOgniu ? dt * (1 - OSLONA_OGNIA.odpoczynek * e.wOgniu) : dt;   // v221: w blasku dłużej zbiera się po ataku   // na telefonie zapowiedź ataku trwa dłużej (dane.js, TELEFON)
 
     if (typ.pancerz) {                                                    // pełzacz obraca się wolno, a w ataku wcale: da się go obejść
       if (e.kier === undefined) e.kier = doBoh;
@@ -2770,7 +2770,7 @@ function aktualizujWrogow(gra, dt) {
       e.drzy = (Math.random() - 0.5) * 2.4;
       if (typ.pocisk) { ax = 0; ay = 0; e.drzy *= 0.4; }
       if (e.t >= (e.at || e.czar || typ).zamach) {
-        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0;
+        e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; if (e.nauka > 0) e.nauka--;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
         if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
@@ -3153,7 +3153,7 @@ function aktualizujEtapy(gra, dt) {
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
         const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
-        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, akt: g.akt, nauka: g.nauka, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, nauka: g.nauka, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       if (gra.kamien) for (const q of gra.kolejka) if (q.z === 'boss') q.t = 0;   // v631: rzuca się od razu po scenie
       gra.portale = []; zacznijPomysl(gra);
@@ -3186,7 +3186,8 @@ function aktualizujEtapy(gra, dt) {
     // najwyżej 2 zwykłe potwory naraz; reszta fali czeka, aż któryś padnie. W 2. fazie rycerza kolos już nie przychodzi.
     if (gra.kolejka.some(q => q.gdy != null)) {                          // v195d: drugi rzut fali, gdy z pierwszego zostało niewielu
       const zostalo = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length + gra.kolejka.filter(q => q.gdy == null && q.z !== 'boss').length;
-      const rzut = gra.kolejka.filter(q => q.gdy != null && zostalo <= q.gdy);
+      const akt = Math.min(...gra.kolejka.filter(q => q.gdy != null).map(q => q.akt || 1));   // v669: fala w kilku aktach; następny akt czeka, aż ruszy poprzedni
+      const rzut = gra.kolejka.filter(q => q.gdy != null && (q.akt || 1) === akt && zostalo <= q.gdy);
       if (rzut.length) { for (const q of rzut) { q.t = gra.walkaCzas + PORTAL.otwarcie + q.off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0); delete q.gdy; } przydzielPortale(gra, rzut); for (const p of gra.portale) if (!p.otwarty && !p.zamkniety && p.od < gra.walkaCzas) p.od = gra.walkaCzas; }
     }
     const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');
@@ -3255,6 +3256,7 @@ function aktualizujEtapy(gra, dt) {
       }
       zderzenia(pw, 14);
       gra.wrogowie.push(dajRole(gra, nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc), q.pom));
+      if (q.nauka) gra.wrogowie[gra.wrogowie.length - 1].nauka = q.nauka;   // v669: tyle pierwszych ataków zapowiada dłużej
       if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
       if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });
       if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });

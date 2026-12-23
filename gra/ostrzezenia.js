@@ -3,7 +3,8 @@
 //   zielony: stoisz w miejscu, które za chwilę zacznie truć (albo już truje). Czerwony: cios spod gardy albo fala dookoła bossa.
 // Zwykłe ciosy, które da się zablokować, znaku nie mają: tam czyta się sylwetkę i krąg na ziemi, jak dotąd.
 // Druga rzecz w tym pliku: widoczna trująca maź Wiedźmy (grafika/bagno/wiedzma-maz.webp) zamiast ledwo widocznej ciemnej plamy.
-import { WROGOWIE } from './dane.js';
+// v669 (PLAN_FALE_POLANA §4): te same znaki uczą w pierwszej fali Polany (etap z `uczy`): „Blok”, gdy zamachuje się zwykły potwór, „Odskocz!”, gdy skacze Bestia. Każdy najwyżej trzy razy, z klawiszem pod spodem.
+import { WROGOWIE, ETAPY, NAUKA } from './dane.js';
 
 const PERSP_K = 0.62;   // spłaszczenie ziemi, to samo co w walka.js
 
@@ -27,14 +28,27 @@ export function grozi(gra) {
   return null;
 }
 
-export function zrobOstrzezenia(P, ziemiaNad, nad, podNapisami) {
+// Czego uczy fala w tej chwili: null | 'blok' | 'unik'
+export function lekcja(gra) {
+  const b = gra.bohater, F = ETAPY[gra.etap]; if (!F || !F.uczy || gra.faza !== 'walka' || !b || b.stan === 'upadl' || b.zycie <= 0 || b.wChacie || b.blok || b.nietykalny > 0) return null;
+  let blok = null;
+  for (const e of gra.wrogowie || []) {
+    if (e.stan !== 'zamach' || e.typ.boss || e.typ.pocisk) continue;
+    if (e.typ.doskok) { if (e.celSkoku && e.t > e.typ.zamach * 0.3 && Math.hypot(b.x - e.celSkoku.x, b.y - e.celSkoku.y) < 95) return 'unik'; }
+    else if (e.t > e.typ.zamach * 0.2 && Math.hypot(b.x - e.x, b.y - e.y) < e.typ.zasiegAtaku + b.promien + 30) blok = 'blok';
+  }
+  return blok;
+}
+
+export function zrobOstrzezenia(P, ziemiaNad, nad, podNapisami, klawisz = () => '') {
   const tex = n => P.Texture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href);
-  const TM = tex('bagno/wiedzma-maz'), TZ = { unik: tex('ui/znak-unik'), trucizna: tex('ui/znak-trucizna') };
+  const TM = tex('bagno/wiedzma-maz'), TZ = { unik: tex('ui/znak-unik'), trucizna: tex('ui/znak-trucizna'), blok: tex('ui/znak-blok') };
   const mazie = [];
   const wezMaz = i => { if (!mazie[i]) { const c = new P.Container(), pod = new P.Sprite(TM), sp = new P.Sprite(TM); pod.anchor.set(0.5); sp.anchor.set(0.5); c.addChild(pod, sp); ziemiaNad.parent.addChildAt(c, ziemiaNad.parent.getChildIndex(ziemiaNad)); mazie[i] = { c, pod, sp }; } return mazie[i]; };
   const znak = new P.Container(), ikona = new P.Sprite(TZ.unik), podpis = new P.Text('Odskocz!', { fontFamily: 'Alegreya SC, Georgia, serif', fontSize: 20, fontWeight: '700', fill: 0xf4e2c0, stroke: 0x000000, strokeThickness: 5 });
-  ikona.anchor.set(0.5); podpis.anchor.set(0, 0.5); podpis.position.set(24, -2); znak.addChild(ikona, podpis); znak.visible = false; nad.addChildAt(znak, nad.getChildIndex(podNapisami));
-  let co = null, q = 0, od = 0; const ile = { unik: 0, trucizna: 0 };
+  const podKl = new P.Text('', { fontFamily: 'Alegreya, Georgia, serif', fontSize: 15, fontWeight: '600', fill: 0xd8c39a, stroke: 0x000000, strokeThickness: 4 });
+  ikona.anchor.set(0.5); podpis.anchor.set(0, 0.5); podpis.position.set(24, -2); podKl.anchor.set(0, 0.5); podKl.position.set(25, 17); znak.addChild(ikona, podpis, podKl); znak.visible = false; nad.addChildAt(znak, nad.getChildIndex(podNapisami));
+  let co = null, q = 0, od = 0; const ile = { unik: 0, trucizna: 0 }, nauczone = { unik: 0, blok: 0 }; let ucz = false, uczOd = -9;
   return {
     znak, mazie,
     klatka(gra, czas, dt) {
@@ -52,8 +66,9 @@ export function zrobOstrzezenia(P, ziemiaNad, nad, podNapisami) {
         }
       }
       for (let i = n; i < mazie.length; i++) mazie[i].c.visible = false;
-      const g = grozi(gra), b = gra.bohater;
-      if (g && g !== co) { if (!co || q < 0.2) { co = g; q = Math.min(q, 0.05); } else co = g; if (czas - od > 1.2) ile[g]++; od = czas; ikona.texture = TZ[g]; podpis.visible = ile[g] <= ZNAK.podpisow; podpis.text = g === 'trucizna' ? 'Wyjdź z tego!' : 'Odskocz!'; }
+      const b = gra.bohater; let g = grozi(gra); const L = g ? null : lekcja(gra);
+      if (L && (nauczone[L] < NAUKA.ile || (ucz && co === L && czas - uczOd < 1.2))) { if (!ucz || co !== L || czas - uczOd > 1.2) { nauczone[L]++; co = null; } g = L; ucz = true; uczOd = czas; } else if (g) ucz = false;
+      if (g && g !== co) { if (!co || q < 0.2) { co = g; q = Math.min(q, 0.05); } else co = g; if (!ucz && czas - od > 1.2) ile[g]++; od = czas; ikona.texture = TZ[g]; podpis.visible = ucz || ile[g] <= ZNAK.podpisow; podpis.text = g === 'trucizna' ? 'Wyjdź z tego!' : g === 'blok' ? 'Blok' : 'Odskocz!'; podKl.text = ucz && !gra.dotyk ? klawisz(g) : ''; }
       q = g ? Math.min(1, q + dt / ZNAK.rosnie) : Math.max(0, q - dt / ZNAK.gasnie); if (!g && q <= 0) co = null;
       znak.visible = q > 0.01; if (!znak.visible) return;
       const wsk = ZNAK.wys / 128 * (1 + 0.45 * (1 - q)) * (1 + 0.07 * Math.sin(czas * 17)); ikona.scale.set(wsk); znak.alpha = q; podpis.alpha = 0.95;

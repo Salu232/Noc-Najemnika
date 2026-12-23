@@ -870,6 +870,8 @@ export const SKAZA_PROGI = { progi: [0.25, 0.5, 0.75], zar: 1.15, ciecie2: 1.08,
 // a rzeczy i sprzęt wypadają w powtórce normalnie. Na Trudnej wraca cała noc, więc bez tego druga próba była zawsze biedniejsza od pierwszej.
 export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.5, trudna: 0.5 };
 // v667: ostatni potwór każdej zwykłej fali zawsze coś zostawia: miksturę, gdy bohater ma ich mniej niż `mikstur`, a inaczej `ile` sztuk zwykłego łupu z potworów tej fali (bez trofeów).
+// v669 (PLAN_FALE_POLANA §4, Sal 23 XII): fala z `uczy` pokazuje znaki „Blok” i „Odskocz!” nad bohaterem. zamach: tak szybko płynie zapowiedź ataku potwora z grupy z `nauka` (tyle pierwszych ataków)
+export const NAUKA = { zamach: 0.62, ile: 3 };
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

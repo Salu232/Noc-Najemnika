@@ -49,12 +49,19 @@ def znak(nazwa, ostrze, blask, plama):
     for _ in range(14): a = random.random()*math.tau; q = random.uniform(1.12, 1.3); R = random.uniform(3, 7); d.ellipse([c+math.cos(a)*98*q-R, c+math.sin(a)*128*q-R, c+math.cos(a)*98*q+R, c+math.sin(a)*128*q+R], fill=255)
     im.paste(Image.new('RGBA', (N, N), plama+(255,)), (0, 0), m.filter(ImageFilter.GaussianBlur(1.2)))
     d = ImageDraw.Draw(im, 'RGBA'); ob = tuple(int(v*.36) for v in ostrze)
-    miecz = [(c, 292-20), (c-37, 250-34), (c-31, 118), (c-25, 100), (c+25, 100), (c+31, 118), (c+37, 250-34)]   # wykrzyknik: klinga sztychem w dół
-    miecz = [(x, y-14) for x, y in miecz]; d.polygon(miecz, fill=ostrze+(255,))
-    d.polygon([miecz[0], miecz[1], miecz[2], miecz[3], (c, 86)], fill=ob+(150,))
-    for k in range(9): y = 104+k*15; d.line([(c+6, y), (c+22, y+9)], fill=ob+(95,), width=3)
-    d.line([(c, 90), (c, 246)], fill=ob+(230,), width=4); d.polygon([(c-58, 94), (c+58, 94), (c+48, 74), (c-48, 74)], fill=ostrze+(255,)); d.line([(c-56, 93), (c+56, 93)], fill=ob+(255,), width=4)
-    d.ellipse([c-23, 272, c+23, 318], fill=ostrze+(255,))
+    if nazwa == 'znak-blok':                                    # v669: tarcza z ćwiekami i rysą po ciosie
+        t = [(c-58, 84), (c, 66), (c+58, 84), (c+55, 190), (c+34, 246), (c, 284), (c-34, 246), (c-55, 190)]; d.polygon(t, fill=ostrze+(255,)); d.polygon([(c, 66), (c+58, 84), (c+55, 190), (c+34, 246), (c, 284)], fill=ob+(120,))
+        d.line(t+[t[0]], fill=ob+(255,), width=9, joint='curve'); d.line([(c, 78), (c, 270)], fill=ob+(235,), width=6); d.line([(c-50, 150), (c+50, 150)], fill=ob+(235,), width=6)
+        for x, y in ((-34, 112), (34, 112), (-32, 190), (32, 190)): d.ellipse([c+x-7, y-7, c+x+7, y+7], fill=ob+(255,))
+        d.line([(c-44, 214), (c-6, 118), (c+4, 96)], fill=plama+(200,), width=5)
+    else:
+        miecz = [(c, 292-20), (c-37, 250-34), (c-31, 118), (c-25, 100), (c+25, 100), (c+31, 118), (c+37, 250-34)]   # wykrzyknik: klinga sztychem w dół
+        miecz = [(x, y-14) for x, y in miecz]; d.polygon(miecz, fill=ostrze+(255,))
+        d.polygon([miecz[0], miecz[1], miecz[2], miecz[3], (c, 86)], fill=ob+(150,))
+        for k in range(9): y = 104+k*15; d.line([(c+6, y), (c+22, y+9)], fill=ob+(95,), width=3)
+        d.line([(c, 90), (c, 246)], fill=ob+(230,), width=4); d.polygon([(c-58, 94), (c+58, 94), (c+48, 74), (c-48, 74)], fill=ostrze+(255,)); d.line([(c-56, 93), (c+56, 93)], fill=ob+(255,), width=4)
+        d.ellipse([c-23, 272, c+23, 318], fill=ostrze+(255,))
     im.resize((128, 128), Image.LANCZOS).save(f'{wy}/{nazwa}.webp', quality=92, method=6)
 
 maz(); znak('znak-unik', (238, 214, 170), (196, 40, 20), (44, 8, 6)); znak('znak-trucizna', (214, 232, 140), (110, 160, 40), (18, 28, 8))
+znak('znak-blok', (214, 222, 232), (84, 130, 196), (14, 24, 40))   # v669

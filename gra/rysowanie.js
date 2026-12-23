@@ -19,6 +19,7 @@ import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
+import { etykieta } from './klawisze.js';   // v669
 import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
 import { dolaczFlow } from './flow-klatki.js';   // v629
 import { dolaczBohFlow } from './boh-flow.js';   // v633
@@ -2989,7 +2990,7 @@ void main() {
   }
 
   // krąg z kolcami pod uderzeniem kolosa: jeden na kolosa, chowany co klatkę, jeśli nikt go nie użył
-  const ostrzezenia = zrobOstrzezenia(P, znakiZiemia, nad, napisy);   // v667: znak „odskocz” nad bohaterem i maź Wiedźmy
+  const ostrzezenia = zrobOstrzezenia(P, znakiZiemia, nad, napisy, id => id === 'blok' ? 'prawy przycisk' : etykieta(id));   // v667: znak „odskocz” nad bohaterem i maź Wiedźmy
   const kregi = []; let kregiUzyte = 0;
   function krag(x, y, r, q) {
     if (!R || !R.krag_kolce) return false;
