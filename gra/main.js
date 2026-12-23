@@ -8,8 +8,8 @@ import { przygotujHud } from './hud.js';
 import { dziennik } from './dziennik.js';
 import { AKCJE, to, etykieta, przyZmianie, przypisz, przywrocDomyslne, klawiszeAkcji, nazwaKlawisza, nazwaAkcji, kodZ, STALE } from './klawisze.js';
 import { opcje, zapiszOpcje, glosnoscZ } from './opcje.js';
-import { ustawGlosnosci, obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, stanMuzyki } from './dzwiek.js';
-import { GLOSY_MYSLI, SLOWA_GLOSU } from './glosy-slowa.js';
+import { ustawGlosnosci, obudzDzwiek, wyciszWszystko, zagraj, przelaczDzwiek, muzyka, otoczenie, glos, uciszGlos, aktualnyGlos, maGlos, uciszSen, stanMuzyki } from './dzwiek.js';
+import { GLOSY_MYSLI, SLOWA_GLOSU, DLUGOSC_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, ODNOGI, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
@@ -233,10 +233,10 @@ async function start() {
     try { if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* bez pełnego ekranu */ }
     obudzDzwiek();
     // v598 (Sal, 22 XII): w menu najemnik siedzi przy żywym ogniu, po „Zacznij przygodę” przyciski gasną, on wstaje i mówi „Czas w drogę.”
-    // (dzwiek/glos/czas-w-droge.mp3, gdy Sal nagra), czarna kurtyna, prolog i odsłona Polany. Karta klawiszy już nie staje na drodze: jest pod „Sterowanie” w menu i w pauzie.
+    // (dzwiek/glos/czas-w-droge.mp3; v646: „Ogień dogasa” pada, gdy sięga po miecz, „Czas w drogę”, gdy już stoi i patrzy na polanę), czarna kurtyna, prolog i odsłona Polany. Karta klawiszy już nie staje na drodze: jest pod „Sterowanie” w menu i w pauzie.
     if ($('ekran-startu').classList.contains('rusza')) return;
     if (!KINO) { pokaz('ekran-startu', false); prolog(wznow); return; }
-    if (zywe) filmZMenu($('ekran-startu'), $('menu-film'), zywe, { glos: 'czas-w-droge', potem: () => { prolog(wznow); kurtyna(false, 500); } });
+    if (zywe) filmZMenu($('ekran-startu'), $('menu-film'), zywe, { glos: 'czas-w-droge', zaGlos: 0.8, potem: () => { prolog(wznow); kurtyna(false, 500); } });
     else kurtyna(true, 800, () => { pokaz('ekran-startu', false); prolog(wznow); kurtyna(false, 500); });
   });
   // v598: menu pierwszego rozdziału: klatka 0 filmu wstępu (ten sam film rusza po kliknięciu, więc nie ma skoku), na niej ogień, blask, iskry i mgła (nie po przejściu z innego rozdziału)
@@ -1198,12 +1198,17 @@ async function start() {
   }
   $('dalej-rozmowy').addEventListener('click', () => { if (dalejRozmowa(gra, !!gra.rozmowa && gra.rozmowa.etap === 'pytania')) { rozmowaPokazana = false; pokaz('ekran-rozmowy', false); uciszGlos(); document.body.classList.remove('w-rozmowie'); } else pokazRozmowe(); });
   // v626 (ECHA_SNY_WYBORY §3): sen przy posłaniu. Zdania wchodzą po kolei, klawisz albo kliknięcie budzi. Potem bohater leży dalej, rany goją się jak zwykle.
-  let senT = 0, senKoniec = null;
-  const zbudz = () => { clearTimeout(senKoniec); senKoniec = null; pokaz('ekran-snu', false); koniecSnu(gra); };
+  let senT = 0, senKoniec = null; const senGlosy = [];
+  const zbudz = () => { clearTimeout(senKoniec); senKoniec = null; for (const x of senGlosy.splice(0)) clearTimeout(x); uciszGlos(); uciszSen(); pokaz('ekran-snu', false); koniecSnu(gra); };
   function pokazSen(s) {
     const T = $('tekst-snu'); T.textContent = ''; $('obraz-snu').src = new URL('../grafika/' + s.grafika, import.meta.url).href;
-    const zd = s.tekst.match(/[^.]+\.\s*/g) || [s.tekst]; let kiedy = 1.1; for (const q of zd) { const e = document.createElement('span'); e.textContent = q; e.style.animationDelay = kiedy + 's'; T.append(e); kiedy += Math.max(1.1, q.length * 0.042); }
-    if (s.szept) { const e = document.createElement('span'); e.className = 'szept'; e.textContent = '„' + s.szept + '”'; e.style.animationDelay = Math.max(kiedy, 5) + 's'; T.append(e); kiedy = Math.max(kiedy, 5) + 1; }
+    // v646: sen czyta głos bohatera (nagrania Sala); zdanie pojawia się, kiedy głos je zaczyna. Bez głosu wchodzą po staremu, w tempie czytania.
+    const nazwa = GLOSY_MYSLI[s.tekst], slowa = maGlos(nazwa) && SLOWA_GLOSU[nazwa], OD = 1.1;
+    const zd = s.tekst.match(/[^.]+\.\s*/g) || [s.tekst]; let kiedy = OD, nr = 0;
+    const dodaj = (tx, k, kl) => { const e = document.createElement('span'); e.textContent = tx; if (kl) e.className = kl; e.style.animationDelay = k + 's'; T.append(e); };
+    for (const q of zd) { dodaj(q, slowa ? Math.max(0.4, OD + slowa[nr] - 0.3) : kiedy); nr += q.trim().split(' ').length; kiedy += Math.max(1.1, q.length * 0.042); }
+    if (slowa) { kiedy = OD + DLUGOSC_GLOSU[nazwa]; senGlosy.push(setTimeout(() => glos(nazwa), OD * 1000)); }
+    if (s.szept) { kiedy = slowa ? kiedy + 0.5 : Math.max(kiedy, 5); dodaj('„' + s.szept + '”', kiedy, 'szept'); if (maGlos('sen-szept')) senGlosy.push(setTimeout(() => glos('sen-szept'), kiedy * 1000)); kiedy += 1 + (slowa ? 0.6 : 0); }
     const ile = Math.max(7, kiedy + 1.9); $('ekran-snu').style.setProperty('--sen', ile + 's'); pokaz('ekran-snu', true); senT = performance.now(); senKoniec = setTimeout(zbudz, ile * 1000);
   }
   setInterval(() => { if (gra.sen && !senKoniec) pokazSen(gra.sen); }, 80);

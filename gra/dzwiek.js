@@ -286,13 +286,16 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   return true;
 }
 // v626 (ECHA_SNY_WYBORY §3): dźwięki snów z kodu, cicho i z daleka. Gdy przyjdą nagrania (sen-noz, sen-skrobanie, sen-kroki, sen-szept), wystarczy dopisać je do listy próbek.
+// v646: sen czyta głos bohatera, więc trwa dłużej: nagranie gra dwa razy na zakładkę, a przebudzenie ścisza je razem z głosem
+let senGra = null;
+export function uciszSen() { if (!senGra) return; const g = senGra; senGra = null; g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.18); setTimeout(() => g.disconnect(), 1200); }
 function dzwiekSnu(t, co) {
-  if (probki['sen-' + co]) { probka('sen-' + co, 0.7, 0, 0.9); return; }
+  if (probki['sen-' + co]) { uciszSen(); const g = senGra = ac.createGain(); g.gain.value = 0.7; g.connect(glosnosc); for (const od of [0, 6.3]) { const zr = ac.createBufferSource(); zr.buffer = probki['sen-' + co]; zr.connect(g); zr.start(t + od); } return; }
   szum(t, 6.2, 'lowpass', 380, 210, 0.05);   // powietrze w izbie
   if (co === 'noz') for (const [k, d] of [[0.2, 0.34], [1.05, 0.3], [1.8, 0.42], [2.9, 0.3], [3.6, 0.36], [4.6, 0.5]]) { szum(t + k, d, 'bandpass', 1500, 2600, 0.13, 1.4); ton(t + k + d * 0.9, 0.04, 'triangle', 620, 380, 0.03); }
   if (co === 'skrobanie') { for (const k of [0.3, 0.55, 0.95, 1.7, 1.95, 2.2, 3.1, 3.45, 4.2, 4.4]) szum(t + k, 0.17, 'bandpass', 2900, 2100, 0.1, 3.2); szum(t + 0.5, 5.4, 'bandpass', 260, 520, 0.12, 1.6); }
   if (co === 'kroki') for (let i = 0; i < 9; i++) { const k = 0.3 + i * 0.46 + (i % 2) * 0.05; ton(t + k, 0.1, 'sine', 128, 66, 0.15 - i * 0.008); szum(t + k, 0.06, 'lowpass', 640, 240, 0.1 - i * 0.006); }
-  if (co === 'szept') { szum(t + 0.2, 1.6, 'bandpass', 240, 320, 0.08, 6); szum(t + 2.4, 1.7, 'bandpass', 230, 330, 0.07, 6); for (const [k, d] of [[4.15, 0.16], [4.36, 0.2], [4.62, 0.14], [4.8, 0.2], [5.06, 0.14], [5.24, 0.34]]) szum(t + k, d, 'bandpass', 2100, 1500, 0.06, 2.4); }
+  if (co === 'szept' && !GLOSY.has('sen-szept')) { t += 1.8;   /* v646: szept dopiero po zdaniach bohatera */ szum(t + 0.2, 1.6, 'bandpass', 240, 320, 0.08, 6); szum(t + 2.4, 1.7, 'bandpass', 230, 330, 0.07, 6); for (const [k, d] of [[4.15, 0.16], [4.36, 0.2], [4.62, 0.14], [4.8, 0.2], [5.06, 0.14], [5.24, 0.34]]) szum(t + k, d, 'bandpass', 2100, 1500, 0.06, 2.4); }
 }
 // v621: bicie serca przy miejscach, gdzie chodzi o krew bohatera: dwa uderzenia z nagrania (nagranie ma trzy), cicho i głucho, jakby zza żeber, pod głosem myśli
 function serceDwa(t) {
@@ -463,6 +466,7 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'fala-polana-1', 'fala-polana-2', 'fala-polana-3', 'fala-polana-4', 'fala-bagno-1', 'fala-bagno-2', 'fala-bagno-3', 'fala-bagno-4', 'fala-bagno-5', 'wybor-miska-1', 'wybor-miska-2', 'wybor-czolno-1', 'wybor-czolno-2', 'wybor-kupcy-1', 'wybor-kupcy-2', 'echo-1', 'echo-2', 'echo-3', 'echo-4', 'echo-5', 'sen-1', 'sen-2', 'sen-3', 'sen-4', 'kamien-krew',   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'starzec-reakcja-1', 'starzec-reakcja-2', 'starzec-reakcja-3', 'starzec-reakcja-4',   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
   'mysl-stygnie',   // v636: było nagrane 5 XII, a nie grało
   'starzec-p1', 'starzec-p2', 'starzec-p3a', 'starzec-p3b', 'starzec-p4', 'starzec-p5', 'starzec-p6', 'starzec-koniec', 'starzec-koniec-nikt', 'starzec-koniec-zamk', 'starzec-bagno-1b', 'starzec-bagno-1c', 'starzec-polana-1', 'starzec-polana-2', 'starzec-polana-2a', 'starzec-polana-2b', 'starzec-polana-3a', 'starzec-polana-3b', 'starzec-polana-wyjscie-1', 'mysl-starzec-1', 'mysl-starzec-2', 'mysl-starzec-3',   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
@@ -480,6 +484,7 @@ export const GLOSY = new Set([
   'mysl-29', 'mysl-30', 'mysl-31', 'mysl-32', 'mysl-33', 'mysl-34', 'mysl-35', 'mysl-36', 'mysl-37', 'mysl-38', 'mysl-39', 'mysl-40', 'mysl-41', 'mysl-42', 'mysl-43', 'mysl-44', 'mysl-45', 'mysl-46', 'mysl-47', 'mysl-48', 'mysl-49', 'mysl-50', 'mysl-51', 'mysl-52', 'mysl-53', 'mysl-54', 'mysl-55', 'mysl-56', 'mysl-57', 'mysl-58', 'mysl-59', 'mysl-60', 'mysl-61', 'mysl-62', 'mysl-63', 'mysl-64', 'mysl-65', 'mysl-66', 'mysl-67', 'mysl-68', 'mysl-69', 'mysl-70', 'mysl-71', 'mysl-72', 'mysl-73', 'mysl-74', 'mysl-75', 'mysl-76', 'mysl-77', 'mysl-78', 'mysl-79', 'mysl-80', 'kurhan-prolog-1', 'kurhan-prolog-2', 'kurhan-prolog-3', 'kurhan-prolog-4', 'wedrowiec-1', 'wedrowiec-2', 'wedrowiec-3', 'wedrowiec-4', 'wedrowiec-5', 'wedrowiec-6', 'rozmowa-1', 'rozmowa-2', 'rozmowa-3', 'rozmowa-4', 'rozmowa-5', 'rozmowa-6', 'rozmowa-7', 'rozmowa-8', 'rozmowa-9', 'rozmowa-10', 'rozmowa-11', 'rozmowa-12', 'rozmowa-13', 'mysl-81', 'mysl-82', 'mysl-83', 'mysl-84', 'mysl-85', 'mysl-86', 'mysl-87', 'mysl-88', 'mysl-89', 'mysl-90', 'mysl-91', 'mysl-92', 'mysl-93', 'mysl-94', 'mysl-95', 'mysl-96', 'mysl-97', 'mysl-98', 'mysl-99', 'mysl-100', 'wedrowiec-7', 'wedrowiec-8', 'wedrowiec-9', 'wedrowiec-10', 'wedrowiec-11', 'wedrowiec-12', 'wedrowiec-13']);
 let glosTeraz = null;
 export const aktualnyGlos = () => glosTeraz;
+export const maGlos = nazwa => wlaczony && GLOSY.has(nazwa);   // v646
 export function uciszGlos() { if (glosTeraz) { glosTeraz.pause(); glosTeraz = null; } }
 // Zwraca element audio, gdy głos ruszył (dla 'ended'), albo null.
 export function glos(nazwa) {

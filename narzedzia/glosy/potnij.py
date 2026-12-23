@@ -21,7 +21,7 @@ log = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'silencedetect=n=-
 cisze = list(zip([float(v) for v in re.findall(r'silence_start: ([\d.]+)', log)], [float(v) for v in re.findall(r'silence_end: ([\d.]+)', log)]))
 dl = float(re.search(r'Duration: \d+:(\d+):([\d.]+)', log).group(1)) * 60 + float(re.search(r'Duration: \d+:(\d+):([\d.]+)', log).group(2))
 def ciecie(t0, t1):   # najdłuższa cisza między końcem jednej a początkiem drugiej kwestii
-    c = [(b - a, (a + b) / 2) for a, b in cisze if b > t0 - 0.6 and a < t1 + 0.6]; return max(c)[1] if c else (t0 + t1) / 2
+    c = [(b - a, (a + b) / 2) for a, b in cisze if t0 - 0.4 < (a + b) / 2 < t1 + 0.4]; return max(c)[1] if c else (t0 + t1) / 2
 for i, (n, t) in enumerate(L):
     p, k, ile = zak[i]
     if p is None: print(n, 'BRAK W NAGRANIU'); continue

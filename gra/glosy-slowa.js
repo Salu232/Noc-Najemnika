@@ -2,6 +2,32 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
+  'fala-polana-1': [0.0, 0.38, 1.62, 2.14, 2.72, 2.92],
+  'fala-polana-2': [0.0, 0.64, 2.1, 2.46, 2.6],
+  'fala-polana-3': [0.0, 0.36, 0.62],
+  'fala-polana-4': [0.0, 0.3, 0.7, 0.86, 2.0, 2.84, 3.28, 3.44],
+  'fala-bagno-1': [0.0, 0.4, 1.9, 2.26, 2.4, 2.62],
+  'fala-bagno-2': [0.0, 0.0, 0.6, 0.84, 2.62, 3.08, 3.52],
+  'fala-bagno-3': [0.0, 0.58, 0.7, 0.86, 1.88, 2.22, 2.36],
+  'fala-bagno-4': [0.0, 0.52, 0.72, 1.02, 2.52, 3.14, 3.18, 3.36],
+  'fala-bagno-5': [0.0, 0.28, 1.7, 2.34, 2.58],
+  'wybor-miska-1': [0.0, 0.24, 0.58, 0.74, 1.88, 2.36, 2.48],
+  'wybor-miska-2': [0.0, 0.58, 0.68],
+  'wybor-czolno-1': [0.0, 1.06, 1.58, 1.78],
+  'wybor-czolno-2': [0.0, 1.52, 2.04],
+  'wybor-kupcy-1': [0.0, 0.92, 1.82, 2.12],
+  'wybor-kupcy-2': [0.0, 0.3, 0.48],
+  'echo-1': [0.0, 0.22, 0.54, 1.52, 1.8],
+  'echo-2': [0.0, 0.46, 1.56],
+  'echo-3': [0.0, 0.42, 1.64, 1.98, 2.2],
+  'echo-4': [0.0, 0.54, 1.52, 1.92, 2.06],
+  'echo-5': [0.0, 0.38, 0.8, 0.88],
+  'sen-1': [0.0, 0.52, 1.1, 1.3, 2.34, 2.56, 2.94, 3.24, 3.66, 4.48, 4.88, 6.4, 6.76, 7.08, 8.6, 8.96, 9.14],
+  'sen-2': [0.0, 0.48, 0.9, 2.0, 2.58, 2.86, 4.38, 4.76, 5.02, 5.12, 5.4, 5.74, 5.86, 6.9, 7.36, 7.56, 7.68, 7.92, 8.08],
+  'sen-3': [0.0, 0.34, 0.94, 1.08, 1.76, 2.62, 3.08, 3.34, 4.42, 4.82, 5.02, 5.88, 6.34],
+  'sen-4': [0.0, 0.4, 0.82, 0.96, 1.2, 1.54, 1.9, 2.48, 3.92, 4.26, 4.6],
+  'kamien-krew': [0.0, 0.66, 1.04, 1.14, 1.6, 1.72, 2.68, 3.96, 4.18],
   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
   'starzec-reakcja-1': [0.0, 0.54, 1.18, 2.32, 3.32, 3.78, 3.9],
   'starzec-reakcja-2': [0.0, 0.62, 0.76, 1.16, 1.82, 2.68, 3.34, 3.5, 4.62, 5.08],
@@ -287,6 +313,32 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
+  'Ręka pali. Powietrze pęka jak lód.': 'fala-polana-1',
+  'Więcej oczu. Trzymaj się ognia.': 'fala-polana-2',
+  'Idą wszystkie naraz.': 'fala-polana-3',
+  'Przy drodze ktoś stoi. Nie oddycha jak człowiek.': 'fala-polana-4',
+  'Woda bulgocze. Coś pod nią idzie.': 'fala-bagno-1',
+  'We mgle ktoś śpiewa. Kilka głosów naraz.': 'fala-bagno-2',
+  'Wszystko, co tu utonęło, idzie po mnie.': 'fala-bagno-3',
+  'Mgła przed chatą gęstnieje. Ktoś w niej stoi.': 'fala-bagno-4',
+  'To ona. Gospodyni tego bagna.': 'fala-bagno-5',
+  'Nie wiem, za kogo. Niech się pali.': 'wybor-miska-1',
+  'Srebro to srebro.': 'wybor-miska-2',
+  'Śpij. Ja idę dalej.': 'wybor-czolno-1',
+  'Puścił. Dopiero teraz.': 'wybor-czolno-2',
+  'Płytko, ale zawsze ziemia.': 'wybor-kupcy-1',
+  'Im już niepotrzebne.': 'wybor-kupcy-2',
+  'Nie bali się. Nie zdążyli.': 'echo-1',
+  'Łódź dopłynęła. Pusta.': 'echo-2',
+  'Stał sam. Nikt nie podszedł.': 'echo-3',
+  'Puścił linę. Dzwon nie przestał.': 'echo-4',
+  'Jeden został na nogach.': 'echo-5',
+  'Ktoś struga przy ogniu. Z drewna wychodzi jedno ucho, potem drugie. Widzę tylko ręce. Jedna jest czarna.': 'sen-1',
+  'Nóż skrobie belkę, litera po literze. Ktoś stoi na progu tyłem do mnie. Płacze tak, żeby nikt nie słyszał.': 'sen-2',
+  'Bose stopy na zimnej podłodze. Do ognia daleko. Ktoś mówi: śpij, jeszcze noc.': 'sen-3',
+  'Ktoś pochyla się nade mną i długo milczy. Potem wyciąga rękę.': 'sen-4',
+  'Rozcinam dłoń i przykładam do rowka. Krew, nie klątwa.': 'kamien-krew',
   // v636: było nagrane 5 XII, a nie grało
   'Ręka stygnie. Na razie.': 'mysl-stygnie',
   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
@@ -532,6 +584,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
+  'fala-polana-1': 3.65, 'fala-polana-2': 3.31, 'fala-polana-3': 1.51, 'fala-polana-4': 4.32, 'fala-bagno-1': 3.31, 'fala-bagno-2': 4.27, 'fala-bagno-3': 3.0, 'fala-bagno-4': 4.06, 'fala-bagno-5': 3.41, 'wybor-miska-1': 3.17, 'wybor-miska-2': 1.56, 'wybor-czolno-1': 2.42, 'wybor-czolno-2': 2.83, 'wybor-kupcy-1': 2.93, 'wybor-kupcy-2': 1.49, 'echo-1': 2.62, 'echo-2': 2.66, 'echo-3': 3.02, 'echo-4': 2.83, 'echo-5': 1.61, 'sen-1': 10.01, 'sen-2': 8.83, 'sen-3': 7.03, 'sen-4': 5.3, 'kamien-krew': 4.73,
   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
   'starzec-reakcja-1': 4.8, 'starzec-reakcja-2': 5.81, 'starzec-reakcja-3': 2.69, 'starzec-reakcja-4': 4.82,
   // v636: było nagrane 5 XII, a nie grało
