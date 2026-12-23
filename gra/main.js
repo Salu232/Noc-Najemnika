@@ -1243,45 +1243,47 @@ async function start() {
   // v602 (SKLEP_EKONOMIA §2B): olej i wywar to jedna z dwóch rzeczy na noc
   const zajmie = id => { const l = przygotowania(gra); return l.includes(id) ? '' : zdazyPrzygotowac(gra, id) ? `Zajmie jedną z dwóch rzeczy na tę noc (masz ${l.length} z ${PRZED_ZMROKIEM.ile}).` : `Na tę noc zrobiłeś już dwie rzeczy: ${l.map(x => PRZED_ZMROKIEM.nazwy[x]).join(' i ')}.`; };
   let stolPokazany = false, ofiara = [];   // v599: trofea położone na rytuał, gdy kosztuje więcej niż jedno
+  // v658 (Sal: „to też trzeba jakoś wzbogacić wizualnie”): duże okno jak u Handlarza. U góry pasek Skazy z podglądem (co zrobi wywar albo rytuał) i dwa romby „na tę noc”.
+  // Trofeum na rytuał najpierw kładzie się na stole (można zdjąć), dopiero „Odpraw” je zabiera: wcześniej jedno kliknięcie od razu zjadało trofeum bossa.
   function pokazStol() {
-    const lista = $('przepisy'); lista.textContent = '';
-    { const tyt = document.querySelector('#ekran-stolu h2'); if (tyt) tyt.textContent = 'Stół przy ognisku'; }   // v501: Stół polowy w obozie
-    { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = `Wywary za Skazę: mocne do świtu, ale klątwa wchodzi głębiej. Jeden naraz. ${zajmie('wywar')} Twoja Skaza: ${Math.round((gra.przemiana || 0) * 100)}%.`; lista.append(h);
-      const teraz = wywarSkazy(gra);
-      for (const W of WYWARY_SKAZY) {
-        const d = document.createElement('div'); d.className = 'przepis';
-        const t = document.createElement('strong'); t.textContent = `${W.nazwa}: Skaza +${Math.round(W.skaza * 100)}%`;
-        const o = document.createElement('p'); o.className = 'opis'; o.textContent = teraz && teraz.id === W.id ? `${W.opis} Wypity, działa do świtu.` : teraz ? `${W.opis} Masz już inny wywar tej nocy.` : W.opis;
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = teraz && teraz.id === W.id ? 'Wypity' : 'Wypij'; b.disabled = !mozeWypicWywar(gra, W.id);
-        b.addEventListener('click', () => { if (wypijWywar(gra, W.id)) pokazStol(); });
-        d.append(t, b, o); lista.append(d);
-      }
-      { // v540 (E0.8b, Sal 20 XII): rytuał oczyszczenia za jedno dowolne trofeum, Skaza −30%. v599: każdy kolejny tej nocy o jedno trofeum więcej
-        const d = document.createElement('div'); d.className = 'przepis';
-        const t = document.createElement('strong'); t.textContent = `Rytuał oczyszczenia: Skaza −${Math.round(SKAZA_PROGI.rytual * 100)}%`;
-        const tr = trofeaWPlecaku(gra), o = document.createElement('p'); o.className = 'opis';
-        const kr = kosztRytualu(gra), ile = `${kr} ${kr === 1 ? 'trofeum' : kr < 5 ? 'trofea' : 'trofeów'}`, masz = tr.reduce((s, id) => s + gra.plecak[id], 0);
-        ofiara = ofiara.filter((id, i) => (gra.plecak[id] || 0) > ofiara.slice(0, i).filter(x => x === id).length).slice(0, kr);
-        o.textContent = `Oddajesz ${ile}, następny rytuał tej nocy o jedno więcej. ` + ((gra.przemiana || 0) <= 0 ? 'Skazy nie masz.' : !masz ? 'Nie masz żadnego.' : masz < kr ? `Masz tylko ${masz}.` : ofiara.length ? `Na stole: ${ofiara.map(id => PRZEDMIOTY[id].nazwa).join(', ')}. Dołóż jeszcze ${kr - ofiara.length}.` : 'Wybierz które:');
-        const rz = document.createElement('div'); rz.className = 'trofea-rytualu'; d.append(t, o, rz);   // v599: przyciski obok siebie (wcześniej leżały jeden na drugim)
-        for (const id of tr) { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; const zost = gra.plecak[id] - ofiara.filter(x => x === id).length; b.textContent = `${PRZEDMIOTY[id].nazwa} (${zost})`; b.disabled = !mozeRytual(gra) || zost <= 0;
-          b.addEventListener('click', () => { ofiara.push(id); if (ofiara.length >= kr) { rytualOczyszczenia(gra, ofiara); ofiara = []; } pokazStol(); }); rz.append(b); }
-        lista.append(d); }
-      const h2 = document.createElement('p'); h2.className = 'komunikat-handlu'; h2.textContent = 'Z łupów: ulepszenia na stałe.'; lista.append(h2); }
+    const lista = $('przepisy'), W = (tag, kl, tx) => { const e = document.createElement(tag); if (kl) e.className = kl; if (tx) e.textContent = tx; return e; };
+    lista.textContent = '';
+    const skaza = Math.max(0, Math.min(1, gra.przemiana || 0)), prz = przygotowania(gra), obraz = id => { const i = W('img'); i.src = `grafika/przedmioty/${id}.webp`; i.alt = ''; return i; };
+    const gora = W('div', 'licznik-skazy caly'), tor = W('div', 'tor-skazy'), pelny = W('i'), pod = W('i', 'podglad'), ile = W('b', '', `${Math.round(skaza * 100)}%`), noc = W('span', 'na-noc');
+    pelny.style.width = `${skaza * 100}%`; tor.append(pelny, pod, ...SKAZA_PROGI.progi.map(p => { const s = W('s'); s.style.left = `${p * 100}%`; return s; }));
+    noc.append('Na tę noc', ...Array.from({ length: PRZED_ZMROKIEM.ile }, (_, i) => W('i', i < prz.length ? 'zajete' : ''))); noc.title = prz.length ? `Na tę noc: ${prz.map(x => PRZED_ZMROKIEM.nazwy[x]).join(' i ')}.` : 'Przed nocą zdążysz zrobić dwie rzeczy.';
+    gora.append(W('span', '', 'Skaza'), tor, ile, noc); lista.append(gora);
+    const podglad = (d, zmiana) => { if (!zmiana) return;
+      d.addEventListener('pointerenter', () => { const cel = Math.max(0, Math.min(1, skaza + zmiana)); pod.className = `podglad ${zmiana > 0 ? 'wiecej' : 'mniej'}`; pod.style.left = `${Math.min(skaza, cel) * 100}%`; pod.style.width = `${Math.abs(cel - skaza) * 100}%`; ile.textContent = `${Math.round(cel * 100)}%`; });
+      d.addEventListener('pointerleave', () => { pod.className = 'podglad'; ile.textContent = `${Math.round(skaza * 100)}%`; }); };
+    const karta = (ikona, nazwa, opis) => { const d = W('div', 'przepis towar'), im = obraz(ikona), t = W('strong', '', nazwa); im.className = 'obraz'; d.append(im, t, W('p', 'opis', opis)); lista.append(d); return d; };
+    const teraz = wywarSkazy(gra), zdazy = zdazyPrzygotowac(gra, 'wywar');
+    for (const Q of WYWARY_SKAZY) {
+      const wypity = teraz && teraz.id === Q.id, d = karta(IKONY_WYWAROW[Q.id] || 'napar', Q.nazwa, Q.opis);
+      d.querySelector('strong').append(W('span', 'skaza-plus', wypity ? 'Działa do świtu' : `Skaza +${Math.round(Q.skaza * 100)}%`));
+      if (!wypity) d.title = teraz ? 'Tej nocy działa już inny wywar.' : zdazy ? 'Zajmie jedną z dwóch rzeczy na tę noc.' : 'Na tę noc zrobiłeś już dwie rzeczy.';
+      const b = W('button', 'drugi', wypity ? 'Wypity' : 'Wypij'); b.type = 'button'; b.disabled = !mozeWypicWywar(gra, Q.id); b.addEventListener('click', () => { if (wypijWywar(gra, Q.id)) pokazStol(); }); d.append(b); if (!b.disabled) podglad(d, Q.skaza);
+    }
+    {   // v540 (E0.8b, Sal 20 XII): rytuał oczyszczenia za dowolne trofeum. v599: każdy kolejny tej nocy o jedno trofeum więcej
+      const tr = trofeaWPlecaku(gra), kr = kosztRytualu(gra), d = karta('karta-klatwa', 'Rytuał oczyszczenia', skaza <= 0 ? 'Nie masz czego wypalać.' : !tr.length ? 'Potrzebujesz trofeum z bossa albo elity.' : `Oddajesz ${kr} ${kr === 1 ? 'trofeum' : kr < 5 ? 'trofea' : 'trofeów'}.`);
+      d.classList.add('caly'); d.title = 'Każdy następny rytuał tej nocy kosztuje o jedno trofeum więcej.'; d.querySelector('.opis').append(W('span', 'skaza-minus', `Skaza −${Math.round(SKAZA_PROGI.rytual * 100)}%`));
+      ofiara = ofiara.filter((id, i) => (gra.plecak[id] || 0) > ofiara.slice(0, i).filter(x => x === id).length).slice(0, kr);
+      const r = W('div', 'rytual'), moze = mozeRytual(gra);
+      for (const id of tr) { const zost = gra.plecak[id] - ofiara.filter(x => x === id).length, b = W('button', 'trofeum'); b.type = 'button'; b.title = `Połóż: ${PRZEDMIOTY[id].nazwa}`; b.append(obraz(id), W('span', '', String(zost))); b.disabled = !moze || zost <= 0 || ofiara.length >= kr; b.addEventListener('click', () => { ofiara.push(id); pokazStol(); }); r.append(b); }
+      if (tr.length && moze) r.append(W('i', 'strzalka'));
+      if (moze) for (let i = 0; i < kr; i++) { const id = ofiara[i], b = W('button', 'trofeum miejsce'); b.type = 'button'; b.disabled = !id; if (id) { b.append(obraz(id)); b.title = `Zabierz: ${PRZEDMIOTY[id].nazwa}`; b.addEventListener('click', () => { ofiara.splice(i, 1); pokazStol(); }); } r.append(b); }
+      const o = W('button', 'drugi', 'Odpraw'); o.type = 'button'; o.disabled = !moze || ofiara.length < kr; o.addEventListener('click', () => { if (rytualOczyszczenia(gra, ofiara)) ofiara = []; pokazStol(); }); r.append(o); d.append(r); if (moze) podglad(d, -SKAZA_PROGI.rytual);
+    }
+    lista.append(W('p', 'tytul-dzialu', 'Z trofeów, na zawsze'));
     for (const r of STOL.filter(x => !x.kowal)) {   // v509: klinga, talizman i przełomy u Kowala
-      const poz = gra.trwale[r.id] || 0, k = kosztStolu(gra, r), d = document.createElement('div'); d.className = 'przepis';
-      const t = document.createElement('strong'); t.textContent = `${r.nazwa}${r.max > 1 ? ` (${poz}/${r.max})` : ''}`;
-      const o = document.createElement('p'); o.className = 'opis'; o.textContent = r.opis;
-      const ko = document.createElement('div'); ko.className = 'koszt';
-      if (poz < r.max) for (const id in k) {
-        const sp = document.createElement('span'), im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
-        const ma = gra.plecak[id] || 0; sp.append(im, `${PRZEDMIOTY[id].nazwa}: ${ma}/${k[id]}`); if (ma < k[id]) sp.classList.add('brak'); ko.append(sp);
-      } else ko.textContent = 'Zrobione do końca.';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = 'Zrób'; b.disabled = !mozeZrobic(gra, r);
-      b.addEventListener('click', () => { if (zrobNaStole(gra, r.id)) pokazStol(); });
-      d.append(t, b, o, ko); lista.append(d);
+      const poz = gra.trwale[r.id] || 0, k = kosztStolu(gra, r), d = karta(Object.keys(r.koszt)[0], r.nazwa, r.opis), st = W('span', 'stopnie'); st.append(...Array.from({ length: r.max }, (_, i) => W('i', i < poz ? 'jest' : ''))); d.querySelector('strong').append(st);
+      const pr = W('div', 'rytual'); if (poz < r.max) { const c = W('div', 'cena-trofea'); for (const id in k) { const ma = gra.plecak[id] || 0, s = W('span', ma >= k[id] ? 'jest' : ''); s.title = PRZEDMIOTY[id].nazwa; s.append(obraz(id), `${Math.min(ma, 99)}/${k[id]}`); c.append(s); } pr.append(c); }
+      const b = W('button', 'drugi', poz < r.max ? 'Zrób' : 'Zrobione'); b.type = 'button'; b.disabled = !mozeZrobic(gra, r); b.addEventListener('click', () => { if (zrobNaStole(gra, r.id)) pokazStol(); }); pr.append(b); d.append(pr);
     }
   }
+  const IKONY_WYWAROW = { 'wywar-oddech': 'oddech', 'wywar-parowanie': 'sila' };
+  $('zamknij-stol-x').addEventListener('click', () => { gra.stol = false; });
+  addEventListener('keydown', e => { if (gra.stol && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); gra.stol = false; } }, true);
   $('odejdz-od-stolu').addEventListener('click', () => { gra.stol = false; });
 
   // Handlarz (27 XI): przy drodze między falami. Gra stoi, dopóki nie odejdziesz.
@@ -1333,7 +1335,7 @@ async function start() {
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
   // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
-  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
+  function skalaOkien() { document.querySelector('#ekran-stolu .karta').style.zoom = document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
   function pokazWarsztat(lista) {

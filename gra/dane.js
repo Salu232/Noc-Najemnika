@@ -620,13 +620,13 @@ export const PRZEDMIOTY = {
 // 27 XI (Patryk: „tak”): stołu nie ma już na polanie, bo z łupu korzysta handlarz. Przerabianie wróci na bagnie jako kocioł wiedźmy.
 export const STOL_NA_POLANIE = false;
 // v501 (paczka 3, E0.8, Sal 18 XII, karta: „przy ognisku w obozie”): Stół polowy przy pniu z siekierą obok ogniska, poza walką.
-// Handel ze Skazą: świadomie bierzesz +4% długiej Skazy za mocny wywar do świtu (jeden naraz). Wartości do strojenia po teście.
+// Handel ze Skazą: świadomie bierzesz +10% długiej Skazy za mocny wywar do świtu (jeden naraz). v658 (karta, Sal 23 XII): było +4%, a samo ognisko zbija 5% na noc, więc wywar był za darmo.
 export const STOL_OBOZ = { r: 70 };
 // v602 (SKLEP_EKONOMIA §2B, Sal 22 XII): przed zmrokiem zdążysz zrobić dwie rzeczy na noc. swieca: Skaza rośnie razy tyle; opal: poniżej tej siły ognisko do świtu nie spadnie
 export const PRZED_ZMROKIEM = { ile: 2, swieca: 0.6, opal: 0.6, nazwy: { opal: 'opał', swieca: 'świeca', olej: 'olej', wywar: 'wywar', sidla: 'sidła' } };
 export const WYWARY_SKAZY = [
-  { id: 'wywar-oddech', nazwa: 'Wywar z czarnego bzu', skaza: 0.04, oddech: 1.4, opis: 'Do świtu siły wracają o 40% szybciej: więcej uników i bloków.' },
-  { id: 'wywar-parowanie', nazwa: 'Wywar z wilczego łyka', skaza: 0.04, kontra: 1.3, opis: 'Do świtu kontra po idealnym bloku rani o 30% mocniej.' },
+  { id: 'wywar-oddech', nazwa: 'Wywar z czarnego bzu', skaza: 0.10, oddech: 1.4, opis: 'Do świtu siły wracają o 40% szybciej: więcej uników i bloków.' },
+  { id: 'wywar-parowanie', nazwa: 'Wywar z wilczego łyka', skaza: 0.10, kontra: 1.3, opis: 'Do świtu kontra po idealnym bloku rani o 30% mocniej.' },
 ];
 export const STOL = [
   // v509 (paczka 3 cz. 2, Sal 18 XII): kowal: true = robi to Kowal (obóz Karawany w Kurhanie), nie Stół. cena: monety.
