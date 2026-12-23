@@ -2844,6 +2844,7 @@ function aktualizujWrogow(gra, dt) {
       const ux = e.post.x - e.x, uy = e.post.y - e.y, ud = Math.hypot(ux, uy); ax = ud > 14 ? ux / ud * szyb * 0.7 : 0; ay = ud > 14 ? uy / ud * szyb * 0.7 : 0;
     }
     const k = Math.min(1, dt * (e.stan === 'skok' ? 1 : 6));
+    if (ax !== ax || ay !== ay) ax = ay = 0;   // v638: pusta liczba nigdy nie przesunie potwora poza mapę
     if (e.stan !== 'skok') { e.vx += (ax - e.vx) * k; e.vy += (ay - e.vy) * k; }
     else { e.vx *= Math.max(0, 1 - dt * 5); e.vy *= Math.max(0, 1 - dt * 5); }
     const px = e.x, py = e.y;

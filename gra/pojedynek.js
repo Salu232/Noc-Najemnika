@@ -21,6 +21,7 @@ export function krazenie(gra, e, dx, dy, d, szyb, dt) {
   const P = par(e), b = gra.bohater;
   if (P.cofa && !e.cofnal && b.zycie > 0 && b.zycie < b.zycieMax * P.cofa.prog && d < P.blisko) { e.cofnal = true; e.stan = 'cofa'; e.t = 0; e.nast = null; e.szarza = false; return { ax: 0, ay: 0 }; }
   if (e.t < dt * 1.5 || e.krazDo === undefined) { e.krazDo = losuj(...P.krazy); if (Math.random() < 0.5 || !e.strona) e.strona = Math.random() < 0.5 ? -1 : 1; }
+  if (!e.strona) e.strona = Math.random() < 0.5 ? -1 : 1;   // v638: odbite ostrze ustawia krazDo, zanim boss pierwszy raz zakręci. Bez strony jego położenie robiło się puste, boss znikał, a noc nie miała końca
   if (d >= P.blisko) { if (!e.szarza) e.krazDo = e.t + 0.6; e.krOst = null; return null; }
   if (e.t >= e.krazDo || (b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && d > 130 && !e.typ.szermierka)) return null;
   if (e.krOst && gra.czas - e.krOst.t > 0.35) { if (Math.hypot(e.x - e.krOst.x, e.y - e.krOst.y) < 5) e.strona = -e.strona; e.krOst = null; }   // oparł się o drzewo albo płot: w drugą stronę
