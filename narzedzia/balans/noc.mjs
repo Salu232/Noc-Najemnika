@@ -101,6 +101,10 @@ while (gra.faza !== 'koniec' && gra.faza !== 'wedrowka' && gra.faza !== 'odchodz
   if (gra.faza === 'swit') { if (!R.swit) { R.swit = 1; zakupy(false); if (mapa === 'kurhan') { for (let k = 0; k < 4; k++) for (const id of ['ostrze', 'pancerz', 'pas']) kupil(id + (gra.sprzet[id] + 1), () => W.kupSprzet(gra, id)); if (W.wtopSrebro) while (kupil('okuwka', () => W.wtopSrebro(gra))); } } if (gra.kleczy) gra.porozmawiano = true; if (gra.fazaCzas > 0.2) gra.fazaCzas = 0.2; }
   if (gra.faza === 'walka' && !F) nowaFala();
   const w = { ruchX: 0, ruchY: 0, kat: null, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false };
+  if (gra.kamien && gra.faza === 'przerwa') {   // v637: scena przy kamieniu przed zdradą (v631) czeka na gracza, automat ją rozgrywa. KAMIEN=0..2: który wybór
+    if (gra.kamien.krok === 'idz') { b.siedzi = false; b.x = s.KAMIEN_RYT.x - 60; b.y = s.KAMIEN_RYT.y + 100; if (gra.kamien.czekaPrzy) w.akcja = true; }
+    if (gra.decyzja) { W.wybierzDecyzje(gra, +(process.env.KAMIEN || 0)); if (gra.decyzja) W.wybierzDecyzje(gra, 0); }
+  }
   let naj = null, nd = 1e9, blisko = 0; for (const e of gra.wrogowie) { if (e.stan === 'wynurza' || e.stan === 'martwy') continue; const d = Math.hypot(e.x - b.x, e.y - b.y); if (d < 200) blisko++; if (d < nd) { nd = d; naj = e; } }
   if (gra.faza === 'walka' && naj && b.stan !== 'upadl') {
     F.maxW = Math.max(F.maxW, gra.wrogowie.length);

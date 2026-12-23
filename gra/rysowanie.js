@@ -832,7 +832,7 @@ void main() {
     const MZ = RYS.mokraZiemia;
     ziemia.tint = obrazZiemi ? (MZ.ziemiaObraz || 0xffffff) : MZ.ziemia; plamy.tint = MZ.plamy;   // v523: z obrazem ziemi też przyciemnienie (ciemny torf/oliwka pod kolor drzew)
     if (drogaObraz) { drogaObraz.tint = MZ.droga; drogaObraz.alpha = MZ.drogaAlfa; }
-    if (!PAS_DROGI) try { droga.filters = [new P.filters.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
+    if (!PAS_DROGI) try { droga.filters = [new P.BlurFilter(MZ.drogaRozmycie, 1)]; } catch (e) { /* */ }
   }
   const ruchomaWoda = [], odbiciaB = new P.Container();   // v584: odbiciaB: drzewa odbite w wodzie, pod ziemią wysp, więc lądem się przycinają
   if (WODA) {   // E0.3at: woda z brzegami i kładki tam, gdzie mapa ma wodę między wyspami
@@ -925,7 +925,7 @@ void main() {
     { const cK = new P.Graphics();                                    // v188: cień kładek na wodzie, pod deskami, przesunięty w dół i w prawo
       for (const k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.15;
         cK.beginFill(0x000000, 0.62); cK.drawPolygon([k.a.x + nx * w + 7, k.a.y + ny * w * PERSP + 13, k.b.x + nx * w + 7, k.b.y + ny * w * PERSP + 13, k.b.x - nx * w + 7, k.b.y - ny * w * PERSP + 13, k.a.x - nx * w + 7, k.a.y - ny * w * PERSP + 13]); cK.endFill(); }
-      try { cK.filters = [new P.filters.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
+      try { cK.filters = [new P.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
     // v483 (do poprawy #35, Sal: „płaskie, niedopasowane deski/paliki przy kładce”): usunięte rysowane wektorowo deski i pale za zarwaną kładką przy chacie (v350)
@@ -1095,7 +1095,7 @@ void main() {
     g.moveTo(...w([95, 892])); g.lineTo(...w([390, 902]));
     g.moveTo(...w([524, 901])); g.lineTo(...w([706, 903]));
     g.moveTo(...w([168, 692])); g.lineTo(...w([80, 742])); g.lineTo(...w([52, 795])); g.lineTo(...w([100, 895]));
-    try { g.filters = [new P.filters.BlurFilter(14, 3)]; } catch (e) { /* bez rozmycia */ }
+    try { g.filters = [new P.BlurFilter(14, 3)]; } catch (e) { /* bez rozmycia */ }
     swiat.addChildAt(g, swiat.getChildIndex(podworko));
   }
 
@@ -1768,7 +1768,7 @@ void main() {
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
-  try { cienieBud.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
+  try { cienieBud.filters = [new P.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
   let kamienSw = runaWz;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
@@ -1840,7 +1840,7 @@ void main() {
       alG.lineStyle(200, 0x16140f, 0.5); alG.moveTo(AL[0].x, AL[0].y); alG.lineTo(AL[1].x, AL[1].y);
       // v522 (Sal, W2.4): bez bocznych odnóg — jedna czytelna, ciemniejsza alejka od bramy pod ruiny kaplicy, z miękkim zanikiem brzegów
       alG.lineStyle(0);
-      try { alG.filters = [new P.filters.BlurFilter(16, 3)]; } catch (e) { /* bez rozmycia */ }   // v522: miękki zanik krawędzi
+      try { alG.filters = [new P.BlurFilter(16, 3)]; } catch (e) { /* bez rozmycia */ }   // v522: miękki zanik krawędzi
       droga.addChild(alG);
 
       // 2. Stare mogiły (tylko te z k.typ === 'stara' — pozostałe dostają nowe grafiki mogila_rozkopana.png i nagrobek_kamienny.png)
@@ -2168,7 +2168,7 @@ void main() {
       plG.beginFill(0x11100d, 0.78); plG.drawEllipse(gx, gy + 4, rx, ry); plG.endFill();
       plG.beginFill(0x1c1a15, 0.62); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
     }
-    try { plG.filters = [new P.filters.BlurFilter(14, 2)]; } catch (e) { /* bez rozmycia */ }
+    try { plG.filters = [new P.BlurFilter(14, 2)]; } catch (e) { /* bez rozmycia */ }
     brukC.addChild(plG);
 
     // 1b. 2 kępy miejskiego gruzu i cegieł (za pręgierzem po prawej i za straganem w górze po lewej)
@@ -2349,7 +2349,7 @@ void main() {
   const duch = new P.Graphics(); duch.alpha = 0.33;
   // Duch bohatera za chatą albo drzewem: jasna, płaska sylwetka, a nie przezroczysta kopia, żeby nie wyglądało, że stoi na dachu.
   const duchS = new P.Sprite(); duchS.alpha = 0.5;
-  try { const cm = new P.filters.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; } catch (e) { duchS.alpha = 0.33; }
+  try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; } catch (e) { duchS.alpha = 0.33; }
   // Poświata pod bohaterem (27 XI, Patryk: w ciemnych falach ginie w tłumie). ?poswiata=0 bez, 1 ciepła (domyślna), 2 chłodna i mocniejsza.
   // W1a (Ati, 17 XII, do poprawy #12): domyślnie bez jasnego kółka pod butami („latarka”), sam ciemny cień AO; ?poswiata=1 przywraca starą
   const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 0);
@@ -2529,7 +2529,7 @@ void main() {
     przodC.addChild(sp); przodIskry.push(sp);
   }
   const winietaGalezi = new P.Graphics();
-  try { winietaGalezi.filters = [new P.filters.BlurFilter(3, 1)]; } catch (e) { /* */ }
+  try { winietaGalezi.filters = [new P.BlurFilter(3, 1)]; } catch (e) { /* */ }
   function rysujWinieteGalezi() {
     winietaGalezi.clear();
     if (!RYS.przod.winieta || lekko) return;
@@ -2677,7 +2677,7 @@ void main() {
         }
       } else if (s.typ === 'wielokat') {                                 // v188: cień pod pomostem chaty wiedźmy, rozmyty
         const g = new P.Graphics(); g.beginFill(0x000000, s.alfa); g.drawPolygon(s.pkt); g.endFill();
-        try { g.filters = [new P.filters.BlurFilter(s.rozmycie || 14, 3)]; } catch (e) { /* bez rozmycia */ }
+        try { g.filters = [new P.BlurFilter(s.rozmycie || 14, 3)]; } catch (e) { /* bez rozmycia */ }
         c.addChild(g);
       } else if (s.typ === 'cien') {
         const sp = new P.Sprite(T.cien); sp.anchor.set(0.5); sp.position.set(s.x, s.y); sp.width = s.w; sp.height = s.h; sp.alpha = s.alfa || 1; c.addChild(sp);
@@ -3025,7 +3025,7 @@ void main() {
   // v181 (Patryk 30 XI: „zakryć efekt 2D”): cienie rzucane od ognia, pochodni i magii. Ta sama klatka co postać, czarna,
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
-  if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.filters.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
+  if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -3033,7 +3033,7 @@ void main() {
   // przy zamachu mocniejszy, żeby cios było widać w ciemnej trawie. Do tego rzadkie iskry i płatki popiołu.
   let zarC = null, zarCM = null, zarNa = 0;
   function obwodkaZaru(e, sp, dt) {
-    if (!zarC) { zarC = new P.Container(); zarCM = new P.filters.ColorMatrixFilter(); zarCM.resolution = renderer.resolution; const mgl = new P.filters.BlurFilter(1.5, 2); mgl.resolution = renderer.resolution; zarC.filters = [zarCM, mgl]; for (let i = 0; i < 8; i++) zarC.addChild(new P.Sprite()); aktorzy.addChild(zarC); }
+    if (!zarC) { zarC = new P.Container(); zarCM = new P.ColorMatrixFilter(); zarCM.resolution = renderer.resolution; const mgl = new P.BlurFilter(1.5, 2); mgl.resolution = renderer.resolution; zarC.filters = [zarCM, mgl]; for (let i = 0; i < 8; i++) zarC.addChild(new P.Sprite()); aktorzy.addChild(zarC); }
     const bije = e.stan === 'zamach' || e.stan === 'skok' || e.stan === 'szerm'; e._zar = (e._zar || 0) + ((bije ? 1 : 0) - (e._zar || 0)) * Math.min(1, dt * 9);
     const oddech = 0.5 + 0.5 * Math.sin(czas * 2.1), r = 2.2 + 0.4 * oddech + 0.5 * e._zar, c = 0.72 + 0.2 * e._zar;
     zarCM.matrix = [0, 0, 0, 0, c, 0, 0, 0, 0, 0.44 * c, 0, 0, 0, 0, 0.2 * c, 0, 0, 0, 1, 0];

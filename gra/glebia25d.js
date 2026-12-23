@@ -34,7 +34,6 @@ let powiadomienie = null;
 let powiadomienieTimer = null;
 let kowadloKol = null;
 let drewnoOsadzone = [];
-let kowadloLogowane = false;
 let kowadloDebug = { znalezione: false, sciezka: null, szerPrzed: null, szerPo: null };
 
 function pokazKomunikat(tekst) {
@@ -60,32 +59,6 @@ function rng(ziarno) {
   };
 }
 
-function znajdzKowadloRekurencyjnie(cont, kx, ky, sciezka = 'aktorzy', glebokosc = 0) {
-  if (!cont || !cont.children || glebokosc > 4) return null;
-  for (let i = 0; i < cont.children.length; i++) {
-    const ch = cont.children[i];
-    if (!ch) continue;
-    const p = `${sciezka}[${i}]`;
-    if (ch.texture) {
-      const bt = ch.texture.baseTexture;
-      const url = (bt && bt.resource && bt.resource.url) || '';
-      const cid = (bt && bt.cacheId) || '';
-      const poNazwie = url.includes('kowal-kowadlo') || cid.includes('kowal-kowadlo');
-      const blisko = !ch.oswietl && Math.hypot((ch.x || 0) - kx, (ch.y || 0) - ky) < 32;
-      const w = Math.abs(ch.width || 0);
-      const h = Math.abs(ch.height || 0);
-      if (poNazwie || (blisko && w >= 74 && w <= 170 && h >= 55 && h <= 170)) {
-        return { sp: ch, sciezka: p, w, h };
-      }
-    }
-    if (ch.children && ch.children.length) {
-      const traf = znajdzKowadloRekurencyjnie(ch, kx, ky, p, glebokosc + 1);
-      if (traf) return traf;
-    }
-  }
-  return null;
-}
-
 function pilnujKowadla(aktorzy, swiat) {
   if (!MA_KOWADLO) return;
   const kow = ROZDZIAL.rysunek.oboz.kowadlo;
@@ -100,51 +73,8 @@ function pilnujKowadla(aktorzy, swiat) {
     kowadloKol.y = ky - 8;
   }
 
-  if (MAPA === 'kurhan') return;   // v571: Kowal i kowadło z wzorca A1 mają swój rozmiar (gra/kowal.js)
-  let traf = znajdzKowadloRekurencyjnie(aktorzy, kx, ky, 'aktorzy');
-  if (!traf && swiat) traf = znajdzKowadloRekurencyjnie(swiat, kx, ky, 'swiat');
-
-  if (!traf) {
-    kowadloDebug = { znalezione: false, sciezka: null, szerPrzed: null, szerPo: null, kx, ky };
-    if (!kowadloLogowane) {
-      kowadloLogowane = true;
-      // K2 (Ati, 20 XII): na Kurhanie kowadło ma już docelowy rozmiar w kurhan.js (114), więc nie zaśmiecamy konsoli ostrzeżeniem
-      if (MAPA !== 'kurhan') console.warn('[glebia25d] nie znaleziono sprite kowadła w drzewie PixiJS (kolizja RZECZY aktywna)', { kx, ky });
-    }
-    return;
-  }
-
-  const sp = traf.sp;
-  const bt = sp.texture && sp.texture.baseTexture;
-  if (bt && bt.valid === false) return;
-
-  if (sp.__kowadloBazowaSzer == null) {
-    sp.__kowadloBazowaSzer = Math.abs(sp.width) || 118;
-    sp.__kowadloBazowaScaleX = sp.scale.x || 1;
-    sp.__kowadloBazowaScaleY = sp.scale.y || 1;
-    sp.__kowadloBazowaY = sp.y;
-  }
-
-  const docelSzer = 88;
-  const ratio = docelSzer / sp.__kowadloBazowaSzer;
-  const celX = sp.__kowadloBazowaScaleX * ratio;
-  const celY = sp.__kowadloBazowaScaleY * ratio;
-
-  if (Math.abs(sp.scale.x - celX) > 0.005) sp.scale.x = celX;
-  if (Math.abs(sp.scale.y - celY) > 0.005) sp.scale.y = celY;
-  const celPosY = sp.__kowadloBazowaY + 6;
-  if (Math.abs(sp.y - celPosY) > 0.5) sp.y = celPosY;
-
-  kowadloDebug = {
-    znalezione: true,
-    sciezka: traf.sciezka,
-    szerPrzed: Math.round(sp.__kowadloBazowaSzer),
-    szerPo: Math.round(Math.abs(sp.width)),
-  };
-  if (!kowadloLogowane) {
-    kowadloLogowane = true;
-    console.log('[glebia25d] kowadło przeskalowane:', kowadloDebug);
-  }
+  // v637: kowadło ma swój rozmiar z rysunku obozu (rysowanie.js, RYS.oboz.kowadlo). Szukanie go co klatkę w całej scenie i skalowanie wypadło:
+  // nic nie znajdowało, kosztowało czas, a mogło zmienić rozmiar czegoś, co akurat stało obok.
 }
 
 function stworzPodlozeDrewna(P) {

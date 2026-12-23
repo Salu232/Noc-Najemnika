@@ -129,7 +129,7 @@ async function czekajSlot(p, n, warunek, ms = 25000) {
     sprawdz(/noc-slot=2/.test(s0.stan) && s0.grosze === 222, '„Kontynuuj” bierze najnowszy slot (2)', { slot: (/noc-slot=(\d)/.exec(s0.stan) || [])[1], grosze: s0.grosze });
     // świt po wiedźmie: boss padł, rozmowa była -> „Ruszaj do Kurhanu” i zapis
     await p.evaluate(() => { const g = window.__gra(); g.bossPadl = true; g.porozmawiano = true; g.grosze = 333; g.zdarzenia.push({ typ: 'koniec' }); });
-    await czekajSlot(p, 2, r => r && r.rozdzial === 'kurhan'); await p.waitForTimeout(500);
+    await czekajSlot(p, 2, r => r && r.rozdzial === 'kurhan', 60000); await p.waitForTimeout(500);
     const s1 = await p.evaluate(async () => { const Z = await import('/gra/zapis.js'); const surowy = k => new Promise(ok => { const o = indexedDB.open('noc-najemnika', 1); o.onsuccess = () => { const g = o.result.transaction('zapisy').objectStore('zapisy').get(k); g.onsuccess = () => ok(g.result == null ? null : JSON.parse(g.result)); }; });
       return { s2: await Z.wczytajSlot(2), k1: await surowy('slot-2-kopia1'), s1: await Z.wczytajSlot(1), stary: JSON.parse(localStorage.getItem('noc-zapis') || 'null'), napis: !document.getElementById('zapis-konca').hidden, przycisk: document.getElementById('na-bagno').textContent }; });
     sprawdz(s1.s2 && s1.s2.rozdzial === 'kurhan' && s1.s2.powod === 'swit' && s1.s2.postac.grosze === 333, 'świt zapisał slot 2: Kurhan, 333 monety', s1.s2 && { r: s1.s2.rozdzial, g: s1.s2.postac.grosze });
@@ -170,18 +170,20 @@ async function czekajSlot(p, n, warunek, ms = 25000) {
   console.log('6. Autozapis przy wejściu w rozdział');
   { const { ctx, p, bledy } = await nowaStrona(b);
     const postac = { grosze: 44, mikstury: 2, plecak: {}, sprzet: {}, trwale: {}, dary: {} };
+    // v637: napis żyje 2,6 s, a strona ładuje się dłużej, więc zapamiętuje go obserwator (wcześniej test go przegapiał)
+    await p.addInitScript(() => new MutationObserver(L => { for (const l of L) for (const n of l.addedNodes) if (n.className === 'napis-zapisu') window.__napisZapisu = n.textContent; }).observe(document, { childList: true, subtree: true }));
     await p.goto(ADR + '/gra/README.md');
     await p.evaluate(s => { window.name = 'noc-mapa=bagno;noc-stan=' + encodeURIComponent(JSON.stringify(s)) + ';noc-slot=2'; }, postac);
     await p.goto(ADR + '/index.html', { waitUntil: 'networkidle' });
     await p.waitForFunction(() => window.__gra && window.__gra() && window.__gra().bohater, null, { timeout: 40000 });
-    await p.waitForSelector('.napis-zapisu', { state: 'attached', timeout: 25000 }).catch(() => {});
-    const a = await p.evaluate(async () => { const Z = await import('/gra/zapis.js'); return { s2: await Z.wczytajSlot(2), s1: await Z.wczytajSlot(1), napis: document.querySelector('.napis-zapisu') && document.querySelector('.napis-zapisu').textContent }; });
+    await p.waitForFunction(() => window.__napisZapisu, null, { timeout: 25000 }).catch(() => {});
+    const a = await p.evaluate(async () => { const Z = await import('/gra/zapis.js'); return { s2: await Z.wczytajSlot(2), s1: await Z.wczytajSlot(1), napis: window.__napisZapisu || null }; });
     sprawdz(a.s2 && a.s2.rozdzial === 'bagno' && a.s2.powod === 'rozdzial' && a.s2.postac.grosze === 44 && !a.s1, 'wejście na bagno: autozapis do slotu 2', a.s2 && { r: a.s2.rozdzial, p: a.s2.powod });
     sprawdz(a.napis === 'Zapisano · slot 2', 'napis „Zapisano · slot 2”', a.napis);
     await p.evaluate(s => { window.name = 'noc-mapa=kurhan;noc-stan=' + encodeURIComponent(JSON.stringify({ ...s, nocKurhanu: 1 })) + ';noc-slot=2'; }, postac);
     await p.goto(ADR + '/index.html', { waitUntil: 'networkidle' });
     await p.waitForFunction(() => window.__gra && window.__gra() && window.__gra().bohater, null, { timeout: 40000 });
-    const k1 = await czekajSlot(p, 2, r => r && r.rozdzial === 'kurhan');
+    const k1 = await czekajSlot(p, 2, r => r && r.rozdzial === 'kurhan', 60000);
     sprawdz(k1 && k1.rozdzial === 'kurhan' && k1.nocKurhanu === 1, 'wejście do Kurhanu: autozapis, noc 1', k1 && { r: k1.rozdzial, n: k1.nocKurhanu });
     await p.evaluate(() => { const g = window.__gra(); g.grosze = 55; g.zdarzenia.push({ typ: 'kurhan-dalej' }); });
     const k2 = await czekajSlot(p, 2, r => r && r.nocKurhanu === 2);

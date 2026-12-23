@@ -132,7 +132,7 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
   const poswiaty = [];
   const detaleC = new P.Container(); swiat.addChildAt(detaleC, swiat.getChildIndex(ziemia) + 1);
   // Nakładki od Atiego (arkusz kopiec-*, 5 XII): przyciemnione pod mrok sali (tint) i z miękkim cieniem kontaktowym u podstawy.
-  const cienieD = new P.Graphics(); try { cienieD.filters = [new P.filters.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ }
+  const cienieD = new P.Graphics(); try { cienieD.filters = [new P.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ }
   const naklC = new P.Container(); detaleC.addChild(cienieD, naklC);
   const L2 = (() => { let z = 91; return () => { z = (z * 16807) % 2147483647; return z / 2147483647; }; })();
   const nakl = (n, x, y, szer, o = {}) => {
@@ -171,7 +171,7 @@ export function przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obraz
     }
   }
   // rekwizyty z krypta.js
-  const cienieK = new P.Graphics(); try { cienieK.filters = [new P.filters.BlurFilter(9, 3)]; } catch (e) { /* bez rozmycia */ }
+  const cienieK = new P.Graphics(); try { cienieK.filters = [new P.BlurFilter(9, 3)]; } catch (e) { /* bez rozmycia */ }
   swiat.addChildAt(cienieK, swiat.getChildIndex(ziemia) + 2);
   const sarkofagi = [], swiecace = [], snopy = [];
   let grobowiec = null;
