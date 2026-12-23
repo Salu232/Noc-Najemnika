@@ -2,6 +2,10 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v648: bohater, fale na Kurhanie (nagrania Sala z 23 XII)
+  'fala-kurhan-1': [0.0, 0.34, 0.88, 2.3, 2.78, 2.98, 3.44, 3.48],
+  'fala-kurhan-2': [0.0, 0.48, 0.66, 2.1, 2.8, 2.9],
+  'fala-kurhan-3': [0.0, 0.76, 1.78, 2.2, 3.16],
   // v647: szept matki (ElevenLabs, głos 1.2 wybrany przez Sala 23 XII)
   'sen-szept': [0.0, 0.22, 0.38, 0.74],
   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
@@ -315,6 +319,10 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v648: bohater, fale na Kurhanie (nagrania Sala z 23 XII)
+  'Cały cmentarz naraz. Nikt nie został w ziemi.': 'fala-kurhan-1',
+  'Wstają z kolan. Każdy z ostrzem.': 'fala-kurhan-2',
+  'Zostali tylko oni i kamień.': 'fala-kurhan-3',
   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'Ręka pali. Powietrze pęka jak lód.': 'fala-polana-1',
   'Więcej oczu. Trzymaj się ognia.': 'fala-polana-2',
@@ -586,6 +594,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v648: bohater, fale na Kurhanie (nagrania Sala z 23 XII)
+  'fala-kurhan-1': 4.18, 'fala-kurhan-2': 3.67, 'fala-kurhan-3': 3.91,
   // v647: szept matki (ElevenLabs, głos 1.2 wybrany przez Sala 23 XII)
   'sen-szept': 1.73,
   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)

@@ -466,6 +466,7 @@ export function otoczenie(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'fala-kurhan-1', 'fala-kurhan-2', 'fala-kurhan-3',   // v648: bohater, fale na Kurhanie (nagrania Sala z 23 XII)
   'sen-szept',   // v647: szept matki (ElevenLabs, głos 1.1 wybrany przez Sala 23 XII)
   'fala-polana-1', 'fala-polana-2', 'fala-polana-3', 'fala-polana-4', 'fala-bagno-1', 'fala-bagno-2', 'fala-bagno-3', 'fala-bagno-4', 'fala-bagno-5', 'wybor-miska-1', 'wybor-miska-2', 'wybor-czolno-1', 'wybor-czolno-2', 'wybor-kupcy-1', 'wybor-kupcy-2', 'echo-1', 'echo-2', 'echo-3', 'echo-4', 'echo-5', 'sen-1', 'sen-2', 'sen-3', 'sen-4', 'kamien-krew',   // v646: bohater, okrzyki fal, wybory, echa, sny (nagrania Sala z 23 XII)
   'starzec-reakcja-1', 'starzec-reakcja-2', 'starzec-reakcja-3', 'starzec-reakcja-4',   // v645: reakcje Starca na kupców i Skazę (nagrania Sala z 23 XII)
