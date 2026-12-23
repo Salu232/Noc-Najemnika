@@ -509,13 +509,19 @@ async function start() {
         b.setAttribute('aria-pressed', String(s.slot === wyb)); { const cz = (tag, t, k) => { const e = document.createElement(tag); e.textContent = t; if (k) e.className = k; b.append(e); };   // v613: karta slotu w trzech linijkach; łączniki czyta tylko czytnik ekranu
           cz('b', `Slot ${s.slot}`); cz('i', ': '); if (s.pusty) cz('span', 'pusty', 'pusto'); else { cz('span', nazwaRozdzialu(s.rozdzial, s.nocKurhanu)); if (s.trud) { cz('i', ' · '); cz('small', s.trud.slice(3)); } cz('i', ' · '); cz('small', kiedy(s.zapisano)); } }
         b.addEventListener('click', () => { ustawAktywnySlot(s.slot); pokazSloty(); }); return b; })); }
-      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trud || ''}`; }
+      if (k) { k.hidden = !z || z.pusty; if (z && !z.pusty) k.replaceChildren(...[['b', 'Kontynuuj'], ['i', ': '], ['span', `${nazwaRozdzialu(z.rozdzial, z.nocKurhanu)}${z.trud || ''}`]].map(([tag, tt]) => { const e = document.createElement(tag); e.textContent = tt; return e; })); }   // v660: dwie linijki
       if (uw) uw.hidden = !z || z.pusty;
     };
     if (k) k.onclick = async () => { const z = await wczytajSlot(aktywnySlot()); if (z) przejdz(z.rozdzial, z.rozdzial === 'kurhan' && z.nocKurhanu ? { ...z.postac, nocKurhanu: z.nocKurhanu } : z.postac, ';noc-wczytano=1'); };
     const staryKontynuuj = () => { let z = null; try { z = JSON.parse(localStorage.getItem('noc-zapis') || 'null'); } catch (e) { /* */ }   // gdy sloty nie działają: jak przed E0.2
-      if (k && z && z.mapa) { k.hidden = false; k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.mapa)}`; k.onclick = () => przejdz(z.mapa, z.stan); } };
-    if (naMenu) (async () => { await migrujStareZapisy(); lista = await zTrudnoscia(); ustawAktywnySlot(await najnowszySlot(lista) || 1); pokazSloty(); })()
+      if (k && z && z.mapa) { k.hidden = false; $('ekran-startu').dataset.krok = 'glowny'; $('menu-zapisy').hidden = true; k.textContent = `Kontynuuj: ${nazwaRozdzialu(z.mapa)}`; k.onclick = () => przejdz(z.mapa, z.stan); } };
+    // v660: menu w krokach. Bez zapisów od razu „Zacznij przygodę” z trudnością; z zapisem „Kontynuuj”, „Nowa gra” (slot i trudność) i „Zapisy”. Nowa gra sama bierze pierwszy pusty slot.
+    const krok = q => { const es = $('ekran-startu'); es.dataset.krok = q; $('menu-naglowek').textContent = q === 'nowa' ? 'Nowa gra' : q === 'zapisy' ? 'Zapisy' : ''; }, naNajnowszy = async () => { ustawAktywnySlot(await najnowszySlot(lista) || 1); pokazSloty(); };
+    const wroc = async () => { const z = lista.find(s => s.slot === aktywnySlot()); if ($('ekran-startu').dataset.krok === 'nowa' || !z || z.pusty) await naNajnowszy(); krok('glowny'); };
+    $('menu-nowa').addEventListener('click', () => { const p = lista.find(s => s.pusty); if (p) ustawAktywnySlot(p.slot); pokazSloty(); krok('nowa'); $('zacznij').focus({ preventScroll: true, focusVisible: false }); });
+    $('menu-zapisy').addEventListener('click', () => { krok('zapisy'); }); $('menu-wroc').addEventListener('click', wroc);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ekran-startu').hidden && !$('ekran-startu').classList.contains('rusza') && ['nowa', 'zapisy'].includes($('ekran-startu').dataset.krok)) { e.preventDefault(); wroc(); } });
+    if (naMenu) (async () => { await migrujStareZapisy(); lista = await zTrudnoscia(); await naNajnowszy(); const ile = lista.filter(s => !s.pusty).length; $('menu-zapisy').classList.toggle('jeden', ile < 2); krok(ile ? 'glowny' : 'pierwszy'); })()
       .catch(e => { console.warn('[zapis] sloty niedostępne, stary „Kontynuuj”:', e); if (sl) sl.hidden = true; staryKontynuuj(); }); }
   for (const b of document.querySelectorAll('.przycisk-bohater')) b.addEventListener('click', () => {
     const t = rys.ustawBohatera(rys.bohater === 'gemini' ? 'rysowany' : 'gemini');

@@ -8,7 +8,8 @@ const ARK = {
 };
 // v651 (Sal: „jak na bok się przewracam, postać się zwiększa”): drugi film był bliżej kamery i kończył o ćwierć większy niż bieg. Wielkość klatki wyrównana do głowy w biegu.
 const WIELK = { p29: 0.8, p213: 0.82, p216: 0.85, p219: 0.88, p222: 0.91, p225: 0.92, p228: 0.91, p231: 0.9, p234: 0.88, p238: 0.87, p244: 0.87, p250: 0.85, p254: 0.83, p258: 0.82,
-  d114: 0.96, d118: 0.96, d121: 0.97, d214: 0.92, d216: 0.93, d218: 0.95, d220: 0.96, d222: 0.95, d224: 0.95, d228: 0.93, d232: 0.91, d235: 0.89, d238: 0.88, d242: 0.87 };
+  d114: 0.96, d118: 0.96, d121: 0.97, d214: 0.92, d216: 0.93, d218: 0.95, d220: 0.96, d222: 0.95, d224: 0.95, d228: 0.93, d232: 0.91, d235: 0.89, d238: 0.88, d242: 0.87,
+  u0: 1.03, u1: 1.05, u2: 1.06, u3: 1.06, u4: 1.07, u5: 1.07, u6: 1.07, u7: 1.07, u8: 1.05, u9: 1.05, u10: 1.05, u11: 1.05, u12: 1.05, u13: 1.05, u14: 1.07, u15: 1.07, u16: 1.06, u17: 1.06, u18: 1.06, u19: 1.05, u20: 1.04, u21: 1.03, u22: 1.02 };   // v660 (Sal: „postać się ciut zmniejsza przy przewrocie w górę”): głowa i ramiona są tej samej szerokości co w biegu, ale skulony od tyłu wygląda na mniejszego, więc w środku przewrotu trochę go powiększam
 // cięcia: [zamach, cięcie, zatrzymanie po ciosie, powrót do postawy]; lad*: [przejście z zamachu, trzymanie]
 const RUCH = {
   biegBok: ["rb48","rb50","rb52","rb54","rb56","rb58","rb60","rb62","rb64","rb66","rb68","rb70"],

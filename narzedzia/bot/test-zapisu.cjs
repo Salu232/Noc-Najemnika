@@ -153,6 +153,7 @@ async function czekajSlot(p, n, warunek, ms = 25000) {
     const stan = () => p.evaluate(() => ({ sloty: [...document.querySelectorAll('#sloty .slot')].map(b => (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + b.textContent.replace(/ · .*/, '')), k: document.getElementById('kontynuuj').hidden ? null : document.getElementById('kontynuuj').textContent, uw: !document.getElementById('sloty-uwaga').hidden }));
     const a = await stan();
     sprawdz(a.sloty.join('|') === 'Slot 1: Bagno wiedźmy|Slot 2: pusty|*Slot 3: Kurhan, noc 2' && a.k === 'Kontynuuj: Kurhan, noc 2' && a.uw, 'trzy sloty, wybrany najnowszy (3), „Kontynuuj: Kurhan, noc 2”', a);
+    await p.click('#menu-zapisy');   // v660: sloty są pod „Zapisy”
     await p.click('#sloty .slot:nth-child(2)'); const c = await stan();
     sprawdz(c.sloty[1] === '*Slot 2: pusty' && c.k === null && !c.uw, 'pusty slot 2: bez „Kontynuuj”, bez uwagi', c);
     await p.click('#sloty .slot:nth-child(1)'); const d = await stan();
