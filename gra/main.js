@@ -974,17 +974,18 @@ async function start() {
   }
   function stronaUmiejetnosci(prawa) {
     const K = gra.ksiega, id = wybranaUm, U = UMIEJETNOSCI[id], zna = U && znaUm(gra, id), wloz = (co, i) => { if (wlozPod(gra, co, i)) { zagraj({ typ: 'punkt_atr' }); pokazKsiege(); } };
-    const nag = kn('div', 'um-naglowek'), tyt = kn('div'); tyt.append(kn('h2', '', nazwaPola(id))); nag.append(kolko(ikonaPola(id), 'duze'), tyt); prawa.append(nag);
+    const nag = kn('div', 'um-naglowek'), tyt = kn('div'); tyt.append(kn('h2', '', nazwaPola(id))); if (U) nag.classList.add('z-rycina'); else nag.append(kolko(ikonaPola(id), 'duze')); nag.append(tyt); prawa.append(nag);   // v643: przy umiejętności zamiast ikony rycina
     const przyc = kn('div', 'przyciski-um');
     const pod = (od, do_) => { przyc.append(kn('span', '', 'Pod klawisz:')); for (let i = od; i < do_; i++) { const b = kn('button', 'drugi klaw', etykieta('um' + (i + 1))), tu = K.miejsca[i] === id; b.type = 'button'; b.setAttribute('aria-pressed', String(tu)); b.title = tu ? 'Zdejmij z paska' : `Połóż pod ${etykieta('um' + (i + 1))}`; b.addEventListener('click', () => wloz(id, i)); przyc.append(b); } };
     if (U) {
       const odn = id === 'wir' ? WIR.odnowa : U.odnowa;
       tyt.append(kn('p', 'rodzaj', U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : U.koszt ? `koszt: ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska klątwy` : ''].filter(Boolean).join(' · ') : 'Działa stale, nie zajmuje paska'));
+      { const r = kn('img', 'rycina'); r.alt = ''; r.src = `grafika/ryciny/${id}.webp`; r.addEventListener('error', () => r.remove()); prawa.append(r); }   // v643: rycina z ruchem (grafiki Sala z Gemini)
       prawa.append(kn('p', 'opis', U.opis));
       const r = ranaUm(gra, id);
       if (r) { const g2 = { ...gra, atr: { ...gra.atr, sila: gra.atr.sila + 1 } }, n = ranaUm(g2, id), W = [['Rana zwykłego potwora', r.opis(r.zwykly), r.opis(n.zwykly)], ['Rana bossa', r.opis(r.boss), r.opis(n.boss)]];
         if (r.dodatek) W.push(r.dodatek); const lb = wLiczbach(W); prawa.append(lb, kn('p', 'przypis', `Policzone dla Twojego miecza i Siły ${gra.atr.sila}.${lb.querySelector('small') ? ' Zielone: po następnym punkcie Siły.' : ''}`)); }
-      if (!U.dar && !zna) { if (gra.atr[U.rozdzial] < U.prog) prawa.append(kn('p', 'wymog', `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}).`));
+      if (!U.dar && !zna) { if (gra.atr[U.rozdzial] < U.prog) przyc.append(kn('p', 'wymog', `Wymaga: ${ATRYBUTY[U.rozdzial].nazwa} ${U.prog} (masz ${gra.atr[U.rozdzial]}).`));
         const b = kn('button', 'glowny', gra.atr[U.rozdzial] < U.prog ? 'Jeszcze za wcześnie' : mozeNauczyc(gra, id) ? 'Naucz się (1 punkt)' : 'Brak punktu do nauki'); b.type = 'button'; b.disabled = !mozeNauczyc(gra, id); b.addEventListener('click', () => { if (naucz(gra, id)) { zagraj({ typ: 'naucz' }); pokazKsiege(); } }); przyc.append(b); }
       if (zna && U.aktywna) pod(0, POLA_UM);
     } else { tyt.append(kn('p', 'rodzaj', `Masz ${ileNaPasku(gra, id)} · rzecz z plecaka`)); prawa.append(kn('p', 'opis', HANDLARZ.rzuty[id] ? HANDLARZ.rzuty[id].opis : id === 'mikstura' ? 'Leczy od razu.' : id === 'odtrutka' ? `Zmywa truciznę, wyrywa z chwytu, leczy ${HANDLARZ.odtrutka.leczy}.` : PRZEDMIOTY[id].opis)); pod(POLA_UM, MIEJSCA_KSIEGI); }
@@ -1011,6 +1012,7 @@ async function start() {
     const rz = kn('div', 'rzuty');
     for (const co of NA_PASEK) if (!K.miejsca.includes(co) && ileNaPasku(gra, co)) { const b = kn('button', 'rzut' + (id === co ? ' wybrana' : '')), im = kn('img'); b.type = 'button'; im.alt = ''; im.src = `grafika/przedmioty/${co}.webp`; b.append(im, `×${ileNaPasku(gra, co)}`); b.title = nazwaPola(co); ciagnij(b, 'um:' + co); b.addEventListener('click', () => { wybranaUm = co; pokazKsiege(); }); rz.append(b); }
     dol.append(mj, podpis); if (rz.children.length) { rz.prepend(kn('span', '', 'Poza paskiem:')); dol.append(rz); } prawa.append(dol);
+    { const r = prawa.querySelector('.rycina'); if (r && r.offsetHeight) { const el = [...prawa.children].filter(c => c !== dol).pop(), luz = dol.offsetTop - el.offsetTop - el.offsetHeight - 10; r.style.height = Math.max(90, Math.min(186, r.offsetHeight + luz)) + 'px'; } }   // v643: rycina bierze tyle miejsca, ile zostawia tekst
   }
   function przelaczKsiege(otworz = !ksiegaOtwarta) {
     if (otworz && (!zaczeta || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || plecakOtwarty)) return;
