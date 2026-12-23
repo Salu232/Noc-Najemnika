@@ -1,5 +1,5 @@
-# v655: przewrót w górę z póz narysowanych przez Gemini na wzór manekinów (manekin_przewrot.py). Zielone tło, układ 3 × 2.
-# python3 -I przewrot_gora_gemini.py <plan.json> <wynik.webp> [podglad.jpg]
+# v655 (góra), v661 (bok i dół): przewrót z póz narysowanych przez Gemini na wzór manekinów (manekin_przewrot.py). Zielone tło, układ 3 × 2.
+# python3 -I przewrot_gemini.py <plan.json> <wynik.webp> [podglad.jpg]
 # plan: {"arkusze": {"A": "a.png", "B": "b.png"}, "klatki": [["A", 0, 1.0, 0, 0], ...]}   klatka: arkusz, numer pozy 0–5, wielkość, przesunięcie w bok i w pionie (piksele wyniku)
 import sys, json, numpy as np
 from PIL import Image
@@ -34,7 +34,7 @@ for j, (a, z, ox, oy) in enumerate(P0):
         a2, z2, _, oy2 = P0[j + 1]; h, h2 = a.shape[0] * z, a2.shape[0] * z2; g = plan.get('gietkosc', .1); sy = float(np.clip((h2 / h) ** .45, 1 - g, 1 + g)); dol = .55 * (h - oy) + .45 * (h2 - oy2)   # dol: ile piksele obrazu schodzą pod linię ziemi
         im = skala(a, z, sy); kl.append((im, ox / im.width, (im.height - dol) / im.height))
 X = 0; W = Image.new('RGBA', (sum(i.width + 2 for i, _, _ in kl), max(i.height for i, _, _ in kl) + 2)); o = {}
-for j, (im, ax, ay) in enumerate(kl): W.paste(im, (X, 0)); o['u%d' % j] = [X, 0, im.width, im.height, round(ax, 4), round(ay, 4), 1]; X += im.width + 2
+for j, (im, ax, ay) in enumerate(kl): W.paste(im, (X, 0)); o[plan.get('klucz', 'u') + str(j)] = [X, 0, im.width, im.height, round(ax, 4), round(ay, 4), 1]; X += im.width + 2
 W.save(sys.argv[2], quality=92, method=6, exact=False); print(W.size); print(json.dumps(o, separators=(',', ':')))
 if len(sys.argv) > 3:
     P = Image.new('RGB', (150 * len(kl), 260), (74, 82, 72))
