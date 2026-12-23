@@ -3,6 +3,7 @@ import { OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, powtorkaPlaci, trudnosc, ustawTrud
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
+import { miejscePomyslu, zacznijPomysl, dajRole, ruchPomyslu } from './pomysly-fal.js';   // v642: zasady fal Kurhanu
 import { krokEcha } from './echa.js';   // v624: echa jednej nocy
 import { KAMIEN_LICZBY, nakarmiony, scenaKamienia, przyKamieniu, trzymaFale, zapomnijKamien, kamienDoWalki, celWedrowca, krokKamienia, startWalki, mowaBossa, celeKamienia, zranKamien, walkaKamienia, poWygranej, dzienKamienia } from './kamien.js';   // v631: scena przy kamieniu
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
@@ -844,7 +845,7 @@ function sidlaWNocy(gra) {
 }
 // Portal otwiera się wokół bohatera (albo ogniska, gdy siedzi w chacie), z dala od innych otwartych portali.
 function miejscePortalu(gra) {
-  const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb;
+  const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb, wgPomyslu = miejscePomyslu(gra, sr); if (wgPomyslu) return wgPomyslu;   // v642
   let naj = null, najOdl = -Infinity;   // v203: było -1, więc gdy wszystkie miejsca były złe (np. same wysepki), naj zostawał pusty i gra się sypała
   for (let k = 0; k < (WODA ? 16 : 12); k++) {
     const a = Math.random() * Math.PI * 2, d = PORTAL.od + Math.random() * (PORTAL.do - PORTAL.od);
@@ -2683,7 +2684,9 @@ function aktualizujWrogow(gra, dt) {
           }
         } else if (e.odwazny == null) e.wahaOd = null;
         if (typ.dystans && !typ.pocisk && d < typ.dystans && !droga) { ax -= dx / d * szyb * 1.3; ay -= dy / d * szyb * 1.3; }   // Całunnik trzyma dystans
-        if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
+        const wgZasady = e.pom && b === boh && !droga ? ruchPomyslu(gra, e, b, dx, dy, d, szyb) : null;   // v642: zasada fali (gra/pomysly-fal.js)
+        if (wgZasady) { ax = wgZasady.ax; ay = wgZasady.ay; e.kat = doBoh; }
+        else if (typ.ataki) {                                                      // boss: wybiera jeden z dwóch ataków swojej fazy
           // wściekłość (Patryk, 26 XI 0:56): poniżej 25% życia krócej odpoczywa, poniżej 10% jeszcze krócej; doskok częściej, ale nie dwa razy pod rząd
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
           // v188 (Antigravity: boss „spaceruje”, gdy gracz odejdzie): kto trzyma się z daleka dłużej niż ~2 s, tego boss dopada:
@@ -3139,10 +3142,10 @@ function aktualizujEtapy(gra, dt) {
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
         const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
-        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off, slab: g.slab } : { typ: g.typ, z: zr, slab: g.slab, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       if (gra.kamien) for (const q of gra.kolejka) if (q.z === 'boss') q.t = 0;   // v631: rzuca się od razu po scenie
-      gra.portale = [];
+      gra.portale = []; zacznijPomysl(gra);
       przydzielPortale(gra, gra.kolejka.filter(q => q.t < 1e9));
     }
   } else if (gra.faza === 'walka') {
@@ -3224,7 +3227,7 @@ function aktualizujEtapy(gra, dt) {
       if (q.z === 'woda') { przywolajTopielce(gra, 1, false, q.typ, q.punkt, q.slab); continue; }                  // topielec: z głębokiej wody najbliżej bohatera
       const pt = gra.portale[q.z];
       // v251: posąg nie wychodzi z portalu, tylko budzi się jeden z rozstawionych w obozie (2,5 s fioletowego pękania, potem wstaje)
-      if (q.typ === 'posag' && POSAGI_OBOZU) {   // E0.3x: rozdział z uśpionymi posągami (posagiObozu)
+      if (q.typ === 'posag' && POSAGI_OBOZU && q.pom !== 'czolo') {   // E0.3x: rozdział z uśpionymi posągami (posagiObozu)
         const spia = (gra.posagi || []).filter(st => st.stan === 'spi'), b = gra.bohater;
         if (spia.length) {
           spia.sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y));
@@ -3240,7 +3243,7 @@ function aktualizujEtapy(gra, dt) {
         const b = gra.bohater, ux = pw.x - b.x, uy = pw.y - b.y, ud = Math.hypot(ux, uy) || 1; pw.x += ux / ud * 240; pw.y += uy / ud * 240;
       }
       zderzenia(pw, 14);
-      gra.wrogowie.push(nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc));
+      gra.wrogowie.push(dajRole(gra, nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc), q.pom));
       if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
       if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });
       if (q.typ === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-budzi', glos: 0.7 });

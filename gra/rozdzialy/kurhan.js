@@ -23,30 +23,38 @@ const noceFal = (() => {
   const J = (typ, ile = 1, od = 0, co = 0, gdy) => ({ typ, ile, z: ['poludnie'], co, od, ...(gdy != null ? { gdy } : {}) });
   const N = (sz, odp, zy, ob) => ({ szybkosc: sz, odpoczynek: odp, zycie: zy, obrazenia: ob });
   const S = (ile = 1, od = 0, co = 3, gdy) => J('szermierz', ile, od, co, gdy);
+  const jako = (pom, g) => ({ ...g, pom });   // v642: rola w fali (gra/pomysly-fal.js). gotowe: true = liczby są ostateczne, pętla niżej ich nie zmienia
   const NOCE = [
     [{ ...p1, nazwa: 'Umarli z karawany', mysl: 'Pod plandeką coś się rusza. Kupcy nie odeszli daleko.', przed: [], zlosc: N(1.3, 0.7, 1.05, 1.3),
        grupy: [{ ...U(7, 0, 0.35), mniej: { KU_POCHOWANI: 2 } }, { ...U(7, 0.2, 0.35), mniej: { KU_POCHOWANI: 2 } }, S(1, 6), U(7, 0, 0.4, 4), S(1, 2, 0, 4), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] },   // v625: kupcy przy wozie (wybór przed pierwszą nocą)
      { ...p2, nazwa: 'Więcej', mysl: 'Woźnice wstają spod wozu. Trzymaj się ognia.', przed: ['Kupcy. Woźnice. Wszyscy wrócili.', 'Ktoś ich tu zabił i zostawił, żeby wstali.', 'Drewno do ognia. Do świtu jeszcze daleko.'],
-       zlosc: N(1.32, 0.66, 1.1, 1.35), grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('upior', 1, 4), S(1, 7), U(7, 0, 0.35, 5), S(2, 2, 3, 5), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] }],
+       zlosc: N(1.32, 0.66, 1.1, 1.35), gotowe: true, wejscie: 'strony',   // v642: z dwóch stron naraz
+       grupy: [U(4, 0, 0.3), U(4, 1.2, 0.3), J('upior', 1, 5), S(1, 6), U(3, 0, 0.3, 4), U(3, 1.5, 0.3, 4), S(2, 3, 2, 4), J('upior', 1, 6, 0, 4), { ...U(3, 3, 0.8), flaga: 'KU_SREBRO' }] }],
     [{ ...p2, nazwa: 'Ruiny', mysl: 'Między murami szura. Miasto nie śpi.', przed: [], zlosc: N(1.33, 0.64, 1.1, 1.38),
-       grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 4, 0, 5)] },
+       gotowe: true,   // v642: szermierze czekają za plecami umarlaków
+       grupy: [U(4, 0, 0.35), U(4, 1.6, 0.35), jako('czai', S(2, 3.6, 0.5)), J('upior', 1, 8), U(4, 0, 0.35, 4), jako('czai', S(2, 2, 0.5, 4)), J('upior', 1, 6, 0, 4)] },
      { ...p3, nazwa: 'Miasto wstaje', mysl: 'Idą z każdej ulicy naraz.', przed: ['Tu mieszkały setki ludzi.', 'Wszyscy w jedną noc, jak na cmentarzu.'],
-       zlosc: N(1.35, 0.62, 1.12, 1.42), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 3, 3), S(1, 6), J('posag', 1, 0, 0, 5), S(1, 3, 0, 5), U(8, 1, 0.35, 5)] },
+       zlosc: N(1.35, 0.62, 1.12, 1.42), gotowe: true, wejscie: 'drzwi',   // v642: z drzwi domów, po trzech
+       grupy: [U(3, 0, 0.3), U(3, 1.7, 0.3), U(3, 3.6, 0.3), J('upior', 1, 7), S(1, 10), U(3, 0, 0.3, 4), S(1, 4, 0, 4), J('posag', 1, 0, 0, 2), J('upior', 1, 4, 0, 2)] },
      // v627 (R3 §1, nazwy fal od Sala): na każde uderzenie dzwonu wstaje cała gromada naraz (dzwony: sekundy uderzeń, walka.js)
      { ...p3, nazwa: 'Dzwony', mysl: 'Dzwon w katedrze. Nikt go nie ciągnie.', przed: [], dzwony: [11, 22], zlosc: N(1.36, 0.61, 1.13, 1.43),
        grupy: [{ ...U(9), razem: true }, { ...U(9, 11), razem: true }, { ...U(10, 22), razem: true }, S(1, 14), J('upior', 1, 24)] }],
     [{ ...p3, nazwa: 'Grobowiec', mysl: 'Drzwi grobowca zgrzytnęły. Same.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
-       grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('upior', 2, 4, 3), S(1, 6), U(8, 0, 0.35, 5), J('upior', 1, 2, 0, 5), S(1, 3, 0, 5), { ...J('calunnik', 1, 5), flaga: 'KU_BUDZENIE' }] },
+       gotowe: true,   // v642: rządzi Całunnik. Dopóki żyje, reszta stoi w kole i rzuca się, gdy złapie bohatera
+       grupy: [jako('wladca', J('calunnik', 1, 1)), jako('kolo', U(4, 0, 0.35)), jako('kolo', U(4, 1.6, 0.35)), J('upior', 2, 6, 4), S(1, 9), jako('kolo', U(5, 1, 0.35, 4)), S(1, 3, 0, 4), J('upior', 1, 5, 0, 4), { ...jako('wladca', J('calunnik', 1, 0, 0, 4)), flaga: 'KU_BUDZENIE' }] },
      { ...p3, nazwa: 'Cmentarz', mysl: 'Groby wokół rozkopane od środka.', przed: [], zlosc: N(1.38, 0.59, 1.14, 1.47),   // v627: głównie upiory
        grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), J('upior', 2, 3, 3), S(1, 8), U(8, 0, 0.35, 5), J('upior', 2, 1, 3, 5)] },
      { ...kolosy, nazwa: 'Strażnicy', mysl: 'Posągi przy wejściu. Przed chwilą stały inaczej.', przed: ['Ręka pali. Czuję je w niej, zanim je zobaczę.'],
-       zlosc: N(1.4, 0.58, 1.15, 1.5), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('posag', 1, 8), J('upior', 1, 5), S(1, 12), U(6, 0, 0.35, 5)] },   // v627: lżej o upiora, szermierza i kilku umarlaków, bo nie jest już ostatnia w nocy
+       zlosc: N(1.4, 0.58, 1.15, 1.5), gotowe: true,   // v642: dwa posągi naraz i kilku umarlaków
+       grupy: [J('posag', 1, 0.5), J('posag', 1, 2.5), U(3, 0, 0.4), U(3, 7, 0.4), J('upior', 1, 10), U(4, 0, 0.4, 2)] },   // v627: lżej o upiora, szermierza i kilku umarlaków, bo nie jest już ostatnia w nocy
      { ...p3, nazwa: 'Wszyscy w jedną noc', mysl: 'Cały cmentarz naraz. Nikt nie został w ziemi.', przed: ['Jeszcze jedna fala. Wytrzymaj do świtu.'], zlosc: N(1.41, 0.57, 1.15, 1.5),   // v627: każdy rodzaj naraz
        grupy: [U(8, 0, 0.35), U(8, 0.2, 0.35), J('posag', 1, 4), J('upior', 1, 6), S(1, 9), U(8, 0, 0.35, 6), S(1, 3, 0, 6), J('upior', 1, 4, 0, 6)] }],
     [{ ...p2, nazwa: 'Pod kopcem', mysl: 'Kamień ze znakiem świeci. Coś go woła.', przed: [], zlosc: N(1.37, 0.6, 1.13, 1.45),
-       grupy: [U(6, 0, 0.35), U(6, 0.2, 0.35), U(6, 0.4, 0.35), J('upior', 1, 4), S(1, 6), U(7, 0, 0.35, 4), S(1, 2, 0, 4)] },
+       gotowe: true,   // v642: krótka i szybka, sami biegnący
+       grupy: [jako('biegnie', U(4, 0, 0.25)), jako('biegnie', U(4, 1.8, 0.25)), S(1, 4), jako('biegnie', U(4, 5, 0.25)), S(1, 7)] },
      { ...p3, nazwa: 'Z kopca', mysl: 'Kopiec otwiera się od środka.', przed: ['Kopiec oddycha. Czuję to w ręce.'],
-       zlosc: N(1.42, 0.56, 1.15, 1.52), grupy: [U(7, 0, 0.35), U(7, 0.2, 0.35), U(7, 0.4, 0.35), J('posag', 1, 3), J('upior', 2, 5, 3), S(1, 8), U(8, 0, 0.35, 5), J('posag', 1, 0, 0, 5), S(2, 3, 3, 5)] },
+       zlosc: N(1.42, 0.56, 1.15, 1.52), gotowe: true, wejscie: 'kopiec',   // v642: schodzą rzędem od kopca, posąg na czele
+       grupy: [jako('czolo', J('posag', 1, 0)), jako('rzad', U(8, 0.6, 0.45)), J('upior', 1, 9), S(1, 11), jako('czolo', J('posag', 1, 0, 0, 3)), jako('rzad', U(5, 0.6, 0.45, 3)), S(1, 7, 0, 3), J('upior', 1, 8, 0, 3)] },
      { ...p3, nazwa: 'Ci, co klęczeli', mysl: 'Wstają z kolan. Każdy z ostrzem.', przed: ['Ostatnia noc. Potem do środka.', 'Nie oglądaj się. Tnij.'], zlosc: N(1.42, 0.57, 1.14, 1.5),   // v627: mało sztuk, same silne ostrza
        grupy: [U(5, 0, 0.35), S(1, 1), S(1, 10), J('posag', 1, 6), S(2, 0, 5, 3), U(5, 2, 0.35, 3)] },
      { ...p3, nazwa: 'Przed kamieniem', mysl: 'Zostali tylko oni i kamień.', przed: ['Trzy noce za mną. Ta jest najgorsza.'], zlosc: N(1.43, 0.56, 1.15, 1.53),   // v627
@@ -55,7 +63,7 @@ const noceFal = (() => {
        przed: ['Wędrowiec od dawna nic nie mówi.', 'Ręka płonie, kiedy on jest blisko.'],
        grupy: [{ typ: 'wedrowiec', ile: 1, z: ['boss'], co: 0, od: 2 }] }],
   ];
-  for (const noc of NOCE) for (const e of noc) if (e.grupy && !e.grupy.some(g => g.typ === 'wedrowiec')) {
+  for (const noc of NOCE) for (const e of noc) if (e.grupy && !e.gotowe && !e.grupy.some(g => g.typ === 'wedrowiec')) {
     e.grupy = e.grupy.map(g => g.typ === 'umarlak' ? { ...g, ile: Math.max(3, Math.round(g.ile * 0.6)), co: g.razem ? 0.12 : 0.5 } : g);
     e.grupy.push(S(1, 4), J('upior', 1, 9));
   }
