@@ -701,6 +701,51 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ekran-handlarza .komunikat-handlu { margin: 0; padding: 5px 12px; font-size: 14px; }
 #ekran-handlarza .karta { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; } #ekran-handlarza #towary, #ekran-handlarza .akcje { grid-column: 1 / -1; } #ekran-handlarza .grosze { align-self: end; margin: 0 14px 10px 0; }
 @media (min-height: 501px) { #ekran-handlarza .handlarz-glowa img { width: 74px; height: 74px; } }
+/* v634 (grafiki Atiego, 04_okna): Handlarz stoi za ladą w swoim wozie, towary wiszą na tablicy obok. Rysunek 1344×756, całość powiększa się z ekranem (main.js, skalaOkien) */
+#ekran-handlarza.starzec { padding: 0; overflow: hidden; background: rgba(6, 4, 3, 0.94); }
+#ekran-handlarza.starzec .karta { position: relative; display: block; width: 1344px; height: 756px; max-width: none; max-height: none; padding: 0; border: 0; border-image: none; box-shadow: none; background: url("grafika/ui/handlarz-okno.webp") 0 0 / 100% 100%; overflow: hidden; }
+#ekran-handlarza.starzec .handlarz-glowa { display: block; margin: 0; }
+#ekran-handlarza.starzec .handlarz-glowa img { position: absolute; left: 31px; top: 141px; width: 404px; height: auto; border: 0; border-radius: 0; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, 0.75)); transform-origin: 50% 100%; animation: oddech-starca 4.6s ease-in-out infinite; }
+@keyframes oddech-starca { 50% { transform: scale(1.004, 1.012); } }
+#ekran-handlarza.starzec .handlarz-glowa div { position: absolute; left: 32px; top: 652px; width: 406px; height: 96px; display: grid; align-content: center; text-align: center; }
+#ekran-handlarza.starzec .handlarz-glowa h2 { display: none; }
+#ekran-handlarza.starzec .handlarz-glowa p.wstep { font-size: 16px; line-height: 1.35; color: #ecdcb8; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+#ekran-handlarza.starzec .szyldy { position: absolute; left: 540px; top: 107px; width: 724px; display: flex; gap: 14px; z-index: 2; }
+#ekran-handlarza.starzec .szyldy .komunikat-handlu { flex: 1; align-self: center; margin: 32px 0 0 12px; padding: 0 0 0 12px; background: none; font-size: 14.5px; font-style: italic; color: #d9c08a; text-shadow: 0 1px 2px #000; }
+#ekran-handlarza.starzec .cena { white-space: nowrap; color: #f0cc72; }
+.szyld { width: 142px; height: 106px; padding: 34px 8px 0; border: 0; background: url("grafika/ui/sklep-szyld-zgaszony.webp") 0 0 / 100% 100%; font: 700 15px/1 var(--font-tytul); color: #a99a80; text-shadow: 0 1px 2px #000; cursor: pointer; transform-origin: 50% 0; transition: transform 0.18s, filter 0.18s; }
+.szyld[aria-pressed="true"] { background-image: url("grafika/ui/sklep-szyld.webp"); color: #ffe9b8; }
+.szyld:hover, .szyld:focus-visible { transform: rotate(-1.2deg); filter: brightness(1.18); outline: none; }
+#ekran-handlarza.starzec .grosze { position: absolute; right: 300px; top: 699px; margin: 0; font-size: 17px; font-weight: 700; color: #f0cc72; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+#ekran-handlarza.starzec #towary { position: absolute; left: 526px; top: 217px; width: 752px; height: 446px; padding: 0 8px 4px 0; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; align-content: start; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a6a3a rgba(0, 0, 0, 0.35); }
+#ekran-handlarza.starzec #towary > :not(.towar), #ekran-handlarza.starzec #towary > .caly { grid-column: 1 / -1; }
+#ekran-handlarza.starzec #towary .przepis.towar { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 2px 9px; align-items: start; padding: 3px 6px; border: 9px solid transparent; border-radius: 0; border-image: url("grafika/ui/sklep-tabliczka.webp") 20 fill / 9px stretch; background: none; }
+#ekran-handlarza.starzec #towary .przepis.towar:hover { filter: brightness(1.14); }
+#ekran-handlarza.starzec .towar .obraz { width: 46px; height: 46px; padding: 5px; align-self: center; }
+#ekran-handlarza.starzec .przepis strong { font-size: 14px; line-height: 1.2; align-self: center; color: #f0dfba; }
+#ekran-handlarza.starzec .przepis.rzadkosc strong { color: var(--rz); }
+#ekran-handlarza.starzec .przepis.towar .opis { grid-column: 2 / -1; font-size: 12.5px; line-height: 1.3; color: #c4b69c; }
+#ekran-handlarza.starzec .przepis.towar .opis.wymog { color: #e98a72; }
+#ekran-handlarza.starzec .przepis.towar > button:not(.za-ziele) { grid-column: 3; grid-row: 1; }
+#ekran-handlarza.starzec .przepis.towar .za-ziele { grid-column: 2 / -1; grid-row: 3; margin-top: 2px; }
+#ekran-handlarza.starzec .drugi, #ekran-handlarza.starzec #odejdz-od-handlarza, #ekran-decyzji .akcje button { border: 0; border-radius: 0; background: url("grafika/ui/sklep-przycisk.webp") 0 0 / 100% 100%; color: #f3dca4; font-weight: 700; text-shadow: 0 1px 2px #000; }
+#ekran-handlarza.starzec .drugi:disabled { opacity: 0.62; filter: grayscale(0.7); }
+#ekran-handlarza.starzec .drugi { min-width: 82px; padding: 7px 15px; font-size: 13px; line-height: 1.15; }
+#ekran-handlarza.starzec .drugi:hover:not(:disabled), #ekran-handlarza.starzec #odejdz-od-handlarza:hover, #ekran-decyzji .akcje button:hover:not(:disabled) { filter: brightness(1.3); color: #fff1cd; }
+#ekran-handlarza.starzec .zastaw-rzeczy .drugi { padding: 7px 14px; }
+#ekran-handlarza.starzec .akcje { position: absolute; left: 492px; top: 689px; padding: 0; background: none; }
+#ekran-handlarza.starzec #odejdz-od-handlarza { width: 158px; height: 46px; padding: 0; font-size: 16px; }
+#ekran-handlarza.starzec .zamknij-x { top: 8px; right: 12px; }
+/* v634: okno wyboru w okutej ramie, z rysunkiem tego, o czym decydujesz */
+#ekran-decyzji .karta { position: relative; box-sizing: border-box; width: 880px; min-height: 467px; max-width: none; padding: 56px 100px 72px 366px; border: 0; box-shadow: none; background: url("grafika/ui/okno-wyboru.webp") 0 0 / 100% 100%; display: grid; grid-template-rows: 62px auto 1fr; }
+#ekran-decyzji #obraz-decyzji { position: absolute; left: 129px; top: 152px; width: 173px; height: 168px; object-fit: contain; }
+#ekran-decyzji #obraz-decyzji.twarz { object-fit: cover; }
+#ekran-decyzji h2 { margin: 0; align-self: center; text-align: center; font-size: 25px; color: #f0d69c; }
+#ekran-decyzji p.wstep { margin: 24px 0 12px; font-size: 16.5px; line-height: 1.45; color: #e6d8ba; }
+#ekran-decyzji .akcje { align-self: end; display: grid; gap: 8px; margin: 0; }
+#ekran-decyzji .akcje button { min-height: 46px; padding: 7px 34px; font: 700 16px/1.2 var(--font-tekst, inherit); }
+#ekran-decyzji .akcje button:focus-visible, #ekran-handlarza.starzec .drugi:focus-visible { outline: none; filter: brightness(1.22) drop-shadow(0 0 5px rgba(240, 190, 90, 0.75)); }
+#ekran-decyzji .akcje button.zgaszona { filter: grayscale(0.8) brightness(0.72); }
 /* v291 (plan 2.6, Ati): kartka dziennika na postarzanym pergaminie, ciemny atrament */
 #ekran-kartki .karta.kartka-dziennika { max-width: 620px; width: min(620px, 100%); border: none; border-radius: 0; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; padding: 9% 11% 8%; color: #2e1f12; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.7)); }
 #ekran-kartki .kartka-dziennika img { display: none; }
@@ -1089,9 +1134,10 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
   <div class="karta">
     <button type="button" class="zamknij-x" id="zamknij-handlarza-x" aria-label="Odejdź">×</button>
     <div class="handlarz-glowa">
-      <img src="grafika/handlarz-portret.webp" alt="" width="96" height="96">
+      <img src="grafika/ui/handlarz-popiersie.webp" alt="">
       <div><h2>Handlarz</h2><p class="wstep" id="slowa-handlarza"></p></div>
     </div>
+    <div class="szyldy" id="szyldy" hidden></div>   <!-- v634 -->
     <p class="grosze" id="grosze"></p>
     <div class="przepisy" id="towary"></div>
     <div class="akcje"><button type="button" class="glowny" id="odejdz-od-handlarza">Odejdź</button></div>
@@ -1101,6 +1147,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 <div id="ekran-snu" hidden><img id="obraz-snu" alt=""><div id="tekst-snu"></div><small>Dowolny klawisz: obudź się</small></div>   <!-- v626: sen przy posłaniu -->
 <div class="ekran" id="ekran-decyzji" hidden>   <!-- v506: wybór z dwoma odpowiedziami (księga Wiedźmy) -->
   <div class="karta">
+    <img id="obraz-decyzji" alt="">
     <h2 id="tytul-decyzji"></h2>
     <p class="wstep" id="tekst-decyzji"></p>
     <div class="akcje" id="opcje-decyzji"></div>

@@ -1177,8 +1177,10 @@ async function start() {
   addEventListener('keydown', przerwijSen, true); $('ekran-snu').addEventListener('pointerdown', przerwijSen);
   // v506 (R2 §3.2): wybór z dwoma odpowiedziami (księga Wiedźmy). Gra stoi, dopóki nie wybierzesz.
   let decyzjaPokazana = null;
+  const OBRAZ_DECYZJI = { kon: 'przedmioty/kon', miska: 'przedmioty/moneta', ksiega: 'wiedzma-bagna-portret', czolno: 'przedmioty/sakiewka', kupcy: 'przedmioty/moneta' };   // v634: reszta to twarz Najemnika
   function pokazDecyzje() {
     const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja]; if (!W) return;
+    { const o = $('obraz-decyzji'), q = OBRAZ_DECYZJI[gra.decyzja] || 'portret'; o.src = `grafika/${q}.webp`; o.className = /portret/.test(q) ? 'twarz' : ''; skalaOkien(); }   // v634
     $('tytul-decyzji').textContent = W.tytul; $('tekst-decyzji').textContent = W.tekst;
     const ak = $('opcje-decyzji'); ak.textContent = '';
     W.opcje.forEach((o, n) => { const b = document.createElement('button'), jest = opcjaDostepna(gra, o); b.type = 'button'; b.className = n ? 'glowny' : 'drugi'; b.textContent = o.napis;
@@ -1240,11 +1242,12 @@ async function start() {
   const grosze = n => `${n} ${n === 1 ? 'moneta' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'monety' : 'monet'}`   // Patryk, 27 XI 12:36: „nie grosze, tylko monety”;
   function towar(ikona, nazwa, opis, przycisk, mozna, naKlik) {
     const d = document.createElement('div'); d.className = 'przepis';
-    const t = document.createElement('strong'); t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m');   // plan naprawczy (Paczka 2): moneta przy cenie
+    const t = document.createElement('strong'); const cN = /^(.*: )(\d+ monet\S*)$/.exec(nazwa); if (cN) { const s = document.createElement('span'); s.className = 'cena cena-m'; s.textContent = cN[2]; t.append(cN[1], s); } else { t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m'); }   // plan naprawczy (Paczka 2): moneta przy cenie
     const o = document.createElement('p'); o.className = 'opis'; o.textContent = opis;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
     b.addEventListener('click', () => { if (naKlik()) { pokazHandel(); hud.aktualizuj(gra, 0); } });
     if (ikona) { d.classList.add('towar'); ikona.className = 'obraz'; d.append(ikona); }   // duża ikona po lewej (arkusz Gemini, 27 XI)
+    if (/^(Zastaw na|Wszystkie części)/.test(nazwa)) d.classList.add('caly');   // v634: przez całą tablicę
     d.append(t, b, o); return d;
   }
   function naglowek(tekst) { const h = document.createElement('p'); h.className = 'naglowek'; h.textContent = tekst; const d = document.createElement('div'); d.className = 'przepis'; d.style.background = 'none'; d.style.border = '0'; d.style.padding = '0'; d.append(h); return d; }
@@ -1272,14 +1275,18 @@ async function start() {
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
     stylPyta = null;   // v606
+    $('ekran-handlarza').classList.toggle('starzec', !warsztat()); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
-    if (im) { const src = w === 'kowal' ? 'grafika/kowal-portret.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/handlarz-portret.webp'; if (!im.src.endsWith(src)) im.src = src; }
+    if (im) { const src = w === 'kowal' ? 'grafika/kowal-portret.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }
     const rk = w === 'kowal' && (ROZDZIAL.kowal.reakcje || []).find(q => !gra.poszlaki.includes(q.flaga) && spelnia(gra, q.gdy)); if (rk) gra.poszlaki.push(rk.flaga);   // v627 (ECHA_SNY_WYBORY §5): każda reakcja raz
     $('slowa-handlarza').textContent = rk ? `Kowal ociera ręce o fartuch. „${rk.t}”` : w === 'kowal' ? 'Kowal ociera ręce o fartuch. „Pokaż, co przyniosłeś. Trofea biorę, śmieci nie.”'
       : w === 'oselka' ? `Osełka, kowadło i młotek przy ognisku. ${ROZDZIAL.kowal.styl ? 'Ostrze, kolczugę i styl miecza zrobisz sam. Resztę trofeów' : 'Ostrze i kolczugę poprawisz sam. Trofea bossów'} zanieś Kowalowi.`
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
+  // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
+  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = warsztat() ? '' : String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
+  addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
   function pokazWarsztat(lista) {
     const kowal = warsztat() === 'kowal';
@@ -1324,12 +1331,11 @@ async function start() {
     const lista = $('towary'); lista.textContent = '';
     if (warsztat()) { pokazWarsztat(lista); return; }
     if (zakladka === 'kowal') zakladka = 'kup';
-    const pasek = document.createElement('div'); pasek.className = 'zakladki';
+    const pasek = $('szyldy'); pasek.textContent = '';
     for (const [id, nazwa] of [['kup', 'Kupujesz'], ['sprzedaj', 'Sprzedajesz']]) {   // v509: Kowal osobno (Kurhan), osełka przy ognisku
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'zakladka'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'szyld'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
       b.addEventListener('click', () => { zakladka = id; pokazHandel(); }); pasek.append(b);
     }
-    lista.append(pasek);
     if (gra.zakup) {   // v281 (plan 1.4): co się stało z kupionym sprzętem
       const E = EKWIPUNEK[gra.zakup.id], k = document.createElement('p'); k.className = 'komunikat-handlu';
       k.textContent = gra.zakup.zalozony ? `Założono: ${E.nazwa}. Poprzednie leży w plecaku.` : `${E.nazwa} w plecaku. Wymaga: ${wymogTekst(gra.zakup.id)} (masz ${wymogMasz(gra.zakup.id)}).`;
@@ -1350,7 +1356,7 @@ async function start() {
       lista.append(towar(ik, `Zastaw na tę noc: ${grosze(Z.kwota)}`, st ? 'Leży u Starca. Dożyj świtu bez upadku i odbierz go rano razem z rzeczą z wozu.' : `Zostawiasz mu ${Z.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu (wartą do ${Z.rzeczDo}), wybierzesz sam. Upadniesz: przepada.`, st ? 'Zostawiony' : 'Zostaw', mozeZastaw(gra), () => dajZastaw(gra)));
     }
     if (zakladka === 'kup') {
-      if (gra.faza === 'przerwa' || gra.faza === 'wstep') { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; lista.append(h); }   // v600
+      if (gra.faza === 'przerwa' || gra.faza === 'wstep') { const h = document.createElement('p'); h.className = 'komunikat-handlu'; h.textContent = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; pasek.append(h); }   // v600
       for (const id of ROZDZIAL.handel.sprzet ? gra.sklepSprzet : []) {                  // v274: dwa przedmioty starca na tę noc. E0.3z: handel.sprzet w pliku rozdziału
         const E = EKWIPUNEK[id], ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = '';
         const d = towar(ik, `${E.nazwa}: ${grosze(cenaStarca(gra, cenaSprzetu(id)))}`, `${opisSprzetu(E)} ${porownanie(E)}`, 'Kup', mozeKupicSprzetStarca(gra, id), () => kupSprzetStarca(gra, id));
