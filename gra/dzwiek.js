@@ -270,7 +270,7 @@ function wczytajProbki() {
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v318: dźwięki Atiego pod gify (grzmot, żaba, nietoperz, kocioł, kowal, awans, wir wędrowca, mikstura, piołun, serce klątwy, szubienica, szczur)
-  for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca',
+  for (const n of ['awans-dzwiek', 'blyskawica-grzmot', 'kowal-mlot', 'mikstura-lyk', 'nietoperz-skrzydla', 'piolun-syk', 'serce-klatwa', 'wir-wedrowca', 'sen-noz', 'sen-skrobanie',
     ...ROZDZIAL.dzwiek.odglosy])
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
