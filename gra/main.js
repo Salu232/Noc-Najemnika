@@ -1317,7 +1317,7 @@ async function start() {
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
     stylPyta = null;   // v606
-    const wOknie = warsztat() !== 'oselka'; $('ekran-handlarza').classList.toggle('starzec', wOknie); $('ekran-handlarza').classList.toggle('kuznia', warsztat() === 'kowal'); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634; v644: Kowal w swojej kuźni
+    for (const [k, v] of [['starzec', true], ['kuznia', !!warsztat()], ['oselka', warsztat() === 'oselka']]) $('ekran-handlarza').classList.toggle(k, v); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634; v644: Kowal w swojej kuźni; v651: osełka na podwórku przy ognisku
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
     if (im) { const src = w === 'kowal' ? 'grafika/ui/kowal-popiersie.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }
@@ -1327,9 +1327,11 @@ async function start() {
       : HANDLARZ.powitania[(gra.handlarz.wizyty - 1) % HANDLARZ.powitania.length];
   }
   // v634: okna rysowane przez Atiego mają stały rozmiar i powiększają się razem z ekranem
-  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = warsztat() === 'oselka' ? '' : String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
+  function skalaOkien() { document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
+  // v651: „Brakuje: …” na końcu opisu dostaje własny kolor, żeby było widać, czego trzeba
+  function zBrakiem(d) { const o = d.querySelector('.opis'), i = o ? o.textContent.lastIndexOf('Brakuje:') : -1; if (i >= 0) { const b = document.createElement('span'); b.className = 'brakuje'; b.textContent = o.textContent.slice(i); o.textContent = o.textContent.slice(0, i); o.append(b); } return d; }
   function pokazWarsztat(lista) {
     const kowal = warsztat() === 'kowal';
     const gora = document.createElement('div'); gora.className = 'kowal-gora';
@@ -1340,7 +1342,7 @@ async function start() {
       const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${IKONY_SPRZETU[id]}.webp`; ik.alt = '';
       const teraz = poz ? `Masz: ${L.poziomy[poz - 1].opis}` : 'Jeszcze nic.';
       const opis = k ? `${teraz} Dalej: ${k.opis} ${brakuje(k)}`.trim() : `${teraz} Więcej się nie da.`;
-      lista.append(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id)));
+      lista.append(zBrakiem(towar(ik, `${L.nazwa} ${'●'.repeat(poz)}${'○'.repeat(L.poziomy.length - poz)}${k ? `: ${cenaZLupem(k)}` : ''}`, opis, k ? 'Zrób' : 'Gotowe', mozeKupicSprzet(gra, id), () => kupSprzet(gra, id))));
     }
     if (ROZDZIAL.kowal.styl) {                                            // v606: jeden z dwóch, na zawsze, więc pyta dwa razy
       const S = STYL_MIECZA, st = stylMiecza(gra), tr = trofeumNaStyl(gra); lista.append(naglowek('Styl miecza: jeden z dwóch, na zawsze'));

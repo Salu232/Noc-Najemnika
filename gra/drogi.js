@@ -5,9 +5,9 @@ import { szum } from './mgla.js';
 const F = 0.62, KROK = 16, SZER = 230;   // skrót ziemi w pionie; co ile j. wierzchołki; szerokość całego pasa z miękkim brzegiem przy skali 1
 const WIERZCH = `
 precision highp float;
-attribute vec2 aVertexPosition; attribute vec3 aDane; attribute vec2 aBok;
+attribute vec2 aVertexPosition; attribute vec3 aDane; attribute vec3 aBok;
 uniform mat3 projectionMatrix; uniform mat3 translationMatrix;
-varying vec2 vS; varying vec3 vD; varying vec2 vB;
+varying vec2 vS; varying vec3 vD; varying vec3 vB;
 void main() { vS = aVertexPosition; vD = aDane; vB = aBok; gl_Position = vec4((projectionMatrix * translationMatrix * vec3(aVertexPosition, 1.0)).xy, 0.0, 1.0); }`;
 const KAWALEK = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -15,40 +15,50 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 vS; varying vec3 vD; varying vec2 vB;
+varying vec2 vS; varying vec3 vD; varying vec3 vB;
+uniform vec2 uKafel; uniform float uMal; uniform vec3 uNiebo;
 uniform sampler2D uPas; uniform sampler2D uBloto; uniform sampler2D uSzum; uniform float uCzas; uniform vec3 uTint;
 float los(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+// v651: źdźbła trawy na brzegu: trójkątne ostrza różnej wysokości, 0..1
+float ostrze(vec2 p, float sz) { float x = p.x / sz + sin(p.y / 19.0) * 0.35, i = floor(x), h = los(vec2(i, floor(p.y / 44.0 + los(vec2(i, 3.0))))); return h * (1.0 - abs(fract(x) - 0.5) * 2.0); }
 void main() {
   if (vD.z < 0.01) discard;
   vec3 s = texture2D(uSzum, vS / vec2(820.0, 560.0)).rgb, s2 = texture2D(uSzum, vS / vec2(230.0, 150.0)).rgb, s3 = texture2D(uSzum, vS / vec2(38.0, 64.0)).rgb;
   float v = abs(vD.y - 0.5) * 2.0, b = v + (s.g - 0.5) * 0.40 + (s2.r - 0.5) * 0.30 + (s3.r - 0.5) * 0.20;   // brzeg szarpie szum świata: nigdzie się nie powtarza
-  float a = smoothstep(0.90, 0.62, b) * smoothstep(0.0, 0.7, vD.z * 1.7 - s2.g);
+  float a = smoothstep(0.90, 0.62, b) * smoothstep(0.0, 0.7, vD.z * 1.7 - s2.g), o = 0.0;
+  if (uMal > 0.5) {   // v651 (Sal: „nie pasuje do podłoża”): brzeg jak malowany: trawa wchodzi na błoto ostrymi źdźbłami od dołu, skraj ma ciemny kontur zamiast rozmycia
+    o = max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);
+    float v2 = abs(vD.y - 0.5 + 20.0 * o / 0.62 * vB.y * vB.z) * 2.0;
+    b = max(v, v2) + (s.g - 0.5) * 0.60 + (s2.r - 0.5) * 0.40 + (s3.r - 0.5) * 0.16 + (o - 0.35) * 0.05 + (0.24 - dot(texture2D(uBloto, vS / uKafel).rgb, vec3(0.333))) * 0.9 + (0.5 - min(1.0, vD.z * 1.7 - s2.g * 0.6)) * 0.5 * step(vD.z, 0.98);
+    a = smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);
+  }
   if (a < 0.01) discard;
   vec3 t = texture2D(uPas, vD.xy).rgb; float w = smoothstep(0.35, 0.65, t.b) * smoothstep(0.55, 0.85, a);
-  vec2 q = vec2(vS.x, vS.y / 0.62) / 470.0; vec3 c = mix(texture2D(uBloto, q).rgb, texture2D(uBloto, q, 3.5).rgb, 0.42);   // kamyki kafla spokojniejsze niż w oryginale
-  float slonce = dot(vB, vec2(-0.45, -0.89));                                  // światło z lewej u góry, więc wał koleiny jaśnieje zawsze z właściwej strony
+  vec2 q = vS / uKafel; vec3 c = mix(texture2D(uBloto, q).rgb, texture2D(uBloto, q, 3.5).rgb, 0.42 * (1.0 - uMal));   // kamyki kafla spokojniejsze niż w oryginale
+  float slonce = dot(vB.xy, vec2(-0.45, -0.89));                                  // światło z lewej u góry, więc wał koleiny jaśnieje zawsze z właściwej strony
   c *= uTint * (0.80 + 0.40 * s.r) * (1.0 - (t.g - 0.5) * slonce * 1.25) * mix(1.0, t.r, 0.95);
-  c *= mix(0.62, 1.0, smoothstep(0.15, 0.95, a));                              // na skraju mokra, ciemna ziemia
-  a *= 1.0 - 0.62 * smoothstep(0.24, 0.06, v) * smoothstep(0.50, 0.66, s2.b);  // środkiem między koleinami miejscami wraca trawa
+  c *= uMal > 0.5 ? mix(0.42, 1.0, smoothstep(0.86, 0.66, b)) : mix(0.62, 1.0, smoothstep(0.15, 0.95, a));                              // na skraju mokra, ciemna ziemia
+  if (uMal > 0.5) { float m = smoothstep(0.30, 0.04, v + (o - 0.4) * 0.16) * smoothstep(0.46, 0.62, s2.b) * (0.4 + o); a *= 1.0 - 0.55 * smoothstep(0.30, 0.62, m); }
+  else a *= 1.0 - 0.62 * smoothstep(0.24, 0.06, v) * smoothstep(0.50, 0.66, s2.b);  // środkiem między koleinami miejscami wraca trawa
   if (w > 0.01) {
     float f = 0.0;
     for (int i = 0; i < 2; i++) { vec2 z = vS / (i == 0 ? vec2(46.0, 29.0) : vec2(31.0, 19.0)) + float(i) * 0.37, k = floor(z); float h = los(k + float(i) * 17.0), e = fract(uCzas * (0.55 + 0.3 * h) + h * 7.0), d = length(fract(z) - 0.5 - (vec2(los(k + 3.1), los(k + 9.7)) - 0.5) * 0.4); f += smoothstep(0.055, 0.0, abs(d - e * 0.36)) * (1.0 - e) * step(0.35, h); }
     float p = texture2D(uSzum, vS / vec2(420.0, 190.0) + vec2(uCzas * 0.009, uCzas * 0.014)).g + texture2D(uSzum, vS / vec2(170.0, 90.0) - vec2(uCzas * 0.016, uCzas * 0.007)).r - 0.9;
-    vec3 niebo = vec3(0.166, 0.184, 0.196) * (0.86 + 0.28 * s.b) + clamp(p, -0.3, 0.5) * vec3(0.10, 0.115, 0.125) + f * 0.075;
+    vec3 niebo = uNiebo * (0.86 + 0.28 * s.b) + clamp(p, -0.3, 0.5) * vec3(0.10, 0.115, 0.125) + f * 0.075;
     c = mix(c, niebo, w * 0.92); a = mix(a, max(a, 0.96), w);
   }
   gl_FragColor = vec4(max(c, 0.0) * a, a);
 }`;
 
 // pkt: łamana drogi w j. świata; skala: 1 = trakt (ok. 165 j. błota), mniej = ścieżka; od: gdzie na pasie zaczyna; krycie(x, y, s, L): 0..1
-function siatka(pkt, skala, od, krycie, dlPasa, wysPasa) {
+function siatka(pkt, skala, od, krycie, dlPasa, wysPasa) {   // trzecia liczba w bok: o ile zmienia się miejsce w poprzek pasa na 1 j. ziemi
   const q = pkt.map(p => ({ x: p.x, y: p.y / F })), S = [0]; for (let i = 1; i < q.length; i++) S.push(S[i - 1] + Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y)); const L = S[S.length - 1];
   const n = Math.max(2, Math.round(L / KROK)), p = []; let j = 0;
   for (let i = 0; i <= n; i++) { const s = L * i / n; while (j < S.length - 2 && S[j + 1] < s) j++; const k = (s - S[j]) / ((S[j + 1] - S[j]) || 1); p.push({ x: q[j].x + (q[j + 1].x - q[j].x) * k, y: q[j].y + (q[j + 1].y - q[j].y) * k, s }); }
   const pol = SZER * skala / 2, okno = Math.max(2, Math.round(pol * 0.75 / KROK));   // kierunek wygładzony na długości połowy szerokości: na zakręcie pas się nie zawija
   const poz = [], dane = [], bok = [], ind = [], R = [-1, -0.5, 0, 0.5, 1]; let u0 = 0, w = 0; const du = dlPasa * SZER / wysPasa * skala;
   const rzad = (i, u) => { const a = p[Math.max(0, i - okno)], b = p[Math.min(n, i + okno)], dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / dl, ny = (b.x - a.x) / dl, z = p[i];
-    for (const r of R) { const x = z.x + nx * r * pol, y = (z.y + ny * r * pol) * F; poz.push(x, y); dane.push(u, 0.5 + r / 2, krycie(x, y, z.s, L)); bok.push(nx, ny); } return w++; };
+    for (const r of R) { const x = z.x + nx * r * pol, y = (z.y + ny * r * pol) * F; poz.push(x, y); dane.push(u, 0.5 + r / 2, krycie(x, y, z.s, L)); bok.push(nx, ny, 1 / (2 * pol)); } return w++; };
   let pop = rzad(0, (od % 1 + 1) % 1); u0 = (od % 1 + 1) % 1;
   const lacz = (a, b) => { for (let r = 0; r < R.length - 1; r++) { const A = a * R.length + r, B = b * R.length + r; if (!(dane[A * 3 + 2] > 0 || dane[B * 3 + 2] > 0 || dane[A * 3 + 5] > 0 || dane[B * 3 + 5] > 0)) continue; ind.push(A, B, A + 1, B, B + 1, A + 1); } };
   for (let i = 1; i <= n; i++) { const u = u0 + (p[i].s - p[i - 1].s) / du, b = rzad(i, u); lacz(pop, b); pop = b; u0 = u; if (u >= 1) { u0 = u - 1; pop = rzad(i, u0); } }   // na końcu pasa wierzchołki się powtarzają
@@ -58,12 +68,12 @@ function siatka(pkt, skala, od, krycie, dlPasa, wysPasa) {
 // v582: miejsce na drodze (miara siatki, widok z góry) najbliżej punktu, do odcinków kładzionych na wierzch lokacji
 export function naDrodze(pkt, [x, y]) { let s = 0, naj = 1e9, wyn = 0; pkt.forEach((p, i) => { if (i) s += Math.hypot(p.x - pkt[i - 1].x, (p.y - pkt[i - 1].y) / F); const d = Math.hypot(p.x - x, p.y - y); if (d < naj) { naj = d; wyn = s; } }); return wyn; }
 
-export function zrobDrogi(P, koleiny, bloto, drogi, tint) {   // drogi: [{ pkt, skala, od, krycie, wierzch }]; wierzch: na obrazach lokacji (osobny kontener), te same koleiny co pod spodem
+export function zrobDrogi(P, koleiny, bloto, drogi, tint, mal = null) {   // drogi: [{ pkt, skala, od, krycie, wierzch }]; wierzch: na obrazach lokacji (osobny kontener), te same koleiny co pod spodem
   const faktura = (o, zawijanie) => { const b = new P.BaseTexture(o); b.wrapMode = zawijanie; b.mipmap = P.MIPMAP_MODES.ON; return new P.Texture(b); };
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM });
-  const U = { uPas: faktura(koleiny, P.WRAP_MODES.REPEAT), uBloto: faktura(bloto, P.WRAP_MODES.MIRRORED_REPEAT), uSzum: T, uCzas: 0, uTint: new Float32Array([(tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255]) };
+  const U = { uPas: faktura(koleiny, P.WRAP_MODES.REPEAT), uBloto: faktura(bloto, P.WRAP_MODES.MIRRORED_REPEAT), uSzum: T, uCzas: 0, uKafel: new Float32Array(mal ? mal.kafel : [470, 470 * F]), uMal: mal ? 1 : 0, uNiebo: new Float32Array((mal && mal.niebo) || [0.166, 0.184, 0.196]), uTint: new Float32Array([(tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255]) };
   const sh = P.Shader.from(WIERZCH, KAWALEK, U), C = new P.Container(), wierzch = new P.Container();
   for (const d of drogi) { if (!d.pkt || d.pkt.length < 2) continue; const s = siatka(d.pkt, d.skala, d.od || 0, d.krycie, koleiny.width, koleiny.height);
-    const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', s.poz, 2).addAttribute('aDane', s.dane, 3).addAttribute('aBok', s.bok, 2).addIndex(s.ind), sh); m.eventMode = 'none'; (d.wierzch ? wierzch : C).addChild(m); }
+    const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', s.poz, 2).addAttribute('aDane', s.dane, 3).addAttribute('aBok', s.bok, 3).addIndex(s.ind), sh); m.eventMode = 'none'; (d.wierzch ? wierzch : C).addChild(m); }
   return { C, wierzch, krok: (czas) => { U.uCzas = czas % 4096; } };
 }

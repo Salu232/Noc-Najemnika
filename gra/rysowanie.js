@@ -709,7 +709,8 @@ void main() {
     const D = [{ pkt: DROGA, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
-    zyweDrogi = zrobDrogi(P, PAS_DROGI, obrazKaflaDrogi, D, RYS.droga.pas.tint);
+    const mal = RYS.droga.pas.mal && obrazyKurhanu[RYS.droga.pas.mal.rys] ? RYS.droga.pas.mal : null;   // v651: błoto malowane jak na podwórku
+    zyweDrogi = zrobDrogi(P, PAS_DROGI, mal ? obrazyKurhanu[mal.rys] : obrazKaflaDrogi, D, mal ? mal.tint : RYS.droga.pas.tint, mal);
     droga.addChild(zyweDrogi.C);
   }
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];

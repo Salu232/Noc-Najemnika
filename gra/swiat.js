@@ -134,7 +134,7 @@ if (M.chataPolany && M.wzorce && M.wzorce.find(w => w.id === 'chata')) {
   }
   Object.assign(CHATA, { wz: w, obrys: p.obrys, podloga: p.podloga, drzwiLinia: p.drzwi, x: x0 - 24, y: y0 - 300 * CHATA.skala, podstawa: y1, okno: p.okno[0], komin: p.komin[0], drzwi: { x: p.wejscie[0].x, y: p.wejscie[0].y + 14 }, prog: p.prog[0], belka: p.belka[0],
     izba: { x0, y0, x1, y1 }, przejscie: { x0: da.x, y0: D.y - 14, x1: db.x, y1: D.y + 12 }, sciana: { a: { x: x0, y: y0 }, b: { x: x1, y: y1 } }, sciany: [], sprzety: [], ploty: [], plotBok: null,
-    poslanie: { ...p.poslanie[0], r: 46 }, palenisko: p.palenisko[0], stol: { ...p.stol[0], r: 40 }, stosWz: p.stos[0], kartka: p.kartka[0], lozko: p.lozko[0], dach: p.dach, zaChata: (x, y) => { const [l, , r, t] = p.obrys; return y < (x < t.x ? l.y + (t.y - l.y) * Math.max(0, (x - l.x) / (t.x - l.x)) : t.y + (r.y - t.y) * Math.min(1, (x - t.x) / (r.x - t.x))) + 2; } });   // zaChata: czy punkt leży za tylnymi ścianami
+    poslanie: { ...p.poslanie[0], r: 46 }, palenisko: p.palenisko[0], stol: { ...p.stol[0], r: 40 }, stosWz: p.stos[0], kartka: p.kartka[0], lozko: p.lozko[0], dach: p.dach, skrzydloWz: w.osobne && w.osobne.otw ? (([x, y, sz, wy]) => [{ x: x + 2, y: y + wy * 0.9 }, { x: x + sz * 0.96, y: y + wy * 0.972 }])(w.osobne.otw) : null, zaChata: (x, y) => { const [l, , r, t] = p.obrys; return y < (x < t.x ? l.y + (t.y - l.y) * Math.max(0, (x - l.x) / (t.x - l.x)) : t.y + (r.y - t.y) * Math.min(1, (x - t.x) / (r.x - t.x))) + 2; } });   // zaChata: czy punkt leży za tylnymi ścianami
 }
 
 // Na bagnie „ognisko” to żar pod kotłem wiedźmy przed jej chatą: ten sam ogień do pilnowania, inne miejsce.
@@ -1137,7 +1137,8 @@ function chataWzorca(p, r, bohater) {
   const wyszedl = p.wChacie && CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < 36 && p.y > D.y - 40;
   const srodek = p.wChacie ? !wyszedl || wS : wS && (wProgu || (p.wChacie === undefined && wWielokacie(p.x, p.y, CHATA.podloga)));
   if (bohater && p.promien && (srodek || wS)) GAN.na = null;
-  if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); return; }
+  if (CHATA.drzwiOtwarte && !srodek && !wS && CHATA.skrzydloWz) odepchnijOdOdcinka(p, ...CHATA.skrzydloWz, r * 0.75);   // v651 (Sal: „możesz przechodzić przez drzwi”): otwarte skrzydło stoi na ganku i zatrzymuje
+  if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12, mp = CHATA.skrzydloWz ? 3 : m; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + mp) p.x -= Math.min(2.2, p.x - D.x - mp); return; }   // v651: z prawej jest skrzydło, więc przechodzi bliżej lewej framugi
   if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
   odepchnijOdWielokata(p, O, r);
   if (bohater && CHATA.ganek) ganekWzorca(p, r);
@@ -1254,7 +1255,9 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     if (q < 1 && q > 0.0001) { p.x = z.x + dx / q * (z.rx + r); p.y = z.y + dy / q * (z.ry + r); }
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = (bohater && CIASNO ? r0 : r) + OGNISKO.promien;
-  if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
+  if (bohater && M.ognisko && M.ognisko.krag) {   // v651: krąg kamieni leży na ziemi, więc widziany pod kątem jest spłaszczony: za ogniem jest więcej miejsca niż przy kole
+    const [rx, ry] = M.ognisko.krag, dx = p.x - OGNISKO.x, dy = p.y - OGNISKO.y, e = Math.hypot(dx / (rx + r0), dy / (ry + r0 * 0.8)); if (e < 1 && e > 0.001) { p.x = OGNISKO.x + dx / e; p.y = OGNISKO.y + dy / e; }
+  } else if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
   if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
   if (bohater && p.promien) { ostatniB.x = p.x; ostatniB.y = p.y; }

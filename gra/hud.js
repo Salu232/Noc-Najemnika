@@ -117,12 +117,13 @@ export function przygotujHud() {
     }
     ustaw('krew', b.smugaCzas > 0 && b.smuga > 0 && b.stan !== 'upadl', v => el.krew.classList.toggle('widac', v));
     ustaw('mikstury', b.mikstury, v => {
-      if (el.mikstury) el.mikstury.textContent = dotykHud ? '' : `${v} × mikstura (${etykieta('mikstura')})`;
+      if (el.mikstury) { el.mikstury.textContent = ''; el.mikstury.classList.toggle('brak', !v);   // v651: znak, liczba i klawisz zamiast zdania
+        if (!dotykHud) { const n = document.createElement('b'), k = document.createElement('span'); n.textContent = `×${v}`; k.className = 'klw-hud'; k.textContent = etykieta('mikstura'); el.mikstury.append(n, k); } }
       if (el.ileMikstur) el.ileMikstur.textContent = v;
       if (el.przyciskMikstury) el.przyciskMikstury.classList.toggle('pusta', !v);
     });
     { const g = gra.grosze || 0; if (ostatnie.grosze != null && g > ostatnie.grosze) { const s = document.getElementById('sakwa'); if (s) { s.classList.remove('graj'); void s.offsetWidth; s.classList.add('graj'); } } }   // v308: monety wpadają do sakwy
-    ustaw('grosze', gra.grosze || 0, v => { const e = document.getElementById('zapas-groszy'); if (e) e.textContent = `${v} ${v === 1 ? 'moneta' : (v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 10 || v % 100 >= 20)) ? 'monety' : 'monet'}`; });
+    ustaw('grosze', gra.grosze || 0, v => { const e = document.getElementById('zapas-groszy'); if (e) e.textContent = v; });   // v651: przy sakiewce wystarczy liczba
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};
     const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', gra.olej && `${gra.olej.id || 'olej'}:`,
@@ -134,7 +135,7 @@ export function przygotujHud() {
       const OPIS = { bomba: `Bomba z prochem (${klR('bomba')})`, noze: `Noże do rzucania (${klR('noze')})`, trucizna: `Trucizna na ostrze (${klR('trucizna')})`, napar: `Gorzki napar (${klR('napar')}): żar klątwy o połowę`, piolun: 'Czarny piołun: wypal przy ognisku', masc: 'Maść z żywicy: leczy 25, tylko w ciszy', ostrze: 'Ostrze od kowala', pancerz: 'Pancerz od kowala', pas: 'Pas na fiolki', sila: 'Wywar z wilczej jagody: cięcia mocniejsze do końca fali', oddech: 'Napar z kory dębu: siły wracają szybciej do końca fali', olej: 'Olej na ostrzu, działa do świtu', 'olej-hart': 'Olej hartowniczy na ostrzu, działa do świtu', 'olej-kosci': 'Olej z popiołu kości na ostrzu, działa do świtu', 'olej-krwi': 'Olej z wilczej krwi na ostrzu, działa do świtu', odtrutka: 'Odtrutka z bandażem (F)', 'tal-rycerz': 'Talizman rycerza', 'tal-wiedzma': 'Kieł wiedźmy' };
       for (const x of v ? v.split(',') : []) {
         const [id, n] = x.split(':'), s2 = document.createElement('span'), im = document.createElement('img'); s2.title = OPIS[id] || id;
-        im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(['odtrutka', 'bomba', 'noze', 'trucizna', 'napar', 'piolun', 'masc'].includes(id) ? `×${n}` : ['', 'I', 'II', 'III'][+n] || n); e.append(s2);
+        im.src = `grafika/przedmioty/${id}.webp`; im.alt = ''; s2.append(im); if (n) s2.append(Object.assign(document.createElement('i'), { textContent: ['odtrutka', 'bomba', 'noze', 'trucizna', 'napar', 'piolun', 'masc'].includes(id) ? n : ['', 'I', 'II', 'III'][+n] || n })); e.append(s2);
       }
     });
     for (const id of ['bomba', 'noze', 'trucizna']) ustaw(`rzut-${id}`, (gra.rzuty && gra.rzuty[id]) || 0, v => { const e = document.getElementById(`przycisk-${id}`); if (e) { e.classList.toggle('pusta', !v); const c = e.querySelector('b'); if (c) c.textContent = v; } });   // v262
@@ -143,7 +144,9 @@ export function przygotujHud() {
     { const l = przygotowania(gra), pokazP = !gra.krypta && (gra.faza === 'wstep' || gra.faza === 'przerwa');
       ustaw('przygot', pokazP ? `${gra.faza === 'wstep' ? 'Przed nocą' : 'Na tę noc'} ${l.length}/${PRZED_ZMROKIEM.ile}|${l.map(id => PRZED_ZMROKIEM.nazwy[id]).join(', ')}` : '', v => {
         const e = document.getElementById('zapas-przygot'); if (!e) return; e.hidden = !v; e.textContent = ''; if (!v) return;
-        const [ile, co] = v.split('|'), s = document.createElement('b'); s.textContent = ile; e.append(s, co ? `: ${co}` : ''); e.classList.toggle('komplet', l.length >= PRZED_ZMROKIEM.ile);
+        const [ile, co] = v.split('|'), s = document.createElement('b'); s.textContent = ile.replace(/ \d+\/\d+$/, ''); e.append(s);   // v651: ile rzeczy z dwóch pokazują dwa znaki
+        for (let i = 0; i < PRZED_ZMROKIEM.ile; i++) { const q = document.createElement('i'); q.className = i < l.length ? 'znak pelny' : 'znak'; e.append(q); }
+        if (co) { const q = document.createElement('span'); q.className = 'co'; q.textContent = co; e.append(q); } e.classList.toggle('komplet', l.length >= PRZED_ZMROKIEM.ile);
       }); }
     ustaw('drewno', !!b.drewno, v => { if (el.drewno) el.drewno.hidden = !v; });
     ustaw('rana', b.flash > 0.15, v => { el.pasekZycia.classList.toggle('rana', v); if (el.portret) el.portret.classList.toggle('rana', v); });

@@ -112,7 +112,8 @@ export default {
   // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane
     ziemiaTint: null, bloto: 0xc8c8cc,
-    droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xf4ece0, skala: 0.66 } },   // v583: droga z koleinami i kałużami jak na Kurhanie, węższa
+    droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xf4ece0, skala: 0.66,
+      mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xc9d0cc, niebo: [0.17, 0.19, 0.18] } } },   // v583: droga z koleinami i kałużami jak na Kurhanie, węższa
     // v583: trawa na łące, ściółka pod drzewami, wydeptane przy ognisku, furtce i na ścieżce do drogi (grunt.js): szer i r w j. świata
     grunt: { laka: 'laka', las: 'poszycie', ognisko: 190, place: [[1340, 1390, 120]], sciezki: [{ pkt: [[1560, 1480], [1640, 1550], [1720, 1580]], szer: 62 }, { pkt: [[1890, 1070], [1970, 1050], [2060, 1070]], szer: 58 }] }, ogien: { dx: 0, tint: 0xffffff, blask: 300, alfa: 0.55, swiatloDx: 0, swiatlo: 380 },
     oboz: { pien: { dx: -329, dy: -41, tint: 0xd4cdc4, wzorzec: true }, kowadlo: { dx: 205, dy: 78 }, kociolek: [-136, -30] },   /* v587: pniak z siekierą jest z wzorca chaty (wzorzec: true = bez osobnej grafiki), kociołek po lewej stronie ognia */   /* v509: osełka i kowadło polowe */ drewno: null, trup: 0xbc, kruk: 0xc8c8d0,
@@ -155,7 +156,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony', ...Object.keys(w.osobne || {}).map(n => 'polana/wz-' + w.id + '-' + n)])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/bloto-droga', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony', ...Object.keys(w.osobne || {}).map(n => 'polana/wz-' + w.id + '-' + n)])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
@@ -249,7 +250,7 @@ export default {
       rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy
       chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
       // v587: chata z podwórkiem, studnią i ogniskiem 1:1 z wzorca Sala (polana-wzorce.js, lokacja „chata”): ognisko i drewutnia stoją tam, gdzie na wzorcu
-      ognisko: { x: 1495, y: 1355, promien: 42 },
+      ognisko: { x: 1495, y: 1355, promien: 42, krag: [44, 28] },   // v651: krag: połowa szerokości i wysokości kręgu kamieni, tylko dla kroków bohatera
       // v589 (Sal: „zrobić, że on siada na tej kłodzie”): trzy kłody z wzorca. siad: gdzie siedzi, stoi: gdzie staje przed kłodą od strony ognia; tyl: tyłem do nas, lustro: odbita poza
       lawki: [{ siad: [1580, 1320], stoi: [1560, 1336], lustro: true }, { siad: [1401, 1399], stoi: [1415, 1383], tyl: true }, { siad: [1591, 1398], stoi: [1577, 1381], tyl: true, lustro: true }],
       start: { x: 1535, y: 1530 },
