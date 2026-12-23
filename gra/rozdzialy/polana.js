@@ -81,7 +81,7 @@ const fale = [
 // leży na polanie od początku fali, aż ją podniesiesz. Gra stoi, póki czytasz.
 const KARTKI = [
   // pierwsza leży w chacie: bohater przeszukuje ją, bo w wiosce słyszał, że tu można zdjąć klątwę (Patryk, 25 XI 20:35)
-  { gdzie: { izba: true, x: 1255, y: 1131 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
+  { gdzie: { izba: true, x: 1238, y: 1116 },   // Polana #10 (18 XII): było 1700, 975, czyli w pasie podłogi za przednią ścianą, gdzie kartki prawie nie było widać
     tekst: 'Dotarłem. W wiosce mówili, że w tej chacie klątwa schodzi z człowieka. Chata stoi pusta, ale w palenisku jeszcze żar, a na posłaniu odcisk czyjegoś ciała. Ktokolwiek tu mieszkał, wyszedł w pośpiechu. Zostanę na noc i poszukam, jak on to zrobił.' },
   { gdzie: { dx: 290, dy: -40 }, tekst: 'Wychodzą z mgły, kiedy ogień przygasa. Za dnia przeszukuję chatę: zioła, znaki, cokolwiek. Znalazłem tylko imiona wyryte w belce nad drzwiami. Pięć imion, każde inną ręką. Ostatnie ktoś zdrapał, wióry jeszcze jasne. Nie wiem, kto i po co.', potem: 'Imiona. Chata zbierała ludzi długo przede mną.' },   // v511 (R1 §4.2)
   { gdzie: { dx: 130, dy: 250 }, tekst: 'Klątwa daje siłę, kiedy jej się poddaję. Wczoraj rozbiłem nią trzy bestie naraz i przez chwilę nie czułem bólu. Nie czułem też dłoni. Wiedźma z bagien się śmiała: ta chata nie zdejmuje klątwy, tylko szuka następcy. Następcy czego? Nie powiedziała.', potem: '„Szuka następcy.” To nie brzmi jak lekarstwo.' },
@@ -250,7 +250,7 @@ export default {
       rozmiar: [3200, WYS],                          // E0.3n: szerokość i wysokość mapy
       chataPolany: true,                             // E0.3n: chata z obrazu chata.webp stoi tylko tu (na innych mapach odsunięta poza mapę)
       // v587: chata z podwórkiem, studnią i ogniskiem 1:1 z wzorca Sala (polana-wzorce.js, lokacja „chata”): ognisko i drewutnia stoją tam, gdzie na wzorcu
-      ognisko: { x: 1495, y: 1355, promien: 42, krag: [44, 28] },   // v651: krag: połowa szerokości i wysokości kręgu kamieni, tylko dla kroków bohatera
+      ognisko: { x: 1495, y: 1355, promien: 42, krag: [61, 26, -3, 10] },   // v652 (Sal: „patrz, wchodzi w kamienie”): połowa szerokości i wysokości kręgu kamieni i przesunięcie środka, zmierzone na rysunku; tylko dla kroków bohatera
       // v589 (Sal: „zrobić, że on siada na tej kłodzie”): trzy kłody z wzorca. siad: gdzie siedzi, stoi: gdzie staje przed kłodą od strony ognia; tyl: tyłem do nas, lustro: odbita poza
       lawki: [{ siad: [1580, 1320], stoi: [1560, 1336], lustro: true }, { siad: [1401, 1399], stoi: [1415, 1383], tyl: true }, { siad: [1591, 1398], stoi: [1577, 1381], tyl: true, lustro: true }],
       start: { x: 1535, y: 1530 },
@@ -266,7 +266,7 @@ export default {
       // E0.3k: koła zderzeń przy ognisku: pień z siekierą (niski, przewrót go przeskakuje) i kociołek. audyt_v348 (01_Polana #3 + Posłanie):
       // pień odsunięty wyraźnie na bok od posłania i z dala od drogi. Paczka wdrożeniowa (7 XII): mała kolizja u podstawy (rysowanie.js, zbudujOboz).
       // Polana P1 (Sal 18 XII, do poprawy #25): między beczkami a pniem ma się dać przejść. Koło pnia mniejsze (28 → 22) i w miejscu rysunku (dy 54 → 60).
-      obozKola: [{ przy: 'ognisko', dx: -136, dy: -34, promien: 24 }, { przy: 'ognisko', dx: 205, dy: 72, promien: 20 }],   // kociołek i kowadło z osełką (rysunek.oboz); pniak ma kolizję z wzorca chaty
+      obozKola: [...[-154, -136, -118].map(dx => ({ przy: 'ognisko', dx, dy: -39, promien: 4 })), ...[187, 206, 225].map(dx => ({ przy: 'ognisko', dx, dy: 69, promien: 6 }))],   // kociołek i kowadło z osełką (rysunek.oboz); pniak ma kolizję z wzorca chaty
       ciasnoPrzyOgniu: 160,   // v632
       luzBohatera: 6,   // v583: jak na Kurhanie: bohater trzyma od pni, ścian i płotu o 6 większy odstęp i nie drży w kątach; potwory bez zmian
       kapliczka: { x: 750, y: 900, wzorzec: true },   // v585: wzorzec: rysunek, stopnie i kolizje z mapa.wzorce; punkt zostaje dla miejsca do obejrzenia
@@ -329,12 +329,12 @@ export default {
           g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
         { id: 'belka', serce: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
           g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
-        { id: 'palenisko', nazwa: 'palenisko', przy: 'palenisko', dy: 45, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
+        { id: 'palenisko', wSrodku: true, nazwa: 'palenisko', przy: 'palenisko', dy: 45, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },
         { id: 'kapliczka', nazwa: 'kapliczkę', wsk: 'W lesie, z dala od chaty, ktoś postawił kapliczkę.', nagroda: 8, przy: 'kapliczka', dx: -58, dy: 46, mysl: 'Spalone kartki przy kapliczce i dwa wydeptane dołki w ziemi. Ktoś klęczał tu często i długo. Palił papiery, zanim wrócił do chaty.',
           g: { flaga: 'PO_ZAB', serce: 'zab', tekst: 'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.' } },   // v323: głos P1
         { id: 'miska', opcja: true, nazwa: 'miskę', wybor: 'miska', x: 748, y: 955 },   // v625
-        { id: 'poslanie', nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
+        { id: 'poslanie', wSrodku: true, nazwa: 'posłanie', przy: 'poslanie', dx: 20, mysl: 'Na wilczej skórze odcisk ciała. Ciężkiego, jakby spał w zbroi.',
           g: { flaga: 'PO_SLADY', tekst: 'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.', wybor: 'kon' } },
       ],
     };

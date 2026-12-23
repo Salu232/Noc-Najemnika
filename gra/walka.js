@@ -2988,6 +2988,7 @@ function odkrywanie(gra, w, dt) {
   const totemOk = totemGotowy(gra);
   gra.przyjrzyj = null;
   for (const m of MIEJSCA) {
+    if (m.wSrodku && !wIzbie(b)) continue;   // v652: posłania i paleniska nie ogląda się przez ścianę
     if (m.g && (!m.g.noc || m.g.noc === NOC_KURHANU) && gra.odkryte.includes(m.id) && !gra.przyjrzane.includes(m.id) && gra.faza !== 'walka') {   // v506 (R2 §3): warstwa G po pierwszym obejrzeniu
       const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < naj) { naj = d; gra.odkryj = null; gra.przyjrzyj = m; } continue;
     }
@@ -3433,7 +3434,7 @@ function aktualizujCele(gra, dt, w) {
     }
   }
   // kartka z dziennika: podniesiona otwiera się do czytania
-  if (gra.kartka && b.stan !== 'upadl' && Math.hypot(gra.kartka.x - b.x, gra.kartka.y - b.y) < KARTKA.zasieg + b.promien) {
+  if (gra.kartka && b.stan !== 'upadl' && (!CHATA.wz || !wIzbie(gra.kartka) || wIzbie(b)) && Math.hypot(gra.kartka.x - b.x, gra.kartka.y - b.y) < KARTKA.zasieg + b.promien) {
     // 27 XI (z nagrania Patryka): kartki z walki nie wyskakują po fali jedna za drugą, tylko czekają w plecaku ze znakiem „nowa”
     if (gra.faza === 'walka') { gra.nowe = (gra.nowe || []).concat(gra.kartka.nr); powiedz(gra, 'Kartka z dziennika. Do plecaka, przeczytam w ciszy (I).', 2.5); }
     else gra.czytana = gra.kartka.nr;

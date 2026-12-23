@@ -25,6 +25,9 @@ export function przygotujHud() {
   let glosMysli = null, tekstGlosu = '', slowaMysli = null, czekaGlos = null;   // głos czytający bieżącą myśl i jej słowa
 
   const dotykHud = matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (dotykHud) {   // v652: na telefonie nie ma paska umiejętności, więc doświadczenie idzie na dolny brzeg ekranu, a monety do rzeczy pod przyciskami
+    const d = $('pasek-dosw'), g = $('zapas-groszy'), z = $('zapasy'); if (d) document.body.append(d); if (g && z) z.prepend(g);
+  }
   function aktualizuj(gra, dt, opisRysowania) {
     const b = gra.bohater, max = b.zycieMax || BOHATER.zycie;
     const z = Math.max(0, b.zycie) / max * 100, s = b.smuga / max * 100;
@@ -63,7 +66,7 @@ export function przygotujHud() {
         e.title = id ? (um ? `${UMIEJETNOSCI[id].nazwa}: ${UMIEJETNOSCI[id].opis}` : `${NAZWY[id] || id} (${n})`) : ''; })); }
     ustaw('klatwaGotowa', b.klatwa >= 1, v => { el.klatwa.classList.toggle('gotowa', v); el.przyciskKlatwy.classList.toggle('gotowa', v); });
     const skProc = Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100);   // audyt_v348 (01_Polana #8): dokładnie ta sama zmienna procentowa co Skaza w karcie postaci
-    ustaw('skaza', skProc, v => { const e = document.getElementById('skaza'); if (e) e.style.width = v + '%'; const l = document.getElementById('liczba-skazy'); if (l) l.textContent = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });
+    ustaw('skaza', skProc, v => { const l = document.getElementById('liczba-skazy'); if (l) l.textContent = v + '%'; const p = document.getElementById('pasek-skazy'); if (p) p.style.setProperty('--sk', v); if (p) p.classList.toggle('wysoka', +v >= PIOLUN.prog * 100); });
     ustaw('zar', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0, v => { document.body.classList.toggle('zar-klatwy', v); });   // v311: piętno i fiolet na brzegach od 75% żaru
     ustaw('pietno', (gra.przemiana || 0) >= PIOLUN.prog || (gra.pietnoBlysk || 0) > 0 || (gra.serceTrwa || 0) > 0, v => { const p = document.getElementById('pietno'); if (p) p.hidden = !v; });
     ustaw('serce', (gra.serceTrwa || 0) > 0, v => { for (const id of ['pasek-skazy', 'pietno']) { const p = document.getElementById(id); if (p) p.classList.toggle('bije', v); } });   // v621: bicie serca
@@ -117,8 +120,8 @@ export function przygotujHud() {
     }
     ustaw('krew', b.smugaCzas > 0 && b.smuga > 0 && b.stan !== 'upadl', v => el.krew.classList.toggle('widac', v));
     ustaw('mikstury', b.mikstury, v => {
-      if (el.mikstury) { el.mikstury.textContent = ''; el.mikstury.classList.toggle('brak', !v);   // v651: znak, liczba i klawisz zamiast zdania
-        if (!dotykHud) { const n = document.createElement('b'), k = document.createElement('span'); n.textContent = `×${v}`; k.className = 'klw-hud'; k.textContent = etykieta('mikstura'); el.mikstury.append(n, k); } }
+      if (el.mikstury) { el.mikstury.textContent = ''; el.mikstury.classList.toggle('brak', !v);   // v652: okienko przy pasku umiejętności: rysunek, liczba i klawisz
+        const n = document.createElement('b'), k = $('klawisz-mikstury'); n.textContent = `×${v}`; el.mikstury.append(n); if (k) k.textContent = etykieta('mikstura'); }
       if (el.ileMikstur) el.ileMikstur.textContent = v;
       if (el.przyciskMikstury) el.przyciskMikstury.classList.toggle('pusta', !v);
     });
@@ -127,7 +130,7 @@ export function przygotujHud() {
     // v196 (krok 7): ikonki tego, co działa: sprzęt z poziomem, wywary i olej do końca fali, odtrutki, talizmany
     const sp = gra.sprzet || {}, nap = gra.napoj || {};
     const np = [sp.ostrze && `ostrze:${sp.ostrze}`, sp.pancerz && `pancerz:${sp.pancerz}`, sp.pas && `pas:${sp.pas}`, nap.sila && 'sila:', nap.oddech && 'oddech:', gra.olej && `${gra.olej.id || 'olej'}:`,
-      gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, gra.rzuty && gra.rzuty.trucizna && `trucizna:${gra.rzuty.trucizna}`, gra.rzuty && gra.rzuty.napar && `napar:${gra.rzuty.napar}`, gra.plecak && gra.plecak.piolun && `piolun:${gra.plecak.piolun}`, gra.plecak && gra.plecak.masc && `masc:${gra.plecak.masc}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(Boolean).join(',');
+      gra.odtrutki && `odtrutka:${gra.odtrutki}`, gra.rzuty && gra.rzuty.bomba && `bomba:${gra.rzuty.bomba}`, gra.rzuty && gra.rzuty.noze && `noze:${gra.rzuty.noze}`, gra.rzuty && gra.rzuty.trucizna && `trucizna:${gra.rzuty.trucizna}`, gra.rzuty && gra.rzuty.napar && `napar:${gra.rzuty.napar}`, gra.plecak && gra.plecak.piolun && `piolun:${gra.plecak.piolun}`, gra.plecak && gra.plecak.masc && `masc:${gra.plecak.masc}`, ...(gra.talizmany || []).map(t => `tal-${t}:`)].filter(x => x && (dotykHud || !(gra.ksiega && gra.ksiega.miejsca.includes(x.split(':')[0])))).join(',');   // v652: co leży na pasku 6–8, tego nie pokazujemy drugi raz
     ustaw('napoj', np, v => {
       const e = document.getElementById('zapas-napoju'); if (!e) return;
       e.hidden = !v; e.textContent = '';
@@ -146,7 +149,7 @@ export function przygotujHud() {
         const e = document.getElementById('zapas-przygot'); if (!e) return; e.hidden = !v; e.textContent = ''; if (!v) return;
         const [ile, co] = v.split('|'), s = document.createElement('b'); s.textContent = ile.replace(/ \d+\/\d+$/, ''); e.append(s);   // v651: ile rzeczy z dwóch pokazują dwa znaki
         for (let i = 0; i < PRZED_ZMROKIEM.ile; i++) { const q = document.createElement('i'); q.className = i < l.length ? 'znak pelny' : 'znak'; e.append(q); }
-        if (co) { const q = document.createElement('span'); q.className = 'co'; q.textContent = co; e.append(q); } e.classList.toggle('komplet', l.length >= PRZED_ZMROKIEM.ile);
+        e.title = co || 'Dwie rzeczy, które zrobisz przed nocą'; e.classList.toggle('komplet', l.length >= PRZED_ZMROKIEM.ile);
       }); }
     ustaw('drewno', !!b.drewno, v => { if (el.drewno) el.drewno.hidden = !v; });
     ustaw('rana', b.flash > 0.15, v => { el.pasekZycia.classList.toggle('rana', v); if (el.portret) el.portret.classList.toggle('rana', v); });

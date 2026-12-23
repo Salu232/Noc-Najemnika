@@ -1256,9 +1256,9 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
   }
   const o = Math.hypot(p.x - OGNISKO.x, p.y - OGNISKO.y), mo = (bohater && CIASNO ? r0 : r) + OGNISKO.promien;
   if (bohater && M.ognisko && M.ognisko.krag) {   // v651: krąg kamieni leży na ziemi, więc widziany pod kątem jest spłaszczony: za ogniem jest więcej miejsca niż przy kole
-    const [rx, ry] = M.ognisko.krag, dx = p.x - OGNISKO.x, dy = p.y - OGNISKO.y, e = Math.hypot(dx / (rx + r0), dy / (ry + r0 * 0.8)); if (e < 1 && e > 0.001) { p.x = OGNISKO.x + dx / e; p.y = OGNISKO.y + dy / e; }
+    const [rx, ry, ox = 0, oy = 0] = M.ognisko.krag, kx = OGNISKO.x + ox, ky = OGNISKO.y + oy, dx = p.x - kx, dy = p.y - ky, e = Math.hypot(dx / (rx + r0), dy / (ry + r0 * 0.8)); if (e < 1 && e > 0.001) { p.x = kx + dx / e; p.y = ky + dy / e; }
   } else if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
-  if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length) naWolnaZiemie(p);   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
+  if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length && !(r0 === 18 && CHATA.wz && wIzbie(p))) naWolnaZiemie(p);   // v652: pierwsza kartka zostaje w izbie (r 18), wcześniej lądowała na trawie za chatą   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
   if (bohater && p.promien) { ostatniB.x = p.x; ostatniB.y = p.y; }
 }

@@ -910,30 +910,32 @@ body #ekran-plecaka .zamknij-x { position: absolute; top: 34px; right: 74px; mar
 #pasek-um .slot { background-size: 84% !important; background-position: center !important; background-repeat: no-repeat !important; }
 #pasek-um .slot:not(.pusta):not(.brak):not(.nieteraz) { filter: brightness(1.22) contrast(1.08); }
 /* v631: scena przy kamieniu: paski schodzą z ekranu, zostaje obraz i słowa */
-/* v651 (Sal: „to wizualnie już odstaje od reszty”): Skaza, doświadczenie, mikstury, monety i wieczór na jednej kutej tabliczce pod belką życia */
-.tabliczka-hud { position: relative; margin: -14% 1% 0 33%; padding: 9px 11px 8px; display: grid; gap: 6px; min-width: 0; z-index: 0; }
-.tabliczka-hud::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 8px solid transparent; border-image: url("grafika/ui/sklep-tabliczka.webp") 22 fill / 8px stretch; filter: brightness(0.62) saturate(0.85) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8)); }
-.tabliczka-hud .belka-skazy { margin: 0 0 0 21px; height: 10px; border: 1px solid #0a0708; border-radius: 1px; background: linear-gradient(#0a080b, #17121a); box-shadow: 0 0 0 1px rgba(150, 140, 130, 0.35), inset 0 1px 2px #000; }
-.tabliczka-hud .belka-skazy b { left: 5px; right: auto; top: 0; margin: 0; z-index: 1; font-size: 8.5px; line-height: 8px; color: #d9c2e2; }
-.tabliczka-hud .belka-skazy::before { left: -25px; width: 23px; height: 23px; }
-.tabliczka-hud #skaza { background: linear-gradient(180deg, #a04ab8, #5c1f70 45%, #34103f); }
-.tabliczka-hud #liczba-skazy { font-size: 8.5px !important; line-height: 8px !important; }
-.tabliczka-hud .belka-dosw { margin: -1px 0 0 21px; height: 4px; border: 1px solid #0a0708; border-radius: 1px; box-shadow: 0 0 0 1px rgba(150, 140, 130, 0.28); background: #0d0a07; }
-.tabliczka-hud #zapasy { padding: 0; gap: 5px 9px; align-items: center; font-size: 12.5px; }
-#zapas-mikstur { display: inline-flex; align-items: center; gap: 3px; } #zapas-mikstur:empty { display: none; }
-#zapas-mikstur::before { width: 19px; height: 19px; margin: 0; box-shadow: 0 0 0 1px #0a0708, 0 0 0 2px rgba(150, 140, 130, 0.45); }
-#zapas-mikstur b, #zapas-groszy { font-weight: 700; color: #f0dfba; text-shadow: 0 1px 2px #000; } #zapas-mikstur.brak { opacity: 0.55; filter: grayscale(0.8); }
-#zapas-mikstur .klw-hud { min-width: 13px; padding: 0 2px; box-sizing: border-box; font: 700 9px/13px var(--font-tekst); text-align: center; color: #e8d3a0; background: #1b1512; border: 1px solid #6d5a3c; border-radius: 2px; }
-.tabliczka-hud #sakwa { width: 40px; height: 40px; background-size: 800% 100%; margin: -18px -12px -7px -10px; } #sakwa:not(.graj) { clip-path: inset(40% 0 0 0); } #zapas-groszy { color: #f0cc72; } #zapas-groszy::before { content: none; }
-.tabliczka-hud #zapas-napoju { gap: 4px; flex-wrap: wrap; flex-basis: 100%; }
-#zapas-napoju > span { position: relative; width: 25px; height: 25px; box-sizing: border-box; background-size: 100% 100%; background-color: #0d0b0a; align-items: flex-end; justify-content: flex-end; padding: 0 2px 1px 0; font: 700 9px/1 var(--font-tekst); color: #f3e2b8; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 3px #000; }
-#zapas-napoju > span img { position: absolute; inset: 3px; width: 19px; height: 19px; } #zapas-napoju > span::after { content: none; }
+/* v652 (Sal: „tylko w tym miejscu to nie pasuje”): pod belką życia nic nie wisi. Skaza to pierścień wokół portretu, doświadczenie biegnie nad paskiem umiejętności,
+   mikstura i sakiewka stoją po bokach paska w takich samych kutych okienkach, rzeczy z sakwy są pod przyciskami z prawej, a wieczór przy dzienniku */
+.rama > .belka-skazy { position: absolute; left: 9.5%; top: 19%; width: 23.6%; height: 52%; margin: 0; border: 0; border-radius: 50%; box-shadow: none; pointer-events: auto; cursor: help;
+  background: conic-gradient(from 180deg, #7a2f92 0, #b45ad0 calc(var(--sk, 0) * 1%), rgba(8, 5, 9, 0.72) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+.rama > .belka-skazy::before { content: none; } .rama > .belka-skazy.wysoka { background: conic-gradient(from 180deg, #8a2a5a 0, #e0609a calc(var(--sk, 0) * 1%), rgba(8, 5, 9, 0.72) 0); animation: zarPelza 2.4s ease-in-out infinite; }
+#liczba-skazy { position: absolute; left: 9.5%; width: 23.6%; top: 58%; z-index: 1; text-align: center; font: 700 11px/1 var(--font-tekst); color: #e3c6ee; text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 4px #000; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.rama > .belka-skazy:hover + #liczba-skazy, .rama > .belka-skazy.wysoka + #liczba-skazy { opacity: 1; }
+.belka-dosw { position: absolute; left: 3.5%; right: 3.5%; bottom: calc(100% - 5px); height: 5px; margin: 0; box-sizing: border-box; border: 1px solid #0a0708; border-radius: 1px; background: #0d0a07; box-shadow: 0 0 0 1px rgba(150, 140, 130, 0.3); pointer-events: auto; }
+html.dotyk .belka-dosw { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: 4px; border-width: 1px 0 0; }
+.okienko { position: absolute; top: 0; width: 17.35%; height: 100%; background: url("grafika/ui/pasek-1.webp") center / 100% 100% no-repeat; } #okienko-mikstury { right: calc(100% + 5px); cursor: help; } #okienko-sakwy { left: calc(100% + 5px); cursor: help; }
+.okienko .w { position: absolute; left: 24.5%; right: 31.5%; top: 28%; bottom: 28%; } .okienko .klw { position: absolute; left: -3px; top: -2px; font: 700 11px/1 var(--font-tytul); color: #e8d6b0; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+#zapas-mikstur { position: absolute; inset: 0; } #zapas-mikstur::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: url(grafika/przedmioty/mikstura.webp) center / contain no-repeat; }
+#zapas-mikstur b, #zapas-groszy { position: absolute; right: -4px; bottom: -4px; font: 700 13px/1 var(--font-tytul); color: #f3ead8; text-shadow: 0 1px 2px #000, 0 0 4px #000; } #zapas-mikstur.brak { filter: grayscale(1) brightness(0.5); }
+#okienko-sakwy #sakwa { position: absolute; left: 50%; top: 50%; width: 175%; height: 175%; margin: 0; translate: -50% -58%; background-size: 800% 100%; } #okienko-sakwy #sakwa:not(.graj) { clip-path: inset(40% 0 0 0); }
+#okienko-sakwy #zapas-groszy { left: -8px; right: -8px; bottom: -5px; text-align: center; color: #f0cc72; } #zapas-groszy::before { content: none; }
+#zapasy { position: fixed; z-index: 2; top: calc(56px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 188px; padding: 0; justify-content: flex-end; align-items: center; gap: 5px 9px; }
+#zapas-napoju { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; flex-basis: 100%; } #zapas-napoju[hidden] { display: none; }
+#zapas-napoju > span { position: relative; display: inline-flex; width: 28px; height: 28px; box-sizing: border-box; background-size: 100% 100%; background-color: #0d0b0a; align-items: flex-end; justify-content: flex-end; padding: 0 2px 1px 0; font: 700 9.5px/1 var(--font-tekst); color: #f3e2b8; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 3px #000; cursor: help; }
+#zapas-napoju > span img { position: absolute; inset: 3px; width: 22px; height: 22px; } #zapas-napoju > span::after { content: none; }
 #zapas-napoju > span i { position: relative; z-index: 1; font-style: normal; }
-.tabliczka-hud #zapas-przygot { display: flex; align-items: center; flex-wrap: wrap; gap: 1px 5px; padding-top: 4px; border-top: 1px solid rgba(150, 140, 130, 0.25); font-size: 11px; line-height: 1.25; white-space: normal; color: #c4b69c; } .tabliczka-hud #zapas-przygot[hidden] { display: none; }
+.rzad-nag { display: inline-flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap; }
+#zapas-przygot { display: inline-flex; flex-basis: auto; align-items: center; gap: 4px; line-height: 1.2; } #zapas-przygot[hidden] { display: none; }
 #zapas-przygot b { font: 600 12px/1.2 "Alegreya SC", Georgia, serif; color: #e6c98c; letter-spacing: 0.02em; }
 #zapas-przygot .znak { width: 7px; height: 7px; rotate: 45deg; margin: 0 2px; border: 1px solid #a5803f; background: #15100c; } #zapas-przygot .znak.pelny { background: #f0b84a; box-shadow: 0 0 5px rgba(240, 170, 70, 0.8); }
-#zapas-przygot .co { flex-basis: 100%; }
-.pasek, #naglowek, #pasek-um, #dzwonki, #strzalka-celu { transition: opacity .6s; } body.film .pasek, body.film #naglowek, body.film #pasek-um, body.film #dzwonki, body.film #strzalka-celu, body.film #boss { opacity: 0 !important; pointer-events: none; }
+#zapasy > #zapas-groszy { position: static; font-size: 14px; } #zapasy > #zapas-groszy::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: url(grafika/przedmioty/moneta.webp) center / contain no-repeat; }
+.pasek, #zapasy, #naglowek, #pasek-um, #dzwonki, #strzalka-celu { transition: opacity .6s; } body.film .pasek, body.film #zapasy, body.film #naglowek, body.film #pasek-um, body.film #dzwonki, body.film #strzalka-celu, body.film #boss { opacity: 0 !important; pointer-events: none; }
 body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 3; transition: height .7s; pointer-events: none; } body::before { top: 0; } body::after { bottom: 0; } body.film::before, body.film::after { height: 7vh; }
 #opcje-decyzji .zgaszona { opacity: .55; cursor: default; } #opcje-decyzji .zgaszona small { display: block; margin-top: 4px; font-style: italic; }
 </style>
@@ -948,22 +950,19 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
       <div class="belka cienka"><div id="sila"></div><span class="liczba-paska" id="liczba-kondycji"></span></div>
       <div class="belka cienka"><div id="klatwa"></div><span class="liczba-paska" id="liczba-klatwy"></span></div>
     </div>
+    <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku, z plecaka lub gorzki napar ją zbijają."><div id="skaza" hidden></div></div><span id="liczba-skazy"></span>
     <img class="rama-obraz" src="grafika/rama-paska.webp" alt="" onerror="this.remove()">
   </div>
   <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
-  <div class="tabliczka-hud">
-  <div class="belka-skazy" id="pasek-skazy" title="Skaza: przekleństwo w tobie. Rośnie od zabijania, klątwy i paktów. Od 75% rani w walce i wzmacnia cios. Piołun przy ognisku, z plecaka lub gorzki napar ją zbijają."><b>Skaza</b><div id="skaza"></div><span class="liczba-paska" id="liczba-skazy" style="font-size:9px;line-height:7px;"></span></div>
-  <div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div>
-  <div id="zapasy"><span id="zapas-mikstur"></span><span id="sakwa" class="anim8"></span><span id="zapas-groszy">0</span><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span><span id="zapas-przygot" hidden></span></div>
-  </div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
 </div>
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <div id="dzwonki" aria-hidden="true"></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <div id="tytul-nocy" aria-live="polite"><span></span></div>
-<button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></button>
-<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
+<button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="rzad-nag"><span id="zapas-przygot" hidden></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></span></button>
+<div id="zapasy"><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
+<div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div><div class="okienko" id="okienko-mikstury" title="Mikstura lecznicza"><div class="w"><span id="zapas-mikstur"></span><b class="klw" id="klawisz-mikstury">Q</b></div></div><div class="okienko" id="okienko-sakwy" title="Monety w sakiewce"><div class="w"><span id="sakwa" class="anim8"></span><span id="zapas-groszy">0</span></div></div><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
 <p id="znak-proby" role="status" hidden></p>
