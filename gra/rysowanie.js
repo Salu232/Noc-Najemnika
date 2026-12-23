@@ -17,6 +17,7 @@ import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPlomienie } from './plomien.js';
 import { pojedynkuje, POJEDYNEK } from './pojedynek.js';   // v594
 import { dolaczFlow } from './flow-klatki.js';   // v629
+import { dolaczBohFlow } from './boh-flow.js';   // v633
 import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
@@ -957,7 +958,7 @@ void main() {
     });
   }
   // audyt_v348 (01_Polana Paczka 3 / 3.1): niezawodny loader 5 arkuszy bohatera 2H + Skażony Guślarz przez new Image()
-  const NOWY_BOH = {};
+  const NOWY_BOH = {}, BOH_FLOW = dolaczBohFlow(P);   // v633: ruchy z filmów Sala mają pierwszeństwo przed arkuszami
   {
     const ladujStrip = (klucz, plik, n, cw, ch) => {
       try {
@@ -4405,7 +4406,7 @@ void main() {
 
       if (!upadl && !b.spi && NOWY_BOH.idle) {
         const qLawki = b.lawka ? b.siadQ || 0 : 0;
-        let filmK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
+        let filmK = null, flowK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
@@ -4487,6 +4488,7 @@ void main() {
           if (pelny) { const n = pelny.length; texN = pelny[pU < 0.05 ? 0 : pU < 0.11 ? 1 : pU < 0.8 ? 2 + Math.floor((pU - 0.11) / 0.69 * (n - 5)) : pU < 0.87 ? n - 3 : pU < 0.94 ? n - 2 : n - 1];
             if (!wGoreU && !wDolU) { skXMult = skYMult = 0.9954; yOff = 3; } }
           else if (NOWY_BOH.unik && !texN) { texN = NOWY_BOH.unik[idxU]; skXMult = 0.9954; skYMult = 0.9954; yOff = 3; }
+          if ((flowK = BOH_FLOW.przewrot(wGoreU, wDolU, pU))) yOff = 0;
         } else if ((parN || ciosBlokN) && NOWY_BOH.blok && !NOWY_BOH.blokBok) {   // v593: stary arkusz (inny kierunek i wmalowany wybuch) tylko, gdy brak nowych klatek gardy
           const qB = parN ? Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42) : Math.min(0.999, (czas - stanRys.blokCios) / 0.34);
           texN = NOWY_BOH.blok[4 + Math.min(3, Math.floor(qB * 4))];
@@ -4519,6 +4521,7 @@ void main() {
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
             } else {
               texN = arkBlok[0];
+              if (parN && !wGoreB && !wDolB) flowK = BOH_FLOW.odbicie(Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42));   // v633: sparowany cios odbija całym mieczem
               skXMult = skBl; skYMult = skBl * (1 + 0.008 * Math.sin(czas * 2.6)); yOff = 0;
             }
           } else if (ruchBlok && NOWY_BOH.cofanieGarda) {
@@ -4547,7 +4550,7 @@ void main() {
         } else if (NOWY_BOH.szarza && stanRys.szarza && czas - stanRys.szarza.od < 0.45) {   // v472 (#18): szarża z arkusza (6 kl.: rozbieg, wypad, cięcie, powrót)
           const q = (czas - stanRys.szarza.od) / 0.45;
           texN = NOWY_BOH.szarza[Math.min(5, Math.floor(q * 6))];
-          flipX = Math.cos(stanRys.szarza.kat) < 0 ? -1 : 1;
+          flipX = Math.cos(stanRys.szarza.kat) < 0 ? -1 : 1; flowK = BOH_FLOW.szarza(q);
           anchorYN = 286 / 320;
           skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
         } else if (((b.stan === 'cios' && b.cios) || b.stan === 'doskok') && (NOWY_BOH.combo1 || NOWY_BOH.atakCiecie || NOWY_BOH.atakPrawo || NOWY_BOH.atak)) {
@@ -4632,6 +4635,7 @@ void main() {
               yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;
               skewN += Math.sin(fk) * 0.035;
             }
+            if (!chodL && (flowK = BOH_FLOW.laduje(wGore, wDol, b.cios))) { yOff = 0; skewN *= 0.4; }
             if (Math.random() < dt * (10 + 18 * nal)) kurz(b.x + losuj(-14, 14), b.y + 2, losuj(0, TAU), 0.45 + 0.4 * nal, 0.4);
             if (nal > 0.35 && Math.random() < dt * (8 + 16 * nal) && iskryMiecza.length < 70) {
               iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xffe49c : 0xffb860 });
@@ -4744,8 +4748,11 @@ void main() {
             else if (mvx > 0 && NOWY_BOH.biegPrawo) { arkB = NOWY_BOH.biegPrawo; flipX = 1; skB = 1.0188; }
           }
           skXMult = skB; skYMult = skB;
+          const bGora = arkB === NOWY_BOH.biegGora, bDol = arkB === NOWY_BOH.biegDol; flowK = BOH_FLOW.bieg(bGora, bDol, stanRys.biegFaza);
+          if (flowK && !bGora && !bDol) flipX = mvx < 0 ? -1 : 1;
           texN = arkB[Math.floor(stanRys.biegFaza * arkB.length / 8) % arkB.length];
           yOff = -(0.5 - 0.5 * Math.cos((stanRys.biegFaza - 1) * Math.PI / 2)) * (b.biegnie ? 4.2 : 2.6);   // v561: najniżej, gdy stopa spada (klatki 1 i 5), najwyżej, gdy nogi się mijają
+          if (flowK) yOff = 0;   // na filmie ciało unosi się samo
         } else {
           // audyt_v348 (01_Polana): zakotwiczony idle bez pływania stóp (klatka 0 na sztywno + subtelny oddech 1.4% na scaleY przy stopach 0.5, 244/256)
           texN = NOWY_BOH.idle[0];
@@ -4753,13 +4760,19 @@ void main() {
           yOff = 0;
         }
         const kN = 104 / 256;
-        bohS.texture = texN;
-        bohS.anchor.set(0.5, anchorYN);
+        if (!flowK && b.stan === 'cios' && b.cios && b.cios.faza !== 'laduje' && !(stanRys.szarza && czas - stanRys.szarza.od < 0.45)) {   // v633: trzy różne ciosy w każdą stronę i mocny znad głowy
+          const kF = b.cios.kat || 0, cF = Math.cos(kF), sF = Math.sin(kF), pionF = Math.abs(sF) > 0.55 && Math.abs(sF) > Math.abs(cF) * 0.95;
+          if ((flowK = BOH_FLOW.cios(pionF && sF < 0, pionF && sF > 0, b.cios))) { flipX = pionF ? 1 : cF < -0.15 ? -1 : cF > 0.15 ? 1 : stanRys.kierX; yOff = 0; }
+        }
+        if (flowK) skXMult = skYMult = flowK.s / kN;
+        bohS.texture = flowK ? flowK.t : texN;
+        bohS.anchor.set(flowK ? flowK.ax : 0.5, flowK ? flowK.ay : anchorYN);
         bohS.scale.set(kN * skXMult * flipX, kN * skYMult);
         // v561: waga ciała (cialo.js): pochylenie, przysiad i wypad doliczone do każdej klatki
         const spokojC = b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0 || b.stan === 'klatwa' || b.stan === 'wir';
         const cB = spokojC ? null : cialoBohatera(stanRys, b, dt, { bieg: ruszaSie && b.stan === 'wolny' && !b.blok, faza: stanRys.biegFaza || 0, vx: dt > 0.001 ? ddx / dt : 0, vy: dt > 0.001 ? ddy / dt : 0, czas, rana: stanRys.nowaRana || 0, zablokowal: stanRys.nowyBlok, sparowal: stanRys.noweParowanie });
         stanRys.nowaRana = 0; stanRys.nowyBlok = false; stanRys.noweParowanie = false;
+        if (cB && flowK) { cB.skew *= 0.35; cB.sx = 1 + (cB.sx - 1) * 0.5; cB.sy = 1 + (cB.sy - 1) * 0.5; }   // v633: ciężar ciała jest już na filmie
         if (cB) { bohS.scale.set(kN * skXMult * flipX * cB.sx, kN * skYMult * cB.sy); skewN += cB.skew;
           if (cB.stopa && !b.wChacie) kurz(b.x - Math.sign(ddx) * 6, b.y + 2, Math.atan2(-ddy, -ddx), b.biegnie ? 3 : 1, b.biegnie ? 0.85 : 0.5); }
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
@@ -5041,7 +5054,7 @@ void main() {
           const rN = Math.min(255, Math.round(zarR * nocM));
           const gN = Math.min(255, Math.round(zarG * nocM * 0.98));
           const bN = Math.min(255, Math.round(zarB * nocM * (0.96 - 0.08 * ogMoc)));
-          const tn = tonArkusza(NOWY_BOH, texN) || [1, 1, 1];   // v561: bieg i ciosy w tym samym odcieniu co postój
+          const tn = !flowK && tonArkusza(NOWY_BOH, texN) || [1, 1, 1];   // v561: bieg i ciosy w tym samym odcieniu co postój
           bohS.tint = (Math.round(rN * tn[0]) << 16) | (Math.round(gN * tn[1]) << 8) | Math.round(bN * tn[2]);
         }
       } else {
@@ -6465,7 +6478,7 @@ void main() {
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
         ostatniCios = b.cios; const m = b.cios.mocny; if (!(stanRys.szarza && czas - stanRys.szarza.od < 0.12))   // v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
-        fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać
+        fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem && !BOH_FLOW.jest.miecz ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać; v633: ciosy w górę i w dół mają własne klatki, więc fala idzie za mieczem
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
       const u = falaF.uniforms, lad = 0;   // plan naprawczy: bez fioletowego falowania ekranu przy ładowaniu ataku specjalnego
