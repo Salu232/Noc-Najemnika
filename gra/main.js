@@ -1103,20 +1103,19 @@ async function start() {
   let dziennikOtwarty = false;
   const dotykGry = matchMedia && matchMedia('(pointer: coarse)').matches;
   function pokazDziennik() {
-    const d = dziennik(gra, dotykGry);
-    $('dziennik-rozdzial').textContent = d.rozdzial; $('dziennik-tytul').textContent = d.tytul || 'Dziennik'; $('dziennik-cel').textContent = d.cel;
-    const lista = $('dziennik-zadania'); lista.textContent = '';
-    const glowne = d.zadania.filter(z => !z.dodatkowe), dodatkowe = d.zadania.filter(z => z.dodatkowe);
-    for (const z of [...glowne, ...dodatkowe]) {
-      const li = document.createElement('li'); if (z.czeka) li.className = 'czeka'; else if (z.dodatkowe) li.className = 'dodatkowe';
-      const t = document.createElement('strong'), g = document.createElement('span'), o = document.createElement('p');
-      t.textContent = z.tekst; g.className = 'gdzie'; g.textContent = z.kierunek ? duzaLitera(z.kierunek) : ''; o.textContent = z.opis;
-      li.append(t, g, o); lista.append(li);
-    }
-    $('dziennik-naglowek-zadan').hidden = !d.zadania.length;
-    const zr = $('dziennik-zrobione'); zr.textContent = '';
-    for (const z of d.zrobione) { const li = document.createElement('li'); li.textContent = z; zr.append(li); }
-    $('dziennik-naglowek-zrobionych').hidden = !d.zrobione.length; $('dziennik-ile-zrobionych').textContent = `Za tobą: ${d.zrobione.length}`;
+    const d = dziennik(gra, dotykGry), b = gra.bohater, el = (tag, tekst, klasa) => { const e = document.createElement(tag); if (tekst) e.textContent = tekst; if (klasa) e.className = klasa; return e; };
+    const romby = (id, l) => { $(id).replaceChildren(...(l ? Array.from({ length: l.z }, (_, i) => el('i', '', i < l.ile ? 'jest' : '')) : [])); if (l) $(id).setAttribute('aria-label', `${l.ile} z ${l.z}`); };
+    $('dziennik-rozdzial').textContent = d.rozdzial; $('dziennik-tytul').textContent = (d.licznik ? d.tytul.split(' · ')[0] : d.tytul) || 'Dziennik'; $('dziennik-cel').textContent = d.cel; romby('dziennik-licznik', d.licznik); romby('dziennik-noc', d.noc);
+    const wszystkie = [], wybierz = q => { for (const w of wszystkie) w.li.classList.toggle('wybrane', w === q); $('dziennik-szczegol').hidden = !q || !q.z.opis; if (q) { $('dziennik-szczegol-nazwa').textContent = q.z.tekst; $('dziennik-szczegol-opis').textContent = q.z.opis || ''; } };   // v662: opis tylko dla zadania pod kursorem
+    const spis = (id, lista) => $(id).replaceChildren(...lista.map(z => {
+      const li = el('li', '', z.czeka ? 'czeka' : ''), g = el('span', '', 'gdzie'), q = { li, z }; li.tabIndex = 0;
+      if (z.gdzie) { g.append(z.izba ? 'w chacie' : z.kierunek.split(',')[0]); const s = el('b'); s.style.transform = `rotate(${Math.round(Math.atan2(z.gdzie.y - b.y, z.gdzie.x - b.x) * 180 / Math.PI)}deg)`; g.append(s); g.title = duzaLitera(z.kierunek); }
+      li.append(el('strong', z.tekst), g); li.addEventListener('mouseenter', () => wybierz(q)); li.addEventListener('focus', () => wybierz(q)); wszystkie.push(q); return li;
+    }));
+    const dod = d.zadania.filter(z => z.dodatkowe); spis('dziennik-zadania', d.zadania.filter(z => !z.dodatkowe)); spis('dziennik-zadania-dod', dod);
+    $('dziennik-dodatkowe').hidden = !dod.length; $('dziennik-naglowek-dodatkowych').textContent = d.noc ? 'Na tę noc' : 'Możesz też'; wybierz(wszystkie[0]);
+    const ost = d.zrobione.slice(-12); $('dziennik-zrobione').replaceChildren(...ost.map(z => el('li', z))); $('dziennik-za-toba').hidden = !d.zrobione.length; $('dziennik-ile-zrobionych').textContent = `Za tobą: ${d.zrobione.length}`;
+    $('ekran-dziennika').querySelector('.karta').style.zoom = String(Math.min(innerWidth / 1176, innerHeight / 684, 1.8));
   }
   const duzaLitera = s => s.charAt(0).toUpperCase() + s.slice(1);
   function przelaczDziennik(otworz = !dziennikOtwarty) {

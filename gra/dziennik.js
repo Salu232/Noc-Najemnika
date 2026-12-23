@@ -31,12 +31,12 @@ export function dziennik(gra, dotyk = false) {
   const zadania = [], zrobione = [];
   const dodaj = (tekst, opis, gdzie, extra = {}) => zadania.push({ tekst, opis, gdzie: gdzie ? { x: gdzie.x, y: gdzie.y } : null, kierunek: gdzie ? kierunek(b, gdzie) : '', ...extra });
   const rozdzial = ROZDZIAL.naglowek + (ROZDZIAL.noce > 1 ? ` · noc ${NOC_KURHANU} z ${ROZDZIAL.noce}` : '');   // E0.3ay: nagłówek w pliku rozdziału
-  let tytul = '', cel = '';
+  let tytul = '', cel = '', licznik = null, noc = null;   // v662: licznik obejrzanych i rzeczy na tę noc rysuje okno (romby), więc nie ma ich w każdym zdaniu
 
   // co już za tobą: obejrzane miejsca, odparte fale, kartki
   for (const id of gra.odkryte) { const m = MIEJSCA.find(x => x.id === id); if (m) zrobione.push(duza(`obejrzyj ${m.nazwa}`)); }
   for (let i = 0; i < Math.min(gra.etap, ETAPY.length); i++) zrobione.push(`${NOC_KURHANU ? 'Fala' : 'Noc'} ${i + 1} odparta: ${ETAPY[i].nazwa}`);
-  for (let i = 0; i < Math.min(gra.kartki, KARTKI.length); i++) zrobione.push(`Przeczytaj kartkę ${i + 1} z ${KARTKI.length} ${CZYJE}`);
+  if (gra.kartki && KARTKI.length) zrobione.push(`Kartki ${CZYJE}: ${Math.min(gra.kartki, KARTKI.length)} z ${KARTKI.length}`);   // v662: jedna linia zamiast osobnej na kartkę
 
   if (gra.krypta) {   // E0.3ay: trwa przebieg krypty. Rozdział 4: zadania krypty zamiast nocy
     const K = gra.krypta, walka = gra.wrogowie.some(w => w.stan !== 'martwy');
@@ -52,27 +52,27 @@ export function dziennik(gra, dotyk = false) {
     const totem = MIEJSCA.find(m => m.id === 'totem');
     const reszta = MIEJSCA.filter(m => m !== totem && !m.opcja);              // v222: zakątki Kurhanu dziennik przemilcza
     const ile = gra.odkryte.filter(id => reszta.some(m => m.id === id) || id === 'totem').length + (DZ.pierwszaKartka ? Math.min(1, gra.kartki) : 0), wszystkie = reszta.length + (totem ? 1 : 0) + (DZ.pierwszaKartka ? 1 : 0);
-    tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
+    licznik = { ile, z: wszystkie }; tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
     if (!totem && wszystkie > 1 && ile === wszystkie - 1) cel = 'Zostało jedno miejsce. Gdy je obejrzysz, zapadnie noc';   // v602: Kurhan nie ma totemu, a opał i świeca tylko o zmierzchu
     const starzec = gra.handlarz && gra.handlarz.widac > 0.5;   // v600: przed nocą, taniej niż między falami
     if (starzec && totem && ile === wszystkie - 1 && !gra.odkryte.includes('totem')) cel = 'Starzec stoi przy drodze. Dotknięcie totemu budzi noc';
-    if (starzec) dodaj('Pohandluj ze starcem', `Przed nocą sprzedaje taniej, między falami weźmie o jedną trzecią więcej. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
-    { const p = przygotowania(gra), zostalo = PRZED_ZMROKIEM.ile - p.length, ile2 = `Na tę noc zdążysz zrobić dwie rzeczy, zostało: ${zostalo}.`;   // v602 (SKLEP_EKONOMIA §2B)
+    if (starzec) dodaj('Pohandluj ze starcem', `Przed nocą sprzedaje taniej, między falami weźmie o jedną trzecią więcej. Masz ${gra.grosze || 0} monet.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    { const p = przygotowania(gra), zostalo = PRZED_ZMROKIEM.ile - p.length; noc = { ile: p.length, z: PRZED_ZMROKIEM.ile };   // v602 (SKLEP_EKONOMIA §2B)
       if (zostalo > 0) {
-        if (!p.includes('opal')) dodaj('Przygotuj opał na noc', b.drewno ? `Niesiesz opał. Przy ognisku ${E}.` : `Ognisko${LATARNIE.length ? ' i zapalone pochodnie nie zgasną' : ' nie zgaśnie'} do świtu. Drewno weź ze stosu (${E}) i zanieś do ognia. ${ile2}`, b.drewno ? OGNISKO : STOS_DREWNA, { dodatkowe: true });
-        if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}. ${ile2}`, naj, { dodatkowe: true }); }
-        if (ROZDZIAL.handel && ROZDZIAL.handel.sidla && !p.includes('sidla')) dodaj('Rozstaw sidła', gra.plecak.sidla ? `Stań na drodze, którą przyjdą, i rozstaw je z paska albo z plecaka. Najwyżej dwa. ${ile2}` : `Sprzedaje je starzec. Pierwszy potwór, który wejdzie, stoi 2 sekundy i krwawi. ${ile2}`, null, { dodatkowe: true });
+        if (!p.includes('opal')) dodaj('Przygotuj opał na noc', b.drewno ? `Niesiesz opał. Przy ognisku ${E}.` : `Ognisko${LATARNIE.length ? ' i zapalone pochodnie nie zgasną' : ' nie zgaśnie'} do świtu. Drewno weź ze stosu (${E}) i zanieś do ognia.`, b.drewno ? OGNISKO : STOS_DREWNA, { dodatkowe: true });
+        if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}.`, naj, { dodatkowe: true }); }
+        if (ROZDZIAL.handel && ROZDZIAL.handel.sidla && !p.includes('sidla')) dodaj('Rozstaw sidła', gra.plecak.sidla ? `Stań na drodze, którą przyjdą, i rozstaw je z paska albo z plecaka. Najwyżej dwa.` : `Sprzedaje je starzec. Pierwszy potwór, który wejdzie, stoi 2 sekundy i krwawi.`, null, { dodatkowe: true });
         if (mozeZastaw(gra)) dodaj('Zostaw zastaw u starca', `${HANDLARZ.zastaw.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu. Upadniesz: przepada.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
-        if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami. ${ile2}`, null, { dodatkowe: true });
+        if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami.`, null, { dodatkowe: true });
       } }
     for (const m of reszta) {
       if (gra.odkryte.includes(m.id)) continue;
       const zagadka = m.wsk || WSTEP.wskazowki[m.id] || '';
-      dodaj(`Obejrzyj ${m.nazwa}`, [zagadka, wIzbie(m.id, dotyk), `Na miejscu ${E}.`].filter(Boolean).join(' '), m);
+      dodaj(`Obejrzyj ${m.nazwa}`, zagadka || wIzbie(m.id, dotyk), m, { izba: DZ.izba.miejsca.includes(m.id) });
     }
     if (gra.kartki < 1 && DZ.pierwszaKartka) {
       const k = gra.kartka || KARTKA_START || CHATA.palenisko;
-      dodaj('Znajdź pierwszą kartkę', zE(DZ.pierwszaKartka, dotyk), k);
+      dodaj('Znajdź pierwszą kartkę', zE(DZ.pierwszaKartka, dotyk), k, { izba: /izbie/.test(DZ.pierwszaKartka) });
     }
     if (totem && !gra.odkryte.includes('totem')) {
       const gotowy = gra.kartki >= 1 && reszta.every(m => gra.odkryte.includes(m.id));
@@ -96,7 +96,7 @@ export function dziennik(gra, dotyk = false) {
     if (gra.ogien < OGIEN.przygasa + 0.15) dodaj('Dorzuć do ognia', b.drewno ? `Niesiesz polano. Przy ognisku ${E}.` : `Ogień przygasa, a w ciemności gorzej widać potwory. Weź polano ze stosu drewna (${E}), potem dorzuć przy ognisku.`, b.drewno ? OGNISKO : STOS_DREWNA);
     if (gra.kartka) dodaj('Podnieś kartkę', KARTKA_LEZY, gra.kartka);
     if (gra.nowe && gra.nowe.length) dodaj('Przeczytaj nową kartkę', `Czeka w plecaku (${dotyk ? 'przycisk plecaka u góry' : 'I'}).`, null);
-    if (gra.faza === 'przerwa' && gra.etap >= 1 && !(gra.handlarz && (gra.handlarz.zDala || gra.handlarz.odszedl === gra.etap))) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
+    if (gra.faza === 'przerwa' && gra.etap >= 1 && !(gra.handlarz && (gra.handlarz.zDala || gra.handlarz.odszedl === gra.etap))) dodaj('Pohandluj ze starcem', `${DZ.starzec} tylko w ciszy między falami. Kupisz mikstury (${cenaMikstury(gra)} monet) i wywary, sprzedasz łup. Masz ${gra.grosze || 0} monet.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     if (gra.faza === 'przerwa' && gra.etap === ETAPY.length - 1 && gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Wrócił do ognia. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     if (DZ.kociolIPochodnie) {
       const ziele = gra.plecak.ziele || 0, lezy = gra.lup.filter(l => l.typ === 'ziele');
@@ -116,7 +116,7 @@ export function dziennik(gra, dotyk = false) {
     if (DZ.wiedzmaKleczy && gra.kleczy && !gra.porozmawiano) { cel = 'Wiedźma klęczy w błocie. Porozmawiaj z nią.'; dodaj('Porozmawiaj z wiedźmą', `Podejdź do niej i ${E}.`, gra.kleczy); }
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
-    if (stanZastawu(gra) === 'wygrany' && gra.faza === 'wedrowka') dodaj('Odbierz zastaw u starca', `Oddaje ${HANDLARZ.zastaw.kwota} monet i jedną rzecz z wozu do wyboru. Na miejscu ${E}.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
+    if (stanZastawu(gra) === 'wygrany' && gra.faza === 'wedrowka') dodaj('Odbierz zastaw u starca', `Oddaje ${HANDLARZ.zastaw.kwota} monet i jedną rzecz z wozu do wyboru.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
     if (gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Siedzi przy ogniu. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     const R = DZ.rano, KP = DZ.kopiec;   // E0.3bf: droga dalej po świcie z pliku rozdziału
     if (KP && gra.kopiec) { tytul = KP.tytul; cel = KP.cel; dodaj(KP.zadanie, KP.opis, WEJSCIE_KOPCA); }
@@ -132,5 +132,5 @@ export function dziennik(gra, dotyk = false) {
   const odl = z => (z.czeka ? 1e9 : 0) + (z.gdzie ? Math.hypot(z.gdzie.x - b.x, z.gdzie.y - b.y) : -1);
   if (gra.faza === 'wstep') zadania.sort((a, c) => odl(a) - odl(c));
   for (const z of zadania) z.tekst = duza(z.tekst);
-  return { rozdzial, tytul, cel, zadania, zrobione };
+  return { rozdzial, tytul, cel, zadania, zrobione, licznik, noc };
 }

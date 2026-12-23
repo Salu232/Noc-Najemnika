@@ -148,7 +148,6 @@ html:not(.dotyk) body:has(#boss:not([hidden])) #mysl { bottom: calc(var(--szer-u
 @keyframes mrug-um { 0%, 60% { color: #ff8a6a; text-shadow: 0 0 8px #ff6a40; filter: brightness(1.6); } }
 .dotyk .tylko-pc, html:not(.dotyk) .tylko-dotyk { display: none; }
 html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .opis-broni, html:not(.tryb-testu) #ekran-pauzy .etykieta { display: none; }   /* v281: zmiana miecza w pauzie to narzędzie prób (sprzęt zmienia się w plecaku) */
-#dziennik-naglowek-zrobionych summary { cursor: pointer; }   /* v281 (plan 2.7): zrobione zwinięte */
 #dzwonki > div { position: fixed; z-index: 2; left: 0; top: 0; width: 54px; height: 54px; margin: -27px 0 0 -27px; pointer-events: none; }
 #dzwonki > div[hidden] { display: none; }
 #dzwonki img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 8%; filter: drop-shadow(0 0 7px rgba(255, 196, 96, 0.75)) drop-shadow(0 2px 3px #000); animation: dzwonek-kolysze 0.34s ease-in-out infinite alternate; }
@@ -185,24 +184,30 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
 #naglowek.z-bossem #cel { display: none; }   /* w walce z bossem cel mówi pasek bossa, a na telefonie pasek leży tuż pod napisem */
 @media (pointer: coarse) { #naglowek .klawisz { display: none; } #etap::after { content: " ▾"; color: var(--zar); } }
 /* okno dziennika */
-#ekran-dziennika .karta { max-height: calc(100vh - 24px); overflow-y: auto; gap: 10px; }
-#ekran-dziennika .karta { position: relative; }
+/* v662 (Sal: „tu też jakoś lepiej trzeba to uporządkować i tak samo wizualnie”): otwarty zeszyt, ten sam co Księga. Po lewej to, co trzeba, po prawej to, co można, a opis tylko dla zadania pod kursorem */
+#ekran-dziennika { padding: 0; overflow: hidden; --atr: #2e1f12; --atr2: #6d5033; --rub: #7c1f14; --zie: #3c6317; }
+#ekran-dziennika .karta { position: relative; display: block; width: 1176px; height: 684px; max-width: none; max-height: none; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: url("grafika/ui/ksiega-otwarta.webp") center / 100% 100% no-repeat; color: var(--atr); overflow: hidden; }
+#ekran-dziennika .strona { position: absolute; top: 70px; height: 550px; box-sizing: border-box; overflow: hidden; } #ekran-dziennika .lewa { left: 122px; width: 432px; } #ekran-dziennika .prawa { left: 632px; top: 88px; height: 512px; width: 420px; display: flex; flex-direction: column; gap: 14px; }
+#ekran-dziennika .rozdzial { margin: 0; font: 700 14px/1.2 var(--font-tytul); letter-spacing: 0.1em; color: var(--atr2); }
+#ekran-dziennika h2 { margin: 2px 0 4px; font: 700 34px/1.1 var(--font-tytul); letter-spacing: 0.02em; color: var(--rub); text-shadow: none; text-align: left; }
+#ekran-dziennika h3 { margin: 0 0 6px; padding-bottom: 3px; display: flex; justify-content: space-between; align-items: baseline; font: 700 18px/1.2 var(--font-tytul); letter-spacing: 0.04em; color: var(--rub); border-bottom: 1px solid rgba(70, 44, 22, 0.45); text-shadow: none; }
+#ekran-dziennika .romby { margin: 0; display: flex; gap: 9px; padding: 3px; } #ekran-dziennika .romby:empty { display: none; } #ekran-dziennika .romby i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--atr2); } #ekran-dziennika .romby i.jest { background: var(--rub); border-color: var(--rub); }
+#ekran-dziennika .cel-teraz { margin: 6px 0 12px; font: italic 400 18px/1.35 var(--font-tekst); color: var(--atr2); }
+#ekran-dziennika ul { list-style: none; margin: 0; padding: 0; }
+.lista-zadan li { display: grid; grid-template-columns: 14px 1fr auto; gap: 0 11px; align-items: center; padding: 7px 8px 7px 5px; border-bottom: 1px solid rgba(70, 44, 22, 0.18); cursor: default; outline: none; transition: background .12s; }
+.lista-zadan li::before { content: ""; width: 9px; height: 9px; margin-left: 2px; border: 1.5px solid var(--atr2); border-radius: 1px; box-sizing: border-box; }
+.lista-zadan li strong { font: 700 18px/1.25 var(--font-tekst); color: var(--atr); } .lista-zadan li .gdzie { display: flex; align-items: center; gap: 7px; font: 400 15px/1 var(--font-tekst); color: var(--atr2); white-space: nowrap; }
+.lista-zadan li .gdzie b { width: 13px; height: 12px; background: var(--rub); clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%); }
+.lista-zadan li.wybrane { background: linear-gradient(90deg, rgba(124, 31, 20, 0.16), rgba(124, 31, 20, 0.05)); } .lista-zadan li.wybrane::before { background: var(--rub); border-color: var(--rub); }
+.lista-zadan li.czeka { opacity: 0.55; }
+#dziennik-szczegol { min-height: 118px; } #dziennik-szczegol p { margin: 0; font: 400 17px/1.42 var(--font-tekst); color: var(--atr); text-wrap: pretty; }
+#ekran-dziennika .lista-zrobionych { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; color: var(--atr2); } #ekran-dziennika .lista-zrobionych li { padding: 0; text-decoration: none; font: 400 15px/1.3 var(--font-tekst); } #ekran-dziennika .lista-zrobionych li::before { content: "✓ "; color: var(--zie); font-weight: 700; }
+#ekran-dziennika .zamknij-x { position: absolute; right: 34px; top: 26px; margin: 0; z-index: 3; background: #3a2010; color: #f3e6cc; border-color: #1c0f07; }
+#ekran-dziennika #zamknij-dziennik { position: absolute; right: 134px; bottom: 50px; border-color: rgba(70, 44, 22, 0.55); padding: 7px 18px; font: 700 16px/1.1 var(--font-tytul); border-radius: 3px; color: var(--atr); }
 .zamknij-x { position: sticky; top: 0; justify-self: end; margin: -10px -10px -36px 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linia); background: rgba(14, 12, 11, 0.95); font-size: 22px; line-height: 1; z-index: 1; }
-#ekran-dziennika .rozdzial { margin: 0; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--zar); }
-#ekran-dziennika .cel-teraz { color: var(--tekst); font-size: 17px; }
-.lista-zadan { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.lista-zadan li { padding: 7px 12px; border: 1px solid var(--linia); border-left: 3px solid var(--zar); border-radius: 4px; background: rgba(0, 0, 0, 0.35); display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
-.lista-zadan li p { grid-column: 1 / -1; }
-.lista-zadan li strong { font-size: 16px; color: #f0dcc0; }
-.lista-zadan li .gdzie { font-size: 13px; color: var(--zar); text-align: right; }
-.lista-zadan li .gdzie:empty { display: none; }
-.lista-zadan li p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--przygaszony); }
-.lista-zadan li.czeka { opacity: 0.55; border-left-color: var(--linia); }
-.lista-zadan li.dodatkowe { border-left-color: #7a8a5a; }
 .lista-zrobionych { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; color: var(--przygaszony); }
 .lista-zrobionych li::before { content: "✓ "; color: #8fb070; }
 .lista-zrobionych li { text-decoration: line-through; text-decoration-color: rgba(168, 159, 146, 0.5); }
-@media (max-height: 500px) { .lista-zadan li { padding: 6px 10px; } .lista-zadan li p { font-size: 13px; } }
 /* v173 (Antigravity przez Patryka, 30 XI): myśli na dole jak napisy w filmie, z ciemnym pasem pod spodem; nie zasłaniają bohatera */
 #mysl {
   position: fixed; z-index: 2; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
@@ -835,7 +840,6 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* v281 (plan 2.1–2.2, Patryk 4 XII: „tak przenosimy”): atrybuty w księdze, na pergaminie. Rozdane punkty czekają na „Zatwierdź”. */
 /* plan naprawczy, Paczka 2 (Ati): księga, plecak i lista zadań na ciemnym, przypalonym papierze w tuszowanej ramce (ui-ramka, rogi się nie rozciągają),
    tekst w złamanej bieli #e6dcc8; sloty w kamiennej ramce z runami; ikona Skazy (czaszka w korzeniach) przy pasku Skazy */
-body #ekran-dziennika .karta { background: none; filter: drop-shadow(0 10px 30px rgba(0,0,0,.8)); border-style: solid; border-width: 52px 56px 52px 56px; border-image: url("grafika/ui-ramka.webp") 110 120 fill / 52px 56px 52px 56px stretch; border-radius: 0; color: #e6dcc8; }
 /* v615 (Blok 2, Sal 22 XII): Księga jako otwarta księga na dwie strony (ksiega_tlo.png, Ati), atrament na pergaminie. Stały rozmiar rysunku 1176 × 684, main.js powiększa do ekranu (skalaKsiegi) */
 /* v626 (ECHA_SNY_WYBORY §3): sen: ściemnienie, przygaszony kadr z powolnym najazdem, zdania jedno po drugim, powrót */
 #ekran-snu { position: fixed; inset: 0; z-index: 60; background: #000; overflow: hidden; cursor: pointer; animation: sen-calosc var(--sen, 8s) linear both; }
@@ -1294,14 +1298,19 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 <div class="ekran" id="ekran-dziennika" hidden>
   <div class="karta">
     <button type="button" class="zamknij-x" id="zamknij-dziennik-x" aria-label="Zamknij dziennik">×</button>
-    <p class="rozdzial" id="dziennik-rozdzial"></p>
-    <h2 id="dziennik-tytul">Dziennik</h2>
-    <p class="cel-teraz" id="dziennik-cel"></p>
-    <p class="etykieta" id="dziennik-naglowek-zadan">Do zrobienia</p>
-    <ul class="lista-zadan" id="dziennik-zadania"></ul>
-    <details id="dziennik-naglowek-zrobionych"><summary class="etykieta" id="dziennik-ile-zrobionych">Za tobą</summary>
-    <ul class="lista-zrobionych" id="dziennik-zrobione"></ul></details>
-    <div class="akcje"><button type="button" class="glowny" id="zamknij-dziennik">Zamknij (L)</button></div>
+    <section class="strona lewa">
+      <p class="rozdzial" id="dziennik-rozdzial"></p>
+      <h2 id="dziennik-tytul">Dziennik</h2>
+      <p class="romby" id="dziennik-licznik"></p>
+      <p class="cel-teraz" id="dziennik-cel"></p>
+      <ul class="lista-zadan" id="dziennik-zadania"></ul>
+    </section>
+    <section class="strona prawa">
+      <div id="dziennik-dodatkowe"><h3><span id="dziennik-naglowek-dodatkowych">Na tę noc</span><span class="romby" id="dziennik-noc"></span></h3><ul class="lista-zadan" id="dziennik-zadania-dod"></ul></div>
+      <div id="dziennik-szczegol" aria-live="polite"><h3 id="dziennik-szczegol-nazwa"></h3><p id="dziennik-szczegol-opis"></p></div>
+      <div id="dziennik-za-toba"><h3 id="dziennik-ile-zrobionych">Za tobą</h3><ul class="lista-zrobionych" id="dziennik-zrobione"></ul></div>
+    </section>
+    <button type="button" class="drugi" id="zamknij-dziennik">Zamknij (L)</button>
   </div>
 </div>
 
