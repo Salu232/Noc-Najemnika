@@ -119,7 +119,7 @@ export default {
       tatarak: [[1365, 905, 0.92, 1], [1418, 938, 1.05, -1], [1862, 912, 0.98, 1], [1958, 962, 1.08, -1], [1192, 1182, 0.96, 1], [1238, 1272, 1.12, -1], [1368, 1378, 0.90, 1], [1758, 1396, 1.04, -1], [1936, 1312, 0.95, 1], [2016, 1192, 0.88, -1]],
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
       rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1662, 1512, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
-      czolno: { x: 1995, y: 1345, szer: 138 }, totem: { x: 1860, y: 1150, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
+      czolno: { x: 1995, y: 1345, szer: 138 }, lodki: [{ x: 1080, y: 1150, szer: 118, odbij: true, tint: 0x8f9a90, obrot: 0.1 }],   /* v653: łódka przy zachodniej kładce: myśl i poszlaka o niej były od v506, a w wodzie nic nie leżało */ totem: { x: 1860, y: 1150, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
       zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
       odbiciaPali: [[1463, 900, 30], [1609, 956, 34], [1718, 926, 34], [1822, 877, 34]],
     } },
@@ -303,16 +303,17 @@ export default {
         { x: 1985, y: 1325, promien: 22 },
       ],
       luzBohatera: 6,                                // v584: jak na Kurhanie i Polanie: większy odstęp od pni i ścian, bez drżenia w kątach
+      bezZiol: [{ x: 235, y: 370, r: 85 }, { x: 2706, y: 465, r: 55 }],   // v653: skrawki lądu odcięte drzewami, bohater tam nie dojdzie
       progBohatera: 0.02,                            // bohater nie wchodzi do wody wcale (27 XI 23:34)
       kartkaStart: { x: 1627, y: 661 },              // pierwsza kartka: w izbie wiedźmy, przy stole
       // Miejsca do obejrzenia. przy: punkt liczony w swiat.js (ognisko, stos, kociol), dx/dy: przesunięcie od niego.
       miejsca: [
         { id: 'ognisko', opcja: true, nazwa: 'ognisko', przy: 'ognisko', dy: 20, mysl: 'Ognisko na wyspie, kamienie mokre od mgły. Jedyne suche miejsce w okolicy.', wsk: 'Na wyspie ktoś ułożył kamienie pod ogień.' },
         { id: 'kociol', nazwa: 'kocioł', przy: 'kociol', dy: 12, mysl: 'Kocioł nad żarem. W środku coś gęstego, jeszcze ciepłe. Pachnie ziołami i krwią.', wsk: 'Na pomoście przed chatą coś bulgocze. Ktoś tu gotował.' },
-        { id: 'chata', nazwa: 'izbę wiedźmy', x: 1544, y: 666, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?',
+        { id: 'chata', wSrodku: true, nazwa: 'izbę wiedźmy', x: 1544, y: 666, mysl: 'Słoje, zioła, czaszki na półkach. Na stole otwarta księga. Świeca jeszcze się pali, a wiedźmy nie ma.', wsk: 'Chata na palach, drzwi zamknięte. Ktoś w niej mieszka?',
           g: { flaga: 'BA_KSIEGA', wybor: 'ksiega', tekst: 'W księdze imiona jedno pod drugim, przy każdym data i jedno słowo. Cztery razy „wzięła”. Przy piątym „oddał”. Imię rozmyte, jakby ktoś płakał na kartę. Pod spodem puste miejsce na szóste.' } },   // v506 (R2 §3.2)
         { id: 'stos', opcja: true, nazwa: 'drewno', przy: 'stos', mysl: 'Suche polana złożone na wyspie. Tutaj suche jest cenniejsze od złota.', wsk: 'Ogień pod kotłem trzeba czymś karmić.' },
-        { id: 'kladka', nazwa: 'kładkę', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.',
+        { id: 'kladka', nazwa: 'łódkę w trzcinach', nagroda: 8, x: 1100, y: 1068, mysl: 'Zatopiona łódka w trzcinach. Ktoś próbował ominąć groblę i chatę Wiedźmy bokiem. Bagno nie puszcza nikogo.', wsk: 'Na zachód prowadzą deski nad wodą.',
           g: { flaga: 'BA_LODZ', tekst: 'Dno łódki wyrąbane od środka siekierą. Nie zatonęła. Ktoś ją zatopił, żeby nikt nie ominął chaty.' } },   // v506 (R2 §3.3)
         { id: 'czolno', opcja: true, nazwa: 'zatopioną łódź', wybor: 'czolno', x: 1955, y: 1335 },   // v625
         { id: 'woz', serce: 'beczki', nazwa: 'beczki', nagroda: 10, x: 752, y: 1072, mysl: 'Beczki w błocie, rozbite. Na denku wypalony herb: ten sam, co na pancerzu rycerza. Był tu przede mną.', wsk: 'Na zachodniej wyspie coś leży w błocie.',

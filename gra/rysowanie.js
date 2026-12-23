@@ -1274,14 +1274,14 @@ void main() {
     {
       const imC = new Image();
       imC.onload = () => {
-        const texC = P.Texture.from(imC), { x, y, szer } = RK.czolno, k = szer / imC.width;
+        const texC = P.Texture.from(imC); for (const { x, y, szer, odbij, tint = 0xadb4a8, obrot = 0 } of [RK.czolno, ...(RK.lodki || [])]) { const k = szer / imC.width;   // v653: lodki: ta sama łódka w innych miejscach
         const zan = new P.Graphics();
         zan.beginFill(0x040a0a, 0.54); zan.drawEllipse(x + 2, y + 6, szer * 0.56, 20); zan.endFill();
         wodaG.addChild(zan);
         const c = new P.Container();
         const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = szer * 1.1; cs.height = 30; cs.alpha = 0.82; cs.y = 4;
-        const sp = new P.Sprite(texC); sp.anchor.set(0.50, 0.72); sp.scale.set(k); sp.tint = 0xadb4a8;
-        c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c);
+        const sp = new P.Sprite(texC); sp.anchor.set(0.50, 0.72); sp.scale.set(odbij ? -k : k, k); sp.rotation = obrot; sp.tint = tint;
+        c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c); }
       };
       imC.onerror = () => console.warn('[BAGNO_P26] brak bagno-czolno.png');
       imC.src = new URL('../grafika/bagno-czolno.png', import.meta.url).href;
@@ -6394,7 +6394,7 @@ void main() {
       sp.alpha = 1;
     }
     pulaLupu.koniec(); pulaCieniLupu.koniec(); pulaPodpisow.koniec();
-    const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk && !(CHATA.wz && stanRys.bezDachu < 0.5 && wWielokacie(kk.x, kk.y, CHATA.obrys));   // v587: kartka w izbie nie prześwituje przez dach
+    const kk = gra.kartka; kartkaS.visible = blaskKartki.visible = !!kk && !(CHATA.wz && stanRys.bezDachu < 0.5 && wWielokacie(kk.x, kk.y, CHATA.obrys)) && !(CHATA_WIEDZMY && (stanRys.izbaW || 0) < 0.5 && wWielokacie(kk.x, kk.y, CHATA_WIEDZMY.obrys));   // v587: kartka w izbie nie prześwituje przez dach
     if (kk) {
       kartkaS.position.set(kk.x, kk.y - 2 - Math.abs(Math.sin(czas * 2)) * 3); kartkaS.zIndex = kk.y;
       const pl = 0.75 + 0.25 * Math.sin(czas * 3.1);

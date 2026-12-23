@@ -463,7 +463,11 @@ export function punktNaWyspie(i) {
   const w = WYSPY[i]; if (!w) return null;
   for (let k = 0; k < 40; k++) {
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.72, p = { x: w.x + Math.cos(a) * w.rx * r, y: w.y + Math.sin(a) * w.ry * r };
-    if (glebia(p.x, p.y) < -0.3 && LATARNIE.every(l => Math.hypot(l.x - p.x, l.y - p.y) > 50)) return p;
+    if (glebia(p.x, p.y) < -0.3 && LATARNIE.every(l => Math.hypot(l.x - p.x, l.y - p.y) > 50)) {
+      // v653: zioła rosły też na wysepce bez kładki i w pniach; teraz tylko tam, dokąd bohater dojdzie i gdzie stanie
+      const q = { x: p.x, y: p.y }; zderzenia(q, 14, false, PROG_BOHATERA);
+      if (Math.hypot(q.x - p.x, q.y - p.y) < 1 && dlaBohatera(p) && !(M.bezZiol || []).some(z => Math.hypot(z.x - p.x, z.y - p.y) < z.r)) return p;
+    }
   }
   return null;
 }
@@ -1258,7 +1262,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
   if (bohater && M.ognisko && M.ognisko.krag) {   // v651: krąg kamieni leży na ziemi, więc widziany pod kątem jest spłaszczony: za ogniem jest więcej miejsca niż przy kole
     const [rx, ry, ox = 0, oy = 0] = M.ognisko.krag, kx = OGNISKO.x + ox, ky = OGNISKO.y + oy, dx = p.x - kx, dy = p.y - ky, e = Math.hypot(dx / (rx + r0), dy / (ry + r0 * 0.8)); if (e < 1 && e > 0.001) { p.x = kx + dx / e; p.y = ky + dy / e; }
   } else if (o < mo && o > 0.001) { p.x = OGNISKO.x + (p.x - OGNISKO.x) / o * mo; p.y = OGNISKO.y + (p.y - OGNISKO.y) / o * mo; }
-  if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length && !(r0 === 18 && CHATA.wz && wIzbie(p))) naWolnaZiemie(p);   // v652: pierwsza kartka zostaje w izbie (r 18), wcześniej lądowała na trawie za chatą   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
+  if (!(bohater && r0 === 14) && (r0 === 40 || ((r0 === 14 || r0 === 18) && !p.typ && !p.promien)) && WZORCE.length && !(r0 === 18 && (CHATA.wz && wIzbie(p) || CHATA_WIEDZMY && wIzbieWiedzmy(p)))) naWolnaZiemie(p);   // v652: pierwsza kartka zostaje w izbie (r 18), wcześniej lądowała na trawie za chatą   // v581: nie dla próbnych kroków bohatera przy ześlizgu   // v567: miejsce wstawania fali; v572: promień 14 (szermierz z ciemności wstawał w skale); v573: 18 (umarli wezwani przez Wędrowca wstawali w skale kopca i noc 4 się nie kończyła)
   p.x = Math.max(30, Math.min(SZER - 30, p.x)); p.y = Math.max(60, Math.min(WYS - 30, p.y));
   if (bohater && p.promien) { ostatniB.x = p.x; ostatniB.y = p.y; }
 }
