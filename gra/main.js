@@ -17,6 +17,7 @@ import { pojedynkuje } from './pojedynek.js';   // v594
 import { KINO, kurtyna, odslonMape, zyweMenu, filmZMenu } from './kino.js';   // v598: kinowy start
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
+import { TROPY, tropGotowy } from './tropy.js';   // v635: strona śladów w Księdze
 import { zapiszSlot, wczytajSlot, najnowszySlot, listaSlotow, migrujStareZapisy, aktywnySlot, ustawAktywnySlot } from './zapis.js';   // E0.2 (12 XII): jeden zapis kampanii z wersją, sloty i backup
 
 // Wersja „legacy” umie rysować także bez karty graficznej (decyzja 002: PixiJS).
@@ -1026,10 +1027,31 @@ async function start() {
   });
   // v295 (plan 2.6), v615: strona „Ślady”: kartki rycerza i to, co bohater wypatrzył przy bliższym obejrzeniu. Zakładki map, po lewej lista, po prawej treść.
   let dzMapa = MAPA_TERAZ, dzWpis = null;
+  // v635 (ECHA_SNY_WYBORY §6): pięć pól, same się wypełniają; puste pole to przetarty atrament. Po kliknięciu gotowego pola obok stoją ślady, z których się wzięło (teksty te same co na mapach)
+  function zrodlaTropu(t) {
+    if (t.echa) return [...((ROZDZIALY_GRY.kurhan.echa) || (ROZDZIALY_GRY.kurhan.mapa || {}).echa || [])].filter(e => e.mysl && (gra.echaWidziane || []).includes(e.id)).map(e => ({ tekst: e.mysl }));
+    const W = [], P = gra.poszlaki || [];
+    for (const f of t.grupy.flat()) { const s = P.includes(f) && SLADY.find(s => s.flaga === f); if (s) W.push({ nr: `${NAZWY_MAP[s.mapa]}, ${nazwaMiejsca(s.nazwa)}`, tekst: s.tekst }); }
+    return W;
+  }
+  function stronaTropow(lewa, prawa) {
+    const ol = kn('ol', 'tropy'); lewa.append(ol); if (dzWpis === null) { const i = TROPY.findIndex(t => tropGotowy(gra, t)); dzWpis = i < 0 ? null : i; }
+    TROPY.forEach((t, i) => {
+      const li = kn('li'), ma = tropGotowy(gra, t), b = kn('button', ma ? '' : 'przetarte'); b.type = 'button'; b.disabled = !ma;
+      if (ma) { b.append(kn('b', '', t.nazwa), kn('span', '', t.tekst)); b.setAttribute('aria-pressed', String(dzWpis === i)); b.addEventListener('click', () => { dzWpis = i; pokazKsiege(); }); }
+      else b.setAttribute('aria-label', 'Przetarty atrament');
+      li.append(b); ol.append(li);
+    });
+    if (dzWpis === null) return; const t = TROPY[dzWpis]; prawa.append(kn('h2', '', t.nazwa));
+    for (const w of zrodlaTropu(t)) { if (w.nr) prawa.append(kn('p', 'nr', w.nr)); prawa.append(kn('p', 'tresc zrodlo', w.tekst)); }
+  }
+  const NAZWY_MAP = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' };
   function stronaSladow(lewa, prawa) {
-    const zeb = kartkiZebrane(gra), NAZWY = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' }, P = gra.poszlaki || [];
+    const zeb = kartkiZebrane(gra), NAZWY = NAZWY_MAP, P = gra.poszlaki || [];
     lewa.append(kn('h2', '', 'Ślady')); const zak = kn('div', 'zakladki'); zak.setAttribute('role', 'tablist'); lewa.append(zak);
     for (const m in NAZWY) { const b = kn('button', '', NAZWY[m]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(m === dzMapa)); b.addEventListener('click', () => { dzMapa = m; dzWpis = null; pokazKsiege(); }); zak.append(b); }
+    { const b = kn('button', '', 'Strona śladów'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(dzMapa === 'strona')); b.addEventListener('click', () => { dzMapa = 'strona'; dzWpis = null; pokazKsiege(); }); zak.append(b); }
+    if (dzMapa === 'strona') { stronaTropow(lewa, prawa); return; }
     const L = KARTKI_ROZDZIALOW[dzMapa] || [], ma = Math.min(zeb[dzMapa] || 0, L.length), wpisy = [];
     L.forEach((k, i) => wpisy.push(i < ma ? { nr: `Kartka ${i + 1} z ${L.length}`, tytul: `Kartka ${i + 1}: ${k.tekst.split(/[.,:]/)[0]}…`, tekst: k.tekst, pismo: true } : { tytul: `Kartka ${i + 1}: jeszcze nie znaleziona`, brak: true }));
     const slady = SLADY.filter(s => s.mapa === dzMapa && P.includes(s.flaga));
