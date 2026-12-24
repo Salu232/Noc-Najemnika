@@ -619,7 +619,7 @@ const MOSTEK_SRODEK = M.mostek ? kopia(M.mostek) : null;   // E0.3h: w rozdzialy
 // między podstawami barierek (przednia (25,145)→(240,295), tylna (150,85)→(370,215)): środek 33 j. wyżej niż w połowie linii barierek (zmierzone na zrzucie z bohaterem na obu końcach kładki), kierunek 0,842 : 0,54. Pięć punktów na tej
 // prostej (−250, −140, 0, 140, 250 j.), żeby krzywa drogi biegła po moście prosto, a nie pod barierką i pod rogiem.
 const OS_MOSTKU = M.osMostku ? M.osMostku.t.map(t => ({ x: Math.round(M.osMostku.x + t * M.osMostku.kier[0]), y: Math.round(M.osMostku.y + t * M.osMostku.kier[1]) })) : [];   // 7 XII 12:42: przez środki obu końców pomostu (E0.3h: liczby w rozdzialy/kurhan.js)
-function gladka(P) {                                                         // Catmull-Rom przez punkty, gęsto co ~12 jednostek
+export function gladka(P) {                                                         // Catmull-Rom przez punkty, gęsto co ~12 jednostek
   const wyn = [];
   for (let i = 0; i < P.length - 1; i++) {
     const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];

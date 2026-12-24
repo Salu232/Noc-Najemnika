@@ -29,7 +29,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -713,11 +713,12 @@ void main() {
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    const D = [{ pkt: DROGA_RYS, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    const D = [{ pkt: DROGA_RYS, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => ({ ...trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37), bezSpodu: t.bezSpodu })), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    for (const q of ROZDZIAL.mapa.place || []) { const [za, zb] = q.zanik; D.push({ pkt: gladka(q.pkt.map(([x, y]) => ({ x, y }))), skala: q.skala, gladko: true, wierzch: true, krycie: (x, y, s, L) => Math.max(0, Math.min(1, s / za, (L - s) / zb)) }); }   // v690: udeptane błoto bez kolein
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
     const mal = RYS.droga.pas.mal && obrazyKurhanu[RYS.droga.pas.mal.rys] ? RYS.droga.pas.mal : null;   // v651: błoto malowane jak na podwórku
-    zyweDrogi = zrobDrogi(P, PAS_DROGI, mal ? obrazyKurhanu[mal.rys] : obrazKaflaDrogi, D, mal ? mal.tint : RYS.droga.pas.tint, mal);
+    zyweDrogi = zrobDrogi(P, PAS_DROGI, mal ? obrazyKurhanu[mal.rys] : obrazKaflaDrogi, D.filter(d => d.wierzch || !d.bezSpodu), mal ? mal.tint : RYS.droga.pas.tint, mal);
     droga.addChild(zyweDrogi.C);
   }
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
@@ -737,6 +738,7 @@ void main() {
       if (w.plyta && obrazyKurhanu['wz-' + w.id + '-plyta']) { const Q = w.plyta, s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-' + w.id + '-plyta'])), m = new P.Graphics(); s.position.set(Q.x, Q.y); s.scale.set(Q.kx, Q.ky); s.tint = w.tint || 0xffffff; m.beginFill(0xffffff); m.drawPolygon(Q.otwor.flat()); m.endFill(); s.mask = m; droga.addChild(s, m); plytaWz = { s, Q }; }
     } }
   if (zyweDrogi) droga.addChild(zyweDrogi.wierzch);
+  if (zyweDrogi) for (const q of ROZDZIAL.mapa.brukWierzch || []) { const im = obrazyKurhanu[q.rys]; if (!im) continue; const s = new P.Sprite(P.Texture.from(im)); s.position.set(q.x, q.y); s.scale.set(q.kx, q.ky); s.tint = q.tint; droga.addChild(s); }   // v690: kamienie bruku na błocie
   { const z = zywaWoda && ROZDZIAL.mapa.zrodlo; if (z && ['', '-woda', '-nurt'].every(n => obrazyKurhanu['wz-zrodlo' + n])) try { const s = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-zrodlo'])), n = zrobNurt(P, obrazyKurhanu, z, T.mgla); s.position.set(z.x, z.y); s.scale.set(z.kx, z.ky); s.tint = z.tint; nurtyWz.push(n); droga.addChild(s, n.obraz); } catch (e) { console.warn('[ZRODLO]', e); } }   // v582: potok wypływa ze skał pod Strażnicą
   // v264: strumyk (Ati, strumyk.png 512×1024, bezszwowy w pionie) na drodze, mostek nad nim (BUDOWLE, płaski); początek gaśnie pod skałami, koniec w starorzeczu
   if (STRUMYK.length && !zywaWoda && obrazyKurhanu.strumyk) try { const r = O.ramkaDrogi(STRUMYK), sp = new P.Sprite(tx(O.obrazDrogi(null, obrazyKurhanu.strumyk, STRUMYK, 91, 110, 120, null, 0, { szer: STRUMYK_SZER, poszarpana: true, wlasneBrzegi: true })));
