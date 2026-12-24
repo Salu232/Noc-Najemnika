@@ -2951,8 +2951,8 @@ function aktualizujRzuty(gra, dt) {
     } else {
       r.x += r.vx * dt; r.y += r.vy * dt;
       if (r.t > R.zasieg / R.szybkosc) { r.zgas = true; continue; }
-      const q = { x: r.x, y: r.y }; zderzenia(q, 2, true);
-      if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', x: r.x, y: r.y - r.z }); continue; }
+      const q = { x: r.x, y: r.y, przeskok: true }; zderzenia(q, 2, true);   // v681: nóż leci na wysokości piersi, więc mija kłody, pniaki i krzaki
+      if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', noz: true, kat: r.kat, x: r.x, y: r.y - r.z }); continue; }
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - r.x, e.y - r.y) > e.promien + 12) continue;
         r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia * mocBohatera(gra) : R.obrazenia, r.kat, R.odrzut, true, false, true); break;   // v321: widmowe noże słabsze

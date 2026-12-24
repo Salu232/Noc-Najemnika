@@ -31,7 +31,7 @@ export const ZDARZENIA = {
   zwarcie_koniec: { kat: 'walka', opis: 'v594: koniec zwarcia. wygral: bohater odepchnął wroga.', pola: ['kat', 'wygral', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   garda_mocny: { kat: 'walka', opis: 'Żelazna garda zamieniła zwykły cios w mocny.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   grzeznie: { kat: 'walka', opis: 'Miecz grzęźnie w ciężkim wrogu.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
-  iskry_w: { kat: 'walka', opis: 'Iskry przy Wędrowcu-towarzyszu, gdy sparował potwora.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  iskry_w: { kat: 'walka', opis: 'Iskry przy Wędrowcu-towarzyszu, gdy sparował potwora; noz: nóż trafił w przeszkodę (v681).', pola: ['x', 'y', 'noz', 'kat'], wysyla: ['walka'], czyta: ['rysowanie'] },
   krwawi: { kat: 'walka', opis: 'Bohater zaczyna krwawić (Zębożer). Dziś nikt nie reaguje.', pola: ['x', 'y'], wysyla: ['walka'], czyta: [] },
   kurzUniku: { kat: 'walka', opis: 'Kurz spod nóg przy uniku albo lądowaniu. kat: kierunek, ladowanie, woda: na wodzie.', pola: ['kat', 'ladowanie', 'woda', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   liczba: { kat: 'walka', opis: 'Liczba obrażeń nad wrogiem. ile: ile, k: rodzaj (np. klatwa, mocny).', pola: ['ile', 'k', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
