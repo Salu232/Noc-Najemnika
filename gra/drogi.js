@@ -16,7 +16,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 vS; varying vec3 vD; varying vec3 vB;
-uniform vec2 uKafel; uniform float uMal; uniform vec3 uNiebo;
+uniform vec2 uKafel; uniform float uMal; uniform float uKaluza; uniform vec3 uNiebo;
 uniform sampler2D uPas; uniform sampler2D uBloto; uniform sampler2D uSzum; uniform float uCzas; uniform vec3 uTint;
 float los(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
 // v651: źdźbła trawy na brzegu: trójkątne ostrza różnej wysokości, 0..1
@@ -30,21 +30,29 @@ void main() {
     o = max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);
     float v2 = abs(vD.y - 0.5 + 20.0 * o / 0.62 * vB.y * vB.z) * 2.0;
     b = max(v, v2) + (s.g - 0.5) * 0.60 + (s2.r - 0.5) * 0.40 + (s3.r - 0.5) * 0.16 + (o - 0.35) * 0.05 + (0.24 - dot(texture2D(uBloto, vS / uKafel).rgb, vec3(0.333))) * 0.9 + (0.5 - min(1.0, vD.z * 1.7 - s2.g * 0.6)) * 0.5 * step(vD.z, 0.98);
-    a = smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);
+    a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) : smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);   // v679: na Kurhanie błoto rozłazi się w trawę, bez twardej krawędzi
   }
   if (a < 0.01) discard;
-  vec3 t = texture2D(uPas, vD.xy).rgb; float w = smoothstep(0.35, 0.65, t.b) * smoothstep(0.55, 0.85, a);
+  vec3 t = texture2D(uPas, vD.xy).rgb; float w = smoothstep(0.35, 0.65, t.b) * smoothstep(0.55, 0.85, a), rant = 0.0, gleb = 1.0;
+  if (uKaluza > 0.5) {   // v679 (Sal: „jakoś bardziej wtopić”): kałuża ma poszarpany brzeg, nie jest równym paskiem wzdłuż koleiny, dokoła stoi mokre, ciemne błoto
+    float m = texture2D(uPas, vD.xy, 2.2).b * 0.6 + texture2D(uPas, vD.xy, 4.0).b * 0.9, n1 = texture2D(uSzum, vS / vec2(210.0, 92.0) + 0.21).g, n2 = texture2D(uSzum, vS / vec2(61.0, 27.0)).r;
+    float k = min(m, 0.75) + (n1 - 0.5) * 1.35 + (n2 - 0.5) * 0.26; w = smoothstep(0.44, 0.52, k) * smoothstep(0.05, 0.16, m) * smoothstep(0.7, 0.95, a); rant = smoothstep(0.12, 0.46, k) * smoothstep(0.02, 0.2, m) * (1.0 - w); gleb = smoothstep(0.46, 0.95, k);
+  }
   vec2 q = vS / uKafel; vec3 c = mix(texture2D(uBloto, q).rgb, texture2D(uBloto, q, 3.5).rgb, 0.42 * (1.0 - uMal));   // kamyki kafla spokojniejsze niż w oryginale
   float slonce = dot(vB.xy, vec2(-0.45, -0.89));                                  // światło z lewej u góry, więc wał koleiny jaśnieje zawsze z właściwej strony
   c *= uTint * (0.80 + 0.40 * s.r) * (1.0 - (t.g - 0.5) * slonce * 1.25) * mix(1.0, t.r, 0.95);
   c *= uMal > 0.5 ? mix(0.42, 1.0, smoothstep(0.86, 0.66, b)) : mix(0.62, 1.0, smoothstep(0.15, 0.95, a));                              // na skraju mokra, ciemna ziemia
   if (uMal > 0.5) { float m = smoothstep(0.30, 0.04, v + (o - 0.4) * 0.16) * smoothstep(0.46, 0.62, s2.b) * (0.4 + o); a *= 1.0 - 0.55 * smoothstep(0.30, 0.62, m); }
   else a *= 1.0 - 0.62 * smoothstep(0.24, 0.06, v) * smoothstep(0.50, 0.66, s2.b);  // środkiem między koleinami miejscami wraca trawa
+  if (uKaluza > 0.5) { float lu = dot(c, vec3(0.333)); c = mix(c, lu * vec3(1.10, 1.0, 0.87), 0.45) * (0.80 + 0.54 * s2.g) * mix(1.0, t.r, 0.25) * mix(0.55, 1.0, smoothstep(0.90, 0.48, b)); c *= 1.0 - 0.42 * rant; }   // barwa błota z wzorca Karawany, głębsze koleiny
   if (w > 0.01) {
     float f = 0.0;
     for (int i = 0; i < 2; i++) { vec2 z = vS / (i == 0 ? vec2(46.0, 29.0) : vec2(31.0, 19.0)) + float(i) * 0.37, k = floor(z); float h = los(k + float(i) * 17.0), e = fract(uCzas * (0.55 + 0.3 * h) + h * 7.0), d = length(fract(z) - 0.5 - (vec2(los(k + 3.1), los(k + 9.7)) - 0.5) * 0.4); f += smoothstep(0.055, 0.0, abs(d - e * 0.36)) * (1.0 - e) * step(0.35, h); }
     float p = texture2D(uSzum, vS / vec2(420.0, 190.0) + vec2(uCzas * 0.009, uCzas * 0.014)).g + texture2D(uSzum, vS / vec2(170.0, 90.0) - vec2(uCzas * 0.016, uCzas * 0.007)).r - 0.9;
     vec3 niebo = uNiebo * (0.86 + 0.28 * s.b) + clamp(p, -0.3, 0.5) * vec3(0.10, 0.115, 0.125) + f * 0.075;
+    if (uKaluza > 0.5) {   // płytko widać dno, głębiej niebo z pionowymi, malarskimi odbiciami
+      float od = texture2D(uSzum, vec2(vS.x / 170.0, vS.y / 640.0) + vec2(uCzas * 0.002, 0.0)).g; niebo = niebo * (0.70 + 0.60 * od) + smoothstep(0.52, 0.80, od) * smoothstep(0.3, 0.9, gleb) * vec3(0.10, 0.108, 0.104);
+      niebo = mix(c * 0.55, niebo, 0.42 + 0.5 * gleb); }
     c = mix(c, niebo, w * 0.92); a = mix(a, max(a, 0.96), w);
   }
   gl_FragColor = vec4(max(c, 0.0) * a, a);
@@ -71,7 +79,7 @@ export function naDrodze(pkt, [x, y]) { let s = 0, naj = 1e9, wyn = 0; pkt.forEa
 export function zrobDrogi(P, koleiny, bloto, drogi, tint, mal = null) {   // drogi: [{ pkt, skala, od, krycie, wierzch }]; wierzch: na obrazach lokacji (osobny kontener), te same koleiny co pod spodem
   const faktura = (o, zawijanie) => { const b = new P.BaseTexture(o); b.wrapMode = zawijanie; b.mipmap = P.MIPMAP_MODES.ON; return new P.Texture(b); };
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM });
-  const U = { uPas: faktura(koleiny, P.WRAP_MODES.REPEAT), uBloto: faktura(bloto, P.WRAP_MODES.MIRRORED_REPEAT), uSzum: T, uCzas: 0, uKafel: new Float32Array(mal ? mal.kafel : [470, 470 * F]), uMal: mal ? 1 : 0, uNiebo: new Float32Array((mal && mal.niebo) || [0.166, 0.184, 0.196]), uTint: new Float32Array([(tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255]) };
+  const U = { uPas: faktura(koleiny, P.WRAP_MODES.REPEAT), uBloto: faktura(bloto, P.WRAP_MODES.MIRRORED_REPEAT), uSzum: T, uCzas: 0, uKafel: new Float32Array(mal ? mal.kafel : [470, 470 * F]), uMal: mal ? 1 : 0, uKaluza: mal && mal.kaluza ? 1 : 0, uNiebo: new Float32Array((mal && mal.niebo) || [0.166, 0.184, 0.196]), uTint: new Float32Array([(tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255]) };
   const sh = P.Shader.from(WIERZCH, KAWALEK, U), C = new P.Container(), wierzch = new P.Container();
   for (const d of drogi) { if (!d.pkt || d.pkt.length < 2) continue; const s = siatka(d.pkt, d.skala, d.od || 0, d.krycie, koleiny.width, koleiny.height);
     const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', s.poz, 2).addAttribute('aDane', s.dane, 3).addAttribute('aBok', s.bok, 3).addIndex(s.ind), sh); m.eventMode = 'none'; (d.wierzch ? wierzch : C).addChild(m); }

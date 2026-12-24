@@ -113,7 +113,9 @@ export default {
     drogaPoszarpana: true,
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
-    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff } },     // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
+    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff, mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xb6cee6, niebo: [0.185, 0.20, 0.196], kaluza: true },   // v679: malowane błoto jak na Polanie, w barwie błota z wzorca Karawany
+      objazd: [[[1776, 2913], [1698, 2964], [1690, 3030], [1742, 3105]]] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
+        // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa0988e }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
@@ -121,7 +123,8 @@ export default {
     trup: 0xb2,
     kruk: 0xa8aaae,
     portal: polana.rysunek.portal,
-    sladyButow: { krok: 30, ile: 34, czas: 3.2, alfa: 0.30, kolor: 0x100e0a, wielkosc: 1.0 },
+    sladyButow: { bloto: { czas: 40, alfa: 0.9, ile: 170, droga: 62 },   // v679 (Sal: „ślady na błocie tu nic nie ma albo słabo”): głębokie odciski na traktach i na błocie lokacji
+      krok: 30, ile: 34, czas: 3.2, alfa: 0.30, kolor: 0x100e0a, wielkosc: 1.0 },
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },
     cienie: {
       ...polana.rysunek.cienie,
@@ -149,7 +152,7 @@ export default {
   ] },
   grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
-    obrazyKurhanu: ['koleiny', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
@@ -503,10 +506,11 @@ export default {
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
       drogiWierzch: [
         ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
-        ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1742, 3105], [1776, 2913], 60, 130, 0.9],
+        ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1690, 3030], [1776, 2913], 60, 110, 0.9],
         ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
         ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
         ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
+        ['droga', [1868, 4990], [1770, 4722], 110, 60],   // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
       detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
@@ -522,6 +526,7 @@ export default {
       romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
+      jezioroNurt: { zrodla: [[2872, 4400, 1], [2624, 4500, 0.5], [3338, 5010, 1.3]], ujscieY: 6040 },   // v679: [x, y, ile wody]: próg młynówki, koło młyna, strumień; ujście: dolny skraj mapy
       jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
         [4350, 5130], [4405, 5220], [4425, 5330], [4400, 5450], [4340, 5560], [4250, 5650], [4120, 5720], [3960, 5765], [3780, 5790], [3600, 5800], [3420, 5815], [3240, 5825], [3060, 5830], [2900, 5850], [2760, 5890], [2650, 5950], [2590, 6080],
         [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna

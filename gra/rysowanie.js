@@ -12,7 +12,7 @@ import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
-import { zrobSladyBloto } from './slady-bloto.js';
+import { zrobSladyBloto, blotoObrazow } from './slady-bloto.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
@@ -707,10 +707,12 @@ void main() {
   // audyt_v348 (03_Grobowiec #1): przyciemnienie jasnoszarych wstęg dróg Kurhanu w ciemny, mokry, błotnisto-żwirowy trakt
   if (!RYS.krok1Czysty) for (const k of kafleDrogi) { const sp = new P.Sprite(tx(k.c)); sp.scale.set(O.SKALA_DROGI); sp.position.set(k.x, k.y); if (RYS.droga) { sp.tint = RYS.droga.tint; sp.alpha = 1; } droga.addChild(sp); }   // 11 XII (Rozdz. 04): rozjaśnione z 0x7a7264, bo w nocy droga znikała w trawie i plac wyglądał jak wyspa
   let zyweDrogi = null;
+  const DROGA_RYS = (() => { let L = DROGA; for (const o of (RYS.droga && RYS.droga.pas && RYS.droga.pas.objazd) || []) { const blisko = ([x, y]) => { let n = 0, d = 1e9; L.forEach((q, i) => { const e = Math.hypot(q.x - x, q.y - y); if (e < d) { d = e; n = i; } }); return n; };   // v679: odcinek traktu narysowany inaczej niż biegnie w regułach gry
+    let a = blisko(o[0]), b = blisko(o[o.length - 1]), P = o.map(([x, y]) => ({ x, y })); if (a > b) { [a, b] = [b, a]; P.reverse(); } L = [...L.slice(0, a), ...P, ...L.slice(b + 1)]; } return L; })();
   if (PAS_DROGI) {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
-    const D = [{ pkt: DROGA, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    const D = [{ pkt: DROGA_RYS, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37)), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
     const mal = RYS.droga.pas.mal && obrazyKurhanu[RYS.droga.pas.mal.rys] ? RYS.droga.pas.mal : null;   // v651: błoto malowane jak na podwórku
@@ -723,7 +725,7 @@ void main() {
     if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
     if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
       if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
-    droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w, T.mgla); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
+    droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w.id === 'mlyn' ? { ...w, doJeziora: [4500, 4590] } : w, T.mgla, TAFLA); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
     if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
     if (w.zar) for (const n of ['zar', 'zark']) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) continue; const [x, y, kx, ky, lin, sekret] = w.zar, bt = P.BaseTexture.from(im), pas = n === 'zar' ? im.width : 32;
       for (let u = 0; u < im.width; u += pas) { const q = new P.Sprite(new P.Texture(bt, new P.Rectangle(u, 0, Math.min(pas, im.width - u), im.height))), X = x + (u + pas / 2) * kx, i = Math.max(1, lin.findIndex(p => p[0] >= X)), A = lin[i - 1], B = lin[i]; q.position.set(x + u * kx, y); q.scale.set(kx, ky); q.blendMode = P.BLEND_MODES.ADD;
@@ -1116,6 +1118,7 @@ void main() {
   const TPOD = obrazyKurhanu['las-podloze'] ? [0, 1].map(k => new P.Texture(P.BaseTexture.from(obrazyKurhanu['las-podloze']), new P.Rectangle(0, k * 200, 460, 200))) : null;
   const TMGK = obrazyKurhanu['las-mgla'] ? [0, 1, 2, 3, 4, 5].map(k => new P.Texture(P.BaseTexture.from(obrazyKurhanu['las-mgla']), new P.Rectangle(k * 340, 0, 340, 130))) : null;
   const LAS_TINT = (x, y) => { const ts = tintSkraju(x, y); return (Math.round(((ts >> 16) & 255) * 0.78) << 16) | (Math.round(((ts >> 8) & 255) * 0.75) << 8) | Math.round((ts & 255) * 0.69); };
+  const klodyLasu = [];
   const drzewa = DRZEWA.map((d, i) => {
     if (R && R[d.rys]) {                          // drzewo z arkusza: wysokość od pnia do czubka to d.h
       const lk = d.las && R[d.las.n] ? d.las : null;   // wybór gatunku i kolizja pnia: swiat.js (LAS_M.gatunki)
@@ -1138,6 +1141,7 @@ void main() {
       } else if (ROZDZIAL.id === 'kurhan' && /^(pien|kloda)$/.test(d.rys)) {   // v523 (Sal: jasne pnie): pniak i kłoda z arkusza Przemka w mokry brąz jak drzewa kd_*
         const ts = tintSkraju(d.x, d.y); sp.tint = (Math.round(((ts >> 16) & 255) * 0.54) << 16) | (Math.round(((ts >> 8) & 255) * 0.5) << 8) | Math.round((ts & 255) * 0.4);
       } else sp.tint = tintSkraju(d.x, d.y);
+      if (d.rys === 'kloda') klodyLasu.push({ sp, x0: d.x + (d.lustro ? -1 : 1) * -7.5 * k, y0: d.y - 17 * k, x1: d.x + (d.lustro ? -1 : 1) * 182.5 * k, y1: d.y - 112 * k, z: d.y });   // v679: oś leżącego pnia (te same punkty co kółka kolizji KLODY w swiat.js)
       aktorzy.addChild(sp); return sp;   // v225: drzewa Kurhanu przygaszone do nocy
     }
     const w = i % 7 === 3 ? 3 : d.wariant, td = T.drzewa[w];
@@ -1325,7 +1329,7 @@ void main() {
   // Sal 18 XII 11:06 („jak chodzi bohater, to zostawia ślady po sobie”): ślady butów na ziemi (RYS.sladyButow z rozdziału), jak w błocie Bagna,
   // ale słabsze i dłużej leżą. Lewa i prawa stopa na zmianę, co SB.krok jednostek drogi; w izbie chaty nie.
   const SB = RYS.sladyButow, sladyButow = []; let sladyButowG = null, sbDyst = 0, sbStrona = 1;
-  const sladyBloto = SB && SB.bloto ? zrobSladyBloto(P, SB.bloto, DROGA, (RYS.grunt && RYS.grunt.sciezki) || []) : null; if (sladyBloto) swiat.addChildAt(sladyBloto.C, swiat.getChildIndex(slady) + 1);
+  const sladyBloto = SB && SB.bloto ? zrobSladyBloto(P, SB.bloto, DROGA_RYS, [...((RYS.grunt && RYS.grunt.sciezki) || []), ...(WZORCE.length ? TROPY.map(t => ({ pkt: t.pkt.map(q => [q.x, q.y]), szer: t.szer })) : [])], WZORCE.length ? blotoObrazow(WZORCE, obrazyKurhanu) : null) : null; if (sladyBloto) swiat.addChildAt(sladyBloto.C, swiat.getChildIndex(slady) + 1);
   if (SB) { sladyButowG = new P.Graphics(); swiat.addChildAt(sladyButowG, swiat.getChildIndex(slady) + 1); }
 
   // chata
@@ -1562,12 +1566,13 @@ void main() {
   // z własną głębią (PODSTAWY.otwarte.warstwy). Przygasają te same paski co zawsze (budowle, niżej), a pod nimi zostaje malunek wnętrza, nie trawa.
   const otwartyDom = (im, bd, O) => { const B = PODSTAWY[bd.rys], k = bd.szer / B.w, L = bd.lustro ? -1 : 1, f = im.width / B.w, pl = { lista: [], stopy: [], paski: [] };
     const swL = q => q.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x), daleko = [{ x: -1e6, y: 1e6 }, { x: 1e6, y: 1e6 }], [l, , pr, g] = B.p[0];
-    const t = plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL([l, g, pr]), bonus: 0 }); for (const q of t.paski) q.tyl = true; pl.lista.push(...t.lista); pl.paski.push(...t.paski);   // z głębią tylnej krawędzi: zasłania to, co stoi za domem, a nie tego, kto jest w środku
+    const spod = obrazyKurhanu[bd.rys + '-spod'];   // v679 (Sal: „to wygląda sztucznie”): pod blednącym dachem widać podłogę, a nie drugi raz ten sam dach
+    const t = plastry(spod || im, bd.x, bd.y, bd.szer, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL([l, g, pr]), bonus: 0 }); for (const q of t.paski) q.tyl = true; pl.lista.push(...t.lista); pl.paski.push(...t.paski);   // z głębią tylnej krawędzi: zasłania to, co stoi za domem, a nie tego, kto jest w środku
     O.warstwy.forEach((W, nr) => { const kl = bd.rys + '|o' + nr, xs = W.w.map(q => q[0]), ys = W.w.map(q => q[1]), x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), w = Math.min(B.w, Math.max(...xs)) - x0, h = Math.min(B.h, Math.max(...ys)) - y0; let c = wycinki.get(kl);
       if (!c) { c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); const g = c.getContext('2d'); g.setTransform(f, 0, 0, f, -x0 * f, -y0 * f); const wiel = q => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
         wiel(W.w); g.globalCompositeOperation = 'source-in'; g.drawImage(im, 0, 0, B.w, B.h); if (W.bez) { g.globalCompositeOperation = 'destination-out'; wiel(W.bez); } wycinki.set(kl, c); }
       const a = plastry(c, bd.x + L * (x0 + w / 2 - B.w / 2) * k, bd.y + (y0 + h - B.h) * k, w * k, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL(W.z), bonus: 1 + nr * 0.05 });
-      pl.lista.push(...a.lista); pl.stopy.push(...a.stopy); pl.paski.push(...a.paski); pl.ramka = a.ramka; });
+      pl.lista.push(...a.lista); pl.stopy.push(...a.stopy); pl.paski.push(...a.paski); if (W.dach && spod) for (const q of a.paski) q.dach = true; pl.ramka = a.ramka; });
     return pl; };
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
@@ -1824,6 +1829,10 @@ void main() {
     if (g.p.length < 2 || b.x < g.x0 - 45 || b.x > g.x1 + 45 || b.y < g.z0 - 60 || b.y > g.z1 + 60 || b.siedzi || b.lawka || b.wChacie) { if (g.ruszone) { for (const q of g.p) q.s.zIndex = q.z; g.ruszone = false; } continue; }
     let i = 0; while (i < g.p.length - 2 && g.p[i + 1].x < b.x) i++; const A = g.p[i], B = g.p[i + 1], q0 = Math.max(0, Math.min(1, (b.x - A.x) / (B.x - A.x || 1))), przed = b.y >= A.z + (B.z - A.z) * q0;
     for (const q of g.p) q.s.zIndex = Math.abs(q.x - b.x) > 60 ? q.z : przed ? Math.min(q.z, b.y - 0.2) : Math.max(q.z, b.y + 0.2); g.ruszone = true; } };
+  // v679: zwalona kłoda w lesie leży skosem, a miała jedną głębię z niższego końca i ucinała bohatera, który stał przed jej wyższym końcem
+  const ulozKlody = b => { for (const g of klodyLasu) { const l = Math.min(g.x0, g.x1), p = Math.max(g.x0, g.x1);
+    if (b.x < l - 40 || b.x > p + 40 || Math.abs(b.y - g.z) > 220) { if (g.sp.zIndex !== g.z) g.sp.zIndex = g.z; continue; }
+    const q = Math.max(0, Math.min(1, (b.x - g.x0) / (g.x1 - g.x0 || 1))), przed = b.y >= g.y0 + (g.y1 - g.y0) * q; g.sp.zIndex = przed ? Math.min(g.z, b.y - 0.2) : Math.max(g.z, b.y + 0.2); } };
   const przeswit = zrobPrzeswit();   // v654
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
@@ -5113,7 +5122,7 @@ void main() {
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
       if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
-    ulozSkosne(b);
+    ulozSkosne(b); ulozKlody(b);
     przeswit.krok(dt, b, gra.wedr && !gra.wedr.nieMa ? [...gra.wrogowie, gra.wedr] : gra.wrogowie);
     if (zyweDrogi) zyweDrogi.krok(czas);
     if (zywaWoda) zywaWoda.tik(dt); if (zywaTafla) zywaTafla.tik(dt); for (const q of nurtyWz) q.tik(dt); for (const q of kolaWz) q.tik(dt);
@@ -5342,8 +5351,9 @@ void main() {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         const otw = zPodstawy(bd, 'otwarte');   // v556: pod otwartym domem zostaje ten sam malunek, więc można przygasić mocniej, a dom nie znika
+        const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
-          let cel = 1;
+          let cel = 1; if (q.dach) { cel = dachBlednie ? 0.2 : 1; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
           for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? mn : d < 120 ? mn + (d - 45) / 75 * (1 - mn) : 1); }
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }

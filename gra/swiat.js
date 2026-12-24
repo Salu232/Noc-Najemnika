@@ -167,7 +167,7 @@ export const TAFLA = M.jezioroBrzeg ? (() => { const B = M.jezioroBrzeg.map(([x,
       m = Math.sqrt(m); o[j * w + i] = Math.max(o[j * w + i], c ? m : -m); } } } return o; };
   const poklady = WZORCE.flatMap(q => [...(q.tafla ? q.tafla.poklad : []), ...(q.kladka || [])].map(p => p.map(([x, y]) => ({ x, y })))), woda = pole([B]), deski = pole(poklady);
   const z = (T, x, y) => { const u = (x - x0) / K, v = (y - y0) / K; if (u < 0 || v < 0 || u >= w - 1 || v >= h - 1) return -999; const i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * w + i; return (T[n] * (1 - a) + T[n + 1] * a) * (1 - b) + (T[n + w] * (1 - a) + T[n + w + 1] * a) * b; };
-  return { brzeg: B, poklady, x0, y0, k: K, w, h, woda, glab: (x, y) => z(woda, x, y), deska: (x, y) => z(deski, x, y) }; })() : null;
+  return { brzeg: B, poklady, x0, y0, k: K, w, h, woda, zrodla: M.jezioroNurt ? M.jezioroNurt.zrodla : [], ujscieY: M.jezioroNurt ? M.jezioroNurt.ujscieY : 1e9, glab: (x, y) => z(woda, x, y), deska: (x, y) => z(deski, x, y) }; })() : null;
 export const odJeziora = (x, y) => TAFLA ? TAFLA.glab(x, y) : -999;
 export const wJeziorze = (x, y, zap = 0) => TAFLA ? odJeziora(x, y) > -zap : JEZIORA.some(z => Math.hypot((x - z.x) / (z.r * 0.8 + zap), (y - z.y) / (z.r * 0.44 + zap)) < 1);
 // v224 (grafiki Ati, 2 XII 12:20): budowle obozów. x, y: środek podstawy (dół obrazu), szer w jednostkach świata, h: wysokość obrazu
