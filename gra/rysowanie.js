@@ -3562,7 +3562,7 @@ void main() {
     for (let i = 0; i < 26; i++) { const a = losuj(0, TAU), v = losuj(140, 340); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(20, 90), 2, losuj(4, 9), losuj(0.35, 0.7), 0.9, Math.random() < 0.6 ? 0x1c2a18 : 0x4a7a40, false); }
     for (let i = 0; i < 12; i++) { const a = losuj(0, TAU); obloczek(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, Math.cos(a) * 40, -losuj(30, 70), 6, losuj(26, 44), losuj(0.8, 1.3), 0.5, 0x2a4a2c, false); }
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kurz(z.x + Math.cos(a) * 16, z.y + Math.sin(a) * 8, a, 1, 2.4); }
-    blysk('iskry_wybuch', z.x, z.y - 30, null, 200, 0.4, true);
+    vfx('vfx-wyjscie-ziemia-anim', z.x, z.y - 34, { szer: 270, czas: 0.75, add: false, barwa: 0xa8cf96, gdzie: 'aktorzy' }); vfx('parowanie-iskra', z.x, z.y - 20, { szer: 150, czas: 0.3, barwa: 0x5cf08c, alfa: 0.5 });   // v682: bryła błota i zielony błysk zamiast ognistej gwiazdy
     stanRys.kop.y += 10; stanRys.ucisk = 1.4;   // audyt_v348: nie zerujemy stanRys.wir od razu — wir kręci się dalej i miękko zanika po pełnym czasie trwania
     fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 2.2, sila: 34, kolor: KOLOR_FALI.wir });
     napis('Wir z bagna', z.x, z.y - 110, 0x9ef0a0);
@@ -3965,7 +3965,7 @@ void main() {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
     const lw = (b.siadQ || 0) > 0.5 && b.lawka;   // v589: na kłodzie ręka leży na kolanie
     const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 29 : 14) : b.x + sx * 15, y = lw ? b.y - (lw.tyl ? 35 : 32) : b.y - 46;
-    if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(8, 14), losuj(0.8, 1.3), (pelna ? 0.5 : 0.22 + 0.25 * q), 0x5a2a86, false);
+    if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(6, 13), losuj(0.8, 1.3), (pelna ? 0.26 : 0.16 + 0.1 * q), 0x5a2a86, false);   /* v682: delikatniej, przy pełnym pasku robiła się z tego gęsta fioletowa kula */
     if (iskryKlatwy.length < 60 && Math.random() < m * dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
   }
   function ruszIskryKlatwy(dt) {
@@ -4521,6 +4521,10 @@ void main() {
         const wolnyG = b.stan === 'wolny' && !b.blok && !b.siedzi && !b.wChacie;   // v681: gest rzutu i umiejętności; ruch ucina go po wyrzucie
         if (stanRys.gest && (!wolnyG || czas - stanRys.gest.od > GEST[stanRys.gest.id].czas || b.idzie && czas - stanRys.gest.od > 0.22)) stanRys.gest = null;
         const gestK = stanRys.gest ? GEST[stanRys.gest.id] : null, rzutU = wolnyG && b.rzut ? b.rzut : gestK && gestK.rzut ? { t: czas - stanRys.gest.od, ...gestK } : null;
+        // v682: dalsze filmy z Flow, które nowy bohater zasłaniał: wbicie miecza (Wir z bagna), zachwianie po ciosie, schylenie po łup; po zwykłym trafieniu krótkie skurczenie się
+        const tRany = czas - (stanRys.oberwalOd ?? -9);
+        const filmB = kB && (b.stan === 'wir' && AB.wir_lad || b.stan === 'zachwiany' || stanRys.jedno && stanRys.jedno.n === 'podnosi' && b.stan === 'wolny' && !b.blok) ? kB
+          : wolnyG && !b.idzie && !b.rzut && tRany >= 0 && tRany < 0.24 && AB.rana ? klatkiB[AB.rana[tRany < 0.05 ? 1 : tRany < 0.16 ? 3 : tRany < 0.2 ? 2 : 1]] : null;
         const rzutK = rzutU && AB.rzut ? klatkiB[klatkaRzutu(AB.rzut, rzutU)] : null;
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
@@ -4576,6 +4580,8 @@ void main() {
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
           flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : naZiemiTyl ? 1 : OGNISKO.x < b.x ? 1 : -1;
+        } else if (filmB) {
+          flowK = { t: filmB.t, ax: filmB.ax, ay: filmB.ay, s: 0.5 }; if (b.stan === 'zachwiany' && Math.abs(Math.cos(b.kat || 0)) > 0.15) flipX = Math.cos(b.kat) < 0 ? -1 : 1;
         } else if (b.stan === 'klatwa' && NOWY_BOH.klatwa) {
           texN = NOWY_BOH.klatwa[klatkaKlatwy(b.t || 0, KLATWA)];   // v618: wyładowanie z pięści (6 klatek od Atiego)
           anchorYN = 286 / 320; skXMult = 1.1302; skYMult = 1.1302; yOff = 0;
