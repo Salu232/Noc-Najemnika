@@ -332,7 +332,8 @@ export default {
           g: { flaga: 'PO_SZARY', tekst: 'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.' } },
         { id: 'stos', nazwa: 'stos drewna', przy: 'stos', mysl: 'Drewna na całą zimę. Nie planował odchodzić.',
           g: { flaga: 'PO_PIOLUN', tekst: 'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.', piolun: 3 } },
-        { id: 'belka', serce: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
+        { id: 'belka', serce: 'belka', nazwa: 'belkę nad drzwiami', x: 1275, y: 1204, dalej: 62,   // v685: widać ją już sprzed schodków, nie trzeba stać pod drzwiami
+          mysl: 'Nad drzwiami pięć imion, każde wyryte inną ręką. Cztery stare, wytarte, ale do odczytania: Jarogniew. Mirosz. Dobrogost. Wawrzek. Piąte ktoś zdrapał do żywego drewna.',
           g: { flaga: 'PO_IMIE', tekst: 'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.' } },
         { id: 'palenisko', wSrodku: true, nazwa: 'palenisko', przy: 'palenisko', dy: 45, mysl: 'Żar jeszcze ciepły. W popiele zwęglone kartki. Próbował coś spalić, zanim odszedł.',
           g: { flaga: 'PO_SKRAWEK', tekst: 'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.' } },

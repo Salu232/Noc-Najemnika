@@ -385,8 +385,8 @@ async function start() {
   // v683 (tester: „brak podpowiedzi sterowania na starcie”): cztery wiersze na polanie, gasną, gdy gracz użyje klawisza; znikają z nadejściem nocy
   { const el = $('podp-startu'), umie = new Set(), WIERSZE = [['ruch', ['gora', 'lewo', 'dol', 'prawo'], 'chodzenie'], ['akcja', ['akcja'], 'obejrzyj, użyj'], ['mapa', ['mapa'], 'mapa'], ['dziennik', ['dziennik'], 'zadania']]; let koniec = 0;
     if (el && MAPA === 'polana' && !document.documentElement.classList.contains('dotyk')) {
-      const rysuj = () => el.replaceChildren(...WIERSZE.map(([id, kl, co]) => { const p = document.createElement('p'), k = document.createElement('span'); k.className = 'kle'; for (const a of kl) { const q = document.createElement('kbd'); q.textContent = etykieta(a); k.append(q); } p.className = umie.has(id) ? 'umie' : ''; p.append(k, co); return p; }));
-      addEventListener('keydown', e => { if (el.hidden || pauza) return; for (const [id, kl] of WIERSZE) if (!umie.has(id) && kl.some(a => to(e, a))) { umie.add(id); rysuj(); if (umie.size === WIERSZE.length) koniec = Date.now() + 1500; } }, true);
+      const rysuj = () => el.replaceChildren(...WIERSZE.filter(([id]) => !umie.has(id)).map(([id, kl, co]) => { const p = document.createElement('p'), k = document.createElement('span'); k.className = 'kle'; for (const a of kl) { const q = document.createElement('kbd'); q.textContent = etykieta(a); k.append(q); } p.append(k, co); return p; }));
+      addEventListener('keydown', e => { if (el.hidden || pauza) return; for (const [id, kl] of WIERSZE) if (!umie.has(id) && kl.some(a => to(e, a))) { umie.add(id); rysuj(); if (umie.size === WIERSZE.length) koniec = Date.now(); } }, true);
       setInterval(() => { const widac = zaczeta && gra.faza === 'wstep' && $('prolog').hidden && !(koniec && Date.now() > koniec) && umie.size < 9; if (widac === el.hidden) { if (widac) rysuj(); el.hidden = !widac; } }, 300);
     } }
   // v179: pełny ekran przyciskiem albo klawiszem P (drugi raz wraca do okna)
@@ -810,7 +810,7 @@ async function start() {
       ['karta-mikstury', 'Mikstury', `${b.mikstury}/${maxMikstur(gra)}`, '', 'Q: leczy. Pas u kowala mieści więcej fiolek.'],
       ['karta-klatwa', 'Skaza', `${Math.round(Math.max(0, Math.min(1, gra.przemiana || 0)) * 100)}%`, '', 'Przekleństwo w tobie (pasek SKAZA na HUD-zie). Rośnie od klątwy, wywarów, przeklętych rzeczy i śmierci w nocy. Zbija ją piołun, odpoczynek przy ognisku i rytuał na Stole. Progi: 25%, 50%, 75%; przy 100% klątwa cię pochłania.', Math.max(0, Math.min(1, gra.przemiana || 0))],
       ['karta-monety', 'Monety', `${gra.grosze || 0}`, '', 'Za monety starzec sprzedaje mikstury i rzeczy do rzucania, a Kowal ulepsza sprzęt.'],
-      ['karta-zabite', 'Zabite', `${gra.statystyki.zabici}`, `łącznie ${statystykiRazem(gra).zabici}`, 'Duża liczba: tej nocy. Łącznie: w całej podróży, od polany.'],
+      ['karta-zabite', 'Zabite tej nocy', `${gra.statystyki.zabici}`, `łącznie ${statystykiRazem(gra).zabici}`, 'Łącznie: w całej podróży, od polany.'],
       ...Object.keys(ATRYBUTY).map(id => [ATRYBUTY[id].ikona, ATRYBUTY[id].nazwa, `${gra.atr[id]}`, efektAtr(id), `${ATRYBUTY[id].opis} Punkty rozdajesz w księdze (${etykieta('ksiega')}).`]),   // v281 (plan 2.1): w plecaku tylko podgląd
       // v282 + audyt_v348 (01_Polana #8): spójne nazewnictwo i te same zmienne procentowe co na HUD-zie
       ['karta-klatwa', 'Moc klątwy (R)', `${Math.round(Math.max(0, Math.min(1, b.klatwa || 0)) * 100)}%`, ladKl ? `ładuje +${ladKl}%` : '', 'Zasób bojowy (ciemnoczerwony pasek pod kondycją). Pełny: R odpala atak specjalny.', Math.max(0, Math.min(1, b.klatwa || 0))],
@@ -893,7 +893,7 @@ async function start() {
     const DZ = { 'pola-podreczne': 14, 'pola-trofea': 14, 'pola-pamiatki': 0, 'pola-zapas': 10 }; for (const d in DZ) $(d).textContent = '';
     const podr = $('pola-podreczne');
     { const st = $('sylwetka-plecaka'); if (st) { st.textContent = ''; st.append(...sylwetka().childNodes); } }
-    opisz(null, '', `${DOTYK ? 'Dotknij rzeczy' : 'Kliknij rzecz'}, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.`);
+    opisz(null, '', `${DOTYK ? 'Dotknij przedmiotu' : 'Kliknij przedmiot'}, żeby go obejrzeć. Kartki można przeczytać jeszcze raz.`);
     const t = wczytajTalizmany();                                       // v196: talizmany od bossów, dwa miejsca, zostają między grami
     $('sloty-lewe').replaceChildren(slotEkw('helm'), slotEkw('napiersnik'), slotEkw('rekawice'), slotEkw('buty'));   // v274: osiem slotów
     $('sloty-prawe').replaceChildren(slotEkw('bron'), slotSprzetu('pas'), slotTalizmanu(t.zalozone[0], t), slotTalizmanu(t.zalozone[1], t));
@@ -1142,9 +1142,10 @@ async function start() {
   // plan 5.6 (Patryk: „można mapę dać”): mapa pod M (v616: rycina na pergaminie, rysuje ją mapa.js); gra stoi, Esc albo M zamyka.
   let mapaOtwarta = false;
   const mapaEl = document.createElement('div'); mapaEl.id = 'ekran-mapy'; mapaEl.hidden = true;
-  mapaEl.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78)';
+  mapaEl.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.9)';
   const mapaC = document.createElement('canvas'); mapaC.style.cssText = 'width:min(97vw,172vh);aspect-ratio:1344/756;filter:drop-shadow(0 12px 30px #000)';
-  mapaEl.append(mapaC); document.body.append(mapaEl); mapaEl.addEventListener('click', () => przelaczMape(false));
+  { const r = document.createElement('div'), x = document.createElement('button'); r.style.cssText = 'position:relative;display:flex'; x.type = 'button'; x.className = 'zamknij-mape'; x.textContent = '×'; x.setAttribute('aria-label', 'Zamknij mapę'); x.title = 'Zamknij (M)'; r.append(mapaC, x); mapaEl.append(r); }   // v685: przycisk jak w innych oknach; klik obok też zamyka
+  document.body.append(mapaEl); mapaEl.addEventListener('click', () => przelaczMape(false));
   function przelaczMape(otworz = !mapaOtwarta) {
     if (ROZDZIAL.bezMapy) return;   // E0.3ay: w krypcie mapy pod M nie ma
     if (otworz && (!zaczeta || pauza || gra.faza === 'koniec' || gra.czytana !== null || gra.wybor || gra.handel || gra.rozmowa || gra.stol)) return;

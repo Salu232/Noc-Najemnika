@@ -1047,8 +1047,11 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 #ekran-stolu.starzec.oselka .licznik-skazy b { min-width: 98px; }
 .jak-zdobyc { display: block; margin-top: 4px; font: 13.5px/1.35 var(--font-tekst); color: var(--atr); opacity: 0.85; }
 #podp-startu { position: fixed; z-index: 2; left: 22px; top: 176px; display: grid; gap: 7px; padding: 10px 16px 11px 12px; pointer-events: none; font: 15.5px/1.2 var(--font-tekst); color: #e8dcc0; text-shadow: 0 1px 2px #000; background: linear-gradient(90deg, rgba(8, 7, 6, 0.72), rgba(8, 7, 6, 0.5) 65%, rgba(8, 7, 6, 0)); border-left: 2px solid rgba(200, 160, 90, 0.6); transition: opacity 0.6s; }
-#podp-startu[hidden] { display: none; } #podp-startu p { margin: 0; display: flex; align-items: center; gap: 10px; transition: opacity 0.6s; } #podp-startu p.umie { opacity: 0.28; }
-#podp-startu kbd { min-width: 20px; padding: 3px 7px; text-align: center; font: 700 13px/1.1 var(--font-tytul); color: #f4d58a; background: rgba(28, 19, 12, 0.92); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 2px 0 #1a100a; } #podp-startu .kle { display: inline-flex; gap: 3px; width: 128px; }
+#ekran-pauzy .akcje #zapisz-gre:disabled { border: 0; border-image: none; min-height: 0; padding: 2px 0 4px; font: 14px/1.3 var(--font-tekst); letter-spacing: 0; color: #cdbb95; opacity: 0.8; }
+.zamknij-mape { position: absolute; top: 5.5%; right: 6%; width: 44px; height: 44px; border: 1px solid #6b4a30; border-radius: 50%; background: #3a1f14; color: #f2dfb4; font: 700 22px/1 var(--font-tekst); cursor: pointer; } .zamknij-mape:hover { background: #6e2418; }
+#ekran-plecaka #zamknij-plecak { margin: 0 14px 14px 0; }
+#podp-startu[hidden] { display: none; } #podp-startu p { margin: 0; display: flex; align-items: center; gap: 10px; }
+#podp-startu kbd { min-width: 20px; padding: 3px 7px; text-align: center; font: 700 13px/1.1 var(--font-tytul); color: #f4d58a; background: rgba(28, 19, 12, 0.92); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 2px 0 #1a100a; } #podp-startu .kle { display: inline-flex; gap: 3px; min-width: 154px; }
 body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
 </style>
 
@@ -1291,14 +1294,14 @@ body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
       </section>
       <section class="sakwa-rzeczy" aria-label="Rzeczy">
         <h2>Podręczne</h2>
-        <div class="pas-sakwy"><div id="pas-plecaka"></div><p>Pasek na dole ekranu. Kliknij rzecz i wybierz dla niej klawisz.</p></div>
+        <div class="pas-sakwy"><div id="pas-plecaka"></div><p>Pasek na dole ekranu. Kliknij przedmiot i wybierz dla niego klawisz.</p></div>
         <div class="pola-sakwy" id="pola-podreczne"></div>
         <h2>Trofea</h2>
         <div class="pola-sakwy" id="pola-trofea"></div>
         <h2>Pamiątki</h2>
         <div class="pola-sakwy"><div class="zlacz" id="pola-pamiatki"></div><div class="zlacz" id="pola-kartek"></div></div>
       </section>
-      <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Kliknij rzecz, żeby ją obejrzeć. Kartki można przeczytać jeszcze raz.</p></div><div class="opis-przyciski"><button type="button" class="glowny" id="opis-akcja" hidden></button><div id="opis-pasek"></div></div></div>
+      <div class="opis-rzeczy" id="opis-pudlo"><img id="opis-ikona" alt="" hidden><div><strong id="opis-nazwa"></strong><p id="opis-rzeczy">Kliknij przedmiot, żeby go obejrzeć. Kartki można przeczytać jeszcze raz.</p></div><div class="opis-przyciski"><button type="button" class="glowny" id="opis-akcja" hidden></button><div id="opis-pasek"></div></div></div>
       <button type="button" class="glowny" id="zamknij-plecak">Zamknij (I)</button>
     </div>
   </div>

@@ -3033,7 +3033,7 @@ function odkrywanie(gra, w, dt) {
       const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < naj) { naj = d; gra.odkryj = null; gra.przyjrzyj = m; } continue;
     }
     if (gra.odkryte.includes(m.id) || (m.id === 'totem' && !totemOk) || !miejsceCzeka(gra, m)) continue;
-    const d = Math.hypot(m.x - b.x, m.y - b.y);
+    const d = Math.max(0, Math.hypot(m.x - b.x, m.y - b.y) - (m.dalej && !wIzbie(b) ? m.dalej : 0));   // v685: dalej = o tyle dalej od miejsca działa E
     if (d < naj) { naj = d; gra.odkryj = m; gra.przyjrzyj = null; }
   }
   if (gra.przyjrzyj && w.akcja && b.stan === 'wolny' && !b.spi) {

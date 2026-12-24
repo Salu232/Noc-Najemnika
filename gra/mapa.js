@@ -73,7 +73,10 @@ export async function rysujMape(plotnoEkranu, gra) {
   const zaj = [], wolne = b => b[0] > X0 - 30 && b[2] < X0 + PW + 30 && b[1] > Y0 && b[3] < Y0 + PH && zaj.every(q => b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]), znak = (rys, x, y, p = 10) => { g.save(); g.translate(X(x), Y(y)); rys(g); g.restore(); zaj.push([X(x) - p, Y(y) - p, X(x) + p, Y(y) + p]); }, NAP = [];
   const podpis = (t, x, y, kol = TUSZ) => NAP.push([t, X(x), Y(y), kol]);
   if (OBOZY.length) OBOZY.forEach((o, i) => { const tu = i + 1 === NOC_KURHANU; znak(q => Z.ogien(q, tu ? null : i + 1 < NOC_KURHANU ? '#8d7a5c' : PAPIER), o.x, o.y); podpis(`Obóz ${i + 1}`, o.x, o.y, tu ? CZER : TUSZ); }); else znak(q => Z.ogien(q), OGNISKO.x, OGNISKO.y);
-  for (const q of MIEJSCA) { if (gra.odkryte.includes(q.id)) { znak(Z.byl, q.x, q.y, 7); podpis(nazwaMiejsca(q.nazwa), q.x, q.y); } else if (!q.opcja) znak(Z.czeka, q.x, q.y, 14); }
+  for (const q of MIEJSCA) if (gra.odkryte.includes(q.id)) { znak(Z.byl, q.x, q.y, 7); podpis(nazwaMiejsca(q.nazwa), q.x, q.y); }
+  const cz = MIEJSCA.filter(q => !q.opcja && !gra.odkryte.includes(q.id)).map(q => ({ x: X(q.x), y: Y(q.y) }));   // v685: znaki „?” leżące na sobie (trzy w chacie) rozsuwają się, aż przestaną się stykać
+  for (let n = 0; n < 40; n++) for (let i = 0; i < cz.length; i++) for (let j = i + 1; j < cz.length; j++) { const a = cz[i], c = cz[j], dx = c.x - a.x || 0.1, dy = c.y - a.y || 0.1, d = Math.hypot(dx, dy), brak = 30 - d; if (brak > 0) { const u = dx / d * brak / 2, v = dy / d * brak / 2; a.x -= u; a.y -= v; c.x += u; c.y += v; } }
+  for (const q of cz) { g.save(); g.translate(q.x, q.y); Z.czeka(g); g.restore(); zaj.push([q.x - 14, q.y - 14, q.x + 14, q.y + 14]); }
   if (st) { znak(Z.starzec, MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); podpis('Starzec', MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); }
   const b = gra.bohater; znak(q => Z.ty(q, b.kat || 0), b.x, b.y, 15);
   g.font = '600 15.5px "Alegreya SC", Georgia, serif'; g.textAlign = 'left'; for (const [t, x, y, kol] of NAP) { const s = g.measureText(t).width, M = [[x - s / 2, y - 14], [x - s / 2, y + 24], [x + 13, y + 5], [x - s - 13, y + 5], [x - s / 2, y - 30], [x - s / 2, y + 40], [x + 13, y - 12], [x - s - 13, y + 22]].map(([a, d]) => [a, d - 12, a + s, d + 4]), m = M.find(wolne) || M[0]; zaj.push(m);
