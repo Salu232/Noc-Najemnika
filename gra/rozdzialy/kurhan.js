@@ -520,7 +520,7 @@ export default {
         ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
         ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
         ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
-        ['droga', [1868, 4990], [1770, 4722], 110, 60],
+        ['droga', [1868, 4990], [1770, 4722], 110, 60], ['droga', [1195, 5535], [1600, 5243], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
           // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
