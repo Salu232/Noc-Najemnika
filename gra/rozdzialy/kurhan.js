@@ -111,6 +111,7 @@ export default {
   rysunek: {
     krok1Czysty: false,                             // SPEC M1: pełne warstwy aktywne z nową drogą droga-k3a.png i paletą bez smoły
     drogaPoszarpana: true,
+    grunt: { laka: 'laka', las: 'poszycie', ognisko: 170, droga: 70, barwa: [0.60, 0.59, 0.55, 0.55], cechy: [0.60, 0.13] },   // v680 (Sal: „musisz ładnie dobrać podłoże do kurhanu, jak zrobiłeś w polanie i bagnie”): trawa jak na malunkach miejsc, ściółka pod drzewami
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
     droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff, mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xb6cee6, niebo: [0.185, 0.20, 0.196], kaluza: true },   // v679: malowane błoto jak na Polanie, w barwie błota z wzorca Karawany
@@ -150,7 +151,7 @@ export default {
     [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
     [13.5, ['Ręka pali mocniej niż kiedykolwiek.', 'Żar przygasa. Ale teraz wiem, skąd się wziął.']],
   ] },
-  grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
+  grafika: { ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', obrazyRekwizytow: ['polana/laka', 'polana/poszycie'], paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
@@ -500,9 +501,10 @@ export default {
       },
       strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] },   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
         // v582 (Sal: „skąd ta woda w tym wodospadzie wypływa?”): potok ze szczeliny pod Strażnicą, brodem przez szlak, wzdłuż wschodniego muru miasta na próg wodospadu przy mostku
-        { pkt: [[4893, 1592], [4935, 1650], [4968, 1735], [4958, 1830], [4930, 1925], [4922, 2030], [4932, 2140], [4926, 2260], [4893, 2380], [4815, 2487], [4690, 2572], [4540, 2650], [4395, 2740], [4270, 2845], [4140, 2940], [4030, 3030], [3935, 3098], [3850, 3150], [3792, 3205], [3772, 3240]],
-          pol: [[0, 40], [0.05, 44], [0.3, 42], [0.6, 54], [0.9, 64], [1, 74]], start: 34, koniec: 26, brzegi: true }],
-      zrodlo: { id: 'zrodlo', x: 4771, y: 1489.5, kx: 0.5, ky: 0.545, tint: 0xb6b6b8, splywy: [[4852, 1606, 4950, 1602, 1622]], kola: [] },   // v582: wodospad ze szczeliny (narzedzia/plac/zrodlo.py)
+        { pkt: [[4911, 1620], [4930, 1665], [4956, 1735], [4958, 1830], [4930, 1925], [4922, 2030], [4932, 2140], [4926, 2260], [4893, 2380], [4815, 2487], [4690, 2572], [4540, 2650], [4395, 2740], [4270, 2845], [4140, 2940], [4030, 3030], [3935, 3098], [3850, 3150], [3792, 3205], [3772, 3240]],
+          pol: [[0, 15], [0.05, 21], [0.18, 27], [0.4, 36], [0.65, 48], [0.9, 64], [1, 74]], start: 26, koniec: 26, brzegi: true }],
+      zrodlo: { id: 'zrodlo', x: 4824, y: 1494, kx: 1 / 3, ky: 1 / 3, tint: 0xb6b6b8, splywy: [[4896, 1602, 4920, 1604, 1614, 0.4]], kola: [] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
+      brod: [4932, 1918, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
       drogiWierzch: [
         ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],

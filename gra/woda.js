@@ -37,23 +37,26 @@ void main() {
   if (n.b < 0.01) discard;
   vec2 f = (n.rg - 0.5) * 3.2, q = u * uRozm; if (uJez > 0.0) { vec2 nj = nurtJez(vS); f = mix(f, nj, uJez * smoothstep(uRamaJez.x, uRamaJez.y, vS.y) * (1.0 - smoothstep(0.0, 0.5, m.r))); }   // v679: zatoka młyńska płynie tym samym nurtem co jezioro
   float los = texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5;
-  vec3 c = plyn(q, f * 78.0, uCzas * 0.62 + los, uRozm); float g = grzbiety(vS, f * 78.0, uCzas * 0.62 + los);
+  vec3 c = plyn(q, f * 78.0, uCzas * 0.50 + los, uRozm); float g = grzbiety(vS, f * 78.0, uCzas * 0.50 + los);
   if (m.r > 0.01) c = mix(c, plyn(q, vec2(f.x * 20.0, 62.0), uCzas * 1.75 + texture2D(uSzum, vec2(vS.x / 150.0, 0.3)).g * 0.7, uRozm) * (0.94 + 0.16 * texture2D(uSzum, vec2(vS.x / 34.0, vS.y / 210.0 - uCzas * 0.95)).r), m.r);
   c *= uTint; float l = dot(c, vec3(0.33));
-  c *= 0.86 + 0.28 * g; c += smoothstep(0.62, 0.86, g) * smoothstep(0.16, 0.46, l) * 0.16;      // grzbiety migoczą tam, gdzie woda i tak jest jasna
+  c *= 0.90 + 0.18 * g; c += smoothstep(0.62, 0.86, g) * smoothstep(0.16, 0.46, l) * 0.10;      // grzbiety migoczą tam, gdzie woda i tak jest jasna
   gl_FragColor = vec4(c * n.b, n.b);
 }`;
+// v680 (Sal: „za dużo sztuczności”, „widać wycięte pod strumień”): spokojniejszy nurt, przy brzegu płycizna z widocznym dnem i kamykami, mokre błoto szeroko przechodzi w trawę
 const WSTEGA = POCZATEK + `
+uniform vec3 uBrod;   // v680: bród: x, y, promień; droga widać przez płytką wodę
 void main() {
   if (vD.z < 0.01) discard;
-  float sz = texture2D(uSzum, vS / vec2(310.0, 210.0)).g - 0.5, s2 = texture2D(uSzum, vS / vec2(74.0, 52.0)).r - 0.5, v = abs(vD.y), b = v + sz * 0.30 + s2 * 0.13;   // 1.0 = koniec siatki, woda do ok. 0.66
-  float w = smoothstep(0.70, 0.64, b), uj = smoothstep(0.10, 0.62, vD.w + s2 * 0.4), a = smoothstep(1.02 - 0.34 * uj, 0.74 - 0.30 * uj, b) * smoothstep(0.0, 0.6, vD.z * 1.7 - (sz + 0.5) * 0.4 - v * v * 0.7); if (a < 0.01) discard; w = max(w, uj);   // uj: ujście do jeziora, bez błotnych boków
-  vec2 d = vN.xy * (1.0 - 0.5 * v * v) * 74.0; float t = uCzas * 0.62 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, g = grzbiety(vS, d, t);
-  vec3 c = plyn(vS, d, t, uRozm) * uTint * (0.84 + 0.30 * g); float gora = smoothstep(-0.2, 0.8, -vD.y * vN.z);                      // brzeg z tyłu rzuca cień na wodę
-  c *= 1.0 - gora * 0.50 * smoothstep(0.30, 0.66, b) - 0.22 * smoothstep(0.40, 0.66, b);
-  c += smoothstep(0.60, 0.80, g + 0.25 * s2) * smoothstep(0.52, 0.60, b) * smoothstep(0.69, 0.63, b) * vec3(0.20, 0.225, 0.23);         // piana przy samym brzegu
-  vec3 z = mix(texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0).rgb, texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0, 3.5).rgb, 0.4) * uTint * mix(0.34, 0.74, smoothstep(0.70, 0.98, b)) * (0.8 + 0.5 * (sz + 0.5));
-  gl_FragColor = vec4(mix(z, c, w) * a, a);
+  float sz = texture2D(uSzum, vS / vec2(310.0, 210.0)).g - 0.5, s2 = texture2D(uSzum, vS / vec2(74.0, 52.0)).r - 0.5, s3 = texture2D(uSzum, vS / vec2(23.0, 15.0)).b - 0.5, v = abs(vD.y), b = v + sz * 0.34 + s2 * 0.10 + s3 * 0.035;   // 1.0 = koniec siatki, woda do ok. 0.66
+  float w = smoothstep(0.71, 0.66, b), uj = smoothstep(0.10, 0.62, vD.w + s2 * 0.4), a = smoothstep(1.04 - 0.34 * uj, 0.70 - 0.26 * uj, b + s3 * 0.10) * smoothstep(0.0, 0.6, vD.z * 1.7 - (sz + 0.5) * 0.4 - v * v * 0.7); if (a < 0.01) discard; w = max(w, uj);   // uj: ujście do jeziora, bez błotnych boków
+  vec2 d = vN.xy * (1.0 - 0.72 * v * v) * 60.0; float t = uCzas * 0.50 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, g = grzbiety(vS, d, t);
+  vec3 c = plyn(vS, d, t, uRozm), cm = texture2D(uWoda, vS / uRozm, 4.5).rgb; c = mix(cm, c, 0.82) * uTint * (0.80 + 0.20 * g); float gora = smoothstep(-0.2, 0.8, -vD.y * vN.z);                      // brzeg z tyłu rzuca cień na wodę
+  c *= 1.0 - gora * 0.40 * smoothstep(0.34, 0.68, b);
+  vec3 bl = mix(texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0).rgb, texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0, 3.5).rgb, 0.25) * uTint, z = bl * mix(0.62, 0.92, smoothstep(0.72, 0.95, b)) * (0.85 + 0.4 * (sz + 0.5));
+  float bd = smoothstep(1.0, 0.45, length((vS - uBrod.xy) / vec2(uBrod.z, uBrod.z * 0.62)) + s2 * 0.35), plyc = max(smoothstep(0.42, 0.69, b + s3 * 0.08), bd * 0.30) * (1.0 - uj); c = mix(c, bl * vec3(0.62, 0.72, 0.72) + c * 0.28, plyc * 0.80);                              // płycizna: dno widać przez wodę
+  c += smoothstep(0.56, 0.78, g + 0.35 * s2) * smoothstep(0.60, 0.65, b) * smoothstep(0.70, 0.66, b) * vec3(0.10, 0.115, 0.115);                          // cienka, porwana piana przy brzegu
+  a *= mix(1.0, mix(0.10, 0.60 + 0.25 * g, w), bd); gl_FragColor = vec4(mix(z, c, w) * a, a);
 }`;
 
 // v564 (B3, Sal: ruch wody): tafla jeziora. Woda stoi, więc nic tu nie płynie w jedną stronę: namalowana powierzchnia lekko faluje w miejscu, przez nią
@@ -117,12 +120,36 @@ function wstega(pkt, koniec = 300, ujscie = 430, start = 80) {
   return { poz: new Float32Array(poz), dane: new Float32Array(dane), nurt: new Float32Array(nurt), ind: new Uint16Array(ind) };
 }
 
-// woda na kostkach brodzącego: miękka plama w barwie nurtu z pianą, leży na butach postaci
-function plamaWody(P) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.save(); g.scale(1, 0.5);
-  const q = g.createRadialGradient(64, 70, 8, 64, 64, 62); q.addColorStop(0, 'rgba(48,61,66,0.97)'); q.addColorStop(0.5, 'rgba(48,61,66,0.86)'); q.addColorStop(1, 'rgba(48,61,66,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); g.restore();
-  g.lineCap = 'round'; for (let i = 0; i < 15; i++) { const x = 26 + (i * 37 % 76), y = 20 + (i * 23 % 27), d = 7 + i * 13 % 12; g.strokeStyle = `rgba(206,222,226,${0.22 + (i % 4) * 0.1})`; g.lineWidth = 1.2 + (i % 3) * 0.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d * 0.5, y - 3 + (i % 3), x + d, y + 1 - (i % 2) * 2); g.stroke(); }
-  return P.Texture.from(c);
+// v680 (Sal: „chodzenie przez wodę zrobić bardziej wizualnie”): woda dokoła nóg brodzącego. Ten sam nurt co w strumieniu zakrywa buty, przed nogami spiętrza się,
+// za nimi ciągnie się rozchodzący warkocz z porwanej piany, a pod postacią leży jej ciemne odbicie. Żadnych równych kółek ani kresek.
+const NOGI = POCZATEK + `
+uniform vec2 uStopa; uniform vec2 uDir; uniform float uRuch; uniform float uR; uniform float uFaza;
+void main() {
+  vec2 p = vS - uStopa, q = vec2(p.x, p.y / 0.62), dir = normalize(vec2(uDir.x, uDir.y / 0.62)), d = uDir * 60.0; float s = dot(q, dir), t = dot(q, vec2(-dir.y, dir.x)), ln = length(q);
+  float ts = uCzas * 0.50 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, n1 = grzbiety(vS * 1.7, d * 1.6, uCzas * 0.9 + 0.3), n2 = texture2D(uSzum, vec2(p.x / 58.0 + uCzas * 0.10, uCzas * 0.23)).r - 0.5;
+  vec3 c = plyn(vS, d, ts, uRozm) * uTint * 0.90;
+  float lin = -13.0 + n2 * 6.0 - 1.6 * sin(uCzas * 2.1 + uFaza), pod = smoothstep(lin - 1.0, lin + 2.6, p.y), przy = smoothstep(1.0, 0.62, length(vec2(p.x / (uR * 2.0), (p.y - 2.0) / (uR * 1.12))));
+  float a = pod * przy * mix(0.78, 0.98, smoothstep(lin, 2.0, p.y));                                                                                    // buty giną w wodzie, tuż pod taflą jeszcze je widać
+  c *= 1.0 - 0.42 * smoothstep(1.0, 0.1, length(vec2((p.x - n2 * 7.0) / (uR * 0.85), (p.y - 11.0) / 23.0)));                                                // odbicie
+  float przod = smoothstep(uR * 0.5, -uR * 0.9, s), rw = abs(length(vec2(p.x / (uR * 1.02), (p.y + 1.0) / (uR * 0.56))) - 1.0), fala = smoothstep(0.30, 0.0, rw) * (0.35 + 0.65 * przod) * smoothstep(0.26, 0.54, n1);
+  float war = abs(abs(t) - uR * 0.80 - max(s, 0.0) * 0.34), warkocz = smoothstep(4.5 + max(s, 0.0) * 0.07, 0.0, war) * smoothstep(-uR * 0.3, uR * 0.5, s) * smoothstep(96.0, 12.0, s) * smoothstep(0.30, 0.58, n1);
+  float sr = smoothstep(uR * 0.8, 0.0, abs(t)) * smoothstep(uR * 0.4, uR * 1.4, s) * smoothstep(80.0, 20.0, s) * smoothstep(0.50, 0.82, n1) * 0.55;                          // drobna piana w cieniu nurtu za nogami
+  float kr = 0.0; for (int i = 0; i < 2; i++) { float f = fract(uCzas * 0.75 + float(i) * 0.5 + uFaza); kr += smoothstep(6.0, 0.0, abs(ln - uR - f * 52.0)) * (1.0 - f) * smoothstep(0.0, 0.15, f); }
+  float piana = max(max(fala * 0.85, (warkocz * 0.62 + sr) * (0.65 + 0.5 * uRuch)), kr * uRuch * 0.42 * smoothstep(0.30, 0.62, n1));
+  if (p.y < lin + 1.0) piana *= smoothstep(uR * 0.45, uR * 0.85, abs(p.x));                                                                                      // za plecami postaci piany nie widać
+  float A = max(a, piana * 0.75); if (A < 0.01) discard; c = mix(c, vec3(0.52, 0.57, 0.57) * (0.85 + 0.3 * n1), piana * mix(1.0, 0.72, a)); gl_FragColor = vec4(c * A, A);
+}`;
+function zrobNogi(P, uw, strumyki) {
+  const M = [], stan = new WeakMap(), PX = 110, PY = 74;
+  const prad = (x, y) => { let naj = 1e9, k = [1, 0]; for (const L of strumyki) for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))), o = Math.hypot(x - a.x - dx * t, y - a.y - dy * t); if (o < naj) { naj = o; const l = Math.hypot(dx, dy / F) || 1; k = [dx / l, dy / l]; } } return k; };
+  return (C, L, czas, dt) => {
+    L.forEach((e, i) => { let m = M[i];
+      if (!m) { const u = { ...uw, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: i * 1.7 }; m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', new Float32Array([-PX, -PY, PX, -PY, PX, PY, -PX, PY]), 2).addAttribute('aDane', new Float32Array(16), 4).addAttribute('aNurt', new Float32Array(12), 3).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])), P.Shader.from(WIERZCH, NOGI, u)); m.u = u; m.eventMode = 'none'; M.push(m); C.addChild(m); }
+      let z = stan.get(e); if (!z) { z = { x: e.x, y: e.y, r: 0, k: prad(e.x, e.y) }; stan.set(e, z); } const v = Math.hypot(e.x - z.x, e.y - z.y) / Math.max(dt, 0.001), k = prad(e.x, e.y); z.x = e.x; z.y = e.y; z.r += (Math.min(1, v / 90) - z.r) * Math.min(1, dt * 5); z.k = z.k.map((q, n) => q + (k[n] - q) * Math.min(1, dt * 4));
+      const u = m.u, w = m.geometry.getBuffer('aVertexPosition'), x = e.x, y = e.y; w.update(new Float32Array([x - PX, y - PY, x + PX, y - PY, x + PX, y + PY, x - PX, y + PY]));
+      u.uCzas = czas % 4000; u.uStopa[0] = x; u.uStopa[1] = y; u.uDir[0] = z.k[0]; u.uDir[1] = z.k[1]; u.uRuch = z.r; u.uR = Math.max(14, Math.min(40, e.promien || 18)); m.zIndex = y + 0.6; m.visible = true; });
+    for (let i = L.length; i < M.length; i++) M[i].visible = false; L.length = 0;
+  };
 }
 
 const barwa = t => new Float32Array([(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255]);
@@ -145,13 +172,13 @@ export function zrobTafle(P, obrazy, w, T, bloto, kafelSk = [717, 392]) {
 }
 
 // stopa wodospadu: mgiełka i krople, które wyskakują z piany i opadają łukiem; [x, y, x, y, głębia]
-function zrobBryzge(P, [ax, ay, bx, by, z], mgielka, gesto = 1) {
+function zrobBryzge(P, [ax, ay, bx, by, z, sk = 1], mgielka, gesto = 1) {   // sk: wielkość pary i kropel (v680: mała struga)
   const C = new P.Container(), opary = [], krople = []; if (z) C.zIndex = z;
   for (let i = 0; i < Math.round(7 * gesto); i++) { const s = new P.Sprite(mgielka[i % mgielka.length]); s.anchor.set(0.5); s.tint = 0xaec4cc; s.alpha = 0; C.addChild(s); opary.push({ s, f: i / 7 / gesto, u: (i * 0.37) % 1, v: 0.16 + (i % 3) * 0.03 }); }
   const kg = new P.Graphics(); C.addChild(kg); for (let i = 0; i < Math.round(26 * gesto); i++) krople.push({ f: Math.random(), u: Math.random(), vx: Math.random() - 0.45, h: 14 + Math.random() * 30, v: 1.3 + Math.random() * 0.7, r: 0.8 + Math.random() * 1.1 });
   return { C, tik(dt) {
-    for (const o of opary) { o.f += dt * o.v; if (o.f > 1) { o.f -= 1; o.u = Math.random(); } const k = o.f; o.s.position.set(ax + (bx - ax) * o.u + k * 34, ay + (by - ay) * o.u - 4 - k * 46); o.s.width = 90 + k * 110; o.s.height = 46 + k * 62; o.s.alpha = 0.34 * Math.sin(Math.PI * k); }
-    kg.clear(); for (const c of krople) { c.f += dt * c.v; if (c.f > 1) { c.f -= 1; c.u = Math.random(); } const k = c.f; kg.beginFill(0xdfeef4, 0.62 * (1 - k * k)); kg.drawCircle(ax + (bx - ax) * c.u + c.vx * 44 * k, ay + (by - ay) * c.u + 6 - c.h * 4 * k * (1 - k), c.r); kg.endFill(); }
+    for (const o of opary) { o.f += dt * o.v; if (o.f > 1) { o.f -= 1; o.u = Math.random(); } const k = o.f; o.s.position.set(ax + (bx - ax) * o.u + k * 34 * sk, ay + (by - ay) * o.u - 4 - k * 46 * sk); o.s.width = (90 + k * 110) * sk; o.s.height = (46 + k * 62) * sk; o.s.alpha = 0.34 * Math.sin(Math.PI * k); }
+    kg.clear(); for (const c of krople) { c.f += dt * c.v; if (c.f > 1) { c.f -= 1; c.u = Math.random(); } const k = c.f; kg.beginFill(0xdfeef4, 0.62 * (1 - k * k)); kg.drawCircle(ax + (bx - ax) * c.u + c.vx * 44 * sk * k, ay + (by - ay) * c.u + 6 * sk - c.h * sk * 4 * k * (1 - k), c.r * (0.5 + 0.5 * sk)); kg.endFill(); }
   } };
 }
 
@@ -165,20 +192,18 @@ export function zrobNurt(P, obrazy, w, mgielka, T = null) {   // T: TAFLA, gdy w
   return { obraz: prostokat(P, w.x, w.y, W, H, P.Shader.from(WIERZCH, OBRAZ, u)), bryzgi, tik(dt) { u.uCzas = (u.uCzas + dt) % 4000; for (const b of bryzgi) b.tik(dt); } };
 }
 
-export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka, odnogi = []) {
+export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka, odnogi = [], brod = null) {
   const fak = (o, zaw, mip = P.MIPMAP_MODES.ON) => { const b = new P.BaseTexture(o); b.wrapMode = zaw; b.mipmap = mip; return new P.Texture(b); }, WR = P.WRAP_MODES;
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: WR.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }), I = n => obrazy['wz-' + w.id + '-' + n];
   const t = w.tint, tint = new Float32Array([(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255]), UU = [], im = I('woda'), W = im.width * w.kx, H = im.height * w.ky;
   const nur = fak(I('nurt'), WR.CLAMP, P.MIPMAP_MODES.OFF), siatka = (g, sh) => { const m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', g.poz, 2).addAttribute('aDane', g.dane, 4).addAttribute('aNurt', g.nurt, 3).addIndex(g.ind), sh); m.eventMode = 'none'; return m; };
   const u1 = { uWoda: fak(im, WR.CLAMP), uNurt: nur, uSzum: T, uBloto: T, uCzas: 0, uTint: tint, uRozm: new Float32Array([W, H]), ...wJez(P, null, T) }; UU.push(u1);
   const obraz = siatka({ poz: new Float32Array([w.x, w.y, w.x + W, w.y, w.x + W, w.y + H, w.x, w.y + H]), dane: new Float32Array([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0]), nurt: new Float32Array(12), ind: new Uint16Array([0, 1, 2, 0, 2, 3]) }, P.Shader.from(WIERZCH, OBRAZ, u1));
-  const u2 = { uWoda: fak(I('kafel'), WR.REPEAT), uNurt: nur, uSzum: T, uBloto: fak(bloto, WR.REPEAT), uCzas: 0, uTint: tint, uRozm: new Float32Array([704, 385]) }; UU.push(u2);
+  const u2 = { uWoda: fak(I('kafel'), WR.REPEAT), uNurt: nur, uSzum: T, uBloto: fak(bloto, WR.REPEAT), uCzas: 0, uTint: tint, uRozm: new Float32Array([704, 385]), uBrod: new Float32Array(brod || [-9e4, -9e4, 1]) }; UU.push(u2);
   const strumien = new P.Container(), shW = P.Shader.from(WIERZCH, WSTEGA, u2); strumien.addChild(siatka(wstega(strumyk), shW), ...odnogi.map(o => siatka(wstega(o, o.koniec ?? 90, 0, o.start ?? 150), shW)));
   const bry = zrobBryzge(P, w.splyw, mgielka), bryzga = bry.C;
-  const plama = plamaWody(P), nogi = [];
-  return { obraz, strumien, bryzga, wNurcie: [], brodza(C, czas) {   // wNurcie: kto w tej klatce stoi w wodzie
-    const L = this.wNurcie; L.forEach((e, i) => { let s = nogi[i]; if (!s) { s = new P.Sprite(plama); s.anchor.set(0.5, 0.56); nogi.push(s); C.addChild(s); } const r = e.promien || 18, f = Math.sin(czas * 5.1 + i * 2) * 0.05; s.visible = true; s.position.set(e.x + Math.sin(czas * 3.3 + i) * 1.6, e.y - 5); s.width = r * (4.1 + f * 3); s.height = r * (1.5 + f); s.zIndex = e.y + 0.6; s.alpha = 0.92; });
-    for (let i = L.length; i < nogi.length; i++) nogi[i].visible = false; L.length = 0;
+  const nogi = zrobNogi(P, { uWoda: u2.uWoda, uNurt: nur, uSzum: T, uBloto: T, uTint: tint, uRozm: new Float32Array([704, 385]) }, [strumyk, ...odnogi]);
+  return { obraz, strumien, bryzga, wNurcie: [], brodza(C, czas, dt) { nogi(C, this.wNurcie, czas, dt);   // wNurcie: kto w tej klatce stoi w wodzie
   }, tik(dt) {
     for (const u of UU) u.uCzas = (u.uCzas + dt) % 4000;
     bry.tik(dt);

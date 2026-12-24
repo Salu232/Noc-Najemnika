@@ -489,7 +489,7 @@ void main() {
   let mokradlo = null, brzegB = null;   // v584: żywa woda Bagna (mokradlo.js); bez karty graficznej zostaje woda liczona raz
   { const I = n => obrazyKurhanu[n], MK = RYS.mokradlo; if (karta && WODA && MK && obrazZiemi && RYS.grunt && I(MK.kafel) && I(MK.rzesa) && I(RYS.grunt.laka) && I(RYS.grunt.las)) try { const pole = poleBrzegu(SZER, WYS, (x, y) => glebia(x, y, true) <= 0.02); brzegB = { pole, tex: teksturaPola(P, pole) };
     mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); } catch (e) { console.warn('[MOKRADŁO]', e); mokradlo = brzegB = null; } }
-  if (karta && obrazZiemi && (!RYS.mokradlo || brzegB) && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])], barwa: RYS.grunt.barwa, brzeg: brzegB }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
+  if (karta && obrazZiemi && (!RYS.mokradlo || brzegB) && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])], barwa: RYS.grunt.barwa, cechy: RYS.grunt.cechy, brzeg: brzegB }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
   // v253 (Ati, 3 XII: bruk-ruin-izo; Ati i Patryk 14:47: „wyraźne, zniszczone uliczki do budynków”, nie jeden dywan bruku): bruk tylko
@@ -722,7 +722,7 @@ void main() {
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
-    if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
+    if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI, ROZDZIAL.mapa.brod); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
     if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
       if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
     droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w.id === 'mlyn' ? { ...w, doJeziora: [4500, 4590] } : w, T.mgla, TAFLA); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
@@ -1838,7 +1838,7 @@ void main() {
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const wn = (w.wnetrza || []).map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
-    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else wn[nr].lista.push(s); } else { dodajSkos(w, s, x, z, aw * w.kx); if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
+    for (const [ax, ay, aw, ah, x, y, z, nr, odwr] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else { wn[nr].lista.push(s); if (w.przeswit && ah * w.ky > 60) { s.wn = wn[nr]; przeswit.dodaj(s, za, ax, ay, aw, ah, z, s.waski); } } } else { dodajSkos(w, s, x, z, aw * w.kx); if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
@@ -3937,13 +3937,15 @@ void main() {
     const px = e._bx === undefined ? e.x : e._bx, py = e._by === undefined ? e.y : e._by; e._bx = e.x; e._by = e.y;
     if (zan < 0.04 || e.stan === 'mgla') return;
     const v = Math.hypot(e.x - px, e.y - py) / Math.max(dtKl, 0.001), R = e.promien * (1.1 + zan * 1.6), w = Math.min(1, zan * 5);
+    if (!zywaWoda) {   // v680: w żywym strumieniu wodę przy nogach rysuje woda.js
     znakiZiemia.lineStyle(2, 0xc4d0c4, 0.4 * w); znakiZiemia.beginFill(0x0c1410, 0.25 * w); znakiZiemia.drawEllipse(e.x, e.y, R, R * PERSP); znakiZiemia.endFill();
     znakiZiemia.lineStyle(1.2, 0xe0e8e0, 0.25 * w); znakiZiemia.beginFill(0, 0); znakiZiemia.drawEllipse(e.x, e.y + 1, R * 0.7, R * 0.7 * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
     znaki.lineStyle(0); znaki.beginFill(0x18221e, 0.55 * w); znaki.drawEllipse(e.x, e.y, R * 0.62, 4); znaki.endFill();   // miękka linia wody na ciele (bez ostrego cięcia)
     znaki.beginFill(0xc8d4cc, 0.14 * w); znaki.drawEllipse(e.x, e.y - 2, R * 0.66, 2.2); znaki.endFill();
+    }
     const ruch = Math.min(1, v / 60);
     e._fala = (e._fala || 0) - dtKl;
-    if (ruch > 0.15 && e._fala <= 0 && pierscienie.length < 60) {
+    if (!zywaWoda && ruch > 0.15 && e._fala <= 0 && pierscienie.length < 60) {
       e._fala = 0.22 / ruch;
       pierscienie.push({ x: e.x, y: e.y, r0: R * 0.9, r1: R * 2.6, t: 0, czas: 1.1, kolor: 0xb0bfb0, ziemia: true, gr: 2, alfa: 0.55 * w });
     }
@@ -5121,7 +5123,7 @@ void main() {
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
       const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
       if (q.a === cel) continue;
-      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = q.a; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
+      q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = Math.min(q.a, s.prz ?? 1); const t = s.alpha === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     ulozSkosne(b); ulozKlody(b);
     przeswit.krok(dt, b, gra.wedr && !gra.wedr.nieMa ? [...gra.wrogowie, gra.wedr] : gra.wrogowie);
     if (zyweDrogi) zyweDrogi.krok(czas);
@@ -6006,10 +6008,10 @@ void main() {
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
-    if (zywaWoda) { if (b.brodzi && b.stan !== 'martwy') zywaWoda.wNurcie.push(b); zywaWoda.brodza(aktorzy, czas); }
-    if ((WODA || STRUMYK.length > 0) && b.brodzi) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
+    if (zywaWoda) { if (b.brodzi && b.stan !== 'martwy') zywaWoda.wNurcie.push(b); zywaWoda.brodza(aktorzy, czas, dt); }
+    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
       Z.lineStyle(1.5, 0xc4d0d8, 0.35 * f); Z.beginFill(0x0c1418, 0.2); Z.drawEllipse(b.x, b.y + 1, 30 * f, 30 * f * PERSP); Z.endFill(); Z.lineStyle(0); }
-    if ((WODA || STRUMYK.length > 0) && b.brodzi && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
+    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
       stanRys.plusk = 0.28; pierscienie.push({ x: b.x + losuj(-6, 6), y: b.y + 2, r0: 6, r1: 34, t: 0, czas: 0.55, kolor: 0xcfe0f0, ziemia: true, gr: 2, alfa: 0.55 });
     }
 
