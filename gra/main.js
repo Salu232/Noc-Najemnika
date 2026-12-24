@@ -1,6 +1,6 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
 import { rysujMape, nazwaMiejsca } from './mapa.js';
-import { opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { leczyMikstura, opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -1312,7 +1312,7 @@ async function start() {
   function towar(ikona, nazwa, opis, przycisk, mozna, naKlik, krotko) {   // v657: krotko: jedno zdanie na tabliczce; całość w dymku, „Masz 1 z 3” jako licznik przy ikonie, brak monet na czerwono
     const d = document.createElement('div'); d.className = 'przepis';
     const t = document.createElement('strong'); const cN = /^(.*: )(\d+ monet\S*)$/.exec(nazwa); if (cN) { const s = document.createElement('span'); s.className = 'cena cena-m'; s.textContent = cN[2]; t.append(cN[1], s); } else { t.textContent = nazwa; if (/monet/.test(nazwa)) t.classList.add('cena-m'); }   // plan naprawczy (Paczka 2): moneta przy cenie
-    const o = document.createElement('p'); o.className = 'opis'; opis = opis.trim(); o.textContent = krotko ?? pierwsze(opis); if (opis !== o.textContent) d.title = zdania(opis).join('\n');
+    const o = document.createElement('p'); o.className = 'opis'; opis = opis.trim(); o.textContent = krotko ?? pierwsze(opis); { const r = zdania(opis).filter(z => !o.textContent.includes(z) && !(ikona && /^Masz \d+ z \d+\.$/.test(z))); if (r.length) d.title = r.join('\n'); }   /* v688: dymek mówi tylko to, czego nie ma na karcie */
     if (/Brakuje: /.test(opis) || (cN && !/^Sprzedaj/.test(przycisk) && parseInt(cN[2], 10) > gra.grosze)) t.classList.add('za-drogo'); const lc = /Masz (\d+) z (\d+)\./.exec(opis);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = przycisk; b.disabled = !mozna;
     b.addEventListener('click', () => { if (naKlik()) { pokazHandel(); hud.aktualizuj(gra, 0); } });
@@ -1329,7 +1329,7 @@ async function start() {
     for (const l in k.lup || {}) { const r = k.lup[l] - (gra.plecak[l] || 0); if (r > 0) b.push(`${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${r}`); }
     return b.length ? `Brakuje: ${b.join(', ')}.` : '';
   }
-  const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]}`)].join(' + ');
+  const cenaZLupem = k => [grosze(k.cena), ...Object.keys(k.lup || {}).map(l => `${PRZEDMIOTY[l].nazwa.toLowerCase()} ×${k.lup[l]} (masz ${gra.plecak[l] || 0})`)].join(' + ');
   // audyt_v348 (01_Polana Paczka 3.1): podgląd nowego bohatera 2H w oknie Plecaka (NAJEMNIK) i u Kowala
   function sylwetka() {
     const d = document.createElement('div'); d.className = 'sylwetka';
@@ -1420,7 +1420,7 @@ async function start() {
     }
     if (zakladka === 'kup' && gra.faza === 'wstep' && stanZastawu(gra) !== 'wygrany') {   // v609: zastaw przed nocą
       const Z = HANDLARZ.zastaw, st = stanZastawu(gra), ik = document.createElement('img'); ik.src = 'grafika/przedmioty/zastaw.webp'; ik.alt = '';
-      lista.append(towar(ik, `Zastaw na tę noc: ${grosze(Z.kwota)}`, st ? 'Leży u Starca. Dożyj świtu bez upadku i odbierz go rano razem z rzeczą z wozu.' : `Zostawiasz mu ${Z.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu (wartą do ${Z.rzeczDo}), wybierzesz sam. Upadniesz: przepada.`, st ? 'Zostawiony' : 'Zostaw', mozeZastaw(gra), () => dajZastaw(gra), st ? 'Leży u Starca.' : 'Dożyj świtu bez upadku, a odda monety i dorzuci rzecz z wozu.'));
+      lista.append(towar(ik, `Zastaw na tę noc: ${grosze(Z.kwota)}`, st ? 'Leży u Starca. Dożyj świtu bez upadku i odbierz go rano razem z rzeczą z wozu.' : `Rzecz z wozu wybierzesz sam, wartą do ${Z.rzeczDo} monet. Upadniesz: przepada.`, st ? 'Zostawiony' : 'Zostaw', mozeZastaw(gra), () => dajZastaw(gra), st ? 'Leży u Starca.' : 'Dożyj świtu bez upadku, a odda monety i dorzuci rzecz z wozu. Upadniesz: przepada.'));
     }
     if (zakladka === 'kup') {
       if (gra.faza === 'przerwa' || gra.faza === 'wstep') { pasek.firstChild.title = gra.faza === 'wstep' ? 'Przed nocą taniej. Między falami Starzec weźmie o jedną trzecią więcej.' : 'W nocy Starzec bierze o jedną trzecią więcej.'; }   // v600
@@ -1432,7 +1432,7 @@ async function start() {
       }
       const mi = document.createElement('img'); mi.src = 'grafika/przedmioty/mikstura.webp'; mi.alt = '';
       const mx = maxMikstur(gra), pelno = gra.bohater.mikstury >= mx;
-      lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
+      lista.append(towar(mi, `Mikstura: ${grosze(cenaMikstury(gra))}`, pelno ? `Masz ${gra.bohater.mikstury}, więcej nie uniesiesz.` : `Leczy ${Math.round(leczyMikstura(gra))} (${etykieta('mikstura')}). Masz ${gra.bohater.mikstury} z ${mx}.${gra.faza === 'przerwa' ? ' Każda kolejna tej nocy jest droższa.' : ''}`, 'Kup', mozeKupic(gra), () => kupMiksture(gra)));
       { const M = HANDLARZ.masc, ma = gra.plecak.masc || 0, zi = gra.plecak.ziele || 0, ik = document.createElement('img'); ik.src = 'grafika/przedmioty/masc.webp'; ik.alt = '';   // v600: maść z żywicy, za monety albo za ziele
         const d = towar(ik, `Maść z żywicy: ${grosze(cenaStarca(gra, M.cena))}`, ma >= M.max ? `Masz ${ma}, więcej nie weźmiesz.` : `Leczy ${M.leczy}, tylko w ciszy między falami, najwyżej ${M.naNoc} razy na noc. Masz ${ma} z ${M.max}.`, 'Kup', mozeKupicMasc(gra), () => kupMasc(gra), ma >= M.max ? undefined : `Leczy ${M.leczy} między falami.`);
         if (zi > 0) { const z = document.createElement('button'); z.type = 'button'; z.className = 'drugi za-ziele'; z.textContent = `Za ${M.ziele} wiązki ziela (masz ${zi})`; z.disabled = !mozeKupicMasc(gra, true); z.addEventListener('click', () => { if (kupMasc(gra, true)) { pokazHandel(); hud.aktualizuj(gra, 0); } }); d.append(z); }
@@ -1453,7 +1453,7 @@ async function start() {
         lista.append(towar(ik, `${R.nazwa}${R.paczka > 1 ? ` (${R.paczka})` : ''}: ${grosze(cenaStarca(gra, R.cena))}`, pelno ? `Masz ${ma}, więcej nie uniesiesz.` : `${klaw}: ${R.opis} Masz ${ma} z ${R.max}.`, 'Kup', mozeKupicRzut(gra, id), () => kupRzut(gra, id), pelno ? undefined : pierwsze(R.opis)));
       }
       { const pi = document.createElement('img'); pi.src = 'grafika/przedmioty/piolun.webp'; pi.alt = ''; const ma = gra.plecak.piolun || 0;   /* v311 + audyt_v348 */
-        lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra), ma >= PIOLUN.max ? undefined : 'Zbija Skazę.')); }
+        lista.append(towar(pi, `Gorzki piołun: ${grosze(cenaStarca(gra, PIOLUN.cena))}`, ma >= PIOLUN.max ? `Masz ${ma}, więcej nie trzeba.` : `Zapal z plecaka lub przy ognisku (${etykieta('akcja')}): zbija Skazę o ${Math.round(SKAZA_PROGI.piolun * 100)}%. Masz ${ma} z ${PIOLUN.max}.`, 'Kup', mozeKupicPiolun(gra), () => kupPiolun(gra), ma >= PIOLUN.max ? undefined : `Zbija Skazę o ${Math.round(SKAZA_PROGI.piolun * 100)}%.`)); }
       for (const t of HANDLARZ.towary) {
         const ma = t.olej ? olejNaOstrzu(gra) === t.id : t.napoj ? !!(gra.napoj && gra.napoj[t.id]) : !!gra[t.id];
         const ik = document.createElement('img'); ik.src = `grafika/przedmioty/${t.ikona || t.id}.webp`; ik.alt = '';   // v612: każdy olej ma swoją ikonę (Ati)   // ikony z arkusza Gemini (27 XI) i Antigravity (1 XII)
@@ -1595,15 +1595,16 @@ start();
 // plan 2.11 (Ati, Patryk): zamiast białych dymków przeglądarki własny ciemny dymek w stylu gry, dla każdego elementu z title
 {
   const d = document.createElement('div'); d.id = 'dymek-gry'; d.hidden = true;
-  d.style.cssText = 'white-space:pre-line;position:fixed;z-index:9999;pointer-events:none;max-width:320px;padding:6px 10px;background:rgba(14,10,8,.94);border:1px solid #6b5436;border-radius:4px;color:#e8dcc0;font:15px/1.35 Alegreya,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.6)';
+  d.style.cssText = 'white-space:pre-line;position:fixed;z-index:9999;pointer-events:none;box-sizing:border-box;max-width:300px;padding:5px 9px;background:rgba(14,10,8,.94);border:1px solid #6b5436;border-radius:4px;color:#e8dcc0;font:14px/1.3 var(--font-tekst);box-shadow:0 4px 14px rgba(0,0,0,.6)';
   document.body.append(d); let nad = null;
   const przenies = el => { if (el.hasAttribute && el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.setAttribute('data-dymek', t); else el.removeAttribute('data-dymek'); if (el === nad && !d.hidden) d.textContent = t; } };
   for (const el of document.querySelectorAll('[title]')) przenies(el);
   new MutationObserver(m => { for (const r of m) { if (r.type === 'attributes') przenies(r.target); else for (const n of r.addedNodes) if (n.nodeType === 1) { przenies(n); for (const el of n.querySelectorAll('[title]')) przenies(el); } } })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
   const pokazD = (el, e) => { const t = el.getAttribute('data-dymek'); if (!t) { d.hidden = true; return; } d.textContent = t; d.hidden = false;
+    d.style.maxWidth = el.matches('.przepis') ? Math.max(200, Math.min(300, el.getBoundingClientRect().width)) + 'px' : '300px';
     const r = d.getBoundingClientRect(), kt = el.matches('.przepis') ? el.getBoundingClientRect() : null; d.style.left = Math.min(innerWidth - r.width - 6, e.clientX + 14) + 'px';
-    if (kt) { d.style.top = (kt.bottom + r.height + 2 > innerHeight ? kt.top - r.height - 2 : kt.bottom + 2) + 'px'; return; }   // v683: na karcie towaru dymek staje pod nią, żeby nie zasłaniał opisu
+    if (kt) { d.style.left = Math.max(kt.left, Math.min(kt.right - r.width, e.clientX - r.width / 2)) + 'px'; d.style.top = (kt.bottom + r.height + 2 > innerHeight ? kt.top - r.height - 2 : kt.bottom + 2) + 'px'; return; }   // v683: na karcie towaru dymek staje pod nią, żeby nie zasłaniał opisu
     d.style.top = (e.clientY + 18 + r.height > innerHeight ? e.clientY - r.height - 10 : e.clientY + 18) + 'px'; };
   addEventListener('mouseover', e => { let el = e.target.closest && e.target.closest('[title],[data-dymek]');
     if (el && el.hasAttribute('title')) { if (el.title) el.setAttribute('data-dymek', el.title); el.removeAttribute('title'); }

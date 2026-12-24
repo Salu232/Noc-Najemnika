@@ -600,7 +600,7 @@ export function czemuNieMasc(gra) {
 export function uzyjMasci(gra) {
   const b = gra.bohater; if (b.stan === 'upadl' || czemuNieMasc(gra)) return false;
   gra.plecak.masc--; if (!gra.plecak.masc) delete gra.plecak.masc; gra.wNocy.masc++;
-  ulecz(b, HANDLARZ.masc.leczy); gra.zdarzenia.push({ typ: 'mikstura' }); return true;
+  gra.zdarzenia.push({ typ: 'mikstura', ile: ulecz(b, HANDLARZ.masc.leczy) }); return true;
 }
 export function odejdzOdHandlarza(gra) { gra.handel = false; }
 
@@ -1818,7 +1818,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (wrog.kontraDo && gra.czas < wrog.kontraDo) { m *= (BOHATER.blok.kontraMnoznik || 1.85) * ((wywarSkazy(gra) || {}).kontra || 1); wrog.kontraDo = 0;   /* v501: wywar za Skazę */ }
   return m;
 }
-function ulecz(b, ile) { b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie)); }
+function ulecz(b, ile) { const bylo = b.zycie; b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie)); return b.zycie - bylo; }   // v688: zwraca, ile naprawdę wróciło
 function krewZaKrew(b) {
   if (b.smugaCzas <= 0 || b.smuga <= 0) return;
   const r = Math.min(b.smuga, BOHATER.krewZaKrew.zaTrafienie);
@@ -2356,6 +2356,7 @@ export const POSLANIA = {
   bohater: { ...ROZDZIAL.poslanieBohatera },   // E0.3t: w pliku rozdziału (poslanieBohatera)
   wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 },
 };
+export const leczyMikstura = gra => LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1);   // v688: tyle samo pisze Starzec na karcie
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 // v325 (Sal i Ati 5 XII: posłanie od Polany): bohater nosi posłanie zwinięte. Przy ognisku E rozkłada je obok ognia, rano E zwija;
 // zapomniane zwija się samo, kiedy bohater odchodzi z obozu. Wędrowiec swoje rozkłada na noc i zwija o świcie, potem niesie dalej.
@@ -3437,9 +3438,9 @@ function aktualizujCele(gra, dt, w) {
   // v196 (krok 5): odtrutka z bandażem (F): zmywa truciznę, wyrywa z chwytu, leczy trochę i chwilę chroni przed kałużami
   if (b.odporny > 0) b.odporny -= dt;
   if (w.odtrutka && gra.odtrutki > 0 && b.stan !== 'upadl') {
-    gra.odtrutki--; b.truje = 0; b.odporny = HANDLARZ.odtrutka.chroni; ulecz(b, HANDLARZ.odtrutka.leczy);
+    gra.odtrutki--; b.truje = 0; b.odporny = HANDLARZ.odtrutka.chroni; const wrocilo = ulecz(b, HANDLARZ.odtrutka.leczy);
     if (b.chwyt > 0) { b.chwyt = 0; b.chwytWrog = null; b.chwytKoniec = gra.czas; }
-    gra.zdarzenia.push({ typ: 'mikstura' }, { typ: 'odtrutka', x: b.x, y: b.y });
+    gra.zdarzenia.push({ typ: 'mikstura', ile: wrocilo }, { typ: 'odtrutka', x: b.x, y: b.y });
   }
   // v266 (Patryk 23:02: „animacje rzucania bomby i noży”): rzut trwa chwilę: zamach ręką (bohater staje przodem do celu), wypuszczenie
   // w RZUT.wypusc, powrót. Bomba albo nóż wylatuje dopiero przy wypuszczeniu; cios, unik albo rana przerywa rzut, zanim wyleci (nic nie przepada).
@@ -3465,8 +3466,8 @@ function aktualizujCele(gra, dt, w) {
     }
   }
   if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < b.zycieMax && !b.pije && b.stan === 'wolny') {
-    b.mikstury--; b.pije = { t: 0, zostalo: LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1) };   /* v539: próg 2+ słabsze mikstury */
-    gra.zdarzenia.push({ typ: 'mikstura' });
+    b.mikstury--; b.pije = { t: 0, zostalo: leczyMikstura(gra) };   /* v539: próg 2+ słabsze mikstury */
+    gra.zdarzenia.push({ typ: 'mikstura', ile: Math.min(b.pije.zostalo, b.zycieMax - b.zycie) });
   }
   if (b.pije) {
     if (b.stan !== 'wolny' || b.zycie <= 0) b.pije = null;
@@ -3742,7 +3743,7 @@ function sekrety(gra, w) {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 }, { typ: 'wypad', x: s.x, y: s.y, monety: 12, rzeczy: [] });   // v271: monety wyskakują z sakwy
       powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Tobie już się nie przydadzą, bracie.', 4.5);
     } else if (s.rodzaj === 'kapliczka') {
-      ulecz(b, b.zycieMax); gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.75, odstep: 0.5 }, { typ: 'mikstura' });
+      gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.75, odstep: 0.5 }, { typ: 'mikstura', ile: ulecz(b, b.zycieMax) });
       powiedz(gra, 'Świece jeszcze ciepłe. Rany się zasklepiają, jakby ktoś nade mną czuwał.', 3.5);
     } else if (s.rodzaj === 'oltarz') {
       gra.wirOdnowa = 0; ulecz(b, b.zycieMax * 0.35); gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.6, odstep: 0.5 });
@@ -3781,7 +3782,7 @@ function bagno(gra, dt, w) {
   { const D = gra.drzwiW, cw = CHATA_WIEDZMY, dr = cw.drzwi, sx = (dr.x0 + dr.x1) / 2;
     D.o = Math.max(0, Math.min(1, D.o + (D.otwarte ? 1 : -1) * dt / 0.45));
     cw.drzwiOtwarte = D.o > 0.7;
-    const przy = b.stan === 'wolny' && Math.abs(b.x - sx) < 50 && Math.abs(b.y - dr.y) < 56;
+    const przy = b.stan === 'wolny' && Math.abs(b.x - sx) < 74 && Math.abs(b.y - dr.y) < 82;   // v688 (tester): stojąc tuż obok progu też się otwiera
     const wProgu = b.x > dr.x0 - 6 && b.x < dr.x1 + 6 && Math.abs(b.y - dr.y) < b.promien;
     // w walce potwór, który stoi pod zamkniętymi drzwiami, wyważa je po chwili (bez tego izba była kryjówką na całą falę)
     if (gra.faza === 'walka' && !D.otwarte) {

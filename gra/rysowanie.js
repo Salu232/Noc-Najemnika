@@ -4182,7 +4182,7 @@ void main() {
       }
       else if (z.typ === 'kartka') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 70, t: 0, czas: 0.4, kolor: 0xffb070, ziemia: true });
       else if (z.typ === 'mikstura') {   // W1a (do poprawy #1): bez czerwono-pomarańczowej plamy na całej sylwetce (stary vfx-mikstura-anim usunięty), tylko dyskretna smuga ciemnej czerwieni przy piersi
-        napis(`+${LUP.leczy}`, b.x + 18, b.y - 84, 0xff6a5a);
+        if (z.ile >= 0.5) { napis(`+${Math.round(z.ile)}`, b.x + 18, b.y - 84, 0x9fdc7a); stanRys.pil = true; }   // v688: tylko prawdziwe leczenie (dawniej „+40” też przy podniesieniu mikstury, kupnie oleju i przy pełnym życiu)
         for (let i = 0; i < 7; i++) obloczek(b.x + losuj(-8, 8), b.y - losuj(44, 62), losuj(-8, 8), losuj(-34, -16), 1.6, losuj(4, 7), losuj(0.5, 0.85), 0.32, i % 2 ? 0x6e1614 : 0x8e2420, false); }
       else if (z.typ === 'liczba') { if (liczbyObrazen()) { napis(String(z.ile), z.x + losuj(-14, 14), z.y, z.k === 'mocny' ? 0xffd24a : z.k === 'klatwa' ? 0xc58cff : 0xf4f0e8); aktywneNapisy[aktywneNapisy.length - 1].skala = z.k === 'mocny' ? 0.95 : 0.7; } }   // plan 3.5
       else if (z.typ === 'podniesione') { if (!z.mowi) zdobycz(z.rzecz ? (PRZEDMIOTY[z.rzecz] || EKWIPUNEK[z.rzecz]).nazwa : 'Mikstura', z.rzecz ? 0xe8d8b0 : 0xf0b0b0); }   // v666: mowi: bohater sam wypowiada nazwę, więc bez drugiego napisu
@@ -4302,8 +4302,8 @@ void main() {
     stanRys.odepchniecie = Math.max(0, stanRys.odepchniecie - dt * 5); stanRys.pchniecie = Math.max(0, stanRys.pchniecie - dt * 5);
     // v198: kurz albo bryzg przy uniku idzie ze zdarzenia kurzUniku (odbicie i lądowanie)
     // „Krew za krew”: życie wróciło po ciosie
-    if (b.stan !== 'upadl' && b.zycie > stanRys.poprzZycie + 0.5 && gra.faza !== 'przerwa') napis(`+${Math.round(b.zycie - stanRys.poprzZycie)}`, b.x + 18, b.y - 84, 0xff6a5a);
-    stanRys.poprzZycie = b.zycie;
+    if (b.stan !== 'upadl' && !b.pije && !stanRys.pil && b.zycie > stanRys.poprzZycie + 0.5 && gra.faza !== 'przerwa') napis(`+${Math.round(b.zycie - stanRys.poprzZycie)}`, b.x + 18, b.y - 84, 0x9fdc7a);
+    stanRys.poprzZycie = b.zycie; stanRys.pil = !!b.pije;
     // kałuża pod bohaterem, gdy upada
     if (b.stan === 'upadl' && stanRys.poprzStan !== 'upadl') { stanRys.upadlOd = czas; gra.slady.push({ typ: 'kaluza', x: b.x, y: b.y, duza: true }); }
     stanRys.poprzStan = b.stan;

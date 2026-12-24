@@ -680,7 +680,7 @@ export const HANDLARZ = {
     // Kupno innego zmywa poprzedni. Wartości do strojenia po teście Sala.
     { id: 'olej-hart', olej: true, nazwa: 'Olej hartowniczy', cena: 14, lup: ROZDZIAL.handel.olejLup, opis: 'Do świtu cięcia ranią bossów i opancerzonych (rycerz, szermierz, kolos, posąg) o 30% mocniej.' },
     { id: 'olej-kosci', olej: true, nazwa: 'Olej z popiołu kości', cena: 12, opis: 'Do świtu cięcia ranią nieumarłych i topielców (ghul, umarlak, upiór, topielec i potwory kopca) o 30% mocniej.' },
-    { id: 'olej-krwi', olej: true, nazwa: 'Olej z wilczej krwi', cena: 12, opis: 'Do świtu każde cięcie puszcza krew: trafiony traci jeszcze ok. 2 życia przez 3 s.' },
+    { id: 'olej-krwi', olej: true, nazwa: 'Olej z wilczej krwi', cena: 12, opis: 'Do świtu każde cięcie puszcza krew: trafiony przez 3 s traci jeszcze około 2 życia.' },
   ],
   // v196 (krok 5): odtrutka z bandażem pod F (na telefonie przycisk). Zmywa truciznę, wyrywa z chwytu topielca, leczy trochę
   // i przez chwilę chroni przed kałużami. Nosisz najwyżej dwie.

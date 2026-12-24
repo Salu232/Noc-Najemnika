@@ -111,7 +111,7 @@ export const ZDARZENIA = {
   grosze_z: { kat: 'łup i rozwój', opis: 'Grosze wypadły z wroga albo miejsca. ile.', pola: ['ile', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   handel: { kat: 'łup i rozwój', opis: 'Otwiera się handel.', pola: [], wysyla: ['walka'], czyta: ['dzwiek'] },
   kartka: { kat: 'łup i rozwój', opis: 'Podniesiona kartka dziennika.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
-  mikstura: { kat: 'łup i rozwój', opis: 'Mikstura wypita albo kupiona.', pola: [], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek', 'hud'] },
+  mikstura: { kat: 'łup i rozwój', opis: 'Mikstura wypita, podniesiona albo coś wypite lub kupione. ile: ile życia wróciło (brak: nic nie leczy).', pola: [], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek', 'hud'] },
   naucz: { kat: 'łup i rozwój', opis: 'Bohater nauczył się umiejętności. id.', pola: ['id'], wysyla: ['walka'], czyta: ['main', 'dzwiek'] },
   odtrutka: { kat: 'łup i rozwój', opis: 'Odtrutka wypita.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['main', 'hud'] },
   pasek_pekl: { kat: 'łup i rozwój', opis: 'Poziom w górę: pasek doświadczenia pełny. poziom: nowy poziom, ksiega: ile punktów księgi przyszło.', pola: ['ksiega', 'poziom', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
