@@ -5411,6 +5411,7 @@ void main() {
     for (let i = 0; i < drzewa.length; i++) { const cA = drzewa[i].celA = przedB[i] ? celB : 0.42; przygas(drzewa[i], przedB[i] || RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, wszyscy), cA); }   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
+    const OKNO_MURU = [130, 290, 0.14];
     for (const [pl, bd] of budowle) {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
@@ -5418,7 +5419,7 @@ void main() {
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
           let cel = 1; if (q.dach) { cel = dachBlednie ? 0.2 : 1; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
-          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); cel = Math.min(cel, d < 45 ? mn : d < 120 ? mn + (d - 45) / 75 * (1 - mn) : 1); }
+          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); const [dA, dB, mP] = p === b ? OKNO_MURU : [45, 120, mn]; cel = Math.min(cel, d < dA ? mP : d < dB ? mP + (d - dA) / (dB - dA) * (1 - mP) : 1); }   // v697 (Grok R5-01, R5-02): przy wąskim oknie bohater wyglądał, jakby stał na baszcie; szersze pokazuje ziemię, po której idzie
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
         continue;
