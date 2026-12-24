@@ -34,13 +34,14 @@ const fale = [
     zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
     trudna: { szybkosc: 1.2, odpoczynek: 0.72, zycie: 1.2, obrazenia: 1.25 },
     grupy: [
-      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.8, mniej: { PO_SWIECA: 1 } },   // v625: świeca pod kapliczką
-      { typ: 'bestia', ile: 2, z: ['zachod', 'poludnie'], co: 2.0, od: 2.5 },
-      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 5 },
-      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, gdy: 3, mniej: { PO_SWIECA: 1 } },
-      { typ: 'bestia', ile: 2, z: ['wschod', 'zachod'], co: 2.2, od: 1.5, gdy: 3 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 4.5, gdy: 3, flaga: 'PO_SREBRO' },   // v625: zabrane srebro z miski
-      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, gdy: 3 },
+      // v676 (PLAN_FALE_POLANA §4): trzy akty, które uczą, kogo bić najpierw. PO_SWIECA (świeca pod kapliczką): o dwa ghule mniej, PO_SREBRO (zabrane srebro z miski): dwie Bestie więcej
+      { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.6, mniej: { PO_SWIECA: 1 } },                                  // pierwszy szał krwi
+      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 1.5, akt: 1, gdy: 0 },                               // pierwsza nić
+      { typ: 'ghul', ile: 3, z: ['poludnie'], co: 0.8, od: 2.5, akt: 1, gdy: 0 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 1.5, od: 2, akt: 2, gdy: 0 },                        // skaczą na zmianę
+      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, akt: 2, gdy: 0 },
+      { typ: 'ghul', ile: 3, z: ['zachod', 'poludnie'], co: 0.9, od: 6, akt: 2, gdy: 0, mniej: { PO_SWIECA: 1 } },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 9, akt: 2, gdy: 0, flaga: 'PO_SREBRO' },
     ],
   },
   {
@@ -49,18 +50,17 @@ const fale = [
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.18, odpoczynek: 0.77, zycie: 1.24, obrazenia: 1.16 },
+    zlosc: { szybkosc: 1.16, odpoczynek: 0.84, zycie: 1.12, obrazenia: 1 },
     trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
     grupy: [
-      // v610 (SKLEP_EKONOMIA §6): te same potwory w dwóch grupach. Druga rusza, gdy pierwsza padnie, i po 5 s oddechu (było: 13 naraz, a Kolos z resztą wchodził, gdy zostało 4)
+      // v676 (PLAN_FALE_POLANA §4): dwie strony naraz, oddech z trzęsieniem ziemi, Kolos pod nicią, a w połowie jego życia dwie Bestie
       { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.55 },
       { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.55, od: 2 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 5 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 6 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 5, gdy: 0 },
-      { typ: 'ghul', ile: 6, z: ['zachod', 'wschod'], co: 1.8, od: 8, gdy: 0 },
-      { typ: 'bestia', ile: 1, z: ['zachod'], co: 0, od: 14, gdy: 0 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 11, gdy: 0 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 5 },
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 5, akt: 1, gdy: 0, trzesie: 5 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 6.5, akt: 1, gdy: 0 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 1.2, od: 8, akt: 1, gdy: 0 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 1.5, od: 0.5, akt: 2, gdy: 0, polowa: 'kolos' },     // ruszają, gdy Kolos straci połowę życia
     ],
   },
   {

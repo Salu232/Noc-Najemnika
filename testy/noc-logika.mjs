@@ -34,6 +34,7 @@ for (let pr = 0; pr < +ILE; pr++) {
       const groza = zyw.find(e => e.stan === 'zamach' && Math.hypot(e.x - b.x, e.y - b.y) < (e.typ.doskok ? 265 : e.typ.ciezki ? 170 : 100) && e.t > ((e.at && e.at.zamach) || e.typ.zamach) - 0.14);
       if (groza && !groza.widz) { groza.widz = 1; groza.czuje = Math.random() < 0.7; } if (!groza) for (const e of zyw) if (e.stan !== 'zamach') e.widz = 0;
       if (groza && groza.czuje && groza.typ.ciezki && b.sila > 30) { w.unik = true; w.ruchX = -dx / nd; w.ruchY = -dy / nd; trzyma = false; }
+      else if ((gra.faleZiemi || []).some(f => { if (f.widz == null) f.widz = Math.random() < 0.7; const o = Math.hypot(b.x - f.x, (b.y - f.y) / 0.62) - f.r; return f.widz && o > 0 && o < 45; }) && b.sila > 30) { w.unik = true; w.ruchX = dx / nd; w.ruchY = dy / nd; trzyma = false; }   // v676: przez falę Kolosa
       else if (groza && groza.czuje && groza.typ.doskok && b.sila > 30) { const g = Math.atan2(b.y - groza.y, b.x - groza.x) + (Math.random() < 0.5 ? 1.5 : -1.5); w.unik = true; w.ruchX = Math.cos(g); w.ruchY = Math.sin(g); trzyma = false; }   // v668: skok Bestii: w bok
       else if (groza && groza.czuje && b.sila > 20 && !(b.stan === 'cios' && b.cios.faza === 'ciecie')) { w.blok = true; w.kat = Math.atan2(groza.y - b.y, groza.x - b.x); trzyma = false; }
       else if (nd > gra.bron.zasieg * 0.85) {

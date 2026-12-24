@@ -885,7 +885,7 @@ export const SKOK_BESTII = { przerwa: 0.6, krag: 215, grzeznie: 1.5, odslonieta:
 export const NIC = { zasieg: 430, snuje: 0.7, oslona: 0.5, chwieje: 1, nastepna: 2.5, wraca: 0, kula: { szybciej: 1.5, rani: 3 } };
 // v675: moc Kolosa. przod: mnożnik ran od zwykłych cięć z przodu (mocny cios bije w całości), kat: szerokość przodu w radianach;
 // fala po uderzeniu w ziemię: biegnie `szybkosc` na sekundę aż do `zasieg`, co: tyle sekund między uderzeniami; tkwi: tyle sekund pięści tkwią w ziemi, gdy fala nie zwaliła bohatera; odsloniety: mnożnik ran w tym czasie
-export const GORA = { przod: 0.4, kat: 1.15, co: 6.5, zasieg: 270, szybkosc: 390, obrazenia: 1, tkwi: 2, odsloniety: 2 };
+export const GORA = { przod: 0.4, kat: 1.15, co: 6.5, zasieg: 270, szybkosc: 390, obrazenia: 0.85, tkwi: 2, odsloniety: 2 };
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

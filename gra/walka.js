@@ -2572,6 +2572,12 @@ function specjalWedrowca(gra, e, d, doBoh, dt) {
   }
 }
 
+// v676: czy potwór z tej fali stracił już połowę życia (albo padł), choć zdążył wyjść z portalu
+function polowaZycia(gra, nazwa) {
+  if (gra.kolejka.some(q => q.typ === nazwa)) return false;
+  const z = gra.wrogowie.filter(e => e.typ.nazwa === nazwa && e.stan !== 'martwy'); return !z.length || z.some(e => e.zycie <= e.zycieMax * 0.5);
+}
+
 function aktualizujWrogow(gra, dt) {
   const boh = gra.bohater, zywi = gra.wrogowie;
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
@@ -3177,7 +3183,7 @@ function aktualizujEtapy(gra, dt) {
       // v195d (Antigravity): grupa z `gdy` to drugi rzut fali: rusza, gdy z wcześniejszych zostanie najwyżej `gdy` potworów
       for (const g of grupy) for (let i = 0; i < g.ile; i++) {
         const zr = g.z[i % g.z.length] === 'boss' || g.z[i % g.z.length] === 'woda' ? g.z[i % g.z.length] : WODA && (g.typ === 'topielec' || g.typ === 'utopiec') ? 'woda' : null, off = (g.od || 0) + i * g.co;   // plan 6.2: topielce tylko z wody
-        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, akt: g.akt, nauka: g.nauka, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, nauka: g.nauka, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
+        gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, akt: g.akt, polowa: g.polowa, trzesie: g.trzesie, nauka: g.nauka, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, nauka: g.nauka, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       if (gra.kamien) for (const q of gra.kolejka) if (q.z === 'boss') q.t = 0;   // v631: rzuca się od razu po scenie
       gra.portale = []; zacznijPomysl(gra);
@@ -3186,6 +3192,7 @@ function aktualizujEtapy(gra, dt) {
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;
     kwestieWFali(gra);   // v505
+    if (gra.trzesie) { const T = gra.trzesie, m = (gra.walkaCzas - T.od) / T.ile; if (m >= 1 || m < 0) gra.trzesie = null; else if (m * T.ile >= T.krok * 0.85) { T.krok++; gra.wstrzas = Math.max(gra.wstrzas, 3 + 7 * m); gra.zdarzenia.push({ typ: 'trzesienie', moc: 0.35 + 0.65 * m }); } }   // v676: kroki Kolosa, coraz bliżej
     cieniePodWoda(gra); dzwonekFali(gra, dt);   // v605, v603
     for (const t of (ETAPY[gra.etap] && ETAPY[gra.etap].dzwony) || []) if (gra.walkaCzas >= t && gra.walkaCzas - dt < t) { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'probka', n: 'dzwon-1', glos: 0.9 }, { typ: 'krukDzwon' }); }   // v627: fala „Dzwony”, uderzenie i zaraz po nim gromada
     for (const p of gra.portale || []) {
@@ -3211,7 +3218,8 @@ function aktualizujEtapy(gra, dt) {
     if (gra.kolejka.some(q => q.gdy != null)) {                          // v195d: drugi rzut fali, gdy z pierwszego zostało niewielu
       const zostalo = gra.wrogowie.filter(o => !o.typ.boss && o.stan !== 'martwy' && !o.odWiedzmy).length + gra.kolejka.filter(q => q.gdy == null && q.z !== 'boss').length;
       const akt = Math.min(...gra.kolejka.filter(q => q.gdy != null).map(q => q.akt || 1));   // v669: fala w kilku aktach; następny akt czeka, aż ruszy poprzedni
-      const rzut = gra.kolejka.filter(q => q.gdy != null && (q.akt || 1) === akt && zostalo <= q.gdy);
+      const rzut = gra.kolejka.filter(q => q.gdy != null && (q.akt || 1) === akt && (q.polowa ? polowaZycia(gra, q.polowa) : zostalo <= q.gdy));
+      for (const q of rzut) if (q.trzesie) gra.trzesie = { od: gra.walkaCzas, ile: q.trzesie, krok: 0 };   // v676
       if (rzut.length) { for (const q of rzut) { q.t = gra.walkaCzas + PORTAL.otwarcie + q.off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0); delete q.gdy; } przydzielPortale(gra, rzut); for (const p of gra.portale) if (!p.otwarty && !p.zamkniety && p.od < gra.walkaCzas) p.od = gra.walkaCzas; }
     }
     const bossZ = gra.wrogowie.find(o => o.typ.boss && o.stan !== 'martwy');

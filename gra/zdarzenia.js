@@ -17,6 +17,7 @@ export const ZDARZENIA = {
   nic: { kat: 'walka', opis: 'v674: Guślarz zaczyna snuć nić do potwora.', pola: ['x', 'y'], wysyla: ['moce'], czyta: ['dzwiek'] },
   nic_pekla: { kat: 'walka', opis: 'v674: bohater zranił Guślarza, nić pękła. x2, y2: osłaniany potwór.', pola: ['x', 'x2', 'y', 'y2'], wysyla: ['moce'], czyta: ['rysowanie', 'dzwiek'] },
   utkwila: { kat: 'walka', opis: 'v673: Bestia nie trafiła i pazury ugrzęzły w ziemi (odsłonięta). kat: kierunek skoku.', pola: ['kat', 'x', 'y'], wysyla: ['moce'], czyta: ['rysowanie', 'dzwiek'] },
+  trzesienie: { kat: 'noc i przejścia', opis: 'v676: ziemia drży pod krokami Kolosa, zanim wyjdzie. moc: 0–1, rośnie.', pola: ['moc'], wysyla: ['walka'], czyta: ['dzwiek'] },
   brak_tchu: { kat: 'walka', opis: 'Gracz chce unik bez sił: dźwięk i błysk kółka kondycji.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   chwyt: { kat: 'walka', opis: 'Wróg chwycił bohatera. calun: chwyt Całunnika.', pola: ['calun', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   garda_blysk: { kat: 'walka', opis: 'Telegraf gardy wroga (Rycerz): po serii lekkich ciosów wróg za chwilę stawia gardę.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
