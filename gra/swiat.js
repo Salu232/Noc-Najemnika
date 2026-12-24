@@ -19,7 +19,10 @@ const zNazwy = () => { try { const m = /noc-mapa=(\w+)/.exec(window.name || '');
 // Na czas testów (Patryk, 27 XI 23:09: „daj odrazu mape z bagien”, „jak wszytko bedzie grało to wtedy to zmienimy”): gra otwiera się na bagnie.
 // Polana jest w menu pauzy („Próba: wróć na polanę”). Po testach: false.
 export const START_NA_BAGNIE = false;
-export const MAPA = ((m) => Object.hasOwn(ROZDZIALY, m || '') ? m : PIERWSZY)((globalThis.MAPA_NOCY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || ((n, p) => n || p)(typeof window !== 'undefined' && zNazwy(), zPamieci()) || (START_NA_BAGNIE ? 'bagno' : 'polana')));
+// v695 (nagranie Sala 24 XII): gra otwarta z ?mapa=kurhan w adresie po „Wejdź do kurhanu” wracała na początek Kurhanu, bo adres był ważniejszy
+// od przejścia. Teraz najpierw przejście (nazwa okna), potem adres, na końcu pamięć przeglądarki. Oba ślady przejścia czyszczą się zawsze.
+const Z_NAZWY = typeof window !== 'undefined' ? zNazwy() : null, Z_PAMIECI = zPamieci();
+export const MAPA = ((m) => Object.hasOwn(ROZDZIALY, m || '') ? m : PIERWSZY)(globalThis.MAPA_NOCY || Z_NAZWY || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapa')) || Z_PAMIECI || (START_NA_BAGNIE ? 'bagno' : 'polana'));
 // E0.3: opis bieżącego rozdziału z gra/rozdzialy/ (nazwa, noce, poranek, grafika tła, prolog, dźwięki).
 export const ROZDZIAL = ROZDZIALY[MAPA];
 export const BAGNO = MAPA === 'bagno';

@@ -2660,21 +2660,25 @@ void main() {
   // ---------- ślady na ziemi (krew, ciała, cienie drzew) ----------
   const KALUZE = ['kaluza_a', 'kaluza_b', 'kaluza_c', 'kaluza_d'];
   const BRYZGI = ['bryzg_a', 'bryzg_b', 'bryzg_c', 'bryzg_d', 'bryzg_e', 'bryzg_f', 'bryzg_g', 'bryzg_h'];
-  function swiezaKrew(sp, x, y) { if (sp.parent) sp.parent.removeChild(sp); krewC.addChild(sp); krewZ.push({ sp, od: czas, a0: sp.alpha, sx: sp.scale.x, sy: sp.scale.y, woda: WODA && glebia(x, y) > 0 }); }
+  // v695 (nagranie Sala 24 XII): po pięciu falach plac pod kamieniem był czerwonym dywanem i ginął na nim Wędrowiec. W jednym miejscu zostają na stałe
+  // najwyżej dwie zaschnięte plamy, reszta wsiąka do końca; plama spychana przez nowe zasycha, zamiast zostać świeża na zawsze
+  const krewGesto = new Map(), KREW_POLE = [130, 85], KREW_W_POLU = 2, KREW_SUCHA = 0.45;
+  function zostajeKrew(x, y, waga) { const k = Math.floor(x / KREW_POLE[0]) + ',' + Math.floor(y / KREW_POLE[1]), n = krewGesto.get(k) || 0; if (n >= KREW_W_POLU) return false; krewGesto.set(k, n + waga); return true; }
+  function swiezaKrew(sp, x, y) { if (sp.parent) sp.parent.removeChild(sp); krewC.addChild(sp); krewZ.push({ sp, od: czas, zostaje: zostajeKrew(x, y, Math.min(1, sp.width / 70)), a0: sp.alpha, sx: sp.scale.x, sy: sp.scale.y, woda: WODA && glebia(x, y) > 0 }); }
   const KREW_SWIEZA = 2, KREW_WSIAKA = 20, KREW_MAX = 80;   // audyt_v348 (Paczka 3): optymalizacja Hordy (było 260)
   function krewWsiaka() {
     if (!krewZ.length) return;
     let wsiakla = null, nad = krewZ.length - KREW_MAX;
     for (let i = 0; i < krewZ.length; i++) {
       const z = krewZ[i], wiek = czas - z.od, sp = z.sp;
-      const k = Math.max(0, Math.min(1, (wiek - KREW_SWIEZA) / (KREW_WSIAKA - KREW_SWIEZA))), q = k * k * (3 - 2 * k);
+      const nadmiar = nad-- > 0, k = nadmiar ? 1 : Math.max(0, Math.min(1, (wiek - KREW_SWIEZA) / (KREW_WSIAKA - KREW_SWIEZA))), q = k * k * (3 - 2 * k);
       if (z.woda) { sp.alpha = z.a0 * (1 - q); sp.scale.set(z.sx * (1 + 0.5 * q), z.sy * (1 + 0.5 * q)); }
       else {
-        sp.alpha = z.a0 * (1 - 0.6 * q);
+        sp.alpha = z.a0 * (1 - (z.zostaje ? 1 - KREW_SUCHA : 1) * q);
         const r = Math.round(255 - 135 * q), g = Math.round(255 - 165 * q), b = Math.round(255 - 170 * q);   // ku brązowi zaschniętej krwi
         sp.tint = (r << 16) | (g << 8) | b;
       }
-      if (wiek >= KREW_WSIAKA || nad-- > 0) { if (!z.woda) (wsiakla || (wsiakla = new P.Container())).addChild(sp); else sp.destroy(); z.koniec = true; }
+      if (wiek >= KREW_WSIAKA || nadmiar) { if (!z.woda && z.zostaje) (wsiakla || (wsiakla = new P.Container())).addChild(sp); else sp.destroy(); z.koniec = true; }
     }
     if (wsiakla) { renderer.render(wsiakla, { renderTexture: sladyRT, clear: false }); wsiakla.destroy({ children: true }); }
     for (let i = krewZ.length - 1; i >= 0; i--) if (krewZ[i].koniec) krewZ.splice(i, 1);
@@ -2733,7 +2737,7 @@ void main() {
     for (const f of blyski) f.sp.destroy(); blyski.length = 0;
     for (const f of vfxL) f.c.destroy({ children: true }); vfxL.length = 0;
     for (const t of trupy) t.sp.destroy(); trupy.length = 0;
-    for (const z of krewZ) z.sp.destroy(); krewZ.length = 0;
+    for (const z of krewZ) z.sp.destroy(); krewZ.length = 0; krewGesto.clear();
     renderer.render(new P.Container(), { renderTexture: sladyRT, clear: true });
     const CI = RYS.cienie;   // E0.3ak: cienie przy ziemi z rozdziału
     dorysujSlady(DRZEWA.map(d => ({ typ: 'cien', x: d.x + 14, y: d.y + 3, w: d.h * CI.drzewa.w, h: d.h * CI.drzewa.h, alfa: CI.drzewa.alfa })));   // v225: Kurhan, szersze korony i korzenie
@@ -3721,14 +3725,13 @@ void main() {
   function rysujKamien(gra, dt) {
     const K = gra.kamien, X = KAMIEN_RYT.x, Y = KAMIEN_RYT.y, b = gra.bohater; if (!K) { if (kamRys) { kamRys.C.visible = kamRys.pas.visible = false; } return; }
     if (!kamRys) {
-      const C = new P.Container(), rysy = new P.Graphics(), slad = new P.Graphics(), pas = new P.Graphics(), lat = obrazyKurhanu['grob-latarnia'] ? new P.Sprite(P.Texture.from(obrazyKurhanu['grob-latarnia'])) : null, odl = new P.Container();
+      const C = new P.Container(), rysy = new P.Container(), slad = new P.Container(), pas = new P.Graphics(), lat = obrazyKurhanu['grob-latarnia'] ? new P.Sprite(P.Texture.from(obrazyKurhanu['grob-latarnia'])) : null, odl = new P.Container();
       C.zIndex = (runaWz ? runaWz.z : Y) + 0.6; C.addChild(rysy, slad); pas.zIndex = 99999; aktorzy.addChild(C, pas, odl); odl.zIndex = Y + 40;
-      for (const [x0, y0, kr] of [[-6, -150, [[14, 34], [-12, 30], [16, 40], [-8, 26]]], [6, -112, [[26, 14], [10, 30], [20, 16]]], [-8, -86, [[-24, 20], [-6, 32], [-14, 18]]]])
-        for (const [sz, kol, a] of [[7, 0x0b0910, 0.9], [2.2, 0x6d4aa0, 0.55]]) { rysy.lineStyle(sz, kol, a); let x = x0, y = y0; rysy.moveTo(x, y); for (const [dx, dy] of kr) { x += dx; y += dy; rysy.lineTo(x, y); } }
-      slad.lineStyle(0); slad.beginFill(0xe9e2d2, 0.62); slad.drawEllipse(0, 0, 7, 8); for (const [dx, dy, r] of [[-6.5, -11, -0.22], [-2, -14, -0.06], [2.6, -13.5, 0.08], [6.6, -10.5, 0.26]]) { slad.drawEllipse(dx, dy, 1.9, 5); } slad.drawEllipse(-9.5, -1.5, 4.4, 2); slad.endFill();
-      C.position.set(X, Y); slad.position.set(-22, -46); slad.scale.set(0.85, 0.95);
+      // v695 (nagranie Sala 24 XII): pęknięcia i ślad dłoni malowane (narzedzia/plac/kamien-rysy.py), a nie łamane kreski i kółka z kodu
+      for (const [g, n, t] of [[rysy, 'kamien-rysy', 0xd8d2d0], [slad, 'kamien-dlon', 0xb9b4ae]]) { const im = obrazyKurhanu[n]; if (!im) continue; const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(170 / 340, 440 / 520); q.scale.set(0.5); q.tint = t; g.addChild(q); }
+      C.position.set(X, Y);
       if (lat) { lat.anchor.set(0.5, 0.95); lat.scale.set(54 / lat.texture.height); lat.tint = 0x8b8a94; lat.position.set(X + 118, Y + 52); lat.zIndex = Y + 52; aktorzy.addChild(lat); }
-      const im = obrazyKurhanu['k-kamienie']; if (im) for (const [dx, dy, s, o] of [[-96, 34, 40, 0.2], [58, 52, 34, 2.1], [104, 6, 30, 3.4], [-40, 58, 24, 1.2]]) { const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(0.5, 0.8); q.scale.set(s / im.width * (o > 2 ? -1 : 1), s / im.width); q.tint = 0x8c8696; q.position.set(X + dx, Y + dy); odl.addChild(q); }
+      const im = obrazyKurhanu['k-kamienie']; if (im) for (const [dx, dy, s, o] of [[-96, 34, 40, 0.2], [58, 52, 34, 2.1], [104, 6, 30, 3.4], [-40, 58, 24, 1.2]]) { const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(0.5, 0.8); q.scale.set(s / im.width * (o > 2 ? -1 : 1), s / im.width); q.tint = 0x8f8a80; q.position.set(X + dx, Y + dy); odl.addChild(q); }
       kamRys = { C, rysy, slad, pas, lat, odl, p: 0 };
     }
     const R = kamRys, pekl = K.pekl != null, dzien = gra.faza === 'wedrowka' || gra.faza === 'odchodzi'; R.C.visible = true;
