@@ -31,7 +31,7 @@ import { zrobKolo } from './kolo.js';
 import { MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
+import { GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
 // v523 (Tura 1: „mocniejszy biomeTint na architekturę … Kurhanu”, paleta −20–25% cieplej): na Kurhanie każdy odcień kamienia i drewna przesunięty z sinego w ciepły, brudny szary (R bez zmian, G ×0,95, B ×0,80)
@@ -3826,7 +3826,7 @@ void main() {
     if (e.stan === 'skok') smugaWroga(e, typ, czasy, fw); else e._smuga = false;
     const sp = pulaWrogow.wez(); sp.skew.x = csk;
     if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
-    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * (k.gd ? 1 : zn) * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot + (e.utkwila ? sx * (0.2 + 0.03 * Math.sin(czas * 17)) : 0);
+    sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.fx || 1) * (k.gd ? 1 : zn) * skx, fw.skala * (k.s || 1) * sky); sp.rotation = rot + (e.utkwila && !typ.ciezki ? sx * (0.2 + 0.03 * Math.sin(czas * 17)) : 0);
     let zan = 0;
     if (WODA && wzlot <= 0) {
       const g = glebia(e.x, e.y), cel = g <= 0 ? 0 : g < 1 ? 0.06 + 0.22 * g : 0.28 + 0.14 * Math.min(1, (g - 1) / 0.5);   // v169: w głębi po pas
@@ -3883,6 +3883,28 @@ void main() {
       }
     }
     zapowiedzKolosa(e, gra);
+  }
+  // v675: fala po uderzeniu Kolosa: wał ziemi biegnie kręgiem, za nim ciemna bruzda, na grzbiecie lecą grudy
+  function rysujFaleZiemi(gra) {
+    for (const f of gra.faleZiemi || []) {
+      const a = Math.min(1, f.r / 60) * Math.min(1, (GORA.zasieg - f.r) / 70 + 0.25);
+      if (!f._fx) { f._fx = true; fala({ x: f.x, y: f.y, czas: GORA.zasieg / GORA.szybkosc, r0: 20, r1: GORA.zasieg, szer1: 50, sila: 16, blask: 0.25, kolor: KOLOR_FALI.przemiana }); for (const k of [0, 1.05, 2.1, 3.14, 4.2, 5.2]) kurz(f.x, f.y, k, 3, 1.5); }
+      const los = (k, m) => { const v = Math.sin(k * 127.1 + m * 311.7 + f.x) * 43758.5; return v - Math.floor(v); }, N = 60;   // nierówny brzeg o stałym kształcie: fala nie migocze
+      const pkt = (k, dr) => { const kat = k / N * TAU, r = Math.max(4, f.r + dr + (los(k % N, 1) - 0.5) * 13); return [f.x + Math.cos(kat) * r, f.y + Math.sin(kat) * r * PERSP]; };
+      for (const [dr, gr, al] of [[-34, 26, 0.13], [-20, 18, 0.22], [-9, 11, 0.36]]) { const r = Math.max(4, f.r + dr); znakiZiemia.lineStyle(gr, 0x0c0906, al * a); znakiZiemia.drawEllipse(f.x, f.y, r, r * PERSP); }
+      for (let k = 0; k < N; k++) {   // grzbiet fali z kawałków różnej grubości i jasności
+        const [x0, y0] = pkt(k, 0), [x1, y1] = pkt(k + 1, 0), g = 0.6 + los(k, 2) * 0.9;
+        znakiZiemia.lineStyle(9 * g, 0x4a3826, 0.8 * a); znakiZiemia.moveTo(x0, y0); znakiZiemia.lineTo(x1, y1);
+        znakiZiemia.lineStyle(7 * g, 0x8a6e4c, 0.6 * a); znakiZiemia.moveTo(x0, y0 - 3 * g); znakiZiemia.lineTo(x1, y1 - 3 * g);
+        if (los(k, 3) > 0.35) { znakiZiemia.lineStyle(1.8, 0xe2c79a, 0.8 * a); znakiZiemia.moveTo(x0, y0 - 5 * g); znakiZiemia.lineTo(x1, y1 - 5 * g); }
+      }
+      znakiZiemia.lineStyle(0);
+      for (let k = 0; k < 44; k++) {   // kamyki podskakują nad grzbietem
+        const kat = (k + los(k, 4)) / 44 * TAU, r = f.r + (los(k, 5) - 0.6) * 34, h = Math.abs(Math.sin(f.r * 0.045 + los(k, 6) * 6)) * (8 + los(k, 7) * 20), w = 1.6 + los(k, 8) * 3.4, x = f.x + Math.cos(kat) * r, y = f.y + Math.sin(kat) * r * PERSP - h;
+        znakiZiemia.beginFill(los(k, 9) > 0.5 ? 0x7a6246 : 0x3c2e20, 0.95 * a); znakiZiemia.drawPolygon([x - w, y, x - w * 0.2, y - w * 0.9, x + w, y - w * 0.2, x + w * 0.3, y + w * 0.8]); znakiZiemia.endFill();
+      }
+      for (let i = 0; i < 5; i++) { const k = losuj(0, TAU), x = f.x + Math.cos(k) * f.r, y = f.y + Math.sin(k) * f.r * PERSP; obloczek(x, y - 4, Math.cos(k) * 60, losuj(-150, -60), 2, losuj(4, 10), losuj(0.25, 0.5), 0.7, i % 2 ? 0x4a3826 : 0x6a5236, false); }
+    }
   }
   // v674: nić Guślarza: trzy splecione pasma od jego dłoni do osłanianego potwora i światełka, które po niej płyną
   function rysujNici(gra) {
@@ -3955,6 +3977,7 @@ void main() {
       znakiZiemia.lineStyle(2.5, 0xff5a3a, 0.5 + 0.4 * q); znakiZiemia.beginFill(0xff3a1a, 0.08 + 0.2 * q); znakiZiemia.drawEllipse(c.x, c.y, 34, 34 * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
     }
     if (e.typ.ciezki && e.stan === 'zamach' && e.cel) {
+      if (ROZDZIAL.moce && e.typ.falaZiemi && e.at === e.typ.falaZiemi) { znakiZiemia.lineStyle(2, 0xff7a4a, 0.35); znakiZiemia.drawEllipse(e.x, e.y, GORA.zasieg, GORA.zasieg * PERSP); znakiZiemia.lineStyle(0); }   // v675: dotąd dobiegnie fala
       const q = ogr(e.t / (e.at || e.typ).zamach, 0, 1);
       if (pojedynkuje(e) && !(e.at && e.at.dookola)) {   // v594: w pojedynku czyta się sylwetkę i miecz; na ziemi zostaje tylko cień zasięgu
         znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.1 + 0.12 * q); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); e._uderzyl = false; return;
@@ -5438,7 +5461,7 @@ void main() {
       }
     }
     if (stanRys.pulaGus) stanRys.pulaGus.start();
-    rysujNici(gra);
+    rysujNici(gra); rysujFaleZiemi(gra);
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
       if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
         const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;

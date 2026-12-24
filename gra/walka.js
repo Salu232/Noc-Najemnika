@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { WATAHA, SKOK_BESTII, NIC, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule } from './moce.js';   // v671
+import { WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -1926,6 +1926,7 @@ function trafBohatera(gra, e, poOknie = false) {
   }
   const powala = ROZDZIAL.moce && e.typ.nazwa === 'bestia';              // v673: skok bez bloku zwala bohatera z nóg
   zranBohatera(gra, ob, odWroga, ciezki || powala);
+  if (e.falaOd) falaZwalila(e.falaOd);                                    // v675
   if (powala && b.stan === 'zachwiany') { b.trwanie = SKOK_BESTII.powala; b.lezyDo = gra.czas + SKOK_BESTII.powala; }
   if (e.typ.chwyt && b.zycie > 0 && gra.czas - (b.chwytKoniec ?? -9) > 2.5) {   // po puszczeniu 2,5 s spokoju, żeby nie trzymały na zmianę bez końca                                     // topielec chwyta: bohater stoi, dopóki go nie przetnie
     b.chwyt = e.typ.chwyt * (poz(gra, 'pancerz') >= 3 ? 0.5 : 1) * (tal(gra, 'wiedzma') ? 0.6 : 1); b.chwytWrog = e; b.odrzutX = b.odrzutY = 0;
@@ -2115,7 +2116,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   }
   if (e.podNicia) ile *= NIC.oslona;                                       // v674: nić Guślarza osłania
   if (e.nic && !zKlatwy) pekaNic(gra, e);
-  if (e.utkwila && !zKlatwy) ile = Math.round(ile * SKOK_BESTII.odslonieta);   // v673: Bestia z pazurami w ziemi
+  if (e.utkwila && !zKlatwy) ile = Math.round(ile * (e.typ.nazwa === 'kolos' ? GORA.odsloniety : SKOK_BESTII.odslonieta));   // v673: Bestia z pazurami w ziemi, v675: Kolos z pięściami
+  else if (ROZDZIAL.moce && e.typ.nazwa === 'kolos' && !przerywa && !zKlatwy && e.stan !== 'ogluszony' && (e.stan === 'idzie' || Math.abs(roznicaKata(kat + Math.PI, e.kat)) < GORA.kat)) ile *= GORA.przod;   // v675: z przodu twardy jak skała
   if (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
@@ -2575,7 +2577,7 @@ function aktualizujWrogow(gra, dt) {
   const oslona = oslonaOgnia(gra), bohWKregu = !boh.wChacie && wKregu(gra, boh, oslona);
   const wd = gra.wedr, wedrCelem = wd && !wd.nieMa && gra.faza === 'walka' && !['kleczy', 'przyklek', 'wstaje_k', 'siedzi', 'siada'].includes(wd.stan);   // v250
   if (ROZDZIAL.moce) szalGhuli(gra, dt, gra.faza === 'walka' && !(ETAPY[gra.etap] && ETAPY[gra.etap].uczy));   // v671
-  if (ROZDZIAL.moce) niciGuslarzy(gra, dt);   // v674
+  if (ROZDZIAL.moce) { niciGuslarzy(gra, dt); faleZiemi(gra, dt, PERSP_K, trafBohatera); }   // v674, v675
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
@@ -2751,7 +2753,7 @@ function aktualizujWrogow(gra, dt) {
           }
         } else if (d < (typ.falaZiemi ? typ.zasiegAtaku + 30 : typ.zasiegAtaku) + b.promien && !droga) {           // !droga: nie atakuje przez ścianę chaty (28 XI: bestia skakała na bohatera za chatą)
           // audyt_v348 (01_Polana Paczka 2 #3): drugi atak Kolosa — ciężkie uderzenie obszarowe w ziemię z ostrzeżeniem i falą uderzeniową
-          if (typ.falaZiemi && (gra.czas - (e.falaZiemiOd ?? -9) >= typ.falaZiemi.coIle) && (d < typ.falaZiemi.strefa || e.zycie < e.zycieMax * 0.7)) {
+          if (typ.falaZiemi && (gra.czas - (e.falaZiemiOd ?? -9) >= (ROZDZIAL.moce ? GORA.co : typ.falaZiemi.coIle)) && (ROZDZIAL.moce || d < typ.falaZiemi.strefa || e.zycie < e.zycieMax * 0.7)) {
             e.at = typ.falaZiemi; e.falaZiemiOd = gra.czas; e.stan = 'zamach'; e.t = 0; e.kat = doBoh;
             e.cel = { x: e.x, y: e.y };
             e.odpoczynek = typ.falaZiemi.odpoczynek * e.mOdp;
@@ -2809,6 +2811,8 @@ function aktualizujWrogow(gra, dt) {
           const cx = e.x + Math.cos(e.kat) * e.at.cel, cy = e.y + Math.sin(e.kat) * e.at.cel;
           if (Math.hypot(b.x - cx, b.y - cy) < e.at.strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
         }
+      } else if (!e.trafil && ROZDZIAL.moce && typ.falaZiemi && e.at === typ.falaZiemi && e.t >= e.at.skok * 0.5) {   // v675: fala biegnie po ziemi
+        e.trafil = true; falaKolosa(gra, e); gra.wstrzas = Math.max(gra.wstrzas, 16); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa });
       } else if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
         if (typ.nazwa === 'kolos') { const px = e.cel ? e.cel.x : e.x + Math.cos(e.kat) * 50, py = e.cel ? e.cel.y : e.y + Math.sin(e.kat) * 50;   // v513b (Sal): strzał ciosu: wstrząs i kurz w klatce kontaktu
@@ -2819,7 +2823,7 @@ function aktualizujWrogow(gra, dt) {
         e.trafil = true; if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera (v250: albo wędrowca)
       }
       if (typ.doskok && e.lot) { e.vx = e.lot.vx; e.vy = e.lot.vy; }       // leci równo do celu, ściany chaty go zatrzymują
-      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } }
+      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } else if (ROZDZIAL.moce && typ.falaZiemi && e.at === typ.falaZiemi) wbitePiesci(gra, e); }
     } else if (e.stan === 'odpoczynek') {
       if (e.utkwila) { e.vx = e.vy = e.kx = e.ky = 0; e.drzy = Math.sin(gra.czas * 34) * 1.6 * (0.4 + e.t / e.odpoczynek); }   // v673: szarpie pazury z ziemi
       const utkwil = e.utkwila || typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
@@ -3631,7 +3635,7 @@ function krypta(gra, dt, w) {
 // Po upadku w krypcie: wstaje przy ognisku, a starcie, którego nie skończył, czeka na niego jeszcze raz
 function upadekWKrypcie(gra) {
   const K = gra.krypta;
-  gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = []; gra.wybuchy = [];
+  gra.wrogowie = []; gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = []; gra.wybuchy = []; gra.faleZiemi = [];
   for (const id in K.strefy) if (K.strefy[id] === 'trwa') { delete K.strefy[id]; if (id === 'kondukt') K.kondukt = null; if (id === 'kaplica') { K.wosk = { za: 0.01 }; } }
   gra.faza = 'krypta'; gra.bohater.zycie = gra.bohater.zycieMax;
   powiedz(gra, 'Znowu ten ogień. Krypta czeka.', 4);

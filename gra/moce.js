@@ -1,6 +1,6 @@
 // v671 (PLAN_FALE_POLANA §2, Sal 23 XII: „potwory mocno określić mocą, czym się wyróżniają”): moce potworów z Polany.
 // Włącza je cecha `moce` w rozdziale (gra/rozdzialy/polana.js). Liczby w dane.js (WATAHA). Tu sama logika, bez rysowania.
-import { WATAHA, SKOK_BESTII, NIC } from './dane.js';
+import { WATAHA, SKOK_BESTII, NIC, GORA } from './dane.js';
 
 const ghulNaNogach = e => e.typ.nazwa === 'ghul' && e.zycie > 0 && e.stan !== 'martwy' && e.stan !== 'wynurza';
 
@@ -78,6 +78,23 @@ export function odbijKule(gra, p) {
   const k = Math.atan2(g.y - b.y, g.x - b.x), v = Math.hypot(p.vx, p.vy) * NIC.kula.szybciej;
   gra.pociski.push({ x: b.x + Math.cos(k) * 26, y: b.y + Math.sin(k) * 26, gus: true, odbita: true, od: g, z: 45, vx: Math.cos(k) * v, vy: Math.sin(k) * v, v, t: 0, zycie: 2.2, promien: p.promien, obrazenia: NIC.kula.rani });
 }
+// Kolos bije w ziemię: fala biegnie od niego kręgiem. splaszcz: spłaszczenie ziemi w tej kamerze; traf: trafBohatera z walka.js
+export function falaKolosa(gra, e) { e.falaTrafila = false; (gra.faleZiemi || (gra.faleZiemi = [])).push({ x: e.x, y: e.y, r: 24, od: e, obrazenia: e.obrazenia * GORA.obrazenia }); }
+export function faleZiemi(gra, dt, splaszcz, traf) {
+  const l = gra.faleZiemi; if (!l || !l.length) return;
+  const b = gra.bohater, d = f => Math.hypot(b.x - f.x, (b.y - f.y) / splaszcz);
+  for (const f of l) {
+    const r0 = f.r; f.r += GORA.szybkosc * dt;
+    if (!f.minela && d(f) <= f.r + b.promien && d(f) >= r0 - b.promien - 4) {
+      f.minela = true; const k = Math.atan2(b.y - f.y, b.x - f.x);
+      traf(gra, { x: b.x - Math.cos(k) * 30, y: b.y - Math.sin(k) * 30, typ: { ciezki: true }, obrazenia: f.obrazenia, vx: 0, vy: 0, stan: 'fala', falaOd: f.od });
+    }
+  }
+  gra.faleZiemi = l.filter(f => f.r < GORA.zasieg);
+}
+// Pięści grzęzną; jeśli fala zwaliła bohatera, Kolos wyrywa je od razu
+export function wbitePiesci(gra, e) { if (e.falaTrafila) return; e.utkwila = true; e.odpoczynek = GORA.tkwi; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat }); }
+export function falaZwalila(e) { e.falaTrafila = true; if (e.utkwila) { e.utkwila = false; e.drzy = 0; e.t = Math.max(e.t, e.odpoczynek - 0.4); } }
 export const ruchMocy = (gra, e, ...r) => e.typ.nazwa === 'ghul' ? ruchGhula(gra, e, ...r) : e.typ.nazwa === 'bestia' ? ruchBestii(gra, e, ...r) : null;
 
 // Ruch ghula, gdy nie idzie zwyczajnie: cofa się po śmierci druha albo, gdy został sam, krąży i zbiera odwagę. null: idzie jak zawsze
