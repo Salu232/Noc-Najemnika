@@ -509,7 +509,7 @@ export default {
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
       drzewaWzorcow: { mostek: [{ z: [3851.7], x: [3100, 3430], alfa: 0.42, w: [[3112, 3540], [3200, 3475], [3295, 3480], [3405, 3590], [3415, 3835], [3110, 3850]] },
         { z: [3602.6, 3584.4, 3568.8, 3563.4], x: [3460, 3535], alfa: 0.42, w: [[3445, 3420], [3570, 3420], [3570, 3560], [3510, 3585], [3445, 3600]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
-      // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
+      // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, bez kolein (v691, Sal), na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
       place: [{ pkt: [[1742, 4690], [1772, 4640], [1850, 4606], [1960, 4590]], skala: 0.9, zanik: [90, 60] }, { pkt: [[1652, 4566], [1710, 4594], [1790, 4602], [1900, 4592]], skala: 0.9, zanik: [90, 60] },
         { pkt: [[1735, 4612], [1830, 4594], [1960, 4582], [2080, 4588], [2190, 4606]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 1557, y: 4413.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
@@ -519,7 +519,7 @@ export default {
         ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
         ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
         ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
-        ['droga', [1868, 4990], [1770, 4722], 110, 60], ['mlyn', [1700, 4660], [1960, 4588], 90, 150, 0.6],
+        ['droga', [1868, 4990], [1770, 4722], 110, 60],
           // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
