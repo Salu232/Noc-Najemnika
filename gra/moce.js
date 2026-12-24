@@ -1,21 +1,23 @@
 // v671 (PLAN_FALE_POLANA §2, Sal 23 XII: „potwory mocno określić mocą, czym się wyróżniają”): moce potworów z Polany.
 // Włącza je cecha `moce` w rozdziale (gra/rozdzialy/polana.js). Liczby w dane.js (WATAHA). Tu sama logika, bez rysowania.
-import { WATAHA, SKOK_BESTII, NIC, GORA } from './dane.js';
+import { WATAHA, SKOK_BESTII, NIC, GORA, MOCE_TRUDNOSC, trudnosc } from './dane.js';
+const moc = () => MOCE_TRUDNOSC[trudnosc()] || MOCE_TRUDNOSC.zwykla;   // v677
 
 const ghulNaNogach = e => e.typ.nazwa === 'ghul' && e.zycie > 0 && e.stan !== 'martwy' && e.stan !== 'wynurza';
 
-// Szał krwi: gdy WATAHA.od ghuli stanie blisko bohatera, wszystkie w pobliżu wpadają w szał (e.szal). Mija, gdy bohater się wyrwie albo zabije jednego.
+// Szał krwi: gdy tylu ghuli (szalOd) stanie blisko bohatera, wszystkie w pobliżu wpadają w szał (e.szal). Mija, gdy bohater się wyrwie albo zabije jednego.
 export function szalGhuli(gra, dt, wolno) {
   const b = gra.bohater; let blisko = 0;
   for (const e of gra.wrogowie) if (ghulNaNogach(e)) { e.ghulD = Math.hypot(e.x - b.x, e.y - b.y); if (e.ghulD < WATAHA.promien && !e.naWedr) blisko++; }
   if (!gra.szal) {
-    if (!wolno || blisko < WATAHA.od || gra.czas < (gra.szalPo || 0) || b.stan === 'upadl' || b.zycie <= 0) return;
+    if (!wolno || blisko < moc().szalOd || gra.czas < (gra.szalPo || 0) || b.stan === 'upadl' || b.zycie <= 0) return;
     gra.szal = { luzem: 0 };
     let pierwszy = true;
     for (const e of gra.wrogowie) if (ghulNaNogach(e) && e.ghulD < WATAHA.zasieg) { e.szal = true; gra.zdarzenia.push({ typ: 'szal', x: e.x, y: e.y, pierwszy }); pierwszy = false; }
     return;
   }
-  gra.szal.luzem = blisko < WATAHA.od ? gra.szal.luzem + dt : 0;
+  if (gra.szal.gasnie != null && (gra.szal.gasnie -= dt) <= 0) { koniecSzalu(gra); return; }   // v677: na Średniej szał trwa jeszcze chwilę po śmierci jednego
+  gra.szal.luzem = blisko < moc().szalOd ? gra.szal.luzem + dt : 0;
   if (gra.szal.luzem > WATAHA.wyrwanie || !wolno || b.stan === 'upadl') { koniecSzalu(gra); return; }
   for (const e of gra.wrogowie) if (!e.szal && ghulNaNogach(e) && e.ghulD < WATAHA.promien) { e.szal = true; gra.zdarzenia.push({ typ: 'szal', x: e.x, y: e.y, pierwszy: false }); }
 }
@@ -28,7 +30,7 @@ export function padlGhul(gra, padly) {
     if (e === padly || !ghulNaNogach(e) || !e.szal || e.stan === 'skok' || e.stan === 'ogluszony') continue;
     e.cofka = WATAHA.cofka; e.stan = 'idzie'; e.t = 0; e.drzy = 0;
   }
-  koniecSzalu(gra);
+  if (moc().szalGasnie && gra.szal.gasnie == null) gra.szal.gasnie = moc().szalGasnie; else koniecSzalu(gra);
   gra.zdarzenia.push({ typ: 'szal_koniec', x: padly.x, y: padly.y });
 }
 
@@ -44,7 +46,9 @@ function ruchBestii(gra, e, dx, dy, d, szyb) {
 // Koniec skoku: jeśli nie doszła do bohatera (unik albo pudło), pazury grzęzną w ziemi
 export function ladujeBestia(gra, e) {
   gra.skokBestiiPo = gra.czas + SKOK_BESTII.przerwa;
-  if (e.doszla) return;
+  if (e.doszla) { e.drugi = false; return; }
+  if (!e.drugi && Math.random() < moc().drugiSkok) { e.drugi = true; e.stan = 'zamach'; e.t = e.typ.zamach * 0.2; e.celSkoku = null; return; }   // v677: odbija się i skacze jeszcze raz
+  e.drugi = false;
   e.utkwila = true; e.odpoczynek = SKOK_BESTII.grzeznie; e.vx = e.vy = 0;
   gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat });
 }
@@ -54,23 +58,23 @@ export function niciGuslarzy(gra, dt) {
   for (const e of gra.wrogowie) e.podNicia = false;
   for (const g of gra.wrogowie) {
     if (g.typ.nazwa !== 'wiedzma') continue;
-    if (!niePadl(g)) { g.nic = null; continue; }
-    if (g.nic && (!niePadl(g.nic) || Math.hypot(g.nic.x - g.x, g.nic.y - g.y) > NIC.zasieg * 1.25)) { g.nic = null; g.nicPo = gra.czas + NIC.nastepna; }
-    if (!g.nic) {
-      if (g.stan === 'ogluszony' || gra.czas < (g.nicPo || 0)) continue;
+    if (!niePadl(g)) { g.nici = null; continue; }
+    if (!g.nici) { g.nici = []; g.nicZostalo = moc().nici; }
+    g.nici = g.nici.filter(n => { const jest = niePadl(n.o) && Math.hypot(n.o.x - g.x, n.o.y - g.y) < NIC.zasieg * 1.25; if (!jest) { g.nicPo = gra.czas + NIC.nastepna; g.nicZostalo++; } return jest; });
+    if (g.nicWroci && gra.czas > g.nicWroci) { g.nicWroci = 0; g.nicZostalo++; }
+    if (g.nicZostalo > 0 && g.stan !== 'ogluszony' && gra.czas >= (g.nicPo || 0)) {
       let naj = null;
-      for (const o of gra.wrogowie) if (o !== g && !o.typ.pocisk && !o.typ.boss && niePadl(o) && Math.hypot(o.x - g.x, o.y - g.y) < NIC.zasieg && !gra.wrogowie.some(x => x.nic === o) && (!naj || o.zycieMax > naj.zycieMax)) naj = o;
-      if (!naj) continue;
-      g.nic = naj; g.nicT = 0; gra.zdarzenia.push({ typ: 'nic', x: g.x, y: g.y });
+      for (const o of gra.wrogowie) if (o !== g && !o.typ.pocisk && !o.typ.boss && niePadl(o) && Math.hypot(o.x - g.x, o.y - g.y) < NIC.zasieg && !gra.wrogowie.some(x => x.nici && x.nici.some(n => n.o === o)) && (!naj || o.zycieMax > naj.zycieMax)) naj = o;
+      if (naj) { g.nici.push({ o: naj, t: 0 }); g.nicZostalo--; g.nicPo = gra.czas + 0.6; gra.zdarzenia.push({ typ: 'nic', x: g.x, y: g.y }); }
     }
-    g.nicT = Math.min(1, g.nicT + dt / NIC.snuje); if (g.nicT >= 1) g.nic.podNicia = true;
+    for (const n of g.nici) { n.t = Math.min(1, n.t + dt / NIC.snuje); if (n.t >= 1) n.o.podNicia = true; }
   }
 }
-// Bohater zranił Guślarza: nić pęka, a osłaniany się chwieje
+// Bohater zranił Guślarza: pęka jedna nić, a osłaniany się chwieje
 export function pekaNic(gra, g) {
-  const o = g.nic; g.nic = null; g.nicPo = NIC.wraca ? gra.czas + NIC.wraca : Infinity;
-  if (o && g.nicT >= 1 && niePadl(o)) { o.podNicia = false; o.stan = 'ogluszony'; o.t = 0; o.ogluszCzas = NIC.chwieje; o.at = null; o.cel = null; o.lot = null; o.celSkoku = null; o.vx = o.vy = 0; }
-  gra.zdarzenia.push({ typ: 'nic_pekla', x: g.x, y: g.y, x2: o ? o.x : g.x, y2: o ? o.y : g.y });
+  const n = g.nici.shift(), o = n.o; if (moc().nicWraca) g.nicWroci = gra.czas + moc().nicWraca;
+  if (n.t >= 1 && niePadl(o)) { o.podNicia = false; o.stan = 'ogluszony'; o.t = 0; o.ogluszCzas = NIC.chwieje; o.at = null; o.cel = null; o.lot = null; o.celSkoku = null; o.vx = o.vy = 0; }
+  gra.zdarzenia.push({ typ: 'nic_pekla', x: g.x, y: g.y, x2: o.x, y2: o.y });
 }
 // Doskonały blok odsyła kulę do Guślarza
 export function odbijKule(gra, p) {
@@ -93,7 +97,10 @@ export function faleZiemi(gra, dt, splaszcz, traf) {
   gra.faleZiemi = l.filter(f => f.r < GORA.zasieg);
 }
 // Pięści grzęzną; jeśli fala zwaliła bohatera, Kolos wyrywa je od razu
-export function wbitePiesci(gra, e) { if (e.falaTrafila) return; e.utkwila = true; e.odpoczynek = GORA.tkwi; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat }); }
+export function wbitePiesci(gra, e) {
+  if (e.falaTrafila) { e.drugi = false; return; }
+  if (moc().drugaFala && !e.drugi) { e.drugi = true; e.at = { ...e.typ.falaZiemi, zamach: GORA.drugi }; e.stan = 'zamach'; e.t = 0; e.cel = { x: e.x, y: e.y }; return; }   // v677
+  e.drugi = false; e.utkwila = true; e.odpoczynek = moc().tkwi; e.vx = e.vy = 0; gra.zdarzenia.push({ typ: 'utkwila', x: e.x, y: e.y, kat: e.kat }); }
 export function falaZwalila(e) { e.falaTrafila = true; if (e.utkwila) { e.utkwila = false; e.drzy = 0; e.t = Math.max(e.t, e.odpoczynek - 0.4); } }
 export const ruchMocy = (gra, e, ...r) => e.typ.nazwa === 'ghul' ? ruchGhula(gra, e, ...r) : e.typ.nazwa === 'bestia' ? ruchBestii(gra, e, ...r) : null;
 

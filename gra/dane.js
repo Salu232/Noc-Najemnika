@@ -872,20 +872,28 @@ export const POWTORKA_PLACI = { zwykla: 0.5, srednia: 0.5, trudna: 0.5 };
 // v667: ostatni potwór każdej zwykłej fali zawsze coś zostawia: miksturę, gdy bohater ma ich mniej niż `mikstur`, a inaczej `ile` sztuk zwykłego łupu z potworów tej fali (bez trofeów).
 // v669 (PLAN_FALE_POLANA §4, Sal 23 XII): fala z `uczy` pokazuje znaki „Blok” i „Odskocz!” nad bohaterem. zamach: tak szybko płynie zapowiedź ataku potwora z grupy z `nauka` (tyle pierwszych ataków)
 export const NAUKA = { zamach: 0.62, ile: 3 };
-// v671 (PLAN_FALE_POLANA §2): moc Ghula. od: tyle ghuli w `promien` od bohatera budzi szał; zasieg: kogo obejmuje na starcie; szybciej: zapowiedź ataku i odpoczynek;
+// v671 (PLAN_FALE_POLANA §2): moc Ghula. promien: w tej odległości od bohatera liczą się do szału (ile: MOCE_TRUDNOSC.szalOd); zasieg: kogo obejmuje na starcie; szybciej: zapowiedź ataku i odpoczynek;
 // cofka: tyle sekund odskakują po śmierci jednego; przerwa: do następnego szału; wyrwanie: tyle sekund trzeba utrzymać dystans, żeby sam zgasł.
 // sam: ghul bez drugiego w `druh` krąży na odległość `krag` przez `krazy` sekund, zanim się odważy
-export const WATAHA = { od: 3, promien: 210, zasieg: 330, szybciej: 1.33, cofka: 0.9, przerwa: 3, wyrwanie: 1.4, sam: { druh: 420, krag: 150, krazy: [0.9, 1.8] } };
+export const WATAHA = { promien: 210, zasieg: 330, szybciej: 1.33, cofka: 0.9, przerwa: 3, wyrwanie: 1.4, sam: { druh: 420, krag: 150, krazy: [0.9, 1.8] } };
 // v673: moc Bestii. przerwa: tyle sekund po lądowaniu jednej, zanim skoczy następna; krag: w tej odległości krąży ta, która czeka na kolej;
 // grzeznie: tyle sekund trzymają ją pazury po chybionym skoku; odslonieta: mnożnik ran w tym czasie; powala: tyle sekund bohater dochodzi do siebie po skoku bez bloku (wtedy nic go nie bije)
 export const SKOK_BESTII = { przerwa: 0.6, krag: 215, grzeznie: 1.5, odslonieta: 1.5, powala: 0.7 };
 // v674: moc Guślarza. zasieg: tak daleko sięga nić do najsilniejszego potwora; snuje: tyle sekund się zawiązuje; oslona: mnożnik ran potwora pod nicią;
-// chwieje: tyle sekund chwieje się osłaniany, gdy bohater przetnie nić, raniąc Guślarza; nastepna: przerwa, gdy osłaniany padł; wraca: po ilu sekundach wiąże nową po przecięciu (0: już nie);
+// chwieje: tyle sekund chwieje się osłaniany, gdy bohater przetnie nić, raniąc Guślarza; nastepna: przerwa, gdy osłaniany padł;
 // kula: odbita doskonałym blokiem wraca do niego (szybciej: mnożnik prędkości, rani: obrażenia)
-export const NIC = { zasieg: 430, snuje: 0.7, oslona: 0.5, chwieje: 1, nastepna: 2.5, wraca: 0, kula: { szybciej: 1.5, rani: 3 } };
+export const NIC = { zasieg: 430, snuje: 0.7, oslona: 0.5, chwieje: 1, nastepna: 2.5, kula: { szybciej: 1.5, rani: 3 } };
 // v675: moc Kolosa. przod: mnożnik ran od zwykłych cięć z przodu (mocny cios bije w całości), kat: szerokość przodu w radianach;
-// fala po uderzeniu w ziemię: biegnie `szybkosc` na sekundę aż do `zasieg`, co: tyle sekund między uderzeniami; tkwi: tyle sekund pięści tkwią w ziemi, gdy fala nie zwaliła bohatera; odsloniety: mnożnik ran w tym czasie
-export const GORA = { przod: 0.4, kat: 1.15, co: 6.5, zasieg: 270, szybkosc: 390, obrazenia: 0.85, tkwi: 2, odsloniety: 2 };
+// fala po uderzeniu w ziemię: biegnie `szybkosc` na sekundę aż do `zasieg`, co: tyle sekund między uderzeniami; drugi: zamach drugiego uderzenia (Trudna); odsloniety: mnożnik ran, gdy pięści tkwią w ziemi
+export const GORA = { przod: 0.4, kat: 1.15, co: 6.5, zasieg: 270, szybkosc: 390, obrazenia: 0.85, drugi: 0.55, odsloniety: 2 };
+// v677 (PLAN_FALE_POLANA §5): na wyższych trudnościach te same potwory zachowują się inaczej. szalOd: od ilu ghuli szał; szalGasnie: tyle sekund trwa jeszcze po śmierci jednego;
+// drugiSkok: szansa, że Bestia po pudle skoczy od razu drugi raz; nici: ile naraz snuje Guślarz (jedna rana przecina jedną); nicWraca: po ilu sekundach wiąże nową (0: już nie);
+// tkwi: tyle sekund pięści Kolosa tkwią w ziemi; drugaFala: zaraz po pierwszej fali bije drugi raz
+export const MOCE_TRUDNOSC = {
+  zwykla: { szalOd: 3, szalGasnie: 0, drugiSkok: 0, nici: 1, nicWraca: 0, tkwi: 2, drugaFala: false },
+  srednia: { szalOd: 3, szalGasnie: 2.5, drugiSkok: 0.4, nici: 1, nicWraca: 8, tkwi: 1.4, drugaFala: false },
+  trudna: { szalOd: 2, szalGasnie: 0, drugiSkok: 1, nici: 2, nicWraca: 0, tkwi: 2, drugaFala: true },
+};
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;
 export const PIOLUN = { prog: 0.75, cios: 1.15, ubytek: 1, minZycia: 15, wypalDo: 0.25, wypalCzas: 2.2, cena: 15, max: 3, szansa: 0.5, naZiemiMax: 2 };

@@ -3888,7 +3888,7 @@ void main() {
   function rysujFaleZiemi(gra) {
     for (const f of gra.faleZiemi || []) {
       const a = Math.min(1, f.r / 60) * Math.min(1, (GORA.zasieg - f.r) / 70 + 0.25);
-      if (!f._fx) { f._fx = true; fala({ x: f.x, y: f.y, czas: GORA.zasieg / GORA.szybkosc, r0: 20, r1: GORA.zasieg, szer1: 50, sila: 16, blask: 0.25, kolor: KOLOR_FALI.przemiana }); for (const k of [0, 1.05, 2.1, 3.14, 4.2, 5.2]) kurz(f.x, f.y, k, 3, 1.5); }
+      if (!f._fx) { f._fx = true; fala({ x: f.x, y: f.y, czas: GORA.zasieg / GORA.szybkosc, r0: 10, r1: GORA.zasieg * 0.8, szer1: 40, sila: 9, blask: 0.04, kolor: KOLOR_FALI.cios }); for (const k of [0, 1.05, 2.1, 3.14, 4.2, 5.2]) kurz(f.x, f.y, k, 3, 1.5); }
       const los = (k, m) => { const v = Math.sin(k * 127.1 + m * 311.7 + f.x) * 43758.5; return v - Math.floor(v); }, N = 60;   // nierówny brzeg o stałym kształcie: fala nie migocze
       const pkt = (k, dr) => { const kat = k / N * TAU, r = Math.max(4, f.r + dr + (los(k % N, 1) - 0.5) * 13); return [f.x + Math.cos(kat) * r, f.y + Math.sin(kat) * r * PERSP]; };
       for (const [dr, gr, al] of [[-34, 26, 0.13], [-20, 18, 0.22], [-9, 11, 0.36]]) { const r = Math.max(4, f.r + dr); znakiZiemia.lineStyle(gr, 0x0c0906, al * a); znakiZiemia.drawEllipse(f.x, f.y, r, r * PERSP); }
@@ -3908,10 +3908,10 @@ void main() {
   }
   // v674: nić Guślarza: trzy splecione pasma od jego dłoni do osłanianego potwora i światełka, które po niej płyną
   function rysujNici(gra) {
-    for (const g of gra.wrogowie) {
-      const o = g.nic; if (!o || g.stan === 'martwy') continue;
+    for (const g of gra.wrogowie) for (const nic of g.stan !== 'martwy' && g.nici || []) {
+      const o = nic.o;
       const kier = o.x >= g.x ? 1 : -1, x0 = g.x + kier * 16, y0 = g.y - 46, x1 = o.x, y1 = o.y - 30 * o.typ.skala, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-      const q = g.nicT < 1 ? 1 - (1 - g.nicT) ** 2 : 1, n = Math.max(6, Math.round(L * q / 14)), puls = 0.8 + 0.2 * Math.sin(czas * 6);
+      const q = nic.t < 1 ? 1 - (1 - nic.t) ** 2 : 1, n = Math.max(6, Math.round(L * q / 14)), puls = 0.8 + 0.2 * Math.sin(czas * 6);
       const pkt = (u, f) => { const luk = Math.sin(Math.PI * u), w = (Math.sin(u * 13 - czas * 5 + f) * 6 + Math.sin(u * 5 + czas * 2.3) * 5) * luk; return [x0 + dx * u + nx * w, y0 + dy * u + ny * w + luk * Math.min(26, L * 0.09)]; };
       for (const [f, gr, kol, a] of [[0, 11, 0x2c6a26, 0.2], [0, 2.4, 0x58a840, 0.6], [2.1, 1.5, 0xa0cc78, 0.5], [4.2, 1.5, 0x3f8a34, 0.6]]) {
         smugiBlask.lineStyle(gr, kol, a * puls);
@@ -3977,7 +3977,7 @@ void main() {
       znakiZiemia.lineStyle(2.5, 0xff5a3a, 0.5 + 0.4 * q); znakiZiemia.beginFill(0xff3a1a, 0.08 + 0.2 * q); znakiZiemia.drawEllipse(c.x, c.y, 34, 34 * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
     }
     if (e.typ.ciezki && e.stan === 'zamach' && e.cel) {
-      if (ROZDZIAL.moce && e.typ.falaZiemi && e.at === e.typ.falaZiemi) { znakiZiemia.lineStyle(2, 0xff7a4a, 0.35); znakiZiemia.drawEllipse(e.x, e.y, GORA.zasieg, GORA.zasieg * PERSP); znakiZiemia.lineStyle(0); }   // v675: dotąd dobiegnie fala
+      if (ROZDZIAL.moce && e.typ.falaZiemi && e.at && e.at.nazwa === 'falaZiemi') { znakiZiemia.lineStyle(2, 0xff7a4a, 0.35); znakiZiemia.drawEllipse(e.x, e.y, GORA.zasieg, GORA.zasieg * PERSP); znakiZiemia.lineStyle(0); }   // v675: dotąd dobiegnie fala
       const q = ogr(e.t / (e.at || e.typ).zamach, 0, 1);
       if (pojedynkuje(e) && !(e.at && e.at.dookola)) {   // v594: w pojedynku czyta się sylwetkę i miecz; na ziemi zostaje tylko cień zasięgu
         znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.1 + 0.12 * q); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); e._uderzyl = false; return;

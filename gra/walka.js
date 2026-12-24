@@ -2115,7 +2115,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     }
   }
   if (e.podNicia) ile *= NIC.oslona;                                       // v674: nić Guślarza osłania
-  if (e.nic && !zKlatwy) pekaNic(gra, e);
+  if (e.nici && e.nici.length && !zKlatwy) pekaNic(gra, e);
   if (e.utkwila && !zKlatwy) ile = Math.round(ile * (e.typ.nazwa === 'kolos' ? GORA.odsloniety : SKOK_BESTII.odslonieta));   // v673: Bestia z pazurami w ziemi, v675: Kolos z pięściami
   else if (ROZDZIAL.moce && e.typ.nazwa === 'kolos' && !przerywa && !zKlatwy && e.stan !== 'ogluszony' && (e.stan === 'idzie' || Math.abs(roznicaKata(kat + Math.PI, e.kat)) < GORA.kat)) ile *= GORA.przod;   // v675: z przodu twardy jak skała
   if (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
@@ -2793,7 +2793,7 @@ function aktualizujWrogow(gra, dt) {
       if (e.t >= (e.at || e.czar || typ).zamach) {
         e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; e.krazy = null; e.doszla = b !== boh; if (e.nauka > 0) e.nauka--;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
-        if (e.at && e.at.dookola) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
+        if (e.at && e.at.dookola && !(ROZDZIAL.moce && e.at.nazwa === 'falaZiemi')) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
           const dl = e.celSkoku ? e.celSkoku.dl : Math.min(d + 35, typ.zasiegAtaku + 60);
           e.lot = { vx: Math.cos(e.kat) * dl / typ.skok, vy: Math.sin(e.kat) * dl / typ.skok / PION };
@@ -2817,7 +2817,7 @@ function aktualizujWrogow(gra, dt) {
           const cx = e.x + Math.cos(e.kat) * e.at.cel, cy = e.y + Math.sin(e.kat) * e.at.cel;
           if (Math.hypot(b.x - cx, b.y - cy) < e.at.strefa + b.promien) { if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e); }
         }
-      } else if (!e.trafil && ROZDZIAL.moce && typ.falaZiemi && e.at === typ.falaZiemi && e.t >= e.at.skok * 0.5) {   // v675: fala biegnie po ziemi
+      } else if (!e.trafil && ROZDZIAL.moce && typ.falaZiemi && e.at && e.at.nazwa === 'falaZiemi' && e.t >= e.at.skok * 0.5) {   // v675: fala biegnie po ziemi
         e.trafil = true; falaKolosa(gra, e); gra.wstrzas = Math.max(gra.wstrzas, 16); gra.zdarzenia.push({ typ: 'tapniecie', kto: typ.nazwa });
       } else if (!e.trafil && typ.ciezki && e.t >= (e.at || typ).skok * ((e.at && e.at.trafW) || 0.5)) {
         e.trafil = true;
@@ -2829,7 +2829,7 @@ function aktualizujWrogow(gra, dt) {
         e.trafil = true; if (b === wd) trafWedrowca(gra, e); else trafBohatera(gra, e);          // ghul trafia, jeśli w czasie skoku dosięgnie bohatera (v250: albo wędrowca)
       }
       if (typ.doskok && e.lot) { e.vx = e.lot.vx; e.vy = e.lot.vy; }       // leci równo do celu, ściany chaty go zatrzymują
-      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } else if (ROZDZIAL.moce && typ.falaZiemi && e.at === typ.falaZiemi) wbitePiesci(gra, e); }
+      if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } else if (ROZDZIAL.moce && typ.falaZiemi && e.at && e.at.nazwa === 'falaZiemi') wbitePiesci(gra, e); }
     } else if (e.stan === 'odpoczynek') {
       if (e.utkwila) { e.vx = e.vy = e.kx = e.ky = 0; e.drzy = Math.sin(gra.czas * 34) * 1.6 * (0.4 + e.t / e.odpoczynek); }   // v673: szarpie pazury z ziemi
       const utkwil = e.utkwila || typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
