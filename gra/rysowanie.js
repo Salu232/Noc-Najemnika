@@ -328,6 +328,7 @@ void main() {
     // wokół bohatera jaśniej i szerzej (Patryk, 24 XI 14:39: „musi być bardziej rozjaśnione wokół bohatera”): pełne światło do połowy promienia
     stempelBoh: tx(O.kolo(256, [[0, 'rgba(0,0,0,1)'], [0.5, 'rgba(0,0,0,0.92)'], [0.75, 'rgba(0,0,0,0.55)'], [1, 'rgba(0,0,0,0)']])),
     cieplo: tx(O.kolo(256, [[0, 'rgba(255,150,70,0.5)'], [0.5, 'rgba(200,90,40,0.18)'], [1, 'rgba(0,0,0,0)']])),
+    okoFiolet: tx(O.kolo(64, [[0, 'rgba(214,190,255,1)'], [0.2, 'rgba(140,90,255,0.6)'], [1, 'rgba(0,0,0,0)']])),   // v698: upiór
     okoCzerwone: tx(O.kolo(64, [[0, 'rgba(255,80,60,1)'], [0.22, 'rgba(235,30,30,0.65)'], [1, 'rgba(0,0,0,0)']])),
     okoBursztyn: tx(O.kolo(64, [[0, 'rgba(255,200,80,1)'], [0.22, 'rgba(235,140,20,0.65)'], [1, 'rgba(0,0,0,0)']])),
     maskaWiru: tx(O.kolo(256, [[0, 'rgba(255,255,255,1)'], [0.55, 'rgba(255,255,255,0.85)'], [1, 'rgba(255,255,255,0)']])),
@@ -3049,6 +3050,26 @@ void main() {
     };
   }
   const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; s.tusz = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
+  // v698 (Sal o duchach: „jak płaskie wycinanki”): upiór na siatce, którą co klatkę faluje powietrze: im niżej, tym mocniej, a w ruchu dół zostaje z tyłu.
+  // Rdzeń z tuszu jest prawie pełny, za nim druga, bledsza i większa warstwa mgły. Warstwa znika, gdy upiór gęstnieje do ciosu (wtedy miecz go rani).
+  const OCZY_UPIORA = [[93,-199],[96,-201],[97,-204],[97,-204],[97,-201],[95,-197],[93,-194],[92,-194]];   // środek oczu w klatkach upior-dym.webp, od punktu zaczepienia
+  const ZJ = { kol: 5, wie: 9 }, zjawy = [];
+  const pulaZjaw = pula(aktorzy, () => { const m = new P.SimplePlane(P.Texture.WHITE, ZJ.kol, ZJ.wie); m.autoResize = false; return m; });
+  function siatkaZjawy(m, q, alfa, tint, wieksza, moc, faza, zPos) {
+    const { sp, e } = q, t = sp.texture, w = t.orig.width, h = t.orig.height, buf = m.geometry.getBuffer('aVertexPosition'), d = buf.data; m.texture = t;
+    const znX = Math.sign(sp.scale.x) || 1, wlecze = Math.max(-1, Math.min(1, (e._zjVx || 0) / 90)) * znX; let i = 0;
+    for (let r = 0; r < ZJ.wie; r++) { const v = r / (ZJ.wie - 1), dol = v * v, fx = (Math.sin(czasRys * 3.1 + faza - v * 5.2) * 0.075 + Math.sin(czasRys * 5.3 + faza * 1.7 - v * 8) * 0.03) * dol * moc - wlecze * dol * 0.13;
+      for (let c = 0; c < ZJ.kol; c++) { const u = c / (ZJ.kol - 1), x = (u - 0.5) * wieksza + 0.5 + fx + (u - 0.5) * 0.10 * Math.sin(czasRys * 2.3 + faza + v * 3) * dol * moc, y = (v - 0.5) * wieksza + 0.5 + Math.sin(czasRys * 2.7 + faza + u * 4) * 0.018 * dol * moc;
+        d[i++] = (x - sp.anchor.x) * w; d[i++] = (y - sp.anchor.y) * h; } }
+    buf.update(); m.position.copyFrom(sp.position); m.scale.copyFrom(sp.scale); m.rotation = sp.rotation; m.skew.x = sp.skew.x; m.zIndex = zPos; m.alpha = alfa; m.tint = tint;
+  }
+  function rysujZjawy() {
+    pulaZjaw.start();
+    for (const q of zjawy) { const { sp, e, g } = q, a = q.widac; if (e._gf === undefined) e._gf = Math.random() * 8;
+      siatkaZjawy(pulaZjaw.wez(), q, a * (0.42 - 0.3 * g), 0x8fa8c8, 1.13, 2.1, e._gf + 1.4, sp.zIndex - 0.01);
+      siatkaZjawy(pulaZjaw.wez(), q, a * (0.86 + 0.14 * g), sp.tint, 1, 1 - 0.5 * g, e._gf, sp.zIndex); sp.alpha = 0; }
+    pulaZjaw.koniec(); zjawy.length = 0;
+  }
   // A3: śpiący posąg na cokole jako zwykła rzeźba — szara kopia klatki (bez fioletowych świateł), robiona raz na teksturę
   const kamienneKlatki = new Map();
   const posagKamienny = (t) => { if (kamienneKlatki.has(t)) return kamienneKlatki.get(t); let wyn = null;
@@ -3851,7 +3872,7 @@ void main() {
     else if (e.utkwila && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t > e.odpoczynek - 0.4 ? 1 - (e.odpoczynek - e.t) : 0.3);   // v673
     else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
     else if (typ.nazwa === 'upior' && VT['upior-idle-anim']) { const T = VT['upior-idle-anim']; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v310 (Sal): upiór unosi się z gifa Atiego (fioletowe oczy, mgła u dołu), atak, trafienie i śmierć zostają z filmu */
-      k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; oczy = true; }
+      k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; { const q = OCZY_UPIORA[T.indexOf(k.t) % OCZY_UPIORA.length]; k.oko = { x: q[0], y: q[1] }; } oczy = true; }
     else if (STOI_GIF[typ.nazwa] && VT[STOI_GIF[typ.nazwa].n] && Math.hypot(e.vx || 0, e.vy || 0) < 14 && !(typ.boss && e.faza === 2)) { const G = STOI_GIF[typ.nazwa], T = VT[G.n]; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v312: stoi w miejscu z gifa Atiego, ruch i ataki z filmu */
       k = { t: T[Math.floor(czas * 8 + e._gf) % T.length], ax: G.ax, ay: G.ay, s: G.s }; oczy = true; }
     else if (kierGD && WEDR_GD && !(typ.boss && e.faza === 2 && fw.anim.chod2)) k = klatkaWedrGD(kierGD, e.anim * 70, fw.droga);   // v526: wędrowiec-boss w pionie tyłem albo przodem (bez świecących oczu: ich miejsce jest liczone pod profil)
@@ -3890,7 +3911,8 @@ void main() {
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && WODA ? Math.min(1, e.widac * 3) : e.widac;
     sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy + (e.utkwila ? 5 : 0)); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
-    if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
+    if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); if (karta) { const vx = dtKl > 0 && e._zjX !== undefined ? (e.x - e._zjX) / dtKl : 0; e._zjX = e.x; e._zjVx = (e._zjVx || 0) + (Math.max(-260, Math.min(260, vx)) - (e._zjVx || 0)) * Math.min(1, dtKl * 5); zjawy.push({ sp, e, g: e._gest, widac: sp.alpha }); }   // v698
+      sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.tint = k.tint || fw.zastepczy || 0xffffff;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (e.szal) sp.tint = mieszajKolor(sp.tint, 0xff5a48, 0.4 + 0.12 * Math.sin(czasRys * 11 + e.x));   // v671: szał krwi
@@ -3917,8 +3939,9 @@ void main() {
     const cs = pulaCieni.wez(); cs.position.set(e.x, e.y + 1); cs.width = e.promien * fw.cien; cs.height = e.promien * 1.3; cs.alpha = sp.alpha * Math.max(0, 1 - zan * 4);   // w wodzie bez cienia
     const zanY = zan * k.t.frame.height * k.ay * fw.skala;                 // o tyle głowa jest niżej
     if (oczy && zan < 0.8 && !e.utkwila) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
-      const oko = pulaOczu.wez(); oko.texture = typ.ciezki ? T.okoBursztyn : T.okoCzerwone;
-      oko.position.set(e.x + (e.drzy || 0) + cx + sx * fw.oko.x - Math.sin(csk) * -fw.oko.y, e.y + cy + fw.oko.y * sky + zanY);   // v561: oczy idą za głową
+      const oko = pulaOczu.wez(); oko.texture = typ.ciezki ? T.okoBursztyn : typ.duch ? T.okoFiolet : T.okoCzerwone;
+      const ok = k.oko ? { x: k.oko.x * fw.skala * k.s, y: k.oko.y * fw.skala * k.s } : fw.oko;   // v698: klatki spoza filmu mają oczy gdzie indziej (upiorowi świecił bark)
+      oko.position.set(e.x + (e.drzy || 0) + cx + sx * ok.x - Math.sin(csk) * -ok.y, e.y + cy + ok.y * sky + zanY);   // v561: oczy idą za głową
       const mocOka = e.stan === 'zamach' ? 1.7 + Math.sin(czas * 40) * 0.3 : 1;
       oko.width = oko.height = (typ.ciezki ? 16 : e.szal ? 15 + 2 * Math.sin(czas * 13 + e.x) : 11) * mocOka; oko.alpha = sp.alpha * (e.szal ? 1 : 0.8); oko.tint = typ.pocisk ? 0xc890ff : 0xffffff;   // wiedźma ma fioletowe oczy
     }
@@ -5904,7 +5927,7 @@ void main() {
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;
       const cs = pulaCieni.wez(); cs.position.set(kl.x, kl.y + 1); cs.width = 18 * fw.cien; cs.height = 18 * 1.3; cs.alpha = 0.55 * klA;
     }
-    pulaWrogow.koniec(); pulaCieni.koniec(); pulaOczu.koniec(); pulaBlyskow.koniec();
+    rysujZjawy(); pulaWrogow.koniec(); pulaCieni.koniec(); pulaOczu.koniec(); pulaBlyskow.koniec();
 
     // martwi padają od bohatera; mocny cios albo wielki miecz przecina ich na pół
     pulaKawalkow.start();
