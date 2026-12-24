@@ -4130,6 +4130,9 @@ void main() {
       const za = f < 0.5 && !b.wIzbieW && cw.zaChata(b.x, b.y) && [20, 55, 85].some(h => wWielokacie(b.x, b.y - h, cw.dach)); stanRys.zaChataW = (stanRys.zaChataW ?? 1) + ((za ? 0.4 : 1) - (stanRys.zaChataW ?? 1)) * Math.min(1, dt * 7);
       const t = Math.round(255 - 40 * Math.min(1, (gra.mroczek || 0) / 0.8)), zA = Math.max(stanRys.zaChataW, f);
       wn.wlasna = (1 - f) * stanRys.zaChataW; for (const s of wn.odwr) { s.alpha = f * RYS_PRZOD_IZBY; s.visible = f > 0.01; if (s.texture !== s.waski) s.texture = s.waski; }
+      // v703 (runda 5b Groka, R5b-04): pod daszkiem ganku bohater znikał za dachem i słupem: blednie sam kawałek zasłony wokół niego
+      const ganek = ROZDZIAL.mapa.ganekWiedzmy, pod = !!ganek && !b.wIzbieW && f < 0.5 && b.x > ganek[0] && b.x < ganek[1] && b.y > ganek[2] && b.y < ganek[3], g0 = stanRys.ganekW || 0, g1 = ogr(g0 + (pod ? 1 : -1) * dt * 4, 0, 1); stanRys.ganekW = g1;
+      if (g1 > 0 || g0 > 0) for (const s of wn.lista) { const d = Math.abs(s.x + s.width / 2 - b.x), k = s.zIndex > b.y + 1 ? g1 * 0.56 * ogr((112 - d) / 60, 0, 1) : 0, al = wn.wlasna * (1 - k); s.alpha = al; s.visible = al > 0.01; const q = al > 0.99 ? s.pelny : s.waski; if (s.texture !== q) s.texture = q; }
       if (izba) { izba.alpha = f; izba.visible = f > 0.01; izba.tint = (t << 16) | (Math.round(t * 0.97) << 8) | Math.round(t * 0.93); }
       if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4) * (1 - 0.8 * f); } }
     // kałuża po wiedźmie wsiąka w ziemię: po 20 s blednie przez 4 s i znika (Patryk, 25 XI 16:57)

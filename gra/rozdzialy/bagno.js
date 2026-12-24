@@ -232,6 +232,7 @@ export default {
       ],
       // Pochodnie na palach (27 XI 20:54): po jednej na zewnętrznych wyspach.
       latarnie: [{ x: 820, y: 900 }, { x: 2278, y: 1022 }, { x: 700, y: 1740 }, { x: 2470, y: 1770 }, { x: 1520, y: 360 }],
+      ganekWiedzmy: [1290, 1470, 670, 780],   // v703: zadaszony róg ganku [x od, do, y od, do]
       kladki: [
         { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
         { a: { x: 2020, y: 1130 }, b: { x: 2215, y: 1090 }, szer: 24 },   // środek – wschód
