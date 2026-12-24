@@ -7,7 +7,8 @@ export function klatkaRzutu(L, u) {
   return L[Math.min(L.length - 1, i)];
 }
 // gest umiejętności: Grad noży to szybki wyrzut, Łańcuch i Ręka umarłych: moc z przeklętej pięści (arkusz klątwy, klatki 2–5)
-export const GEST = { grad: { rzut: true, czas: 0.42, wypusc: 0.05, od: 8 }, lancuch: { czas: 0.5, kl: [[0.05, 2], [0.26, 3], [0.4, 4], [9, 5]] }, reka: { czas: 0.62, kl: [[0.08, 1], [0.16, 2], [0.4, 3], [0.52, 4], [9, 5]] } };
+export const GEST = { grad: { rzut: true, czas: 0.42, wypusc: 0.05, od: 8 }, lancuch: { czas: 0.5, kl: [[0.05, 2], [0.26, 3], [0.4, 4], [9, 5]] }, reka: { czas: 0.62, kl: [[0.08, 1], [0.16, 2], [0.4, 3], [0.52, 4], [9, 5]] },
+  dotyk: { czas: 0.95, trzyma: 0.4, rzut: true, kl: [[0.06, 20], [0.14, 19], [0.22, 18], [0.74, 16], [0.82, 19], [0.89, 20], [9, 23]] } };   // v701: dłoń na totemie i kamieniu: wyciągnięta ręka z klatek rzutu (numery w AB.rzut); trzyma: chwila, w której czas gestu stoi (scena przy kamieniu)
 export const klatkaGestu = (G, t) => { for (const [k, i] of G.kl) if (t < k) return i; return 5; };
 
 export function zrobEfektyUm(P, nad, ziemia) {

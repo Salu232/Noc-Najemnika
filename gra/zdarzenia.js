@@ -94,6 +94,7 @@ export const ZDARZENIA = {
   portal: { kat: 'bossowie', opis: 'Otwiera się portal, z którego wychodzą wrogowie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
   portal_zamkniety: { kat: 'bossowie', opis: 'Portal się zamyka.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   posag_budzi: { kat: 'bossowie', opis: 'Wędrowiec budzi posągi / umarłych.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  dotyk: { kat: 'bossowie', opis: 'Bohater przykłada dłoń do totemu albo kamienia (v701).', pola: ['x', 'y', 'kat'], wysyla: ['walka'], czyta: ['rysowanie'] },
   totem_budzi: { kat: 'bossowie', opis: 'Totem się budzi.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   totem_rozbity: { kat: 'bossowie', opis: 'Totem rozbity. i: który, cicha: czy ta strona ucichła.', pola: ['cicha', 'i', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   totem_traf: { kat: 'bossowie', opis: 'Cios w totem. i: który.', pola: ['i', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },

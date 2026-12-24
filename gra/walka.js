@@ -3054,8 +3054,10 @@ function iskry(gra, x, y, n) {
 // Przy nieobejrzanym miejscu E (na telefonie przycisk akcji) daje myśl bohatera. Noc zapada, gdy wszystko
 // obejrzane i przeczytana pierwsza kartka (Patryk, 26 XI 12:06).
 const totemGotowy = gra => gra.kartki >= 1 && WYMAGANE.every(m => m.id === 'totem' || gra.odkryte.includes(m.id));
+const DOTYK = { czas: 0.95, trafia: 0.3 };
 function odkrywanie(gra, w, dt) {
   const b = gra.bohater;
+  if (gra.dotyk && (gra.dotyk.t += dt) >= DOTYK.trafia) { const { x, y } = gra.dotyk; gra.dotyk = null; gra.zdarzenia.push({ typ: 'totem_budzi', x, y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
   gra.odkryj = null;
   let naj = WSTEP.zasieg + b.promien;
   // totem z czaszką jest ostatni (Patryk, 27 XI 11:18): da się go obejrzeć dopiero po reszcie polany i pierwszej kartce, a jego dotknięcie budzi noc
@@ -3085,7 +3087,9 @@ function odkrywanie(gra, w, dt) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
     if (m.wybor) gra.decyzja = m.wybor; else powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
     if (m.nagroda && !(gra.zwiedzone || []).includes(m.id)) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
-    if (m.id === 'totem') { gra.zdarzenia.push({ typ: 'totem_budzi', x: TOTEMY[0].x, y: TOTEMY[0].y }, { typ: 'ostrzezenie', boss: false }); gra.wstrzas = Math.max(gra.wstrzas, 10); }
+    if (m.id === 'totem') {   // v701 (Sal 24 XII): najpierw przykłada dłoń, dopiero spod niej idzie fala (DOTYK.trafia)
+      const T = TOTEMY[0]; b.kat = Math.atan2(T.y - b.y, T.x - b.x); b.schyla = DOTYK.czas; gra.dotyk = { t: 0, x: T.x, y: T.y }; gra.zdarzenia.push({ typ: 'dotyk', x: T.x, y: T.y, kat: b.kat });
+    }
     if (NOC_KURHANU <= 1 && WYMAGANE.some(q => q.id === m.id) && WYMAGANE.every(q => gra.odkryte.includes(q.id))) punktKsiegi(gra, 'okolica obejrzana');   // v298 (3.1). E0.3ad: w Kurhanie tylko w 1. nocy; mapy bez obozów mają NOC_KURHANU 0 (było „!KURHAN ||”)
     gra.podpowiedzZa = WSTEP.kolejnaPodpowiedz;
   }

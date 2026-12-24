@@ -3778,7 +3778,7 @@ void main() {
       C.zIndex = (runaWz ? runaWz.z : Y) + 0.6; C.addChild(rysy, slad); pas.zIndex = 99999; aktorzy.addChild(C, pas, odl); odl.zIndex = Y + 40;
       // v695 (nagranie Sala 24 XII): pęknięcia i ślad dłoni malowane (narzedzia/plac/kamien-rysy.py), a nie łamane kreski i kółka z kodu
       for (const [g, n, t] of [[rysy, 'kamien-rysy', 0xd8d2d0], [slad, 'kamien-dlon', 0xb9b4ae]]) { const im = obrazyKurhanu[n]; if (!im) continue; const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(170 / 340, 440 / 520); q.scale.set(0.5); q.tint = t; g.addChild(q); }
-      C.position.set(X, Y);
+      C.position.set(X, Y); slad.position.set(9, 33);   // v701: ślad tam, gdzie sięga dłoń
       if (lat) { lat.anchor.set(0.5, 0.95); lat.scale.set(54 / lat.texture.height); lat.tint = 0x8b8a94; lat.position.set(X + 118, Y + 52); lat.zIndex = Y + 52; aktorzy.addChild(lat); }
       const im = obrazyKurhanu['k-kamienie']; if (im) for (const [dx, dy, s, o] of [[-96, 34, 40, 0.2], [58, 52, 34, 2.1], [104, 6, 30, 3.4], [-40, 58, 24, 1.2]]) { const q = new P.Sprite(P.Texture.from(im)); q.anchor.set(0.5, 0.8); q.scale.set(s / im.width * (o > 2 ? -1 : 1), s / im.width); q.tint = 0x8f8a80; q.position.set(X + dx, Y + dy); odl.addChild(q); }
       kamRys = { C, rysy, slad, pas, lat, odl, p: 0 };
@@ -3787,7 +3787,7 @@ void main() {
     R.rysy.alpha = pekl ? 1 : K.zycie != null && K.zycie < 100 ? Math.max(0, 0.75 * (1 - K.zycie / 100)) : 0; R.odl.visible = pekl; R.slad.visible = K.wybor === 'KAMIEN_NAKARMIONY' ? K.krok !== 'scena' || K.ef === 'huk' : dzien; if (R.lat) R.lat.visible = dzien;
     R.pas.visible = K.krok === 'walka' && K.zycie > 0; if (R.pas.visible) { const w = 92, q = K.zycie / 100, bl = gra.czas - (K.traf ?? -9) < 0.12; R.pas.clear(); R.pas.beginFill(0x08060c, 0.8); R.pas.drawRect(X - w / 2 - 2, Y + 44, w + 4, 8); R.pas.beginFill(bl ? 0xffffff : 0x9a63e8, 0.95); R.pas.drawRect(X - w / 2, Y + 46, w * q, 4); R.pas.endFill(); }
     // z ręki do kamienia (ciągnie), bielejąca dłoń, moc płynąca do Wędrowca w kręgu
-    const rx = X - 22, ry = Y - 40;
+    const rx = X - 22, ry = Y - 16;
     if (K.krok === 'scena' && (K.ef === 'ciagnie' || K.ef === 'biala' || K.ef === 'dotyk') && Math.random() < dt * (K.ef === 'dotyk' ? 10 : 34)) obloczek(rx + losuj(-9, 9), ry + losuj(-4, 16), losuj(-6, 14), losuj(-70, -28), 2, losuj(3, 6), losuj(0.7, 1.3), 0.9, K.ef === 'biala' && Math.random() < 0.6 ? 0xf0e8ff : 0xb070ff, true);
     if (K.leczy) { const e = gra.wrogowie.find(o => o.typ.boss); if (e && Math.random() < dt * 22) { const t = losuj(0.6, 0.9), x = X + losuj(-20, 20), y = Y - losuj(30, 90); obloczek(x, y, (e.x - x) / t, (e.y - 40 - y) / t, 3, 6, t, 0.8, 0xa86cff, true); } }
     if (K.laduje > 0 && Math.random() < dt * 40) { const a = losuj(0, 6.28), r = losuj(120, 230); obloczek(X + Math.cos(a) * r, Y + Math.sin(a) * r * 0.62, -Math.cos(a) * r * 1.3, -Math.sin(a) * r * 0.8, 2, 5, 0.7, 0.8, 0xb070ff, true); }
@@ -4022,8 +4022,9 @@ void main() {
   // ciemnofioletowy dym i lecą iskry; przy pełnym pasku (R gotowe) gęsto i szybciej.
   function dymKlatwy(b, sx, m) {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
+    const gd = stanRys.gest && stanRys.gest.id === 'dotyk' ? (Math.cos(stanRys.gest.kat) < 0 ? -1 : 1) : 0;   // v701: iskry idą z dłoni, która dotyka
     const lw = (b.siadQ || 0) > 0.5 && b.lawka;   // v589: na kłodzie ręka leży na kolanie
-    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 29 : 14) : b.x + sx * 15, y = lw ? b.y - (lw.tyl ? 35 : 32) : b.y - 46;
+    const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 29 : 14) : b.x + (gd ? gd * 46 : sx * 15), y = lw ? b.y - (lw.tyl ? 35 : 32) : b.y - (gd ? 58 : 46);
     if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(6, 13), losuj(0.8, 1.3), (pelna ? 0.26 : 0.16 + 0.1 * q), 0x5a2a86, false);   /* v682: delikatniej, przy pełnym pasku robiła się z tego gęsta fioletowa kula */
     if (iskryKlatwy.length < 60 && Math.random() < m * dtKl * (pelna ? 14 : 1 + 6 * q)) iskryKlatwy.push({ x: x + losuj(-5, 5), y: y + losuj(-8, 4), vx: losuj(-20, 20), vy: losuj(-60, -25), t: 0, czas: losuj(0.4, 0.8), r: losuj(1, 1.9) });
   }
@@ -4160,6 +4161,8 @@ void main() {
         vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 270, czas: 0.2, flip: sx < 0, alfa: 0.22, kat: -sx * 0.45, obrot: sx * 2.6 }); }
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
+      if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
+      if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
       if (z.typ === 'mikstura' || z.typ === 'napar') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
@@ -4578,13 +4581,15 @@ void main() {
         let filmK = null, flowK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
         const wolnyG = b.stan === 'wolny' && !b.blok && !b.siedzi && !b.wChacie;   // v681: gest rzutu i umiejętności; ruch ucina go po wyrzucie
+        { const KD = gra.kamien, dlonK = !!KD && KD.krok === 'scena' && ['dotyk', 'ciagnie', 'biala'].includes(KD.ef);   // v701: w scenie przy kamieniu trzyma dłoń, aż ją wyrwie
+          if (dlonK) { const T0 = GEST.dotyk.trzyma; if (!stanRys.gest || stanRys.gest.id !== 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: 0 }; else if (czas - stanRys.gest.od > T0) stanRys.gest.od = czas - T0; } }
         if (stanRys.gest && (!wolnyG || czas - stanRys.gest.od > GEST[stanRys.gest.id].czas || b.idzie && czas - stanRys.gest.od > 0.22)) stanRys.gest = null;
         const gestK = stanRys.gest ? GEST[stanRys.gest.id] : null, rzutU = wolnyG && b.rzut ? b.rzut : gestK && gestK.rzut ? { t: czas - stanRys.gest.od, ...gestK } : null;
         // v682: dalsze filmy z Flow, które nowy bohater zasłaniał: wbicie miecza (Wir z bagna), zachwianie po ciosie, schylenie po łup; po zwykłym trafieniu krótkie skurczenie się
         const tRany = czas - (stanRys.oberwalOd ?? -9);
         const filmB = kB && (b.stan === 'wir' && AB.wir_lad || b.stan === 'zachwiany' || stanRys.jedno && stanRys.jedno.n === 'podnosi' && b.stan === 'wolny' && !b.blok) ? kB
           : wolnyG && !b.idzie && !b.rzut && tRany >= 0 && tRany < 0.24 && AB.rana ? klatkiB[AB.rana[tRany < 0.05 ? 1 : tRany < 0.16 ? 3 : tRany < 0.2 ? 2 : 1]] : null;
-        const rzutK = rzutU && AB.rzut ? klatkiB[klatkaRzutu(AB.rzut, rzutU)] : null;
+        const rzutK = rzutU && AB.rzut ? klatkiB[rzutU.kl ? AB.rzut[klatkaGestu(rzutU, rzutU.t)] : klatkaRzutu(AB.rzut, rzutU)] : null;
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
         const ruszaSie = !!(b.idzie || ((b.vx || 0) !== 0 || (b.vy || 0) !== 0 || dd > 0.12) && czas - Math.max(stanRys.poCiosie ?? -9, (stanRys.oberwalOd ?? -9) + 0.2) > 0.25);   // v561: po ciosie resztka rozpędu nie wrzuca na mgnienie klatki biegu

@@ -282,7 +282,8 @@ export default {
   },
   starzecZDala: { noc: 4, etap: 4, dalej: 320, czas: 8.5, mysl: 'Światło stoi na skraju mgły. Potem się odwraca.' },   // v627 (R3 §7, 4 / 4): nie podchodzi
   // v631 (R3 §6): scena przy kamieniu, silnik w gra/kamien.js. Każda kwestia: { t, kto: 'w' (Wędrowiec), gdy, ef, dzwiek, wstrzas, czas (bez słów) }. dx/dy od środka kamienia.
-  kamien: { noc: 4, etap: 4, wybor: 'kamien', wedr: { dx: -128, dy: 74 }, bohater: { dx: -22, dy: 62, kat: -Math.PI / 2 },
+  kamien: { noc: 4, etap: 4, wybor: 'kamien', wedr: { dx: -128, dy: 74 }, bohater: { dx: -67, dy: 44, kat: 0 },   // v701: staje bokiem przy płycie, tak żeby wyciągnięta dłoń leżała na znaku
+   
     wstaje: [{ t: 'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.' }, { kto: 'w', t: 'Po falach. Chodź, chłopcze. Kamień czeka.' }],
     zadanie: ['Idź za Wędrowcem do kamienia', 'Kamień ze znakiem stoi na placu nad obozem, po schodach.'],
     prosba: [{ kto: 'w', t: 'Dłoń na znaku. Reszta sama.' }],
