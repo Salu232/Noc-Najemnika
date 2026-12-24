@@ -341,7 +341,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
   // v479 (Sal: „żebym mógł od razu bić bossa”): ?boss w adresie — od razu noc i fala z bossem (ostatni etap), bez zmierzchu i wcześniejszych fal
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('boss') && ETAPY.some(E => E.grupy.some(g => g.z && g.z.includes('boss')))) {
     gra.etap = ETAPY.findIndex(E => E.grupy.some(g => g.z && g.z.includes('boss')));
-    gra.faza = 'przerwa'; gra.fazaCzas = NOC.ostrzezenie + 1.5; gra.mroczek = NOC.mroczek; gra.zachod = 1;
+    gra.faza = 'przerwa'; gra.fazaCzas = NOC.ostrzezenie + 1.5; gra.mroczek = mrokNocy(gra); gra.zachod = 1;
     const s0 = { x: OGNISKO.x + 40, y: OGNISKO.y + 70 }; zderzenia(s0, 18); gra.bohater.x = s0.x; gra.bohater.y = s0.y;
     return gra;
   }
@@ -959,6 +959,31 @@ function zagadajWedrowca(gra) {
   if (!P) gra.rozmowaWedr = { zadane: r.zadane }; gra.rozmowa = r; gra.mysl.czas = 0; gra.kolejkaMysli = []; gra.zdarzenia.push({ typ: 'rozmowa' });
 }
 // v628 (STAREC_WATEK): gdy w mgle pojawia się latarnia, Wędrowiec idzie „na zwiad” i wraca, kiedy odejdzie. Gracz nigdy nie widzi ich razem. Za dnia go nie ma.
+// v700 (decyzja Sala 24 XII: „Idzie część drogi, potem przodem”): między obozami Wędrowiec dogania bohatera za starym obozem i idzie obok, a przed następnym rusza przodem i znika.
+// Starzec stoi za dnia w starym obozie, więc blisko niego Wędrowca nie ma (dalej: gracz nigdy nie widzi ich razem). Zwraca undefined (nie ten czas), null (stoi przy bohaterze) albo cel.
+const MARSZ = { dalej: 880, wraca: 760, przodem: 900, odstep: 74, rusza: 128, staje: 88 };
+function marsz(gra, dt) {
+  const w = gra.wedr, b = gra.bohater, c = gra.celObozu; if (gra.faza !== 'wedrowka' || !c || gra.kopiec || gra.kamien) { w.marsz = null; return undefined; }
+  const dO = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y), dC = Math.hypot(b.x - c.x, b.y - c.y);
+  if (!w.marsz) {
+    if (dO < MARSZ.dalej || dC < MARSZ.przodem + 250 || w.marszPo || b.stan !== 'wolny') return undefined;
+    if (w.nieMa || Math.hypot(w.x - b.x, w.y - b.y) > 420) { const a = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x), q = { x: b.x + Math.cos(a) * 200, y: b.y + Math.sin(a) * 200 }; zderzenia(q, 16); w.x = q.x; w.y = q.y; w.widac = 0; }   // wychodzi z mgły od strony obozu
+    w.marsz = 'razem'; w.marszT = 0; w.nieMa = false; w.zw = null; w.stan = 'stoi'; w.t = 0; w.objazd = null; w.ostP = null;
+  }
+  w.marszT += dt;
+  if (w.marsz === 'razem') {
+    if (dO < MARSZ.wraca) { w.marsz = 'znika'; w.marszT = 0; }
+    else if (dC < MARSZ.przodem) { w.marsz = 'przodem'; w.marszPo = true; w.marszT = 0; powiedz(gra, 'Zwiad. Zaraz wracam.', 3.2, 'wedrowiec'); }
+  }
+  if (w.marsz !== 'razem') {
+    if (w.marszT > (w.marsz === 'przodem' ? 2.4 : 0)) w.widac = Math.max(0, (w.widac ?? 1) - dt / 1.3);
+    if (w.widac <= 0) { w.nieMa = true; w.marsz = null; }
+    return w.marsz === 'przodem' ? { x: c.x, y: c.y } : null;
+  }
+  w.widac = Math.min(1, (w.widac ?? 1) + dt / 0.9);
+  const d = Math.hypot(b.x - w.x, b.y - w.y); if (w.idzieZ ? d < MARSZ.staje : d < MARSZ.rusza) { w.idzieZ = false; w.strona = b.x >= w.x ? 1 : -1; return null; }
+  w.idzieZ = true; const k = Math.atan2(w.y - b.y, w.x - b.x); return { x: b.x + Math.cos(k) * MARSZ.odstep, y: b.y + Math.sin(k) * MARSZ.odstep };
+}
 function zwiad(gra, dt) {
   const w = gra.wedr, b = gra.bohater, h = gra.handlarz, O = OGNISKO, m = MIEJSCE_HANDLARZA, dalej = Math.hypot(b.x - O.x, b.y - O.y), F = gra.faza;
   if (F === 'wstep') { if (dalej < 300) gra.bylPrzyOgniu = true; else if (gra.bylPrzyOgniu && dalej > 480) gra.wyszedl = true; }   // o zmierzchu: jak bohater odejdzie od obozu, zmieniają się przy ogniu
@@ -1965,7 +1990,7 @@ const POM_KAMIENIA = { powiedz: (t, c, k) => powiedz(POM_KAMIENIA.gra, t, c, k),
   ranB: q => { const b = POM_KAMIENIA.gra.bohater; b.zycie = Math.max(1, b.zycie - b.zycieMax * q); } };   // v631
 function wedrowiec(gra, dt) {
   const w = gra.wedr, b = gra.bohater, W = WEDROWIEC; w.t += dt; w.anim += dt;
-  const walka = gra.faza === 'walka', kam = celWedrowca(gra, ROZDZIAL.kamien), naZwiad = kam || zwiad(gra, dt); if (w.nieMa) return;   // v628
+  const walka = gra.faza === 'walka', kam = celWedrowca(gra, ROZDZIAL.kamien), zB = kam ? undefined : marsz(gra, dt), naZwiad = kam || (zB === undefined ? zwiad(gra, dt) : zB); if (w.nieMa) return;   // v628
   if (!w.powiedzial && WEDROWIEC.kwestie[NOC_KURHANU - 1] && gra.faza === 'wstep' && !w.zw && Math.hypot(b.x - w.x, b.y - w.y) < 120 && gra.mysl.czas <= 0) {   // zagaduje przy ognisku, raz na noc
     w.powiedzial = true; powiedz(gra, WEDROWIEC.kwestie[NOC_KURHANU - 1], 5.5, 'wedrowiec');
   }
@@ -2017,6 +2042,7 @@ function wedrowiec(gra, dt) {
   let doc = null;
   if (cel) doc = { x: cel.x - Math.sign(cel.x - w.x || 1) * (W.zasieg * 0.7), y: cel.y };
   else if (naZwiad) doc = naZwiad;   // v628
+  else if (zB === null) doc = null;   // v700: stoi przy bohaterze w drodze
   else if (walka) { if (Math.hypot(b.x - w.x, b.y - w.y) > W.przyBohaterze) doc = { x: b.x - (b.strona || 1) * 70, y: b.y - 20 }; }
   else doc = { x: OGNISKO.x + W.siedzi.dx, y: OGNISKO.y + W.siedzi.dy };   // przed walką i w przerwie: do ogniska
   if (w.stan === 'siedzi' || w.stan === 'siada') {
@@ -2041,11 +2067,11 @@ function wedrowiec(gra, dt) {
       w.drogaT = 0.5; const ruszyl = w.ostP ? Math.hypot(w.x - w.ostP.x, w.y - w.ostP.y) : 99; w.ostP = { x: w.x, y: w.y };
       w.objazd = (!walka || ruszyl < 20) && dDoc > 30 ? drogaPotwora(w, doc) : null;
       w.stoiT = (ruszyl < 10 || (!walka && dDoc > (w.ostD ?? 1e9) - 6 && ruszyl < 45)) && dDoc > 8 ? (w.stoiT || 0) + 0.5 : 0; w.ostD = dDoc;   // v628: drepcze w miejscu przy ławce, a do celu nie bliżej
-      if (w.stoiT >= (naZwiad ? 1.5 : 2.5) && !walka) { w.x = doc.x; w.y = doc.y; w.stoiT = 0; w.ostD = null; w.objazd = null; w.widac = 0; return; }   // v628: wyłania się z ciemności przy celu zamiast skoku
+      if (w.stoiT >= (naZwiad ? 1.5 : 2.5) && !walka && w.marsz !== 'przodem') { w.x = doc.x; w.y = doc.y; w.stoiT = 0; w.ostD = null; w.objazd = null; w.widac = 0; return; }   // v628: wyłania się z ciemności przy celu zamiast skoku
     }
     const cel2 = w.objazd && Math.hypot(w.objazd.x - w.x, w.objazd.y - w.y) > 10 ? w.objazd : doc;
     const dx = cel2.x - w.x, dy = cel2.y - w.y, d = Math.hypot(dx, dy) || 1;
-    const v = Math.min(dDoc / dt, cel || (dDoc > 200 && !kam) ? W.szybkosc : W.szybkosc * (kam ? 0.72 : 0.6));
+    const v = w.marsz ? Math.min(dDoc / dt, w.marsz === 'przodem' ? 175 : Math.max(70, Math.min(190, 60 + dDoc * 1.15))) : Math.min(dDoc / dt, cel || (dDoc > 200 && !kam) ? W.szybkosc : W.szybkosc * (kam ? 0.72 : 0.6));
     w.biegnie = v > W.szybkosc * 0.8;
     const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; if (walka || dDoc > 62) zderzenia(p, 14);   // v628: jego kłoda ma kolizję i odbijała go od miejsca przy ogniu
     w.droga += Math.hypot(p.x - w.x, p.y - w.y); w.x = p.x; w.y = p.y;
@@ -3117,6 +3143,8 @@ function rozstawPosagi() {
 }
 const RZYM = ['I', 'II', 'III', 'IV'];   // E0.3s: nazwy nocy w rozdzialy/kurhan.js (napisy.nazwyNocy)
 function tytulNocy() { return NAPISY.nazwyNocy ? `Noc ${RZYM[NOC_KURHANU - 1]} — ${NAPISY.nazwyNocy[NOC_KURHANU - 1]}` : NAPISY.tytulNocy; }   // v324: tytuł nocy u góry
+// v700: jak ciemno ma być teraz w nocy. Przed pierwszą falą zmrok, z każdą falą ciemniej, od NOC.pelnaOdFali (albo ostatniej) pełna noc.
+export const mrokNocy = gra => { const n = Math.min(NOC.pelnaOdFali, ETAPY.length) || 1, e = gra.etap + (gra.faza === 'walka' ? 1 : 0); return NOC.zmrok + (NOC.mroczek - NOC.zmrok) * Math.min(1, e / n); };
 function aktualizujEtapy(gra, dt) {
   ruszPoslania(gra, dt);
   const PK = ROZDZIAL.pomrukKopca;   // E0.3w: w rozdzialy/kurhan.js. v327 (Ati): ostatnia noc, z głębi kopca pomrukuje
@@ -3130,9 +3158,9 @@ function aktualizujEtapy(gra, dt) {
   if (POSAGI_OBOZU && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // E0.3x: posagiObozu w rozdzialy/kurhan.js. Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy
   if (gra.faza === 'wstep') {
-    if (gra.mroczek < WSTEP.zmierzch) gra.mroczek = Math.min(WSTEP.zmierzch, gra.mroczek + dt * 0.06);   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
+    { const c = WSTEP.zmierzch + NOC.szarowka * WYMAGANE.filter(m => gra.odkryte.includes(m.id)).length / Math.max(1, WYMAGANE.length); if (gra.mroczek < c) gra.mroczek = Math.min(c, gra.mroczek + dt * (gra.mroczek < WSTEP.zmierzch ? 0.06 : 0.02)); }   // v700: szarzeje z każdym obejrzanym miejscem.   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj && !gra.echo) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
-      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 3; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
+      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 6; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
       if (ROZDZIAL.dzwiek.nocZapada) gra.zdarzenia.push({ typ: 'probka', ...ROZDZIAL.dzwiek.nocZapada });   // E0.3w: dzwiek.nocZapada w rozdzialy/kurhan.js. v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
       rozsiejZiola(gra);
     }
@@ -3140,19 +3168,21 @@ function aktualizujEtapy(gra, dt) {
   }
   // zapada noc. v317 (Patryk: „przejście z dnia na noc jest słabe”): dłużej (10 s) i płynnie (wolno na początku i na końcu), a rysowanie.js
   // dokłada zachód: czerwone światło nisko z lewej, które gaśnie, gdy przychodzi ciemność (gra.zachod 0 → 1)
-  if (gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.mroczek) {
+  const zapada = gra.faza === 'przerwa' && gra.etap === 0 && gra.mroczek < NOC.zmrok;
+  if (zapada) {
     if (gra.zachod == null || gra.zachod >= 1) gra.zachod = 0;
     const m0 = gra.zachodOd ?? (gra.zachodOd = gra.mroczek);
-    const t0 = gra.zachod; gra.zachod = Math.min(1, gra.zachod + dt / 5.5); const t = gra.zachod, e = t * t * (3 - 2 * t);
+    const t0 = gra.zachod; gra.zachod = Math.min(1, gra.zachod + dt / NOC.zachod); const t = gra.zachod, e = t * t * (3 - 2 * t);
     // v324 (Sal i Ati, wariant A „Żywy Zmierzch”, 5 s): miedź i oddalenie kamery, potem granat z mgłą, zwierzętami i wyciem,
     // rozbłysk ogniska z impulsem klątwy, na końcu tytuł nocy. Rysowanie i dźwięk z gra.zachod i zdarzeń niżej.
     const prog = (p) => t0 < p && t >= p;
     if (prog(0.28)) gra.zdarzenia.push({ typ: 'zmierzchZycie' }, { typ: 'probka', n: 'wilk-wycie', glos: 0.3, odstep: 20 });
     if (prog(0.58)) { gra.zdarzenia.push({ typ: 'dorzucone', x: OGNISKO.x, y: OGNISKO.y }, { typ: 'zmierzchOgien' }, { typ: 'probka', n: 'serce-klatwa', glos: 0.5, odstep: 4 }); gra.pietnoBlysk = 1.3; }
     if (prog(0.82)) gra.tytulNocy = { tekst: tytulNocy(), t: 2.6 };
-    gra.mroczek = gra.zachod >= 1 ? NOC.mroczek : Math.max(gra.mroczek, m0 + (NOC.mroczek - m0) * e);
+    gra.mroczek = gra.zachod >= 1 ? NOC.zmrok : Math.min(NOC.zmrok - 0.0001, Math.max(gra.mroczek, m0 + (NOC.zmrok - m0) * e));
     if (gra.zachod >= 1) { gra.zachodOd = null; gra.zachod = 1; }
   } else if (gra.zachod != null && gra.zachod < 1) { gra.zachod = 1; gra.zachodOd = null; }
+  if (!zapada && (gra.faza === 'przerwa' || gra.faza === 'walka')) { const c = mrokNocy(gra), r = c - gra.mroczek; if (Math.abs(r) > 0.0001) gra.mroczek += Math.sign(r) * Math.min(Math.abs(r), dt * (r > 0 ? NOC.tempo : 0.1)); }   // v700
   if (gra.faza === 'przerwa') {
     // v163 (Patryk, 30 XI 17:11: „jak jest chwila przerwy, to niech pasek życia się regeneruje”): w ciszy między falami, gdy wokół
     // nie ma żywych potworów, życie wraca samo (CISZA_LECZENIE na sekundę), poza chatą; w chacie leczy się szybciej, jak dotąd.
@@ -3317,7 +3347,7 @@ function aktualizujEtapy(gra, dt) {
       gra.etap++; gra.napoj = null;                                     // wywary handlarza działają jedną falę
       if (gra.etap >= ETAPY.length) {
         kartkaPoNocy(gra);
-        gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; rozliczZastaw(gra, true);
+        gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; gra.mrokPrzedSwitem = gra.mroczek; rozliczZastaw(gra, true);
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
         if (ROZDZIAL.switMysli) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
@@ -3374,7 +3404,7 @@ function aktualizujEtapy(gra, dt) {
     gra.fazaCzas -= dt; gra.switT += dt;
     const dlugi = !!gra.bossPadl, cal = dlugi ? NOC.switBoss : NOC.swit;
     const q = dlugi ? Math.min(1, Math.max(0, (gra.switT - 2) / 9)) : Math.min(1, gra.switT / NOC.swit); gra.slonce = q * q * (3 - 2 * q);
-    gra.mroczek = Math.max(dlugi ? 0 : 0.12, NOC.mroczek * (1 - gra.slonce));
+    gra.mroczek = Math.max(dlugi ? 0 : 0.12, (gra.mrokPrzedSwitem ?? NOC.mroczek) * (1 - gra.slonce));
     if (dlugi) {
       const zar = gra.przemiana >= PRZEMIANA.prog;
       // E0.3ac: myśli o świcie po bossie w pliku rozdziału (switPoBossie: [czas, tekst] albo [czas, [tekst przy żarze, tekst bez żaru]]);

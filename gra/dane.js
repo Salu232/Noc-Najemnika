@@ -456,7 +456,9 @@ export const NOC = {
   ostrzezenie: 5,          // tyle sekund przed falą słychać róg i bohater mówi, co idzie (27 XI)
   przerwa: 9,              // sekundy ciszy przed etapem, gdy widać myśl bohatera (do 24 XI 18:06 było 4; Patryk: „lekko mieć więcej czasu”)
   mroczek: 0.8,            // jak ciemna jest noc (0 to dzień)
-  swit: 5,                 // jak długo wstaje świt po ostatnim etapie
+  // v700 (Sal 24 XII: „nie może być to tak etapowo, jak się zaczyna fala?”): o zmroku ciemnieje tylko do `zmrok`, a do pełnej nocy dochodzi z falami, przy trzeciej
+  zmrok: 0.46, pelnaOdFali: 3, zachod: 9, tempo: 0.004, szarowka: 0.14,   // zachod: s zapadania zmroku; tempo: o ile ciemnieje na sekundę w fali; szarowka: o ile szarzeje za dnia po obejrzeniu wszystkich miejsc
+  swit: 8,                 // jak długo wstaje świt po ostatnim etapie
   switBoss: 23,            // świt po rycerzu: wschód słońca, klątwa schodzi z polany, trzy myśli bohatera
   powrot: 1.8,             // ile trwa powrót przy ognisku po upadku (27 XI 19:33: było 2,6; Przemek: „patrzenie się, jak twoja postać umiera”)
 };

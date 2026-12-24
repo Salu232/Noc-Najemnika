@@ -118,7 +118,7 @@ export function dziennik(gra, dotyk = false) {
     else cel = 'Przetrwałeś noc.';
   } else if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') {
     if (stanZastawu(gra) === 'wygrany' && gra.faza === 'wedrowka') dodaj('Odbierz zastaw u starca', `Oddaje ${HANDLARZ.zastaw.kwota} monet i jedną rzecz z wozu do wyboru.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
-    if (gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `Siedzi przy ogniu. Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
+    if (gra.wedr && !gra.wedr.nieMa && !gra.wedr.zw && rozmowaCzeka(gra)) dodaj('Porozmawiaj z Wędrowcem', `${gra.wedr.marsz ? 'Idzie z Tobą.' : 'Siedzi przy ogniu.'} Podejdź do niego i ${E}.`, gra.wedr, { dodatkowe: true });   // v628
     const R = DZ.rano, KP = DZ.kopiec;   // E0.3bf: droga dalej po świcie z pliku rozdziału
     if (KP && gra.kopiec) { tytul = KP.tytul; cel = KP.cel; dodaj(KP.zadanie, KP.opis, WEJSCIE_KOPCA); }
     else if (KP && gra.kamien && KA) { tytul = KP.tytul; cel = KA.zadaniePlyta[0] + '.'; dodaj(KA.zadaniePlyta[0], KA.zadaniePlyta[1], KAMIEN_RYT); }   // v631
