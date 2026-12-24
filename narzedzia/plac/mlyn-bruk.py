@@ -28,8 +28,13 @@ Y1, Y2 = 700, 1060; br = np.dstack([a[Y1:Y2, :940, :3], (kam[Y1:Y2, :940] * 255)
 for (px, py, sk) in [(292, 872, .8), (262, 918, .7), (306, 936, .62), (236, 880, .55), (212, 930, .6), (278, 838, .5), (330, 905, .75), (190, 902, .42), (250, 958, .45), (318, 862, .5), (170, 948, .4)]:
     x, y, w, h, al = wzory[r.integers(len(wzory))]; nw, nh = max(8, int(w * sk)), max(6, int(h * sk * .92)); k = cv2.resize(a[y:y + h, x:x + w, :3].astype(np.float32), (nw, nh), interpolation=cv2.INTER_AREA) * .86; q = (cv2.resize(al, (nw, nh), interpolation=cv2.INTER_AREA) * .72)[..., None]
     X, Y = px - nw // 2, py - Y1 - nh // 2; o = osn[Y:Y + nh, X:X + nw]; o[..., :3] = o[..., :3] * (1 - q) + k * q; o[..., 3:] = o[..., 3:] * (1 - q) + 255 * q
-al = osn[..., 3:].clip(1e-3); kol = np.where(osn[..., 3:] > 1, osn[..., :3] / al * 255, 60).clip(0, 255); Image.fromarray(np.dstack([kol, osn[..., 3]]).round().astype(np.uint8)).save(WY + '/wz-mlyn-bruk.webp', quality=92, alpha_quality=100, method=6)
 # 3. zachodni skraj malunku oddaje miejsce trawie gry
 x, y = np.meshgrid(X0 + np.arange(W) * KX, Y0 + np.arange(H) * KY); g = szum(90, 60) * 90 + szum(26, 20) * 46 + szum(7, 16) * 22
-gora = st(1800, 1965, x + g); dol = st(1800, 1880, x + g); k = st(4395, 4470, y); a[..., 3] = (a[..., 3] * (gora * (1 - k) + dol * k)).round().astype(np.uint8)
+gora = st(1800, 1965, x + g); dol = st(1800, 1880, x + g); k = st(4395, 4470, y); zach = gora * (1 - k) + dol * k; a[..., 3] = (a[..., 3] * zach).round().astype(np.uint8)
+# 4. v692 (Sal: „widać ucięcie między błotem a trawą”): malowana trawa z całymi źdźbłami wraca na wierzch błota, więc skraj placu jest taki jak w malunku
+zie = lambda q: (lambda b: b[..., 2] - 128 - 1.6 * (b[..., 1] - 128))(cv2.GaussianBlur(LAB, (0, 0), q))
+szer = st(12, 19, zie(3.0)); drob = st(13, 19, zie(1.0)) * st(6, 13, zie(4.5)); tr = np.maximum(szer * st(9, 15, zie(1.2)), drob)
+px, py = np.meshgrid(np.arange(W), np.arange(H)); tr *= st(0, 60, 940 - px) * st(0, 40, 1050 - py) * st(700, 730, py) * zach
+q = tr[Y1:Y2, :940, None]; t = a[Y1:Y2, :940, :3].astype(np.float32); osn[..., :3] = osn[..., :3] * (1 - q) + t * q; osn[..., 3:] = osn[..., 3:] * (1 - q) + 255 * q
+al = osn[..., 3:].clip(1e-3); kol = np.where(osn[..., 3:] > 1, osn[..., :3] / al * 255, 60).clip(0, 255); Image.fromarray(np.dstack([kol, osn[..., 3]]).round().astype(np.uint8)).save(WY + '/wz-mlyn-bruk.webp', quality=92, alpha_quality=100, method=6)
 Image.fromarray(a).save(WY + '/wz-mlyn.webp', quality=92, alpha_quality=100, method=6); print('kamieni', ile)
