@@ -1337,8 +1337,10 @@ function aktualizujBohatera(gra, dt, w) {
         if (c.lancuchOd == null) c.lancuchOd = c.t;
         if (c.t >= c.lancuchOd + CIECIA.lancuch) zacznijCios(gra, w, true);
         else if (c.t >= koniec) zacznijCios(gra, w, true);
-      } else if (c.t >= koniec) {
-        b.stan = 'wolny'; b.cios = null; b.seriaCzas = 0.25;
+      // v696 (Sal 24 XII: „czułem opóźnienia”): po cięciu bohater przez 240–320 ms szedł na 20–35% prędkości, zanim mógł ruszyć.
+      // Kto trzyma kierunek i nie klika dalej, po CIECIA.wyjscie tego czasu od razu idzie. Seria cięć zostaje (seriaCzas).
+      } else if (c.t >= koniec || (rl > 0.5 && !c.utknal && !b.kolejkaAtaku && !w.atakTrzyma && c.t >= koniec * CIECIA.wyjscie)) {
+        b.stan = 'wolny'; b.cios = null; b.seriaCzas = 0.25 + Math.max(0, koniec - c.t);
         if (b.kolejkaAtaku && !w.blok) zacznijCios(gra, w, true);
       }
     }
@@ -1377,16 +1379,19 @@ function aktualizujBohatera(gra, dt, w) {
       }
       gra.zdarzenia.push({ typ: 'doskok_obrot', x: b.x, y: b.y, krag: U.krag });
     }
-    if (b.t >= U.przysiad + U.lot + U.obrot + U.wstaje) { b.stan = 'wolny'; b.doskok = null; b.kolejkaAtaku = false; b.atakChce = null; }
+    if (b.t >= U.przysiad + U.lot + U.obrot + U.wstaje) { b.stan = 'wolny'; b.doskok = null; poSpecjalnym(gra, b); }
+    else if (mozeUnik && b.t >= U.przysiad + U.lot + U.obrot) { b.doskok = null; b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }   // v696: wstawanie po umiejętności przerywa unik
   } else if (b.stan === 'wir') {
     b.t += dt;
     if (!b.wirWciaga && b.t >= WIR.wbija) wciagnijWirem(gra);
     if (!b.wirWybuchl && b.t >= WIR.wbija + WIR.wciaga) wybuchWiru(gra);
-    if (b.t >= WIR.wbija + WIR.wciaga + WIR.wybuch + WIR.wstaje) { b.stan = 'wolny'; b.kolejkaAtaku = false; b.atakChce = null; }
+    if (b.t >= WIR.wbija + WIR.wciaga + WIR.wybuch + WIR.wstaje) { b.stan = 'wolny'; poSpecjalnym(gra, b); }
+    else if (mozeUnik && b.t >= WIR.wbija + WIR.wciaga + WIR.wybuch) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }
   } else if (b.stan === 'klatwa') {
     b.t += dt;
     if (!b.klatwaUderzyla && b.t >= KLATWA.ladowanie) uderzKlatwa(gra);
-    if (b.t >= KLATWA.ladowanie + KLATWA.uderzenie + KLATWA.wstawanie) { b.stan = 'wolny'; b.kolejkaAtaku = false; b.atakChce = null; }
+    if (b.t >= KLATWA.ladowanie + KLATWA.uderzenie + KLATWA.wstawanie) { b.stan = 'wolny'; poSpecjalnym(gra, b); }
+    else if (mozeUnik && b.t >= KLATWA.ladowanie + KLATWA.uderzenie) { b.stan = 'wolny'; zacznijUnik(gra, rx, ry, rl); }
   }
 
   // ruch: z ciężkim mieczem w ręku idzie się wolniej
@@ -1601,6 +1606,8 @@ function postepCiosu(c) {
   return Math.min(1, t / cal);
 }
 // Branie zamachu. Cios zadany zaraz po poprzednim ma rozpęd i idzie w drugą stronę (płynny rytm combo 1-2-3 bez powrotu do idle).
+// v696: klik tuż przed końcem Wiru, klątwy albo doskoku nie przepada (dawniej kasowany); starszy niż BUFOR_CIOSU dalej nie wyskakuje sam
+function poSpecjalnym(gra, b) { b.kolejkaAtaku = false; if (b.atakChce != null && gra.czas - b.atakChce > BUFOR_CIOSU) b.atakChce = null; }
 const BUFOR_CIOSU = 0.22;   // v481 (E0.5, plan B7: 150–240 ms): było 0,28                                               // audyt_v348: okno bufora inputu (280 ms) w drugiej połowie cięcia / recovery
 function zacznijCios(gra, w, zaraz = false) {
   const b = gra.bohater, bron = gra.bron;

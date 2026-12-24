@@ -75,7 +75,7 @@ export const DOMYSLNA_BRON = 'poltorareczny';
 export const CIECIA = {
   zwykle: { zamach: 0.12, ciecie: 0.10, wyhamowanie: 0.24 },   // cios 1 i 2: 220 ms zamach+cięcie, 240 ms follow-through
   finisz: { zamach: 0.15, ciecie: 0.12, wyhamowanie: 0.32 },   // cios 3: 150 ms zamach, 120 ms potężny finisz, 320 ms follow-through (Paczka 1, 11 XII)
-  lancuch: 0.07, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
+  lancuch: 0.07, wyjscie: 0.45, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
 };
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
 

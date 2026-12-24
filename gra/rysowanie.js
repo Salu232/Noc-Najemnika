@@ -94,6 +94,20 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
   });
   const karta = renderer.type === P.RENDERER_TYPE.WEBGL;
   if (!karta) renderer.resolution = 1;          // bez karty liczy procesor: mniej pikseli
+  // v696 (Sal 24 XII: „czułem opóźnienia”; na nagraniu zacięcia 100–130 ms przy pierwszym Wirze, Cieniu i ciosach): Pixi co 10 s wyrzuca z karty graficznej
+  // każdy arkusz nieużywany przez 3600 klatek (60 s, a przy 144 Hz 25 s), więc efekt po minucie przerwy wgrywał się od nowa w środku walki.
+  // Teraz arkusze zostają, a dopiero po przekroczeniu PAMIEC_KARTY znikają te najdawniej używane (co najmniej minutę temu), po jednym na sprawdzenie.
+  const PAMIEC_KARTY = 1400e6, rozmiarTx = t => t.realWidth * t.realHeight * 4 * (t.mipmap ? 1.33 : 1);
+  if (karta && renderer.textureGC) {
+    const gc = renderer.textureGC, naKarcie = () => renderer.texture.managedTextures.filter(t => t && t.resource);
+    gc.run = () => {
+      const l = naKarcie(); let suma = 0; for (const t of l) suma += rozmiarTx(t);
+      if (suma < PAMIEC_KARTY) return;
+      let naj = null; for (const t of l) if (gc.count - t.touched > 3600 && (!naj || t.touched < naj.touched)) naj = t;
+      if (naj) renderer.texture.destroyTexture(naj);
+    };
+    window.__tekstury = () => { const l = naKarcie(); return { ile: l.length, mb: Math.round(l.reduce((a, t) => a + rozmiarTx(t), 0) / 1e6) }; };   // do testów
+  }
   const lekko = !karta;                          // bez karty: bez deszczu, kreskowania i winiety
   const tx = c => new P.Texture(new P.BaseTexture(c));
 
@@ -449,12 +463,15 @@ void main() {
   // paczka FPS (12 XII, Patryk: „przycina, jak kolos się pojawia”): arkusze potworów z filmów i efektów wgrywane do karty graficznej
   // od razu (w menu i prologu), a nie dopiero przy pierwszym pokazaniu, kiedy duży arkusz z mipmapami (kolos 2048×1457) potrafi przyciąć klatkę.
   if (karta) try {
-    const bazy = new Set();
-    for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
-    for (const l of Object.values(VT)) for (const t of l) bazy.add(t.baseTexture);
+    // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
+    const naLiscie = () => { const bazy = new Set();
+      for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
+      for (const l of Object.values(VT)) for (const t of l) if (t) bazy.add(t.baseTexture);
+      return [...bazy].filter(bt => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]); };
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
-    const lista = [...bazy]; let i = 0;
-    const dalej = () => { const bt = lista[i++]; if (!bt) return; try { if (bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } setTimeout(dalej, 150); };
+    let lista = null, przejsc = 0;
+    const dalej = () => { if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
+      const bt = lista.shift(); try { if (bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } setTimeout(dalej, 150); };
     setTimeout(dalej, 400);
   } catch (e) { /* jak wyżej */ }
   let trybBohatera = maObraz ? bohater : 'rysowany';
@@ -3119,19 +3136,30 @@ void main() {
   // napisy nad głową: „Sparowane!”, „+7”…
   const styleNapisu = { fontFamily: 'Alegreya SC, Georgia, serif', fontSize: 22, fontWeight: '700', fill: 0xf0e6d6, stroke: 0x000000, strokeThickness: 5 };
   const wolneNapisy = [], aktywneNapisy = [];
+  // v696: liczby (obrażenia, „+2”, leczenie) z gotowego kroju cyfr. Dawniej każda rysowała się od nowa na płótnie i szła osobno do karty, więc Wir w dużej grupie przycinał
+  const wolneLiczby = []; let krojLiczb = null;
+  function liczba(tekst, kolor) {
+    if (!krojLiczb) { try { P.BitmapFont.from('noc-liczby', { ...styleNapisu, fill: 0xffffff }, { chars: '0123456789+-', resolution: 2, padding: 6 }); krojLiczb = 'noc-liczby'; } catch (e) { krojLiczb = 'brak'; } }
+    if (krojLiczb === 'brak') return null;
+    let t = wolneLiczby.pop(); if (!t) { t = new P.Container(); t.lb = new P.BitmapText('', { fontName: krojLiczb, fontSize: 22 }); t.lb.anchor.set(0.5, 1); t.addChild(t.lb); t.liczba = true; napisy.addChild(t); }
+    t.lb.text = tekst; t.lb.tint = kolor; return t;
+  }
   const liczbyObrazen = () => { try { return localStorage.getItem('noc-liczby') !== '0'; } catch (e) { return true; } };   // plan 3.5: wyłączane w pauzie
   function napis(tekst, x, y, kolor = 0xf0e6d6, ikona = null) {
-    let t = wolneNapisy.pop();
-    if (!t) { t = new P.Text(tekst, styleNapisu); t.anchor.set(0.5, 1); napisy.addChild(t); } else t.text = tekst;
-    t.style.fill = kolor; t.visible = true; t.position.set(x, y); t.alpha = 1;
+    let t = karta && /^[+-]?\d+$/.test(tekst) ? liczba(tekst, kolor) : null; const lb = !!t;
+    if (!lb) { t = wolneNapisy.pop();
+      if (!t) { t = new P.Text(tekst, styleNapisu); t.anchor.set(0.5, 1); napisy.addChild(t); } else t.text = tekst;
+      t.style.fill = kolor; }
+    t.visible = true; t.position.set(x, y); t.alpha = 1;
     // ikona za napisem, np. moneta przy „+2” (27 XI, arkusz Gemini)
     if (ikona) {
       if (!t.ikona) { t.ikona = new P.Sprite(); t.ikona.anchor.set(0, 0.5); t.addChild(t.ikona); }
-      t.ikona.visible = false; t.updateText(true); const w = t.texture.orig.width, h = t.texture.orig.height;   // sam tekst, bez ikony
+      t.ikona.visible = false; if (!lb) t.updateText(true); const w = lb ? t.lb.textWidth : t.texture.orig.width, h = lb ? t.lb.textHeight : t.texture.orig.height;   // sam tekst, bez ikony
       t.ikona.texture = ikona; t.ikona.scale.set(26 / 128); t.ikona.position.set(w / 2 + 3, -h / 2); t.ikona.visible = true;   // ikony z arkusza mają 128 px
     } else if (t.ikona) t.ikona.visible = false;
     // plan 3.6: następny napis staje wyżej. v666 (film Sala, 15:07): liczy się prawdziwa szerokość napisu, bo długie nachodziły na siebie
     const sk = 1.1 / Math.max(0.8, zoom); t.scale.set(sk); const w = t.width, h = 25 * sk;
+    if (lb && !ikona) for (const dx of [0, 0.75, -0.75, 1.5, -1.5]) { const nx = x + dx * (w + 6); if (!aktywneNapisy.some(n => n.czas < 0.8 && Math.abs(n.t.x - nx) < (n.w + w) / 2 && Math.abs(n.t.y - y) < h)) { x = nx; t.x = x; break; } }   // v696: przy wielu trafieniach liczby rozchodzą się na boki, zamiast rosnąć w słup
     for (let i = 0, jest = true; i < 8 && jest; i++) { jest = false;
       for (const n of aktywneNapisy) if (n.czas < 0.8 && Math.abs(n.t.x - x) < (n.w + w) / 2 + 6 && Math.abs(n.t.y - y) < h) { y = n.t.y - h - 1; jest = true; } }
     t.y = y; const n = { t, czas: 0, y, w }; aktywneNapisy.push(n); return n;
@@ -6018,7 +6046,7 @@ void main() {
       const n = aktywneNapisy[i]; n.czas += dt;
       const tr = n.trwa || 1; if (n.za) { n.t.x = n.za.x; n.y = n.za.y + n.dy; }
       n.t.y = n.y - n.czas * 40; n.t.alpha = Math.max(0, 1 - Math.max(0, n.czas - tr + 0.5) / 0.5); n.t.scale.set(1 / Math.max(0.8, zoom) * 1.1 * (n.skala || 1));
-      if (n.czas > tr) { n.t.visible = false; wolneNapisy.push(n.t); aktywneNapisy.splice(i, 1); }
+      if (n.czas > tr) { n.t.visible = false; (n.t.liczba ? wolneLiczby : wolneNapisy).push(n.t); aktywneNapisy.splice(i, 1); }
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
