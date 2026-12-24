@@ -1437,7 +1437,7 @@ function aktualizujBohatera(gra, dt, w) {
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
   b.przeskok = b.stan === 'unik' && (b.t / (b.unikCzas || BOHATER.unik.czas)) >= 0.125 && (b.t / (b.unikCzas || BOHATER.unik.czas)) < 0.75;   // audyt_v348: przenikanie przez niskie przeszkody w klatkach 2–6 przewrotu, zdjęte w klatkach 7–8
   zderzenia(b, b.promien, false, PROG_BOHATERA);
-  for (const st of gra.posagi || []) if (st.stan === 'spi' || st.stan === 'budzi') { const dx = b.x - st.x, dy = b.y - st.y, q = Math.hypot(dx, dy), m = b.promien + 30; if (q < m && q > 0.001) { b.x = st.x + dx / q * m; b.y = st.y + dy / q * m; } }   // Etap 1: przez posąg na cokole się nie przechodzi
+  for (const st of gra.posagi || []) if (st.stan === 'spi' || st.stan === 'budzi') { const sp = st.cokol ? 1 : 1.35, dx = b.x - st.x, dy = (b.y - st.y) * sp, q = Math.hypot(dx, dy), m = b.promien + (st.cokol ? 30 : 23); if (q < m && q > 0.001) { b.x = st.x + dx / q * m; b.y = st.y + dy / q * m / sp; } }   // v699 (Sal, Grok): bez cokołu posąg zajmuje tyle, ile jego nogi, spłaszczone jak cień   // Etap 1: przez posąg na cokole się nie przechodzi
   if (WODA && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
   // v203 (Patryk 1 XII: „płynnie się ześlizgiwał zamiast zatrzymywać”): gdy przeszkoda zjadła większość kroku (np. idzie prosto
   // w pień albo w róg), próbuje kroku skręconego o 35° i 65° w obie strony i bierze ten, który najdalej posuwa go w zamierzoną stronę.
@@ -3098,6 +3098,7 @@ const POSAG_BUDZI = 2.5;
 const POSAGI_OBOZU = ROZDZIAL.posagiObozu;   // E0.3x: w rozdzialy/kurhan.js (bramy / punkty / wokolOgniska na każdą noc)
 function rozstawPosagi() {
   const N = POSAGI_OBOZU[NOC_KURHANU] || {};
+  if (N.straz) return N.straz.map(([x, y, strona]) => { const p = { x, y }; zderzenia(p, 24); return { x: p.x, y: p.y, stan: 'spi', t: 0, strona }; });   // v699
   const bramy = ROMB && N.bramy ? N.bramy.map(([u, v]) => ROMB.pt(u, v)) : [];
   if (bramy.length) return bramy.map((q, i) => { const p = { x: q.x, y: q.y }; zderzenia(p, 30);
     const para = bramy[i ^ 1]; return { x: p.x, y: p.y, stan: 'spi', t: 0, strona: q.x < para.x ? 1 : -1 }; });

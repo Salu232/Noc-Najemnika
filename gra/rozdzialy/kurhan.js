@@ -337,9 +337,9 @@ export default {
   sprzetWbity: { kto: 'wedrowiec', id: 'miecz-wedrowca', dx: 215, dy: 70 },
   straznikKopalni: { x: 640, y: 4110, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
   posagiObozu: {
-    2: { bramy: [[-0.07, 0.38], [-0.07, 0.62], [0.38, 1.07], [0.62, 1.07]], wokolOgniska: 3 },
+    2: { straz: [[1586, 2886, 1], [1826, 3004, -1], [3617, 2991, 1], [3858, 2877, -1]] },   // v699 (Sal: „porozstawiane przypadkowo”): po dwa przy obu bramach miasta, po bokach bruku pod łukiem, równolegle do muru; [x, y, strona]
     3: { odX: 5421, punkty: wzorce.find(w => w.id === 'grobowiec').cokoly.map(([x, y]) => [x - 5421, y]), cokoly: 63 },   // v557: 4 posągi Gwardii na cokołach z wzorca A3; cokoly: o ile wyżej stoją
-    4: { odX: 6350, punkty: [[-224, 1370], [220, 1628]] },   // v562: dwa posągi po bokach kamienia ze znakiem (A4)
+    4: { odX: 6350, punkty: [[-232, 1500], [232, 1500]] },   // v562: dwa posągi po bokach kamienia ze znakiem (A4); v699: równo po obu stronach, przodem do kamienia
   },
   bezPortali: true,
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },
