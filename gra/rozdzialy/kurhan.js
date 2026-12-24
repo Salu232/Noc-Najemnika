@@ -667,7 +667,7 @@ export default {
           g: { flaga: 'KU_WISIELEC', tekst: 'Na korze wyryte „ZA ZDRADĘ MIASTA”. Pod spodem, paznokciem, głęboko: „nie umarłem”.' } },
         { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2300, y: 4600, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.',
           g: { flaga: 'KU_MLYN', tekst: 'Dwa odciski dłoni w sadzy, jeden przy drugim, wypalone jednym ogniem. Jedna czarna jak moja. Druga owinięta w płótno.' } },
-        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, rozbita chata.', nagroda: 10, x: 1440, y: 3545, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
+        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, stoi rozbita chata.', nagroda: 10, x: 1440, y: 3545, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
           g: { flaga: 'KU_KOLYSKA', serce: 'kolyska', tekst: 'W kącie połamany wiklinowy kosz, wyścielony słomą i kawałkiem wełny. Mała kołyska podróżna. Pod nią zerwana klamra od pasa z herbem z beczek na Bagnie. Rycerz spał tu z dzieckiem.' } },
         { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 610, y: 4050, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
       ],

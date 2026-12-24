@@ -1053,6 +1053,18 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 #podp-startu[hidden] { display: none; } #podp-startu p { margin: 0; display: flex; align-items: center; gap: 10px; }
 #podp-startu kbd { min-width: 20px; padding: 3px 7px; text-align: center; font: 700 13px/1.1 var(--font-tytul); color: #f4d58a; background: rgba(28, 19, 12, 0.92); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 2px 0 #1a100a; } #podp-startu .kle { display: inline-flex; gap: 3px; min-width: 154px; }
 body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
+/* v687 (tester, okno 928×471): w niskim oknie na komputerze myśl bohatera zostaje na dole, a Pauza mieści się bez przewijania */
+@media (max-height: 500px) { html:not(.dotyk) #mysl { top: auto; } }
+@media (max-height: 780px) {
+  #ekran-pauzy { padding-top: 6px; padding-bottom: 6px; }
+  #ekran-pauzy .karta { border-width: 26px 34px 28px; border-image-width: 26px 34px 28px; gap: 4px; padding-top: 0; padding-bottom: 0; } #ekran-pauzy h2 { margin: 0; font-size: 20px; line-height: 1.1; }
+  #ekran-pauzy .akcje { gap: 4px; padding: 0; } #ekran-pauzy .akcje > button { border-width: 9px 14px; border-image-width: 9px 14px; padding: 0 8px; min-height: 0; font-size: 15px; line-height: 1.2; }
+  #ekran-pauzy .akcje .wybor-trudnosci button { padding: 3px 14px; font-size: 14px; } #ekran-pauzy .trudnosc { margin: 0; gap: 2px 10px; } #ekran-pauzy .trudnosc .opis-trudnosci { font-size: 12px; line-height: 1.2; }
+  #ekran-pauzy .proby-pauzy { margin: 0; padding-top: 2px; } #ekran-pauzy .wielkosci { gap: 1px; padding: 3px 10px; } #ekran-pauzy .wielkosci input { height: 16px; margin: 0; }
+}
+@media (max-height: 940px) and (min-width: 700px) {
+  #ekran-pauzy .akcje.na-ust { grid-template-columns: 1fr 1fr; } #ekran-pauzy .na-ust .wielkosci, #ekran-pauzy #ustawienia-wroc { grid-column: 1 / -1; }
+}
 </style>
 
 <div id="most" aria-hidden="true"><p>Wczytuję…</p></div>

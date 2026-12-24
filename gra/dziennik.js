@@ -63,7 +63,7 @@ export function dziennik(gra, dotyk = false) {
         if (!p.includes('swieca') && MIEJSCA_SWIEC.length) { const naj = MIEJSCA_SWIEC.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a); dodaj('Zapal świecę', `Do świtu Skaza rośnie o ${Math.round((1 - PRZED_ZMROKIEM.swieca) * 100)}% wolniej. ${ROZDZIAL.id === 'kurhan' ? 'Przy kapliczce albo na cmentarzu' : 'Przy kapliczce'} ${E}.`, naj, { dodatkowe: true }); }
         if (ROZDZIAL.handel && ROZDZIAL.handel.sidla && !p.includes('sidla')) dodaj('Rozstaw sidła', gra.plecak.sidla ? `Stań na drodze, którą przyjdą, i rozstaw je z paska albo z plecaka. Najwyżej dwa.` : `Sprzedaje je starzec. Pierwszy potwór, który wejdzie, stoi 2 sekundy i krwawi.`, null, { dodatkowe: true });
         if (mozeZastaw(gra)) dodaj('Zostaw zastaw u starca', `${HANDLARZ.zastaw.kwota} monet. Dożyjesz świtu bez upadku: odda je i dorzuci jedną rzecz z wozu. Upadniesz: przepada.`, MIEJSCE_HANDLARZA, { dodatkowe: true });   // v609
-        if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz też w ciszy między falami.`, null, { dodatkowe: true });
+        if (!p.includes('olej') || !p.includes('wywar')) dodaj('Olej albo wywar', `Olej na ostrze sprzedaje starzec, wywar za Skazę wypijesz przy Stole. Możesz to zrobić także w ciszy między falami.`, null, { dodatkowe: true });
       } }
     for (const m of reszta) {
       if (gra.odkryte.includes(m.id)) continue;

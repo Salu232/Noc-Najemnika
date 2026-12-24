@@ -175,7 +175,7 @@ export default {
   // kopiec: zadanie po Wędrowcu, gdy kopiec stoi otworem
   dziennik: {
     izba: { miejsca: ['palenisko', 'poslanie'], tekst: 'W izbie chaty: podejdź do drzwi, otwórz je ({E}) i wejdź.' },
-    pierwszaKartka: 'Leży na podłodze w izbie chaty. Otwórz drzwi ({E}), wejdź i podejdź do niej, podniesie się sama.',
+    pierwszaKartka: 'Leży na podłodze w izbie chaty. Otwórz drzwi ({E}), wejdź i podejdź do niej, a podniesie się sama.',
     obejrzane: 'Wszystko obejrzane. Zaraz zapadnie noc: trzymaj się ognia.',
     poslanie: true, starzec: 'Stoi przy drodze',
     rano: { tytul: 'Ranek', cel: 'Idź na bagno: drogą na północ, przez las.', zadanie: 'Idź drogą na bagna',

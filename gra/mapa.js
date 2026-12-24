@@ -74,8 +74,9 @@ export async function rysujMape(plotnoEkranu, gra) {
   const podpis = (t, x, y, kol = TUSZ) => NAP.push([t, X(x), Y(y), kol]);
   if (OBOZY.length) OBOZY.forEach((o, i) => { const tu = i + 1 === NOC_KURHANU; znak(q => Z.ogien(q, tu ? null : i + 1 < NOC_KURHANU ? '#8d7a5c' : PAPIER), o.x, o.y); podpis(`Obóz ${i + 1}`, o.x, o.y, tu ? CZER : TUSZ); }); else znak(q => Z.ogien(q), OGNISKO.x, OGNISKO.y);
   for (const q of MIEJSCA) if (gra.odkryte.includes(q.id)) { znak(Z.byl, q.x, q.y, 7); podpis(nazwaMiejsca(q.nazwa), q.x, q.y); }
-  const cz = MIEJSCA.filter(q => !q.opcja && !gra.odkryte.includes(q.id)).map(q => ({ x: X(q.x), y: Y(q.y) }));   // v685: znaki „?” leżące na sobie (trzy w chacie) rozsuwają się, aż przestaną się stykać
-  for (let n = 0; n < 40; n++) for (let i = 0; i < cz.length; i++) for (let j = i + 1; j < cz.length; j++) { const a = cz[i], c = cz[j], dx = c.x - a.x || 0.1, dy = c.y - a.y || 0.1, d = Math.hypot(dx, dy), brak = 30 - d; if (brak > 0) { const u = dx / d * brak / 2, v = dy / d * brak / 2; a.x -= u; a.y -= v; c.x += u; c.y += v; } }
+  const cz = MIEJSCA.filter(q => !q.opcja && !gra.odkryte.includes(q.id)).map(q => ({ x: X(q.x), y: Y(q.y) })), ogn = (OBOZY.length ? OBOZY : [OGNISKO]).map(q => ({ x: X(q.x), y: Y(q.y) - 2 }));   // v687: odsuwają się też od ognisk. v685: znaki „?” leżące na sobie (trzy w chacie) rozsuwają się, aż przestaną się stykać
+  for (let n = 0; n < 40; n++) for (let i = 0; i < cz.length; i++) { for (const o of ogn) { const dx = cz[i].x - o.x || 0.1, dy = cz[i].y - o.y || 0.1, d = Math.hypot(dx, dy); if (d < 26) { cz[i].x += dx / d * (26 - d); cz[i].y += dy / d * (26 - d); } }
+    for (let j = i + 1; j < cz.length; j++) { const a = cz[i], c = cz[j], dx = c.x - a.x || 0.1, dy = c.y - a.y || 0.1, d = Math.hypot(dx, dy), brak = 30 - d; if (brak > 0) { const u = dx / d * brak / 2, v = dy / d * brak / 2; a.x -= u; a.y -= v; c.x += u; c.y += v; } } }
   for (const q of cz) { g.save(); g.translate(q.x, q.y); Z.czeka(g); g.restore(); zaj.push([q.x - 14, q.y - 14, q.x + 14, q.y + 14]); }
   if (st) { znak(Z.starzec, MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); podpis('Starzec', MIEJSCE_HANDLARZA.x, MIEJSCE_HANDLARZA.y); }
   const b = gra.bohater; znak(q => Z.ty(q, b.kat || 0), b.x, b.y, 15);
