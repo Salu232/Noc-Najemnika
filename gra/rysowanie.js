@@ -2008,6 +2008,7 @@ void main() {
     try { const f = new P.Filter(undefined, TUSZ_GLSL, { uSila: 1 }); f.padding = 2; return f; } catch (e) { return null; }
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
+  const RYS_JASNOSC_BOH = 0.5, bohJas = new P.Sprite(); bohJas.blendMode = P.BLEND_MODES.ADD; bohJas.visible = false; aktorzy.addChild(bohJas);   // v683
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
   const iskryOgnia = zrobIskry(P, aktorzy, texIskraOgnia);   // v620
@@ -5205,6 +5206,10 @@ void main() {
       bohG.zIndex = b.y; bohG.alpha = alfaB; bohG.tint = tint;
     }
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
+    {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
+      bohJas.visible = bohS.visible && !(b.flash > 0) && RYS_JASNOSC_BOH > 0;
+      if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)); bohJas.tint = bohS.tint; }
+    }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }
     // audyt_v348 (01_Polana Paczka 2.5 #1 i #3 / 3.1): stabilny cień kontaktowy przy ziemi + dynamiczne wydłużanie od ognia (całkowicie ukryty podczas snu na posłaniu)

@@ -1034,6 +1034,22 @@ html.dotyk .belka-dosw { position: fixed; z-index: 2; left: 0; right: 0; bottom:
 .pasek, #zapasy, #naglowek, #pasek-um, #dzwonki, #strzalka-celu { transition: opacity .6s; } body.film .pasek, body.film #zapasy, body.film #naglowek, body.film #pasek-um, body.film #dzwonki, body.film #strzalka-celu, body.film #boss { opacity: 0 !important; pointer-events: none; }
 body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 3; transition: height .7s; pointer-events: none; } body::before { top: 0; } body::after { bottom: 0; } body.film::before, body.film::after { height: 7vh; }
 #opcje-decyzji .zgaszona { opacity: .55; cursor: default; } #opcje-decyzji .zgaszona small { display: block; margin-top: 4px; font-style: italic; }
+/* v683 (raport testera, 24 XII): pauza na jeden rzut oka, ustawienia osobno, przyciski prób małe na dole */
+#ekran-pauzy .karta:not(.ustawienia) .na-ust, #ekran-pauzy .karta.ustawienia .na-glowna { display: none; }
+#ekran-pauzy .proby-pauzy { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 14px; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(232, 210, 160, 0.14); font-size: 13px; color: rgba(232, 214, 176, 0.55); }
+#ekran-pauzy .akcje .proby-pauzy button { width: auto; min-height: 0; margin: 0; padding: 3px 0; border: 0; border-image: none; font: 13px/1.3 var(--font-tekst); letter-spacing: 0; color: rgba(232, 214, 176, 0.8); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 900px) { #ekran-zmiany-klawiszy .karta { width: min(1040px, 100%); } #lista-klawiszy { columns: 2; column-gap: 36px; } #lista-klawiszy h3 { break-after: avoid; } #lista-klawiszy h3:first-child { margin-top: 0; } #lista-klawiszy .wiersz { break-inside: avoid; } }
+#ekran-zmiany-klawiszy .karta { display: flex; flex-direction: column; overflow: hidden; } #ekran-zmiany-klawiszy .karta > * { flex: none; } #ekran-zmiany-klawiszy #lista-klawiszy { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #7a5c38 rgba(12, 8, 5, 0.5); }
+#ekran-zmiany-klawiszy .akcje { position: static; padding: 6px 0 0; background: none; }
+#ekran-zmiany-klawiszy .karta, #ekran-pauzy .karta { scrollbar-width: thin; scrollbar-color: #7a5c38 rgba(12, 8, 5, 0.5); }
+#etap { font-size: 16.5px; color: #d8cbb0; } #cel { font-size: 15px; } #naglowek .klawisz { font-size: 13px; color: rgba(236, 180, 108, 0.95); } #zapas-przygot b { font-size: 13.5px; }
+#naglowek { max-width: min(520px, calc(100vw - 32px)); background: radial-gradient(ellipse 62% 76% at center, rgba(8, 7, 6, 0.9), rgba(8, 7, 6, 0.66) 58%, rgba(8, 7, 6, 0) 100%); }
+#ekran-stolu.starzec.oselka .licznik-skazy b { min-width: 98px; }
+.jak-zdobyc { display: block; margin-top: 4px; font: 13.5px/1.35 var(--font-tekst); color: var(--atr); opacity: 0.85; }
+#podp-startu { position: fixed; z-index: 2; left: 22px; top: 176px; display: grid; gap: 7px; padding: 10px 16px 11px 12px; pointer-events: none; font: 15.5px/1.2 var(--font-tekst); color: #e8dcc0; text-shadow: 0 1px 2px #000; background: linear-gradient(90deg, rgba(8, 7, 6, 0.72), rgba(8, 7, 6, 0.5) 65%, rgba(8, 7, 6, 0)); border-left: 2px solid rgba(200, 160, 90, 0.6); transition: opacity 0.6s; }
+#podp-startu[hidden] { display: none; } #podp-startu p { margin: 0; display: flex; align-items: center; gap: 10px; transition: opacity 0.6s; } #podp-startu p.umie { opacity: 0.28; }
+#podp-startu kbd { min-width: 20px; padding: 3px 7px; text-align: center; font: 700 13px/1.1 var(--font-tytul); color: #f4d58a; background: rgba(28, 19, 12, 0.92); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 2px 0 #1a100a; } #podp-startu .kle { display: inline-flex; gap: 3px; width: 128px; }
+body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
 </style>
 
 <div id="most" aria-hidden="true"><p>Wczytuję…</p></div>
@@ -1057,6 +1073,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 <div id="dzwonki" aria-hidden="true"></div>
 <button type="button" id="pomin-cisze" hidden>Wezwij falę teraz <span class="klawisz">N</span></button>
 <div id="tytul-nocy" aria-live="polite"><span></span></div>
+<div id="podp-startu" hidden></div>
 <button type="button" id="naglowek" aria-label="Dziennik zadań (L)"><span id="etap"></span><span id="cel"></span><span class="rzad-nag"><span id="zapas-przygot" hidden></span><span class="klawisz" id="naglowek-klawisz">Dziennik · L</span></span></button>
 <div id="zapasy"><span id="zapas-napoju" hidden></span><span id="zapas-wiru" hidden></span><span id="zapas-drewna" hidden>Niesiesz polano</span></div>
 <div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div><div class="okienko" id="okienko-mikstury" title="Mikstura lecznicza"><div class="w"><span id="zapas-mikstur"></span><b class="klw" id="klawisz-mikstury">Q</b></div></div><div class="okienko" id="okienko-sakwy" title="Monety w sakiewce"><div class="w"><span id="sakwa" class="anim8"></span><span id="zapas-groszy">0</span></div></div><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
@@ -1212,7 +1229,27 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 
 <div class="ekran" id="ekran-pauzy" hidden>
   <div class="karta">
-    <h2>Pauza</h2>
+    <h2 class="na-glowna">Pauza</h2><h2 class="na-ust">Ustawienia</h2>
+    <p class="tylko-dotyk na-glowna">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
+    <p class="etykieta">Miecz</p>
+    <div class="bronie" role="group" aria-label="Wybór miecza"></div>
+    <p class="opis-broni"></p>
+    <div class="akcje na-glowna">
+      <button type="button" class="glowny" id="wroc">Wróć do gry</button>
+      <button type="button" class="drugi" id="zapisz-gre" disabled>Zapisz grę</button>
+      <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
+      <button type="button" class="drugi" id="ustawienia-pauza">Ustawienia</button>
+      <div class="trudnosc" role="group" aria-label="Trudność" title="Zmiana działa na potwory, które dopiero przyjdą."><span>Trudność:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p></div>
+      <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
+      <div class="proby-pauzy"><span>Do testów</span>
+      <button type="button" class="drugi" id="raport-proby" title="Zapisuje do pliku przebieg testu: walki, upadki, zakupy i miejsca zaznaczone klawiszem F2">Raport z próby</button>
+      <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>
+      <button type="button" class="drugi" id="do-kurhanu">Próba: Kurhan (mapa do zwiedzania)</button>
+      <button type="button" class="drugi" id="do-krypty" hidden>Krypta pod kopcem (rozdział 4, próba)</button>
+      <button type="button" class="drugi" id="do-wiedzmy" hidden>Próba: od razu ostatnia noc (wiedźma)</button>
+      </div>
+    </div>
+    <div class="akcje na-ust">
     <div class="tylko-pc wielkosci" role="group" aria-label="Wielkość interfejsu">
       <label>Pasek umiejętności <input type="range" id="skala-um" min="60" max="160" step="5" value="100"><output id="skala-um-w">100%</output></label>
       <label>Pasek życia z portretem <input type="range" id="skala-hud" min="60" max="160" step="5" value="100"><output id="skala-hud-w">100%</output></label>
@@ -1222,26 +1259,12 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
       <label>Głosy <input type="range" id="gl-glosy" min="0" max="100" step="5" value="100"><output id="gl-glosy-w">100%</output></label>
       <label>Walka i otoczenie <input type="range" id="gl-reszta" min="0" max="100" step="5" value="100"><output id="gl-reszta-w">100%</output></label>
     </div>
-    <p class="tylko-dotyk">Lewy kciuk chodzi, przycisk Tnij działa jak drążek: stuknij, przeciągnij, by celować, przytrzymaj, by naładować. Przycisk Unik przytrzymany dłużej to bieg. Klątwa: przycisk Klątwa, gdy fioletowy pasek jest pełny. Dziennik zadań: dotknij napisu u góry.</p>
-    <p class="etykieta">Miecz</p>
-    <div class="bronie" role="group" aria-label="Wybór miecza"></div>
-    <p class="opis-broni"></p>
-    <div class="akcje">
-      <button type="button" class="glowny" id="wroc">Wróć do gry</button>
-      <div class="trudnosc" role="group" aria-label="Trudność" title="Zmiana działa na potwory, które dopiero przyjdą."><span>Trudność:</span><div class="wybor-trudnosci"></div><p class="opis-trudnosci"></p></div>
-      <button type="button" class="drugi" id="zapisz-gre" disabled>Zapisz grę</button>
-      <button type="button" class="drugi" id="sterowanie-pauza">Rzemiosło miecza</button>
       <button type="button" class="drugi tylko-pc" id="klawisze-pauza">Klawisze</button>
       <button type="button" class="drugi przycisk-dzwiek">Dźwięk: włączony</button>
       <button type="button" class="drugi" id="przycisk-liczby">Liczby obrażeń: włączone</button>
       <button type="button" class="drugi" id="przycisk-wstrzasy">Wstrząsy ekranu: włączone</button>
-      <button type="button" class="drugi" id="wyjdz-do-menu">Wyjdź do menu</button>
       <button type="button" class="drugi przycisk-bohater" hidden>Bohater: z Gemini</button>
-      <button type="button" class="drugi" id="raport-proby" title="Zapisuje do pliku przebieg testu: walki, upadki, zakupy i miejsca zaznaczone klawiszem F2">Raport z próby</button>
-      <button type="button" class="drugi" id="przeskocz-mapa">Próba: przeskocz na bagno</button>
-      <button type="button" class="drugi" id="do-kurhanu">Próba: Kurhan (mapa do zwiedzania)</button>
-      <button type="button" class="drugi" id="do-krypty" hidden>Krypta pod kopcem (rozdział 4, próba)</button>
-      <button type="button" class="drugi" id="do-wiedzmy" hidden>Próba: od razu ostatnia noc (wiedźma)</button>
+      <button type="button" class="glowny" id="ustawienia-wroc">Wróć</button>
     </div>
   </div>
 </div>
