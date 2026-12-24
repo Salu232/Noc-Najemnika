@@ -30,7 +30,7 @@ void main() {
     o = max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);
     float v2 = abs(vD.y - 0.5 + 20.0 * o / 0.62 * vB.y * vB.z) * 2.0;
     b = max(v, v2) + (s.g - 0.5) * 0.60 + (s2.r - 0.5) * 0.40 + (s3.r - 0.5) * 0.16 + (o - 0.35) * 0.05 + (0.24 - dot(texture2D(uBloto, vS / uKafel).rgb, vec3(0.333))) * 0.9 + (0.5 - min(1.0, vD.z * 1.7 - s2.g * 0.6)) * 0.5 * step(vD.z, 0.98);
-    a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) : smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);   // v679: na Kurhanie błoto rozłazi się w trawę, bez twardej krawędzi
+    a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) * smoothstep(0.99, 0.72, v + max(0.0, s2.r - 0.45) * 0.4) : smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);   // v679: na Kurhanie błoto rozłazi się w trawę, bez twardej krawędzi
   }
   if (a < 0.01) discard;
   vec3 t = texture2D(uPas, vD.xy).rgb; float w = smoothstep(0.35, 0.65, t.b) * smoothstep(0.55, 0.85, a), rant = 0.0, gleb = 1.0;

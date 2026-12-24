@@ -463,7 +463,9 @@ export default {
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
         { id: 'kopalnia', cel: { x: 905, y: 4350 }, przez: [{ x: 1180, y: 4448 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
-        { id: 'mlyn', cel: { x: 1800, y: 4610 }, przez: [{ x: 1755, y: 4650 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
+        // v689 (Sal: „nie widać tego naturalnego rozwidlenia dróg na młyn”): zjazd w kształcie Y, od południa i od północy, koleiny wchodzą między kamienie bruku
+        { id: 'mlyn', od: [[1845, 4802], [1788, 4742]], cel: { x: 1915, y: 4586 }, przez: [{ x: 1742, y: 4690 }, { x: 1738, y: 4646 }, { x: 1800, y: 4611 }], kolor: 0x766c5e, szer: 64 },
+        { id: 'mlyn-n', od: [[1555, 4492], [1618, 4560]], cel: { x: 1872, y: 4594 }, przez: [{ x: 1692, y: 4603 }, { x: 1780, y: 4607 }], kolor: 0x766c5e, szer: 60 },   // v565 (B4): błotnisty dojazd z wzorca, dalej bruk pod rampę i stopnie pomostu
         { id: 'straznica', od: [[5505, 2305], [5440, 2240]], cel: { x: 3985, y: 1440 }, przez: [{ x: 5368, y: 2200 }, { x: 5250, y: 2180 }, { x: 5150, y: 2118 }, { x: 5070, y: 2022 }, { x: 4965, y: 1938 }, { x: 4860, y: 1888 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4045, y: 1688 }, { x: 3935, y: 1612 }, { x: 3912, y: 1525 }], kolor: 0x929296, szer: 50 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu; v582: od wejścia obozu 4, pod kamieniem milowym, aż na płyty przed schodami
         { id: 'cmentarz', cel: { x: 6075, y: 5150 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }, { x: 5880, y: 5300 }, { x: 6010, y: 5235 }], kolor: 0x6e685e, szer: 46 },   // v582: aż w bramę
         { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
@@ -506,13 +508,16 @@ export default {
       zrodlo: { id: 'zrodlo', x: 4824, y: 1494, kx: 1 / 3, ky: 1 / 3, tint: 0xb6b6b8, splywy: [[4896, 1602, 4920, 1604, 1614, 0.4]], kola: [] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
       brod: [4932, 1918, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
+      drzewaWzorcow: { mostek: [{ z: [3851.7], x: [3100, 3430], alfa: 0.42, w: [[3112, 3540], [3200, 3475], [3295, 3480], [3405, 3590], [3415, 3835], [3110, 3850]] },
+        { z: [3602.6, 3584.4, 3568.8, 3563.4], x: [3460, 3535], alfa: 0.42, w: [[3445, 3420], [3570, 3420], [3570, 3560], [3510, 3585], [3445, 3600]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
       drogiWierzch: [
         ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
         ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1690, 3030], [1776, 2913], 60, 110, 0.9],
         ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
         ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
         ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
-        ['droga', [1868, 4990], [1770, 4722], 110, 60],   // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
+        ['droga', [1868, 4990], [1565, 4505], 110, 90], ['mlyn', [1840, 4796], [1915, 4586], 60, 120], ['mlyn-n', [1570, 4508], [1872, 4594], 60, 110],   // v689: trakt i oba zjazdy na malunku młyna
+          // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
       detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
