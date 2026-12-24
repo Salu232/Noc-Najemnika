@@ -385,7 +385,7 @@ async function start() {
   // v683 (tester: „brak podpowiedzi sterowania na starcie”): cztery wiersze na polanie, gasną, gdy gracz użyje klawisza; znikają z nadejściem nocy
   { const el = $('podp-startu'), umie = new Set(), WIERSZE = [['ruch', ['gora', 'lewo', 'dol', 'prawo'], 'chodzenie'], ['akcja', ['akcja'], 'obejrzyj, użyj'], ['mapa', ['mapa'], 'mapa'], ['dziennik', ['dziennik'], 'zadania']]; let koniec = 0;
     if (el && MAPA === 'polana' && !document.documentElement.classList.contains('dotyk')) {
-      const rysuj = () => el.replaceChildren(...WIERSZE.filter(([id]) => !umie.has(id)).map(([id, kl, co]) => { const p = document.createElement('p'), k = document.createElement('span'); k.className = 'kle'; for (const a of kl) { const q = document.createElement('kbd'); q.textContent = etykieta(a); k.append(q); } p.append(k, co); return p; }));
+      const rysuj = () => { el.classList.toggle('ruch', !umie.has('ruch')); el.replaceChildren(...WIERSZE.filter(([id]) => !umie.has(id)).map(([id, kl, co]) => { const p = document.createElement('p'), k = document.createElement('span'); k.className = 'kle'; for (const a of kl) { const q = document.createElement('kbd'); q.textContent = etykieta(a); k.append(q); } p.append(k, co); return p; })); };
       addEventListener('keydown', e => { if (el.hidden || pauza) return; for (const [id, kl] of WIERSZE) if (!umie.has(id) && kl.some(a => to(e, a))) { umie.add(id); rysuj(); if (umie.size === WIERSZE.length) koniec = Date.now(); } }, true);
       setInterval(() => { const widac = zaczeta && gra.faza === 'wstep' && $('prolog').hidden && !(koniec && Date.now() > koniec) && umie.size < 9; if (widac === el.hidden) { if (widac) rysuj(); el.hidden = !widac; } }, 300);
     } }

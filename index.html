@@ -1052,6 +1052,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 #ekran-plecaka #zamknij-plecak { margin: 0 14px 14px 0; }
 #podp-startu[hidden] { display: none; } #podp-startu p { margin: 0; display: flex; align-items: center; gap: 10px; }
 #podp-startu kbd { min-width: 20px; padding: 3px 7px; text-align: center; font: 700 13px/1.1 var(--font-tytul); color: #f4d58a; background: rgba(28, 19, 12, 0.92); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 2px 0 #1a100a; } #podp-startu .kle { display: inline-flex; gap: 3px; min-width: 154px; }
+#podp-startu:not(.ruch) { gap: 5px; } #podp-startu:not(.ruch) .kle { min-width: 30px; }   /* v693 (Grok): gdy zostają same pojedyncze klawisze, napis stoi tuż przy klawiszu */
 body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
 /* v687 (tester, okno 928×471): w niskim oknie na komputerze myśl bohatera zostaje na dole, a Pauza mieści się bez przewijania */
 @media (max-height: 500px) { html:not(.dotyk) #mysl { top: auto; } }

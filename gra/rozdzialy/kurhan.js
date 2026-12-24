@@ -157,7 +157,7 @@ export default {
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
-        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk',
+        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
@@ -513,6 +513,7 @@ export default {
       place: [{ pkt: [[1742, 4690], [1772, 4640], [1850, 4606], [1960, 4590]], skala: 0.9, zanik: [90, 60] }, { pkt: [[1652, 4566], [1710, 4594], [1790, 4602], [1900, 4592]], skala: 0.9, zanik: [90, 60] },
         { pkt: [[1735, 4612], [1830, 4594], [1960, 4582], [2080, 4588], [2190, 4606]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 1557, y: 4413.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
+      darn: [{ rys: 'wz-kopiec-darn', x: 5490, y: 2060, sk: 1 / 1.5, z: 2157, tint: 0xb6b6b8 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
       drogiWierzch: [
         ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
         ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1690, 3030], [1776, 2913], 60, 110, 0.9],

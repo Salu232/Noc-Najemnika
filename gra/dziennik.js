@@ -56,6 +56,7 @@ export function dziennik(gra, dotyk = false) {
     if (!totem && wszystkie > 1 && ile === wszystkie - 1) cel = 'Zostało jedno miejsce. Gdy je obejrzysz, zapadnie noc';   // v602: Kurhan nie ma totemu, a opał i świeca tylko o zmierzchu
     const starzec = gra.handlarz && gra.handlarz.widac > 0.5;   // v600: przed nocą, taniej niż między falami
     if (starzec && totem && ile === wszystkie - 1 && !gra.odkryte.includes('totem')) cel = 'Starzec stoi przy drodze. Dotknięcie totemu budzi noc';
+    if (gra.odkryte.includes('totem')) cel = 'Totem zbudził noc. Zaraz przyjdą';   // v693 (Grok): po dotknięciu totemu wracało „Rozejrzyj się, zanim zapadnie noc”
     if (starzec) dodaj('Pohandluj ze starcem', `Przed nocą sprzedaje taniej, między falami weźmie o jedną trzecią więcej. Masz ${gra.grosze || 0} monet.`, MIEJSCE_HANDLARZA, { dodatkowe: true });
     { const p = przygotowania(gra), zostalo = PRZED_ZMROKIEM.ile - p.length; noc = { ile: p.length, z: PRZED_ZMROKIEM.ile };   // v602 (SKLEP_EKONOMIA §2B)
       if (zostalo > 0) {

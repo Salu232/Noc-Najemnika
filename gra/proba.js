@@ -30,6 +30,7 @@ function kto(gra) {   // kto zadał cios: najbliższy wróg w trakcie ataku, a g
   for (const e of gra.wrogowie) { if (e.zycie <= 0) continue; const q = Math.hypot(e.x - b.x, e.y - b.y) + (/zamach|cios|ciecie|skok|szarza/.test(e.stan || '') ? 0 : 160); if (q < nd) { nd = q; naj = e; } }
   return naj && nd < 420 ? nazwa(naj) : 'coś innego';
 }
+let zywiOst = [];
 function otworz(gra) { odcinek = { faza: gra.faza, etap: gra.etap, od: gra.czas || 0, rany: {}, zabici: {}, parowania: (gra.statystyki || {}).parowania || 0, uniki: 0, umiejetnosci: {}, mikstury: 0, minZycie: 1e9, klatek: 0, ms: 0, ponad50: 0, slad: [] }; }
 function zamknij(gra) {
   const o = odcinek; if (!o) return; odcinek = null;
@@ -55,7 +56,9 @@ function klatka(gra, zd, w, pauza) {
   if (ms > 0 && ms < 1000) { o.klatek++; o.ms += ms; if (ms > 50) o.ponad50++; }
   o.minZycie = Math.min(o.minZycie, b.zycie);
   if (ost && b.stan === 'unik' && ost.stan !== 'unik') o.uniki++;
-  for (const e of gra.wrogowie) if (e.zycie <= 0 && !padli.has(e)) { padli.add(e); const n = nazwa(e); o.zabici[n] = (o.zabici[n] || 0) + 1; }
+  for (const e of new Set([...zywiOst, ...gra.wrogowie])) if ((e.zycie <= 0 || e.stan === 'martwy') && !padli.has(e)) {   // v693 (Grok): zwykły potwór znika z listy w tej samej klatce, w której pada, więc patrzymy też na listę z poprzedniej
+    padli.add(e); const n = nazwa(e); o.zabici[n] = (o.zabici[n] || 0) + 1; }
+  zywiOst = gra.wrogowie.filter(e => e.zycie > 0);
   for (const z of zd) {
     if (z.typ === 'rana') { const n = kto(gra), r = o.rany[n] || (o.rany[n] = [0, 0]); r[0]++; if (ost) r[1] = z1(r[1] + Math.max(0, ost.zycie - Math.max(0, b.zycie))); }
     else if (z.typ === 'umiejetnosc') o.umiejetnosci[z.id] = (o.umiejetnosci[z.id] || 0) + 1;
