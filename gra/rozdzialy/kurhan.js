@@ -514,8 +514,19 @@ export default {
       place: [{ pkt: [[1742, 4690], [1772, 4640], [1850, 4606], [1960, 4590]], skala: 0.9, zanik: [90, 60] }, { pkt: [[1652, 4566], [1710, 4594], [1790, 4602], [1900, 4592]], skala: 0.9, zanik: [90, 60] },
         { pkt: [[1735, 4612], [1830, 4594], [1960, 4582], [2080, 4588], [2190, 4606]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 1557, y: 4413.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
-      darn: [{ rys: 'wz-kopiec-darn', x: 5490, y: 2060, sk: 1 / 1.5, z: 2157, tint: 0xb6b6b8 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
+      darn: [{ rys: 'wz-kopiec-darn', x: 5490, y: 2060, sk: 1 / 1.5, z: 2157, tint: 0xb6b6b8 },
+        // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
+        { rys: 'k-krzak', x: 1676, y: 3371, sk: 0.200, z: 3436, tint: 0x7a786a },
+        { rys: 'k-trawa', x: 1734, y: 3413, sk: 0.130, z: 3462, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 1590, y: 2870, sk: 0.139, z: 2922, tint: 0x8f8c80 },
+        { rys: 'k-kamienie', x: 1629, y: 2911, sk: 0.100, z: 2938, tint: 0x8f8c80 },
+        { rys: 'k-krzak', x: 1576, y: 2892, sk: 0.130, z: 2934, tint: 0x7a786a },
+        { rys: 'k-kamienie', x: 1673, y: 2936, sk: 0.117, z: 2968, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 1710, y: 2938, sk: 0.121, z: 2984, tint: 0x8f8c80 },
+        { rys: 'k-kamienie', x: 1621, y: 2878, sk: 0.082, z: 2900, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 1746, y: 2929, sk: 0.104, z: 2968, tint: 0x8f8c80 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
       drogiWierzch: [
+        ['droga', [1800, 3695], [1925, 3400], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
         ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
         ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1690, 3030], [1776, 2913], 60, 110, 0.9],
         ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],

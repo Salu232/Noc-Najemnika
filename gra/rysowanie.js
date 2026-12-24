@@ -952,7 +952,7 @@ void main() {
     // w płaszczyźnie ziemi i spłaszczona w pionie jak cały świat (PERSP). Deski kładki biegnącej na północ są niższe i gęstsze,
     // więc kładka kładzie się na wodzie; szerokość na ekranie zostaje ta sama.
     { const cK = new P.Graphics();                                    // v188: cień kładek na wodzie, pod deskami, przesunięty w dół i w prawo
-      for (const k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.15;
+      for (let k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.0; const cx = dx / L * 26, cy = dy / L * 26, k0 = k; k = { a: { x: k0.a.x + cx, y: k0.a.y + cy }, b: { x: k0.b.x - cx, y: k0.b.y - cy } };   /* v703: cień kończy się przed brzegiem */
         cK.beginFill(0x000000, 0.62); cK.drawPolygon([k.a.x + nx * w + 7, k.a.y + ny * w * PERSP + 13, k.b.x + nx * w + 7, k.b.y + ny * w * PERSP + 13, k.b.x - nx * w + 7, k.b.y - ny * w * PERSP + 13, k.a.x - nx * w + 7, k.a.y - ny * w * PERSP + 13]); cK.endFill(); }
       try { cK.filters = [new P.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
       wodaG.addChild(cK); }
@@ -961,8 +961,19 @@ void main() {
     for (const k of KLADKI) if (texK) {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
       const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
-      const t = new P.TilingSprite(texK, (L + 24) / s, 256); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = fi;
-      t.position.set(ax - dx / L * 12, ay - dy / L * 12); t.tint = 0xa4a8b0; kladkiK.addChild(t);   // v191 (Antigravity: kładki świecą na tle bagna): deski ciemniejsze
+      // v703 (runda 5 Groka, R5-08 i R5-10: „urywa się równą linią”, „prostokątny cień”): każda kładka ma własny obrazek: deski zaczynają się w innym miejscu, na obu końcach
+      // toną w błocie nierówną łatą, a pod spodem widać ciemny bok bali. Barwa drewna jak na schodach chaty wiedźmy.
+      const cw = Math.ceil((L + 24) / s), pl = document.createElement('canvas'); pl.width = cw; pl.height = 256; const g = pl.getContext('2d'), iw = obrazKladki.width; let zi = (k.a.x * 7 + k.b.y * 13) | 0;
+      const los = () => { zi = (Math.imul(zi ^ (zi >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((zi ^ (zi >>> 13)) >>> 0) / 4294967296; };
+      for (let x = -Math.floor(los() * iw); x < cw; x += iw) g.drawImage(obrazKladki, x, 0);
+      const plama = (x, y, r, kol, al) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${kol},${al})`); q.addColorStop(0.55, `rgba(${kol},${al * 0.8})`); q.addColorStop(1, `rgba(${kol},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+      const Z = 62 / s;
+      for (const [k0, zn] of [[0, 1], [cw, -1]]) {
+        g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 26; i++) plama(k0 + zn * los() * Z * 1.5, 30 + los() * 196, (10 + los() * 16) / s, '46,44,30', 0.5);
+        g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) { const y = 20 + i * 27; plama(k0 + zn * los() * Z * 0.2, y, (12 + los() * 20) / s, '0,0,0', 1); }
+        for (let i = 0; i < 16; i++) plama(k0 + zn * Math.pow(los(), 1.6) * Z, 24 + los() * 208, (4 + los() * 8) / s, '0,0,0', 0.75); }
+      g.globalCompositeOperation = 'source-over'; const tk = P.Texture.from(pl);
+      for (const [dol, kol] of [[7, 0x2b261d], [0, 0xb0a48f]]) { const t = new P.Sprite(tk); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = fi; t.position.set(ax - dx / L * 12, ay - dy / L * 12 + dol / PERSP); t.tint = kol; kladkiK.addChild(t); }
     } else {                                                          // kładki: deski w poprzek, dwa pale na końcach
       const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sz = k.szer * 0.9;
       for (let t = 0; t < L; t += 13) {
@@ -1433,6 +1444,7 @@ void main() {
       if (o.podKd) { sp.tint = /^(ziemia_d|mech_d)/.test(o.rys) ? 0x4e4a40 : 0x6a685a; o.alfaPodKd = /^(ziemia_d|mech_d)/.test(o.rys) ? 0.5 : 0.55; }
       else if (/^(ziemia_d|mech_d)/.test(o.rys)) sp.tint = 0x625e54;   // te same jasne łaty poza drzewami
       else if (/^mech_/.test(o.rys)) sp.tint = 0x8a8478;
+      else if (o.rys === 'liscie') { sp.tint = 0x9a9488; o.alfaPodKd = 0.6; }   // v702: sterty liści odcinały się ciemnym obrysem
     }
     if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(o.x, o.y - 1); c.width = szer * 0.7; c.height = szer * 0.2; c.alpha = 0.6; cienie.addChild(c); } else { sp.alpha = o.alfaPodKd || (o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8); ozdoby.addChild(sp); }   // głębia 2.5D: stojące krzaki z cieniem. v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
     ozdobyS.push([sp, o]);
@@ -1861,7 +1873,8 @@ void main() {
     const wn = [...(w.wnetrza || []), ...drz].map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
     for (const [ax, ay, aw, ah, x, y, z, nr0, odwr] of w.paski) { const nD = drz.findIndex(q => q.z.includes(z) && x > q.x[0] && x < q.x[1]), nr = nD < 0 ? nr0 : (w.wnetrza || []).length + nD, s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else { wn[nr].lista.push(s); if (w.przeswit && ah * w.ky > 60) { s.wn = wn[nr]; przeswit.dodaj(s, za, ax, ay, aw, ah, z, s.waski); } } } else { dodajSkos(w, s, x, z, aw * w.kx); if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
-  for (const q of (ROZDZIAL.mapa && ROZDZIAL.mapa.darn) || []) { const im = obrazyKurhanu[q.rys]; if (!im) continue; const s = new P.Sprite(P.Texture.from(im)); s.position.set(q.x, q.y); s.scale.set(q.sk); s.zIndex = q.z; s.tint = q.tint; aktorzy.addChild(s); }   // v693: kępy na skraju malunku
+  for (const q of (ROZDZIAL.mapa && ROZDZIAL.mapa.darn) || []) { const im = obrazyKurhanu[q.rys]; if (!im) continue; const s = new P.Sprite(P.Texture.from(im)); if (q.sk < 0.4) { const bt = s.texture.baseTexture; if (bt.mipmap !== P.MIPMAP_MODES.ON) { bt.mipmap = P.MIPMAP_MODES.ON; bt.update(); } }   /* v702: mocno zmniejszone kępy bez ziarna */
+    s.position.set(q.x, q.y); s.scale.set(q.sk); s.zIndex = q.z; s.tint = q.tint; aktorzy.addChild(s); }   // v693: kępy na skraju malunku
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
@@ -2213,8 +2226,8 @@ void main() {
     const zD = (x, y) => ROMB.zDawnego(x, y);   // v524: rekwizyty rynku z dawnych współrzędnych, za powiększonym miastem
     const GRUZ_RYNKU = (ROZDZIAL.mapa && ROZDZIAL.mapa.miasto && ROZDZIAL.mapa.miasto.gruzRynku) || [[2835, 1935, 290, 1], [2045, 1835, 280, -1]];   // A2: miejsca gruzu w rozdzialy/kurhan.js
     for (const [gx0, gy0, szG] of GRUZ_RYNKU) { const rx = szG * 0.67, ry = szG * 0.29; const { x: gx, y: gy } = zD(gx0, gy0);
-      plG.beginFill(0x11100d, 0.78); plG.drawEllipse(gx, gy + 4, rx, ry); plG.endFill();
-      plG.beginFill(0x1c1a15, 0.62); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
+      plG.beginFill(0x11100d, 0.5); plG.drawEllipse(gx, gy + 4, rx * 0.86, ry * 0.8);   /* v702: mniejsza i lżejsza, robiła się z niej gładka czarna łata */ plG.endFill();
+      plG.beginFill(0x1c1a15, 0.36); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
     }
     try { plG.filters = [new P.BlurFilter(14, 2)]; } catch (e) { /* bez rozmycia */ }
     brukC.addChild(plG);
