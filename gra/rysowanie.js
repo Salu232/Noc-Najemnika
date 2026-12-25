@@ -2403,11 +2403,16 @@ void main() {
   const iskry = new P.Container();
   const smugi = new P.Graphics();
   const smugiBlask = new P.Graphics(); smugiBlask.blendMode = P.BLEND_MODES.ADD;   // 30 XI: światło smugi cięcia (dodawane), iskry z czubka
-  const iskryMiecza = [], blyskiStali = [], strzepy = [];
+  const iskryMiecza = [], blyskiStali = [], strzepy = [], PAZURY = new Set(['ghul', 'topielec', 'utopiec', 'umarlak', 'zebozer']);
   // v593: iskry stali: lecą wachlarzem wokół kąta `kat`, spadają i raz odbijają się od ziemi (zie: wysokość stóp)
   function iskryStali(x, y, ile, kat, roz, v0, v1, zie) {
     for (let i = 0; i < ile && iskryMiecza.length < 90; i++) { const a = kat + (Math.random() + Math.random() - 1) * roz, v = v0 + Math.random() * (v1 - v0);
       iskryMiecza.push({ x: x + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8 - 20, t: 0, czas: 0.28 + Math.random() * 0.36, kol: i % 4 === 0 ? 0xffffff : i % 2 ? 0xffd090 : 0xffa850, g: 760, zie: zie + Math.random() * 14 - 5 }); }
+  }
+  // v713: odpryski pancerza: płytki lecą od ciosu, koziołkują i zostają chwilę na ziemi, do tego drobny pył
+  function odpryski(x, y, h, kol, ile, kat = -Math.PI / 2) {
+    for (let k = 0; k < ile; k++) { const a = kat + losuj(-1.3, 1.3), v = losuj(70, 250), d = k % 3 === 0; strzepy.push({ x: x + losuj(-10, 10), y: y + losuj(-4, 4), z: h + losuj(-14, 16), vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(110, 290), r: losuj(0, TAU), vr: losuj(-16, 16), w: d ? losuj(8, 13) : losuj(3, 6.5), h: d ? losuj(5, 8) : losuj(2, 4), kol: kol[k % kol.length], t: 0, czas: losuj(1.4, 2.6) }); }
+    for (let k = 0; k < 7; k++) obloczek(x + losuj(-16, 16), y - h * 0.6 + losuj(-8, 8), Math.cos(kat) * losuj(10, 60), losuj(-34, -6), 5, losuj(14, 24), losuj(0.35, 0.7), 0.4, kol[1], false);
   }
   const STRZEPY = { umarlak: { sucho: true, kol: [0xb9aa84, 0x8d8060, 0x4a4034] }, bosakowiec: { sucho: true, kol: [0xb9aa84, 0x8d8060, 0x3c3630] }, posag: { sucho: true, kol: [0x8c8f8c, 0x6a6d6c, 0xa9aba6] },
     szermierz: { kol: [0x7f858a, 0x3a3230, 0x5a2320] }, rycerz: { kol: [0x7f858a, 0x2c2826, 0x5a2320] }, upior: { sucho: true, kol: [0x8b93a8, 0x5d6480] }, woskowy: { sucho: true, kol: [0xc9b98a, 0xa08c5a] },
@@ -2551,7 +2556,10 @@ void main() {
     for (let x = 0; x < 128; x++) { const q = Math.max(0, (x - 74) / 54); g.fillStyle = `rgba(${Math.round(26 * (1 - q))},0,0,${0.92 * q * q * (3 - 2 * q)})`; g.fillRect(x, 0, 1, 128); }
     const m = g.createLinearGradient(0, 0, 0, 128); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.3, 'rgba(0,0,0,1)'); m.addColorStop(0.7, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 128, 128); return P.Texture.from(c); })());
   mrokS.anchor.set(0.5); mrokS.visible = false;
-  const brzegRana = new P.Sprite(brzegTx), brzegFiolet = new P.Sprite(brzegTx); brzegRana.tint = 0x9a0000; brzegFiolet.tint = 0x7a30d0;
+  const brzegRana = new P.Sprite(brzegTx), brzegFiolet = new P.Sprite(brzegTx); brzegRana.tint = 0x9a0000;
+  // v713 (pomysł 5): ostatnie 15% życia: brzegi gasną, środek zostaje czytelny, ciemność lekko zaciska się z każdym uderzeniem serca
+  const brzegMalo = new P.Sprite((() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 44, 128, 128, 176); r.addColorStop(0, 'rgba(6,2,4,0)'); r.addColorStop(0.42, 'rgba(6,2,4,0.42)'); r.addColorStop(1, 'rgba(8,2,4,0.96)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return P.Texture.from(c); })()); brzegMalo.anchor.set(0.5); brzegMalo.visible = false;
+   brzegFiolet.tint = 0x7a30d0;
   // Słońce o świcie (26 XI): ciepła poświata z prawego górnego rogu i kilka ukośnych promieni, nad ciemnością i deszczem.
   const slonceC = new P.Container(); slonceC.visible = false;
   const slonceS = new P.Sprite(T.cieplo); slonceS.anchor.set(0.5); slonceS.blendMode = P.BLEND_MODES.ADD; slonceS.tint = 0xd8d2c0;   // blade, chłodne światło przez mgłę, nie ciepły zachód (Patryk, 26 XI 11:43: żeby nie zepsuć mrocznego stylu)
@@ -2564,7 +2572,7 @@ void main() {
   const zachodW = new P.Graphics();
   const zachodP = [0, 1, 2, 3].map(i => { const r = new P.Sprite(T.cieplo); r.anchor.set(0.5, 0); r.blendMode = P.BLEND_MODES.ADD; r.tint = 0xd87040; return { r, kat: -1.95 - i * 0.16, faza: i * 2.1, szer: 0.7 + (i % 2) * 0.4 }; });
   zachodC.addChild(zachodW, zachodS, ...zachodP.map(p => p.r));
-  ekran.addChild(deszcz, bagnoBlyskG, winieta, slonceC, zachodC, bolG, mrokS, brzegRana, brzegFiolet);
+  ekran.addChild(deszcz, bagnoBlyskG, winieta, slonceC, zachodC, bolG, brzegMalo, mrokS, brzegRana, brzegFiolet);
   // Głębia (v168, Patryk 30 XI 20:56: z góry korony drzew przed kamerą nie mają sensu): nisko płynąca mgła przed kamerą.
   // Kłęby płyną z wiatrem i przesuwają się 1,4 raza szybciej niż ziemia, więc obraz ma warstwy. Gęstsze przy brzegach ekranu
   // (maska), w środku prawie ich nie ma. ?bezobrobki wyłącza.
@@ -3689,6 +3697,15 @@ void main() {
   // a wynurzanie było przesunięciem całej postaci. Teraz klatka jest ucięta na linii wody: widać tylko to, co nad nią.
   // W płytkiej wodzie po kolana, w głębokiej po pas; wynurzający się wychodzi spod tej linii.
   const ucieteKlatki = new Map();
+  // v713: najdalej wysunięty w przód i w górę kawałek sylwetki, czyli czubek uniesionych pazurów (raz na klatkę, z obrazu)
+  const szpony = new Map();
+  function szpon(t, przod) {
+    const kl = t.baseTexture.uid + '/' + t.frame.x + '/' + t.frame.y + '/' + przod; if (szpony.has(kl)) return szpony.get(kl); let naj = null;
+    try { const im = t.baseTexture.resource && t.baseTexture.resource.source, r = t.baseTexture.resolution, f = t.frame, sk = Math.min(1, 72 / f.width), c = document.createElement('canvas'), w = c.width = Math.ceil(f.width * sk), h = c.height = Math.ceil(f.height * sk), g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let mx = -1e9;
+      for (let y = 0; y < h * 0.7; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 150) { const v = x * przod - y * 0.45; if (v > mx) { mx = v; naj = { x: x / sk, y: y / sk }; } } } catch (e) { naj = null; }
+    szpony.set(kl, naj); return naj;
+  }
   function ucieta(k, czesc) {                                            // czesc: jaka część wysokości (stopy → czubek) jest pod wodą
     const st = Math.min(15, Math.round(czesc * 16)); if (st <= 0) return null;
     let l = ucieteKlatki.get(k.t); if (!l) ucieteKlatki.set(k.t, l = []);
@@ -3962,6 +3979,15 @@ void main() {
     } else if (((e.stan === 'zamach' && !(pojedynkuje(e) && e.at && !e.at.nisko)) || (e.stan === 'szerm' && e.at && e.at.nisko)) && e.t < 0.22 && !typ.duch) {           // plan 3.9: czerwony błysk tuż przed ciosem
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xff2a18;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.55 * (1 - e.t / 0.22);
+    }
+    if (e.stan === 'ogluszony' && (typ.pancerz || e.gardaKoniec != null && gra.czas - e.gardaKoniec - e.t < 0.1)) {   // v713 (pomysł 3): odsłonięty: szczeliny żarzą się bursztynem i gasną, gdy okno się zamyka
+      const zost = 1 - e.t / (e.ogluszCzas || 1.2), bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = typ.boss ? 0xffa860 : 0xd8681e;
+      bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.009; bl.alpha = sp.alpha * Math.min(1, zost * 3) * (typ.boss ? 3 : 1) * (0.24 + 0.12 * Math.sin(czasRys * 9 + e.x));
+      if (Math.random() < dtKl * 9) strzepy.push({ x: e.x + losuj(-14, 14), y: e.y + losuj(-3, 3), z: losuj(14, 40), vx: losuj(-22, 22), vy: losuj(-8, 8), vz: losuj(10, 60), r: losuj(0, TAU), vr: losuj(-8, 8), w: losuj(2, 4), h: losuj(1.5, 3), kol: typ.pancerz ? 0x6f7a52 : 0x8d949a, t: 0, czas: losuj(0.7, 1.2) });
+    }
+    if (PAZURY.has(typ.nazwa)) {   // v713 (pomysł 4): tuż przed ciosem błysk na uniesionych pazurach, widać go też w ciemności
+      if (e.stan !== 'zamach') e._pazur = false;
+      else if (!e._pazur && czasy.zamach - e.t < 0.17) { e._pazur = true; const q = szpon(sp.texture, (Math.cos(e.kat) < 0 ? -1 : 1) * (sp.scale.x < 0 ? -1 : 1)); if (q) { const x = sp.x + (q.x - sp.anchor.x * sp.texture.width) * sp.scale.x, y = sp.y + (q.y - sp.anchor.y * sp.texture.height) * sp.scale.y; blysk('iskry_gwiazda', x, y, null, 20, 0.14, true); blyskiStali.push({ x, y, kat: Math.cos(e.kat) < 0 ? 2.1 : 1.04, t: 0, czas: 0.2, sk: 0.26, kol: 0xffe6d4, jasny: true }); } }
     }
     if (e.podNicia && e.stan !== 'martwy') {   // v674: osłona nici Guślarza: zielona poświata na sylwetce
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0x64d048;
@@ -4350,7 +4376,9 @@ void main() {
         for (let k = 0; k < 14 && iskryMiecza.length < 70; k++) { const a = losuj(0, TAU), spd = losuj(150, 330); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 60, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 70, t: 0, czas: 0.28, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
-      else if (z.typ === 'garda_pek') {   // v478: ciężki cios rozbija gardę — rozprysk i chwiejąca się sylwetka
+      else if (z.typ === 'pancerz_pek') { odpryski(z.x, z.y, 26, [0x5c6646, 0x3d4630, 0x7e8460, 0x2b2f22], 14, z.kat); napis('Pancerz pęka!', z.x - 48, z.y - 84, 0xffc27a); gra.wstrzas = Math.max(gra.wstrzas || 0, 6);   // v713 (pomysł 3)
+        blysk('iskry_wybuch', z.x, z.y - 22, null, 120, 0.22, true); pierscienie.push({ x: z.x, y: z.y, r0: 14, r1: 92, t: 0, czas: 0.36, kolor: 0xffc890, ziemia: true, gr: 3, alfa: 0.6 }); }
+      else if (z.typ === 'garda_pek') { odpryski(z.x, z.y, 58, [0x6d747a, 0x4a4f55, 0x868d93, 0x3a3230], 11, Math.atan2(z.y - b.y, z.x - b.x));   // v478: ciężki cios rozbija gardę — rozprysk i chwiejąca się sylwetka
         blysk('iskry_wybuch', z.x, z.y - 60, null, 210, 0.45, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y - 60, Math.random() * TAU, 160, 0.4, true);
         pierscienie.push({ x: z.x, y: z.y, r0: 16, r1: 130, t: 0, czas: 0.4, kolor: 0xffe0a0, ziemia: true, gr: 4, alfa: 0.85 });
         napis('Garda pęka!', z.x - 40, z.y - 130, 0xffd27a);
@@ -6691,6 +6719,9 @@ void main() {
       }
     }
     bolG.clear();
+    { const q = b.zycie > 0 && b.zycie <= b.zycieMax * 0.15 && gra.faza === 'walka' ? 1 : 0; stanRys.maloZycia = (stanRys.maloZycia || 0) + (q - (stanRys.maloZycia || 0)) * Math.min(1, dt * (q ? 2.2 : 1.4)); const m = stanRys.maloZycia;
+      if (q) { stanRys.sercePuls = (stanRys.sercePuls ?? 0) - dt; if (stanRys.sercePuls <= 0) { stanRys.sercePuls = 1.5; stanRys.serceOd = czas; gra.zdarzenia.push({ typ: 'malo_zycia' }); } } else stanRys.sercePuls = 0;
+      brzegMalo.visible = m > 0.01; if (brzegMalo.visible) { const od = czas - (stanRys.serceOd ?? -9), bije = Math.exp(-od * 7) + (od > 0.2 ? 0.7 * Math.exp(-(od - 0.2) * 7) : 0), sk = 1.06 - 0.05 * bije; brzegMalo.position.set(vw / 2, vh / 2); brzegMalo.width = vw * sk; brzegMalo.height = vh * sk; brzegMalo.alpha = m * (0.80 + 0.12 * bije); } }
     brzegRana.visible = b.flash > 0; if (b.flash > 0) { brzegRana.width = vw; brzegRana.height = vh; brzegRana.alpha = Math.min(1, b.flash * 2.2) * (stanRys.mrok > 0 ? 0.55 : 1); }
     if (stanRys.mrok > 0) { stanRys.mrok = Math.max(0, stanRys.mrok - dt / 0.75); const q = stanRys.mrok, kc = Math.abs(Math.cos(stanRys.mrokKat)), ks = Math.abs(Math.sin(stanRys.mrokKat));
       mrokS.visible = q > 0; mrokS.position.set(vw / 2, vh / 2); mrokS.rotation = stanRys.mrokKat; mrokS.width = (kc * vw + ks * vh) * 1.04; mrokS.height = (ks * vw + kc * vh) * 1.9; mrokS.alpha = q > 0.8 ? (1 - q) / 0.2 * 0.95 : 0.95 * (q / 0.8) ** 1.4; } else mrokS.visible = false;
