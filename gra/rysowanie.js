@@ -1474,6 +1474,9 @@ void main() {
   // v706 (Grok R6: „kłoda pojawia się znikąd”): kłoda Wędrowca leży w każdym obozie na stałe; gdy na niej siedzi, ma ją w klatce, więc ta stała wtedy znika
   const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const k = 74 / 200, sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href); sp.anchor.set(131.5 / 270, 60 / 80); sp.scale.set(k);
     sp.position.set(o.x + SIAD_WEDR.reszta[0], o.y + SIAD_WEDR.reszta[1]); sp.zIndex = sp.y - 1; aktorzy.addChild(sp); return sp; }) : [];
+  // v743 (Sal: „siedzi w powietrzu, plecami do mnie”): gdzie wzorzec nie ma własnych kłód, leży osobna kłoda i na niej siada bohater. kloda: [dx, dy, długość, obrót] od miejsca siedzenia
+  for (const l of LAWKI) if (l.kloda) { const [dx, dy, dl, ob] = l.kloda, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href), zn = l.lustro ? -1 : 1;
+    cs.anchor.set(0.5); cs.width = dl * 1.25; cs.height = dl * 0.42; cs.rotation = ob * zn; cs.y = 10; cs.alpha = 0.8; sp.anchor.set(0.5, 0.55); sp.scale.set(zn * dl / 270, dl / 270 * 1.15); sp.rotation = ob * zn; c.addChild(cs, sp); c.position.set(l.siad.x + dx, l.siad.y + dy); c.zIndex = l.siad.y - 2; aktorzy.addChild(c); }
   const siedziBez = []; if (klodyObozow.length) { const bt = P.Texture.from(new URL('../grafika/kurhan/oboz-wedrowiec-bez.webp', import.meta.url).href).baseTexture; for (let i = 0; i < 6; i++) siedziBez.push(new P.Texture(bt, new P.Rectangle(i * 403, 0, 403, 200))); }   // v706: te same klatki bez kłody (obóz 1 i 4)
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
   const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];

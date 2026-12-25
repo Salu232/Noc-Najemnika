@@ -204,10 +204,11 @@ export default {
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
       stosDrewna: { x: 1360, y: 982 },
+      lawki: [{ siad: [1690, 1088], stoi: [1670, 1104], kloda: [6, -9, 128, 0.32] }],   // v743: kłoda za ogniem, bohater siedzi przodem do nas
       drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       // v667 (Sal: „te przedmioty przeszkadzają przy ognisku, ciężko z przewrotami, mało miejsca, bo wyspa”): pień, stos, kociołek i kowadło stoją pod północnym brzegiem, środek wyspy pusty
-      obozKola: [{ przy: 'ognisko', dx: -362, dy: -84, promien: 22, niski: true }, { przy: 'ognisko', dx: 188, dy: -150, promien: 27 }, { przy: 'ognisko', dx: 288, dy: -118, promien: 20 }],   // E0.3k: pień z siekierą, kociołek i kowadło przy ognisku (v587: własna lista, Polana ma je teraz gdzie indziej)
+      obozKola: [{ przy: 'ognisko', dx: -362, dy: -84, promien: 22, niski: true }, { przy: 'ognisko', dx: 188, dy: -150, promien: 27 }, { przy: 'ognisko', dx: 288, dy: -118, promien: 20 }, { przy: 'ognisko', dx: 56, dy: -54, promien: 14 }, { przy: 'ognisko', dx: 100, dy: -52, promien: 13 }, { przy: 'ognisko', dx: 136, dy: -28, promien: 14 }],   // E0.3k: pień z siekierą, kociołek i kowadło przy ognisku (v587: własna lista, Polana ma je teraz gdzie indziej)
       topielecNie: { x0: 1180, x1: 1950, y0: 370, y1: 1080 },   // E0.3k: topielec nie wynurza się spod chaty ani spod pomostu (28 XI 02:45)
       // v591: chata wiedźmy na palach 1:1 z wzorca Sala (bagno-wzorce.js, lokacja „chataw”: tam obrysy izby, pomostu, ścian, pali i kotła).
       // Stoi nad wodą przy północnym brzegu środkowej wyspy. Chodzi się tylko po podłodze izby, po pomoście i po kładce.

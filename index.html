@@ -123,6 +123,10 @@ body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events:
 #pasek-um .slot.nieteraz:not(.pusta):not(.brak) { filter: grayscale(0.7) brightness(0.55); }   /* v618: rzecz jest, ale nie na teraz (maść w walce) */
 #pasek-um .slot:not(.pusta) { cursor: pointer; }
 #pasek-um .slot:not(.pusta):hover { box-shadow: inset 0 0 0 1px rgba(232, 214, 176, 0.45); }
+#pasek-um .slot.niesione { opacity: 0.35; }
+body:has(> .duch-pola) #dymek-gry { display: none; }
+#pasek-um .slot.nad { box-shadow: inset 0 0 0 2px #e0a055, 0 0 10px rgba(224, 160, 85, 0.6); }
+.duch-pola { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; background: none center / 84% no-repeat; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }   /* v743: pole przeciągane po pasku */
 #pasek-um .slot .klw { position: absolute; left: 3px; top: 1px; font: 700 11px/1 var(--font-tytul); color: #e8d6b0; text-shadow: 0 1px 2px #000, 0 0 4px #000; filter: none; }
 #pasek-um .slot .od { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px/1 var(--font-tytul); color: #fff; text-shadow: 0 0 6px #000, 0 1px 2px #000; }
 #pasek-um .slot .ile { position: absolute; right: 3px; bottom: 1px; font: 700 12px/1 var(--font-tytul); color: #f3ead8; text-shadow: 0 1px 2px #000; }
@@ -639,7 +643,7 @@ html.za-kurtyna #mysl { visibility: hidden; }
 #prolog.kurhan::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("grafika/prolog-kurhan.webp") center / cover, url("grafika/prolog-tlo.webp") center / cover; }   /* v243 */
 #prolog .pomin { position: absolute; }
 /* v536 (Sal, 19 XII): animowane prologi. Film gra raz pod tekstem (bez dźwięku, mówi głos prologu) i zostaje na ostatniej klatce; obraz tła zostaje pod spodem, póki film się nie wczyta */
-#prolog > #prolog-film { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; z-index: -1; opacity: 0; transition: opacity 1.2s ease; animation: prologTlo 40s ease-out forwards; }
+#prolog > #prolog-film { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; z-index: -1; opacity: 0; transition: opacity 1.2s ease; }   /* v743: film sam się rusza, więc już go nie przybliżamy */
 #prolog > #prolog-film.gra { opacity: 1; }
 #prolog.z-filmem #prolog-tekst { text-shadow: 0 0 8px #000, 0 0 18px #000, 0 2px 3px #000; }
 #prolog.z-filmem::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.82) 85%); }
@@ -672,7 +676,9 @@ html.przejscie #most { display: block; position: fixed; inset: 0; z-index: 39; o
 html[data-most="bagno"] #most::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.5), rgba(5, 5, 7, 0.9) 80%), url("grafika/prolog-bagno.webp") center / cover; }
 html:is([data-most="kurhan"], [data-most="krypta"]) #most::before { background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("grafika/prolog-kurhan.webp") center / cover; }
 #most p { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; text-align: center; font-family: var(--font-tytul); font-size: 17px; letter-spacing: 0.12em; color: #d8c49a; text-shadow: 0 1px 3px #000, 0 0 12px #000; animation: bramaTlo 1.4s ease-in-out infinite alternate; }
+#prolog::before { will-change: transform; }
 #prolog.z-mostu::before { animation-name: prologTloMost; }
+#prolog.z-filmem::before { animation: none; }   /* v743 (Sal: „ekran się rusza, terepie”): pod filmem obraz stoi */
 @keyframes mostWchodzi { from { opacity: 0; } to { opacity: 1; } }
 @keyframes prologTloMost { from { transform: scale(1); } to { transform: scale(1.08); } }
 .portret { display: block; width: calc(100% + 44px); margin: -22px -22px 0; height: auto; aspect-ratio: 13 / 5; max-height: 26vh; object-fit: cover; object-position: 50% 30%; border-radius: 6px 6px 0 0; }

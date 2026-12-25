@@ -432,14 +432,14 @@ if (M.miasto && M.miasto.ozdobyMurow && ROMB) {
 export const WEJSCIE_KOPCA = M.wejscieKopca ? kopia(M.wejscieKopca) : null;   // v276: płyta w ramie z trzech głazów
 export const KAMIEN_RYT = M.kamienRyt ? kopia(M.kamienRyt) : null;   // v230: elipsa na całą płytę
 export const OGNISKO = M.ogniskoObozu ? { x: OBOZY[NOC_KURHANU - 1].x, y: OBOZY[NOC_KURHANU - 1].y, promien: M.ogniskoObozu.promien } : zMapy(M.ognisko);   // E0.3e: Polana i Bagno w plikach rozdziałów; E0.3n: Kurhan w obozie danej nocy
-export const LAWKI = (M.lawki || []).map(l => ({ siad: zMapy({ x: l.siad[0], y: l.siad[1] }), stoi: zMapy({ x: l.stoi[0], y: l.stoi[1] }), tyl: !!l.tyl, lustro: !!l.lustro }));   // v589: kłody przy ognisku, na których bohater siada
+export const LAWKI = (M.lawki || []).map(l => ({ siad: zMapy({ x: l.siad[0], y: l.siad[1] }), stoi: zMapy({ x: l.stoi[0], y: l.stoi[1] }), tyl: !!l.tyl, lustro: !!l.lustro, kloda: l.kloda }));   // v589: kłody przy ognisku, na których bohater siada
 export const START = M.start ? zMapy(M.start) : { x: OGNISKO.x + 90, y: OGNISKO.y + 40 };
 // Stos drewna pod ścianą chaty, na lewo od drzwi (w obrazie chaty x 200–340, y 580–690): tu bierze się polano do ogniska.
 export let OBOZ_NOC = null; const OBOZ_BAZA = ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz ? { pien: { ...ROZDZIAL.rysunek.oboz.pien }, kowadlo: { ...ROZDZIAL.rysunek.oboz.kowadlo } } : null;
 // v571: miejsca pieńka i kowadła danej nocy trafiają też do ROZDZIAL.rysunek.oboz, więc „E: Kowal” i „E: Stół” (walka.js) są tam, gdzie rzeczy naprawdę stoją; działa też przy przejściu do kolejnej nocy bez przeładowania strony
 function ustawOboz(noc) {
   OBOZ_NOC = (M.obozWNocy || {})[noc] || null;
-  if (M.obozWNocy) LAWKI.splice(0, LAWKI.length, ...((OBOZ_NOC && OBOZ_NOC.lawki) || []).map(l => ({ siad: { x: OGNISKO.x + l.siad[0], y: OGNISKO.y + l.siad[1] }, stoi: { x: OGNISKO.x + l.stoi[0], y: OGNISKO.y + l.stoi[1] }, tyl: !!l.tyl, lustro: !!l.lustro })));   // v740 (Sal: „w powietrzu siedzi”): kłody stojące w obozie tej nocy, [dx, dy] od ogniska
+  if (M.obozWNocy) LAWKI.splice(0, LAWKI.length, ...((OBOZ_NOC && OBOZ_NOC.lawki) || []).map(l => ({ siad: { x: OGNISKO.x + l.siad[0], y: OGNISKO.y + l.siad[1] }, stoi: { x: OGNISKO.x + l.stoi[0], y: OGNISKO.y + l.stoi[1] }, tyl: !!l.tyl, lustro: !!l.lustro, kloda: l.kloda })));   // v740 (Sal: „w powietrzu siedzi”): kłody stojące w obozie tej nocy, [dx, dy] od ogniska
   if (!OBOZ_BAZA) return;
   for (const n of ['pien', 'kowadlo']) { const o = ROZDZIAL.rysunek.oboz[n], q = OBOZ_NOC && OBOZ_NOC[n]; if (o) { o.dx = q ? q[0] : OBOZ_BAZA[n].dx; o.dy = q ? q[1] : OBOZ_BAZA[n].dy; } }
 }

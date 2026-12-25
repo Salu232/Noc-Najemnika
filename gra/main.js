@@ -112,7 +112,7 @@ async function start() {
 
   const wejscie = przygotujWejscie(cv, {
     ekranNaSwiat: rys.ekranNaSwiat,
-    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), bomba: $('przycisk-bomba'), noze: $('przycisk-noze'), trucizna: $('przycisk-trucizna'), um: [$('przycisk-um1'), $('przycisk-um2'), $('przycisk-um3')], pola: [1, 2, 3, 4, 5, 6, 7, 8].map(i => $('slot-' + i)), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
+    elementy: { przyciski: $('przyciski'), tnij: $('przycisk-tnij'), blok: $('przycisk-blok'), unik: $('przycisk-unik'), klatwa: $('przycisk-klatwa'), mikstura: $('przycisk-mikstura'), odtrutka: $('przycisk-odtrutka'), bomba: $('przycisk-bomba'), noze: $('przycisk-noze'), trucizna: $('przycisk-trucizna'), um: [$('przycisk-um1'), $('przycisk-um2'), $('przycisk-um3')], wolnoZamienic: (i, j) => pasujeDoPola(gra.ksiega.miejsca[i], j) && pasujeDoPola(gra.ksiega.miejsca[j], i), zamienPola: (i, j) => { const m = gra.ksiega.miejsca; [m[i], m[j]] = [m[j], m[i]]; zagraj({ typ: 'punkt_atr' }); if (ksiegaOtwarta) pokazKsiege(); }, /* v743 */ pola: [1, 2, 3, 4, 5, 6, 7, 8].map(i => $('slot-' + i)), akcja: $('akcja'), drazekTlo: $('drazek-tlo'), drazekGalka: $('drazek-galka'), celTlo: $('cel-tlo'), celGalka: $('cel-galka') },
   });
   const hud = przygotujHud();
 
@@ -340,14 +340,15 @@ async function start() {
       const p = film.play(); if (p && p.catch) p.catch(() => {});   // wyciszony film przeglądarka puszcza bez kliknięcia
     }
     let i = 0, czekaj = null, koniec = false;
+    const zdania = PROLOG.map(z => { const p = document.createElement('p'); p.textContent = z; tekst.append(p); return p; });   // v743 (Sal: „w prologach ekran się rusza”): wszystkie zdania mają miejsce od początku, więc nowe nie przesuwa poprzednich
     const zakoncz = () => { if (koniec) return; koniec = true; clearTimeout(czekaj); uciszGlos(); removeEventListener('keydown', klawisz, true);
       // v598: prolog gaśnie w czerń, mapa odsłania się przez 1,2 s i dopiero wtedy bohater mówi pierwszą myśl
       odslonMape(() => { pokaz('prolog', false); if (film) { film.pause(); film.removeAttribute('src'); film.load(); } }, potem, () => { if (gra.mysl && gra.mysl.tekst) gra.mysl.czas = Math.max(gra.mysl.czas, 6); }); };
     const nastepne = () => {
       clearTimeout(czekaj);
       if (i >= PROLOG.length) { zakoncz(); return; }
-      for (const p of tekst.children) p.classList.add('minione');
-      const p = document.createElement('p'), zdanie = PROLOG[i++]; tekst.append(p);
+      for (let k = 0; k < i; k++) zdania[k].classList.add('minione');
+      const p = zdania[i], zdanie = PROLOG[i++]; p.textContent = '';
       // słowa w osobnych spanach: z głosem podświetla się to, które właśnie pada (Patryk, 28 XI 23:52: „fajnie podkreślać słowa”)
       const nazwaGlosu = ROZDZIAL.prolog.glos + i, kiedy = SLOWA_GLOSU[nazwaGlosu], wyrazy = zdanie.split(' ');
       if (kiedy && kiedy.length === wyrazy.length) wyrazy.forEach((w, k) => { if (k) p.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; p.append(sp); });

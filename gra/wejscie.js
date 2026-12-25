@@ -166,7 +166,20 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
   if (elementy.odtrutka) elementy.odtrutka.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.odtrutka = true; });
   for (const id of ['bomba', 'noze', 'trucizna']) if (elementy[id]) elementy[id].addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe[id] = true; });   // v262
   (elementy.um || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.um = i; }));   // v277: umiejętności z księgi
-  (elementy.pola || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'mouse' || e.button === 0) jednorazowe.um = i; }));   // v618 (Sal, 22 XII): klik w pole paska działa jak jego klawisz
+  // v618: klik w pole paska działa jak jego klawisz; v743 (Sal): tym samym lewym przyciskiem przeciąga się pole na inne i zamieniają się miejscami. Umiejętność rusza więc przy puszczeniu przycisku, a nie przy wciśnięciu
+  (elementy.pola || []).forEach((p, i) => p && p.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (e.pointerType !== 'mouse') { jednorazowe.um = i; return; } if (e.button !== 0) return;
+    const x0 = e.clientX, y0 = e.clientY, pelne = !p.classList.contains('pusta'); let duch = null, nad = null;
+    const pole = z => { const n = elementy.pola.findIndex(q => { if (!q) return false; const r = q.getBoundingClientRect(); return z.clientX >= r.left && z.clientX <= r.right && z.clientY >= r.top - 14 && z.clientY <= r.bottom + 14; }); return n >= 0 && n !== i && elementy.wolnoZamienic && elementy.wolnoZamienic(i, n) ? n : -1; };
+    const rusz = z => {
+      if (!duch) { if (!pelne || !elementy.zamienPola || Math.hypot(z.clientX - x0, z.clientY - y0) < 7) return;
+        const r = p.getBoundingClientRect(); duch = document.createElement('div'); duch.className = 'duch-pola'; duch.style.cssText = `width:${r.width}px;height:${r.height}px;background-image:${getComputedStyle(p).backgroundImage}`; document.body.append(duch); p.classList.add('niesione'); }
+      duch.style.transform = `translate(${z.clientX}px, ${z.clientY}px) translate(-50%, -50%)`; const n = pole(z); if (nad !== null) elementy.pola[nad].classList.remove('nad'); nad = n >= 0 ? n : null; if (nad !== null) elementy.pola[nad].classList.add('nad');
+    };
+    const koniec = z => { removeEventListener('pointermove', rusz, true); removeEventListener('pointerup', koniec, true); removeEventListener('pointercancel', koniec, true); removeEventListener('blur', koniec);
+      if (duch) { duch.remove(); p.classList.remove('niesione'); if (nad !== null) { elementy.pola[nad].classList.remove('nad'); if (z.type === 'pointerup') elementy.zamienPola(i, nad); } } else if (z.type === 'pointerup') jednorazowe.um = i; };
+    addEventListener('pointermove', rusz, true); addEventListener('pointerup', koniec, true); addEventListener('pointercancel', koniec, true); addEventListener('blur', koniec);
+  }));
   if (elementy.mikstura) elementy.mikstura.addEventListener('pointerdown', e => { e.preventDefault(); pokazDotyk(); jednorazowe.mikstura = true; });
   for (const el of [tnij, blok, unik, klatwa]) el.addEventListener('contextmenu', e => e.preventDefault());
   // przycisk czynności (Odpocznij, Wstań) działa i palcem, i myszą
