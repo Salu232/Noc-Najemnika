@@ -95,6 +95,7 @@ export function plotnoEcha(k, rys, { rozsyp = 0, przes = 0, zanik = 16, odbij = 
 
 // ---- na mapie: sprite'y w warstwie aktorów, światło w warstwie blasków, płatki popiołu
 export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
+  const obrazy = {}; for (const s of Object.values(SCENY)) if (s.obraz) { const im = new Image(); im.onload = () => { obrazy[s.obraz] = im; }; im.src = new URL(`../grafika/kurhan/${s.obraz}.webp`, import.meta.url).href; }   // v708
   const pula = []; let grafika = null, popiol = null, ostatnio = -9, id = null; const platki = [];
   const wez = i => { while (pula.length <= i) { const k = document.createElement('canvas'); k.width = SZER * KL; k.height = WYS * KL; const t = P.Texture.from(k), a = new P.Sprite(t), b = new P.Sprite(t); for (const s of [a, b]) { s.anchor.set(0.5, STOPA / WYS); s.visible = false; } b.blendMode = P.BLEND_MODES.ADD; aktorzy.addChild(a); blaski.addChild(b); pula.push({ k, t, a, b }); } return pula[i]; };
   const schowaj = () => { for (const p of pula) p.a.visible = p.b.visible = false; if (grafika) grafika.visible = false; };
@@ -108,14 +109,17 @@ export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
     for (const w of S.kto) {
       const r = w.ruch(e.t), p = wez(i++), roz = Math.max(wsp, r.sypie || 0), sk = (w.s.skala || 1) * (w.rzecz ? 1 : 1.08), x = e.x + w.x + (r.dx || 0), y = e.y + w.y + (r.dy || 0), al = (r.alfa ?? 1) * wej * (roz > 0.85 ? (1 - roz) / 0.15 : 1);
       p.a.visible = p.b.visible = al > 0.01; if (!p.a.visible) continue;
+      const im = r.kl && obrazy[S.obraz];
       if (nowa) { plotnoEcha(p.k, o => {
+        if (im) { const w0 = SZER * KL, h0 = WYS * KL, kol = Math.round(im.width / w0); o.imageSmoothingQuality = 'high';
+          for (const [n, a, dx = 0, dy = 0, rot = 0, ox = 0, oy = 0] of r.kl) { if (a <= 0.01) continue; o.save(); o.globalAlpha = Math.min(1, a); o.translate(dx + ox, dy + oy); o.rotate(rot); o.drawImage(im, (n % kol) * w0, Math.floor(n / kol) * h0, w0, h0, -SZER / 2 - ox, -STOPA - oy, SZER, WYS); o.restore(); } return; }
         if (r.woda) { o.beginPath(); o.rect(-80, -140, 160, 140 - r.woda); o.clip(); }
         const rz = pod => { for (const [n, ...l] of r.rzeczy || []) { const jest = l[l.length - 1] === 'pod' || n === 'lodz' && false; if (jest === pod) RZECZ[n](o, ...l.filter(q => q !== 'pod')); } };
         rz(true); if (w.rzecz) rz(false);
         if (!r.bezPostaci) { o.save(); o.translate(r.postacDx || 0, r.postacDy || 0); o.scale(sk, sk); if (w.rzecz) { o.beginPath(); o.rect(-40, -80, 80, 80 + 3); o.clip(); } postac(o, r.poza, w.s); if (!w.rzecz) rz(false); o.restore(); }
         if (w.rzecz && !r.bezPostaci) { o.save(); o.beginPath(); o.rect(-60, -15 + (r.rzeczy[0][2] || 0), 120, 40); o.clip(); rz(false); o.restore(); }
-      }, { rozsyp: roz, przes: (e.t * 9 + i * 71) % 256, zanik: r.zanik ?? lerp(15, 3, Math.min(1, r.poza.pada || 0)), odbij: r.odbij || 1, woda: r.woda || 0 }); p.t.update(); }
-      for (const [s, a] of [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set(1 / KL); s.position.set(x, y + (r.woda || 0)); s.alpha = al * a * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y;
+      }, { rozsyp: roz, przes: (e.t * 9 + i * 71) % 256, zanik: im ? 5 : r.zanik ?? lerp(15, 3, Math.min(1, r.poza.pada || 0)), odbij: im ? r.odbijKl || 1 : r.odbij || 1, woda: r.woda || 0 }); p.t.update(); }
+      for (const [s, a] of im ? [[p.a, 0.8], [p.b, 0.1]] : [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set(1 / KL); s.position.set(x, y + (r.woda || 0)); s.alpha = al * a * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y;
       if (roz > 0.02 && roz < 0.95 && Math.random() < dt * 60) { const z0 = 1.1 + Math.random() * 1.2; platki.push({ x: x + (Math.random() - 0.5) * 26 * sk, y: y - Math.random() * 72 * sk * (r.poza.pada ? 0.3 : 1), vx: 6 + Math.random() * 16, vy: -8 - Math.random() * 22, z: z0, z0, r: 0.8 + Math.random() * 1.3, f: Math.random() * 6, c: [0x9aa1a9, 0x757c85, 0xbcc3ca][Math.random() * 3 | 0] }); }
     }
     for (; i < pula.length; i++) pula[i].a.visible = pula[i].b.visible = false;

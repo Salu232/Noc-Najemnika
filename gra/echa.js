@@ -18,17 +18,33 @@ const PIECZETARZ = { stroj: 'szata', glowa: 'wlosy', reka: true, tega: 1.2, plas
 const LUD = [{ stroj: 'tunika', glowa: 'wlosy' }, { stroj: 'suknia', glowa: 'chusta', skala: 0.95 }, { stroj: 'fartuch', glowa: 'wlosy', tega: 1.1 }, { stroj: 'suknia', glowa: 'dlugie', skala: 0.93 }, { stroj: 'tunika', glowa: 'czapka' }, { stroj: 'tunika', glowa: 'wlosy', skala: 0.72 }];
 
 // Scena: { trwa, sypie: [od, do] (cała scena w popiół), dzwieki: [[t, próbka, głośność]], kto: [{ x, y od środka sceny, s: strój, ruch(t): { poza, dx, dy, odbij, rzeczy: [[nazwa, ...liczby]], sypie, woda, alfa } }] }
+const wch = q => z01(q / 0.6), wych = q => 1 - z01((q - 0.4) / 0.6);   // v708: nowa poza wchodzi, zanim stara zniknie, więc duch nie przygasa w połowie
+// v708: obraz: arkusz rysowanych póz (Gemini od Sala, narzedzia/echa). Ruch zwraca wtedy też kl: [[klatka, alfa, dx, dy, obrót, oś x, oś y]]; póki obrazu nie ma, rysuje się dawna postać z kodu (poza, rzeczy).
 export const SCENY = {
-  mlyn: { trwa: 10.4, sypie: [8.5, 10.2], dzwieki: [[4.6, 'dzwon-2', 0.3], [7.3, 'dzwon-2', 0.22]], kto: [
+  mlyn: { obraz: 'echo-mlyn', trwa: 10.4, sypie: [8.5, 10.2], dzwieki: [[4.6, 'dzwon-2', 0.3], [7.3, 'dzwon-2', 0.22]], kto: [
     { x: -8, y: 0, s: MLYNARZ, ruch: t => {   // młynarz wnosi worek
       const q = od(t, 0, 4.2), idzie = t < 4.2, w = od(t, 6.5, 6.95), up = z01((t - 7.15) / 0.9), wst = od(t, 4.9, 5.5);
       const niesie = { sklon: 0.3, prawa: [12, -58], lewa: [10, -55], glowa: [2, 2.5] }, poza = up > 0 ? pada({ ...TYLEM, bok: 0.75 }, up) : wst > 0.5 ? miesz({ ...TYLEM, bok: 0.75, prawa: [10, -58] }, { ...TYLEM, bok: 0.75 }, w) : idzie ? chod(t * 5.2, niesie) : { ...STOI, bok: 0, ...niesie, sklon: lerp(0.3, 0.05, wst) };
-      return { poza, dx: lerp(-92, 0, q), dy: lerp(26, 0, q), rzeczy: [['worek', lerp(-3, -21, w), lerp(wst > 0.5 ? -69 : -70, -8, w * w), lerp(-0.25, 0.1, w), 1.05]] }; } },
+      const kl = [], z = (a, b) => z01((t - a) / (b - a)), obr = z(4.9, 5.2), rz = z(6.5, 6.66), kol = z(7.15, 7.36), bok = z(7.56, 7.74), pad = z(6.5, 6.92), leci = gl(z(7.56, 7.95)) ** 1.5;
+      if (t > 6.5) kl.push([20, Math.min(1, pad * 5), lerp(-14, 0, pad), lerp(-46, 0, pad * pad) - Math.sin(z(6.92, 7.12) * Math.PI) * 2.5, lerp(-0.5, 0, pad), 18, -10]);
+      if (obr < 1) kl.push([Math.floor(q * 2.25 * 16) % 16, wych(obr)]);
+      if (obr > 0 && rz < 1) kl.push([16, Math.min(wch(obr), wych(rz))]);
+      if (rz > 0 && kol < 1) kl.push([17, Math.min(wch(rz), wych(kol)), 0, kol * 9]);
+      if (kol > 0 && bok < 1) kl.push([18, Math.min(wch(kol), wych(bok)), 0, -(1 - gl(kol)) * 12, -leci * 0.7, -14, 0]);
+      if (bok > 0) kl.push([19, wch(bok), 0, 0, (1 - leci) * 0.5, -10, 0]);
+      return { kl, poza, dx: lerp(-92, 0, q), dy: lerp(26, 0, q), rzeczy: [['worek', lerp(-3, -21, w), lerp(wst > 0.5 ? -69 : -70, -8, w * w), lerp(-0.25, 0.1, w), 1.05]] }; } },
     { x: 78, y: 26, s: CHLOPAK, ruch: t => {   // chłopak zamiata mąkę
       const f = Math.sin(t * 3.4), wst = od(t, 4.95, 5.4), up = z01((t - 7.5) / 0.85), m = od(t, 7.35, 7.7);
       const zam = { bok: 0, by: 35, sklon: 0.24, prawa: [11 + f * 2.5, -37], lewa: [8 + f * 2, -50], nogaP: [6, 0], nogaL: [-6, 0], glowa: [2, 1.5] };
       const poza = up > 0 ? pada({ ...TYLEM, bok: 0.75 }, up) : wst > 0.5 ? { ...TYLEM, bok: 0.75, prawa: [11, -36] } : zam;
-      return { poza, odbij: wst > 0.5 ? 1 : -1, rzeczy: [wst > 0.5 ? ['miotla', lerp(12, 20, m), lerp(-62, -5, m), lerp(13, -12, m), -2] : ['miotla', 7 + f * 2, -56, 17 + f * 7, -3]] }; } },
+      const kl = [], z = (a, b) => z01((t - a) / (b - a)), obr = z(4.95, 5.25), pus = z(7.35, 7.5), sp = z(7.35, 7.78), kol = z(7.55, 7.76), bok = z(7.95, 8.13), leci = gl(z(7.95, 8.3)) ** 1.5, g = z01(0.5 + f * 2.2);
+      if (pus > 0) kl.push([27, Math.min(1, pus * 1.6), lerp(-12, 0, sp), 0, (1 - sp * sp) * 1.35, 28, -4]);
+      if (obr < 1) kl.push([21, wch(g) * wych(obr), 0, 0, f * 0.025], [22, wch(1 - g) * wych(obr), 0, 0, f * 0.025]);
+      if (obr > 0 && pus < 1) kl.push([23, Math.min(wch(obr), wych(pus))]);
+      if (pus > 0 && kol < 1) kl.push([24, Math.min(wch(pus), wych(kol)), 0, kol * 7]);
+      if (kol > 0 && bok < 1) kl.push([25, Math.min(wch(kol), wych(bok)), 0, -(1 - gl(kol)) * 9, -leci * 0.7, -10, 0]);
+      if (bok > 0) kl.push([26, wch(bok), 0, 0, (1 - leci) * 0.5, -8, 0]);
+      return { kl, odbijKl: 1, poza, odbij: wst > 0.5 ? 1 : -1, rzeczy: [wst > 0.5 ? ['miotla', lerp(12, 20, m), lerp(-62, -5, m), lerp(13, -12, m), -2] : ['miotla', 7 + f * 2, -56, 17 + f * 7, -3]] }; } },
   ] },
   jezioro: { trwa: 12.4, sypie: [11.4, 12.4], kto: [
     { x: 40, y: -6, s: KOBIETA, ruch: t => {   // sadza dziecko w łodzi, odpycha i macha
