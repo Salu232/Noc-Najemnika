@@ -218,6 +218,11 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
   color: var(--tekst); text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none;
 }
 #mysl.widac { opacity: 1; }
+/* v714: karta świtu (podsumowanie nocy) na pergaminie, z prawej strony ekranu, sama znika */
+#karta-switu { position: fixed; z-index: 2; right: max(26px, env(safe-area-inset-right, 0px)); top: 50%; width: 270px; box-sizing: border-box; padding: 26px 34px 28px; transform: translate(24px, -50%) rotate(1.2deg); opacity: 0; transition: opacity 0.9s, transform 0.9s; pointer-events: none; text-align: center; color: #2e1f12; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65)); }
+#karta-switu.widac { opacity: 1; transform: translate(0, -50%) rotate(1.2deg); }
+#karta-switu h3 { margin: 0 0 8px; padding-bottom: 6px; font: 700 23px/1.1 var(--font-tytul); letter-spacing: 0.06em; color: #6a2413; border-bottom: 1px solid rgba(90, 50, 20, 0.45); }
+#karta-switu p { margin: 5px 0 0; font: 600 18px/1.3 var(--font-tekst); } #karta-switu p.dobra { color: #7a3a08; font-weight: 700; }
 #mysl[hidden], #mysl:empty { display: none !important; }
 #mysl::before {               /* myśli bohatera mają jego twarz (portret od Przemka) */
   content: ""; display: block; flex: none; width: 52px; height: 52px; margin: 0; border-radius: 50%;
@@ -1095,6 +1100,7 @@ body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
 <div id="pasek-um" class="tylko-pc" aria-label="Umiejętności (1–5) i przedmioty (6–8)"><div class="belka-dosw" id="pasek-dosw" title="Doświadczenie: pełny pasek daje 2 punkty atrybutów"><div id="dosw"></div></div><div class="okienko" id="okienko-mikstury" title="Mikstura lecznicza"><div class="w"><span id="zapas-mikstur"></span><b class="klw" id="klawisz-mikstury">Q</b></div></div><div class="okienko" id="okienko-sakwy" title="Monety w sakiewce"><div class="w"><span id="sakwa" class="anim8"></span><span id="zapas-groszy">0</span></div></div><div class="slot pusta" id="slot-1"><b class="klw">1</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-2"><b class="klw">2</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-3"><b class="klw">3</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-4"><b class="klw">4</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-5"><b class="klw">5</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta pierwszy-przedmiot" id="slot-6"><b class="klw">6</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-7"><b class="klw">7</b><span class="od"></span><span class="ile"></span></div><div class="slot pusta" id="slot-8"><b class="klw">8</b><span class="od"></span><span class="ile"></span></div></div>
 <div id="boss" hidden><p id="boss-nazwa"></p><div class="boss-belka"><div class="boss-okno"><div id="boss-zycie"></div><div id="boss-znaki"></div></div></div></div>
 <p id="mysl" aria-live="polite"></p>
+<div id="karta-switu" aria-live="polite"></div>
 <p id="znak-proby" role="status" hidden></p>
 <p id="info"></p>
 <div id="wnetrze" aria-hidden="true"><p>Śpisz na posłaniu.</p><p class="male">Rany się goją. Noc poczeka, aż wyjdziesz.</p></div>

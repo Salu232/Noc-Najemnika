@@ -4376,6 +4376,8 @@ void main() {
         for (let k = 0; k < 14 && iskryMiecza.length < 70; k++) { const a = losuj(0, TAU), spd = losuj(150, 330); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 60, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 70, t: 0, czas: 0.28, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
+      else if (z.typ === 'riposta') { blyskiStali.push({ x: z.x, y: z.y, kat: z.kat, t: 0, czas: 0.2 }); iskryStali(z.x, z.y, 12, z.kat, 0.4, 220, 480, z.y + 34); napis('Riposta!', z.x - 34, z.y - 58, 0xffe2a0); }   // v714
+      else if (z.typ === 'dobicie') { for (const k of [0.8, -0.8]) blyskiStali.push({ x: z.x, y: z.y, kat: z.kat + k, t: 0, czas: 0.3 }); iskryStali(z.x, z.y, 18, z.kat, 0.9, 160, 420, z.y + 34); fala({ x: z.x, y: z.y + 26, czas: 0.3, r0: 8, r1: 120, szer0: 12, szer1: 30, sila: 7, blask: 0.12, kolor: KOLOR_FALI.parowanie }); napis('Dobicie!', z.x - 34, z.y - 62, 0xffb070); gra.wstrzas = Math.max(gra.wstrzas, 9); }
       else if (z.typ === 'pancerz_pek') { odpryski(z.x, z.y, 26, [0x5c6646, 0x3d4630, 0x7e8460, 0x2b2f22], 14, z.kat); napis('Pancerz pęka!', z.x - 48, z.y - 84, 0xffc27a); gra.wstrzas = Math.max(gra.wstrzas || 0, 6);   // v713 (pomysł 3)
         blysk('iskry_wybuch', z.x, z.y - 22, null, 120, 0.22, true); pierscienie.push({ x: z.x, y: z.y, r0: 14, r1: 92, t: 0, czas: 0.36, kolor: 0xffc890, ziemia: true, gr: 3, alfa: 0.6 }); }
       else if (z.typ === 'garda_pek') { odpryski(z.x, z.y, 58, [0x6d747a, 0x4a4f55, 0x868d93, 0x3a3230], 11, Math.atan2(z.y - b.y, z.x - b.x));   // v478: ciężki cios rozbija gardę — rozprysk i chwiejąca się sylwetka

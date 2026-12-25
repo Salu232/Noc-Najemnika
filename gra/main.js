@@ -605,6 +605,15 @@ async function start() {
   }
   function koniecKrypty() { pauza = true; pokaz('ekran-rozdzialu', true); }
   $('rozdzial-jeszcze').addEventListener('click', () => { pokaz('ekran-rozdzialu', false); $('jeszcze-raz').click(); });   // jak „Jeszcze raz” po wędrowcu: Kurhan od pierwszej nocy
+  // v714 (pomysł 6): po nocy na kilka sekund karta z trzema liniami. Nic nie zatrzymuje, sama znika.
+  let kartaSwituKoniec = 0;
+  function kartaSwitu(z) {
+    const k = $('karta-switu'); k.replaceChildren();
+    const linia = (tekst, dobra) => { const p = document.createElement('p'); p.textContent = tekst; if (dobra) p.className = 'dobra'; k.append(p); };
+    const h = document.createElement('h3'); h.textContent = 'Świt'; k.append(h);
+    linia(z.upadki ? `Upadki: ${z.upadki}` : 'Bez upadku', !z.upadki); linia(`Sparowane ciosy: ${z.parowania}`); linia(`Zostało życia: ${z.zycie}%`);
+    k.classList.add('widac'); clearTimeout(kartaSwituKoniec); kartaSwituKoniec = setTimeout(() => k.classList.remove('widac'), 7000);
+  }
   function pokazKoniec() {
     const s = gra.statystyki, min = Math.floor(s.czas / 60), sek = Math.floor(s.czas % 60);
     $('wynik').innerHTML = '';
@@ -629,7 +638,7 @@ async function start() {
     $('menu-konca').hidden = $('na-bagno').hidden;
     $('dalej-konca').textContent = SW.dalej || '';
     const razemZ = statystykiRazem(gra).zabici;
-    for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
+    for (const [co, ile] of [['Zabite potwory', razemZ > s.zabici ? `${s.zabici} (w podróży ${razemZ})` : s.zabici], ['Sparowane ciosy', s.parowania], ['Zebrane monety', s.monety || 0], ['Upadki', s.upadki], ...(gra.kartaSwitu ? [['Życie o świcie', `${gra.kartaSwitu.zycie}%`]] : []), ['Kartki dziennika', `${gra.kartki} z ${KARTKI.length}`], ['Żar klątwy', `${Math.round(gra.przemiana * 100)}%`], ['Czas', `${min}:${String(sek).padStart(2, '0')}`], ...(gra.nowyTalizman ? [['Talizman', `${TALIZMANY[gra.nowyTalizman].nazwa} (zostaje na następne gry, plecak)`]] : [])]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = co; dd.textContent = ile; $('wynik').append(dt, dd);
     }
     // v536 (Sal, 19 XII): po rycerzu na Polanie najpierw film świtu (grafika/filmy/polana-swit.mp4), potem karta końca
@@ -668,6 +677,7 @@ async function start() {
     if (zaczeta) probaKlatki(gra, zd, w, pauza);   // v649: tylko odczyt
     sprawdzZdarzenia(zd);                         // E0.4a: tylko odczyt (bez ?test od razu wraca)
     pilnujOgniska();                              // E0.2b: autozapis, gdy rano siadasz przy ogniu albo kładziesz się na posłaniu (tylko odczyt gry)
+    for (const z of zd) if (z.typ === 'karta_switu') kartaSwitu(z);   // v714
     for (const z of zd) { if (!bezObrobki && (z.typ === 'trafienie' || (z.typ === 'smierc' && z.ciezki))) { const zq = z.typ === 'smierc' ? 0.14 : z.mocny ? 0.09 : 0.045; if (zamrozenie > 0 || odZamrozenia > 0.4) { if (zamrozenie <= 0) odZamrozenia = 0; zamrozenie = Math.max(zamrozenie, Math.min(zq, gra.zatrzymanie > 0.03 ? 0.03 : zq)); } } /* v185: jedno zamrożenie na cios, nie po każdym trafionym w gromadzie */ if (!bezObrobki && z.typ === 'parowanie' && z.x != null) zamrozenie = Math.max(zamrozenie, 0.06); /* plan naprawczy: hit-stop 60 ms przy parowaniu */ if (!bezObrobki && (z.typ === 'zwolnij' || z.typ === 'bossPadl')) zwol = { t: 0, czas: z.mocno || z.typ === 'bossPadl' ? 2.2 : 1.3, mocno: z.mocno || z.typ === 'bossPadl' }; zagraj(z); if (z.typ === 'koniec') setTimeout(pokazKoniec, 900); if (z.typ === 'na-bagno') odejdzNaBagno(); if (z.typ === 'do-kurhanu') odejdzNaBagno('kurhan'); if (z.typ === 'do-wnetrza') setTimeout(zejdzDoWnetrza, 600); if (z.typ === 'krypta-koniec') setTimeout(koniecKrypty, 600); if (z.typ === 'kurhan-dalej') setTimeout(nastepnaNocKurhanu, 0); }
     const MBN = ROZDZIAL.dzwiek.muzykaBezNocy;   // E0.3ay: krypta (rozdzialy/krypta.js)
     if (MBN) { const walka = gra.wrogowie.some(e => e.stan !== 'martwy'); muzyka(pauza ? 0 : walka ? 1 : MBN.spokojGlosnosc, walka ? MBN.walka : MBN.spokoj); }   // krypta: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu

@@ -26,7 +26,8 @@ export const BOHATER = {
   bieg: { szybciej: 1.42, koszt: 20, min: 10 },
   // audyt_v348 (01_Polana Paczka 2 #1): idealny blok (parowanie) 0,24 s działa też na Kolosa/Bossa, ogłusza 1,15–1,35 s i otwiera okno kontry ×1,85
   // v482 (Sal 18 XII): parowanie 0,18 s przed ciosem i 0,06 s po nim (oknoPo: cios czeka na spóźniony blok)
-  blok: { kosztNaCios: 10, mnoznikCiezki: 2.0, oknoParowania: 0.18, oknoPo: 0.06, kontraMnoznik: 1.85, ogluszParow: 1.35, ogluszParowBoss: 1.15, spowolnienie: 0.46, krokiNaSekunde: 1.9, cofniecie: 70, kat: 1.75, odrzut: 240, ranaCiezka: 0.25, odnowa: 0.5, obrot: 9, zasiegObrotu: 260 },
+  dobicie: { sila: 25, ciezki: 0.5 },   // v714: mocny cios w zachwianego kończy go; sila: ile kondycji wraca, ciezki: Kolosa dopiero od tej części życia
+  blok: { riposta: { czas: 1.1, zamach: 0.4, ciecie: 0.8, powrot: 0.8 }, /* v714: tyle s po parowaniu pierwsze cięcie jest szybsze i przebija pancerz */ kosztNaCios: 10, mnoznikCiezki: 2.0, oknoParowania: 0.18, oknoPo: 0.06, kontraMnoznik: 1.85, ogluszParow: 1.35, ogluszParowBoss: 1.15, spowolnienie: 0.46, krokiNaSekunde: 1.9, cofniecie: 70, kat: 1.75, odrzut: 240, ranaCiezka: 0.25, odnowa: 0.5, obrot: 9, zasiegObrotu: 260 },
 
   // Ciosy idą na zmianę: w prawo, w lewo, w prawo… Każdy następny zadany od razu po poprzednim
   // ma rozpęd: krótszy zamach (ciężar miecza pracuje dla ciebie, jeśli nie dasz mu stanąć).

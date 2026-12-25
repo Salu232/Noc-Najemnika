@@ -39,6 +39,8 @@ export const ZDARZENIA = {
   liczba: { kat: 'walka', opis: 'Liczba obrażeń nad wrogiem. ile: ile, k: rodzaj (np. klatwa, mocny).', pola: ['ile', 'k', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   naladowany: { kat: 'walka', opis: 'Cios ładowany doszedł do pełna.', pola: [], wysyla: ['walka'], czyta: ['dzwiek'] },
   ogienDusi: { kat: 'walka', opis: 'Potwór przygasza ognisko: dym z ognia.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  riposta: { kat: 'walka', opis: 'Pierwsze cięcie zaraz po idealnym parowaniu weszło w ciało: szybsze i przebija pancerz.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  dobicie: { kat: 'walka', opis: 'Naładowany cios zabił zachwianego wroga (po parowaniu albo po pęknięciu pancerza). Oddaje trochę kondycji.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   parowanie: { kat: 'walka', opis: 'Udane parowanie ciosu wroga. kat: kierunek do wroga, n: która wymiana w pojedynku (0 poza nim). Main robi krótkie zamrożenie klatki.', pola: ['kat', 'n', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   parzy: { kat: 'walka', opis: 'Ogień ogniska parzy wroga i go odpycha.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   pocisk_zgasl: { kat: 'walka', opis: 'Pocisk albo nóż uderzył w przeszkodę i zgasł. noz: czy nóż.', pola: ['noz', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
@@ -157,6 +159,7 @@ export const ZDARZENIA = {
   'na-bagno': { kat: 'noc i przejścia', opis: 'Wyruszenie na następną mapę (Bagno). Typ z pliku rozdziału (wyjscieRano.zdarzenie).', pola: [], wysyla: ['walka'], czyta: ['main'] },
   zmierzchOgien: { kat: 'noc i przejścia', opis: 'Zmierzch: rozbłysk ogniska.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   zmierzchZycie: { kat: 'noc i przejścia', opis: 'Zmierzch: pierwszy próg (świat ożywa).', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
+  karta_switu: { kat: 'noc i przejścia', opis: 'Karta świtu: krótkie podsumowanie nocy (upadki i parowania tej nocy, procent życia, z jakim bohater dotrwał do świtu).', pola: ['upadki', 'parowania', 'zycie'], wysyla: ['walka'], czyta: ['main'] },
   fala_odparta: { kat: 'noc i przejścia', opis: 'Fala odparta: ostatni wróg fali padł (przed nagrodą za falę idą grosze_z i doświadczenie). etap: numer odpartej fali (od 0), ostatnia: czy to była ostatnia fala nocy (zaraz świt).', pola: ['etap', 'ostatnia'], wysyla: ['walka'], czyta: [] },
   // ——— dźwięk
   probka: { kat: 'dźwięk', opis: 'Zagraj nagranie. n: nazwa, glos: głośność, odstep: najkrótszy odstęp, d, po, szansa. Wysyła walka i rysowanie.', pola: ['d', 'glos', 'n', 'odstep', 'po', 'szansa'], wysyla: ['rysowanie', 'walka'], czyta: ['rysowanie', 'dzwiek'] },

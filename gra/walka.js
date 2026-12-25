@@ -1113,9 +1113,13 @@ export function rytualOczyszczenia(gra, ids) {
   gra.przemiana = Math.max(0, (gra.przemiana || 0) - SKAZA_PROGI.rytual);
   gra.zdarzenia.push({ typ: 'wypal', x: gra.bohater.x, y: gra.bohater.y }); return true;
 }
+const JEDNORAZOWE = ['atakStart', 'unik', 'klatwa', 'wir', 'um', 'mikstura', 'odtrutka', 'bomba', 'noze', 'trucizna'];
 export function aktualizuj(gra, dt, w) {
   // kartka podniesiona w walce czeka na ciszę po fali (Patryk, 26 XI 13:27: trzy kartki w minutę przerywały walkę)
-  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja || gra.sen) return;      // v626: sen; wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
+  if (gra.wybor || gra.czytana !== null || gra.stol || gra.handel || gra.rozmowa || gra.decyzja || gra.sen) { gra.wStopie = null; return; }      // v626: sen; wybór ulepszenia, kartka, stół, handel albo rozmowa z wiedźmą: noc czeka
+  // v714: kliknięcie w czasie krótkiego zatrzymania po trafieniu albo parowaniu przepadało (cios, unik, umiejętność, mikstura). Teraz czeka na pierwszą klatkę ruchu.
+  if (gra.zatrzymanie > 0) { const Z = gra.wStopie || (gra.wStopie = {}); for (const k of JEDNORAZOWE) if (w[k] != null && w[k] !== false) Z[k] = w[k]; }
+  else if (gra.wStopie) { for (const k in gra.wStopie) if (w[k] == null || w[k] === false) w[k] = gra.wStopie[k]; gra.wStopie = null; }
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt;
   pilnujSkazy(gra); pilnujWypalenia(gra);
@@ -1672,6 +1676,8 @@ function zacznijCios(gra, w, zaraz = false) {
     czasCiecia: (finisz ? CIECIA.finisz : CIECIA.zwykle).ciecie,
     czasPowrotu: (finisz ? CIECIA.finisz : CIECIA.zwykle).wyhamowanie,
   };
+  if (gra.czas < (b.ripostaDo || 0)) { const R = BOHATER.blok.riposta; c.riposta = true; c.czasZamachu *= R.zamach; c.czasCiecia *= R.ciecie; c.czasPowrotu *= R.powrot; }   // v714: riposta
+  b.ripostaDo = 0;
   ustawLuk(gra, c);
   c.poUniku = ma(gra, 'doskok') && gra.czas - (b.ostatniUnik ?? -9) < (b.unikCzas || 0.35) + 0.6;   // v196: Ciężki doskok
   b.stan = 'cios'; b.cios = c;
@@ -1741,12 +1747,13 @@ function tnij(gra, dt) {
       if (!gra.upiorRada) { gra.upiorRada = true; powiedz(gra, 'Miecz przechodzi przez niego jak przez mgłę. Tnij, kiedy gęstnieje do ciosu.', 4); }
       continue;
     }
-    if (wPancerz(e2, b) && !(c.mocny && poz(gra, 'ostrze') >= 3)) {   // v196: ostrze 3. poziomu: mocny cios przebija pancerz                                               // pełzacz od przodu: miecz odbija się od pancerza
+    if (wPancerz(e2, b) && !c.riposta && !(c.mocny && poz(gra, 'ostrze') >= 3)) {   // v714: riposta przebija pancerz
+        // v196: ostrze 3. poziomu: mocny cios przebija pancerz                                               // pełzacz od przodu: miecz odbija się od pancerza
       c.trafieni.add(e2); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.05);
       gra.zdarzenia.push({ typ: 'blok', x: e2.x, y: e2.y - 20, kat: Math.atan2(e2.y - b.y, e2.x - b.x) });
       // 28 XI 11:50 (Patryk: „ciężko go atakować z tyłu, jak masz inne potwory”): drugie cięcie w pancerz też go przewraca
       e2.pek = (e2.pek || 0) + 1;
-      if (c.mocny || e2.pek >= 2) { e2.pek = 0; e2.stan = 'ogluszony'; e2.t = 0; e2.ogluszCzas = e2.typ.pancerz.ogluszenie; gra.zdarzenia.push({ typ: 'pancerz_pek', x: e2.x, y: e2.y, kat: Math.atan2(e2.y - b.y, e2.x - b.x) }); /* v713 */ e2.vx += Math.cos(Math.atan2(e2.y - b.y, e2.x - b.x)) * 260; e2.vy += Math.sin(Math.atan2(e2.y - b.y, e2.x - b.x)) * 260; }   // mocny cios przewraca go: chwila na cięcie
+      if (c.mocny || e2.pek >= 2) { e2.pek = 0; e2.stan = 'ogluszony'; e2.t = 0; e2.ogluszCzas = e2.typ.pancerz.ogluszenie; e2.zachwianyDo = gra.czas + e2.ogluszCzas; gra.zdarzenia.push({ typ: 'pancerz_pek', x: e2.x, y: e2.y, kat: Math.atan2(e2.y - b.y, e2.x - b.x) }); /* v713 */ e2.vx += Math.cos(Math.atan2(e2.y - b.y, e2.x - b.x)) * 260; e2.vy += Math.sin(Math.atan2(e2.y - b.y, e2.x - b.x)) * 260; }   // mocny cios przewraca go: chwila na cięcie
       if (!gra.pancerzRada) { gra.pancerzRada = true; powiedz(gra, 'Pancerz odbija ostrze. Z boku albo od tyłu. Albo drugi raz w pancerz, mocnym ciosem od razu: wtedy się przewraca.', 4.5); }
       continue;
     }
@@ -1763,8 +1770,13 @@ function tnij(gra, dt) {
     if (c.rozplata && wrog.typ.nazwa === 'posag') obrW *= 2;   // v275: rozpłatanie łupie kamień
     if (cecha(gra, 'kat') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * cecha(gra, 'kat'))) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // v274: dwuręczny kata
     const katOd = Math.atan2(wrog.y - b.y, wrog.x - b.x);
+    // v714 (pomysł 8): naładowany cios w zachwianego (po parowaniu albo po pęknięciu pancerza) kończy go od razu. Bossowie i posągi nie; wielkich (Kolos) dopiero, gdy mają najwyżej połowę życia
+    const dobija = c.mocny && wrog.stan === 'ogluszony' && gra.czas < (wrog.zachwianyDo || 0) && !wrog.typ.boss && wrog.typ.nazwa !== 'posag' && !wrog.podNicia && (!wrog.typ.ciezki || wrog.zycie <= wrog.zycieMax * BOHATER.dobicie.ciezki);
+    if (dobija) obrW = Math.max(obrW, Math.ceil(wrog.zycie));
+    if (c.riposta && !c.ripostaByla) { c.ripostaByla = true; gra.zdarzenia.push({ typ: 'riposta', x: wrog.x, y: wrog.y - 34 * (wrog.typ.skala || 1), kat: katOd }); }
     gdzie.push({ x: wrog.x, y: wrog.y, wys: 20 * wrog.typ.skala, kat: katOd + kier * Math.PI / 2 });
     zranWroga(gra, wrog, obrW, katOd, bron.odrzut * (c.mocny ? MOCNY.odrzut : 1) * (c.poUniku || (c.mocny && ma(gra, 'reka')) ? 1.5 : 1) * (c.finisz ? 1.4 : 1), bron.przerywa || c.mocny, c.mocny || bron.przecinaCiezkich);
+    if (dobija && wrog.zycie <= 0) { b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.dobicie.sila); gra.zdarzenia.push({ typ: 'dobicie', x: wrog.x, y: wrog.y - 34 * (wrog.typ.skala || 1), kat: katOd }); }
     if (c.mocny && wrog.zycie > 0 && !wrog.typ.duch && wrog.typ.nazwa !== 'posag' && stylMiecza(gra) === 'zabki') {   // v606: ząbkowane ostrze
       const Z = STYL_MIECZA.zabki; wrog.krwawiOlej = { t: Z.czas, zbior: (wrog.krwawiOlej && wrog.krwawiOlej.zbior) || 0, rani: Z.ile / Z.czas * (wrog.typ.boss ? Z.boss : 1) + (olejNaOstrzu(gra) === 'olej-krwi' ? OLEJE.krwi.rani : 0), czysto: true };
     }
@@ -1945,6 +1957,7 @@ function trafBohatera(gra, e, poOknie = false) {
       e.vx = Math.cos(katDoWroga) * odP; e.vy = Math.sin(katDoWroga) * odP;
       b.sila = Math.min(BOHATER.sila, b.sila + 14);   // nagroda kondycji za idealne parowanie
       gra.statystyki.parowania++;
+      b.ripostaDo = gra.czas + BOHATER.blok.riposta.czas; e.zachwianyDo = gra.czas + e.ogluszCzas;   // v714 (pomysły 7 i 8): następne cięcie jest ripostą, a wróg do dobicia
       if (ma(gra, 'kontra')) { ulecz(b, 6); b.klatwa = Math.min(1, b.klatwa + 0.1); }   // v196: Krwawa kontra
       gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.10); gra.wstrzas = Math.max(gra.wstrzas, 5);
       iskry(gra, (b.x + e.x) / 2, (b.y + e.y) / 2 - 40, 16);
@@ -2198,7 +2211,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   if (e.podNicia) ile *= NIC.oslona;                                       // v674: nić Guślarza osłania
   if (e.nici && e.nici.length && !zKlatwy) pekaNic(gra, e);
   if (e.utkwila && !zKlatwy) ile = Math.round(ile * (e.typ.nazwa === 'kolos' ? GORA.odsloniety : SKOK_BESTII.odslonieta));   // v673: Bestia z pazurami w ziemi, v675: Kolos z pięściami
-  else if (ROZDZIAL.moce && e.typ.nazwa === 'kolos' && !przerywa && !zKlatwy && e.stan !== 'ogluszony' && (e.stan === 'idzie' || Math.abs(roznicaKata(kat + Math.PI, e.kat)) < GORA.kat)) ile *= GORA.przod;   // v675: z przodu twardy jak skała
+  else if (ROZDZIAL.moce && e.typ.nazwa === 'kolos' && !przerywa && !zKlatwy && e.stan !== 'ogluszony' && (e.stan === 'idzie' || Math.abs(roznicaKata(kat + Math.PI, e.kat)) < GORA.kat) && !(gra.bohater.cios && gra.bohater.cios.riposta)) ile *= GORA.przod;   // v675: z przodu twardy jak skała
   if (pojedynkuje(e) && !e.typ.szermierka && !(e.stan === 'ogluszony' && (e.ogluszCzas || 0) >= 1)) ile *= POJEDYNEK.oslona;   // v594: osłania się; pełne rany tylko, gdy jest otwarty
   if (e.typ.boss) ile *= 0.8;                                             // v191 (Antigravity): bossowie biorą o 20% mniej, pojedynek trwa dłużej
   e.zycie -= ile; e.flash = 0.12;
@@ -3274,6 +3287,7 @@ function aktualizujEtapy(gra, dt) {
       gra.groszePrzedFala = gra.grosze; gra.zabiciFali = {};   // v599: liczenie potworów fali od nowa
       // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
       if (gra.etap === 0) gra.nocStart = zapasyTeraz(gra);
+      if (gra.etap === 0 && !gra.nocLicz) gra.nocLicz = { upadki: gra.statystyki.upadki, parowania: gra.statystyki.parowania };   // v714 (karta świtu): liczniki z początku nocy; powtórka nocy po upadku ich nie zeruje
       gra.bossStart = gra.etap === ETAPY.length - 1 && ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) ? { ...zapasyTeraz(gra), napoj: gra.napoj } : null;   // v641
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.
       // Przeklęty przyciąga przeklęte. Druga wersja po teście Patryka (27 XI 10:35: „muszą znikać, jak już wyrzucą potwory”):
@@ -3412,6 +3426,8 @@ function aktualizujEtapy(gra, dt) {
         kartkaPoNocy(gra);
         gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; gra.mrokPrzedSwitem = gra.mroczek; rozliczZastaw(gra, true);
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
+        { const L = gra.nocLicz || { upadki: 0, parowania: 0 }, st = gra.statystyki, b = gra.bohater; gra.nocLicz = null;   // v714: karta świtu (pomysł 6, Sal 25 XII)
+          gra.kartaSwitu = { upadki: st.upadki - L.upadki, parowania: st.parowania - L.parowania, zycie: Math.max(1, Math.round(100 * b.zycie / b.zycieMax)) }; }
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
         if (ROZDZIAL.switMysli) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
       }
@@ -3468,6 +3484,8 @@ function aktualizujEtapy(gra, dt) {
     const dlugi = !!gra.bossPadl, cal = dlugi ? NOC.switBoss : NOC.swit;
     const q = dlugi ? Math.min(1, Math.max(0, (gra.switT - 2) / 9)) : Math.min(1, gra.switT / NOC.swit); gra.slonce = q * q * (3 - 2 * q);
     gra.mroczek = Math.max(dlugi ? 0 : 0.12, (gra.mrokPrzedSwitem ?? NOC.mroczek) * (1 - gra.slonce));
+    // v714: karta świtu, chwilę po słońcu. Po bossie na Polanie i Bagnie to samo stoi w oknie końca, a po wędrowcu dopiero, gdy wybrzmią ostatnie słowa.
+    if (gra.kartaSwitu && !gra.kartaSwitu.byla && (dlugi ? ROZDZIAL.kopiecRano && gra.fazaCzas < 1 : gra.switT > 1.4)) { gra.kartaSwitu.byla = true; gra.zdarzenia.push({ typ: 'karta_switu', upadki: gra.kartaSwitu.upadki, parowania: gra.kartaSwitu.parowania, zycie: gra.kartaSwitu.zycie }); }
     if (dlugi) {
       const zar = gra.przemiana >= PRZEMIANA.prog;
       // E0.3ac: myśli o świcie po bossie w pliku rozdziału (switPoBossie: [czas, tekst] albo [czas, [tekst przy żarze, tekst bez żaru]]);
