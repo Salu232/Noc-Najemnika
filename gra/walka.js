@@ -3020,8 +3020,8 @@ function aktualizujWrogow(gra, dt) {
     }
 
     // wiedźma z kulami poza lądem bohatera (w głębokiej wodzie albo na płyciźnie odciętej głębią) brnie prosto do niego (27 XI: stała tam, gdzie miecz nie sięga)
-    e.brnie = WODA && typ.pocisk && (e.stan === 'idzie' || e.stan === 'odpoczynek' || e.stan === 'zamach') && !dlaBohatera(e);
-    if (e.brnie) { ax = dx / d * szyb; ay = dy / d * szyb; }
+    e.brnie = WODA && typ.pocisk && ['idzie', 'odpoczynek', 'zamach', 'skok', 'ogluszony'].includes(e.stan) && !dlaBohatera(e);   // v732: także w rzucie i w ogłuszeniu; dotąd po każdej kuli brzeg odpychał ją z powrotem na jej wyspę i ostatnia wiedźma fali nigdy nie dochodziła
+    if (e.brnie && e.stan !== 'skok' && e.stan !== 'ogluszony') { ax = dx / d * szyb; ay = dy / d * szyb; }
     // rozpychanie się w tłumie
     const cx = (e.x / KOM) | 0, cy = (e.y / KOM) | 0;
     for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {

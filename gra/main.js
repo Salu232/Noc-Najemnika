@@ -503,6 +503,14 @@ async function start() {
     Object.assign(gra, { faza: 'przerwa', etap: PR.skokDoKonca.etap, fazaCzas: 8, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
     gra.mroczek = Math.max(gra.mroczek, 0.75); gra.bohater.zycie = Math.max(gra.bohater.zycie, 100); wznow();
   }); }
+  // v732 (runda 8 Groka): tylko w ?test: skok do pierwszej fali na każdej mapie i wszystkie umiejętności na pasku, w dwóch zestawach
+  pokaz('do-fali', TEST); $('do-fali').addEventListener('click', () => {
+    Object.assign(gra, { faza: 'przerwa', etap: 0, fazaCzas: 6, przerwaT: 0, kwestie: [], ostrzezono: false, wrogowie: [], kolejka: [], portale: [], odkryj: null });
+    gra.mroczek = Math.max(gra.mroczek, 0.75); gra.bohater.zycie = gra.bohater.zycieMax; wznow();
+  });
+  { let zestaw = 0; const Z = [['taniec', 'doskok', 'wir', 'szarza', 'rozplatanie'], ['grad', 'lancuch', 'reka', 'taniec', 'doskok']], b = $('proba-um'); pokaz('proba-um', TEST);
+    b.addEventListener('click', () => { const K = gra.ksiega; for (const id of Z.flat()) if (id !== 'wir' && id !== 'doskok' && !K.znane.includes(id)) K.znane.push(id); gra.dary.wir = gra.dary.doskok = true; K.wirUlozony = K.doskokUlozony = true; Z[zestaw].forEach((id, i) => { K.miejsca[i] = id; }); K.odnowy = {}; gra.wirOdnowa = 0; gra.bohater.sila = 100;
+      zestaw = 1 - zestaw; b.textContent = `Próba: umiejętności na pasku (zestaw ${zestaw + 1} z 2)`; wznow(); }); }
   // „Zacznij od bagna” (Patryk, 27 XI 23:09: „daj odrazu mape z bagien (…) jak mam testowac to musze mieć to”): od razu na bagno,
   // z rzeczami, z jakimi zwykle schodzi się z polany (bot, 27 XI: 20–50 monet, pas, 2–3 mikstury, amulet i przyłbica z rycerza).
   $('od-bagna').addEventListener('click', () => przejdz('bagno', STAN_TESTOWY));
