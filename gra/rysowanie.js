@@ -53,6 +53,7 @@ import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, 
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
 const FILM_KLODY = {
   tyl: { cw: 266, ch: 343, kol: 8, siad: 28, petla: 13, x: 1365.47, y: 1300, skala: 0.33223, srX: 1401, srY: 1399, stX: 11, stY: -2, tempo: 8 },
+  ziemia: { cw: 266, ch: 343, kol: 8, siad: 28, petla: 13, skala: 0.33223, tempo: 8, czas: 1.4, obrot: 0.1 },   // v724: ten sam film z dorysowaną stopą (narzedzia/bohater/przyklek_tyl.py): klęka przy ognisku bez kłody
   przod: { cw: 266, ch: 308, kol: 8, siad: 24, petla: 18, x: 1533.84, y: 1240.47, skala: 0.33223, srX: 1580, srY: 1320, stX: -8, stY: 18, tempo: 6 },
 };
 const mieszajKolor = (a, b, t) => { const m = (x, y) => Math.round(x + (y - x) * t); return (m(a >> 16, b >> 16) << 16) | (m((a >> 8) & 255, (b >> 8) & 255) << 8) | m(a & 255, b & 255); };
@@ -1079,7 +1080,7 @@ void main() {
     ladujStrip('smugaPion', 'smuga-ciecie-pion.png', 6, 320, 320);
     ladujStrip('smugaPoziom', 'smuga-ciecie-poziom.png', 6, 320, 320);
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
-    for (const t of LAWKI.length ? ['tyl', 'przod'] : []) {   // v592: klatki z filmów Sala
+    for (const t of LAWKI.length ? ['tyl', 'przod', 'ziemia'] : ['ziemia']) {   // v592: klatki z filmów Sala
       const F = FILM_KLODY[t], im = new Image();
       im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 1500); };
       im.src = new URL(`../grafika/bohater-kloda-${t}.webp`, import.meta.url).href;
@@ -4688,7 +4689,7 @@ void main() {
         const ruszaSie = !!(b.idzie || ((b.vx || 0) !== 0 || (b.vy || 0) !== 0 || dd > 0.12) && czas - Math.max(stanRys.poCiosie ?? -9, (stanRys.oberwalOd ?? -9) + 0.2) > 0.25);   // v561: po ciosie resztka rozpędu nie wrzuca na mgnienie klatki biegu
         if (b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0) {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
-          let naZiemiTyl = false; const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
+          let naZiemiTyl = 0; const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
           const FK = lawkaB && FILM_KLODY[lawkaB.tyl ? 'tyl' : 'przod'];
           if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
             const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
@@ -4706,12 +4707,15 @@ void main() {
             const S8 = NOWY_BOH.siadanie;
             texN = qL < 0.97 ? S8[qL < 0.2 ? 0 : qL < 0.62 ? 1 : 5] : S8[[5, 6, 7, 6][Math.floor((czas * 1.6)) % 4]];
             anchorYN = 229 / 256; skXMult = 1.1302; skYMult = 1.1302;
-          } else if (NOWY_BOH.siadTyl && NOWY_BOH.unikGora && b.y - OGNISKO.y > 0.45 * Math.abs(b.x - OGNISKO.x)) {   // v640: ogień jest nad nim, więc siada na ziemi tyłem do nas, a twarzą do ognia (te same klatki co na bliższej kłodzie)
-            const p = b.siedzi ? Math.min(1, (b.siedziT || 0) / SIADANIE_Z_OGNIA) : b.wstajeZOgnia > 0 ? Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : 1, q = p * p * (3 - 2 * p);
-            skXMult = skYMult = 1.08; naZiemiTyl = true;
-            if (q > 0.96) { texN = NOWY_BOH.siadTyl[0]; anchorYN = 172 / 256; skYMult *= 1 + 0.012 * Math.sin(czas * 2.2); }
-            else { const st = NOWY_BOH.unikGora[7], Z = NOWY_BOH.zejscieTyl || (NOWY_BOH.zejscieTyl = Array.from({ length: 12 }, (_, i) => new P.Texture(st.baseTexture, new P.Rectangle(st.frame.x, st.frame.y, 320, 246 - Math.round(i / 11 * 82)))));
-              texN = Z[Math.min(11, Math.round(q * 11))]; anchorYN = 244 / texN.frame.height; yOff = 20 * q; }
+          } else if (!lawkaB && FILM_KLODY.ziemia.T && b.y - OGNISKO.y > 0.45 * Math.abs(b.x - OGNISKO.x)) {   // v724 (Sal: „jakby zapadał się pod ziemię”): ogień jest nad nim, więc obraca się tyłem do nas, klęka i grzeje dłonie. Wcześniej gra ucinała mu nogi od dołu
+            const Z = FILM_KLODY.ziemia, sT = b.siedziT || 0, n = Z.petla;
+            if (b.siedzi) stanRys.przyklekP = Math.min(1, Math.max(0, (sT - Z.obrot) / Z.czas));
+            const wst = !b.siedzi && b.wstajeZOgnia > 0, pS = wst ? (stanRys.przyklekP ?? 1) * Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : stanRys.przyklekP ?? 1, m = Math.floor(Math.max(0, sT - Z.obrot - Z.czas) * Z.tempo) % (2 * n - 2);
+            const lu = b.x > OGNISKO.x + 30 ? -1 : 1, bokiem = (b.siedzi && sT < Z.obrot || wst && b.wstajeZOgnia < 0.09) && BOH_FLOW.obrot();
+            naZiemiTyl = lu;
+            if (bokiem) flowK = bokiem;
+            else { texN = pS >= 1 ? Z.T[Z.siad + (m < n ? m : 2 * n - 2 - m)] : Z.T[Math.min(Z.siad - 1, Math.floor(pS * Z.siad))];
+              filmK = { ax: 0.53, ay: (284 + 38 * Math.min(1, pS * 1.8)) / Z.ch, k: Z.skala, lu, x: b.x, y: b.y }; }
           } else if (NOWY_BOH.siadanie) {
             // Paczka 1 (11 XII, Patryk): bohater-nowy-siadanie.png — siadanie klatki 1->8 (potem oddycha na 6–8), wstawanie 8->1
             const S8 = NOWY_BOH.siadanie;
@@ -4736,7 +4740,7 @@ void main() {
             texN = NOWY_BOH.idle[0];
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
-          flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : naZiemiTyl ? 1 : OGNISKO.x < b.x ? 1 : -1;
+          flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : naZiemiTyl || (OGNISKO.x < b.x ? 1 : -1);
         } else if (filmB) {
           flowK = { t: filmB.t, ax: filmB.ax, ay: filmB.ay, s: 0.5 }; if (b.stan === 'zachwiany' && Math.abs(Math.cos(b.kat || 0)) > 0.15) flipX = Math.cos(b.kat) < 0 ? -1 : 1;
         } else if (b.stan === 'klatwa' && NOWY_BOH.klatwa) {
@@ -5065,7 +5069,7 @@ void main() {
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));
         if (filmK) { bohS.anchor.set(filmK.ax, filmK.ay); bohS.scale.set(filmK.k * filmK.lu, filmK.k); bohS.position.set(filmK.x, filmK.y); }
-        bohS.zIndex = filmK ? b.y + (b.lawka.tyl ? ((b.siadP || 0) > 0.3 ? 84 : 0) : 42 * Math.min(1, (b.siadP || 0) * 6)) : b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
+        bohS.zIndex = filmK && b.lawka ? b.y + (b.lawka.tyl ? ((b.siadP || 0) > 0.3 ? 84 : 0) : 42 * Math.min(1, (b.siadP || 0) * 6)) : b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
     if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)

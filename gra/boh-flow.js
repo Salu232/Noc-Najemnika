@@ -72,6 +72,7 @@ export function dolaczBohFlow(P) {
   const pozyCiosu = (gora, dol, e) => { const k = str(gora, dol); return F.jest['serie' + k] && e <= 3 ? SERIE[e - 1].map(l => l.map(i => SERIA_K[k] + i)) : RUCH[k.toLowerCase() + e]; };
   F.bieg = (gora, dol, faza) => { if (!F.jest.bieg && !F.jest.ruch) return null; const l = (F.jest.bieg ? BIEG_PLYNNY : RUCH)['bieg' + str(gora, dol)], n = l.length; return T[l[((Math.floor((faza - 1) * n / 8) % n) + n) % n]]; };
   F.przewrot = (gora, dol, p) => gora && F.jest.gora ? T[z(PRZEWROT_W_GORE, p)] : dol && F.jest.przewDol ? T[z(PRZEWROT_W_DOL, p)] : !gora && !dol && F.jest.przewBok ? T[z(PRZEWROT_W_BOK, p)] : F.jest.ruch ? T[z(RUCH['przewrot' + str(gora, dol)], p)] : null;
+  F.obrot = () => F.jest.ruch ? T.rb54 : null;   // v724: bokiem, na mgnienie między staniem przodem a tyłem
   F.szarza = (p) => F.jest.miecz ? T[z(RUCH.szarza, p)] : null;
   F.odbicie = (p) => F.jest.miecz ? T[z(RUCH.odbicie, p)] : null;
   F.laduje = (gora, dol, c, czas) => { if (!F.jest.miecz) return null; const [w, d] = RUCH['lad' + str(gora, dol)], t = c.t || 0, n = d.length, o = 2 * n - 2;
