@@ -660,6 +660,8 @@ export default {
       // dwie przed cmentarzem): gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
       miastoKola: [
         { x: 2802, y: 1925, promien: 38 }, { x: 2867, y: 1935, promien: 36 }, { x: 2408, y: 2117, promien: 22 }, { x: 2492, y: 2129, promien: 20 }, { x: 2755, y: 2115, promien: 16 },
+        // v720 (runda 8 Groka): kieszeń między wozem a stosem drewna; zaułek za ostatnim filarem arkady przy słupku balustrady Grobowca (przejście pod łukiem zostaje)
+        { x: 1722, y: 5040, promien: 16 }, { x: 5278, y: 3612, promien: 20 },
       ],
       // v622 (R3 §3): g = „Przyjrzyj się bliżej”. noc: tylko tej nocy; kartka: kładzie do ręki kartkę strażnika o tym numerze; serce: bicie serca (ECHA §4)
       miejsca: [
