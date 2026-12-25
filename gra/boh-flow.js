@@ -81,7 +81,7 @@ export function dolaczBohFlow(P) {
   F.cios = (gora, dol, c) => { if (!F.jest.miecz) return null; const e = c.etap || 1, m = c.mocny || c.wyskok || c.rozplata || e > 3;
     const [zam, cie, stop, pow] = m ? RUCH[(gora ? 'gora' : dol ? 'dol' : 'bok') + 'M'] : pozyCiosu(gora, dol, e);
     if (c.faza === 'zamach') return T[z(zam, q01(c.t, c.czasZamachu))];
-    if (c.faza === 'ciecie') return T[z(cie, q01(c.t, c.czasCiecia))];
+    if (c.faza === 'ciecie') return T[z(cie, c.rozplata ? 0.34 + 0.66 * q01(c.t, c.czasCiecia) : q01(c.t, c.czasCiecia))];   // v729: Rozpłatanie bije od razu, więc film rusza z mieczem już w drodze w dół
     const p = q01(c.lancuchOd != null ? c.lancuchOd : c.t, c.czasPowrotu);   // gdy idzie następny cios, zostaje w wychyleniu i rusza prosto z niego
     return T[p < 0.62 ? z(stop, p / 0.62) : z(pow, (p - 0.62) / 0.38)]; };
   return F;

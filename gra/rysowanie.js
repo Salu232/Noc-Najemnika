@@ -4236,11 +4236,8 @@ void main() {
     // zdarzenia, które widać na obrazie
     for (const z of zdarzenia) {
       if (z.typ === 'wypad') wypadnij(z, b);   // v271: łup ze skrzyni
-      if (z.typ === 'umiejetnosc' && z.id === 'rozplatanie') { const sx = Math.cos(b.kat) >= 0 ? 1 : -1;   // v289 (plan 3.14): ognisto-krwawy zamach z gifa
-        vfx('vfx-rozplatanie', b.x + sx * 40, b.y - 58, { szer: 306, czas: 0.5, flip: sx < 0, add: false, alfa: 0.94, kat: -sx * 0.62, obrot: sx * 2.1, barwa: 0x1a0b0c });   // v718: pod ogniem atramentowy ślad, gaśnie później
-        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 262, czas: 0.32, flip: sx < 0, add: false, alfa: 0.8, kat: -sx * 0.45, obrot: sx * 2.6, barwa: 0xffa468 });   // v681: bez dodawania światła (zalewało bohatera bielą) i z ruchem
-        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 262, czas: 0.16, flip: sx < 0, alfa: 0.16, kat: -sx * 0.45, obrot: sx * 2.6 });
-        if (!b.brodzi) efUm.rysa(b.x, b.y, b.kat, 175); }   // v718: tusz i żar: dymiąca rysa w ziemi
+      if (z.typ === 'umiejetnosc' && z.id === 'rozplatanie') {
+        stanRys.rozplOd = czas; efUm.rozplat(b, b.kat, (x, y) => { gra.wstrzas = Math.max(gra.wstrzas || 0, 6); for (let n = 0; n < 4; n++) kurz(x + Math.cos(b.kat) * n * 30, y + Math.sin(b.kat) * n * 30 * PERSP, b.kat + (n % 2 ? 1.3 : -1.3), 2, 1.1); }); }   // v729: bez ognistego wachlarza, który zasłaniał bohatera; rysę w ziemi dokłada efUm w chwili uderzenia
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
@@ -4294,8 +4291,8 @@ void main() {
       } else if (z.typ === 'trafienie') {
         if (z.mocny) stanRys.mocneTraf = czas;
         for (const m of z.gdzie || []) {
-          blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 85 : 55, 0.28, false);
-          if (z.mocny) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 80, 0.26, false);
+          if (!(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 85 : 55, 0.28, false);
+          if (z.mocny && !(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 80, 0.26, false);
           if (!vfx('vfx-trafienie-krew', m.x, m.y - Math.max(24, m.wys), { szer: z.mocny ? 155 : 115, czas: z.mocny ? 0.26 : 0.2, kat: Math.atan2(m.y - b.y, m.x - b.x), ax: 0.15, add: false, alfa: 0.52 })) vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 140 : 95, czas: z.mocny ? 0.26 : 0.2, kat: losuj(0, TAU), alfa: z.mocny ? 0.65 : 0.52 });
         }
         for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 62 : 38, szer0: 8, szer1: 16, sila: z.mocny ? 6 : 4, blask: z.mocny ? 0.14 : 0.08, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
@@ -4432,6 +4429,7 @@ void main() {
         // audyt_v348 (01_Polana Paczka 2.5 #1): wyraźny, krótki tuman kurzu/błota przy starcie i wyjściu z przewrotu
         else { kurz(z.x, z.y, z.kat, z.ladowanie ? 7 : 6, z.ladowanie ? 1.35 : 1.15); vfx('vfx-kurz-uniku-anim', z.x, z.y - 4, { szer: z.ladowanie ? 145 : 118, czas: z.ladowanie ? 0.46 : 0.36, add: false, alfa: z.ladowanie ? 0.72 : 0.58, ziemia: true }); }   // v306
       }
+      else if (z.typ === 'snop' && czas - (stanRys.rozplOd ?? -9) < 0.4) stanRys.ucisk = 1;   // v729: przy Rozpłataniu światło daje łuk i rysa, snop iskier zasłaniał miecz
       else if (z.typ === 'snop') {                                        // v198 (Antigravity: hit-stop): snop iskier i krwi w linii ostrza
         blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat, z.boss ? 150 : 120, 0.34, true);
         blysk('iskry_gwiazda', z.x, z.y, null, z.boss ? 90 : 70, 0.26, true);
@@ -5775,7 +5773,7 @@ void main() {
         spS.rotation = rot;
         const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
-        if (cA.rozplata) { spS.tint = 0xff7238; alfa = 0.42; }   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
+        if (cA.rozplata) alfa = 0;   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
         const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
         if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
@@ -6773,7 +6771,7 @@ void main() {
       for (const f of fale) f.t += dt;
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
-        ostatniCios = b.cios; const m = b.cios.mocny; if (!(stanRys.szarza && czas - stanRys.szarza.od < 0.12))   // v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
+        ostatniCios = b.cios; const m = b.cios.mocny; if (!m || !(b.cios.rozplata) && !(stanRys.szarza && czas - stanRys.szarza.od < 0.12))   // v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
         fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem && !BOH_FLOW.jest.miecz ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać; v633: ciosy w górę i w dół mają własne klatki, więc fala idzie za mieczem
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);
