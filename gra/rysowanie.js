@@ -5786,6 +5786,7 @@ void main() {
         spS.rotation = rot;
         const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
+        if (cA.rodzaj) { alfa = 0; if (cA.rodzaj === 'obrot') { const pi = Math.abs(Math.sin(ka)) > 0.7; efUm.obrotMiecza(b, pi ? 1 : Math.cos(ka) < 0 ? -1 : 1, gra.bron.zasieg, pi ? Math.sign(Math.sin(ka)) * Math.PI / 2 : Math.cos(ka) < 0 ? Math.PI : 0); } else efUm.pchniecie(b, ka, gra.bron.zasieg * CIECIA.pchniecie.zasieg); }   // v739
         if (cA.taniec) { alfa = 0; efUm.taniec(b, ka); }   // v737: łuk tuszu z żarem zamiast białej smugi
         if (cA.rozplata) alfa = 0;   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
         const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
@@ -6786,7 +6787,7 @@ void main() {
       for (const f of fale) f.t += dt;
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
-        ostatniCios = b.cios; const m = b.cios.mocny; if (!m || !(b.cios.rozplata) && !(stanRys.szarza && czas - stanRys.szarza.od < 0.12))   // v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
+        ostatniCios = b.cios; const m = b.cios.mocny; if (!b.cios.rodzaj && (!m || !(b.cios.rozplata) && !(stanRys.szarza && czas - stanRys.szarza.od < 0.12)))   // v739: pchnięcie i obrót mają własne smugi; v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
         fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem && !BOH_FLOW.jest.miecz ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać; v633: ciosy w górę i w dół mają własne klatki, więc fala idzie za mieczem
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);

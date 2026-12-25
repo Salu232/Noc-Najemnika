@@ -98,6 +98,8 @@ export function zagraj(z) {
     case 'zamach_bossa': szum(t, 0.4, 'bandpass', 220, 1000, 0.55, 1); szum(t + 0.15, 0.3, 'bandpass', 300, 1400, 0.4, 1); ton(t, 0.3, 'sawtooth', 100, 55, 0.08); break;   // v272: młynek i wypad wędrowca
     case 'zamach':
       if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
+      else if (z.rodzaj === 'pchniecie') { szum(t, 0.11, 'bandpass', 1300, 3600, 0.26, 2); ton(t + 0.02, 0.09, 'triangle', 1500, 900, 0.03); }   // v739: krótki, wysoki świst
+      else if (z.rodzaj === 'obrot') { szum(t, 0.3, 'bandpass', 420, 1500, 0.32, 1.2); szum(t + 0.12, 0.2, 'bandpass', 700, 2300, 0.22, 1.3); }   // v739: długi świst dookoła
       else if (z.ciezki) szum(t, 0.22, 'bandpass', 350, 1300, 0.35, 1.2); else szum(t, 0.13, 'bandpass', 700, 2200, 0.25, 1.3);
       break;
     case 'szal': if (z.pierwszy) { ton(t, 0.55, 'sawtooth', 74, 132, 0.16); ton(t + 0.04, 0.5, 'sawtooth', 79, 121, 0.12); szum(t, 0.6, 'bandpass', 320, 900, 0.34, 2.2); } break;   // v671: warkot watahy

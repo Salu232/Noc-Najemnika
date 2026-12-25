@@ -1236,7 +1236,7 @@ function celKat(gra, w) {
 }
 
 function ustawLuk(gra, c) {
-  const luk = gra.bron.luk + (c.mocny ? MOCNY.luk : 0) + (c.finisz ? 0.3 : 0);   // v198: trzecie cięcie serii szerszym łukiem
+  const luk = c.rodzaj === 'obrot' ? Math.PI : gra.bron.luk + (c.mocny ? MOCNY.luk : 0) + (c.finisz ? 0.3 : 0);   // v198: trzecie cięcie serii szerszym łukiem
   c.od = c.kat - c.kier * luk; c.do = c.kat + c.kier * luk; c.aktualny = c.od;
 }
 
@@ -1391,7 +1391,7 @@ function aktualizujBohatera(gra, dt, w) {
       if (!b.kolejkaAtaku) c.lancuchOd = null;
       if (mozeUnik) zacznijUnik(gra, rx, ry, rl);                       // unik przerywa powrót miecza, także gdy ostrze utknęło w ciężkim
       // audyt_v348 (Combo): natychmiastowe płynne przejście 1 -> 2 -> 3 z bufora po krótkim follow-through (60 ms) bez powrotu do idle!
-      else if (b.kolejkaAtaku && !w.blok && !c.utknal && c.etap < 3) {
+      else if (b.kolejkaAtaku && !w.blok && !c.utknal && c.etap < CIECIA.ile) {
         // Paczka 1 (11 XII, Patryk): zbuforowany cios dogrywa follow-through do klatki 8 w CIECIA.lancuch (70 ms) i od razu rusza klatką 1 następnego arkusza
         if (c.lancuchOd == null) c.lancuchOd = c.t;
         if (c.t >= c.lancuchOd + CIECIA.lancuch) zacznijCios(gra, w, true);
@@ -1692,21 +1692,22 @@ function zacznijCios(gra, w, zaraz = false) {
   b.rozped = seria ? Math.min(BOHATER.rozped.max, b.rozped + 1) : 0;
   b.seriaCzas = 0;
   // audyt_v348 (Combo 1-2-3): 1 = cięcie w prawo/przód, 2 = cięcie powrotne (odwrócona smuga), 3 = ciężki finisz (wyskok + dłuższe recovery 300 ms)
-  const etap = seria ? ((b.comboEtap || 1) % 3) + 1 : 1;
+  let etap = seria ? ((b.comboEtap || 1) % CIECIA.ile) + 1 : 1;
+  if (b.taniec && etap > 2) etap = b.comboEtap === 2 ? CIECIA.ile : 1;   // v739: Taniec ostrzy zostaje przy trzech swoich cięciach
   b.comboEtap = etap;
   b.combo = seria ? (b.combo || 0) + 1 : 1;
   b.strona = etap === 2 ? -1 : 1;
-  const finisz = etap === 3;
-  const wyskok = etap === 3;
+  const finisz = etap === CIECIA.ile;
+  const wyskok = finisz, rodzaj = etap === 3 ? 'pchniecie' : etap === 4 ? 'obrot' : null, CZ = rodzaj ? CIECIA[rodzaj] : finisz ? CIECIA.finisz : CIECIA.zwykle;
   const kat = celKat(gra, w);
   b.kat = kat;
   const c = {
-    faza: 'zamach', t: 0, kat, kier: b.strona, etap, mocny: false, naladowanie: 0, pelny: false, finisz, wyskok,
+    faza: 'zamach', t: 0, kat, kier: b.strona, etap, mocny: false, naladowanie: 0, pelny: false, finisz, wyskok, rodzaj,
     utknal: false, trafieni: new Set(), trafienia: 0, wTejKlatce: 0,
     // 11 XII (Patryk): czasy faz z CIECIA (dane.js): cios 1 i 2 130 + 100 + 220 ms, finisz 170 + 110 + 320 ms
-    czasZamachu: (finisz ? CIECIA.finisz : CIECIA.zwykle).zamach,
-    czasCiecia: (finisz ? CIECIA.finisz : CIECIA.zwykle).ciecie,
-    czasPowrotu: (finisz ? CIECIA.finisz : CIECIA.zwykle).wyhamowanie,
+    czasZamachu: CZ.zamach,
+    czasCiecia: CZ.ciecie,
+    czasPowrotu: CZ.wyhamowanie,
   };
   if (gra.czas < (b.ripostaDo || 0)) { const R = BOHATER.blok.riposta; c.riposta = true; c.czasZamachu *= R.zamach; c.czasCiecia *= R.ciecie; c.czasPowrotu *= R.powrot; }   // v714: riposta
   b.ripostaDo = 0;
@@ -1722,10 +1723,11 @@ function zacznijCiecie(gra, mocny) {
   if (!mocny && b.gardaMocny) { mocny = true; gra.zdarzenia.push({ typ: 'garda_mocny' }); }   // v275: żelazna garda
   b.gardaMocny = false;
   c.faza = 'ciecie'; c.t = 0; c.mocny = mocny;
+  if (mocny || c.riposta) c.rodzaj = null;   // v739: naładowany cios i riposta mają swój ruch
   if (mocny) { zuzyjSile(b, bron.koszt * MOCNY.koszt); c.wyskok = true; c.czasCiecia = Math.max(0.14, bron.ciecie * MOCNY.ciecie); c.czasPowrotu = Math.max(0.30, c.czasPowrotu); b.rozped = 0; }
   ustawLuk(gra, c);
   // audyt_v348 (Combo micro-lunge): płynny krok do przodu w stronę ciosu z miękkim wyhamowaniem (bez gwałtownego przeskoku)
-  const krok = mocny ? 155 : (c.finisz || c.wyskok) ? COMBO_CZASY.krokFiniszu : COMBO_CZASY.krokCiosu;   // Paczka 1: ~30 px płynnego pchnięcia w stronę kursora
+  const krok = mocny ? 155 : c.rodzaj ? CIECIA[c.rodzaj].krok : (c.finisz || c.wyskok) ? COMBO_CZASY.krokFiniszu : COMBO_CZASY.krokCiosu;   // Paczka 1: ~30 px płynnego pchnięcia w stronę kursora
   b.odrzutX = b.odrzutX * 0.35 + Math.cos(c.kat) * krok;
   b.odrzutY = b.odrzutY * 0.35 + Math.sin(c.kat) * krok * PION;
   // audyt_v348 (atak wyskok — klatka 5 uderzenia w ziemię): krótki mikro-wstrząs kamery (2–3 px) + lekki odrzut wrogów w małym promieniu przed bohaterem
@@ -1742,8 +1744,8 @@ function zacznijCiecie(gra, mocny) {
       }
     }
   }
-  gra.zdarzenia.push({ typ: 'zamach', ciezki: mocny || c.finisz || c.wyskok || bron.obrazenia >= 3, mocny, finisz: (c.finisz || c.wyskok) && !mocny, etap: c.etap || 1, kier: c.kier || 1 });
-  if (c.finisz && !mocny && cecha(gra, 'widmo')) widmoweOstrze(gra, c.kat);   // v274: miecz wędrowca
+  gra.zdarzenia.push({ typ: 'zamach', ciezki: mocny || c.finisz || c.wyskok || bron.obrazenia >= 3, mocny, finisz: (c.finisz || c.wyskok) && !mocny, etap: c.etap || 1, rodzaj: c.rodzaj || null, kier: c.kier || 1 });
+  if ((c.finisz || c.rodzaj === 'pchniecie') && !mocny && cecha(gra, 'widmo')) widmoweOstrze(gra, c.kat);   // v274: miecz wędrowca
 }
 // v274: widmowe ostrze z miecza wędrowca: leci prosto przed siebie 200 dalej niż sięga miecz i rani każdego na drodze
 export function widmoweOstrze(gra, kat) {
@@ -1764,16 +1766,17 @@ function tnij(gra, dt) {
   const q = Math.min(1, c.t / c.czasCiecia), e = 1 - (1 - q) * (1 - q);
   c.aktualny = c.od + (c.do - c.od) * e;
   const przeszlo = Math.abs(c.aktualny - c.od), kier = Math.sign(c.do - c.od) || 1;
-  const zasieg = bron.zasieg * (c.mocny ? MOCNY.zasieg : 1);
+  const pcha = c.rodzaj === 'pchniecie' ? CIECIA.pchniecie : null, zasieg = bron.zasieg * (c.mocny ? MOCNY.zasieg : pcha ? pcha.zasieg * Math.min(1, 0.55 + 0.6 * q) : 1);
   let nowe = 0;
   const cele = [];
   for (const e2 of gra.wrogowie) {
     if (nieDoTrafienia(e2) || c.trafieni.has(e2)) continue;
     const dx = e2.x - b.x, dy = e2.y - b.y, d = Math.hypot(dx, dy);
     if (d - e2.promien > zasieg) continue;
+    if (pcha && (dx * Math.cos(c.kat) + dy * Math.sin(c.kat) < -4 || Math.abs(dy * Math.cos(c.kat) - dx * Math.sin(c.kat)) > pcha.szer + e2.promien)) continue;   // v739: ostrze idzie prosto
     const tol = Math.atan2(e2.promien, Math.max(d, 1)) + (d < b.promien + e2.promien + 10 ? 0.6 : 0);
     let r = kier * (Math.atan2(dy, dx) - c.od); r = ((r % TAU) + TAU) % TAU; if (r > TAU - tol) r -= TAU;
-    if (r > przeszlo + tol) continue;
+    if (pcha) r = d; else if (r > przeszlo + tol) continue;
     if (!gesty(e2)) {                                                    // upiór: ostrze przechodzi przez mgłę
       c.trafieni.add(e2); gra.zdarzenia.push({ typ: 'przenika', x: e2.x, y: e2.y });
       if (!gra.upiorRada) { gra.upiorRada = true; powiedz(gra, 'Miecz przechodzi przez niego jak przez mgłę. Tnij, kiedy gęstnieje do ciosu.', 4); }
@@ -1791,7 +1794,7 @@ function tnij(gra, dt) {
     }
     cele.push({ e: e2, r, d });
   }
-  cele.sort((p, q2) => p.r - q2.r);
+  cele.sort((p, q2) => p.r - q2.r); if (pcha) cele.length = Math.min(cele.length, Math.max(0, pcha.ilu - c.trafieni.size));
   const gdzie = [];                       // gdzie ostrze weszło w ciało: dla obrazu (błysk cięcia)
   for (const { e: wrog, d } of cele) {
     c.trafieni.add(wrog);
@@ -1911,6 +1914,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (c.poUniku) m *= 1.5;
   m *= nastawienie(gra).ciecie || 1;   // v721
   if (bestiaPoznana(gra, wrog.typ.nazwa)) m *= BESTIA_CIOS;   // v719
+  if (c.rodzaj) m *= CIECIA[c.rodzaj].mnoznik;   // v739
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
   if (ma(gra, 'dobicie') && wrog.typ.boss && wrog.zycie <= wrog.zycieMax * 0.25) m *= 1.25;
@@ -2287,7 +2291,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   // lekki miecz nie przerywa zamachu ghula; Kolos i Boss z poise są odporni na przerwanie zwykłymi cięciami (audyt_v348 Paczka 2 #3)
   if (przerywa && !e.typ.ciezki && !e.typ.poise && e.stan === 'zamach') { e.stan = 'odpoczynek'; e.t = e.odpoczynek - 0.35; }
   const cZ = !zKlatwy && !gra.ciosWedr && gra.bohater.stan === 'cios' ? gra.bohater.cios : null;   // v704: wróg chwieje się po trzecim cięciu i mocnym ciosie
-  if (cZ && (cZ.mocny || cZ.finisz || cZ.wyskok) && e.zycie > 0 && !e.utkwila && !(e.sidlaDo > gra.czas) && !e.typ.boss && !e.typ.ciezki && !e.typ.poise && !e.typ.duch && e.typ.nazwa !== 'posag' && ['idzie', 'zamach', 'odpoczynek'].includes(e.stan)
+  if (cZ && (cZ.mocny || cZ.finisz || cZ.wyskok || cZ.rodzaj === 'pchniecie') && e.zycie > 0 && !e.utkwila && !(e.sidlaDo > gra.czas) && !e.typ.boss && !e.typ.ciezki && !e.typ.poise && !e.typ.duch && e.typ.nazwa !== 'posag' && ['idzie', 'zamach', 'odpoczynek'].includes(e.stan)
     && (cZ.mocny || (gra.czas - (e.chwialOd ?? -9) > ZACHWIANIE.odstep && !(e.stan === 'zamach' && e.t > ((e.at || e.typ).zamach || 1) * ZACHWIANIE.przerwie)))) {
     const ile = cZ.mocny ? ZACHWIANIE.mocny : ZACHWIANIE.finisz, zost = e.stan === 'odpoczynek' ? e.odpoczynek - e.t : 0;
     e.chwialOd = gra.czas; e.chwiejeDo = gra.czas + ile; e.chwiejeIle = ile; e.stan = 'odpoczynek'; e.t = e.odpoczynek - Math.max(ile, zost); e.cel = null; e.celSkoku = null; e.lot = null;

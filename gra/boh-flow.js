@@ -2,6 +2,7 @@
 // Klatki robi narzedzia/flow-na-arkusz.py. Tu są tylko ich miejsca w arkuszach: [x, y, szer, wys, ax, ay], gdzie ax, ay to stopy. Czasy, zasięgi i obrażenia liczy walka.js.
 // Gdy arkusza brak, rysowanie.js bierze stare arkusze Sala.
 const ARK = {
+  pchniecia: { plik: 'bohater-serie-pchniecie.webp', k: { tb: [0, 0, 292, 158, 0.2307, 1.0111, 1], tg: [294, 0, 148, 182, 0.4490, 1.0008, 1], td: [444, 0, 168, 196, 0.4082, 0.7312, 1] } },
   serieGora: { plik: 'bohater-serie-gora.webp', k: {sg0:[0,0,124,233,0.5297,0.9976,1],sg1:[126,0,116,247,0.542,0.9912,1],sg2:[244,0,114,296,0.545,0.9954,1],sg3:[360,0,139,196,0.4518,0.9849,1],sg4:[501,0,129,193,0.6785,0.9949,1],sg5:[632,0,167,192,0.7764,1.0009,1],sg6:[801,0,188,184,0.3188,1.0557,1],sg7:[991,0,191,176,0.3043,1.0622,1],sg8:[1184,0,104,204,0.5825,1.0532,1],sg9:[1290,0,93,317,0.54,1.0057,1],sg10:[1385,0,167,182,0.3979,1.0008,1],sg11:[1554,0,149,190,0.4398,0.9902,1]} },
   serieDol: { plik: 'bohater-serie-dol.webp', k: {sd0:[0,0,108,195,0.4531,0.9578,1],sd1:[110,0,152,247,0.6813,0.9885,1],sd2:[264,0,115,243,0.5525,0.9765,1],sd3:[381,0,180,178,0.3623,0.9715,1],sd4:[563,0,219,175,0.2906,1.0327,1],sd5:[784,0,190,177,0.3225,1.0348,1],sd6:[976,0,119,186,0.4335,0.9086,1],sd7:[1097,0,187,188,0.7714,0.9103,1],sd8:[1286,0,109,293,0.5795,0.9751,1],sd9:[1397,0,108,265,0.5581,0.9954,1],sd10:[1507,0,168,182,0.4082,0.7874,1],sd11:[1677,0,133,190,0.4476,0.8623,1]} },
   serieBok: { plik: 'bohater-serie-bok.webp', k: {sb0:[0,0,185,207,0.3432,0.9781,1],sb1:[187,0,194,222,0.657,0.9812,1],sb2:[383,0,153,275,0.4976,0.9933,1],sb3:[538,0,275,194,0.2447,1.0009,1],sb4:[815,0,249,192,0.3248,0.9964,1],sb5:[1066,0,160,192,0.5091,1.0062,1],sb6:[1228,0,258,197,0.2409,0.963,1],sb7:[1488,0,146,197,0.4992,0.9557,1],sb8:[1636,0,173,276,0.7212,0.9865,1],sb9:[1811,0,146,303,0.4496,1.0085,1],sb10:[1959,0,276,158,0.2441,1.0111,1],sb11:[2237,0,224,186,0.2794,0.9972,1]} },
@@ -56,12 +57,17 @@ const SERIE = [
   [[5], [4, 6], [6, 6, 7], [7, 0]],
   [[7, 8], [9, 10], [10, 10, 11], [11, 0]],
 ];
+// v739 (Sal, 25 XII: seria pięciu cięć): trzecie to pchnięcie na wprost, czwarte obrót dookoła. Obrót idzie po pozach z trzech arkuszy: przód, lewa, plecy, prawa.
+const NOWE_CIECIA = {
+  pchniecieBok: [['sb7'], ['sb6', 'tb', 'tb', 'tb'], ['tb', 'tb', 'sb11'], ['sb4', 'sb0']], pchniecieGora: [['sg7'], ['sg6', 'tg', 'tg', 'tg'], ['tg'], ['sg6', 'sg0']], pchniecieDol: [['sd7', 'sd6'], ['sd6', 'td', 'td', 'td'], ['td'], ['sd6', 'sd0']],
+  obrotBok: [['sb4'], ['sd4', 'sd7', 'sg4', 'sg6', 'sb3'], ['sb3', 'sb6', 'sb4'], ['sb0']], obrotGora: [['sg7'], ['sb3', 'sd4', 'sd7', 'sg5', 'sg6'], ['sg6', 'sg7'], ['sg0']], obrotDol: [['sd4'], ['sd7', 'sg4', 'sg6', 'sb3', 'sd4'], ['sd4', 'sd3'], ['sd0']],
+};
 const SERIA_K = { Bok: 'sb', Gora: 'sg', Dol: 'sd' };
 const SKALA = 1 / 2.27;   // świat na piksel arkusza: ta sama wysokość bohatera co w dotychczasowych arkuszach (88)
 const q01 = (t, c) => Math.max(0, Math.min(0.9999, t / Math.max(0.03, c || 0.1)));
 const z = (l, q) => l[Math.min(l.length - 1, Math.floor(q * l.length))];
 export function dolaczBohFlow(P) {
-  const T = {}, F = { jest: { bieg: false, ruch: false, miecz: false, gora: false, przewBok: false, przewDol: false, serieBok: false, serieGora: false, serieDol: false } };
+  const T = {}, F = { jest: { bieg: false, ruch: false, miecz: false, gora: false, przewBok: false, przewDol: false, serieBok: false, serieGora: false, serieDol: false, pchniecia: false } };
   for (const [n, A] of Object.entries(ARK)) { const im = new Image();
     im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
       for (const [k, [x, y, w, h, ax, ay, m]] of Object.entries(A.k)) T[k] = { t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * (m || 1) * (WIELK[k] || 1) };
@@ -78,8 +84,8 @@ export function dolaczBohFlow(P) {
   F.laduje = (gora, dol, c, czas) => { if (!F.jest.miecz) return null; const [w, d] = RUCH['lad' + str(gora, dol)], t = c.t || 0, n = d.length, o = 2 * n - 2;
     if (t < 0.09) return T[pozyCiosu(gora, dol, Math.min(3, c.etap || 1))[0].at(-1)];   // krótkie kliknięcie też na mgnienie wchodzi w ładowanie: zostaje w zamachu
     if (t < 0.17) return T[w[0]]; const i = Math.floor((t - 0.17) * 9) % o; return T[d[i < n ? i : o - i]]; };
-  F.cios = (gora, dol, c) => { if (!F.jest.miecz) return null; const e = c.etap || 1, m = c.mocny || c.wyskok || c.rozplata || e > 3;
-    const [zam, cie, stop, pow] = m ? RUCH[(gora ? 'gora' : dol ? 'dol' : 'bok') + 'M'] : pozyCiosu(gora, dol, e);
+  F.cios = (gora, dol, c) => { if (!F.jest.miecz) return null; const e = c.etap || 1, nowe = c.rodzaj && !c.mocny && F.jest.pchniecia && F.jest.serieBok && F.jest.serieGora && F.jest.serieDol ? NOWE_CIECIA[c.rodzaj + str(gora, dol)] : null, m = c.mocny || c.wyskok || c.rozplata || e > 3;
+    const [zam, cie, stop, pow] = nowe || (m ? RUCH[(gora ? 'gora' : dol ? 'dol' : 'bok') + 'M'] : pozyCiosu(gora, dol, e));
     if (c.faza === 'zamach') return T[z(zam, q01(c.t, c.czasZamachu))];
     if (c.faza === 'ciecie') return T[z(cie, c.rozplata ? 0.34 + 0.66 * q01(c.t, c.czasCiecia) : q01(c.t, c.czasCiecia))];   // v729: Rozpłatanie bije od razu, więc film rusza z mieczem już w drodze w dół
     const p = q01(c.lancuchOd != null ? c.lancuchOd : c.t, c.czasPowrotu);   // gdy idzie następny cios, zostaje w wychyleniu i rusza prosto z niego

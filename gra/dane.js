@@ -76,9 +76,13 @@ export const DOMYSLNA_BRON = 'poltorareczny';
 export const CIECIA = {
   zwykle: { zamach: 0.12, ciecie: 0.10, wyhamowanie: 0.24 },   // cios 1 i 2: 220 ms zamach+cięcie, 240 ms follow-through
   finisz: { zamach: 0.15, ciecie: 0.12, wyhamowanie: 0.32 },   // cios 3: 150 ms zamach, 120 ms potężny finisz, 320 ms follow-through (Paczka 1, 11 XII)
-  lancuch: 0.07, wyjscie: 0.45, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
+  // v739 (Sal: „teraz mamy 3 cięcia, ale zrobimy, że razem ma 5”): seria 1 skos, 2 powrotne, 3 pchnięcie, 4 obrót, 5 finisz znad głowy.
+  // pchniecie: dalej (zasieg ×), wąsko (szer w pikselach od linii), najwyżej `ilu` wrogów; obrot: wszyscy dookoła. mnoznik: rany. Razem seria bije na sekundę tyle co dawne trzy cięcia (testy/seria5.mjs)
+  pchniecie: { zamach: 0.13, ciecie: 0.10, wyhamowanie: 0.24, zasieg: 1.35, szer: 24, ilu: 2, mnoznik: 1.25, krok: 330 },
+  obrot: { zamach: 0.09, ciecie: 0.22, wyhamowanie: 0.26, mnoznik: 1.1, krok: 90 },
+  ile: 5, lancuch: 0.07, wyjscie: 0.45, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
 };
-// v704 (pomysł 1 z POMYSLY_24_12, Sal: „możesz zacząć”): trzecie cięcie serii i mocny cios zatrzymują zwykłego wroga: chwieje się `finisz` / `mocny` s i odjeżdża (pchniecie ×).
+// v704 (pomysł 1 z POMYSLY_24_12, Sal: „możesz zacząć”): ostatnie cięcie serii, pchnięcie i mocny cios zatrzymują zwykłego wroga: chwieje się `finisz` / `mocny` s i odjeżdża (pchniecie ×).
 // Finisz przerywa zamach tylko na jego początku (do `przerwie` zamachu); tego samego wroga najwyżej raz na `odstep` s. Kolos, bossowie, posągi i upiory się nie dają.
 export const ZACHWIANIE = { finisz: 0.42, mocny: 0.6, przerwie: 0.5, odstep: 2, pchniecie: 1.35, zycie: 1.1 };   // zycie: tyle razy więcej życia mają wrogowie, którzy się chwieją (żeby nie zrobiło się łatwiej)
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
@@ -815,7 +819,7 @@ export const EKWIPUNEK = {
   'miecz-rycerza': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz rycerza', rz: 'rzadki', ikona: 'miecz-rycerza', cechy: { ciecie: 0.20, ladowanie: 0.20 }, wymaga: { sila: 3 }, opis: 'Kowal osadził starą rękojeść na nowej klindze.' },
   'dwureczny-kata': { slot: 'bron', rodzaj: 'wielki', nazwa: 'Dwuręczny kata', rz: 'rzadki', ikona: 'dwureczny-kata', cechy: { ciecie: 0.20, kat: 0.20 }, wymaga: { sila: 5 }, opis: 'Szeroki, ciężki, bez szpica. Nie do pojedynków.' },
   'klinga-z-kopca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Klinga z kopca', rz: 'przeklety', ikona: 'klinga-z-kopca', cechy: { ciecie: 0.40 }, opis: 'Fioletowy żar pod rdzą. Co noc dokłada 5% żaru klątwy.' },
-  'miecz-wedrowca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz wędrowca', rz: 'boss', ikona: 'miecz-wedrowca', cechy: { ciecie: 0.30, widmo: 1 }, opis: 'Co trzecie cięcie serii puszcza przed siebie widmowe ostrze na 200 kroków.' },
+  'miecz-wedrowca': { slot: 'bron', rodzaj: 'poltorareczny', nazwa: 'Miecz wędrowca', rz: 'boss', ikona: 'miecz-wedrowca', cechy: { ciecie: 0.30, widmo: 1 }, opis: 'Pchnięcie i ostatni cios serii puszczają przed siebie widmowe ostrze na 200 kroków.' },
   'kaptur-woznicy': { slot: 'helm', nazwa: 'Kaptur woźnicy', rz: 'zwykly', ikona: 'kaptur-woznicy', cechy: { zycie: 8 }, opis: 'Gruby filc, pachnie końmi.' },
   'przylbica-rycerza': { slot: 'helm', nazwa: 'Przyłbica rycerza', rz: 'rzadki', ikona: 'przylbica-rycerza', cechy: { zycie: 15, klatwa: 0.10 }, opis: 'W szczelinach jeszcze tli się jego klątwa.' },
   'kolczuga-z-karawany': { slot: 'napiersnik', nazwa: 'Kolczuga z karawany', rz: 'dobry', ikona: 'kolczuga-z-karawany', cechy: { rany: 0.08 }, opis: 'Kilka ogniw załatanych drutem.' },
