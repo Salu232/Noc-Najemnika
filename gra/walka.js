@@ -398,7 +398,7 @@ export function przeniesStan(gra, s) {
     if (ROZDZIAL.kartkiPoNocy) { gra.kartki = Math.min(KARTKI.length, liczba(s.kartkiMap[MAPA_TERAZ])); kartkaPoNocy(gra, NOC_KURHANU - 1); } }   // v622: na Kurhanie kartki idą przez cztery noce
   // v622: zakątki obejrzane w poprzednich nocach Kurhanu zostają obejrzane (nagroda i „Przyjrzyj się bliżej” raz na grę, nie raz na noc)
   if (ROZDZIAL.kartkiPoNocy && s.zwiedzone && s.zwiedzone.mapa === MAPA_TERAZ) { const ok = l => (Array.isArray(l) ? l : []).filter(id => MIEJSCA.some(m => m.id === id));
-    gra.zwiedzone = ok(s.zwiedzone.odkryte); gra.przyjrzane = ok(s.zwiedzone.przyjrzane); gra.odkryte = gra.zwiedzone.filter(id => MIEJSCA.find(m => m.id === id).opcja); }
+    gra.zwiedzone = ok(s.zwiedzone.odkryte); gra.przyjrzane = ok(s.zwiedzone.przyjrzane); gra.odkryte = gra.zwiedzone.filter(id => MIEJSCA.find(m => m.id === id).opcja); gra.znanePrzedtem = 0; gra.znanePrzedtem = znaneFale(gra); }   // v716: liczą się tylko odkrycia z tego dnia
   if (s.sprzet && typeof s.sprzet === 'object') for (const id in SPRZET) gra.sprzet[id] = Math.min(SPRZET[id].poziomy.length, liczba(s.sprzet[id]));
   if (s.pas && !gra.sprzet.pas) gra.sprzet.pas = 1;                       // stary zapis: pas na fiolki to pierwszy poziom pasa
   gra.odtrutki = Math.min(HANDLARZ.odtrutka.max, liczba(s.odtrutki));
@@ -730,8 +730,18 @@ function dzwon(gra, x, y) {
   if (gra.dzwonki.some(d => d.t > 1 && Math.cos(d.kat - k) > 0.8)) return;   // ta sama strona przed chwilą
   gra.dzwonki.push({ x, y, kat: k, t: HANDLARZ.dzwonek.wczesniej }); gra.zdarzenia.push({ typ: 'dzwonek', x, y });
 }
+// v716 (pomysł 11, Sal 25 XII): odkrycia o zmierzchu dają przewagę. Każde przyjrzenie się bliżej i każde miejsce poza drogą, obejrzane przed nocą,
+// zdradza stronę, z której wyjdzie pierwsza grupa jednej fali: pierwsze odkrycie pierwszej fali, drugie drugiej i tak dalej.
+export const znaneFale = gra => Math.max(0, gra.przyjrzane.length + gra.odkryte.filter(id => MIEJSCA.some(m => m.id === id && m.opcja && id !== 'ognisko' && id !== 'stos')).length - (gra.znanePrzedtem || 0));
+function przewagaZOdkrycia(gra, x, y) { if (gra.faza !== 'wstep') return; const n = znaneFale(gra); if (n > 0 && n < ETAPY.length) gra.zdarzenia.push({ typ: 'przewaga', nr: n, x, y }); }   // ostatni etap to boss: jego stronę widać i tak
+function wypatrzStrone(gra) {   // na kilka sekund przed falą: gdzie wyjdzie pierwsza grupa
+  gra.wypatrzone = null; if (gra.etap >= znaneFale(gra)) return;
+  const g = grupyFali(gra, gra.etap).filter(q => q.gdy == null).sort((p, q) => (p.od || 0) - (q.od || 0))[0]; if (!g || g.z.includes('boss')) return;
+  const woda = g.z[0] === 'woda' || (WODA && (g.typ === 'topielec' || g.typ === 'utopiec')); if (!woda) zacznijPomysl(gra);
+  const c = woda ? miejsceZWody(gra) : miejscePortalu(gra), b = gra.bohater; if (!c) return;
+  gra.wypatrzone = { x: c.x, y: c.y, woda, etap: gra.etap }; gra.dzwonki = [{ x: c.x, y: c.y, kat: Math.atan2(c.y - b.y, c.x - b.x), t: NOC.ostrzezenie + 1.5, wypatrzone: true }];
+}
 function dzwonekFali(gra, dt) {
-  for (const d of gra.dzwonki || []) d.t -= dt;
   if (!maDzwonek(gra)) return; const W = HANDLARZ.dzwonek.wczesniej;
   for (const p of gra.portale || []) if (!p.otwarty && !p.zamkniety && !p.dzwonil && gra.walkaCzas >= p.od - W) {
     p.dzwonil = true; if (p.od - gra.walkaCzas < 1) continue;                // pomocnicy bossa wychodzą od razu: bez dzwonka
@@ -1122,7 +1132,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.zatrzymanie > 0) { const Z = gra.wStopie || (gra.wStopie = {}); for (const k of JEDNORAZOWE) if (w[k] != null && w[k] !== false) Z[k] = w[k]; }
   else if (gra.wStopie) { for (const k in gra.wStopie) if (w[k] == null || w[k] === false) w[k] = gra.wStopie[k]; gra.wStopie = null; }
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
-  gra.czas += dt;
+  gra.czas += dt; for (const d of gra.dzwonki || []) d.t -= dt;   // v716: znak strony także w ciszy przed falą
   pilnujSkazy(gra); pilnujWypalenia(gra);
   if (gra.kolejkaMysli && gra.kolejkaMysli.length && !((gra.mysl.mowiDo ?? 0) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
     const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
@@ -3159,7 +3169,7 @@ function odkrywanie(gra, w, dt) {
   }
   if (gra.przyjrzyj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.przyjrzyj, G = m.g; gra.przyjrzane.push(m.id); gra.przyjrzyj = null; w.akcja = false;
-    dodajPoszlake(gra, G.flaga); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y });
+    dodajPoszlake(gra, G.flaga); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); przewagaZOdkrycia(gra, m.x, m.y);
     if (G.piolun) { gra.plecak.piolun = (gra.plecak.piolun || 0) + G.piolun; dodajNaPasek(gra, 'piolun'); }   // R2 §3.4: +2 piołun z beczki
     if (G.wybor && !wybrano(gra, G.wybor)) gra.decyzja = G.wybor; else powiedz(gra, G.tekst, Math.max(5, G.tekst.length * 0.065));
     serceBije(gra, G.serce);
@@ -3170,7 +3180,7 @@ function odkrywanie(gra, w, dt) {
   }
   if (gra.odkryj && w.akcja && b.stan === 'wolny' && !b.spi) {
     const m = gra.odkryj; gra.odkryte.push(m.id); gra.odkryj = null; w.akcja = false;
-    if (m.wybor) gra.decyzja = m.wybor; else powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
+    if (m.wybor) gra.decyzja = m.wybor; else powiedz(gra, m.myslWedr && gra.wedr ? m.myslWedr : m.mysl, 4.5); gra.zdarzenia.push({ typ: 'odkryte', x: m.x, y: m.y }); if (m.opcja) przewagaZOdkrycia(gra, m.x, m.y); serceBije(gra, m.serce);   // plan 4.7: przy wędrowcu inna kwestia
     if (m.nagroda && !(gra.zwiedzone || []).includes(m.id)) { gra.grosze += m.nagroda; gra.statystyki.monety = (gra.statystyki.monety || 0) + m.nagroda; gra.zdarzenia.push({ typ: 'grosze_z', ile: m.nagroda, x: m.x, y: m.y - 40 }); dodajDosw(gra, 6, m.x, m.y); }   // plan 5.2: nagroda za znalezione miejsce
     if (m.id === 'totem') {   // v701 (Sal 24 XII): najpierw przykłada dłoń, dopiero spod niej idzie fala (DOTYK.trafia)
       const T = TOTEMY[0]; b.kat = Math.atan2(T.y - b.y, T.x - b.x); b.schyla = DOTYK.czas; gra.dotyk = { t: 0, x: T.x, y: T.y }; gra.zdarzenia.push({ typ: 'dotyk', x: T.x, y: T.y, kat: b.kat });
@@ -3287,7 +3297,7 @@ function aktualizujEtapy(gra, dt) {
       else { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[k.tekst]]; powiedz(gra, k.tekst, d ? d + 0.6 : 4.4, k.kto); gra.kwestieZa = gra.przerwaT + (d ? Math.max(2.8, d + 0.8) : 4.6); }   // v253: nagrana kwestia wybrzmiewa do końca, potem krótka pauza
     }
     if (!gra.ostrzezono && gra.fazaCzas <= NOC.ostrzezenie) {
-      gra.ostrzezono = true; gra.kwestie = [];
+      gra.ostrzezono = true; gra.kwestie = []; wypatrzStrone(gra);   // v716
       if (!(ROZDZIAL.kamien && ROZDZIAL.kamien.noc === NOC_KURHANU && ROZDZIAL.kamien.etap === gra.etap)) gra.zdarzenia.push({ typ: 'ostrzezenie', boss: gra.etap >= ETAPY.length - 1 });
     }
     if (gra.pominCisze) { gra.pominCisze = false; gra.kwestie = []; gra.fazaCzas = Math.min(gra.fazaCzas, NOC.ostrzezenie + 0.3); }   // gracz wzywa falę (przycisk albo N)
@@ -3315,8 +3325,11 @@ function aktualizujEtapy(gra, dt) {
         gra.kolejka.push(g.gdy != null ? { typ: g.typ, z: zr, t: 1e9, gdy: g.gdy, akt: g.akt, polowa: g.polowa, trzesie: g.trzesie, nauka: g.nauka, off, slab: g.slab, pom: g.pom } : { typ: g.typ, z: zr, nauka: g.nauka, slab: g.slab, pom: g.pom, t: PORTAL.otwarcie + off + (maDzwonek(gra) ? HANDLARZ.dzwonek.wczesniej : 0) });   // v603: z dzwonkiem fala rusza dwie sekundy później, żeby zdążył zadzwonić
       }
       if (gra.kamien) for (const q of gra.kolejka) if (q.z === 'boss') q.t = 0;   // v631: rzuca się od razu po scenie
-      gra.portale = []; zacznijPomysl(gra);
+      const W = gra.wypatrzone && gra.wypatrzone.etap === gra.etap ? gra.wypatrzone : null; gra.wypatrzone = null;   // v716
+      gra.portale = []; if (!W || W.woda) zacznijPomysl(gra);
       przydzielPortale(gra, gra.kolejka.filter(q => q.t < 1e9));
+      if (W && W.woda) { const q = gra.kolejka.find(o => o.z === 'woda' && o.gdy == null); if (q) q.punkt = { x: W.x, y: W.y }; }
+      else if (W) { const p = gra.portale.slice().sort((p1, p2) => p1.od - p2.od)[0]; if (p) { p.x = W.x; p.y = W.y; p.wybrany = true; p.dzwonil = true; } }
     }
   } else if (gra.faza === 'walka') {
     gra.walkaCzas += dt;

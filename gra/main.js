@@ -1578,9 +1578,9 @@ async function start() {
   // v603: dzwonek na sznurku: przy brzegu ekranu kołysze się dzwonek po stronie, z której idzie następna grupa
   const DZW = $('dzwonki');
   function znakiDzwonka() {
-    const l = pauza || gra.faza !== 'walka' ? [] : (gra.dzwonki || []).filter(d => d.t > 0).slice(-3), e = window.__ekran;
+    const l = pauza || (gra.faza !== 'walka' && gra.faza !== 'przerwa') ? [] : (gra.dzwonki || []).filter(d => d.t > 0 && (gra.faza === 'walka' || d.wypatrzone)).slice(-3), e = window.__ekran;
     while (DZW.children.length < 3) { const d = document.createElement('div'); d.hidden = true; d.innerHTML = '<i></i><img src="grafika/przedmioty/dzwonek.webp" alt="">'; DZW.append(d); }
-    for (let i = 0; i < 3; i++) { const el = DZW.children[i], d = l[i]; el.hidden = !d || !e; if (el.hidden) continue;
+    for (let i = 0; i < 3; i++) { const el = DZW.children[i], d = l[i]; el.hidden = !d || !e; if (el.hidden) continue; if (el.classList.contains('wypatrzone') !== !!d.wypatrzone) { el.classList.toggle('wypatrzone', !!d.wypatrzone); el.lastChild.src = `grafika/przedmioty/${d.wypatrzone ? 'pazur' : 'dzwonek'}.webp`; }   // v716: strona fali znana z odkryć
       const bx = e.ox + gra.bohater.x * e.zz, by = e.oy + gra.bohater.y * e.zz, k = Math.atan2(e.oy + d.y * e.zz - by, e.ox + d.x * e.zz - bx), c = Math.cos(k), s = Math.sin(k);
       const x = Math.min(innerWidth - 60, Math.max(60, bx + c * innerWidth * 0.36)), y = Math.min(innerHeight - 110, Math.max(90, by + s * innerHeight * 0.36));
       el.style.transform = `translate(${x}px, ${y}px)`; el.style.opacity = Math.min(1, d.t * 2.5); el.firstChild.style.transform = `rotate(${k}rad)`; }
