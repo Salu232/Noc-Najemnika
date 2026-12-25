@@ -438,7 +438,9 @@ export const START = M.start ? zMapy(M.start) : { x: OGNISKO.x + 90, y: OGNISKO.
 export let OBOZ_NOC = null; const OBOZ_BAZA = ROZDZIAL.rysunek && ROZDZIAL.rysunek.oboz ? { pien: { ...ROZDZIAL.rysunek.oboz.pien }, kowadlo: { ...ROZDZIAL.rysunek.oboz.kowadlo } } : null;
 // v571: miejsca pieńka i kowadła danej nocy trafiają też do ROZDZIAL.rysunek.oboz, więc „E: Kowal” i „E: Stół” (walka.js) są tam, gdzie rzeczy naprawdę stoją; działa też przy przejściu do kolejnej nocy bez przeładowania strony
 function ustawOboz(noc) {
-  OBOZ_NOC = (M.obozWNocy || {})[noc] || null; if (!OBOZ_BAZA) return;
+  OBOZ_NOC = (M.obozWNocy || {})[noc] || null;
+  if (M.obozWNocy) LAWKI.splice(0, LAWKI.length, ...((OBOZ_NOC && OBOZ_NOC.lawki) || []).map(l => ({ siad: { x: OGNISKO.x + l.siad[0], y: OGNISKO.y + l.siad[1] }, stoi: { x: OGNISKO.x + l.stoi[0], y: OGNISKO.y + l.stoi[1] }, tyl: !!l.tyl, lustro: !!l.lustro })));   // v740 (Sal: „w powietrzu siedzi”): kłody stojące w obozie tej nocy, [dx, dy] od ogniska
+  if (!OBOZ_BAZA) return;
   for (const n of ['pien', 'kowadlo']) { const o = ROZDZIAL.rysunek.oboz[n], q = OBOZ_NOC && OBOZ_NOC[n]; if (o) { o.dx = q ? q[0] : OBOZ_BAZA[n].dx; o.dy = q ? q[1] : OBOZ_BAZA[n].dy; } }
 }
 ustawOboz(NOC_KURHANU);   // A3: graty obozu przesunięte w danej nocy (rozdzialy/kurhan.js, obozWNocy)

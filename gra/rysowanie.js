@@ -1084,7 +1084,7 @@ void main() {
     ladujStrip('smugaPion', 'smuga-ciecie-pion.png', 6, 320, 320);
     ladujStrip('smugaPoziom', 'smuga-ciecie-poziom.png', 6, 320, 320);
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
-    for (const t of LAWKI.length ? ['tyl', 'przod', 'ziemia'] : ['ziemia']) {   // v592: klatki z filmów Sala
+    for (const t of LAWKI.length || ROZDZIAL.obozy ? ['tyl', 'przod', 'ziemia'] : ['ziemia']) {   // v592: klatki z filmów Sala
       const F = FILM_KLODY[t], im = new Image();
       im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 1500); };
       im.src = new URL(`../grafika/bohater-kloda-${t}.webp`, import.meta.url).href;
@@ -4722,7 +4722,7 @@ void main() {
             if (b.siedzi) stanRys.przyklekP = Math.min(1, Math.max(0, (sT - Z.obrot) / Z.czas));
             const wst = !b.siedzi && b.wstajeZOgnia > 0, pS = wst ? (stanRys.przyklekP ?? 1) * Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : stanRys.przyklekP ?? 1, m = Math.floor(Math.max(0, sT - Z.obrot - Z.czas) * Z.tempo) % (2 * n - 2);
             const lu = b.x > OGNISKO.x + 30 ? -1 : 1, bokiem = (b.siedzi && sT < Z.obrot || wst && b.wstajeZOgnia < 0.09) && BOH_FLOW.obrot();
-            naZiemiTyl = lu;
+            naZiemiTyl = lu; stanRys.klek = [czas, pS, lu];
             if (bokiem) flowK = bokiem;
             else { texN = pS >= 1 ? Z.T[Z.siad + (m < n ? m : 2 * n - 2 - m)] : Z.T[Math.min(Z.siad - 1, Math.floor(pS * Z.siad))];
               filmK = { ax: 0.53, ay: (284 + 38 * Math.min(1, pS * 1.8)) / Z.ch, k: Z.skala, lu, x: b.x, y: b.y }; }
@@ -5415,6 +5415,7 @@ void main() {
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
     bohCien.visible = false;
+    if (stanRys.klek && stanRys.klek[0] === czas) { const [, p, lu] = stanRys.klek; bohCien.visible = true; bohCien.position.set(b.x - 7 * lu, b.y - 5); bohCien.width = 92; bohCien.height = 34; bohCien.rotation = 0; bohCien.alpha = Math.min(1, p * 1.5); }   // v740 (Sal: „w powietrzu siedzi”): klęczący dotyka ziemi, więc płaszcz i kolano rzucają cień tuż pod sobą
     if (rysujEcha) rysujEcha(gra, czas, dt);   // v624
     if (rysujWybory) rysujWybory(gra, czas);   // v625
     skazaObraz.krok(dt, b, gra.skazaProg || 0, spiNaPoslaniu || bezB, Math.sign(bohS.scale.x) || 1); klatwaObraz.krok(dt); szarzaObraz.krok(dt, b); iskryOgnia.krok(dt, czas);   // v617, v618
