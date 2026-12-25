@@ -173,7 +173,7 @@ precision highp float;
 varying vec2 vTextureCoord;
 uniform sampler2D uSampler;
 uniform vec4 inputSize; uniform vec4 inputClamp; uniform vec4 outputFrame;
-uniform float uCzas; uniform float uPoswiata; uniform float uNoc; uniform float uRozdz;
+uniform float uCzas; uniform float uPoswiata; uniform float uNoc; uniform float uRozdz; uniform float uTusz;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 jasne(vec2 uv) { vec3 c = texture2D(uSampler, clamp(uv, inputClamp.xy, inputClamp.zw)).rgb; float l = max(c.r, max(c.g, c.b)), n = l - min(c.r, min(c.g, c.b)); return c * smoothstep(0.5, 0.9, l) * smoothstep(0.18, 0.5, n); }   // świeci to, co jasne i barwne (ogień, klątwa), nie biały śnieg
 void main() {
@@ -201,6 +201,8 @@ void main() {
   vec3 cien = vec3(0.92, 0.98, 1.05), swiatlo = vec3(1.06, 1.0, 0.9);
   c.rgb *= mix(mix(vec3(1.0), cien, uNoc), swiatlo, smoothstep(0.25, 0.8, l));
   c.rgb = clamp(c.rgb, 0.0, 1.0); c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.3);
+  // v718 (tusz i żar): przy ładowaniu Klątwy świat traci barwy i ciemnieje jak atrament, zostaje tylko fiolet klątwy
+  if (uTusz > 0.001) { float lt = dot(c.rgb, vec3(0.299, 0.587, 0.114)), fiol = smoothstep(0.03, 0.16, min(c.r, c.b) - c.g); vec3 szary = lt * vec3(0.8, 0.78, 0.88) * (0.62 + 0.38 * smoothstep(0.2, 0.7, lt)); c.rgb = mix(c.rgb, szary, uTusz * (1.0 - fiol)); }
   // brzegi i ziarno
   c.rgb *= 1.0 - smoothstep(0.12, 0.5, r2) * 0.18;
   c.rgb += (hash(ekr * 731.0 + fract(uCzas * 7.13)) - 0.5) * 0.045;
@@ -209,7 +211,7 @@ void main() {
   let obrobkaF = null;
   if (karta && !new URLSearchParams(location.search).has('bezobrobki')) {
     try {
-      obrobkaF = new P.Filter(undefined, OBROBKA_GLSL, { uCzas: 0, uPoswiata: 0.9, uNoc: 1, uRozdz: 1 });
+      obrobkaF = new P.Filter(undefined, OBROBKA_GLSL, { uCzas: 0, uPoswiata: 0.9, uNoc: 1, uRozdz: 1, uTusz: 0 });
       obrobkaF.resolution = renderer.resolution; obrobkaF.padding = 0;
     } catch (e) { obrobkaF = null; }
   }
@@ -2822,7 +2824,7 @@ void main() {
   wyczysc();
 
   // ---------- iskry i rozbryzgi z arkusza Przemka (etap B) ----------
-  efUm = zrobEfektyUm(P, blyskiC, vfxZiemia);   // v681
+  efUm = zrobEfektyUm(P, blyskiC, vfxZiemia, (x, y, t) => obloczek(x + losuj(-4, 4), y - 2, losuj(-9, 9), losuj(-46, -24), 4, losuj(12, 22), losuj(0.7, 1.3), t < 1 ? 0.5 : 0.34, t < 0.5 ? 0x1c1210 : 0x0c090b, false));   // v681
   // Rysunki kierunkowe lecą w prawo do góry z lewego dolnego rogu, więc obracamy je o kat + 45°.
   function blysk(n, x, y, kat, szer, czas, nadCiemnoscia) {
     if (!R || !R[n]) return;
@@ -4228,8 +4230,10 @@ void main() {
     for (const z of zdarzenia) {
       if (z.typ === 'wypad') wypadnij(z, b);   // v271: łup ze skrzyni
       if (z.typ === 'umiejetnosc' && z.id === 'rozplatanie') { const sx = Math.cos(b.kat) >= 0 ? 1 : -1;   // v289 (plan 3.14): ognisto-krwawy zamach z gifa
-        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 270, czas: 0.36, flip: sx < 0, add: false, alfa: 0.92, kat: -sx * 0.45, obrot: sx * 2.6 });   // v681: bez dodawania światła (zalewało bohatera bielą) i z ruchem
-        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 270, czas: 0.2, flip: sx < 0, alfa: 0.22, kat: -sx * 0.45, obrot: sx * 2.6 }); }
+        vfx('vfx-rozplatanie', b.x + sx * 40, b.y - 58, { szer: 306, czas: 0.5, flip: sx < 0, add: false, alfa: 0.94, kat: -sx * 0.62, obrot: sx * 2.1, barwa: 0x1a0b0c });   // v718: pod ogniem atramentowy ślad, gaśnie później
+        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 262, czas: 0.32, flip: sx < 0, add: false, alfa: 0.8, kat: -sx * 0.45, obrot: sx * 2.6, barwa: 0xffa468 });   // v681: bez dodawania światła (zalewało bohatera bielą) i z ruchem
+        vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 262, czas: 0.16, flip: sx < 0, alfa: 0.16, kat: -sx * 0.45, obrot: sx * 2.6 });
+        if (!b.brodzi) efUm.rysa(b.x, b.y, b.kat, 175); }   // v718: tusz i żar: dymiąca rysa w ziemi
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
@@ -5630,6 +5634,8 @@ void main() {
     for (const r of gra.lecace || []) {                                  // v262: bomba (łukiem, lont iskrzy) i noże (lecą ostrzem naprzód)
       efUm.pocisk(smugi, r, czas);   // v681: garnek z lontem i prawdziwa klinga
     }
+    // v718: nóż z Gradu, który przestał lecieć, wbija się w ziemię tam, gdzie był
+    { const L = (gra.lecace || []).filter(r => r.widmo), M = stanRys.nozeGradu || (stanRys.nozeGradu = []); for (const r of M) if (!L.includes(r) && !gra.wrogowie.some(e => e.typ.duch && Math.hypot(e.x - r.x, e.y - r.y) < 20)) efUm.wbity(r.x + Math.cos(r.kat) * losuj(14, 34), r.y + Math.sin(r.kat) * losuj(8, 20) + losuj(-6, 10), r.kat, r.z || 40); stanRys.nozeGradu = L; }
     efUm.krok(dt);
     if (stanRys.pulaGus) stanRys.pulaGus.start();
     rysujNici(gra); rysujFaleZiemi(gra);
@@ -6780,7 +6786,9 @@ void main() {
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);
-      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution; f.push(obrobkaF); }
+      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution;
+        const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
+        f.push(obrobkaF); }
       if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }
     renderer.render(scena);

@@ -11,8 +11,10 @@ export const GEST = { grad: { rzut: true, czas: 0.42, wypusc: 0.05, od: 8 }, lan
   dotyk: { czas: 0.95, trzyma: 0.4, rzut: true, kl: [[0.06, 20], [0.14, 19], [0.22, 18], [0.74, 16], [0.82, 19], [0.89, 20], [9, 23]] } };   // v701: dłoń na totemie i kamieniu: wyciągnięta ręka z klatek rzutu (numery w AB.rzut); trzyma: chwila, w której czas gestu stoi (scena przy kamieniu)
 export const klatkaGestu = (G, t) => { for (const [k, i] of G.kl) if (t < k) return i; return 5; };
 
-export function zrobEfektyUm(P, nad, ziemia) {
-  const g = new P.Graphics(), z = new P.Graphics(); g.blendMode = P.BLEND_MODES.ADD; nad.addChild(g); ziemia.addChild(z);
+export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
+  const g = new P.Graphics(), z = new P.Graphics(); g.blendMode = P.BLEND_MODES.ADD; const gt = new P.Graphics(); nad.addChild(gt, g);   // v718: gt: atrament pod światłem
+  ziemia.addChild(z);
+  const zr = new P.Graphics(), zz = new P.Graphics(); zz.blendMode = P.BLEND_MODES.ADD; ziemia.addChild(zr, zz); const rysy = [], zyly = [], wbite = [];   // v718: rysa po Rozpłataniu: tusz i pod nim żar
   const pioruny = [], smugi = []; let nr = 0;
   const zygzak = (a, b, roz) => { let L = [a, b]; for (let s = 0; s < 4; s++) { const N = [L[0]]; for (let i = 1; i < L.length; i++) { const p = L[i - 1], q = L[i], dx = q.x - p.x, dy = q.y - p.y, o = los(-1, 1) * roz; N.push({ x: (p.x + q.x) / 2 - dy * o, y: (p.y + q.y) / 2 + dx * o }, q); } L = N; } return L; };
   const linia = (G, L, sz, kol, al, zwez) => { for (let i = 1; i < L.length; i++) { const w = zwez ? sz * (1 - i / L.length) : sz; G.lineStyle({ width: Math.max(0.6, w), color: kol, alpha: al, cap: 'round', join: 'round' }); G.moveTo(L[i - 1].x, L[i - 1].y); G.lineTo(L[i].x, L[i].y); } };
@@ -20,8 +22,26 @@ export function zrobEfektyUm(P, nad, ziemia) {
   // sierp zwężany ku ogonowi: łuk od a0 (ogon) do a1 (ostrze)
   const sierp = (G, x, y, R, a0, a1, gr, sp, kol, al) => { const n = 18; for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, A = a0 + (a1 - a0) * p, B = a0 + (a1 - a0) * q, w0 = gr * p * (1.25 - p * p * 0.5), w1 = gr * q * (1.25 - q * q * 0.5); G.lineStyle(0); G.beginFill(kol, al * q * q);
     G.drawPolygon([x + Math.cos(A) * R, y + Math.sin(A) * R * sp, x + Math.cos(B) * R, y + Math.sin(B) * R * sp, x + Math.cos(B) * (R - w1), y + Math.sin(B) * (R - w1) * sp, x + Math.cos(A) * (R - w0), y + Math.sin(A) * (R - w0) * sp]); G.endFill(); } };
+  // v718 (tusz i żar): wstęga wzdłuż łamanej L (w płaszczyźnie ziemi), najszersza niedaleko początku, ostra na końcach
+  const wstega = (G, L, do_, sz, kol, al) => {
+    const n = Math.max(2, Math.ceil((L.length - 1) * do_) + 1), A = [], B = [];
+    for (let i = 0; i < n && i < L.length; i++) { const p = L[Math.max(0, i - 1)], q = L[Math.min(L.length - 1, i + 1)], d = Math.hypot(q.x - p.x, q.y - p.y) || 1, t = i / (n - 1), w = sz * L[i].w * Math.min(1, t * 7) * Math.pow(1 - t, 0.7); A.push(L[i].x - (q.y - p.y) / d * w, L[i].y + (q.x - p.x) / d * w * PERSP); B.unshift(L[i].x + (q.y - p.y) / d * w, L[i].y - (q.x - p.x) / d * w * PERSP); }
+    const pkt = [...A]; for (let i = 0; i < B.length; i += 2) pkt.push(B[i], B[i + 1]); G.lineStyle(0); G.beginFill(kol, al); G.drawPolygon(pkt); G.endFill();
+  };
+  const pekniecie = (x, y, kat, dl, n, roz) => { const L = []; let bok = 0; for (let i = 0; i <= n; i++) { bok += los(-1, 1) * roz; bok *= 0.72; const d = dl * i / n; L.push({ x: x + Math.cos(kat) * d - Math.sin(kat) * bok, y: y + (Math.sin(kat) * d + Math.cos(kat) * bok) * PERSP, w: los(0.6, 1.25) }); } return L; };
   return {
-    lancuch(pkt) { pioruny.push({ pkt, t: 0, od: -1, L: [] }); },
+    // v718: rysa w ziemi od stóp w stronę ciosu; żarzy się w środku, dymi i stygnie na czarno
+    rysa(x, y, kat, dl) {
+      const L = pekniecie(x + Math.cos(kat) * 34, y + Math.sin(kat) * 34 * PERSP, kat, dl, 15, 9), boki = [];
+      for (const i of [3, 5, 7, 9, 11]) { const p = L[i], s = (i % 4 === 1 ? 1 : -1); boki.push({ od: i / 15, L: pekniecie(p.x, p.y, kat + s * los(0.55, 1.05), los(22, 52), 5, 5) }); }
+      rysy.push({ L, boki, t: -0.09, dymT: 0, iskry: Array.from({ length: 12 }, () => ({ i: (Math.random() * 13) | 0, vx: los(-34, 34), vy: los(-120, -40), t0: los(0, 0.25), czas: los(0.35, 0.8) })) }); if (rysy.length > 4) rysy.shift();
+    },
+    lancuch(pkt) {   // v718: błyskawica idzie po żyłach atramentu; żyły zostają chwilę dłużej, a pod trafionym rozlewa się plama
+      pioruny.push({ pkt, t: 0, od: -1, L: [] });
+      const Z = pkt.slice(1).map((q, j) => { const p = pkt[j], L = zygzak(p, q, 0.16), od = []; for (let k = 2; k < L.length - 2; k += 2) if (Math.random() < 0.6) { const a = Math.atan2(q.y - p.y, q.x - p.x) + los(-1.1, 1.1), d = los(16, 44), s = L[k]; od.push(zygzak(s, { x: s.x + Math.cos(a) * d, y: s.y + Math.sin(a) * d }, 0.2)); } return { L, od }; });
+      zyly.push({ Z, pkt, t: 0, plamy: pkt.slice(1).map(q => ({ x: q.x, y: q.y + 34, pt: Array.from({ length: 13 }, (_, i) => ({ a: i / 13 * TAU, r: los(0.55, 1.2) * (i % 3 ? 1 : 1.35) })) })) });
+    },
+    wbity(x, y, kat, z0) { wbite.push({ x, y, z: z0, kat, t: 0, pochyl: los(-0.25, 0.25), dymT: 0 }); if (wbite.length > 18) wbite.shift(); },   // v718: nóż z Gradu wbija się w ziemię, żarzy się i rozwiewa
     smuga(x, y, kat, dl) { for (let i = 0; i < 9; i++) smugi.push({ x: x + los(-10, 10), y: y - los(6, 74), kat, dl: dl * los(0.45, 1), v: los(260, 520), sz: los(1.2, 3.6), t: -i * 0.012, czas: los(0.24, 0.4), kol: i % 3 ? 0xd8c8a8 : 0xfff4dc }); },
     // doskok: b = bohater, q = 0…1 obrotu, krag = zasięg na ziemi
     obrot(b, q, krag) {
@@ -48,14 +68,41 @@ export function zrobEfektyUm(P, nad, ziemia) {
         G.beginFill(w ? 0x5a3c8c : 0x5a3820, 1); G.drawPolygon(obr(kl, [[-13, -1.6], [-3, -1.6], [-3, 1.6], [-13, 1.6]])); G.endFill();
       }
     },
-    czysc() { g.clear(); z.clear(); },
+    czysc() { g.clear(); gt.clear(); z.clear(); zr.clear(); zz.clear(); },
     krok(dt) {
       nr++;
+      for (let i = rysy.length - 1; i >= 0; i--) {
+        const R = rysy[i]; R.t += dt; if (R.t < 0) continue; if (R.t > 4.2) { rysy.splice(i, 1); continue; }
+        const ros = Math.min(1, R.t / 0.13), zar = Math.pow(Math.max(0, 1 - R.t / 1.9), 1.4), tetno = 0.86 + 0.14 * Math.sin(R.t * 21), al = Math.min(1, (4.2 - R.t) / 1.6);
+        const czesci = [{ L: R.L, r: ros, sz: 1 }, ...R.boki.filter(k => ros > k.od).map(k => ({ L: k.L, r: Math.min(1, (ros - k.od) * 3 + (R.t > 0.13 ? 1 : 0)), sz: 0.5 }))];
+        for (const c of czesci) wstega(zr, c.L, c.r, 13 * c.sz, 0x0c0808, 0.42 * al);
+        for (const c of czesci) wstega(zr, c.L, c.r, 7.5 * c.sz, 0x050304, 0.95 * al);
+        if (zar > 0.02) for (const c of czesci) { wstega(zz, c.L, c.r, 17 * c.sz, 0xc02c08, 0.2 * zar * tetno); wstega(zz, c.L, c.r, 5 * c.sz, 0xff5a18, 0.85 * zar * tetno); wstega(zz, c.L, c.r, 2.2 * c.sz, 0xffd890, 0.9 * Math.max(0, zar * 1.5 - 0.5)); }
+        for (const s of R.iskry) { const t = R.t - s.t0, q = t / s.czas; if (q < 0 || q >= 1) continue; const p = R.L[s.i]; g.lineStyle(0); g.beginFill(q < 0.5 ? 0xffb060 : 0xff5a20, 0.9 * (1 - q)); g.drawCircle(p.x + s.vx * t, p.y + s.vy * t + 60 * t * t, 1.7 * (1 - q * 0.5)); g.endFill(); }
+        if (R.t < 2.4 && (R.dymT -= dt) <= 0) { R.dymT = 0.07 + R.t * 0.06; const p = R.L[(Math.random() * R.L.length * ros) | 0]; if (p) dym(p.x, p.y, R.t); }
+      }
+      for (let i = zyly.length - 1; i >= 0; i--) {
+        const V = zyly[i]; V.t += dt; const trwa = 1.05 + V.Z.length * 0.05; if (V.t > trwa) { zyly.splice(i, 1); continue; }
+        V.Z.forEach((o, j) => { const t = V.t - j * 0.05; if (t < 0) return; const q = t / 1.05, al = Math.min(1, (1 - q) * 1.8), gr = 1 - q * 0.55; if (al <= 0) return;
+          linia(gt, o.L, 8 * gr, 0x0a0610, 0.9 * al); for (const w of o.od) linia(gt, w, 5 * gr, 0x0a0610, 0.85 * al, true);
+          if (t > 0.3) { const zr2 = Math.max(0, 1 - (t - 0.3) / 0.5); linia(g, o.L, 1.6, 0x9a4cff, 0.55 * zr2); }
+          const P0 = V.plamy[j], r = 24 * Math.min(1, t / 0.14) * (1 + q * 0.25); gt.lineStyle(0); zr.lineStyle(0); zr.beginFill(0x08050c, 0.72 * al); zr.drawPolygon(P0.pt.flatMap(s => [P0.x + Math.cos(s.a) * r * s.r, P0.y + Math.sin(s.a) * r * s.r * 0.5])); zr.endFill(); });
+        gt.lineStyle(0);
+      }
+      for (let i = wbite.length - 1; i >= 0; i--) {
+        const N = wbite[i]; N.t += dt; if (N.t > 1.9) { wbite.splice(i, 1); continue; } const pad = Math.min(1, N.t / 0.09), y = N.y - N.z * (1 - pad), q = N.t / 1.9, al = Math.min(1, (1 - q) * 2.2), zar = Math.max(0, 1 - N.t / 1.1);
+        const k = pad < 1 ? Math.atan2(Math.sin(N.kat) * PERSP + 1.2, Math.cos(N.kat)) : Math.PI / 2 + N.pochyl - Math.cos(N.kat) * 0.5 + (N.t < 0.4 ? Math.sin(N.t * 70) * 0.09 * (1 - N.t / 0.4) : 0), c = Math.cos(k), s = Math.sin(k), O = l => l.flatMap(([a, b]) => [N.x + c * a - s * b, y + s * a + c * b]);
+        if (pad >= 1) { zr.lineStyle(0); zr.beginFill(0x050304, 0.6 * al); zr.drawEllipse(N.x, N.y, 9, 3.6); zr.endFill(); }
+        zr.beginFill(0x0c0810, al); zr.drawPolygon(O([[-30, -2.4], [-19, -2.4], [-18, -5], [-15.5, -5], [-15.5, -3], [1, -2.4], [1, 2.4], [-15.5, 3], [-15.5, 5], [-18, 5], [-19, 2.4], [-30, 2.4]])); zr.endFill();
+        zr.beginFill(0x8f7ab8, 0.95 * al); zr.drawPolygon(O([[-15, -1.7], [0, -1.2], [0, 0], [-15, 0]])); zr.endFill();
+        if (zar > 0) { zz.lineStyle(0); zz.beginFill(0xa050ff, 0.5 * zar); zz.drawPolygon(O([[-16, -2.6], [2, -2.2], [2, 2.2], [-16, 2.6]])); zz.endFill(); zz.beginFill(0x7a38f0, 0.16 * zar); zz.drawEllipse(N.x, N.y - 2, 17, 8); zz.endFill(); }
+        if (pad >= 1 && (N.dymT -= dt) <= 0 && N.t < 1.5) { N.dymT = los(0.16, 0.3); dym(N.x, N.y - 14, 1); }
+      }
       for (let i = pioruny.length - 1; i >= 0; i--) {   // błyskawica skacze od wroga do wroga (co 0,05 s), każdy odcinek drży i gaśnie
         const B = pioruny[i]; B.t += dt; if (B.t > 0.42 + B.pkt.length * 0.05) { pioruny.splice(i, 1); continue; }
         const nowe = Math.floor(B.t / 0.04); if (nowe !== B.od) { B.od = nowe; B.L = B.pkt.slice(1).map((q, j) => { const p = B.pkt[j], d = Math.hypot(q.x - p.x, q.y - p.y), L = zygzak(p, q, 0.24), od = L.filter((_, k) => k > 1 && k < L.length - 2 && Math.random() < 0.2).slice(0, 3).map(s => { const a = Math.atan2(q.y - p.y, q.x - p.x) + los(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), dd = Math.min(46, d * 0.3) * los(0.6, 1.2); return zygzak(s, { x: s.x + Math.cos(a) * dd, y: s.y + Math.sin(a) * dd }, 0.3); }); return { L, od }; }); }
         B.L.forEach((o, j) => { const t = B.t - j * 0.05; if (t < 0) return; const al = Math.max(0, 1 - t / 0.4); if (!al) return;
-          linia(g, o.L, 20, 0x4a18b0, 0.13 * al); linia(g, o.L, 9, 0x8a40ff, 0.32 * al); linia(g, o.L, 4, 0xb890ff, 0.7 * al); linia(g, o.L, 1.7, 0xffffff, al);
+          linia(g, o.L, 20, 0x4a18b0, 0.1 * al); linia(g, o.L, 8, 0x8a40ff, 0.24 * al); linia(g, o.L, 3.4, 0xb890ff, 0.6 * al); linia(g, o.L, 1.7, 0xffffff, al);
           for (const w of o.od) { linia(g, w, 5, 0x7a38f0, 0.3 * al, true); linia(g, w, 1.6, 0xe4d4ff, 0.85 * al, true); }
           const k = B.pkt[j + 1], r = 10 + t * 70; g.lineStyle(0); for (const rr of [28, 21, 14, 8]) { g.beginFill(0x7a38f0, 0.075 * al); g.drawCircle(k.x, k.y, rr * (0.5 + al * 0.5)); g.endFill(); } g.beginFill(0xf0e4ff, 0.7 * al * al); g.drawCircle(k.x, k.y, 7 * al); g.endFill();
           for (let n = 0; n < 6; n++) { const a = n * 1.05 + j; g.lineStyle(1.6 * al, 0xd0b0ff, 0.8 * al); g.moveTo(k.x + Math.cos(a) * r * 0.6, k.y + Math.sin(a) * r * 0.45); g.lineTo(k.x + Math.cos(a) * r * 1.25, k.y + Math.sin(a) * r * 0.95); } });
