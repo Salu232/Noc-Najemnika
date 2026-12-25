@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<link rel="icon" href="grafika/portret-maly.webp">
 <title>Polana we mgle</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1086,6 +1087,10 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
 /* v687 (tester, okno 928×471): w niskim oknie na komputerze myśl bohatera zostaje na dole, a Pauza mieści się bez przewijania */
 @media (max-height: 500px) { html:not(.dotyk) #mysl { top: auto; } }
+@media (max-height: 640px) {   /* v751 (Grok, 928x471): w niskim oknie pasek bossa jest mniejszy, a myśl przy bossie idzie na górę, żeby nie zasłaniały bohatera */
+  html:not(.dotyk) #boss { width: min(360px, calc(100vw - 32px)); } html:not(.dotyk) #boss-nazwa { font-size: 14px; }
+  html:not(.dotyk) body:has(#boss:not([hidden])) #mysl { top: calc(100px + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
 @media (max-height: 780px) {
   #ekran-pauzy { padding-top: 6px; padding-bottom: 6px; }
   #ekran-pauzy .karta { border-width: 26px 34px 28px; border-image-width: 26px 34px 28px; gap: 4px; padding-top: 0; padding-bottom: 0; } #ekran-pauzy h2 { margin: 0; font-size: 20px; line-height: 1.1; }
