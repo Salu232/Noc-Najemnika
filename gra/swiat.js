@@ -1197,7 +1197,7 @@ function pilnujKlina(p) {
 }
 export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje tylko bohater (walka.js); plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
   const bohater = prog !== null, r0 = r; if (bohater) r += LUZ_BOHATERA; else prog = 1;   // v581
-  if (bohater && LUZ_BOHATERA) { if (p.promien) { pilnujKlina(p); } else if (klin) { p.x = ostatniB.x; p.y = ostatniB.y; return; } }
+  if (bohater && LUZ_BOHATERA) { if (p.promien) { pilnujKlina(p); } else if (klin && !p.mimoKlina) { p.x = ostatniB.x; p.y = ostatniB.y; return; } }
   if (M.sale) return zderzeniaKrypty(p, r);   // E0.3aw: mapa z sal i korytarzy (Krypta)
   if (TAFLA && p.y > TAFLA.y0) {   // v564: do jeziora się nie wchodzi, po deskach pomostów się chodzi; z wody najkrótszą drogą na brzeg albo z powrotem na deski
     const f = (x, y) => Math.min(TAFLA.glab(x, y) + r * 0.7, 7 - TAFLA.deska(x, y));

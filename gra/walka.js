@@ -1480,6 +1480,13 @@ function aktualizujBohatera(gra, dt, w) {
       const pq = ocena(q.x, q.y); if (pq > najP + 0.08) { najP = pq; naj = q; b.slizg = Math.sign(a); }
     }
     if (naj) { b.x = naj.x; b.y = naj.y; }
+    // v711 (Grok, R7: zaczep przy kole młyna): stoi przed płaskim bokiem przeszkody, a jej róg jest tuż obok. Zagląda na boki do 48 px i sam obchodzi róg; długiej ściany nie rusza.
+    if (il2 > 1e-6 && b.stan === 'wolny' && ((b.x - bx0) * ix + (b.y - by0) * iy) / il2 < 0.25 && Math.hypot(b.x - bx0, b.y - by0) < 0.5 * Math.sqrt(il2)) {
+      const l = Math.sqrt(il2), ux = ix / l, uy = iy / l, sw = { wChacie: b.wChacie, wIzbieW: b.wIzbieW, mimoKlina: true };
+      const wolno = (x, y, ile) => { const q = { x, y, ...sw }; zderzenia(q, b.promien, false, PROG_BOHATERA); return Math.hypot(q.x - x, q.y - y) < ile && !(WODA && wGlebokiej(q)); };
+      let jest = null; for (let d = 8; d <= 48 && !jest; d += 8) for (const zn of [st, -st]) if (wolno(bx0 - uy * d * zn + ux * 8, by0 + ux * d * zn + uy * 8, 0.6)) { jest = zn; break; }
+      if (jest) { const q = { x: bx0 - uy * l * 0.7 * jest, y: by0 + ux * l * 0.7 * jest, ...sw }; zderzenia(q, b.promien, false, PROG_BOHATERA); if (((q.x - bx0) * -uy + (q.y - by0) * ux) * jest > l * 0.25 && !(WODA && wGlebokiej(q))) { b.x = q.x; b.y = q.y; b.slizg = jest; } }
+    }
   }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
 
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
