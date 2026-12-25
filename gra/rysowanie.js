@@ -1622,15 +1622,17 @@ void main() {
       plytaM.beginFill(0xffffff); plytaM.drawRect(Pq.x0 - 4, Pq.y0 - 4, Pq.x1 - Pq.x0 + 8, Pq.y1 - Pq.y0 + 4); plytaM.endFill(); plytaS.mask = plytaM; aktorzy.addChild(plytaS, plytaM); } }
   // v556 (Sal: „front i dach nad graczem, w środku lekko przezroczyste”): otwarty budynek: cały obraz z głębią tylnej krawędzi, a nad postaciami części
   // z własną głębią (PODSTAWY.otwarte.warstwy). Przygasają te same paski co zawsze (budowle, niżej), a pod nimi zostaje malunek wnętrza, nie trawa.
+  const naklejWarstwy = (im, bd, warstwy, pl, spod, znak = '|o') => { const B = PODSTAWY[bd.rys], k = bd.szer / B.w, L = bd.lustro ? -1 : 1, f = im.width / B.w, daleko = [{ x: -1e6, y: 1e6 }, { x: 1e6, y: 1e6 }], swL = q => q.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x);
+    warstwy.forEach((W, nr) => { const kl = bd.rys + znak + nr, xs = W.w.map(q => q[0]), ys = W.w.map(q => q[1]), x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), w = Math.min(B.w, Math.max(...xs)) - x0, h = Math.min(B.h, Math.max(...ys)) - y0; let c = wycinki.get(kl);
+      if (!c) { c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); const g = c.getContext('2d'); g.setTransform(f, 0, 0, f, -x0 * f, -y0 * f); const wiel = q => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+        wiel(W.w); g.globalCompositeOperation = 'source-in'; g.drawImage(im, 0, 0, B.w, B.h); if (W.bez) { g.globalCompositeOperation = 'destination-out'; wiel(W.bez); } wycinki.set(kl, c); }
+      const a = plastry(c, bd.x + L * (x0 + w / 2 - B.w / 2) * k, bd.y + (y0 + h - B.h) * k, w * k, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL(W.z), bonus: 1 + nr * 0.05 });
+      pl.lista.push(...a.lista); pl.stopy.push(...a.stopy); pl.paski.push(...a.paski); if (W.dach && spod) for (const q of a.paski) q.dach = true; pl.ramka = a.ramka; }); };
   const otwartyDom = (im, bd, O) => { const B = PODSTAWY[bd.rys], k = bd.szer / B.w, L = bd.lustro ? -1 : 1, f = im.width / B.w, pl = { lista: [], stopy: [], paski: [] };
     const swL = q => q.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x), daleko = [{ x: -1e6, y: 1e6 }, { x: 1e6, y: 1e6 }], [l, , pr, g] = B.p[0];
     const spod = obrazyKurhanu[bd.rys + '-spod'];   // v679 (Sal: „to wygląda sztucznie”): pod blednącym dachem widać podłogę, a nie drugi raz ten sam dach
     const t = plastry(spod || im, bd.x, bd.y, bd.szer, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL([l, g, pr]), bonus: 0 }); for (const q of t.paski) q.tyl = true; pl.lista.push(...t.lista); pl.paski.push(...t.paski);   // z głębią tylnej krawędzi: zasłania to, co stoi za domem, a nie tego, kto jest w środku
-    O.warstwy.forEach((W, nr) => { const kl = bd.rys + '|o' + nr, xs = W.w.map(q => q[0]), ys = W.w.map(q => q[1]), x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), w = Math.min(B.w, Math.max(...xs)) - x0, h = Math.min(B.h, Math.max(...ys)) - y0; let c = wycinki.get(kl);
-      if (!c) { c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); const g = c.getContext('2d'); g.setTransform(f, 0, 0, f, -x0 * f, -y0 * f); const wiel = q => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
-        wiel(W.w); g.globalCompositeOperation = 'source-in'; g.drawImage(im, 0, 0, B.w, B.h); if (W.bez) { g.globalCompositeOperation = 'destination-out'; wiel(W.bez); } wycinki.set(kl, c); }
-      const a = plastry(c, bd.x + L * (x0 + w / 2 - B.w / 2) * k, bd.y + (y0 + h - B.h) * k, w * k, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL(W.z), bonus: 1 + nr * 0.05 });
-      pl.lista.push(...a.lista); pl.stopy.push(...a.stopy); pl.paski.push(...a.paski); if (W.dach && spod) for (const q of a.paski) q.dach = true; pl.ramka = a.ramka; });
+    naklejWarstwy(im, bd, O.warstwy, pl, spod);
     return pl; };
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
   const cienieBud = new P.Graphics();                                             // v235: jeden rozmyty rysunek cieni dla wszystkich budowli (było po jednym z filtrem na każdą)
@@ -1681,7 +1683,8 @@ void main() {
       const sp = prz && new P.Sprite(P.Texture.from(prz)); if (sp) { sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / prz.width, bd.szer / prz.width); sp.position.set(bd.x, bd.y); podlogaC.addChild(sp); }
       const a = plastry(przod, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.przod), z: bd.zLin, bonus: bd.zBonus || 0 });
       if (tyl) { const b = plastry(tyl, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, null, { przod: sw(B.tyl.przod), z: bd.zLinTyl, bonus: bd.zBonusTyl || 0 }); a.lista.push(...b.lista); a.paski.push(...b.paski); }
-      if (sp) a.lista.push(sp); return a; })() : wiel && zPodstawy(bd, 'otwarte') ? otwartyDom(im, bd, zPodstawy(bd, 'otwarte')) : plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); budowle.push([pl, bd]);
+      if (sp) a.lista.push(sp); return a; })() : wiel && zPodstawy(bd, 'otwarte') ? otwartyDom(im, bd, zPodstawy(bd, 'otwarte')) : plastry(im, bd.x, bd.y, bd.szer, 0.5, 1, 6, bd.lustro, wiel); if (wiel && zPodstawy(bd, 'porecze')) { const o = { lista: [], stopy: [], paski: [] }; naklejWarstwy(im, bd, zPodstawy(bd, 'porecze'), o, null, '|p'); pl.lista.push(...o.lista); }   // v748: murki schodów zasłaniają tego, kto stoi na stopniach; nie wchodzą do pasków, więc dom przez nie nie blednie
+    budowle.push([pl, bd]);
     if (bd.zBonus && !bd.zLin) { for (const sp of pl.lista) sp.zIndex += bd.zBonus; for (const p of pl.paski) p.z += bd.zBonus; }
     // Paleta Kurhanu (na stałe): oświetlone ściany SW/NE = 0x8e9198, zacienione SE/NW (-15%) = 0x797b81 / 0x7c7f85, domy -> domyTint = 0xbcbcc6
     const TINT_MURU = {
@@ -1895,7 +1898,7 @@ void main() {
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
   for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const drz = (ROZDZIAL.mapa.drzewaWzorcow || {})[w.id] || [];   // v689: namalowane drzewo i nagrobek bledną w całości, jak zwykłe drzewa
-    const wn = [...(w.wnetrza || []), ...drz].map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn);
+    const wn = [...(w.wnetrza || []), ...drz].map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn); if (w.id === 'chata') wn.slice(0, (w.wnetrza || []).length).forEach(q => { q.dom = true; });
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
     for (const [ax, ay, aw, ah, x, y, z, nr0, odwr] of w.paski) { const nD = drz.findIndex(q => q.z.includes(z) && x > q.x[0] && x < q.x[1]), nr = nD < 0 ? nr0 : (w.wnetrza || []).length + nD, s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); if (nr != null) { s.pelny = s.texture; s.waski = aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture; if (odwr) { s.visible = false; wn[nr].odwr.push(s); } else { wn[nr].lista.push(s); if (w.przeswit && ah * w.ky > 60) { s.wn = wn[nr]; przeswit.dodaj(s, za, ax, ay, aw, ah, z, s.waski); } } } else { dodajSkos(w, s, x, z, aw * w.kx); if (ah * w.ky > 60) przeswit.dodaj(s, za, ax, ay, aw, ah, z, aw > 2 ? new P.Texture(bt, new P.Rectangle(ax, ay, aw - 1, ah)) : s.texture); } } }   // v567: pasek zachodzi 1 px na następny (bez kresek na dachu); gdy ściana blednie, zakładki nie ma, bo byłaby ciemniejsza
   for (const q of (ROZDZIAL.mapa && ROZDZIAL.mapa.darn) || []) { const im = obrazyKurhanu[q.rys]; if (!im) continue; const s = new P.Sprite(P.Texture.from(im)); if (q.sk < 0.4) { const bt = s.texture.baseTexture; if (bt.mipmap !== P.MIPMAP_MODES.ON) { bt.mipmap = P.MIPMAP_MODES.ON; bt.update(); } }   /* v702: mocno zmniejszone kępy bez ziarna */
@@ -5328,8 +5331,10 @@ void main() {
         if (Math.random() < dt * 3.8) obloczek(mk.x + losuj(-10, 10), mk.y - 62, losuj(-24, -8), losuj(-38, -18), 6, losuj(20, 30), losuj(1.4, 2.3), 0.20, 0x9e9c98, false);
       }
     }
+    // v748 (Sal: „tu nie prześwituje”): kto stoi za rozbitą chatą, widzi ją bladą w całości, tak jak domy w mieście
+    const zaDachem = (p, q) => q.lista.some(o => { const h = o.pelny.frame.height * o.scale.y; return h > 60 && p.y < o.zIndex && p.y > o.y + 26 && p.y - 100 < o.y + h && p.x > o.x - 20 && p.x < o.x + o.pelny.frame.width * o.scale.x + 20; });
     for (const q of wnetrzaWz) { if (Math.hypot(kam.x - q.x, kam.y - q.y) > 1600) continue;
-      const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
+      const cel = wWielokacie(b.x, b.y, q.w) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, q.w)) ? q.alfa : q.dom && zaDachem(b, q) ? Math.max(q.alfa, 0.4) : 1; if (q.wlasna != null) { if (q.a === q.wlasna) continue; q.a = q.wlasna; for (const s of q.lista) { s.alpha = q.a; s.visible = q.a > 0.01; const t = q.a === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } continue; }   // v587: dach chaty Polany gaśnie razem z wejściem do izby
       if (q.a === cel) continue;
       q.a += (cel - q.a) * Math.min(1, dt * 7); if (Math.abs(q.a - cel) < 0.01) q.a = cel; for (const s of q.lista) { s.alpha = Math.min(q.a, s.prz ?? 1); const t = s.alpha === 1 ? s.pelny : s.waski; if (s.texture !== t) s.texture = t; } for (const u of q.ognie) u.uMoc = (q.a - q.alfa) / (1 - q.alfa); }
     ulozSkosne(b); ulozKlody(b);

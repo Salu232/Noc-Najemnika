@@ -191,7 +191,7 @@ const dom = (rys, u, v, szer, lustro = false) => { const p = ROMB.pt(u, v); retu
 export const swiatPodstawy = (b) => { const P = PODSTAWY[b.rys], k = b.szer / P.w, Lm = b.lustro ? -1 : 1;
   return P.p.map(w => w.map(([x, y]) => ({ x: b.x + Lm * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }))); };
 const wSwiat = (b, w) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return w.map(([x, y]) => ({ x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k })); };
-const scianyPodstawy = (b) => { const O = PODSTAWY[b.rys].otwarte; return O ? O.kol.map(w => wSwiat(b, w)) : swiatPodstawy(b); };   // v556: do otwartego domu da się wejść
+const scianyPodstawy = (b) => { const { otwarte: O, porecze: J } = PODSTAWY[b.rys], w = O ? O.kol.map(w => wSwiat(b, w)) : swiatPodstawy(b); return J ? [...w, ...J.map(q => wSwiat(b, q.kol))] : w; };   // v556: do otwartego domu da się wejść
 // v553: żar w kuźni i piecu piekarni (wzorzec a2_ruiny_miasta) i dym z komina: punkty obrazu z podstawy-budowli.js w świecie
 export const punktBudowli = (b, [x, y]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (x - P.w / 2) * k, y: b.y + (y - P.h) * k }; };
 export const zPodstawy = (b, co) => PODSTAWY[b.rys] && PODSTAWY[b.rys][co];
