@@ -2198,6 +2198,9 @@ function losujDaryNocy(gra, zMikstura) {
 }
 
 // v728 (Sal: „u ojca na trudnym musi dużo bardziej atakować, np. przed przemianą”): ile ataków dorzuci od razu po pierwszym (typ.natarcie: dane.js, RYCERZ_TRUDNOSC)
+// v738: o ile dalej niż zwykle sięga cios, gdy bohater się cofa; dopadW: w jakiej części ciosu kończy krok (przed trafieniem)
+const zaCofajacym = (e, d) => { const N = e.typ.natarcie; return N && !e.at.dookola ? Math.max(0, Math.min(N.krok || 0, d - e.at.cel - 10)) : 0; };
+const dopadW = a => (a.ciosy ? a.ciosy[0] : a.trafW || 0.5) * 0.95;
 const natarcie = e => { const N = e.typ.natarcie; return !N || e.at.leci || Math.random() >= N.seria ? 0 : Math.random() < N.druga ? 2 : 1; };
 export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
   const typ = WROGOWIE[typNazwa], tw = typ.boss || typ.ciezki || typ.poise || typ.duch || typNazwa === 'posag' ? 1 : ZACHWIANIE.zycie, A = skalaAktu(ROZDZIAL.akt || 1);   // E0.6a: schodek aktu (akt 1 = ×1, dzisiejsze rozdziały bez zmian)
@@ -2878,6 +2881,7 @@ function aktualizujWrogow(gra, dt) {
           if (dopada && e.faza === 2) { const dsk = typ.ataki[2].find(a => a.leci); if (dsk && e.ostatni !== dsk) e.nast = dsk; }
           if (dopada && e.faza === 1 && !droga) { ax *= 2.3; ay *= 2.3; e.szarza = true; if (Math.random() < dt * 10) gra.zdarzenia.push({ typ: 'kurzBossa', x: e.x, y: e.y }); } else e.szarza = false;
           if (e.faza === 1 && typ.pchniecie && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && d > 130 && d < typ.pchniecie.zasieg && e.ostatni !== typ.pchniecie) e.nast = typ.pchniecie;   // v217: kara za ładowanie ciosu z dystansu
+          if (e.faza === 2 && b.pije && !b.pije.widzial && typ.natarcie && d < 400) { b.pije.widzial = true; const s = typ.ataki[2].find(a => a.leci); if (s && e.ostatni !== s && Math.random() < typ.natarcie.naMiksture) e.nast = s; }   // v738: kto pije mu przed nosem, dostaje doskok
           if (!e.nast) {
             // nigdy ten sam atak dwa razy pod rząd (Patryk, 26 XI 11:35: „4 skoki pod rząd niezbyt dobrze wygląda”)
             const l = typ.ataki[e.faza].filter(a => a !== e.ostatni), dsk = l.find(a => a.leci);
@@ -2894,13 +2898,13 @@ function aktualizujWrogow(gra, dt) {
             // audyt_v348 (01_Polana Paczka 2 #4): faza furii poniżej 45% HP + serie 2–3 następujących po sobie ciosów
             const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);
             if (furia && !e.furiaByla) { e.furiaByla = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 10); powiedz(gra, 'Wpada w furię! Trzymaj gardę i paruj!', 3.2); }
-            { const mZ = Math.min(furia ? 0.88 : 1, typ.natarcie && pojedynkuje(e) ? typ.natarcie.zamach : 1); e.ostatni = e.nast; e.at = mZ < 1 ? { ...e.nast, zamach: e.nast.zamach * mZ } : e.nast; }
+            { const mZ = Math.min(furia ? 0.88 : 1, typ.natarcie ? pojedynkuje(e) ? typ.natarcie.zamach : e.nast.zamach > 0.8 ? typ.natarcie.zamach2 : 1 : 1); e.ostatni = e.nast; e.at = mZ < 1 ? { ...e.nast, zamach: e.nast.zamach * mZ } : e.nast; }
             e.nast = null; e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.daleko = 0;
             e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 420), y: e.y + Math.sin(doBoh) * Math.min(d, 420) }   // doskok: krąg tam, gdzie stoi bohater
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.78, 0.58][wsc] * (furia ? 0.80 : 1);
             if (pojedynkuje(e) && !e.at.dookola) gra.zdarzenia.push({ typ: 'postawa', x: e.x, y: e.y, niska: !!e.at.nisko, kat: doBoh });
-            e.seria = pojedynkuje(e) ? natarcie(e) : e.at.nazwa === 'seria' ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
+            e.seria = pojedynkuje(e) ? natarcie(e) : e.at.nazwa === 'seria' && !(typ.natarcie && typ.natarcie.seria2 > 0.6) ? 0 : !e.at.leci ? (Math.random() < Math.max(furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40, typ.natarcie ? typ.natarcie.seria2 : 0) ? (Math.random() < Math.max(furia ? 0.40 : 0.25, typ.natarcie ? typ.natarcie.druga2 : 0) ? 2 : 1) : 0) : 0; e.obrocil = false;
           }
         } else if (typ.szermierka && !(d > 185 && d < typ.zasiegAtaku + b.promien && gra.czas - (e.skokOdW ?? -9) > typ.szermierka.skokCo)) {   // v595: z bliska krąży i tnie; doskok zostaje na otwarcie dystansu
           const kr = droga ? null : krazenie(gra, e, dx, dy, d, szyb, dt); e.kat = doBoh;
@@ -2930,9 +2934,9 @@ function aktualizujWrogow(gra, dt) {
       if (typ.boss && e.at && e.at.goni && e.t < e.at.zamach * 0.85) {   // v191: riposta celuje do końca zamachu
         const dl = Math.min(d + 20, e.at.zasieg); e.kat = doBoh; e.cel = { x: e.x + Math.cos(doBoh) * dl, y: e.y + Math.sin(doBoh) * dl };
       }
-      if (typ.boss && typ.ataki && e.at && !e.at.leci && e.cel && e.t < (e.at.zamach) * 0.55) {
+      if (typ.boss && typ.ataki && e.at && !e.at.leci && e.cel && e.t < (e.at.zamach) * (typ.natarcie ? typ.natarcie.sledzi : 0.55)) {
         const k = Math.min(1, dt * 3.2), o = Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat)); e.kat += o * k;
-        e.cel = { x: e.x + Math.cos(e.kat) * e.at.cel, y: e.y + Math.sin(e.kat) * e.at.cel };
+        const dalej = zaCofajacym(e, d); e.cel = { x: e.x + Math.cos(e.kat) * (e.at.cel + dalej), y: e.y + Math.sin(e.kat) * (e.at.cel + dalej) };
       }
       if (typ.doskok) {
         if (e.t < typ.zamach * 0.4 || !e.celSkoku) { e.kat = doBoh; const dl = Math.min(d + 35, typ.zasiegAtaku + 60); e.celSkoku = { x: e.x + Math.cos(doBoh) * dl, y: e.y + Math.sin(doBoh) * dl, dl }; }
@@ -2945,6 +2949,7 @@ function aktualizujWrogow(gra, dt) {
       if (e.t >= (e.at || e.czar || typ).zamach) {
         e.stan = 'skok'; e.t = 0; e.drzy = 0; e.trafil = false; e.ileCiosow = 0; e.krazy = null; e.doszla = b !== boh; if (e.nauka > 0) e.nauka--;
         if (e.at && e.at.leci) e.skokOd = { x: e.x, y: e.y };
+        e.dopad = null; if (typ.natarcie && e.at && !e.at.leci && !e.at.dookola && e.cel) { const o = Math.min(typ.natarcie.krok, Math.hypot(e.cel.x - e.x, e.cel.y - e.y) - e.at.cel); if (o > 8) e.dopad = { v: o / (e.at.skok * dopadW(e.at)), do: e.at.skok * dopadW(e.at) }; }   // v738: z ciosem robi krok tam, gdzie pokazał krąg
         if (e.at && e.at.dookola && !(ROZDZIAL.moce && e.at.nazwa === 'falaZiemi')) { gra.zdarzenia.push({ typ: 'falaOgnia', x: e.x, y: e.y, r: e.at.strefa }); gra.wstrzas = Math.max(gra.wstrzas, 10); }   // v188: uderzenie dookoła
         if (typ.doskok) {                                                    // bestia: skacze prosto w zamrożone miejsce (celSkoku)
           const dl = e.celSkoku ? e.celSkoku.dl : Math.min(d + 35, typ.zasiegAtaku + 60);
@@ -2962,6 +2967,7 @@ function aktualizujWrogow(gra, dt) {
         const cel = Math.max(0, kd - 45);
         e.x = e.skokOd.x + kx / kd * cel * k; e.y = e.skokOd.y + ky / kd * cel * k; e.vx = e.vy = 0;
       }
+      if (e.dopad) { const idzie = e.t <= e.dopad.do && d > e.promien + b.promien + 6, v = idzie ? e.dopad.v : 0; e.vx = Math.cos(e.kat) * v; e.vy = Math.sin(e.kat) * v / PION; if (e.t > e.dopad.do) e.dopad = null; }   // v738
       if (e.at && e.at.ciosy) {                                          // v475: kombo i seria, kilka ciosów w jednym skoku, każdy w strefie przed nim
         e.ileCiosow = e.ileCiosow || 0;
         if (e.ileCiosow < e.at.ciosy.length && e.t >= e.at.skok * e.at.ciosy[e.ileCiosow]) {
@@ -2988,11 +2994,11 @@ function aktualizujWrogow(gra, dt) {
       ax = utkwil ? 0 : dx / d * szyb * 0.35; ay = utkwil ? 0 : dy / d * szyb * 0.35;
       // v177 + audyt_v348 (01_Polana Paczka 2 #4): seria 2–3 następujących po sobie ciosów + przyspieszenie w furii (< 45% HP)
       const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);
-      if (typ.boss && typ.ataki && !e.at?.leci && e.t > (typ.natarcie && pojedynkuje(e) ? typ.natarcie.przerwa : furia ? 0.40 : 0.48)) {
+      if (typ.boss && typ.ataki && !e.at?.leci && e.t > (typ.natarcie ? pojedynkuje(e) ? typ.natarcie.przerwa : Math.min(furia ? 0.40 : 0.48, typ.natarcie.przerwa2) : furia ? 0.40 : 0.48)) {
         const zaPlecami = !e.obrocil && Math.abs(Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat))) > 1.9 && d < 150;
-        const seria = (e.seria || 0) > 0 && d < 190;
+        const seria = (e.seria || 0) > 0 && d < 190 + (typ.natarcie ? typ.natarcie.krok : 0);
         if (zaPlecami || seria) {
-          const l = typ.ataki[e.faza].filter(a => !a.leci), a = zaPlecami && e.faza === 2 && typ.dookola ? typ.dookola
+          const l = typ.ataki[e.faza].filter(a => !a.leci && !(e.faza === 2 && typ.natarcie && typ.natarcie.dorzuca && a.zamach > typ.natarcie.dorzuca)), a = zaPlecami && e.faza === 2 && typ.dookola ? typ.dookola
             : l[Math.floor(Math.random() * l.length)];
           const zamM = zaPlecami ? 0.72 : (furia ? 0.78 : 0.86);
           e.at = { ...a, zamach: a.zamach * zamM, odpoczynek: a.odpoczynek };

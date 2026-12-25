@@ -52,17 +52,21 @@ const fale = [
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.16, odpoczynek: 0.78, zycie: 1.2, obrazenia: 1.25 },
+    zlosc: { szybkosc: 1.16, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },   // v738: potworów jest 26 zamiast 17, więc na Zwykłej każdy bije lżej (było 0.78, 1.2, 1.25)
     trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
     grupy: [
-      // v676 (PLAN_FALE_POLANA §4): dwie strony naraz, oddech z trzęsieniem ziemi, Kolos pod nicią, a w połowie jego życia dwie Bestie
-      { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.55 },
-      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.55, od: 2 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 5 },
-      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 5, akt: 1, gdy: 0, trzesie: 5 },
-      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 6.5, akt: 1, gdy: 0 },
-      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 1.2, od: 8, akt: 1, gdy: 0 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 1.5, od: 0.5, akt: 2, gdy: 0, polowa: 'kolos' },     // ruszają, gdy Kolos straci połowę życia
+      // v676 (PLAN_FALE_POLANA §4): dwie strony naraz, trzęsienie ziemi, Kolos pod nicią, a w połowie jego życia dwie Bestie
+      // v738 (nagranie Sala v26: „3 i boss dalej nie czuję tego”): pierwsze dziewięć padało bez jednej rany, potem 10 s pustki i 40 s sam na sam z Kolosem. Teraz zakładka jak w fali 2, a przy Kolosie cały czas ktoś jest
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.45 },
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.45, od: 1.5 },
+      { typ: 'bestia', ile: 2, z: ['poludnie'], co: 1.2, od: 3 },
+      { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 3.5, akt: 1, gdy: 4, trzesie: 3.5 },
+      { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 4, akt: 1, gdy: 4 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'wschod'], co: 0.7, od: 4.5, akt: 1, gdy: 4 },
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.6, od: 0.5, akt: 2, gdy: 3 },
+      { typ: 'bestia', ile: 1, z: ['wschod'], co: 0, od: 2, akt: 2, gdy: 3 },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 1.5, od: 0.5, akt: 3, gdy: 0, polowa: 'kolos' },     // ruszają, gdy Kolos straci połowę życia
+      { typ: 'ghul', ile: 3, z: ['poludnie'], co: 0.6, od: 2.5, akt: 3, gdy: 0, polowa: 'kolos' },
     ],
   },
   {
@@ -75,7 +79,7 @@ const fale = [
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
     zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.65, obrazenia: 1.33 },   // v727 (Sal 25 XII: „taki słabszy się zrobił, jak na trudnym gram, to jaki on musi być na prostym”; od v725 łatwiej go czytać i parować): życie było 1.45, ciosy 1.28
        // v610: ciosy 1.28 (było 1.4), żeby Polana była najłatwiejsza z trzech map
-    trudna: { szybkosc: 1.35, odpoczynek: 0.42, zycie: 2.75, obrazenia: 1.68 },   // v727: było 0.45, 2.3 i 1.52
+    trudna: { szybkosc: 1.35, odpoczynek: 0.42, zycie: 3.1, obrazenia: 1.95 },   // v738: życie było 2.75, ciosy 1.68; v727: było 0.45, 2.3 i 1.52
        // v610: było 2.9 i 1.75
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
