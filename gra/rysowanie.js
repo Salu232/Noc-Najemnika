@@ -3865,11 +3865,15 @@ void main() {
     if (typ.nazwa === 'rycerz' && e.at && e.at.ciosy && fw.flow) {   // v630: seria i kombo z filmów: smuga przy każdym ciosie, przy szponie ognista
       if (e.t < (e._smT ?? 9)) e._smN = 0; e._smT = e.t; const n = e._smN, q = e.t / (czasy.skok || 1); if (n < e.at.ciosy.length && q >= e.at.ciosy[n] - 0.05) { e._smN++; smugaCiecia(e, typ, fw, false, e.at.nazwa === 'seria' && n === 1); }
       return; }
+    const odP = smugiC && smugiC.gotowe ? smugiC.odPotwora(typ.nazwa) : null;   // v750: Kolos, Bestia i Pełzacz mają własne drogi pięści, łap i łba
+    if (odP != null) { if (!e._smuga && e.t >= (czasy.skok || 0.2) * odP) { e._smuga = true; smugiC.potwor(e, typ.nazwa, Math.cos(e.kat) >= 0 ? 1 : -1, e.y + 16); } return; }
     if (e._smuga || e.t < (czasy.skok || 0.2) * (e.at && maRytm(typ.nazwa, e.at.nazwa) ? Math.max(0.1, (e.at.trafW || 0.5) - 0.09) : 0.22) || typ.pocisk || typ.duch || typ.doskok || (typ.ciezki && !OSTRZA[typ.nazwa]) || (e.at && (e.at.leci || !/ciecie|miecz|pazur/.test(e.at.nazwa)))) return;
     e._smuga = true; smugaCiecia(e, typ, fw);
   }
   function smugaCiecia(e, typ, fw, odDolu = false, szpon = false) {
-    const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !szpon && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos; if (!T) return;
+    const kc = Math.cos(e.kat), ks = Math.sin(e.kat), ostrze = OSTRZA[typ.nazwa] && !szpon && !(e.at && /pazur/.test(e.at.nazwa)), T = NOWY_BOH.smugaSkos;
+    { const w = Math.min(190, 62 + -fw.oko.y * 0.85); if (smugiC && smugiC.potwor(e, null, kc >= 0 ? 1 : -1, e.y + (ks > 0.4 ? 30 : 14), { pazury: !ostrze, odDolu, x: Math.abs(kc) * w * 0.34, y: fw.oko.y * 0.52 + ks * w * 0.2, r: w * (ostrze ? 0.52 : 0.38), barwa: szpon ? 0xff7a2c : null })) return; }   // v750: ten sam pędzel co u bohatera, w warstwie postaci
+    if (!T) return;
     const w = Math.min(190, 62 + -fw.oko.y * 0.85), zn = kc >= 0 ? 1 : -1, lista = stanRys.smugiBerserk || (stanRys.smugiBerserk = []), ile = ostrze ? 1 : 3;
     for (let i = 0; i < ile; i++) { const sp = new P.Sprite(T[0]); sp.anchor.set(0.5); sp.blendMode = P.BLEND_MODES.ADD; const k = w / 320 * (ostrze ? 1 : 0.62 + 0.13 * i); sp.scale.set(k * zn, k * (odDolu ? -1 : ostrze ? 1 : 0.8)); sp.rotation = ks * zn * 0.55 + (ostrze ? 0 : (i - 1) * 0.10 * zn);
       sp.tint = ostrze ? 0xaebdc6 : szpon ? 0xff7a2c : 0xa8604c; blyskiC.addChild(sp); const dx = kc * w * 0.34, dy = fw.oko.y * 0.52 + ks * w * 0.2 + (ostrze ? 0 : (i - 1) * 9); sp.position.set(e.x + dx, e.y + dy); lista.push({ sp, tex: T, t: -0.012 * i, czas: ostrze ? 0.2 : 0.17, dx, dy, alfa: ostrze ? 0.62 : 0.5, za: e }); }
