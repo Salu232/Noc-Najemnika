@@ -109,6 +109,8 @@ export default {
   },
   // v535: zbalansowana paleta pod plamyZiemi (0.62) + zmierzch (0.55) + OBROBKA_GLSL (bez zapadania się w czarną smołę)
   rysunek: {
+    // v722 (pomysł 17): przyłbica Rycerza oparta o kłodę i wiązka ziół z kością po Wiedźmie; [dx, dy] od ogniska, osobno na każdą noc
+    pamiatki: { 1: { przylbica: [-75, 118], wiedzma: [82, 42] }, 2: { przylbica: [192, -24], wiedzma: [84, 36] }, 3: { przylbica: [-126, 4], wiedzma: [84, 38] }, 4: { przylbica: [-176, 10], wiedzma: [84, 38] } },
     krok1Czysty: false,                             // SPEC M1: pełne warstwy aktywne z nową drogą droga-k3a.png i paletą bez smoły
     drogaPoszarpana: true,
     grunt: { laka: 'laka', las: 'poszycie', ognisko: 170, droga: 70, barwa: [0.60, 0.59, 0.55, 0.55], cechy: [0.60, 0.13] },   // v680 (Sal: „musisz ładnie dobrać podłoże do kurhanu, jak zrobiłeś w polanie i bagnie”): trawa jak na malunkach miejsc, ściółka pod drzewami

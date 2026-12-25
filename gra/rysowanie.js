@@ -1526,6 +1526,12 @@ void main() {
     if (r.swiatlo) plomienieRzeczy.push({ x: r.x + (0.33 - R[r.rys].ax) * Math.abs(sp.width), y: r.y - Math.abs(sp.height) * (R[r.rys].ay - BEZ_PLOMIENIA) - 8 });
     if (r.swiatlo) bezPlomienia(sp, R[r.rys]);   // v316 (Patryk: „żeby pod tą pochodnią nie było tego ognia co się nie rusza”)
   }
+  // v722 (pomysł 17, Sal 25 XII): pamiątki po bossach przy ognisku; sam wygląd. Miejsca względem ogniska: rysunek.pamiatki w pliku rozdziału (Kurhan: osobno na każdą noc)
+  const pamiatki = !ROZDZIAL.rysunek || !ROZDZIAL.rysunek.pamiatki ? [] : [['przylbica', 27], ['wiedzma', 52]].filter(([n]) => Object.values(ROZDZIAL.rysunek.pamiatki).some(q => q[n])).map(([n, szer]) => {
+    const sp = P.Sprite.from(new URL(`../grafika/pamiatka-${n}.webp`, import.meta.url).href), ci = new P.Sprite(T.cien), k = szer / (n === 'przylbica' ? 72 : 120); sp.anchor.set(0.5, 0.94); sp.scale.set(k); ci.anchor.set(0.5); ci.width = szer * 1.5; ci.height = szer * 0.5; ci.alpha = 0.9;
+    aktorzy.addChild(sp); cienie.addChild(ci); return { n, sp, ci }; });
+  const ustawPamiatki = () => { for (const q of pamiatki) { const m = (ROZDZIAL.rysunek.pamiatki[NOC_KURHANU] || {})[q.n]; q.jest = !!m; q.sp.visible = q.ci.visible = q.jest; if (m) { q.sp.position.set(OGNISKO.x + m[0], OGNISKO.y + m[1]); q.sp.zIndex = q.sp.y; q.ci.position.set(q.sp.x + 1, q.sp.y - 3); } } };
+  ustawPamiatki();
   // v222: Kurhan (grafiki Ati): kopiec stoi i sortuje się po podstawie; płyta ze znakiem leży płasko na ziemi
   // v226 (Patryk, „poprawki głebia”: bohater za schodami, kolumną i bokiem kopca rysował się źle): duże bryły są cięte na pionowe
   // paski, a każdy pasek sortuje się po własnej podstawie (najniższy nieprzezroczysty piksel w tym pasku). Ukośny mur, schody
@@ -6244,6 +6250,7 @@ void main() {
     } else if (stanRys.poslanieSenC) {
       stanRys.poslanieSenC.visible = false;
     }
+    for (const q of pamiatki) if (q.n === 'przylbica') q.sp.visible = q.ci.visible = q.jest && !(gra.rzeczy || []).includes('przylbica-rycerza') && gra.ekw.helm !== 'przylbica-rycerza';   // v722: nie leży, jeśli ma ją ze sobą
     poslania.forEach((c, i) => { const f = i ? (gra.wedrPoslanie || 0) : (gra.poslanie ? gra.poslanie.rozl : 0), e = f * f * (3 - 2 * f);
       if (i === 0 && aktywPoslSen) { c.visible = false; return; }
       c.visible = f > 0.01;
@@ -6803,6 +6810,7 @@ void main() {
     for (const r of RZECZY) if (r.sp && r.rys === 'drewno') { const [sx, sy] = stos; r.sp.x += sx; r.sp.y += sy; r.sp.zIndex = r.y; if (r.cien) { r.cien.x += sx; r.cien.y += sy; if (r.cien.kontakt) { r.cien.kontakt.x += sx; r.cien.kontakt.y += sy; } } }
     for (const o of obozRzeczy) { const [mx, my] = o.n === 'oboz-kociolek' ? KOCIOLEK_M() : o.n === 'kowadlo' ? [RYS.oboz.kowadlo.dx, RYS.oboz.kowadlo.dy] : [RYS.oboz.pien.dx, RYS.oboz.pien.dy]; o.c.position.set(OGNISKO.x + mx, OGNISKO.y + my); o.c.zIndex = o.c.y; }   // v571: miejsca nowej nocy (obozWNocy)
     for (const [sp, o] of ozdobyS) if (o.ukryta) sp.visible = false;
+    ustawPamiatki();   // v722
   }
 
   return {

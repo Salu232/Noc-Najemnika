@@ -87,7 +87,8 @@ export default {
     ruszaj: 'Ruszaj do Kurhanu',
     dalej: 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.',
   },
-  rysunek: { ...polana.rysunek, drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
+  rysunek: { ...polana.rysunek, pamiatki: { 0: { przylbica: [31, 118] } },   // v722: przyłbica Rycerza oparta o głaz
+    drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
     // v584: żywa woda (mokradlo.js), wyspy z torfu i mchu z mokrym brzegiem (grunt.js), po grobli błotnista droga z koleinami jak na Polanie, tylko węższa
     mokradlo: { kafel: 'wz-jezioro-kafel', rzesa: 'rzesa', tint: [0.82, 0.88, 0.72],
       szuwary: [   // wycinki z arkuszy głazów i trzcin z wzorców jeziora i mostka: [x, y, w, h, dno, głaz]
