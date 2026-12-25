@@ -59,9 +59,9 @@ export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablo
 }
 
 // Potwór. odB: 1, gdy stoi na prawo od bohatera; krok: ile cykli chodu przeszedł (dwa kroki na cykl); zamach, skok: czasy z typu
-export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, kontra, czas, rytm = 0 }) {
+export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, kontra, czas, rytm = 0, stoi = false }) {
   const c = e._cialo || (e._cialo = Object.assign(nowe(), { px: e.x, py: e.y, v: 0, ux: 0, stan: e.stan, nr: 0, faza: Math.random() * 6 }));
-  const W = typ.boss ? 0.7 : typ.ciezki ? 0.6 : 1, kc = Math.cos(e.kat || 0), ks = Math.sin(e.kat || 0), dx = e.x - c.px, dy = e.y - c.py, d = Math.hypot(dx, dy); c.px = e.x; c.py = e.y; let stopa = 0;
+  const W = typ.boss ? 0.7 : typ.ciezki ? 0.6 : 1, kc = Math.cos(e.kat || 0), ks = Math.sin(e.kat || 0), dx = e.x - c.px, dy = e.y - c.py, d = Math.hypot(dx, dy); c.px = e.x; c.py = e.y; let stopa = 0; const rusza = c.stan !== e.stan ? e.stan === 'zamach' ? 1 : e.stan === 'skok' ? 2 : 0 : 0;   // v736: 1: bierze zamach, 2: rzuca się
   const v = dt > 0.001 ? Math.min(400, d / dt) : c.v; c.v += (v - c.v) * Math.min(1, dt * 10); if (d > 0.02) c.ux += (dx / d - c.ux) * Math.min(1, dt * 9);
   c.cl = c.cs = c.cx = c.cy = 0;
   if (e.stan === 'szerm' && e.sz) {   // v595: bierze zamach i idzie za ostrzem
@@ -87,10 +87,14 @@ export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony,
       const m = Math.min(1, c.v / 70); c.cl = c.ux * 0.075 * Math.min(1.35, c.v / 95) * W + 0.03 * W * m * Math.sin(krok * Math.PI * 2 + c.faza); c.cs = 0.018 * m * Math.cos(krok * Math.PI * 4);
       const n = Math.floor(krok * 2); if (n !== c.nr) { c.nr = n; stopa = 1; c.vs -= (typ.ciezki ? 0.75 : 0.3) * m; }
     }
+    else if (typ.nazwa !== 'posag' && (e.stan === 'idzie' || e.stan === 'odpoczynek' || e.stan === 'stoi' || e.stan === 'cofa')) {   // v736 (plan animacji, krok 3): stoi, więc oddycha: ok. 3% między wdechem a wydechem, każdy w swoim tempie; tuż po ataku głębiej. Kamienny Posąg nie oddycha
+      const po = e.stan === 'odpoczynek' ? Math.max(0, 1 - e.t / 2) : 0, tempo = (typ.ciezki || typ.boss ? 1.75 : 2.5) * (0.88 + 0.04 * (c.faza % 6)) * (1 + 0.35 * po); c.od = (c.od || c.faza) + dt * tempo;
+      const q = Math.sin(c.od); c.cs = (stoi ? 0.007 : 0.015) * (1 + 0.7 * po) * q; c.cl = 0.008 * W * Math.sin(c.od * 0.5 + 1);
+    }
   }
   if (trafiony) { const s = (trafiony === 2 ? 1.35 : 1) * (typ.boss ? 0.45 : typ.ciezki ? 0.5 : 1); c.vl += odB * 5.2 * s; c.vs -= 1.9 * s; c.vx += odB * 190 * s; }
   c.stan = e.stan; licz(c, dt, typ.ciezki || typ.boss ? 130 : 190, typ.ciezki || typ.boss ? 12.5 : 12);
-  const w = wynik(c); w.stopa = stopa; w.v = c.v; w.ux = c.ux; return w;
+  const w = wynik(c); w.stopa = stopa; w.rusza = rusza; w.v = c.v; w.ux = c.ux; return w;
 }
 
 // Barwa: arkusze biegu Sal dostał w cieplejszym, jaśniejszym brązie niż postój, ciosy i unik. Mnożnik sprowadza je do wspólnego odcienia

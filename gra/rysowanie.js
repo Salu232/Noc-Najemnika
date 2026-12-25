@@ -2703,7 +2703,16 @@ void main() {
     let nad = trupy.length - 18;
     for (const t of trupy) { if (nad <= 0) break; if (t.k.znika >= 1e7) continue; if (czas - t.od < (t.k.znika || WSIAKA)) { t.k.znika = Math.max(0, czas - t.od); } nad--; }
   }
-  function obloczek(x, y, vx, vy, r0, r1, czas, alfa, kolor, ziemia) { if (obloczki.length < 45) obloczki.push({ x, y, vx, vy, r0, r1, t: 0, czas, alfa, kolor, ziemia }); }
+  function obloczek(x, y, vx, vy, r0, r1, czas, alfa, kolor, ziemia, mieki) { if (obloczki.length < 45) obloczki.push({ x, y, vx, vy, r0, r1, t: 0, czas, alfa, kolor, ziemia, mieki }); }
+  // v736 (plan animacji, krok 3): spod stóp potwora, gdy bierze zamach (faza 1, trochę) i gdy się rzuca (faza 2, za siebie). Na Bagnie błoto, w wodzie bryzgi, gdzie indziej pył i grudki ziemi
+  function spodStop(e, typ, faza) {
+    const moc = (typ.boss ? 1.25 : typ.ciezki ? 1.5 : typ.pocisk ? 0.55 : 1) * (faza === 2 ? 1 : 0.6), mokro = !!WODA && glebia(e.x, e.y) > 0, tyl = (e.kat || 0) + Math.PI, r = e.promien * 0.6;
+    if (typ.pocisk && faza === 2) return;
+    if (mokro) pierscienie.push({ x: e.x, y: e.y, r0: e.promien * 0.8, r1: e.promien * (2 + moc), t: 0, czas: 0.45, kolor: 0x9fb4a8, gr: 1.6, alfa: 0.5, ziemia: true });
+    else if (obloczki.length < 34) for (let i = 0, n = Math.round(4 * moc) + 1; i < n; i++) { const a = faza === 2 ? tyl + losuj(-0.7, 0.7) : losuj(0, TAU), v = losuj(15, 90) * moc, rr = r * losuj(0.4, 1.8); obloczek(e.x + Math.cos(a) * rr + losuj(-6, 6), e.y + Math.sin(a) * rr * PERSP + losuj(-1, 5), Math.cos(a) * v, Math.sin(a) * v * PERSP - 6, 3, losuj(12, 20) * Math.min(1.5, moc), losuj(0.45, 0.8), (WODA ? 0.42 : 0.55) * Math.min(1.3, moc), WODA ? 0x5a4c36 : 0x9c9079, true, true); }
+    if (strzepy.length < 60) for (let i = 0, n = Math.round((mokro ? 9 : WODA ? 8 : 6) * moc); i < n; i++) { const a = faza === 2 ? tyl + losuj(-0.8, 0.8) : losuj(0, TAU), v = losuj(20, 85) * moc;
+      strzepy.push({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * PERSP, z: 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(45, 130) * Math.min(1.3, moc), r: losuj(0, TAU), vr: losuj(-9, 9), w: losuj(2, mokro ? 3 : 4.6), h: losuj(1.7, 3.2), kol: mokro ? 0x8fa59a : WODA ? (i % 2 ? 0x33291c : 0x4a3d29) : (i % 2 ? 0x5a4830 : 0x7d6a4c), t: 0, czas: losuj(0.45, 0.8) }); }
+  }
   function kurz(x, y, kat, ile, moc = 1) {
     for (let i = 0; i < ile; i++) {
       const a = kat + losuj(-0.6, 0.6), v = losuj(20, 60) * moc;
@@ -3959,10 +3968,11 @@ void main() {
     if (typ.boss && e.at && e.at.leci && e.stan === 'skok') { const kk = Math.min(1, e.t / (czasy.skok * czasy.trafW)); wzlot = 45 * Math.sin(Math.PI * kk); }
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     // v561: waga ciała (cialo.js): zamach, rzut w przód, ugięcie po ciosie, odgięcie od trafienia, kołysanie w chodzie
-    const cW = cialoWroga(e, typ, dtKl, { odB, krok: e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga), zamach: czasy.zamach, skok: czasy.skok, lot: wzlot > 0 || !!typ.doskok || !!(e.at && e.at.leci) || !!typ.pocisk, rytm: maRytm(typ.nazwa, nAt), kontra: e.kontraDo > gra.czas, trafiony: odTraf === 0 ? (czas - (stanRys.mocneTraf ?? -9) < 0.06 ? 2 : 1) : 0, czas });
+    const cW = cialoWroga(e, typ, dtKl, { odB, krok: e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga), zamach: czasy.zamach, skok: czasy.skok, lot: wzlot > 0 || !!typ.doskok || !!(e.at && e.at.leci) || !!typ.pocisk, rytm: maRytm(typ.nazwa, nAt), stoi: !!fw.anim.stoi, kontra: e.kontraDo > gra.czas, trafiony: odTraf === 0 ? (czas - (stanRys.mocneTraf ?? -9) < 0.06 ? 2 : 1) : 0, czas });
     skx *= cW.sx; sky *= cW.sy; const cx = cW.x, cy = cW.y, csk = cW.skew;
     if (cW.stopa && !typ.duch && obloczki.length < 26 && !(WODA && glebia(e.x, e.y) > 0)) kurz(e.x, e.y + 2, Math.atan2(0, -cW.ux), typ.ciezki ? 4 : 1, typ.ciezki ? 1.1 : 0.45);
     if (cW.stopa && typ.ciezki) { const dB = Math.hypot(b.x - e.x, b.y - e.y); if (dB < 340) stanRys.kop.y += 1.5 * (1 - dB / 340); }   // ciężki stawia stopę, ziemia drży
+    if (cW.rusza && !typ.duch && e.widac > 0.6) spodStop(e, typ, cW.rusza);   // v736
     if (e.stan === 'skok') smugaWroga(e, typ, czasy, fw); else e._smuga = false;
     const sp = pulaWrogow.wez(); sp.skew.x = csk;
     if (e.wielki) { skx *= e.wielki; sky *= e.wielki; }                  // v327: strażnik kopalni większy
@@ -6151,7 +6161,8 @@ void main() {
       if (q >= 1) { obloczki.splice(i, 1); continue; }
       o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.exp(-dt * 3); o.vy *= Math.exp(-dt * 3);
       const gz = o.ziemia ? znakiZiemia : para, r = o.r0 + (o.r1 - o.r0) * latwo(q);
-      gz.lineStyle(0); gz.beginFill(o.kolor, o.alfa * (1 - q)); gz.drawEllipse(o.x, o.y, r, r * (o.ziemia ? PERSP : 0.8)); gz.endFill();
+      gz.lineStyle(0);
+      for (const w of o.mieki ? [1, 0.8, 0.6, 0.4, 0.2] : [1]) { gz.beginFill(o.kolor, o.alfa * (1 - q) * (o.mieki ? 0.34 : 1)); gz.drawEllipse(o.x, o.y, r * w, r * w * (o.ziemia ? PERSP : 0.8)); gz.endFill(); }   // v736: miękki brzeg, żeby nie było widać krążka
     }
 
     ruszKropleWody(dt); ruszIskryKlatwy(dt);
