@@ -2160,7 +2160,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const pm = e.typ.przemiana;
   if (pm && e.faza === 1 && e.zycie <= e.zycieMax * pm.prog) {             // boss: klątwa go bierze, druga faza
     e.zycie = Math.max(e.zycie, Math.ceil(e.zycieMax * pm.prog)); e.faza = 2;
-    e.stan = 'przemiana'; e.t = 0; e.at = null; e.cel = null; e.vx = e.vy = 0;
+    e.stan = 'przemiana'; e.t = 0; e.at = null; e.nast = null; e.cel = null; e.vx = e.vy = 0;
     e.szybkosc *= pm.szybkosc; e.mOdp *= pm.odpoczynek; if (e.typ.czary) e.odpoczynek *= pm.odpoczynek;
     if (pm.zycie2) { e.zycie = Math.ceil(e.zycie * pm.zycie2); e.zycieMax = Math.ceil(e.zycie / pm.prog); }   // dłuższa druga faza; pasek dalej w połowie
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.15);
@@ -2775,7 +2775,10 @@ function aktualizujWrogow(gra, dt) {
             // nigdy ten sam atak dwa razy pod rząd (Patryk, 26 XI 11:35: „4 skoki pod rząd niezbyt dobrze wygląda”)
             const l = typ.ataki[e.faza].filter(a => a !== e.ostatni), dsk = l.find(a => a.leci);
             e.ileAtakow = (e.ileAtakow || 0) + 1;
+            const trzy = e.faza === 2 && l.find(a => a.nazwa === 'seria');   // v705 (Sal: „boss w 2 fazie też częściej używać tych 3 cięć”): seria wraca najpóźniej po dwóch innych atakach
+            e.bezSerii = e.ostatni?.nazwa === 'seria' ? 1 : (e.bezSerii || 0) + 1;
             e.nast = e.faza === 2 && typ.dookola && e.ileAtakow % 3 === 0 ? typ.dookola   // v188: co trzeci atak w 2. fazie uderzenie dookoła
+              : trzy && e.bezSerii > 2 ? trzy
               : dsk && wsc && Math.random() < 0.4 ? dsk : pojedynkuje(e) ? postawa(e, l) : l[(Math.random() * l.length) | 0];
           }
           const zasN = e.nast.leci && dopada ? 460 : e.nast.zasieg;
@@ -2790,7 +2793,7 @@ function aktualizujWrogow(gra, dt) {
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.78, 0.58][wsc] * (furia ? 0.80 : 1);
             if (pojedynkuje(e) && !e.at.dookola) gra.zdarzenia.push({ typ: 'postawa', x: e.x, y: e.y, niska: !!e.at.nisko, kat: doBoh });
-            e.seria = pojedynkuje(e) ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
+            e.seria = pojedynkuje(e) || e.at.nazwa === 'seria' ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
           }
         } else if (typ.szermierka && !(d > 185 && d < typ.zasiegAtaku + b.promien && gra.czas - (e.skokOdW ?? -9) > typ.szermierka.skokCo)) {   // v595: z bliska krąży i tnie; doskok zostaje na otwarcie dystansu
           const kr = droga ? null : krazenie(gra, e, dx, dy, d, szyb, dt); e.kat = doBoh;
