@@ -5575,10 +5575,15 @@ void main() {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
         const otw = zPodstawy(bd, 'otwarte');   // v556: pod otwartym domem zostaje ten sam malunek, więc można przygasić mocniej, a dom nie znika
+        // v746 (Sal i Gork: dom cięty pionowymi pasami): dom z miasta blednie cały naraz, a nie oknem wokół postaci. Za domem albo w środku bohater widzi go jak cień, dla potworów i Wędrowca blednie do połowy
+        if (bd.rys.startsWith('dom-') && !pl.paski.some(q => q.dach)) {
+          const zakryty = p => pl.paski.some(q => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 34 && p.x < q.x1 + 34), mojD = kryciDomy.includes(b) && zakryty(b), obcyD = !mojD && kryciDomy.some(zakryty);
+          for (const q of pl.paski) { const cel = mojD ? (q.tyl ? 0.06 : 0.36) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
+          continue; }
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
           let cel = 1; if (q.dach) { cel = dachBlednie ? 0.2 : 1; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
-          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x); const [dA, dB, mP] = p === b ? OKNO_MURU : [45, 120, mn]; cel = Math.min(cel, d < dA ? mP : d < dB ? mP + (d - dA) / (dB - dA) * (1 - mP) : 1); }   // v697 (Grok R5-01, R5-02): przy wąskim oknie bohater wyglądał, jakby stał na baszcie; szersze pokazuje ziemię, po której idzie
+          for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora - 120 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), wp = Math.min(1, (p.y - q.gora + 120) / 150) * Math.min(1, (q.z - p.y) / 24); const [dA, dB, mP] = p === b ? OKNO_MURU : [45, 120, mn]; cel = Math.min(cel, 1 - wp * (1 - (d < dA ? mP : d < dB ? mP + (d - dA) / (dB - dA) * (1 - mP) : 1))); }   // v697 (Grok R5-01, R5-02): przy wąskim oknie bohater wyglądał, jakby stał na baszcie; szersze pokazuje ziemię, po której idzie
           const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
         continue;
