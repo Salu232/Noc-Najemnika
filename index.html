@@ -262,6 +262,9 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
   font-family: var(--font-tytul); font-size: 17px; box-shadow: 0 0 14px rgba(224, 160, 85, 0.35);
 }
 body:has(#mysl.widac) #akcja { bottom: calc(max(26%, 150px) + 84px + env(safe-area-inset-bottom, 0px)); }   /* paczka wdrożeniowa: nie nachodzi na komunikat na dole */
+/* v730 (runda 9 Groka): na komputerze dymek stoi tuż nad paskiem albo tuż nad dymkiem myśli, a nie na środku ekranu, gdzie zasłaniał klękającego bohatera */
+html:not(.dotyk) body:not(:has(#boss:not([hidden]))) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 26px); }
+html:not(.dotyk) body:not(:has(#boss:not([hidden]))):has(#mysl.widac) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 112px); }
 #akcja.zamkniete { border-color: var(--linia); box-shadow: none; color: var(--przygaszony); }
 #wnetrze {
   position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;

@@ -176,9 +176,7 @@ function uzyjUmiejetnosci(gra, id, w) {
     b.stan = 'wolny'; b.cios = null; zacznijCios(gra, w, false);
     if (b.stan === 'cios') { b.cios.rozplata = true; zacznijCiecie(gra, true); } else ok = false;
   } else if (id === 'grad') {
-    const kat = celKat(gra, w), R = U.lot; b.kat = kat;   /* v574: było HANDLARZ.rzuty.noze, poza Kurhanem puste: umiejętność wyrzucała błąd */ gra.lecace = gra.lecace || [];
-    for (let i = 0; i < U.ile; i++) { const a = kat + (i - (U.ile - 1) / 2) * U.rozrzut; gra.lecace.push({ id: 'noze', widmo: true, x: b.x + Math.cos(a) * 22, y: b.y + Math.sin(a) * 22, vx: Math.cos(a) * R.szybkosc, vy: Math.sin(a) * R.szybkosc, z: 48, t: 0, kat: a }); }
-    gra.zdarzenia.push({ typ: 'rzut', id: 'noze' });
+    b.kat = celKat(gra, w); b.rzut = { id: 'grad', kat: b.kat, t: 0, czas: 0.66, wypusc: 0.2, od: 1, puszczony: false };   // v730 (Sal: „brakuje, jak on nimi rzuca”): najpierw zamach z filmu rzutu, noże lecą z ręki po 0,2 s
   } else if (id === 'taniec') {
     b.stan = 'wolny'; b.cios = null; b.taniec = { n: U.ciecia };
   } else if (id === 'reka') {
@@ -1620,7 +1618,8 @@ function wChacie(gra, dt, w) {
   if (gra.faza === 'walka' && D.otwarte) { D.otwarte = false; gra.zdarzenia.push({ typ: 'drzwi', otwarte: false }); }   // w walce trzaskają
   D.o = Math.max(0, Math.min(1, D.o + (D.otwarte ? 1 : -1) * dt / 0.45));
   CHATA.drzwiOtwarte = D.o > 0.7;
-  const przyDrzwiach = b.stan === 'wolny' && Math.abs(b.x - CHATA.drzwi.x) < 45 && Math.abs(b.y - CHATA.prog.y) < O.zasiegDrzwi;
+  const podDrzwiami = !D.otwarte && !b.wChacie && b.y > CHATA.prog.y - 12 && Math.abs(b.x - CHATA.drzwi.x) < 88 && b.y - CHATA.prog.y < O.zasiegDrzwi + 14;   // v730 (runda 9 Groka): zamknięte drzwi widać już ze schodów ganku, a nie dopiero na wprost klamki
+  const przyDrzwiach = b.stan === 'wolny' && (podDrzwiami || Math.abs(b.x - CHATA.drzwi.x) < 45 && Math.abs(b.y - CHATA.prog.y) < O.zasiegDrzwi);
   const wPrzejsciu = Math.abs(b.x - CHATA.drzwi.x) < 40 && b.y > CHATA.przejscie.y0 - 8 && b.y < CHATA.przejscie.y1 + 8;
   if (przyDrzwiach && !b.spi) {
     if (gra.faza === 'walka') gra.akcja = 'wejdz';                                       // HUD: „Nie teraz”
@@ -3058,6 +3057,11 @@ function aktualizujWrogow(gra, dt) {
 }
 
 // v262: rzuty bohatera. Cel: najbliższy żywy wróg w stożku ±60° przed bohaterem w zasięgu; bez celu prosto przed siebie.
+function wypuscGrad(gra) {   // v730: wachlarz widmowych noży (dotąd leciał od razu po naciśnięciu)
+  const b = gra.bohater, U = UMIEJETNOSCI.grad, R = U.lot, kat = b.rzut.kat; gra.lecace = gra.lecace || [];   /* v574: było HANDLARZ.rzuty.noze, poza Kurhanem puste: umiejętność wyrzucała błąd */
+  for (let i = 0; i < U.ile; i++) { const a = kat + (i - (U.ile - 1) / 2) * U.rozrzut; gra.lecace.push({ id: 'noze', widmo: true, x: b.x + Math.cos(a) * 22, y: b.y + Math.sin(a) * 22, vx: Math.cos(a) * R.szybkosc, vy: Math.sin(a) * R.szybkosc, z: 48, t: 0, kat: a }); }
+  gra.zdarzenia.push({ typ: 'rzut', id: 'noze' });
+}
 const RZUT = { bomba: { czas: 0.75, wypusc: 0.3, od: 0 }, noze: { czas: 0.55, wypusc: 0.18, od: 4 } };   // v266: zamach i wypuszczenie (s); v268: film rzutu, noże zaczynają od klatki 4 (miecz już w lewej ręce)
 function celujRzut(gra, id) {                                          // na początku zamachu bohater obraca się do celu
   const b = gra.bohater, R = HANDLARZ.rzuty[id]; let kat = b.kat ?? 0, dmin = R.zasieg, cel = null;
@@ -3632,10 +3636,10 @@ function aktualizujCele(gra, dt, w) {
   }
   if (b.trucizna > 0) b.trucizna = Math.max(0, b.trucizna - dt);
   if (b.rzut) {
-    if (b.stan !== 'wolny' || b.wChacie) b.rzut = null;
+    if (b.stan !== 'wolny' || b.wChacie) { if (b.rzut.id === 'grad' && !b.rzut.puszczony && b.stan !== 'upadl') wypuscGrad(gra); b.rzut = null; }   // v730: przerwany zamach i tak wypuszcza noże, siła już poszła
     else {
       b.rzut.t += dt;
-      if (!b.rzut.puszczony && b.rzut.t >= b.rzut.wypusc) { b.rzut.puszczony = true; if (gra.rzuty[b.rzut.id] > 0) rzuc(gra, b.rzut.id); }
+      if (!b.rzut.puszczony && b.rzut.t >= b.rzut.wypusc) { b.rzut.puszczony = true; if (b.rzut.id === 'grad') wypuscGrad(gra); else if (gra.rzuty[b.rzut.id] > 0) rzuc(gra, b.rzut.id); }
       if (b.rzut && b.rzut.t >= b.rzut.czas) b.rzut = null;
     }
   }

@@ -226,7 +226,7 @@ void main() {
   }
   // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
-  const KOLOR_FALI = { wir: [0.35, 0.9, 0.45], klatwa: [0.2, 0.13, 0.3], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const KOLOR_FALI = { wir: [0.3, 0.42, 0.2], klatwa: [0.2, 0.13, 0.3], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
   let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
@@ -2511,6 +2511,7 @@ void main() {
   const wirSp = (() => {
     const k = new P.Container(); k.visible = false; portalZiemiaC.addChild(k);
     const tw = P.Texture.from(new URL('../grafika/portal-wir.webp', import.meta.url).href);
+    const zew = new P.Container(); zew.scale.y = PERSP; k.addChild(zew); k.zew = Array.from({ length: 6 }, () => { const s = new P.Sprite(P.Texture.EMPTY); s.anchor.set(0.5); s.visible = false; zew.addChild(s); return s; }); k.fala = k.zew.pop();   // v730: malowany muł zbiega z całego zasięgu do leja; fala: pierścień po wybuchu
     const sp = new P.Container(); k.addChild(sp);
     const baza = new P.Sprite(tw); baza.anchor.set(0.505, 0.485); baza.alpha = 0.56; baza.tint = 0x7e9c72; sp.addChild(baza);
     const obr = new P.Sprite(tw); obr.anchor.set(0.505, 0.485); obr.alpha = 0.88; obr.tint = 0xa8c89a; sp.addChild(obr);
@@ -3674,14 +3675,10 @@ void main() {
   // Uderzenie klątwy: fala po ziemi, pioruny w górę, odłamki, pęknięcia zostają na ziemi.
   // v252: wybuch Wiru z bagna: zielono-czarna fala błota, bryzgi i pęknięcia jak po klątwie, ale w kolorach bagna
   function wybuchWiru(z) {
-    pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg * 1.5, t: 0, czas: 0.5, kolor: 0x5acf6a, ziemia: true, gr: 4 });
-    pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: z.zasieg, t: 0, czas: 0.25, kolor: 0xd8ffd0, ziemia: true });
-    for (let i = 0; i < 26; i++) { const a = losuj(0, TAU), v = losuj(140, 340); obloczek(z.x, z.y - 6, Math.cos(a) * v, Math.sin(a) * v * PERSP - losuj(20, 90), 2, losuj(4, 9), losuj(0.35, 0.7), 0.9, Math.random() < 0.6 ? 0x1c2a18 : 0x4a7a40, false); }
-    for (let i = 0; i < 12; i++) { const a = losuj(0, TAU); obloczek(z.x + Math.cos(a) * 30, z.y + Math.sin(a) * 14, Math.cos(a) * 40, -losuj(30, 70), 6, losuj(26, 44), losuj(0.8, 1.3), 0.5, 0x2a4a2c, false); }
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kurz(z.x + Math.cos(a) * 16, z.y + Math.sin(a) * 8, a, 1, 2.4); }
-    vfx('vfx-wyjscie-ziemia-anim', z.x, z.y - 34, { szer: 270, czas: 0.75, add: false, barwa: 0xa8cf96, gdzie: 'aktorzy' }); vfx('parowanie-iskra', z.x, z.y - 20, { szer: 150, czas: 0.3, barwa: 0x5cf08c, alfa: 0.5 });   // v682: bryła błota i zielony błysk zamiast ognistej gwiazdy
+    vfx('vfx-wyjscie-ziemia-anim', z.x, z.y - 42, { szer: 330, czas: 0.8, add: false, barwa: 0xb4c886, gdzie: 'aktorzy' }); efUm.wirWybuch(z.x, z.y, z.zasieg);   // v730: korona błota zamiast zielonych kółek
+    for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, w = i % 2; obloczek(z.x + Math.cos(a) * (w ? 34 : 62), z.y + Math.sin(a) * (w ? 18 : 36), Math.cos(a) * losuj(60, 130), Math.sin(a) * 50 - (w ? losuj(120, 230) : losuj(30, 80)), 8, losuj(22, 46), losuj(0.55, 1.05), 0.62, w ? 0x141a0e : 0x2b3420, false); }
     stanRys.kop.y += 10; stanRys.ucisk = 1.4;   // audyt_v348: nie zerujemy stanRys.wir od razu — wir kręci się dalej i miękko zanika po pełnym czasie trwania
-    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 2.2, sila: 34, kolor: KOLOR_FALI.wir });
+    fala({ x: z.x, y: z.y, czas: 0.6, r0: 20, r1: z.zasieg * 2.2, sila: 24, kolor: KOLOR_FALI.wir });
     napis('Wir z bagna', z.x, z.y - 110, 0x9ef0a0);
   }
   // v262: bomba z prochem: pomarańczowy błysk, ziemia i dym w górę, fala jak po przemianie
@@ -4443,7 +4440,7 @@ void main() {
       else if (z.typ === 'klatwa') uderzenieKlatwy(z);
       else if (z.typ === 'wir_laduje') { stanRys.wirOd = czas; }
       else if (z.typ === 'boss') { const w = gra.wrogowie.find(e => e.typ.nazwa === 'wedrowiec'); if (w) { vfx('vfx-wir-wedrowca-anim', w.x, w.y - 60, { szer: 260, czas: 1.4, fps: 10, add: false, alfa: 0.9 }); gra.zdarzenia.push({ typ: 'probka', n: 'wir-wedrowca', glos: 0.85, odstep: 3 }); } }   // v306: wędrowiec wchodzi w wirze
-      else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg, czas: z.czas || WIR.trwa || 4.2, kat1: 0, kat2: 0 }; pierscienie.push({ x: z.x, y: z.y, r0: z.zasieg, r1: 30, t: 0, czas: WIR.wciaga, kolor: 0x7adf7a, ziemia: true, gr: 3, alfa: 0.7 }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
+      else if (z.typ === 'wir_wciaga') { stanRys.wir = { x: z.x, y: z.y, od: czas, R: z.zasieg, czas: z.czas || WIR.trwa || 4.2, kat1: 0, kat2: 0 }; efUm.wir(z.x, z.y, z.zasieg, z.czas || WIR.trwa || 4.2, WIR.wciaga); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kurz(z.x + Math.cos(a) * 10, z.y + Math.sin(a) * 5, a, 1, 1.2); } }
       else if (z.typ === 'wir_wybuch') { if (z.bomba) wybuchBomby(z); else wybuchWiru(z); }
     }
     if (b.trucizna > 0 && Math.random() < dt * 9) obloczek(b.x + losuj(-22, 22), b.y - losuj(20, 55), losuj(-6, 6), losuj(10, 30), 1.5, losuj(3, 5), losuj(0.35, 0.6), 0.7, 0x7adf5a, false);   // v267: zielone krople z ostrza
@@ -5423,25 +5420,22 @@ void main() {
           const wzrost = 0.78 + 0.22 * Math.sqrt(fadeIn);
           const animW = NOWY_BOH.wirAnim;
           if (animW && animW.length === 8) {
-            // Wybór klatki z 8-klatkowego wir-bagienny-anim.png: otwarcie (0-2) -> pętla wrzącego leja (2-6-3) -> zamknięcie (6-7)
-            let idxV = 0;
-            if (wiek < 0.28) idxV = Math.min(2, Math.floor((wiek / 0.28) * 3));
-            else if (czasTrw - wiek < 0.42) idxV = (czasTrw - wiek) < 0.20 ? 7 : 6;
-            else {
-              const petla = [2, 3, 4, 5, 6, 5, 4, 3];
-              idxV = petla[Math.floor((wiek - 0.28) * 8.5) % petla.length];
-            }
+            // v730: jedna klatka z pianą, która się obraca; przeskakiwanie klatek przy obrocie szarpało. Otwarcie 0–3, zamknięcie 6–7
+            const idxV = wiek < 0.24 ? Math.min(3, Math.floor(wiek / 0.06)) : czasTrw - wiek < 0.2 ? 7 : czasTrw - wiek < 0.42 ? 6 : 4;
             const tv = animW[idxV];
             k.obr.texture = tv;
             k.obr.anchor.set(0.5, 0.5);
             k.baza.visible = false;
-            const sk = (wr.R * 0.78) / 256;
+            const sk = (wr.R * 1.05) / 256;   // v730: lej większy
             k.sp.scale.set(1, 0.64);
-            k.obr.scale.set(sk, sk / 0.64);
-            if (k.maska) { k.maska.width = wr.R * 0.86; k.maska.height = wr.R * 0.58; }
+            k.obr.scale.set(sk, sk / 0.76);   // v730: rysunek jest spłaszczony do 0,76, więc najpierw koło, potem perspektywa; inaczej przy obrocie się chwiał
+            if (k.maska) { k.maska.width = wr.R * 1.16; k.maska.height = wr.R * 0.78; }
             if (k.lej) { k.lej.width = wr.R * 0.34; k.lej.height = wr.R * 0.22; k.lej.alpha = 0.55; }
-            wr.kat2 = (wr.kat2 || 0) - dt * (wiek < WIR.wciaga ? 1.15 : 0.68);
+            wr.kat2 = (wr.kat2 || 0) - dt * (0.9 + 3.4 * Math.max(0, Math.min(1, 1 - (wiek - WIR.wciaga) / 0.8)));
             k.obr.rotation = wr.kat2;
+            const ss = Math.max(0, Math.min(1, 1 - (wiek - WIR.wciaga) / 0.7)); wr.faza = (wr.faza || 0) + dt * (0.35 + 1.15 * ss);
+            k.zew.forEach((s, j) => { const f = (wr.faza + j / 5) % 1, z = wr.R * ((0.38 + 0.69 * ss) * Math.pow(1 - f, 0.8) + 0.24) / 95; s.visible = true; s.texture = animW[4 + j % 2]; s.scale.set(z, z / 0.76); s.rotation = wr.kat2 * 0.8 + j * 1.9; s.alpha = Math.min(1, f * 3.2, (1 - f) * 2.5) * (0.4 + 0.35 * ss) * Math.min(1, wiek / 0.2); });
+            const ft = wiek - WIR.wciaga; k.fala.visible = ft > 0 && ft < 0.5; if (k.fala.visible) { const q = ft / 0.5, z = wr.R * (0.3 + 1.0 * (1 - (1 - q) * (1 - q))) / 88; k.fala.texture = animW[1]; k.fala.scale.set(z, z / 0.76); k.fala.alpha = 0.95 * (1 - q) * (1 - q * 0.4); }
           } else {
             const tw = k.obr.texture;
             k.baza.visible = true;
@@ -5641,6 +5635,7 @@ void main() {
         znaki.lineStyle(0);
       }
     }
+    if (b.rzut && b.rzut.id === 'grad' && !b.rzut.puszczony && b.stan === 'wolny') { const q = Math.min(1, b.rzut.t / b.rzut.wypusc), s = Math.cos(b.rzut.kat) < 0 ? -1 : 1; if (q > 0.25) efUm.wDloni(b.x - s * (20 + 14 * q), b.y - 66 - 12 * q, s, (q - 0.25) / 0.75); }   // v730: widmowe noże zapalają się między palcami w zamachu
     for (const r of gra.lecace || []) {                                  // v262: bomba (łukiem, lont iskrzy) i noże (lecą ostrzem naprzód)
       efUm.pocisk(smugi, r, czas);   // v681: garnek z lontem i prawdziwa klinga
     }

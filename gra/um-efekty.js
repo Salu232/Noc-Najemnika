@@ -7,14 +7,14 @@ export function klatkaRzutu(L, u) {
   return L[Math.min(L.length - 1, i)];
 }
 // gest umiejętności: Grad noży to szybki wyrzut, Łańcuch i Ręka umarłych: moc z przeklętej pięści (arkusz klątwy, klatki 2–5)
-export const GEST = { grad: { rzut: true, czas: 0.42, wypusc: 0.05, od: 8 }, lancuch: { czas: 0.5, kl: [[0.05, 2], [0.26, 3], [0.4, 4], [9, 5]] }, reka: { czas: 0.62, kl: [[0.08, 1], [0.16, 2], [0.4, 3], [0.52, 4], [9, 5]] },
+export const GEST = { lancuch: { czas: 0.5, kl: [[0.05, 2], [0.26, 3], [0.4, 4], [9, 5]] }, reka: { czas: 0.62, kl: [[0.08, 1], [0.16, 2], [0.4, 3], [0.52, 4], [9, 5]] },
   dotyk: { czas: 0.95, trzyma: 0.4, rzut: true, kl: [[0.06, 20], [0.14, 19], [0.22, 18], [0.74, 16], [0.82, 19], [0.89, 20], [9, 23]] } };   // v701: dłoń na totemie i kamieniu: wyciągnięta ręka z klatek rzutu (numery w AB.rzut); trzyma: chwila, w której czas gestu stoi (scena przy kamieniu)
 export const klatkaGestu = (G, t) => { for (const [k, i] of G.kl) if (t < k) return i; return 5; };
 
 export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
   const g = new P.Graphics(), z = new P.Graphics(); g.blendMode = P.BLEND_MODES.ADD; const gt = new P.Graphics(); nad.addChild(gt, g);   // v718: gt: atrament pod światłem
   ziemia.addChild(z);
-  const zr = new P.Graphics(), zz = new P.Graphics(); zz.blendMode = P.BLEND_MODES.ADD; ziemia.addChild(zr, zz); const rysy = [], zyly = [], wbite = [], rozplaty = [], bryly = [];   // v718: rysa po Rozpłataniu: tusz i pod nim żar
+  const zr = new P.Graphics(), zz = new P.Graphics(); zz.blendMode = P.BLEND_MODES.ADD; ziemia.addChild(zr, zz); const rysy = [], zyly = [], wbite = [], rozplaty = [], bryly = [], wiry = [], korony = [];   // v718: rysa po Rozpłataniu: tusz i pod nim żar
   const pioruny = [], smugi = []; let nr = 0;
   const zygzak = (a, b, roz) => { let L = [a, b]; for (let s = 0; s < 4; s++) { const N = [L[0]]; for (let i = 1; i < L.length; i++) { const p = L[i - 1], q = L[i], dx = q.x - p.x, dy = q.y - p.y, o = los(-1, 1) * roz; N.push({ x: (p.x + q.x) / 2 - dy * o, y: (p.y + q.y) / 2 + dx * o }, q); } L = N; } return L; };
   const linia = (G, L, sz, kol, al, zwez) => { for (let i = 1; i < L.length; i++) { const w = zwez ? sz * (1 - i / L.length) : sz; G.lineStyle({ width: Math.max(0.6, w), color: kol, alpha: al, cap: 'round', join: 'round' }); G.moveTo(L[i - 1].x, L[i - 1].y); G.lineTo(L[i].x, L[i].y); } };
@@ -29,7 +29,28 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
     const pkt = [...A]; for (let i = 0; i < B.length; i += 2) pkt.push(B[i], B[i + 1]); G.lineStyle(0); G.beginFill(kol, al); G.drawPolygon(pkt); G.endFill();
   };
   const pekniecie = (x, y, kat, dl, n, roz) => { const L = []; let bok = 0; for (let i = 0; i <= n; i++) { bok += los(-1, 1) * roz; bok *= 0.72; const d = dl * i / n; L.push({ x: x + Math.cos(kat) * d - Math.sin(kat) * bok, y: y + (Math.sin(kat) * d + Math.cos(kat) * bok) * PERSP, w: los(0.6, 1.25) }); } return L; };
+  // v730 (Sal: „z tym wirem poprawić, bo tak to słabe”): strugi błota i piany zbiegają się po spirali z całego zasięgu do leja pod bohaterem
+  const BLOTO = { tusz: 0x080b06, bloto: 0x2a311d, zielen: 0x5b6d3c, piana: 0xc3cfa4 };
+  const spirala = (W, a, s, Rz) => { const r = 20 + (Rz - 20) * Math.pow(1 - s, 0.85), k = a - 3.1 * s - W.obrot; return [W.x + Math.cos(k) * r, W.y + Math.sin(k) * r * PERSP, r]; };
+  const struga = (W, a, s0, s1, Rz, sz, kol, al, bok = 0) => {
+    const n = 13, A = [], B = []; let px, py; s0 = Math.max(0, s0); s1 = Math.min(1, s1); if (s1 - s0 < 0.02) return;
+    for (let i = 0; i <= n; i++) { const q = i / n, s = s0 + (s1 - s0) * q, [x, y, r] = spirala(W, a, s, Rz + bok), [x2, y2] = spirala(W, a, s + 0.01, Rz + bok), dx = x2 - x, dy = (y2 - y) / PERSP, d = Math.hypot(dx, dy) || 1, w = sz * Math.pow(Math.sin(Math.PI * Math.pow(q, 1.5)), 0.8) * (0.45 + 0.75 * r / Rz); A.push(x - dy / d * w, y + dx / d * w * PERSP); B.push([x + dy / d * w, y - dx / d * w * PERSP]); }
+    for (let i = B.length - 1; i >= 0; i--) A.push(B[i][0], B[i][1]); zr.lineStyle(0); zr.beginFill(kol, al); zr.drawPolygon(A); zr.endFill();
+  };
+  // bryzg błota: kropla wyciągnięta wzdłuż lotu, tusz na brzegu, w środku muł i mokry połysk
+  const kropla = (G, x, y, vx, vy, r, al) => { const v = Math.hypot(vx, vy) || 1, ux = vx / v, uy = vy / v, l = r * (1 + Math.min(3.4, v / 85)), O = (w, d) => { const o = []; for (let i = 0; i <= 6; i++) { const k = -Math.PI / 2 + Math.PI * i / 6, c = Math.cos(k) * w, s = Math.sin(k) * w; o.push(x + ux * c - uy * s, y + uy * c + ux * s); } o.push(x - ux * d * 0.45 - uy * w * 0.42, y - uy * d * 0.45 + ux * w * 0.42, x - ux * d, y - uy * d, x - ux * d * 0.45 + uy * w * 0.42, y - uy * d * 0.45 - ux * w * 0.42); return o; };
+    G.lineStyle(0); G.beginFill(BLOTO.tusz, 0.9 * al); G.drawPolygon(O(r + 1.3, l + 3)); G.endFill(); G.beginFill(r < 3 ? 0xa9b584 : 0x464a31, al); G.drawPolygon(O(r * 0.8, l * 0.9)); G.endFill(); if (r > 2.6) { G.beginFill(BLOTO.piana, 0.35 * al); G.drawEllipse(x - r * 0.3, y - r * 0.38, r * 0.2, r * 0.13); G.endFill(); } };
   return {
+    wDloni(x, y, s, q) { for (const k of [-0.45, 0, 0.45]) { const a = -Math.PI / 2 + k - s * 0.35, l = 13 * q; g.lineStyle({ width: 5, color: 0x7a38f0, alpha: 0.3 * q, cap: 'round' }); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.lineStyle({ width: 1.8, color: 0xe4d4ff, alpha: 0.9 * q, cap: 'round' }); g.moveTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } g.lineStyle(0); },
+    wir(x, y, R, czas, wciaga) {
+      wiry.push({ x, y, R, czas, wciaga, t: 0, obrot: 0, S: Array.from({ length: 11 }, (_, i) => ({ a: i / 11 * TAU + los(-0.2, 0.2), f: los(0, 1), v: los(0.85, 1.2), sz: los(0.7, 1.25) })),
+        D: Array.from({ length: 26 }, () => ({ a: los(0, TAU), f: los(0, 1), v: los(0.8, 1.35), r: los(1.8, 4.4), z: los(4, 26), k: los(0, 6), patyk: Math.random() < 0.35 })) });
+    },
+    wirWybuch(x, y, R) {
+      const J = []; for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + los(-0.2, 0.2), sila = los(0.7, 1.25), d = R * los(0.2, 0.42); for (let k = 0; k < 9; k++) { const q = k / 8, w = a + los(-0.09, 0.09), v = (50 + 130 * q) * sila; J.push({ x: Math.cos(w) * d, y: Math.sin(w) * d * PERSP, z: 0, vx: Math.cos(w) * v, vy: Math.sin(w) * v * PERSP, vz: (240 + 330 * q) * sila, r: (k % 3 === 2 ? los(1.3, 2.4) : los(2.4, 7)) * (1.2 - q * 0.55), t0: los(0, 0.05) }); } }
+      korony.push({ x, y, R, t: 0, J });
+      for (let i = 0; i < 14; i++) { const a = los(0, TAU), v = los(70, 260); bryly.push({ x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 40 * PERSP, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: los(190, 420), r: los(2.4, 6.4), k: los(0, 6), vk: los(-9, 9), t: -los(0, 0.06), bloto: true }); }
+    },
     // v718: rysa w ziemi od stóp w stronę ciosu; żarzy się w środku, dymi i stygnie na czarno
     rysa(x, y, kat, dl) {
       const L = pekniecie(x + Math.cos(kat) * 34, y + Math.sin(kat) * 34 * PERSP, kat, dl, 15, 9), boki = [];
@@ -73,6 +94,22 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
     czysc() { g.clear(); gt.clear(); z.clear(); zr.clear(); zz.clear(); },
     krok(dt) {
       nr++;
+      for (let i = wiry.length - 1; i >= 0; i--) {   // v730
+        const W = wiry[i]; W.t += dt; if (W.t >= W.czas) { wiry.splice(i, 1); continue; }
+        const ssie = W.t < W.wciaga + 0.1, m = ssie ? 1 : Math.max(0, 1 - (W.t - W.wciaga - 0.1) / 0.7), al = Math.min(1, W.t / 0.12) * Math.min(1, (W.czas - W.t) / 0.7), Rz = W.R * (0.6 + 0.4 * m), tempo = 0.5 + 0.95 * m; W.obrot += dt * (0.8 + 2.4 * m);
+        const dl = 0.42 + 0.1 * m;
+        for (const s of W.S) s.f += dt * tempo * s.v;
+        for (const s of W.S) { const q = (s.f % 1) * (1 + dl); struga(W, s.a, q - dl, q, Rz, 7 * s.sz, BLOTO.tusz, 0.34 * al); struga(W, s.a - 0.07, q - dl * 0.7, q - 0.05, Rz, 1.6 * s.sz, BLOTO.piana, 0.42 * al, 5); }
+        for (const d of W.D) { d.f += dt * tempo * 1.25 * d.v; const f = d.f % 1, [x, y] = spirala(W, d.a, f, Rz), z0 = d.z * Math.sin(Math.PI * f) * (0.35 + 0.65 * m), a = al * Math.min(1, f * 6, (1 - f) * 5), G = y > W.y + 6 ? gt : zr, k = d.k + d.f * 9; zr.lineStyle(0); zr.beginFill(0, 0.3 * a); zr.drawEllipse(x, y, d.r * 1.2, d.r * 0.5); zr.endFill(); G.lineStyle(0);
+          const c = Math.cos(k), s = Math.sin(k), O = l => l.flatMap(([u, v]) => [x + c * u - s * v, y - z0 + (s * u + c * v) * 0.8]); G.beginFill(BLOTO.tusz, a); G.drawPolygon(O(d.patyk ? [[-d.r * 3, -1.4], [d.r * 3, -0.8], [d.r * 3.2, 1], [-d.r * 2.8, 1.5]] : [[-d.r, -d.r * 0.5], [0, -d.r], [d.r, -d.r * 0.3], [d.r * 0.7, d.r * 0.8], [-d.r * 0.6, d.r * 0.8]])); G.endFill(); if (!d.patyk) { G.beginFill(BLOTO.zielen, 0.8 * a); G.drawPolygon(O([[-d.r * 0.5, -d.r * 0.4], [0, -d.r * 0.7], [d.r * 0.3, -d.r * 0.2]])); G.endFill(); } }
+      }
+      for (let i = korony.length - 1; i >= 0; i--) {   // v730: wybuch wiru: korona błota wokół bohatera i fala mułu po ziemi
+        const K = korony[i]; K.t += dt; if (K.t > 1.3) { korony.splice(i, 1); continue; }
+        for (const j of K.J) { if (K.t < j.t0) continue; if (!j.lezy) { j.vz -= 780 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.z += j.vz * dt; if (j.z < 0) { j.z = 0; j.lezy = K.t; } } const x = K.x + j.x, y = K.y + j.y;
+          if (j.lezy) { const q = Math.min(1, (K.t - j.lezy) / 0.08), al = Math.min(1, (1.3 - K.t) / 0.4); zr.lineStyle(0); zr.beginFill(BLOTO.tusz, 0.7 * al); zr.drawEllipse(x, y, j.r * (1 + 0.9 * q), j.r * (0.5 + 0.3 * q)); zr.endFill(); zr.beginFill(BLOTO.bloto, 0.8 * al); zr.drawEllipse(x, y, j.r * (0.6 + 0.7 * q), j.r * (0.3 + 0.2 * q)); zr.endFill(); }
+          else kropla(j.y > 4 ? gt : zr, x, y - j.z, j.vx, j.vy - j.vz, j.r, 1); }
+        const b = Math.max(0, 1 - K.t / 0.16); if (b) { zz.lineStyle(0); for (const rr of [1, 0.72, 0.46]) { zz.beginFill(0x7fae4c, 0.16 * b); zz.drawEllipse(K.x, K.y, K.R * rr, K.R * rr * PERSP); zz.endFill(); } }
+      }
       for (let i = rysy.length - 1; i >= 0; i--) {
         const R = rysy[i]; R.t += dt; if (R.t < 0) continue; if (R.t > 4.2) { rysy.splice(i, 1); continue; }
         const ros = Math.min(1, R.t / 0.13), zar = Math.pow(Math.max(0, 1 - R.t / 1.9), 1.4), tetno = 0.86 + 0.14 * Math.sin(R.t * 21), al = Math.min(1, (4.2 - R.t) / 1.6);
@@ -96,7 +133,7 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
       }
       for (let i = bryly.length - 1; i >= 0; i--) { const B = bryly[i]; B.t += dt; if (B.t < 0) continue; B.vz -= 760 * dt; B.x += B.vx * dt; B.y += B.vy * dt; B.z += B.vz * dt; B.k += B.vk * dt; if (B.z < 0) { if (B.vz < -90) { B.z = 0; B.vz *= -0.28; B.vx *= 0.5; B.vy *= 0.5; B.vk *= 0.5; } else { B.z = 0; B.vz = 0; B.vx = B.vy = B.vk = 0; } }
         if (B.t > 1.3) { bryly.splice(i, 1); continue; } const al = Math.min(1, (1.3 - B.t) / 0.35), G = B.z > 2 ? gt : zr, O = r => [0, 1.1, 2.3, 3.2, 4.4, 5.3].flatMap((a, j) => [B.x + Math.cos(a + B.k) * r * (j % 2 ? 1 : 0.72), B.y - B.z + Math.sin(a + B.k) * r * (j % 2 ? 0.8 : 0.62)]);
-        zr.lineStyle(0); zr.beginFill(0x000000, 0.3 * al); zr.drawEllipse(B.x, B.y, B.r * 1.1, B.r * 0.45); zr.endFill(); G.lineStyle(0); G.beginFill(0x0d0908, al); G.drawPolygon(O(B.r + 1.2)); G.endFill(); G.beginFill(0x3b2c22, al); G.drawPolygon(O(B.r * 0.72)); G.endFill(); if (B.zar && B.t < 0.6) { g.lineStyle(0); g.beginFill(0xff5a1c, 0.55 * (1 - B.t / 0.6)); g.drawPolygon(O(B.r * 0.55)); g.endFill(); } }
+        zr.lineStyle(0); zr.beginFill(0x000000, 0.3 * al); zr.drawEllipse(B.x, B.y, B.r * 1.1, B.r * 0.45); zr.endFill(); G.lineStyle(0); G.beginFill(0x0d0908, al); G.drawPolygon(O(B.r + 1.2)); G.endFill(); G.beginFill(B.bloto ? 0x35401f : 0x3b2c22, al); G.drawPolygon(O(B.r * 0.72)); G.endFill(); if (B.zar && B.t < 0.6) { g.lineStyle(0); g.beginFill(0xff5a1c, 0.55 * (1 - B.t / 0.6)); g.drawPolygon(O(B.r * 0.55)); g.endFill(); } }
       for (let i = zyly.length - 1; i >= 0; i--) {
         const V = zyly[i]; V.t += dt; const trwa = 1.05 + V.Z.length * 0.05; if (V.t > trwa) { zyly.splice(i, 1); continue; }
         V.Z.forEach((o, j) => { const t = V.t - j * 0.05; if (t < 0) return; const q = t / 1.05, al = Math.min(1, (1 - q) * 1.8), gr = 1 - q * 0.55; if (al <= 0) return;
