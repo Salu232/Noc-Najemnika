@@ -133,3 +133,12 @@ export function zrobPlamki(P, C) {
   const T = P.Texture.from(cv), L = []; let n = 0;
   return { od() { n = 0; }, d(x, y, rx, ry, kolor, alfa, swieci = false) { const s = L[n] || (L[n] = C.addChild(new P.Sprite(T))); n++; s.anchor.set(0.5); s.position.set(x, y); s.width = rx * 2.9; s.height = ry * 3.4; s.tint = kolor; s.alpha = alfa; s.blendMode = swieci ? P.BLEND_MODES.ADD : P.BLEND_MODES.NORMAL; s.visible = true; }, reszta() { for (let i = n; i < L.length; i++) L[i].visible = false; } };
 }
+// v723 (Grok R8, Sal): ogień odbity w wodzie to słup krótkich, drżących pasków, które w dół rzedną i gasną, a nie jedna plama. pl: plamki, y0: linia wody, dl: długość słupa
+export function odbicieOgnia(pl, x, y0, dl, szer, moc, czas, faza, glebia) {
+  if (glebia(x, y0 + dl * 0.3) > 0.05) pl.d(x, y0 + dl * 0.32, szer * 1.1, dl * 0.2, 0xd87a34, moc * 0.16, true);
+  for (let s = 0, y = y0; y < y0 + dl; s++, y = y0 + s * 6.5) {
+    if (glebia(x, y) < 0.05) continue;
+    const q = (y - y0) / dl, f = czas * 2.7 + faza + s * 2.4, blysk = 0.55 + 0.45 * Math.sin(f * 1.3), w = szer * (0.42 + 0.3 * Math.sin(f * 0.6 + s)) * (1 - 0.3 * q);
+    pl.d(x + Math.sin(f) * (1.5 + q * 7), y, w, 1.15, q < 0.4 ? 0xffc673 : 0xe08a40, moc * (1 - q) * blysk, true);
+  }
+}

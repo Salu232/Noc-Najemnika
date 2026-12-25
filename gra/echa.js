@@ -57,10 +57,13 @@ export const SCENY = {
       const poza = { bok: lerp(0, 0.25, mach), by: 37, sklon: 0.08 + sadza * 0.22 + pch * 0.42, prawa: mach > 0.4 ? [13 + Math.sin(t * 5.2) * 4.5, -84] : [lerp(12, 21, Math.max(pch, sadza * 0.7)), lerp(-36, -42, pch)], lokP: mach > 0.4 ? 1 : -1, lewa: [lerp(5, 20, Math.max(pch, sadza * 0.7)), -38], lokL: -1, nogaP: [4 + pch * 5, 0], nogaL: [-5, 0], wiatr: 1.5 };
       const kl = [[t < 2.45 ? kd('jezioro', 'K0', zz(t, 1.9, 2.45)) : t < 4.25 ? (t < 3.55 ? ciag('jezioro', 'K0')[0] + 10 : kd('jezioro', 'K1', zz(t, 3.55, 4.25))) : wa('jezioro', 'K2', -Math.cos((t - 4.25) * 5.4)), 1]];
       return { kl, poza, odbij: -1, dx: -pch * 9, woda: 21, sypie: od(t, 7.6, 9) }; } },
-    { x: -26, y: 8, s: DZIECKO, rzecz: true, ruch: t => {   // łódź; dziecko siedzi w niej do mgły
+    { x: -51, y: 22, s: DZIECKO, rzecz: true, wiel: 1.6, ruch: t => {   // łódź; dziecko siedzi w niej do mgły; v723: łódź wielkości prawdziwej (wiel), dziecko to osobny rysunek
       const q = z01((t - 2.6) / 6.2), pl = q * q * (2.2 - 1.2 * q), mgla = od(t, 6.6, 8.2), pust = t > 8.5, wr = od(t, 8.6, 9.8);
       const kol = Math.sin(t * 1.7) * 1.1;
-      return { kl: [[ciag('jezioro', pust ? 'L1' : 'L0')[0], 1, -12, 6 + kol, Math.sin(t * 1.7 + 0.8) * 0.012, 0, 0]], poza: { bok: 0.3, by: 12, sklon: 0.02, prawa: [6, -16], lewa: [-3, -16], nogaP: [9, -4], nogaL: [6, -4] }, bezPostaci: pust, postacDy: -17 + kol, postacDx: 2, rzeczy: [['lodz', 0, kol, 0.92]], dx: pust ? lerp(-330, -372, z01((t - 8.6) / 3.6)) : -pl * 112, dy: pust ? lerp(150, 172, z01((t - 8.6) / 3.6)) : pl * 42, alfa: pust ? wr * 0.9 : 1 - mgla, woda: 0, zanik: 6 }; } },
+      return { kl: [[ciag('jezioro', 'L1')[0], 1, -12, 6 + kol, Math.sin(t * 1.7 + 0.8) * 0.012, 0, 0]], poza: { bok: 0.3, by: 12, sklon: 0.02, prawa: [6, -16], lewa: [-3, -16], nogaP: [9, -4], nogaL: [6, -4] }, bezPostaci: pust, postacDy: -17 + kol, postacDx: 2, rzeczy: [['lodz', 0, kol, 0.92]], dx: pust ? lerp(-330, -372, z01((t - 8.6) / 3.6)) : -pl * 46, dy: pust ? lerp(150, 172, z01((t - 8.6) / 3.6)) : pl * 96, alfa: pust ? wr * 0.9 : 1 - mgla, woda: 0, zanik: 6 }; } },
+    { x: -52.6, y: 11, s: DZIECKO, tylko: true, rzecz: true, wiel: 1.1, nad: 14, ruch: t => {   // v723: dziecko na ławce łodzi
+      const q = z01((t - 2.6) / 6.2), pl = q * q * (2.2 - 1.2 * q), kol = Math.sin(t * 1.7) * 1.1;
+      return { kl: [[ciag('jezioro', 'L0')[0], 1, -12, 6 + kol * 1.45, Math.sin(t * 1.7 + 0.8) * 0.012, 0, 0]], poza: STOI, dx: -pl * 46, dy: pl * 96, alfa: t > 8.5 ? 0 : 1 - od(t, 6.6, 8.2), woda: 0, zanik: 6 }; } },
   ] },
   brama: { obraz: 'brama', trwa: 10.6, sypie: [9, 10.5], okiennice: [2.2, 3.9, 5.6, 7.1], kto: [
     { x: 0, y: 0, s: PIECZETARZ, ruch: t => ({ kl: plaszcz(t), poza: { ...TYLEM, przed: 'tyl', lokP: 1, prawa: [17 + Math.sin(t * 0.9) * 0.6, -31], lewa: [-13, -33], glowa: [0, od(t, 7.6, 8.4) * 2.6], sklon: od(t, 7.6, 8.6) * 0.05, wiatr: 1.5 + Math.sin(t * 1.3), rabek: 3 + Math.sin(t * 1.6) * 0.5 } }) },

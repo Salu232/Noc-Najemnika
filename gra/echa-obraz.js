@@ -122,7 +122,7 @@ export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
         if (!r.bezPostaci) { o.save(); o.translate(r.postacDx || 0, r.postacDy || 0); o.scale(sk, sk); if (w.rzecz) { o.beginPath(); o.rect(-40, -80, 80, 80 + 3); o.clip(); } postac(o, r.poza, w.s); if (!w.rzecz) rz(false); o.restore(); }
         if (w.rzecz && !r.bezPostaci) { o.save(); o.beginPath(); o.rect(-60, -15 + (r.rzeczy[0][2] || 0), 120, 40); o.clip(); rz(false); o.restore(); }
       }, { rozsyp: roz, przes: (e.t * 9 + i * 71) % 256, zanik: im ? 5 : r.zanik ?? lerp(15, 3, Math.min(1, r.poza.pada || 0)), odbij: im ? r.odbijKl || 1 : r.odbij || 1, woda: r.woda || 0 }); p.t.update(); }
-      for (const [s, a] of im ? [[p.a, 0.8], [p.b, 0.1]] : [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set(1 / KL); s.position.set(x, y + (r.woda || 0)); s.alpha = al * a * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y;
+      for (const [s, a] of im ? [[p.a, 0.8], [p.b, 0.1]] : [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set((im && w.wiel || 1) / KL); s.position.set(x, y + (r.woda || 0)); s.alpha = al * a * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y + (w.nad || 0);
       if (roz > 0.02 && roz < 0.95 && Math.random() < dt * 60) { const z0 = 1.1 + Math.random() * 1.2; platki.push({ x: x + (Math.random() - 0.5) * 26 * sk, y: y - Math.random() * 72 * sk * (r.poza.pada ? 0.3 : 1), vx: 6 + Math.random() * 16, vy: -8 - Math.random() * 22, z: z0, z0, r: 0.8 + Math.random() * 1.3, f: Math.random() * 6, c: [0x9aa1a9, 0x757c85, 0xbcc3ca][Math.random() * 3 | 0] }); }
     }
     for (; i < pula.length; i++) pula[i].a.visible = pula[i].b.visible = false;

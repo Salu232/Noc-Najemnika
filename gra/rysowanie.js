@@ -14,7 +14,7 @@ import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { zrobSladyBloto, blotoObrazow } from './slady-bloto.js';
-import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
+import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, odbicieOgnia, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
@@ -29,7 +29,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
+import { gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze, odStrumyka } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { SIAD_WEDR, GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -1231,6 +1231,9 @@ void main() {
   let kociolBable = null, bagnoWodaEfekty = null, bagnoPlamki = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
   let bagnoKrokDyst = 0, bagnoKrokStrona = 1, bagnoBlyskZa = 16 + Math.random() * 14, bagnoBlyskT = 0;
   const bagnoDeszczKregi = [], bagnoBable = [];
+  // v723: czy w tym miejscu widać otwartą wodę (kółka deszczu): nie pod dachem, ścianą, pomostem ani na kładkach
+  const naTafli = (x, y) => WODA ? glebia(x, y) > 0.15 && [[0, 0], [22, 0], [-22, 0], [0, 12], [0, -12]].every(([dx, dy]) => { const q = { x: x + dx, y: y + dy }; return !strefaChatyWiedzmy(q) && !(CHATA_WIEDZMY && (wWielokacie(q.x, q.y, CHATA_WIEDZMY.dach) || wWielokacie(q.x, q.y, CHATA_WIEDZMY.obrys))) && !KLADKI.some(k => { const ex = k.b.x - k.a.x, ey = k.b.y - k.a.y, u = Math.max(0, Math.min(1, ((q.x - k.a.x) * ex + (q.y - k.a.y) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(q.x - k.a.x - ex * u, q.y - k.a.y - ey * u) < k.szer; }); })
+    : TAFLA && odJeziora(x, y) > 16 ? TAFLA.deska(x, y) < -8 : STRUMYK.length > 0 && odStrumyka(x, y) < 34;
   const RK = RYS.rekwizyty;   // E0.3av: położenia rekwizytów z danych rozdziału (dziś tylko Bagno)
   if (RK) {
     // 1. Cienie zanurzenia pod palami chaty i kładką + dynamiczna warstwa odbić/kręgów na wodzie
@@ -3020,9 +3023,9 @@ void main() {
     if (ZY.liscie && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
     if (ZY.mgla && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
-    if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4); const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y), mokro = ZY.mokryDeszcz && glebia(x, y) > 0;   // deszcz pada zawsze
-      vfx('kropla-kaluza', x, y, { szer: mokro ? 60 : 38, czas: 0.6, add: false, alfa: mokro ? 0.55 : 0.3, gdzie: 'ziemia' }); }
-    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3 && !strefaChatyWiedzmy({ x, y })) { vfx('woda-kregi', x, y, { szer: rnd(65, 100), czas: 1.8, add: false, alfa: 0.13, gdzie: 'ziemia' }); break; } } }   // v496: teksturowe kręgi przygaszone i mniejsze
+    if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4);   // deszcz pada zawsze; v723 (Sal): kółka tylko na wodzie, nie na dachu, deskach i suchej ziemi
+      for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (!naTafli(x, y)) continue; vfx('kropla-kaluza', x, y, { szer: ZY.mokryDeszcz ? 60 : 38, czas: 0.6, add: false, alfa: ZY.mokryDeszcz ? 0.55 : 0.3, gdzie: 'ziemia' }); break; } }
+    if (ZY.kregi && zycie.krag <= 0) { zycie.krag = rnd(0.8, 1.8); for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (glebia(x, y) > 0.3 && naTafli(x, y)) { vfx('woda-kregi', x, y, { szer: rnd(65, 100), czas: 1.8, add: false, alfa: 0.13, gdzie: 'ziemia' }); break; } } }   // v496: teksturowe kręgi przygaszone i mniejsze
     ruszWilka(dt, gra, a0, a1);
     if (ZY.pioruny && !lekko && noc > 0.6 && zycie.piorun <= 0) { zycie.piorun = rnd(35, 70); gra.zdarzenia.push({ typ: 'probka', n: 'blyskawica-grzmot', glos: 0.7, odstep: 8, po: 0.5 }); vfx('blyskawica', rnd(a0.x + W * 0.1, a1.x - W * 0.1), a0.y + H * 0.18, { szer: rnd(220, 320), czas: 0.4, alfa: 0.9 }); }
   }
@@ -4183,7 +4186,7 @@ void main() {
     if (kr) kr.klatka(gra, dt, czas, zdarzenia);
     // bagno: deszcz i bąble robią kręgi na głębokiej wodzie
     if (WODA && pierscienie.length < 40) for (let i = 0; i < 3; i++) if (Math.random() < dt * 4) {
-      const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05 || strefaChatyWiedzmy({ x, y })) continue;   // v663: nie na deskach pod chatą wiedźmy
+      const x = gra.bohater.x + (Math.random() - 0.5) * 1400, y = gra.bohater.y + (Math.random() - 0.5) * 900; if (glebia(x, y) < 1.05 || !naTafli(x, y)) continue;   // v663: nie na deskach pod chatą wiedźmy
       pierscienie.push({ x, y, r0: 2, r1: 10 + Math.random() * 16, t: 0, czas: 0.9 + Math.random() * 0.8, kolor: 0x7c8c74, ziemia: true, gr: 1.5, alfa: 0.45 });
     }
     const b = gra.bohater;
@@ -5126,14 +5129,14 @@ void main() {
         }
         // Odbicia światła nowych latarni na pobliskiej wodzie
         for (const l of bagnoLatarnie) {
-          const pL = 0.82 + 0.18 * Math.sin(czas * 3.8 + l.faza);
-          bagnoPlamki.d(l.lx + fal * 3, l.y + 26, 30 * pL, 9 * pL, 0xd8c478, 0.13 * pL, true);
+          odbicieOgnia(bagnoPlamki, l.lx, l.y + 14, 62, 15, 0.6, czas, l.faza, glebia);
         }
+        for (const l of latarnieWOW) if (l.b.nadWoda > 1) odbicieOgnia(bagnoPlamki, l.b.x, l.b.nadWoda, 105, 17, 0.7 + 0.2 * Math.min(1, (gra.mroczek || 0) / 0.6), czas, l.f, glebia);   // v723: latarnia u okapu chaty wisi nad wodą (nadWoda: linia wody pod nią)
         bagnoPlamki.reszta();
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
         if (bagnoDeszczKregi.length < 18 && Math.random() < dt * 14) {
           const rx = kam.x + (Math.random() - 0.5) * 900, ry = kam.y + (Math.random() - 0.5) * 560;
-          if (glebia(rx, ry) > 0.15 && !strefaChatyWiedzmy({ x: rx, y: ry })) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.55 + Math.random() * 0.35, r1: 9 + Math.random() * 8 });
+          if (naTafli(rx, ry)) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.55 + Math.random() * 0.35, r1: 9 + Math.random() * 8 });
         }
         for (let i = bagnoDeszczKregi.length - 1; i >= 0; i--) {
           const k = bagnoDeszczKregi[i]; k.t += dt;
@@ -5145,7 +5148,7 @@ void main() {
         }
         if (bagnoBable.length < 6 && Math.random() < dt * 1.8) {
           const bx = kam.x + (Math.random() - 0.5) * 850, by = kam.y + (Math.random() - 0.5) * 520;
-          if (glebia(bx, by) > 0.5) bagnoBable.push({ x: bx, y: by, t: 0, czas: 0.9 + Math.random() * 0.6 });
+          if (glebia(bx, by) > 0.5 && naTafli(bx, by)) bagnoBable.push({ x: bx, y: by, t: 0, czas: 0.9 + Math.random() * 0.6 });
         }
         for (let i = bagnoBable.length - 1; i >= 0; i--) {
           const bb = bagnoBable[i]; bb.t += dt;

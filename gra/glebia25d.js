@@ -8,7 +8,7 @@
 // - NOWOŚĆ: delikatne pierścienie mikro-fal przy palikach kładek i burcie łodzi na Bagnie (zero kresek!)
 // Klawisz F6 przełącza PRZED / PO na żywo.
 
-import { zrobPlamki } from './mokradlo.js';
+import { zrobPlamki, odbicieOgnia } from './mokradlo.js';
 import { klatkaEdytorLive } from './edytor-live.js';   // v527: edytor map na żywo pod F8 (Ati/Sal, 19 XII)
 import {
   ROZDZIAL, MAPA, WYSPY, KLADKI, OGNISKO, CHATA, CHATA_POLANY, CHATA_WIEDZMY,
@@ -984,10 +984,7 @@ export function klatkaGlebia25D(gra, zd) {
           const L = LATARNIE[i], og = gra.latarnie && gra.latarnie[i] ? gra.latarnie[i].ogien : 0;
           if (og <= 0.01 || Math.abs(L.x - kx) > zasX || Math.abs(L.y - ky) > zasY) continue;
           const moc = Math.min(1, og * 1.4) * (0.85 + 0.15 * Math.sin(czas * 9.5 + i * 2.1));
-          for (let seg = 0; seg < 5; seg++) {
-            const ry = L.y + 18 + seg * 11; if (glebia(L.x, ry) < 0.05) continue;
-            pl.d(L.x + Math.sin(czas * 3.4 + seg * 1.6 + i) * (3 + seg * 1.1), ry, 22 - seg * 2.4, 3.8, seg < 2 ? 0xffb860 : 0xd87a34, (0.24 - seg * 0.036) * moc * (0.65 + 0.35 * noc), true);
-          }
+          odbicieOgnia(pl, L.x, L.y + 16, 72, 20, 0.5 * moc * (0.65 + 0.35 * noc), czas, i * 2.1, glebia);   // v723
         }
       }
       const ogniki = (ROZDZIAL.rysunek && ROZDZIAL.rysunek.ognikiStale) || [];
