@@ -2069,6 +2069,7 @@ void main() {
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const RYS_JASNOSC_BOH = 0.5, bohJas = new P.Sprite(); bohJas.blendMode = P.BLEND_MODES.ADD; bohJas.visible = false; aktorzy.addChild(bohJas);   // v683
+  const ostrzeZar = new P.Sprite(), ostrzeBlask = new P.Sprite(); ostrzeBlask.blendMode = P.BLEND_MODES.ADD; ostrzeZar.visible = ostrzeBlask.visible = false; aktorzy.addChild(ostrzeZar, ostrzeBlask);   // v747: rozżarzone ostrze
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
   const iskryOgnia = zrobIskry(P, aktorzy, texIskraOgnia);   // v620
@@ -2854,7 +2855,11 @@ void main() {
   wyczysc();
 
   // ---------- iskry i rozbryzgi z arkusza Przemka (etap B) ----------
-  smugiC = zrobSmugiCiec(P, blyskiC, vfxZiemia);
+  smugiC = zrobSmugiCiec(P, blyskiC, vfxZiemia, { renderer, scena: aktorzy, woda: (x, y) => !!WODA && glebia(x, y) > 0, pyl: (x, y, kat, mokro) => {   // v747: po uderzeniu kurz rozchodzi się od pęknięcia, a w wodzie kręgi i krople
+    if (!mokro) { for (let i = 0; i < 7; i++) kurz(x + losuj(-46, 46), y + losuj(-14, 18), losuj(0, TAU), 1, 1.5); return; }
+    for (const [r0, r1, czas] of [[16, 96, 0.6], [6, 60, 0.8]]) pierscienie.push({ x, y, r0, r1, t: 0, czas, kolor: 0x9fb4a8, gr: 1.8, alfa: 0.5, ziemia: true });
+    for (let i = 0; i < 16 && strzepy.length < 60; i++) { const a = losuj(0, TAU), v = losuj(40, 150); strzepy.push({ x, y, z: 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(90, 210), r: losuj(0, TAU), vr: losuj(-9, 9), w: losuj(2, 3.2), h: losuj(1.7, 2.6), kol: 0x8fa59a, t: 0, czas: losuj(0.5, 0.9) }); }
+  } });
   efUm = zrobEfektyUm(P, blyskiC, vfxZiemia, (x, y, t) => obloczek(x + losuj(-4, 4), y - 2, losuj(-9, 9), losuj(-46, -24), 4, losuj(12, 22), losuj(0.7, 1.3), t < 1 ? 0.5 : 0.34, t < 0.5 ? 0x1c1210 : 0x0c090b, false));   // v681
   // Rysunki kierunkowe lecą w prawo do góry z lewego dolnego rogu, więc obracamy je o kat + 45°.
   function blysk(n, x, y, kat, szer, czas, nadCiemnoscia) {
@@ -4322,7 +4327,7 @@ void main() {
         for (const m of z.gdzie || []) {
           if (!(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 85 : 55, 0.28, false);
           if (z.mocny && !nowaS && !(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 80, 0.26, false);
-          if (!vfx('vfx-trafienie-krew', m.x, m.y - Math.max(24, m.wys), { szer: z.mocny ? 155 : 115, czas: z.mocny ? 0.26 : 0.2, kat: Math.atan2(m.y - b.y, m.x - b.x), ax: 0.15, add: false, alfa: 0.52 })) vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 140 : 95, czas: z.mocny ? 0.26 : 0.2, kat: losuj(0, TAU), alfa: z.mocny ? 0.65 : 0.52 });
+          if (!vfx('vfx-trafienie-krew', m.x, m.y - Math.max(24, m.wys), { szer: z.mocny ? 155 : 115, czas: z.mocny ? 0.26 : 0.2, kat: Math.atan2(m.y - b.y, m.x - b.x), ax: 0.15, add: false, alfa: 0.52, barwa: nowaS ? 0xb09a8a : null })) vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 140 : 95, czas: z.mocny ? 0.26 : 0.2, kat: losuj(0, TAU), alfa: z.mocny ? 0.65 : 0.52 });
         }
         for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 62 : 38, szer0: 8, szer1: 16, sila: z.mocny ? 6 : 4, blask: z.mocny ? 0.14 : 0.08, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
         if (!lekko) for (const m of z.gdzie || []) {   // v593: krew i strzępy lecą w stronę cięcia, a nie na boki
@@ -5081,7 +5086,7 @@ void main() {
           if ((flowK = BOH_FLOW.cios(pionF && sF < 0, pionF && sF > 0, b.cios))) { flipX = pionF ? 1 : cF < -0.15 ? -1 : cF > 0.15 ? 1 : stanRys.kierX; yOff = 0; }
         }
         if (flowK) skXMult = skYMult = flowK.s / kN;
-        bohS.texture = flowK ? flowK.t : texN;
+        bohS.texture = flowK ? flowK.t : texN; stanRys.flowK = flowK;
         bohS.anchor.set(flowK ? flowK.ax : 0.5, flowK ? flowK.ay : anchorYN);
         bohS.scale.set(kN * skXMult * flipX, kN * skYMult);
         // v561: waga ciała (cialo.js): pochylenie, przysiad i wypad doliczone do każdej klatki
@@ -5391,6 +5396,11 @@ void main() {
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
       bohJas.visible = bohS.visible && !(b.flash > 0) && RYS_JASNOSC_BOH > 0;
       if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)); bohJas.tint = bohS.tint; }
+      // v747 (Sal: „ten miecz robi tego koloru i widzisz też wtedy, kiedy masz już załadowane”): żar na ostrzu; przy pełnym dochodzi drugie, świecące
+      const fZ = stanRys.flowK, zK = bohS.visible && b.stan === 'cios' && fZ && fZ.k && fZ.t === bohS.texture && BOH_FLOW.zar && BOH_FLOW.zar[fZ.k], gor = zK ? BOH_FLOW.goraco(b.cios) : 0, pelneZ = gor > 0 && (b.cios.faza !== 'laduje' || (b.cios.naladowanie || 0) >= 1);
+      ostrzeZar.visible = gor > 0.02; ostrzeBlask.visible = pelneZ && gor > 0.3;
+      if (ostrzeZar.visible) { const r = zK.s / fZ.s; for (const s of [ostrzeZar, ostrzeBlask]) { s.texture = zK.t; s.anchor.set(zK.ax, zK.ay); s.position.copyFrom(bohS.position); s.scale.set(bohS.scale.x * r, bohS.scale.y * r); s.skew.copyFrom(bohS.skew); s.rotation = bohS.rotation; }
+        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; ostrzeZar.alpha = bohS.alpha * gor; ostrzeBlask.alpha = bohS.alpha * gor * (0.42 + 0.2 * Math.sin(czas * 13)); }
     }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }

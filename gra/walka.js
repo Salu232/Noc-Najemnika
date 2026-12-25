@@ -3256,8 +3256,9 @@ function odkrywanie(gra, w, dt) {
     // v555 (Sal: „komunikat powtarza się przy chodzeniu po cmentarzu”): najwyżej raz, a w Kurhanie tylko pierwszej nocy
     if (gra.odkryte.length === 0 && !zostalo.some(m => Math.hypot(m.x - b.x, m.y - b.y) < 500)) { if (!gra.bylPoczatek && NOC_KURHANU <= 1) { gra.bylPoczatek = true; powiedz(gra, PODPOWIEDZI.poczatek, 5); } }
     else if (zostalo.length) {
-      const m = zostalo.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a);
-      gra.wskazane = m.id; powiedz(gra, m.wsk || WSTEP.wskazowki[m.id], 4.5);
+      const bylo = gra.bylaWskazowka ||= new Set(), nowe = zostalo.filter(m => !bylo.has(m.id)); if (!nowe.length) return;   // v747 (raport Groka, Sal 25 XII): każda zagadka pada raz, potem miejsce już tylko błyska
+      const m = nowe.reduce((a, c) => Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(a.x - b.x, a.y - b.y) ? c : a);
+      gra.wskazane = m.id; bylo.add(m.id); powiedz(gra, m.wsk || WSTEP.wskazowki[m.id], 4.5);
     } else if (gra.kartki < 1) powiedz(gra, PODPOWIEDZI.kartka, 4.5);
     else powiedz(gra, (MIEJSCA.find(m => m.id === 'totem') || {}).wsk || WSTEP.wskazowki.totem, 4.5);
   }
