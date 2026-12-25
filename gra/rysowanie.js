@@ -2075,7 +2075,7 @@ void main() {
   if (typeof window !== 'undefined') window.__iskry = iskryOgnia;
   const szarzaObraz = zrobSzarze(P, vfxZiemia, kurz);   // v619
   let efUm = null, smugiC = null;   // v681, v742
-  const rodzajSmugi = c => c.mocny || c.taniec || c.rozplata ? null : c.rodzaj || (c.finisz ? 'finisz' : c.etap === 2 ? 'powrot' : 'skos');
+  const rodzajSmugi = c => c.rodzaj === 'szeroki' || c.rodzaj === 'ciezki' ? c.rodzaj : c.mocny || c.taniec || c.rozplata ? null : c.rodzaj || (c.finisz ? 'finisz' : c.etap === 2 ? 'powrot' : 'skos');
   const klatwaObraz = zrobKlatwe(P, vfxZiemia, aktorzy);   // v618: wyładowanie Klątwy
   if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
 
@@ -5751,7 +5751,8 @@ void main() {
       }
       if (!lad || b.cios.naladowanie < 1) stanRys.pelneLad = false;
     }
-    { const T = VT['vfx-ladowanie'], lad = T && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';   // 1→2→3 przy trzymaniu, pełne: pulsuje 3↔4
+    if (smugiC.gotowe && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && b.cios.t > 0.09) { const s = Math.sin(b.cios.kat), c = Math.cos(b.cios.kat), pio = Math.abs(s) > 0.55 && Math.abs(s) > Math.abs(c) * 0.95; smugiC.laduj(b, pio ? (s < 0 ? 'gora' : 'dol') : 'bok', bohS.scale.x < 0 ? -1 : 1, Math.max(0, b.cios.naladowanie || 0), dt); }   // v745: tusz i żar schodzą się do ostrza
+    { const T = smugiC.gotowe ? null : VT['vfx-ladowanie'], lad = T && b.stan === 'cios' && b.cios && b.cios.faza === 'laduje';   // 1→2→3 przy trzymaniu, pełne: pulsuje 3↔4
       // E0.5a (18 XII 02:23, Sal: „wtopić bardziej ten vfx ładowania, widać że stoi na tej grafice zamiast wyglądać jak się kumuluje wokół niego”):
       // wir jest teraz w dwóch warstwach: tył na ziemi pod bohaterem, a przednia połowa (poniżej stóp) w aktorach przed nim, więc owija postać.
       // Do tego wir oddycha do środka (zbiera się, a nie leży), lekko się chwieje, a krawędzie gasną miękko zamiast twardo.

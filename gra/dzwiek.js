@@ -97,7 +97,9 @@ export function zagraj(z) {
     case 'doskok_obrot': szum(t, 0.35, 'bandpass', 260, 1300, 0.5, 1); szum(t + 0.12, 0.3, 'bandpass', 380, 1700, 0.35, 1); ton(t, 0.2, 'sine', 90, 50, 0.12); break;   // v280: Doskok wędrowca
     case 'zamach_bossa': szum(t, 0.4, 'bandpass', 220, 1000, 0.55, 1); szum(t + 0.15, 0.3, 'bandpass', 300, 1400, 0.4, 1); ton(t, 0.3, 'sawtooth', 100, 55, 0.08); break;   // v272: młynek i wypad wędrowca
     case 'zamach':
-      if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
+      if (z.rodzaj === 'szeroki') { szum(t, 0.3, 'bandpass', 260, 1300, 0.5, 1); szum(t + 0.05, 0.2, 'bandpass', 700, 2100, 0.18, 1.4); ton(t, 0.22, 'sawtooth', 120, 70, 0.06); }   // v745: niski, długi świst dookoła
+      else if (z.rodzaj === 'ciezki') { szum(t, 0.15, 'bandpass', 1500, 320, 0.42, 1.1); ton(t + 0.12, 0.42, 'sine', 92, 34, 0.55); szum(t + 0.12, 0.3, 'lowpass', 900, 140, 0.55, 0.8); szum(t + 0.15, 0.4, 'bandpass', 1900, 700, 0.1, 1.2); }   // v745: spada w dół i tąpnięcie w ziemię
+      else if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
       else if (z.rodzaj === 'pchniecie') { szum(t, 0.11, 'bandpass', 1300, 3600, 0.26, 2); ton(t + 0.02, 0.09, 'triangle', 1500, 900, 0.03); }   // v739: krótki, wysoki świst
       else if (z.rodzaj === 'obrot') { szum(t, 0.3, 'bandpass', 420, 1500, 0.32, 1.2); szum(t + 0.12, 0.2, 'bandpass', 700, 2300, 0.22, 1.3); }   // v739: długi świst dookoła
       else if (z.rodzaj === 'oddolu') { szum(t, 0.17, 'bandpass', 420, 2900, 0.3, 1.4); ton(t, 0.12, 'triangle', 240, 620, 0.03); }   // v742: świst idący w górę

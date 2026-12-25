@@ -86,7 +86,9 @@ export const CIECIA = {
 // v704 (pomysł 1 z POMYSLY_24_12, Sal: „możesz zacząć”): ostatnie cięcie serii, pchnięcie i mocny cios zatrzymują zwykłego wroga: chwieje się `finisz` / `mocny` s i odjeżdża (pchniecie ×).
 // Finisz przerywa zamach tylko na jego początku (do `przerwie` zamachu); tego samego wroga najwyżej raz na `odstep` s. Kolos, bossowie, posągi i upiory się nie dają.
 export const ZACHWIANIE = { finisz: 0.42, mocny: 0.6, przerwie: 0.5, odstep: 2, pchniecie: 1.35, zycie: 1.1 };   // zycie: tyle razy więcej życia mają wrogowie, którzy się chwieją (żeby nie zrobiło się łatwiej)
-export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
+// v745 (Sal: „lepszy ten atak z ładowania, żeby miał dwa cięcia”, „jedno z szerokim zamachem, a drugie z góry”, „musi być ciężki, spadający atak, waga ciosu”): po puszczeniu przycisku idzie szeroki zamach (`szeroki`),
+// potem bohater dźwiga miecz nad głowę (`dzwiga` s, wtedy wolno uniknąć i poprawić kierunek) i spada z nim na ziemię. obrazenia to teraz ten drugi cios. Razem ran na sekundę tyle co dawny jeden cios ×2,5 (testy/mocny2.mjs).
+export const MOCNY = { luk: 0.7, zasieg: 1.15, raz: 2.5, /* doskok, szarża, Rozpłatanie, żelazna garda: jeden mocny cios jak dawniej */ obrazenia: 2.3, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3, szeroki: { obrazenia: 1.5, odrzut: 0.35, krok: 90, czas: 0.2 }, dzwiga: 0.34, spada: 0.14, powrot: 0.42, krok: 210 };
 
 // Telefon (30 XI, Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”,
 // „przejście pierwszej fazy bossów jest bez szans”). Kciuk zasłania ekran, potwór jest mały, a dotyk dochodzi później niż mysz,

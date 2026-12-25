@@ -24,6 +24,7 @@ def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego
     if k[0] == 's':
         n, i = KOL[int(k[2:])]; q = (mc.A if n == 'A' else mc.B)[i]; naz = {'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]; q = {**q, 'm': mc.INACZEJ.get((naz, 'AB'.index(n), i), q['m'])}; S = SER[kier]; dy = S['p'].get(n + str(i), (0,))[0]; return im, np.array([ax * w, ay * h]), q, S['w'], S['n'] - dy, kier
     if k[0] == 'o': i = int(k[1:]); q = mp.obrot(30 * i - (360 if i > 6 else 0)); return im, np.array([ax * w, ay * h]), q, OBS['w'], OBS['n'] - OBS['p'].get(k, 0), 'b'
+    if k[0] in 'mc': return im, np.array([ax * w, ay * h]), mp.ZEST[('mocny' if k[0] == 'm' else 'ciezki') + {'b': 'Bok', 'g': 'Gora', 'd': 'Dol'}[kier]][int(k[2:])], 1.03, 10, kier   # v745
     q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
 def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
     o = {}
