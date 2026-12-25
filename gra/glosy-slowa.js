@@ -265,6 +265,7 @@ export const SLOWA_GLOSU = {
   'mysl-74': [0, 0.46, 1.02, 1.14, 1.36, 1.46],
   'mysl-75': [0, 0.76, 1.24, 1.42, 2.75, 2.97, 3.41, 3.57, 4.92, 5.32, 5.52],
   'mysl-76': [0, 2.07, 2.63, 2.91, 3.07, 4.4, 4.62],
+  'mysl-76b': [0, 2.07, 2.63, 3.44, 3.66],
   'mysl-77': [0, 2.14, 2.41, 2.68, 2.96, 3.12, 3.38, 3.86, 3.96],
   'mysl-78': [0, 0.66, 1.12, 1.56, 1.76],
   'mysl-79': [0, 0.42, 1.44, 2.44, 2.74, 3.02, 3.52, 3.72],
@@ -530,6 +531,7 @@ export const GLOSY_MYSLI = {
   'Ręka płonie, kiedy on jest blisko.': 'mysl-74',
   'Wędrowiec wstaje od ognia. Nie patrzy na umarłych. Patrzy na mnie.': 'mysl-75',
   'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.': 'mysl-76',
+  'Świt. Wędrowiec leży. Nie wstanie.': 'mysl-76b',   // v749: gdy padł z dala od kamienia (nagranie mysl-76 bez dwóch słów)
   'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.': 'mysl-77',
   'Ręka pali mocniej niż kiedykolwiek.': 'mysl-78',
   'Żar przygasa. Ale teraz wiem, skąd się wziął.': 'mysl-79',
@@ -725,6 +727,7 @@ export const DLUGOSC_GLOSU = {
   'mysl-74': 2.3,
   'mysl-75': 6.07,
   'mysl-76': 5.4,
+  'mysl-76b': 4.44,
   'mysl-77': 4.85,
   'mysl-78': 2.83,
   'mysl-79': 4.3,

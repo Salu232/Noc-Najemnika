@@ -3205,6 +3205,11 @@ function iskry(gra, x, y, n) {
 // ---------- wstęp: odkrywanie polany i chaty ----------
 // Przy nieobejrzanym miejscu E (na telefonie przycisk akcji) daje myśl bohatera. Noc zapada, gdy wszystko
 // obejrzane i przeczytana pierwsza kartka (Patryk, 26 XI 12:06).
+// v749 (nagranie Sala: noc ruszała od razu, choć ostatnie miejsce było daleko): na Kurhanie, gdzie nie ma totemu, noc czeka, aż bohater wróci w pobliże ognia, ale najwyżej minutę
+const WROC = { blisko: 900, najwyzej: 60 };
+const wracaDoObozu = (gra, dt) => { if (!OBOZY || MIEJSCA.some(m => m.id === 'totem') || Math.hypot(gra.bohater.x - OGNISKO.x, gra.bohater.y - OGNISKO.y) <= WROC.blisko) return gra.wracaT = 0; return (gra.wracaT = (gra.wracaT || 0) + dt) < WROC.najwyzej; };
+// v749: „pod kamieniem” tylko wtedy, gdy boss padł przy kopcu
+export const bezKamienia = (gra, t) => { const S = ROZDZIAL.switPoBossie, p = gra.bossPadl; if (!S || !S.bez || !p || !WEJSCIE_KOPCA || Math.hypot(p.x - WEJSCIE_KOPCA.x, p.y - WEJSCIE_KOPCA.y) <= S.odKamienia) return t; const co = S.bez.find(q => t.includes(q)); return co ? t.replace(co, '') : t; };
 const totemGotowy = gra => gra.kartki >= 1 && WYMAGANE.every(m => m.id === 'totem' || gra.odkryte.includes(m.id));
 const DOTYK = { czas: 0.95, trafia: 0.3 };
 function odkrywanie(gra, w, dt) {
@@ -3316,8 +3321,8 @@ function aktualizujEtapy(gra, dt) {
   if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy
   if (gra.faza === 'wstep') {
     { const c = WSTEP.zmierzch + NOC.szarowka * WYMAGANE.filter(m => gra.odkryte.includes(m.id)).length / Math.max(1, WYMAGANE.length); if (gra.mroczek < c) gra.mroczek = Math.min(c, gra.mroczek + dt * (gra.mroczek < WSTEP.zmierzch ? 0.06 : 0.02)); }   // v700: szarzeje z każdym obejrzanym miejscem.   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
-    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj && !gra.echo) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
-      gra.faza = 'przerwa'; gra.fazaCzas = NOC.przerwa + 6; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
+    if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj && !gra.echo && !wracaDoObozu(gra, dt)) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
+      gra.faza = 'przerwa'; gra.wracaT = 0; gra.fazaCzas = NOC.przerwa + 6; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
       if (ROZDZIAL.dzwiek.nocZapada) gra.zdarzenia.push({ typ: 'probka', ...ROZDZIAL.dzwiek.nocZapada });   // E0.3w: dzwiek.nocZapada w rozdzialy/kurhan.js. v246: krótka muzyka, kiedy zapada noc (Patryk, 3 XII: z 4 wersji #1, narasta i uderza)
       rozsiejZiola(gra);
     }
@@ -3576,7 +3581,7 @@ function aktualizujEtapy(gra, dt) {
       // E0.3ac: myśli o świcie po bossie w pliku rozdziału (switPoBossie: [czas, tekst] albo [czas, [tekst przy żarze, tekst bez żaru]]);
       // po rozmowie z wiedźmą (Bagno: bezPoRozmowie) już ich nie ma
       const SB = ROZDZIAL.switPoBossie;
-      const kwestie = SB.bezPoRozmowie && gra.porozmawiano ? [] : SB.kwestie.map(([t0, x]) => [t0, Array.isArray(x) ? (zar ? x[0] : x[1]) : x === 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.' && gra.kamien ? ROZDZIAL.kamien.ojciec[gra.kamien.wybor] || x : x]);   // v631
+      const kwestie = SB.bezPoRozmowie && gra.porozmawiano ? [] : SB.kwestie.map(([t0, x]) => [t0, typeof x === 'string' && x.includes('pod kamieniem') ? bezKamienia(gra, x) : Array.isArray(x) ? (zar ? x[0] : x[1]) : x === 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.' && gra.kamien ? ROZDZIAL.kamien.ojciec[gra.kamien.wybor] || x : x]);   // v631
       // v272 (Ati z nagrania 27:35: „Ojciec. Przeniósł ją na mnie…” ucięta): następna kwestia czeka, aż poprzednia wybrzmi, plus 0,8 s
       let od = 0; for (const [t0, tekst] of kwestie) { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]] || 3.8, t = Math.max(t0, od);
         if (gra.switT >= t && gra.switT - dt < t) powiedz(gra, tekst, Math.max(4.6, d + 0.6)); od = t + d + 0.8; }

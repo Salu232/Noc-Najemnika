@@ -2446,6 +2446,11 @@ void main() {
   // Duch bohatera za chatą albo drzewem: jasna, płaska sylwetka, a nie przezroczysta kopia, żeby nie wyglądało, że stoi na dachu.
   const duchS = new P.Sprite(); duchS.alpha = 0.5;
   try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; duchS.szary = [cm]; } catch (e) { duchS.alpha = 0.33; }
+  // v749 (nagranie Sala: ciemny płaszcz Wędrowca ginie na ciemnej ziemi): chłodny brzeg od księżyca (z lewej góry), im ciemniej, tym wyraźniejszy. Ta sama klatka jako płaska sylwetka, przesunięta o 2 px, pod postacią
+  const brzegW = new P.Sprite(); brzegW.visible = false; try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.66, 0, 0, 0, 0, 0.77, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; brzegW.filters = [cm]; aktorzy.addChild(brzegW); } catch (e) { brzegW.brak = true; }
+  const rozjW = new P.Sprite(); rozjW.visible = false; rozjW.blendMode = P.BLEND_MODES.ADD; aktorzy.addChild(rozjW);   // i trochę światła na sam płaszcz
+  const brzegWedrowca = (sp, gra) => { const m = Math.min(1, Math.max(0, ((gra.mroczek || 0) - 0.12) / 0.3)); if (brzegW.brak || m <= 0 || sp.alpha < 0.05) return; for (const s of [brzegW, rozjW]) { s.visible = true; s.texture = sp.texture; s.anchor.copyFrom(sp.anchor); s.scale.copyFrom(sp.scale); s.rotation = sp.rotation; s.skew.copyFrom(sp.skew); }
+    brzegW.position.set(sp.x - 1.9, sp.y - 2.2); brzegW.zIndex = sp.zIndex - 0.02; brzegW.alpha = sp.alpha * m * 0.8; rozjW.position.copyFrom(sp.position); rozjW.zIndex = sp.zIndex + 0.004; rozjW.alpha = sp.alpha * m * 0.7; };
   // Poświata pod bohaterem (27 XI, Patryk: w ciemnych falach ginie w tłumie). ?poswiata=0 bez, 1 ciepła (domyślna), 2 chłodna i mocniejsza.
   // W1a (Ati, 17 XII, do poprawy #12): domyślnie bez jasnego kółka pod butami („latarka”), sam ciemny cień AO; ?poswiata=1 przywraca starą
   const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 0);
@@ -3779,7 +3784,7 @@ void main() {
     return { t: WEDR_GD[i], ax: 0.5, ay: ARKUSZE_ATI.wedrGoraDol.ay[i], s: 0.5, tint: 0xd1dbee, gd: kier };
   }
   // v240: wędrowiec jako towarzysz (walka.js wedrowiec): siedzi przy ognisku, chodzi za bohaterem, tnie potwory
-  function rysujWedrowca(w, fw) {
+  function rysujWedrowca(w, fw, gra) {
     const W = WEDROWIEC, kier = pionWedrowca(w); let k; for (const q of klodyObozow) q.visible = !(w.stan === 'siedzi' && (w.widac ?? 1) > 0.95 && Math.abs(q.x - w.x) + Math.abs(q.y - w.y) < 12);
     if (w.stan === 'siada') k = klatkaW(fw, 'siada', Math.min(0.999, w.t / 1.2));
     else if (w.stan === 'wstaje') k = klatkaW(fw, 'siada', Math.max(0, 1 - w.t / 0.7));
@@ -3802,6 +3807,7 @@ void main() {
     if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = SIAD_WEDR[NOC_KURHANU] ? siedziBez : VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
       sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
     if (NOC_KURHANU === 1 && ['siedzi', 'siada', 'wstaje'].includes(w.stan) && Math.hypot(w.x - OGNISKO.x - W.siedzi.dx, w.y - OGNISKO.y - W.siedzi.dy) < 14) sp.zIndex = w.y + 30;   // v706: obóz 1: przed grubą kłodą, na której siedzi
+    brzegWedrowca(sp, gra);
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = w.widac ?? 1;
     if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
       const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
@@ -4014,6 +4020,7 @@ void main() {
     sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy + (e.utkwila ? 5 : 0)); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); if (karta) { const vx = dtKl > 0 && e._zjX !== undefined ? (e.x - e._zjX) / dtKl : 0; e._zjX = e.x; e._zjVx = (e._zjVx || 0) + (Math.max(-260, Math.min(260, vx)) - (e._zjVx || 0)) * Math.min(1, dtKl * 5); zjawy.push({ sp, e, g: e._gest, widac: sp.alpha }); }   // v698
       sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
+    if (typ.nazwa === 'wedrowiec') brzegWedrowca(sp, gra);
     sp.tint = k.tint || fw.zastepczy || 0xffffff;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
@@ -6011,8 +6018,8 @@ void main() {
     }
 
     // wrogowie
-    pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
-    if (gra.wedr && !gra.wedr.nieMa && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec);   // v240: towarzysz
+    brzegW.visible = rozjW.visible = false; pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
+    if (gra.wedr && !gra.wedr.nieMa && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec, gra);   // v240: towarzysz
     // v251: posągi w obozie: nieruchoma szara klatka; budzony pulsuje fioletem, drży i sypie kamiennym pyłem
     if (filmW.posag) for (const st of STRAZ_CZEKA.length && NOC_KURHANU < 3 ? [...(gra.posagi || []), ...STRAZ_CZEKA] : gra.posagi || []) {
       if ((st.stan !== 'spi' && st.stan !== 'budzi') || st.x < L - 100 || st.x > Pr + 100 || st.y < G || st.y > D) continue;

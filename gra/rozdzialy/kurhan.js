@@ -149,7 +149,8 @@ export default {
     co: 25, zDala: 1500, doszedl: 320,
   },
   kopiecRano: { mysl: 'Kamień zgrzyta. Płyta w kopcu schodzi w ziemię. W dół prowadzą schody.', podpowiedz: 'Wejście jest w kopcu, za kamieniem ze znakiem. Rozdam punkty, zanim zejdę.', co: 20, zDala: 600 },
-  switPoBossie: { kwestie: [
+  // v749 (nagranie Sala: Wędrowiec padł daleko, a tekst mówił „pod kamieniem”): dalej niż `odKamienia` od płyty kopca te dwa słowa znikają
+  switPoBossie: { odKamienia: 420, bez: [' pod kamieniem ze znakiem', ' pod kamieniem'], kwestie: [
     [4.5, 'Świt. Wędrowiec leży pod kamieniem. Nie wstanie.'],
     [9, 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.'],
     [13.5, ['Ręka pali mocniej niż kiedykolwiek.', 'Żar przygasa. Ale teraz wiem, skąd się wziął.']],
