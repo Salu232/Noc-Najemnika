@@ -91,6 +91,10 @@ body.zar-klatwy::after { content: ''; position: fixed; inset: 0; pointer-events:
 #pasek-zycia.rana { box-shadow: 0 0 0 2px var(--krew-jasna); }
 #krew-podpowiedz { font-size: 13px; color: var(--krew-jasna); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity 0.2s; }
 #krew-podpowiedz.widac { opacity: 1; }
+#wiesci { font: 700 15px 'Alegreya SC', Georgia, serif; text-shadow: 0 1px 2px #000, 0 0 6px #000; pointer-events: none; }
+#wiesci div { margin-top: 3px; transition: opacity 0.5s; animation: wiesc-wchodzi 0.25s ease-out; }
+#wiesci .gasnie { opacity: 0; }
+@keyframes wiesc-wchodzi { from { opacity: 0; transform: translateX(-14px); } }
 /* pasek bossa ostatniej nocy */
 #boss { position: fixed; z-index: 2; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); pointer-events: none; text-align: center; }
 #boss-nazwa { margin: 0 0 5px; font-family: var(--font-tytul); font-size: 15px; letter-spacing: 0.06em; color: #e6d2b0; text-shadow: 0 1px 3px #000; }
@@ -1104,6 +1108,7 @@ body.film #podp-startu, body.w-rozmowie #podp-startu { opacity: 0; }
   </div>
   <div id="pietno" class="anim8" hidden title="Klątwa gotowa"></div>
   <div id="krew-podpowiedz">Krew za krew: tnij, żeby odzyskać</div>
+  <div id="wiesci" aria-live="polite"></div>
 </div>
 <div id="strzalka-celu" hidden aria-hidden="true"><span></span></div>
 <div id="dzwonki" aria-hidden="true"></div>

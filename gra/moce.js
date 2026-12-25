@@ -83,6 +83,11 @@ export function odbijKule(gra, p) {
   gra.pociski.push({ x: b.x + Math.cos(k) * 26, y: b.y + Math.sin(k) * 26, gus: true, odbita: true, od: g, z: 45, vx: Math.cos(k) * v, vy: Math.sin(k) * v, v, t: 0, zycie: 2.2, promien: p.promien, obrazenia: NIC.kula.rani });
 }
 // Kolos bije w ziemię: fala biegnie od niego kręgiem. splaszcz: spłaszczenie ziemi w tej kamerze; traf: trafBohatera z walka.js
+export function celujePiesc(e, kat, d, dt) {   // v741: Kolos prowadzi krąg zwykłego ciosu za bohaterem, potem krąg staje
+  if (e.t >= e.typ.zamach * moc().piesc) return;
+  e.kat += Math.atan2(Math.sin(kat - e.kat), Math.cos(kat - e.kat)) * Math.min(1, dt * 4.5); const dl = Math.min(94, Math.max(62, d));
+  e.cel = { x: e.x + Math.cos(e.kat) * dl, y: e.y + Math.sin(e.kat) * dl };
+}
 export function falaKolosa(gra, e) { e.falaTrafila = false; (gra.faleZiemi || (gra.faleZiemi = [])).push({ x: e.x, y: e.y, r: 24, od: e, obrazenia: e.obrazenia * GORA.obrazenia }); }
 export function faleZiemi(gra, dt, splaszcz, traf) {
   const l = gra.faleZiemi; if (!l || !l.length) return;

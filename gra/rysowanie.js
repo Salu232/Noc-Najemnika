@@ -2436,7 +2436,7 @@ void main() {
   const duch = new P.Graphics(); duch.alpha = 0.33;
   // Duch bohatera za chatą albo drzewem: jasna, płaska sylwetka, a nie przezroczysta kopia, żeby nie wyglądało, że stoi na dachu.
   const duchS = new P.Sprite(); duchS.alpha = 0.5;
-  try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; } catch (e) { duchS.alpha = 0.33; }
+  try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; duchS.szary = [cm]; } catch (e) { duchS.alpha = 0.33; }
   // Poświata pod bohaterem (27 XI, Patryk: w ciemnych falach ginie w tłumie). ?poswiata=0 bez, 1 ciepła (domyślna), 2 chłodna i mocniejsza.
   // W1a (Ati, 17 XII, do poprawy #12): domyślnie bez jasnego kółka pod butami („latarka”), sam ciemny cień AO; ?poswiata=1 przywraca starą
   const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 0);
@@ -3261,7 +3261,13 @@ void main() {
   // v666 (film Sala, 15:07: po bossie siedem napisów naraz zlało się w jedną plamę): zdobycze (rzeczy, mikstury, punkty) czekają w kolejce
   // i pokazują się po jednej nad głową bohatera, a te same naraz łączą się w „×2”
   const kolejkaZdobyczy = []; let przerwaZdobyczy = 0;
-  function zdobycz(tekst, kolor) { const o = kolejkaZdobyczy.find(q => q.tekst === tekst); if (o) o.ile++; else kolejkaZdobyczy.push({ tekst, kolor, ile: 1 }); }
+  const wiesciEl = document.getElementById('wiesci');
+  function wiesc(tekst, kolor) {   // v741 (Sal i Gork, v27: „ściana napisów na środku ekranu”): w walce zdobycze i nauka lądują pod portretem, a nie nad głową
+    if (!wiesciEl || stanRys.fazaGry !== 'walka') return false;
+    const el = document.createElement('div'); el.textContent = tekst; el.style.color = '#' + kolor.toString(16).padStart(6, '0'); wiesciEl.append(el); while (wiesciEl.children.length > 4) wiesciEl.firstChild.remove();
+    setTimeout(() => el.classList.add('gasnie'), 3200); setTimeout(() => el.remove(), 3700); return true;
+  }
+  function zdobycz(tekst, kolor) { if (wiesc(tekst, kolor)) return; const o = kolejkaZdobyczy.find(q => q.tekst === tekst); if (o) o.ile++; else kolejkaZdobyczy.push({ tekst, kolor, ile: 1 }); }
   function ruszZdobycze(dt, b) {
     przerwaZdobyczy -= dt; if (!kolejkaZdobyczy.length || przerwaZdobyczy > 0) return;
     const q = kolejkaZdobyczy.shift(), n = napis(q.tekst + (q.ile > 1 ? ` ×${q.ile}` : ''), b.x, b.y - 124, q.kolor);
@@ -3622,7 +3628,7 @@ void main() {
       const t = bl.tint; if (!bl.visible || bl.alpha < 0.05 || (t & 255) < ((t >> 16) & 255) * 0.8) continue;   // ciepłe blaski już są wyżej
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
-    for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(p.gus ? 0x9ac070 : 0xb070ff)]);   // v465: ognik Guślarza świeci zielonkawo   // kula leci i oświetla po drodze
+    for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(p.gus ? 0x9ac070 : 0xff5058)]);   // v465: ognik Guślarza świeci zielonkawo   // kula leci i oświetla po drodze
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     // plan 3.16 (spadek do 51 kl./s przy 34 potworach): każdy filtr na postaci to osobne przejście karty graficznej. W tłumie
@@ -4016,7 +4022,7 @@ void main() {
     }
     if (PAZURY.has(typ.nazwa)) {   // v713 (pomysł 4): tuż przed ciosem błysk na uniesionych pazurach, widać go też w ciemności
       if (e.stan !== 'zamach') e._pazur = false;
-      else if (!e._pazur && czasy.zamach - e.t < 0.17) { e._pazur = true; const q = szpon(sp.texture, (Math.cos(e.kat) < 0 ? -1 : 1) * (sp.scale.x < 0 ? -1 : 1)); if (q) { const x = sp.x + (q.x - sp.anchor.x * sp.texture.width) * sp.scale.x, y = sp.y + (q.y - sp.anchor.y * sp.texture.height) * sp.scale.y; blysk('iskry_gwiazda', x, y, null, 20, 0.14, true); blyskiStali.push({ x, y, kat: Math.cos(e.kat) < 0 ? 2.1 : 1.04, t: 0, czas: 0.2, sk: 0.26, kol: 0xffe6d4, jasny: true }); } }
+      else if (!e._pazur && czasy.zamach - e.t < 0.17) { e._pazur = true; const q = szpon(sp.texture, (Math.cos(e.kat) < 0 ? -1 : 1) * (sp.scale.x < 0 ? -1 : 1)); if (q) { const x = sp.x + (q.x - sp.anchor.x * sp.texture.width) * sp.scale.x, y = sp.y + (q.y - sp.anchor.y * sp.texture.height) * sp.scale.y; const tl = (stanRys.tlok || 0) >= 5; blysk('iskry_gwiazda', x, y, null, tl ? 38 : 20, tl ? 0.18 : 0.14, true); blyskiStali.push({ x, y, kat: Math.cos(e.kat) < 0 ? 2.1 : 1.04, t: 0, czas: tl ? 0.24 : 0.2, sk: tl ? 0.46 : 0.26, kol: 0xffe6d4, jasny: true }); } }
     }
     if (e.podNicia && e.stan !== 'martwy') {   // v674: osłona nici Guślarza: zielona poświata na sylwetce
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0x64d048;
@@ -4282,7 +4288,7 @@ void main() {
       else if (z.typ === 'chwyt') { napis('Trzyma! Tnij!', b.x, b.y - 96, 0x9fd0b0); pierscienie.push({ x: b.x, y: b.y, r0: 50, r1: 20, t: 0, czas: 0.3, kolor: 0x6a9a80, ziemia: true }); }
       else if (z.typ === 'wynurza') for (let i = 0; i < 3; i++) pierscienie.push({ x: z.x, y: z.y, r0: 6 + i * 10, r1: 50 + i * 30, t: 0, czas: 0.7 + i * 0.25, kolor: 0x90a890, ziemia: true, gr: 2.5, alfa: 0.6 });
       else if (z.typ === 'unikniety' && b.zycie > 0 && b.stan !== 'upadl') napis('Unik', b.x, b.y - 96, 0xa8c4e0);
-      else if (z.typ === 'przeciete') napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070);
+      else if (z.typ === 'przeciete') { napis(`Przecięte: ${z.ile}`, b.x, b.y - 96, 0xe8b070); const n = aktywneNapisy[aktywneNapisy.length - 1]; n.skala = 0.8; n.trwa = 0.7; }
       else if (z.typ === 'lotWiedzmy') {                                 // v195: smuga fioletowego dymu tam, dokąd przeniosła się wiedźma
         const n = 14; for (let i = 0; i <= n; i++) { const q = i / n, x = z.x0 + (z.x1 - z.x0) * q, y = z.y0 + (z.y1 - z.y0) * q - 40 * Math.sin(q * Math.PI) - 30;
           obloczek(x + losuj(-6, 6), y + losuj(-4, 4), losuj(-8, 8), losuj(-14, -4), 6, losuj(18, 28), 0.7 + q * 0.5, 0.42, 0x8a4ad0, false); } }
@@ -4405,12 +4411,12 @@ void main() {
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 70, t: 0, czas: 0.28, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
       else if (z.typ === 'nastawienie') napis(`${z.nazwa} do świtu`, z.x, z.y - 124, 0xe8c890);   // v721
-      else if (z.typ === 'bestia_poznana') napis(`Poznany zwyczaj: ${z.nazwa}`, z.x, z.y - 124, 0xe8c890);   // v719
+      else if (z.typ === 'bestia_poznana') { if (!wiesc(`Poznany zwyczaj: ${z.nazwa}`, 0xe8c890)) napis(`Poznany zwyczaj: ${z.nazwa}`, z.x, z.y - 124, 0xe8c890); }   // v719
       else if (z.typ === 'przewaga') napis(`Wiesz, skąd przyjdzie fala ${z.nr}`, z.x, z.y - 96, 0xe8b27a);   // v716
       else if (z.typ === 'laczenie') { const L = { sidla: ['Głęboka rana!', 0xe08a6a], woda: ['Po wodzie!', 0xc79aff], rece: ['Trzymany!', 0xffb070], trucizna: ['Zatruty!', 0x9ccf7a] }[z.co]; if (L) napis(L[0], z.x - 42, z.y - 92, L[1]); }   // v715
       else if (z.typ === 'riposta') { blyskiStali.push({ x: z.x, y: z.y, kat: z.kat, t: 0, czas: 0.2 }); iskryStali(z.x, z.y, 12, z.kat, 0.4, 220, 480, z.y + 34); napis('Riposta!', z.x - 34, z.y - 58, 0xffe2a0); }   // v714
       else if (z.typ === 'dobicie') { for (const k of [0.8, -0.8]) blyskiStali.push({ x: z.x, y: z.y, kat: z.kat + k, t: 0, czas: 0.3 }); iskryStali(z.x, z.y, 18, z.kat, 0.9, 160, 420, z.y + 34); fala({ x: z.x, y: z.y + 26, czas: 0.3, r0: 8, r1: 120, szer0: 12, szer1: 30, sila: 7, blask: 0.12, kolor: KOLOR_FALI.parowanie }); napis('Dobicie!', z.x - 34, z.y - 62, 0xffb070); gra.wstrzas = Math.max(gra.wstrzas, 9); }
-      else if (z.typ === 'pancerz_pek') { odpryski(z.x, z.y, 26, [0x5c6646, 0x3d4630, 0x7e8460, 0x2b2f22], 14, z.kat); napis('Pancerz pęka!', z.x - 48, z.y - 84, 0xffc27a); gra.wstrzas = Math.max(gra.wstrzas || 0, 6);   // v713 (pomysł 3)
+      else if (z.typ === 'pancerz_pek') { odpryski(z.x, z.y, 26, [0x5c6646, 0x3d4630, 0x7e8460, 0x2b2f22], 14, z.kat); napis('Pancerz pęka!', z.x - 48, z.y - 84, 0xffc27a); { const n = aktywneNapisy[aktywneNapisy.length - 1]; n.skala = 0.8; n.trwa = 0.7; } gra.wstrzas = Math.max(gra.wstrzas || 0, 6);   // v713 (pomysł 3)
         blysk('iskry_wybuch', z.x, z.y - 22, null, 120, 0.22, true); pierscienie.push({ x: z.x, y: z.y, r0: 14, r1: 92, t: 0, czas: 0.36, kolor: 0xffc890, ziemia: true, gr: 3, alfa: 0.6 }); }
       else if (z.typ === 'garda_pek') { odpryski(z.x, z.y, 58, [0x6d747a, 0x4a4f55, 0x868d93, 0x3a3230], 11, Math.atan2(z.y - b.y, z.x - b.x));   // v478: ciężki cios rozbija gardę — rozprysk i chwiejąca się sylwetka
         blysk('iskry_wybuch', z.x, z.y - 60, null, 210, 0.45, true); blysk(['iskry_a', 'iskry_b'][(Math.random() * 2) | 0], z.x, z.y - 60, Math.random() * TAU, 160, 0.4, true);
@@ -5571,7 +5577,11 @@ void main() {
       const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40, kryciDomy); for (const sp of pl.lista) przygas(sp, z, 0.45);
     }   // v229 (Ati): leżący koń nie przygasa
     duchS.visible = false;
-    if (zasloniety && b.stan !== 'upadl' && !bezB) {
+    // v741 (Sal i Gork, v27 o 14:14: „bohater całkowicie znika za potworami”): im więcej potworów stoi przed nim, tym mocniej jego sylwetka przebija przez tłum
+    let przed = 0, tlok = 0; if (gra.wrogowie.length) for (const e of gra.wrogowie) { if (e.zycie <= 0 || e.stan === 'martwy' || e.typ.duch) continue; const dx = Math.abs(e.x - b.x), dy = e.y - b.y; if (dx < 140 && Math.abs(dy) < 110) tlok++; const sz = e.typ.ciezki || e.typ.boss ? 1.7 : 1; if (dy > 0 && dy < 62 * sz && dx < 40 * sz) przed += (1 - dx / (40 * sz)) * (1 - dy / (62 * sz)) * 2 * sz; }
+    stanRys.fazaGry = gra.faza; stanRys.tlok = tlok; stanRys.wTlumie = (stanRys.wTlumie || 0) + (Math.min(1, przed) - (stanRys.wTlumie || 0)) * Math.min(1, dt * 8);
+    duchS.alpha = zasloniety ? (duchS.szary ? 0.5 : 0.33) : 0.62 * stanRys.wTlumie; duchS.filters = zasloniety && duchS.szary || null; duchS.tint = zasloniety ? 0xffffff : 0xdfe6ee;   // za budynkiem płaska sylwetka, w tłumie jego własne kolory, żeby odkryte części się nie zmieniały
+    if ((zasloniety || gem && stanRys.wTlumie > 0.12) && b.stan !== 'upadl' && !bezB) {
       if (gem && NOWY_BOH.idle) {
         duchS.visible = true; duchS.texture = bohS.texture; duchS.anchor.set(bohS.anchor.x, bohS.anchor.y);
         duchS.scale.set(bohS.scale.x, bohS.scale.y); duchS.skew.set(0, 0); duchS.rotation = bohS.rotation; duchS.position.set(bohS.x, bohS.y);
@@ -5663,7 +5673,7 @@ void main() {
     efUm.krok(dt);
     if (stanRys.pulaGus) stanRys.pulaGus.start();
     rysujNici(gra, dt); rysujFaleZiemi(gra);
-    for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
+    for (const p of gra.pociski || []) {                                 // kule wiedźmy: od v741 karmazynowe, bo fiolet to magia bohatera (Sal i Gork, v27): poświata, jasne jądro, krótki ogon
       if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
         const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;
         smugi.lineStyle(0); smugi.beginFill(0x000000, 0.3); smugi.drawEllipse(p.x, p.y, 8, 3.5); smugi.endFill();
@@ -5688,18 +5698,18 @@ void main() {
         smugi.beginFill(0xf0f4dc, 0.95); smugi.drawCircle(p.x, y, p.promien * 0.35); smugi.endFill();
         continue; }
       smugi.lineStyle(0);
-      for (let i = 4; i >= 1; i--) { smugi.beginFill(0x9a50ff, 0.12 * (5 - i)); smugi.drawCircle(p.x - ux * i * 9, y - uy * i * 9 * PERSP, p.promien * (1 - i * 0.15)); smugi.endFill(); }
-      smugi.beginFill(0x7a30e0, 0.35); smugi.drawCircle(p.x, y, p.promien * 1.6 * puls); smugi.endFill();
-      smugi.beginFill(0xc890ff, 0.85); smugi.drawCircle(p.x, y, p.promien * 0.85 * puls); smugi.endFill();
-      smugi.beginFill(0xf4e8ff, 0.95); smugi.drawCircle(p.x, y, p.promien * 0.4); smugi.endFill();
+      for (let i = 4; i >= 1; i--) { smugi.beginFill(0xff3050, 0.13 * (5 - i)); smugi.drawCircle(p.x - ux * i * 9, y - uy * i * 9 * PERSP, p.promien * (1 - i * 0.15)); smugi.endFill(); }
+      smugi.beginFill(0xc01030, 0.4); smugi.drawCircle(p.x, y, p.promien * 1.6 * puls); smugi.endFill();
+      smugi.beginFill(0xff5a60, 0.9); smugi.drawCircle(p.x, y, p.promien * 0.85 * puls); smugi.endFill();
+      smugi.beginFill(0xfff0e4, 0.95); smugi.drawCircle(p.x, y, p.promien * 0.4); smugi.endFill();
       for (let j = 0; j < 4; j++) {                                      // trzaskające pioruny wokół kuli, jak w filmie wiedźmy
         const a0 = Math.random() * TAU, n = 4, r0 = p.promien * 0.6, r1 = p.promien * (1.8 + Math.random() * 1.2);
-        smugi.lineStyle(j ? 1.2 : 2, j ? 0xd8b0ff : 0xffffff, 0.9);
+        smugi.lineStyle(j ? 1.2 : 2, j ? 0xff9a8a : 0xffffff, 0.9);
         smugi.moveTo(p.x + Math.cos(a0) * r0, y + Math.sin(a0) * r0);
         for (let k = 1; k <= n; k++) { const r = r0 + (r1 - r0) * k / n, a = a0 + (Math.random() - 0.5) * 0.9; smugi.lineTo(p.x + Math.cos(a) * r, y + Math.sin(a) * r); }
       }
       smugi.lineStyle(0);
-      for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2a1640, 0.16 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
+      for (let i = 1; i <= 5; i++) { smugi.beginFill(0x2c0a12, 0.18 * (6 - i) / 5); smugi.drawCircle(p.x - ux * i * 15 + Math.sin(p.t * 20 + i) * 3, y - uy * i * 15 * PERSP - i * 2, p.promien * (0.5 + i * 0.18)); smugi.endFill(); }   // ciemny dym za kulą
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0x000000, 0.25); znakiZiemia.drawEllipse(p.x, p.y, p.promien, p.promien * PERSP); znakiZiemia.endFill();
     }
     if (stanRys.pulaGus) stanRys.pulaGus.koniec();

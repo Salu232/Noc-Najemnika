@@ -927,10 +927,11 @@ export const GORA = { przod: 0.4, kat: 1.15, co: 5, zasieg: 270, szybkosc: 390, 
 // v677 (PLAN_FALE_POLANA §5): na wyższych trudnościach te same potwory zachowują się inaczej. szalOd: od ilu ghuli szał; szalGasnie: tyle sekund trwa jeszcze po śmierci jednego;
 // drugiSkok: szansa, że Bestia po pudle skoczy od razu drugi raz; nici: ile naraz snuje Guślarz (jedna rana przecina jedną); nicWraca: po ilu sekundach wiąże nową (0: już nie);
 // tkwi: tyle sekund pięści Kolosa tkwią w ziemi; drugaFala: zaraz po pierwszej fali bije drugi raz
+// piesc: przez tę część zapowiedzi krąg zwykłego ciosu Kolosa idzie za bohaterem (v741, Sal i Gork: „gracz wychodzi z koła zwykłym chodem i wraca”), dalej stoi i trzeba zrobić unik
 export const MOCE_TRUDNOSC = {
-  zwykla: { szalOd: 3, szalGasnie: 0, drugiSkok: 0, nici: 1, nicWraca: 8, tkwi: 1.2, drugaFala: false },
-  srednia: { szalOd: 3, szalGasnie: 2.5, drugiSkok: 0.4, nici: 1, nicWraca: 5, tkwi: 1, drugaFala: false },
-  trudna: { szalOd: 2, szalGasnie: 0, drugiSkok: 1, nici: 2, nicWraca: 6, tkwi: 1, drugaFala: true },
+  zwykla: { szalOd: 3, szalGasnie: 0, drugiSkok: 0, nici: 1, nicWraca: 8, tkwi: 1.2, drugaFala: false, piesc: 0 },
+  srednia: { szalOd: 3, szalGasnie: 2.5, drugiSkok: 0.4, nici: 1, nicWraca: 5, tkwi: 1, drugaFala: false, piesc: 0.5 },
+  trudna: { szalOd: 2, szalGasnie: 0, drugiSkok: 1, nici: 2, nicWraca: 6, tkwi: 1, drugaFala: true, piesc: 0.65 },
 };
 export const LUP_FALI = { mikstur: 2, ile: 2 };
 export const powtorkaPlaci = () => POWTORKA_PLACI[trudnosc()] ?? 0.5;

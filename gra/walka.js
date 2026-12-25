@@ -1,6 +1,6 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { NASTAWIENIA, BESTIARIUSZ, BESTIA_CIOS, LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
-import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
+import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, celujePiesc, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
@@ -2942,6 +2942,7 @@ function aktualizujWrogow(gra, dt) {
         const k = Math.min(1, dt * 3.2), o = Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat)); e.kat += o * k;
         const dalej = zaCofajacym(e, d); e.cel = { x: e.x + Math.cos(e.kat) * (e.at.cel + dalej), y: e.y + Math.sin(e.kat) * (e.at.cel + dalej) };
       }
+      if (typ.nazwa === 'kolos' && !e.at && e.cel) celujePiesc(e, doBoh, d, dt);
       if (typ.doskok) {
         if (e.t < typ.zamach * 0.4 || !e.celSkoku) { e.kat = doBoh; const dl = Math.min(d + 35, typ.zasiegAtaku + 60); e.celSkoku = { x: e.x + Math.cos(doBoh) * dl, y: e.y + Math.sin(doBoh) * dl, dl }; }
         ax = -Math.cos(e.kat) * 25; ay = -Math.sin(e.kat) * 25;
@@ -3033,14 +3034,23 @@ function aktualizujWrogow(gra, dt) {
     e.brnie = WODA && typ.pocisk && ['idzie', 'odpoczynek', 'zamach', 'skok', 'ogluszony'].includes(e.stan) && !dlaBohatera(e);   // v732: także w rzucie i w ogłuszeniu; dotąd po każdej kuli brzeg odpychał ją z powrotem na jej wyspę i ostatnia wiedźma fali nigdy nie dochodziła
     if (e.brnie && e.stan !== 'skok' && e.stan !== 'ogluszony') { ax = dx / d * szyb; ay = dy / d * szyb; }
     // rozpychanie się w tłumie
-    const cx = (e.x / KOM) | 0, cy = (e.y / KOM) | 0;
+    const cx = (e.x / KOM) | 0, cy = (e.y / KOM) | 0, luzno = e.stan === 'idzie' && d > 62;   // v741: w pogoni idą luzem, przy bohaterze mogą się ścisnąć
     for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {
       const lista = siatka.get(ix * 4096 + iy); if (!lista) continue;
       for (const o of lista) {
         if (o === e || typ.duch || o.typ.duch) continue;                  // upiór przenika przez inne potwory
-        const ox = e.x - o.x, oy = e.y - o.y, dd = ox * ox + oy * oy, min = (e.promien + o.promien) * 1.05;
+        const ox = e.x - o.x, oy = e.y - o.y, dd = ox * ox + oy * oy, min = (e.promien + o.promien) * (luzno ? 1.6 : 1.05);
         if (dd < min * min && dd > 0.01) { const dl = Math.sqrt(dd), p = (min - dl) / min * 220; ax += ox / dl * p; ay += oy / dl * p; }
       }
+    }
+
+    // v741 (Sal i Gork, nagranie v27: „zlepianie się potworów”): kto idzie za plecami innego, zbacza na wolniejszą stronę, więc tłum otacza bohatera, a nie stoi w jednej kupie. Prędkość zostaje ta sama.
+    e.naKat = doBoh + Math.PI; e.naOdl = d;
+    if (e.stan === 'idzie' && !typ.boss && !typ.duch && !typ.pocisk && !e.brnie && d > 30 && d < 260 && gra.wrogowie.length > 2) {
+      let na = 0;
+      for (const o of gra.wrogowie) { if (o === e || o.naKat == null || o.typ.duch || o.zycie <= 0 || o.naOdl > d + 12) continue;
+        const q = rozn(e.naKat, o.naKat), m = Math.abs(q); if (m < 0.7) na += (q < 0 || (q === 0 && e.x < o.x) ? -1 : 1) * (1 - m / 0.7); }
+      if (na) { const v0 = Math.hypot(ax, ay), w = szyb * Math.max(-1.1, Math.min(1.1, na)) * (d < 90 ? 0.55 : 0.85); ax += -Math.sin(e.naKat) * w; ay += Math.cos(e.naKat) * w; const v1 = Math.hypot(ax, ay); if (v1 > v0 && v1 > szyb) { const k = Math.max(v0, szyb) / v1; ax *= k; ay *= k; } }
     }
 
     if (e.parzy > 0) { e.parzy -= dt; if (e.stan === 'idzie') { ax *= 0.1; ay *= 0.1; } e.drzy = (Math.random() - 0.5) * 3; }   // v221: sparzony
