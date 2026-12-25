@@ -3880,6 +3880,7 @@ void main() {
     else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
     else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
+    else if (e.chwiejeDo > gra.czas && trafA && !typ.boss) k = klatkaW(fw, trafA, Math.min(0.999, 1 - (e.chwiejeDo - gra.czas) / (e.chwiejeIle || 0.42)));   // v704: cały film trafienia, a nie sam początek
     else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek') && !(typ.odpAnim && e.stan === 'odpoczynek' && e.t < typ.odpAnim)) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
     else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
     else if (e.utkwila && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t > e.odpoczynek - 0.4 ? 1 - (e.odpoczynek - e.t) : 0.3);   // v673
@@ -4177,6 +4178,7 @@ void main() {
         vfx('vfx-rozplatanie', b.x + sx * 46, b.y - 58, { szer: 270, czas: 0.2, flip: sx < 0, alfa: 0.22, kat: -sx * 0.45, obrot: sx * 2.6 }); }
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
+      if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
       if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
       if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }

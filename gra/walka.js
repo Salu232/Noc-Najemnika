@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
@@ -2095,10 +2095,10 @@ function losujDaryNocy(gra, zMikstura) {
 }
 
 export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
-  const typ = WROGOWIE[typNazwa], A = skalaAktu(ROZDZIAL.akt || 1);   // E0.6a: schodek aktu (akt 1 = ×1, dzisiejsze rozdziały bez zmian)
+  const typ = WROGOWIE[typNazwa], tw = typ.boss || typ.ciezki || typ.poise || typ.duch || typNazwa === 'posag' ? 1 : ZACHWIANIE.zycie, A = skalaAktu(ROZDZIAL.akt || 1);   // E0.6a: schodek aktu (akt 1 = ×1, dzisiejsze rozdziały bez zmian)
   return {
     typ, x: punkt.x, y: punkt.y, vx: 0, vy: 0, promien: typ.promien, odpoczynek: typ.odpoczynek * zlosc.odpoczynek,
-    zycie: Math.round(losuj(typ.zycie[0], typ.zycie[1]) * (zlosc.zycie || 1) * A.zycie), obrazenia: typ.obrazenia * (zlosc.obrazenia || 1) * A.rany, szybkosc: losuj(typ.szybkosc[0], typ.szybkosc[1]) * zlosc.szybkosc,
+    zycie: tw === 1 ? Math.round(losuj(typ.zycie[0], typ.zycie[1]) * (zlosc.zycie || 1) * A.zycie) : Math.floor(Math.round(losuj(typ.zycie[0], typ.zycie[1]) * (zlosc.zycie || 1) * A.zycie) * tw + Math.random()), obrazenia: typ.obrazenia * (zlosc.obrazenia || 1) * A.rany, szybkosc: losuj(typ.szybkosc[0], typ.szybkosc[1]) * zlosc.szybkosc,
     stan: 'wynurza', t: 0, kat: 0, anim: Math.random() * 10, flash: 0, widac: 0, drzy: 0, cel: null, trafil: false,
     faza: 1, at: null, mOdp: zlosc.odpoczynek, zycieMax: Math.round(losuj(typ.zycie[0], typ.zycie[0]) * (zlosc.zycie || 1) * A.zycie),
   };
@@ -2178,6 +2178,14 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const od = sila * (e.typ.boss || e.typ.poise ? 0.2 : 0.9); e.kx = (e.kx || 0) + Math.cos(kat) * od; e.ky = (e.ky || 0) + Math.sin(kat) * od;
   // lekki miecz nie przerywa zamachu ghula; Kolos i Boss z poise są odporni na przerwanie zwykłymi cięciami (audyt_v348 Paczka 2 #3)
   if (przerywa && !e.typ.ciezki && !e.typ.poise && e.stan === 'zamach') { e.stan = 'odpoczynek'; e.t = e.odpoczynek - 0.35; }
+  const cZ = !zKlatwy && !gra.ciosWedr && gra.bohater.stan === 'cios' ? gra.bohater.cios : null;   // v704: wróg chwieje się po trzecim cięciu i mocnym ciosie
+  if (cZ && (cZ.mocny || cZ.finisz || cZ.wyskok) && e.zycie > 0 && !e.utkwila && !(e.sidlaDo > gra.czas) && !e.typ.boss && !e.typ.ciezki && !e.typ.poise && !e.typ.duch && e.typ.nazwa !== 'posag' && ['idzie', 'zamach', 'odpoczynek'].includes(e.stan)
+    && (cZ.mocny || (gra.czas - (e.chwialOd ?? -9) > ZACHWIANIE.odstep && !(e.stan === 'zamach' && e.t > ((e.at || e.typ).zamach || 1) * ZACHWIANIE.przerwie)))) {
+    const ile = cZ.mocny ? ZACHWIANIE.mocny : ZACHWIANIE.finisz, zost = e.stan === 'odpoczynek' ? e.odpoczynek - e.t : 0;
+    e.chwialOd = gra.czas; e.chwiejeDo = gra.czas + ile; e.chwiejeIle = ile; e.stan = 'odpoczynek'; e.t = e.odpoczynek - Math.max(ile, zost); e.cel = null; e.celSkoku = null; e.lot = null;
+    e.vx = e.vy = 0; e.kx = Math.cos(kat) * od * ZACHWIANIE.pchniecie; e.ky = Math.sin(kat) * od * ZACHWIANIE.pchniecie;
+    gra.zdarzenia.push({ typ: 'chwieje', x: e.x, y: e.y, kat, mocny: !!cZ.mocny });
+  }
   // audyt_v348 (Balans Bossa): krótki stagger / reakcja bossa na ciężki cios z wyskoku (czuć impakt, bez przerywania przemiany/lotu)
   const ciezkiAtakBoh = !!(gra.bohater && gra.bohater.cios && (gra.bohater.cios.wyskok || gra.bohater.cios.mocny));
   if (e.typ.boss && ciezkiAtakBoh && e.zycie > 0 && !['przemiana', 'skok', 'martwy', 'ogluszony'].includes(e.stan) && gra.czas - (e.staggerOd ?? -9) > 3.5) {
@@ -2866,7 +2874,7 @@ function aktualizujWrogow(gra, dt) {
       if (e.t >= (e.at || typ).skok) { e.stan = 'odpoczynek'; e.t = 0; e.cel = null; e.lot = null; e.celSkoku = null; if (typ.doskok) { e.vx *= 0.15; e.vy *= 0.15; if (ROZDZIAL.moce) ladujeBestia(gra, e); } else if (ROZDZIAL.moce && typ.falaZiemi && e.at && e.at.nazwa === 'falaZiemi') wbitePiesci(gra, e); }
     } else if (e.stan === 'odpoczynek') {
       if (e.utkwila) { e.vx = e.vy = e.kx = e.ky = 0; e.drzy = Math.sin(gra.czas * 34) * 1.6 * (0.4 + e.t / e.odpoczynek); }   // v673: szarpie pazury z ziemi
-      const utkwil = e.utkwila || typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
+      const utkwil = e.utkwila || e.chwiejeDo > gra.czas || typ.odpAnim && e.t < typ.odpAnim;   // v252: posąg wyrywa miecz z ziemi, nie idzie
       ax = utkwil ? 0 : dx / d * szyb * 0.35; ay = utkwil ? 0 : dy / d * szyb * 0.35;
       // v177 + audyt_v348 (01_Polana Paczka 2 #4): seria 2–3 następujących po sobie ciosów + przyspieszenie w furii (< 45% HP)
       const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);

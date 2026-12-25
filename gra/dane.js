@@ -77,6 +77,9 @@ export const CIECIA = {
   finisz: { zamach: 0.15, ciecie: 0.12, wyhamowanie: 0.32 },   // cios 3: 150 ms zamach, 120 ms potężny finisz, 320 ms follow-through (Paczka 1, 11 XII)
   lancuch: 0.07, wyjscie: 0.45, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
 };
+// v704 (pomysł 1 z POMYSLY_24_12, Sal: „możesz zacząć”): trzecie cięcie serii i mocny cios zatrzymują zwykłego wroga: chwieje się `finisz` / `mocny` s i odjeżdża (pchniecie ×).
+// Finisz przerywa zamach tylko na jego początku (do `przerwie` zamachu); tego samego wroga najwyżej raz na `odstep` s. Kolos, bossowie, posągi i upiory się nie dają.
+export const ZACHWIANIE = { finisz: 0.42, mocny: 0.6, przerwie: 0.5, odstep: 2, pchniecie: 1.35, zycie: 1.1 };   // zycie: tyle razy więcej życia mają wrogowie, którzy się chwieją (żeby nie zrobiło się łatwiej)
 export const MOCNY = { luk: 0.7, zasieg: 1.15, obrazenia: 2.5, odrzut: 1.8, koszt: 0.8, ciecie: 1.25, ruchLadowania: 0.3 };
 
 // Telefon (30 XI, Jozz przez Patryka: „na telefonie ubicie jednego ghoula bez straty zdrowia to bardzo trudne wyzwanie”,
