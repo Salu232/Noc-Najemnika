@@ -17,6 +17,7 @@ import { zrobSladyBloto, blotoObrazow } from './slady-bloto.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, odbicieOgnia, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
+import { klatkaRytmu, maRytm } from './rytm.js';   // v725
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
@@ -3828,7 +3829,7 @@ void main() {
     if (typ.nazwa === 'rycerz' && e.at && e.at.ciosy && fw.flow) {   // v630: seria i kombo z filmów: smuga przy każdym ciosie, przy szponie ognista
       if (e.t < (e._smT ?? 9)) e._smN = 0; e._smT = e.t; const n = e._smN, q = e.t / (czasy.skok || 1); if (n < e.at.ciosy.length && q >= e.at.ciosy[n] - 0.05) { e._smN++; smugaCiecia(e, typ, fw, false, e.at.nazwa === 'seria' && n === 1); }
       return; }
-    if (e._smuga || e.t < (czasy.skok || 0.2) * 0.22 || typ.pocisk || typ.duch || typ.doskok || (typ.ciezki && !OSTRZA[typ.nazwa]) || (e.at && (e.at.leci || !/ciecie|miecz|pazur/.test(e.at.nazwa)))) return;
+    if (e._smuga || e.t < (czasy.skok || 0.2) * (e.at && maRytm(typ.nazwa, e.at.nazwa) ? Math.max(0.1, (e.at.trafW || 0.5) - 0.09) : 0.22) || typ.pocisk || typ.duch || typ.doskok || (typ.ciezki && !OSTRZA[typ.nazwa]) || (e.at && (e.at.leci || !/ciecie|miecz|pazur/.test(e.at.nazwa)))) return;
     e._smuga = true; smugaCiecia(e, typ, fw);
   }
   function smugaCiecia(e, typ, fw, odDolu = false, szpon = false) {
@@ -3883,7 +3884,7 @@ void main() {
     const odTraf = czas - (e._trafOd === undefined ? -9 : e._trafOd);
     const kierGD = typ.nazwa === 'wedrowiec' ? pionWedrowca(e) : 0;   // v526: liczone w każdej klatce, żeby kierunek był świeży
     let k, oczy = false;
-    const at = e.at ? '_' + e.at.nazwa : '', czasy = e.at || e.czar || typ;            // boss: każdy atak ma własne klatki (zamach_ciecie, skok_pazur…)
+    const at = e.at ? '_' + e.at.nazwa : '', czasy = e.at || e.czar || typ, nAt = e.at ? e.at.nazwa : '', wTraf = e.at && !e.at.ciosy ? e.at.trafW || 0.5 : 0;            // boss: każdy atak ma własne klatki (zamach_ciecie, skok_pazur…)
     const trafA = typ.boss && e.faza === 2 && !typ.czary ? null : 'trafienie';             // po przemianie nie ma filmu trafienia: zostaje błysk
     if (e.stan === 'wynurza' && (typ.nazwa === 'umarlak' || typ.nazwa === 'posag') && !e._wyszedl && !e.zPosagu) { e._wyszedl = true; vfx('vfx-wyjscie-ziemia-anim', e.x, e.y - 24, { szer: 180, czas: 1.2, alfa: 0.85 }); }   /* v312: ziemia pęka, kurz i dym (Ati) */
     if (e.stan === 'wynurza' && fw.anim.wstaje) k = klatkaW(fw, 'wstaje', Math.min(0.999, e.widac));   // v232: umarlak wstaje z ziemi, posąg się budzi, upiór się zjawia
@@ -3932,14 +3933,14 @@ void main() {
       znakiZiemia.drawEllipse(e.x, e.y, rzuca ? 34 : 24, (rzuca ? 34 : 24) * PERSP);
       znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
     }
-    else if (e.stan === 'zamach') { k = klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
-    else if (e.stan === 'skok') k = klatkaW(fw, 'skok' + at, e.t / czasy.skok);
+    else if (e.stan === 'zamach') { k = klatkaRytmu(fw, typ.nazwa, nAt, 'zamach', e.t / czasy.zamach) || klatkaW(fw, 'zamach' + at, e.t / czasy.zamach); oczy = !typ.ciezki; }   // kolos unosi pięść nad głowę i zasłania oczy; ostrzega go krąg na ziemi
+    else if (e.stan === 'skok') k = klatkaRytmu(fw, typ.nazwa, nAt, 'skok', e.t / czasy.skok, 0, wTraf) || klatkaW(fw, 'skok' + at, e.t / czasy.skok);
     else if (e.stan === 'ogluszony' && trafA) k = klatkaW(fw, trafA, Math.min(1, e.t / (e.ogluszCzas || 1.2)));
     else if (e.chwiejeDo > gra.czas && trafA && !typ.boss) k = klatkaW(fw, trafA, Math.min(0.999, 1 - (e.chwiejeDo - gra.czas) / (e.chwiejeIle || 0.42)));   // v704: cały film trafienia, a nie sam początek
     else if (odTraf < fw.trafienie && trafA && !(typ.boss && e.stan === 'odpoczynek') && !(typ.odpAnim && e.stan === 'odpoczynek' && e.t < typ.odpAnim)) k = klatkaW(fw, trafA, 0.4 * odTraf / fw.trafienie);
-    else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
+    else if (e.stan === 'odpoczynek' && typ.boss && e.at) k = klatkaRytmu(fw, typ.nazwa, nAt, 'odpoczynek', e.t / Math.max(0.3, e.odpoczynek * 0.85), Math.max(0.3, e.odpoczynek * 0.85)) || klatkaW(fw, 'odpoczynek' + at, e.t / Math.max(0.3, e.odpoczynek * 0.85));
     else if (e.utkwila && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t > e.odpoczynek - 0.4 ? 1 - (e.odpoczynek - e.t) : 0.3);   // v673
-    else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
+    else if (e.stan === 'odpoczynek' && e.t < (typ.odpAnim || 0.6) && fw.anim.odpoczynek) k = klatkaRytmu(fw, typ.nazwa, '', 'odpoczynek', e.t / (typ.odpAnim || 0.6), typ.odpAnim || 0.6) || klatkaW(fw, 'odpoczynek', e.t / (typ.odpAnim || 0.6));   // v252: posąg dłużej wyrywa miecz z ziemi
     else if (typ.nazwa === 'upior' && VT['upior-idle-anim']) { const T = VT['upior-idle-anim']; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v310 (Sal): upiór unosi się z gifa Atiego (fioletowe oczy, mgła u dołu), atak, trafienie i śmierć zostają z filmu */
       k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; { const q = OCZY_UPIORA[T.indexOf(k.t) % OCZY_UPIORA.length]; k.oko = { x: q[0], y: q[1] }; } oczy = true; }
     else if (STOI_GIF[typ.nazwa] && VT[STOI_GIF[typ.nazwa].n] && Math.hypot(e.vx || 0, e.vy || 0) < 14 && !(typ.boss && e.faza === 2)) { const G = STOI_GIF[typ.nazwa], T = VT[G.n]; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v312: stoi w miejscu z gifa Atiego, ruch i ataki z filmu */
@@ -3957,7 +3958,7 @@ void main() {
     if (typ.boss && e.at && e.at.leci && e.stan === 'skok') { const kk = Math.min(1, e.t / (czasy.skok * czasy.trafW)); wzlot = 45 * Math.sin(Math.PI * kk); }
     if (typ.doskok && e.stan === 'skok') wzlot = 18 * Math.sin(Math.PI * Math.min(1, e.t / typ.skok));
     // v561: waga ciała (cialo.js): zamach, rzut w przód, ugięcie po ciosie, odgięcie od trafienia, kołysanie w chodzie
-    const cW = cialoWroga(e, typ, dtKl, { odB, krok: e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga), zamach: czasy.zamach, skok: czasy.skok, lot: wzlot > 0 || !!typ.doskok || !!(e.at && e.at.leci) || !!typ.pocisk, kontra: e.kontraDo > gra.czas, trafiony: odTraf === 0 ? (czas - (stanRys.mocneTraf ?? -9) < 0.06 ? 2 : 1) : 0, czas });
+    const cW = cialoWroga(e, typ, dtKl, { odB, krok: e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga), zamach: czasy.zamach, skok: czasy.skok, lot: wzlot > 0 || !!typ.doskok || !!(e.at && e.at.leci) || !!typ.pocisk, rytm: maRytm(typ.nazwa, nAt), kontra: e.kontraDo > gra.czas, trafiony: odTraf === 0 ? (czas - (stanRys.mocneTraf ?? -9) < 0.06 ? 2 : 1) : 0, czas });
     skx *= cW.sx; sky *= cW.sy; const cx = cW.x, cy = cW.y, csk = cW.skew;
     if (cW.stopa && !typ.duch && obloczki.length < 26 && !(WODA && glebia(e.x, e.y) > 0)) kurz(e.x, e.y + 2, Math.atan2(0, -cW.ux), typ.ciezki ? 4 : 1, typ.ciezki ? 1.1 : 0.45);
     if (cW.stopa && typ.ciezki) { const dB = Math.hypot(b.x - e.x, b.y - e.y); if (dB < 340) stanRys.kop.y += 1.5 * (1 - dB / 340); }   // ciężki stawia stopę, ziemia drży
@@ -4140,7 +4141,7 @@ void main() {
         znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); }
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0xff6a3a, 0.3); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa * q, (e.at || e.typ).strefa * PERSP * q); znakiZiemia.endFill();
     }
-    if (e.typ.ciezki && e.stan === 'skok' && e.cel && !e._uderzyl && e.t >= (e.at || e.typ).skok * ((e.at && e.at.trafW) || 0)) {   // doskok: kurz dopiero przy lądowaniu
+    if (e.typ.ciezki && e.stan === 'skok' && e.cel && !e._uderzyl && e.t >= (e.at || e.typ).skok * ((e.at && e.at.trafW) || (e.at && maRytm(e.typ.nazwa, e.at.nazwa) ? e.at.ciosy ? e.at.ciosy[0] : 0.5 : 0))) {   // doskok: kurz dopiero przy lądowaniu
       e._uderzyl = true;
       if (!pojedynkuje(e) || !e.at || e.at.nazwa === 'uderzenie' || e.at.dookola)   // v594: cięcie w pojedynku nie wali w ziemię
         pierscienie.push({ x: e.cel.x, y: e.cel.y, r0: 20, r1: (e.at || e.typ).strefa * 1.4, t: 0, czas: 0.4, kolor: 0xd8c8b0, ziemia: true });

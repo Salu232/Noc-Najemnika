@@ -59,7 +59,7 @@ export function cialoBohatera(st, b, dt, { bieg, faza, vx, vy, czas, rana, zablo
 }
 
 // Potwór. odB: 1, gdy stoi na prawo od bohatera; krok: ile cykli chodu przeszedł (dwa kroki na cykl); zamach, skok: czasy z typu
-export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, kontra, czas }) {
+export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony, kontra, czas, rytm = false }) {
   const c = e._cialo || (e._cialo = Object.assign(nowe(), { px: e.x, py: e.y, v: 0, ux: 0, stan: e.stan, nr: 0, faza: Math.random() * 6 }));
   const W = typ.boss ? 0.7 : typ.ciezki ? 0.6 : 1, kc = Math.cos(e.kat || 0), ks = Math.sin(e.kat || 0), dx = e.x - c.px, dy = e.y - c.py, d = Math.hypot(dx, dy); c.px = e.x; c.py = e.y; let stopa = 0;
   const v = dt > 0.001 ? Math.min(400, d / dt) : c.v; c.v += (v - c.v) * Math.min(1, dt * 10); if (d > 0.02) c.ux += (dx / d - c.ux) * Math.min(1, dt * 9);
@@ -69,7 +69,8 @@ export function cialoWroga(e, typ, dt, { odB, krok, zamach, skok, lot, trafiony,
     if (e.t < st) { c.cl = -kc * 0.1 * q; c.cs = (e.at && e.at.nisko ? -0.08 : 0.02) * q; c.cx = -kc * 4 * q; }
     else { if (!e.sz.ruszyl) { e.sz.ruszyl = true; c.vl += kc * 4.4; c.vs += 1.1; } c.cl = kc * 0.16; c.cx = kc * 6; c.cy = ks * 5 * PERSP; }
   } else if (e.stan === 'zamach') {   // zanim uderzy, bierze zamach całym ciałem: odchyla się i przysiada, na końcu drży
-    const q = ogr(e.t / (zamach || 0.4), 0, 1), k = q * (2 - q); c.cl = -kc * 0.17 * W * k; c.cs = -0.07 * k; c.cx = -kc * 6 * W * k; c.cy = -ks * 4 * W * k;
+    const q = ogr(e.t / (zamach || 0.4), 0, 1), qr = Math.min(1, q / 0.4), k = rytm ? qr * (2 - qr) * (1 + 0.22 * Math.max(0, q - 0.4) / 0.6) : q * (2 - q);   // v725: przy rytmie ciało jest odchylone już w 40% zamachu, a potem napina się jak sprężyna
+     c.cl = -kc * 0.17 * W * k; c.cs = -0.07 * k; c.cx = -kc * 6 * W * k; c.cy = -ks * 4 * W * k;
     if (q > 0.7) c.x += (Math.random() - 0.5) * 1.3;
   } else if (e.stan === 'skok') {
     if (c.stan !== 'skok') { c.vl += kc * 4.2 * W; c.vs += 1.2; if (!lot) { c.vx += kc * 170 * W; c.vy += ks * 100 * W * PERSP; } }
