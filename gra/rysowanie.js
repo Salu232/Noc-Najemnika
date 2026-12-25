@@ -4134,7 +4134,7 @@ void main() {
         znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa, (e.at || e.typ).strefa * PERSP); znakiZiemia.endFill(); }
       znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0xff6a3a, 0.3); znakiZiemia.drawEllipse(e.cel.x, e.cel.y, (e.at || e.typ).strefa * q, (e.at || e.typ).strefa * PERSP * q); znakiZiemia.endFill();
     }
-    if (e.typ.ciezki && e.stan === 'skok' && e.cel && !e._uderzyl && e.t >= (e.at || e.typ).skok * ((e.at && e.at.trafW) || (e.at && maRytm(e.typ.nazwa, e.at.nazwa) ? e.at.ciosy ? e.at.ciosy[0] : 0.5 : 0))) {   // doskok: kurz dopiero przy lądowaniu
+    if (e.typ.ciezki && e.stan === 'skok' && e.cel && !e._uderzyl && e.t >= (e.at || e.typ).skok * ((e.at && e.at.trafW) || (maRytm(e.typ.nazwa, e.at ? e.at.nazwa : '') ? e.at && e.at.ciosy ? e.at.ciosy[0] : 0.5 : 0))) {   // doskok: kurz dopiero przy lądowaniu
       e._uderzyl = true;
       if (!pojedynkuje(e) || !e.at || e.at.nazwa === 'uderzenie' || e.at.dookola)   // v594: cięcie w pojedynku nie wali w ziemię
         pierscienie.push({ x: e.cel.x, y: e.cel.y, r0: 20, r1: (e.at || e.typ).strefa * 1.4, t: 0, czas: 0.4, kolor: 0xd8c8b0, ziemia: true });

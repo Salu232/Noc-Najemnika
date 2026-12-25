@@ -5,6 +5,17 @@
 export const RYTM = {
   ghul: { '': { n: [7, 7], szczyt: 0.62, zamach: [[0.1, 0], [0.2, 2], [0.31, 3], [0.44, 4], [0.6, 5], [0.8, 6], [1, 's0']], skok: [[0.13, 0], [0.62, 6], [1, 'o0']], odp: [[0.08, 0], [0.26, 1], [0.44, 2], [0.68, 3], [1, 4]] } },   // klatki 1–5 ciosu mają w filmie uciętą głowę, więc ich nie ma
   utopiec: { '': { n: [5, 7], zamach: [[0.07, 0], [0.14, 'o1'], [0.22, 'o2'], [0.34, 'o3'], [0.62, 'o4'], [0.9, 'o5'], [1, 4]], skok: [[0.1, 0], [0.4, 1], [0.65, 2], [0.85, 3], [1, 4]], po: [0.12, 5] } },   // w filmie zamach prawie stoi: ręce cofa z klatek odpoczynku
+  // v733 (krok 1, reszta potworów): ta sama zasada, czasy z dane.js bez zmian
+  bestia: { '': { n: [5, 6], szczyt: 0.4, zamach: [[0.12, 0], [0.24, 1], [0.38, 2], [0.86, 3], [1, 4]], skok: [[0.1, 0], [0.24, 1], [0.4, 2], [0.62, 3], [0.86, 4], [1, 5]], po: [0.08, 5] } },   // przypada do ziemi i czeka, potem długi lot
+  topielec: { '': { n: [6, 9], szczyt: 0.3, zamach: [[0.08, 0], [0.16, 'o0'], [0.3, 'o1'], [0.78, 'o2'], [0.89, 3], [1, 4]], skok: [[0.2, 'z5'], [0.45, 0], [0.72, 2], [1, 3]], odp: [[0.1, 's5'], [0.2, 's8'], [0.34, 0], [0.5, 1], [0.64, 2], [0.78, 4], [0.9, 6], [1, 7]] } },   // w filmie ręce od razu są z przodu: teraz najpierw je zbiera, potem wyrzuca do chwytu
+  kolos: { '': { n: [8, 4], szczyt: 0.4, zamach: [[0.1, 0], [0.22, 1], [0.34, 2], [0.5, 3], [0.75, 5], [1, 7]], skok: [[0.22, 0], [0.48, 1], [1, 2]], po: [0.15, 3] } },
+  pelzacz: { '': { n: [5, 6], szczyt: 0.36, zamach: [[0.1, 0], [0.22, 1], [0.36, 2], [0.85, 3], [1, 4]], skok: [[0.12, 0], [0.26, 1], [0.4, 2], [0.66, 3], [0.86, 4], [1, 5]], po: [0.08, 5] } },
+  umarlak: { '': { n: [7, 5], szczyt: 0.5, zamach: [[0.1, 0], [0.2, 3], [0.32, 4], [0.5, 5], [0.86, 6], [1, 's0']], skok: [[0.1, 0], [0.6, 1], [1, 2]], odp: [[0.1, 's3'], [0.2, 's4'], [0.34, 0], [0.48, 1], [0.62, 2], [0.8, 3], [1, 6]] } },
+  posag: { '': { n: [12, 7], szczyt: 0.44, zamach: [[0.06, 0], [0.12, 1], [0.18, 2], [0.24, 3], [0.3, 4], [0.36, 5], [0.44, 6], [0.64, 7], [0.94, 8], [1, 10]], skok: [[0.12, 0], [0.24, 2], [0.36, 3], [0.47, 4], [1, 5]], po: [0.15, 6] } },
+  upior: { '': { n: [6, 5], szczyt: 0.55, zamach: [[0.1, 0], [0.2, 1], [0.32, 2], [0.42, 3], [0.55, 4], [0.88, 5], [0.95, 's0'], [1, 's1']], skok: [[0.1, 1], [0.6, 2], [1, 3]], po: [0.1, 4] } },
+  szermierz: { '': { n: [5, 6], szczyt: 0.36, zamach: [[0.1, 0], [0.22, 1], [0.36, 2], [0.6, 3], [1, 4]], skok: [[0.1, 0], [0.2, 1], [0.35, 2], [0.7, 3], [0.9, 4], [1, 5]], po: [0.1, 5] } },
+  wiedzma: { '': { n: [8, 3], szczyt: 0.5, zamach: [[0.08, 0], [0.16, 2], [0.28, 3], [0.42, 4], [0.62, 5], [0.8, 6], [1, 7]], skok: [[0.3, 1], [0.65, 2], [1, 0]] } },   // błysk kostura w chwili, gdy kula leci, a nie ułamek po niej
+  czarownica: { '': { n: [8, 6], szczyt: 0.54, zamach: [[0.08, 0], [0.16, 1], [0.24, 2], [0.32, 3], [0.42, 4], [0.54, 5], [0.86, 6], [0.93, 7], [1, 's0']], skok: [[0.15, 1], [0.45, 2], [0.72, 3], [1, 4]], po: [0.08, 5] } },
   rycerz: {
     ciecie: { n: [9, 10], zamach: [[0.1, 0], [0.2, 1], [0.3, 2], [0.5, 3], [0.7, 4], [0.9, 5], [1, 6]], skok: [[0.06, 'z7'], [0.12, 'z8'], [0.18, 0], [0.24, 1], [0.38, 4], [0.43, 6], [0.48, 7], [0.82, 8], [1, 9]], po: [0.08, 9] },
     uderzenie: { n: [13, 5], zamach: [[0.06, 0], [0.12, 1], [0.18, 2], [0.24, 3], [0.3, 4], [0.37, 5], [0.55, 6], [0.7, 7], [0.85, 8], [1, 9]], skok: [[0.14, 'z11'], [0.27, 'z12'], [0.38, 0], [0.47, 1], [0.75, 2], [1, 3]], po: [0.12, 4] },
@@ -21,6 +32,7 @@ const TRAF = { nisko: 0.4, doskok: 0.85 };   // w której części ciosu tabela 
 const FAZY = { z: 'zamach', s: 'skok', o: 'odpoczynek' };
 // faza: 'zamach' | 'skok' | 'odpoczynek', at: nazwa ataku bossa albo '', q: część czasu 0…1, T: długość odpoczynku (s), w0: w której części ciosu walka.js zadaje ranę (0: bez poprawki). Zwraca klatkę albo null (wtedy rysuje się równo, jak dotąd)
 export function klatkaRytmu(fw, kto, at, faza, q, T = 0, w0 = 0) {
+  if (at === 'falaZiemi') at = '';   // v733: fala po ziemi (Kolos, Posąg) gra klatki zwykłego ciosu
   const r = RYTM[kto] && RYTM[kto][at]; if (!r) return null; const k = at ? '_' + at : '', l = f => fw.anim[f + k]; if (!l('zamach') || !l('skok') || l('zamach').length !== r.n[0] || l('skok').length !== r.n[1]) return null;
   const daj = x => { const f = typeof x === 'string' ? FAZY[x[0]] : faza, w = l(f); return w ? fw.k[w[Math.min(w.length - 1, +(typeof x === 'string' ? x.slice(1) : x))]] : null; };
   if (faza === 'odpoczynek' && r.odp) { for (const [do_, x] of r.odp) if (q < do_) return daj(x); return daj(r.odp[r.odp.length - 1][1]); }   // v726: Ghul bez drugiego zastygnięcia (te same klatki stały 0,3 s i wydawał się powolny)
@@ -28,4 +40,4 @@ export function klatkaRytmu(fw, kto, at, faza, q, T = 0, w0 = 0) {
   if (faza === 'skok' && w0 && at) { const a = TRAF[at] ?? 0.5; q = q < w0 ? q * a / w0 : a + (q - w0) * (1 - a) / (1 - w0 || 1); }   // riposta i pchnięcie trafiają później niż zwykłe cięcie: klatka trafienia idzie za raną
   const t = r[faza]; for (const [do_, x] of t) if (q < do_) return daj(x); return daj(t[t.length - 1][1]);
 }
-export const maRytm = (kto, at) => RYTM[kto] && RYTM[kto][at] ? RYTM[kto][at].szczyt || 0.4 : 0;   // 0: bez rytmu, inaczej: w której części zamachu ciało jest już odchylone do końca
+export const maRytm = (kto, at) => at === 'falaZiemi' ? maRytm(kto, '') : RYTM[kto] && RYTM[kto][at] ? RYTM[kto][at].szczyt || 0.4 : 0;   // 0: bez rytmu, inaczej: w której części zamachu ciało jest już odchylone do końca
