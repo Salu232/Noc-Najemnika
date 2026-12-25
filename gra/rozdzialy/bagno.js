@@ -119,7 +119,7 @@ export default {
       pniaki: [[1285, 1255, 96, 1], [1905, 1250, 92, -1]],
       rzesa: [[1130, 1295, 0.94, 1, -0.07], [1265, 1445, 1.12, -1, 0.05], [1662, 1512, 1.04, 1, -0.05], [1845, 1465, 0.92, -1, 0.08], [2095, 1265, 1.16, 1, -0.04], [2065, 985, 0.88, -1, 0.06], [1195, 925, 1.00, 1, -0.06], [1035, 1145, 1.15, -1, 0.05], [1890, 865, 0.86, 1, -0.08]],
       czolno: { x: 1995, y: 1345, szer: 138 }, lodki: [{ x: 1080, y: 1150, szer: 118, odbij: true, tint: 0x8f9a90, obrot: 0.1 }],   /* v653: łódka przy zachodniej kładce: myśl i poszlaka o niej były od v506, a w wodzie nic nie leżało */ totem: { x: 1948, y: 1212, wys: 136 },   /* v498 (Sal 18 XII: „ten totem w innym miejscu”): wschodni skraj placu, z dala od ogniska i kotła (było 1648,1074) */   // v483: obok stóp schodów na ziemi, nie w stopniach (było 1665,950)
-      zaby: [[1248, 1152, 1185, 1175], [1865, 1295, 1930, 1320], [1435, 1362, 1410, 1425]],
+      zaby: [],   // v712: trzy żaby z kółek zdjęte, na brzegach siedzą prawdziwe (vfx zaba-skok)
       odbiciaPali: [[1463, 900, 30], [1609, 956, 34], [1718, 926, 34], [1822, 877, 34]],
     } },
   // E0.3ae (było w walka.js): rano bohater wychodzi groblą na południe. v281: podpowiedź pierwszy raz po `co` s, potem co `potem` s,

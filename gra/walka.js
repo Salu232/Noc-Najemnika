@@ -1488,6 +1488,13 @@ function aktualizujBohatera(gra, dt, w) {
       if (jest) { const q = { x: bx0 - uy * l * 0.7 * jest, y: by0 + ux * l * 0.7 * jest, ...sw }; zderzenia(q, b.promien, false, PROG_BOHATERA); if (((q.x - bx0) * -uy + (q.y - by0) * ux) * jest > l * 0.25 && !(WODA && wGlebokiej(q))) { b.x = q.x; b.y = q.y; b.slizg = jest; } }
     }
   }   // zderzenia zepchnęły go do wody (róg pomostu, 27 XI): zostaje, gdzie był
+  // v712: w ciasnym kącie dwie przeszkody odbijały go na zmianę tam i z powrotem i postać drżała. Po kilku nawrotach pod rząd (przy tym samym kierunku) stoi w miejscu; po pół sekundy albo po zmianie kierunku próbuje znowu
+  if (b.idzie && b.stan === 'wolny') {
+    const D = b.drz || (b.drz = { x: 0, y: 0, n: 0, kat: 0, stop: 0 }), dx = b.x - bx0, dy = b.y - by0, d2 = dx * dx + dy * dy;
+    if (Math.abs(Math.sin((b.ruchKat - D.kat) / 2)) > 0.1) { D.n = 0; D.stop = 0; } D.kat = b.ruchKat;
+    if (D.stop > 0) { D.stop -= dt; if (d2 < 81) { b.x = bx0; b.y = by0; } else D.stop = 0; }
+    else { if (d2 < 81 && dx * D.x + dy * D.y < 0) D.n++; else D.n = Math.max(0, D.n - 0.5); D.x = dx; D.y = dy; if (D.n >= 3) { D.n = 1.5; D.stop = 0.5; } }
+  }
 
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
   { const wd = gra.wedr; if (wd && !wd.nieMa && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;

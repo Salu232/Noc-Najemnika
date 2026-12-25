@@ -65,6 +65,44 @@ export function zrobWodeBagna(P, { kafel, mul, rzesa, pole, polTex, W, H, tint =
   return { m, tik(dt) { u.uCzas = (u.uCzas + dt) % 4000; } };
 }
 
+// v712: woda dokoła brodzących po bagnie (dotąd równe elipsy z kreską). Tafla zakrywa cięcie sylwetki postrzępioną linią, pod nią ciemne odbicie, z ruchem rusza się dziób fali,
+// rozchodzący się ślad i porwane kręgi. Kto stoi, ma tylko leniwe, ledwo widoczne kręgi.
+const NOGI = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vS; uniform sampler2D uWoda; uniform sampler2D uSzum; uniform float uCzas; uniform vec3 uTint; uniform vec2 uStopa; uniform vec2 uDir; uniform float uRuch; uniform float uR; uniform float uFaza; uniform float uMoc;
+void main() {
+  vec2 p = vS - uStopa, q = vec2(p.x, p.y / 0.62); float t = uCzas, ln = length(q), s = dot(q, uDir), b = dot(q, vec2(-uDir.y, uDir.x));   // s > 0: za plecami idącego
+  float n1 = texture2D(uSzum, vS / vec2(96.0, 44.0) + vec2(t * 0.03, -t * 0.02)).g, n2 = texture2D(uSzum, vec2(p.x / 60.0 + t * 0.05 + uFaza, t * 0.11)).r - 0.5, n3 = texture2D(uSzum, vS / vec2(31.0, 17.0) + t * 0.02).b;
+  float lin = -3.5 + n2 * 9.0 - 1.3 * sin(t * 1.7 + uFaza), pod = smoothstep(lin - 1.0, lin + 2.4, p.y), przy = smoothstep(1.0, 0.45, length(vec2(p.x / (uR * 1.7), (p.y - 3.0) / (uR * 0.95))) + (n1 - 0.5) * 0.35);
+  vec3 c = texture2D(uWoda, (vS + vec2(n2 * 14.0 + t * 2.4, n1 * 10.0)) / vec2(717.0, 392.0)).rgb * uTint * 0.78;
+  c *= 1.0 - 0.45 * smoothstep(1.0, 0.1, length(vec2((p.x - n2 * 9.0) / (uR * 0.9), (p.y - 13.0) / 26.0)));                                    // odbicie
+  float A = pod * przy * 0.92, dziob = smoothstep(0.26, 0.0, abs(length(q) / (uR * 1.15) - 1.0)) * smoothstep(0.0, -uR * 0.9, s) * uRuch;
+  float slad = smoothstep(3.5 + max(s, 0.0) * 0.06, 0.0, abs(abs(b) - uR * 0.75 - max(s, 0.0) * 0.36)) * smoothstep(0.0, uR * 0.6, s) * smoothstep(98.0, 16.0, s) * uRuch, kr = 0.0;
+  for (int i = 0; i < 3; i++) { float f = fract(t * 0.34 + float(i) / 3.0 + uFaza); kr += smoothstep(3.2 + f * 2.5, 0.0, abs(ln + (n1 - 0.5) * 9.0 - uR * 0.9 - f * 58.0)) * (1.0 - f) * smoothstep(0.0, 0.14, f); }
+  float piana = (dziob * 0.85 + slad * 0.65) * smoothstep(0.34, 0.60, n1) * (0.55 + 0.9 * n3) + kr * (0.18 + 0.36 * uRuch) * smoothstep(0.28, 0.58, n1);
+  piana += smoothstep(2.6, 0.0, abs(p.y - lin)) * smoothstep(uR * 1.05, uR * 0.5, abs(p.x)) * smoothstep(0.32, 0.6, n1) * 0.34;                    // mokry połysk na linii wody
+  if (p.y < lin) piana *= smoothstep(uR * 0.45, uR * 0.95, abs(p.x));                                                                              // za plecami postaci fal nie widać
+  piana = min(piana, 1.0) * uMoc; A *= uMoc; float W = max(A, piana * 0.7); if (W < 0.01) discard;
+  c = mix(c, vec3(0.40, 0.47, 0.42), piana * mix(1.0, 0.7, A)); gl_FragColor = vec4(c * W, W);
+}`;
+export function zrobNogiBagna(P, kafel, tint) {
+  const M = [], PX = 118, PY = 80, stan = new WeakMap(), wsp = { uWoda: fakturaKafla(P, kafel), uTint: new Float32Array(tint),
+    uSzum: P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }) };
+  return (C, L, czas, dt) => {   // L: [{ e: postać, zan: jak głęboko, 0–1 }]
+    L.forEach(({ e, zan }, i) => { let m = M[i];
+      if (!m) { const u = { ...wsp, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: i * 0.37 % 1, uMoc: 1 }; m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', new Float32Array(8), 2).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])), P.Shader.from(WIERZCH, NOGI, u)); m.u = u; m.eventMode = 'none'; M[i] = m; C.addChild(m); }
+      let z = stan.get(e); if (!z) { z = { x: e.x, y: e.y, r: 0, k: [1, 0] }; stan.set(e, z); } const dx = z.x - e.x, dy = (z.y - e.y) / 0.62, d = Math.hypot(dx, dy), v = d / Math.max(dt, 0.001), sz = Math.min(1, dt * 5); z.x = e.x; z.y = e.y;
+      z.r += (Math.min(1, v / 70) - z.r) * sz; if (d > 0.05) z.k = z.k.map((q, n) => q + ((n ? dy : dx) / d - q) * sz); const kd = Math.hypot(z.k[0], z.k[1]) || 1, u = m.u, x = e.x, y = e.y;
+      m.geometry.getBuffer('aVertexPosition').update(new Float32Array([x - PX, y - PY, x + PX, y - PY, x + PX, y + PY, x - PX, y + PY])); u.uCzas = czas % 4000; u.uStopa[0] = x; u.uStopa[1] = y; u.uDir[0] = z.k[0] / kd; u.uDir[1] = z.k[1] / kd;
+      u.uRuch = z.r; u.uR = Math.max(15, Math.min(44, (e.promien || 18) * (1 + zan * 0.6))); u.uMoc = Math.min(1, zan * 7); m.zIndex = y + 0.6; m.visible = true; });
+    for (let i = L.length; i < M.length; i++) M[i].visible = false; L.length = 0;
+  };
+}
+
 // Brzegi: szuwary i omszałe kamyki w wodzie przy samym lądzie (bez kolizji, bo bohater do wody nie wchodzi), a wzdłuż grobli kołki z żerdziami.
 // omin(x, y): true tam, gdzie nic nie ma rosnąć (kładki, chata, przejścia); droga: gęsta łamana grobli [{x, y}]
 export function posadzBrzeg({ pole, W, H, droga, omin }) {
@@ -87,4 +125,11 @@ export function posadzBrzeg({ pole, W, H, droga, omin }) {
 export function zrobOdbicia(P, C, pary) {   // pary: [{ z: sprite drzewa, x, y }]
   const L = pary.map(({ z, x, y }, i) => { const s = new P.Sprite(P.Texture.EMPTY); s.position.set(x, y + 5); s.alpha = 0.42; C.addChild(s); return { s, z, f: i * 1.7 }; }); let t = 0;
   return dt => { t += dt; for (const o of L) { if (o.s.texture !== o.z.texture) { o.s.texture = o.z.texture; o.s.anchor.copyFrom(o.z.anchor); o.s.scale.set(o.z.scale.x, -Math.abs(o.z.scale.y) * 0.86); const c = o.z.tint; o.s.tint = (((c >> 16 & 255) * 0.62) << 16) | (((c >> 8 & 255) * 0.74) << 8) | ((c & 255) * 0.72); } o.s.skew.x = Math.sin(t * 0.9 + o.f) * 0.022 + Math.sin(t * 2.1 + o.f * 2) * 0.009; } };
+}
+// v712: miękkie plamki odbić na wodzie (dotąd równe elipsy z ostrym brzegiem). od() na początku klatki, d() maluje, reszta() chowa nieużyte
+export function zrobPlamki(P, C) {
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32; const g = cv.getContext('2d'); g.scale(1, 0.25); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [t, a] of [[0, 1], [0.35, 0.78], [0.7, 0.24], [1, 0]]) r.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const T = P.Texture.from(cv), L = []; let n = 0;
+  return { od() { n = 0; }, d(x, y, rx, ry, kolor, alfa, swieci = false) { const s = L[n] || (L[n] = C.addChild(new P.Sprite(T))); n++; s.anchor.set(0.5); s.position.set(x, y); s.width = rx * 2.9; s.height = ry * 3.4; s.tint = kolor; s.alpha = alfa; s.blendMode = swieci ? P.BLEND_MODES.ADD : P.BLEND_MODES.NORMAL; s.visible = true; }, reszta() { for (let i = n; i < L.length; i++) L[i].visible = false; } };
 }

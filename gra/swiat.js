@@ -1258,10 +1258,12 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
       p.x = z.x + dx / L * 1.5; p.y = z.y + dy / L * 1.5;
     }
     // głęboka woda: krok po kroku pod spadek głębokości, aż do płycizny
-    for (let k = 0; !plywa && k < 40 && glebia(p.x, p.y) > prog; k++) {
+    let gx0 = 0, gy0 = 0, w = false;
+    for (let k = 0; !plywa && k < 40 && glebia(p.x, p.y) > prog; k++) { gx0 = p.x; gy0 = p.y; w = true;
       const h = 6, gx = glebia(p.x + h, p.y) - glebia(p.x - h, p.y), gy = glebia(p.x, p.y + h) - glebia(p.x, p.y - h), gl = Math.hypot(gx, gy) || 1;
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
+    if (w && glebia(p.x, p.y) <= prog) for (let k = 0; k < 5; k++) { const x = (p.x + gx0) / 2, y = (p.y + gy0) / 2; if (glebia(x, y) > prog) { gx0 = x; gy0 = y; } else { p.x = x; p.y = y; } }   // v712: staje na samej linii brzegu; dotąd odskok o pełne 5 j. co klatkę trząsł bohaterem pchanym w wodę
   }
   for (const [a, b] of KLODY_WEDR) if (Math.abs(p.x - a.x) < 130 && Math.abs(p.y - a.y) < 60) odepchnijOdOdcinka(p, a, b, r + 3);   // v706
   for (const [a, b] of PLOTY_ZAKATKOW) odepchnijOdOdcinka(p, a, b, r + 4);   // v517 (K1.4): płot cmentarza

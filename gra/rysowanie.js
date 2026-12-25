@@ -14,7 +14,7 @@ import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
 import { zrobSladyBloto, blotoObrazow } from './slady-bloto.js';
-import { poleBrzegu, teksturaPola, zrobWodeBagna, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
+import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
@@ -507,7 +507,8 @@ void main() {
   let grunt = null;   // v583: trawa, ściółka i wydeptana ziemia (grunt.js); na mapie bez RYS.grunt i bez karty graficznej zostaje jeden kafel
   let mokradlo = null, brzegB = null;   // v584: żywa woda Bagna (mokradlo.js); bez karty graficznej zostaje woda liczona raz
   { const I = n => obrazyKurhanu[n], MK = RYS.mokradlo; if (karta && WODA && MK && obrazZiemi && RYS.grunt && I(MK.kafel) && I(MK.rzesa) && I(RYS.grunt.laka) && I(RYS.grunt.las)) try { const pole = poleBrzegu(SZER, WYS, (x, y) => glebia(x, y, true) <= 0.02); brzegB = { pole, tex: teksturaPola(P, pole) };
-    mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); } catch (e) { console.warn('[MOKRADŁO]', e); mokradlo = brzegB = null; } }
+    mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); mokradlo.brodzi = []; mokradlo.nogi = zrobNogiBagna(P, I(MK.kafel), MK.tint);   // v712
+    } catch (e) { console.warn('[MOKRADŁO]', e); mokradlo = brzegB = null; } }
   if (karta && obrazZiemi && (!RYS.mokradlo || brzegB) && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])], barwa: RYS.grunt.barwa, cechy: RYS.grunt.cechy, brzeg: brzegB }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
   const brukC = new P.Container();
@@ -1225,7 +1226,7 @@ void main() {
   }
   // audyt_v348 (02_Bagno Paczka 2.5 #1–4 + Paczka 2.6 #1–3): rekwizyty brzegowe, rzęsa, czółno, totem, żaby, ślady w błocie, błyskawice, odbicia/kręgi, ogniki i kociołek
   const bagnoTatarak = [], bagnoLatarnie = [], bagnoOgniki = [], bagnoRzesa = [], bagnoZaby = [], bagnoSlady = [];
-  let kociolBable = null, bagnoWodaEfekty = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
+  let kociolBable = null, bagnoWodaEfekty = null, bagnoPlamki = null, bagnoKociolBlask = null, bagnoKociolSwiatlo = null, bagnoSladyG = null;
   let bagnoKrokDyst = 0, bagnoKrokStrona = 1, bagnoBlyskZa = 16 + Math.random() * 14, bagnoBlyskT = 0;
   const bagnoDeszczKregi = [], bagnoBable = [];
   const RK = RYS.rekwizyty;   // E0.3av: położenia rekwizytów z danych rozdziału (dziś tylko Bagno)
@@ -1234,7 +1235,7 @@ void main() {
     const zanG = new P.Graphics();
     for (const [px, py, rx, ry] of RK.zanurzenie) { zanG.beginFill(0x04090a, 0.56); zanG.drawEllipse(px, py, rx, ry); zanG.endFill(); }
     wodaG.addChild(zanG);
-    bagnoWodaEfekty = new P.Graphics();
+    bagnoWodaEfekty = new P.Graphics(); bagnoPlamki = zrobPlamki(P, bagnoWodaEfekty);
     wodaG.addChild(bagnoWodaEfekty);
 
     // 2. Dwie krzywe latarnie bagienne z poświatą i cieniem AO
@@ -4033,7 +4034,8 @@ void main() {
     const px = e._bx === undefined ? e.x : e._bx, py = e._by === undefined ? e.y : e._by; e._bx = e.x; e._by = e.y;
     if (zan < 0.04 || e.stan === 'mgla') return;
     const v = Math.hypot(e.x - px, e.y - py) / Math.max(dtKl, 0.001), R = e.promien * (1.1 + zan * 1.6), w = Math.min(1, zan * 5);
-    if (!zywaWoda) {   // v680: w żywym strumieniu wodę przy nogach rysuje woda.js
+    if (mokradlo) mokradlo.brodzi.push({ e, zan });   // v712: na Bagnie wodę przy nogach rysuje mokradlo.js
+    if (!zywaWoda && !mokradlo) {   // v680: w żywym strumieniu wodę przy nogach rysuje woda.js
     znakiZiemia.lineStyle(2, 0xc4d0c4, 0.4 * w); znakiZiemia.beginFill(0x0c1410, 0.25 * w); znakiZiemia.drawEllipse(e.x, e.y, R, R * PERSP); znakiZiemia.endFill();
     znakiZiemia.lineStyle(1.2, 0xe0e8e0, 0.25 * w); znakiZiemia.beginFill(0, 0); znakiZiemia.drawEllipse(e.x, e.y + 1, R * 0.7, R * 0.7 * PERSP); znakiZiemia.endFill(); znakiZiemia.lineStyle(0);
     znaki.lineStyle(0); znaki.beginFill(0x18221e, 0.55 * w); znaki.drawEllipse(e.x, e.y, R * 0.62, 4); znaki.endFill();   // miękka linia wody na ciele (bez ostrego cięcia)
@@ -4041,7 +4043,7 @@ void main() {
     }
     const ruch = Math.min(1, v / 60);
     e._fala = (e._fala || 0) - dtKl;
-    if (!zywaWoda && ruch > 0.15 && e._fala <= 0 && pierscienie.length < 60) {
+    if (!zywaWoda && !mokradlo && ruch > 0.15 && e._fala <= 0 && pierscienie.length < 60) {
       e._fala = 0.22 / ruch;
       pierscienie.push({ x: e.x, y: e.y, r0: R * 0.9, r1: R * 2.6, t: 0, czas: 1.1, kolor: 0xb0bfb0, ziemia: true, gr: 2, alfa: 0.55 * w });
     }
@@ -4074,8 +4076,8 @@ void main() {
   function ruszKropleWody(dt) {
     for (let i = kropleWody.length - 1; i >= 0; i--) {
       const k = kropleWody[i]; k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt; k.vz -= 620 * dt;
-      if (k.z <= 0) { kropleWody.splice(i, 1); if (pierscienie.length < 60) pierscienie.push({ x: k.x, y: k.y, r0: 1, r1: 7, t: 0, czas: 0.5, kolor: 0xb0bfb0, ziemia: true, gr: 1, alfa: 0.5 }); continue; }
-      para.lineStyle(0); para.beginFill(0xd4e0d8, 0.75); para.drawCircle(k.x, k.y - k.z, k.r); para.endFill();
+      if (k.z <= 0) { kropleWody.splice(i, 1); if (pierscienie.length < 60) pierscienie.push({ x: k.x, y: k.y, r0: 1, r1: 6, t: 0, czas: 0.45, kolor: 0x93a69c, ziemia: true, gr: 0.8, alfa: 0.26 }); continue; }
+      para.lineStyle(k.r * 0.75, 0x9fb4ab, 0.5); para.moveTo(k.x, k.y - k.z); para.lineTo(k.x - k.vx * 0.022, k.y - k.z + (k.vz - k.vy) * 0.022); para.lineStyle(0);   // v712: drobna smużka w stronę lotu (było białe kółko)
     }
   }
   // kolos zapowiada uderzenie kręgiem na ziemi, a gdy wali, ziemia faluje
@@ -5054,15 +5056,13 @@ void main() {
         og.rd.position.set(ox, oy); og.rd.alpha = 0.72 * pO;
       }
       if (bagnoWodaEfekty) {
-        bagnoWodaEfekty.clear();
+        bagnoWodaEfekty.clear(); bagnoPlamki.od();
         const fal = Math.sin(czas * 2.6);
         // Falujące odbicia pali pod chatą w wodzie
         for (const [px, py, dl] of RYS.rekwizyty.odbiciaPali) {
           for (let s = 0; s < 4; s++) {
             const wy = py + 5 + s * (dl / 4), wx = px + Math.sin(czas * 3.1 + s * 1.4 + px * 0.05) * 3.5;
-            bagnoWodaEfekty.beginFill(0x0b1214, 0.34 - s * 0.06);
-            bagnoWodaEfekty.drawEllipse(wx, wy, 10 - s * 1.2, 3.2);
-            bagnoWodaEfekty.endFill();
+            bagnoPlamki.d(wx, wy, 10 - s * 1.2, 3.2, 0x0b1214, 0.40 - s * 0.07);
           }
         }
         // Zielone falujące odbicie kociołka na wodzie pod pomostem
@@ -5078,10 +5078,9 @@ void main() {
         // Odbicia światła nowych latarni na pobliskiej wodzie
         for (const l of bagnoLatarnie) {
           const pL = 0.82 + 0.18 * Math.sin(czas * 3.8 + l.faza);
-          bagnoWodaEfekty.beginFill(0xd8c478, 0.12 * pL);
-          bagnoWodaEfekty.drawEllipse(l.lx + fal * 3, l.y + 26, 34 * pL, 11 * pL);
-          bagnoWodaEfekty.endFill();
+          bagnoPlamki.d(l.lx + fal * 3, l.y + 26, 30 * pL, 9 * pL, 0xd8c478, 0.13 * pL, true);
         }
+        bagnoPlamki.reszta();
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
         if (bagnoDeszczKregi.length < 18 && Math.random() < dt * 14) {
           const rx = kam.x + (Math.random() - 0.5) * 900, ry = kam.y + (Math.random() - 0.5) * 560;
@@ -6118,10 +6117,11 @@ void main() {
     }
     ruszWypady(dt, b);   // v271
     if (nurt) nurt(dt, czas);   // v272: strumyk płynie
+    if (mokradlo) { if (b.brodzi && b.stan !== 'martwy') mokradlo.brodzi.push({ e: b, zan: 0.1 }); mokradlo.nogi(aktorzy, mokradlo.brodzi, czas, dt); }   // v712
     if (zywaWoda) { if (b.brodzi && b.stan !== 'martwy') zywaWoda.wNurcie.push(b); zywaWoda.brodza(aktorzy, czas, dt); }
-    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
+    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda && !mokradlo) { const Z = znakiZiemia, f = 0.8 + 0.2 * Math.sin(czas * 2.4);   // głębia 2.5D: stały krąg wody przy nogach bohatera
       Z.lineStyle(1.5, 0xc4d0d8, 0.35 * f); Z.beginFill(0x0c1418, 0.2); Z.drawEllipse(b.x, b.y + 1, 30 * f, 30 * f * PERSP); Z.endFill(); Z.lineStyle(0); }
-    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
+    if ((WODA || STRUMYK.length > 0) && b.brodzi && !zywaWoda && !mokradlo && stanRys.szedl && (stanRys.plusk = (stanRys.plusk || 0) - dt) <= 0) {   // v272: brodzenie w strumyku: kręgi na wodzie przy nogach
       stanRys.plusk = 0.28; pierscienie.push({ x: b.x + losuj(-6, 6), y: b.y + 2, r0: 6, r1: 34, t: 0, czas: 0.55, kolor: 0xcfe0f0, ziemia: true, gr: 2, alfa: 0.55 });
     }
 

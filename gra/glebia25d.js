@@ -8,6 +8,7 @@
 // - NOWOŚĆ: delikatne pierścienie mikro-fal przy palikach kładek i burcie łodzi na Bagnie (zero kresek!)
 // Klawisz F6 przełącza PRZED / PO na żywo.
 
+import { zrobPlamki } from './mokradlo.js';
 import { klatkaEdytorLive } from './edytor-live.js';   // v527: edytor map na żywo pod F8 (Ati/Sal, 19 XII)
 import {
   ROZDZIAL, MAPA, WYSPY, KLADKI, OGNISKO, CHATA, CHATA_POLANY, CHATA_WIEDZMY,
@@ -749,7 +750,7 @@ function inicjalizuj() {
     if (kladkiIdx < 0) kladkiIdx = wodaG.children.length;
 
     s.dnoBagna = zbudujDnoBagna(P, wodaG, kladkiIdx); s.dnoBagna.cont.visible = wlaczone; s.warstwyDoPrzelaczania.push(s.dnoBagna.cont); kladkiIdx++;
-    const odbG = new P.Graphics(); odbG.visible = wlaczone; wodaG.addChildAt(odbG, kladkiIdx); s.odbiciaBagnaG = odbG; s.warstwyDoPrzelaczania.push(odbG); kladkiIdx++;
+    const odbG = new P.Graphics(); odbG.visible = wlaczone; wodaG.addChildAt(odbG, kladkiIdx); s.odbiciaBagnaG = odbG; s.plamkiBagna = zrobPlamki(P, odbG); s.warstwyDoPrzelaczania.push(odbG); kladkiIdx++;
     const paleObj = zbudujPaleKladek(P, wodaG, kladkiIdx); paleObj.g.visible = wlaczone; s.warstwyDoPrzelaczania.push(paleObj.g); s.paleBagna = paleObj.pale;
 
     for (const d of DRZEWA) {
@@ -958,7 +959,7 @@ export function klatkaGlebia25D(gra, zd) {
   if (MAPA === 'bagno') {
     if (s.dnoBagna) s.dnoBagna.dno.tilePosition.set(-(kx - SZER * 0.5) * 0.02 + czas * 0.35, -(ky - WYS * 0.5) * 0.02 - czas * 0.15);   // v516 (G3): słabsze pływanie, było 0,068 i czas × 1,1 / 0,5
     if (s.odbiciaBagnaG) {
-      const g = s.odbiciaBagnaG; g.clear();
+      const g = s.odbiciaBagnaG, pl = s.plamkiBagna; g.clear(); pl.od();   // v712: odbicia jako miękkie plamki
       const zasX = vw / zz * 0.65 + 160, zasY = vh / zz * 0.65 + 160;
 
       // NOWOŚĆ: delikatne pierścienie mikro-fal wokół palików kładek (zero kresek!)
@@ -975,9 +976,7 @@ export function klatkaGlebia25D(gra, zd) {
         const pW = Math.min(72, d.h * 0.24);
         for (let seg = 0; seg < 4; seg++) {
           const ry = d.y + 14 + seg * 13; if (glebia(d.x, ry) < 0.08) continue;
-          g.beginFill(0x050a0b, 0.26 - seg * 0.045);
-          g.drawEllipse(d.x + Math.sin(czas * 2.1 + seg * 1.4 + d.faza) * (2.5 + seg * 0.8), ry, pW * (0.65 + seg * 0.16), 5.2 + seg * 1.1);
-          g.endFill();
+          pl.d(d.x + Math.sin(czas * 2.1 + seg * 1.4 + d.faza) * (2.5 + seg * 0.8), ry, pW * (0.65 + seg * 0.16), 5.2 + seg * 1.1, 0x050a0b, 0.26 - seg * 0.045);
         }
       }
       if (LATARNIE && LATARNIE.length) {
@@ -987,9 +986,7 @@ export function klatkaGlebia25D(gra, zd) {
           const moc = Math.min(1, og * 1.4) * (0.85 + 0.15 * Math.sin(czas * 9.5 + i * 2.1));
           for (let seg = 0; seg < 5; seg++) {
             const ry = L.y + 18 + seg * 11; if (glebia(L.x, ry) < 0.05) continue;
-            g.beginFill(seg < 2 ? 0xffb860 : 0xd87a34, (0.24 - seg * 0.036) * moc * (0.65 + 0.35 * noc));
-            g.drawEllipse(L.x + Math.sin(czas * 3.4 + seg * 1.6 + i) * (3 + seg * 1.1), ry, 22 - seg * 2.4, 3.8);
-            g.endFill();
+            pl.d(L.x + Math.sin(czas * 3.4 + seg * 1.6 + i) * (3 + seg * 1.1), ry, 22 - seg * 2.4, 3.8, seg < 2 ? 0xffb860 : 0xd87a34, (0.24 - seg * 0.036) * moc * (0.65 + 0.35 * noc), true);
           }
         }
       }
@@ -1001,19 +998,16 @@ export function klatkaGlebia25D(gra, zd) {
         const pO = 0.58 + 0.42 * Math.sin(czas * 2.1 + faza);
         for (let seg = 0; seg < 3; seg++) {
           const ry = oy + 14 + seg * 8; if (glebia(ox, ry) < 0.1) continue;
-          g.beginFill(kol, (0.22 - seg * 0.05) * pO);
-          g.drawEllipse(ox + Math.sin(czas * 2.9 + seg * 1.8 + faza) * 3.2, ry, 20 - seg * 3.5, 4.4);
-          g.endFill();
+          pl.d(ox + Math.sin(czas * 2.9 + seg * 1.8 + faza) * 3.2, ry, 20 - seg * 3.5, 4.4, kol, (0.22 - seg * 0.05) * pO, true);
         }
       }
       if (b && !b.wChacie && !b.spi && (glebia(b.x, b.y + 22) > 0.08 || glebia(b.x, b.y + 42) > 0.16)) {
         for (let seg = 0; seg < 4; seg++) {
           const ry = b.y + 14 + seg * 11; if (glebia(b.x, ry) < 0.04) continue;
-          g.beginFill(0x060b0d, 0.28 - seg * 0.048);
-          g.drawEllipse(b.x + Math.sin(czas * 3.8 + seg * 1.5) * (2.2 + seg * 0.7), ry, [13, 15, 12, 8][seg], 4.6);
-          g.endFill();
+          pl.d(b.x + Math.sin(czas * 3.8 + seg * 1.5) * (2.2 + seg * 0.7), ry, [13, 15, 12, 8][seg], 4.6, 0x060b0d, 0.28 - seg * 0.048);
         }
       }
+      pl.reszta();
     }
   }
 }
