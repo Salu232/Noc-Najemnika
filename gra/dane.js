@@ -75,7 +75,7 @@ export const DOMYSLNA_BRON = 'poltorareczny';
 // smugaWygasanie: płynne wygaszanie smugi cięcia.
 export const CIECIA = {
   zwykle: { zamach: 0.12, ciecie: 0.10, wyhamowanie: 0.24 },   // cios 1 i 2: 220 ms zamach+cięcie, 240 ms follow-through
-  finisz: { zamach: 0.15, ciecie: 0.12, wyhamowanie: 0.32 },   // cios 3: 150 ms zamach, 120 ms potężny finisz, 320 ms follow-through (Paczka 1, 11 XII)
+  finisz: { zamach: 0.2, ciecie: 0.12, wyhamowanie: 0.27 },   // ostatni cios: v744 200 ms zamach (miecz na chwilę zawisa nad głową), 120 ms potężny finisz, 270 ms follow-through (Paczka 1, 11 XII)
   // v739 (Sal: „teraz mamy 3 cięcia, ale zrobimy, że razem ma 5”), v742 („taka seria z 6 cięć ma już sens”): seria 1 skos, 2 powrotne, 3 pchnięcie, 4 obrót, 5 od dołu w górę, 6 finisz znad głowy.
   // pchniecie: dalej (zasieg ×), wąsko (szer w pikselach od linii), najwyżej `ilu` wrogów; obrot: wszyscy dookoła. mnoznik: rany. Razem seria bije na sekundę tyle co dawne trzy cięcia (testy/seria5.mjs)
   pchniecie: { zamach: 0.13, ciecie: 0.10, wyhamowanie: 0.24, zasieg: 1.35, szer: 24, ilu: 2, mnoznik: 1.25, krok: 330 },

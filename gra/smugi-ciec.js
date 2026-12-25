@@ -4,7 +4,7 @@
 const PERSP = 0.62, TAU = Math.PI * 2, RAD = Math.PI / 180;
 const RZAD = { skos: [0, 47], powrot: [51, 58], pchniecie: [113, 106], obrot: [223, 47], oddolu: [274, 98], finisz: [376, 114] };   // w grafika/smugi-ciec.webp: y, wysokość; szerokość 900
 const PLAMA = { gwiazda: [0, 311], przebicie: [315, 201], tusz: [520, 302], ziemia: [826, 258], uderzenie: [1088, 179], zar: [1271, 282] };   // w grafika/rozbryzgi-ciec.webp: y, wysokość; szerokość 300
-const GRUBOSC = { skos: 24, powrot: 30, pchniecie: 50, obrot: 26, oddolu: 50, finisz: 68 }, GASNIE = { skos: 0.2, powrot: 0.2, pchniecie: 0.2, obrot: 0.22, oddolu: 0.26, finisz: 0.34 };
+const GRUBOSC = { skos: 24, powrot: 30, pchniecie: 66, obrot: 26, oddolu: 50, finisz: 68 }, GASNIE = { skos: 0.2, powrot: 0.2, pchniecie: 0.28, obrot: 0.22, oddolu: 0.26, finisz: 0.34 };
 // c: środek zamachu od stóp bohatera, k: kolejne [kąt w stopniach, promień] sztychu (rosnący kąt = zgodnie z zegarem). Policzone z manekinów, z których są pozy.
 const DROGI = {
   skos: { bok: { c: [15, -55], k: [[205, 77], [288, 66], [373, 80]] }, gora: { c: [5, -60], k: [[-40, 48], [-115, 62], [-205, 74]] }, dol: { c: [5, -55], k: [[223, 75], [281, 52], [340, 60], [401, 70]] } },

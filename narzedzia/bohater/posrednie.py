@@ -1,0 +1,98 @@
+"""v744 (Sal: „podkręć, żeby było jeszcze płynniej”): klatki pośrednie między pozami z Gemini.
+Każda poza powstała na wzór manekina, więc wiadomo, gdzie są jej stawy i miecz. Klatka pośrednia to szkielet w pół drogi i rysunek bliższej pozy
+przegięty za tym szkieletem: ciało i płaszcz miękko, miecz z dłońmi sztywno na wierzchu. Nic się nie rozmazuje i miecz pozostaje prosty.
+python3 posrednie.py <wynik.webp> <wynik.json> [podglad.png]   plan par niżej (PARY)"""
+import sys, os, json, re, numpy as np, cv2
+from PIL import Image
+kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat); G = os.path.join(kat, '../../grafika/')
+import manekin_piec as mp; mc = mp.mc
+CM = 200 / 172
+KOL = [('B', 0), ('A', 0), ('B', 1), ('A', 1), ('B', 2), ('A', 2), ('A', 3), ('B', 3), ('A', 4), ('B', 4), ('A', 5), ('B', 5)]
+KAM = {'b': 105, 'g': 30, 'd': 150}
+SER = {'b': dict(w=1.07, n=10, p={}), 'g': dict(w=.97, n=13, p={'B0': (10,), 'A0': (-14,), 'B1': (-4,), 'A5': (-6,)}), 'd': dict(w=.97, n=15, p={'B2': (-12,), 'A2': (-12,), 'A5': (-8,)})}
+OBS = dict(w=1.03, n=10, p={})
+def ark():
+    s = open(os.path.join(kat, '../../gra/boh-flow.js'), encoding='utf8').read(); o = {}
+    for m in re.finditer(r"plik: '([^']+)', k: \{([^}]*)\}", s):
+        for k, v in re.findall(r"(\w+):\[([^\]]+)\]", m.group(2)): o[k] = (m.group(1), [float(x) for x in v.split(',')])
+    return o
+ARK = ark(); OBR = {}
+def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego skala
+    pl, (x, y, w, h, ax, ay, m) = ARK[k]
+    if pl not in OBR: OBR[pl] = np.asarray(Image.open(G + pl).convert('RGBA')).astype(np.float32)
+    im = OBR[pl][int(y):int(y + h), int(x):int(x + w)].copy(); kier = k[1]
+    if k[0] == 's':
+        n, i = KOL[int(k[2:])]; q = (mc.A if n == 'A' else mc.B)[i]; naz = {'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]; q = {**q, 'm': mc.INACZEJ.get((naz, 'AB'.index(n), i), q['m'])}; S = SER[kier]; dy = S['p'].get(n + str(i), (0,))[0]; return im, np.array([ax * w, ay * h]), q, S['w'], S['n'] - dy, kier
+    if k[0] == 'o': i = int(k[1:]); q = mp.obrot(30 * i - (360 if i > 6 else 0)); return im, np.array([ax * w, ay * h]), q, OBS['w'], OBS['n'] - OBS['p'].get(k, 0), 'b'
+    q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
+def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
+    o = {}
+    for k in ('L', 'P', 'b', 't', 'd'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
+    for k in ('skB', 'skR', 'g'): o[k] = q1[k] * (1 - f) + q2[k] * f
+    a, b = mc.jed(np.array(q1['m'], float)), mc.jed(np.array(q2['m'], float)); th = np.arccos(np.clip(a @ b, -1, 1)); o['m'] = tuple(a if th < .02 else (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)); return o
+def kosci(q, sk, niz):   # odcinki 2D od kotwicy: [(a, b, promień)], miecz osobno
+    C = mc.czesci(q)[0]; r = lambda p: np.array([p @ mc.R0, -(p @ mc.G)]) * CM * sk + (0, -niz); L = []; tul = []
+    for a, b, r1, r2, n in C:
+        if n == 'tulow': tul.append((a, b)); continue
+        if n in ('rekojesc', 'jelec', 'ostrze', 'dlon'): continue
+        L.append((r(a), r(b), (r1 + r2) / 2 * CM * sk))
+    bi, ba = tul[1]; L.append((r(bi), r(ba), 17 * CM * sk)); hd = np.array(q['d'], float); m = mc.jed(np.array(q['m'], float)); return L, (r(hd - m * 14), r(hd + m * 105)), r(hd + m * 13)
+def odl(P, a, b):
+    ab = b - a; t = np.clip(((P - a) @ ab) / max(1e-6, ab @ ab), 0, 1); return np.linalg.norm(P - a - t[..., None] * ab, axis=-1)
+def metal(im): c = im[..., :3]; return (c.max(-1) - c.min(-1) < 34) & (c.mean(-1) > 88) & (im[..., 3] > 120)
+def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane koło miejsca, które wskazuje manekin
+    im, an, q, sk, niz, kier = poza(k); mc.kamera(KAM[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
+    dl = np.linalg.norm(t - h)
+    for ob in np.radians(np.arange(-14, 14.1, 2)):
+        for px in range(-10, 11, 2):
+            c, s = np.cos(ob), np.sin(ob); d = (t - h) / max(1, dl); n = np.array([-d[1], d[0]]); h1 = h + n * px; d1 = np.array([c * d[0] - s * d[1], s * d[0] + c * d[1]]); t1 = h1 + d1 * dl; ile = np.linspace(.2, .98, 60)[:, None] * (t1 - h1) + h1 + an; xi, yi = np.round(ile).astype(int).T; ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H); w = me[yi[ok], xi[ok]].sum() - abs(ob) * 6 - abs(px) * .25
+            if w > naj[0]: naj = (w, h1, t1)
+    _, h, t = naj; d = (t - h) / max(1, dl); wz = (P - h) @ d; bok = np.abs((P - h) @ np.array([-d[1], d[0]])); skr = min(1, dl / (119 * CM * sk)); kon = dl + 8
+    while kon < dl + 40 and (me * ((wz > kon) & (wz < kon + 4) & (bok < 3))).sum() > 2: kon += 4
+    ost = (wz > 25 * CM * sk * skr) & (wz < kon) & (bok < 8); poza_c = np.ones((H, W), bool)
+    for a, b, r in L: poza_c &= odl(P, a, b) > r + 5
+    uch = (wz > -4) & (wz <= 25 * CM * sk * skr) & (bok < 9); jl = (np.abs((wz - 27 * CM * sk * skr)) < 11) & (bok < 19)
+    M = (ost & (poza_c | (cv2.dilate(me, np.ones((3, 3))) > 0))) | uch | (jl & poza_c); M &= im[..., 3] > 0
+    ms = cv2.GaussianBlur(M.astype(np.float32), (3, 3), 0); miecz = im.copy(); miecz[..., 3] *= ms
+    cialo = im.copy(); pel = (im[..., 3] > 128) & ~M; wyp = cv2.morphologyEx(pel.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) > 0; dz = cv2.dilate(M.astype(np.uint8), np.ones((3, 3))) > 0
+    rgb = cv2.inpaint(im[..., :3].clip(0, 255).astype(np.uint8), ((dz | (im[..., 3] < 60)) * 255).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32); cialo[dz, :3] = rgb[dz]; cialo[..., 3] = np.where(M, np.where(wyp, 255, 0), im[..., 3]); return cialo, miecz, an, q, sk, niz, kier, L, (h, t)
+PAM = {}
+def przem(im, mx, my):
+    p = im.copy(); p[..., :3] *= p[..., 3:] / 255; o = cv2.remap(p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o.clip(0, 255)
+def klatka(k1, k2, f):
+    zr = k1 if f <= .5 else k2
+    if zr not in PAM: PAM[zr] = rozdziel(zr)
+    A, B = poza(k1), poza(k2); cialo, miecz, an, q, sk, niz, kier, L, (h, t) = PAM[zr]; mc.kamera(KAM[kier]); q0 = srodek(A[2], B[2], f)
+    if any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > 40 for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta
+        for n in 'LP': q0[n] = q[n]
+        q0['skB'] = q['skB']; q0['b'] = tuple(np.array(q['b'], float) * .8 + np.array(q0['b']) * .2)
+    s0, n0 = A[3] * (1 - f) + B[3] * f, A[4] * (1 - f) + B[4] * f; L0, (h0, t0), _ = kosci(q0, s0, n0); _, (hm, tm), _ = kosci(q, sk, niz)
+    R, GORA = 330, 370; yy, xx = np.mgrid[-GORA:90, -R + 60:R - 60].astype(np.float32); P = np.dstack([xx, yy]); Sx = np.zeros(xx.shape); Sy = np.zeros(xx.shape); Sw = np.zeros(xx.shape)
+    for (a, b, r), (a0, b0, r0) in zip(L, L0):
+        d0, d = b0 - a0, b - a; l0, l = max(4, np.linalg.norm(d0)), max(4, np.linalg.norm(d)); u0, u = d0 / l0, d / l; sk1 = np.clip(l / l0, .75, 1.33); w = P - a0; al, po = w @ u0, w @ np.array([-u0[1], u0[0]]); x = a[0] + u[0] * al * sk1 - u[1] * po; y = a[1] + u[1] * al * sk1 + u[0] * po; g = 1 / (np.maximum(1.5, odl(P, a0, b0) - r0 * .6) ** 3); Sx += g * x; Sy += g * y; Sw += g
+    o = przem(cialo, Sx / Sw + an[0], Sy / Sw + an[1])
+    dh, dt = h - hm, None; d0 = t0 - h0; l0 = max(6, np.linalg.norm(d0)); u0 = d0 / l0; kr = np.arctan2(*(t - h)[::-1]) - np.arctan2(*(tm - hm)[::-1]); c, s = np.cos(kr), np.sin(kr); u0 = np.array([c * u0[0] - s * u0[1], s * u0[0] + c * u0[1]]); h0 = h0 + dh; d = t - h; l = np.linalg.norm(d); u = d / l   # poprawka: tyle samo, o ile rysunek różni się od manekina
+    w = P - h0; al, po = w @ u0, w @ np.array([-u0[1], u0[0]]); sk1 = l / l0; m = przem(miecz, h[0] + u[0] * al * sk1 - u[1] * po + an[0], h[1] + u[1] * al * sk1 + u[0] * po + an[1]); a = m[..., 3:] / 255; o = m + o * (1 - a)
+    n, lab = cv2.connectedComponents((o[..., 3] > 40).astype(np.uint8))   # drobne resztki jelca oderwane od postaci znikają
+    if n > 2:
+        pl = np.bincount(lab.ravel())[1:]; zle = np.isin(lab, [i + 1 for i in range(n - 1) if pl[i] < 220]); o[cv2.dilate(zle.astype(np.uint8), np.ones((5, 5))) > 0] = 0
+    al = o[..., 3:]; o[..., :3] = np.where(al > 1, o[..., :3] / np.maximum(al, 1) * 255, 0); ys, xs = np.where(o[..., 3] > 10); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; return Image.fromarray(o[y0:y1, x0:x1].clip(0, 255).astype(np.uint8)), (R - 60 - x0) / (x1 - x0), (GORA - y0) / (y1 - y0)
+if __name__ == '__main__' and sys.argv[1] == 'proba':   # proba k1 k2 wynik.png
+    k1, k2 = sys.argv[2:4]; W = Image.new('RGB', (5 * 330, 330), (74, 82, 72))
+    for j, f in enumerate((0, .25, .5, .75, 1)):
+        if f in (0, 1): im, an = poza((k1, k2)[f])[:2]; im = Image.fromarray(im.astype(np.uint8)); ax, ay = an
+        else: im, ax, ay = klatka(k1, k2, f); ax *= im.width; ay *= im.height
+        W.paste(im, (int(330 * j + 140 - ax), int(300 - ay)), im)
+    W.save(sys.argv[4])
+elif __name__ == '__main__':   # posrednie.py <wynik.webp> <podglad.jpg> <klucze…>  klucz: poza1_poza2_procent
+    from multiprocessing import Pool
+    def jedna(k): a, b, f = k.split('_'); return klatka(a, b, int(f) / 100)
+    K = sorted(set(sys.argv[3:]), key=lambda k: (k.split('_')[0 if int(k.split('_')[2]) <= 50 else 1], k))
+    with Pool(4) as pula: R = pula.map(jedna, K, chunksize=6)
+    X = Y = wys = 0; pol = []; SZ = 2046
+    for im, _, _ in sorted(R, key=lambda r: 0):
+        if X + im.width > SZ: X = 0; Y += wys + 2; wys = 0
+        pol.append((X, Y)); X += im.width + 2; wys = max(wys, im.height)
+    W = Image.new('RGBA', (SZ, Y + wys)); o = []
+    for k, (im, ax, ay), (x, y) in zip(K, R, pol): W.paste(im, (x, y)); o.append(f'{k}:[{x},{y},{im.width},{im.height},{ax:.4f},{ay:.4f},1]')
+    W.save(sys.argv[1], quality=90, method=5, exact=False); T = Image.new('RGB', W.size, (74, 82, 72)); T.paste(W, (0, 0), W); from PIL import ImageDraw; D = ImageDraw.Draw(T); [D.text((x + 4, y + 2), k, fill=(255, 220, 90)) for k, (x, y) in zip(K, pol)]; T.save(sys.argv[2], quality=85); print('{' + ','.join(o) + '}')
