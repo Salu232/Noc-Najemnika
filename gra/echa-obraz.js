@@ -1,6 +1,7 @@
 // v624 (ECHA_SNY_WYBORY §1): postacie ech. Szare, półprzezroczyste, bez twarzy; rysowane kodem na małych płótnach, bez plików graficznych.
 // Miara: 1 jednostka = 1 piksel świata, (0, 0) to stopy, y w górę ujemne. Dorosły ma 78 jednostek, tyle co bohater.
 import { SCENY, ECHA_LICZBY } from './echa.js';
+import { ARKUSZE } from './echa-klatki.js';
 export const KL = 2.5, SZER = 132, WYS = 128, STOPA = 112;   // płótno jednej postaci: gęstość, wymiary w jednostkach, wysokość linii stóp
 const TAU = Math.PI * 2, zakres = (a, b, q) => Math.max(a, Math.min(b, q)), lerp = (a, b, q) => a + (b - a) * q;
 let szum = null, dziury = null;   // popiół: ziarno i maski rozsypywania (8 progów)
@@ -95,7 +96,8 @@ export function plotnoEcha(k, rys, { rozsyp = 0, przes = 0, zanik = 16, odbij = 
 
 // ---- na mapie: sprite'y w warstwie aktorów, światło w warstwie blasków, płatki popiołu
 export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
-  const obrazy = {}; for (const s of Object.values(SCENY)) if (s.obraz) { const im = new Image(); im.onload = () => { obrazy[s.obraz] = im; }; im.src = new URL(`../grafika/kurhan/${s.obraz}.webp`, import.meta.url).href; }   // v708
+  const obrazy = {};   // v710: arkusze rozpakowane zawczasu, żeby pierwsza klatka sceny nie szarpnęła
+  for (const n of Object.keys(ARKUSZE)) { const im = new Image(); im.onload = () => { (typeof createImageBitmap === 'function' ? createImageBitmap(im) : Promise.resolve(im)).catch(() => im).then(b => { obrazy[n] = b; }); }; im.src = new URL(`../grafika/kurhan/echo-${n}.webp`, import.meta.url).href; }
   const pula = []; let grafika = null, popiol = null, ostatnio = -9, id = null; const platki = [];
   const wez = i => { while (pula.length <= i) { const k = document.createElement('canvas'); k.width = SZER * KL; k.height = WYS * KL; const t = P.Texture.from(k), a = new P.Sprite(t), b = new P.Sprite(t); for (const s of [a, b]) { s.anchor.set(0.5, STOPA / WYS); s.visible = false; } b.blendMode = P.BLEND_MODES.ADD; aktorzy.addChild(a); blaski.addChild(b); pula.push({ k, t, a, b }); } return pula[i]; };
   const schowaj = () => { for (const p of pula) p.a.visible = p.b.visible = false; if (grafika) grafika.visible = false; };
@@ -107,12 +109,13 @@ export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
     const wej = Math.min(1, e.t / ECHA_LICZBY.wejscie), kon = Math.max(0, Math.min(1, (e.t - S.sypie[0]) / (S.sypie[1] - S.sypie[0]))), wsp = Math.max(kon, e.stan === 'rozsypka' ? e.q : 0);
     let i = 0;
     for (const w of S.kto) {
+      if (w.tylko && !obrazy[S.obraz]) continue;
       const r = w.ruch(e.t), p = wez(i++), roz = Math.max(wsp, r.sypie || 0), sk = (w.s.skala || 1) * (w.rzecz ? 1 : 1.08), x = e.x + w.x + (r.dx || 0), y = e.y + w.y + (r.dy || 0), al = (r.alfa ?? 1) * wej * (roz > 0.85 ? (1 - roz) / 0.15 : 1);
       p.a.visible = p.b.visible = al > 0.01; if (!p.a.visible) continue;
       const im = r.kl && obrazy[S.obraz];
       if (nowa) { plotnoEcha(p.k, o => {
-        if (im) { const w0 = SZER * KL, h0 = WYS * KL, kol = Math.round(im.width / w0); o.imageSmoothingQuality = 'high';
-          for (const [n, a, dx = 0, dy = 0, rot = 0, ox = 0, oy = 0] of r.kl) { if (a <= 0.01) continue; o.save(); o.globalAlpha = Math.min(1, a); o.translate(dx + ox, dy + oy); o.rotate(rot); o.drawImage(im, (n % kol) * w0, Math.floor(n / kol) * h0, w0, h0, -SZER / 2 - ox, -STOPA - oy, SZER, WYS); o.restore(); } return; }
+        if (im) { o.imageSmoothingQuality = 'high';
+          for (const [n, a, dx = 0, dy = 0, rot = 0, ox = 0, oy = 0] of r.kl) { if (a <= 0.01) continue; const [ax, ay, aw, ah, cx, cy] = ARKUSZE[S.obraz].klatki[n]; o.save(); o.globalAlpha = Math.min(1, a); o.translate(dx + ox, dy + oy); o.rotate(rot); o.drawImage(im, ax, ay, aw, ah, cx / KL - SZER / 2 - ox, cy / KL - STOPA - oy, aw / KL, ah / KL); o.restore(); } return; }
         if (r.woda) { o.beginPath(); o.rect(-80, -140, 160, 140 - r.woda); o.clip(); }
         const rz = pod => { for (const [n, ...l] of r.rzeczy || []) { const jest = l[l.length - 1] === 'pod' || n === 'lodz' && false; if (jest === pod) RZECZ[n](o, ...l.filter(q => q !== 'pod')); } };
         rz(true); if (w.rzecz) rz(false);
@@ -125,7 +128,7 @@ export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
     for (; i < pula.length; i++) pula[i].a.visible = pula[i].b.visible = false;
     // lina dzwonu i okiennice
     if (S.lina || S.okiennice) { if (!grafika) { grafika = new P.Graphics(); aktorzy.addChild(grafika); } grafika.visible = true; grafika.clear(); grafika.alpha = wej * (1 - wsp) * 0.8;
-      if (S.lina) { const l = S.lina, sam = e.t > l.puszcza, c = Math.sin(e.t * Math.PI * 2 / 2.2), x = e.x + l.x, y = e.y + l.y, h = -72 - c * 13; grafika.zIndex = y - 2; grafika.lineStyle(1.7, 0xc4cbd3, 0.9).moveTo(x + 2, y - 330).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4) * 5 : 0), y - 200, x, y + h).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4 + 1) * 9 : 2), y + h + 25, x + (sam ? Math.sin(e.t * 2.4 + 1.6) * 7 : 1), y + h + 46); }
+      if (S.lina) { const l = S.lina, sam = e.t > l.puszcza, c = Math.sin(e.t * Math.PI * 2 / 2.2), x = e.x + l.x, y = e.y + l.y, [ux, h] = obrazy[S.obraz] ? l.dlon(e.t) : [0, -72 - c * 13]; grafika.zIndex = y - 2; grafika.lineStyle(1.7, 0xc4cbd3, 0.9).moveTo(x + 2, y - 330).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4) * 5 : 0), y - 200, x + ux, y + h).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4 + 1) * 9 : 2), y + h + 25, x + (sam ? Math.sin(e.t * 2.4 + 1.6) * 7 : 1), y + h + 46); }
       if (S.okiennice) { grafika.zIndex = 1e5; (okna[e.id] || []).forEach(([wx, wy, sz, wys, sko], n) => { const q = Math.max(0, Math.min(1, (e.t - (S.okiennice[n] ?? 99)) / 0.9)), q2 = q * q * (3 - 2 * q), pt = (u, v) => [wx + u * sz, wy + v * wys + u * sz * sko], wiel = (l, k, a) => grafika.lineStyle(0).beginFill(k, a).drawPolygon(l.flat()).endFill();
         wiel([pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], 0xc9d2dc, 0.2 * (1 - q2) + 0.03); if (q < 0.98) { const g = pt(0.5, 0.42); grafika.beginFill(0xd5dce4, 0.42 * (1 - q2)).drawEllipse(g[0], g[1], sz * 0.15, wys * 0.13).drawEllipse(g[0], g[1] + wys * 0.36, sz * 0.27, wys * 0.24).endFill(); }
         const s = 0.5 * (0.18 + 0.82 * q2), o = 0.5 * 0.42 * (1 - q2); wiel([pt(0, 0), pt(s - (1 - q2) * 0.32, -o * 0.3), pt(s - (1 - q2) * 0.32, 1 + o * 0.5), pt(0, 1)], 0x939ba5, 0.62); wiel([pt(1, 0), pt(1 - s + (1 - q2) * 0.32, o * 0.3), pt(1 - s + (1 - q2) * 0.32, 1 + o * 0.9), pt(1, 1)], 0x7d858f, 0.62); grafika.lineStyle(0.8, 0x20242b, 0.7); for (const u of [0.17, 0.34, 0.66, 0.83]) if (q > 0.6) grafika.moveTo(...pt(u, 0)).lineTo(...pt(u, 1)); grafika.moveTo(...pt(s, 0.3)).lineTo(...pt(0, 0.3)).moveTo(...pt(s, 0.72)).lineTo(...pt(0, 0.72)); }); }
