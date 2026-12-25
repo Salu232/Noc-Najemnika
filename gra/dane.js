@@ -396,12 +396,12 @@ export const TRUDNOSCI = {
   trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz. Każda przegrana cofa całą noc.' },
 };
 const RYCERZ_TRUDNOSC = {
-  zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null },
-  trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.75 },   // v727: było 0,85
+  zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null, natarcie: { krazy: [0.8, 1.7], seria: 0, druga: 0, przerwa: 0.48, zamach: 1, odwet: 0, otwarty: 1.35 } },   // v728: natarcie: jak bije przed przemianą (krazy: ile sekund krąży między atakami, seria: szansa na drugi atak od razu, druga: i na trzeci, przerwa: sekundy między ciosami serii, zamach: mnożnik zapowiedzi, odwet: szansa, że po sparowaniu od razu bije znowu, otwarty: ile stoi odsłonięty po ostatniej wymianie)
+  trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.75, natarcie: { krazy: [0.05, 0.35], seria: 0.75, druga: 0.5, przerwa: 0.2, zamach: 0.88, odwet: 0.7, otwarty: 1.0 } },   // v727: było 0,85
     // ogluszPoParowaniu: sekundy po idealnym bloku (zwykle BOHATER.blok.ogluszParowBoss)
 };
 { const R = RYCERZ_TRUDNOSC, a = R.zwykla, c = R.trudna, pol = (x, y) => (x + y) / 2;   // v611: Rycerz na Średniej
-  R.srednia = { furiaProg: pol(a.furiaProg, c.furiaProg), garda: { ...a.garda, coIle: pol(a.garda.coIle, c.garda.coIle) }, przemiana: { ...a.przemiana, prog: pol(a.przemiana.prog, c.przemiana.prog), odpoczynek: pol(a.przemiana.odpoczynek, c.przemiana.odpoczynek) }, ogluszPoParowaniu: pol(BOHATER.blok.ogluszParowBoss, c.ogluszPoParowaniu) }; }
+  R.srednia = { furiaProg: pol(a.furiaProg, c.furiaProg), garda: { ...a.garda, coIle: pol(a.garda.coIle, c.garda.coIle) }, przemiana: { ...a.przemiana, prog: pol(a.przemiana.prog, c.przemiana.prog), odpoczynek: pol(a.przemiana.odpoczynek, c.przemiana.odpoczynek) }, ogluszPoParowaniu: pol(BOHATER.blok.ogluszParowBoss, c.ogluszPoParowaniu), natarcie: Object.fromEntries(Object.keys(a.natarcie).map(k => [k, k === 'krazy' ? a.natarcie.krazy.map((q, i) => pol(q, c.natarcie.krazy[i])) : pol(a.natarcie[k], c.natarcie[k])])) }; }
 const SILA_TRUDNOSCI = { zwykla: 0, srednia: 0.5, trudna: 1 };   // ile z różnicy między `zlosc` a `trudna` dostaje fala
 let trudnoscTeraz = 'zwykla';
 export const trudnosc = () => trudnoscTeraz;

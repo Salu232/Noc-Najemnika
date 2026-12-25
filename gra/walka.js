@@ -2198,6 +2198,8 @@ function losujDaryNocy(gra, zMikstura) {
   return l;
 }
 
+// v728 (Sal: „u ojca na trudnym musi dużo bardziej atakować, np. przed przemianą”): ile ataków dorzuci od razu po pierwszym (typ.natarcie: dane.js, RYCERZ_TRUDNOSC)
+const natarcie = e => { const N = e.typ.natarcie; return !N || e.at.leci || Math.random() >= N.seria ? 0 : Math.random() < N.druga ? 2 : 1; };
 export function nowyWrog(typNazwa, punkt, zlosc = { szybkosc: 1, odpoczynek: 1 }) {
   const typ = WROGOWIE[typNazwa], tw = typ.boss || typ.ciezki || typ.poise || typ.duch || typNazwa === 'posag' ? 1 : ZACHWIANIE.zycie, A = skalaAktu(ROZDZIAL.akt || 1);   // E0.6a: schodek aktu (akt 1 = ×1, dzisiejsze rozdziały bez zmian)
   return {
@@ -2893,13 +2895,13 @@ function aktualizujWrogow(gra, dt) {
             // audyt_v348 (01_Polana Paczka 2 #4): faza furii poniżej 45% HP + serie 2–3 następujących po sobie ciosów
             const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);
             if (furia && !e.furiaByla) { e.furiaByla = true; gra.wstrzas = Math.max(gra.wstrzas || 0, 10); powiedz(gra, 'Wpada w furię! Trzymaj gardę i paruj!', 3.2); }
-            e.at = e.ostatni = furia ? { ...e.nast, zamach: e.nast.zamach * 0.88 } : e.nast;
+            { const mZ = Math.min(furia ? 0.88 : 1, typ.natarcie && pojedynkuje(e) ? typ.natarcie.zamach : 1); e.ostatni = e.nast; e.at = mZ < 1 ? { ...e.nast, zamach: e.nast.zamach * mZ } : e.nast; }
             e.nast = null; e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.daleko = 0;
             e.cel = e.at.leci ? { x: e.x + Math.cos(doBoh) * Math.min(d, 420), y: e.y + Math.sin(doBoh) * Math.min(d, 420) }   // doskok: krąg tam, gdzie stoi bohater
               : { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
             e.odpoczynek = e.at.odpoczynek * e.mOdp * [1, 0.78, 0.58][wsc] * (furia ? 0.80 : 1);
             if (pojedynkuje(e) && !e.at.dookola) gra.zdarzenia.push({ typ: 'postawa', x: e.x, y: e.y, niska: !!e.at.nisko, kat: doBoh });
-            e.seria = pojedynkuje(e) || e.at.nazwa === 'seria' ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
+            e.seria = pojedynkuje(e) ? natarcie(e) : e.at.nazwa === 'seria' ? 0 : !e.at.leci ? (Math.random() < (furia ? 0.62 : e.faza === 2 ? 0.50 : 0.40) ? (Math.random() < (furia ? 0.40 : 0.25) ? 2 : 1) : 0) : 0; e.obrocil = false;
           }
         } else if (typ.szermierka && !(d > 185 && d < typ.zasiegAtaku + b.promien && gra.czas - (e.skokOdW ?? -9) > typ.szermierka.skokCo)) {   // v595: z bliska krąży i tnie; doskok zostaje na otwarcie dystansu
           const kr = droga ? null : krazenie(gra, e, dx, dy, d, szyb, dt); e.kat = doBoh;
@@ -2987,7 +2989,7 @@ function aktualizujWrogow(gra, dt) {
       ax = utkwil ? 0 : dx / d * szyb * 0.35; ay = utkwil ? 0 : dy / d * szyb * 0.35;
       // v177 + audyt_v348 (01_Polana Paczka 2 #4): seria 2–3 następujących po sobie ciosów + przyspieszenie w furii (< 45% HP)
       const furia = !!(typ.furiaProg && e.zycie <= e.zycieMax * typ.furiaProg);
-      if (typ.boss && typ.ataki && !e.at?.leci && e.t > (furia ? 0.40 : 0.48)) {
+      if (typ.boss && typ.ataki && !e.at?.leci && e.t > (typ.natarcie && pojedynkuje(e) ? typ.natarcie.przerwa : furia ? 0.40 : 0.48)) {
         const zaPlecami = !e.obrocil && Math.abs(Math.atan2(Math.sin(doBoh - e.kat), Math.cos(doBoh - e.kat))) > 1.9 && d < 150;
         const seria = (e.seria || 0) > 0 && d < 190;
         if (zaPlecami || seria) {
@@ -2998,6 +3000,7 @@ function aktualizujWrogow(gra, dt) {
           if (zaPlecami) { e.obrocil = true; e.seria = 0; gra.zdarzenia.push({ typ: 'tapniecie' }); }
           else { e.seria = Math.max(0, (e.seria || 0) - 1); }
           e.stan = 'zamach'; e.t = 0; e.kat = doBoh; e.cel = { x: e.x + Math.cos(doBoh) * e.at.cel, y: e.y + Math.sin(doBoh) * e.at.cel };
+          if (pojedynkuje(e)) gra.zdarzenia.push({ typ: 'postawa', x: e.x, y: e.y, niska: !!a.nisko, kat: doBoh });   // v728: w serii też widać, czy miecz idzie w górę, czy w dół
           e.odpoczynek = a.odpoczynek * e.mOdp * (furia ? 0.85 : 1.12);
         }
       }

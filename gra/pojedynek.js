@@ -20,7 +20,7 @@ export const pojedynkuje = e => !!(e.typ.pojedynek && (e.faza === 1 || !e.typ.pr
 export function krazenie(gra, e, dx, dy, d, szyb, dt) {
   const P = par(e), b = gra.bohater;
   if (P.cofa && !e.cofnal && b.zycie > 0 && b.zycie < b.zycieMax * P.cofa.prog && d < P.blisko) { e.cofnal = true; e.stan = 'cofa'; e.t = 0; e.nast = null; e.szarza = false; return { ax: 0, ay: 0 }; }
-  if (e.t < dt * 1.5 || e.krazDo === undefined) { e.krazDo = losuj(...P.krazy); if (Math.random() < 0.5 || !e.strona) e.strona = Math.random() < 0.5 ? -1 : 1; }
+  if (e.t < dt * 1.5 || e.krazDo === undefined) { const N = e.typ.natarcie; e.krazDo = N && gra.czas - (e.wymianaOd ?? -9) < 1.6 && Math.random() < N.odwet ? 0 : losuj(...(N ? N.krazy : P.krazy)); if (Math.random() < 0.5 || !e.strona) e.strona = Math.random() < 0.5 ? -1 : 1; }
   if (!e.strona) e.strona = Math.random() < 0.5 ? -1 : 1;   // v638: odbite ostrze ustawia krazDo, zanim boss pierwszy raz zakręci. Bez strony jego położenie robiło się puste, boss znikał, a noc nie miała końca
   if (d >= P.blisko) { if (!e.szarza) e.krazDo = e.t + 0.6; e.krOst = null; return null; }
   if (e.t >= e.krazDo || (b.stan === 'cios' && b.cios && b.cios.faza === 'laduje' && d > 130 && !e.typ.szermierka)) return null;
@@ -40,7 +40,7 @@ export function postawa(e, l) {
 export function sparowany(gra, e) {
   const P = par(e), n = (gra.czas - (e.wymianaOd ?? -9) < P.pamiec ? e.wymiana || 0 : 0) + 1, cel = P.cykl[(e.nrWym || 0) % P.cykl.length];
   e.wymianaOd = gra.czas; e.wymiana = n;
-  if (n >= cel) { e.ogluszCzas = P.otwarty; e.kontraDo = gra.czas + P.kontra; e.wymianaDo = 0; e.wymiana = 0; e.nrWym = (e.nrWym || 0) + 1; }
+  if (n >= cel) { e.ogluszCzas = e.typ.natarcie ? e.typ.natarcie.otwarty : P.otwarty; e.kontraDo = gra.czas + P.kontra; e.wymianaDo = 0; e.wymiana = 0; e.nrWym = (e.nrWym || 0) + 1; }
   else { e.ogluszCzas = P.okno[n - 1]; e.kontraDo = e.wymianaDo = gra.czas + e.ogluszCzas; }
   return n;
 }
