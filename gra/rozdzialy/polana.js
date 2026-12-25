@@ -71,8 +71,10 @@ const fale = [
     wFali: [{ po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
-    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.45, obrazenia: 1.28 },   // v610: ciosy 1.28 (było 1.4), żeby Polana była najłatwiejsza z trzech map
-    trudna: { szybkosc: 1.35, odpoczynek: 0.45, zycie: 2.3, obrazenia: 1.52 },   // v610: było 2.9 i 1.75
+    zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.65, obrazenia: 1.33 },   // v727 (Sal 25 XII: „taki słabszy się zrobił, jak na trudnym gram, to jaki on musi być na prostym”; od v725 łatwiej go czytać i parować): życie było 1.45, ciosy 1.28
+       // v610: ciosy 1.28 (było 1.4), żeby Polana była najłatwiejsza z trzech map
+    trudna: { szybkosc: 1.35, odpoczynek: 0.42, zycie: 2.75, obrazenia: 1.68 },   // v727: było 0.45, 2.3 i 1.52
+       // v610: było 2.9 i 1.75
     grupy: [
       { typ: 'rycerz', ile: 1, z: ['boss'], co: 0, od: 3 },
       // v594 (SKLEP_EKONOMIA_PROPOZYCJA.md pkt 7: „zero tłumu”): pojedynek z Rycerzem jest sam na sam; było też 4 ghule od 14 s i bestia od 32 s

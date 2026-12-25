@@ -397,7 +397,8 @@ export const TRUDNOSCI = {
 };
 const RYCERZ_TRUDNOSC = {
   zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null },
-  trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.85 },   // ogluszPoParowaniu: sekundy po idealnym bloku (zwykle BOHATER.blok.ogluszParowBoss)
+  trudna: { furiaProg: 0.6, garda: { ...WROGOWIE.rycerz.garda, coIle: 5 }, przemiana: { ...WROGOWIE.rycerz.przemiana, prog: 0.6, odpoczynek: 0.58 }, ogluszPoParowaniu: 0.75 },   // v727: było 0,85
+    // ogluszPoParowaniu: sekundy po idealnym bloku (zwykle BOHATER.blok.ogluszParowBoss)
 };
 { const R = RYCERZ_TRUDNOSC, a = R.zwykla, c = R.trudna, pol = (x, y) => (x + y) / 2;   // v611: Rycerz na Średniej
   R.srednia = { furiaProg: pol(a.furiaProg, c.furiaProg), garda: { ...a.garda, coIle: pol(a.garda.coIle, c.garda.coIle) }, przemiana: { ...a.przemiana, prog: pol(a.przemiana.prog, c.przemiana.prog), odpoczynek: pol(a.przemiana.odpoczynek, c.przemiana.odpoczynek) }, ogluszPoParowaniu: pol(BOHATER.blok.ogluszParowBoss, c.ogluszPoParowaniu) }; }
