@@ -1532,7 +1532,7 @@ function aktualizujBohatera(gra, dt, w) {
   }
 
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
-  { const wd = gra.wedr; if (wd && !wd.nieMa && b.stan !== 'unik') { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (wd.promien || 16) - 4;
+  { const wd = gra.wedr; if (wd && !wd.nieMa && (b.stan !== 'unik' || gra.faza !== 'walka')) { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (['siedzi', 'siada'].includes(wd.stan) ? 32 : wd.stan === 'stoi' && gra.faza !== 'walka' ? 20 : (wd.promien || 16) - 4);   // v731 (nagranie Sala): siedzący ma ciało na całą szerokość, dotąd bohater stawał mu na kolanach
       if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m, wChacie: b.wChacie, wIzbieW: b.wIzbieW }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;

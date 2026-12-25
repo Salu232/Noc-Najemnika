@@ -1,10 +1,12 @@
 // v667: bot przechodzi noc samą logiką, bez rysowania (400 s gry w ok. 2 s). Liczy, co kosztuje bohatera życie, ile trwa fala i co z niej wypada.
 // node testy/noc-logika.mjs <mapa> <trudnosc> <ile prób> <limit s> [znak=1|0] [odEtapu=0] [mikstury na start]
+//   NIES=1: bot nieśmiertelny, mierzy rany, tłok i przestoje każdej fali
 //   JEDNO=1: próba kończy się na pierwszym upadku, liczby dzielone przez liczbę prób
 //   znak=1: bot reaguje na znak nad głową (ostrzezenia.js) po 0,35 s, znak=0: nie widzi mazi ani ciosów spod gardy
 const [mapa = 'polana', trud = 'zwykla', ILE = '4', LIM = '900', ZNAK = '1', OD = '0', MIK = ''] = process.argv.slice(2);
 globalThis.MAPA_NOCY = mapa;
-const { nowaGra, aktualizuj, wybierzUlepszenie, zamknijKartke, maxMikstur } = await import('../gra/walka.js');
+const { przeniesStan, nowaGra, aktualizuj, wybierzUlepszenie, zamknijKartke, maxMikstur } = await import('../gra/walka.js');
+const SW = await import('../gra/swiat.js'); if (process.env.NOC) SW.ustawNocKurhanu(+process.env.NOC);
 const D = await import('../gra/dane.js'); D.ustawTrudnosc(trud);
 const { zderzenia, SZER, WYS, PROG_BOHATERA } = await import('../gra/swiat.js');
 const { grozi } = await import('../gra/ostrzezenia.js');
@@ -18,6 +20,7 @@ function droga(a, b) { const s = kom(a), c = kom(b), sk = new Int32Array(GW * GH
 const suma = {}, dod = (k, z, v) => { const o = suma[k] || (suma[k] = {}); o[z] = (o[z] || 0) + v; };
 for (let pr = 0; pr < +ILE; pr++) {
   const gra = nowaGra(), dt = 1 / 60; let t = 0, trzyma = false, ost = { x: 0, y: 0, t: 0 }, obj = null, grozaOd = 0, podejscie = 1, znakBylo = null;
+  if (process.env.BOH) { const [ostrze, pancerz, pas, sila] = process.env.BOH.split(',').map(Number); przeniesStan(gra, { trudnosc: trud, sprzet: { ostrze, pancerz, pas }, atr: { sila } }); gra.bohater.zycie = gra.bohater.zycieMax; }   // v731: bohater z dorobkiem z poprzednich map
   gra.faza = 'przerwa'; gra.fazaCzas = 1; gra.etap = +OD; if (MIK) gra.bohater.mikstury = +MIK;
   while (!['koniec', 'swit', 'odchodzi'].includes(gra.faza) && t < +LIM) {
     const b = gra.bohater, zyw = gra.wrogowie.filter(e => e.stan !== 'martwy' && e.stan !== 'wynurza');
@@ -45,14 +48,16 @@ for (let pr = 0; pr < +ILE; pr++) {
     }
     if (gra.wybor) wybierzUlepszenie(gra, gra.wybor[(Math.random() * gra.wybor.length) | 0]);
     if (gra.czytana !== null) zamknijKartke(gra);
-    w.mikstura = b.zycie < b.zycieMax * 0.4 && b.mikstury > 0 && !b.pije;
+    const NIES = process.env.NIES; if (NIES && b.stan !== 'upadl') b.zycie = b.zycieMax;   // v731: NIES=1: bot nie ginie i nie pije, więc każda fala jest zmierzona do końca
+    w.mikstura = !NIES && b.zycie < b.zycieMax * 0.4 && b.mikstury > 0 && !b.pije;
     const z0 = b.zycie, m0 = b.mikstury, g0 = gra.grosze, et = gra.etap, fz = gra.faza, up0 = gra.statystyki.upadki, bijacy = zyw.filter(e => ['skok', 'cios', 'chwyt', 'szerm', 'mgla'].includes(e.stan) || e.stan === 'zamach' && e.t > 0.3).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0], wMazi = b.truje > 0.15 || (gra.kaluze || []).some(k => k.zyje && Math.hypot(b.x - k.x, (b.y - k.y) / 0.62) < k.r + b.promien);
     aktualizuj(gra, dt, w); t += dt; const F = `${podejscie}/${et + 1}`;
-    const ub = z0 - b.zycie; if (fz === 'walka') { dod(F, 'czas', dt); if (ub > 0.001) { dod(F, 'rany', ub); dod(F, ub < 0.6 && wMazi ? 'ż:maź' : 'ż:' + (bijacy ? bijacy.typ.nazwa : 'pocisk'), ub); } if (b.mikstury < m0) dod(F, 'wypite', 1); }
+    const ub = z0 - b.zycie; if (fz === 'walka') { dod(F, 'czas', dt); if (process.env.NIES) { dod(F, 'tłok', zyw.length * dt); dod(F, 'procent', Math.max(0, ub) / b.zycieMax * 100); if (zyw.length <= 1 && !zyw.some(e => e.typ.boss)) dod(F, 'pustka', dt); } if (ub > 0.001) { dod(F, 'rany', ub); dod(F, ub < 0.6 && wMazi ? 'ż:maź' : 'ż:' + (bijacy ? bijacy.typ.nazwa : 'pocisk'), ub); } if (b.mikstury < m0) dod(F, 'wypite', 1); }
     if (gra.grosze > g0) dod(F, 'monety', gra.grosze - g0);
     for (const z of gra.zdarzenia) { if (z.typ === 'lup_wypadl') dod(F, 'łup:' + (z.id || z.co), 1); if (z.typ === 'bossPadl') dod(F, 'wygrana', 1); if (z.typ === 'szal' && z.pierwszy) dod(F, 'moc:szał', 1); if (z.typ === 'nic' || z.typ === 'nic_pekla') dod(F, 'moc:' + z.typ, 1); if (z.typ === 'utkwila') dod(F, 'moc:utkwiła', 1); if (z.typ === 'szal_koniec') dod(F, 'moc:szał_przerwany', 1); } if (gra.szal) dod(F, 'moc:szał_s', dt); gra.zdarzenia.length = 0; if (gra.slady.length > 500) gra.slady.length = 0;
     if (gra.statystyki.upadki > up0) { dod(F, 'upadek', 1); podejscie++; if (process.env.JEDNO) break; }
     if (fz === 'walka' && gra.faza !== 'walka') dod(F, 'fal', 1);
   }
 }
+if (process.env.TAB) { const s = {}; for (const k in suma) { const f = k.split('/')[1], o = s[f] || (s[f] = { n: 0, czas: 0, 'tłok': 0, pustka: 0, procent: 0 }); for (const z in o) if (z !== 'n') o[z] += suma[k][z] || 0; o.n += suma[k].fal || suma[k].wygrana || 0; } for (const f in s) { const o = s[f], n = o.n || 1; console.log(`${mapa}${process.env.NOC || ''} ${trud} fala ${f}: czas ${(o.czas / n).toFixed(0)}, naraz ${(o['tłok'] / o.czas).toFixed(1)}, pustka ${(o.pustka / o.czas * 100).toFixed(0)}%, rany ${(o.procent / n).toFixed(0)}%, na 10 s ${(o.procent / o.czas * 10).toFixed(0)}% (${o.n}×)`); } process.exit(0); }
 for (const k of Object.keys(suma).sort()) { const o = suma[k], n = process.env.JEDNO ? +ILE : o.fal || 1; console.log(`podejście/fala ${k} (${n}×): ` + Object.keys(o).filter(z => z !== 'fal').map(z => `${z} ${['upadek', 'wygrana'].includes(z) ? o[z] : (o[z] / n).toFixed(z === 'czas' || z[0] === 'r' ? 0 : 1)}`).join(', ')); }

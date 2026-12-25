@@ -454,7 +454,8 @@ export const DARY = {
 };
 // v252 (Patryk, 3 XII 0:37: „osobny atak pod klawiszem 1 (…) wbija miecz w ziemię, wir z bagna wciąga potwory i wybucha”).
 // Sekundy: wbija miecz, wir wciąga, wybuch, wyrywa ostrze. Odnowa w sekundach, nie zużywa paska klątwy.
-export const WIR = { wbija: 0.28, wciaga: 0.72, wybuch: 0.14, wstaje: 0.28, trwa: 4.2, odnowa: 22, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // audyt_v348: 8-klatkowy cios pięścią w ziemię (impakt na klatce 4 = 0.28 s) + aktywny wir bagienny (4.2 s)
+export const WIR = { wbija: 0.28, wciaga: 0.72, wybuch: 0.14, wstaje: 0.28, trwa: 1.3,   /* v731 (Sal: „powinien od razu znikać”): było 4,2; po wybuchu gaśnie w pół sekundy i już nie ściąga */
+  odnowa: 22, zasieg: 340, zasiegWybuchu: 150, obrazenia: 4,   // audyt_v348: 8-klatkowy cios pięścią w ziemię (impakt na klatce 4 = 0.28 s) + aktywny wir bagienny (4.2 s)
   odrzut: 560, ogluszenie: 1.6 };
 
 export const NOC = {

@@ -96,7 +96,7 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
       nr++;
       for (let i = wiry.length - 1; i >= 0; i--) {   // v730
         const W = wiry[i]; W.t += dt; if (W.t >= W.czas) { wiry.splice(i, 1); continue; }
-        const ssie = W.t < W.wciaga + 0.1, m = ssie ? 1 : Math.max(0, 1 - (W.t - W.wciaga - 0.1) / 0.7), al = Math.min(1, W.t / 0.12) * Math.min(1, (W.czas - W.t) / 0.7), Rz = W.R * (0.6 + 0.4 * m), tempo = 0.5 + 0.95 * m; W.obrot += dt * (0.8 + 2.4 * m);
+        const ssie = W.t < W.wciaga + 0.1, m = ssie ? 1 : Math.max(0, 1 - (W.t - W.wciaga - 0.1) / 0.7), al = Math.min(1, W.t / 0.12) * Math.min(1, (W.czas - W.t) / 0.45), Rz = W.R * (0.6 + 0.4 * m), tempo = 0.5 + 0.95 * m; W.obrot += dt * (0.8 + 2.4 * m);
         const dl = 0.42 + 0.1 * m;
         for (const s of W.S) s.f += dt * tempo * s.v;
         for (const s of W.S) { const q = (s.f % 1) * (1 + dl); struga(W, s.a, q - dl, q, Rz, 7 * s.sz, BLOTO.tusz, 0.34 * al); struga(W, s.a - 0.07, q - dl * 0.7, q - 0.05, Rz, 1.6 * s.sz, BLOTO.piana, 0.42 * al, 5); }
