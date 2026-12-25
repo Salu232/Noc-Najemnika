@@ -18,6 +18,7 @@ import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, odb
 import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { klatkaRytmu, maRytm } from './rytm.js';   // v725
+import { poprawChod } from './chod.js';   // v734
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
@@ -456,6 +457,7 @@ void main() {
     imR.onerror = () => console.warn('[v475] brak grafika/rycerz-nowe-ataki.png');
     imR.src = new URL('../grafika/rycerz-nowe-ataki.png', import.meta.url).href;
   }
+  poprawChod(P, filmW);   // v734: stopy na ziemi i pętle chodu bez przeskoku
   dolaczFlow(P, filmW);   // v629: Rycerz (seria, nisko, garda, krok) i Wędrowiec (krok, nisko, zmyłka) z filmów Sala
   // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
   let WEDR_GD = null;
@@ -2466,7 +2468,7 @@ void main() {
     cienieWody.forEach((q, i) => { const c = l[i] && l[i].cien, fw = c && (filmW[l[i].typ] || filmW.topielec); q.g.visible = q.g2.visible = q.s.visible = q.o.visible = !!fw; if (!fw) return;
       const w = Math.min(1, (gra.czas - c.od) / c.T), u = w * w * (3 - 2 * w), pocz = Math.min(1, (gra.czas - c.od) / 0.7), kr = w >= 1;
       const dx = c.x - c.x0, dy = c.y - c.y0, dl = Math.hypot(dx, dy) || 1, x = c.x0 + dx * u + (kr ? Math.cos(czas * 1.6 + c.faza) * 12 : -dy / dl * Math.sin(w * 5 + c.faza) * 9), y = c.y0 + dy * u + (kr ? Math.sin(czas * 1.6 + c.faza) * 7 : dx / dl * Math.sin(w * 5 + c.faza) * 6);
-      const kat = (kr ? czas * 1.6 + c.faza + Math.PI / 2 : Math.atan2(dy, dx)) + 0.12 * Math.sin(czas * 4 + c.faza), k = klatkaPetliW(fw, 'chod', czas * 0.55 + c.faza), lewo = Math.cos(kat) < 0 ? -1 : 1, sk = fw.skala * 0.92;
+      const kat = (kr ? czas * 1.6 + c.faza + Math.PI / 2 : Math.atan2(dy, dx)) + 0.12 * Math.sin(czas * 4 + c.faza), k = klatkaPetliW(fw, 'chod', czas * 0.55 / (fw.ulCh || 1) + c.faza), lewo = Math.cos(kat) < 0 ? -1 : 1, sk = fw.skala * 0.92;
       for (const [g, sp, al] of [[q.g, q.c, 0.72], [q.g2, q.c2, 0.34 + 0.06 * Math.sin(czas * 3 + c.faza)]]) { g.position.set(x, y); g.alpha = pocz * al; sp.texture = k.t; sp.anchor.set(k.ax, k.ay * 0.55); sp.rotation = kat + Math.PI / 2; sp.scale.set(sk * lewo * (fw.patrzy < 0 ? -1 : 1), sk); }
       const gl = k.t.frame.height * k.ay * 0.45 * sk; q.o.position.set(x + Math.cos(kat) * gl, y + Math.sin(kat) * gl * 0.7); q.o.rotation = kat + Math.PI / 2; q.o.alpha = pocz * (0.7 + 0.3 * Math.sin(czas * 9 + c.faza));
       q.s.position.set(x, y); q.s.width = 190; q.s.height = 120; q.s.alpha = pocz * (0.42 + 0.08 * Math.sin(czas * 3 + c.faza));
@@ -3761,7 +3763,7 @@ void main() {
     else if (w.stan === 'kleczy') k = fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', w.anim * 0.25) : klatkaW(fw, 'trafienie', 0.9);
     else if (w.stan === 'wstaje_k') k = fw.anim.wstaje_k ? klatkaW(fw, 'wstaje_k', Math.min(0.999, w.t / 0.9)) : klatkaPetliW(fw, 'stoi', 0);
     else if (w.stan === 'idzie' && kier && WEDR_GD) k = klatkaWedrGD(kier, w.droga, w.biegnie ? 100 : 80);   // v526: w górę tyłem, w dół przodem
-    else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / 80);
+    else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / (80 * (fw.ulCh || 1)));
     else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.gd ? 1 : zn), fw.skala * (k.s || 1)); sp.rotation = 0;   // v526: tył i przód bez odbicia (miecz w prawej ręce)
@@ -3942,7 +3944,7 @@ void main() {
       k = { t: T[Math.floor(czas * 9 + e._gf) % T.length], ax: 0.277, ay: 0.943, s: 114 / 212 }; { const q = OCZY_UPIORA[T.indexOf(k.t) % OCZY_UPIORA.length]; k.oko = { x: q[0], y: q[1] }; } oczy = true; }
     else if (STOI_GIF[typ.nazwa] && VT[STOI_GIF[typ.nazwa].n] && Math.hypot(e.vx || 0, e.vy || 0) < 14 && !(typ.boss && e.faza === 2)) { const G = STOI_GIF[typ.nazwa], T = VT[G.n]; if (e._gf === undefined) e._gf = Math.random() * 8;   /* v312: stoi w miejscu z gifa Atiego, ruch i ataki z filmu */
       k = { t: T[Math.floor(czas * 8 + e._gf) % T.length], ax: G.ax, ay: G.ay, s: G.s }; oczy = true; }
-    else if (kierGD && WEDR_GD && !(typ.boss && e.faza === 2 && fw.anim.chod2)) k = klatkaWedrGD(kierGD, e.anim * 70, fw.droga);   // v526: wędrowiec-boss w pionie tyłem albo przodem (bez świecących oczu: ich miejsce jest liczone pod profil)
+    else if (kierGD && WEDR_GD && !(typ.boss && e.faza === 2 && fw.anim.chod2)) k = klatkaWedrGD(kierGD, e.anim * 70, 95);   // v526: wędrowiec-boss w pionie tyłem albo przodem (bez świecących oczu: ich miejsce jest liczone pod profil)
     else { k = klatkaPetliW(fw, typ.boss && e.faza === 2 && fw.anim.chod2 ? 'chod2' : 'chod', e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga)); oczy = true; }   // boss w 1. fazie: 2 cykle kroków w liście (ok. 95 jednostek na cykl), w 2.: ok. 4,6 cyklu (Patryk, 25 XI 21:59: „jeździ po mapie”)
     if (pojedynkuje(e)) oczy = false;   // v594: przed przemianą iskra oka lądowała na szyi albo ramieniu
     const zn = sx === fw.patrzy ? 1 : -1, odB = e.x >= b.x ? 1 : -1;
