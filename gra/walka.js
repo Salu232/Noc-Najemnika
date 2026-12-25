@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { BESTIARIUSZ, BESTIA_CIOS, LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { NASTAWIENIA, BESTIARIUSZ, BESTIA_CIOS, LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
@@ -267,7 +267,7 @@ export function zmienAtrybut(gra, id, o) {
   return true;
 }
 export const oslonaPancerza = p => (p >= 4 ? 0.75 : p >= 2 ? 0.85 : 1);   // v576: część ran, którą przepuszcza pancerz danego poziomu
-export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (p >= 5 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + Math.round(ATRYBUTY.sila.zycie * atrEf(gra, 'sila')) + cecha(gra, 'zycie'); }   // v255: żelazny pierścień
+export function maxZycia(gra) { const p = poz(gra, 'pancerz'); return BOHATER.zycie + (p >= 1 ? 25 : 0) + (p >= 3 ? 25 : 0) + (p >= 5 ? 25 : 0) + (tal(gra, 'pierscien') ? 20 : 0) + (tal(gra, 'kurhan') ? 15 : 0) + Math.round(ATRYBUTY.sila.zycie * atrEf(gra, 'sila')) + cecha(gra, 'zycie') + (nastawienie(gra).zycie || 0); }   // v255: żelazny pierścień
 // Talizmany zostają w tej przeglądarce między grami (Patryk: tak). ma: zdobyte, zalozone: najwyżej MIEJSCA_TALIZMANOW.
 export function wczytajTalizmany() {
   try { const z = JSON.parse(localStorage.getItem('noc-talizmany') || '{}'); const m = (z.ma || []).filter(id => TALIZMANY[id]); return { ma: m, zalozone: (z.zalozone || []).filter(id => m.includes(id)).slice(0, MIEJSCA_TALIZMANOW) }; }
@@ -923,8 +923,19 @@ function zasnij(gra) {
 }
 export function koniecSnu(gra) { gra.sen = null; }
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
+// v721 (pomysł 14): nastawienie na noc. Kto siądzie przy ogniu przed pierwszą falą (albo po upadku), wybiera jedno z trzech; trwa do świtu
+export const nastawienie = gra => (gra.nastawienie && NASTAWIENIA[gra.nastawienie]) || {};
+export const mozeNastawic = gra => !gra.krypta && !gra.kopiec && (gra.faza === 'wstep' || (gra.faza === 'przerwa' && (gra.etap === 0 || gra.nastawWolne))) && (!gra.nastawienie || !!gra.nastawWolne);
+const NASTAW_ID = Object.keys(NASTAWIENIA);
+const WYBOR_NASTAWIENIA = { tytul: 'Nastawienie na noc', tekst: 'Jedno z trzech, do świtu. Po upadku wybierzesz od nowa.', opcje: [...NASTAW_ID.map(id => ({ napis: NASTAWIENIA[id].nazwa, dopisek: NASTAWIENIA[id].opis })), { napis: 'Jeszcze nie teraz' }] };
+export const daneDecyzji = gra => gra.decyzja === 'nastawienie' ? WYBOR_NASTAWIENIA : gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja];
+export function ustawNastawienie(gra, id) {
+  const b = gra.bohater, m0 = b.zycieMax; gra.nastawienie = id; gra.nastawWolne = false; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
+  if (id) gra.zdarzenia.push({ typ: 'nastawienie', nazwa: NASTAWIENIA[id].nazwa, x: b.x, y: b.y });
+}
 export const opcjaDostepna = (gra, o) => !o.gdyJedno || o.gdyJedno.some(g => spelnia(gra, g));   // v631: opcja zgaszona, dopóki warunek niespełniony
 export function wybierzDecyzje(gra, n) {
+  if (gra.decyzja === 'nastawienie') { gra.decyzja = null; if (NASTAW_ID[n]) ustawNastawienie(gra, NASTAW_ID[n]); return true; }   // v721
   const W = gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja], o = W && W.opcje[n]; if (!o || !opcjaDostepna(gra, o)) return false;
   gra.decyzja = null; dodajPoszlake(gra, o.flaga); if (o.przedmiot) gra.plecak[o.przedmiot] = 1; if (o.monety) { gra.grosze += o.monety; gra.statystyki.monety = (gra.statystyki.monety || 0) + o.monety; gra.zdarzenia.push({ typ: 'grosze_z', ile: o.monety, x: gra.bohater.x, y: gra.bohater.y - 40 }); }   // v622
   if (o.mysl) powiedz(gra, o.mysl, 3.5); serceBije(gra, W.serce); return true;   // v511: przedmiot fabularny (drewniany koń)
@@ -1105,6 +1116,7 @@ function powtorzNoc(gra, pochlonieta) {
   gra.handlarz.odszedl = gra.handlarz.byl = null;   // v628
   if (ROZDZIAL.kamien && ROZDZIAL.kamien.noc === NOC_KURHANU) { if (doBossa) kamienDoWalki(gra); else zapomnijKamien(gra); if (!gra.wedr && ROZDZIAL.wedrowiecPrzyOgnisku) gra.wedr = nowyWedrowiec(); const q = doBossa && celWedrowca(gra, ROZDZIAL.kamien); if (q && gra.wedr) Object.assign(gra.wedr, { x: q.x, y: q.y, stan: 'stoi' }); }   // v631: noc od nowa, więc i on znowu siedzi przy ogniu, i wybór od nowa
   gra.pochlonieta = false; if (doBossa) gra.napoj = N.napoj; else { gra.etap = 0; gra.bossStart = null; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 }; }   // v599: noc od nowa, ceny od nowa
+  gra.nastawWolne = true;   // v721: po upadku można wybrać od nowa, a dotychczasowe działa dalej
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
   gra.faza = 'przerwa'; gra.fazaCzas = doBossa ? ETAPY[gra.etap].przerwa ?? NOC.przerwa : NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   rozliczZastaw(gra, false);   // v609
@@ -1526,7 +1538,7 @@ function aktualizujBohatera(gra, dt, w) {
       if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m, wChacie: b.wChacie, wIzbieW: b.wIzbieW }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }
   // wytrzymałość i „Krew za krew”
   if (b.odnowaZa > 0) b.odnowaZa -= dt;
-  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * ((wywarSkazy(gra) || {}).oddech || 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
+  else b.sila = Math.min(BOHATER.sila, b.sila + BOHATER.odnowaSily * gra.mod.oddech * (nastawienie(gra).oddech || 1) * (gra.napoj && gra.napoj.oddech ? 1.3 : 1) * ((wywarSkazy(gra) || {}).oddech || 1) * (przyOgniu(gra) ? ZAR_OGNISKA.oddech : 1) * dt * (b.blok ? BOHATER.blok.odnowa : 1));
   if (b.smugaCzas > 0) b.smugaCzas -= dt; else b.smuga = Math.max(0, b.smuga - 60 * dt);
   if (b.seriaCzas > 0) { b.seriaCzas -= dt; if (b.seriaCzas <= 0) b.rozped = 0; }
 }
@@ -1786,7 +1798,7 @@ function tnij(gra, dt) {
     c.trafieni.add(wrog);
     const obr = Math.round(bron.obrazenia * (c.mocny ? MOCNY.obrazenia : c.wyskok ? 1.35 : 1)) * (wrog.stan === 'ogluszony' ? 2 : 1);
     // wywar, sprzęt, olej i karty: mnożnik z losowym zaokrągleniem (ceil z 2 dawał 3, czyli +50%)
-    const mn = mnoznikCiosu(gra, wrog, c); let obrW = mn > 1 ? Math.floor(obr * mn + Math.random()) : obr;
+    const mn = mnoznikCiosu(gra, wrog, c); let obrW = mn > 1 || gra.nastawienie === 'czujnosc' ? Math.floor(obr * mn + Math.random()) : obr;
     if (ma(gra, 'dobicie') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * 0.25)) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // Dobicie
     if (c.rozplata && wrog.typ.nazwa === 'posag') obrW *= 2;   // v275: rozpłatanie łupie kamień
     if (cecha(gra, 'kat') && !wrog.typ.boss && wrog.zycie <= Math.max(1, wrog.zycieMax * cecha(gra, 'kat'))) obrW = Math.max(obrW, Math.ceil(wrog.zycie));   // v274: dwuręczny kata
@@ -1898,6 +1910,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.taniec) m *= UMIEJETNOSCI.taniec.mnoznik;   // v638
   if (c.poUniku) m *= 1.5;
+  m *= nastawienie(gra).ciecie || 1;   // v721
   if (bestiaPoznana(gra, wrog.typ.nazwa)) m *= BESTIA_CIOS;   // v719
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
@@ -1975,7 +1988,7 @@ function trafBohatera(gra, e, poOknie = false) {
   if (b.blok && Math.abs(rozn(katDoWroga, b.kat)) < BOHATER.blok.kat) {
     // audyt_v348 (01_Polana Paczka 2 #1): idealny blok (parowanie) działa też na sygnalizowane ciosy Kolosa i Bossa (poza falą 360°)
     const moznaParowac = !(e.at && (e.at.dookola || e.at.nisko));
-    if (moznaParowac && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (gra.dotyk ? TELEFON.parowanie : 1) * (gra.trwale['przelom-krew'] ? PRZELOM.parowanie : 1)) {
+    if (moznaParowac && gra.czas - b.blokOd < BOHATER.blok.oknoParowania * (nastawienie(gra).parowanie || 1) * (gra.dotyk ? TELEFON.parowanie : 1) * (gra.trwale['przelom-krew'] ? PRZELOM.parowanie : 1)) {
       // idealny blok (parowanie): ogłusza wroga na 1,15–1,35 s, przerywa serię i otwiera okno na kontrę ×1.85
       const nWym = pojedynkuje(e) ? e : null;
       e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = e.typ.boss ? (e.typ.ogluszPoParowaniu || BOHATER.blok.ogluszParowBoss || 1.15) : (BOHATER.blok.ogluszParow || 1.35);
@@ -2489,7 +2502,7 @@ export const POSLANIA = {
   bohater: { ...ROZDZIAL.poslanieBohatera },   // E0.3t: w pliku rozdziału (poslanieBohatera)
   wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 },
 };
-export const leczyMikstura = gra => LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1);   // v688: tyle samo pisze Starzec na karcie
+export const leczyMikstura = gra => LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1) * (nastawienie(gra).mikstury || 1);   // v688: tyle samo pisze Starzec na karcie
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 // v325 (Sal i Ati 5 XII: posłanie od Polany): bohater nosi posłanie zwinięte. Przy ognisku E rozkłada je obok ognia, rano E zwija;
 // zapomniane zwija się samo, kiedy bohater odchodzi z obozu. Wędrowiec swoje rozkłada na noc i zwija o świcie, potem niesie dalej.
@@ -2524,7 +2537,7 @@ function najblizszaLawka(b) {   // droga przez ogień liczy się jak dłuższa
 }
 function usiadzPrzyOgniu(gra) {
   const b = gra.bohater;
-  b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.siedziX = b.x; b.siedziY = b.y;
+  gra.nastawPytaj = mozeNastawic(gra); b.siedzi = true; b.siedziOd = gra.czas; b.spiOd = null; b.siedziT = 0; b.siedziX = b.x; b.siedziY = b.y;
   b.kat = Math.atan2(OGNISKO.y - b.y, OGNISKO.x - b.x);
   powiedz(gra, gra.wedr && !gra.wedr.nieMa && gra.wedr.stan === 'siedzi' ? 'Siadam. Ogień starczy dla dwóch.' : 'Siadam przy ogniu. Chwila.', 2.5);
 }
@@ -2565,6 +2578,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
   b.zycie = Math.min(b.zycieMax, b.zycie + (b.spi ? OBOZ.spi.leczy : OBOZ.siedzi.leczy) * dt);
   if (!gra.skazaOdpoczeta && b.siedziT >= SKAZA_PROGI.odpoczynekPo && (gra.przemiana || 0) > 0) {   // v540 (E0.8b): odpoczynek przy ognisku −5% Skazy, raz na noc
     gra.skazaOdpoczeta = true; gra.przemiana = Math.max(0, gra.przemiana - SKAZA_PROGI.ognisko); }
+  if (gra.nastawPytaj && b.siedzi && b.siedziT >= SIADANIE_NA_LAWCE + 0.15) { gra.nastawPytaj = false; if (mozeNastawic(gra)) { gra.decyzja = 'nastawienie'; return true; } }   // v721
   if (b.wypala > 0) {                                                    /* v311: rytuał piołunu: zioło syczy w żarze, klątwa opada */
     const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −10% (v577) od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
     if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, b.wypalCel ?? PIOLUN.wypalDo); b.wypalCel = null;
@@ -3461,6 +3475,7 @@ function aktualizujEtapy(gra, dt) {
       gra.etap++; gra.napoj = null;                                     // wywary handlarza działają jedną falę
       if (gra.etap >= ETAPY.length) {
         kartkaPoNocy(gra);
+        if (gra.nastawienie) ustawNastawienie(gra, null); gra.nastawWolne = false;   // v721: do świtu
         gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; gra.mrokPrzedSwitem = gra.mroczek; rozliczZastaw(gra, true);
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
         { const L = gra.nocLicz || { upadki: 0, parowania: 0 }, st = gra.statystyki, b = gra.bohater; gra.nocLicz = null;   // v714: karta świtu (pomysł 6, Sal 25 XII)

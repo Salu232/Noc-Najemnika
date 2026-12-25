@@ -118,7 +118,7 @@ export function zagraj(z) {
     case 'zwarcie_koniec': stal(t, z.wygral ? 1318 : 523, 0.8, 0.2, z.wygral ? 1.15 : 0.6); ton(t, 0.22, 'sine', 130, 48, 0.5); szum(t, 0.12, 'highpass', 3600, 2000, 0.22); break;
     case 'garda_klang': if (z.n) { stal(t, 880 * STOPNIE[z.n - 1], 0.7, 0.2, 1); szum(t, 0.05, 'highpass', 4200, 2400, 0.24); break; } ton(t, 0.5, 'triangle', 1250, 1150, 0.32); ton(t, 0.4, 'sine', 2480, 2300, 0.16); szum(t, 0.08, 'highpass', 4200, 2400, 0.35); break;   // v478: KLANG parowania
     case 'pancerz_pek': for (const [d, f, m] of [[0, 1500, 0.5], [0.035, 2300, 0.34], [0.085, 1250, 0.42], [0.15, 2700, 0.2], [0.23, 1900, 0.13]]) szum(t + d, 0.045, 'bandpass', f, f * 0.5, m, 3.5); ton(t, 0.2, 'triangle', 240, 70, 0.42); szum(t + 0.02, 0.3, 'lowpass', 900, 160, 0.34); break;   // v713: suchy trzask skorupy, za nim sypią się odpryski
-    case 'bestia_poznana': stal(t, 880, 0.9, 0.09, 0.9); stal(t + 0.13, 1318, 0.9, 0.08, 0.9); break;   // v719
+    case 'nastawienie': case 'bestia_poznana': stal(t, 880, 0.9, 0.09, 0.9); stal(t + 0.13, 1318, 0.9, 0.08, 0.9); break;   // v719
     case 'riposta': szum(t, 0.09, 'highpass', 3000, 5200, 0.2); stal(t + 0.02, 1480, 0.5, 0.12, 0.9); break;   // v714: krótki świst i czysty dźwięk stali
     case 'dobicie': ton(t, 0.26, 'sine', 120, 38, 0.55); szum(t, 0.16, 'lowpass', 1300, 260, 0.36); stal(t + 0.03, 660, 0.8, 0.14, 0.8); break;   // v714: głuche uderzenie z niskim brzękiem
     case 'malo_zycia': ton(t, 0.13, 'sine', 62, 40, 0.5); ton(t + 0.2, 0.15, 'sine', 54, 36, 0.36); szum(t + 0.36, 0.42, 'bandpass', 520, 900, 0.045, 1.6); szum(t + 0.86, 0.5, 'bandpass', 760, 330, 0.06, 1.4); break;   // v713: dwa głuche uderzenia, wdech i wydech

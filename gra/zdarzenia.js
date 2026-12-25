@@ -39,6 +39,7 @@ export const ZDARZENIA = {
   liczba: { kat: 'walka', opis: 'Liczba obrażeń nad wrogiem. ile: ile, k: rodzaj (np. klatwa, mocny).', pola: ['ile', 'k', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   naladowany: { kat: 'walka', opis: 'Cios ładowany doszedł do pełna.', pola: [], wysyla: ['walka'], czyta: ['dzwiek'] },
   ogienDusi: { kat: 'walka', opis: 'Potwór przygasza ognisko: dym z ognia.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  nastawienie: { kat: 'walka', opis: 'Wybrane nastawienie na noc przy ognisku.', pola: ['nazwa', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   bestia_poznana: { kat: 'walka', opis: 'Zabito dość potworów jednego rodzaju: opis w bestiariuszu i premia do cięć.', pola: ['nazwa', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   riposta: { kat: 'walka', opis: 'Pierwsze cięcie zaraz po idealnym parowaniu weszło w ciało: szybsze i przebija pancerz.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   dobicie: { kat: 'walka', opis: 'Naładowany cios zabił zachwianego wroga (po parowaniu albo po pęknięciu pancerza). Oddaje trochę kondycji.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },

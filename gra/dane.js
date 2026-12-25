@@ -874,6 +874,12 @@ export const BESTIARIUSZ = {
   szermierz: { nazwa: 'Upadły Szermierz', ile: 5, opis: 'Czeka za plecami innych, aż się odsłonisz. Po ciosie miecz zostaje mu w ziemi.' },
   calunnik: { nazwa: 'Całunnik', ile: 3, opis: 'Smaga z daleka i trzyma się na dystans. Oplecionemu zabiera siły.' },
 };
+// v721 (pomysł 14, liczby zatwierdzone przez Sala 25 XII): przy ognisku przed nocą jedno z trzech, do świtu
+export const NASTAWIENIA = {
+  czujnosc: { nazwa: 'Czujność', opis: 'Okno parowania dłuższe o 25%. Cięcia słabsze o 8%.', parowanie: 1.25, ciecie: 0.92 },
+  zawzietosc: { nazwa: 'Zawziętość', opis: 'Cięcia mocniejsze o 12%. Mikstury leczą o 20% mniej.', ciecie: 1.12, mikstury: 0.8 },
+  wytrwalosc: { nazwa: 'Wytrwałość', opis: '20 życia więcej. Kondycja wraca o 10% wolniej.', zycie: 20, oddech: 0.9 },
+};
 export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
 // v615: ślady w Księdze to gotowe teksty z plików rozdziałów (warstwa „Przyjrzyj się bliżej”, R1 §3 i R2 §3), nic dopisanego
