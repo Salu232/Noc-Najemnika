@@ -4252,6 +4252,7 @@ void main() {
       if (z.typ === 'wypad') wypadnij(z, b);   // v271: łup ze skrzyni
       if (z.typ === 'umiejetnosc' && z.id === 'rozplatanie') {
         stanRys.rozplOd = czas; efUm.rozplat(b, b.kat, (x, y) => { gra.wstrzas = Math.max(gra.wstrzas || 0, 6); for (let n = 0; n < 4; n++) kurz(x + Math.cos(b.kat) * n * 30, y + Math.sin(b.kat) * n * 30 * PERSP, b.kat + (n % 2 ? 1.3 : -1.3), 2, 1.1); }); }   // v729: bez ognistego wachlarza, który zasłaniał bohatera; rysę w ziemi dokłada efUm w chwili uderzenia
+      if (z.typ === 'doskok_obrot') efUm.ladowanie(z.x, z.y, z.krag, !b.brodzi);   // v737: ziemia pęka pod lądującym
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
       if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
@@ -5702,7 +5703,7 @@ void main() {
     }
     if (stanRys.pulaGus) stanRys.pulaGus.koniec();
     ostrzezenia.klatka(gra, czas, dt); for (const k of kregi) k.visible = false; kregiUzyte = 0; czasRys = czas; ruszBlyski(dt); ruszVfx(dt);
-    { const bb = gra.bohater; if (bb && bb.stan === 'doskok' && stanRys.stanVfx !== 'doskok' && bb.doskok) { efUm.smuga(bb.x, bb.y, Math.atan2(bb.doskok.vy, bb.doskok.vx), 110); vfx('vfx-kurz-uniku-anim', bb.x, bb.y - 4, { szer: 150, czas: 0.4, add: false, alfa: 0.7, ziemia: true }); } if (bb) stanRys.stanVfx = bb.stan; }   // plan naprawczy: szarża Berserka
+    { const bb = gra.bohater; if (bb && bb.stan === 'doskok' && stanRys.stanVfx !== 'doskok' && bb.doskok) { efUm.skok(bb, Math.atan2(bb.doskok.vy, bb.doskok.vx)); vfx('vfx-kurz-uniku-anim', bb.x, bb.y - 4, { szer: 150, czas: 0.4, add: false, alfa: 0.7, ziemia: true }); } if (bb) stanRys.stanVfx = bb.stan; }   // plan naprawczy: szarża Berserka
     ruszKruki(dt, gra); ruszZycie(dt, gra);
     // Smuga z filmu (30 XI, Patryk z nagraniem: „jak tniesz (…) nie zgrywają się te efekty z ruchem”). Film cięcia jest zawsze bokiem:
     // ostrze idzie zza pleców, dołem przed nogami, i w jednej-dwóch klatkach staje wyprostowane na wysokości piersi.
@@ -5785,6 +5786,7 @@ void main() {
         spS.rotation = rot;
         const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
+        if (cA.taniec) { alfa = 0; efUm.taniec(b, ka); }   // v737: łuk tuszu z żarem zamiast białej smugi
         if (cA.rozplata) alfa = 0;   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
         const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
         if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
