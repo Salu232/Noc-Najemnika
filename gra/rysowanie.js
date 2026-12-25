@@ -19,6 +19,7 @@ import { zrobGrunt } from './grunt.js';
 import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { klatkaRytmu, maRytm } from './rytm.js';   // v725
 import { poprawChod } from './chod.js';   // v734
+import { zrobNici } from './nic-guslarza.js';   // v735
 import { zrobPrzeswit } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
@@ -2508,6 +2509,7 @@ void main() {
   });
   const rozpadliny = Array.from({ length: NPORT }, () => { const s = new P.Sprite(texPor('rozpadlina')); s.anchor.set(0.5, 0.53); s.visible = false; if (RP.ziemia != null) s.tint = RP.ziemia; portalZiemiaC.addChild(s); return s; });
   // v668: ziemia pod portalem rozchodzi się naprawdę (gra/rozdarcie.js); stary obrazek zostaje tylko wtedy, gdy karta nie umie
+  const nici = zrobNici(P, { renderer, rodzic: aktorzy });   // v735: malowana nić Guślarza
   const rozdarcia = zrobRozdarcia(P, { renderer, rodzic: portalZiemiaC, blaski, odmiana: RP.odmiana || '', zar: RP.obwodka, grunt: () => [ziemia, plamy, ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, ozdoby, podworko, slady, krewC] });
   // v252 + audyt_v348: wir bagienny na podłożu (płasko w portalZiemiaC pod bohaterem/obiektami) — ciągły ciężki obrót, ciemny lej w środku, miękka maska na krawędziach i fade-in/fade-out
   const wirSp = (() => {
@@ -4052,20 +4054,23 @@ void main() {
     }
   }
   // v674: nić Guślarza: trzy splecione pasma od jego dłoni do osłanianego potwora i światełka, które po niej płyną
-  function rysujNici(gra) {
+  function rysujNici(gra, dt = 0.016) {
+    const sznury = [];   // v735: malowany splot; linie niżej dają już tylko poświatę
     for (const g of gra.wrogowie) for (const nic of g.stan !== 'martwy' && g.nici || []) {
       const o = nic.o;
       const kier = o.x >= g.x ? 1 : -1, x0 = g.x + kier * 16, y0 = g.y - 46, x1 = o.x, y1 = o.y - 30 * o.typ.skala, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
       const q = nic.t < 1 ? 1 - (1 - nic.t) ** 2 : 1, n = Math.max(6, Math.round(L * q / 14)), puls = 0.8 + 0.2 * Math.sin(czas * 6);
       const pkt = (u, f) => { const luk = Math.sin(Math.PI * u), w = (Math.sin(u * 13 - czas * 5 + f) * 6 + Math.sin(u * 5 + czas * 2.3) * 5) * luk; return [x0 + dx * u + nx * w, y0 + dy * u + ny * w + luk * Math.min(26, L * 0.09)]; };
-      for (const [f, gr, kol, a] of [[0, 11, 0x2c6a26, 0.2], [0, 2.4, 0x58a840, 0.6], [2.1, 1.5, 0xa0cc78, 0.5], [4.2, 1.5, 0x3f8a34, 0.6]]) {
+      const malowana = !!nici; if (nici) sznury.push({ nic, q, pkt: u => pkt(u, 0), z: Math.max(g.y, o.y) + 0.5, y0: g.y, y1: o.y, petla: { x: x1, y: y1 - 5 * o.typ.skala, r: o.promien * 1.2, z: o.y + 0.02 } });
+      for (const [f, gr, kol, a] of malowana ? [[0, 26, 0x2c6a26, 0.12]] : [[0, 11, 0x2c6a26, 0.2], [0, 2.4, 0x58a840, 0.6], [2.1, 1.5, 0xa0cc78, 0.5], [4.2, 1.5, 0x3f8a34, 0.6]]) {
         smugiBlask.lineStyle(gr, kol, a * puls);
         for (let i = 0; i <= n; i++) { const [x, y] = pkt(q * i / n, f); if (i) smugiBlask.lineTo(x, y); else smugiBlask.moveTo(x, y); }
       }
       smugiBlask.lineStyle(0);
       for (let i = 0; i < 4; i++) { const u = (czas * 0.55 + i / 4) % 1; if (u > q) continue; const [x, y] = pkt(u, 0), a = Math.sin(Math.PI * u);
-        smugiBlask.beginFill(0x7cf060, 0.3 * a); smugiBlask.drawCircle(x, y, 6); smugiBlask.endFill(); smugiBlask.beginFill(0xe8ffd8, 0.9 * a); smugiBlask.drawCircle(x, y, 2); smugiBlask.endFill(); }
+        smugiBlask.beginFill(0x7cf060, (malowana ? 0.2 : 0.3) * a); smugiBlask.drawCircle(x, y, malowana ? 7 : 6); smugiBlask.endFill(); smugiBlask.beginFill(malowana ? 0x9cf078 : 0xe8ffd8, (malowana ? 0.45 : 0.9) * a); smugiBlask.drawCircle(x, y, malowana ? 3 : 2); smugiBlask.endFill(); }
     }
+    if (nici) nici.rysuj(sznury, dt);
   }
   // v169 (Patryk 30 XI, nagranie 17:11: wiedźma „stoi w tej wodzie”, ma wyglądać, że przez nią idzie): przy linii wody jasny krąg,
   // w ruchu rozchodzą się fale i pryskają krople, im głębiej i szybciej, tym więcej.
@@ -4353,7 +4358,7 @@ void main() {
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 60, t: 0, czas: 0.3, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
       else if (z.typ === 'nic_pekla') {   // v674: nić pęka na całej długości
-        for (let i = 0; i <= 12; i++) { const u = i / 12; obloczek(z.x + (z.x2 - z.x) * u + losuj(-6, 6), z.y - 44 + (z.y2 - z.y) * u, losuj(-60, 60), losuj(-70, 30), 2, losuj(3, 8), losuj(0.3, 0.6), 0.75, 0x7cf060, false); }
+        for (let i = 0; i <= 14; i++) { const u = i / 14, m = nici ? 0.4 : 1; obloczek(z.x + (z.x2 - z.x) * u + losuj(-6, 6), z.y - 44 + (z.y2 - z.y) * u, losuj(-60, 60), losuj(-70, 30), 2, losuj(3, 8) * m, losuj(0.3, 0.6), 0.75, nici && i % 3 ? 0x5a4630 : 0x7cf060, false); }   // v735: drzazgi z korzeni i tylko trochę zieleni
         pierscienie.push({ x: z.x2, y: z.y2, r0: 10, r1: 70, t: 0, czas: 0.35, kolor: 0x9cf078, gr: 3, alfa: 0.7 });
       }
       else if (z.typ === 'utkwila') { const px = z.x + Math.cos(z.kat) * 26; for (let i = 0; i < 14; i++) obloczek(px + losuj(-22, 22), z.y + losuj(-4, 6), losuj(-90, 90), losuj(-120, -40), 2, losuj(5, 12), losuj(0.35, 0.7), 0.55, 0x4a3a2a, false); }   // v673: ziemia spod pazurów
@@ -5645,7 +5650,7 @@ void main() {
     { const L = (gra.lecace || []).filter(r => r.widmo), M = stanRys.nozeGradu || (stanRys.nozeGradu = []); for (const r of M) if (!L.includes(r) && !gra.wrogowie.some(e => e.typ.duch && Math.hypot(e.x - r.x, e.y - r.y) < 20)) efUm.wbity(r.x + Math.cos(r.kat) * losuj(14, 34), r.y + Math.sin(r.kat) * losuj(8, 20) + losuj(-6, 10), r.kat, r.z || 40); stanRys.nozeGradu = L; }
     efUm.krok(dt);
     if (stanRys.pulaGus) stanRys.pulaGus.start();
-    rysujNici(gra); rysujFaleZiemi(gra);
+    rysujNici(gra, dt); rysujFaleZiemi(gra);
     for (const p of gra.pociski || []) {                                 // kule klątwy wiedźmy: fioletowa poświata, jasne jądro, krótki ogon
       if (p.noz) {                                                       // v270: nóż wędrowca, jak noże bohatera, ale ciemniejszy
         const y = p.y - p.z, d = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / d, uy = p.vy / d * PERSP;

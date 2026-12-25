@@ -8,21 +8,22 @@
 // Było: 2, 5, 12, kolos + 14 ghuli; złość tylko szybkość i odpoczynek. Teraz 5, 9, 16, dwa kolosy + 18 ghuli,
 // a złość dokłada też życie (mnożnik, zaokrąglony) i siłę ciosu.
 import wzorce from './polana-wzorce.js';   // v585
+// v735 (szkic Sala, 25 XII): następne grupy wchodzą, gdy żyje jeszcze 1–3 (dotąd dopiero po wszystkich); każda fala cięższa od poprzedniej. Pomiar: testy/noc-logika.mjs, NIES=1
 const fale = [
   {
     // v669 (PLAN_FALE_POLANA §4, Sal 23 XII: „1 fala jest słaba i ona nawet nie uczy gracza”): trzy akty. Najpierw dwa ghule (cios i blok), potem Bestia sama (unik), na końcu razem.
     // akt: następny rusza, gdy zostanie `gdy` potworów z poprzedniego; nauka: tyle pierwszych ataków potwór zapowiada dłużej; uczy: znaki nad bohaterem (ostrzezenia.js)
     nazwa: 'Coś przy totemach',
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
-    zlosc: { szybkosc: 1.0, odpoczynek: 1.0, zycie: 1.0, obrazenia: 1.0 },
-    trudna: { szybkosc: 1.08, odpoczynek: 0.9, zycie: 1.12, obrazenia: 1.18 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
+    zlosc: { szybkosc: 1.05, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.35 },
+    trudna: { szybkosc: 1.14, odpoczynek: 0.8, zycie: 1.25, obrazenia: 1.5 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
     uczy: true,
     grupy: [
       { typ: 'ghul', ile: 2, z: ['zachod'], co: 3.5, nauka: 2 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 1, akt: 1, gdy: 0, nauka: 1 },
-      { typ: 'ghul', ile: 3, z: ['zachod'], co: 0.8, od: 1.5, akt: 2, gdy: 0 },
-      { typ: 'ghul', ile: 3, z: ['wschod'], co: 0.8, od: 3, akt: 2, gdy: 0 },
-      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 6, akt: 2, gdy: 0 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 1, akt: 1, gdy: 1, nauka: 1 },
+      { typ: 'ghul', ile: 4, z: ['zachod'], co: 0.6, od: 1, akt: 2, gdy: 2 },
+      { typ: 'ghul', ile: 4, z: ['wschod'], co: 0.6, od: 2, akt: 2, gdy: 2 },
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 4, akt: 2, gdy: 2 },
     ],
   },
   {
@@ -31,17 +32,18 @@ const fale = [
     mysl: 'Więcej oczu. Trzymaj się ognia.',
     przerwa: 26,
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
-    zlosc: { szybkosc: 1.14, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },
-    trudna: { szybkosc: 1.2, odpoczynek: 0.72, zycie: 1.2, obrazenia: 1.25 },
+    zlosc: { szybkosc: 1.14, odpoczynek: 0.8, zycie: 1.15, obrazenia: 1.25 },
+    trudna: { szybkosc: 1.24, odpoczynek: 0.64, zycie: 1.3, obrazenia: 1.5 },
     grupy: [
       // v676 (PLAN_FALE_POLANA §4): trzy akty, które uczą, kogo bić najpierw. PO_SWIECA (świeca pod kapliczką): o dwa ghule mniej, PO_SREBRO (zabrane srebro z miski): dwie Bestie więcej
-      { typ: 'ghul', ile: 5, z: ['wschod'], co: 0.6, mniej: { PO_SWIECA: 1 } },                                  // pierwszy szał krwi
-      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 1.5, akt: 1, gdy: 0 },                               // pierwsza nić
-      { typ: 'ghul', ile: 3, z: ['poludnie'], co: 0.8, od: 2.5, akt: 1, gdy: 0 },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 1.5, od: 2, akt: 2, gdy: 0 },                        // skaczą na zmianę
-      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 4, akt: 2, gdy: 0 },
-      { typ: 'ghul', ile: 3, z: ['zachod', 'poludnie'], co: 0.9, od: 6, akt: 2, gdy: 0, mniej: { PO_SWIECA: 1 } },
-      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 9, akt: 2, gdy: 0, flaga: 'PO_SREBRO' },
+      { typ: 'ghul', ile: 6, z: ['wschod'], co: 0.5, mniej: { PO_SWIECA: 1 } },                                  // pierwszy szał krwi
+      { typ: 'bestia', ile: 1, z: ['poludnie'], co: 0, od: 4 },
+      { typ: 'wiedzma', ile: 1, z: ['poludnie'], co: 0, od: 1, akt: 1, gdy: 3 },                               // pierwsza nić
+      { typ: 'ghul', ile: 4, z: ['poludnie'], co: 0.6, od: 2, akt: 1, gdy: 3 },
+      { typ: 'bestia', ile: 3, z: ['zachod', 'wschod'], co: 1.5, od: 1, akt: 2, gdy: 3 },                        // skaczą na zmianę
+      { typ: 'wiedzma', ile: 1, z: ['zachod'], co: 0, od: 2.5, akt: 2, gdy: 3 },
+      { typ: 'ghul', ile: 4, z: ['zachod', 'poludnie'], co: 0.7, od: 3.5, akt: 2, gdy: 3, mniej: { PO_SWIECA: 1 } },
+      { typ: 'bestia', ile: 2, z: ['zachod', 'wschod'], co: 2.2, od: 7, akt: 2, gdy: 3, flaga: 'PO_SREBRO' },
     ],
   },
   {
@@ -50,7 +52,7 @@ const fale = [
     mysl: 'Idą wszystkie naraz.',
     przerwa: 24,
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
-    zlosc: { szybkosc: 1.16, odpoczynek: 0.84, zycie: 1.12, obrazenia: 1 },
+    zlosc: { szybkosc: 1.16, odpoczynek: 0.78, zycie: 1.2, obrazenia: 1.25 },
     trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
     grupy: [
       // v676 (PLAN_FALE_POLANA §4): dwie strony naraz, oddech z trzęsieniem ziemi, Kolos pod nicią, a w połowie jego życia dwie Bestie
