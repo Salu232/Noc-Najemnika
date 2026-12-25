@@ -1698,7 +1698,7 @@ function zacznijCios(gra, w, zaraz = false) {
   b.combo = seria ? (b.combo || 0) + 1 : 1;
   b.strona = etap === 2 ? -1 : 1;
   const finisz = etap === CIECIA.ile;
-  const wyskok = finisz, rodzaj = etap === 3 ? 'pchniecie' : etap === 4 ? 'obrot' : null, CZ = rodzaj ? CIECIA[rodzaj] : finisz ? CIECIA.finisz : CIECIA.zwykle;
+  const wyskok = finisz, rodzaj = etap === 3 ? 'pchniecie' : etap === 4 ? 'obrot' : etap === 5 ? 'oddolu' : null, CZ = rodzaj ? CIECIA[rodzaj] : finisz ? CIECIA.finisz : CIECIA.zwykle;
   const kat = celKat(gra, w);
   b.kat = kat;
   const c = {

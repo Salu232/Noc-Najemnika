@@ -1,0 +1,58 @@
+// v742 (Sal, 25 XII: „smugi, żeby pasowały do ruchu miecza i stylu naszego berserka”): smugi sześciu cięć i rozbryzgi z rysunków Gemini (narzedzia/animacje/smugi_gemini.py).
+// Smuga jest narysowana prosto, jak wstążka. Tu wygina się ją po drodze, którą sztych idzie na rysunkach bohatera: osobno bok, góra i dół, lewa to odbicie.
+// Sam obraz: czasy, zasięgi i rany zostają w walka.js i dane.js.
+const PERSP = 0.62, TAU = Math.PI * 2, RAD = Math.PI / 180;
+const RZAD = { skos: [0, 47], powrot: [51, 58], pchniecie: [113, 106], obrot: [223, 47], oddolu: [274, 98], finisz: [376, 114] };   // w grafika/smugi-ciec.webp: y, wysokość; szerokość 900
+const PLAMA = { gwiazda: [0, 311], przebicie: [315, 201], tusz: [520, 302], ziemia: [826, 258], uderzenie: [1088, 179], zar: [1271, 282] };   // w grafika/rozbryzgi-ciec.webp: y, wysokość; szerokość 300
+const GRUBOSC = { skos: 24, powrot: 30, pchniecie: 50, obrot: 26, oddolu: 50, finisz: 68 }, GASNIE = { skos: 0.2, powrot: 0.2, pchniecie: 0.2, obrot: 0.22, oddolu: 0.26, finisz: 0.34 };
+// c: środek zamachu od stóp bohatera, k: kolejne [kąt w stopniach, promień] sztychu (rosnący kąt = zgodnie z zegarem). Policzone z manekinów, z których są pozy.
+const DROGI = {
+  skos: { bok: { c: [15, -55], k: [[205, 77], [288, 66], [373, 80]] }, gora: { c: [5, -60], k: [[-40, 48], [-115, 62], [-205, 74]] }, dol: { c: [5, -55], k: [[223, 75], [281, 52], [340, 60], [401, 70]] } },
+  powrot: { bok: { c: [15, -42], k: [[203, 48], [288, 52], [365, 70], [388, 68]] }, gora: { c: [5, -60], k: [[154, 74], [215, 54], [285, 50], [338, 60], [384, 63]] }, dol: { c: [5, -55], k: [[5, 56], [38, 80], [90, 62], [168, 76]] } },
+  oddolu: { bok: { c: [10, -50], k: [[142, 83], [72, 58], [5, 70], [-68, 80]] }, gora: { c: [5, -60], k: [[85, 72], [20, 50], [-33, 53], [-90, 80]] }, dol: { c: [5, -50], k: [[155, 69], [95, 46], [42, 46], [-10, 50], [-65, 66]] } },
+  finisz: { bok: { c: [15, -60], k: [[216, 86], [287, 75], [345, 90], [401, 101]] }, gora: { c: [5, -70], k: [[200, 40], [280, 74], [340, 56], [395, 53]] }, dol: { c: [5, -60], k: [[243, 74], [290, 58], [360, 68], [426, 102]] } },
+};
+const OBROT_OD = { bok: 0, gora: -60, dol: 60 }, WYPAD = { bok: [[57, -37], [104, -32]], gora: [[30, -68], [55, -88]], dol: [[29, -21], [53, -3]] };   // pierwsza poza pierścienia; dłoń i sztych w pełnym wypadzie
+const gladko = (k, s) => { const n = k.length - 1, x = Math.min(n - 1e-6, Math.max(0, s * n)), i = Math.floor(x), t = x - i, p = j => k[Math.max(0, Math.min(n, j))], f = o => { const a = p(i - 1)[o], b = p(i)[o], c = p(i + 1)[o], d = p(i + 2)[o]; return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); }; return [f(0), f(1)]; };
+const N = 64;
+export function zrobSmugiCiec(P, nad, ziemia) {
+  const tex = {}, pl = {}, L = [], R = []; const S = { gotowe: false };
+  const bs = P.BaseTexture.from(new URL('../grafika/smugi-ciec.webp', import.meta.url).href, { mipmap: P.MIPMAP_MODES.ON }), br = P.BaseTexture.from(new URL('../grafika/rozbryzgi-ciec.webp', import.meta.url).href, { mipmap: P.MIPMAP_MODES.ON });
+  const spr = () => { if (!bs.valid || !br.valid || S.gotowe) return; for (const n in RZAD) tex[n] = new P.Texture(bs, new P.Rectangle(0, RZAD[n][0], 900, RZAD[n][1])); for (const n in PLAMA) pl[n] = new P.Texture(br, new P.Rectangle(0, PLAMA[n][0], 300, PLAMA[n][1])); S.gotowe = true; };
+  for (const b of [bs, br]) { b.on('loaded', spr); b.on('error', () => console.warn('[v742] brak grafiki smug')); } spr();
+  const idx = new Uint16Array(N * 6); for (let i = 0; i < N; i++) idx.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6);
+  // punkt drogi sztychu, s: 0…1
+  const punkt = (w, s) => {
+    if (w.r === 'pchniecie') return [w.od[0] + (w.do[0] - w.od[0]) * s, w.od[1] + (w.do[1] - w.od[1]) * s];
+    let x, y, c; if (w.r === 'obrot') { c = [0, -42]; const a = (OBROT_OD[w.kier] + 372 * s) * RAD, r = 84 * w.skala; x = Math.cos(a) * r; y = Math.sin(a) * r * 0.5; }
+    else { const D = DROGI[w.r][w.kier], [a, r0] = gladko(D.k, s), r = (r0 - GRUBOSC[w.r] * 0.22) * w.skala; c = D.c; x = Math.cos(a * RAD) * r; y = Math.sin(a * RAD) * r; }
+    const p = w.pochyl, q = Math.cos(p), z = Math.sin(p); return [w.znak * (c[0] + x * q - y * z), c[1] + x * z + y * q];
+  };
+  // r: które cięcie, kier: bok | gora | dol, znak: -1 = w lewo, kat: kierunek ciosu w świecie, zasieg: miecza w pikselach
+  S.tnij = (b, r, kier, znak, kat, zasieg, barwa) => {
+    if (!S.gotowe) return false; const pion = Math.atan2(Math.sin(kat) * PERSP, Math.abs(Math.cos(kat)));
+    const w = { b, c: b.cios, r, kier, znak, t: 0, po: 0, x: b.x, y: b.y, skala: Math.max(0.95, Math.min(1.25, zasieg / 110)), pochyl: kier === 'bok' ? pion * 0.45 : 0 };
+    if (r === 'pchniecie') { const [d, s] = WYPAD[kier], m = Math.atan2(s[1] - d[1], (s[0] - d[0]) * znak), cel = Math.atan2(Math.sin(kat) * PERSP, Math.cos(kat)), k = m + Math.atan2(Math.sin(cel - m), Math.cos(cel - m)) * (kier === 'bok' ? 0.7 : 0.5), l = zasieg * (kier === 'bok' ? 1.4 : 1.1); w.od = [d[0] * znak - Math.cos(k) * 26, d[1] - Math.sin(k) * 26]; w.do = [w.od[0] + Math.cos(k) * l, w.od[1] + Math.sin(k) * l]; }
+    // tuszowy brzeg ma być po zewnętrznej: sprawdzam raz, po której stronie drogi leży środek zamachu
+    const g = r === 'pchniecie' ? null : r === 'obrot' ? [0, -42] : DROGI[r][kier].c, [ax, ay] = punkt(w, 0.48), [bx, by] = punkt(w, 0.52); w.str = g && (by - ay) * (g[0] * znak - ax) - (bx - ax) * (g[1] - ay) > 0 ? -1 : 1;
+    w.v = new Float32Array((N + 1) * 4); w.uv = new Float32Array((N + 1) * 4); w.m = new P.SimpleMesh(tex[r], w.v, w.uv, idx, P.DRAW_MODES.TRIANGLES); w.m.autoUpdate = true; if (barwa != null) w.m.tint = barwa; nad.addChild(w.m); L.push(w); uloz(w, 0.12, 0); return true;
+  };
+  const uloz = (w, do_, od) => { const sz = GRUBOSC[w.r] * w.skala / 2, e = 0.004; w.m.position.set(w.x, w.y);
+    for (let i = 0; i <= N; i++) { const s = od + (do_ - od) * i / N, [x, y] = punkt(w, s), [x0, y0] = punkt(w, Math.max(0, s - e)), [x1, y1] = punkt(w, Math.min(1, s + e)), d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (y1 - y0) / d * sz * w.str, ny = -(x1 - x0) / d * sz * w.str, g = Math.min(1, 0.1 + (s - od) / 0.26), u = Math.max(0, 1 - (do_ - s)); w.v.set([x + nx * g, y + ny * g, x - nx * g, y - ny * g], i * 4); w.uv.set([u, 0.5 - g / 2, u, 0.5 + g / 2], i * 4); }   // zwężenie przycina rysunek, a nie zgniata (zgnieciony ząbkował); rysunek nie ściska się, gdy smuga jest krótka: widać tyle ogona, ile już powstało
+    w.m.vertices = w.v; w.m.uvBuffer.update(); };
+  // rozbryzg przy pierwszym trafieniu cięcia: x, y to miejsce rany, yz: ziemia pod wrogiem, kat: kierunek ciosu
+  const plama = (n, x, y, szer, czas, o = {}) => { const s = new P.Sprite(pl[n]); s.anchor.set(o.ax ?? 0.5, o.ay ?? 0.5); s.position.set(x, y); s.rotation = o.kat || 0; (o.dol ? ziemia : nad).addChild(s); R.push({ s, k: szer / 300, t: -(o.po || 0), czas, lustro: o.lustro ? -1 : 1 }); s.visible = false; };
+  S.traf = (r, x, y, yz, kat) => { if (!S.gotowe) return; const ek = Math.atan2(Math.sin(kat) * PERSP, Math.cos(kat)), los = Math.random() * TAU;
+    if (r === 'pchniecie') plama('przebicie', x, y, 120, 0.2, { kat: ek, ax: 0.12 });
+    else if (r === 'obrot') plama('tusz', x, y, 74, 0.2, { kat: los });
+    else if (r === 'oddolu') plama('ziemia', x, yz + 4, 92, 0.3, { dol: Math.sin(kat) < -0.55, ay: 0.94, lustro: Math.cos(kat) < 0 });
+    else if (r === 'finisz') { plama('uderzenie', x, yz + 2, 170, 0.42, { dol: true, ay: 0.62 }); plama('zar', x, y, Math.sin(kat) < -0.55 ? 78 : 96, 0.3, { kat: los }); }
+    else plama('gwiazda', x, y, r === 'powrot' ? 66 : 58, 0.14, { kat: los }); };
+  S.krok = dt => {
+    for (let i = L.length - 1; i >= 0; i--) { const w = L[i], C = w.c, tnie = w.b.cios === C && C.faza === 'ciecie', pr = tnie ? Math.min(1, 0.12 + C.t / C.czasCiecia * (w.r === 'obrot' ? 0.9 : 1.15)) : 1; w.t += dt; if (tnie) { w.x = w.b.x; w.y = w.b.y; } if (!tnie || pr >= 1) w.po += dt;
+      const q = w.po / GASNIE[w.r]; if (q >= 1 || w.t > 1.4) { w.m.destroy(); L.splice(i, 1); continue; }
+      uloz(w, pr, w.r === 'pchniecie' ? q * 0.5 : w.r === 'obrot' ? Math.max(0, pr - 0.78) + q * 0.6 : q * q * 0.8); w.m.alpha = Math.min(1, (1 - q) * 2.2) * 0.96; }
+    for (let i = R.length - 1; i >= 0; i--) { const p = R[i]; p.t += dt; const q = p.t / p.czas; if (q >= 1) { p.s.destroy(); R.splice(i, 1); continue; } if (q < 0) continue; const k = p.k * (0.62 + 0.38 * Math.min(1, q * 4) + 0.1 * q); p.s.visible = true; p.s.scale.set(k * p.lustro, k); p.s.alpha = Math.min(1, (1 - q) * 2); }
+  };
+  return S;
+}

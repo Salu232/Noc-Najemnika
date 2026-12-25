@@ -54,7 +54,7 @@ export const ZDARZENIA = {
   snop: { kat: 'walka', opis: 'Ciężki cios w bossa albo w kilku wrogów: snop iskier. kat: kierunek od bohatera, boss: czy w bossa.', pola: ['boss', 'kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   trafienie: { kat: 'walka', opis: 'Cios bohatera trafił wrogów. ile: ilu nowych, gdzie: lista miejsc trafienia, mocny i finisz: siła ciosu. Main robi z tego krótkie zamrożenie klatki.', pola: ['finisz', 'gdzie', 'ile', 'mocny'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   unikniety: { kat: 'walka', opis: 'Wędrowiec-towarzysz odskoczył przed ciosem potwora.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
-  zamach: { kat: 'walka', opis: 'Bohater zaczyna cios mieczem (świst). ciezki/mocny/finisz: jaki cios, kier: strona, etap: który w serii, rodzaj: pchniecie, obrot albo null.', pola: ['ciezki', 'etap', 'finisz', 'kier', 'mocny', 'rodzaj'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  zamach: { kat: 'walka', opis: 'Bohater zaczyna cios mieczem (świst). ciezki/mocny/finisz: jaki cios, kier: strona, etap: który w serii, rodzaj: pchniecie, obrot, oddolu albo null.', pola: ['ciezki', 'etap', 'finisz', 'kier', 'mocny', 'rodzaj'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   zwolnij: { kat: 'walka', opis: 'Zwolnione tempo gry. mocno: dłuższe i mocniejsze (np. boss pada).', pola: ['mocno'], wysyla: ['walka'], czyta: ['main'] },
   blok_przebity: { kat: 'walka', opis: 'Blok bohatera przebity ciężkim ciosem.', pola: ['x', 'y', 'kat'], wysyla: [], czyta: [], zarezerwowane: 'E0.5' },
   // ——— umiejętności

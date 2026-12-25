@@ -10,6 +10,7 @@ import { rysownikEch } from './echa-obraz.js';   // v624
 import { rysownikWyborow } from './wybory-obraz.js';   // v625
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
 import { klatkaRzutu, klatkaGestu, GEST, zrobEfektyUm } from './um-efekty.js';   // v681: gesty i efekty umiejętności, rzuty
+import { zrobSmugiCiec } from './smugi-ciec.js';   // v742
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
 import { zrobDrogi, naDrodze } from './drogi.js';
@@ -2070,7 +2071,8 @@ void main() {
   const iskryOgnia = zrobIskry(P, aktorzy, texIskraOgnia);   // v620
   if (typeof window !== 'undefined') window.__iskry = iskryOgnia;
   const szarzaObraz = zrobSzarze(P, vfxZiemia, kurz);   // v619
-  let efUm = null;   // v681
+  let efUm = null, smugiC = null;   // v681, v742
+  const rodzajSmugi = c => c.mocny || c.taniec || c.rozplata ? null : c.rodzaj || (c.finisz ? 'finisz' : c.etap === 2 ? 'powrot' : 'skos');
   const klatwaObraz = zrobKlatwe(P, vfxZiemia, aktorzy);   // v618: wyładowanie Klątwy
   if (typeof window !== 'undefined') window.__skazaObraz = skazaObraz;
 
@@ -2849,6 +2851,7 @@ void main() {
   wyczysc();
 
   // ---------- iskry i rozbryzgi z arkusza Przemka (etap B) ----------
+  smugiC = zrobSmugiCiec(P, blyskiC, vfxZiemia);
   efUm = zrobEfektyUm(P, blyskiC, vfxZiemia, (x, y, t) => obloczek(x + losuj(-4, 4), y - 2, losuj(-9, 9), losuj(-46, -24), 4, losuj(12, 22), losuj(0.7, 1.3), t < 1 ? 0.5 : 0.34, t < 0.5 ? 0x1c1210 : 0x0c090b, false));   // v681
   // Rysunki kierunkowe lecą w prawo do góry z lewego dolnego rogu, więc obracamy je o kat + 45°.
   function blysk(n, x, y, kat, szer, czas, nadCiemnoscia) {
@@ -4311,9 +4314,11 @@ void main() {
         // Etap 1 (12 XII): stare smugi vfx-ciecie / vfx-smuga-ciecia-anim i szary kurz vfx-mocny-atak wyłączone — zastąpione 1 spójną smugą Berserk VFX w fazie ciecie
       } else if (z.typ === 'trafienie') {
         if (z.mocny) stanRys.mocneTraf = czas;
+        const nowaS = smugiC.gotowe && b.cios && stanRys.smugaC === b.cios, rT = nowaS && rodzajSmugi(b.cios);
+        if (nowaS && stanRys.trafC !== b.cios) { stanRys.trafC = b.cios; for (const m of (z.gdzie || []).slice(0, rT === 'obrot' ? 3 : 1)) smugiC.traf(rT, m.x, m.y - m.wys, m.y, b.cios.kat); }
         for (const m of z.gdzie || []) {
           if (!(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk(['bryzg_lot_a', 'bryzg_lot_b', 'bryzg_lot_c', 'bryzg_lot_d'][(Math.random() * 4) | 0], m.x, m.y - m.wys, m.kat + losuj(-0.3, 0.3), z.mocny ? 85 : 55, 0.28, false);
-          if (z.mocny && !(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 80, 0.26, false);
+          if (z.mocny && !nowaS && !(czas - (stanRys.rozplOd ?? -9) < 0.4)) blysk('bryzg_wybuch', m.x, m.y - m.wys, null, 80, 0.26, false);
           if (!vfx('vfx-trafienie-krew', m.x, m.y - Math.max(24, m.wys), { szer: z.mocny ? 155 : 115, czas: z.mocny ? 0.26 : 0.2, kat: Math.atan2(m.y - b.y, m.x - b.x), ax: 0.15, add: false, alfa: 0.52 })) vfx('vfx-trafienie-anim', m.x, m.y - m.wys, { szer: z.mocny ? 140 : 95, czas: z.mocny ? 0.26 : 0.2, kat: losuj(0, TAU), alfa: z.mocny ? 0.65 : 0.52 });
         }
         for (const m of z.gdzie || []) fala({ x: m.x, y: m.y - m.wys + 8, czas: z.mocny ? 0.26 : 0.18, r0: 4, r1: z.mocny ? 62 : 38, szer0: 8, szer1: 16, sila: z.mocny ? 6 : 4, blask: z.mocny ? 0.14 : 0.08, kolor: [1.0, 0.55, 0.4] });   // trafienie: krótkie uderzenie powietrza w miejscu cięcia
@@ -4323,7 +4328,7 @@ void main() {
           if (!K.sucho) for (let i = 0; i < (z.mocny ? 12 : 5); i++) { const v = losuj(110, z.mocny ? 330 : 230), a = kz + losuj(-0.3, 0.3); gra.krew.push({ x: m.x, y: m.y, z: m.wys + losuj(0, 26), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: losuj(30, 150), r: losuj(0.8, z.mocny ? 2.3 : 1.8) }); }
           for (let i = 0; i < ile && strzepy.length < 60; i++) { const v = losuj(70, z.mocny ? 260 : 180), a = kz + losuj(-0.5, 0.5); strzepy.push({ x: m.x, y: m.y, z: m.wys + losuj(4, 30), vx: Math.cos(a) * v, vy: Math.sin(a) * v * PERSP, vz: losuj(60, 190), r: losuj(0, TAU), vr: losuj(-14, 14), w: losuj(2, z.mocny ? 6.5 : 4.5), h: losuj(1, 2.4), kol: K.kol[(Math.random() * K.kol.length) | 0], t: 0, czas: losuj(0.7, 1.5) }); }
         }
-        for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
+        if (!nowaS) for (const m of z.gdzie || []) ciecia.push({ x: m.x, y: m.y - m.wys, kat: m.kat, t: 0, czas: z.mocny ? 0.2 : 0.14, dl: z.mocny ? 78 : 40 + 9 * gra.bron.obrazenia });
         const ka = b.cios ? b.cios.kat : b.kat, sila = z.mocny ? 9 : 2.5 + gra.bron.obrazenia * 1.5;
         stanRys.kop.x += Math.cos(ka) * sila; stanRys.kop.y += Math.sin(ka) * sila * PERSP;
         if (z.mocny) stanRys.ucisk = 1;
@@ -4451,13 +4456,14 @@ void main() {
         else { kurz(z.x, z.y, z.kat, z.ladowanie ? 7 : 6, z.ladowanie ? 1.35 : 1.15); vfx('vfx-kurz-uniku-anim', z.x, z.y - 4, { szer: z.ladowanie ? 145 : 118, czas: z.ladowanie ? 0.46 : 0.36, add: false, alfa: z.ladowanie ? 0.72 : 0.58, ziemia: true }); }   // v306
       }
       else if (z.typ === 'snop' && czas - (stanRys.rozplOd ?? -9) < 0.4) stanRys.ucisk = 1;   // v729: przy Rozpłataniu światło daje łuk i rysa, snop iskier zasłaniał miecz
+      else if (z.typ === 'snop' && stanRys.smugaC === b.cios && b.cios) stanRys.ucisk = 1;   // v742: finisz ma własne uderzenie w ziemię z tuszem i żarem
       else if (z.typ === 'snop') {                                        // v198 (Antigravity: hit-stop): snop iskier i krwi w linii ostrza
         blysk(['iskry_a', 'iskry_b', 'iskry_c'][(Math.random() * 3) | 0], z.x, z.y, z.kat, z.boss ? 150 : 120, 0.34, true);
         blysk('iskry_gwiazda', z.x, z.y, null, z.boss ? 90 : 70, 0.26, true);
         for (let k = 0; k < 10 && iskryMiecza.length < 70; k++) { const a = z.kat + losuj(-0.45, 0.45), sp = losuj(160, 380); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * PERSP - 40, t: 0, czas: losuj(0.2, 0.4), kol: k % 3 ? 0xffd8a0 : 0xffffff }); }
         stanRys.ucisk = 1;
       }
-      else if (z.typ === 'zamach' && z.finisz) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
+      else if (z.typ === 'zamach' && z.finisz && !smugiC.gotowe) pierscienie.push({ x: b.x, y: b.y, r0: 24, r1: gra.bron.zasieg * 0.9, t: 0, czas: 0.26, kolor: 0xd8e4f0, ziemia: true });   // v198: finisz serii
       else if (z.typ === 'skaza_prog') skazaObraz.wybuch(b, z.prog, z.wczesniej);   // v617
       else if (z.typ === 'bicie_serca') skazaObraz.serce();   // v621
       else if (z.typ === 'klatwa_laduje') skazaObraz.koszt(b);   // v618: Klątwa podbija Skazę, więc tusz podnosi się spod stóp
@@ -5670,7 +5676,7 @@ void main() {
     }
     // v718: nóż z Gradu, który przestał lecieć, wbija się w ziemię tam, gdzie był
     { const L = (gra.lecace || []).filter(r => r.widmo), M = stanRys.nozeGradu || (stanRys.nozeGradu = []); for (const r of M) if (!L.includes(r) && !gra.wrogowie.some(e => e.typ.duch && Math.hypot(e.x - r.x, e.y - r.y) < 20)) efUm.wbity(r.x + Math.cos(r.kat) * losuj(14, 34), r.y + Math.sin(r.kat) * losuj(8, 20) + losuj(-6, 10), r.kat, r.z || 40); stanRys.nozeGradu = L; }
-    efUm.krok(dt);
+    efUm.krok(dt); smugiC.krok(dt);
     if (stanRys.pulaGus) stanRys.pulaGus.start();
     rysujNici(gra, dt); rysujFaleZiemi(gra);
     for (const p of gra.pociski || []) {                                 // kule wiedźmy: od v741 karmazynowe, bo fiolet to magia bohatera (Sal i Gork, v27): poświata, jasne jądro, krótki ogon
@@ -5797,11 +5803,12 @@ void main() {
         spS.rotation = rot;
         const olejS = !!gra.olej,   /* v499: olej na noc */ rzBS = gra.ekw && gra.ekw.bron && EKWIPUNEK[gra.ekw.bron].rz;
         spS.tint = olejS ? 0xffe4a8 : rzBS === 'przeklety' ? 0xe4b8ff : rzBS === 'boss' ? 0xffe8a0 : rzBS === 'rzadki' ? 0xcce0ff : 0xffffff;
-        if (cA.rodzaj) { alfa = 0; if (cA.rodzaj === 'obrot') { const pi = Math.abs(Math.sin(ka)) > 0.7; efUm.obrotMiecza(b, pi ? 1 : Math.cos(ka) < 0 ? -1 : 1, gra.bron.zasieg, pi ? Math.sign(Math.sin(ka)) * Math.PI / 2 : Math.cos(ka) < 0 ? Math.PI : 0); } else efUm.pchniecie(b, ka, gra.bron.zasieg * CIECIA.pchniecie.zasieg); }   // v739
+        const rC = rodzajSmugi(cA); if (rC && smugiC.gotowe) { alfa = 0; stanRys.smugaC = cA; }   // v742: smugi z rysunków Gemini, gra/smugi-ciec.js
         if (cA.taniec) { alfa = 0; efUm.taniec(b, ka); }   // v737: łuk tuszu z żarem zamiast białej smugi
         if (cA.rozplata) alfa = 0;   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
         const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
         if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
+        if (stanRys.smugaC === cA) smugiC.tnij(b, rC, wGoreS ? 'gora' : wDolS ? 'dol' : 'bok', bohS.scale.x < 0 ? -1 : 1, ka, gra.bron.zasieg, spS.tint);
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
         spS.position.set(b.x + dx, b.y + dy);
         const poBiegu = stanRys.szarza && czas - stanRys.szarza.od < 0.1 ? -0.17 : 0;   // v619: przy szarży najpierw widać wypad, smuga cięcia dopiero na końcu
@@ -6798,7 +6805,7 @@ void main() {
       for (const f of fale) f.t += dt;
       for (let i = fale.length - 1; i >= 0; i--) if (fale[i].t > fale[i].czas) fale.splice(i, 1);
       if (b.cios && b.cios.faza === 'ciecie' && ostatniCios !== b.cios) {   // każde cięcie gnie powietrze wzdłuż łuku (30 XI: Patryk „przy cięciach efekt polepszyć”), mocne mocniej
-        ostatniCios = b.cios; const m = b.cios.mocny; if (!b.cios.rodzaj && (!m || !(b.cios.rozplata) && !(stanRys.szarza && czas - stanRys.szarza.od < 0.12)))   // v739: pchnięcie i obrót mają własne smugi; v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
+        ostatniCios = b.cios; const m = b.cios.mocny; if (!(smugiC.gotowe && rodzajSmugi(b.cios)) && (!m || !(b.cios.rozplata) && !(stanRys.szarza && czas - stanRys.szarza.od < 0.12)))   // v739: pchnięcie i obrót mają własne smugi; v619: wypad szarży bez fali powietrza na starcie, bo zasłaniała bohatera
         fala({ x: b.x, y: b.y - 20, czas: m ? 0.32 : 0.22, r0: 30, r1: gra.bron.zasieg * (m ? 1.35 : 1.15), szer0: m ? 24 : 16, szer1: m ? 46 : 28, sila: m ? 28 : 18, blask: m ? 0.45 : 0.35, kolor: KOLOR_FALI.cios, kat: gem && !BOH_FLOW.jest.miecz ? (pz.sx > 0 ? 0 : Math.PI) : b.cios.kat, luk: gem ? (m ? 1.5 : 1.2) : gra.bron.luk + (m ? MOCNY.luk : 0) });   // z filmu: w stronę, w którą tnie postać; v633: ciosy w górę i w dół mają własne klatki, więc fala idzie za mieczem
       }
       ekranFala = Math.max(0, ekranFala - dt / 1.4);

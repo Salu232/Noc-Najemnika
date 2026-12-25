@@ -15,7 +15,7 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
   const g = new P.Graphics(), z = new P.Graphics(); g.blendMode = P.BLEND_MODES.ADD; const gt = new P.Graphics(); nad.addChild(gt, g);   // v718: gt: atrament pod światłem
   ziemia.addChild(z);
   const zr = new P.Graphics(), zz = new P.Graphics(); zz.blendMode = P.BLEND_MODES.ADD; ziemia.addChild(zr, zz); const rysy = [], zyly = [], wbite = [], rozplaty = [], bryly = [], wiry = [], korony = [];   // v718: rysa po Rozpłataniu: tusz i pod nim żar
-  const pioruny = [], smugi = [], tance = [], skoki = [], ciosy = []; let nr = 0;
+  const pioruny = [], smugi = [], tance = [], skoki = []; let nr = 0;
   const zygzak = (a, b, roz) => { let L = [a, b]; for (let s = 0; s < 4; s++) { const N = [L[0]]; for (let i = 1; i < L.length; i++) { const p = L[i - 1], q = L[i], dx = q.x - p.x, dy = q.y - p.y, o = los(-1, 1) * roz; N.push({ x: (p.x + q.x) / 2 - dy * o, y: (p.y + q.y) / 2 + dx * o }, q); } L = N; } return L; };
   const linia = (G, L, sz, kol, al, zwez) => { for (let i = 1; i < L.length; i++) { const w = zwez ? sz * (1 - i / L.length) : sz; G.lineStyle({ width: Math.max(0.6, w), color: kol, alpha: al, cap: 'round', join: 'round' }); G.moveTo(L[i - 1].x, L[i - 1].y); G.lineTo(L[i].x, L[i].y); } };
   const klin = (G, x, y, kat, dl, sz, kol, al) => { const ux = Math.cos(kat), uy = Math.sin(kat) * PERSP, nx = -uy, ny = ux; G.lineStyle(0); G.beginFill(kol, al); G.drawPolygon([x, y, x - ux * dl * 0.25 + nx * sz, y - uy * dl * 0.25 + ny * sz * PERSP, x - ux * dl, y - uy * dl, x - ux * dl * 0.25 - nx * sz, y - uy * dl * 0.25 - ny * sz * PERSP]); G.endFill(); };
@@ -66,9 +66,6 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
     },
     wbity(x, y, kat, z0) { wbite.push({ x, y, z: z0, kat, t: 0, pochyl: los(-0.25, 0.25), dymT: 0 }); if (wbite.length > 18) wbite.shift(); },   // v718: nóż z Gradu wbija się w ziemię, żarzy się i rozwiewa
     smuga(x, y, kat, dl) { for (let i = 0; i < 9; i++) smugi.push({ x: x + los(-10, 10), y: y - los(6, 74), kat, dl: dl * los(0.45, 1), v: los(260, 520), sz: los(1.2, 3.6), t: -i * 0.012, czas: los(0.24, 0.4), kol: i % 3 ? 0xd8c8a8 : 0xfff4dc }); },
-    // v739: smugi dwóch nowych cięć serii: pchnięcie to wąskie ostrze światła wzdłuż ciosu, obrót to sierp idący za mieczem dookoła
-    pchniecie(b, kat, dl) { ciosy.push({ b, c: b.cios, kat, dl, t: 0, x: b.x, y: b.y }); },
-    obrotMiecza(b, strona, dl, p0) { ciosy.push({ b, c: b.cios, strona, dl, p0, t: 0, po: 0, obrot: true, x: b.x, y: b.y }); },
     // v737 (Sal: „ok” na styl „tusz i żar”): Taniec ostrzy: każde z trzech cięć zostawia w powietrzu łuk tuszu z żarzącym się brzegiem; dwa się krzyżują, trzeci zamyka je szeroko
     taniec(b, kat) {
       const o = tance[tance.length - 1], n = o && o.t < 0.7 ? (o.n + 1) % 3 : 0;
@@ -136,19 +133,6 @@ export function zrobEfektyUm(P, nad, ziemia, dym = () => 0) {
         if (zar > 0.02) for (const c of czesci) { wstega(zz, c.L, c.r, 17 * c.sz, 0xc02c08, 0.2 * zar * tetno); wstega(zz, c.L, c.r, 5 * c.sz, 0xff5a18, 0.85 * zar * tetno); wstega(zz, c.L, c.r, 2.2 * c.sz, 0xffd890, 0.9 * Math.max(0, zar * 1.5 - 0.5)); }
         for (const s of R.iskry) { const t = R.t - s.t0, q = t / s.czas; if (q < 0 || q >= 1) continue; const p = R.L[s.i]; g.lineStyle(0); g.beginFill(q < 0.5 ? 0xffb060 : 0xff5a20, 0.9 * (1 - q)); g.drawCircle(p.x + s.vx * t, p.y + s.vy * t + 60 * t * t, 1.7 * (1 - q * 0.5)); g.endFill(); }
         if (R.t < 2.4 && (R.dymT -= dt) <= 0) { R.dymT = 0.07 + R.t * 0.06; const p = R.L[(Math.random() * R.L.length * ros) | 0]; if (p) dym(p.x, p.y, R.t); }
-      }
-      for (let i = ciosy.length - 1; i >= 0; i--) {   // v739
-        const T = ciosy[i], b = T.b, C = T.c, tnie = b.cios === C && C.faza === 'ciecie'; T.t += dt; if (tnie) { T.x = b.x; T.y = b.y; }
-        if (T.obrot) {
-          const pr = tnie ? Math.min(1, C.t / C.czasCiecia) : 1; if (!tnie) T.po += dt; const q = T.po / 0.16; if (q >= 1 || T.t > 1.2) { ciosy.splice(i, 1); continue; }
-          const p0 = T.p0, pw = Math.min(1, pr * 1.12 + 0.1), a1 = p0 + T.strona * TAU * pw, a0 = a1 - T.strona * Math.min(TAU * pw, 2.5) * (1 - q), al = 1 - q, y = T.y - 42; if (Math.abs(a1 - a0) < 0.05) continue;
-          sierp(zr, T.x, T.y, T.dl * 0.95, a0, a1, 24, PERSP, 0x0a0807, 0.3 * al); sierp(gt, T.x, y, T.dl * 0.86, a0, a1, 27, 0.5, 0x0c0b0d, 0.5 * al);
-          sierp(g, T.x, y, T.dl * 0.86, a0, a1, 20, 0.5, 0x9fb2c8, 0.5 * al); sierp(g, T.x, y, T.dl * 0.855, a0 + T.strona * 0.5, a1, 7, 0.5, 0xffffff, 0.85 * al); continue;
-        }
-        const q = T.t / 0.2; if (q >= 1) { ciosy.splice(i, 1); continue; }
-        const ux = Math.cos(T.kat), uy = Math.sin(T.kat) * PERSP, d = Math.hypot(ux, uy) || 1, nx = -uy / d, ny = ux / d, s = Math.min(1, q * 3.2), od = 34 + (T.dl - 60) * Math.max(0, q - 0.3) * 1.1, do_ = 34 + (T.dl - 30) * s, x0 = T.x, y0 = T.y - 40, al = 1 - q * q;
-        const ostrze = (G, sz, kol, a) => { if (do_ - od < 6) return; const m = od + (do_ - od) * 0.72; G.lineStyle(0); G.beginFill(kol, a); G.drawPolygon([x0 + ux * od, y0 + uy * od, x0 + ux * m + nx * sz, y0 + uy * m + ny * sz, x0 + ux * do_, y0 + uy * do_, x0 + ux * m - nx * sz, y0 + uy * m - ny * sz]); G.endFill(); };
-        ostrze(gt, 11, 0x0c0b0d, 0.5 * al); ostrze(g, 8, 0x9fb2c8, 0.55 * al); ostrze(g, 3.2, 0xffffff, 0.95 * al);
       }
       for (let i = tance.length - 1; i >= 0; i--) {   // v737
         const T = tance[i], b = T.b, C = T.c; T.t += dt; const tnie = C && b.cios === C && C.faza === 'ciecie', pr = tnie ? Math.min(1, 0.1 + C.t / (C.czasCiecia || 0.12) / 0.7) : 1; if (tnie) { T.x = b.x; T.y = b.y; } if (pr >= 1) T.po += dt;
