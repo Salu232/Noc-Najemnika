@@ -3168,6 +3168,11 @@ void main() {
       if (Math.random() < 0.45) obloczek(x, y, losuj(-10, 10), losuj(-46, -24), 1.1, 1.9, losuj(0.7, 1.2), 0.8, 0xff8a3c, false); else obloczek(x, y, losuj(-14, 14), losuj(-30, -12), 1.4, 2.6, losuj(1, 1.7), 0.35, 0x8a8078, false); }
   }
   const pulaBlyskow = pula(aktorzy, () => { const s = new P.Sprite(); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffd8c8; return s; });   // potwór rozbłyska, gdy dostaje
+  // v717: tusz i żar: brzeg jednolity, żarzący się, pod spodem; na nim atramentowa sylwetka. Filtr działa tylko wtedy, gdy są powidoki.
+  const echaZar = new P.Container(), echaTusz = new P.Container(); echaS.addChild(echaZar, echaTusz); echaZar.visible = echaTusz.visible = false;
+  const jednolity = (r, g, b) => { const f = new P.ColorMatrixFilter(); f.matrix = [0, 0, 0, 0, r, 0, 0, 0, 0, g, 0, 0, 0, 0, b, 0, 0, 0, 1, 0]; return f; };
+  try { echaZar.filters = [jednolity(1, 0.4, 0.1)]; echaZar.filters[0].blendMode = P.BLEND_MODES.ADD; echaTusz.filters = [jednolity(0.035, 0.022, 0.035)]; } catch (e) { echaZar.alpha = 0.5; }
+  const pulaZar = pula(echaZar, () => new P.Sprite()), pulaTusz = pula(echaTusz, () => new P.Sprite());
   const pulaEch = pula(echaS, () => { const s = new P.Sprite(); s.tint = 0x9fb4cc; return s; });
   const pulaLupu = pula(aktorzy, () => { const s = new P.Sprite(); return s; });
   // plan 2.18 (Ati): każda rzecz na ziemi ma własny podpis, więc po podniesieniu jednej druga dalej mówi, co leży
@@ -5479,6 +5484,20 @@ void main() {
     }
     while (sl.length && (gra.czas - sl[0].t > 0.16 || gra.czas < sl[0].t)) sl.shift();
     pulaEch.start();
+    // v717 (pomysł „tusz i żar”, Sal 25 XII): za szarżującym zostają atramentowe powidoki z żarzącym się brzegiem; najstarszy gaśnie pierwszy
+    { const T = stanRys.tusz || (stanRys.tusz = []), Z = stanRys.szarza, trwa = 0.55;
+      if (gem && Z && czas - Z.od < 0.34 && bohS.visible) { const o = T[T.length - 1]; if (!o || o.nr !== Z.od || Math.hypot(b.x - o.bx, b.y - o.by) > 46) T.push({ nr: Z.od, kat: Z.kat, bx: b.x, by: b.y, x: bohS.x, y: bohS.y, t: gra.czas, tex: bohS.texture, ax: bohS.anchor.x, ay: bohS.anchor.y, sx: bohS.scale.x, sy: bohS.scale.y, skx: bohS.skew.x, rot: bohS.rotation, dym: 0 }); }
+      while (T.length && (gra.czas - T[0].t > trwa || gra.czas < T[0].t)) T.shift();
+      pulaZar.start(); pulaTusz.start(); echaZar.visible = echaTusz.visible = T.length > 0;
+      for (const o of T) {
+        if (Math.hypot(b.x - o.bx, b.y - o.by) < 16) continue;   // pod samym bohaterem niepotrzebny
+        const q = (gra.czas - o.t) / trwa, al = 1 - q * q, cof = 18 * q, dx = -Math.cos(o.kat) * cof, dy = -Math.sin(o.kat) * cof * PERSP, br = 2.6 - 1.4 * q;
+        const klad = (e, mx, my, alfa) => { e.texture = o.tex; e.anchor.set(o.ax, o.ay); e.position.set(o.x + dx + mx, o.y + dy + my); e.scale.set(o.sx, o.sy); e.skew.set(o.skx, 0); e.rotation = o.rot || 0; e.alpha = alfa; };
+        for (const [mx, my] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) klad(pulaZar.wez(), mx * br, my * br, 0.4 * Math.pow(1 - q, 1.7));
+        klad(pulaTusz.wez(), 0, 0, Math.min(0.96, 1.5 * al));
+        if (o.dym < 3 && q > o.dym * 0.22) { o.dym++; obloczek(o.x + dx + losuj(-12, 12), o.y + dy - losuj(14, 62), dx * 1.2, losuj(-26, -8), 5, losuj(16, 26), losuj(0.35, 0.6), 0.42, 0x0a070a, false); }
+      }
+      pulaZar.koniec(); pulaTusz.koniec(); }
     for (const s of sl) {
       const al = 1 - (gra.czas - s.t) / 0.16;
       if (s.tex) { const e = pulaEch.wez(); e.texture = s.tex; e.anchor.set(s.ax, s.ay); e.position.set(s.x, s.y); e.scale.set(s.sx, s.sy); e.skew.set(s.skx, 0); e.rotation = s.rot || 0; e.alpha = 0.4 * al; }
