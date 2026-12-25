@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
@@ -155,7 +155,7 @@ function uzyjUmiejetnosci(gra, id, w) {
       if (wzd < -10 || wzd > U.dl + e.promien || Math.abs(wpop) > U.szer + e.promien) continue;
       // audyt_v348 (01_Polana Paczka 2 #2): Kolos i Boss są odporni na odrzut z Szarży — zatrzymują bohatera i narażają na kontrę
       const ciezkiCel = !!(e.typ.ciezki || e.typ.boss);
-      gra.lamieGarde = true; zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (ciezkiCel ? 0.75 : 1))), kat + (wpop >= 0 ? 1 : -1) * Math.PI / 2, ciezkiCel ? 0 : U.odrzut, !ciezkiCel, false);
+      gra.lamieGarde = true; zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (ciezkiCel ? 0.75 : 1))), kat + (wpop >= 0 ? 1 : -1) * Math.PI / 2, ciezkiCel ? 0 : U.odrzut, !ciezkiCel, false); wSidlach(gra, e);
       gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
       if (ciezkiCel && (!zatrzymany || wzd < zatrzymany.wzd)) zatrzymany = { e, wzd };
     }
@@ -186,7 +186,7 @@ function uzyjUmiejetnosci(gra, id, w) {
     for (const e of gra.wrogowie) {
       if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - e.promien > U.zasieg) continue;
       if (e.typ.boss) { e.rekaDo = gra.czas + U.czas; ile++; gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y }); continue; }   // v638: bossa nie utrzymają, ale zwalnia
-      e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.czas; e.vx = e.vy = 0; e.widac = 1; ile++;
+      e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.czas; e.vx = e.vy = 0; e.widac = 1; ile++; e.receDo = gra.czas + U.czas; wSidlach(gra, e);   // v715
       gra.zdarzenia.push({ typ: 'wynurza', x: e.x, y: e.y });
     }
     if (ile) gra.zdarzenia.push({ typ: 'reka_umarlych', x: b.x, y: b.y, zasieg: U.zasieg, ile });
@@ -203,18 +203,19 @@ function uzyjUmiejetnosci(gra, id, w) {
     b.nietykalny = Math.max(b.nietykalny, U.przysiad + U.lot + U.obrot);
     gra.zdarzenia.push({ typ: 'kurzUniku', x: b.x, y: b.y, kat: kk + Math.PI });
   } else if (id === 'lancuch') {
-    let z = b; const trafieni = new Set(), pkt = [{ x: b.x, y: b.y - 50 }];
-    for (let i = 0; i < U.skoki; i++) {
-      let naj = null, dn = i ? U.skok : U.zasieg;
+    let z = b, skoki = U.skoki, poWodzie = false; const trafieni = new Set(), pkt = [{ x: b.x, y: b.y - 50 }];
+    for (let i = 0; i < skoki; i++) {
+      const mokro = naWodzie(z); if (mokro && !poWodzie) { poWodzie = true; skoki += LACZENIA.woda.skoki; }   // v715: kto stoi w wodzie, puszcza błyskawicę dalej
+      let naj = null, dn = (i ? U.skok : U.zasieg) * (mokro ? LACZENIA.woda.dalej : 1);
       for (const e of gra.wrogowie) { if (nieDoTrafienia(e) || e.zycie <= 0 || trafieni.has(e)) continue; const d = Math.hypot(e.x - z.x, e.y - z.y); if (d < dn) { dn = d; naj = e; } }
       let ile = U.obrazenia;
       if (!naj && i) { ile *= U.powrot; for (const e of trafieni) { if (nieDoTrafienia(e) || e.zycie <= 0 || (e === z && trafieni.size > 1)) continue; const d = Math.hypot(e.x - z.x, e.y - z.y); if (d < dn) { dn = d; naj = e; } } }   // v638: brakuje nowych celów, wraca do trafionych
       if (!naj) break;
       trafieni.add(naj); pkt.push({ x: naj.x + (naj === z ? (i % 2 ? 26 : -26) : 0), y: naj.y - (naj === z ? 52 : 30) * naj.typ.skala });
-      zranWroga(gra, naj, ile * mocBohatera(gra), Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); z = naj;
+      zranWroga(gra, naj, ile * mocBohatera(gra), Math.atan2(naj.y - z.y, naj.x - z.x), 120, true, false, true); wSidlach(gra, naj); z = naj;
     }
     if (pkt.length < 2) { ok = false; if (gra.mysl.czas < 0.5) powiedz(gra, 'Nikogo w zasięgu łańcucha.', 1.2); }
-    else gra.zdarzenia.push({ typ: 'lancuch', pkt });
+    else { gra.zdarzenia.push({ typ: 'lancuch', pkt }); if (poWodzie && pkt.length > 2) gra.zdarzenia.push({ typ: 'laczenie', co: 'woda', x: b.x, y: b.y }); }
   }
   if (!ok) { b.sila = silaPrzed; return; }
   if (U.kosztSily) { b.sila = silaPrzed; zuzyjSile(b, U.kosztSily); }
@@ -1403,6 +1404,7 @@ function aktualizujBohatera(gra, dt, w) {
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - b.x, e.y - b.y) - (e.promien || 16) > U.krag) continue;
         gra.lamieGarde = true; zranWroga(gra, e, Math.max(1, Math.round(gra.bron.obrazenia * U.obrazenia * mnoznikCiosu(gra, e, {}) * (e.typ.boss ? 0.5 : 1))), Math.atan2(e.y - b.y, e.x - b.x), U.odrzut, !e.typ.boss, false);   // plan 3.2–3.3: boss bierze połowę, tylko odepchnięty, zamachu nie przerywa
+        wSidlach(gra, e);   // v715
         gra.lamieGarde = false;   // v478: Szarża / Doskok / Wir łamią gardę Rycerza
         if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = U.ogluszenie; e.vx = e.vy = 0; e.widac = 1; }
       }
@@ -1782,6 +1784,7 @@ function tnij(gra, dt) {
     }
     if (c.rozplata && wrog.zycie > 0 && !wrog.typ.boss) { wrog.stan = 'ogluszony'; wrog.t = 0; wrog.ogluszCzas = UMIEJETNOSCI.rozplatanie.ogluszenie; }
     if (b.trucizna > 0 && wrog.zycie > 0 && wrog.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; wrog.zatruty = { t: T.trwa, tik: T.co }; }   // v267
+    if (c.taniec || c.rozplata) wSidlach(gra, wrog);   // v715
     nowe++; c.trafienia++;
     gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, COMBO_CZASY.hitstop);   // audyt_v348 (Paczka 1): krótki hitstop 40 ms przy trafieniu wroga
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
@@ -1839,6 +1842,13 @@ function zjedzOgien(gra, ile) {
 function przyOgniu(gra) { const b = gra.bohater; return ma(gra, 'zar') && gra.ogien > OGIEN.minimum + 0.05 && Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < ZAR_OGNISKA.zasieg; }
 // v196: wszystko, co wzmacnia cięcie: sprzęt, wywar, olej, karty
 // v578 (Sal, 22 XII, karta balansu): klątwa, Wir, Łańcuch i Grad noży rosną razem z cięciami od ostrza i siły (dawniej stałe rany, więc na Kurhanie prawie nie raniły)
+// v715 (pomysł 9, Sal 25 XII): umiejętności łączą się z narzędziami. Umiejętność na potworze w sidłach pogłębia ranę.
+function wSidlach(gra, e) {
+  if (!(e.sidlaDo > gra.czas) || e.typ.boss || e.zycie <= 0 || e.sidlaPoglebione === e.sidlaDo) return;
+  const L = LACZENIA.sidla; e.sidlaPoglebione = e.sidlaDo; e.krwawiOlej = { t: L.krwawi, zbior: 0, rani: L.rani };
+  gra.zdarzenia.push({ typ: 'laczenie', co: 'sidla', x: e.x, y: e.y });
+}
+const naWodzie = p => (WODA && wPlytkiej(p)) || wStrumyku(p);
 const mocBohatera = gra => (1 + 0.15 * poz(gra, 'ostrze')) * (1 + ATRYBUTY.sila.cios * atrEf(gra, 'sila'));
 // v615: liczby do Księgi, na tych samych wzorach co w walce, bez dodatków chwili (ogień, ogłuszenie, kontra). null, gdy umiejętność nie rani.
 export function ranaUm(gra, id) {
@@ -3047,7 +3057,8 @@ function aktualizujRzuty(gra, dt) {
         if (nieDoTrafienia(e)) continue;
         const dx = e.x - r.x, dy = e.y - r.y, d = Math.hypot(dx, dy) - e.promien;
         if (d > R.promien) continue;
-        zranWroga(gra, e, R.obrazenia, Math.atan2(dy, dx), R.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / R.promien)), true, false, true);
+        const trzymany = gra.czas < (e.receDo || 0) && !e.typ.boss; if (trzymany) gra.zdarzenia.push({ typ: 'laczenie', co: 'rece', x: e.x, y: e.y });   // v715: bomba w trzymanego przez ręce
+        zranWroga(gra, e, R.obrazenia * (trzymany ? LACZENIA.rece.bomba : 1), Math.atan2(dy, dx), R.odrzut * (0.6 + 0.4 * (1 - Math.max(0, d) / R.promien)), true, false, true);
         if (e.zycie > 0 && !e.typ.boss) { e.stan = 'ogluszony'; e.t = 0; e.ogluszCzas = R.ogluszenie; e.widac = 1; }
         ile++;
       }
@@ -3061,7 +3072,9 @@ function aktualizujRzuty(gra, dt) {
       if (Math.hypot(q.x - r.x, q.y - r.y) > 0.5) { r.zgas = true; gra.zdarzenia.push({ typ: 'iskry_w', noz: true, kat: r.kat, x: r.x, y: r.y - r.z }); continue; }
       for (const e of gra.wrogowie) {
         if (nieDoTrafienia(e) || e.zycie <= 0 || Math.hypot(e.x - r.x, e.y - r.y) > e.promien + 12) continue;
-        r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia * mocBohatera(gra) : R.obrazenia, r.kat, R.odrzut, true, false, true); break;   // v321: widmowe noże słabsze
+        r.zgas = true; zranWroga(gra, e, r.widmo ? UMIEJETNOSCI.grad.obrazenia * mocBohatera(gra) : R.obrazenia, r.kat, R.odrzut, true, false, true);
+        if (r.widmo) { wSidlach(gra, e); if (gra.bohater.trucizna > 0 && e.zycie > 0 && e.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; if (!e.zatruty) gra.zdarzenia.push({ typ: 'laczenie', co: 'trucizna', x: e.x, y: e.y }); e.zatruty = { t: T.trwa, tik: T.co }; } }   // v715: widmowe noże niosą truciznę z ostrza
+        break;   // v321: widmowe noże słabsze
       }
     }
   }

@@ -41,6 +41,7 @@ export const ZDARZENIA = {
   ogienDusi: { kat: 'walka', opis: 'Potwór przygasza ognisko: dym z ognia.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   riposta: { kat: 'walka', opis: 'Pierwsze cięcie zaraz po idealnym parowaniu weszło w ciało: szybsze i przebija pancerz.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   dobicie: { kat: 'walka', opis: 'Naładowany cios zabił zachwianego wroga (po parowaniu albo po pęknięciu pancerza). Oddaje trochę kondycji.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
+  laczenie: { kat: 'walka', opis: 'Umiejętność połączyła się z narzędziem. co: sidla (głębsza rana w sidłach), woda (Łańcuch po wodzie), rece (bomba w trzymanego), trucizna (zatrute noże z Gradu).', pola: ['co', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   parowanie: { kat: 'walka', opis: 'Udane parowanie ciosu wroga. kat: kierunek do wroga, n: która wymiana w pojedynku (0 poza nim). Main robi krótkie zamrożenie klatki.', pola: ['kat', 'n', 'x', 'y'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   parzy: { kat: 'walka', opis: 'Ogień ogniska parzy wroga i go odpycha.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   pocisk_zgasl: { kat: 'walka', opis: 'Pocisk albo nóż uderzył w przeszkodę i zgasł. noz: czy nóż.', pola: ['noz', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
