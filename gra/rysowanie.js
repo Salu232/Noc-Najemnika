@@ -2855,7 +2855,22 @@ void main() {
     f.c.alpha = f.alfa * Math.max(0, Math.min(wej * 1.5, wyj)); if (f.rosnie) f.sp.scale.y = f.k * (0.2 + 0.8 * wej);
     return q >= 1;
   }
-  function ruszVfx(dt) { for (let i = vfxL.length - 1; i >= 0; i--) if (ruszJedenVfx(vfxL[i], dt)) { vfxL[i].c.destroy({ children: true }); vfxL.splice(i, 1); } }
+  // v707 (pomysł 2, Sal: „możesz lecieć z punktem 2”): zanim wyjdą dłonie, ziemia pęka: najpierw cienka rysa, potem się rozchodzi; gdy ręce puszczą, zapada się z powrotem
+  const SZCZELINA = { wyjscie: 0.26, zamyka: 0.45 }, szczelinyReki = [], TX_SZCZELINY = P.Texture.from(new URL('../grafika/reka-szczelina.webp', import.meta.url).href);
+  function pekaZiemia(x, y, szer, dl, reka) {
+    const sp = new P.Sprite(TX_SZCZELINY); sp.anchor.set(0.5, 0.5); sp.position.set(x, y); sp.alpha = 0; sp.rotation = losuj(-0.09, 0.09); vfxZiemia.addChild(sp);
+    szczelinyReki.push({ sp, x, y, szer, dl, t: 0, k: szer / 420 * (Math.random() < 0.5 ? -1 : 1), reka, wyszla: false });
+  }
+  function ruszSzczeliny(dt) {
+    for (let i = szczelinyReki.length - 1; i >= 0; i--) {
+      const s = szczelinyReki[i], S = SZCZELINA; s.t += dt; const a = Math.min(1, s.t / (S.wyjscie * 0.5)), b = Math.min(1, Math.max(0, (s.t - S.wyjscie * 0.45) / (S.wyjscie * 0.55))), z = Math.min(1, Math.max(0, (s.t - s.dl) / S.zamyka));
+      s.sp.scale.set(s.k * (0.25 + 0.75 * a) * (1 - 0.15 * z), Math.abs(s.k) * (0.14 + 0.86 * b * b) * (1 - 0.8 * z)); s.sp.alpha = Math.min(1, a * 2) * (1 - z * z);
+      if (!s.wyszla && s.t < S.wyjscie) { s.sp.x = s.x + losuj(-1.2, 1.2); if (Math.random() < dt * 26) kurz(s.x + losuj(-0.4, 0.4) * s.szer, s.y + losuj(-4, 4), -Math.PI / 2 + losuj(-0.8, 0.8), 1, 0.9); }
+      if (!s.wyszla && s.t >= S.wyjscie) { s.wyszla = true; s.sp.x = s.x; for (let j = 0; j < 7; j++) kurz(s.x + losuj(-0.35, 0.35) * s.szer, s.y + losuj(-5, 5), -Math.PI / 2 + losuj(-1.1, 1.1), 1, 1.7); s.reka(); }
+      if (z >= 1) { s.sp.destroy(); szczelinyReki.splice(i, 1); }
+    }
+  }
+  function ruszVfx(dt) { ruszSzczeliny(dt); for (let i = vfxL.length - 1; i >= 0; i--) if (ruszJedenVfx(vfxL[i], dt)) { vfxL[i].c.destroy({ children: true }); vfxL.splice(i, 1); } }
   const vfxPule = {};
   function vfxStaly(n, rodzic) {
     if (!VT[n]) return null; const p = vfxPule[n + (rodzic === vfxZiemia ? 'z' : 'n')] ||= { l: [], i: 0 };
@@ -4197,8 +4212,8 @@ void main() {
       else if (z.typ === 'reka_umarlych') {   // v289 (plan 3.14): kościane ręce z gifa wychodzą spod każdego złapanego potwora i trzymają go
         const cz = UMIETNOSCI_REKA_CZAS(); let ile = 0;
         for (const e of gra.wrogowie) if ((e.typ.boss ? e.rekaDo > gra.czas : e.stan === 'ogluszony' && e.t < 0.1) && Math.hypot(e.x - z.x, e.y - z.y) - (e.promien || 20) <= z.zasieg) { ile++;
-          vfx('reka-umarlych-anim', e.x, e.y, { szer: 104 + (e.promien || 20) * 1.8, czas: cz, fps: 9, gdzie: 'aktorzy', za: e, dy: 6, add: false, ay: 0.72, rosnie: 0.25, barwa: 0xb4acc4, alfa: 0.94 }); }
-        if (!ile) vfx('reka-umarlych-anim', z.x + Math.cos(b.kat) * 70, z.y + Math.sin(b.kat) * 40, { szer: 170, czas: 0.9, fps: 9, gdzie: 'aktorzy', add: false, ay: 0.72, rosnie: 0.2 });
+          const szer = 104 + (e.promien || 20) * 1.8; pekaZiemia(e.x, e.y + 5, szer * 1.15, cz, () => vfx('reka-umarlych-anim', e.x, e.y, { szer, czas: cz - SZCZELINA.wyjscie, fps: 9, gdzie: 'aktorzy', za: e, dy: 6, add: false, ay: 0.72, rosnie: 0.18, barwa: 0xb4acc4, alfa: 0.94 })); }
+        if (!ile) { const rx = z.x + Math.cos(b.kat) * 70, ry = z.y + Math.sin(b.kat) * 40; pekaZiemia(rx, ry + 5, 180, 1.1, () => vfx('reka-umarlych-anim', rx, ry, { szer: 170, czas: 0.9, fps: 9, gdzie: 'aktorzy', add: false, ay: 0.72, rosnie: 0.18 })); }
         pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: z.zasieg, t: 0, czas: 0.5, kolor: 0x8aa080, ziemia: true, gr: 2, alfa: 0.4 }); napis('Ręka umarłych', b.x - 40, b.y - 110, 0xb8d0a8); }
       else if (z.typ === 'cien') { napis('Cień', b.x - 10, b.y - 110, 0xc8c0ff); pierscienie.push({ x: b.x, y: b.y - 40, r0: 10, r1: 80, t: 0, czas: 0.4, kolor: 0x9090c0 }); }
       else if (z.typ === 'garda_mocny') napis('Żelazna garda', b.x - 40, b.y - 110, 0xf0d8a0);
