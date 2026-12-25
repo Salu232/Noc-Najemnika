@@ -1988,6 +1988,29 @@ const nowyWedrowiec = () => ({ x: OGNISKO.x + WEDROWIEC.siedzi.dx, y: OGNISKO.y 
 const POM_KAMIENIA = { powiedz: (t, c, k) => powiedz(POM_KAMIENIA.gra, t, c, k), dl: t => DLUGOSC_GLOSU[GLOSY_MYSLI[t]], zderzenia, dodajPoszlake: (g, f) => dodajPoszlake(g, f), nowyWrog: (typ, p) => nowyWrog(typ, p, ETAPY[Math.min(POM_KAMIENIA.gra.etap, ETAPY.length - 1)].zlosc),
   spelnia: (g, w) => w.wieKim ? spelnia(g, { flagi: ['KU_BRAMA'] }) || spelnia(g, { kartki: 3 }) : spelnia(g, w),
   ranB: q => { const b = POM_KAMIENIA.gra.bohater; b.zycie = Math.max(1, b.zycie - b.zycieMax * q); } };   // v631
+// v706 (Grok R6, nagranie Sala: „Radzim zacina się w pętli przy kłodach”): przy obozie droga na drobnej siatce. drogaPotwora ma pola co 20 i nie widzi wąskich kłód, więc odbijał się od nich w kółko.
+const SCIEZKA = { pole: 14, zasieg: 34, r: [14, 11, 8], siad: 62 };   // siad: tak blisko celu nie ma kolizji (siada na kłodzie, która ją ma)
+function* sciezkaWObozie(w, doc) { for (const r of SCIEZKA.r) { const s = yield* sciezkaR(w, doc, r); if (s) return s; } return null; }   // liczona po kawałku (najwyżej ok. 2 ms na klatkę), żeby gra nie przycinała   // r: najpierw z zapasem od kłód, a gdy ciasno, bokiem
+function* sciezkaR(w, doc, r) {
+  const S = SCIEZKA, N = S.zasieg * 2 + 1, wolne = (x, y) => { const q = { x, y }; zderzenia(q, r); return Math.abs(q.x - x) + Math.abs(q.y - y) < 0.5; };
+  const X = i => w.x + (i % N - S.zasieg) * S.pole, Y = i => w.y + (((i / N) | 0) - S.zasieg) * S.pole, start = S.zasieg * N + S.zasieg;
+  const skad = new Int32Array(N * N).fill(-1), dl = new Float32Array(N * N), stan = new Int8Array(N * N), q = [start]; skad[start] = start; let naj = start, nq = Infinity;
+  const wylot = !wolne(w.x, w.y);                                          // wstaje z kłody: przez pierwsze pola wolno mu z niej zejść
+  for (let h = 0; h < q.length; h++) {
+    if (h % 24 === 23) yield; const i = q[h], a = i % N, b = (i / N) | 0, dd = Math.hypot(X(i) - doc.x, Y(i) - doc.y), oc = Math.max(0, dd - 8) * 3 + dl[i]; if (oc < nq) { nq = oc; naj = i; }
+    for (const [ka, kb] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const na = a + ka, nb = b + kb, j = nb * N + na; if (na < 0 || nb < 0 || na >= N || nb >= N || skad[j] >= 0) continue;
+      if (!stan[j]) stan[j] = wolne(X(j), Y(j)) || (wylot && Math.hypot(X(j) - w.x, Y(j) - w.y) < 50) ? 1 : 2; if (stan[j] === 2) continue;
+      skad[j] = i; dl[j] = dl[i] + (ka && kb ? S.pole * 1.41 : S.pole); q.push(j);
+    }
+  }
+  if (Math.hypot(X(naj) - doc.x, Y(naj) - doc.y) > S.siad) return null;    // nie ma dojścia: zostaje dawna droga
+  const l = []; for (let i = naj; i !== start; i = skad[i]) l.push({ x: X(i), y: Y(i) }); l.reverse();
+  const prosto = (p, k) => { const d = Math.hypot(k.x - p.x, k.y - p.y), n = Math.ceil(d / 6); for (let i = 1; i < n; i++) if (!wolne(p.x + (k.x - p.x) * i / n, p.y + (k.y - p.y) * i / n)) return false; return true; };
+  const o = []; let p = { x: w.x, y: w.y };                                // bez schodków: najdalszy punkt, do którego da się iść prosto
+  for (let i = 0; i < l.length;) { yield; let j = i; while (j + 1 < l.length && prosto(p, l[j + 1])) j++; o.push(l[j]); p = l[j]; i = j + 1; }
+  o.push({ x: doc.x, y: doc.y }); return o;
+}
 function wedrowiec(gra, dt) {
   const w = gra.wedr, b = gra.bohater, W = WEDROWIEC; w.t += dt; w.anim += dt;
   const walka = gra.faza === 'walka', kam = celWedrowca(gra, ROZDZIAL.kamien), zB = kam ? undefined : marsz(gra, dt), naZwiad = kam || (zB === undefined ? zwiad(gra, dt) : zB); if (w.nieMa) return;   // v628
@@ -2046,7 +2069,7 @@ function wedrowiec(gra, dt) {
   else if (walka) { if (Math.hypot(b.x - w.x, b.y - w.y) > W.przyBohaterze) doc = { x: b.x - (b.strona || 1) * 70, y: b.y - 20 }; }
   else doc = { x: OGNISKO.x + W.siedzi.dx, y: OGNISKO.y + W.siedzi.dy };   // przed walką i w przerwie: do ogniska
   if (w.stan === 'siedzi' || w.stan === 'siada') {
-    const wstac = cel || (doc && Math.hypot(doc.x - w.x, doc.y - w.y) > 12);
+    w.sciezka = w.szukaDrogi = null; const wstac = cel || (doc && Math.hypot(doc.x - w.x, doc.y - w.y) > 12);
     if (w.stan === 'siada' && w.t > 1.2) { w.stan = 'siedzi'; w.t = 0; }
     if (wstac) { w.stan = 'wstaje'; w.t = 0; }
     return;
@@ -2062,6 +2085,17 @@ function wedrowiec(gra, dt) {
     }
     // v252 (Patryk, 3 XII: wędrowiec utknął przy budynku w ruinach): co 0,5 s sprawdza, czy idzie; poza walką obchodzi ściany
     // drogą potworów, w walce tylko gdy stoi w miejscu; gdy mimo to stoi 4 s poza walką, staje od razu u celu
+    if (walka || w.marsz || dDoc > 460) w.sciezka = w.szukaDrogi = null;
+    else if (dDoc > 40 && (!w.sciezka || Math.hypot(w.sciezkaDo.x - doc.x, w.sciezkaDo.y - doc.y) > 20)) {
+      if (w.szukaDrogi && Math.hypot(w.sciezkaDo.x - doc.x, w.sciezkaDo.y - doc.y) > 20) w.szukaDrogi = null;
+      if (!w.szukaDrogi && !(w.sciezkaNie > gra.czas)) { w.sciezka = null; w.szukaDrogi = sciezkaWObozie({ x: w.x, y: w.y }, { x: doc.x, y: doc.y }); w.sciezkaDo = { x: doc.x, y: doc.y }; }
+      if (w.szukaDrogi) {
+        const t0 = performance.now(); let k; do k = w.szukaDrogi.next(); while (!k.done && performance.now() - t0 < 2);
+        if (!k.done) { w.stan = 'stoi'; w.stoiT = 0; return; }              // chwila zastanowienia
+        w.szukaDrogi = null; w.sciezka = k.value; if (!k.value) w.sciezkaNie = gra.czas + 3;
+      }
+    }
+    if (w.sciezka) while (w.sciezka.length > 1 && Math.hypot(w.sciezka[0].x - w.x, w.sciezka[0].y - w.y) < 5) w.sciezka.shift();
     w.drogaT = (w.drogaT || 0) - dt;
     if (w.drogaT <= 0) {
       w.drogaT = 0.5; const ruszyl = w.ostP ? Math.hypot(w.x - w.ostP.x, w.y - w.ostP.y) : 99; w.ostP = { x: w.x, y: w.y };
@@ -2069,13 +2103,13 @@ function wedrowiec(gra, dt) {
       w.stoiT = (ruszyl < 10 || (!walka && dDoc > (w.ostD ?? 1e9) - 6 && ruszyl < 45)) && dDoc > 8 ? (w.stoiT || 0) + 0.5 : 0; w.ostD = dDoc;   // v628: drepcze w miejscu przy ławce, a do celu nie bliżej
       if (w.stoiT >= (naZwiad ? 1.5 : 2.5) && !walka && w.marsz !== 'przodem') { w.x = doc.x; w.y = doc.y; w.stoiT = 0; w.ostD = null; w.objazd = null; w.widac = 0; return; }   // v628: wyłania się z ciemności przy celu zamiast skoku
     }
-    const cel2 = w.objazd && Math.hypot(w.objazd.x - w.x, w.objazd.y - w.y) > 10 ? w.objazd : doc;
+    const cel2 = w.sciezka ? w.sciezka[0] : w.objazd && Math.hypot(w.objazd.x - w.x, w.objazd.y - w.y) > 10 ? w.objazd : doc;
     const dx = cel2.x - w.x, dy = cel2.y - w.y, d = Math.hypot(dx, dy) || 1;
     const v = w.marsz ? Math.min(dDoc / dt, w.marsz === 'przodem' ? 175 : Math.max(70, Math.min(190, 60 + dDoc * 1.15))) : Math.min(dDoc / dt, cel || (dDoc > 200 && !kam) ? W.szybkosc : W.szybkosc * (kam ? 0.72 : 0.6));
     w.biegnie = v > W.szybkosc * 0.8;
-    const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; if (walka || dDoc > 62) zderzenia(p, 14);   // v628: jego kłoda ma kolizję i odbijała go od miejsca przy ogniu
+    const p = { x: w.x + dx / d * v * dt, y: w.y + dy / d * v * dt }; if (!w.sciezka && (walka || dDoc > 62)) zderzenia(p, 14);   // v628: jego kłoda ma kolizję i odbijała go od miejsca przy ogniu
     w.droga += Math.hypot(p.x - w.x, p.y - w.y); w.x = p.x; w.y = p.y;
-    if (Math.abs(dx) > 4) w.strona = dx > 0 ? 1 : -1;
+    if (Math.abs(dx) > 4 && (dx > 0 ? 1 : -1) !== w.strona) { w.zwrotT = (w.zwrotT || 0) + dt; if (w.zwrotT > 0.15) { w.strona = dx > 0 ? 1 : -1; w.zwrotT = 0; } } else w.zwrotT = 0;   // v706: nie obraca się tam i z powrotem na zakrętach
     w.stan = 'idzie';
   } else { w.stan = 'stoi'; if (cel) w.strona = cel.x >= w.x ? 1 : -1; }
 }

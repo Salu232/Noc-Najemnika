@@ -1171,6 +1171,7 @@ function chataWiedzmyWzorca(p, r) {
 }
 export const wIzbie = (p) => CHATA.wz ? wWielokacie(p.x, p.y, CHATA.obrys) : p.x > CHATA.izba.x0 && p.x < CHATA.izba.x1 && p.y > CHATA.izba.y0 && p.y < CHATA.izba.y1 + 4;
 
+const KLODY_WEDR = ROZDZIAL.wedrowiecPrzyOgnisku ? [1, 2].map(i => OBOZY[i]).filter(Boolean).map(o => [{ x: o.x - 78 - 34, y: o.y - 12 }, { x: o.x - 78 + 33, y: o.y - 16 }]) : [];   // v706: stała kłoda Wędrowca w obozie 2 i 3 (obraz: rysowanie.js klodyObozow)
 function odepchnijOdOdcinka(p, a, b, r) {
   const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
   let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / L; t = Math.max(0, Math.min(1, t));
@@ -1262,6 +1263,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
       p.x -= gx / gl * 5; p.y -= gy / gl * 5;
     }
   }
+  for (const [a, b] of KLODY_WEDR) if (Math.abs(p.x - a.x) < 130 && Math.abs(p.y - a.y) < 60) odepchnijOdOdcinka(p, a, b, r + 3);   // v706
   for (const [a, b] of PLOTY_ZAKATKOW) odepchnijOdOdcinka(p, a, b, r + 4);   // v517 (K1.4): płot cmentarza
   for (const [a, b, t] of WZ_SCIANY) if (p.x > Math.min(a.x, b.x) - 60 && p.x < Math.max(a.x, b.x) + 60 && p.y > Math.min(a.y, b.y) - 60 && p.y < Math.max(a.y, b.y) + 60) odepchnijOdOdcinka(p, a, b, r + t);   // v552: płoty i mury z wzorców
   if (KOPIEC) for (const z of [...(KOPIEC.zderzenie ? [KOPIEC.zderzenie] : []), ...KOPIEC.boki, ...(KAMIEN_RYT ? [KAMIEN_RYT.zderzenie] : [])]) {   // kopiec i kamień: elipsy na ziemi (E0.3m: tylko Kurhan je ma)

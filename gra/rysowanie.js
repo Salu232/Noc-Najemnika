@@ -32,7 +32,7 @@ import { zrobKolo } from './kolo.js';
 import { gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
-import { GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
+import { SIAD_WEDR, GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
 const PORTAL_ZAMYKANIE = PORTAL.zamykanie;
 const RYS = ROZDZIAL.rysunek;   // E0.3ag: odcienie i światło rozdziału (rozdzialy/*.js: rysunek), zamiast „czy to Kurhan”
 // v523 (Tura 1: „mocniejszy biomeTint na architekturę … Kurhanu”, paleta −20–25% cieplej): na Kurhanie każdy odcień kamienia i drewna przesunięty z sinego w ciepły, brudny szary (R bez zmian, G ×0,95, B ×0,80)
@@ -1459,6 +1459,10 @@ void main() {
     sp.anchor.set(0.5); sp.rotation = d.obrot; sp.scale.set(d.szer / w0); c.addChild(sp); c.scale.y = 0.62;
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
+  // v706 (Grok R6: „kłoda pojawia się znikąd”): kłoda Wędrowca leży w każdym obozie na stałe; gdy na niej siedzi, ma ją w klatce, więc ta stała wtedy znika
+  const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const k = 74 / 200, sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href); sp.anchor.set(131.5 / 270, 60 / 80); sp.scale.set(k);
+    sp.position.set(o.x + SIAD_WEDR.reszta[0], o.y + SIAD_WEDR.reszta[1]); sp.zIndex = sp.y - 1; aktorzy.addChild(sp); return sp; }) : [];
+  const siedziBez = []; if (klodyObozow.length) { const bt = P.Texture.from(new URL('../grafika/kurhan/oboz-wedrowiec-bez.webp', import.meta.url).href).baseTexture; for (let i = 0; i < 6; i++) siedziBez.push(new P.Texture(bt, new P.Rectangle(i * 403, 0, 403, 200))); }   // v706: te same klatki bez kłody (obóz 1 i 4)
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
   const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
@@ -3695,7 +3699,7 @@ void main() {
   }
   // v240: wędrowiec jako towarzysz (walka.js wedrowiec): siedzi przy ognisku, chodzi za bohaterem, tnie potwory
   function rysujWedrowca(w, fw) {
-    const W = WEDROWIEC, kier = pionWedrowca(w); let k;
+    const W = WEDROWIEC, kier = pionWedrowca(w); let k; for (const q of klodyObozow) q.visible = !(w.stan === 'siedzi' && (w.widac ?? 1) > 0.95 && Math.abs(q.x - w.x) + Math.abs(q.y - w.y) < 12);
     if (w.stan === 'siada') k = klatkaW(fw, 'siada', Math.min(0.999, w.t / 1.2));
     else if (w.stan === 'wstaje') k = klatkaW(fw, 'siada', Math.max(0, 1 - w.t / 0.7));
     else if (w.stan === 'siedzi') k = klatkaPetliW(fw, 'siedzi', w.anim * 0.18);
@@ -3714,8 +3718,9 @@ void main() {
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.gd ? 1 : zn), fw.skala * (k.s || 1)); sp.rotation = 0;   // v526: tył i przód bez odbicia (miecz w prawej ręce)
     sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = w.widac ?? 1; sp.tint = k.tint || 0xffffff;   // v628: na zwiad znika w ciemności
-    if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
+    if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = SIAD_WEDR[NOC_KURHANU] ? siedziBez : VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
       sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
+    if (NOC_KURHANU === 1 && ['siedzi', 'siada', 'wstaje'].includes(w.stan) && Math.hypot(w.x - OGNISKO.x - W.siedzi.dx, w.y - OGNISKO.y - W.siedzi.dy) < 14) sp.zIndex = w.y + 30;   // v706: obóz 1: przed grubą kłodą, na której siedzi
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = w.widac ?? 1;
     if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
       const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
@@ -4037,6 +4042,7 @@ void main() {
   function dymKlatwy(b, sx, m) {
     const k = b.klatwa || 0; if (k < 0.25 || b.wChacie) return;
     const gd = stanRys.gest && stanRys.gest.id === 'dotyk' ? (Math.cos(stanRys.gest.kat) < 0 ? -1 : 1) : 0;   // v701: iskry idą z dłoni, która dotyka
+    if (!gd) return;   // v706 (Sal: „tego fioletowego efektu z bohatera miało już nie być”): dym i iskry tylko w chwili dotknięcia totemu albo kamienia
     const lw = (b.siadQ || 0) > 0.5 && b.lawka;   // v589: na kłodzie ręka leży na kolanie
     const q = (k - 0.25) / 0.75, pelna = k >= 1, x = lw ? b.x + (lw.lustro ? -1 : 1) * (lw.tyl ? 29 : 14) : b.x + (gd ? gd * 46 : sx * 15), y = lw ? b.y - (lw.tyl ? 35 : 32) : b.y - (gd ? 58 : 46);
     if (Math.random() < m * dtKl * (pelna ? 16 : 2 + 8 * q)) obloczek(x + losuj(-4, 4), y + losuj(-6, 6), losuj(-8, 8) + sx * 6, losuj(-34, -18), 2.5, losuj(6, 13), losuj(0.8, 1.3), (pelna ? 0.26 : 0.16 + 0.1 * q), 0x5a2a86, false);   /* v682: delikatniej, przy pełnym pasku robiła się z tego gęsta fioletowa kula */
