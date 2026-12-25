@@ -1,5 +1,5 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
-import { LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
+import { BESTIARIUSZ, BESTIA_CIOS, LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
 import { MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
@@ -303,6 +303,7 @@ export function nowaGra(bron = DOMYSLNA_BRON) {
     odkryte: [], odkryj: null,                                           // wstęp: obejrzane miejsca (swiat.js, MIEJSCA)
     mysl: { tekst: '', czas: 0 },
     drzwi: { otwarte: false, o: 0 }, drzwiW: { otwarte: false, o: 0 },   // drzwiW: chata wiedźmy na bagnie   // drzwi chaty: czy otwarte i jak daleko obrócone (0 zamknięte, 1 otwarte)
+    bestie: {},   // v719: bestiariusz: ile zabitych z każdego rodzaju (0: tylko spotkany)
     statystyki: { zabici: 0, upadki: 0, parowania: 0, czas: 0, totemy: 0 },
     // cele nocy (24 XI 18:41): totemy do rozbicia, łup, gasnące ognisko, ulepszenia między falami
     totemy: TOTEMY.map((t, i) => ({ i, mgla: t.mgla, x: t.x, y: t.y, promien: t.promien, zycie: TOTEM.zycie, flash: 0, zniszczony: false })),
@@ -379,7 +380,7 @@ export function ruszajDalej(gra) {
 export function stanDoPrzeniesienia(gra) {
   return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, echa: [...(gra.echaWidziane || [])], sny: [...(gra.snyWidziane || [])], poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     zwiedzone: { mapa: MAPA_TERAZ, odkryte: [...new Set([...(gra.zwiedzone || []), ...gra.odkryte])].filter(id => id !== 'ognisko' && id !== 'stos'), przyjrzane: [...(gra.przyjrzane || [])] },   // v622
-    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), bestie: { ...gra.bestie }, kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
 export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
@@ -420,6 +421,7 @@ export function przeniesStan(gra, s) {
   if (Array.isArray(s.sny)) gra.snyWidziane = s.sny.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v626
   if (Array.isArray(s.bicia)) gra.bicia = s.bicia.filter(f => typeof f === 'string' && /^[a-z-]+$/.test(f));   // v621
   if (Number.isFinite(+s.przemiana)) gra.przemiana = Math.max(gra.przemiana || 0, Math.min(1, Math.max(0, +s.przemiana)));   // v281
+  if (s.bestie && typeof s.bestie === 'object') for (const k in s.bestie) if (BESTIARIUSZ[k] && Number.isFinite(+s.bestie[k])) gra.bestie[k] = Math.max(0, Math.floor(+s.bestie[k]));   // v719
   if (s.razem && typeof s.razem === 'object') { gra.razem = {}; for (const k in s.razem) if (Number.isFinite(+s.razem[k])) gra.razem[k] = Math.max(0, +s.razem[k]); }
   poSprzecie(gra);
   { const n = Object.values(gra.ekw).filter(id => id && EKWIPUNEK[id].rz === 'przeklety').length; if (n) gra.przemiana = Math.min(1, (gra.przemiana || 0) + LUP_SPRZETU.przemianaZaNoc * n); }   // przeklęty: żar co noc
@@ -855,6 +857,12 @@ function sidlaWNocy(gra) {
     gra.zdarzenia.push({ typ: 'sidla', co: 'zatrzask', x: s.x, y: s.y }); break;
   }
 }
+// v719 (pomysł 12): bestiariusz
+export const bestiaPoznana = (gra, t) => !!BESTIARIUSZ[t] && (gra.bestie[t] || 0) >= BESTIARIUSZ[t].ile;
+function bestiaPadla(gra, e) {
+  const t = e.typ.nazwa; if (!BESTIARIUSZ[t]) return; const znal = bestiaPoznana(gra, t); gra.bestie[t] = (gra.bestie[t] || 0) + 1;
+  if (!znal && bestiaPoznana(gra, t)) gra.zdarzenia.push({ typ: 'bestia_poznana', nazwa: BESTIARIUSZ[t].nazwa, x: gra.bohater.x, y: gra.bohater.y });
+}
 // Portal otwiera się wokół bohatera (albo ogniska, gdy siedzi w chacie), z dala od innych otwartych portali.
 function miejscePortalu(gra) {
   const bb = gra.bohater, sr = bb.wChacie ? OGNISKO : bb, wgPomyslu = miejscePomyslu(gra, sr); if (wgPomyslu) return wgPomyslu;   // v642
@@ -1140,6 +1148,7 @@ export function aktualizuj(gra, dt, w) {
   }
   if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); if (m.kartka) { gra.zdarzenia.push({ typ: 'kartka', x: m.x, y: m.y }); if (gra.faza === 'walka') gra.nowe = (gra.nowe || []).concat(m.kartka - 1); else gra.czytana = m.kartka - 1; return; } dodajPoszlake(gra, m.flaga); serceBije(gra, m.serce); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6, m.kto || null); }   // v511: też kto i flaga (Rycerz po śmierci, amulet)   // v505/v506: myśli po rozmowie, po kolei
   if (gra.wyborPo && !gra.wybor) { gra.wyborPo.za -= dt; if (gra.wyborPo.za <= 0) { gra.wybor = gra.wyborPo.l; gra.wyborPo = null; gra.zdarzenia.push({ typ: 'wybor' }); } }   // v472 (#30)
+  for (const e of gra.wrogowie) if (!e._spotkany && e.zycie > 0 && e.stan !== 'spi' && (e.widac ?? 1) > 0.6 && Math.hypot(e.x - gra.bohater.x, e.y - gra.bohater.y) < 460) { e._spotkany = true; const t = e.typ.nazwa; if (BESTIARIUSZ[t] && gra.bestie[t] == null) gra.bestie[t] = 0; }   // v719: cień w bestiariuszu
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
@@ -1889,6 +1898,7 @@ function mnoznikCiosu(gra, wrog, c) {
   if (c.mocny && ma(gra, 'reka')) m *= 1.35;   // v217 (Ati: z ostrzem i wywarem kosiarka): było 1.5
   if (c.taniec) m *= UMIEJETNOSCI.taniec.mnoznik;   // v638
   if (c.poUniku) m *= 1.5;
+  if (bestiaPoznana(gra, wrog.typ.nazwa)) m *= BESTIA_CIOS;   // v719
   if (c.finisz && !c.mocny) m *= 1.35;                                   // v198: trzecie cięcie serii
   if (przyOgniu(gra)) m *= ZAR_OGNISKA.cios;
   if (ma(gra, 'dobicie') && wrog.typ.boss && wrog.zycie <= wrog.zycieMax * 0.25) m *= 1.25;
@@ -2335,6 +2345,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   }
   if (e.zycie <= 0) {
     e.stan = 'martwy'; if (gra.szal) padlGhul(gra, e);   // v671
+    bestiaPadla(gra, e);   // v719
     gra.statystyki.zabici++;   /* v540 (E0.8b): bez Skazy za zwykłe zabicie (było SKAZA.zaPotwora) */
     if (e.typ.wybuch) { (gra.wybuchy || (gra.wybuchy = [])).push({ x: e.x, y: e.y, t: 0, ...e.typ.wybuch }); gra.zdarzenia.push({ typ: 'woskZaraz', x: e.x, y: e.y, r: e.typ.wybuch.r, za: e.typ.wybuch.za }); }
     if (e.straznik) { gra.sekrety.straznik = NOC_KURHANU; gra.wstrzas = Math.max(gra.wstrzas, 8); gra.zdarzenia.push({ typ: 'zwolnij' }); powiedz(gra, 'Padł. Teraz zobaczę, czego tak pilnował.', 4); dodajDosw(gra, 60, e.x, e.y); }   // v327

@@ -4385,6 +4385,7 @@ void main() {
         for (let k = 0; k < 14 && iskryMiecza.length < 70; k++) { const a = losuj(0, TAU), spd = losuj(150, 330); iskryMiecza.push({ x: z.x, y: z.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * PERSP - 60, t: 0, czas: losuj(0.18, 0.36), kol: k % 3 ? 0xffd890 : 0xfff6e0 }); }
         pierscienie.push({ x: z.x, y: z.y, r0: 6, r1: 70, t: 0, czas: 0.28, kolor: 0xfff2c0, gr: 3, alfa: 0.9 });
       }
+      else if (z.typ === 'bestia_poznana') napis(`Poznany zwyczaj: ${z.nazwa}`, z.x, z.y - 124, 0xe8c890);   // v719
       else if (z.typ === 'przewaga') napis(`Wiesz, skąd przyjdzie fala ${z.nr}`, z.x, z.y - 96, 0xe8b27a);   // v716
       else if (z.typ === 'laczenie') { const L = { sidla: ['Głęboka rana!', 0xe08a6a], woda: ['Po wodzie!', 0xc79aff], rece: ['Trzymany!', 0xffb070], trucizna: ['Zatruty!', 0x9ccf7a] }[z.co]; if (L) napis(L[0], z.x - 42, z.y - 92, L[1]); }   // v715
       else if (z.typ === 'riposta') { blyskiStali.push({ x: z.x, y: z.y, kat: z.kat, t: 0, czas: 0.2 }); iskryStali(z.x, z.y, 12, z.kat, 0.4, 220, 480, z.y + 34); napis('Riposta!', z.x - 34, z.y - 58, 0xffe2a0); }   // v714

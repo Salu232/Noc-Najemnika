@@ -858,6 +858,22 @@ export const UMIEJETNOSCI = {
 // v715 (pomysł 9): łączenie umiejętności z narzędziami. sidla: rana potwora w sidłach po trafieniu umiejętnością (zwykłe sidła: 1 na s przez 3 s); woda: Łańcuch klątwy puszczony z wody albo przez wodę;
 // rece: mnożnik bomby w potworze trzymanym przez Rękę umarłych; Grad noży z trucizną na ostrzu zatruwa jak miecz
 export const LACZENIA = { sidla: { krwawi: 5, rani: 2 }, woda: { dalej: 1.6, skoki: 2 }, rece: { bomba: 1.5 } };
+// v719 (pomysł 12, teksty zatwierdzone przez Sala 25 XII): bestiariusz w Księdze. ile: po tylu zabitych opis i premia BESTIA_CIOS do cięć w ten rodzaj
+export const BESTIA_CIOS = 1.08;
+export const BESTIARIUSZ = {
+  ghul: { nazwa: 'Ghul', ile: 15, opis: 'Sam jest tchórzem i krąży. W trójkę wpada w szał. Zabij jednego, a reszta odskoczy.' },
+  bestia: { nazwa: 'Bestia', ile: 8, opis: 'Skacze z daleka. Kiedy chybi, pazury grzęzną jej w ziemi. Wtedy tnij.' },
+  wiedzma: { nazwa: 'Guślarz', ile: 6, opis: 'Wiąże nicią najsilniejszego i osłania go. Zrań Guślarza, a nić pęknie.' },
+  kolos: { nazwa: 'Kolos', ile: 3, opis: 'Z przodu twardy jak skała. Po uderzeniu pięści tkwią w ziemi i nie zdąży się zasłonić.' },
+  topielec: { nazwa: 'Topielec', ile: 12, opis: 'W wodzie szybki, na suchym powolny. Omija światło latarni. Złapanego ciągnie do siebie.' },
+  utopiec: { nazwa: 'Utopiec', ile: 3, opis: 'Stary topielec. Wolniejszy, twardszy i trzyma dłużej.' },
+  pelzacz: { nazwa: 'Pełzacz', ile: 8, opis: 'Pancerz ma tylko z przodu. Drugie cięcie w to samo miejsce go rozłupuje.' },
+  upior: { nazwa: 'Upiór', ile: 6, opis: 'Miecz przechodzi przez niego jak przez mgłę. Gęstnieje, dopiero gdy sam uderza.' },
+  umarlak: { nazwa: 'Umarlak', ile: 15, opis: 'Wstaje z ziemi tam, gdzie stoisz. Powolny, ale rzadko przychodzi sam.' },
+  posag: { nazwa: 'Posąg', ile: 3, opis: 'Śpi, dopóki nie podejdziesz. Kamień pęka od Rozpłatania.' },
+  szermierz: { nazwa: 'Upadły Szermierz', ile: 5, opis: 'Czeka za plecami innych, aż się odsłonisz. Po ciosie miecz zostaje mu w ziemi.' },
+  calunnik: { nazwa: 'Całunnik', ile: 3, opis: 'Smaga z daleka i trzyma się na dystans. Oplecionemu zabiera siły.' },
+};
 export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
 export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
 // v615: ślady w Księdze to gotowe teksty z plików rozdziałów (warstwa „Przyjrzyj się bliżej”, R1 §3 i R2 §3), nic dopisanego

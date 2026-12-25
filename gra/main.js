@@ -1,7 +1,7 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
 import { rysujMape, nazwaMiejsca } from './mapa.js';
-import { leczyMikstura, opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
-import { SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
+import { bestiaPoznana, leczyMikstura, opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { BESTIARIUSZ, BESTIA_CIOS, SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
 import { przygotujHud } from './hud.js';
@@ -981,7 +981,7 @@ async function start() {
     skalaKsiegi();
     const lewa = $('ksiega-lewa'), prawa = $('ksiega-prawa'); lewa.textContent = prawa.textContent = ''; lewa.className = 'strona lewa z-' + zakladkaKs; prawa.className = 'strona prawa z-' + zakladkaKs;
     for (const b of document.querySelectorAll('#ekran-ksiegi .wstazki button')) { b.setAttribute('aria-selected', String(b.dataset.zk === zakladkaKs)); const n = b.dataset.zk === 'um' ? gra.dosw.wolneKsiegi : b.dataset.zk === 'atr' ? gra.dosw.wolne : 0; b.classList.toggle('punkty', n > 0); }
-    if (zakladkaKs === 'atr') stronaAtrybutow(lewa, prawa); else if (zakladkaKs === 'sl') stronaSladow(lewa, prawa); else { stronaDrzewek(lewa); stronaUmiejetnosci(prawa); }
+    if (zakladkaKs === 'atr') stronaAtrybutow(lewa, prawa); else if (zakladkaKs === 'sl') stronaSladow(lewa, prawa); else if (zakladkaKs === 'be') stronaBestii(lewa, prawa); else { stronaDrzewek(lewa); stronaUmiejetnosci(prawa); }
   }
   // lewa strona: trzy drzewka po trzy węzły, kreski atramentem, przy kresce próg atrybutu; pod spodem dary bossów
   function stronaDrzewek(lewa) {
@@ -1094,6 +1094,22 @@ async function start() {
     });
     if (dzWpis === null) return; const t = TROPY[dzWpis]; prawa.append(kn('h2', '', t.nazwa));
     for (const w of zrodlaTropu(t)) { if (w.nr) prawa.append(kn('p', 'nr', w.nr)); prawa.append(kn('p', 'tresc zrodlo', w.tekst)); }
+  }
+  // v719 (pomysł 12): bestiariusz. Z lewej ryciny (nieznane: puste miejsce, spotkane: cień), z prawej wybrana z opisem
+  let wybranaBestia = null;
+  function stronaBestii(lewa, prawa) {
+    const B = gra.bestie, ids = Object.keys(BESTIARIUSZ), jest = id => B[id] != null;
+    if (!wybranaBestia || !jest(wybranaBestia)) wybranaBestia = ids.find(id => bestiaPoznana(gra, id)) || ids.find(jest) || null;
+    lewa.append(kn('h2', '', 'Bestiariusz')); const siatka = kn('div', 'bestie'); lewa.append(siatka);
+    const rycina = (id, kl) => { const i = kn('img', kl); i.src = `grafika/ui/bestia-${id}.webp`; i.alt = ''; return i; };
+    for (const id of ids) { const zna = bestiaPoznana(gra, id), b = kn('button', zna ? 'zna' : jest(id) ? 'cien' : 'pusta'); b.type = 'button'; b.disabled = !jest(id);
+      if (jest(id)) { b.append(rycina(id), kn('b', '', zna ? BESTIARIUSZ[id].nazwa : `${B[id]} z ${BESTIARIUSZ[id].ile}`)); b.setAttribute('aria-pressed', String(id === wybranaBestia)); b.setAttribute('aria-label', BESTIARIUSZ[id].nazwa); b.addEventListener('click', () => { wybranaBestia = id; pokazKsiege(); }); } else b.append(kn('b', '', '?'));
+      siatka.append(b); }
+    if (!wybranaBestia) { prawa.append(kn('p', 'tresc', 'Pierwszy potwór, którego spotkasz, trafi na tę stronę.')); return; }
+    const id = wybranaBestia, O = BESTIARIUSZ[id], zna = bestiaPoznana(gra, id);
+    prawa.append(kn('h2', '', O.nazwa), rycina(id, 'rycina' + (zna ? '' : ' cien')), kn('p', 'nr', `Zabite: ${B[id]}`));
+    if (zna) prawa.append(kn('p', 'tresc', O.opis), kn('p', 'premia', `Twoje cięcia ranią go o ${Math.round((BESTIA_CIOS - 1) * 100)}% mocniej.`));
+    else prawa.append(kn('p', 'tresc', `Zabij jeszcze ${O.ile - B[id]}, żeby poznać jego zwyczaj.`));
   }
   const NAZWY_MAP = { polana: 'Polana', bagno: 'Bagno', kurhan: 'Kurhan' };
   function stronaSladow(lewa, prawa) {
