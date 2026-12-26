@@ -36,7 +36,9 @@ def lustro(im, i):
     return Image.fromarray(wyn.astype('uint8'))
 def reka():
     im = klatka('brg74'); m = wielokat(im, RAMIE); a = np.asarray(im).astype(float).copy(); a[..., 3] *= m; return Image.fromarray(a.astype('uint8'))
-def gora():
+BAZY = {}
+def zloz(n, mk): im, x, y, q, p = BAZY[n]; k, dl, pod = mk(q); return poloz(im, x, y, k, dl, pod=pod, piesc=p)
+def gora(mk=lambda q: (-63 + 4 * q, 0.8, False)):   # mk: kąt miecza, długość w skrócie, czy pod postacią
     W, R = {}, reka(); N = KOL['biegGora']
     for i, n in enumerate(N):
         im = klatka(n); ex, ey = lokiec(im); a = np.asarray(jedna(lustro(im, i))).astype(float).copy(); yy, xx = np.mgrid[0:im.height, 0:im.width]
@@ -44,18 +46,18 @@ def gora():
         q = math.cos((i - 2) / 24 * 2 * math.pi); kat = -3 + 5 * q   # lekki wymach z kroku
         r = Image.new('RGBA', im.size); r.paste(R, (ZAP, ZAP // 2)); r = r.rotate(kat, center=(ELW[0] + ZAP, ELW[1] + ZAP // 2), translate=(ex - ELW[0], ey - ELW[1]), resample=Image.BICUBIC)
         im.alpha_composite(r); t = math.radians(-kat); px, py = -1.5, 29.5; fx, fy = ex + px * math.cos(t) - py * math.sin(t), ey + px * math.sin(t) + py * math.cos(t)
-        W[n] = poloz(im, fx + ZAP, fy + ZAP // 2, -63 + 4 * q, 0.8, piesc=5.5)
+        BAZY[n] = (im, fx + ZAP, fy + ZAP // 2, q, 5.5); W[n] = zloz(n, mk)
     return W
 def bez_okruchow(im):   # resztki rękojeści nad barkiem
     a = np.asarray(im).copy(); m = (a[..., 3] > 90).astype('uint8'); o = cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), 'uint8')), np.ones((3, 3), 'uint8')); a[:62, :70, 3] = np.where(o[:62, :70] > 0, a[:62, :70, 3], 0); a[:32, 70:84, 3] = np.where(o[:32, 70:84] > 0, a[:32, 70:84, 3], 0); return Image.fromarray(a)
-def dol():
+def dol(mk=lambda q: (240 + 7 * q, 0.76, False)):
     W = {}; N = KOL['biegDol']; G_ = gladki(P_DOL)
     for i, n in enumerate(N):
         im = zap(jedna(bez_okruchow(zdejmij_dol(klatka(n))))); fx, fy = P_DOL[i][0] + ZAP, P_DOL[i][1] + ZAP // 2; prz = -0.5 * max(0, P_DOL[i][0] - 30); pdy = 0.55 * max(0, 110 - P_DOL[i][1])   # pięść sprzed brzucha wraca do biodra
         a = np.asarray(im); yy, xx = np.mgrid[0:im.height, 0:im.width].astype('float32'); g = np.exp(-(((xx - fx - prz) / 27) ** 2 + ((yy - fy - pdy) / 19) ** 2)).astype('float32')
         b = cv2.remap(np.dstack([a[..., :3].astype('float32') * (a[..., 3:] / 255), a[..., 3].astype('float32')]), (xx - prz * g).astype('float32'), (yy - pdy * g).astype('float32'), cv2.INTER_CUBIC); al = np.clip(b[..., 3:], 0, 255)
         im = Image.fromarray(np.dstack([np.clip(b[..., :3] / np.maximum(al / 255, .02), 0, 255), al[..., 0]]).astype('uint8')); q = (G_[i][0] - 17) / 56
-        W[n] = poloz(im, fx + prz, fy + pdy, 240 + 7 * q, 0.76)
+        BAZY[n] = (im, fx + prz, fy + pdy, q, 6.5); W[n] = zloz(n, mk)
     return W
 if __name__ == '__main__':
     W = {**{'jg%d' % i: (W_, n) for i, (n, W_) in enumerate(gora().items())}, **{'jd%d' % i: (W_, n) for i, (n, W_) in enumerate(dol().items())}}; dane = {}; X = Y = H = 0; ark = Image.new('RGBA', (2048, 2048))
