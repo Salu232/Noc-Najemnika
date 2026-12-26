@@ -201,11 +201,11 @@ export function zrobWode(P, obrazy, w, strumyk, bloto, mgielka, odnogi = [], bro
   const obraz = siatka({ poz: new Float32Array([w.x, w.y, w.x + W, w.y, w.x + W, w.y + H, w.x, w.y + H]), dane: new Float32Array([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0]), nurt: new Float32Array(12), ind: new Uint16Array([0, 1, 2, 0, 2, 3]) }, P.Shader.from(WIERZCH, OBRAZ, u1));
   const u2 = { uWoda: fak(I('kafel'), WR.REPEAT), uNurt: nur, uSzum: T, uBloto: fak(bloto, WR.REPEAT), uCzas: 0, uTint: tint, uRozm: new Float32Array([704, 385]), uBrod: new Float32Array(brod || [-9e4, -9e4, 1]) }; UU.push(u2);
   const strumien = new P.Container(), shW = P.Shader.from(WIERZCH, WSTEGA, u2); strumien.addChild(siatka(wstega(strumyk), shW), ...odnogi.map(o => siatka(wstega(o, o.koniec ?? 90, 0, o.start ?? 150), shW)));
-  const bry = zrobBryzge(P, w.splyw, mgielka), bryzga = bry.C;
+  const bry = w.splyw ? zrobBryzge(P, w.splyw, mgielka) : null, bryzga = bry && bry.C;   // v774: mostek jest już bez wodospadu
   const nogi = zrobNogi(P, { uWoda: u2.uWoda, uNurt: nur, uSzum: T, uBloto: T, uTint: tint, uRozm: new Float32Array([704, 385]) }, [strumyk, ...odnogi]);
   return { obraz, strumien, bryzga, wNurcie: [], brodza(C, czas, dt) { nogi(C, this.wNurcie, czas, dt);   // wNurcie: kto w tej klatce stoi w wodzie
   }, tik(dt) {
     for (const u of UU) u.uCzas = (u.uCzas + dt) % 4000;
-    bry.tik(dt);
+    if (bry) bry.tik(dt);
   } };
 }

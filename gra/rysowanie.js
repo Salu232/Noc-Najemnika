@@ -1876,7 +1876,7 @@ void main() {
   if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
   if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
     const sp = new P.Sprite(T.mgla[i % 3]); sp.anchor.set(0.5); sp.width = sz; sp.height = wy; sp.tint = 0x8a55e0; sp.blendMode = P.BLEND_MODES.ADD; sp.alpha = 0; aktorzy.addChild(sp); const x = WEJSCIE_KOPCA.x + dx, y = WEJSCIE_KOPCA.y + dy; sp.zIndex = y + (i ? 0 : -30); return { sp, x, y, a, zak, f: i * 1.9 }; });
-  if (zywaWoda) { zywaWoda.bryzga.zIndex = Math.max(...WZORCE.filter(w => w.splyw).map(w => w.splyw[1])) + 6; aktorzy.addChild(zywaWoda.bryzga); }
+  if (zywaWoda && zywaWoda.bryzga) { zywaWoda.bryzga.zIndex = Math.max(...WZORCE.filter(w => w.splyw).map(w => w.splyw[1])) + 6; aktorzy.addChild(zywaWoda.bryzga); }
   for (const n of nurtyWz) for (const b of n.bryzgi) aktorzy.addChild(b.C);
   for (const w of WZORCE) if (w.kolo && obrazyKurhanu['wz-' + w.id + '-kolo']) try { const k = zrobKolo(P, obrazyKurhanu['wz-' + w.id + '-kolo'], w, karta); kolaWz.push(k); aktorzy.addChild(k.C); } catch (e) { console.warn('[KOŁO]', e); }   // v565 (B4): koło wodne, które się kręci
   { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
