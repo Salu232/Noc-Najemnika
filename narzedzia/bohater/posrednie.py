@@ -6,6 +6,7 @@ import sys, os, json, re, numpy as np, cv2
 from PIL import Image
 kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat); G = os.path.join(kat, '../../grafika/')
 import manekin_piec as mp; mc = mp.mc
+import manekin_dobycie as md
 CM = 200 / 172
 KOL = [('B', 0), ('A', 0), ('B', 1), ('A', 1), ('B', 2), ('A', 2), ('A', 3), ('B', 3), ('A', 4), ('B', 4), ('A', 5), ('B', 5)]
 KAM = {'b': 105, 'g': 30, 'd': 150}
@@ -14,7 +15,7 @@ OBS = dict(w=1.03, n=10, p={})
 def ark():
     s = open(os.path.join(kat, '../../gra/boh-flow.js'), encoding='utf8').read(); o = {}
     for m in re.finditer(r"plik: '([^']+)', k: \{([^}]*)\}", s):
-        if m.group(1) == 'bohater-zar.webp': continue   # v752: to żar na ostrzu, te same nazwy póz
+        if m.group(1) in ('bohater-zar.webp', 'bohater-chod-laduje.webp'): continue   # v752: to żar na ostrzu, te same nazwy póz
         for k, v in re.findall(r"(\w+):\[([^\]]+)\]", m.group(2)): o[k] = (m.group(1), [float(x) for x in v.split(',')])
     return o
 ARK = ark(); OBR = {}
@@ -26,9 +27,16 @@ def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego
         n, i = KOL[int(k[2:])]; q = (mc.A if n == 'A' else mc.B)[i]; naz = {'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]; q = {**q, 'm': mc.INACZEJ.get((naz, 'AB'.index(n), i), q['m'])}; S = SER[kier]; dy = S['p'].get(n + str(i), (0,))[0]; return im, np.array([ax * w, ay * h]), q, S['w'], S['n'] - dy, kier
     if k[0] == 'o': i = int(k[1:]); q = mp.obrot(30 * i - (360 if i > 6 else 0)); return im, np.array([ax * w, ay * h]), q, OBS['w'], OBS['n'] - OBS['p'].get(k, 0), 'b'
     if k[0] in 'mc': return im, np.array([ax * w, ay * h]), mp.ZEST[('mocny' if k[0] == 'm' else 'ciezki') + {'b': 'Bok', 'g': 'Gora', 'd': 'Dol'}[kier]][int(k[2:])], 1.03, 10, kier   # v745
+    if k[0] == 'w':   # v757: wyciąganie zza pleców; obie dłonie zawsze podane osobno, żeby kości były w tej samej kolejności
+        return im, np.array([ax * w, ay * h]), dlonie(md.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier
     q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
+def dlonie(q):
+    d, m = np.array(q['d'], float), mc.jed(np.array(q['m'], float)); return {**q, 'pw': tuple(q.get('pw', d + m * 5)), 'lw': tuple(q.get('lw', d - m * 7)), 'lp': tuple(q.get('lp', (.75, -.15, -1)))}
 def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
     o = {}
+    if 'lw' in q1 or 'lw' in q2:
+        q1, q2 = dlonie(q1), dlonie(q2)
+        for k in ('pw', 'lw', 'lp'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
     for k in ('L', 'P', 'b', 't', 'd'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
     for k in ('skB', 'skR', 'g'): o[k] = q1[k] * (1 - f) + q2[k] * f
     a, b = mc.jed(np.array(q1['m'], float)), mc.jed(np.array(q2['m'], float)); th = np.arccos(np.clip(a @ b, -1, 1)); o['m'] = tuple(a if th < .02 else (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)); return o
@@ -42,23 +50,49 @@ def kosci(q, sk, niz):   # odcinki 2D od kotwicy: [(a, b, promień)], miecz osob
 def odl(P, a, b):
     ab = b - a; t = np.clip(((P - a) @ ab) / max(1e-6, ab @ ab), 0, 1); return np.linalg.norm(P - a - t[..., None] * ab, axis=-1)
 def metal(im): c = im[..., :3]; return (c.max(-1) - c.min(-1) < 34) & (c.mean(-1) > 88) & (im[..., 3] > 120)
+# v757: to, co miecz zasłaniał, bierze się z sąsiedniej pozy, gdzie widać twarz, futro albo plecy; dopasowanie po rysunku wokół dziury
+DAWCA = {'wb3': 'wb2', 'wb4': 'wb5', 'wd4': 'wd3', 'wd5': 'wd3', 'wg2': 'wg3', 'wg3': 'wg4', 'wg5': 'wg4'}; SZER = {'wg2': 5}
+def zalataj(cialo, dz, M, kd):
+    D = poza(kd)[0]; al = cialo[..., 3] > 128; n, lab, st, _ = cv2.connectedComponentsWithStats((dz & cv2.dilate((al & ~dz).astype(np.uint8), np.ones((5, 5))).astype(bool) | (dz & al)).astype(np.uint8))
+    for i in range(1, n):
+        x, y, w, h, ile = st[i]
+        if ile < 12: continue
+        for y0 in range(y, y + h, 40):   # po kawałku, bo głowa i tułów przesuwają się różnie
+            Y0, Y1, X0, X1 = max(0, y0 - 14), min(dz.shape[0], y0 + 54), max(0, x - 14), min(dz.shape[1], x + w + 14); ok = (al & ~dz)[Y0:Y1, X0:X1]
+            if ok.sum() < 60: continue
+            wz = cialo[Y0:Y1, X0:X1, :3][ok]; naj = (1e18, 0, 0); hD, wD = D.shape[:2]; yy, xx = np.where(ok); sr = [(cialo.shape[1] - D.shape[1]) // 2, 0]
+            if ok.sum() > 900: j = np.random.default_rng(1).choice(len(yy), 900, False); yy, xx, wz = yy[j], xx[j], wz[j]
+            for dy in range(-90, 91, 2):
+                for dx in range(-90, 91, 2):
+                    a, b = yy + Y0 + dy, xx + X0 + dx; q = (a >= 0) & (a < hD) & (b >= 0) & (b < wD)
+                    if q.mean() < .8: continue
+                    v = D[a[q], b[q]]; e = (np.abs(v[:, :3] - wz[q]).mean(1) * (v[:, 3] > 128) + 90 * (v[:, 3] <= 128)).mean() + 60 * (1 - q.mean())
+                    if e < naj[0]: naj = (e, dy, dx)
+            e, dy, dx = naj; yy, xx = np.where(lab == i); q = (yy >= y0) & (yy < y0 + 40); yy, xx = yy[q], xx[q]; a, b = yy + dy, xx + dx; q = (a >= 0) & (a < hD) & (b >= 0) & (b < wD)
+            if e > 48: continue
+            v = D[a[q], b[q]]; t = v[:, 3] > 128; cialo[yy[q][t], xx[q][t], :3] = v[t, :3]; cialo[yy[q][t], xx[q][t], 3] = 255
 def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane koło miejsca, które wskazuje manekin
-    im, an, q, sk, niz, kier = poza(k); mc.kamera(KAM[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
+    im, an, q, sk, niz, kier = poza(k)
+    if PARA_W and 'lw' not in q: q = dlonie(q)
+    mc.kamera(KAM[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
     dl = np.linalg.norm(t - h)
     for ob in np.radians(np.arange(-14, 14.1, 2)):
         for px in range(-10, 11, 2):
             c, s = np.cos(ob), np.sin(ob); d = (t - h) / max(1, dl); n = np.array([-d[1], d[0]]); h1 = h + n * px; d1 = np.array([c * d[0] - s * d[1], s * d[0] + c * d[1]]); t1 = h1 + d1 * dl; ile = np.linspace(.2, .98, 60)[:, None] * (t1 - h1) + h1 + an; xi, yi = np.round(ile).astype(int).T; ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H); w = me[yi[ok], xi[ok]].sum() - abs(ob) * 6 - abs(px) * .25
             if w > naj[0]: naj = (w, h1, t1)
+    if k[0] == 'w' and (int(k[2:]) < 2 or k == 'wd2'): pusty = im.copy(); pusty[..., 3] = 0; return im, pusty, an, q, sk, niz, kier, L, (h, t)   # miecz na plecach rusza się razem z ciałem
     _, h, t = naj; d = (t - h) / max(1, dl); wz = (P - h) @ d; bok = np.abs((P - h) @ np.array([-d[1], d[0]])); skr = min(1, dl / (119 * CM * sk)); kon = dl + 8
-    while kon < dl + 40 and (me * ((wz > kon) & (wz < kon + 4) & (bok < 3))).sum() > 2: kon += 4
-    ost = (wz > 25 * CM * sk * skr) & (wz < kon) & (bok < 8); poza_c = np.ones((H, W), bool)
+    while kon < dl + (95 if k[0] == 'w' else 40) and (me * ((wz > kon) & (wz < kon + 4) & (bok < (6 if k[0] == 'w' else 3)))).sum() > 2: kon += 4
+    ost = (wz > 25 * CM * sk * skr) & (wz < kon) & (bok < (np.minimum(SZER[k], np.maximum(0, kon - wz) * .3 + 1) if k in SZER else 8)); poza_c = np.ones((H, W), bool)
     for a, b, r in L: poza_c &= odl(P, a, b) > r + 5
     uch = (wz > -4) & (wz <= 25 * CM * sk * skr) & (bok < 9); jl = (np.abs((wz - 27 * CM * sk * skr)) < 11) & (bok < 19)
     M = (ost & (poza_c | (cv2.dilate(me, np.ones((3, 3))) > 0))) | uch | (jl & poza_c); M &= im[..., 3] > 0
     ms = cv2.GaussianBlur(M.astype(np.float32), (3, 3), 0); miecz = im.copy(); miecz[..., 3] *= ms
     cialo = im.copy(); pel = (im[..., 3] > 128) & ~M; wyp = cv2.morphologyEx(pel.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) > 0; dz = cv2.dilate(M.astype(np.uint8), np.ones((3, 3))) > 0
-    rgb = cv2.inpaint(im[..., :3].clip(0, 255).astype(np.uint8), ((dz | (im[..., 3] < 60)) * 255).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32); cialo[dz, :3] = rgb[dz]; cialo[..., 3] = np.where(M, np.where(wyp, 255, 0), im[..., 3]); return cialo, miecz, an, q, sk, niz, kier, L, (h, t)
-PAM = {}
+    rgb = cv2.inpaint(im[..., :3].clip(0, 255).astype(np.uint8), ((dz | (im[..., 3] < 60)) * 255).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32); cialo[dz, :3] = rgb[dz]; cialo[..., 3] = np.where(M, np.where(wyp, 255, 0), im[..., 3])
+    if k in DAWCA: zalataj(cialo, dz, M, DAWCA[k])
+    return cialo, miecz, an, q, sk, niz, kier, L, (h, t)
+PAM = {}; PARA_W = any(re.search(r'w[bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
 def przem(im, mx, my):
     p = im.copy(); p[..., :3] *= p[..., 3:] / 255; o = cv2.remap(p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o.clip(0, 255)
 def klatka(k1, k2, f):

@@ -6,6 +6,7 @@ from PIL import Image
 from scipy import ndimage as nd
 kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat)
 import manekin_piec as mp; mc = mp.mc
+import manekin_dobycie as md; mp.ZEST.update({'dob' + k.capitalize(): md.pozy(k) for k in md.KAM})   # v757: wyciąganie miecza zza pleców
 exec(open(kat+'/przewrot_gemini.py').read().split('plan = json.load')[0])   # klucz, pozy, skala z przewrotu
 plan = json.load(open(sys.argv[1])); kl = []
 def ton(im):

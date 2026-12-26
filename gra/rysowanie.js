@@ -3349,7 +3349,7 @@ void main() {
   // ---------- bohater ----------
   // Miecz (Patryk, 24 XI 13:27: wyciągania „nie widać”, chowanie „za szybkie”): wyciąga przez 1 s, chowa przez 1,3 s,
   // a chowa dopiero 1,5 s po tym, jak zrobi się spokojnie. Oba ruchy widać też w marszu, a cios, unik i blok kończą wyciąganie od razu.
-  const MIECZ = { wyciaga: 0.8, chowa: 1.15, spokojPrzed: 1.5 };
+  const MIECZ = { wyciaga: 0.9, chowa: 1.25, spokojPrzed: 1.5 };
   const stanRys = {
     miecz: 'schowany', mieczP: 0, spokoj: 0, blokOd: 0, blokowal: false, blokCios: -9, parowanieOd: -9,   // mieczP: 0 w pochwie, 1 w dłoni
     upadlOd: -1, poprzZycie: BOHATER.zycie, slad: [], poprzStan: 'wolny',

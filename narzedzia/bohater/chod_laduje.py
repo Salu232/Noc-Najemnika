@@ -5,7 +5,7 @@ import re, sys, os, numpy as np, cv2
 from PIL import Image, ImageDraw
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', ''); s = open(G + 'gra/boh-flow.js', encoding='utf8').read(); A = {}
 for m in re.finditer(r"plik: ?'([^']+)' ?, k: \{([^}]*)\}", s):
-    if 'zar' in m[1]: continue
+    if 'zar' in m[1] or 'chod-laduje' in m[1]: continue
     for k, v in re.findall(r'"?(\w+)"?:\[([^\]]*)\]', m[2]):
         if v and k not in A: A[k] = (m[1], [float(x) for x in v.split(',')])
 def poza(k): p, v = A[k]; x, y, w, h = map(int, v[:4]); return Image.open(G + 'grafika/' + p).convert('RGBA').crop((x, y, x + w, y + h)), np.array([v[4] * w, v[5] * h])
