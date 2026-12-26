@@ -89,6 +89,7 @@ export function zagraj(z) {
   if (z.typ === 'bicie_serca') { serceDwa(t); return; }   // v621
   if (z.typ === 'sen') { dzwiekSnu(t + 0.9, z.co); return; }   // v626
   if (z.typ === 'echo') { if (z.co === 'wchodzi') { szum(t, 2.4, 'bandpass', 300, 880, 0.07, 2.2); ton(t + 0.1, 2.2, 'sine', 392, 385, 0.022); } else szum(t, 1.2, 'highpass', 2200, 5200, 0.05); return; }   // v624: tchnienie, gdy echo wstaje; suchy szelest, gdy się sypie
+  if (z.typ === 'probka' && z.n === 'krok') { krok(0.09); return; }   // drobne kroki w gardzie
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
@@ -99,6 +100,7 @@ export function zagraj(z) {
     case 'zamach':
       if (z.rodzaj !== 'ciezki' && miecz('miecz-swist', z.mocny || z.rodzaj === 'szeroki' ? 0.5 : z.ciezki ? 0.4 : 0.32, z.mocny || z.rodzaj === 'szeroki' ? 0.72 : z.rodzaj === 'pchniecie' ? 1.25 : z.rodzaj === 'obrot' ? 0.8 : z.ciezki ? 0.86 : z.rodzaj === 'oddolu' ? 1.08 : 1)) break;
       if (z.rodzaj === 'szeroki') { szum(t, 0.3, 'bandpass', 260, 1300, 0.5, 1); szum(t + 0.05, 0.2, 'bandpass', 700, 2100, 0.18, 1.4); ton(t, 0.22, 'sawtooth', 120, 70, 0.06); }   // v745: niski, długi świst dookoła
+      else if (z.rodzaj === 'ciezki' && miecz('miecz-ciezki', 0.62)) ton(t + 0.12, 0.38, 'sine', 92, 34, 0.35);   // v766: nagranie od gorka, pod spodem ciche tąpnięcie
       else if (z.rodzaj === 'ciezki') { szum(t, 0.15, 'bandpass', 1500, 320, 0.42, 1.1); ton(t + 0.12, 0.42, 'sine', 92, 34, 0.55); szum(t + 0.12, 0.3, 'lowpass', 900, 140, 0.55, 0.8); szum(t + 0.15, 0.4, 'bandpass', 1900, 700, 0.1, 1.2); }   // v745: spada w dół i tąpnięcie w ziemię
       else if (z.mocny) { szum(t, 0.32, 'bandpass', 250, 1100, 0.5, 1); ton(t, 0.25, 'sawtooth', 110, 60, 0.08); }
       else if (z.rodzaj === 'pchniecie') { szum(t, 0.11, 'bandpass', 1300, 3600, 0.26, 2); ton(t + 0.02, 0.09, 'triangle', 1500, 900, 0.03); }   // v739: krótki, wysoki świst
@@ -115,7 +117,7 @@ export function zagraj(z) {
     case 'naladowany': ton(t, 0.2, 'sine', 520, 980, 0.18); break;
     case 'trafienie': if (miecz('miecz-cialo', z.mocny ? 1 : 0.85, z.mocny ? 0.86 : 1)) { if (z.mocny) ton(t, 0.14, 'sine', 120, 42, 0.4); break; } ton(t, 0.12, 'sine', 140, 45, 0.6); szum(t, 0.08, 'lowpass', 2200, 500, 0.35); break;
     case 'grzeznie': ton(t, 0.18, 'square', 190, 120, 0.12); szum(t, 0.16, 'bandpass', 1800, 900, 0.3, 3); break;
-    case 'blok': ton(t, 0.14, 'sine', 150, 62, 0.5); stal(t, 610 + Math.random() * 90, 0.2, 0.13, 0.7); szum(t, 0.05, 'highpass', 3200, 2000, 0.24); szum(t + 0.03, 0.14, 'lowpass', 500, 180, 0.22); break;   // v593: tępe uderzenie i but w ziemi
+    case 'blok': if (miecz('blok', 0.6)) { ton(t, 0.12, 'sine', 150, 62, 0.22); break; } ton(t, 0.14, 'sine', 150, 62, 0.5); stal(t, 610 + Math.random() * 90, 0.2, 0.13, 0.7); szum(t, 0.05, 'highpass', 3200, 2000, 0.24); szum(t + 0.03, 0.14, 'lowpass', 500, 180, 0.22); break;   // v593: tępe uderzenie i but w ziemi
     case 'garda_blysk': szum(t, 0.18, 'highpass', 5200, 3200, 0.14); ton(t, 0.16, 'sine', 2600, 3100, 0.05); break;   // v478: szelest stali przy wejściu w gardę
     case 'postawa': if (z.niska) { stal(t, 392, 0.55, 0.06, 0.5); szum(t, 0.3, 'bandpass', 900, 380, 0.16, 1.4); } else { stal(t, 1480, 0.4, 0.045, 1); szum(t, 0.16, 'highpass', 3400, 5600, 0.1); } break;   // v594: niska postawa brzmi nisko, wysoka wysoko
     case 'ciecie_szermierza': szum(t, 0.17, 'bandpass', z.niska ? 480 : 800, z.niska ? 1500 : 2600, 0.36, 1.3); stal(t, z.niska ? 880 : 1318, 0.16, 0.03, 1); break;   // v595: świst jego ostrza
@@ -135,8 +137,10 @@ export function zagraj(z) {
     case 'parowanie': cisza(t, 0.12, 0.17, 0.4); { const w = STOPNIE[(z.n || 1) - 1] || 1; const plik = !!probki.parowanie; stal(t, 1180 * w, 1.05, plik ? 0.06 : 0.2, 1.15); if (plik) miecz('parowanie', 0.95, 1 + (w - 1) * 0.4, stalG); else stal(t + 0.012, 1766 * w, 0.5, 0.07); } break;   // v593: wszystko na mgnienie cichnie i zostaje czysty dźwięk stali
     case 'zastaw': if (z.co === 'przepadl') { ton(t, 0.7, 'triangle', 196, 98, 0.22); szum(t, 0.4, 'lowpass', 500, 160, 0.25); } else if (z.co === 'ocalal') { stal(t, 1568, 0.7, 0.08); stal(t + 0.12, 2093, 0.9, 0.08); } break;   // v609
     case 'talizman_pek': cisza(t, 0.25, 0.5, 0.9); stal(t, 1870, 0.5, 0.2, 1.3); stal(t + 0.05, 2640, 0.9, 0.11); szum(t + 0.02, 0.9, 'highpass', 5200, 2600, 0.16, 0.8); ton(t, 0.9, 'sine', 70, 34, 0.7); break;   // v608: pęka i sypie się w proch
-    case 'rana': ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
-    case 'smierc': szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;
+    case 'rana': if (miecz('oberwanie', 0.6)) { ton(t, 0.2, 'sine', 95, 40, 0.3); break; } ton(t, 0.22, 'sine', 95, 40, 0.7); szum(t, 0.12, 'lowpass', 700, 200, 0.35); break;
+    case 'szarza': miecz('szarza', 0.55); break;
+    case 'krok': kamienPod = !!z.kamien; krok(z.biegnie ? 0.17 : 0.12); break;   // v766: rysowanie.js, gdy stopa dotyka ziemi
+    case 'smierc': if (z.cialo !== false && miecz('kosci-pek', z.ciezki ? 0.6 : 0.4, z.ciezki ? 0.82 : 1.05)) break; szum(t, 0.2, 'lowpass', 1000, 250, 0.4); break;
     case 'totem_traf': ton(t, 0.16, 'triangle', 420, 260, 0.25); szum(t, 0.1, 'bandpass', 1600, 700, 0.25, 2); break;
     case 'totem_rozbity': ton(t, 0.7, 'sine', 90, 30, 0.9); szum(t, 0.6, 'lowpass', 1800, 120, 0.7); ton(t, 0.6, 'sawtooth', 220, 60, 0.08); break;
     case 'mikstura': ton(t, 0.3, 'sine', 420, 760, 0.2); break;
@@ -185,7 +189,7 @@ export function zagraj(z) {
     case 'rzut': szum(t, z.id === 'bomba' ? 0.22 : 0.14, 'bandpass', z.id === 'bomba' ? 700 : 2400, z.id === 'bomba' ? 300 : 1200, 0.3, 2); break;   // v262: świst rzutu
     case 'wir_wybuch': if (z.bomba) { ton(t, 0.7, 'sine', 90, 28, 1); szum(t, 0.7, 'lowpass', 3200, 150, 0.9); szum(t, 0.12, 'highpass', 4000, 2000, 0.3); break; }
       ton(t, 0.9, 'sine', 70, 22, 1); szum(t, 0.6, 'lowpass', 1800, 120, 0.8); szum(t + 0.05, 0.5, 'bandpass', 900, 250, 0.4, 2); break;
-    case 'klatwa': ton(t, 0.8, 'sine', 62, 24, 1); szum(t, 0.5, 'lowpass', 1400, 90, 0.7); szum(t, 0.25, 'highpass', 5000, 2500, 0.18); break;
+    case 'klatwa': if (miecz('klatwa-wybuch', 0.9)) { ton(t, 0.8, 'sine', 62, 24, 0.6); break; } ton(t, 0.8, 'sine', 62, 24, 1); szum(t, 0.5, 'lowpass', 1400, 90, 0.7); szum(t, 0.25, 'highpass', 5000, 2500, 0.18); break;
     // audyt_v348 (02_Bagno Paczka 2.6 #3): kroki zależne od podłoża — głuche dudnienie mokrych desek vs. mlaskanie mokrego błota
     case 'krok_bagno':
       if (z.deski) {
@@ -275,7 +279,7 @@ function wczytajProbki() {
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v268 (Patryk, 3 XII): wybuch bomby, świst noża i trucizna na ostrze, na każdej mapie
-  for (const n of ['miecz-swist', 'miecz-cialo', 'parowanie', 'bomba-wybuch', 'noz-rzut', 'trucizna-naloz', ...(NA_KURHANIE ? [] : ['kruk-krakanie', 'notatka-papier'])])   // v325: szelest posłania na każdej mapie   // v290: kruk zrywa się z drzewa na każdej mapie
+  for (const n of ['miecz-swist', 'miecz-cialo', 'parowanie', 'miecz-ciezki', 'blok', 'szarza', 'oberwanie', 'kosci-pek', 'klatwa-wybuch', 'krok-ziemia', 'krok-kamien', 'bomba-wybuch', 'noz-rzut', 'trucizna-naloz', ...(NA_KURHANIE ? [] : ['kruk-krakanie', 'notatka-papier'])])   // v325: szelest posłania na każdej mapie   // v290: kruk zrywa się z drzewa na każdej mapie
     fetch(new URL(`../dzwiek/${n}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
   // v245 (Patryk, 3 XII): dźwięki Kurhanu, z czterech wersji każdego wybrana najlepsza (dzwon przyciszony o 4 półtony i z pogłosem katedry). v248: Patryk wybrał uchem: dzwon_1 i dzwon_4, drzwi #3, nowy posąg (pęka, jęk, klątwa)
@@ -302,6 +306,7 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
   return true;
 }
+let kamienPod = false; const krok = g => miecz(kamienPod ? 'krok-kamien' : 'krok-ziemia', g);
 // v764 (gork przez ElevenLabs, wybrał Sal 26 XII): nagrany miecz. Jedno nagranie na wiele ciosów, więc wysokość za każdym razem trochę inna.
 function miecz(n, glos, tempo = 1, wyjscie = glosnosc) {
   const b = probki[n], t = ac.currentTime; if (!b) return false; if (t - (ostatnio[n] ?? -9) < 0.03) return true;

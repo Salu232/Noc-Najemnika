@@ -2413,11 +2413,11 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (gra.faza === 'walka' && !gra.krypta && ETAPY[gra.etap] && !ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) lupFali(gra, e);   // v667
     // ciało pada od bohatera (rysowanie najpierw pokazuje upadek, potem zostawia ślad na ziemi)
     const odBoh = Math.cos(kat) >= 0 ? 1 : -1;
-    if (e.typ.duch) { gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }, { typ: 'smierc', ciezki: false }); return; }   // upiór nie zostawia ciała: rozwiewa się
+    if (e.typ.duch) { gra.zdarzenia.push({ typ: 'mgla', x: e.x, y: e.y }, { typ: 'smierc', ciezki: false, cialo: false }); return; }   // upiór nie zostawia ciała: rozwiewa się
     gra.slady.push({ typ: 'cialo', wrog: e.typ.nazwa, x: e.x, y: e.y, obrot: odBoh * losuj(0.75, 1.3), sx: -odBoh, kat, pada: true, przeciety: false });   // 26 XI, Patryk: przecięty ghul „pada śmiesznie”; wszyscy padają z filmu śmierci   // kolos i wiedźma padają z filmu (Patryk, 25 XI 16:17: przecięty boss „spada śmiesznie”)
     if (przecina) for (let i = 0; i < 10; i++) gra.krew.push({ x: e.x, y: e.y, z: 18 * e.typ.skala, vx: losuj(-60, 60), vy: losuj(-40, 40), vz: losuj(160, 300), r: losuj(1.5, 3.2) });
     gra.slady.push({ typ: 'kaluza', x: e.x, y: e.y, duza: true });
-    gra.zdarzenia.push({ typ: 'smierc', ciezki: !!e.typ.ciezki });
+    gra.zdarzenia.push({ typ: 'smierc', ciezki: !!e.typ.ciezki, cialo: e.typ.nazwa !== 'posag' });
     if (e.typ.nazwa === 'posag') gra.zdarzenia.push({ typ: 'probka', n: 'posag-rozpad', glos: 0.8, odstep: 0.5 });   // v254: posąg rozsypuje się w gruz
     // v172 (Patryk 30 XI): ostatni zabity w fali pada w zwolnionym tempie
     if (gra.faza === 'walka' && !gra.kolejka.length && !gra.wrogowie.some(o => o !== e && o.stan !== 'martwy')) gra.zdarzenia.push({ typ: 'zwolnij' });

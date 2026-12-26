@@ -33,7 +33,7 @@ import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
 import { zrobKolo } from './kolo.js';
-import { gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze, odStrumyka } from './swiat.js';
+import { naBrukuMiasta, gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze, odStrumyka } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
 import { REKWIZYTY, OGIEN_KLATEK, OGIEN_FPS, TOTEM_KLATEK, TOTEM_FPS } from './rekwizyty.js';
 import { SIAD_WEDR, GORA, PIOLUN, UMIEJETNOSCI, EKWIPUNEK, RZADKOSC, WIR, WEDROWIEC, PRZEDMIOTY, BOHATER, WROGOWIE, KLATWA, MOCNY, CIECIA, TOTEM, LUP, LATARNIA, PORTAL, DOSWIADCZENIE } from './dane.js';
@@ -5158,6 +5158,7 @@ void main() {
         stanRys.nowaRana = 0; stanRys.nowyBlok = false; stanRys.noweParowanie = false;
         if (cB && flowK) { cB.skew *= 0.35; cB.sx = 1 + (cB.sx - 1) * 0.5; cB.sy = 1 + (cB.sy - 1) * 0.5; }   // v633: ciężar ciała jest już na filmie
         if (cB) { bohS.scale.set(kN * skXMult * flipX * cB.sx, kN * skYMult * cB.sy); skewN += cB.skew;
+          if (cB.stopa && !b.wChacie && !b.brodzi) gra.zdarzenia.push({ typ: 'krok', kamien: naBrukuMiasta(b.x, b.y) || (GROBOWIEC && Math.abs(b.x - GROB_CX) < 240 && Math.abs(b.y - GROB_CY) < 160), biegnie: !!b.biegnie });   // v766: odgłos kroku razem z kurzem spod buta
           if (cB.stopa && !b.wChacie) kurz(b.x - Math.sign(ddx) * 6, b.y + 2, Math.atan2(-ddy, -ddx), b.biegnie ? 3 : 1, b.biegnie ? 0.85 : 0.5); }
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));

@@ -22,7 +22,8 @@ export const ZDARZENIA = {
   chwyt: { kat: 'walka', opis: 'Wróg chwycił bohatera. calun: chwyt Całunnika.', pola: ['calun', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   garda_blysk: { kat: 'walka', opis: 'Telegraf gardy wroga (Rycerz): po serii lekkich ciosów wróg za chwilę stawia gardę.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   garda_pek: { kat: 'walka', opis: 'Ciężki cios, Wir, Szarża albo Doskok rozbija gardę wroga: krótkie ogłuszenie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
-  szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },   // v539: dopisane po audycie Atiego
+  szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
+  krok: { kat: 'walka', opis: 'Stopa bohatera dotyka ziemi (chód i bieg, nie w wodzie i nie w chacie). kamien: bruk miasta albo posadzka Grobowca, biegnie: bieg (głośniej).', pola: ['kamien', 'biegnie'], wysyla: ['rysowanie'], czyta: ['dzwiek'] },   // v766
   pancerz_pek: { kat: 'walka', opis: 'Skorupa pełzacza pękła od drugiego albo mocnego cięcia: chwilę leży odsłonięty.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v713
   malo_zycia: { kat: 'walka', opis: 'Bohaterowi zostało 15% życia albo mniej: jedno uderzenie serca z oddechem.', pola: [], wysyla: ['rysowanie'], czyta: ['dzwiek'] },   // v713
   garda_klang: { kat: 'walka', opis: 'Wróg odbił lekki cios bohatera. n: która wymiana w pojedynku (bez n: zwykła garda).', pola: ['n', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
@@ -50,7 +51,7 @@ export const ZDARZENIA = {
   przeciete: { kat: 'walka', opis: 'Jeden cios przeciął 3 lub więcej wrogów. ile: ilu.', pola: ['ile'], wysyla: ['walka'], czyta: ['rysowanie'] },
   przenika: { kat: 'walka', opis: 'Ostrze przeszło przez upiora (mgła, bez obrażeń). Dziś nikt nie reaguje.', pola: ['x', 'y'], wysyla: ['walka'], czyta: [] },
   rana: { kat: 'walka', opis: 'Bohater dostał cios.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek', 'hud'] },
-  smierc: { kat: 'walka', opis: 'Wróg zginął. ciezki: ciężki wróg (dłuższe zamrożenie klatki w main).', pola: ['ciezki'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
+  smierc: { kat: 'walka', opis: 'Wróg zginął. ciezki: ciężki wróg (dłuższe zamrożenie klatki w main). cialo: false to duch albo posąg (bez trzasku kości).', pola: ['ciezki', 'cialo'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   snop: { kat: 'walka', opis: 'Ciężki cios w bossa albo w kilku wrogów: snop iskier. kat: kierunek od bohatera, boss: czy w bossa.', pola: ['boss', 'kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   trafienie: { kat: 'walka', opis: 'Cios bohatera trafił wrogów. ile: ilu nowych, gdzie: lista miejsc trafienia, mocny i finisz: siła ciosu. Main robi z tego krótkie zamrożenie klatki.', pola: ['finisz', 'gdzie', 'ile', 'mocny'], wysyla: ['walka'], czyta: ['main', 'rysowanie', 'dzwiek'] },
   unikniety: { kat: 'walka', opis: 'Wędrowiec-towarzysz odskoczył przed ciosem potwora.', pola: [], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
