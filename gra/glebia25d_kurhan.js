@@ -12,57 +12,57 @@
 
 const KURHAN_PUNKTY = {
   obozy: [
-    { nazwa: 'Karawana', x: 1450, y: 5020 },
-    { nazwa: 'Ruiny', x: 2720, y: 2550 },
-    { nazwa: 'Grobowiec', x: 5350, y: 4120 },
-    { nazwa: 'Kamien', x: 5758, y: 1850 },
+    { nazwa: 'Karawana', x: 1800, y: 7320 },
+    { nazwa: 'Ruiny', x: 3808, y: 3526 },
+    { nazwa: 'Grobowiec', x: 7518, y: 5752 },
+    { nazwa: 'Kamien', x: 8298, y: 2458 },
   ],
   // Subtelne cienie kontaktowe AO pod progami i masywami (bez ciemnych plam na środku placu)
   cienieKontaktowe: [
-    { x: 1946, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
-    { x: 3494, y: 3075, rx: 108, ry: 30, alfa: 0.58 },
-    { x: 4130, y: 3510, rx: 68, ry: 26, alfa: 0.52 },
-    { x: 4350, y: 3660, rx: 68, ry: 26, alfa: 0.52 },
-    { x: 5350, y: 3915, rx: 118, ry: 32, alfa: 0.62 },
-    { x: 7050, y: 4800, rx: 132, ry: 38, alfa: 0.62 },
-    { x: 7360, y: 4940, rx: 120, ry: 34, alfa: 0.58 },
-    { x: 1730, y: 4930, rx: 175, ry: 44, alfa: 0.54 },
-    { x: 1010, y: 4990, rx: 84, ry: 28, alfa: 0.62 },
+    { x: 3034, y: 4051, rx: 108, ry: 30, alfa: 0.58 },
+    { x: 4582, y: 4051, rx: 108, ry: 30, alfa: 0.58 },
+    { x: 5734, y: 4936, rx: 68, ry: 26, alfa: 0.52 },
+    { x: 5954, y: 5086, rx: 68, ry: 26, alfa: 0.52 },
+    { x: 7518, y: 5547, rx: 118, ry: 32, alfa: 0.62 },
+    { x: 9642, y: 6768, rx: 132, ry: 38, alfa: 0.62 },
+    { x: 9948, y: 6904, rx: 120, ry: 34, alfa: 0.58 },
+    { x: 2080, y: 7230, rx: 175, ry: 44, alfa: 0.54 },
+    { x: 1360, y: 7290, rx: 84, ry: 28, alfa: 0.62 },
     // K2 (Ati, 20 XII): brakujące cienie kontaktowe AO pod pozostałymi punktami 8000×6000 (młyn, chata, łódź, menhiry, koksownik, skrzynie, totem, kamień)
-    { x: 3075, y: 2620, rx: 46, ry: 18, alfa: 0.56 },
-    { x: 1820, y: 5090, rx: 95, ry: 30, alfa: 0.54 },
-    { x: 480, y: 4906, rx: 52, ry: 18, alfa: 0.60 },
+    { x: 4163, y: 3596, rx: 46, ry: 18, alfa: 0.56 },
+    { x: 2170, y: 7390, rx: 95, ry: 30, alfa: 0.54 },
+    { x: 805, y: 6782, rx: 52, ry: 18, alfa: 0.60 },
   ],
   wodaFale: [],   // v564: kręgi na jeziorze rysuje gra/woda.js
   strumyk: [],   // v563: płynącą wodę rysuje gra/woda.js
   klatwa: [
-    { x: 6350, y: 1520, r: 58, ile: 10 },
-    { x: 480, y: 4900, r: 38, ile: 6 },
+    { x: 8890, y: 2128, r: 58, ile: 10 },
+    { x: 801, y: 6772, r: 38, ile: 6 },
   ],
   oparyProgu: [
-    { x: 6690, y: 1360, szer: 150, wys: 56 },
+    { x: 9230, y: 1968, szer: 150, wys: 56 },
     // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
   ],
   mglaStrefy: [
-    { x: 6480, y: 4920, rx: 560, ry: 300, ilosc: 9 },
-    { x: 560, y: 4120, rx: 320, ry: 170, ilosc: 4 },
-    { x: 3420, y: 5140, rx: 460, ry: 220, ilosc: 7 },
-    { x: 745, y: 1560, rx: 380, ry: 190, ilosc: 6 },
-    { x: 6450, y: 1470, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
-    { x: 5350, y: 4070, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
-    { x: 4820, y: 3985, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
-    { x: 3470, y: 3900, rx: 330, ry: 130, ilosc: 5 },   // v563: opary nad wodą poniżej kamiennego mostka
+    { x: 9072, y: 6888, rx: 560, ry: 300, ilosc: 9 },
+    { x: 560, y: 5720, rx: 320, ry: 170, ilosc: 4 },
+    { x: 4720, y: 7540, rx: 460, ry: 220, ilosc: 7 },
+    { x: 1045, y: 2210, rx: 380, ry: 190, ilosc: 6 },
+    { x: 8990, y: 2078, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
+    { x: 7518, y: 5702, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
+    { x: 6988, y: 5617, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
+    { x: 5074, y: 5326, rx: 330, ry: 130, ilosc: 5 },   // v563: opary nad wodą poniżej kamiennego mostka
   ],
-  koksownik: { x: 3075, y: 2615 },
+  koksownik: { x: 4163, y: 3591 },
   latarniePylki: [
-    { x: 2035, y: 2890, r: 28 },
-    { x: 3010, y: 2710, r: 28 },
-    { x: 3410, y: 2905, r: 28 },
-    { x: 2585, y: 2710, r: 28 },
-    { x: 2705, y: 2260, r: 28 },
+    { x: 3123, y: 3866, r: 28 },
+    { x: 4098, y: 3686, r: 28 },
+    { x: 4498, y: 3881, r: 28 },
+    { x: 3673, y: 3686, r: 28 },
+    { x: 3793, y: 3236, r: 28 },
     // M1 (Krok 1): koksowniki Grobowca tymczasowo ukryte — wrócą w Kroku 3 na nowym placu!
-    { x: 7035, y: 4765, r: 22 },
-    { x: 7072, y: 4776, r: 22 },
+    { x: 9627, y: 6733, r: 22 },
+    { x: 9664, y: 6744, r: 22 },
   ],
 };
 
@@ -342,9 +342,9 @@ export function zbudujKurhan25D(P, warstwy, dane) {
   for (const z of KURHAN_PUNKTY.latarniePylki) {
     dodajPosw(texCieploK, z.x, z.y + 4, 150, 92, 0.16, l() * 6.28, 'ogien');
   }
-  dodajPosw(texFioletK, 6680, 1362, 230, 110, 0.24, 1.1, 'klatwa');
-  dodajPosw(texFioletK, 6350, 1535, 300, 130, 0.20, 2.5, 'klatwa');
-  dodajPosw(texFioletK, 7220, 3090, 320, 165, 0.17, 4.0, 'klatwa');
+  dodajPosw(texFioletK, 9220, 1970, 230, 110, 0.24, 1.1, 'klatwa');
+  dodajPosw(texFioletK, 8890, 2143, 300, 130, 0.20, 2.5, 'klatwa');
+  dodajPosw(texFioletK, 10108, 4326, 320, 165, 0.17, 4.0, 'klatwa');
   warstwy.ziemia.addChild(poswCont);
   stan.kontenery.push(poswCont);
 

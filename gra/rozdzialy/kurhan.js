@@ -118,7 +118,7 @@ export default {
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
     droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff, mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xb6cee6, niebo: [0.185, 0.20, 0.196], kaluza: true },   // v679: malowane błoto jak na Polanie, w barwie błota z wzorca Karawany
-      objazd: [[[1776, 2913], [1698, 2964], [1690, 3030], [1742, 3105]]] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
+      objazd: [[[2864, 3889], [2786, 3940], [2778, 4006], [2830, 4081]]] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
@@ -217,12 +217,12 @@ export default {
   kartkiOpis: { zbior: 'Kartki strażnika drogi', jedna: 'Kartka strażnika drogi.', czyje: 'strażnika drogi' },
   // v624 (ECHA_SNY_WYBORY §1): sceny z tamtej nocy. noc: od którego wieczoru widać (niedokończone wracają w kolejne). Ruchy postaci: gra/echa.js. okna: [x, y, szer, wys, skos]
   echa: [
-    { id: 'mlyn', noc: 1, x: 2010, y: 4562, mysl: 'Nie bali się. Nie zdążyli.' },
-    { id: 'jezioro', noc: 1, x: 3530, y: 5052, mysl: 'Łódź dopłynęła. Pusta.' },
-    { id: 'brama', noc: 2, x: 2150, y: 2704, mysl: 'Stał sam. Nikt nie podszedł.', okna: [[2293, 2817, 21, 43, 0.58], [2287, 2695, 24, 43, 0.58], [2367, 2860, 21, 42, 0.58], [2360, 2740, 28, 45, 0.58]] },
-    { id: 'kosciol', noc: 2, x: 2985, y: 2236, mysl: 'Puścił linę. Dzwon nie przestał.' },
-    { id: 'rynek', noc: 3, x: 2720, y: 2430, mysl: 'Jeden został na nogach.' },
-    { id: 'chata', noc: 3, x: 1316, y: 3580, serce: 'echo-chata' },   // bez słowa: tylko dwa uderzenia serca
+    { id: 'mlyn', noc: 1, x: 3310, y: 6962, mysl: 'Nie bali się. Nie zdążyli.' },
+    { id: 'jezioro', noc: 1, x: 4830, y: 7452, mysl: 'Łódź dopłynęła. Pusta.' },
+    { id: 'brama', noc: 2, x: 3238, y: 3680, mysl: 'Stał sam. Nikt nie podszedł.', okna: [[3381, 3793, 21, 43, 0.58], [3375, 3671, 24, 43, 0.58], [3455, 3836, 21, 42, 0.58], [3448, 3716, 28, 45, 0.58]] },
+    { id: 'kosciol', noc: 2, x: 4073, y: 3212, mysl: 'Puścił linę. Dzwon nie przestał.' },
+    { id: 'rynek', noc: 3, x: 3808, y: 3406, mysl: 'Jeden został na nogach.' },
+    { id: 'chata', noc: 3, x: 1916, y: 4940, serce: 'echo-chata' },   // bez słowa: tylko dwa uderzenia serca
   ],
   // v627 (R3 §7): Starzec po każdej fali. Klucz: noc i fala (23 = noc 2, po fali 3). Reakcje na wybory i Skazę z ECHA_SNY_WYBORY §5. Pytanie o Wędrowca pada raz.
   wizytyStarca: (() => {
@@ -331,8 +331,8 @@ export default {
     { id: 'stopy', po: 1, grafika: 'sny/sen-3.webp', dzwiek: 'kroki', tekst: 'Bose stopy na zimnej podłodze. Do ognia daleko. Ktoś mówi: śpij, jeszcze noc.' },
     { id: 'kolyska', po: 3, grafika: 'sny/sen-4.webp', dzwiek: 'szept', tekst: 'Ktoś pochyla się nade mną i długo milczy. Potem wyciąga rękę.', szept: 'On jest taki mały.' }],
   rekwizytyWyborow: [
-    { plik: 'kurhan/skrzynia-otwarta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, bez: ['KU_SREBRO'] }, { plik: 'kurhan/skrzynia-zamknieta.webp', x: 1774, y: 5010, szer: 42, tint: 0xb8b0a8, noc: 1, gdy: ['KU_SREBRO'] },
-    ...[[1766, 4876], [1818, 4850], [1870, 4824]].map(([x, y]) => ({ plik: 'kurhan/kopczyk.webp', x, y, z: y - 14, szer: 74, tint: 0xc8c2ba, kotwica: [0.5, 0.75], noc: 1, gdy: ['KU_POCHOWANI'] }))],
+    { plik: 'kurhan/skrzynia-otwarta.webp', x: 2124, y: 7310, szer: 42, tint: 0xb8b0a8, noc: 1, bez: ['KU_SREBRO'] }, { plik: 'kurhan/skrzynia-zamknieta.webp', x: 2124, y: 7310, szer: 42, tint: 0xb8b0a8, noc: 1, gdy: ['KU_SREBRO'] },
+    ...[[2116, 7176], [2168, 7150], [2220, 7124]].map(([x, y]) => ({ plik: 'kurhan/kopczyk.webp', x, y, z: y - 14, szer: 74, tint: 0xc8c2ba, kotwica: [0.5, 0.75], noc: 1, gdy: ['KU_POCHOWANI'] }))],
   podpowiedzi: { poczatek: 'Droga prowadzi na północ, ku kopcowi. Tam, gdzie coś błyszczy, warto się zatrzymać (E).' },
   wstep: { przyjscie: 'przyjscieKurhan', przyjscieNoce: 'przyjscieKurhanNoce', noc: 'nocKurhan' },
   napisy: { spanieWObozie: ['Śpisz przy ognisku.', 'Rany się goją. Noc poczeka, aż wstaniesz.'],
@@ -340,11 +340,11 @@ export default {
     drogaDo: ['', 'ruin', 'grobowca', 'kopca'], wejscieKopca: 'Świt · wejście do kurhanu' },
   pomrukKopca: { noc: 4, pierwszyPo: 6, co: 16, rozrzut: 10, wstrzas: 3 },
   sprzetWbity: { kto: 'wedrowiec', id: 'miecz-wedrowca', dx: 215, dy: 70 },
-  straznikKopalni: { x: 640, y: 4110, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
+  straznikKopalni: { x: 640, y: 5710, widzi: 620, smycz: 640, zlosc: { szybkosc: 1.12, odpoczynek: 0.75, zycie: 7, obrazenia: 1.5 }, skrzynia: 'skrzynia-3' },
   posagiObozu: {
-    2: { straz: [[1586, 2886, 1], [1826, 3004, -1], [3617, 2991, 1], [3858, 2877, -1]] },   // v699 (Sal: „porozstawiane przypadkowo”): po dwa przy obu bramach miasta, po bokach bruku pod łukiem, równolegle do muru; [x, y, strona]
-    3: { odX: 5421, punkty: wzorce.find(w => w.id === 'grobowiec').cokoly.map(([x, y]) => [x - 5421, y]), cokoly: 63 },   // v557: 4 posągi Gwardii na cokołach z wzorca A3; cokoly: o ile wyżej stoją
-    4: { odX: 6350, punkty: [[-232, 1500], [232, 1500]] },   // v562: dwa posągi po bokach kamienia ze znakiem (A4); v699: równo po obu stronach, przodem do kamienia
+    2: { straz: [[2674, 3862, 1], [2914, 3980, -1], [4705, 3967, 1], [4946, 3853, -1]] },   // v699 (Sal: „porozstawiane przypadkowo”): po dwa przy obu bramach miasta, po bokach bruku pod łukiem, równolegle do muru; [x, y, strona]
+    3: { odX: 7589, punkty: wzorce.find(w => w.id === 'grobowiec').cokoly.map(([x, y]) => [x - 7589, y]), cokoly: 63 },   // v557: 4 posągi Gwardii na cokołach z wzorca A3; cokoly: o ile wyżej stoją
+    4: { odX: 8890, punkty: [[-232, 2108], [232, 2108]] },   // v562: dwa posągi po bokach kamienia ze znakiem (A4); v699: równo po obu stronach, przodem do kamienia
   },
   bezPortali: true,
   poslanieBohatera: { dx: 150, dy: 64, obrot: -1.05, szer: 110, r: 78 },
@@ -353,45 +353,45 @@ export default {
   wedrowiecPoslanie: { doNocy: 3 },
   startNaDrodze: { odDolu: 260 },
   mapa: (() => {
-    const WYS = 6000;
+    const WYS = 8400;
     const ALEJA = 0.06;
     return {
-      rozmiar: [8000, WYS],
+      rozmiar: [11200, WYS],
       ogniskoObozu: { promien: 28 },
       // M1 (Krok 1): zupełnie nowy rozkład lasu (ziarno 7319), zero drzew na drogach (odDrogi 2.35), przy młynie, mostku i na placu Grobowca
       las: {
         ziarno: 7319,
-        ile: 440, prob: 38000, kepy: [0.62, 275, 130], odDrogi: 2.35,
+        ile: 830, prob: 72000, kepy: [0.62, 275, 130], odDrogi: 2.35,
         obozy: 560, zakatki: 85, budowle: 80, miasto: 120, ulice: 90,
         kloda: { t: [0.15, 0.45, 0.75, 0.92], promien: 12, niski: true },
         wolne: [
-          { x: 7220, y: 3100, r: 380, sy: 1.3 },               // krąg menhirów
+          { x: 10108, y: 4336, r: 380, sy: 1.3 },               // krąg menhirów
           { przy: 'totem', r: 245 },                           // czysty pas wokół Totemu
-          { x: 520, y: 3850, r: 300 },                         // czysty plac przed kopalnią
-          { x: 1615, y: 3545, r: 270 },                        // SPEC M1d (B4): Samotna Chata lekko na NE (z dala od skał Kopalni z lewej!)
-          { x: 2520, y: 4340, r: 370 },                        // SPEC M1b (B4): Stary Młyn + zatoka przesunięte 180 px na północ (bez Karawany i pomostu Jeziora w kadrze)
+          { x: 520, y: 5450, r: 300 },                         // czysty plac przed kopalnią
+          { x: 2215, y: 4905, r: 270 },                        // SPEC M1d (B4): Samotna Chata lekko na NE (z dala od skał Kopalni z lewej!)
+          { x: 3820, y: 6740, r: 370 },                        // SPEC M1b (B4): Stary Młyn + zatoka przesunięte 180 px na północ (bez Karawany i pomostu Jeziora w kadrze)
         ],
         zdejmij: [
           { x: 4803, y: 1989, r: 30 },                         // v582: dąb zasłaniał źródło i bród na szlaku do Strażnicy
-          { x: 5450, pol: 900, y0: 3420, y1: 4660 },   // A3: powiększony dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagami
-          { x: 4161, pol: 340, y0: 3300, y1: 3920 },   // M1 (v547: nowy mostek): czysty mostek i oba przyczółki
-          { x: 4870, pol: 190, y0: 4280, y1: 4580 }, { x: 4930, pol: 150, y0: 4570, y1: 4720 },   // A3 (v548): Aleja Procesyjna za traktem
-          { x: 4760, pol: 220, y0: 3740, y1: 4220 },   // M1: czyste podejście od mostka pod Grobowiec
-          { x: 1808, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wjazd SW (1808, 3013)
-          { x: 3632, pol: 260, y0: 2800, y1: 3250 },   // A2 1:1: czysty wyjazd SE (3632, 3013)
-          { x: 593, pol: 30, y0: 2030, y1: 2100 },   // v568: złamany pień zasłaniał krąg pali przy Wisielcu
-          { x: 1702, pol: 30, y0: 4020, y1: 4080 },   // v567: kopczyk z kamieni przy trakcie ma być widoczny
-          { x: 6070, pol: 230, y0: 5250, y1: 5620 }, { x: 6990, pol: 190, y0: 5080, y1: 5360 },   // v552: droga pod bramę Cmentarza
-          { x: 2440, pol: 340, y0: 4140, y1: 4580 },   // SPEC M1b: czyste podejście i front Młyna (zero wielkiego ułamanego pnia przed schodkami!)
+          { x: 7618, pol: 900, y0: 5052, y1: 6292 },   // A3: powiększony dziedziniec Grobowca z tarasem, niszą Mnicha i sarkofagami
+          { x: 5765, pol: 340, y0: 4726, y1: 5346 },   // M1 (v547: nowy mostek): czysty mostek i oba przyczółki
+          { x: 7038, pol: 190, y0: 5912, y1: 6212 }, { x: 7098, pol: 150, y0: 6202, y1: 6352 },   // A3 (v548): Aleja Procesyjna za traktem
+          { x: 6928, pol: 220, y0: 5372, y1: 5852 },   // M1: czyste podejście od mostka pod Grobowiec
+          { x: 2896, pol: 260, y0: 3776, y1: 4226 },   // A2 1:1: czysty wjazd SW (1808, 3013)
+          { x: 4720, pol: 260, y0: 3776, y1: 4226 },   // A2 1:1: czysty wyjazd SE (3632, 3013)
+          { x: 954, pol: 30, y0: 2712, y1: 2782 },   // v568: złamany pień zasłaniał krąg pali przy Wisielcu
+          { x: 2467, pol: 30, y0: 5660, y1: 5720 },   // v567: kopczyk z kamieni przy trakcie ma być widoczny
+          { x: 8643, pol: 230, y0: 7209, y1: 7579 }, { x: 9582, pol: 190, y0: 7048, y1: 7328 },   // v552: droga pod bramę Cmentarza
+          { x: 3740, pol: 340, y0: 6540, y1: 6980 },   // SPEC M1b: czyste podejście i front Młyna (zero wielkiego ułamanego pnia przed schodkami!)
         ],
         // SPEC M1d + M2: gęsta zasłona między Kopalnią a Chatą + 2 drzewa zasłaniające dach Chaty z kadru Bramy SW
         // v547 (Sal, raport F8): 2 drzewa przestawione ręcznie (nr z losowania)
         // v548: las losuje się względem zamrożonej listy budowli [x, y, szer] z v546 (na niej Sal układał w F8), więc przesunięcie budowli nie przetasowuje już całego lasu
-        budowleLosowania: [[1730,4930,380],[1840,5095,200],[920,4910,175],[2702,1987,610],[3195,2193,590],[2218,2040,370],[1582,2426,470],[1295,2601,410],[1649,2791,430],[2473,3229,380],[2996,3215,400],[3651,2347,440],[4117,2583,420],[2520,4489,410],[1615,3638,410],[2925,2533,175],[2714,3380,447],[1133,2708,441],[1428,2851,441],[2171,3174,441],[2377,3274,441],[809,2540,391],[3062,3275,441],[3267,3176,441],[4011,2852,441],[4342,2690,439],[4634,2525,363],[1025,2354,441],[1329,2206,439],[1693,2047,543],[2051,1857,439],[2360,1710,441],[4342,2331,441],[4030,2178,439],[3711,2022,441],[3398,1869,439],[3080,1712,441],[2720,1551,482],[2530,2450,140],[2590,2580,145],[2835,2595,185],[3545,2395,135],[25,3880,310],[140,3960,320],[255,3825,245],[130,3760,340],[290,3610,340],[530,3550,390],[770,3650,310],[840,3820,260],[520,3850,420],[4750,1090,440],[760,1600,480],[3785,4865,220],[7050,4902,270],[7360,5040,250],[7040,3000,80],[7220,2930,74],[7400,3000,78],[7410,3160,80],[7030,3170,74],[7230,3240,125],[1800,3034,542],[3639,3030,542],[2475,2325,62],[2965,2325,62],[2475,2585,62],[2985,2585,62],[1745,3325,78],[5633,4752,72],[5704,4587,98],[5830,4780,58],[1290,3120,58],[1020,4220,72],[5460,1290,72],[4520,920,280],[320,780,280],[7680,4200,280],[5760,1960,320],[3150,4160,210],[6040,2480,210],[4060,4240,190],[1520,4680,165],[4240,3713,330],[5540,2820,280],[4380,1860,210],[2540,820,220],[2795,1895,60],[4780,820,60],[345,3865,60],[3885,4775,60],[1450,4620,110],[5082,3538,110],[7220,3100,140],[5180,1260,150],[5860,3985,760],[5421,4196,280],[5145,3752,170],[4792,3957,170],[6050,4277,170],[5697,4482,170],[4834,4105,170],[5442,4457,170],[4947,4141,140],[4664,3985,90],[6174,4179,84],[5258,3768,130],[5994,4194,130],[4848,4006,130],[5584,4432,130],[4845,3766,215],[4869,3743,118],[4841,3804,170],[4732,3823,140],[6057,4358,150],[5817,4481,120],[5538,3871,78],[5884,3982,78],[4922,4208,74],[5198,4368,74],[996,2432,94],[1119,2379,85],[1216,2312,70],[1265,2265,103],[2057,1839,104],[2096,1777,164],[2206,1754,94],[2263,1685,106],[2432,1616,96],[2481,1570,71],[2554,1547,116],[2616,1482,114],[2766,1452,182],[2876,1532,97],[2978,1605,109],[3072,1624,97],[3194,1705,70],[3235,1757,92],[3353,1801,79],[3407,1839,201],[3496,1879,79],[3569,1941,98],[3650,1989,109],[3780,2038,171],[3832,2100,80],[3937,2161,204],[4084,2224,204],[4183,2270,127],[4278,2324,159],[4338,2387,157],[4431,2433,121],[2753,3425,109],[2827,3385,173],[2904,3338,122],[2988,3308,94],[3026,3244,92],[3146,3178,91],[3234,3123,186],[3852,2791,101],[3937,2736,105],[4027,2700,95],[4105,2656,175],[4159,2626,118],[4260,2542,97],[4372,2497,196],[1014,2442,89],[1217,2581,172],[1443,2686,121],[1503,2731,110],[1626,2796,93],[2228,3144,105],[2313,3208,88],[2470,3291,192],[2565,3355,94],[2678,3409,129],[1751,2818,156],[1987,2910,96],[3193,2781,143],[3429,2699,70],[2206,2089,112],[2069,2009,65],[1888,2308,97],[1732,2453,72],[1890,2615,77],[2664,2930,140],[2789,2689,83],[2789,3018,156],[2649,2645,88],[3566,2366,70],[3422,2329,158],[3291,2609,85],[3728,2751,95]],
-        przestaw: [{ nr: 121, x: 4526, y: 4277, h: 243 }, { nr: 244, x: 5215, y: 4975, h: 303 }],
-        poFiltrach: [[790, 3490], [905, 3395], [1110, 3265], [1640, 3215], [1735, 3390], [2065, 3590], [1262, 4262],   // v567: drzewa wokół podwórza Samotnej Chaty, jak na wzorze
-          [84, 1606], [368, 1290], [520, 1212], [985, 1236], [1118, 1296], [1366, 1452], [96, 1790],   // v568: krąg martwych drzew wokół Wisielca
-          [7440, 2715], [7150, 2690], [6930, 2740], [6655, 2985], [7790, 3010], [7745, 3330], [7670, 3500], [6945, 3630]],   // v569: bór wokół Kręgu Menhirów
+        budowleLosowania: [[2080, 7230,380],[2190, 7395,200],[1276, 7187,175],[3790, 2963,610],[4283, 3169,590],[3306, 3016,370],[2670, 3402,470],[2383, 3577,410],[2737, 3767,430],[3561, 4205,380],[4084, 4191,400],[4739, 3323,440],[5205, 3559,420],[3820, 6889,410],[2215, 4998,410],[4013, 3509,175],[3802, 4356,447],[2221, 3684,441],[2516, 3827,441],[3259, 4150,441],[3465, 4250,441],[1897, 3516,391],[4150, 4251,441],[4355, 4152,441],[5099, 3828,441],[5430, 3666,439],[5722, 3501,363],[2113, 3330,441],[2417, 3182,439],[2781, 3023,543],[3139, 2833,439],[3448, 2686,441],[5430, 3307,441],[5118, 3154,439],[4799, 2998,441],[4486, 2845,439],[4168, 2688,441],[3808, 2527,482],[3618, 3426,140],[3678, 3556,145],[3923, 3571,185],[4633, 3371,135],[25, 5480,310],[140, 5560,320],[255, 5425,245],[130, 5360,340],[290, 5210,340],[534, 5149,390],[770, 5250,310],[840, 5420,260],[520, 5450,420],[6614, 1490,440],[1060, 2250,480],[5085, 7265,220],[9642, 6870,270],[9949, 7005,250],[9928, 4236,80],[10108, 4166,74],[10288, 4236,78],[10298, 4396,80],[9918, 4406,74],[10118, 4476,125],[2888, 4010,542],[4727, 4006,542],[3563, 3301,62],[4053, 3301,62],[3563, 3561,62],[4073, 3561,62],[2345, 4685,78],[7855, 6429,72],[7872, 6219,98],[8406, 6735,58],[1890, 4480,58],[1020, 5820,72],[7324, 1690,72],[6384, 1320,280],[741, 1531,280],[10249, 5742,280],[8300, 2568,320],[4452, 6552,210],[8462, 3288,210],[5667, 5826,190],[2251, 7005,165],[5844, 5139,330],[7616, 4130,280],[6104, 2422,210],[3690, 1789,220],[3883, 2871,60],[6644, 1220,60],[345, 5465,60],[5185, 7175,60],[2171, 6886,110],[7250, 5170,110],[10108, 4336,140],[7044, 1660,150],[8028, 5617,760],[7589, 5828,280],[7313, 5384,170],[6960, 5589,170],[8218, 5909,170],[7865, 6114,170],[7002, 5737,170],[7610, 6089,170],[7115, 5773,140],[6832, 5617,90],[8342, 5811,84],[7426, 5400,130],[8162, 5826,130],[7016, 5638,130],[7752, 6064,130],[7013, 5398,215],[7037, 5375,118],[7009, 5436,170],[6900, 5455,140],[8225, 5990,150],[7985, 6113,120],[7706, 5503,78],[8052, 5614,78],[7090, 5840,74],[7366, 6000,74],[2084, 3408,94],[2207, 3355,85],[2304, 3288,70],[2353, 3241,103],[3145, 2815,104],[3184, 2753,164],[3294, 2730,94],[3351, 2661,106],[3520, 2592,96],[3569, 2546,71],[3642, 2523,116],[3704, 2458,114],[3854, 2428,182],[3964, 2508,97],[4066, 2581,109],[4160, 2600,97],[4282, 2681,70],[4323, 2733,92],[4441, 2777,79],[4495, 2815,201],[4584, 2855,79],[4657, 2917,98],[4738, 2965,109],[4868, 3014,171],[4920, 3076,80],[5025, 3137,204],[5172, 3200,204],[5271, 3246,127],[5366, 3300,159],[5426, 3363,157],[5519, 3409,121],[3841, 4401,109],[3915, 4361,173],[3992, 4314,122],[4076, 4284,94],[4114, 4220,92],[4234, 4154,91],[4322, 4099,186],[4940, 3767,101],[5025, 3712,105],[5115, 3676,95],[5193, 3632,175],[5247, 3602,118],[5348, 3518,97],[5460, 3473,196],[2102, 3418,89],[2305, 3557,172],[2531, 3662,121],[2591, 3707,110],[2714, 3772,93],[3316, 4120,105],[3401, 4184,88],[3558, 4267,192],[3653, 4331,94],[3766, 4385,129],[2839, 3794,156],[3075, 3886,96],[4281, 3757,143],[4517, 3675,70],[3294, 3065,112],[3157, 2985,65],[2976, 3284,97],[2820, 3429,72],[2978, 3591,77],[3752, 3906,140],[3877, 3665,83],[3877, 3994,156],[3737, 3621,88],[4654, 3342,70],[4510, 3305,158],[4379, 3585,85],[4816, 3727,95]],
+        przestaw: [],
+        poFiltrach: [[1333, 4873], [1505, 4755], [1710, 4625], [2251, 4567], [2335, 4750], [2667, 4951], [1273, 5866],   // v567: drzewa wokół podwórza Samotnej Chaty, jak na wzorze
+          [385, 2257], [668, 1940], [820, 1862], [1285, 1886], [1418, 1946], [1673, 2106], [399, 2442],   // v568: krąg martwych drzew wokół Wisielca
+          [10328, 3951], [10038, 3926], [9818, 3976], [9526, 4224], [10672, 4246], [10632, 4566], [10556, 4737], [9807, 4880]],   // v569: bór wokół Kręgu Menhirów
         // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): rysunki las-* (narzedzia/plac/drzewa.py) dobrane do miejsca jak na wzorach.
         // strefy: [nazwa, promień, { rysunek: waga }] w kolejności sprawdzania; pien: pół grubości pnia przy ziemi / wysokość drzewa (z tego kolizja).
         gatunki: {
@@ -414,7 +414,7 @@ export default {
       ozdoby: {
         polana: ['trawa_a', 'trawa_b', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f', 'trawa_g'],
         las: ['mech_a', 'mech_b', 'mech_c', 'mech_d', 'mech_e', 'liscie', 'liscie', 'trawa_c', 'trawa_d', 'trawa_f', 'ziemia_d', 'krzak_a', 'krzak_b', 'krzak_b'],
-        ile: 1650, prob: 38000, krzakiBezKolizji: true,
+        ile: 3100, prob: 72000, krzakiBezKolizji: true,
         srodekObozy: 460, pustySrodek: 0.78,
         kopiec: [760, 1220], zakatki: 0.85, ulice: 8, miasto: [-40, 0.55], budowle: [0.6, 40], kamien: { dy: -40, rx: 185, ry: 155 },
         korzenie: ['trawa_a', 'trawa_c', 'trawa_d', 'trawa_e', 'trawa_f'],
@@ -430,10 +430,10 @@ export default {
         // brama: x środka progu (oś traktu), przed / za: kawałki muru z lewej i z prawej strony bramy na ekranie. Trzecia brama w NW na trakt do Drzewa Wisielców.
         mury: {
           skala: 1.5,
-          wieze: { W: [681, 2427], S: [2714, 3371], E: [4740, 2448], N: [2720, 1462] },
-          sw: { brama: 1795, przed: ['mur_prosty_nowy'], za: ['mur_prosty_nowy'] },
-          se: { brama: 3644, przed: ['mur_prosty_nowy'], za: ['mur_popekany_nowy'] },
-          nw: { brama: 1693, przed: ['mur_popekany_nowy'], za: ['mur_prosty_nowy'] },
+          wieze: { W: [1769, 3403], S: [3802, 4347], E: [5828, 3424], N: [3808, 2438] },
+          sw: { brama: 2883, przed: ['mur_prosty_nowy'], za: ['mur_prosty_nowy'] },
+          se: { brama: 4732, przed: ['mur_prosty_nowy'], za: ['mur_popekany_nowy'] },
+          nw: { brama: 2781, przed: ['mur_popekany_nowy'], za: ['mur_prosty_nowy'] },
           ne: { przed: ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'] },
         },
         trakty: { doDrzwi: 46, boczne: 64 },
@@ -446,12 +446,12 @@ export default {
         // A2 wg wzorca (Sal 21 XII): bruk rynku, 3 aleje od bram (SW, SE, NW) i dróżka pod próg każdego domu (swiat.js, BRUK_MIASTA).
         // przez: punkty (u, v rombu) między progiem a aleją, gdzie prosta przecięłaby inny dom.
         bruk: {
-          rynek: [[3150, 2440], [3117, 2536], [3024, 2617], [2885, 2671], [2720, 2690], [2555, 2671], [2416, 2617], [2323, 2536], [2290, 2440], [2323, 2344], [2416, 2263], [2555, 2209], [2720, 2190], [2885, 2209], [3024, 2263], [3117, 2344]],   // v551: okrągły rynek 430 × 250 wokół ogniska
-          aleje: [[[1690, 2965], [1776, 2913], [2720, 2440]], [[2720, 2440], [3664, 2913], [3750, 2965]]],
+          rynek: [[4238, 3416], [4205, 3512], [4112, 3593], [3973, 3647], [3808, 3666], [3643, 3647], [3504, 3593], [3411, 3512], [3378, 3416], [3411, 3320], [3504, 3239], [3643, 3185], [3808, 3166], [3973, 3185], [4112, 3239], [4205, 3320]],   // v551: okrągły rynek 430 × 250 wokół ogniska
+          aleje: [[[2778, 3941], [2864, 3889], [3808, 3416]], [[3808, 3416], [4752, 3889], [4838, 3941]]],
           alejaNW: [60, 160],   // od rynku pod bramę NW i 160 za mur
           szerAlei: 132, szerDrozki: 74, odProgu: 70,
           przez: { 'dom-kupiec': [[0.2869, 0.7815], [0.3239, 0.705]], 'dom-karczma': [[0.333, 0.3149]], 'dom-piekarnia': [[0.1584, 0.231], [0.263, 0.2739], [0.333, 0.3149]], 'dom-kuznia': [[0.6701, 0.651]], 'dom-zbrojownia': [[0.7426, 0.8152]] },
-          podloze: { rys: 'plac-miasto', x: 640, y: 1180, sk: 0.7, tint: 0xa8a8a6 },   // v551: wypieczone podłoże miasta (narzedzia/plac/miasto.py)
+          podloze: { rys: 'plac-miasto', x: 1728, y: 2156, sk: 0.7, tint: 0xa8a8a6 },   // v551: wypieczone podłoże miasta (narzedzia/plac/miasto.py)
         },
         // krzaki, gruz, beczki i plamy błota przy wewnętrznej podstawie murów i na brzegach bruku (bez zderzeń)
         ozdobyMurow: {
@@ -462,28 +462,28 @@ export default {
             ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
           rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['k-trawa', 1, 60, 85, 419 / 461]],
         },
-        wozRynku: [2450, 2125],   // v554: poza kręgiem walki (270 j. od ognia)
-        gruzRynku: [[2835, 1935, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
+        wozRynku: [3538, 3101],   // v554: poza kręgiem walki (270 j. od ognia)
+        gruzRynku: [[3923, 2911, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
       },
       sciezkiDo: [],   // SPEC M1d: ręczne, idealnie wycelowane w schodki wejść tropy (Młyn SW + Chata SE) zamiast automatycznego środka bryły
       tropy: [
-        { id: 'kopalnia', cel: { x: 905, y: 4350 }, przez: [{ x: 1180, y: 4448 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
+        { id: 'kopalnia', cel: { x: 905, y: 5950 }, przez: [{ x: 1180, y: 6048 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
         // v690 (Sal: „nie widać naturalnego rozwidlenia”, „podłoża się gryzą”): jedna para kolein odchodzi z traktu łagodnym łukiem na plac młyna (place, brukWierzch)
-        { id: 'mlyn', bezSpodu: true, od: [[1812, 4764], [1748, 4705]], cel: { x: 1990, y: 4586 }, przez: [{ x: 1722, y: 4660 }, { x: 1762, y: 4626 }, { x: 1850, y: 4600 }], kolor: 0x766c5e, szer: 64 },
-        { id: 'straznica', od: [[5505, 2305], [5440, 2240]], cel: { x: 3985, y: 1440 }, przez: [{ x: 5368, y: 2200 }, { x: 5250, y: 2180 }, { x: 5150, y: 2118 }, { x: 5070, y: 2022 }, { x: 4965, y: 1938 }, { x: 4860, y: 1888 }, { x: 4560, y: 1800 }, { x: 4260, y: 1745 }, { x: 4045, y: 1688 }, { x: 3935, y: 1612 }, { x: 3912, y: 1525 }], kolor: 0x929296, szer: 50 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu; v582: od wejścia obozu 4, pod kamieniem milowym, aż na płyty przed schodami
-        { id: 'cmentarz', cel: { x: 6075, y: 5150 }, przez: [{ x: 5420, y: 4830 }, { x: 5540, y: 5040 }, { x: 5700, y: 5290 }, { x: 5880, y: 5300 }, { x: 6010, y: 5235 }], kolor: 0x6e685e, szer: 46 },   // v582: aż w bramę
-        { id: 'lodz', cel: { x: 3880, y: 4880 }, przez: [{ x: 4325, y: 3850 }, { x: 4225, y: 4000 }, { x: 4085, y: 4210 }, { x: 4020, y: 4460 }, { x: 3985, y: 4650 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
-        { id: 'menhiry', cel: { x: 6950, y: 3332 }, przez: [{ x: 6790, y: 3396 }], kolor: 0x888074, szer: 46 },   // v569 (B8): ukryty trop od traktu do Kręgu Menhirów
-        { id: 'wisielec', od: 'bramaNW', cel: { x: 1078, y: 1838 }, przez: [{ x: 1340, y: 1838 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
+        { id: 'mlyn', bezSpodu: true, od: [[3112, 7164], [3048, 7105]], cel: { x: 3290, y: 6986 }, przez: [{ x: 3022, y: 7060 }, { x: 3062, y: 7026 }, { x: 3150, y: 7000 }], kolor: 0x766c5e, szer: 64 },
+        { id: 'straznica', od: [[7967, 2955], [7950, 2862]], cel: { x: 5849, y: 1840 }, przez: [{ x: 7900, y: 2811 }, { x: 7788, y: 2789 }, { x: 7690, y: 2726 }, { x: 7610, y: 2630 }, { x: 7476, y: 2547 }, { x: 7132, y: 2482 }, { x: 6412, y: 2266 }, { x: 6110, y: 2162 }, { x: 5908, y: 2089 }, { x: 5799, y: 2012 }, { x: 5776, y: 1925 }], kolor: 0x929296, szer: 50 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu; v582: od wejścia obozu 4, pod kamieniem milowym, aż na płyty przed schodami
+        { id: 'cmentarz', cel: { x: 8667, y: 7118 }, przez: [{ x: 7695, y: 6573 }, { x: 8066, y: 6970 }, { x: 8267, y: 7246 }, { x: 8460, y: 7262 }, { x: 8602, y: 7203 }], kolor: 0x6e685e, szer: 46 },   // v582: aż w bramę
+        { id: 'lodz', cel: { x: 5180, y: 7280 }, przez: [{ x: 5929, y: 5276 }, { x: 5831, y: 5427 }, { x: 5705, y: 5749 }, { x: 5400, y: 6698 }, { x: 5285, y: 7050 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
+        { id: 'menhiry', cel: { x: 9838, y: 4568 }, przez: [{ x: 9678, y: 4632 }], kolor: 0x888074, szer: 46 },   // v569 (B8): ukryty trop od traktu do Kręgu Menhirów
+        { id: 'wisielec', od: 'bramaNW', cel: { x: 1378, y: 2488 }, przez: [{ x: 1640, y: 2488 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
-      mostek: { x: 3985, y: 3530, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
+      mostek: { x: 5589, y: 4956, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
       drogaCzysta: 135,                               // v558: łaty z ziemi tyle j. od osi traktu
       bezDrogiPolnoc: true,
       strumyk: [
         // v563 (B2): od źródła do wzorca, pod łukiem mostka środkiem namalowanej rzeki i dalej do jeziora
-        { x: 5516, y: 2806 }, { x: 5430, y: 2850 }, { x: 5240, y: 2950 }, { x: 5020, y: 3090 }, { x: 4820, y: 3230 }, { x: 4640, y: 3335 }, { x: 4540, y: 3375 }, { x: 4371, y: 3443 }, { x: 4242, y: 3490 },
-        { x: 4070, y: 3565 }, { x: 3941, y: 3659 }, { x: 3838, y: 3762 }, { x: 3690, y: 3890 }, { x: 3563, y: 3948 }, { x: 3410, y: 3995 }, { x: 3290, y: 4055 }, { x: 3228, y: 4140 }, { x: 3232, y: 4260 },
-        { x: 3288, y: 4390 }, { x: 3330, y: 4510 }, { x: 3308, y: 4640 }, { x: 3340, y: 4760 }, { x: 3318, y: 4870 }, { x: 3340, y: 5010 },   // v564 (B3): ujście w zatoczce między pomostem a łodzią
+        { x: 7577, y: 4088 }, { x: 7439, y: 4157 }, { x: 7170, y: 4300 }, { x: 6973, y: 4558 }, { x: 6814, y: 4777 }, { x: 6615, y: 4765 }, { x: 6424, y: 4823 }, { x: 6144, y: 4801 }, { x: 5975, y: 4869 }, { x: 5846, y: 4916 },
+        { x: 5674, y: 4991 }, { x: 5545, y: 5085 }, { x: 5442, y: 5188 }, { x: 5294, y: 5316 }, { x: 5167, y: 5374 }, { x: 5014, y: 5421 }, { x: 4872, y: 5544 }, { x: 4841, y: 5792 }, { x: 4649, y: 5981 }, { x: 4618, y: 6229 }, { x: 4561, y: 6540 },
+        { x: 4616, y: 6651 }, { x: 4635, y: 6881 }, { x: 4608, y: 7040 }, { x: 4640, y: 7160 }, { x: 4618, y: 7270 }, { x: 4640, y: 7410 },   // v564 (B3): ujście w zatoczce między pomostem a łodzią
       ],
       strumykPol: [[0, 58], [0.3, 104], [0.6, 106], [0.8, 82], [0.9, 68], [1, 74]],   // pół szerokości wody: [część długości, j.]
       progi: [],   // v553: nowe domy mają własne stopnie
@@ -493,56 +493,56 @@ export default {
           ['k-trawa', 74, 1, 5], ['k-ciernie', 84, 1, 4], ['k-krzak', 86, 1, 3],
           ['k-korzen', 102, 0, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 112, 0, 2], ['k-czaszka', 58, 0, 1],
         ],
-        ile: 320, ziarno: 235,
+        ile: 600, ziarno: 235,
       },
       grobKola: [],   // A3: stare schody Grobowca (5257, 3680) zastąpione tarasem ze schodami (grobA3.taras, bryła z podstawy)
       // A3 (v557): cały Grobowiec 1:1 z wzorca Sala a3_grobowiec.jpeg (kurhan-wzorce.js, narzedzia/plac/grobowiec.py). Tu zostaje tylko światło i opary z wrót,
       // strefa bez kęp i latarnia przy mostku. Dawny układ z osobnych klocków (v548–v550): kopia _backup_przed_grobowiec557.
       grobA3: {
-        srodek: [5421, 4079], polE: 560, polN: 400, aleja: [150, 860],
-        drzwi: [5790, 3694], drzwiSkala: 1.45,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
+        srodek: [7589, 5711], polE: 560, polN: 400, aleja: [150, 860],
+        drzwi: [7958, 5326], drzwiSkala: 1.45,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
         rekwizyty: [
-          { rys: 'grob-latarnia', xy: [4222, 3868], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
+          { rys: 'grob-latarnia', xy: [5826, 5294], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
         ],
       },
-      strumykOdnogi: [{ p: 62, pkt: [[3236, 4106], [3165, 4134], [3095, 4163], [3010, 4204], [2950, 4230]] },   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
+      strumykOdnogi: [{ p: 62, pkt: [[4684, 6010], [4477, 6492], [4395, 6563], [4310, 6604], [4250, 6630]] },   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
         // v582 (Sal: „skąd ta woda w tym wodospadzie wypływa?”): potok ze szczeliny pod Strażnicą, brodem przez szlak, wzdłuż wschodniego muru miasta na próg wodospadu przy mostku
-        { pkt: [[4911, 1620], [4930, 1665], [4956, 1735], [4958, 1830], [4930, 1925], [4922, 2030], [4932, 2140], [4926, 2260], [4893, 2380], [4815, 2487], [4690, 2572], [4540, 2650], [4395, 2740], [4270, 2845], [4140, 2940], [4030, 3030], [3935, 3098], [3850, 3150], [3792, 3205], [3772, 3240]],
+        { pkt: [[6775, 2020], [6883, 2095], [7087, 2236], [7327, 2298], [7438, 2429], [7386, 2534], [7332, 2660], [7162, 2827], [6941, 2999], [6674, 3083], [6453, 3122], [6251, 3207], [6070, 3340], [5905, 3463], [5782, 3548], [5629, 3626], [5485, 3717], [5369, 3828], [5253, 3936], [5211, 4086], [5291, 4308], [5418, 4545], [5396, 4631], [5376, 4666]],
           pol: [[0, 15], [0.05, 21], [0.18, 27], [0.4, 36], [0.65, 48], [0.9, 64], [1, 74]], start: 26, koniec: 26, brzegi: true }],
-      zrodlo: { id: 'zrodlo', x: 4824, y: 1494, kx: 1 / 3, ky: 1 / 3, tint: 0xb6b6b8, splywy: [[4896, 1602, 4920, 1604, 1614, 0.4]], kola: [] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
-      brod: [4932, 1918, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
+      zrodlo: { id: 'zrodlo', x: 6688, y: 1894, kx: 1 / 3, ky: 1 / 3, tint: 0xb6b6b8, splywy: [[6760, 2002, 6784, 2004, 2014, 0.4]], kola: [] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
+      brod: [7391, 2526, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
-      drzewaWzorcow: { mostek: [{ z: [3851.7], x: [3100, 3430], alfa: 0.42, w: [[3112, 3540], [3200, 3475], [3295, 3480], [3405, 3590], [3415, 3835], [3110, 3850]] },
-        { z: [3602.6, 3584.4, 3568.8, 3563.4], x: [3460, 3535], alfa: 0.42, w: [[3445, 3420], [3570, 3420], [3570, 3560], [3510, 3585], [3445, 3600]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
+      drzewaWzorcow: { mostek: [{ z: [5277.7], x: [4704, 5034], alfa: 0.42, w: [[4716, 4966], [4804, 4901], [4899, 4906], [5009, 5016], [5019, 5261], [4714, 5276]] },
+        { z: [5028.6, 5010.4, 4994.8, 4989.4], x: [5064, 5139], alfa: 0.42, w: [[5049, 4846], [5174, 4846], [5174, 4986], [5114, 5011], [5049, 5026]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
       // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, bez kolein (v691, Sal), na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
-      place: [{ pkt: [[1742, 4690], [1772, 4640], [1850, 4606], [1960, 4590]], skala: 0.9, zanik: [90, 60] }, { pkt: [[1652, 4566], [1710, 4594], [1790, 4602], [1900, 4592]], skala: 0.9, zanik: [90, 60] },
-        { pkt: [[1735, 4612], [1830, 4594], [1960, 4582], [2080, 4588], [2190, 4606]], skala: 1.35, zanik: [110, 190] }],
-      brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 1557, y: 4413.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
-      darn: [{ rys: 'wz-kopiec-darn', x: 5490, y: 2060, sk: 1 / 1.5, z: 2157, tint: 0xb6b6b8 },
+      place: [{ pkt: [[3042, 7090], [3072, 7040], [3150, 7006], [3260, 6990]], skala: 0.9, zanik: [90, 60] }, { pkt: [[2952, 6966], [3010, 6994], [3090, 7002], [3200, 6992]], skala: 0.9, zanik: [90, 60] },
+        { pkt: [[3035, 7012], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
+      brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
+      darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2668, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
-        { rys: 'k-krzak', x: 1676, y: 3371, sk: 0.200, z: 3436, tint: 0x7a786a },
-        { rys: 'k-trawa', x: 1734, y: 3413, sk: 0.130, z: 3462, tint: 0x8f8c80 },
-        { rys: 'k-trawa', x: 1590, y: 2870, sk: 0.139, z: 2922, tint: 0x8f8c80 },
-        { rys: 'k-kamienie', x: 1629, y: 2911, sk: 0.100, z: 2938, tint: 0x8f8c80 },
-        { rys: 'k-krzak', x: 1576, y: 2892, sk: 0.130, z: 2934, tint: 0x7a786a },
-        { rys: 'k-kamienie', x: 1673, y: 2936, sk: 0.117, z: 2968, tint: 0x8f8c80 },
-        { rys: 'k-trawa', x: 1710, y: 2938, sk: 0.121, z: 2984, tint: 0x8f8c80 },
-        { rys: 'k-kamienie', x: 1621, y: 2878, sk: 0.082, z: 2900, tint: 0x8f8c80 },
-        { rys: 'k-trawa', x: 1746, y: 2929, sk: 0.104, z: 2968, tint: 0x8f8c80 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
+        { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0x7a786a },
+        { rys: 'k-trawa', x: 2334, y: 4773, sk: 0.130, z: 4822, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 2678, y: 3846, sk: 0.139, z: 3898, tint: 0x8f8c80 },
+        { rys: 'k-kamienie', x: 2717, y: 3887, sk: 0.100, z: 3914, tint: 0x8f8c80 },
+        { rys: 'k-krzak', x: 2664, y: 3868, sk: 0.130, z: 3910, tint: 0x7a786a },
+        { rys: 'k-kamienie', x: 2761, y: 3912, sk: 0.117, z: 3944, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 2798, y: 3914, sk: 0.121, z: 3960, tint: 0x8f8c80 },
+        { rys: 'k-kamienie', x: 2709, y: 3854, sk: 0.082, z: 3876, tint: 0x8f8c80 },
+        { rys: 'k-trawa', x: 2834, y: 3905, sk: 0.104, z: 3944, tint: 0x8f8c80 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
       drogiWierzch: [
-        ['droga', [1800, 3695], [1925, 3400], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
-        ['droga', [5640, 2395], [5545, 1978], 60, 230], ['straznica', [5505, 2305], [5010, 1970], 110, 90], ['straznica', [4100, 1702], [3985, 1440], 90, 190],
-        ['droga', [3664, 2913], [3655, 3088], 130, 60, 0.9], ['droga', [3655, 3088], [3640, 3415], 60, 150], ['droga', [1690, 3030], [1776, 2913], 60, 110, 0.9],
-        ['droga', [4200, 3672], [4345, 4060], 110, 90], ['droga', [4390, 4200], [4680, 4610], 90, 150], ['droga', [4900, 4735], [5200, 4812], 130, 90],
-        ['droga', [5480, 4826], [6520, 4120], 90, 120], ['cmentarz', [5790, 5304], [6075, 5150], 80, 120], ['kopalnia', [1120, 4440], [905, 4350], 70, 150],
-        ['lodz', [4330, 3850], [4130, 4130], 60, 80], ['lodz', [3985, 4620], [3880, 4880], 60, 190],
-        ['droga', [1868, 4990], [1770, 4722], 110, 60], ['droga', [1195, 5535], [1600, 5243], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
+        ['droga', [2400, 5055], [2541, 4754], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
+        ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5849, 1840], 90, 190],
+        ['droga', [4752, 3889], [4743, 4064], 130, 60, 0.9], ['droga', [4743, 4064], [5244, 4841], 60, 150], ['droga', [2778, 4006], [2864, 3889], 60, 110, 0.9],
+        ['droga', [5804, 5098], [6269, 5617], 110, 90], ['droga', [6461, 5833], [6848, 6242], 90, 150], ['droga', [7068, 6367], [7367, 6477], 130, 90],
+        ['droga', [7783, 6582], [8734, 5770], 90, 120], ['cmentarz', [8342, 7252], [8667, 7118], 80, 120], ['kopalnia', [1120, 6040], [905, 5950], 70, 150],
+        ['lodz', [5934, 5276], [5756, 5595], 60, 80], ['lodz', [5285, 7020], [5180, 7280], 60, 190],
+        ['droga', [2218, 7290], [3070, 7122], 110, 60], ['droga', [1557, 7829], [1950, 7543], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
           // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
       detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
-      brzegDodatki: [[4, 3122, 4466, 0.9, 1], [0, 3134, 4506, 0.62, 1], [2, 3104, 4540, 0.5, -1], [5, 3134, 4588, 0.8, 1], [1, 3112, 4616, 0.95, 1], [4, 3086, 4648, 0.85, -1],
-        [2, 2124, 5028, 0.5, -1], [6, 2256, 5250, 0.72, 1], [4, 2304, 5424, 0.8, 1]],   // v580: brzeg przy trakcie obok karawany
+      brzegDodatki: [[4, 4422, 6866, 0.9, 1], [0, 4434, 6906, 0.62, 1], [2, 4404, 6940, 0.5, -1], [5, 4434, 6988, 0.8, 1], [1, 4412, 7016, 0.95, 1], [4, 4386, 7048, 0.85, -1],
+        [2, 3424, 7428, 0.5, -1], [6, 3556, 7650, 0.72, 1], [4, 3604, 7824, 0.8, 1]],   // v580: brzeg przy trakcie obok karawany
         // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
@@ -550,19 +550,19 @@ export default {
         2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [6, -9, 128, 0.32] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
         3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [6, -9, 128, 0.32] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
         4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
-      romb: { W: { x: 820, y: 2440 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
+      romb: { W: { x: 1908, y: 3416 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
-      jezioroNurt: { zrodla: [[2872, 4400, 1], [2624, 4500, 0.5], [3338, 5010, 1.3]], ujscieY: 6040 },   // v679: [x, y, ile wody]: próg młynówki, koło młyna, strumień; ujście: dolny skraj mapy
+      jezioroNurt: { zrodla: [[4172, 6800, 1], [3924, 6900, 0.5], [4638, 7410, 1.3]], ujscieY: 6040 },   // v679: [x, y, ile wody]: próg młynówki, koło młyna, strumień; ujście: dolny skraj mapy
       jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
-        [4350, 5130], [4405, 5220], [4425, 5330], [4400, 5450], [4340, 5560], [4250, 5650], [4120, 5720], [3960, 5765], [3780, 5790], [3600, 5800], [3420, 5815], [3240, 5825], [3060, 5830], [2900, 5850], [2760, 5890], [2650, 5950], [2590, 6080],
-        [2250, 6080], [2230, 5960], [2280, 5840], [2330, 5720], [2340, 5600], [2310, 5480], [2270, 5360], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna
-      swiece: [{ x: 6335, y: 4980, zx: 6290, zy: 4985 }, { x: 1450, y: 4680, zx: 1412, zy: 4634 }, { x: 5010, y: 3390, zx: 4972, zy: 3344 }],   // v602: cmentarz i dwie kapliczki
+        [5658, 7521], [5721, 7602], [5729, 7725], [5700, 7850], [5640, 7960], [5550, 8050], [5420, 8120], [5260, 8165], [5080, 8190], [4900, 8200], [4720, 8215], [4540, 8225], [4360, 8230], [4200, 8250], [4060, 8290], [3950, 8350], [3890, 8480],
+        [3550, 8480], [3530, 8360], [3580, 8240], [3630, 8120], [3640, 8000], [3610, 7880], [3570, 7760], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna
+      swiece: [{ x: 8927, y: 6948, zx: 8882, zy: 6953 }, { x: 1952, y: 6970, zx: 1914, zy: 6924 }, { x: 7177, y: 5022, zx: 7139, zy: 4976 }],   // v602: cmentarz i dwie kapliczki
       zakatki: [
-        { id: 'cmentarz', x: 6480, y: 4920, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
-        { id: 'wieza', x: 4750, y: 1050, r: 300, wzorzec: true, kamienie: [] },
-        { id: 'wisielec', x: 745, y: 1590, r: 240, kamienie: [], wzorzec: true },
-        { id: 'kopalnia', x: 520, y: 3850, r: 240, kamienie: [], wzorzec: true },
+        { id: 'cmentarz', x: 9072, y: 6888, r: 720, wzorzec: true, kamienie: [] },   // v552: groby, płot, kaplica i chata grabarza 1:1 z wzorca Sala (kurhan-wzorce.js)
+        { id: 'wieza', x: 6614, y: 1450, r: 300, wzorzec: true, kamienie: [] },
+        { id: 'wisielec', x: 1045, y: 2240, r: 240, kamienie: [], wzorzec: true },
+        { id: 'kopalnia', x: 520, y: 5450, r: 240, kamienie: [], wzorzec: true },
       ],
       budowle: [
         // Obóz 1 — Karawana: v571 (A1) wóz, koń, skrzynie, kłody i kuźnia polowa w lokacji z wzorca (kurhan-wzorce.js)
@@ -579,56 +579,56 @@ export default {
         { dom: ['dom-kupiec', 0.4071, 0.7955, 450] },
         { dom: ['dom-kuznia', 0.8461, 0.6328, 550] },
         { dom: ['dom-zbrojownia', 0.9147, 0.8195, 410] },
-        { podst: ['studnia', 3088, 2466, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
+        { podst: ['studnia', 4176, 3442, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
         // Czysty rynek 1:1 wokół Ogniska (2720, 2440): posąg na lewo, studnia na prawo, pręgierz SW, wóz SE
-        { rys: 'posag-rozbity', x: 2425, y: 2375, szer: 190, h: 271 / 371, rzut: 1 },
-        { rys: 'pregierz', x: 2400, y: 2535, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
-        { rys: 'woz-przewrocony', x: 3385, y: 2590, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
-        { rys: 'kowadlo', x: 3545, y: 2395, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
+        { rys: 'posag-rozbity', x: 3513, y: 3351, szer: 190, h: 271 / 371, rzut: 1 },
+        { rys: 'pregierz', x: 3488, y: 3511, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
+        { rys: 'woz-przewrocony', x: 4473, y: 3566, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
+        { rys: 'kowadlo', x: 4633, y: 3371, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
         // Zakątki
         // A3: grobowiec na tarasie dokłada swiat.js z grobA3.taras (stary: { podst: ['grobowiec', 5257, 3680, 460] })
         // Latarnie Rynku s=1900 (czyste narożniki placu, zero nakładania na studnię i pręgierz!)
-        { rys: 'latarnia', x: 2395, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 3050, y: 2290, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 2275, y: 2590, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
-        { rys: 'latarnia', x: 3240, y: 2580, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3483, y: 3266, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 4138, y: 3266, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3363, y: 3566, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 4328, y: 3556, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         // Detale przy traktach i rozwidleniach (M2b: czysty układ bez tymczasowej barykady, gruzu i kamienia przy mostku — detale w osobnym etapie)
-        { rys: 'drogowskaz', x: 1745, y: 3325, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
-        { rys: 'drogowskaz', x: 5633, y: 4752, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
+        { rys: 'drogowskaz', x: 2345, y: 4685, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
+        { rys: 'drogowskaz', x: 7855, y: 6429, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
         // M1: usunięta kłoda (pien 4965, 4140) leżąca w poprzek podejścia Grobowca
-        { rys: 'kapliczka', x: 6471, y: 4045, szer: 98, tint: 0xa99e83, h: 400/239, kola: [[0, -14, 28]] },
-        { rys: 'pal-czaszki', x: 1290, y: 3120, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
-        { rys: 'kamien-milowy', x: 5262, y: 2150, szer: 72, tint: 0x8f8e88, h: 400/244, kola: [[0, -14, 26, true]] },
-        { rys: 'skaly', x: 320, y: 780, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'skaly', x: 7680, y: 4200, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pien', x: 2965, y: 4150, szer: 210, h: 400/347, kola: LEZACY_PIEN },
-        { rys: 'pien', x: 6330, y: 2400, szer: 210, h: 400/347, kola: LEZACY_PIEN },
-        { rys: 'kaluza', x: 4215, y: 4330, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
-        { rys: 'kaluza', x: 1300, y: 4650, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
-        { rys: 'skaly', x: 5540, y: 2820, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pobojowisko', x: 4560, y: 1712, szer: 210, h: 299/400, kola: POBOJOWISKO },
-        { rys: 'pobojowisko', x: 2540, y: 820, szer: 220, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'kapliczka', x: 8647, y: 5678, szer: 98, tint: 0xa99e83, h: 400/239, kola: [[0, -14, 28]] },
+        { rys: 'pal-czaszki', x: 1890, y: 4480, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
+        { rys: 'kamien-milowy', x: 7802, y: 2758, szer: 72, tint: 0x8f8e88, h: 400/244, kola: [[0, -14, 26, true]] },
+        { rys: 'skaly', x: 320, y: 900, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'skaly', x: 10880, y: 5900, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'pien', x: 4265, y: 6550, szer: 210, h: 400/347, kola: LEZACY_PIEN },
+        { rys: 'pien', x: 8836, y: 3112, szer: 210, h: 400/347, kola: LEZACY_PIEN },
+        { rys: 'kaluza', x: 5871, y: 6163, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
+        { rys: 'kaluza', x: 1698, y: 6814, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
+        { rys: 'skaly', x: 7616, y: 4130, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'pobojowisko', x: 6424, y: 2118, szer: 210, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'pobojowisko', x: 3690, y: 1789, szer: 220, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
-        { rys: 'skrzynia-zamknieta', x: 2905, y: 1918, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 4722, y: 806, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 1008, y: 4168, szer: 68, lustro: true, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 3886, y: 4848, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'kapliczka', x: 1450, y: 4620, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-        { rys: 'kapliczka', x: 5010, y: 3330, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
-        { rys: 'oltarz-wz', x: 7215, y: 3112, szer: 10, h: 1, sekret: 'oltarz', rodzaj: 'oltarz' },   // v569: ołtarz namalowany na wzorcu B8, tu tylko miejsce na „E”
-        { rys: 'szkielet-wz', x: 4996, y: 930, szer: 10, h: 1, sekret: 'szkielet', rodzaj: 'szkielet' },   // v566: strażnik namalowany na wzorcu B6 pod głazem, tu tylko miejsce na „E”
+        { rys: 'skrzynia-zamknieta', x: 3993, y: 2894, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 6586, y: 1206, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 1008, y: 5768, szer: 68, lustro: true, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 5186, y: 7248, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'kapliczka', x: 2171, y: 6886, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 7161, y: 4953, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'oltarz-wz', x: 10103, y: 4348, szer: 10, h: 1, sekret: 'oltarz', rodzaj: 'oltarz' },   // v569: ołtarz namalowany na wzorcu B8, tu tylko miejsce na „E”
+        { rys: 'szkielet-wz', x: 6860, y: 1330, szer: 10, h: 1, sekret: 'szkielet', rodzaj: 'szkielet' },   // v566: strażnik namalowany na wzorcu B6 pod głazem, tu tylko miejsce na „E”
       ],
       obozy: [
-        { x: 1450, y: 5020, nazwa: 'karawana' },
+        { x: 1800, y: 7320, nazwa: 'karawana' },
         { romb: [0.5, 0.5], nazwa: 'ruiny' },
-        { x: 5421, y: 4079, nazwa: 'grobowiec' },   // A3: ognisko na pieczęci w środku zapadniętego placu
-        { x: 5758, y: 1850, nazwa: 'kamień' },   // v562: ognisko obozu 4 z wzorca A4
+        { x: 7589, y: 5711, nazwa: 'grobowiec' },   // A3: ognisko na pieczęci w środku zapadniętego placu
+        { x: 8298, y: 2458, nazwa: 'kamień' },   // v562: ognisko obozu 4 z wzorca A4
       ],
       // v562 (wzorzec Sala a4_kopiec_kamien_znak): kopiec, portal, płaskowyż i obóz 4 są w kurhan-wzorce.js („kopiec”); tu tylko punkty, których szuka gra
-      kopiec: { x: 6713, y: 1325, wz: true, boki: [], menhiry: [] },
-      wejscieKopca: { x: 6698, y: 1345 },
-      kamienRyt: { x: 6350, y: 1520, szer: 300, zderzenie: { x: 6348, y: 1524, rx: 88, ry: 32 } },
+      kopiec: { x: 9253, y: 1933, wz: true, boki: [], menhiry: [] },
+      wejscieKopca: { x: 9238, y: 1953 },
+      kamienRyt: { x: 8890, y: 2128, szer: 300, zderzenie: { x: 8888, y: 2132, rx: 88, ry: 32 } },
       stosDrewna: { przy: 'ognisko', dx: 215, dy: -32 },
       obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: -330, dy: 54, promien: 24 }, { przy: 'ognisko', dx: 56, dy: -54, promien: 14 }, { przy: 'ognisko', dx: 100, dy: -52, promien: 13 }, { przy: 'ognisko', dx: 136, dy: -28, promien: 14 }],
       handlarzPrzyObozie: true,
@@ -643,29 +643,29 @@ export default {
         wschod: { przy: 'ognisko', dx: 1000, dy: -250, r: 280 },
         poludnie: { przy: 'ognisko', dx: 150, dy: 700, r: 300 },
       },
-      totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 480, y: 4900, wys: 175, promien: 30 }],
+      totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 801, y: 6772, wys: 175, promien: 30 }],
       droga: [
-        { x: 960, y: WYS + 60 }, { x: 1060, y: 5790 }, { x: 1175, y: 5560 }, { x: 1290, y: 5420 }, { x: 1455, y: 5318 }, { x: 1621, y: 5232 }, { x: 1745, y: 5135 }, { x: 1830, y: 5050 }, { x: 1880, y: 4965 }, { x: 1886, y: 4880 }, { x: 1825, y: 4775 }, { x: 1720, y: 4675 }, { x: 1590, y: 4540 }, { x: 1460, y: 4320 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
+        { x: 1310, y: WYS + 60 }, { x: 1552, y: 8016 }, { x: 1545, y: 7850 }, { x: 1640, y: 7720 }, { x: 1805, y: 7618 }, { x: 1971, y: 7532 }, { x: 2095, y: 7435 }, { x: 2180, y: 7350 }, { x: 2230, y: 7265 }, { x: 2236, y: 7180 }, { x: 2533, y: 7263 }, { x: 2828, y: 7092 }, { x: 3125, y: 7175 }, { x: 3020, y: 7075 }, { x: 2890, y: 6940 }, { x: 2683, y: 6829 }, { x: 2522, y: 6672 }, { x: 2405, y: 6469 }, { x: 2365, y: 6199 }, { x: 2139, y: 6046 }, { x: 1913, y: 5892 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
         // v567 (B4): namalowany trakt przed Samotną Chatą, dalej łukiem pod bramę SW
-        { x: 1410, y: 4080 }, { x: 1430, y: 3900 }, { x: 1520, y: 3808 }, { x: 1658, y: 3732 }, { x: 1800, y: 3695 }, { x: 1905, y: 3620 }, { x: 1930, y: 3490 }, { x: 1868, y: 3360 }, { x: 1806, y: 3225 }, { x: 1742, y: 3105 }, { x: 1728, y: 3010 }, { x: 1776, y: 2913 }, { x: 2248, y: 2676 }, { x: 2720, y: 2440 },
-        { x: 3192, y: 2676 }, { x: 3664, y: 2913 }, { x: 3742, y: 2964 }, { x: 3738, y: 3032 }, { x: 3655, y: 3088 }, { x: 3562, y: 3155 }, { x: 3515, y: 3245 },   // v582: z obu bram trakt wychodzi prosto z bruku i dopiero dalej skręca
+        { x: 1873, y: 5622 }, { x: 1912, y: 5424 }, { x: 2030, y: 5260 }, { x: 2120, y: 5168 }, { x: 2258, y: 5092 }, { x: 2400, y: 5055 }, { x: 2505, y: 4980 }, { x: 2530, y: 4850 }, { x: 2486, y: 4711 }, { x: 2625, y: 4565 }, { x: 2689, y: 4374 }, { x: 2830, y: 4081 }, { x: 2816, y: 3986 }, { x: 2864, y: 3889 }, { x: 3074, y: 3719 }, { x: 3336, y: 3652 }, { x: 3598, y: 3586 }, { x: 3808, y: 3416 }, { x: 4070, y: 3482 },
+        { x: 4280, y: 3652 }, { x: 4490, y: 3822 }, { x: 4752, y: 3889 }, { x: 4830, y: 3940 }, { x: 4826, y: 4008 }, { x: 4743, y: 4064 }, { x: 4653, y: 4134 }, { x: 4856, y: 4267 }, { x: 4908, y: 4531 }, { x: 5111, y: 4664 },   // v582: z obu bram trakt wychodzi prosto z bruku i dopiero dalej skręca
         // v563 (B2): obok skał wodospadu na namalowany trakt i środkiem pokładu kamiennego mostka
-        { x: 3530, y: 3345 }, { x: 3600, y: 3398 }, { x: 3700, y: 3448 }, { x: 3821, y: 3471 }, { x: 3941, y: 3504 }, { x: 4044, y: 3556 }, { x: 4139, y: 3626 }, { x: 4225, y: 3692 }, { x: 4285, y: 3752 }, { x: 4335, y: 3850 },
+        { x: 5134, y: 4771 }, { x: 5204, y: 4824 }, { x: 5304, y: 4874 }, { x: 5425, y: 4897 }, { x: 5545, y: 4930 }, { x: 5648, y: 4982 }, { x: 5743, y: 5052 }, { x: 5829, y: 5118 }, { x: 5889, y: 5178 }, { x: 5939, y: 5276 }, { x: 6078, y: 5489 },
         // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
-        { x: 4350, y: 4060 }, { x: 4430, y: 4300 }, { x: 4580, y: 4520 }, { x: 4780, y: 4690 }, { x: 5060, y: 4795 }, { x: 5400, y: 4830 },
-        { x: 5700, y: 4796 }, { x: 5990, y: 4660 }, { x: 6290, y: 4490 }, { x: 6480, y: 4260 }, { x: 6550, y: 3980 }, { x: 6540, y: 3640 }, { x: 6500, y: 3240 }, { x: 6440, y: 2880 },
-        { x: 6200, y: 2620 }, { x: 5860, y: 2480 }, { x: 5560, y: 2360 }, { x: 5458, y: 2255 }, { x: 5432, y: 2150 }, { x: 5462, y: 2062 }, { x: 5545, y: 1978 },   // v562: pod urwiskiem płaskowyżu do wejścia obozu 4 (A4); v582: koleiny gasną dopiero na ubitej ziemi obozu
+        { x: 6294, y: 5624 }, { x: 6431, y: 5772 }, { x: 6494, y: 5964 }, { x: 6748, y: 6152 }, { x: 6948, y: 6322 }, { x: 7220, y: 6437 }, { x: 7428, y: 6551 }, { x: 7664, y: 6568 }, { x: 7881, y: 6540 },
+        { x: 8089, y: 6606 }, { x: 8298, y: 6403 }, { x: 8458, y: 6122 }, { x: 8653, y: 5895 }, { x: 8763, y: 5608 }, { x: 8864, y: 5406 }, { x: 8872, y: 5181 }, { x: 8914, y: 4951 }, { x: 9014, y: 4750 }, { x: 9171, y: 4577 }, { x: 9141, y: 4357 }, { x: 9022, y: 4170 }, { x: 8831, y: 4038 }, { x: 8690, y: 3866 },
+        { x: 8597, y: 3654 }, { x: 8463, y: 3429 }, { x: 8247, y: 3281 }, { x: 7995, y: 3036 }, { x: 7956, y: 2882 }, { x: 7972, y: 2758 }, { x: 8002, y: 2670 }, { x: 8085, y: 2586 },   // v562: pod urwiskiem płaskowyżu do wejścia obozu 4 (A4); v582: koleiny gasną dopiero na ubitej ziemi obozu
       ],
       rzeczy: [
         { rys: 'drewno', przy: 'stos', szer: 78, promien: 22 },
-        { rys: 'beczka', x: 838, y: 4122, szer: 36, promien: 15 },   // SPEC B5: beczka niedaleko Skrzyni-3, w v570 pod zawaloną sztolnią
+        { rys: 'beczka', x: 838, y: 5722, szer: 36, promien: 15 },   // SPEC B5: beczka niedaleko Skrzyni-3, w v570 pod zawaloną sztolnią
       ],
       // v554: koła pod tym, co naprawdę stoi na rynku (dawne zostały w miejscach sprzed przebudowy: niewidzialna przeszkoda na trakcie do bramy SE,
       // dwie przed cmentarzem): gruz (gruzRynku), rozbity wóz (wozRynku), koksownik (2755,2115)
       miastoKola: [
-        { x: 2802, y: 1925, promien: 38 }, { x: 2867, y: 1935, promien: 36 }, { x: 2408, y: 2117, promien: 22 }, { x: 2492, y: 2129, promien: 20 }, { x: 2755, y: 2115, promien: 16 },
+        { x: 3890, y: 2901, promien: 38 }, { x: 3955, y: 2911, promien: 36 }, { x: 3496, y: 3093, promien: 22 }, { x: 3580, y: 3105, promien: 20 }, { x: 3843, y: 3091, promien: 16 },
         // v720 (runda 8 Groka): kieszeń między wozem a stosem drewna; zaułek za ostatnim filarem arkady przy słupku balustrady Grobowca (przejście pod łukiem zostaje)
-        { x: 1722, y: 5040, promien: 16 }, { x: 5278, y: 3612, promien: 20 },
+        { x: 2072, y: 7340, promien: 16 }, { x: 7446, y: 5244, promien: 20 },
       ],
       // v622 (R3 §3): g = „Przyjrzyj się bliżej”. noc: tylko tej nocy; kartka: kładzie do ręki kartkę strażnika o tym numerze; serce: bicie serca (ECHA §4)
       miejsca: [
@@ -678,25 +678,25 @@ export default {
           g: { flaga: 'KU_PROG', tekst: 'Na progu dwa wytarte zagłębienia, jak po kolanach. Ktoś klęczał tu latami. Nie żeby wejść. Żeby nie wpuścić.' } },
         { id: 'slup', nazwa: 'totem', przy: 'totem', dx: 30, dy: 20, mysl: 'Kość i pióra. Jak na Polanie i na Bagnie. Ktoś szedł dokładnie tą samą drogą co ja.',
           g: { flaga: 'KU_SLUP', tekst: 'Pióra związane szarym płótnem. Ten sam węzeł co na Polanie. W ziemi przy słupie odcisk dłoni, zawiniętej w szmatę. Świeży.' } },
-        { id: 'woz', nazwa: 'wóz', x: 1549, y: 4987, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.',
+        { id: 'woz', nazwa: 'wóz', x: 1899, y: 7287, mysl: 'Koło na plandece, złote na czerwonym. Kupcy z południa. Towar został, ludzie nie. Kto napada i nic nie bierze?', wsk: 'Przy ognisku leży przewrócony wóz.',
           g: { flaga: 'KU_KAJET', tekst: 'Pod plandeką kajet woźnicy, pisany ołówkiem. „Dołączył stary. Prawa ręka w szmacie. Płaci srebrem bez znaku, nie je z nami, nie pije. Wozy skręcają tam, gdzie pokaże.” Ostatni wpis: „Mówi, że jutro ostatni dzień drogi. Na północ.”' } },
-        { id: 'kupcy', opcja: true, noc: 1, po: 'woz', nazwa: 'plandekę', wybor: 'kupcy', x: 1750, y: 4975 },   // v625
+        { id: 'kupcy', opcja: true, noc: 1, po: 'woz', nazwa: 'plandekę', wybor: 'kupcy', x: 2100, y: 7275 },   // v625
         { id: 'brama', opcja: true, nazwa: 'bramę', wsk: 'Na zachód od obozu, w murach ruin, brama miasta.', nagroda: 8, romb: [0, 0.5], dx: -50, dy: 70, mysl: 'To miasto nie padło od wojny. Umarło w jedną noc, kiedy przebudził się Kopiec. Na bruku wciąż widać ślady czyjejś samotnej walki.',
           g: { flaga: 'KU_BRAMA', tekst: 'Nad bramą płyta z napisem DZWONÓW i znakiem: dzwon i otwarta dłoń. Pod nazwą ktoś wykuł drugi napis i zdrapał go dłutem do czysta. Została jedna końcówka: „…ętarz”.' } },
-        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 5720, y: 3800, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.',
+        { id: 'grobowiec', opcja: true, nazwa: 'grobowiec', wsk: 'Tuż za obozem kamienny grobowiec. Drzwi?', x: 7888, y: 5432, mysl: 'Drzwi grobowca uchylone. Kamień starty od środka, nie od zewnątrz.',
           g: { flaga: 'KU_GROB', wybor: 'grobowiec', tekst: 'W sarkofagu bez wieka wgłębienie na kształt człowieka. Pod nim kawałek szarego płótna, a od wewnątrz na wieku ślady paznokci. Ktoś leżał tu długo. I wychodził.' } },
-        { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 6330, y: 4960, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.',
+        { id: 'cmentarz', opcja: true, nazwa: 'stary cmentarz', wsk: 'Na południowy wschód od grobowca leżą stare groby.', nagroda: 14, x: 8922, y: 6928, mysl: 'Na kamieniach te same daty. Wszyscy w jedną noc. Ziemia na grobach jest świeżo poruszona, od spodu.',
           g: { flaga: 'KU_OPASKI', tekst: 'Odkopana ręka. Na nadgarstku pasek szarego płótna, związany tak jak pióra na totemie. Ktoś ich podpisał. Wszyscy, którzy wstają, mają go na sobie.' } },
-        { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 4440, y: 1080, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.',
+        { id: 'wieza', opcja: true, nazwa: 'ruiny wieży', wsk: 'Na zachód od kopca, na wzgórzu, stoi stara strażnica.', nagroda: 16, x: 6304, y: 1480, mysl: 'Strażnica była zwrócona do Kopca, nie od niego. Pilnowali, żeby nikt tam nie wszedł… albo żeby nic stamtąd nie wyszło.',
           g: { flaga: 'KU_KARTKA4', noc: 4, kartka: 4, tekst: 'Przy narożniku szkielet w resztkach kaftana, w ręku pusty kałamarz. Na ścianie węglem: „Nie dawać mu ręki”. Za kamieniem schowana ostatnia kartka.' } },
-        { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 3782, y: 4918, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
-        { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 838, y: 1716, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.',
+        { id: 'jezioro', opcja: true, nazwa: 'łódź nad rozlewiskiem', nagroda: 10, x: 5082, y: 7318, mysl: 'Stara łódź z resztką liny. Ktoś przepłynął tu wodą z zewnątrz, omijając Bagno. Przypłynął, ale łódź została. Z Kurhanu nikt nie odpływa.' },
+        { id: 'wisielec', opcja: true, nazwa: 'wisielcze drzewo', wsk: 'Za murami ruin, daleko na zachodzie, samotne drzewo nad drogą.', nagroda: 12, x: 1138, y: 2366, mysl: 'Sznur przecięty, nie zerwany. Ktoś go zdjął. Albo sam zszedł.',
           g: { flaga: 'KU_WISIELEC', tekst: 'Na korze wyryte „ZA ZDRADĘ MIASTA”. Pod spodem, paznokciem, głęboko: „nie umarłem”.' } },
-        { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 2300, y: 4600, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.',
+        { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 3600, y: 7000, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.',
           g: { flaga: 'KU_MLYN', tekst: 'Dwa odciski dłoni w sadzy, jeden przy drugim, wypalone jednym ogniem. Jedna czarna jak moja. Druga owinięta w płótno.' } },
-        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, stoi rozbita chata.', nagroda: 10, x: 1440, y: 3545, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
+        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, stoi rozbita chata.', nagroda: 10, x: 2040, y: 4905, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
           g: { flaga: 'KU_KOLYSKA', serce: 'kolyska', tekst: 'W kącie połamany wiklinowy kosz, wyścielony słomą i kawałkiem wełny. Mała kołyska podróżna. Pod nią zerwana klamra od pasa z herbem z beczek na Bagnie. Rycerz spał tu z dzieckiem.' } },
-        { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 610, y: 4050, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
+        { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 610, y: 5650, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
       ],
     };
   })(),

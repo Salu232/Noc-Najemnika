@@ -630,8 +630,8 @@ void main() {
 
             // 1. Centralny ośmiokątny Rynek (2720, 2440)
             const rynekPkt = BRUK_MIASTA ? BRUK_MIASTA.rynek.map(p => [p.x, p.y]) : [   // A2 wg wzorca: z rozdzialy/kurhan.js (miasto.bruk)
-              [2500, 2320], [2940, 2320], [3040, 2440], [2940, 2565],
-              [2500, 2565], [2400, 2440],
+              [3588, 3296], [4028, 3296], [4128, 3416], [4028, 3541],
+              [3588, 3541], [3488, 3416],
             ];
             gmd.beginPath();
             rynekPkt.forEach(([x, y], idx) => { const [px2, py2] = px3({ x, y }); if (idx) gmd.lineTo(px2, py2); else gmd.moveTo(px2, py2); });
@@ -645,22 +645,22 @@ void main() {
               gmd.stroke();
             };
             if (BRUK_MIASTA) for (const a of BRUK_MIASTA.aleje) rysujPas(a.map(p => [p.x, p.y]), BRUK_MIASTA.szerAlei);   // A2: 3 aleje od bram
-            else { rysujPas([[1690, 2965], [1776, 2913], [2720, 2440]], 132);
-            rysujPas([[2720, 2440], [3664, 2913], [3750, 2965]], 132); }
+            else { rysujPas([[2778, 3941], [2864, 3889], [3808, 3416]], 132);
+            rysujPas([[3808, 3416], [4752, 3889], [4838, 3941]], 132); }
 
             // 3. 10 osobnych brukowanych dróżek dokładnie pod przednie drzwi/schodki każdego budynku
             const drozki10 = [
-              [[2645, 2320], [2600, 2120], [2585, 1960]],                       // 1. Ratusz (centralnie w szerokie schody SW, bez bocznej ściany!)
-              [[2545, 2345], [2445, 2235], [2335, 2130]],                       // 2. Kamienica (drzwi SE)
-              [[2445, 2435], [2185, 2415], [1955, 2365]],                       // 3. Karczma (drzwi SE)
-              [[2185, 2415], [1915, 2485], [1655, 2545]],                       // 4. Piekarnia (wejście SE)
-              [[2260, 2730], [2145, 2735]],                                     // 5. Stajnia (drzwi z podkową SE)
-              [[2755, 2565], [2765, 2860], [2775, 3055]],                       // 6+7. Wspólny zaułek między Spalonym Domem a Kupcem
-              [[2770, 3045], [2635, 3065]],                                     // 6b. Rozwidlenie w lewo -> schodki SE Spalonego Domu
-              [[2770, 3025], [2915, 3015]],                                     // 7b. Rozwidlenie w prawo -> schodki SW Kupca
-              [[2875, 2345], [2965, 2225], [3035, 2115]],                       // 8. Kościół (portal SW)
-              [[3010, 2440], [3175, 2438], [3325, 2435]],                       // 9. Kuźnia (front SW)
-              [[3325, 2435], [3570, 2475], [3815, 2515]],                       // 10. Zbrojownia (brama SW)
+              [[3733, 3296], [3688, 3096], [3673, 2936]],                       // 1. Ratusz (centralnie w szerokie schody SW, bez bocznej ściany!)
+              [[3633, 3321], [3533, 3211], [3423, 3106]],                       // 2. Kamienica (drzwi SE)
+              [[3533, 3411], [3273, 3391], [3043, 3341]],                       // 3. Karczma (drzwi SE)
+              [[3273, 3391], [3003, 3461], [2743, 3521]],                       // 4. Piekarnia (wejście SE)
+              [[3348, 3706], [3233, 3711]],                                     // 5. Stajnia (drzwi z podkową SE)
+              [[3843, 3541], [3853, 3836], [3863, 4031]],                       // 6+7. Wspólny zaułek między Spalonym Domem a Kupcem
+              [[3858, 4021], [3723, 4041]],                                     // 6b. Rozwidlenie w lewo -> schodki SE Spalonego Domu
+              [[3858, 4001], [4003, 3991]],                                     // 7b. Rozwidlenie w prawo -> schodki SW Kupca
+              [[3963, 3321], [4053, 3201], [4123, 3091]],                       // 8. Kościół (portal SW)
+              [[4098, 3416], [4263, 3414], [4413, 3411]],                       // 9. Kuźnia (front SW)
+              [[4413, 3411], [4658, 3451], [4903, 3491]],                       // 10. Zbrojownia (brama SW)
             ];
             if (BRUK_MIASTA) for (const d of BRUK_MIASTA.drozki) rysujPas(d.pkt.map(p => [p.x, p.y]), BRUK_MIASTA.szerDrozki);   // A2: dróżka pod próg każdego domu
             else for (const d10 of drozki10) rysujPas(d10, 74);
@@ -837,7 +837,7 @@ void main() {
   const izbaPrzod = new P.Sprite(bezDachu ? tx(wytnij(bezDachu, [DOM, true], [PRZOD, true])) : P.Texture.EMPTY);
   for (const s of [izbaSpod, izbaPrzod]) { s.position.set(CHATA.x, CHATA.y); s.scale.set(CHATA.skala); s.visible = false; }
   izbaPrzod.zIndex = CHATA.podstawa;
-  const sladyRT = P.RenderTexture.create({ width: SZER, height: WYS, resolution: 0.5 });
+  const sladyRT = P.RenderTexture.create({ width: SZER, height: WYS, resolution: Math.min(0.5, 4096 / SZER, 4096 / WYS) });
   const slady = new P.Sprite(sladyRT);
   // v195 (Patryk i Antigravity, polana 4 i bagno 4: pod koniec nocy polana to czerwony dywan, kręgi ataków bossa giną w krwi):
   // świeża krew leży osobno, przez ~25 s ciemnieje do brązu i blednie do 40%, potem wsiąka w ślady na stałe. Na wodzie się rozmywa i znika.
@@ -1867,9 +1867,9 @@ void main() {
     mokradlo.odbicia = zrobOdbicia(P, odbiciaB, DRZEWA.map((d, i) => ({ z: drzewa[i], x: d.x, y: d.y, d })).filter(q => q.z && !q.d.niski && [20, 50, 90, 130].some(m => m < q.d.h && brzegB.pole.od(q.x, q.y + m) > 4)));
   }
   // v564 (B3): jezioro 1:1 z wzorca Sala b3_jezioro.jpeg rysuje woda.js (zrobTafle); tu zostają kręgi deszczu, mgła nad wodą oraz głazy i trzciny na brzegu poza wzorcem
-  const jezioroDeszcz = TAFLA ? new P.Graphics() : null, jezioroDeszczKregi = [], jezioroMgla = [], JEZ_SR = TAFLA ? { x: (Math.min(...TAFLA.brzeg.map(q => q.x)) + Math.max(...TAFLA.brzeg.map(q => q.x))) / 2, y: 5250 } : null;
+  const jezioroDeszcz = TAFLA ? new P.Graphics() : null, jezioroDeszczKregi = [], jezioroMgla = [], JEZ_SR = TAFLA ? { x: (Math.min(...TAFLA.brzeg.map(q => q.x)) + Math.max(...TAFLA.brzeg.map(q => q.x))) / 2, y: 7650 } : null;
   if (TAFLA) { droga.addChild(jezioroDeszcz);
-    for (const [i, [mx, my]] of [[3000, 5330], [3460, 5420], [3900, 5330], [2420, 5000], [3240, 5640], [3820, 5620], [2900, 4600]].entries()) { const s = new P.Sprite(T.mgla[i % 3]); s.anchor.set(0.5); s.tint = 0xa8bac8; s.alpha = 0; s.width = 560 + (i % 2) * 140; s.height = 200 + (i % 3) * 40; nad.addChild(s); jezioroMgla.push({ sp: s, x0: mx, y0: my, v: 10 + i * 2.5, faza: i * 1.4 }); }
+    for (const [i, [mx, my]] of [[4300, 7730], [4760, 7820], [5200, 7730], [3720, 7400], [4540, 8040], [5120, 8020], [4200, 7000]].entries()) { const s = new P.Sprite(T.mgla[i % 3]); s.anchor.set(0.5); s.tint = 0xa8bac8; s.alpha = 0; s.width = 560 + (i % 2) * 140; s.height = 200 + (i % 3) * 40; nad.addChild(s); jezioroMgla.push({ sp: s, x0: mx, y0: my, v: 10 + i * 2.5, faza: i * 1.4 }); }
     const w = WZORCE.find(q => q.tafla), im = obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);
       for (const [n, x, y, sk, odb] of BRZEG_JEZIORA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s); if (!glaz) trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
         const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * (glaz ? 1.25 : 0.9); c.height = c.width * 0.3; c.alpha = 0.5; c.position.set(x, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } }
@@ -2108,11 +2108,11 @@ void main() {
     const m1G = new P.Graphics();
     // A1: zaschnięty ślad krwi od rozbitego wozu (1680, 4955) do padłego konia (945, 4920)
     for (const [bx, by, rx, ry] of [
-      [1635, 4965, 16, 6], [1615, 4970, 9, 4], [1540, 4972, 12, 5], [1395, 4978, 14, 5],
-      [1245, 4968, 11, 4], [1110, 4948, 15, 6], [975, 4926, 20, 8], [952, 4932, 12, 5],
+      [1985, 7265, 16, 6], [1965, 7270, 9, 4], [1890, 7272, 12, 5], [1745, 7278, 14, 5],
+      [1595, 7268, 11, 4], [1460, 7248, 15, 6], [1325, 7226, 20, 8], [1302, 7232, 12, 5],
     ]) { m1G.beginFill(0x280707, 0.48); m1G.drawEllipse(bx, by, rx, ry); m1G.endFill(); }
     // B3: wygasłe palenisko uciekiniera przy Skrzyni-4 (3895, 4815) — ciemny popiół i kamienie, ZERO ognia
-    m1G.beginFill(0x141414, 0.72); m1G.drawEllipse(3895, 4815, 22, 11); m1G.endFill();
+    m1G.beginFill(0x141414, 0.72); m1G.drawEllipse(5195, 7215, 22, 11); m1G.endFill();
     for (let a = 0; a < 7; a++) {
       const ang = a / 7 * Math.PI * 2;
       m1G.beginFill(0x504c46, 0.9); m1G.drawCircle(3895 + Math.cos(ang) * 20, 4815 + Math.sin(ang) * 10, 4.5); m1G.endFill();
@@ -2152,8 +2152,8 @@ void main() {
       imMr.onload = () => {
         const texMr = P.Texture.from(imMr);
         for (const [x, y, szer, fl] of [
-          [5010, 3995, 168, 1],    // tylne skrzydło lewe
-          [5690, 3995, 168, -1],   // tylne skrzydło prawe
+          [7178, 5627, 168, 1],    // tylne skrzydło lewe
+          [7858, 5627, 168, -1],   // tylne skrzydło prawe
         ]) {
           const k = szer / imMr.width, c = new P.Container();
           const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = szer * 1.06; cs.height = szer * 0.34; cs.alpha = 0.80; cs.y = 6;
@@ -2181,10 +2181,10 @@ void main() {
       imKok.onload = () => {
         const texKok = P.Texture.from(imKok);
         for (const [x, y, wys, fl] of [
-          [5185, 4215, 126, 1],
-          [5515, 4215, 126, -1],
-          [5155, 3955, 114, 1],
-          [5460, 3925, 114, -1],
+          [7353, 5847, 126, 1],
+          [7683, 5847, 126, -1],
+          [7323, 5587, 114, 1],
+          [7628, 5557, 114, -1],
         ]) {
           const k = wys / imKok.height, c = new P.Container();
           const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = 66; cs.height = 24; cs.alpha = 0.84; cs.y = 3;
@@ -2211,17 +2211,17 @@ void main() {
         // [x, y, wariant 0..5, szer] — wszystkie poza deskami mostka i poza środkiem strumyka!
         const kompozycja = [
           // obrzeża otwartego dziedzińca Grobowca, przy skrzydłach muru i posągu mnicha
-          [4950, 4035, 0, 96], [5065, 4045, 3, 84], [4985, 3945, 4, 92], [5095, 3915, 2, 86],
-          [5635, 4035, 4, 92], [5735, 4025, 1, 96], [5625, 3955, 0, 84], [5525, 3985, 2, 74],
-          [5125, 4255, 0, 88], [5045, 4205, 3, 86], [5575, 4255, 2, 88], [5655, 4195, 4, 92],
-          [5195, 3865, 4, 84], [5485, 3845, 0, 86], [5685, 3905, 5, 108],
+          [7118, 5667, 0, 96], [7233, 5677, 3, 84], [7153, 5577, 4, 92], [7263, 5547, 2, 86],
+          [7803, 5667, 4, 92], [7903, 5657, 1, 96], [7793, 5587, 0, 84], [7693, 5617, 2, 74],
+          [7293, 5887, 0, 88], [7213, 5837, 3, 86], [7743, 5887, 2, 88], [7823, 5827, 4, 92],
+          [7363, 5497, 4, 84], [7653, 5477, 0, 86], [7853, 5537, 5, 108],
           // zewnętrzne pobocza nowego błotnistego traktu między mostkiem a Grobowcem
-          [4925, 4245, 2, 92], [4785, 4165, 0, 94], [4645, 4065, 3, 88], [4515, 3965, 4, 92],
-          [4885, 3925, 1, 92], [4745, 3825, 2, 88], [4615, 3725, 0, 90], [4495, 3625, 4, 86],
+          [7093, 5877, 2, 92], [6953, 5797, 0, 94], [6813, 5697, 3, 88], [6683, 5597, 4, 92],
+          [7053, 5557, 1, 92], [6913, 5457, 2, 88], [6783, 5357, 0, 90], [6099, 5051, 4, 86],
           // zewnętrzne brzegi strumyka z dala od desek mostka (dist > 230 od 4240,3585)
-          [4010, 3695, 4, 90], [3965, 3515, 2, 86], [4495, 3365, 0, 92], [4395, 3315, 4, 88],
+          [5614, 5121, 4, 90], [5569, 4941, 2, 86], [6099, 4791, 0, 92], [5999, 4741, 4, 88],
           // wschodnie wyjście z placu Grobowca
-          [5765, 4235, 0, 92], [5865, 4135, 3, 86], [5745, 4065, 2, 84],
+          [7933, 5867, 0, 92], [8033, 5767, 3, 86], [7913, 5697, 2, 84],
         ];
         for (const [x, y, wIdx, szer] of kompozycja) {
           // twarda blokada: nigdy na mostku (4240, 3585) ani w środku strumyka!
@@ -2240,8 +2240,8 @@ void main() {
     zaladujAti(P, 'gruz').then(tGruz => {
       if (!tGruz.length) return;
       for (const [x, y, szer, fl, idx] of [
-        [4935, 4010, 108, 1, 0], [5085, 4015, 96, -1, 1],
-        [5615, 4015, 96, 1, 2], [5765, 4010, 108, -1, 0],
+        [7103, 5642, 108, 1, 0], [7253, 5647, 96, -1, 1],
+        [7783, 5647, 96, 1, 2], [7933, 5642, 108, -1, 0],
       ]) {
         const tex = tGruz[idx % tGruz.length], k = szer / tex.width, c = new P.Container();
         const cs = new P.Sprite(T.cien); cs.anchor.set(0.5); cs.width = szer * 1.02; cs.height = szer * 0.32; cs.alpha = 0.74; cs.y = 4;
@@ -2256,7 +2256,7 @@ void main() {
     // 1. Organiczne ciemne plamy mokrego błota i brakujących płyt pod gruzowiskami (maskują ostre czarne prostokąty bruku)
     const plG = new P.Graphics();
     const zD = (x, y) => ROMB.zDawnego(x, y);   // v524: rekwizyty rynku z dawnych współrzędnych, za powiększonym miastem
-    const GRUZ_RYNKU = (ROZDZIAL.mapa && ROZDZIAL.mapa.miasto && ROZDZIAL.mapa.miasto.gruzRynku) || [[2835, 1935, 290, 1], [2045, 1835, 280, -1]];   // A2: miejsca gruzu w rozdzialy/kurhan.js
+    const GRUZ_RYNKU = (ROZDZIAL.mapa && ROZDZIAL.mapa.miasto && ROZDZIAL.mapa.miasto.gruzRynku) || [[3923, 2911, 290, 1], [3133, 2811, 280, -1]];   // A2: miejsca gruzu w rozdzialy/kurhan.js
     for (const [gx0, gy0, szG] of GRUZ_RYNKU) { const rx = szG * 0.67, ry = szG * 0.29; const { x: gx, y: gy } = zD(gx0, gy0);
       plG.beginFill(0x11100d, 0.5); plG.drawEllipse(gx, gy + 4, rx * 0.86, ry * 0.8);   /* v702: mniejsza i lżejsza, robiła się z niej gładka czarna łata */ plG.endFill();
       plG.beginFill(0x1c1a15, 0.36); plG.drawEllipse(gx - 28, gy + 12, rx * 0.72, ry * 0.65); plG.drawEllipse(gx + 34, gy - 6, rx * 0.68, ry * 0.6); plG.endFill();
@@ -2284,7 +2284,7 @@ void main() {
     {
       const imWz = new Image();
       imWz.onload = () => {
-        const texWz = P.Texture.from(imWz), { x, y } = zD(...((ROZDZIAL.mapa.miasto || {}).wozRynku || [2655, 2245])), szer = 242, k = szer / imWz.width;
+        const texWz = P.Texture.from(imWz), { x, y } = zD(...((ROZDZIAL.mapa.miasto || {}).wozRynku || [3743, 3221])), szer = 242, k = szer / imWz.width;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = szer * 1.14; cs1.height = szer * 0.40; cs1.alpha = 0.84; cs1.y = 8;
         const cs2 = new P.Sprite(T.cien); cs2.anchor.set(0.5); cs2.width = szer * 0.74; cs2.height = szer * 0.25; cs2.alpha = 0.94; cs2.y = 4;
