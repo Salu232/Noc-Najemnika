@@ -140,8 +140,9 @@ export function dolaczBohFlow(P) {
   F.przewrot = (gora, dol, p) => gora && F.jest.gora ? T[z(PRZEWROT_W_GORE, p)] : dol && F.jest.przewDol ? T[z(PRZEWROT_W_DOL, p)] : !gora && !dol && F.jest.przewBok ? T[z(PRZEWROT_W_BOK, p)] : F.jest.ruch ? T[z(RUCH['przewrot' + str(gora, dol)], p)] : null;
   // v753 (Sal, 26 XII: „animację zrobić, jak wyciąga zza pleców i chowa”): p 0 to miecz na plecach, 1 to garda. Sięga za plecy, wyciąga nad głową, opuszcza przed siebie; chowanie to ten sam ruch od końca
   F.maMiecz = () => F.jest.biegMiecz && F.jest.dobycie && F.jest.dobycieF && F.jest.serieBok && F.jest.serieGora && F.jest.serieDol;
-  F.miecz = (gora, dol, p) => { if (!F.maMiecz()) return null; if (gora && p < 0.05) return F.obrot();
+  F.miecz = (gora, dol, p) => { if (!F.maMiecz()) return null;
     const l = gora ? 'g' : dol ? 'd' : 'b'; if (p >= 1) return T['s' + l + '0']; for (const [od, ku, kl] of DOBYCIE_K[l]) if (p < ku) return T[z(kl, Math.max(0, (p - od) / (ku - od)))]; return T['s' + l + '0']; };
+  F.stoi = (gora, dol) => F.maMiecz() ? T['w' + (gora ? 'g' : dol ? 'd' : 'b') + '0'] : null;   // v759: stoi z mieczem na plecach
   F.obrot = () => F.jest.ruch ? T.rb54 : null;   // v724: bokiem, na mgnienie między staniem przodem a tyłem
   F.szarza = (p) => F.jest.miecz ? T[z(RUCH.szarza, p)] : null;
   F.odbicie = (p) => F.jest.miecz ? T[z(RUCH.odbicie, p)] : null;
@@ -151,13 +152,23 @@ export function dolaczBohFlow(P) {
   F.ladujeIdzie = (gora, dol, c, cykl) => {
     if (!F.chodLad || !F.zar || !sMoc(gora, dol)) return null; const l = gora ? 'g' : dol ? 'd' : 'b', K = CHOD_LAD.k, n = Math.max(0, Math.min(1, c.naladowanie || 0)), i = ((Math.floor(cykl * 18) % 18) + 18) % 18;
     const st = n >= 1 ? [7, 7, 6, 7][Math.floor((c.t || 0) * 14) % 4] : Math.min(7, Math.floor(n * 8)), m0 = 'm' + l + '0', m1 = 'm' + l + '1', kg = [m0, m0 + '_' + m1 + '_15', m0 + '_' + m1 + '_30', m0 + '_' + m1 + '_45', m0 + '_' + m1 + '_60', m0 + '_' + m1 + '_75', m0 + '_' + m1 + '_88', m1][st], k = kg + '~' + i;
-    if (T[k]) return T[k]; const g = K[kg], q = K['n' + l + i], z0 = K[m0]; if (!g || !q) return null;
+    return zloz(k, kg, 'n' + l + i, m0);
+  };
+  const zloz = (k, kg, kn, kz) => {   // kg: góra ciała, kn: nogi, kz: poza, która wyznacza, gdzie jest ziemia
+    if (T[k]) return T[k]; const K = CHOD_LAD.k, g = K[kg], q = K[kn], z0 = K[kz]; if (!g || !q) return null;
     const bx = q[6], by = q[7], X0 = Math.floor(Math.min(bx - q[4], bx - g[4])) - 2, Y0 = Math.floor(Math.min(by - q[5], by - g[5])) - 2, X1 = Math.ceil(Math.max(bx - q[4] + q[2], bx - g[4] + g[2])) + 2, Y1 = Math.ceil(Math.max(by - q[5] + q[3], by - g[5] + g[3])) + 2;
     const pl = document.createElement('canvas'); pl.width = X1 - X0; pl.height = Y1 - Y0; const x = pl.getContext('2d'); for (const o of [q, g]) x.drawImage(F.chodLad, o[0], o[1], o[2], o[3], bx - o[4] - X0, by - o[5] - Y0, o[2], o[3]);
     const bt = P.BaseTexture.from(pl); bt.mipmap = P.MIPMAP_MODES.ON; const zr = F.zar[kg], dx = bx + g[6] - z0[6], dy = by + g[7] - z0[7];
     if (zr) F.zar[k] = { t: zr.t, ax: zr.ax - dx / 2 / zr.t.width, ay: zr.ay - dy / 2 / zr.t.height, s: zr.s };
     return T[k] = { k, t: new P.Texture(bt), ax: (z0[6] - X0) / pl.width, ay: (z0[7] - Y0) / pl.height, s: SKALA };
   };
+  // v759 (Sal: „ej, ale tu też zmienia się postać”): blok w nowym stylu. h…0 trzyma miecz jak tarczę, h…1 przyjmuje cios; chód z blokiem to góra z h…0 i te same nogi co przy ładowaniu.
+  // tu: ile trwa blok, qc: 0…1 przebieg przyjętego ciosu (null, gdy nie ma), krok: faza chodu (null, gdy stoi)
+  F.blok = (gora, dol, tu, qc, krok) => {
+    if (!F.jest.blok || !F.jest.blokF) return null; const l = gora ? 'g' : dol ? 'd' : 'b', a = 'h' + l + '0', c = 'h' + l + '1', m = p => T[a + '_' + c + '_' + p] || T[a];
+    if (qc != null) return qc < 0.1 ? m(50) : qc < 0.45 ? T[c] : qc < 0.62 ? m(75) : qc < 0.8 ? m(50) : m(25);
+    if (krok != null && F.chodLad && CHOD_LAD.k[a]) { const i = ((Math.floor(krok * 18) % 18) + 18) % 18; return zloz(a + '~' + i, a, 'n' + l + i, a); }
+    const w = 's' + l + '0_' + a + '_'; return tu < 0.04 ? T[w + 33] || T[a] : tu < 0.09 ? T[w + 67] || T[a] : T[a]; };
   F.laduje = (gora, dol, c, czas) => { if (!F.jest.miecz) return null; const nm = sMoc(gora, dol);
     if (nm && (c.t || 0) >= 0.09) { const n = Math.max(0, Math.min(1, c.naladowanie || 0)); return T[c.t < 0.17 ? z(nm.wejscie, (c.t - 0.09) / 0.08) : n >= 1 ? nm.pelny[Math.floor(c.t * 14) % nm.pelny.length] : z(nm.lad, n)]; }
     const [w, d] = RUCH['lad' + str(gora, dol)], t = c.t || 0, n = d.length, o = 2 * n - 2;

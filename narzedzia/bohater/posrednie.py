@@ -7,9 +7,10 @@ from PIL import Image
 kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat); G = os.path.join(kat, '../../grafika/')
 import manekin_piec as mp; mc = mp.mc
 import manekin_dobycie as md
+import manekin_bieg as bg
 CM = 200 / 172
 KOL = [('B', 0), ('A', 0), ('B', 1), ('A', 1), ('B', 2), ('A', 2), ('A', 3), ('B', 3), ('A', 4), ('B', 4), ('A', 5), ('B', 5)]
-KAM = {'b': 105, 'g': 30, 'd': 150}
+KAM = {'b': 105, 'g': 30, 'd': 150}; KAM_E = {'b': 105, 'g': 20, 'd': 160}   # KAM_E: bieg jest widziany bardziej na wprost
 SER = {'b': dict(w=1.07, n=10, p={}), 'g': dict(w=.97, n=13, p={'B0': (10,), 'A0': (-14,), 'B1': (-4,), 'A5': (-6,)}), 'd': dict(w=.97, n=15, p={'B2': (-12,), 'A2': (-12,), 'A5': (-8,)})}
 OBS = dict(w=1.03, n=10, p={})
 def ark():
@@ -29,6 +30,8 @@ def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego
     if k[0] == 'o': i = int(k[1:]); q = mp.obrot(30 * i - (360 if i > 6 else 0)); return im, np.array([ax * w, ay * h]), q, OBS['w'], OBS['n'] - OBS['p'].get(k, 0), 'b'
     if k[0] in 'mc': return im, np.array([ax * w, ay * h]), mp.ZEST[('mocny' if k[0] == 'm' else 'ciezki') + {'b': 'Bok', 'g': 'Gora', 'd': 'Dol'}[kier]][int(k[2:])], 1.03, 10, kier   # v745
     if k[0] == 'q': return im, np.array([ax * w, ay * h]), {**cl.KROKI[int(k[2:])], 'm': cl.OSTRZE[{'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]]}, 1.03, 10, kier
+    if k[0] == 'h': import manekin_blok as mb; return im, np.array([ax * w, ay * h]), dlonie(mb.BLOK['bdg'.index(kier) + 3 * int(k[2:])]), 1.03, 10, kier   # v759
+    if k[0] == 'e': return im, np.array([ax * w, ay * h]), dlonie(bg.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier   # v760: bieg z mieczem nisko
     if k[0] == 'w':   # v757: wyciąganie zza pleców; obie dłonie zawsze podane osobno, żeby kości były w tej samej kolejności
         return im, np.array([ax * w, ay * h]), dlonie(md.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier
     q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
@@ -41,6 +44,7 @@ def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
         for k in ('pw', 'lw', 'lp'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
     for k in ('L', 'P', 'b', 't', 'd'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
     for k in ('skB', 'skR', 'g'): o[k] = q1[k] * (1 - f) + q2[k] * f
+    if 'bieg' in q1 and 'bieg' in q2: o['bieg'] = 1
     a, b = mc.jed(np.array(q1['m'], float)), mc.jed(np.array(q2['m'], float)); th = np.arccos(np.clip(a @ b, -1, 1)); o['m'] = tuple(a if th < .02 else (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)); return o
 def kosci(q, sk, niz):   # odcinki 2D od kotwicy: [(a, b, promień)], miecz osobno
     C = mc.czesci(q)[0]; r = lambda p: np.array([p @ mc.R0, -(p @ mc.G)]) * CM * sk + (0, -niz); L = []; tul = []
@@ -76,7 +80,7 @@ def zalataj(cialo, dz, M, kd):
 def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane koło miejsca, które wskazuje manekin
     im, an, q, sk, niz, kier = poza(k)
     if PARA_W and 'lw' not in q: q = dlonie(q)
-    mc.kamera(KAM[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
+    mc.kamera((KAM_E if k[0] == 'e' else KAM)[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
     dl = np.linalg.norm(t - h)
     for ob in np.radians(np.arange(-14, 14.1, 2)):
         for px in range(-10, 11, 2):
@@ -84,7 +88,7 @@ def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane ko
             if w > naj[0]: naj = (w, h1, t1)
     if k[0] == 'w' and (int(k[2:]) < 2 or k == 'wd2'): pusty = im.copy(); pusty[..., 3] = 0; return im, pusty, an, q, sk, niz, kier, L, (h, t)   # miecz na plecach rusza się razem z ciałem
     _, h, t = naj; d = (t - h) / max(1, dl); wz = (P - h) @ d; bok = np.abs((P - h) @ np.array([-d[1], d[0]])); skr = min(1, dl / (119 * CM * sk)); kon = dl + 8
-    while kon < dl + (95 if k[0] == 'w' else 40) and (me * ((wz > kon) & (wz < kon + 4) & (bok < (6 if k[0] == 'w' else 3)))).sum() > 2: kon += 4
+    while kon < dl + (95 if k[0] in 'wh' else 40) and (me * ((wz > kon) & (wz < kon + 4) & (bok < (6 if k[0] in 'wh' else 3)))).sum() > 2: kon += 4
     ost = (wz > 25 * CM * sk * skr) & (wz < kon) & (bok < (np.minimum(SZER[k], np.maximum(0, kon - wz) * .3 + 1) if k in SZER else 8)); poza_c = np.ones((H, W), bool)
     for a, b, r in L: poza_c &= odl(P, a, b) > r + 5
     uch = (wz > -4) & (wz <= 25 * CM * sk * skr) & (bok < 9); jl = (np.abs((wz - 27 * CM * sk * skr)) < 11) & (bok < 19)
@@ -94,14 +98,14 @@ def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane ko
     rgb = cv2.inpaint(im[..., :3].clip(0, 255).astype(np.uint8), ((dz | (im[..., 3] < 60)) * 255).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32); cialo[dz, :3] = rgb[dz]; cialo[..., 3] = np.where(M, np.where(wyp, 255, 0), im[..., 3])
     if k in DAWCA: zalataj(cialo, dz, M, DAWCA[k])
     return cialo, miecz, an, q, sk, niz, kier, L, (h, t)
-PAM = {}; PARA_W = any(re.search(r'w[bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
+PAM = {}; PARA_W = any(re.search(r'[whe][bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
 def przem(im, mx, my):
     p = im.copy(); p[..., :3] *= p[..., 3:] / 255; o = cv2.remap(p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o.clip(0, 255)
 def klatka(k1, k2, f):
     zr = k1 if f <= .5 else k2
     if zr not in PAM: PAM[zr] = rozdziel(zr)
-    A, B = poza(k1), poza(k2); cialo, miecz, an, q, sk, niz, kier, L, (h, t) = PAM[zr]; mc.kamera(KAM[kier]); q0 = srodek(A[2], B[2], f)
-    if any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > 40 for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta
+    A, B = poza(k1), poza(k2); cialo, miecz, an, q, sk, niz, kier, L, (h, t) = PAM[zr]; mc.kamera((KAM_E if k1[0] == 'e' else KAM)[kier]); q0 = srodek(A[2], B[2], f)
+    if any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > (60 if k1[0] == 'e' else 40) for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta
         for n in 'LP': q0[n] = q[n]
         q0['skB'] = q['skB']; q0['b'] = tuple(np.array(q['b'], float) * .8 + np.array(q0['b']) * .2)
     s0, n0 = A[3] * (1 - f) + B[3] * f, A[4] * (1 - f) + B[4] * f; L0, (h0, t0), _ = kosci(q0, s0, n0); _, (hm, tm), _ = kosci(q, sk, niz)

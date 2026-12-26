@@ -4863,9 +4863,12 @@ void main() {
               texN = arkR[idxG];
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
+              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.6, Math.min(1.8, Math.hypot(b.vx || 0, b.vy || 0) / 72)) * (b.cofanieWGardzie ? -1 : 1);   // v759: stopy za prawdziwą drogą
+              flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, stanRys.gardaKrok);
             } else {
               texN = arkBlok[0];
               if (parN && !wGoreB && !wDolB) flowK = BOH_FLOW.odbicie(Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42));   // v633: sparowany cios odbija całym mieczem
+              if (!flowK) flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, parN ? (czas - stanRys.parowanieOd) / 0.42 : ciosBlokN ? (czas - stanRys.blokCios) / 0.34 : null, null);
               skXMult = skBl; skYMult = skBl * (1 + 0.008 * Math.sin(czas * 2.6)); yOff = 0;
             }
           } else if (ruchBlok && NOWY_BOH.cofanieGarda) {
@@ -5096,8 +5099,10 @@ void main() {
             else if (mvx > 0 && NOWY_BOH.biegPrawo) { arkB = NOWY_BOH.biegPrawo; flipX = 1; skB = 1.0188; }
           }
           skXMult = skB; skYMult = skB;
-          const bGora = arkB === NOWY_BOH.biegGora, bDol = arkB === NOWY_BOH.biegDol; flowK = BOH_FLOW.bieg(bGora, bDol, stanRys.biegFaza, stanRys.miecz === 'w_dloni'); stanRys.kierG = bGora ? 'g' : bDol ? 'd' : 'b';
-          if (flowK && !bGora && !bDol) flipX = mvx < 0 ? -1 : 1;
+          let bGora = arkB === NOWY_BOH.biegGora, bDol = arkB === NOWY_BOH.biegDol, hamuje = !b.idzie && !!stanRys.kierG; if (hamuje) { bGora = stanRys.kierG === 'g'; bDol = stanRys.kierG === 'd'; }   // v759: puszczony klawisz: hamuje twarzą tam, gdzie biegł, choć zepchnie go drzewo
+          flowK = BOH_FLOW.bieg(bGora, bDol, stanRys.biegFaza, stanRys.miecz === 'w_dloni');
+          { const kG = bGora ? 'g' : bDol ? 'd' : 'b'; if (stanRys.biegTik !== undefined && czas - stanRys.biegTik > 0.1) stanRys.kierP = null, stanRys.kierOd = czas; else if (kG !== stanRys.kierG) { stanRys.kierP = stanRys.kierG; stanRys.kierOd = czas; } stanRys.kierG = kG; stanRys.biegTik = czas; }
+          if (flowK) flipX = bGora || bDol ? 1 : hamuje ? stanRys.kierX : mvx < 0 ? -1 : 1;
           texN = arkB[Math.floor(stanRys.biegFaza * arkB.length / 8) % arkB.length];
           yOff = -(0.5 - 0.5 * Math.cos((stanRys.biegFaza - 1) * Math.PI / 2)) * (b.biegnie ? 4.2 : 2.6);   // v561: najniżej, gdy stopa spada (klatki 1 i 5), najwyżej, gdy nogi się mijają
           if (flowK) yOff = 0;   // na filmie ciało unosi się samo
@@ -5106,7 +5111,9 @@ void main() {
           texN = NOWY_BOH.idle[0];
           skYMult = 1 + 0.014 * Math.sin(czas * 2.4);
           yOff = 0;
-          if (stanRys.miecz !== 'schowany') { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
+          if (stanRys.kierP && stanRys.biegTik - stanRys.kierOd < 0.24) stanRys.kierG = stanRys.kierP;   // v759: ostatnie ułamki sekundy w bok to ześlizg po przeszkodzie, nie skręt
+          stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
+          else { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
         }
         const kN = 104 / 256;
         if (!flowK && b.stan === 'cios' && b.cios && b.cios.faza !== 'laduje' && !(stanRys.szarza && czas - stanRys.szarza.od < 0.45)) {   // v633: trzy różne ciosy w każdą stronę i mocny znad głowy
