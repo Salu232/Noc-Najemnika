@@ -5140,6 +5140,7 @@ void main() {
           texN = arkB[Math.floor(stanRys.biegFaza * arkB.length / 8) % arkB.length];
           yOff = -(0.5 - 0.5 * Math.cos((stanRys.biegFaza - 1) * Math.PI / 2)) * (b.biegnie ? 4.2 : 2.6);   // v561: najniżej, gdy stopa spada (klatki 1 i 5), najwyżej, gdy nogi się mijają
           if (flowK) yOff = 0;   // na filmie ciało unosi się samo
+          stanRys.biegK = flowK ? [flowK, flipX] : null;
         } else {
           // audyt_v348 (01_Polana): zakotwiczony idle bez pływania stóp (klatka 0 na sztywno + subtelny oddech 1.4% na scaleY przy stopach 0.5, 244/256)
           texN = NOWY_BOH.idle[0];
@@ -5148,6 +5149,7 @@ void main() {
           if (stanRys.kierP && stanRys.biegTik - stanRys.kierOd < 0.24) stanRys.kierG = stanRys.kierP;   // v759: ostatnie ułamki sekundy w bok to ześlizg po przeszkodzie, nie skręt
           stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : stanRys.lustroSt ? -1 : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
           else { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
+          if (stanRys.miecz === 'w_dloni' && stanRys.biegK && czas - stanRys.biegTik < 0.25) { flowK = stanRys.biegK[0]; flipX = stanRys.biegK[1]; oddechG = 1; }   // v773 (Sal, nagranie 26 XII): przy zmianie kierunku między jednym a drugim klawiszem miecz na ułamek sekundy skakał do gardy
         }
         const kN = 104 / 256;
         if (!flowK && b.stan === 'cios' && b.cios && b.cios.faza !== 'laduje' && !(stanRys.szarza && czas - stanRys.szarza.od < 0.45)) {   // v633: trzy różne ciosy w każdą stronę i mocny znad głowy
