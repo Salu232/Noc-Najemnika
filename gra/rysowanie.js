@@ -4738,7 +4738,7 @@ void main() {
           : wolnyG && !b.idzie && !b.rzut && tRany >= 0 && tRany < 0.24 && AB.rana ? klatkiB[AB.rana[tRany < 0.05 ? 1 : tRany < 0.16 ? 3 : tRany < 0.2 ? 2 : 1]] : null;
         const rzutK = rzutU && AB.rzut ? klatkiB[rzutU.kl ? AB.rzut[klatkaGestu(rzutU, rzutU.t)] : klatkaRzutu(AB.rzut, rzutU)] : null;
         // v762: te same czynności w nowym stylu; miecz jest w dłoni, więc po wszystkim sam wraca na plecy. Powalony na ziemię (długie zachwianie) zostaje przy filmie upadku.
-        let akcjaK = null; if (BOH_FLOW.maAkcje()) {
+        const ruszaSie0 = b.idzie && !(b.schyla > 0); let akcjaK = null, plecyK = false; if (BOH_FLOW.maAkcje()) {
           const kier = kat => { const c = Math.cos(kat || 0), s = Math.sin(kat || 0), pion = Math.abs(s) > 0.55 && Math.abs(s) > Math.abs(c) * 0.95; return [pion && s < 0, pion && s > 0, pion ? 1 : c < 0 ? -1 : 1]; }, stoi = [stanRys.kierG === 'g', stanRys.kierG === 'd', stanRys.kierG === 'g' || stanRys.kierG === 'd' ? 1 : stanRys.kierX];
           let K = null, kl = null;
           const tSz = stanRys.szarza ? czas - stanRys.szarza.od : 9;
@@ -4751,8 +4751,9 @@ void main() {
           else if (rzutU && rzutU.kl) { K = kier(stanRys.gest.kat); kl = BOH_FLOW.dotyka(K[0], K[1], rzutU.t, rzutU.czas); }
           else if (rzutU) { K = kier(b.rzut ? b.kat : stanRys.gest.kat); kl = BOH_FLOW.rzuca(K[0], K[1], rzutU); }
           else if (wolnyG && !b.idzie && !gestK && tRany >= 0 && tRany < 0.24) { K = stoi; kl = BOH_FLOW.rana(K[0], K[1], tRany / 0.24); }
+          else if (wolnyG && !gestK && !ruszaSie0 && stanRys.jedno && stanRys.jedno.n === 'podnosi' && BOH_FLOW.maOgnisko()) { const wD = stanRys.miecz === 'w_dloni' || stanRys.miecz === 'wyciaga'; K = wD ? [false, false, stanRys.kierX] : stoi; kl = BOH_FLOW.schyla(K[0], K[1], (czas - stanRys.jedno.od) / stanRys.jedno.dl, wD); plecyK = !wD; }
           else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
-          if (kl) { akcjaK = { kl, flip: K[2] }; if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
+          if (kl) { akcjaK = { kl, flip: K[2] }; if (plecyK) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; } else if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
         }
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
@@ -4761,7 +4762,15 @@ void main() {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
           let naZiemiTyl = 0; const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
           const FK = lawkaB && FILM_KLODY[lawkaB.tyl ? 'tyl' : 'przod'];
-          if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
+          if (BOH_FLOW.maOgnisko()) {   // v765 (Sal: „klęczenie przy ognisku niezbyt mi pasuje od siedzenia”): nowa postać, na kłodzie i na ziemi zawsze siada, twarzą do ognia
+            const ox = OGNISKO.x - b.x, oy = OGNISKO.y - b.y, pion = Math.abs(oy) > 0.45 * Math.abs(ox), g = lawkaB ? !!lawkaB.tyl : pion && oy < 0, d = lawkaB ? !lawkaB.tyl : pion && oy > 0, lu = lawkaB ? (lawkaB.lustro ? -1 : 1) : ox < -8 ? -1 : 1;
+            const siad = b.siedzi || b.wstajeZOgnia > 0, wst = !b.siedzi && b.wstajeZOgnia > 0, sT = b.siedziT || 0; if (b.siedzi && !lawkaB) stanRys.przyklekP = Math.min(1, sT / SIADANIE_Z_OGNIA);
+            const p = lawkaB ? b.siadP || 0 : wst ? (stanRys.przyklekP ?? 1) * Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : stanRys.przyklekP ?? 1;
+            const kl = siad ? BOH_FLOW.siada(g, d, wst ? Math.min(0.999, p) : p, sT, !!lawkaB) : BOH_FLOW.dorzuca(g, d), q = lawkaB ? b.siadQ || 0 : 0, k = kl.s;
+            // środek siedziska w pozie 4 leży nad stopami, więc przy siadaniu rysunek zsuwa się tak, żeby siedzisko trafiło w kłodę
+            texN = kl.t; naZiemiTyl = lu; stanRys.kierG = g ? 'g' : d ? 'd' : 'b'; if (!lawkaB && siad) stanRys.klek = [czas, p, lu];
+            filmK = { ax: kl.ax, ay: kl.ay, k, lu, x: b.x + (g || d ? 8.4 : 16.2) * k * lu * q, y: b.y + (g ? 35.4 : 48.6) * k * q };
+          } else if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
             const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
             texN = b.siedzi && pS >= 1 ? FK.T[FK.siad + (m < n ? m : 2 * n - 2 - m)] : FK.T[Math.min(FK.siad - 1, Math.floor(pS * FK.siad))];
             const od = Math.max(0, 1 - pS / 0.3), lu = lawkaB.tyl && lawkaB.lustro ? -1 : 1, k = FK.skala;   // na początku dosuwa się z miejsca, w którym stanął

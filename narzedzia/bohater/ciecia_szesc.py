@@ -8,6 +8,7 @@ kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat)
 import manekin_piec as mp; mc = mp.mc
 import manekin_dobycie as md; mp.ZEST.update({'dob' + k.capitalize(): md.pozy(k) for k in md.KAM}); import manekin_chod_laduje as cl; mp.ZEST.update({'chod' + k.capitalize(): [{**q, 'm': cl.OSTRZE[k]} for q in cl.KROKI] for k in cl.KAM}); import manekin_blok as mb; mp.ZEST['blok'] = mb.BLOK; import manekin_bieg as bg; mp.ZEST.update({'bieg' + k.capitalize(): bg.pozy(k) for k in bg.KAM}); import manekin_bieg_plecy as bp; mp.ZEST.update({'plecy' + k.capitalize(): bp.pozy(k) for k in bg.KAM}); import manekin_akcje as ma; mp.ZEST.update({'akcje' + k.capitalize(): ma.pozy(k) for k in ma.KAM})   # v757: wyciąganie miecza zza pleców; v762: oberwanie, rzut, mikstura
 import manekin_moce as mv; mp.ZEST.update({'moce' + k.capitalize(): mv.pozy(k) for k in mv.KAM})   # v763
+import manekin_ognisko as mo; mp.ZEST.update({'ogn' + k.capitalize(): mo.POZY for k in mo.KAM})   # v765
 exec(open(kat+'/przewrot_gemini.py').read().split('plan = json.load')[0])   # klucz, pozy, skala z przewrotu
 plan = json.load(open(sys.argv[1])); kl = []
 def ton(im):
