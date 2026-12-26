@@ -4741,12 +4741,18 @@ void main() {
         let akcjaK = null; if (BOH_FLOW.maAkcje()) {
           const kier = kat => { const c = Math.cos(kat || 0), s = Math.sin(kat || 0), pion = Math.abs(s) > 0.55 && Math.abs(s) > Math.abs(c) * 0.95; return [pion && s < 0, pion && s > 0, pion ? 1 : c < 0 ? -1 : 1]; }, stoi = [stanRys.kierG === 'g', stanRys.kierG === 'd', stanRys.kierG === 'g' || stanRys.kierG === 'd' ? 1 : stanRys.kierX];
           let K = null, kl = null;
-          if (b.stan === 'zachwiany' && (b.trwanie || 0) <= 0.6) { K = kier(b.kat); kl = BOH_FLOW.chwieje(K[0], K[1], Math.min(0.999, b.t / Math.max(0.01, b.trwanie))); }
+          const tSz = stanRys.szarza ? czas - stanRys.szarza.od : 9;
+          // v763: szarża, klątwa z lewej pięści, gesty umiejętności i Wir (miecz wbity w ziemię) tą samą postacią
+          if (tSz < 0.45 && (b.stan === 'wolny' || b.stan === 'cios')) { K = kier(stanRys.szarza.kat); kl = BOH_FLOW.szarzuje(K[0], K[1], tSz); }
+          else if (b.stan === 'klatwa') { K = stoi; kl = BOH_FLOW.klnie(K[0], K[1], b.t || 0, KLATWA); }
+          else if (b.stan === 'wir') { K = stoi; kl = BOH_FLOW.wbija(K[0], K[1], b.t || 0, WIR); }
+          else if (gestK && !gestK.rzut) { K = kier(stanRys.gest.kat); kl = BOH_FLOW.gest(K[0], K[1], czas - stanRys.gest.od, gestK.czas); }
+          else if (b.stan === 'zachwiany' && (b.trwanie || 0) <= 0.6) { K = kier(b.kat); kl = BOH_FLOW.chwieje(K[0], K[1], Math.min(0.999, b.t / Math.max(0.01, b.trwanie))); }
           else if (rzutU && rzutU.kl) { K = kier(stanRys.gest.kat); kl = BOH_FLOW.dotyka(K[0], K[1], rzutU.t, rzutU.czas); }
           else if (rzutU) { K = kier(b.rzut ? b.kat : stanRys.gest.kat); kl = BOH_FLOW.rzuca(K[0], K[1], rzutU); }
           else if (wolnyG && !b.idzie && !gestK && tRany >= 0 && tRany < 0.24) { K = stoi; kl = BOH_FLOW.rana(K[0], K[1], tRany / 0.24); }
           else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
-          if (kl) { akcjaK = { kl, flip: K[2] }; if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (rzutU || b.stan === 'zachwiany') stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
+          if (kl) { akcjaK = { kl, flip: K[2] }; if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
         }
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
