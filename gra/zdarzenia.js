@@ -24,6 +24,8 @@ export const ZDARZENIA = {
   garda_pek: { kat: 'walka', opis: 'Ciężki cios, Wir, Szarża albo Doskok rozbija gardę wroga: krótkie ogłuszenie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   szarza: { kat: 'walka', opis: 'Bohater rusza Szarżą (umiejętność). kat: kierunek.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v539: dopisane po audycie Atiego
   krok: { kat: 'walka', opis: 'Stopa bohatera dotyka ziemi (chód i bieg, nie w wodzie i nie w chacie). kamien: bruk miasta albo posadzka Grobowca, biegnie: bieg (głośniej).', pola: ['kamien', 'biegnie'], wysyla: ['rysowanie'], czyta: ['dzwiek'] },   // v766
+  krok_kolosa: { kat: 'walka', opis: 'Kolos stawia stopę. blisko: 0–1, jak blisko bohatera.', pola: ['blisko'], wysyla: ['rysowanie'], czyta: ['dzwiek'] },   // v768
+  glos_potwora: { kat: 'walka', opis: 'Potwór warczy, ryczy albo ginie (nagranie). n: plik, glos: głośność już z odległością, tempo: wysokość.', pola: ['n', 'glos', 'tempo'], wysyla: ['glosy'], czyta: ['dzwiek'] },   // v768
   pancerz_pek: { kat: 'walka', opis: 'Skorupa pełzacza pękła od drugiego albo mocnego cięcia: chwilę leży odsłonięty.', pola: ['kat', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v713
   malo_zycia: { kat: 'walka', opis: 'Bohaterowi zostało 15% życia albo mniej: jedno uderzenie serca z oddechem.', pola: [], wysyla: ['rysowanie'], czyta: ['dzwiek'] },   // v713
   garda_klang: { kat: 'walka', opis: 'Wróg odbił lekki cios bohatera. n: która wymiana w pojedynku (bez n: zwykła garda).', pola: ['n', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },

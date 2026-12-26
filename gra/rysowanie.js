@@ -4003,7 +4003,7 @@ void main() {
     const cW = cialoWroga(e, typ, dtKl, { odB, krok: e.anim * 70 / (typ.boss && e.faza === 1 && fw.drogaChod ? fw.drogaChod : fw.droga), zamach: czasy.zamach, skok: czasy.skok, lot: wzlot > 0 || !!typ.doskok || !!(e.at && e.at.leci) || !!typ.pocisk, rytm: maRytm(typ.nazwa, nAt), stoi: !!fw.anim.stoi, kontra: e.kontraDo > gra.czas, trafiony: odTraf === 0 ? (czas - (stanRys.mocneTraf ?? -9) < 0.06 ? 2 : 1) : 0, czas });
     skx *= cW.sx; sky *= cW.sy; const cx = cW.x, cy = cW.y, csk = cW.skew;
     if (cW.stopa && !typ.duch && obloczki.length < 26 && !(WODA && glebia(e.x, e.y) > 0)) kurz(e.x, e.y + 2, Math.atan2(0, -cW.ux), typ.ciezki ? 4 : 1, typ.ciezki ? 1.1 : 0.45);
-    if (cW.stopa && typ.ciezki) { const dB = Math.hypot(b.x - e.x, b.y - e.y); if (dB < 340) stanRys.kop.y += 1.5 * (1 - dB / 340); }   // ciężki stawia stopę, ziemia drży
+    if (cW.stopa && typ.ciezki) { const dB = Math.hypot(b.x - e.x, b.y - e.y); if (dB < 340) stanRys.kop.y += 1.5 * (1 - dB / 340); if (typ.nazwa === 'kolos' && dB < 700) gra.zdarzenia.push({ typ: 'krok_kolosa', blisko: 1 - dB / 700 }); }   // ciężki stawia stopę, ziemia drży
     if (cW.rusza && !typ.duch && e.widac > 0.6) spodStop(e, typ, cW.rusza);   // v736
     if (e.stan === 'skok') smugaWroga(e, typ, czasy, fw); else e._smuga = false;
     const sp = pulaWrogow.wez(); sp.skew.x = csk;
@@ -5117,8 +5117,8 @@ void main() {
             flipX = -stanRys.kierX;
           }
         } else if (ruszaSie && NOWY_BOH.bieg) {
-          const fpsB = b.biegnie ? 11.2 : 8.2;   // audyt_v348: cięższy, spokojniejszy rytm kroków zgrany 1:1 ze spowolnioną prędkością chodu/biegu
-          stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * fpsB;
+          const vKr = dt > 0.0005 ? Math.min(420, Math.hypot(ddx, ddy / 0.8) / dt) : stanRys.vKrok || 0; stanRys.vKrok = (stanRys.vKrok || (b.biegnie ? 206 : 145)) + (vKr - (stanRys.vKrok || (b.biegnie ? 206 : 145))) * (1 - Math.exp(-dt * 12));
+          stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * Math.max(3.2, stanRys.vKrok * 8 / 122);   // v768 (Sal: „to chodzenie wygląda tragicznie”): nogi idą tak szybko, jak postać naprawdę się przesuwa; na filmie cały cykl (dwa kroki) to 122 piksele świata, więc stopa stoi w miejscu
           const mvx = (b.vx || 0) !== 0 ? b.vx : ddx * 60;
           const mvy = (b.vy || 0) !== 0 ? b.vy : ddy * 60;
           let arkB = NOWY_BOH.bieg, skB = 1.0;

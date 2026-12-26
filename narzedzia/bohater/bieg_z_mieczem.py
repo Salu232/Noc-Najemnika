@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 G = os.path.join(os.path.dirname(__file__), '..', '..'); s = open(G + '/gra/boh-flow.js', encoding='utf8').read()
 def kl(plik): m = re.search(r"plik: ?'" + re.escape(plik) + r"' ?, k: \{(.*?)\}", s, re.S); return {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'"?(\w+)"?:\[([^\]]*)\]', m.group(1))}
 i0 = s.find('const BIEG_PLYNNY = {'); KOL = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r"(bieg\w+): ?\[([^\]]*)\]", s[i0:s.find('};', i0)])}
-Q = kl('bohater-flow-bieg.webp'); ARK = Image.open(G + '/grafika/bohater-flow-bieg.webp').convert('RGBA')
+Q = kl('bohater-bieg-film.webp'); ARK = Image.open(G + '/grafika/bohater-bieg-film.webp').convert('RGBA')
 def klatka(n): x, y, w, h = map(int, Q[n][:4]); return ARK.crop((x, y, x + w, y + h))
 Z = 4
 def wielokat(im, pts):
@@ -86,13 +86,14 @@ def gladki(L): n = len(L); return [tuple((L[i - 1][j] + 2 * L[i][j] + L[(i + 1) 
 def zbierz(wariant='przod'):
     W = {}
     for i, n in enumerate(KOL['biegBok']):
-        fx, fy = P_BOK[i]; q = (gladki(P_BOK)[i - 1][0] - 79) / 76; kat = 14 + 44 * q if wariant == 'przod' else 196 + 14 * q; W[n] = poloz(zap(jedna(zdejmij_bok(klatka(n)))), fx + ZAP, fy + ZAP // 2, kat)
+        fx, fy = P_BOK[i]; q = (gladki(P_BOK)[i - 1][0] - 79) / 76; kat = 14 + 44 * q if wariant == 'przod' else -30 + 12 * q if wariant == 'nisko' else 196 + 14 * q; W[n] = poloz(zap(jedna(zdejmij_bok(klatka(n)))), fx + ZAP, fy + ZAP // 2, kat)
     for i, n in enumerate(KOL['biegDol']):
-        fx, fy = P_DOL[i]; q = (gladki(P_DOL)[i - 1][0] - 17) / 56; kat = 112 + 14 * q if wariant == 'przod' else 236 - 14 * q; W[n] = poloz(zap(jedna(zdejmij_dol(klatka(n)))), fx + ZAP, fy + ZAP // 2, kat, 0.86)
+        fx, fy = P_DOL[i]; q = (gladki(P_DOL)[i - 1][0] - 17) / 56; kat = 112 + 14 * q if wariant == 'przod' else 238 + 16 * q if wariant == 'nisko' else 236 - 14 * q; W[n] = poloz(zap(jedna(zdejmij_dol(klatka(n)))), fx + ZAP, fy + ZAP // 2, kat, 0.72 if wariant == 'nisko' else 0.86)
     for i, n in enumerate(KOL['biegGora']):
         q = 0.5 + 0.5 * math.cos((i - 14) / 24 * 2 * math.pi)   # 1: prawa ręka z przodu, zasłonięta plecami
-        W[n] = poloz(zap(jedna(zdejmij_gora(klatka(n), i))), 95 - 13 * q + ZAP, 104 - 22 * q + ZAP // 2, 58 + 14 * q, 0.86, pod=True)
-    W.update(chwyt()); return W
+        W[n] = poloz(zap(jedna(zdejmij_gora(klatka(n), i))), 95 - 13 * q + ZAP, 104 - 22 * q + ZAP // 2, *((-40 - 10 * q, 0.72) if wariant == 'nisko' else (58 + 14 * q, 0.86)), pod=True)
+    if wariant != 'nisko': W.update(chwyt())
+    return W
 if __name__ == '__main__':
     W = zbierz(sys.argv[3] if len(sys.argv) > 3 else 'przod'); dane = {}
     X = Y = H = 0; ark = Image.new('RGBA', (2048, 2048))
@@ -106,6 +107,6 @@ if __name__ == '__main__':
     for nm in ('biegBok', 'biegDol', 'biegGora'):
         for i, n in enumerate(KOL[nm]): c = W[n].crop((60, 0, 310, 270)); P.paste(c, ((i % 12) * 250, (r + i // 12) * 270), c)
         r += 2
-    for i, n in enumerate(CHWYT): c = W[n].crop((60, 0, 310, 270)); P.paste(c, ((i + 10) * 250, 3 * 270), c)
+    for i, n in enumerate(CHWYT if CHWYT.keys() & W.keys() else ()): c = W[n].crop((60, 0, 310, 270)); P.paste(c, ((i + 10) * 250, 3 * 270), c)
     P.save(sys.argv[2])
-    print('  biegMiecz: { plik: \'%s\', k: {%s} },' % (os.path.basename(sys.argv[1]), ','.join('%s:%s' % (k, str(v).replace(' ', '')) for k, v in dane.items())))
+    print('  %s: { plik: \'%s\', k: {%s} },' % ('biegFilmM' if sys.argv[3:] == ['nisko'] else 'biegMiecz', os.path.basename(sys.argv[1]), ','.join('%s:%s' % (k, str(v).replace(' ', '')) for k, v in dane.items())))
