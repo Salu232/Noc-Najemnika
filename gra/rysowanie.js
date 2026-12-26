@@ -4863,13 +4863,13 @@ void main() {
               texN = arkR[idxG];
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
-              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.6, Math.min(1.8, Math.hypot(b.vx || 0, b.vy || 0) / 72)) * (b.cofanieWGardzie ? -1 : 1);   // v759: stopy za prawdziwą drogą
+              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.6, Math.min(1.8, Math.hypot(b.vx || 0, b.vy || 0) / 72)) * (b.cofanieWGardzie ? -1 : 1);   // v760: stopy za prawdziwą drogą
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, stanRys.gardaKrok);
             } else {
               texN = arkBlok[0];
-              if (parN && !wGoreB && !wDolB) flowK = BOH_FLOW.odbicie(Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42));   // v633: sparowany cios odbija całym mieczem
-              if (!flowK) flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, parN ? (czas - stanRys.parowanieOd) / 0.42 : ciosBlokN ? (czas - stanRys.blokCios) / 0.34 : null, null);
-              skXMult = skBl; skYMult = skBl * (1 + 0.008 * Math.sin(czas * 2.6)); yOff = 0;
+              flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, parN ? (czas - stanRys.parowanieOd) / 0.42 : ciosBlokN ? (czas - stanRys.blokCios) / 0.34 : null, null);   // v760: sparowanie też nową postacią
+              if (!flowK && parN && !wGoreB && !wDolB) flowK = BOH_FLOW.odbicie(Math.min(0.999, (czas - stanRys.parowanieOd) / 0.42));   // v633: sparowany cios odbija całym mieczem
+              skXMult = skBl; oddechG = 1 + 0.008 * Math.sin(czas * 2.6); skYMult = skBl; yOff = 0;
             }
           } else if (ruchBlok && NOWY_BOH.cofanieGarda) {
             const dotPrz = (b.vx || 0) * cB + (b.vy || 0) * sB;

@@ -24,6 +24,11 @@ def gora(l, i):   # góra ciała w stopniu naładowania i (0…7): obraz i miejs
     n = [0, 15, 30, 45, 60, 75, 88, 100][i]; k = 'm%s0' % l if n == 0 else 'm%s1' % l if n == 100 else 'm%s0_m%s1_%d' % (l, l, n); im, an = poza(k); a0, a1 = poza('m%s0' % l)[1], poza('m%s1' % l)[1]; t = n / 100
     P = lambda p, q: tuple(((1 - t) * (np.array(p) - a0) + t * (np.array(q) - a1)) + an); a = np.asarray(im).astype(float).copy()
     a[..., 3] *= 1 - maska(im.size, [[P(p, q) for p, q in zip(x, y)] for x, y in zip(NOGI0[l], NOGI1[l])]); return k, a, an, np.array(P(*PAS[l]))
+# v760: góra ciała w bloku (poza h.0, grafika/bohater-blok.webp) na tych samych nogach: klamra i obszar własnych nóg
+BLOK = {'b': ((76, 133), ([(40, 167), (50, 169), (61, 165), (64, 176), (62, 235), (12, 235), (12, 203), (24, 189), (33, 186), (42, 180)], [(82, 158), (88, 148), (97, 149), (101, 146), (134, 146), (134, 230), (80, 230), (82, 178)])),
+        'd': ((62, 98), ([(27, 131), (35, 128), (45, 131), (50, 122), (52, 135), (50, 147), (40, 152), (34, 199), (12, 199), (16, 160), (19, 148), (22, 138)], [(76, 118), (84, 124), (100, 118), (102, 130), (103, 150), (102, 165), (110, 199), (80, 199), (80, 160), (78, 146), (72, 132)])),
+        'g': ((75, 148), ([(66, 202), (72, 195), (82, 193), (90, 185), (102, 190), (102, 266), (46, 266), (48, 216), (58, 212), (66, 214)],))}
+def blok(l): im, an = poza('h%s0' % l); a = np.asarray(im).astype(float).copy(); a[..., 3] *= 1 - maska(im.size, BLOK[l][1]); return 'h%s0' % l, a, an, np.array(BLOK[l][0], float)
 # --- nogi (v758): 6 póz kroku z Gemini (manekin_chod_laduje.py) i po dwie klatki pośrednie, razem 18 na dwa kroki; góra i peleryna wycięte według odległości od klamry pasa
 import posrednie as po
 PROG = {'b': [(-66, 90), (-46, 54), (999, 9)], 'd': [(-40, 92), (999, 9)], 'g': [(-64, 99), (-40, 56), (999, 9)]}   # do x: zostaje to, co niżej niż y; brzegi cięcia chowa peleryna z góry ciała
@@ -46,6 +51,7 @@ if __name__ == '__main__':
     kl = []; wsz = {}
     for l in 'bdg':
         for i in range(8): k, a, an, p = gora(l, i); im, (an, p) = przytnij(a, an, p); kl.append((k, im, [*p, *(an - p)]))
+        k, a, an, p = blok(l); im, (an, p) = przytnij(a, an, p); kl.append((k, im, [*p, *(an - p)]))
         for i, (im, p, d) in enumerate(nogi(l)): kl.append(('n%s%d' % (l, i), im, [*p, *d]))
     X = Y = H = 0; SZ = 1400; poz = []
     for k, im, v in sorted(kl, key=lambda q: -q[1].height):
@@ -59,3 +65,10 @@ if __name__ == '__main__':
             n = min(7, i // 2); g = gora(l, n)[0]; ni, nv = D['n%s%d' % (l, i)]; gi, gv = D[g]; cx, cy = (i % 9) * 200 + 120, r * 500 + (i // 9) * 250 + 130
             W.paste(ni, (round(cx + nv[2] - nv[0]), round(cy + nv[3] - nv[1])), ni); W.paste(gi, (round(cx + nv[2] - gv[0]), round(cy + nv[3] - gv[1])), gi)
     W.save(sys.argv[2], quality=88)
+    W = Image.new('RGB', (1800, 1100), (74, 82, 72))
+    for r, l in enumerate('bdg'):
+        im, an = poza('h%s0' % l); W.paste(im, (round(110 - an[0]), round(r * 350 + 320 - an[1])), im)
+        for i in range(0, 18, 2):
+            ni, nv = D['n%s%d' % (l, i)]; gi, gv = D['h%s0' % l]; cx, cy = (i // 2) * 180 + 290, r * 350 + 320 - gv[3]
+            W.paste(ni, (round(cx - gv[2] + nv[2] - nv[0]), round(cy + nv[3] - nv[1])), ni); W.paste(gi, (round(cx - gv[2] - gv[0]), round(cy - gv[1])), gi)
+    W.save(sys.argv[2].replace('.jpg', '-blok.jpg'), quality=88)
