@@ -13,6 +13,7 @@ export const AKCJE = [
   { id: 'atak', nazwa: 'Cięcie (obok lewego przycisku myszy)', grupa: 'Walka', dom: ['KeyJ'] },
   { id: 'blok', nazwa: 'Blok (obok prawego przycisku myszy)', grupa: 'Walka', dom: ['KeyK'] },
   { id: 'klatwa', nazwa: 'Klątwa', grupa: 'Walka', dom: ['KeyR'] },
+  { id: 'bron', nazwa: 'Wyciągnij albo schowaj miecz', grupa: 'Walka', dom: ['KeyX'] },   // v755 (Sal: „damy, że możesz sobie klawiszem wyciągać i chować”)
   // v305 (Sal 4 XII 22:25): sześć pól paska na dole; co w którym leży (umiejętność, dar, bomba, noże, trucizna), ustawia się w księdze
   ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'um' + i, nazwa: `Pole ${i} na pasku${i <= 5 ? ' (umiejętność)' : ' (przedmiot)'}`, grupa: 'Pasek umiejętności', dom: ['Digit' + i] })),   // v542: 5 + 3
   { id: 'mikstura', nazwa: 'Mikstura', grupa: 'Ekwipunek', dom: ['KeyQ'] },

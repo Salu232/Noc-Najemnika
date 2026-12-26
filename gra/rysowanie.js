@@ -4517,12 +4517,17 @@ void main() {
       const walczy = (gra.faza === 'walka' || stanRys.walka > 0) && !b.wChacie && b.stan !== 'upadl';
       stanRys.spokoj = walczy ? 0 : stanRys.spokoj + dt;
       const m = stanRys.miecz;
+      // v755: klawisz „miecz” (domyślnie X). Wola gracza trwa do następnej walki, ciosu, bloku albo siadania; w marszu czeka, aż bohater stanie
+      if (walczy && !stanRys.walczyl) stanRys.wolaM = null; stanRys.walczyl = walczy;
+      if (gra.klawiszMiecz) { gra.klawiszMiecz = false; if (b.stan !== 'upadl' && !b.siedzi && !b.spi) stanRys.wolaM = m === 'w_dloni' || m === 'wyciaga' ? 'schowaj' : 'wyciagnij'; }
       // v753 (Sal: „musimy zrobić chowanie broni i wyciąganie”): ruch gra na stojąco; w marszu miecz zostaje tam, gdzie jest. Cios i blok wyjmują go od razu, żeby walka nie czekała na rysunek
       stanRys.stoiT = b.idzie ? 0 : (stanRys.stoiT || 0) + dt;
-      if (b.stan === 'cios' || b.stan === 'doskok' || b.blok) { if (b.stan === 'cios' && stanRys.mieczP < 0.5) stanRys.zPlecow = b.cios; stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; stanRys.spokoj = 0; }
-      else if (b.siedzi || b.spi || b.lawka) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; }
+      if (b.stan === 'cios' || b.stan === 'doskok' || b.blok) { if (b.stan === 'cios' && stanRys.mieczP < 0.5) stanRys.zPlecow = b.cios; stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; stanRys.spokoj = 0; if (stanRys.wolaM === 'schowaj') stanRys.wolaM = null; }
+      else if (b.siedzi || b.spi || b.lawka) { stanRys.wolaM = null; stanRys.miecz = 'schowany'; stanRys.mieczP = 0; }
       else if (b.stan === 'wolny' && !b.idzie) {
-        if (walczy && (m === 'chowa' || m === 'schowany' && stanRys.stoiT > 0.1)) stanRys.miecz = 'wyciaga';
+        if (stanRys.wolaM === 'schowaj') { if (m === 'w_dloni' || m === 'wyciaga') stanRys.miecz = 'chowa'; }
+        else if (stanRys.wolaM === 'wyciagnij') { if (m === 'schowany' || m === 'chowa') stanRys.miecz = 'wyciaga'; }
+        else if (walczy && (m === 'chowa' || m === 'schowany' && stanRys.stoiT > 0.1)) stanRys.miecz = 'wyciaga';
         else if (stanRys.spokoj > MIECZ.spokojPrzed && stanRys.stoiT > 0.35 && (m === 'w_dloni' || m === 'wyciaga')) stanRys.miecz = 'chowa';
       } else if (m === 'wyciaga' || m === 'chowa') { const wReku = stanRys.mieczP > 0.4; stanRys.miecz = wReku ? 'w_dloni' : 'schowany'; stanRys.mieczP = wReku ? 1 : 0; }   // ruszył w połowie: kończy w bliższą stronę
       if (stanRys.miecz === 'wyciaga') { stanRys.mieczP = Math.min(1, stanRys.mieczP + dt / MIECZ.wyciaga); if (stanRys.mieczP >= 1) stanRys.miecz = 'w_dloni'; }

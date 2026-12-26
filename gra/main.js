@@ -1577,6 +1577,7 @@ async function start() {
   const pominCisze = () => { if ($('pomin-cisze').hidden) return; gra.pominCisze = true; pokaz('pomin-cisze', false); };
   $('pomin-cisze').addEventListener('click', e => { e.stopPropagation(); pominCisze(); $('pomin-cisze').blur(); });
   addEventListener('keydown', e => { if (to(e, 'fala') && !e.repeat) pominCisze(); });
+  addEventListener('keydown', e => { if (to(e, 'bron') && !e.repeat && zaczeta && !pauza && gra.czytana === null) gra.klawiszMiecz = true; });   // v755: sam ruch bohatera, zasad walki nie zmienia
   // Wybór ulepszenia po fali: trzy karty, gra stoi, dopóki nie wybierzesz (walka.js, wybierzUlepszenie).
   let wyborPokazany = null;
   const BLOKADA_WYBORU = 1200;
