@@ -14,6 +14,7 @@ OBS = dict(w=1.03, n=10, p={})
 def ark():
     s = open(os.path.join(kat, '../../gra/boh-flow.js'), encoding='utf8').read(); o = {}
     for m in re.finditer(r"plik: '([^']+)', k: \{([^}]*)\}", s):
+        if m.group(1) == 'bohater-zar.webp': continue   # v752: to żar na ostrzu, te same nazwy póz
         for k, v in re.findall(r"(\w+):\[([^\]]+)\]", m.group(2)): o[k] = (m.group(1), [float(x) for x in v.split(',')])
     return o
 ARK = ark(); OBR = {}

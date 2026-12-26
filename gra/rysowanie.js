@@ -2444,7 +2444,7 @@ void main() {
     calunnik: { kol: [0xa9a08c, 0x6e6656] }, topielec: { kol: [0x3f4a38, 0x59644c, 0x2a3026] }, utopiec: { kol: [0x3f4a38, 0x59644c, 0x2a3026] }, inne: { kol: [0x2e2620, 0x46382c, 0x5a1f1a] } };
   const duch = new P.Graphics(); duch.alpha = 0.33;
   // Duch bohatera za chatą albo drzewem: jasna, płaska sylwetka, a nie przezroczysta kopia, żeby nie wyglądało, że stoi na dachu.
-  const duchS = new P.Sprite(); duchS.alpha = 0.5;
+  const duchS = new P.Sprite(), duchZar = new P.Sprite(); duchS.alpha = 0.5; duchZar.visible = false;   // v752: żar na mieczu także w sylwetce, która przebija przez tłum
   try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.62, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; duchS.filters = [cm]; duchS.szary = [cm]; } catch (e) { duchS.alpha = 0.33; }
   // v749 (nagranie Sala: ciemny płaszcz Wędrowca ginie na ciemnej ziemi): chłodny brzeg od księżyca (z lewej góry), im ciemniej, tym wyraźniejszy. Ta sama klatka jako płaska sylwetka, przesunięta o 2 px, pod postacią
   const brzegW = new P.Sprite(); brzegW.visible = false; try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.66, 0, 0, 0, 0, 0.77, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; brzegW.filters = [cm]; aktorzy.addChild(brzegW); } catch (e) { brzegW.brak = true; }
@@ -2555,7 +2555,7 @@ void main() {
   const napisy = new P.Container();
   const blyskiC = new P.Container();              // iskry z arkusza Przemka: nad ciemnością, świecą
   const wypadyC = new P.Container(), wypadyN = new P.Container();   // v271: łup wyskakujący ze skrzyni (nad ciemnością) i nazwy nad nim
-  nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, wypadyC, wypadyN, napisy);
+  nad.addChild(mgla, znaki, blaski, oczy, smugi, smugiBlask, iskry, blyskiC, duch, duchS, duchZar, wypadyC, wypadyN, napisy);
   mgla.visible = totemyS.length === 0 && !TOTEMY.some(t => t.wzorzec);           // z totemami mgły nie ma: potwory wychodzą spod totemów
 
   // ciemność z wyciętym światłem (rysowana do osobnej tekstury w połowie rozdzielczości)
@@ -4648,7 +4648,7 @@ void main() {
     const zarR = Math.min(255, Math.round(255 - 30 * (gra.przemiana || 0) + 18 * ogMoc));
     const zarG = Math.min(255, Math.round(255 - 95 * (gra.przemiana || 0) + 8 * ogMoc));
     const zarB = Math.max(120, Math.round(255 - 120 * (gra.przemiana || 0) - 34 * ogMoc));
-    const tint = b.flash > 0 ? 0xff8080 : (pz.blask > 0.05 ? 0xffe6c0 : (zarR << 16) | (zarG << 8) | zarB);
+    const tint = b.flash > 0 ? 0xff8080 : (pz.blask > 0.05 && !(b.cios && (b.cios.rodzaj === 'ciezki' || b.cios.rodzaj === 'szeroki')) ? 0xffe6c0 : (zarR << 16) | (zarG << 8) | zarB);
     const gem = trybBohatera === 'gemini' && maObraz;
     const wPoslaniu = (b.spi || b.wstajePosl > 0) && !!NOWY_BOH.poslanieSen;
     const ukryty = wPoslaniu || (b.spi && (!RYS.spiLezac || !!VT['oboz-sen'])); bohG.visible = !gem && !ukryty; bohS.visible = gem && !ukryty; bohCien.visible = !b.spi && !(b.wstajePosl > 0);   // audyt_v348: 8-klatkowa animacja posłania i snu rysuje bohatera i posłanie razem
@@ -5416,7 +5416,7 @@ void main() {
       const fZ = stanRys.flowK, zK = bohS.visible && b.stan === 'cios' && fZ && fZ.k && fZ.t === bohS.texture && BOH_FLOW.zar && BOH_FLOW.zar[fZ.k], gor = zK ? BOH_FLOW.goraco(b.cios) : 0, pelneZ = gor > 0 && (b.cios.faza !== 'laduje' || (b.cios.naladowanie || 0) >= 1);
       ostrzeZar.visible = gor > 0.02; ostrzeBlask.visible = pelneZ && gor > 0.3;
       if (ostrzeZar.visible) { const r = zK.s / fZ.s; for (const s of [ostrzeZar, ostrzeBlask]) { s.texture = zK.t; s.anchor.set(zK.ax, zK.ay); s.position.copyFrom(bohS.position); s.scale.set(bohS.scale.x * r, bohS.scale.y * r); s.skew.copyFrom(bohS.skew); s.rotation = bohS.rotation; }
-        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; ostrzeZar.alpha = bohS.alpha * gor; ostrzeBlask.alpha = bohS.alpha * gor * (0.42 + 0.2 * Math.sin(czas * 13)); }
+        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; ostrzeZar.alpha = bohS.alpha * gor; ostrzeBlask.alpha = bohS.alpha * gor * (0.1 + 0.1 * Math.sin(czas * 13)); }
     }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }
@@ -5628,6 +5628,7 @@ void main() {
       } else if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }
       else { rysujBohatera(duch, b, gra, pz); duch.position.set(b.x, b.y); duch.skew.set(-lx, 0); duch.scale.set(sxs, sy); }
     }
+    duchZar.visible = duchS.visible && !zasloniety && ostrzeZar.visible; if (duchZar.visible) { duchZar.texture = ostrzeZar.texture; duchZar.anchor.copyFrom(ostrzeZar.anchor); duchZar.position.copyFrom(ostrzeZar.position); duchZar.scale.copyFrom(ostrzeZar.scale); duchZar.rotation = ostrzeZar.rotation; duchZar.alpha = Math.min(1, duchS.alpha * 1.5) * ostrzeZar.alpha; }
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear(); efUm.czysc(); vfxPuleSchowaj();
