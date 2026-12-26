@@ -25,7 +25,7 @@ def czysc(c, m, an, q, sk, niz, kier, L, ht):   # resztki miecza i jelca za praw
 def klatka(l, i):   # (obraz, kotwica)
     g = GORA[l]; k1, k2 = g['k']; f = i / ILE; ko = 2 * np.pi * f
     if k1 not in ZR: ZR[k1] = po.rozdziel(k1); czysc(*ZR[k1]) if l == 'g' else 0
-    po.PAM[k1] = obroc(ZR[k1], g['miecz'] + 3.5 * np.sin(ko + .8), g.get('os')); im, ax, ay = po.klatka(k1, k2, (.27 - .22 * np.cos(ko)) * (1 if l == 'd' else .5)); a = np.asarray(im).astype(np.float32); an = np.array([ax * im.width, ay * im.height])
+    po.PAM[k1] = obroc(ZR[k1], g['miecz'] + 3.5 * np.sin(ko + .8), g.get('os')); im, ax, ay = po.klatka(k1, k2, (.11 - .05 * np.cos(ko)) * (1 if l == 'd' else .8)); a = np.asarray(im).astype(np.float32); an = np.array([ax * im.width, ay * im.height])
     PX, PY, H, W = 220, 260, 330, 440; T = np.zeros((H, W, 4), np.float32); x0, y0 = int(round(PX - an[0])), int(round(PY - an[1])); T[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx - PX, yy - PY]); L, (h, t) = po.PAM[k1][7], po.PAM[k1][8]
     od = np.full((H, W), 1e9)
@@ -40,7 +40,8 @@ def klatka(l, i):   # (obraz, kotwica)
     o = np.zeros((H, W, 4), np.float32)
     for n in ('PL' if (J['L'][2][1] > J['P'][2][1]) else 'LP'):
         lg = ng.noga(l + n, J[n]); w1 = np.zeros((H, W, 4), np.float32); w1[PY - ng.GO:PY + 60, PX - ng.R:PX + ng.R] = lg; o = na(w1, o)
-    dy = int(round(-(bob + 0) * ng.CMP * .89)); T = np.roll(T, dy, 0); o = na(T, o); ys, xs = np.where(o[..., 3] > 8); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    dy = int(round(-(bob + 0) * ng.CMP * .89)); T[..., :3] *= T[..., 3:] / 255; T = cv2.warpAffine(T, cv2.getRotationMatrix2D((float(PX), float(PY - 72)), 1.7 * np.sin(ko + .4), 1), (W, H), flags=cv2.INTER_CUBIC).clip(0, 255); T[..., :3] = np.where(T[..., 3:] > 1, T[..., :3] / np.maximum(T[..., 3:], 1) * 255, 0); T = np.roll(T, dy, 0);   # v772 (Sal: „ta ręka lata”): wolna ręka prawie stoi, kołyszą się lekko całe barki
+    o = na(T, o); ys, xs = np.where(o[..., 3] > 8); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
     return Image.fromarray(o[y0:y1, x0:x1].clip(0, 255).astype(np.uint8)), (PX - x0, PY - y0)
 def na(g, o): a = g[..., 3:] / 255; b = o[..., 3:] / 255; al = a + b * (1 - a); return np.dstack([(g[..., :3] * a + o[..., :3] * b * (1 - a)) / np.maximum(al, 1e-3), al * 255])
 def jedna(t): return klatka(*t)
