@@ -2072,6 +2072,8 @@ void main() {
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
   const RYS_JASNOSC_BOH = 0.5, bohJas = new P.Sprite(); bohJas.blendMode = P.BLEND_MODES.ADD; bohJas.visible = false; aktorzy.addChild(bohJas);   // v683
+  // v754 (uwaga Groka): „impact frame”, czyli na mgnienie cały obraz w ostrej czerni i bieli, tylko gdy ciężki cios z ładowania kogoś trafi. Wyłącznik wstrząsów w pauzie wyłącza też to
+  let uderzenieDo = 0; const klatkaUderzenia = () => { const v = renderer.view; if (!opcje.wstrzasy || !v || !v.style || uderzenieDo) return; uderzenieDo = 1; v.style.filter = 'grayscale(1) contrast(2.1) brightness(1.25)'; setTimeout(() => { v.style.filter = ''; uderzenieDo = 0; }, 65); };
   const ostrzeZar = new P.Sprite(), ostrzeBlask = new P.Sprite(); ostrzeBlask.blendMode = P.BLEND_MODES.ADD; ostrzeZar.visible = ostrzeBlask.visible = false; aktorzy.addChild(ostrzeZar, ostrzeBlask);   // v747: rozżarzone ostrze
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
@@ -4336,6 +4338,7 @@ void main() {
         // Etap 1 (12 XII): stare smugi vfx-ciecie / vfx-smuga-ciecia-anim i szary kurz vfx-mocny-atak wyłączone — zastąpione 1 spójną smugą Berserk VFX w fazie ciecie
       } else if (z.typ === 'trafienie') {
         if (z.mocny) stanRys.mocneTraf = czas;
+        if (b.cios && b.cios.rodzaj === 'ciezki') klatkaUderzenia();
         const nowaS = smugiC.gotowe && b.cios && stanRys.smugaC === b.cios, rT = nowaS && rodzajSmugi(b.cios);
         if (nowaS && stanRys.trafC !== b.cios) { stanRys.trafC = b.cios; for (const m of (z.gdzie || []).slice(0, rT === 'obrot' ? 3 : 1)) smugiC.traf(rT, m.x, m.y - m.wys, m.y, b.cios.kat); }
         for (const m of z.gdzie || []) {
@@ -4974,7 +4977,7 @@ void main() {
             if (!chodL && (flowK = BOH_FLOW.laduje(wGore, wDol, b.cios))) { yOff = 0; skewN *= 0.4; }
             if (Math.random() < dt * (10 + 18 * nal)) kurz(b.x + losuj(-14, 14), b.y + 2, losuj(0, TAU), 0.45 + 0.4 * nal, 0.4);
             if (nal > 0.35 && Math.random() < dt * (8 + 16 * nal) && iskryMiecza.length < 70) {
-              iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xffe49c : 0xffb860 });
+              iskryMiecza.push({ x: b.x + losuj(-16, 16), y: b.y - 4, vx: losuj(-38, 38), vy: losuj(-75, -35), t: 0, czas: losuj(0.18, 0.34), kol: nal >= 1 ? 0xff5a34 : 0xb02014 });
             }
           } else if (b.stan === 'cios' && b.cios && wGore && NOWY_BOH.comboGora1) {
             // Combo Góra (W) — 3 dedykowane 8-klatkowe arkusze od pleców (comboGora1 -> comboGora2 -> comboGora3; mocny -> comboGora3)
@@ -5416,9 +5419,11 @@ void main() {
       if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)); bohJas.tint = bohS.tint; }
       // v747 (Sal: „ten miecz robi tego koloru i widzisz też wtedy, kiedy masz już załadowane”): żar na ostrzu; przy pełnym dochodzi drugie, świecące
       const fZ = stanRys.flowK, zK = bohS.visible && b.stan === 'cios' && fZ && fZ.k && fZ.t === bohS.texture && BOH_FLOW.zar && BOH_FLOW.zar[fZ.k], gor = zK ? BOH_FLOW.goraco(b.cios) : 0, pelneZ = gor > 0 && (b.cios.faza !== 'laduje' || (b.cios.naladowanie || 0) >= 1);
-      ostrzeZar.visible = gor > 0.02; ostrzeBlask.visible = pelneZ && gor > 0.3;
+      ostrzeZar.visible = gor > 0.004; ostrzeBlask.visible = pelneZ && gor > 0.3;
       if (ostrzeZar.visible) { const r = zK.s / fZ.s; for (const s of [ostrzeZar, ostrzeBlask]) { s.texture = zK.t; s.anchor.set(zK.ax, zK.ay); s.position.copyFrom(bohS.position); s.scale.set(bohS.scale.x * r, bohS.scale.y * r); s.skew.copyFrom(bohS.skew); s.rotation = bohS.rotation; }
-        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; ostrzeZar.alpha = bohS.alpha * gor; ostrzeBlask.alpha = bohS.alpha * gor * (0.1 + 0.1 * Math.sin(czas * 13)); }
+        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; {   // v754 (uwaga Groka): dopóki się ładuje, miecz jest prawie płaską czernią, która połyka światło; żar zapala się dopiero przy pełnym
+            const lad = b.cios.faza === 'laduje' && (b.cios.naladowanie || 0) < 1, c = stanRys.zarSwiatlo = lad ? 0 : Math.min(1, (stanRys.zarSwiatlo ?? 1) + dt * 9), sw = Math.round(26 + 229 * c), n = Math.min(1, (b.cios.naladowanie || 0) / 0.4);
+            ostrzeZar.tint = (sw << 16) | (sw << 8) | sw; ostrzeZar.alpha = bohS.alpha * (lad ? n * n * (3 - 2 * n) : gor); } ostrzeBlask.alpha = bohS.alpha * gor * (0.1 + 0.1 * Math.sin(czas * 13)); }
     }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
     if (poswiata.visible) { const mocP = (WARIANT_POSWIATY === 2 ? 1 : 0.8) * Math.min(1, gra.mroczek / 0.5) * (0.92 + 0.08 * Math.sin(czas * 2.3)); poswiata.position.set(b.x, b.y - 2); poswiata.width = 150; poswiata.height = 64; poswiata.alpha = mocP; }
@@ -5465,7 +5470,9 @@ void main() {
     // ciepły blask, gdy ładuje mocny cios lub stoi w zasięgu ognia (audyt_v348 Paczka 2.5 #3)
     const sr = wSwiecie(0, -50);
     blaskBoh.position.set(sr.x, sr.y); blaskBoh.width = blaskBoh.height = pz.blask > 0.05 ? 150 : 120;
-    blaskBoh.alpha = (upadl || spiNaPoslaniu) ? 0 : Math.max(pz.blask * 0.75, ogMoc * 0.24);
+    const krwisty = b.cios && (b.cios.rodzaj === 'ciezki' || b.cios.rodzaj === 'szeroki') && pz.blask > 0.05;   // v754: cios z ładowania nie rozlewa już pomarańczowej łuny, tylko słaby krwisty odblask
+    blaskBoh.tint = krwisty ? 0xc02a18 : 0xffffff;
+    blaskBoh.alpha = (upadl || spiNaPoslaniu) ? 0 : Math.max(pz.blask * (krwisty ? 0.3 : 0.75), ogMoc * 0.24);
     // v252 + audyt_v348: animowany wir bagienny na podłożu (wir-bagienny-anim.png — 8 klatek w pętli + ciężki obrót, oddech skali ±3%, ciemny lej, bąble i płynny fade-in/fade-out)
     {
       const wr = stanRys.wir, k = wirSp;
@@ -5595,6 +5602,7 @@ void main() {
     const przygas = (sp, zaNim, cel0) => { const cel = zaNim ? cel0 : 1, a = sp.alpha; sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10); };
     // v681: w gęstym lesie kilka przygaszonych drzew naraz razem zasłaniało bohatera całkiem. Im więcej ich przed nim, tym jaśniejsze każde, razem przepuszczają tyle, co jedno
     const przedB = !bezB && RYS.drzewaPrzygasaja ? drzewa.map((sp, i) => sp.visible && (sp.zaDrz || zaslania(sp, DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, [b], 0.03))) : [], ileB = przedB.filter(Boolean).length, celB = ileB > 1 ? 1 - Math.pow(0.58, 1 / ileB) : 0.42;
+    smugiC.sufit = przedB.reduce((m, p, i) => p ? Math.min(m, drzewa[i].zIndex) : m, Infinity);   // v754
     for (let i = 0; i < drzewa.length; i++) { const cA = drzewa[i].celA = przedB[i] ? celB : 0.42; przygas(drzewa[i], przedB[i] || RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, wszyscy), cA); }   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
@@ -5630,7 +5638,7 @@ void main() {
       } else if (gem) { duchS.visible = true; ustawPostac(duchS, kB, pz.sx, bohS.x, bohS.y, lx, sy, bohS.rotation); }
       else { rysujBohatera(duch, b, gra, pz); duch.position.set(b.x, b.y); duch.skew.set(-lx, 0); duch.scale.set(sxs, sy); }
     }
-    duchZar.visible = duchS.visible && !zasloniety && ostrzeZar.visible; if (duchZar.visible) { duchZar.texture = ostrzeZar.texture; duchZar.anchor.copyFrom(ostrzeZar.anchor); duchZar.position.copyFrom(ostrzeZar.position); duchZar.scale.copyFrom(ostrzeZar.scale); duchZar.rotation = ostrzeZar.rotation; duchZar.alpha = Math.min(1, duchS.alpha * 1.5) * ostrzeZar.alpha; }
+    duchZar.visible = duchS.visible && !zasloniety && ostrzeZar.visible; if (duchZar.visible) { duchZar.texture = ostrzeZar.texture; duchZar.tint = ostrzeZar.tint; duchZar.anchor.copyFrom(ostrzeZar.anchor); duchZar.position.copyFrom(ostrzeZar.position); duchZar.scale.copyFrom(ostrzeZar.scale); duchZar.rotation = ostrzeZar.rotation; duchZar.alpha = Math.min(1, duchS.alpha * 1.5) * ostrzeZar.alpha; }
 
     // smuga cięcia i garda
     smugi.clear(); smugiBlask.clear(); znaki.clear(); znakiZiemia.clear(); efUm.czysc(); vfxPuleSchowaj();
@@ -5846,6 +5854,7 @@ void main() {
         if (cA.rozplata) alfa = 0;   // v681: pod ognistym łukiem Rozpłatania smuga miecza tylko się żarzy
         const srebroS = Math.min(4, (gra.trwale && gra.trwale.okuwka) || 0) / 4;   // v607: okuwka, każda wtopiona porcja srebra rozjaśnia smugę
         if (srebroS) spS.tint = mieszajKolor(spS.tint, 0xeef5ff, srebroS * 0.7);
+        if (stanRys.smugaC === cA && (rC === 'szeroki' || rC === 'ciezki' || rC === 'finisz')) { const m = rC === 'ciezki' ? 13 : rC === 'finisz' ? 10 : 8; stanRys.kop.x += Math.cos(ka) * m; stanRys.kop.y += Math.sin(ka) * m * PERSP; }   // v754 (uwaga Groka): kamera szarpie w stronę cięcia w chwili puszczenia ciosu
         if (stanRys.smugaC === cA) smugiC.tnij(b, rC, wGoreS ? 'gora' : wDolS ? 'dol' : 'bok', bohS.scale.x < 0 ? -1 : 1, ka, gra.bron.zasieg, spS.tint);
         (zaPlecy ? vfxZiemia : blyskiC).addChild(spS);
         spS.position.set(b.x + dx, b.y + dy);
@@ -5932,7 +5941,7 @@ void main() {
       const q = iskryMiecza[i]; q.t += dt; if (q.t >= q.czas) { iskryMiecza.splice(i, 1); continue; }
       q.vy += (q.g || 420) * dt; q.vx *= 1 - (q.g ? 1.6 : 3) * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (q.zie !== undefined && q.y > q.zie && q.vy > 0) { q.y = q.zie; q.vy *= -0.36; q.vx *= 0.6; }   // v593: odbicie od ziemi
-      const z = 1 - q.t / q.czas; smugiBlask.lineStyle(q.g ? 1.15 : 1.6, q.kol, (q.g ? 1 : 0.9) * z); smugiBlask.moveTo(q.x, q.y); smugiBlask.lineTo(q.x - q.vx * (q.g ? 0.045 : 0.025), q.y - q.vy * (q.g ? 0.045 : 0.025));
+      const z = (1 - q.t / q.czas) * (q.y < smugiC.sufit && smugiC.sufit < Infinity ? 0.3 : 1);   /* v754: iskry pod koroną drzewa tylko prześwitują */ smugiBlask.lineStyle(q.g ? 1.15 : 1.6, q.kol, (q.g ? 1 : 0.9) * z); smugiBlask.moveTo(q.x, q.y); smugiBlask.lineTo(q.x - q.vx * (q.g ? 0.045 : 0.025), q.y - q.vy * (q.g ? 0.045 : 0.025));
     }
     smugiBlask.lineStyle(0);
     for (let i = blyskiStali.length - 1; i >= 0; i--) {   // v593: błysk na styku ostrzy: długi promień wzdłuż klingi, krótki w poprzek i jasny środek
