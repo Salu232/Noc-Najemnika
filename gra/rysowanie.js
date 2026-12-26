@@ -5121,8 +5121,9 @@ void main() {
         } else if (ruszaSie && NOWY_BOH.bieg) {
           const vKr = dt > 0.0005 ? Math.min(420, Math.hypot(ddx, ddy / 0.8) / dt) : stanRys.vKrok || 0; stanRys.vKrok = (stanRys.vKrok || (b.biegnie ? 206 : 145)) + (vKr - (stanRys.vKrok || (b.biegnie ? 206 : 145))) * (1 - Math.exp(-dt * 12));
           stanRys.lustroSt = false; stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * Math.max(3.2, stanRys.vKrok * 8 / 122);   // v768 (Sal: „to chodzenie wygląda tragicznie”): nogi idą tak szybko, jak postać naprawdę się przesuwa; na filmie cały cykl (dwa kroki) to 122 piksele świata, więc stopa stoi w miejscu
-          const mvx = (b.vx || 0) !== 0 ? b.vx : ddx * 60;
-          const mvy = (b.vy || 0) !== 0 ? b.vy : ddy * 60;
+          const chce = (b.vx || 0) !== 0 || (b.vy || 0) !== 0;   // v771: patrzy tam, gdzie prowadzi klawisz; dawniej drzewo albo skała, spychając go w bok, obracały go na chwilę plecami
+          const mvx = chce ? b.vx || 0 : ddx * 60;
+          const mvy = chce ? b.vy || 0 : ddy * 60;
           let arkB = NOWY_BOH.bieg, skB = 1.0;
           if (Math.abs(mvy) > Math.abs(mvx) * 0.9) {
             if (mvy < 0 && NOWY_BOH.biegGora) { arkB = NOWY_BOH.biegGora; flipX = 1; skB = 1.0690; }
