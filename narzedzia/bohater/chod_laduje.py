@@ -2,6 +2,7 @@
 # Składa się w grze z dwóch części: góra ciała z póz ładowania (mb0…mb1 i klatki pośrednie, więc żar ostrza pasuje) i nogi z klatek chodu.
 # python3 chod_laduje.py <wynik.webp> <podglad.jpg>   wypisuje wpis do gra/boh-flow.js
 import re, sys, os, numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', ''); s = open(G + 'gra/boh-flow.js', encoding='utf8').read(); A = {}
 for m in re.finditer(r"plik: ?'([^']+)' ?, k: \{([^}]*)\}", s):
@@ -23,26 +24,23 @@ def gora(l, i):   # góra ciała w stopniu naładowania i (0…7): obraz i miejs
     n = [0, 15, 30, 45, 60, 75, 88, 100][i]; k = 'm%s0' % l if n == 0 else 'm%s1' % l if n == 100 else 'm%s0_m%s1_%d' % (l, l, n); im, an = poza(k); a0, a1 = poza('m%s0' % l)[1], poza('m%s1' % l)[1]; t = n / 100
     P = lambda p, q: tuple(((1 - t) * (np.array(p) - a0) + t * (np.array(q) - a1)) + an); a = np.asarray(im).astype(float).copy()
     a[..., 3] *= 1 - maska(im.size, [[P(p, q) for p, q in zip(x, y)] for x, y in zip(NOGI0[l], NOGI1[l])]); return k, a, an, np.array(P(*PAS[l]))
-# --- nogi: klatki chodu z grudnia bez jasnej obwódki, bez peleryny i tułowia; klamra pasa w klatce 0 i co wyciąć
-ARK = {'b': 'bok', 'd': 'dol', 'g': 'gora'}; KLAMRA = {'b': (168, 174), 'd': (170, 178), 'g': (180, 180)}
-PEL = {'b': {0: [(0, 0), (320, 0), (320, 181), (128, 181), (122, 215), (112, 236), (94, 246), (0, 262)], 2: [(0, 0), (320, 0), (320, 181), (136, 181), (134, 212), (133, 230), (122, 238), (0, 250)]},
-       'd': {0: [(0, 0), (320, 0), (320, 181), (130, 181), (128, 212), (117, 236), (94, 246), (0, 262)], 2: [(0, 0), (320, 0), (320, 181), (138, 181), (136, 215), (136, 236), (0, 250)]},
-       'g': {0: [(0, 0), (320, 0), (320, 190), (170, 190), (160, 215), (130, 226), (100, 240), (0, 250)], 2: [(0, 0), (320, 0), (320, 190), (170, 190), (150, 212), (120, 228), (0, 250)]}}
-SKN = 0.954; ZLE = {'b': {3: 2, 9: 8}, 'd': {11: 10}, 'g': {}}
+# --- nogi (v758): 6 póz kroku z Gemini (manekin_chod_laduje.py) i po dwie klatki pośrednie, razem 18 na dwa kroki; góra i peleryna wycięte według odległości od klamry pasa
+import posrednie as po
+PROG = {'b': [(-66, 90), (-46, 54), (999, 9)], 'd': [(-40, 92), (999, 9)], 'g': [(-64, 99), (-40, 56), (999, 9)]}   # do x: zostaje to, co niżej niż y; brzegi cięcia chowa peleryna z góry ciała
+def _kl(a):
+    k1, k2, f = a
+    if f == 0: im, an = po.poza(k1)[:2]; return Image.fromarray(im.astype('uint8')), an
+    im, ax, ay = po.klatka(k1, k2, f); return im, np.array([ax * im.width, ay * im.height])
 def nogi(l):
-    im = Image.open(G + 'grafika/bohater-plynny-ladowanie-chod-%s.webp' % ARK[l]).convert('RGBA'); W = []; g0 = None
-    for i in range(12):
-        j = ZLE[l].get(i, i); a = np.asarray(im.crop((j * 320, 0, j * 320 + 320, 320))).astype(np.float32).copy(); sz = cv2.cvtColor(a[..., :3].astype('uint8'), cv2.COLOR_RGB2GRAY).astype(np.float32) * a[..., 3] / 255
-        if g0 is None: g0 = sz[92:168, 118:200]; d = (0, 0)
-        else: r = cv2.matchTemplate(sz[72:188, 98:220], g0, cv2.TM_CCOEFF_NORMED); y, x = np.unravel_index(r.argmax(), r.shape); d = (x - 20, y - 20)
-        ob = cv2.erode((a[..., 3] > 200).astype('uint8'), np.ones((3, 3), 'uint8'), iterations=1); jasne = a[..., :3].max(-1)   # obwódka: jasny pas na zewnątrz ciemnego konturu
-        for _ in range(6): br = (ob > 0) & (cv2.erode(ob, np.ones((3, 3), 'uint8')) == 0) & (jasne > 46); ob = ob & ~br.astype(bool)
-        al = cv2.GaussianBlur(ob.astype(np.float32), (0, 0), .7) * (ob > 0); szer = l == 'b' and j in (2, 3, 8, 9) or l == 'd' and j not in (0, 1, 6, 7) or l == 'g' and j in (2, 3, 8, 9)
-        p = [(x + d[0], y + d[1]) for x, y in PEL[l][2 if szer else 0]]; al = al * (1 - maska((320, 320), [p])); n_, et, st, _ = cv2.connectedComponentsWithStats((al > .1).astype('uint8')); al = al * np.isin(et, [q for q in range(1, n_) if st[q, 4] > 260]); a[..., 3] = al * 255   # bez drobnych skrawków peleryny
-        rgb = a[..., :3]; sr = rgb.mean(-1, keepdims=True); a[..., :3] = np.clip((sr + (rgb - sr) * 1.12) * 1.04 * [1.0, .99, .93], 0, 255)
-        ys, xs = np.where(a[..., 3] > 8); b = (xs.min() - 1, ys.min() - 1, xs.max() + 2, ys.max() + 2); c = Image.fromarray(a.astype('uint8')).crop(b); w2 = c.resize((round(c.width * SKN), round(c.height * SKN)), Image.LANCZOS)
-        kl = np.array(KLAMRA[l]) + d; W.append((w2, (kl - b[:2]) * SKN, np.array(d) * SKN)); print(l, i, d, file=sys.stderr)
-    return W
+    from multiprocessing import Pool
+    with Pool(4) as pu: R = pu.map(_kl, [('q%s%d' % (l, i), 'q%s%d' % (l, (i + 1) % 6), f) for i in range(6) for f in (0, 1 / 3, 2 / 3)])
+    m0, _ = poza('m%s0' % l); kx, ky = PAS[l][0]; sz = lambda im: cv2.cvtColor(np.asarray(Image.alpha_composite(Image.new('RGBA', im.size, (60, 60, 60, 255)), im))[..., :3], cv2.COLOR_RGB2GRAY); w0 = sz(m0)[ky - 52:ky + 14, kx - 30:kx + 24]; W = []
+    for i, (im, an) in enumerate(R):
+        r = cv2.matchTemplate(sz(im), w0, cv2.TM_CCOEFF_NORMED); y, x = np.unravel_index(r.argmax(), r.shape); p = np.array([x + 30, y + 52]); a = np.asarray(im).astype(float).copy(); yy, xx = np.mgrid[0:im.height, 0:im.width]; pr = np.zeros(im.size[::-1]); od = -999
+        for do, g in PROG[l]: pr[(xx - p[0] >= od) & (xx - p[0] < do)] = g; od = do
+        al = a[..., 3] * np.clip(yy - p[1] - pr, 0, 1); n_, et, st, _ = cv2.connectedComponentsWithStats((al > 30).astype('uint8')); a[..., 3] = al * np.isin(et, [q for q in range(1, n_) if st[q, 4] > 200])
+        ys, xs = np.where(a[..., 3] > 8); b = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1); W.append((Image.fromarray(a.astype('uint8')).crop(b), p - b[:2], p - an)); print(l, i, round(float(r.max()), 2), p - an, file=sys.stderr)
+    sr = np.array([w[2] for w in W]).mean(0); an0 = np.array(PAS[l][0]) - poza('m%s0' % l)[1]; print(l, 'klamra od kotwicy', sr.round(1), 'w staniu', an0, file=sys.stderr); return [(a, p, d - sr) for a, p, d in W]
 def przytnij(a, *pkt): ys, xs = np.where(a[..., 3] > 8); x, y = xs.min(), ys.min(); return Image.fromarray(a.clip(0, 255).astype('uint8')).crop((x, y, xs.max() + 1, ys.max() + 1)), [p - (x, y) for p in pkt]
 if __name__ == '__main__':
     kl = []; wsz = {}
@@ -57,7 +55,7 @@ if __name__ == '__main__':
     print("const CHOD_LAD = { plik: 'bohater-chod-laduje.webp', k: {" + ','.join('%s:[%d,%d,%d,%d,%s]' % (k, x, y, im.width, im.height, ','.join('%.1f' % q for q in v)) for k, im, v, x, y in poz) + '} };')
     D = {k: (im, v) for k, im, v in kl}; W = Image.new('RGB', (1800, 1500), (74, 82, 72))
     for r, l in enumerate('bdg'):
-        for i in range(12):
-            n = [0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7][i]; g = gora(l, n)[0]; ni, nv = D['n%s%d' % (l, i)]; gi, gv = D[g]; cx, cy = (i % 6) * 300 + 160, r * 500 + (i // 6) * 250 + 130
+        for i in range(18):
+            n = min(7, i // 2); g = gora(l, n)[0]; ni, nv = D['n%s%d' % (l, i)]; gi, gv = D[g]; cx, cy = (i % 9) * 200 + 120, r * 500 + (i // 9) * 250 + 130
             W.paste(ni, (round(cx + nv[2] - nv[0]), round(cy + nv[3] - nv[1])), ni); W.paste(gi, (round(cx + nv[2] - gv[0]), round(cy + nv[3] - gv[1])), gi)
     W.save(sys.argv[2], quality=88)

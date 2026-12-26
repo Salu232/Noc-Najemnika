@@ -18,7 +18,8 @@ def ark():
         if m.group(1) in ('bohater-zar.webp', 'bohater-chod-laduje.webp'): continue   # v752: to żar na ostrzu, te same nazwy póz
         for k, v in re.findall(r"(\w+):\[([^\]]+)\]", m.group(2)): o[k] = (m.group(1), [float(x) for x in v.split(',')])
     return o
-ARK = ark(); OBR = {}
+ARK = ark(); OBR = {}; import manekin_chod_laduje as cl
+if os.path.exists(kat + '/chod_laduje_pozy.webp'): ARK.update({k: ('../narzedzia/bohater/chod_laduje_pozy.webp', v) for k, v in json.load(open(kat + '/chod_laduje_pozy.json')).items()})   # v758: całe pozy chodu są tylko materiałem, do gry idą same nogi
 def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego skala
     pl, (x, y, w, h, ax, ay, m) = ARK[k]
     if pl not in OBR: OBR[pl] = np.asarray(Image.open(G + pl).convert('RGBA')).astype(np.float32)
@@ -27,6 +28,7 @@ def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego
         n, i = KOL[int(k[2:])]; q = (mc.A if n == 'A' else mc.B)[i]; naz = {'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]; q = {**q, 'm': mc.INACZEJ.get((naz, 'AB'.index(n), i), q['m'])}; S = SER[kier]; dy = S['p'].get(n + str(i), (0,))[0]; return im, np.array([ax * w, ay * h]), q, S['w'], S['n'] - dy, kier
     if k[0] == 'o': i = int(k[1:]); q = mp.obrot(30 * i - (360 if i > 6 else 0)); return im, np.array([ax * w, ay * h]), q, OBS['w'], OBS['n'] - OBS['p'].get(k, 0), 'b'
     if k[0] in 'mc': return im, np.array([ax * w, ay * h]), mp.ZEST[('mocny' if k[0] == 'm' else 'ciezki') + {'b': 'Bok', 'g': 'Gora', 'd': 'Dol'}[kier]][int(k[2:])], 1.03, 10, kier   # v745
+    if k[0] == 'q': return im, np.array([ax * w, ay * h]), {**cl.KROKI[int(k[2:])], 'm': cl.OSTRZE[{'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier]]}, 1.03, 10, kier
     if k[0] == 'w':   # v757: wyciąganie zza pleców; obie dłonie zawsze podane osobno, żeby kości były w tej samej kolejności
         return im, np.array([ax * w, ay * h]), dlonie(md.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier
     q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
