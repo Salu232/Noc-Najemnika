@@ -4974,6 +4974,9 @@ void main() {
               if (wGore || wDol) flipX = 1;
               const skCh = 1.0;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
+              // v756 (Sal: „jak idzie, to miecz jest jaki był… postać jest inna trochę… ma taką obwódkę białą”): w ruchu ta sama postać i to samo czerniejące ostrze co w miejscu
+              if (cofL) stanRys.ladChodCykl -= 2 * dt * (8 / 6);   // cofanie to te same klatki od tyłu
+              if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, stanRys.ladChodCykl))) skewN *= 0.5; else if (cofL) stanRys.ladChodCykl += 2 * dt * (8 / 6);
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
               yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;
