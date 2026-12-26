@@ -6,7 +6,7 @@ from PIL import Image
 from scipy import ndimage as nd
 kat = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, kat)
 import manekin_piec as mp; mc = mp.mc
-import manekin_dobycie as md; mp.ZEST.update({'dob' + k.capitalize(): md.pozy(k) for k in md.KAM}); import manekin_chod_laduje as cl; mp.ZEST.update({'chod' + k.capitalize(): [{**q, 'm': cl.OSTRZE[k]} for q in cl.KROKI] for k in cl.KAM}); import manekin_blok as mb; mp.ZEST['blok'] = mb.BLOK; import manekin_bieg as bg; mp.ZEST.update({'bieg' + k.capitalize(): bg.pozy(k) for k in bg.KAM}); import manekin_bieg_plecy as bp; mp.ZEST.update({'plecy' + k.capitalize(): bp.pozy(k) for k in bg.KAM})   # v757: wyciąganie miecza zza pleców
+import manekin_dobycie as md; mp.ZEST.update({'dob' + k.capitalize(): md.pozy(k) for k in md.KAM}); import manekin_chod_laduje as cl; mp.ZEST.update({'chod' + k.capitalize(): [{**q, 'm': cl.OSTRZE[k]} for q in cl.KROKI] for k in cl.KAM}); import manekin_blok as mb; mp.ZEST['blok'] = mb.BLOK; import manekin_bieg as bg; mp.ZEST.update({'bieg' + k.capitalize(): bg.pozy(k) for k in bg.KAM}); import manekin_bieg_plecy as bp; mp.ZEST.update({'plecy' + k.capitalize(): bp.pozy(k) for k in bg.KAM}); import manekin_akcje as ma; mp.ZEST.update({'akcje' + k.capitalize(): ma.pozy(k) for k in ma.KAM})   # v757: wyciąganie miecza zza pleców; v762: oberwanie, rzut, mikstura
 exec(open(kat+'/przewrot_gemini.py').read().split('plan = json.load')[0])   # klucz, pozy, skala z przewrotu
 plan = json.load(open(sys.argv[1])); kl = []
 def ton(im):
@@ -14,6 +14,7 @@ def ton(im):
 for zest, kam, plik, klucze in plan['arkusze']:
     A = pozy(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), plik))
     for i, n in enumerate(klucze):
+        if not n: continue   # poza odrzucona
         mc.kamera(kam[i] if isinstance(kam, list) else kam); C = mc.czesci(mp.ZEST[zest][i])[0]; pk = np.array([c[0] for c in C]+[c[1] for c in C]); u, v = pk@mc.R0, pk@mc.G
         a, (x, y), kom = A[i]; s = plan['skala']*kom/640; ox = kom/2-s*(u.min()+u.max())/2; oy = kom/2+s*(v.min()+v.max())/2
         w, dx, dy = plan.get('poprawki', {}).get(n, [1, 0, 0]); z = CM/s*w*plan.get('wielkosc', 1); im = ton(skala(a, z)); kl.append((n, im, ((ox-x)*z-dx)/im.width, ((oy-y)*z-dy+plan.get('nizej', 0))/im.height))

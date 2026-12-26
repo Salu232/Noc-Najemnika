@@ -4737,6 +4737,17 @@ void main() {
         const filmB = kB && (b.stan === 'wir' && AB.wir_lad || b.stan === 'zachwiany' || stanRys.jedno && stanRys.jedno.n === 'podnosi' && b.stan === 'wolny' && !b.blok) ? kB
           : wolnyG && !b.idzie && !b.rzut && tRany >= 0 && tRany < 0.24 && AB.rana ? klatkiB[AB.rana[tRany < 0.05 ? 1 : tRany < 0.16 ? 3 : tRany < 0.2 ? 2 : 1]] : null;
         const rzutK = rzutU && AB.rzut ? klatkiB[rzutU.kl ? AB.rzut[klatkaGestu(rzutU, rzutU.t)] : klatkaRzutu(AB.rzut, rzutU)] : null;
+        // v762: te same czynności w nowym stylu; miecz jest w dłoni, więc po wszystkim sam wraca na plecy. Powalony na ziemię (długie zachwianie) zostaje przy filmie upadku.
+        let akcjaK = null; if (BOH_FLOW.maAkcje()) {
+          const kier = kat => { const c = Math.cos(kat || 0), s = Math.sin(kat || 0), pion = Math.abs(s) > 0.55 && Math.abs(s) > Math.abs(c) * 0.95; return [pion && s < 0, pion && s > 0, pion ? 1 : c < 0 ? -1 : 1]; }, stoi = [stanRys.kierG === 'g', stanRys.kierG === 'd', stanRys.kierG === 'g' || stanRys.kierG === 'd' ? 1 : stanRys.kierX];
+          let K = null, kl = null;
+          if (b.stan === 'zachwiany' && (b.trwanie || 0) <= 0.6) { K = kier(b.kat); kl = BOH_FLOW.chwieje(K[0], K[1], Math.min(0.999, b.t / Math.max(0.01, b.trwanie))); }
+          else if (rzutU && rzutU.kl) { K = kier(stanRys.gest.kat); kl = BOH_FLOW.dotyka(K[0], K[1], rzutU.t, rzutU.czas); }
+          else if (rzutU) { K = kier(b.rzut ? b.kat : stanRys.gest.kat); kl = BOH_FLOW.rzuca(K[0], K[1], rzutU); }
+          else if (wolnyG && !b.idzie && !gestK && tRany >= 0 && tRany < 0.24) { K = stoi; kl = BOH_FLOW.rana(K[0], K[1], tRany / 0.24); }
+          else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
+          if (kl) { akcjaK = { kl, flip: K[2] }; if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (rzutU || b.stan === 'zachwiany') stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
+        }
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
         const ruszaSie = !!(b.idzie || ((b.vx || 0) !== 0 || (b.vy || 0) !== 0 || dd > 0.12) && czas - Math.max(stanRys.poCiosie ?? -9, (stanRys.oberwalOd ?? -9) + 0.2) > 0.25);   // v561: po ciosie resztka rozpędu nie wrzuca na mgnienie klatki biegu
@@ -4794,6 +4805,8 @@ void main() {
             skYMult = 0.86 + 0.014 * Math.sin(czas * 2.2); yOff = 6;
           }
           flipX = lawkaB ? (lawkaB.lustro ? -1 : 1) : naZiemiTyl || (OGNISKO.x < b.x ? 1 : -1);
+        } else if (akcjaK) {
+          flowK = akcjaK.kl; flipX = akcjaK.flip;
         } else if (filmB) {
           flowK = { t: filmB.t, ax: filmB.ax, ay: filmB.ay, s: 0.5 }; if (b.stan === 'zachwiany' && Math.abs(Math.cos(b.kat || 0)) > 0.15) flipX = Math.cos(b.kat) < 0 ? -1 : 1;
         } else if (b.stan === 'klatwa' && NOWY_BOH.klatwa) {
