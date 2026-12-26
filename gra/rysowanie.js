@@ -4894,7 +4894,7 @@ void main() {
               texN = arkR[idxG];
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
-              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.6, Math.min(1.8, Math.hypot(b.vx || 0, b.vy || 0) / 72)) * (b.cofanieWGardzie ? -1 : 1);   // v760: stopy za prawdziwą drogą
+              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 48 : 58))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki, w bok 58 pikseli świata na dwa kroki, tyle co stopa na rysunku
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, stanRys.gardaKrok);
             } else {
               texN = arkBlok[0];
@@ -5010,7 +5010,7 @@ void main() {
               skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
               // v756 (Sal: „jak idzie, to miecz jest jaki był… postać jest inna trochę… ma taką obwódkę białą”): w ruchu ta sama postać i to samo czerniejące ostrze co w miejscu
               // v758: nogi z nowych rysunków, 18 klatek na dwa kroki; faza idzie za prawdziwą drogą (72 px na dwa kroki), więc stopy się nie ślizgają; cofanie to te same klatki od tyłu
-              stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.6, Math.min(1.6, Math.hypot(vxC, vyC) / 72)) * (cofaL ? -1 : 1);
+              stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(vxC, vyC / 0.8) / (wGore || wDol ? 48 : 58))) * (cofaL ? -1 : 1);
               if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, stanRys.ladKrok))) skewN *= 0.5;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
