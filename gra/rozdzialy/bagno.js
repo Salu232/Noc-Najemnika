@@ -204,7 +204,7 @@ export default {
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
       stosDrewna: { x: 1360, y: 982 },
-      lawki: [{ siad: [1690, 1088], stoi: [1670, 1104], kloda: [6, -9, 128, 0.32] }],   // v743: kłoda za ogniem, bohater siedzi przodem do nas
+      lawki: [{ siad: [1690, 1088], stoi: [1679, 1114], lustro: true, kloda: [6, -9, 128, 0.32] }],   // v743: kłoda za ogniem, bohater siedzi przodem do nas
       drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       // v667 (Sal: „te przedmioty przeszkadzają przy ognisku, ciężko z przewrotami, mało miejsca, bo wyspa”): pień, stos, kociołek i kowadło stoją pod północnym brzegiem, środek wyspy pusty

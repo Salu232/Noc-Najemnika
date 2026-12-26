@@ -1475,7 +1475,7 @@ void main() {
   const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const k = 74 / 200, sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href); sp.anchor.set(131.5 / 270, 60 / 80); sp.scale.set(k);
     sp.position.set(o.x + SIAD_WEDR.reszta[0], o.y + SIAD_WEDR.reszta[1]); sp.zIndex = sp.y - 1; aktorzy.addChild(sp); return sp; }) : [];
   // v743 (Sal: „siedzi w powietrzu, plecami do mnie”): gdzie wzorzec nie ma własnych kłód, leży osobna kłoda i na niej siada bohater. kloda: [dx, dy, długość, obrót] od miejsca siedzenia
-  for (const l of LAWKI) if (l.kloda) { const [dx, dy, dl, ob] = l.kloda, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href), zn = l.lustro ? -1 : 1;
+  for (const l of LAWKI) if (l.kloda) { const [dx, dy, dl, ob] = l.kloda, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href), zn = 1;
     cs.anchor.set(0.5); cs.width = dl * 1.25; cs.height = dl * 0.42; cs.rotation = ob * zn; cs.y = 10; cs.alpha = 0.8; sp.anchor.set(0.5, 0.55); sp.scale.set(zn * dl / 270, dl / 270 * 1.15); sp.rotation = ob * zn; c.addChild(cs, sp); c.position.set(l.siad.x + dx, l.siad.y + dy); c.zIndex = l.siad.y - 2; aktorzy.addChild(c); }
   const siedziBez = []; if (klodyObozow.length) { const bt = P.Texture.from(new URL('../grafika/kurhan/oboz-wedrowiec-bez.webp', import.meta.url).href).baseTexture; for (let i = 0; i < 6; i++) siedziBez.push(new P.Texture(bt, new P.Rectangle(i * 403, 0, 403, 200))); }   // v706: te same klatki bez kłody (obóz 1 i 4)
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
@@ -4756,7 +4756,7 @@ void main() {
           else if (wolnyG && !b.idzie && !gestK && tRany >= 0 && tRany < 0.24) { K = stoi; kl = BOH_FLOW.rana(K[0], K[1], tRany / 0.24); }
           else if (wolnyG && !gestK && !ruszaSie0 && stanRys.jedno && stanRys.jedno.n === 'podnosi' && BOH_FLOW.maOgnisko()) { const wD = stanRys.miecz === 'w_dloni' || stanRys.miecz === 'wyciaga'; K = wD ? [false, false, stanRys.kierX] : stoi; kl = BOH_FLOW.schyla(K[0], K[1], (czas - stanRys.jedno.od) / stanRys.jedno.dl, wD); plecyK = !wD; }
           else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
-          if (kl) { akcjaK = { kl, flip: K[2] }; if (plecyK) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; } else if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
+          if (kl) { stanRys.lustroSt = false; akcjaK = { kl, flip: K[2] }; if (plecyK) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; } else if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
         }
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
         if (b.stan === 'cios' || b.stan === 'doskok') stanRys.poCiosie = czas;
@@ -4769,9 +4769,11 @@ void main() {
             const ox = OGNISKO.x - b.x, oy = OGNISKO.y - b.y, pion = Math.abs(oy) > 0.45 * Math.abs(ox), g = lawkaB ? !!lawkaB.tyl : pion && oy < 0, d = lawkaB ? !lawkaB.tyl : pion && oy > 0, lu = lawkaB ? (lawkaB.lustro ? -1 : 1) : ox < -8 ? -1 : 1;
             const siad = b.siedzi || b.wstajeZOgnia > 0, wst = !b.siedzi && b.wstajeZOgnia > 0, sT = b.siedziT || 0; if (b.siedzi && !lawkaB) stanRys.przyklekP = Math.min(1, sT / SIADANIE_Z_OGNIA);
             const p = lawkaB ? b.siadP || 0 : wst ? (stanRys.przyklekP ?? 1) * Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : stanRys.przyklekP ?? 1;
+            const naK = lawkaB && siad ? BOH_FLOW.naKlodzie(g, wst ? Math.min(0.999, p) : p, sT) : null; if (lawkaB) stanRys.lustroSt = lu < 0;   // v770
             const kl = siad ? BOH_FLOW.siada(g, d, wst ? Math.min(0.999, p) : p, sT, !!lawkaB) : BOH_FLOW.dorzuca(g, d), q = lawkaB ? b.siadQ || 0 : 0, k = kl.s;
             // środek siedziska w pozie 4 leży nad stopami, więc przy siadaniu rysunek zsuwa się tak, żeby siedzisko trafiło w kłodę
             texN = kl.t; naZiemiTyl = lu; stanRys.kierG = g ? 'g' : d ? 'd' : 'b'; if (!lawkaB && siad) stanRys.klek = [czas, p, lu];
+            if (naK) { const od = Math.max(0, 1 - p / 0.35); texN = naK.t; filmK = { ax: naK.ax, ay: naK.ay, k: naK.s, lu, x: lawkaB.siad.x + (lawkaB.stoi.x - lawkaB.siad.x - lu * (g ? 12 : 10.6)) * od, y: lawkaB.siad.y + (lawkaB.stoi.y - lawkaB.siad.y - (g ? -9 : 26)) * od }; } else
             filmK = { ax: kl.ax, ay: kl.ay, k, lu, x: b.x + (g || d ? 8.4 : 16.2) * k * lu * q, y: b.y + (g ? 35.4 : 48.6) * k * q };
           } else if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
             const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
@@ -5118,7 +5120,7 @@ void main() {
           }
         } else if (ruszaSie && NOWY_BOH.bieg) {
           const vKr = dt > 0.0005 ? Math.min(420, Math.hypot(ddx, ddy / 0.8) / dt) : stanRys.vKrok || 0; stanRys.vKrok = (stanRys.vKrok || (b.biegnie ? 206 : 145)) + (vKr - (stanRys.vKrok || (b.biegnie ? 206 : 145))) * (1 - Math.exp(-dt * 12));
-          stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * Math.max(3.2, stanRys.vKrok * 8 / 122);   // v768 (Sal: „to chodzenie wygląda tragicznie”): nogi idą tak szybko, jak postać naprawdę się przesuwa; na filmie cały cykl (dwa kroki) to 122 piksele świata, więc stopa stoi w miejscu
+          stanRys.lustroSt = false; stanRys.biegFaza = (stanRys.biegFaza || 0) + dt * Math.max(3.2, stanRys.vKrok * 8 / 122);   // v768 (Sal: „to chodzenie wygląda tragicznie”): nogi idą tak szybko, jak postać naprawdę się przesuwa; na filmie cały cykl (dwa kroki) to 122 piksele świata, więc stopa stoi w miejscu
           const mvx = (b.vx || 0) !== 0 ? b.vx : ddx * 60;
           const mvy = (b.vy || 0) !== 0 ? b.vy : ddy * 60;
           let arkB = NOWY_BOH.bieg, skB = 1.0;
@@ -5143,7 +5145,7 @@ void main() {
           skYMult = 1 + 0.014 * Math.sin(czas * 2.4);
           yOff = 0;
           if (stanRys.kierP && stanRys.biegTik - stanRys.kierOd < 0.24) stanRys.kierG = stanRys.kierP;   // v759: ostatnie ułamki sekundy w bok to ześlizg po przeszkodzie, nie skręt
-          stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
+          stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : stanRys.lustroSt ? -1 : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
           else { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
         }
         const kN = 104 / 256;
