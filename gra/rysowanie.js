@@ -3347,7 +3347,7 @@ void main() {
   // ---------- bohater ----------
   // Miecz (Patryk, 24 XI 13:27: wyciągania „nie widać”, chowanie „za szybkie”): wyciąga przez 1 s, chowa przez 1,3 s,
   // a chowa dopiero 1,5 s po tym, jak zrobi się spokojnie. Oba ruchy widać też w marszu, a cios, unik i blok kończą wyciąganie od razu.
-  const MIECZ = { wyciaga: 1.0, chowa: 1.3, spokojPrzed: 1.5 };
+  const MIECZ = { wyciaga: 0.8, chowa: 1.15, spokojPrzed: 1.5 };
   const stanRys = {
     miecz: 'schowany', mieczP: 0, spokoj: 0, blokOd: 0, blokowal: false, blokCios: -9, parowanieOd: -9,   // mieczP: 0 w pochwie, 1 w dłoni
     upadlOd: -1, poprzZycie: BOHATER.zycie, slad: [], poprzStan: 'wolny',
@@ -4514,13 +4514,14 @@ void main() {
       const walczy = (gra.faza === 'walka' || stanRys.walka > 0) && !b.wChacie && b.stan !== 'upadl';
       stanRys.spokoj = walczy ? 0 : stanRys.spokoj + dt;
       const m = stanRys.miecz;
-      if (b.stan === 'cios' || b.stan === 'unik' || b.blok) { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; stanRys.spokoj = 0; }   // w biegu walki miecz jest już w dłoni
-      else if (walczy && (m === 'schowany' || m === 'chowa')) stanRys.miecz = 'wyciaga';
-      else if (stanRys.spokoj > MIECZ.spokojPrzed && (m === 'w_dloni' || m === 'wyciaga')) stanRys.miecz = 'chowa';
-      // W ruchu nie gra filmu wyciągania ani chowania, bo stojąca postać sunęłaby po mapie (Patryk, 24 XI 19:32).
-      // Biegnąc chwyta miecz od razu (bieg z mieczem) albo od razu go chowa; film gra tylko na stojąco.
-      if (b.idzie && stanRys.miecz === 'wyciaga') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; }
-      if (b.idzie && stanRys.miecz === 'chowa') { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; }
+      // v753 (Sal: „musimy zrobić chowanie broni i wyciąganie”): ruch gra na stojąco; w marszu miecz zostaje tam, gdzie jest. Cios i blok wyjmują go od razu, żeby walka nie czekała na rysunek
+      stanRys.stoiT = b.idzie ? 0 : (stanRys.stoiT || 0) + dt;
+      if (b.stan === 'cios' || b.stan === 'doskok' || b.blok) { if (b.stan === 'cios' && stanRys.mieczP < 0.5) stanRys.zPlecow = b.cios; stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; stanRys.spokoj = 0; }
+      else if (b.siedzi || b.spi || b.lawka) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; }
+      else if (b.stan === 'wolny' && !b.idzie) {
+        if (walczy && (m === 'chowa' || m === 'schowany' && stanRys.stoiT > 0.1)) stanRys.miecz = 'wyciaga';
+        else if (stanRys.spokoj > MIECZ.spokojPrzed && stanRys.stoiT > 0.35 && (m === 'w_dloni' || m === 'wyciaga')) stanRys.miecz = 'chowa';
+      } else if (m === 'wyciaga' || m === 'chowa') { const wReku = stanRys.mieczP > 0.4; stanRys.miecz = wReku ? 'w_dloni' : 'schowany'; stanRys.mieczP = wReku ? 1 : 0; }   // ruszył w połowie: kończy w bliższą stronę
       if (stanRys.miecz === 'wyciaga') { stanRys.mieczP = Math.min(1, stanRys.mieczP + dt / MIECZ.wyciaga); if (stanRys.mieczP >= 1) stanRys.miecz = 'w_dloni'; }
       if (stanRys.miecz === 'chowa') { stanRys.mieczP = Math.max(0, stanRys.mieczP - dt / MIECZ.chowa); if (stanRys.mieczP <= 0) stanRys.miecz = 'schowany'; }
     }
@@ -4716,7 +4717,7 @@ void main() {
 
       if (!upadl && !b.spi && NOWY_BOH.idle) {
         const qLawki = b.lawka ? b.siadQ || 0 : 0;
-        let filmK = null, flowK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, skewN = 0, rotN = 0, anchorYN = 244 / 256;
+        let filmK = null, flowK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, oddechG = 1, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
         const wolnyG = b.stan === 'wolny' && !b.blok && !b.siedzi && !b.wChacie;   // v681: gest rzutu i umiejętności; ruch ucina go po wyrzucie
         { const KD = gra.kamien, dlonK = !!KD && KD.krok === 'scena' && ['dotyk', 'ciagnie', 'biala'].includes(KD.ef);   // v701: w scenie przy kamieniu trzyma dłoń, aż ją wyrwie
@@ -5083,7 +5084,7 @@ void main() {
             else if (mvx > 0 && NOWY_BOH.biegPrawo) { arkB = NOWY_BOH.biegPrawo; flipX = 1; skB = 1.0188; }
           }
           skXMult = skB; skYMult = skB;
-          const bGora = arkB === NOWY_BOH.biegGora, bDol = arkB === NOWY_BOH.biegDol; flowK = BOH_FLOW.bieg(bGora, bDol, stanRys.biegFaza);
+          const bGora = arkB === NOWY_BOH.biegGora, bDol = arkB === NOWY_BOH.biegDol; flowK = BOH_FLOW.bieg(bGora, bDol, stanRys.biegFaza, stanRys.miecz === 'w_dloni'); stanRys.kierG = bGora ? 'g' : bDol ? 'd' : 'b';
           if (flowK && !bGora && !bDol) flipX = mvx < 0 ? -1 : 1;
           texN = arkB[Math.floor(stanRys.biegFaza * arkB.length / 8) % arkB.length];
           yOff = -(0.5 - 0.5 * Math.cos((stanRys.biegFaza - 1) * Math.PI / 2)) * (b.biegnie ? 4.2 : 2.6);   // v561: najniżej, gdy stopa spada (klatki 1 i 5), najwyżej, gdy nogi się mijają
@@ -5093,13 +5094,14 @@ void main() {
           texN = NOWY_BOH.idle[0];
           skYMult = 1 + 0.014 * Math.sin(czas * 2.4);
           yOff = 0;
+          if (stanRys.miecz !== 'schowany') { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
         }
         const kN = 104 / 256;
         if (!flowK && b.stan === 'cios' && b.cios && b.cios.faza !== 'laduje' && !(stanRys.szarza && czas - stanRys.szarza.od < 0.45)) {   // v633: trzy różne ciosy w każdą stronę i mocny znad głowy
           const kF = b.cios.kat || 0, cF = Math.cos(kF), sF = Math.sin(kF), pionF = Math.abs(sF) > 0.55 && Math.abs(sF) > Math.abs(cF) * 0.95;
-          if ((flowK = BOH_FLOW.cios(pionF && sF < 0, pionF && sF > 0, b.cios))) { flipX = pionF ? 1 : cF < -0.15 ? -1 : cF > 0.15 ? 1 : stanRys.kierX; yOff = 0; }
+          if ((flowK = BOH_FLOW.cios(pionF && sF < 0, pionF && sF > 0, b.cios, stanRys.zPlecow === b.cios))) { stanRys.kierG = pionF ? sF < 0 ? 'g' : 'd' : 'b'; flipX = pionF ? 1 : cF < -0.15 ? -1 : cF > 0.15 ? 1 : stanRys.kierX; yOff = 0; }
         }
-        if (flowK) skXMult = skYMult = flowK.s / kN;
+        if (flowK) skXMult = skYMult = flowK.s / kN; if (oddechG !== 1) skYMult *= oddechG;
         bohS.texture = flowK ? flowK.t : texN; stanRys.flowK = flowK;
         bohS.anchor.set(flowK ? flowK.ax : 0.5, flowK ? flowK.ay : anchorYN);
         bohS.scale.set(kN * skXMult * flipX, kN * skYMult);
