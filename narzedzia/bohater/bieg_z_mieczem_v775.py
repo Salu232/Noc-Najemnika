@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # v775 (Sal, 26 XII: „tak nie będzie brachu chodzenie z bronią do góry i na dół, za bardzo ułomny jest”): bieg w górę i w dół z mieczem na sylwetce z filmu.
 # Góra: plecy po zdjętym mieczu łata lustrzane odbicie drugiej strony, prawa ręka opuszczona i spokojna, miecz w dół przy nodze. Dół: pięść nie wchodzi przed brzuch.
+# v776: Sal wybrał z czterech podglądów „ostrze w górę, przy barku” (wcześniej miecz nisko: góra -63 + 4 * q, 0.8; dół 240 + 7 * q, 0.76).
 # Użycie: python3 bieg_z_mieczem_v775.py <wynik.webp> <podglad.png>
 import sys
 from bieg_z_mieczem import *
@@ -38,7 +39,7 @@ def reka():
     im = klatka('brg74'); m = wielokat(im, RAMIE); a = np.asarray(im).astype(float).copy(); a[..., 3] *= m; return Image.fromarray(a.astype('uint8'))
 BAZY = {}
 def zloz(n, mk): im, x, y, q, p = BAZY[n]; k, dl, pod = mk(q); return poloz(im, x, y, k, dl, pod=pod, piesc=p)
-def gora(mk=lambda q: (-63 + 4 * q, 0.8, False)):   # mk: kąt miecza, długość w skrócie, czy pod postacią
+def gora(mk=lambda q: (70 - 6 * q, 0.86, False)):   # mk: kąt miecza, długość w skrócie, czy pod postacią
     W, R = {}, reka(); N = KOL['biegGora']
     for i, n in enumerate(N):
         im = klatka(n); ex, ey = lokiec(im); a = np.asarray(jedna(lustro(im, i))).astype(float).copy(); yy, xx = np.mgrid[0:im.height, 0:im.width]
@@ -50,7 +51,7 @@ def gora(mk=lambda q: (-63 + 4 * q, 0.8, False)):   # mk: kąt miecza, długoś�
     return W
 def bez_okruchow(im):   # resztki rękojeści nad barkiem
     a = np.asarray(im).copy(); m = (a[..., 3] > 90).astype('uint8'); o = cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), 'uint8')), np.ones((3, 3), 'uint8')); a[:62, :70, 3] = np.where(o[:62, :70] > 0, a[:62, :70, 3], 0); a[:32, 70:84, 3] = np.where(o[:32, 70:84] > 0, a[:32, 70:84, 3], 0); return Image.fromarray(a)
-def dol(mk=lambda q: (240 + 7 * q, 0.76, False)):
+def dol(mk=lambda q: (112 + 7 * q, 0.86, False)):
     W = {}; N = KOL['biegDol']; G_ = gladki(P_DOL)
     for i, n in enumerate(N):
         im = zap(jedna(bez_okruchow(zdejmij_dol(klatka(n))))); fx, fy = P_DOL[i][0] + ZAP, P_DOL[i][1] + ZAP // 2; prz = -0.5 * max(0, P_DOL[i][0] - 30); pdy = 0.55 * max(0, 110 - P_DOL[i][1])   # pięść sprzed brzucha wraca do biodra
