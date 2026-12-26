@@ -4507,7 +4507,8 @@ void main() {
     if (b.stan !== 'upadl' && !b.pije && !stanRys.pil && b.zycie > stanRys.poprzZycie + 0.5 && gra.faza !== 'przerwa') napis(`+${Math.round(b.zycie - stanRys.poprzZycie)}`, b.x + 18, b.y - 84, 0x9fdc7a);
     stanRys.poprzZycie = b.zycie; stanRys.pil = !!b.pije;
     // kałuża pod bohaterem, gdy upada
-    if (b.stan === 'upadl' && stanRys.poprzStan !== 'upadl') { stanRys.upadlOd = czas; gra.slady.push({ typ: 'kaluza', x: b.x, y: b.y, duza: true }); }
+    if (b.stan === 'upadl' && stanRys.poprzStan !== 'upadl') { stanRys.upadlOd = czas; stanRys.kaluzaPo = BOH_FLOW.maUpadek() ? 1.1 : 0; }
+    if (b.stan === 'upadl' && stanRys.kaluzaPo != null && czas - stanRys.upadlOd >= stanRys.kaluzaPo) { stanRys.kaluzaPo = null; gra.slady.push({ typ: 'kaluza', x: b.x, y: b.y, duza: true }); }   // v767: krew dopiero, gdy pada, a nie gdy jeszcze stoi
     stanRys.poprzStan = b.stan;
     // tryb walki: wróg w promieniu 700 (albo cios w toku) trzyma miecz w gardzie, 2 s po ostatnim opuszcza go
     if (b.stan === 'cios' || gra.wrogowie.some(e => e.stan !== 'wynurza' && Math.abs(e.x - b.x) < 700 && Math.abs(e.y - b.y) < 700)) stanRys.walka = 2; else stanRys.walka = Math.max(0, stanRys.walka - dt);
@@ -4628,10 +4629,10 @@ void main() {
     lx = ogr(lx, -0.5, 0.5);
     const sxs = 1 / Math.sqrt(sy);
     const wSwiecie = (x, y) => ({ x: b.x + sxs * x - Math.sin(lx) * sy * y, y: b.y + Math.cos(lx) * sy * y });   // punkt ciała (stopy w 0,0) na świecie
-    const upadl = b.stan === 'upadl', tUp = upadl ? Math.min(1, (czas - stanRys.upadlOd) / 0.35) : 0;
+    const upadl = b.stan === 'upadl', padaN = upadl && trybBohatera === 'gemini' && !!BOH_FLOW.maUpadek(), tUp = upadl ? Math.min(1, (czas - stanRys.upadlOd) / 0.35) : 0;
     const gemF = trybBohatera === 'gemini' && maObraz;                      // z filmu upadek pokazuje sam film, bez obracania
     const bezB = typeof window !== 'undefined' && !!window.__edytorKam;   // v530 (Sal): w edytorze F8 bohatera nie widać
-    const obrot = upadl && !gemF ? -pz.sx * 1.45 * tUp : 0, alfaB = bezB ? 0 : upadl ? (gemF ? 1 : 1 - Math.max(0, czas - stanRys.upadlOd - 1.4) * 0.6) : (b.nietykalny > 0 && b.stan !== 'unik' ? 0.75 : 1);
+    const obrot = upadl && !gemF && !padaN ? -pz.sx * 1.45 * tUp : 0, alfaB = bezB ? 0 : upadl ? (gemF || padaN ? 1 : 1 - Math.max(0, czas - stanRys.upadlOd - 1.4) * 0.6) : (b.nietykalny > 0 && b.stan !== 'unik' ? 0.75 : 1);
     // audyt_v348 (01_Polana Paczka 2.5 #3): najbliższe źródło ognia (ognisko, kociołek, pochodnia, okno chaty) — ciepły blask + dynamiczny cień
     let ogMoc = 0, ogDx = 0, ogDy = 0;
     {
@@ -4723,7 +4724,7 @@ void main() {
       else if (Math.abs(b.vx || 0) > 1) stanRys.kierX = b.vx < 0 ? -1 : 1;
       else if (Math.abs(ddx) > 0.12) stanRys.kierX = ddx < 0 ? -1 : 1;
 
-      if (!upadl && !b.spi && NOWY_BOH.idle) {
+      if ((!upadl || padaN) && !b.spi && NOWY_BOH.idle) {
         const qLawki = b.lawka ? b.siadQ || 0 : 0;
         let filmK = null, flowK = null, texN = null, yOff = 0, skYMult = 1, skXMult = 1, flipX = stanRys.kierX, oddechG = 1, skewN = 0, rotN = 0, anchorYN = 244 / 256;
         const parN = czas - stanRys.parowanieOd < 0.42;
@@ -4743,7 +4744,9 @@ void main() {
           let K = null, kl = null;
           const tSz = stanRys.szarza ? czas - stanRys.szarza.od : 9;
           // v763: szarża, klątwa z lewej pięści, gesty umiejętności i Wir (miecz wbity w ziemię) tą samą postacią
-          if (tSz < 0.45 && (b.stan === 'wolny' || b.stan === 'cios')) { K = kier(stanRys.szarza.kat); kl = BOH_FLOW.szarzuje(K[0], K[1], tSz); }
+          if (padaN) { K = stoi; kl = BOH_FLOW.pada(K[0], K[1], czas - stanRys.upadlOd); }   // v767: śmierć tą samą postacią
+          else if (b.stan === 'zachwiany' && (b.trwanie || 0) > 0.6 && BOH_FLOW.maUpadek()) { K = kier(b.kat); kl = BOH_FLOW.powalony(K[0], K[1], Math.min(0.999, b.t / Math.max(0.01, b.trwanie))); }
+          else if (tSz < 0.45 && (b.stan === 'wolny' || b.stan === 'cios')) { K = kier(stanRys.szarza.kat); kl = BOH_FLOW.szarzuje(K[0], K[1], tSz); }
           else if (b.stan === 'klatwa') { K = stoi; kl = BOH_FLOW.klnie(K[0], K[1], b.t || 0, KLATWA); }
           else if (b.stan === 'wir') { K = stoi; kl = BOH_FLOW.wbija(K[0], K[1], b.t || 0, WIR); }
           else if (gestK && !gestK.rzut) { K = kier(stanRys.gest.kat); kl = BOH_FLOW.gest(K[0], K[1], czas - stanRys.gest.od, gestK.czas); }
@@ -5153,7 +5156,7 @@ void main() {
         bohS.anchor.set(flowK ? flowK.ax : 0.5, flowK ? flowK.ay : anchorYN);
         bohS.scale.set(kN * skXMult * flipX, kN * skYMult);
         // v561: waga ciała (cialo.js): pochylenie, przysiad i wypad doliczone do każdej klatki
-        const spokojC = b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0 || b.stan === 'klatwa' || b.stan === 'wir';
+        const spokojC = padaN || b.siedzi || b.wstajeZOgnia > 0 || b.wypala > 0 || b.stan === 'klatwa' || b.stan === 'wir';
         const cB = spokojC ? null : cialoBohatera(stanRys, b, dt, { bieg: ruszaSie && b.stan === 'wolny' && !b.blok, faza: stanRys.biegFaza || 0, vx: dt > 0.001 ? ddx / dt : 0, vy: dt > 0.001 ? ddy / dt : 0, czas, rana: stanRys.nowaRana || 0, zablokowal: stanRys.nowyBlok, sparowal: stanRys.noweParowanie });
         stanRys.nowaRana = 0; stanRys.nowyBlok = false; stanRys.noweParowanie = false;
         if (cB && flowK) { cB.skew *= 0.35; cB.sx = 1 + (cB.sx - 1) * 0.5; cB.sy = 1 + (cB.sy - 1) * 0.5; }   // v633: ciężar ciała jest już na filmie

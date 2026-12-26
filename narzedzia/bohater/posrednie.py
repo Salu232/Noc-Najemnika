@@ -9,6 +9,7 @@ import manekin_piec as mp; mc = mp.mc
 import manekin_dobycie as md
 import manekin_bieg as bg
 import manekin_bieg_plecy as bp
+import manekin_upadek as mu   # v767: pozy leżące, stawy podane wprost
 CM = 200 / 172
 KOL = [('B', 0), ('A', 0), ('B', 1), ('A', 1), ('B', 2), ('A', 2), ('A', 3), ('B', 3), ('A', 4), ('B', 4), ('A', 5), ('B', 5)]
 KAM = {'b': 105, 'g': 30, 'd': 150}; KAM_E = {'b': 105, 'g': 20, 'd': 160}   # KAM_E: bieg jest widziany bardziej na wprost
@@ -37,13 +38,18 @@ def poza(k):   # obraz (RGBA float), kotwica w pikselach, układ manekina i jego
     if k[0] == 't': import manekin_akcje as ma; return im, np.array([ax * w, ay * h]), dlonie(ma.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier   # v762: oberwanie, rzut, mikstura
     if k[0] == 'x': import manekin_moce as mv; return im, np.array([ax * w, ay * h]), dlonie(mv.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier   # v763: szarża, klątwa, Wir
     if k[0] == 'k': import manekin_ognisko as mo; return im, np.array([ax * w, ay * h]), dlonie(mo.POZY[int(k[2:])]), 1.03, 10, kier   # v765: podnoszenie, siadanie
+    if k[0] == 'z': return im, np.array([ax * w, ay * h]), dlonie(mu.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier   # v767: upadek
     if k[0] == 'w':   # v757: wyciąganie zza pleców; obie dłonie zawsze podane osobno, żeby kości były w tej samej kolejności
         return im, np.array([ax * w, ay * h]), dlonie(md.pozy({'b': 'bok', 'g': 'gora', 'd': 'dol'}[kier])[int(k[2:])]), 1.03, 10, kier
     q = mp.ZEST['pchDol'][int(k[2]) + (3 if k[0] == 'u' else 0)]; return im, np.array([ax * w, ay * h]), q, 1.03, 10, kier
 def dlonie(q):
     d, m = np.array(q['d'], float), mc.jed(np.array(q['m'], float)); return {**q, 'pw': tuple(q.get('pw', d + m * 5)), 'lw': tuple(q.get('lw', d - m * 7)), 'lp': tuple(q.get('lp', (.75, -.15, -1)))}
+KOLEJ = ['udoL', 'rekaL', 'udoP', 'rekaP', 'tulow', 'szyja', 'glowa', 'but', 'dlon', 'rekojesc', 'jelec', 'ostrze']
 def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
     o = {}
+    if 'st' in q1 or 'st' in q2:   # v767: upadek: punkty całego szkieletu w pół drogi, miecz jak zwykle po łuku
+        a, b = mc.jed(np.array(q1['m'], float)), mc.jed(np.array(q2['m'], float)); th = np.arccos(np.clip(a @ b, -1, 1)); m = a if th < .02 else (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)
+        return {'C': [(x[0] * (1 - f) + y[0] * f, x[1] * (1 - f) + y[1] * f, *x[2:]) for x, y in zip(*(sorted(mc.czesci(dlonie(q))[0], key=lambda c: KOLEJ.index(c[4])) for q in (q1, q2)))], 'm': tuple(m), 'd': tuple(np.array(q1['d'], float) * (1 - f) + np.array(q2['d'], float) * f)}
     if 'lw' in q1 or 'lw' in q2:
         q1, q2 = dlonie(q1), dlonie(q2)
         for k in ('pw', 'lw', 'lp'): o[k] = tuple(np.array(q1[k], float) * (1 - f) + np.array(q2[k], float) * f)
@@ -52,7 +58,7 @@ def srodek(q1, q2, f):   # układ w pół drogi; miecz obraca się po łuku
     if 'bieg' in q1 and 'bieg' in q2: o['bieg'] = 1
     a, b = mc.jed(np.array(q1['m'], float)), mc.jed(np.array(q2['m'], float)); th = np.arccos(np.clip(a @ b, -1, 1)); o['m'] = tuple(a if th < .02 else (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)); return o
 def kosci(q, sk, niz):   # odcinki 2D od kotwicy: [(a, b, promień)], miecz osobno
-    global WAGI; WAGI = []; C = mc.czesci(q)[0]; r = lambda p: np.array([p @ mc.R0, -(p @ mc.G)]) * CM * sk + (0, -niz); L = []; tul = []
+    global WAGI; WAGI = []; C = sorted(mc.czesci(q)[0], key=lambda c: KOLEJ.index(c[4]) if c[4] in KOLEJ else 99); r = lambda p: np.array([p @ mc.R0, -(p @ mc.G)]) * CM * sk + (0, -niz); L = []; tul = []
     for a, b, r1, r2, n in C:
         if n == 'tulow': tul.append((a, b)); continue
         if n in ('rekojesc', 'jelec', 'ostrze', 'dlon', 'butelka'): continue
@@ -62,7 +68,7 @@ def odl(P, a, b):
     ab = b - a; t = np.clip(((P - a) @ ab) / max(1e-6, ab @ ab), 0, 1); return np.linalg.norm(P - a - t[..., None] * ab, axis=-1)
 def metal(im): c = im[..., :3]; return (c.max(-1) - c.min(-1) < 34) & (c.mean(-1) > 88) & (im[..., 3] > 120)
 # v757: to, co miecz zasłaniał, bierze się z sąsiedniej pozy, gdzie widać twarz, futro albo plecy; dopasowanie po rysunku wokół dziury
-DAWCA = {'wb3': 'wb2', 'wb4': 'wb5', 'wd4': 'wd3', 'wd5': 'wd3', 'wg2': 'wg3', 'wg3': 'wg4', 'wg5': 'wg4', 'xd1': 'xd0', 'xd0': 'xd1', 'xd4': 'xd2', 'xd5': 'xd3', 'sd0': 'xd2', 'xb2': 'xb4', 'xb3': 'xb0'}; SZER = {'wg2': 5}
+DAWCA = {'zb1': 'zb2', 'zd1': 'zd2', 'zb0': 'sb0', 'wb3': 'wb2', 'wb4': 'wb5', 'wd4': 'wd3', 'wd5': 'wd3', 'wg2': 'wg3', 'wg3': 'wg4', 'wg5': 'wg4', 'xd1': 'xd0', 'xd0': 'xd1', 'xd4': 'xd2', 'xd5': 'xd3', 'sd0': 'xd2', 'xb2': 'xb4', 'xb3': 'xb0'}; SZER = {'wg2': 5}
 def zalataj(cialo, dz, M, kd):
     D = poza(kd)[0]; al = cialo[..., 3] > 128; n, lab, st, _ = cv2.connectedComponentsWithStats((dz & cv2.dilate((al & ~dz).astype(np.uint8), np.ones((5, 5))).astype(bool) | (dz & al)).astype(np.uint8))
     for i in range(1, n):
@@ -92,10 +98,13 @@ def rece(L, dl, dp, de=None):   # nadgarstek o całe przesunięcie, łokieć o p
 def lokiecP(L, k, an): i = WAGI.index('rekaP'); DLP[k] = np.array(UKL[k]['ep'], float) - an - L[i][1]; return przLP(L, DLP[k])
 def przLP(L, d): o = list(L); i = WAGI.index('rekaP'); o[i] = (o[i][0], o[i][1] + d, o[i][2]); o[i + 1] = (o[i + 1][0] + d, o[i + 1][1], o[i + 1][2]); return o
 DLP = {}
+# v767: Gemini narysował upadek od przodu wyższy niż manekin; ciało (bez miecza) dopasowane: x*sx+dx, y*sy+dy
+AFI = {"zd0": [0.887, 1.142, 2.011, 3.349], "zd1": [1.127, 1.151, -1.336, 6.188], "zd2": [0.895, 1.261, 0.823, 10.134], "zd3": [0.952, 0.992, 1.417, 0.796], "zd4": [1.002, 1.046, 0.53, 0.892], "zd5": [0.966, 1.004, 1.497, 2.03]}
+def afi(L, v): return [(np.array([a[0] * v[0] + v[2], a[1] * v[1] + v[3]]), np.array([b[0] * v[0] + v[2], b[1] * v[1] + v[3]]), r) for a, b, r in L]
 def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane koło miejsca, które wskazuje manekin
     im, an, q, sk, niz, kier = poza(k)
     if PARA_W and 'lw' not in q: q = dlonie(q)
-    mc.kamera((KAM_E if k[0] in 'ey' else KAM)[kier]); L, (h, t), jel = kosci(q, sk, niz); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
+    mc.kamera((KAM_E if k[0] in 'ey' else KAM)[kier]); L, (h, t), jel = kosci(q, sk, niz); L = afi(L, AFI[k]) if k in AFI else L; H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([xx, yy]) - an.astype(np.float32); me = metal(im).astype(np.float32); naj = (-1, h, t)
     dl = np.linalg.norm(t - h)
     for ob in np.radians(np.arange(-14, 14.1, 2)):
         for px in range(-10, 11, 2):
@@ -119,26 +128,30 @@ def rozdziel(k):   # ciało bez miecza i sam miecz z dłońmi; ostrze szukane ko
     if k in DAWCA: zalataj(cialo, dz, M, DAWCA[k])
     return cialo, miecz, an, q, sk, niz, kier, L, (h, t)
 WAG_B = {'flaszka': 60, 'plecy': 40, 'glowa': 40, 'tulow': 3, 'rekaL': .15}
-PAM = {}; PARA_W = any(re.search(r'[wheytxk][bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
+PAM = {}; PARA_W = any(re.search(r'[wheytxkz][bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
 def przem(im, mx, my):
     p = im.copy(); p[..., :3] *= p[..., 3:] / 255; o = cv2.remap(p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o.clip(0, 255)
 def klatka(k1, k2, f):
     zr = k1 if f <= .5 else k2
     if zr not in PAM: PAM[zr] = rozdziel(zr)
     A, B = poza(k1), poza(k2); cialo, miecz, an, q, sk, niz, kier, L, (h, t) = PAM[zr]; mc.kamera((KAM_E if k1[0] in 'ey' else KAM)[kier]); q0 = srodek(A[2], B[2], f)
-    if any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > (60 if k1[0] in 'ey' else 40) for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta
+    if 'C' not in q0 and any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > (60 if k1[0] in 'ey' else 40) for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta
         for n in 'LP': q0[n] = q[n]
         q0['skB'] = q['skB']; q0['b'] = tuple(np.array(q['b'], float) * .8 + np.array(q0['b']) * .2)
     s0, n0 = A[3] * (1 - f) + B[3] * f, A[4] * (1 - f) + B[4] * f; L0, (h0, t0), _ = kosci(q0, s0, n0); _, (hm, tm), _ = kosci(q, sk, niz)
+    if k1 in AFI or k2 in AFI: L0 = afi(L0, np.array(AFI.get(k1, (1, 1, 0, 0))) * (1 - f) + np.array(AFI.get(k2, (1, 1, 0, 0))) * f)
     if zr in DEL: L0 = rece(L0, *DEL[zr])
     if zr in DLP: L0 = przLP(L0, DLP[zr])
     if 'f' in UKL.get(zr, {}):   # flaszka i pięść jadą z nadgarstkiem, bez wyginania
         i = WAGI.index('rekaL') + 1; v = np.array(UKL[zr]['f'], float).reshape(2, 2) - an; r = L0[i][1] - L[i][1]; L = L + [(v[0], v[1], 9)]; L0 = L0 + [(v[0] + r, v[1] + r, 9)]; WAGI.append('flaszka')
     if k2[0] == 'k' and zr[0] in 'wk' and kier == 'g': L = L + [(h, t, 9)]; L0 = L0 + [(h0, t0, 9)]; WAGI.append('plecy')   # v765: od tyłu widać cały miecz na plecach, więc zostaje prosty
     R, GORA = 330, 370; yy, xx = np.mgrid[-GORA:90, -R + 60:R - 60].astype(np.float32); P = np.dstack([xx, yy]); Sx = np.zeros(xx.shape); Sy = np.zeros(xx.shape); Sw = np.zeros(xx.shape)
-    wg = [1] * len(L) if k1[0] not in 'ey' and k2[0] not in 'txk' else [WAG_B.get(n, 1) if kier == 'b' or k2[0] in 'txk' else {'glowa': 6}.get(n, 1) for n in WAGI]   # v761: ręka za głową nie ciągnie twarzy
+    wg = [1] * len(L) if k1[0] not in 'ey' and k2[0] not in 'txkz' else [WAG_B.get(n, 1) if kier == 'b' or k2[0] in 'txkz' else {'glowa': 6}.get(n, 1) for n in WAGI]   # v761: ręka za głową nie ciągnie twarzy
     for (a, b, r), (a0, b0, r0), wk in zip(L, L0, wg):
-        d0, d = b0 - a0, b - a; l0, l = max(4, np.linalg.norm(d0)), max(4, np.linalg.norm(d)); u0, u = d0 / l0, d / l; sk1 = np.clip(l / l0, .75, 1.33); w = P - a0; al, po = w @ u0, w @ np.array([-u0[1], u0[0]]); x = a[0] + u[0] * al * sk1 - u[1] * po; y = a[1] + u[1] * al * sk1 + u[0] * po; g = wk / (np.maximum(1.5, odl(P, a0, b0) - r0 * .6) ** 3); Sx += g * x; Sy += g * y; Sw += g
+        d0, d = b0 - a0, b - a; l0, l = max(4, np.linalg.norm(d0)), max(4, np.linalg.norm(d)); u0, u = d0 / l0, d / l; sk1 = np.clip(l / l0, .75, 1.33)
+        if k2[0] == 'z':   # v767: kość skierowana w kamerę jest na rysunku bardzo krótka, jej długość i kierunek nic nie mówią
+            kr = min(1., min(l, l0) / 22); r1, r0a = np.arctan2(u[1], u[0]), np.arctan2(u0[1], u0[0]); u0 = np.array([np.cos(r0a), np.sin(r0a)]); rz = ((r1 - r0a + np.pi) % (2 * np.pi) - np.pi) * kr ** 1.5; u = np.array([np.cos(r0a + rz), np.sin(r0a + rz)]); sk1 = 1 + (np.clip(sk1, .87, 1.15) - 1) * kr
+        w = P - a0; al, po = w @ u0, w @ np.array([-u0[1], u0[0]]); x = a[0] + u[0] * al * sk1 - u[1] * po; y = a[1] + u[1] * al * sk1 + u[0] * po; g = wk / (np.maximum(1.5, odl(P, a0, b0) - r0 * .6) ** 3); Sx += g * x; Sy += g * y; Sw += g
     o = przem(cialo, Sx / Sw + an[0], Sy / Sw + an[1])
     dh, dt = h - hm, None; d0 = t0 - h0; l0 = max(6, np.linalg.norm(d0)); u0 = d0 / l0; kr = np.arctan2(*(t - h)[::-1]) - np.arctan2(*(tm - hm)[::-1]); c, s = np.cos(kr), np.sin(kr); u0 = np.array([c * u0[0] - s * u0[1], s * u0[0] + c * u0[1]]); h0 = h0 + dh; d = t - h; l = np.linalg.norm(d); u = d / l   # poprawka: tyle samo, o ile rysunek różni się od manekina
     w = P - h0; al, po = w @ u0, w @ np.array([-u0[1], u0[0]]); sk1 = l / l0; m = przem(miecz, h[0] + u[0] * al * sk1 - u[1] * po + an[0], h[1] + u[1] * al * sk1 + u[0] * po + an[1]); a = m[..., 3:] / 255; o = m + o * (1 - a)

@@ -6,6 +6,7 @@ import manekin_ciecia as mc
 V, jed = mc.V, mc.jed
 _przed = mc.czesci
 def czesci(q):
+    if 'C' in q: return q['C'], V(0, 1, 0), V(0, 1, 0), V(0, 0, 1)   # klatka pośrednia: gotowe punkty z posrednie.py
     if not q.get('st'): return _przed(q)
     C = []; b, r = V(*q['b']), V(*q['r']); os = jed(r - b); xB, xR = jed(V(*q['xB'])), jed(V(*q['xR'])); m = jed(V(*q['m'])); hd = V(*q['d'])
     for s, n in ((-1, 'L'), (1, 'P')):
