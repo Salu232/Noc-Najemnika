@@ -9,6 +9,7 @@
 // - Rozbudowany Cmentarz (20 grobów, 21 przęseł płotu rombu, r = 720), 460 drzew, zero trzcin w suchym lesie.
 import polana from './polana.js';
 import wzorce from './kurhan-wzorce.js';
+import wnetrza from './kurhan-wnetrza.js';
 const ETAPY = polana.fale;
 // v581: kolizje rzeczy, których obrazek leży wyżej niż punkt podstawy albo które kolizji nie miały [dx, dy, promień, niski]
 const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-55, -48, 26, true], [-15, -44, 30, true], [28, -44, 30, true], [60, -50, 22, true]];
@@ -157,7 +158,7 @@ export default {
   ] },
   grafika: { okna: { stol: 'stol-okno-kurhan#' }, bezWrogow: ['rycerz'], ziemia: 'kurhan/ziemia-2.webp', drogaKafel: 'kurhan/droga-k3a.png', obrazyRekwizytow: ['polana/laka', 'polana/poszycie'], paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
-    obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
+    obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
@@ -357,6 +358,7 @@ export default {
     const ALEJA = 0.06;
     return {
       rozmiar: [11200, WYS],
+      wnetrza: { sale: wnetrza, drzwi: { kosciol: { x: 4095, y: 3125, r: 75, przed: { x: 4078, y: 3150 } }, karczma: { x: 2806, y: 3275, r: 75, przed: { x: 2830, y: 3310 } } } },   // v785: drzwi kościoła i karczmy (wnetrza.js)
       ogniskoObozu: { promien: 28 },
       // M1 (Krok 1): zupełnie nowy rozkład lasu (ziarno 7319), zero drzew na drogach (odDrogi 2.35), przy młynie, mostku i na placu Grobowca
       las: {

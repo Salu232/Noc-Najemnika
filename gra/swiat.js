@@ -1,5 +1,6 @@
 // Świat polany: las, chata, ognisko, mgły i wszystko, o co można się zderzyć.
 // Mapa jest ustawiona ręcznie, a losowe są tylko drzewa w lesie (zawsze te same dzięki ziarnu).
+import { zbudujWnetrza, wnetrzePunktu, zderzeniaWnetrza } from './wnetrza.js';
 import { KOLA_BUDOWLI, SZER_KOL } from './kola-budowli.js';
 import { PODSTAWY } from './podstawy-budowli.js';
 import { ROZDZIALY, PIERWSZY } from './rozdzialy/index.js';
@@ -1197,7 +1198,9 @@ function pilnujKlina(p) {
   if (klin && (Math.cos(k - klin.k) < 0.996 || Math.hypot(p.x - klin.x, p.y - klin.y) > 6)) klin = null;
   if (KROKI_B.length === 7) { let dl = 0; for (let i = 1; i < 7; i++) dl += Math.hypot(KROKI_B[i].x - KROKI_B[i - 1].x, KROKI_B[i].y - KROKI_B[i - 1].y); if (dl > 2.5 && Math.hypot(p.x - KROKI_B[0].x, p.y - KROKI_B[0].y) < dl * 0.35) klin = { x: p.x, y: p.y, k }; }
 }
+export const WNETRZA = zbudujWnetrza(M.wnetrza, SZER);   // v785: kościół i karczma: sale poza mapą (wnetrza.js)
 export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje tylko bohater (walka.js); plywa: potwory na bagnie brną też przez głęboką wodę (wolno), tylko bohater nie
+  if (WNETRZA.length && p.x > SZER) { const wn = wnetrzePunktu(WNETRZA, p.x, p.y); if (wn) { zderzeniaWnetrza(wn, p, r); if (prog !== null && p.promien) { ostatniB.x = p.x; ostatniB.y = p.y; } return; } }
   const bohater = prog !== null, r0 = r; if (bohater) r += LUZ_BOHATERA; else prog = 1;   // v581
   if (bohater && LUZ_BOHATERA) { if (p.promien) { pilnujKlina(p); } else if (klin && !p.mimoKlina) { p.x = ostatniB.x; p.y = ostatniB.y; return; } }
   if (M.sale) return zderzeniaKrypty(p, r);   // E0.3aw: mapa z sal i korytarzy (Krypta)
