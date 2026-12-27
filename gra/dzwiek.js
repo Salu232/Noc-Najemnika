@@ -80,6 +80,9 @@ export function zagraj(z) {
   if (z.typ === 'wir_wybuch' && z.bomba && probka('bomba-wybuch', 1, 0.1)) return;   // v268: pliki Patryka
   if (z.typ === 'rzut' && z.id && probka('noz-rzut', z.id === 'bomba' ? 0.6 : 0.8, 0.05)) return;   // jeden świst do noży i bomby
   if (z.typ === 'trucizna_ostrze' && probka('trucizna-naloz', 0.9, 0.3)) return;
+  if (z.typ === 'pochodnia' && probka('piolun-syk', 0.8, 0.3)) return;   // v791
+  if (z.typ === 'sol' && probka('notatka-papier', 0.5, 0.3)) return;
+  if (z.typ === 'sol_pekla' && probka('posag-rozpad', 0.22, 0.3)) return;
   if (z.typ === 'wypal' && probka('piolun-syk', 1, 0.5)) return;   /* v311: piołun syczy w żarze; v318: syk z pliku Atiego */
   if (z.typ === 'napar' && probka('mikstura-lyk', 0.7, 0.5)) return;
   // v318 (dźwięki Atiego pod gify, 5 XII 01:35 i 02:35)

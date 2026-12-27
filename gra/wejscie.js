@@ -219,7 +219,7 @@ export function przygotujWejscie(cv, { ekranNaSwiat, elementy }) {
     w.blok = mysz.blok || blokPrzyciskiem || trzyma('blok');   // Shift od v162 to sprint (Patryk, 30 XI 17:00)
     w.unikTrzyma = unikPrzyciskiem || trzyma('unik');
     w.sprint = trzyma('sprint');                                      // sprint bez przewrotu (Patryk, 30 XI: „sprincie pomyśleć na jakiś klawisz”)
-    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.um = jednorazowe.um ?? null; jednorazowe.um = null; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false; w.bomba = jednorazowe.bomba; w.noze = jednorazowe.noze; w.trucizna = jednorazowe.trucizna; jednorazowe.bomba = jednorazowe.noze = jednorazowe.trucizna = false;
+    w.atakStart = jednorazowe.atak; w.unik = jednorazowe.unik; w.klatwa = jednorazowe.klatwa; w.wir = jednorazowe.wir; jednorazowe.wir = false; w.um = jednorazowe.um ?? null; jednorazowe.um = null; w.akcja = jednorazowe.akcja; w.mikstura = jednorazowe.mikstura; w.odtrutka = jednorazowe.odtrutka; jednorazowe.odtrutka = false; w.bomba = jednorazowe.bomba; w.noze = jednorazowe.noze; w.trucizna = jednorazowe.trucizna; jednorazowe.bomba = jednorazowe.noze = jednorazowe.trucizna = false; w.napar = w.pochodnia = w.sol = false;   /* v791: ustawia je dopiero pasek w walka.js; bez tego jedno naciśnięcie zużywało obie sztuki */
     jednorazowe.atak = false; jednorazowe.unik = false; jednorazowe.klatwa = false; jednorazowe.akcja = false; jednorazowe.mikstura = false;
     return w;
   }

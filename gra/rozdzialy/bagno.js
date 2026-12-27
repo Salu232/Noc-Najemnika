@@ -156,7 +156,7 @@ export default {
   },
   mapaM: { tytul: 'Bagno wiedźmy', woda: true },
   fale: ETAPY,
-  handel: { sidla: true, latarnia: true, napoje: [], olejLup: { ziele: 2 }, rzuty: wybierzRzuty('bomba', 'noze', 'trucizna'), zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
+  handel: { sidla: true, latarnia: true, napoje: [], olejLup: { ziele: 2 }, rzuty: wybierzRzuty('bomba', 'noze', 'trucizna', 'pochodnia', 'sol'), podszewka: true, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },   // E0.3be (opis pól w polana.js)
   kowal: { styl: true,                   // v606: styl miecza. v204: na bagnie nie ma ghuli ani rycerza, więc te same poziomy z bagiennego łupu za więcej monet
     ostrze: [{ cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },

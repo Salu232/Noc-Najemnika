@@ -9,6 +9,7 @@ import { zrobSkaze } from './skaza-obraz.js';
 import { rysownikEch } from './echa-obraz.js';   // v624
 import { rysownikWyborow } from './wybory-obraz.js';   // v625
 import { klatkaKlatwy, zrobKlatwe } from './klatwa-obraz.js';
+import { zrobRzeczyZiemi } from './rzeczy-ziemia.js';   // v791: pochodnia i krąg soli
 import { klatkaRzutu, klatkaGestu, GEST, zrobEfektyUm } from './um-efekty.js';   // v681: gesty i efekty umiejętności, rzuty
 import { zrobSmugiCiec } from './smugi-ciec.js';   // v742
 import { zrobSzarze } from './szarza-obraz.js';
@@ -2597,6 +2598,7 @@ void main() {
   const swiatlaLatarni = latarnieS.map(() => stempel());
   const swiatloKotla = CHATA_WIEDZMY ? stempel() : null;
   const swiatlaWOW = latarnieWOW.map(() => stempel());   // v254
+  const rzeczyZiemi = zrobRzeczyZiemi(P, { ziemiaC: znakiZiemia, aktorzy, blaski, cieplo: T.cieplo, stempel, plomyk: (...a) => plomykVfx(...a), iskry: (x, y, z) => iskryOgnia.sypnij(x, y, z), obloczek: (...a) => obloczek(...a) });   // v791
   swiatloBoh.texture = T.stempelBoh;
   const kr = ROZDZIAL.mapa === 'sale' ? przygotujKrypte(P, { swiat, ziemia, aktorzy, nad, stempel, obrazy: obrazyKurhanu || {}, filmW, T }) : null;   // rozdział 4: krypta. E0.3az: mapa z sal i korytarzy (rozdzialy/krypta.js mapa: 'sale', jak w swiat.js)
   ciemnoscC.addChild(ciemnoscG, kreski, stemple);
@@ -3669,6 +3671,7 @@ void main() {
     const noc = Math.min(1, (gra.mroczek || 0) / 0.6);
     const zr = [[fx, fy - 15, 560 * ogienSkala, 0.95 * (0.35 + 0.65 * ogienSila) * (0.92 + 0.08 * Math.sin(czas * 9.1)), CIEPLY]];
     for (const p of plomienieRzeczy) zr.push([p.x, p.y + 10, 300, 0.8, CIEPLY]);
+    if (rzeczyZiemi) for (const [x, y, r, m] of rzeczyZiemi.swiatla(gra)) zr.push([x, y, r, m, CIEPLY]);   // v791
     latarnieS.forEach((L, i) => { const o = gra.latarnie ? gra.latarnie[i].ogien : 0; if (o > 0.001) zr.push([L.x, L.y + 10, LATARNIA.zasieg * 1.4, 0.8 * Math.min(1, o * 1.5), CIEPLY]); });
     for (const bl of blaski.children) {
       const t = bl.tint; if (!bl.visible || bl.alpha < 0.05 || (t & 255) < ((t >> 16) & 255) * 0.8) continue;   // ciepłe blaski już są wyżej
@@ -6545,6 +6548,7 @@ void main() {
     if (kr) kr.swiatla(gra, czas, stawStempel, plomykVfx);
     stawStempel(swiatloBoh, b.x, b.y - 30, 360 + 260 * stanRys.fiolet, 1);
     stawStempel(swiatloOgnia, fx + RYS.ogien.swiatloDx, fy - 10, RYS.ogien.swiatlo * migotO, 0.95);
+    if (rzeczyZiemi) rzeczyZiemi.krok(gra, czas, dt, stawStempel);   // v791
     plomienieRzeczy.forEach((p, i) => {                                   // pochodnia przy furtce
       const m = 0.9 + Math.sin(czas * 11.3 + i) * 0.06 + Math.sin(czas * 7.1 + 2 * i) * 0.05;
       stawStempel(swiatlaPochodni[i], p.x, p.y + 20, 170 * m, 0.8);

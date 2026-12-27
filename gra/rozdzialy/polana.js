@@ -218,7 +218,7 @@ export default {
         wyjscie: [{ t: 'Co przyjdzie teraz, nie kupuje. Bierze.', kto: 'starzec' }, { t: 'Wie, kiedy iść. Zawsze wie.' }, { t: 'Światło stoi na skraju mgły. Potem się odwraca.' }] },
     };
   })(),
-  handel: { dzwonek: true, napoje: [], olejLup: { pazur: 2 }, rzuty: wybierzRzuty('noze'), zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
+  handel: { dzwonek: true, napoje: [], olejLup: { pazur: 2 }, rzuty: wybierzRzuty('noze', 'pochodnia'), zobaczyl: 'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },
   kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
     ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },

@@ -689,6 +689,7 @@ export const HANDLARZ = {
   talizman: { cena: 100, chwila: 1.2 },   // v608 (§4): jedna sztuka, tylko na Kurhanie, nie wraca po przegranej; chwila: tyle sekund po ocaleniu nic go nie rani
   zastaw: { kwota: 25, rzeczDo: 30 },   // v609 (§4): przed nocą zostawiasz `kwota`; po nocy bez upadku wraca i jedna rzecz z wozu warta najwyżej `rzeczDo`
   zamowienie: { razy: 2, ile: 3 },   // v790: co noc jedna rzecz z potworów tej nocy, podwójnie, najwyżej trzy sztuki
+  podszewka: { cena: 35, lzej: 0.5 },   // v791: do końca rozdziału pierwszy cios w każdej fali rani o połowę lżej
   skupSprzetu: 1 / 3,   // v790: zbędny sprzęt za trzecią część ceny (Zwykły 10, Dobry 15, Rzadki 23, Przeklęty 27); rzeczy z bossów nie kupuje
   skup: { kurhan: { ziele: 2 } },   // v608 (§4): na Kurhanie Starzec skupuje ziele po 2
   sidla: { cena: 14, max: 2, stoi: 2, rani: 1, krwawi: 3, promien: 20, odstep: 60, odOgnia: 120, boss: { wolniej: 0.5, czas: 3 } },   // v604 (§4): od Bagna, najwyżej 2 rozstawione; rani: życia na sekundę przez `krwawi` sekund
@@ -897,7 +898,7 @@ export const NASTAWIENIA = {
   wytrwalosc: { nazwa: 'Wytrwałość', opis: '20 życia więcej. Kondycja wraca o 10% wolniej.', zycie: 20, oddech: 0.9 },
 };
 export const MIEJSCA_KSIEGI = 8;   // v542 (E0.9b, Sal 20 XII): osiem pól paska, 1–5 umiejętności, 6–8 przedmioty (było 6: v305)
-export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar'];   // v311: gorzki napar (rytuał piołunu)
+export const RZUTY_NA_PASKU = ['bomba', 'noze', 'trucizna', 'napar', 'pochodnia', 'sol'];   // v311: gorzki napar (rytuał piołunu)
 // v615: ślady w Księdze to gotowe teksty z plików rozdziałów (warstwa „Przyjrzyj się bliżej”, R1 §3 i R2 §3), nic dopisanego
 export const SLADY = Object.values(SPIS_ROZDZIALOW).flatMap(r => ((r.mapa && r.mapa.miejsca) || []).filter(m => m.g && m.g.flaga && m.g.tekst).map(m => ({ flaga: m.g.flaga, mapa: r.id, nazwa: m.nazwa, tekst: m.g.tekst })));
 export const NA_PASEK = [...RZUTY_NA_PASKU, 'mikstura', 'odtrutka', 'piolun', 'masc', 'sidla'];   // v614: wszystko, co wolno położyć na polach 6–8 (E0.9b)
