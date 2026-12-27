@@ -357,8 +357,8 @@ function muzykaUtworu(moc, rodzaj) {
   }
   if (!granie) return;
   // v328 (Ati): w walce muzyka lekko ustępuje, kiedy bohater albo wędrowiec mówi (ducking)
-  const mowi = glosTeraz && !glosTeraz.paused && !glosTeraz.ended ? (SPOKOJNE.includes(rodzaj) ? 0.5 : 0.45) : 1;   // plan naprawczy: ducking do 45–50% pod każdą kwestią, także przy eksploracji
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((rodzaj === 'menu' ? 0.5 : SPOKOJNE.includes(rodzaj) ? 0.4 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5) * mowi, t, mowi < 1 ? 0.25 : rodzaj === 'menu' ? 0.6 : SPOKOJNE.includes(rodzaj) ? 1.2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
+  const mowi = glosTeraz && !glosTeraz.paused && !glosTeraz.ended ? (SPOKOJNE.includes(rodzaj) ? 0.5 : 0.45) : 1;   // v786 (Sal: „za słabo muzykę słychać”): całość o 3,5–4 dB głośniej, pod głosem przygasa jak przedtem   // plan naprawczy: ducking do 45–50% pod każdą kwestią, także przy eksploracji
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((rodzaj === 'menu' ? 0.62 : SPOKOJNE.includes(rodzaj) ? 0.64 : rodzaj === 'wedrowiec' ? 1 : moc > 1 ? 0.95 : 0.8) * mowi, t, mowi < 1 ? 0.25 : rodzaj === 'menu' ? 0.6 : SPOKOJNE.includes(rodzaj) ? 1.2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
   if (rodzaj === 'menu') { const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.55); zr.stop(t + 3); granie = null; delete bufory.menu; return; }   // v778: „Zacznij przygodę”: muzyka menu gaśnie w 2 s i zwalnia pamięć
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje

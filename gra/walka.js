@@ -923,10 +923,10 @@ export function koniecSnu(gra) { gra.sen = null; }
 // Wybór z dwoma odpowiedziami (np. księga Wiedźmy). gra.decyzja = id z ROZDZIAL.wybory; gra stoi, dopóki nie wybierzesz.
 // v721 (pomysł 14): nastawienie na noc. Kto siądzie przy ogniu przed pierwszą falą (albo po upadku), wybiera jedno z trzech; trwa do świtu
 export const nastawienie = gra => (gra.nastawienie && NASTAWIENIA[gra.nastawienie]) || {};
-export const mozeNastawic = gra => !gra.krypta && !gra.kopiec && (gra.faza === 'wstep' || (gra.faza === 'przerwa' && (gra.etap === 0 || gra.nastawWolne))) && (!gra.nastawienie || !!gra.nastawWolne);
+export const mozeNastawic = gra => !gra.krypta && !gra.kopiec && (gra.faza === 'wstep' || (gra.faza === 'przerwa' && (gra.etap === 0 || gra.nastawWolne)));   // v786 (Sal: „nastawienia nie ma przed 1 falą”): do pierwszej fali można też zmienić wybór
 const NASTAW_ID = Object.keys(NASTAWIENIA);
 const WYBOR_NASTAWIENIA = { tytul: 'Nastawienie na noc', tekst: 'Jedno z trzech, do świtu. Po upadku wybierzesz od nowa.', opcje: [...NASTAW_ID.map(id => ({ napis: NASTAWIENIA[id].nazwa, dopisek: NASTAWIENIA[id].opis })), { napis: 'Jeszcze nie teraz' }] };
-export const daneDecyzji = gra => gra.decyzja === 'nastawienie' ? WYBOR_NASTAWIENIA : gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja];
+export const daneDecyzji = gra => gra.decyzja === 'nastawienie' ? { ...WYBOR_NASTAWIENIA, tekst: gra.nastawienie ? `Teraz: ${NASTAWIENIA[gra.nastawienie].nazwa}. Do pierwszej fali możesz zmienić.` : WYBOR_NASTAWIENIA.tekst, opcje: [...WYBOR_NASTAWIENIA.opcje.slice(0, -1), { napis: gra.nastawienie ? 'Zostaje tak, jak jest' : 'Jeszcze nie teraz' }] } : gra.decyzja && ROZDZIAL.wybory && ROZDZIAL.wybory[gra.decyzja];
 export function ustawNastawienie(gra, id) {
   const b = gra.bohater, m0 = b.zycieMax; gra.nastawienie = id; gra.nastawWolne = false; b.zycieMax = maxZycia(gra); b.zycie = Math.max(1, Math.min(b.zycieMax, b.zycie + b.zycieMax - m0));
   if (id) gra.zdarzenia.push({ typ: 'nastawienie', nazwa: NASTAWIENIA[id].nazwa, x: b.x, y: b.y });
@@ -1498,7 +1498,7 @@ function aktualizujBohatera(gra, dt, w) {
   else { b.vx = 0; b.vy = 0; b.idzie = false; }
   b.x += b.odrzutX * dt; b.y += b.odrzutY * dt;
   b.odrzutX *= Math.max(0, 1 - dt * 8); b.odrzutY *= Math.max(0, 1 - dt * 8);
-  b.przeskok = b.stan === 'unik' && (b.t / (b.unikCzas || BOHATER.unik.czas)) >= 0.125 && (b.t / (b.unikCzas || BOHATER.unik.czas)) < 0.75;   // audyt_v348: przenikanie przez niskie przeszkody w klatkach 2–6 przewrotu, zdjęte w klatkach 7–8
+  b.nadNiskim = null; b.przeskok = b.stan === 'unik' && (b.t / (b.unikCzas || BOHATER.unik.czas)) >= 0.125 && (b.t / (b.unikCzas || BOHATER.unik.czas)) < 0.75;   // audyt_v348: przenikanie przez niskie przeszkody w klatkach 2–6 przewrotu, zdjęte w klatkach 7–8
   zderzenia(b, b.promien, false, PROG_BOHATERA);
   for (const st of gra.posagi || []) if (st.stan === 'spi' || st.stan === 'budzi') { const sp = st.cokol ? 1 : 1.35, dx = b.x - st.x, dy = (b.y - st.y) * sp, q = Math.hypot(dx, dy), m = b.promien + (st.cokol ? 30 : 23); if (q < m && q > 0.001) { b.x = st.x + dx / q * m; b.y = st.y + dy / q * m / sp; } }   // v699 (Sal, Grok): bez cokołu posąg zajmuje tyle, ile jego nogi, spłaszczone jak cień   // Etap 1: przez posąg na cokole się nie przechodzi
   if (WODA && wGlebokiej(b) && !wGlebokiej({ x: bx0, y: by0 })) { b.x = bx0; b.y = by0; }
@@ -2597,7 +2597,7 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
     const k = Math.min(dt / b.wypala, 1), cel = b.wypalCel ?? Math.min(gra.przemiana, PIOLUN.wypalDo); gra.przemiana += (Math.min(gra.przemiana, cel) - gra.przemiana) * k;   /* v540: cel −10% (v577) od chwili zapalenia */   /* plan naprawczy 1.3: piołun zbija tylko Skazę, pasek mocy zostaje */ b.wypala -= dt; gra.akcja = null;
     if (b.wypala <= 0) { b.wypala = 0; gra.przemiana = Math.min(gra.przemiana, b.wypalCel ?? PIOLUN.wypalDo); b.wypalCel = null;
       if (gra.wedr && !gra.wedr.nieMa && gra.wedr.stan === 'siedzi' && !gra.wedrPiolun) { gra.wedrPiolun = true; powiedz(gra, 'Wciąż palisz piołun? Długo nie wytrzyma. Klątwa się uczy.', 4.5, 'wedrowiec'); }
-      else powiedz(gra, 'Ręka stygnie. Na razie.', 2.5); }
+      }   // v786 (Sal: „ręka stygnie się powtarza”): ta sama myśl padła już przy zapaleniu
     if (gra.faza !== 'walka') return true;
   }
   const mozeWypalic = b.siedzi && (gra.plecak.piolun || 0) > 0 && gra.faza !== 'walka';   // audyt_v348 (01_Polana #7): można wypalić zawsze po kupieniu, nie dopiero przed bossem/powyżej 30%

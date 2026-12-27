@@ -1296,7 +1296,7 @@ async function start() {
       if (o.dopisek) { const m = document.createElement('small'); m.textContent = o.dopisek; b.append(m); }   // v721
       if (!jest) { b.disabled = true; b.className = 'drugi zgaszona'; const m = document.createElement('small'); m.textContent = o.zgaszona || ''; b.append(m); }   // v631: widać, że ślady miały znaczenie
       b.addEventListener('click', () => { if (wybierzDecyzje(gra, n)) { decyzjaPokazana = null; pokaz('ekran-decyzji', false); } }); ak.append(b); });
-    ak.querySelector('button').focus();
+    { const L = ak.querySelectorAll('button'); L[gra.decyzja === 'nastawienie' ? L.length - 1 : 0].focus(); }   // v786: spacja trzymana przy siadaniu nie wybiera nastawienia sama
   }
   setInterval(() => { const F = !!gra.kamien && (gra.kamien.film || 0) > 0.3; if (document.body.classList.contains('film') !== F) document.body.classList.toggle('film', F);   // v631: scena przy kamieniu bez pasków
     if ((gra.decyzja || null) !== decyzjaPokazana) { decyzjaPokazana = gra.decyzja || null; pokaz('ekran-decyzji', !!decyzjaPokazana); if (decyzjaPokazana) pokazDecyzje(); } }, 100);

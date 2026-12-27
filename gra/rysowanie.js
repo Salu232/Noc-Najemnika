@@ -1265,7 +1265,7 @@ void main() {
           const sp = new P.Sprite(texL); sp.anchor.set(0.46, 0.96); sp.scale.set(k * fl, k); sp.tint = 0xd6d2c8;
           c.addChild(cs, sp); c.position.set(x, y); c.zIndex = y; aktorzy.addChild(c);
           const lx = x + (0.80 - 0.46) * imL.width * k * fl, ly = y - 0.56 * imL.height * k;
-          const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD;
+          const bl = new P.Sprite(CIEPLO_OB); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD;
           bl.tint = 0xd8c478; bl.position.set(lx, ly); blaski.addChild(bl);
           bagnoLatarnie.push({ x, y, lx, ly, bl, fl, faza: x * 0.03 });
         }
@@ -1484,13 +1484,17 @@ void main() {
     cs.anchor.set(0.5); cs.width = dl * 1.25; cs.height = dl * 0.42; cs.rotation = ob * zn; cs.y = 10; cs.alpha = 0.8; sp.anchor.set(0.5, 0.55); sp.scale.set(zn * dl / 270, dl / 270 * 1.15); sp.rotation = ob * zn; c.addChild(cs, sp); c.position.set(l.siad.x + dx, l.siad.y + dy); c.zIndex = l.siad.y - 2; aktorzy.addChild(c); }
   const siedziBez = []; if (klodyObozow.length) { const bt = P.Texture.from(new URL('../grafika/kurhan/oboz-wedrowiec-bez.webp', import.meta.url).href).baseTexture; for (let i = 0; i < 6; i++) siedziBez.push(new P.Texture(bt, new P.Rectangle(i * 403, 0, 403, 200))); }   // v706: te same klatki bez kłody (obóz 1 i 4)
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
-  const obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
+  const CIEPLO_OB = T.cieplo, obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
   const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [...(RYS.oboz.pien.wzorzec ? [] : [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78]]), ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
     const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
+    if (n === 'oboz-kociolek') {   // v786 (Sal: „kociołek lepiej wtopić”): wypalona ziemia dookoła (nieregularna, z kilku plam) i ciepły blask żaru na błocie
+      cs.alpha *= 0.55; for (const [px, py, pw, ph, pa] of [[-4, -4, 1.75, 0.62, 0.5], [13, 3, 1.15, 0.42, 0.45], [-20, 5, 0.95, 0.36, 0.42], [2, 9, 1.3, 0.34, 0.4], [26, -8, 0.8, 0.3, 0.34]]) { const s = new P.Sprite(TEX_CIEN); s.anchor.set(0.5); s.width = szer * pw; s.height = szer * ph; s.alpha = pa; s.tint = 0x1c120a; s.position.set(px, py); c.addChild(s); }
+      const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xff7a2a; bl.width = szer * 2.5; bl.height = szer * 1.15; bl.position.set(0, 2); bl.alpha = 0.2; c.addChild(bl); c.blask = bl;
+    }
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
     if (RYS.oboz && RYS.oboz.kowadlo && ROZDZIAL.kowal && ROZDZIAL.kowal.npc) {   // v571 (A1): Kowal i jego kowadło z wzorca Sala
@@ -4654,6 +4658,7 @@ void main() {
     const upadl = b.stan === 'upadl', padaN = upadl && trybBohatera === 'gemini' && !!BOH_FLOW.maUpadek(), tUp = upadl ? Math.min(1, (czas - stanRys.upadlOd) / 0.35) : 0;
     const gemF = trybBohatera === 'gemini' && maObraz;                      // z filmu upadek pokazuje sam film, bez obracania
     const bezB = typeof window !== 'undefined' && !!window.__edytorKam;   // v530 (Sal): w edytorze F8 bohatera nie widać
+    const zB = b.nadNiskim != null ? Math.max(b.y, b.nadNiskim + 46) : b.y;   // v786 (Sal): przewrót nad kłodą i pniakiem leci przed nimi, a nie za nimi
     const obrot = upadl && !gemF && !padaN ? -pz.sx * 1.45 * tUp : 0, alfaB = bezB ? 0 : upadl ? (gemF || padaN ? 1 : 1 - Math.max(0, czas - stanRys.upadlOd - 1.4) * 0.6) : (b.nietykalny > 0 && b.stan !== 'unik' ? 0.75 : 1);
     // audyt_v348 (01_Polana Paczka 2.5 #3): najbliższe źródło ognia (ognisko, kociołek, pochodnia, okno chaty) — ciepły blask + dynamiczny cień
     let ogMoc = 0, ogDx = 0, ogDy = 0;
@@ -5193,7 +5198,7 @@ void main() {
         bohS.skew.set(skewN, 0); bohS.rotation = rotN;
         bohS.position.set(b.x + (ruszaSie || b.stan !== 'wolny' ? dj : 0) + (cB ? cB.x : 0), b.y + yOff + (cB ? cB.y : 0));
         if (filmK) { bohS.anchor.set(filmK.ax, filmK.ay); bohS.scale.set(filmK.k * filmK.lu, filmK.k); bohS.position.set(filmK.x, filmK.y); }
-        bohS.zIndex = filmK && b.lawka ? b.y + (b.lawka.tyl ? ((b.siadP || 0) > 0.3 ? 84 : 0) : 42 * Math.min(1, (b.siadP || 0) * 6)) : b.y + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
+        bohS.zIndex = filmK && b.lawka ? b.y + (b.lawka.tyl ? ((b.siadP || 0) > 0.3 ? 84 : 0) : 42 * Math.min(1, (b.siadP || 0) * 6)) : zB + (b.lawka && (!b.lawka.tyl || qLawki > 0.96) ? (b.lawka.tyl ? 84 : 42) * Math.min(1, qLawki * 3) : 0); bohS.alpha = alfaB;   // v589: siedzi na kłodzie, a nie za nią (kłody zasłaniają tych, którzy stoją z tyłu)
         // tonowanie pod nocne światło Polany (nie wygląda na „wklejony” w bloku i w ruchu)
         // audyt_v348 (02_Bagno Paczka 2.5 #2–4): falowanie tataraku, poświata latarni, odbicia w wodzie, kręgi deszczu, błędne ogniki i zielona poświata kociołka
     if (sladyButowG) {   // Sal 18 XII 11:06: ślady butów (wyżej, przy warstwie śladów)
@@ -5479,14 +5484,14 @@ void main() {
           bohS.skew.set(0, 0); bohS.rotation = 0;
           bohS.position.set(b.x + dj, b.y + 4);
         }
-        bohS.zIndex = b.y; bohS.alpha = alfaB; bohS.tint = tint;
+        bohS.zIndex = zB; bohS.alpha = alfaB; bohS.tint = tint;
       }
 
       if (RYS.dymKlatwyOdRazu || gra.faza !== 'wstep' || gra.odkryte.includes('totem')) dymKlatwy(b, stanRys.kierX || pz.sx, gra.faza === 'walka' ? 1 : 0.35);   // poza walką (start z pełnym paskiem) tylko lekko; v188 (Antigravity): na polanie dopiero po dotknięciu totemu
     } else {
       bohG.clear(); rysujBohatera(bohG, b, gra, pz);
       bohG.position.set(b.x, b.y); bohG.skew.set(-lx, 0); bohG.scale.set(sxs, sy); bohG.rotation = obrot;
-      bohG.zIndex = b.y; bohG.alpha = alfaB; bohG.tint = tint;
+      bohG.zIndex = zB; bohG.alpha = alfaB; bohG.tint = tint;
     }
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
@@ -6458,7 +6463,7 @@ void main() {
     if (kowalNpc) kowalNpc.krok(dt, czas, gra.faza !== 'walka');
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
     { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.42 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }   // 18 XII (Sal, Bagno: „za bardzo znikają te drzewa”): 0,4 → 0,42
-    for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); const kc = KOCIOLEK_CIEMN; o.sp.tint = P.utils.rgb2hex([kc, (0.86 + 0.1 * q) * kc * 0.97, (0.74 + 0.12 * q) * kc * 0.9]); }   // v523: jasny krąg kamieni pod kociołkiem przygaszony (Bagno przy chacie, Karawana)
+    for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { if (o.c.blask) o.c.blask.alpha = 0.17 + 0.04 * Math.sin(czas * 6.3) + 0.03 * Math.sin(czas * 10.7 + 1); { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); const kc = KOCIOLEK_CIEMN; o.sp.tint = P.utils.rgb2hex([kc, (0.86 + 0.1 * q) * kc * 0.97, (0.74 + 0.12 * q) * kc * 0.9]); }   // v523: jasny krąg kamieni pod kociołkiem przygaszony (Bagno przy chacie, Karawana)
       if (Math.random() < dt * 2.8) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true);
       // audyt_v348 (03_Karawana #2): delikatna smuga dymu unosząca się z kociołka obozowego
       // v460 (Sal 12:30: „te białe kropki są niepotrzebne, wystarczy jedna animacja dymu”): bez obłoczków pary, jedna smuga z gifa

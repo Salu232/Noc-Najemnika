@@ -1142,7 +1142,7 @@ function ganekWzorca(p, r) {
   const G = CHATA.ganek, b = !!p.promien; let na = GAN.na;
   if (na === null || Math.hypot(p.x - GAN.x, p.y - GAN.y) > 90) na = wWielokacie(p.x, p.y, G.wierzch);   // wyszedł z izby albo został przestawiony
   else if (na !== wWielokacie(p.x, p.y, G.wierzch)) { if (wWielokacie(p.x, p.y, G.przejscie)) na = !na; }   // krawędź przekracza się tylko u szczytu schodów
-  if (na) { if (!wWielokacie(p.x, p.y, G.deski)) { const n = najblizszyNaBrzegu(p, G.deski); p.x = n.x; p.y = n.y; } }
+  if (na) { if (!wWielokacie(p.x, p.y, G.deski)) { const n = najblizszyNaBrzegu(p, G.deski), d = Math.hypot(n.x - p.x, n.y - p.y), k = b && d < 14 && CHATA.drzwiOtwarte ? Math.min(1, (0.25 + ciagB * 0.3) / d) : 1; p.x += (n.x - p.x) * k; p.y += (n.y - p.y) * k; } }   // v786: od progu na deski łagodnie, bez skoku
   else for (const w of G.bryly) odepchnijOdWielokata(p, w, r * 0.8);
   if (b) { GAN.na = na; GAN.x = p.x; GAN.y = p.y; }
 }
@@ -1155,9 +1155,11 @@ function chataWzorca(p, r, bohater) {
   const srodek = p.wChacie ? !wyszedl || wS : wS && (wProgu || (p.wChacie === undefined && wWielokacie(p.x, p.y, CHATA.podloga)));
   if (bohater && p.promien && (srodek || wS)) GAN.na = null;
   if (CHATA.drzwiOtwarte && !srodek && !wS && CHATA.skrzydloWz) odepchnijOdOdcinka(p, ...CHATA.skrzydloWz, r * 0.75);   // v651 (Sal: „możesz przechodzić przez drzwi”): otwarte skrzydło stoi na ganku i zatrzymuje
-  if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12, mp = CHATA.skrzydloWz ? 3 : m; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + mp) p.x -= Math.min(2.2, p.x - D.x - mp); return; }   // v651: z prawej jest skrzydło, więc przechodzi bliżej lewej framugi
+  if (bohater && p.promien) ciagB = Math.min(4, Math.hypot(p.x - ostatniB.x, p.y - ostatniB.y)); const ciag = Math.max(0.35, ciagB * 0.95);   // v786 (Sal: „momentalnie przyspiesza do drzwi”): dociąganie na środek framugi było stałe na klatkę, więc na szybkim ekranie szarpało; teraz idzie za krokiem
+  if (CHATA.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 36 : 28) && p.y > D.y - 40 && p.y < D.y + r + 10) { const m = 12, mp = CHATA.skrzydloWz ? 3 : m; if (p.x < D.x - m) p.x += Math.min(ciag, D.x - m - p.x); else if (p.x > D.x + mp) p.x -= Math.min(ciag, p.x - D.x - mp); return; }   // v651: z prawej jest skrzydło, więc przechodzi bliżej lewej framugi
   if (srodek) { if (!wWielokacie(p.x, p.y, CHATA.podloga)) { const n = najblizszyNaBrzegu(p, CHATA.podloga); p.x = n.x; p.y = n.y; } return; }
-  odepchnijOdWielokata(p, O, r);
+  const wx = p.x, wy = p.y; odepchnijOdWielokata(p, O, r);
+  if (bohater && CHATA.drzwiOtwarte && !wS && Math.abs(wx - D.x) < 95 && wy > D.y) { const d = Math.hypot(p.x - wx, p.y - wy), m = Math.max(0.25 + ciagB * (0.3 + Math.max(0, Math.abs(wx - D.x) - 25) / 45), Math.max(0, d - 5) * 0.6); if (d > m) { p.x = wx + (p.x - wx) * m / d; p.y = wy + (p.y - wy) * m / d; } }   // v786: za progiem od ściany odsuwa się w kilku krokach
   if (bohater && CHATA.ganek) ganekWzorca(p, r);
 }
 // v591: chata wiedźmy tą samą zasadą co na Polanie (v588): kto był w izbie, wychodzi tylko przez otwarte drzwi, a z zewnątrz nikt nie wpada przez ścianę.
@@ -1168,7 +1170,7 @@ function chataWiedzmyWzorca(p, r) {
   const wS = wWielokacie(p.x, p.y, O), blisko = cw.drzwiOtwarte && Math.abs(p.x - D.x) < 26 && p.y > D.y - 40, wyszedl = p.wIzbieW && blisko;
   const srodek = p.wIzbieW ? !wyszedl || wS : wS && (blisko || (p.wIzbieW === undefined && wWielokacie(p.x, p.y, cw.izba)));
   if (cw.drzwiOtwarte && Math.abs(p.x - D.x) < (p.y > D.y ? 30 : 24) && p.y > D.y - 34 && p.y < D.y + r + 8 && (p.wIzbieW !== undefined || p.y > D.y - 12)) {   // w progu: lekko na środek
-    const m = 9; if (p.x < D.x - m) p.x += Math.min(1.6, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(1.6, p.x - D.x - m); zapisz(p.y < D.y); return; }
+    const m = 9, c = p.promien ? Math.max(0.35, 0.6 * Math.min(4, Math.hypot(p.x - ostatniB.x, p.y - ostatniB.y))) : 0.35; if (p.x < D.x - m) p.x += Math.min(c, D.x - m - p.x); else if (p.x > D.x + m) p.x -= Math.min(c, p.x - D.x - m); zapisz(p.y < D.y); return; }
   if (srodek) { if (!wWielokacie(p.x, p.y, cw.izba)) { const n = najblizszyNaBrzegu(p, cw.izba); p.x = n.x; p.y = n.y; } zapisz(true); return; }
   odepchnijOdWielokata(p, O, r); zapisz(false);
 }
@@ -1190,7 +1192,7 @@ const LUZ_BOHATERA = M.luzBohatera || 0;   // v581
 const CIASNO = M.ciasnoPrzyOgniu || 0;   // v632 (Sal: „nie można przejść między ogniskiem a kłodą”): przy ogniu i kłodach wokół niego bohater nie trzyma dodatkowego odstępu
 // v581: bohater pchany w kąt między dwiema ścianami ześlizgiwał się i wracał w każdej klatce (drżał). Gdy przez kilka klatek idzie w tę samą stronę,
 // a stoi w miejscu, próbne kroki ześlizgu (walka.js pyta o nie bez promienia) nic nie dają, dopóki nie zmieni kierunku albo się nie ruszy.
-const KROKI_B = []; let klin = null, ostatniB = { x: 0, y: 0 };
+const KROKI_B = []; let klin = null, ciagB = 0, ostatniB = { x: 0, y: 0 };
 function pilnujKlina(p) {
   const k = Math.atan2(p.vy || 0, p.vx || 0), o = KROKI_B[KROKI_B.length - 1];
   if (o && (Math.cos(k - o.k) < 0.996 || Math.hypot(p.x - o.x, p.y - o.y) > 12)) KROKI_B.length = 0;
@@ -1221,7 +1223,7 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
     const lista = siatka.get(ix * 1000 + iy); if (!lista) continue;
     for (const d of lista) {
       if (d.sekret && ZNIKNIETE_SEKRETY.has(d.sekret)) continue;       // audyt_v348: zebrana skrzynka nie ma już kolizji
-      if (p.przeskok && d.niski) continue;                             // v204: przewrót przeskakuje pniak, kłodę i krzak
+      if (p.przeskok && d.niski) { if (p.promien && Math.hypot(p.x - d.x, p.y - d.y) < d.promien + 34) p.nadNiskim = d.y; continue; }   // v204: przewrót przeskakuje pniak, kłodę i krzak; v786: rysunek wie, że leci nad nim
       const dx = p.x - d.x, dy = p.y - d.y, q = Math.hypot(dx, dy), m = (bohater && CIASNO && d.niski && Math.hypot(d.x - OGNISKO.x, d.y - OGNISKO.y) < CIASNO ? r0 : r) + d.promien;
       if (q < m && q > 0.001) { const w = d.miekki ? Math.min(m, q + 8) : m; p.x = d.x + dx / q * w; p.y = d.y + dy / q * w; }   // v557: miekki = cokół Gwardii, obudzony posąg schodzi z niego, zamiast wyskoczyć
     }
