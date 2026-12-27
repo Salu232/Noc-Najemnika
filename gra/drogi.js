@@ -30,7 +30,8 @@ void main() {
     o = max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);
     float v2 = abs(vD.y - 0.5 + 20.0 * o / 0.62 * vB.y * vB.z) * 2.0;
     b = max(v, v2) + (s.g - 0.5) * 0.60 + (s2.r - 0.5) * 0.40 + (s3.r - 0.5) * 0.16 + (o - 0.35) * 0.05 + (0.24 - dot(texture2D(uBloto, vS / uKafel).rgb, vec3(0.333))) * 0.9 + (0.5 - min(1.0, vD.z * 1.7 - s2.g * 0.6)) * 0.5 * step(vD.z, 0.98);
-    a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) * smoothstep(0.99, 0.72, v + max(0.0, s2.r - 0.45) * 0.4) : smoothstep(0.84, 0.75, b) * smoothstep(0.02, 0.12, vD.z);   // v679: na Kurhanie błoto rozłazi się w trawę, bez twardej krawędzi
+    a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) * smoothstep(0.99, 0.72, v + max(0.0, s2.r - 0.45) * 0.4) : smoothstep(0.0, 1.0, (1.0 - b) / 0.52 + (s3.g - 0.5) * 0.85 + (o - 0.45) * 0.34 + (s2.g - 0.5) * 0.35) * smoothstep(0.02, 0.30, vD.z) * smoothstep(1.0, 0.80, v);   // v798 (Sal: „żeby ta droga była bardziej wtopiona w tę trawę”): skraj przerzedza się kępami, trawa wchodzi na błoto i prześwituje
+      // v679: na Kurhanie błoto rozłazi się w trawę, bez twardej krawędzi
   }
   if (uGladko > 0.5) {   // v690: udeptane błoto bez kolein (plac, lejek na rozwidleniu): skraj gaśnie w to, co leży pod spodem, ciemny kontur tylko przy trawie
     b = v + (s.g - 0.5) * 0.46 + (s2.r - 0.5) * 0.46 + (s3.r - 0.5) * 0.24; a = smoothstep(0.92, 0.50, b) * smoothstep(0.0, 1.0, vD.z + (s2.g - 0.5) * 0.5 * step(vD.z, 0.98)) * smoothstep(1.0, 0.85, v) * step(0.01, vD.z); b = min(b, 0.70); }
@@ -43,7 +44,8 @@ void main() {
   vec2 q = vS / uKafel; vec3 c = mix(texture2D(uBloto, q).rgb, texture2D(uBloto, q, 3.5).rgb, 0.42 * (1.0 - uMal));   // kamyki kafla spokojniejsze niż w oryginale
   float slonce = dot(vB.xy, vec2(-0.45, -0.89));                                  // światło z lewej u góry, więc wał koleiny jaśnieje zawsze z właściwej strony
   c *= uTint * (0.80 + 0.40 * s.r) * (1.0 - (t.g - 0.5) * slonce * 1.25) * mix(1.0, t.r, 0.95);
-  c *= uMal > 0.5 ? mix(0.42, 1.0, smoothstep(0.86, 0.66, b)) : mix(0.62, 1.0, smoothstep(0.15, 0.95, a));                              // na skraju mokra, ciemna ziemia
+  if (uMal > 0.5 && uKaluza < 0.5) { float sk = smoothstep(0.45, 1.0, b); c = mix(c, dot(c, vec3(0.333)) * vec3(0.96, 1.07, 0.74), 0.55 * sk); }   // ku skrajowi błoto łapie barwę trawy
+  c *= uMal > 0.5 ? (uKaluza > 0.5 ? mix(0.42, 1.0, smoothstep(0.86, 0.66, b)) : mix(0.86, 1.0, smoothstep(1.0, 0.6, b))) : mix(0.62, 1.0, smoothstep(0.15, 0.95, a));                              // na skraju mokra, ciemna ziemia
   if (uMal > 0.5) { float m = smoothstep(0.30, 0.04, v + (o - 0.4) * 0.16) * smoothstep(0.46, 0.62, s2.b) * (0.4 + o) * (1.0 - uGladko); a *= 1.0 - 0.55 * smoothstep(0.30, 0.62, m); }
   else a *= 1.0 - 0.62 * smoothstep(0.24, 0.06, v) * smoothstep(0.50, 0.66, s2.b);  // środkiem między koleinami miejscami wraca trawa
   if (uKaluza > 0.5) { float lu = dot(c, vec3(0.333)); c = mix(c, lu * vec3(1.10, 1.0, 0.87), 0.45) * (0.80 + 0.54 * s2.g) * mix(1.0, t.r, 0.25) * mix(0.55, 1.0, smoothstep(0.90, 0.48, b)); c *= 1.0 - 0.42 * rant; }   // barwa błota z wzorca Karawany, głębsze koleiny
