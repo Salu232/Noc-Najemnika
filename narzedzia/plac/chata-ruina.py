@@ -14,7 +14,7 @@ def klucz(p):
         if stat[i, 4] < 60: al[et == i] = 0
     q = cv2.resize(np.dstack([a * al[..., None], al * 255]), (K[2] - K[0], K[3] - K[1]), interpolation=cv2.INTER_AREA); A = q[..., 3:] / 255
     q[..., :3] = np.where(A > 0.01, q[..., :3] / np.maximum(A, 0.01), 0); o = np.zeros((H, W, 4), np.float32); o[K[1]:K[3], K[0]:K[2]] = q.clip(0, 255); return o
-ze, sr = klucz(ZE), klucz(SR); sr[..., :3] *= 0.84
+ze, sr = klucz(ZE), klucz(SR); sr[..., :3] *= 0.92
 def pol(P, roz=0):
     m = Image.new('L', (W * 2, H * 2), 0); ImageDraw.Draw(m).polygon([(x * 2, y * 2) for x, y in P], fill=255); m = np.asarray(m.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
     return cv2.GaussianBlur(m, (0, 0), roz) if roz else m
@@ -32,6 +32,10 @@ RU = [(858,692),(905,632),(944,618),(1062,672),(1062,700),(985,762),(960,762)]
 def na(d, g, m=None):
     A = g[..., 3:] / 255 * (1 if m is None else m[..., None]); a0 = d[..., 3:] / 255; o = A + a0 * (1 - A); d[..., :3] = np.where(o > 0.004, (g[..., :3] * A + d[..., :3] * a0 * (1 - A)) / np.maximum(o, 0.004), 0); d[..., 3:] = o * 255
 na(B, sr); na(B, B0, pol(RU, 1.2))
+# dziury w podwórku po dawnej chacie (łopata, drzwi): tylko poniżej krawędzi fundamentu
+LF = np.interp(np.arange(W), [(p[4] - w['x']) / w['kx'] for p in w['paski'][:26]], [(p[6] - w['y']) / w['ky'] for p in w['paski'][:26]]); yg = np.mgrid[0:H, 0:W][0]
+dz = ((st > 0) & (B[..., 3] < 250) & (yg > LF[None] - 14) & (B0[..., 3] > 250)); dz[:, 1400:] = False
+mz = cv2.dilate(dz.astype(np.uint8), np.ones((5, 5), np.uint8)); wy = cv2.inpaint(B[..., :3].clip(0, 255).astype(np.uint8), mz, 6, cv2.INPAINT_TELEA); B[dz, :3] = wy[dz]; B[dz, 3] = B0[dz, 3]; print('dziury', int(dz.sum()))
 # zasłony: 26 kolumn frontu i dachu (gasną w środku) oraz resztki przednich ścian (nie gasną, zasłaniają bohatera od przodu)
 ze[..., 3] *= 1 - pol(RU, 1.2)
 X0 = round((1792.9 - w['x']) / w['kx']) - 32; stare = w['paski'][:26]; kol = [(round((p[4] - w['x']) / w['kx']), p[6]) for p in stare]
@@ -59,6 +63,9 @@ for p in w['paski'][:33]: Z[p[1]:p[1] + p[3], p[0]:p[0] + p[2]] = 0
 for (k, x, y, gr), (ax, ay) in zip(atlas, poz):
     Z[ay:ay + k.shape[0], ax:ax + k.shape[1]] = k; r = [ax, ay, k.shape[1], k.shape[0], round(w['x'] + x * w['kx'], 1), round(w['y'] + y * w['ky'], 1), round(zlinii(x + 16) - (0.3 if gr is None else 0), 1)]; wyn.append(r + ([0] if gr == 0 else []))
 w['paski'] = wyn + w['paski'][33:]
+w['wnetrza'][0]['alfa'] = 0.06   # środek jest otwarty, więc zasłona gaśnie prawie całkiem
+# przeszkody w środku: palenisko z kominem, przewrócony stół, garnki (skala świata)
+w['kola'] = [k for k in w['kola'] if k != [1941.5, 4746.0, 22] and k[2] != 5] + [[1951, 4738, 21], [1980, 4731, 20], [2156, 4768, 14], [2184, 4781, 14], [2234, 4800, 12]] + [k for k in w['kola'] if k[2] == 5]
 os.makedirs(WY, exist_ok=True)
 Image.fromarray(B.clip(0, 255).astype(np.uint8)).save(WY + '/wz-chata.webp', quality=90, method=5); Image.fromarray(Z.clip(0, 255).astype(np.uint8)).save(WY + '/wz-chata-zaslony.webp', quality=90, method=5)
 open(WY + '/kurhan-wzorce.js', 'w', encoding='utf8').write(s[:i0] + json.dumps(w, ensure_ascii=False, separators=(',', ':')) + s[i0 + dl:]); print(len(wyn), Z.shape)
