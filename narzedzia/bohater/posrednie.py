@@ -131,8 +131,9 @@ WAG_B = {'flaszka': 60, 'plecy': 40, 'glowa': 40, 'tulow': 3, 'rekaL': .15}
 PAM = {}; PARA_W = any(re.search(r'[wheytxkz][bgd]\d', x) for x in sys.argv[1:])   # w tym przebiegu są pozy wyciągania
 def przem(im, mx, my):
     p = im.copy(); p[..., :3] *= p[..., 3:] / 255; o = cv2.remap(p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o.clip(0, 255)
+WYMUS = None   # v788: z którego rysunku robić klatkę, gdy dwa mają się przenikać (siadanie_kloda.py)
 def klatka(k1, k2, f):
-    zr = k1 if f <= .5 else k2
+    zr = WYMUS or (k1 if f <= .5 else k2)
     if zr not in PAM: PAM[zr] = rozdziel(zr)
     A, B = poza(k1), poza(k2); cialo, miecz, an, q, sk, niz, kier, L, (h, t) = PAM[zr]; mc.kamera((KAM_E if k1[0] in 'ey' else KAM)[kier]); q0 = srodek(A[2], B[2], f)
     if 'C' not in q0 and any(np.linalg.norm(np.array(A[2][n][:2]) - np.array(B[2][n][:2])) > (60 if k1[0] in 'ey' else 40) for n in 'LP'):   # nogi zamieniają się miejscami: stopy zostają przy swojej pozie, rusza się reszta

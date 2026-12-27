@@ -16,18 +16,21 @@ CZ = {
  'gL': ('qg3', (-10, 77), [(172, 70), (142, 200), (96, 312), (108, 340)], [(106, 214), (112, 206), (146, 226), (156, 246), (148, 272), (128, 292), (122, 312), (122, 342), (106, 352), (68, 348), (68, 326), (82, 292), (88, 256), (92, 238)]),
 }
 KROK = {'b': 64, 'd': 74, 'g': 74}; WGLAB = {'b': 1, 'd': 1.25, 'g': 1.25}; STOI = .6
-def stopa(f, S):   # f: 0…1 od postawienia; droga (cm wzdłuż kroku), wysokość kostki, uniesienie pięty
+# v788 (Sal: „zabawnie wygląda ten chód na boki”): w bloku, gdy idzie w bok od tego, w co patrzy, nogi dokładają krok (rozstaw, dostaw), a nie maszerują do przodu. Klucze r…
+SBOK, RBOK, STOIB = 30, 17, .55
+def stopa(f, S, STOI=STOI):   # f: 0…1 od postawienia; droga (cm wzdłuż kroku), wysokość kostki, uniesienie pięty
     f %= 1
     if f < STOI: q = f / STOI; o = max(0, (q - .72) / .28); return S / 2 - S * q, 8 + 7 * o * o, 14 * o * o
     u = (f - STOI) / (1 - STOI); m = -S / STOI * (1 - STOI); u2, u3 = u * u, u * u * u
     s = (2 * u3 - 3 * u2 + 1) * -S / 2 + (u3 - 2 * u2 + u) * m + (-2 * u3 + 3 * u2) * S / 2 + (u3 - u2) * m
     return s, 8 + 7 * (1 - u) ** 2 + 9 * np.sin(np.pi * u) ** 1.2, 14 * (1 - u) ** 2 * (1 - u) - 5 * np.sin(np.pi * u) * u
-def stawy(l, i):   # cele stawów obu nóg w pikselach arkusza od kotwicy postaci
-    mc.kamera(po.KAM[l]); R0, G, D = mc.R0, mc.G, mc.D; q = po.poza(f'h{l}0')[2]; dr = R0 * V(1, 1, 0) if l == 'b' else D * V(1, 1, 0) * (-1 if l == 'd' else 1); dr = mc.jed(dr)
+def stawy(l, i, wbok=False):   # cele stawów obu nóg w pikselach arkusza od kotwicy postaci
+    mc.kamera(po.KAM[l]); R0, G, D = mc.R0, mc.G, mc.D; q = po.poza(f'h{l}0')[2]; dr = R0 * V(1, 1, 0) if l == 'b' else D * V(1, 1, 0) * (-1 if l == 'd' else 1); dr = mc.jed(dr); prz = dr; W_ = WGLAB[l]
+    if wbok: dr = V(1, 0, 0); W_ = 1
     f = i / ILE; bok = np.cos(4 * np.pi * (f - STOI / 2 + .25)); b = V(*q['b']) * V(1, 0, 1) + V(0, 0, 1.3 * bok - 2.5); xB, _ = mc.obr(q['skB']); r = lambda p: np.array([p @ R0, -(p @ G)]) * CMP + (0, -10); o = {}
     for n, sg, fz in (('L', -1, 0), ('P', 1, .5)):
-        s, z, pi = stopa(f + fz, KROK[l]); st = V(sg * 13, 0, z) + dr * s; bi = b + xB * sg * 9; pal = mc.jed(dr + V(sg * .12, 0, 0)); ko, st = mc.zgiecie(bi, st, 44, 43, pal + V(0, 0, .15)); cz = st + pal * 17 + V(0, 0, -min(z - 6, 2) - pi)
-        J = [r(x) for x in (bi, ko, st, cz)]; e = np.array([0, -(dr @ G) * s * CMP * (WGLAB[l] - 1)]); J[1] = J[1] + e * .5; J[2] = J[2] + e; J[3] = J[3] + e
+        s, z, pi = stopa(f + fz, KROK[l]) if not wbok else stopa(f + fz, SBOK, STOIB); st = V(sg * (RBOK if wbok else 13), 0, z) + dr * s; pi = 0 if wbok else pi; bi = b + xB * sg * 9; pal = mc.jed(prz + V(sg * .12, 0, 0)); ko, st = mc.zgiecie(bi, st, 44, 43, pal + V(0, 0, .15)); cz = st + pal * 17 + V(0, 0, -min(z - 6, 2) - pi)
+        J = [r(x) for x in (bi, ko, st, cz)]; e = np.array([0, -(dr @ G) * s * CMP * (W_ - 1)]); J[1] = J[1] + e * .5; J[2] = J[2] + e; J[3] = J[3] + e
         if l != 'b':   # z przodu i z tyłu kości celują w kamerę, więc kolano i but biorą układ z rysunku, a noga tylko się skraca i wydłuża
             Z = zrodlo(l + n)[1]; w0 = Z[2] - Z[0]; d0 = np.linalg.norm(w0); w = J[2] - J[0]; d = np.linalg.norm(w); u0, u = w0 / d0, w / d; k0 = Z[1] - Z[0]; N0, N = np.array([-u0[1], u0[0]]), np.array([-u[1], u[0]])
             J[1] = J[0] + u * (k0 @ u0) / d0 * d + N * (k0 @ N0) * np.clip(1 + 1.1 * (1 - d / d0) * (1 if l == 'd' else .6), .4, 1.6); J[3] = J[2] + (Z[3] - Z[2]) * np.clip(1 + pi * (.02 if l == 'd' else -.02), .7, 1.2)
@@ -53,13 +56,15 @@ def noga(k, J):
         bl = po.odl(P, A0, B0) if j == 0 else np.minimum(bl, po.odl(P, A0, B0)); x = A[0] + u[0] * al - u[1] * po_; y = A[1] + u[1] * al + u[0] * po_; g = pw / np.maximum(1.5, po.odl(P, A0, B0) - r0 * .5) ** 3; Sx = Sx + g * x; Sy = Sy + g * y; Sw = Sw + g
     o = po.przem(a, Sx / Sw, Sy / Sw); al = o[..., 3:]; o[..., :3] = np.where(al > 1, o[..., :3] / np.maximum(al, 1) * 255, 0); o[..., 3] *= np.clip((26 - bl) / 4, 0, 1)
     t = np.clip(((P - J[0]) @ ((J[1] - J[0]) / np.linalg.norm(J[1] - J[0])) / np.linalg.norm(J[1] - J[0]) - OD[k] * .6) / .35, .45, 1); o[..., :3] *= t[..., None]; return o.clip(0, 255)
-def nogi(l):   # lista (obraz, klamra w obrazie, odchylenie klamry) jak w chod_laduje.py
+def nogi(l, wbok=False):   # lista (obraz, klamra w obrazie, odchylenie klamry) jak w chod_laduje.py
     import chod_laduje as cl; _, _, an, kl = cl.blok(l); kl = kl - an; W = []
     for i in range(ILE):
-        J, bob = stawy(l, i); o = np.zeros((GO + 60, 2 * R, 4), np.float32)
+        J, bob = stawy(l, i, wbok); o = np.zeros((GO + 60, 2 * R, 4), np.float32)
         kol = 'LP' if l == 'b' else ('PL' if J['L'][2][1] > J['P'][2][1] else 'LP')
         for n in kol:
             g = noga(l + n, J[n]); a = g[..., 3:] / 255; b = o[..., 3:] / 255; al = a + b * (1 - a); o = np.dstack([(g[..., :3] * a + o[..., :3] * b * (1 - a)) / np.maximum(al, 1e-3), al * 255])
+        if wbok:
+            n, lab, sw, _ = cv2.connectedComponentsWithStats((o[..., 3] > 8).astype(np.uint8)); o[np.isin(lab, [j for j in range(1, n) if sw[j, 4] < 60])] = 0
         ys, xs = np.where(o[..., 3] > 8); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1; d = np.array([0, -bob]); W.append((Image.fromarray(o[y0:y1, x0:x1].astype(np.uint8)), kl + d + (R - x0, GO - y0), d))
     return W
 def wpis(wyj):   # podmienia nogi w bohater-chod-laduje.webp: n… do bloku, p… to te same obrazki z miejscem klamry z pozy ładowania
@@ -67,6 +72,7 @@ def wpis(wyj):   # podmienia nogi w bohater-chod-laduje.webp: n… do bloku, p�
     A = Image.open(cl.G + 'grafika/bohater-chod-laduje.webp').convert('RGBA'); kl = [(k, A.crop((int(v[0]), int(v[1]), int(v[0] + v[2]), int(v[1] + v[3]))), v[4:]) for k, v in K.items() if k[0] in 'mh']; dod = {}
     for l in 'bdg':
         h, m = K[f'h{l}0'], K[f'm{l}0']; dx = {'b': -7, 'd': 0, 'g': 0}[l]
+        for i, (im, k, d) in enumerate(nogi(l, True) if l != 'b' else []): kl.append((f'r{l}{i}', im, [*k, *d]))
         for i, (im, k, d) in enumerate(nogi(l)): kl.append((f'n{l}{i}', im, [*k, *d])); dod[f'n{l}{i}'] = (f'p{l}{i}', [k[0] + h[6] - m[6] - dx, k[1] + h[7] - m[7], *d])
     X = Y = H = 0; SZ = 1600; poz = []
     for k, im, v in sorted(kl, key=lambda q: -q[1].height):
@@ -81,6 +87,6 @@ if __name__ == '__main__':
     import chod_laduje as cl; W = Image.new('RGB', (12 * 160, 6 * 215), (74, 82, 72)); D = ImageDraw.Draw(W)
     for r, l in enumerate('bdg'):
         _, g, an, kl = cl.blok(l); g = Image.fromarray(g.clip(0, 255).astype(np.uint8))
-        for i, (im, k, d) in enumerate(nogi(l)):
+        for i, (im, k, d) in enumerate(nogi(l, 'bok' in sys.argv)):
             X, Y = 160 * (i % 12) + 75, 215 * (2 * r + i // 12) + 195; D.line((X - 70, Y, X + 80, Y), fill=(110, 120, 100)); c = np.array([X, Y]) + kl - an + d; W.paste(im, tuple(int(v) for v in np.round(c - k)), im); W.paste(g, tuple(int(v) for v in np.round(c - kl)), g); D.text((X - 70, Y - 190), l + str(i), fill=(255, 230, 90))
     W.save(sys.argv[1], quality=90)

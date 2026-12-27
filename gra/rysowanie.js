@@ -2089,7 +2089,8 @@ void main() {
     if (!karta || /bezkreski/.test(location.search)) return null;
     try { const f = new P.Filter(undefined, TUSZ_GLSL, { uSila: 1 }); f.padding = 2; return f; } catch (e) { return null; }
   })();
-  const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS);
+  const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS); const bohPop = new P.Sprite(); bohPop.oswietl = true; bohPop.visible = false; if (filtrTuszu) bohPop.filters = [filtrTuszu]; aktorzy.addChild(bohPop);   // v788: poprzednia poza, gaśnie przy zmianie ruchu
+ 
   const RYS_JASNOSC_BOH = 0.5, bohJas = new P.Sprite(); bohJas.blendMode = P.BLEND_MODES.ADD; bohJas.visible = false; aktorzy.addChild(bohJas);   // v683
   // v754 (uwaga Groka): „impact frame”, czyli na mgnienie cały obraz w ostrej czerni i bieli, tylko gdy ciężki cios z ładowania kogoś trafi. Wyłącznik wstrząsów w pauzie wyłącza też to
   let uderzenieDo = 0; const klatkaUderzenia = () => { const v = renderer.view; if (!opcje.wstrzasy || !v || !v.style || uderzenieDo) return; uderzenieDo = 1; v.style.filter = 'grayscale(1) contrast(2.1) brightness(1.25)'; setTimeout(() => { v.style.filter = ''; uderzenieDo = 0; }, 65); };
@@ -4795,7 +4796,7 @@ void main() {
           // audyt_v348: dedykowana niska poza klęku/siadu przy ognisku z opartym wielkim mieczem (unikDol[5..7]), oddech i płynne wstawanie
           let naZiemiTyl = 0; const arkSiad = NOWY_BOH.unikDol, lawkaB = b.lawka, qL = qLawki;
           const FK = lawkaB && FILM_KLODY[lawkaB.tyl ? 'tyl' : 'przod'];
-          if (BOH_FLOW.maOgnisko()) {   // v765 (Sal: „klęczenie przy ognisku niezbyt mi pasuje od siedzenia”): nowa postać, na kłodzie i na ziemi zawsze siada, twarzą do ognia
+          if (BOH_FLOW.maOgnisko() && !(lawkaB && lawkaB.tyl && FK && FK.T)) {   // v788 (Sal: „nie jest to czyste siadnięcie”): tyłem do nas gra film Sala od początku do końca, jedna postać i jeden ruch. v765 (Sal: „klęczenie przy ognisku niezbyt mi pasuje od siedzenia”): nowa postać, na kłodzie i na ziemi zawsze siada, twarzą do ognia
             const ox = OGNISKO.x - b.x, oy = OGNISKO.y - b.y, pion = Math.abs(oy) > 0.45 * Math.abs(ox), g = lawkaB ? !!lawkaB.tyl : pion && oy < 0, d = lawkaB ? !lawkaB.tyl : pion && oy > 0, lu = lawkaB ? (lawkaB.lustro ? -1 : 1) : ox < -8 ? -1 : 1;
             const siad = b.siedzi || b.wstajeZOgnia > 0, wst = !b.siedzi && b.wstajeZOgnia > 0, sT = b.siedziT || 0; if (b.siedzi && !lawkaB) stanRys.przyklekP = Math.min(1, sT / SIADANIE_Z_OGNIA);
             const p = lawkaB ? b.siadP || 0 : wst ? (stanRys.przyklekP ?? 1) * Math.min(1, b.wstajeZOgnia / WSTAWANIE_Z_OGNIA) : stanRys.przyklekP ?? 1;
@@ -4808,7 +4809,7 @@ void main() {
           } else if (FK && FK.T) {   // v592 (Sal, filmy z Google Flow): siada na kłodzie klatka po klatce, potem oddycha (tyłem grzeje dłonie). Rysunek stoi względem kłody, a nie stóp
             const pS = b.siadP || 0, n = FK.petla, m = Math.floor(Math.max(0, (b.siedziT || 0) - SIADANIE_NA_LAWCE) * FK.tempo) % (2 * n - 2);
             texN = b.siedzi && pS >= 1 ? FK.T[FK.siad + (m < n ? m : 2 * n - 2 - m)] : FK.T[Math.min(FK.siad - 1, Math.floor(pS * FK.siad))];
-            const od = Math.max(0, 1 - pS / 0.3), lu = lawkaB.tyl && lawkaB.lustro ? -1 : 1, k = FK.skala;   // na początku dosuwa się z miejsca, w którym stanął
+            const qO = Math.max(0, Math.min(1, (pS - 0.35) / 0.4)), od = 1 - qO * qO * (3 - 2 * qO), lu = lawkaB.tyl && lawkaB.lustro ? -1 : 1, k = FK.skala;   // v788 (Sal: „jakby jechał po powierzchni”): stoi tam, gdzie stanął, a różnica do kłody schodzi dopiero, gdy ciało i tak opada
             filmK = { ax: (FK.srX - FK.x) / (FK.cw * k), ay: (FK.srY - FK.y) / (FK.ch * k), k, lu, x: lawkaB.siad.x + (lawkaB.stoi.x - lawkaB.siad.x - lu * FK.stX) * od, y: lawkaB.siad.y + (lawkaB.stoi.y - lawkaB.siad.y - FK.stY) * od };
           } else if (lawkaB && lawkaB.tyl && NOWY_BOH.siadTyl && NOWY_BOH.unikGora) {   // v589: na bliższych kłodach siada tyłem do nas. Nogi zostają za kłodą, więc z obniżaniem ucinamy je od dołu
             skXMult = skYMult = 1.08;
@@ -4927,7 +4928,9 @@ void main() {
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
               stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 48 : 58))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki, w bok 58 pikseli świata na dwa kroki, tyle co stopa na rysunku
-              flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, stanRys.gardaKrok);
+              // v788 (Sal: „zabawnie wygląda ten chód na boki”): patrzy w dół albo w górę, a idzie w bok: krok dostawny zamiast marszu do przodu
+              const vBok = Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * 1.1 && (wGoreB || wDolB); if (vBok) { stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.min(2.6, Math.abs(b.vx) / 36) * Math.sign(b.vx); }
+              flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, vBok ? stanRys.gardaBok : stanRys.gardaKrok, vBok);
             } else {
               texN = arkBlok[0];
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, parN ? (czas - stanRys.parowanieOd) / 0.42 : ciosBlokN ? (czas - stanRys.blokCios) / 0.34 : null, null);   // v760: sparowanie też nową postacią
@@ -5179,7 +5182,8 @@ void main() {
           if (stanRys.kierP && stanRys.biegTik - stanRys.kierOd < 0.24) stanRys.kierG = stanRys.kierP;   // v759: ostatnie ułamki sekundy w bok to ześlizg po przeszkodzie, nie skręt
           stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : stanRys.lustroSt ? -1 : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
           else { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
-          if (stanRys.miecz === 'w_dloni' && stanRys.biegK && czas - stanRys.biegTik < 0.25) { flowK = stanRys.biegK[0]; flipX = stanRys.biegK[1]; oddechG = 1; }   // v773 (Sal, nagranie 26 XII): przy zmianie kierunku między jednym a drugim klawiszem miecz na ułamek sekundy skakał do gardy
+          const tSt = czas - stanRys.biegTik; if (stanRys.miecz === 'w_dloni' && stanRys.biegK && tSt < 0.3) { const st = tSt < 0.06 ? null : BOH_FLOW.staje(stanRys.kierG === 'g', stanRys.kierG === 'd', (tSt - 0.06) / 0.24); flowK = st || stanRys.biegK[0]; flipX = stanRys.biegK[1]; oddechG = 1; }   // v788 (Sal: „biegnie i się zatrzymuje, wygląda źle”): ostatni krok, wypad z mieczem i dopiero garda
+             // v773 (Sal, nagranie 26 XII): przy zmianie kierunku między jednym a drugim klawiszem miecz na ułamek sekundy skakał do gardy
         }
         const kN = 104 / 256;
         if (!flowK && b.stan === 'cios' && b.cios && b.cios.faza !== 'laduje' && !(stanRys.szarza && czas - stanRys.szarza.od < 0.45)) {   // v633: trzy różne ciosy w każdą stronę i mocny znad głowy
@@ -5498,6 +5502,13 @@ void main() {
     }
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
+      { // v788: gdy bohater przechodzi z jednego ruchu w drugi (bieg, stanie, siadanie, blok), poprzedni rysunek gaśnie w 0,1 s na nowym, zamiast przeskoczyć. Ciosów i przewrotów nie dotyczy
+        const nK = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|[swhf][bdg]\d+(~r|~)?)/.exec(nK) || ['x'])[0].replace(/\d+/, '') + (bohS.scale.x < 0 ? '-' : '+');
+        if (rodz && stanRys.rodzP && rodz !== stanRys.rodzP && stanRys.klP) { const q = stanRys.klP; bohPop.texture = q.t; bohPop.anchor.set(q.ax, q.ay); bohPop.scale.set(q.sx, q.sy); bohPop.skew.set(q.k, 0); stanRys.przen = { od: czas, dx: q.dx, dy: q.dy }; }
+        const u = stanRys.przen && rodz ? 1 - (czas - stanRys.przen.od) / 0.1 : 0; if (u <= 0) stanRys.przen = null;
+        bohPop.visible = u > 0; if (u > 0) { bohPop.position.set(b.x + stanRys.przen.dx, b.y + stanRys.przen.dy); bohPop.zIndex = bohS.zIndex + 0.004; bohPop.alpha = bohS.alpha * u * (2 - u); bohPop.tint = bohS.tint; }
+        stanRys.rodzP = rodz; stanRys.klP = rodz ? { t: bohS.texture, ax: bohS.anchor.x, ay: bohS.anchor.y, sx: bohS.scale.x, sy: bohS.scale.y, k: bohS.skew.x, dx: bohS.x - b.x, dy: bohS.y - b.y } : null;
+      }
       bohJas.visible = bohS.visible && !(b.flash > 0) && RYS_JASNOSC_BOH > 0;
       if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)); bohJas.tint = bohS.tint; }
       // v747 (Sal: „ten miecz robi tego koloru i widzisz też wtedy, kiedy masz już załadowane”): żar na ostrzu; przy pełnym dochodzi drugie, świecące

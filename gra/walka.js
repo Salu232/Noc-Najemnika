@@ -3951,7 +3951,7 @@ function sekrety(gra, w) {
       else powiedz(gra, mik ? `W środku ${co} i cała fiolka mikstury. Ktoś to schował na czarną godzinę.` : `W środku ${co}. Ktoś to schował i już po to nie wrócił.`, 3.5);
     } else if (s.rodzaj === 'szkielet') {
       srebro(12); gra.zdarzenia.push({ typ: 'probka', n: 'skrzynia-otwarcie', glos: 0.45, odstep: 0.5 }, { typ: 'wypad', x: s.x, y: s.y, monety: 12, rzeczy: [] });   // v271: monety wyskakują z sakwy
-      powiedz(gra, 'Najemnik, jak ja. Miecz wciąż w garści, sakwa przy pasie. Tobie już się nie przydadzą, bracie.', 4.5);
+      powiedz(gra, 'Najemnik, jak ja. Włócznia wciąż w garści, tarcza pod ręką. Tobie już się nie przydadzą, bracie.', 4.5);
     } else if (s.rodzaj === 'kapliczka') {
       gra.zdarzenia.push({ typ: 'probka', n: 'kapliczka-blask', glos: 0.75, odstep: 0.5 }, { typ: 'mikstura', ile: ulecz(b, b.zycieMax) });
       powiedz(gra, 'Świece jeszcze ciepłe. Rany się zasklepiają, jakby ktoś nade mną czuwał.', 3.5);
