@@ -1308,7 +1308,10 @@ async function start() {
   let stolPokazany = false, ofiara = [];   // v599: trofea położone na rytuał, gdy kosztuje więcej niż jedno
   // v658 (Sal: „to też trzeba jakoś wzbogacić wizualnie”): duże okno jak u Handlarza. U góry pasek Skazy z podglądem (co zrobi wywar albo rytuał) i dwa romby „na tę noc”.
   // Trofeum na rytuał najpierw kładzie się na stole (można zdjąć), dopiero „Odpraw” je zabiera: wcześniej jedno kliknięcie od razu zjadało trofeum bossa.
+  // v781: w oknie Stołu i osełki widać obóz z tej mapy (na Kurhanie z tej nocy), a nie podwórko z Polany; bez wpisu zostaje podwórko z index.html
+  const oknoMapy = co => { const o = (ROZDZIAL.grafika.okna || {})[co]; return o ? `url("grafika/ui/${o.replace('#', NOC_KURHANU)}.webp")` : ''; };
   function pokazStol() {
+    document.querySelector('#ekran-stolu .karta').style.backgroundImage = oknoMapy('stol');
     const lista = $('przepisy'), W = (tag, kl, tx) => { const e = document.createElement(tag); if (kl) e.className = kl; if (tx) e.textContent = tx; return e; };
     lista.textContent = '';
     const skaza = Math.max(0, Math.min(1, gra.przemiana || 0)), prz = przygotowania(gra), obraz = id => { const i = W('img'); i.src = `grafika/przedmioty/${id}.webp`; i.alt = ''; return i; };
@@ -1388,7 +1391,7 @@ async function start() {
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
     stylPyta = null;   // v606
-    for (const [k, v] of [['starzec', true], ['kuznia', !!warsztat()], ['oselka', warsztat() === 'oselka']]) $('ekran-handlarza').classList.toggle(k, v); $('szyldy').hidden = !!warsztat(); skalaOkien();   // v634; v644: Kowal w swojej kuźni; v651: osełka na podwórku przy ognisku
+    for (const [k, v] of [['starzec', true], ['kuznia', !!warsztat()], ['oselka', warsztat() === 'oselka']]) $('ekran-handlarza').classList.toggle(k, v); $('szyldy').hidden = !!warsztat(); document.querySelector('#ekran-handlarza .karta').style.backgroundImage = warsztat() === 'oselka' ? oknoMapy('oselka') : ''; skalaOkien();   // v634; v644: Kowal w swojej kuźni; v651: osełka na podwórku przy ognisku
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
     if (im) { const src = w === 'kowal' ? 'grafika/ui/kowal-popiersie.webp' : w === 'oselka' ? 'grafika/kowal-kowadlo.webp' : 'grafika/ui/handlarz-popiersie.webp'; if (!im.src.endsWith(src)) im.src = src; }

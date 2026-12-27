@@ -96,6 +96,7 @@ export default {
         [[188, 0, 129, 68, 0.862, 1], [501, 0, 127, 95, 0.894, 1], [630, 0, 201, 202, 0.927, 0], [0, 204, 196, 222, 0.92, 0]]] },
     grunt: { laka: 'torf', las: 'poszycie', ognisko: 150, droga: 46, barwa: [0.90, 0.92, 0.84, 0.85] },
     droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xb0ac9c, skala: 0.40, zanik: 170 } },
+    wsiaka: { zwykle: 20, przy: 'czarownica', wtedy: 9 },   // v781: po ilu sekundach ciało zaczyna tonąć (gdzie indziej 40)
     oboz: { pien: { dx: -362, dy: -84, tint: 0x8a9286 }, kowadlo: { dx: 288, dy: -112 }, kociolek: [188, -146] }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
     portal: { wir: true, odmiana: '-ziel', ziemia: 0xa8b09a, szczelina: null, obwodka: 0x4cff6a, blask: 0x50e070, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
@@ -136,7 +137,7 @@ export default {
     [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
     [18, 'Podejdę do niej.'],
   ] },
-  grafika: { bezWrogow: ['ghul', 'kolos', 'bestia', 'rycerz'], ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie', ...wzorce.flatMap(w => ['bagno/wz-' + w.id, 'bagno/wz-' + w.id + '-zaslony', ...(w.zar ? ['bagno/wz-' + w.id + '-zar', 'bagno/wz-' + w.id + '-zark'] : []), ...Object.keys(w.osobne || {}).map(n => 'bagno/wz-' + w.id + '-' + n)])], paralaksa: 'bagno', portal: 'portal-wir',
+  grafika: { okna: { stol: 'stol-okno-bagno', oselka: 'oselka-okno-bagno' }, bezWrogow: ['ghul', 'kolos', 'bestia', 'rycerz'], ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie', ...wzorce.flatMap(w => ['bagno/wz-' + w.id, 'bagno/wz-' + w.id + '-zaslony', ...(w.zar ? ['bagno/wz-' + w.id + '-zar', 'bagno/wz-' + w.id + '-zark'] : []), ...Object.keys(w.osobne || {}).map(n => 'bagno/wz-' + w.id + '-' + n)])], paralaksa: 'bagno', portal: 'portal-wir',
     obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
       woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
       czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec',

@@ -404,6 +404,7 @@ void main() {
     const d = WROGOWIE_FILM[nazwa], baza = new P.BaseTexture(img); baza.mipmap = P.MIPMAP_MODES.ON;
     const k = {};
     for (const n in d.KLATKI) { const f = d.KLATKI[n]; k[n] = { ...f, t: new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, f.h)) }; }
+    if (nazwa === 'bestia') for (const n in k) if (n.startsWith('bestia-doskok')) k[n].s = 0.94;   // v781: ten film pokazuje ją o 6–7% większą, więc przy ataku rosła
     // połówki do cięcia na pół: pierwsza klatka chodu przecięta w pasie
     const f = k[d.ANIMACJE.chod[0]], cut = Math.max(4, Math.round(f.ay * f.h - FILM_WROGA[nazwa].ciecie / d.SKALA));
     const gora = new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, cut)), dol = new P.Texture(baza, new P.Rectangle(f.x, f.y + cut, f.w, f.h - cut));
@@ -4222,7 +4223,7 @@ void main() {
     if (f.t < 0.12) { const bl = pulaBlyskow.wez(); bl.tint = 0xffd8c8; bl.texture = k.t; bl.anchor.set(k.ax, k.ay); bl.scale.copyFrom(sp.scale); bl.rotation = 0; bl.position.set(x, y); bl.zIndex = y + 0.01; bl.alpha = 0.7 * (1 - f.t / 0.12); }
     if (q >= 1 && f.gasnie < 0) {
       const kt = fw.k[fw.anim.trup[0]];
-      zostaw([{ tex: kt.t, ax: kt.ax, ay: kt.ay, x, y, rot: 0, sx: sk * zn, sy: sk, znika: f.s.wrog === 'wedrowiec' ? 1e7 : fw.kaluza ? 20 : 0 }]); f.gasnie = 0;   // plan 4.8: wędrowiec zostaje tam, gdzie padł
+      zostaw([{ tex: kt.t, ax: kt.ax, ay: kt.ay, x, y, rot: 0, sx: sk * zn, sy: sk, boss: !!(WROGOWIE[f.s.wrog] || {}).boss, znika: f.s.wrog === 'wedrowiec' ? 1e7 : fw.kaluza ? 20 : 0 }]); f.gasnie = 0;   // plan 4.8: wędrowiec zostaje tam, gdzie padł
       if (f.ciezki) { pierscienie.push({ x: x + zn * 60, y, r0: 20, r1: 110, t: 0, czas: 0.4, kolor: 0xb8a890, ziemia: true }); kurz(x + zn * 60, y, 0, 6, 1.6); kurz(x + zn * 60, y, Math.PI, 6, 1.6); stanRys.kop.y += 6; }
       else kurz(x - zn * 25, y, s.kat, 3, 0.8);
     } else if (f.gasnie >= 0) { f.gasnie += dt; if (f.gasnie > 0.15) padajace.splice(i, 1); }
@@ -4251,8 +4252,9 @@ void main() {
       if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4) * (1 - 0.8 * f); } }
     // kałuża po wiedźmie wsiąka w ziemię: po 20 s blednie przez 4 s i znika (Patryk, 25 XI 16:57)
     // każde inne ciało po WSIAKA s ciemnieje, spłaszcza się i znika; krew pod nim zostaje
+    const wsiaka = !RYS.wsiaka ? WSIAKA : RYS.wsiaka.przy && gra.wrogowie.some(e => e.typ.nazwa === RYS.wsiaka.przy) ? RYS.wsiaka.wtedy : RYS.wsiaka.zwykle;   // v781: w błocie Bagna toną szybciej, a przy walce z Wiedźmą jeszcze szybciej, bo tam patrzy się pod nogi
     for (let i = trupy.length - 1; i >= 0; i--) {
-      const t = trupy[i], q = (czas - t.od - (t.k.znika || WSIAKA)) / (t.k.znika === 20 ? 4 : WSIAKA_DL); if (q <= 0) continue;
+      const t = trupy[i], q = (czas - t.od - (t.k.znika || (t.k.boss ? WSIAKA : wsiaka))) / (t.k.znika === 20 ? 4 : WSIAKA_DL); if (q <= 0) continue;
       if (q >= 1) { t.sp.destroy(); trupy.splice(i, 1); continue; }
       const c0 = RYS.trup, c = Math.round(c0 - (c0 - 90) * Math.min(1, q * 1.6));
       t.sp.tint = (c << 16) | (Math.round(c * 0.9) << 8) | Math.round(c * 0.8);
