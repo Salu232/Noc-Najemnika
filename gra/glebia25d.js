@@ -566,7 +566,7 @@ function daneKurhanu() {
     if (b.rys === 'mur-prosty' || b.rys === 'mur-wyrwa') {
       try { for (const w of swiatPodstawy(b)) ao.push({ pkt: w.map(q => ({ x: q.x, y: q.y + 5 })), alfa: 0.38 }); } catch (e) {}   // podstawa muru przesunięta o 5 w dół: spod muru wystaje wąski pas cienia
     } else if (b.rys === 'kapliczka') ao.push({ x: b.x, y: b.y + 2, rx: b.szer * 0.34, ry: 7, alfa: 0.44 });
-    else if (b.rys === 'latarnia') swiatla.push({ x: b.x, y: b.y - b.szer * (b.h || 1) * 0.78 + 20, r: 26 });
+    else if (b.rys === 'latarnia') swiatla.push({ x: b.x, y: b.y - b.szer * (b.h || 1) * 0.6 + 20, r: 26 });
   }
   swiatla.push({ x: 5285, y: 3845, r: 18 }, { x: 5322, y: 3856, r: 18 });   // świece na ołtarzu w ruinach kaplicy
   return { ao, swiatla };

@@ -13,7 +13,7 @@ import { klatkaRzutu, klatkaGestu, GEST, zrobEfektyUm } from './um-efekty.js';  
 import { zrobSmugiCiec } from './smugi-ciec.js';   // v742
 import { zrobSzarze } from './szarza-obraz.js';
 import { teksturaIskry, zrobIskry } from './iskry-ognia.js';
-import { zrobDrogi, naDrodze } from './drogi.js';
+import { zrobDrogi, naDrodze, odnogaZTraktu } from './drogi.js';
 import { zrobSladyBloto, blotoObrazow } from './slady-bloto.js';
 import { poleBrzegu, teksturaPola, zrobWodeBagna, zrobNogiBagna, zrobPlamki, odbicieOgnia, posadzBrzeg, zrobOdbicia } from './mokradlo.js';
 import { zrobGrunt } from './grunt.js';
@@ -745,6 +745,7 @@ void main() {
     const zaMurem = (x, y) => { if (wMiescie(x, y)) return 0; for (let m = 12; m < 60; m += 12) if (wMiescie(x, y, m)) return m / 60; return 1; };   // w murach jest bruk
     const trop = (pkt, skala, od) => ({ pkt, skala, od, krycie: (x, y, s, L) => Math.min(1, s / 130, (L - s + 20) / 70) * zaMurem(x, y) });   // odnoga wyrasta ze środka traktu, więc nie zostaje pas trawy na styku
     const D = [{ pkt: DROGA_RYS, skala: RYS.droga.pas.skala || 1, od: 0.1, krycie: RYS.droga.pas.zanik ? (x, y, s, L) => Math.max(0, Math.min(1, (L - s) / RYS.droga.pas.zanik)) : zaMurem }, ...TROPY.map((t, i) => ({ ...trop(t.pkt, 0.34 + t.szer / 200, 0.13 + i * 0.37), bezSpodu: t.bezSpodu })), ...SCIEZKI.map((q, i) => trop(q, 0.45, 0.5 + i * 0.23))];
+    if (RYS.droga.pas.zwrotnice) for (let i = 1; i < D.length; i++) if (!D[i].bezSpodu) D[i] = odnogaZTraktu(D[i], D[0], PAS_DROGI.width, PAS_DROGI.height);   // v783: koleiny odnogi schodzą się z koleinami traktu
     for (const q of ROZDZIAL.mapa.place || []) { const [za, zb] = q.zanik; D.push({ pkt: gladka(q.pkt.map(([x, y]) => ({ x, y }))), skala: q.skala, gladko: true, wierzch: true, krycie: (x, y, s, L) => Math.max(0, Math.min(1, s / za, (L - s) / zb)) }); }   // v690: udeptane błoto bez kolein
     for (const [n, a, b, za, zb, sila = 1] of ROZDZIAL.mapa.drogiWierzch || []) { const d = D[n === 'droga' ? 0 : 1 + TROPY.findIndex(t => t.id === n)], s0 = naDrodze(d.pkt, a), s1 = naDrodze(d.pkt, b);   // v582: ten sam pas drugi raz, na obrazie lokacji, widoczny tylko na odcinku
       D.push({ ...d, wierzch: true, krycie: (x, y, s) => Math.max(0, Math.min(1, (s - s0) / za, (s1 - s) / zb)) * sila }); }
@@ -758,7 +759,7 @@ void main() {
     if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI, ROZDZIAL.mapa.brod); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
     if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
       if (!zywaTafla) { const g = new P.Graphics(); g.lineStyle(46, 0x1c1812, 0.8); g.beginFill(0x1b2930); g.drawPolygon(TAFLA.brzeg.flatMap(q => [q.x, q.y])); g.endFill(); droga.addChild(g); } }
-    droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w.id === 'mlyn' ? { ...w, doJeziora: [4500, 4590] } : w, T.mgla, TAFLA); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
+    droga.addChild(sp); if (zywaWoda && w.poklad) droga.addChild(zywaWoda.obraz); if (w.splywy && karta && ['woda', 'nurt'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { const n = zrobNurt(P, obrazyKurhanu, w.id === 'mlyn' ? { ...w, doJeziora: [w.y + 680, w.y + 770] } : w, T.mgla, TAFLA); nurtyWz.push(n); droga.addChild(n.obraz); } catch (e) { console.warn('[NURT]', e); }   // v565 (B4): próg młynówki i zatoka
     if (zywaTafla && w.tafla) { zywaTafla.kregi.scale.y = 0.62; droga.addChild(zywaTafla.obraz, zywaTafla.kregi); }
     if (w.zar) for (const n of ['zar', 'zark']) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) continue; const [x, y, kx, ky, lin, sekret] = w.zar, bt = P.BaseTexture.from(im), pas = n === 'zar' ? im.width : 32;
       for (let u = 0; u < im.width; u += pas) { const q = new P.Sprite(new P.Texture(bt, new P.Rectangle(u, 0, Math.min(pas, im.width - u), im.height))), X = x + (u + pas / 2) * kx, i = Math.max(1, lin.findIndex(p => p[0] >= X)), A = lin[i - 1], B = lin[i]; q.position.set(x + u * kx, y); q.scale.set(kx, ky); q.blendMode = P.BLEND_MODES.ADD;
@@ -2470,7 +2471,8 @@ void main() {
   const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila, zywy, nadWoda]) => ({ nadWoda, x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila, zywy: zywy && zywyOgien })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
     let k = null; if ((b.plomien || b.rys === 'latarnia') && !b.nadWoda) {   // v640: latarnia wisząca nad wodą nie rzuca plamy na ziemię
       k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
-    return { b, s, k, f: i * 2.3 }; });
+    let g = null; if (b.rys === 'latarnia' && obrazyKurhanu['latarnia-szyba']) { g = new P.Sprite(P.Texture.from(obrazyKurhanu['latarnia-szyba'])); g.anchor.set(0.5, 1); g.scale.set(b.szer / g.texture.width); g.position.set(b.x, b.y); blaski.addChild(g); }   // v783: zapalone szybki
+    return { b, s, k, g, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   // v602 (SKLEP_EKONOMIA §2B): świeca zapalona przed zmrokiem przy kapliczce albo na cmentarzu pali się do świtu
   const swieceNocy = MIEJSCA_SWIEC.map(q => {
@@ -6725,9 +6727,10 @@ void main() {
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
       for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
       for (const l of latarnieWOW) if (l.b.plomien && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy
-      latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * 0.78, sl = l.b.sila || 1;
+      latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * (l.g ? 0.61 : 0.78), sl = l.b.sila || 1;   // v783: blask w kloszu, nie na haku
         l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
-        stawStempel(swiatlaWOW[i], l.b.x, y + 40, (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
+        if (l.g) { l.g.alpha = 0.8 + 0.2 * m; if (l.k) l.k.tint = 0xffcf96; l.s.tint = 0xffc47a; l.s.width = l.s.height = 190 * m; l.s.alpha = 0.6 + 0.3 * n; }
+        stawStempel(swiatlaWOW[i], l.b.x + (l.g ? 13 : 0), y + (l.g ? 10 : 40), (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
         if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); const q = (l.b.plomien ? 1 : 0.85) * sl; l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1); } });
       if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); plamaOgniska.width = 780 * m; plamaOgniska.height = 430 * m; plamaOgniska.alpha = 0.34 + 0.3 * n; }
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);

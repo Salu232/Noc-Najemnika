@@ -48,14 +48,14 @@ const WSTEGA = POCZATEK + `
 uniform vec3 uBrod;   // v680: bród: x, y, promień; droga widać przez płytką wodę
 void main() {
   if (vD.z < 0.01) discard;
-  float sz = texture2D(uSzum, vS / vec2(310.0, 210.0)).g - 0.5, s2 = texture2D(uSzum, vS / vec2(74.0, 52.0)).r - 0.5, s3 = texture2D(uSzum, vS / vec2(23.0, 15.0)).b - 0.5, v = abs(vD.y), b = v + sz * 0.34 + s2 * 0.10 + s3 * 0.035;   // 1.0 = koniec siatki, woda do ok. 0.66
-  float w = smoothstep(0.71, 0.66, b), uj = smoothstep(0.10, 0.62, vD.w + s2 * 0.4), a = smoothstep(1.04 - 0.34 * uj, 0.70 - 0.26 * uj, b + s3 * 0.10) * smoothstep(0.0, 0.6, vD.z * 1.7 - (sz + 0.5) * 0.4 - v * v * 0.7); if (a < 0.01) discard; w = max(w, uj);   // uj: ujście do jeziora, bez błotnych boków
+  float sz = texture2D(uSzum, vS / vec2(310.0, 210.0)).g - 0.5, s2 = texture2D(uSzum, vS / vec2(74.0, 52.0)).r - 0.5, s3 = texture2D(uSzum, vS / vec2(23.0, 15.0)).b - 0.5, v = abs(vD.y), b = v + sz * 0.30 + s2 * 0.045 + s3 * 0.012;   // v783 (Sal: „spójrz, jak wyglądają brzegi”): łagodna linia wody zamiast poszarpanych czarnych zębów; 1.0 = koniec siatki, woda do ok. 0.66
+  float w = smoothstep(0.74, 0.60, b), uj = smoothstep(0.10, 0.62, vD.w + s2 * 0.4), a = smoothstep(1.02 - 0.32 * uj, 0.70 - 0.26 * uj, b + s2 * 0.12 + s3 * 0.16) * smoothstep(0.0, 0.6, vD.z * 1.7 - (sz + 0.5) * 0.4 - v * v * 0.7); if (a < 0.01) discard; w = max(w, uj);   // uj: ujście do jeziora, bez błotnych boków
   vec2 d = vN.xy * (1.0 - 0.72 * v * v) * 60.0; float t = uCzas * 0.50 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, g = grzbiety(vS, d, t);
   vec3 c = plyn(vS, d, t, uRozm), cm = texture2D(uWoda, vS / uRozm, 4.5).rgb; c = mix(cm, c, 0.82) * uTint * (0.80 + 0.20 * g); float gora = smoothstep(-0.2, 0.8, -vD.y * vN.z);                      // brzeg z tyłu rzuca cień na wodę
   c *= 1.0 - gora * 0.40 * smoothstep(0.34, 0.68, b);
-  vec3 bl = mix(texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0).rgb, texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0, 3.5).rgb, 0.25) * uTint, z = bl * mix(0.62, 0.92, smoothstep(0.72, 0.95, b)) * (0.85 + 0.4 * (sz + 0.5));
-  float bd = smoothstep(1.0, 0.45, length((vS - uBrod.xy) / vec2(uBrod.z, uBrod.z * 0.62)) + s2 * 0.35), plyc = max(smoothstep(0.42, 0.69, b + s3 * 0.08), bd * 0.30) * (1.0 - uj); c = mix(c, bl * vec3(0.62, 0.72, 0.72) + c * 0.28, plyc * 0.80);                              // płycizna: dno widać przez wodę
-  c += smoothstep(0.56, 0.78, g + 0.35 * s2) * smoothstep(0.60, 0.65, b) * smoothstep(0.70, 0.66, b) * vec3(0.10, 0.115, 0.115);                          // cienka, porwana piana przy brzegu
+  vec3 bl = mix(texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0).rgb, texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0, 3.5).rgb, 0.25) * uTint, z = bl * mix(0.80, 1.0, smoothstep(0.70, 0.90, b)) * (0.90 + 0.4 * (sz + 0.5));
+  float bd = smoothstep(1.0, 0.45, length((vS - uBrod.xy) / vec2(uBrod.z, uBrod.z * 0.62)) + s2 * 0.35), plyc = max(smoothstep(0.42, 0.69, b + s3 * 0.08), bd * 0.30) * (1.0 - uj); c = mix(c, bl * vec3(0.66, 0.76, 0.76) + c * 0.28, plyc * 0.80);                              // płycizna: dno widać przez wodę
+  c += smoothstep(0.56, 0.78, g + 0.35 * s2) * smoothstep(0.58, 0.64, b) * smoothstep(0.71, 0.65, b) * vec3(0.075, 0.09, 0.09);                          // cienka, porwana piana przy brzegu
   a *= mix(1.0, mix(0.10, 0.60 + 0.25 * g, w), bd); gl_FragColor = vec4(mix(z, c, w) * a, a);
 }`;
 
@@ -73,14 +73,15 @@ export function nurtJeziora(T, zrodla, ujscieY) {
   const vx = new Float32Array(N), vy = new Float32Array(N); let suma = 0, ile = 0;
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const n = j * w + i; if (!k[n]) continue; const g = m => k[m] ? fi[m] : fi[n]; vx[n] = (g(n - 1) - g(n + 1)) / 2; vy[n] = (g(n - w) - g(n + w)) / 2 * F2; if (T.y0 + j * q * T.k > ujscieY - 620 && T.y0 + j * q * T.k < ujscieY - 120 && T.woda[j * q * T.w + i * q] > 50) { suma += Math.hypot(vx[n], vy[n]); ile++; } }
   const sk = sila / (suma / (ile || 1) || 1), W = new Uint8Array(T.w * T.h * 4);
-  for (let n = 0; n < N; n++) { const m = Math.hypot(vx[n], vy[n]) * sk; if (m) { const c = sk * (m > 0.5 ? (0.5 + (max - 0.5) * (1 - Math.exp((0.5 - m) / (max - 0.5)))) / m : 1) * (0.3 + 0.7 * Math.min(1, Math.max(0, T.woda[Math.min(T.h - 1, ((n / w) | 0) * q) * T.w + Math.min(T.w - 1, (n % w) * q)]) / 45));   /* przy brzegu wolniej */ vx[n] *= c; vy[n] *= c; } }
+  // v783 (Sal: „woda nie płynie?”): także szerokie jezioro ma widoczny, powolny prąd (najmniej ok. 0,36 siły), a nie ruch, którego nie da się zauważyć
+  for (let n = 0; n < N; n++) { const m = Math.hypot(vx[n], vy[n]) * sk; if (m) { const c = (1 + 0.36 * (1 - Math.exp(-m / 0.018)) * Math.max(0, 1 - m) / m) * sk * (m > 0.5 ? (0.5 + (max - 0.5) * (1 - Math.exp((0.5 - m) / (max - 0.5)))) / m : 1) * (0.3 + 0.7 * Math.min(1, Math.max(0, T.woda[Math.min(T.h - 1, ((n / w) | 0) * q) * T.w + Math.min(T.w - 1, (n % w) * q)]) / 45));   /* przy brzegu wolniej */ vx[n] *= c; vy[n] *= c; } }
   for (let J = 0; J < T.h; J++) for (let I = 0; I < T.w; I++) { const u = Math.min(w - 1.001, I / q), v = Math.min(h - 1.001, J / q), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * w + i, z = L => (L[n] * (1 - a) + L[n + 1] * a) * (1 - b) + (L[n + w] * (1 - a) + L[n + w + 1] * a) * b, o = (J * T.w + I) * 4;
     W[o] = Math.max(0, Math.min(255, Math.round(T.woda[J * T.w + I] + 128))); W[o + 1] = Math.round((z(vx) * 0.5 + 0.5) * 255); W[o + 2] = Math.round((z(vy) * 0.5 + 0.5) * 255); W[o + 3] = 255; }
   return W;
 }
 const FALA = `
-vec2 fala(vec2 p, float t) { float a = texture2D(uSzum, p / vec2(230.0, 96.0) + vec2(t * 0.011, t * 0.019)).r - 0.5, b = texture2D(uSzum, p / vec2(124.0, 47.0) + vec2(-t * 0.015, t * 0.012) + 0.4).g - 0.5; return vec2(a * 15.0 + b * 7.0, a * 3.0 + b * 3.6); }
-float blyski(vec2 p, float t) { return texture2D(uSzum, p / vec2(520.0, 58.0) + vec2(t * 0.009, -t * 0.007)).g * texture2D(uSzum, p / vec2(300.0, 40.0) + vec2(-t * 0.012, t * 0.010) + 0.3).r; }   // długie, poziome odbłyski
+vec2 fala(vec2 p, float t) { float a = texture2D(uSzum, p / vec2(230.0, 96.0) + vec2(t * 0.024, t * 0.041)).r - 0.5, b = texture2D(uSzum, p / vec2(124.0, 47.0) + vec2(-t * 0.034, t * 0.027) + 0.4).g - 0.5; return vec2(a * 15.0 + b * 7.0, a * 3.0 + b * 3.6); }
+float blyski(vec2 p, float t) { return texture2D(uSzum, p / vec2(520.0, 58.0) + vec2(t * 0.021, -t * 0.016)).g * texture2D(uSzum, p / vec2(300.0, 40.0) + vec2(-t * 0.027, t * 0.022) + 0.3).r; }   // długie, poziome odbłyski
 `;
 const TAFLA_SPOD = POCZATEK + FALA + NURT_GLSL + `
 float pole(vec2 p) { return (texture2D(uPole, (p - uRama.xy) / uRama.zw).r - 0.5) * 256.0; }
@@ -94,7 +95,7 @@ void main() {
   c *= mix(1.18, 0.60, gl) * (0.80 + 0.42 * duze); c += vec3(0.020, 0.034, 0.042) * smoothstep(0.52, 0.80, duze);
   float skarpa = smoothstep(16.0, -26.0, pole(p - vec2(f.x * 1.6, 44.0)) + s2 * 16.0); c *= 1.0 - 0.52 * skarpa * smoothstep(-6.0, 10.0, d);           // brzeg od północy odbija się ciemno
   c += smoothstep(0.24, 0.62, blyski(p + f, t)) * vec3(0.070, 0.090, 0.098) * (1.0 - 0.7 * skarpa) * (1.0 - ns);
-  c += smoothstep(0.60, 0.86, gn) * vec3(0.085, 0.105, 0.112) * ns * (0.45 + 0.75 * sn) * (1.0 - 0.6 * skarpa);
+  c += smoothstep(0.60, 0.86, gn) * vec3(0.085, 0.105, 0.112) * ns * (0.70 + 0.60 * sn) * (1.0 - 0.6 * skarpa);
   float lin = d - 7.0 - 2.6 * sin(t * 0.7 + s1 * 14.0); c += smoothstep(1.9, 0.0, abs(lin)) * smoothstep(-0.02, 0.2, s2) * vec3(0.13, 0.155, 0.16);     // cienkie fale przy brzegu
   vec2 b = vec2(p.x, p.y / 0.62) / 470.0; vec3 z = mix(texture2D(uBloto, b).rgb, texture2D(uBloto, b, 3.5).rgb, 0.4) * mix(1.4, 0.62, smoothstep(-44.0, 2.0, d)) * (0.8 + 0.5 * (s1 + 0.5));
   float w = smoothstep(-3.0, 4.0, d) * mix(0.42, 1.0, smoothstep(0.0, 34.0, d + s1 * 12.0));                                                  // v580: płycizna, przez wodę przy brzegu widać dno
@@ -104,7 +105,7 @@ const TAFLA_WZOR = POCZATEK + FALA + NURT_GLSL + `
 void main() {
   vec4 n = texture2D(uNurt, vD.xy); if (n.r < 0.01) discard;
   float t = uCzas, wol = 0.22 + 0.78 * n.g; vec2 f = fala(vS, t) * wol, q = vD.xy * uRozm; vec3 c = texture2D(uWoda, (q + f) / uRozm).rgb, s = texture2D(uWoda, (q + f) / uRozm, 3.0).rgb; c = s + (c - s) * 1.12;
-  vec2 nj = nurtJez(vS) * wol; float sn = length(nj), ns = smoothstep(0.03, 0.26, sn), nt = t * 0.62 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, gn = grzbiety(vS, nj * 78.0, nt); c = mix(c, plyn(q, nj * 40.0, nt, uRozm) * (0.88 + 0.24 * gn), ns);   // v679
+  vec2 nj = nurtJez(vS) * wol; float sn = length(nj), ns = smoothstep(0.03, 0.26, sn), nt = t * 0.62 + texture2D(uSzum, vS / vec2(900.0, 640.0)).r * 1.5, gn = grzbiety(vS, nj * 78.0, nt); c = mix(c, plyn(q, nj * 62.0, nt, uRozm) * (0.80 + 0.40 * gn), ns); c += smoothstep(0.58, 0.84, gn) * vec3(0.060, 0.074, 0.080) * ns;   // v679, v783: grzbiety jadą z prądem
   float l = dot(c, vec3(0.33)); c += smoothstep(0.24, 0.62, blyski(vS + f, t)) * smoothstep(0.05, 0.22, l) * vec3(0.10, 0.118, 0.126) * wol; c *= 0.95 + 0.12 * texture2D(uSzum, vS / vec2(420.0, 150.0) + vec2(t * 0.02, t * 0.008)).r;
   gl_FragColor = vec4(c * uTint * n.r, n.r);
 }`;

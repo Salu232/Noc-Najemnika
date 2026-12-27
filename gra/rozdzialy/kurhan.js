@@ -117,8 +117,8 @@ export default {
     grunt: { laka: 'laka', las: 'poszycie', ognisko: 170, droga: 70, barwa: [0.60, 0.59, 0.55, 0.55], cechy: [0.60, 0.13] },   // v680 (Sal: „musisz ładnie dobrać podłoże do kurhanu, jak zrobiłeś w polanie i bagnie”): trawa jak na malunkach miejsc, ściółka pod drzewami
     ziemiaTint: 0xb4afa4,                           // paleta Kurhanu (na stałe)
     ozdobyTint: 0x9e9a88,                           // zeschła, czytelna trawa bez jaskrawej zieleni z Polany
-    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xffffff, mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xb6cee6, niebo: [0.185, 0.20, 0.196], kaluza: true },   // v679: malowane błoto jak na Polanie, w barwie błota z wzorca Karawany
-      objazd: [[[2864, 3889], [2786, 3940], [2778, 4006], [2830, 4081]]] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
+    droga: { tint: 0xe2e6ee, alfaLatki: 0.92, pas: { rys: 'koleiny', zwrotnice: true, tint: 0xffffff, mal: { rys: 'bloto-droga', kafel: [610, 655], tint: 0xb6cee6, niebo: [0.185, 0.20, 0.196], kaluza: true },   // v679: malowane błoto jak na Polanie, w barwie błota z wzorca Karawany
+      objazd: [] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
@@ -127,8 +127,8 @@ export default {
     trup: 0xb2,
     kruk: 0xa8aaae,
     portal: polana.rysunek.portal,
-    sladyButow: { bloto: { czas: 40, alfa: 0.9, ile: 170, droga: 62 },   // v679 (Sal: „ślady na błocie tu nic nie ma albo słabo”): głębokie odciski na traktach i na błocie lokacji
-      krok: 30, ile: 34, czas: 3.2, alfa: 0.30, kolor: 0x100e0a, wielkosc: 1.0 },
+    sladyButow: { bloto: { czas: 40, alfa: 0.75, ile: 170, droga: 62, kamien: [[[5278, 4852], [5383, 4826], [5502, 4850], [5674, 4905], [5846, 5030], [5995, 5122], [5906, 5276], [5794, 5250], [5639, 5095], [5510, 4995], [5373, 4965], [5235, 4940]]] },   // v679 (Sal: „ślady na błocie tu nic nie ma albo słabo”): głębokie odciski na traktach i na błocie lokacji
+      krok: 30, ile: 34, czas: 3.2, alfa: 0.17, kolor: 0x100e0a, wielkosc: 1.0 },
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },
     cienie: {
       ...polana.rysunek.cienie,
@@ -162,7 +162,7 @@ export default {
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-kopiec-darn',
-        'brama-miasta', 'latarnia', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
+        'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
         ...['kupiec', 'mlyn', 'spalony', 'stajnia', 'zbrojownia', 'kamienica', 'karczma', 'kosciol', 'ratusz', 'kuznia', 'piekarnia'].map(n => 'dom-' + n)],
@@ -469,7 +469,7 @@ export default {
       tropy: [
         { id: 'kopalnia', cel: { x: 905, y: 5950 }, przez: [{ x: 1180, y: 6048 }], kolor: 0x8a7a68, szer: 66 },   // v570 (B5): szlak górniczy od traktu na plac kopalni; kamień szlaku stoi na wzorcu
         // v690 (Sal: „nie widać naturalnego rozwidlenia”, „podłoża się gryzą”): jedna para kolein odchodzi z traktu łagodnym łukiem na plac młyna (place, brukWierzch)
-        { id: 'mlyn', bezSpodu: true, od: [[3112, 7164], [3048, 7105]], cel: { x: 3290, y: 6986 }, przez: [{ x: 3022, y: 7060 }, { x: 3062, y: 7026 }, { x: 3150, y: 7000 }], kolor: 0x766c5e, szer: 64 },
+        { id: 'mlyn', od: [[2430, 7195], [2520, 7122]], cel: { x: 3290, y: 6986 }, przez: [{ x: 2640, y: 7062 }, { x: 2800, y: 7040 }, { x: 2960, y: 7020 }, { x: 3130, y: 6996 }], kolor: 0x766c5e, szer: 64 },
         { id: 'straznica', od: [[7967, 2955], [7950, 2862]], cel: { x: 5849, y: 1840 }, przez: [{ x: 7900, y: 2811 }, { x: 7788, y: 2789 }, { x: 7690, y: 2726 }, { x: 7610, y: 2630 }, { x: 7476, y: 2547 }, { x: 7132, y: 2482 }, { x: 6412, y: 2266 }, { x: 6110, y: 2162 }, { x: 5908, y: 2089 }, { x: 5799, y: 2012 }, { x: 5776, y: 1925 }], kolor: 0x929296, szer: 50 },   // v566 (B6): na wzgórze wchodzi się tylko schodami od południowego zachodu; v582: od wejścia obozu 4, pod kamieniem milowym, aż na płyty przed schodami
         { id: 'cmentarz', cel: { x: 8667, y: 7118 }, przez: [{ x: 7695, y: 6573 }, { x: 8066, y: 6970 }, { x: 8267, y: 7246 }, { x: 8460, y: 7262 }, { x: 8602, y: 7203 }], kolor: 0x6e685e, szer: 46 },   // v582: aż w bramę
         { id: 'lodz', cel: { x: 5180, y: 7280 }, przez: [{ x: 5929, y: 5276 }, { x: 5831, y: 5427 }, { x: 5705, y: 5749 }, { x: 5400, y: 6698 }, { x: 5285, y: 7050 }], kolor: 0x6e6458, szer: 48 },   // SPEC M2b: wyraźny trop odbijający za mostkiem na południe wzdłuż strumyka do Łodzi
@@ -515,8 +515,8 @@ export default {
       drzewaWzorcow: { mostek: [{ z: [5277.7], x: [4704, 5034], alfa: 0.42, w: [[4716, 4966], [4804, 4901], [4899, 4906], [5009, 5016], [5019, 5261], [4714, 5276]] },
         { z: [5028.6, 5010.4, 4994.8, 4989.4], x: [5064, 5139], alfa: 0.42, w: [[5049, 4846], [5174, 4846], [5174, 4986], [5114, 5011], [5049, 5026]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
       // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, bez kolein (v691, Sal), na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
-      place: [{ pkt: [[3042, 7090], [3072, 7040], [3150, 7006], [3260, 6990]], skala: 0.9, zanik: [90, 60] }, { pkt: [[2952, 6966], [3010, 6994], [3090, 7002], [3200, 6992]], skala: 0.9, zanik: [90, 60] },
-        { pkt: [[3035, 7012], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
+      place: [{ pkt: [[1075, 6022], [985, 5988], [905, 5948], [835, 5905], [770, 5870]], skala: 0.95, zanik: [120, 130] },   // v783: wjazd do kopalni
+        { pkt: [[2985, 7016], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
       darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2668, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
@@ -532,11 +532,11 @@ export default {
       drogiWierzch: [
         ['droga', [2400, 5055], [2541, 4754], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
         ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5849, 1840], 90, 190],
-        ['droga', [4752, 3889], [4743, 4064], 130, 60, 0.9], ['droga', [4743, 4064], [5150, 4800], 60, 130], ['droga', [2778, 4006], [2864, 3889], 60, 110, 0.9],
-        ['droga', [5804, 5098], [6269, 5617], 110, 90], ['droga', [6461, 5833], [6848, 6242], 90, 150], ['droga', [7068, 6367], [7367, 6477], 130, 90],
-        ['droga', [7783, 6582], [8734, 5770], 90, 120], ['cmentarz', [8342, 7252], [8667, 7118], 80, 120], ['kopalnia', [1120, 6040], [905, 5950], 70, 150],
+        ['droga', [4752, 3889], [4900, 4020], 130, 60, 0.9], ['droga', [4900, 4020], [5150, 4800], 60, 130], ['droga', [2718, 4030], [2864, 3889], 60, 110, 0.9],
+        ['droga', [5945, 5200], [6269, 5617], 130, 90], ['droga', [6461, 5833], [6848, 6242], 90, 150], ['droga', [7068, 6367], [7367, 6477], 130, 90],
+        ['droga', [7783, 6582], [8734, 5770], 90, 120], ['cmentarz', [8342, 7252], [8667, 7118], 80, 120], ['kopalnia', [1120, 6040], [905, 5950], 70, 90],
         ['lodz', [5934, 5276], [5756, 5595], 60, 80], ['lodz', [5285, 7020], [5180, 7280], 60, 190],
-        ['droga', [2218, 7290], [3070, 7122], 110, 60], ['droga', [1557, 7829], [1950, 7543], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
+        ['droga', [2190, 7350], [2430, 7192], 110, 90], ['droga', [1557, 7829], [1950, 7543], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
           // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
@@ -553,7 +553,7 @@ export default {
       romb: { W: { x: 1908, y: 3416 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
-      jezioroNurt: { zrodla: [[4172, 6800, 1], [3924, 6900, 0.5], [4638, 7410, 1.3]], ujscieY: 6040 },   // v679: [x, y, ile wody]: próg młynówki, koło młyna, strumień; ujście: dolny skraj mapy
+      jezioroNurt: { zrodla: [[4172, 6800, 1], [3924, 6900, 0.5], [4638, 7410, 1.3]], ujscieY: 8440 },   // v679: [x, y, ile wody]: próg młynówki, koło młyna, strumień; ujście: dolny skraj mapy
       jezioroBrzeg: [...wzorce.find(w => w.id === 'jezioro').tafla.brzeg,
         [5658, 7521], [5721, 7602], [5729, 7725], [5700, 7850], [5640, 7960], [5550, 8050], [5420, 8120], [5260, 8165], [5080, 8190], [4900, 8200], [4720, 8215], [4540, 8225], [4360, 8230], [4200, 8250], [4060, 8290], [3950, 8350], [3890, 8480],
         [3550, 8480], [3530, 8360], [3580, 8240], [3630, 8120], [3640, 8000], [3610, 7880], [3570, 7760], ...wzorce.find(w => w.id === 'mlyn').zatoka],   // v565 (B4): zatoka młyńska z progiem i kładką, z wzorca młyna
@@ -645,10 +645,10 @@ export default {
       },
       totemy: [{ mgla: 'zachod', rys: 'totem_czaszka', x: 801, y: 6772, wys: 175, promien: 30 }],
       droga: [
-        { x: 1310, y: WYS + 60 }, { x: 1552, y: 8016 }, { x: 1545, y: 7850 }, { x: 1640, y: 7720 }, { x: 1805, y: 7618 }, { x: 1971, y: 7532 }, { x: 2095, y: 7435 }, { x: 2180, y: 7350 }, { x: 2230, y: 7265 }, { x: 2236, y: 7180 }, { x: 2533, y: 7263 }, { x: 2828, y: 7092 }, { x: 3125, y: 7175 }, { x: 3020, y: 7075 }, { x: 2890, y: 6940 }, { x: 2683, y: 6829 }, { x: 2522, y: 6672 }, { x: 2405, y: 6469 }, { x: 2365, y: 6199 }, { x: 2139, y: 6046 }, { x: 1913, y: 5892 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
+        { x: 1310, y: WYS + 60 }, { x: 1552, y: 8016 }, { x: 1545, y: 7850 }, { x: 1640, y: 7720 }, { x: 1805, y: 7618 }, { x: 1971, y: 7532 }, { x: 2095, y: 7435 }, { x: 2190, y: 7350 }, { x: 2300, y: 7270 }, { x: 2430, y: 7192 }, { x: 2538, y: 7108 }, { x: 2602, y: 7008 }, { x: 2618, y: 6894 }, { x: 2580, y: 6760 }, { x: 2524, y: 6670 }, { x: 2465, y: 6590 }, { x: 2405, y: 6430 }, { x: 2350, y: 6230 }, { x: 2139, y: 6046 }, { x: 1913, y: 5892 },   // v571 (A1): trakt jak na wzorcu Karawany, od południa pod ogniskiem i na wschód za wóz, dalej obok młyna na północ
         // v567 (B4): namalowany trakt przed Samotną Chatą, dalej łukiem pod bramę SW
-        { x: 1873, y: 5622 }, { x: 1912, y: 5424 }, { x: 2030, y: 5260 }, { x: 2120, y: 5168 }, { x: 2258, y: 5092 }, { x: 2400, y: 5055 }, { x: 2505, y: 4980 }, { x: 2530, y: 4850 }, { x: 2486, y: 4711 }, { x: 2625, y: 4565 }, { x: 2689, y: 4374 }, { x: 2830, y: 4081 }, { x: 2816, y: 3986 }, { x: 2864, y: 3889 }, { x: 3074, y: 3719 }, { x: 3336, y: 3652 }, { x: 3598, y: 3586 }, { x: 3808, y: 3416 }, { x: 4070, y: 3482 },
-        { x: 4280, y: 3652 }, { x: 4490, y: 3822 }, { x: 4752, y: 3889 }, { x: 4830, y: 3940 }, { x: 4826, y: 4008 }, { x: 4743, y: 4064 }, { x: 4653, y: 4134 }, { x: 4846, y: 4262 }, { x: 4905, y: 4450 }, { x: 4958, y: 4620 }, { x: 5050, y: 4738 },   // v582: z obu bram trakt wychodzi prosto z bruku i dopiero dalej skręca
+        { x: 1873, y: 5622 }, { x: 1912, y: 5424 }, { x: 2030, y: 5260 }, { x: 2120, y: 5168 }, { x: 2258, y: 5092 }, { x: 2400, y: 5055 }, { x: 2505, y: 4980 }, { x: 2530, y: 4850 }, { x: 2486, y: 4711 }, { x: 2625, y: 4565 }, { x: 2690, y: 4400 }, { x: 2684, y: 4240 }, { x: 2692, y: 4100 }, { x: 2748, y: 3980 }, { x: 2864, y: 3889 }, { x: 3074, y: 3719 }, { x: 3336, y: 3652 }, { x: 3598, y: 3586 }, { x: 3808, y: 3416 }, { x: 4070, y: 3482 },
+        { x: 4280, y: 3652 }, { x: 4490, y: 3822 }, { x: 4752, y: 3889 }, { x: 4838, y: 3941 }, { x: 4900, y: 4020 }, { x: 4922, y: 4130 }, { x: 4915, y: 4260 }, { x: 4922, y: 4440 }, { x: 4958, y: 4620 }, { x: 5050, y: 4738 },   // v582: z obu bram trakt wychodzi prosto z bruku i dopiero dalej skręca
         // v563 (B2): obok skał wodospadu na namalowany trakt i środkiem pokładu kamiennego mostka
         { x: 5204, y: 4824 }, { x: 5304, y: 4874 }, { x: 5425, y: 4897 }, { x: 5545, y: 4930 }, { x: 5648, y: 4982 }, { x: 5743, y: 5052 }, { x: 5829, y: 5118 }, { x: 5889, y: 5178 }, { x: 5939, y: 5276 }, { x: 6078, y: 5489 },
         // v557: za mostkiem trakt schodzi pod arkadami SW do Alei Procesyjnej, obchodzi Grobowiec od południa (między nim a cmentarzem) i wraca na północ za sarkofagiem
