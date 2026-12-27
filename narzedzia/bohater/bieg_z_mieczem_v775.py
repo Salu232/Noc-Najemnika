@@ -3,6 +3,7 @@
 # Góra: plecy po zdjętym mieczu łata lustrzane odbicie drugiej strony, prawa ręka opuszczona i spokojna, miecz w dół przy nodze. Dół: pięść nie wchodzi przed brzuch.
 # v776: Sal wybrał z czterech podglądów „ostrze w górę, przy barku” (wcześniej miecz nisko: góra -63 + 4 * q, 0.8; dół 240 + 7 * q, 0.76).
 # v777: po teście Sal wybrał „ostrze do przodu” (v776 było: góra 70 - 6 * q, 0.86, False; dół 112 + 7 * q, 0.86, False).
+# v779: jednak „ostrze w górę przy barku”, w nowym pliku bohater-bieg-miecz-bark.webp (v777 było: góra 62 + 5 * q, 0.62, True; dół 262 + 6 * q, 0.6, False).
 # Użycie: python3 bieg_z_mieczem_v775.py <wynik.webp> <podglad.png>
 import sys
 from bieg_z_mieczem import *
@@ -40,7 +41,7 @@ def reka():
     im = klatka('brg74'); m = wielokat(im, RAMIE); a = np.asarray(im).astype(float).copy(); a[..., 3] *= m; return Image.fromarray(a.astype('uint8'))
 BAZY = {}
 def zloz(n, mk): im, x, y, q, p = BAZY[n]; k, dl, pod = mk(q); return poloz(im, x, y, k, dl, pod=pod, piesc=p)
-def gora(mk=lambda q: (62 + 5 * q, 0.62, True)):   # mk: kąt miecza, długość w skrócie, czy pod postacią
+def gora(mk=lambda q: (70 - 6 * q, 0.86, False)):   # mk: kąt miecza, długość w skrócie, czy pod postacią
     W, R = {}, reka(); N = KOL['biegGora']
     for i, n in enumerate(N):
         im = klatka(n); ex, ey = lokiec(im); a = np.asarray(jedna(lustro(im, i))).astype(float).copy(); yy, xx = np.mgrid[0:im.height, 0:im.width]
@@ -52,7 +53,7 @@ def gora(mk=lambda q: (62 + 5 * q, 0.62, True)):   # mk: kąt miecza, długość
     return W
 def bez_okruchow(im):   # resztki rękojeści nad barkiem
     a = np.asarray(im).copy(); m = (a[..., 3] > 90).astype('uint8'); o = cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), 'uint8')), np.ones((3, 3), 'uint8')); a[:62, :70, 3] = np.where(o[:62, :70] > 0, a[:62, :70, 3], 0); a[:32, 70:84, 3] = np.where(o[:32, 70:84] > 0, a[:32, 70:84, 3], 0); return Image.fromarray(a)
-def dol(mk=lambda q: (262 + 6 * q, 0.6, False)):
+def dol(mk=lambda q: (112 + 7 * q, 0.86, False)):
     W = {}; N = KOL['biegDol']; G_ = gladki(P_DOL)
     for i, n in enumerate(N):
         im = zap(jedna(bez_okruchow(zdejmij_dol(klatka(n))))); fx, fy = P_DOL[i][0] + ZAP, P_DOL[i][1] + ZAP // 2; prz = -0.5 * max(0, P_DOL[i][0] - 30); pdy = 0.55 * max(0, 110 - P_DOL[i][1])   # pięść sprzed brzucha wraca do biodra
@@ -72,4 +73,4 @@ if __name__ == '__main__':
     for j, p in enumerate('dg'):
         for i in range(24):
             if p + str(i) and 'j' + p + str(i) in W: im, n = W['j' + p + str(i)]; ax = int(Q[n][4] * Q[n][2]) + ZAP; c = im.crop((ax - 82, ZAP // 2 - 5, ax + 83, ZAP // 2 + 245)); P.paste(c, ((i % 12) * 165, (j * 2 + i // 12) * 250), c)
-    P.save(sys.argv[2], quality=92); print("  biegMieczGD: { plik: 'bohater-bieg-miecz-gd.webp', k: {%s} }," % ','.join('%s:%s' % (k, str(v).replace(' ', '')) for k, v in dane.items()))
+    P.save(sys.argv[2], quality=92); print("  biegMieczGD: { plik: 'bohater-bieg-miecz-bark.webp', k: {%s} }," % ','.join('%s:%s' % (k, str(v).replace(' ', '')) for k, v in dane.items()))
