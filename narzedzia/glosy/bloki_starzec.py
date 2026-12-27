@@ -15,12 +15,11 @@ P=g(lambda k:re.match(r'starzec-(p\d|polana|koniec)',k)); Bg=g(lambda k:re.match
 RY={'rycerz-polana-1':'Nie tędy… Zawróć.','rycerz-polana-2':'Nie sięgaj po nią! Nie sięgaj!','rycerz-polana-3':'Nie poznaję… Cofnij się. Ostatni raz.','rycerz-polana-4':'Nie dawaj… im ręki.'}
 T.update(RY); T['sen-szept']='On jest taki mały.'
 B=[('starzec_01','Starzec na Polanie. Spokojnie, po handlarsku.',P),('starzec_02','Starzec na Bagnie. Spokojnie, trochę ciszej.',Bg),('starzec_03','Starzec na Kurhanie. Spokojnie, chłodno.',K),
-('rycerz_01','Rycerz w walce na Polanie. Z trudem, przez zęby; druga kwestia głośno.',list(RY)),
-('starzec_04','NA KOŃCU, tylko jeśli Starter kupiony po 23.12 godz. 13:00. Starzec, reakcje.',r),('matka_01','NA KOŃCU, tylko jeśli Starter kupiony po 23.12 godz. 13:00. Bardzo cichy szept.',['sen-szept'])]
+('rycerz_01','Rycerz w walce na Polanie. Z trudem, przez zęby; druga kwestia głośno.',list(RY))]
 L=[];pl={}
 for n,u,ks in B:
     pl[n]=[[k,T[k]] for k in ks]; L+=['='*66,f'Zapisz jako: {n}.mp3  ·  {u}  ·  {len(ks)} kwestii','='*66,'','\n\n'.join(T[k] for k in ks),'']
-s=open(baza,encoding='utf-8-sig').read().replace('\r\n','\n').replace('NOWE GŁOSY: BOHATER I WIEDŹMA (ElevenLabs), 26.12','GŁOSY DO NAGRANIA OD NOWA: BOHATER, WIEDŹMA, STARZEC, RYCERZ (ElevenLabs), 27.12\nWędrowca nie ruszasz, jest gotowy.')
+s=open(baza,encoding='utf-8-sig').read().replace('\r\n','\n').replace('NOWE GŁOSY: BOHATER I WIEDŹMA (ElevenLabs), 26.12','GŁOSY DO NAGRANIA OD NOWA: BOHATER, WIEDŹMA, STARZEC, RYCERZ (ElevenLabs), 27.12\nGotowe, nie ruszasz: Wędrowiec, cztery reakcje Starca i szept matki.')
 open(wyn,'w',encoding='utf-8-sig',newline='').write((s.rstrip('\n')+'\n\n'+'\n'.join(L)).replace('\n','\r\n'))
 json.dump(pl,open(pod,'w',encoding='utf8'),ensure_ascii=False,indent=0)
 print({k:(len(v),sum(len(t) for _,t in v)) for k,v in pl.items()}); print([k for k in kol if not any(k in b[2] for b in B)])
