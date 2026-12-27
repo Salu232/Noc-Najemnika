@@ -4932,7 +4932,7 @@ void main() {
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
               stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 48 : 58))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki, w bok 58 pikseli świata na dwa kroki, tyle co stopa na rysunku
               // v788 (Sal: „zabawnie wygląda ten chód na boki”): patrzy w dół albo w górę, a idzie w bok: krok dostawny zamiast marszu do przodu
-              const vBok = Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * 1.1 && (wGoreB || wDolB); if (vBok) { stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.min(2.6, Math.abs(b.vx) / 36) * Math.sign(b.vx); }
+              const vBok = Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * 1.1 && (wGoreB || wDolB); if (vBok) { stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.min(2.2, Math.abs(b.vx) / 50) * Math.sign(b.vx); }   // v794: krok dłuższy (50 px świata na rozstaw i dostaw), nogi idą wolniej
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, vBok ? stanRys.gardaBok : stanRys.gardaKrok, vBok);
             } else {
               texN = arkBlok[0];
@@ -5049,7 +5049,8 @@ void main() {
               // v756 (Sal: „jak idzie, to miecz jest jaki był… postać jest inna trochę… ma taką obwódkę białą”): w ruchu ta sama postać i to samo czerniejące ostrze co w miejscu
               // v758: nogi z nowych rysunków, 18 klatek na dwa kroki; faza idzie za prawdziwą drogą (72 px na dwa kroki), więc stopy się nie ślizgają; cofanie to te same klatki od tyłu
               stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(vxC, vyC / 0.8) / (wGore || wDol ? 48 : 58))) * (cofaL ? -1 : 1);
-              if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, stanRys.ladKrok))) skewN *= 0.5;
+              const vBokL = (wGore || wDol) && Math.abs(vxC) > Math.abs(vyC) * 1.1; if (vBokL) stanRys.ladBok = (stanRys.ladBok || 0) + dt * Math.min(2.2, Math.abs(vxC) / 50) * Math.sign(vxC);   // v794: z ładowanym mieczem też krok dostawny w bok
+              if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, vBokL ? stanRys.ladBok : stanRys.ladKrok, vBokL))) skewN *= 0.5;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
               yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;

@@ -1573,6 +1573,9 @@ function aktualizujBohatera(gra, dt, w) {
     else { if (d2 < 81 && dx * D.x + dy * D.y < 0) D.n++; else D.n = Math.max(0, D.n - 0.5); D.x = dx; D.y = dy; if (D.n >= 3) { D.n = 1.5; D.stop = 0.5; } }
   }
 
+  // v794 (Sal, nagranie: „jak przy drzwiach idę, masz takie przyspieszenie”): skrzydło, ściana i dociąganie do progu dokładały drogę do kroku (260 zamiast 131 na sekundę). Przeszkoda może krok skręcić albo skrócić, ale nie wydłużyć. Tylko przy drzwiach chaty: gdzie indziej wypychanie z ciasnych kątów jest potrzebne (testy/klin.mjs bagno)
+  if (b.idzie && b.stan === 'wolny' && Math.abs(b.odrzutX) + Math.abs(b.odrzutY) < 8 && CHATA?.drzwi && Math.hypot(b.x - CHATA.drzwi.x, b.y - CHATA.drzwi.y) < 170) { const dx = b.x - bx0, dy = b.y - by0, d = Math.hypot(dx, dy), c = Math.hypot(b.vx, b.vy) * dt; if (d > c * 1.03 && d < c * 2 + 12) { b.x = bx0 + dx * c / d; b.y = by0 + dy * c / d; } }
+
   // v252 (Patryk, 3 XII: „nie możemy przez wędrowca przechodzić”): wędrowiec ma ciało, bohater się o niego opiera
   { const wd = gra.wedr; if (wd && !wd.nieMa && (b.stan !== 'unik' || gra.faza !== 'walka')) { const dx = b.x - wd.x, dy = (b.y - wd.y) * 1.3, d = Math.hypot(dx, dy), m = b.promien + (['siedzi', 'siada'].includes(wd.stan) ? 32 : wd.stan === 'stoi' && gra.faza !== 'walka' ? 20 : (wd.promien || 16) - 4);   // v731 (nagranie Sala): siedzący ma ciało na całą szerokość, dotąd bohater stawał mu na kolanach
       if (d < m && d > 0.01) { const p = { x: wd.x + dx / d * m, y: wd.y + dy / 1.3 / d * m, wChacie: b.wChacie, wIzbieW: b.wIzbieW }; zderzenia(p, b.promien, false, PROG_BOHATERA); b.x = p.x; b.y = p.y; } } }

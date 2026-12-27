@@ -17,7 +17,7 @@ CZ = {
 }
 KROK = {'b': 64, 'd': 74, 'g': 74}; WGLAB = {'b': 1, 'd': 1.25, 'g': 1.25}; STOI = .6
 # v788 (Sal: „zabawnie wygląda ten chód na boki”): w bloku, gdy idzie w bok od tego, w co patrzy, nogi dokładają krok (rozstaw, dostaw), a nie maszerują do przodu. Klucze r…
-SBOK, RBOK, STOIB = 30, 17, .55
+SBOK, RBOK, STOIB = 42, 20, .55   # v794 (Sal: „tak śmiesznie przebiera nogami, nieproporcjonalnie”): krok dłuższy o 40%, więc nogi idą o tyle wolniej
 def stopa(f, S, STOI=STOI):   # f: 0…1 od postawienia; droga (cm wzdłuż kroku), wysokość kostki, uniesienie pięty
     f %= 1
     if f < STOI: q = f / STOI; o = max(0, (q - .72) / .28); return S / 2 - S * q, 8 + 7 * o * o, 14 * o * o
@@ -72,7 +72,7 @@ def wpis(wyj):   # podmienia nogi w bohater-chod-laduje.webp: n… do bloku, p�
     A = Image.open(cl.G + 'grafika/bohater-chod-laduje.webp').convert('RGBA'); kl = [(k, A.crop((int(v[0]), int(v[1]), int(v[0] + v[2]), int(v[1] + v[3]))), v[4:]) for k, v in K.items() if k[0] in 'mh']; dod = {}
     for l in 'bdg':
         h, m = K[f'h{l}0'], K[f'm{l}0']; dx = {'b': -7, 'd': 0, 'g': 0}[l]
-        for i, (im, k, d) in enumerate(nogi(l, True) if l != 'b' else []): kl.append((f'r{l}{i}', im, [*k, *d]))
+        for i, (im, k, d) in enumerate(nogi(l, True) if l != 'b' else []): kl.append((f'r{l}{i}', im, [*k, *d])); dod[f'r{l}{i}'] = (f'q{l}{i}', [k[0] + h[6] - m[6] - dx, k[1] + h[7] - m[7], *d])   # v794: ten sam krok w bok z ładowanym mieczem
         for i, (im, k, d) in enumerate(nogi(l)): kl.append((f'n{l}{i}', im, [*k, *d])); dod[f'n{l}{i}'] = (f'p{l}{i}', [k[0] + h[6] - m[6] - dx, k[1] + h[7] - m[7], *d])
     X = Y = H = 0; SZ = 1600; poz = []
     for k, im, v in sorted(kl, key=lambda q: -q[1].height):
