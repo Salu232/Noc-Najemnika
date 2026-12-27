@@ -8,6 +8,7 @@ src = open('nogi_garda.py', encoding='utf8').read().replace('__file__', "'%s/nog
 n0 = src.count('np.mgrid[-GO:60, -R:R].astype(np.float32)'); src = src.replace('np.mgrid[-GO:60, -R:R].astype(np.float32)', '(np.mgrid[-GO * 4:240, -R * 4:R * 4].astype(np.float32) / 4)').replace('po.przem(a, Sx / Sw, Sy / Sw)', 'po.przem(a, Sx / Sw * 4 + 1.5, Sy / Sw * 4 + 1.5)')
 src = src.replace('yy = np.mgrid[-GO:60, -R:R][0]', 'yy = np.mgrid[-GO * 4:240, -R * 4:R * 4][0] / 4'); g = {'__name__': 'ng'}; print('siatek', n0, [m for m in re.findall(r'yy = [^;]{0,60}', src)])
 exec(compile(src, 'ng', 'exec'), g); import chod_laduje as cl; po = g['po']
+BIODRA = 5; g['WYZEJ'].update(b=BIODRA, d=BIODRA, g=BIODRA)   # 27.12, 23:34 Sal o filmie z boku: „musi być ciut bardziej zgięty, bo teraz jakby normalnie szedł” (było 12 cm nad niską postawą)
 ARKS = {'qb': 'chg/a1.jpeg', 'qg': 'chg/a2.jpeg', 'qd': 'chg/a3.jpeg', 'wd': 'dobg/a1.jpeg', 'mb': 'g7/a1.jpeg', 'md': 'g7/a3.jpeg', 'mg': 'g7/a2.jpeg', 'hb': 'blg/a1.jpeg', 'hd': 'blg/a1.jpeg', 'hg': 'blg/a1.jpeg'}
 def duzy(k, im):   # ten sam wycinek co w grze, z dużego arkusza, w skali K
     H, W = im.shape[:2]; a = im[..., 3:] / 255; na = (im[..., :3] * a + np.array([0, 177, 64.]) * (1 - a)).astype(np.float32); best = (-1,)
