@@ -171,7 +171,7 @@ export default {
   prolog: { tekst: 'prologKurhan', glos: 'kurhan-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
     nocZapada: { n: 'kurhan-noc-zapada', glos: 0.6 },
-    muzyka: { walka: { wrog: ['wedrowiec', 'wedrowiec'], odNocy: [2, 'kurhan3'], inaczej: 'kurhan' }, spokoj: 'zmierzchKurhan', dzien: 'dzienKurhan', swit: 'kurhanSwit',   /* v636: własny świt Kurhanu */
+    muzyka: { walka: { wrog: ['wedrowiec', 'wedrowiec'], inaczej: 'kurhan' }, spokoj: 'zmierzchKurhan', dzien: 'zmierzchKurhan', swit: 'kurhanSwit',   /* v636: własny świt Kurhanu */
       ognisko: { utwor: 'ognisko', blizej: 450, zachod: 0.25 } } },
   dziennik: {
     izba: polana.dziennik.izba,

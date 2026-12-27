@@ -254,22 +254,24 @@ let utwor = null, granie = null, opozn = 0;
 // wraca od `od` bez szwu; bagno ma ciche wejście (20 s), które gra tylko raz. Wszystkie -14,7 LUFS (ebur128).
 // v223 (Patryk, 2 XII 11:53, Flow Music z poleceń Claude'a): Kurhan. „Barrow-Wight March” na noce 1–3, „Broken Oath Duel” na walkę
 // z wędrowcem, „Friendly Stranger” przy ognisku (rozmowy).  Wczytywane tylko na Kurhanie.
-const UTWORY = { wiedzma: { plik: 'wiedzma-boss-2', od: 3, mapa: 'bagno' }, bagno: { plik: 'bagno-walka-4', od: 3, mapa: 'bagno' },   // v512 (Sal, 19 XII): nowa muzyka Bagna (stare: wiedzma-boss, bagno-walka-3)   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
-  polanaWalka: { plik: 'polana-walka-2', od: 3, mapa: 'polana' }, polanaBoss: { plik: 'polana-boss-2', od: 3, mapa: 'polana' },   // v512 (Sal, 19 XII): nowa muzyka Polany (stare: polana-walka, polana-boss)
+// v778 (Sal, 27 XII: „w tych dźwiękach jest muzyka pod każdy etap, tylko walka Wędrowiec nie zmieniaj”): nowa muzyka z ElevenLabs na Polanę, Bagno, Kurhan, do menu i krypty (narzedzia/muzyka/petla.py: koniec przenika w sekundę `od`, -14,7 LUFS). Stare pliki zostają w dzwiek/.
+const UTWORY = { menu: { plik: 'menu-1', od: 3, menu: true },
+  wiedzma: { plik: 'wiedzma-boss-3', od: 3, mapa: 'bagno' }, bagno: { plik: 'bagno-walka-5', od: 3, mapa: 'bagno' },   // v512 (Sal, 19 XII): nowa muzyka Bagna (stare: wiedzma-boss, bagno-walka-3)   // plan naprawczy (6 XII): nowa zwykła walka bagna (Rozdział 2)
+  polanaWalka: { plik: 'polana-walka-3', od: 3, mapa: 'polana' }, polanaBoss: { plik: 'polana-boss-3', od: 3, mapa: 'polana' },   // v512 (Sal, 19 XII): nowa muzyka Polany (stare: polana-walka, polana-boss)
   // v512: zmierzch (oglądanie), cisza przed falą (noc bez potworów), świt po bossie; koniec każdego pliku przenika w 3. sekundę, -14,7 LUFS
-  polanaZmierzch: { plik: 'polana-zmierzch', od: 3, mapa: 'polana' }, polanaCisza: { plik: 'polana-cisza', od: 3, mapa: 'polana' }, polanaSwit: { plik: 'polana-swit', od: 3, mapa: 'polana', swit: true },
-  bagnoZmierzch: { plik: 'bagno-zmierzch', od: 3, mapa: 'bagno' }, bagnoSwit: { plik: 'bagno-swit', od: 3, mapa: 'bagno', swit: true },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
-  zmierzch: { plik: ROZDZIAL.dzwiek.ambient, od: 3 },   // plan naprawczy: ambient lasu (R1) i bagna (R2) na eksplorację; stary zmierzch.mp3 usunięty w v346
-  kurhan: { plik: 'kurhan-walka-nowa', od: 0, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
-  kurhan3: { plik: 'kurhan-walka-3', od: 3, kurhan: true },   // v328 (Sal i Ati 5 XII 14:11): biały śpiew, skrzypce i bębny na noce 2–4; koniec przenika w początek (3 s)
-  wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko', od: 3, kurhan: true },
-  zmierzchKurhan: { plik: 'kurhan-ambient', od: 3, kurhan: true },   // plan naprawczy: R3 ambient Kurhanu (był kurhan-zmierzch, od 18)
+  polanaZmierzch: { plik: 'polana-zmierzch-2', od: 3, mapa: 'polana' }, polanaSwit: { plik: 'polana-swit-2', od: 3, mapa: 'polana', swit: true },
+  bagnoZmierzch: { plik: 'bagno-zmierzch-2', od: 3.5, mapa: 'bagno' }, bagnoSwit: { plik: 'bagno-swit-2', od: 7.5, mapa: 'bagno', swit: true },   // plan naprawczy: R1 walka zwykła i boss polany   // v330 (Sal i Ati 5 XII 19:56): nowe fale bagna i walka z wiedźmą, koniec przenika w początek (3 s); stare w bagno-walka.mp3 i wiedzma-walka.mp3
+  kurhan: { plik: 'kurhan-walka-4', od: 3, kurhan: true },   // v297: wersja Atiego bez elektroniki (4 XII 21:02); v290 (plan 4.11): nowa walka na noce Kurhanu (Sal, 4 XII); poprzednia w kurhan-walka2.mp3
+  wedrowiec: { plik: 'kurhan-wedrowiec', od: 12, kurhan: true }, ognisko: { plik: 'kurhan-ognisko-2', od: 3, kurhan: true },
+  zmierzchKurhan: { plik: 'kurhan-ambient-2', od: 3, kurhan: true },   // plan naprawczy: R3 ambient Kurhanu (był kurhan-zmierzch, od 18)
   // v247 (Patryk, 3 XII): walka 2 (klimat grobowców i zrujnowanego miasta; stara walka zostaje w dzwiek/kurhan-walka.mp3),
   // dzień w drodze między obozami (pętla od 20,5 s, po cichym wstępie) i świt po wędrowcu.
-  dzienKurhan: { plik: 'kurhan-dzien', od: 20.5, kurhan: true }, switKurhan: { plik: 'swit-triumf', od: 0 },
-  kurhanSwit: { plik: 'kurhan-swit-2', od: 3, kurhan: true, swit: true } };   // v636: świt Sala po wędrowcu (wędrowiec_świt.mp3, 16 XII), koniec przenika w początek jak na Polanie i Bagnie
+  kryptaSpokoj: { plik: 'krypta-ambient', od: 5.5, id: 'krypta' }, kryptaWalka: { plik: 'krypta-walka', od: 3, id: 'krypta' },
+  switKurhan: { plik: 'swit-triumf', od: 0 },
+  kurhanSwit: { plik: 'kurhan-swit-3', od: 3, kurhan: true, swit: true } };   // v636: świt Sala po wędrowcu (wędrowiec_świt.mp3, 16 XII), koniec przenika w początek jak na Polanie i Bagnie
   // v294: na każdej mapie po bossie   // v290 (plan 4.12): świt po wędrowcu, lutnia i wiolonczela (Sal); stary w kurhan-swit.mp3
-const SPOKOJNE = ['zmierzch', 'ognisko', 'zmierzchKurhan', 'dzienKurhan', 'switKurhan', 'polanaZmierzch', 'polanaCisza', 'polanaSwit', 'bagnoZmierzch', 'bagnoSwit', 'kurhanSwit'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+const SPOKOJNE = ['menu', 'kryptaSpokoj', 'zmierzch', 'ognisko', 'zmierzchKurhan', 'switKurhan', 'polanaZmierzch', 'polanaSwit', 'bagnoZmierzch', 'bagnoSwit', 'kurhanSwit'];   // ciche tło, nie walka   // v223b: „Burial Land at Dusk” (Patryk, 12:06), własny zmierzch Kurhanu
+const PELNE = ['menu', 'polanaBoss', 'wiedzma'];
 const NA_KURHANIE = ROZDZIAL.dzwiek.zestaw === 'kurhan';   // krypta (rozdział 4) gra dźwiękami i muzyką Kurhanu, dopóki nie przyjdą własne
 const bufory = {};
 // Głosy z filmów Patryka (27 XI 22:00, Patryk: „trzeba dźwięk dodawać, fajny jest”): wiedźma bagna rzuca, jęczy i pada.
@@ -335,7 +337,7 @@ function serceDwa(t) {
 function wczytajUtwor() {
   fetch(new URL('../dzwiek/walka.mp3', import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { utwor = b; }).catch(() => { /* zostaje muzyka z kodu */ });
-  for (const k in UTWORY) if ((!UTWORY[k].kurhan || NA_KURHANIE) && (!UTWORY[k].mapa || UTWORY[k].mapa === ROZDZIAL.dzwiek.zestaw)) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+  for (const k in UTWORY) if ((!UTWORY[k].kurhan || NA_KURHANIE) && (!UTWORY[k].mapa || UTWORY[k].mapa === ROZDZIAL.dzwiek.zestaw) && (!UTWORY[k].id || UTWORY[k].id === ROZDZIAL.id) && (!UTWORY[k].menu || !document.getElementById('ekran-startu')?.hidden)) fetch(new URL(`../dzwiek/${UTWORY[k].plik}.mp3`, import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { bufory[k] = b; }).catch(() => { /* zostaje walka.mp3 albo cisza */ });
 }
 function muzykaUtworu(moc, rodzaj) {
@@ -348,14 +350,16 @@ function muzykaUtworu(moc, rodzaj) {
     const zr = ac.createBufferSource(); zr.buffer = bufor; zr.loop = true; const t0 = t + opozn; opozn = 0;
     if (bufor !== utwor && UTWORY[rodzaj].od) { zr.loopStart = UTWORY[rodzaj].od; zr.loopEnd = bufor.duration; }
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : 5500;   // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rodzaj === 'wedrowiec' ? 11000 : PELNE.includes(rodzaj) ? 20000 : bufor === utwor || rodzaj === 'switKurhan' ? 5500 : 13000;   // v778 (Grok przez Sala): nowe utwory bez obcinania na 5,5 kHz, menu i bossowie pełnym pasmem; stare pliki po staremu
+      // v270: pojedynek z wędrowcem pełnym pasmem (Patryk 4 XII 0:21: „za słabo muzykę słychać”)   // ciszej i ciemniej, żeby siedziała pod ciosami (Patryk, 27 XI 11:41: „wtopić, nie tak głośno”)
     zr.connect(lp); lp.connect(g); g.connect(muzG); zr.start(t0);
     granie = { zr, g, ciszaOd: null };
   }
   if (!granie) return;
   // v328 (Ati): w walce muzyka lekko ustępuje, kiedy bohater albo wędrowiec mówi (ducking)
   const mowi = glosTeraz && !glosTeraz.paused && !glosTeraz.ended ? (SPOKOJNE.includes(rodzaj) ? 0.5 : 0.45) : 1;   // plan naprawczy: ducking do 45–50% pod każdą kwestią, także przy eksploracji
-  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((SPOKOJNE.includes(rodzaj) ? 0.3 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5) * mowi, t, mowi < 1 ? 0.25 : SPOKOJNE.includes(rodzaj) ? 1.2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
+  if (gra_) { granie.ciszaOd = null; granie.g.gain.setTargetAtTime((rodzaj === 'menu' ? 0.5 : SPOKOJNE.includes(rodzaj) ? 0.4 : rodzaj === 'wedrowiec' ? 0.85 : moc > 1 ? 0.66 : 0.5) * mowi, t, mowi < 1 ? 0.25 : rodzaj === 'menu' ? 0.6 : SPOKOJNE.includes(rodzaj) ? 1.2 : 0.5); return; }   // zmierzch cicho, pod głos   // 27 XI 12:00: minimalnie głośniej   // v270: wędrowiec 0,85 (było 0,6), walka 0,5 i 0,66
+  if (rodzaj === 'menu') { const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.55); zr.stop(t + 3); granie = null; delete bufory.menu; return; }   // v778: „Zacznij przygodę”: muzyka menu gaśnie w 2 s i zwalnia pamięć
   if (granie.ciszaOd === null) { granie.ciszaOd = t; granie.g.gain.setTargetAtTime(wlaczony ? 0.16 : 0.0001, t, 0.8); }
   if (t - granie.ciszaOd > 6 || !wlaczony) {                          // fala się skończyła: wygasa i staje
     const { zr, g } = granie; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.9); zr.stop(t + 4); granie = null;

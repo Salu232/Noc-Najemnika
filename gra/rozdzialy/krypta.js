@@ -32,7 +32,7 @@ export default {
     potwory: { woskowy: 'kopiec-woskowy', calunnik: 'kopiec-calunnik', zebozer: 'kopiec-zebozer', bosakowiec: 'kopiec-bosakowiec' } },   // E0.3ay: paski potworów kopca (main.js)
   prolog: { tekst: 'prologKrypta', glos: 'krypta-prolog-', tlo: 'kurhan' },
   dzwiek: { zestaw: 'kurhan', ambient: 'polana-ambient', odglosy: ['szczur-pisk', 'szubienica-skrzyp'], wilk: true,
-    muzykaBezNocy: { walka: 'kurhan3', spokoj: 'zmierzchKurhan', spokojGlosnosc: 0.6 },   // E0.3ay: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
+    muzykaBezNocy: { walka: 'kryptaWalka', spokoj: 'kryptaSpokoj', spokojGlosnosc: 0.6 },   // E0.3ay: walka, kiedy coś żyje; poza tym cichy zmierzch Kurhanu
     otoczenieWIzbie: true },               // E0.3ay: odgłosy otoczenia jak w izbie (pod ziemią)
   fale: polana.fale,                     // na razie fale polany (jak dotąd: krypta nie miała własnych)
   handel: polana.handel,                 // jak dotąd: starzec i Kowal jak na Polanie

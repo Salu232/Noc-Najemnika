@@ -175,7 +175,7 @@ export default {
   // przenika jak zmierzch; ognisko: { utwor, blizej, zachod }: przy ognisku (bliżej niż px) albo gdy słońce zaszło dalej niż zachod.
   // mapaM: mapa pod M: tytul ({noc}: numer nocy), woda: całe tło wodą z wyspami i kładkami, chata: chata na mapie.
   dzwiek: { zestaw: 'polana', ambient: 'polana-ambient', odglosy: [], wilk: true,
-    muzyka: { walka: { boss: 'polanaBoss', inaczej: 'polanaWalka' }, spokoj: 'polanaZmierzch', cisza: 'polanaCisza', swit: 'polanaSwit' } },   // v512: cisza: noc bez potworów; swit: po bossie (zamiast switKurhan)
+    muzyka: { walka: { boss: 'polanaBoss', inaczej: 'polanaWalka' }, spokoj: 'polanaZmierzch', cisza: 'polanaZmierzch', swit: 'polanaSwit' } },   // v512: cisza: noc bez potworów; swit: po bossie (zamiast switKurhan)
   // E0.3bf (było w dziennik.js): dziennik (L). izba: miejsca w izbie i napis, jak do niej wejść ({E}: klawisz albo napis na dole);
   // pierwszaKartka: gdzie leży pierwsza kartka (null: nie ma jej w zadaniach ani w liczniku zmierzchu); obejrzane: cel, gdy wszystko obejrzane;
   // poslanie: zadanie „Odpocznij na posłaniu” w ciszy; starzec: gdzie stoi; wiedzmaKleczy: zadanie rozmowy z klęczącą wiedźmą;
