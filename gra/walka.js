@@ -378,7 +378,7 @@ export function ruszajDalej(gra) {
 export function stanDoPrzeniesienia(gra) {
   return { trudnosc: trudnosc(), /* v575 */ grosze: gra.grosze || 0, mikstury: gra.bohater ? gra.bohater.mikstury : 0, plecak: { ...gra.plecak }, trwale: { ...gra.trwale }, sprzet: { ...gra.sprzet }, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) }, dary: { ...gra.dary }, echa: [...(gra.echaWidziane || [])], sny: [...(gra.snyWidziane || [])], poszlaki: [...(gra.poszlaki || [])], bicia: [...(gra.bicia || [])], dosw: { ...gra.dosw }, atr: { ...gra.atr }, ekw: { ...gra.ekw }, rzeczy: [...gra.rzeczy], ksiega: { znane: [...gra.ksiega.znane], miejsca: [...gra.ksiega.miejsca], wirUlozony: gra.ksiega.wirUlozony, doskokUlozony: gra.ksiega.doskokUlozony },
     zwiedzone: { mapa: MAPA_TERAZ, odkryte: [...new Set([...(gra.zwiedzone || []), ...gra.odkryte])].filter(id => id !== 'ognisko' && id !== 'stos'), przyjrzane: [...(gra.przyjrzane || [])] },   // v622
-    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), bestie: { ...gra.bestie }, kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
+    przemiana: gra.przemiana || 0, razem: statystykiRazem(gra), bestie: { ...gra.bestie }, kartkiMap: kartkiZebrane(gra), sekrety: { ...(gra.sekrety || {}) }, zastaw: gra.zastaw ? { ...gra.zastaw } : null, zamowienie: gra.zamowienie ? { ...gra.zamowienie } : null };   // v327: otwarte skrzynie zostają otwarte w następnych nocach Kurhanu   // v295: kartki z każdej mapy idą do księgi   // v281 (plan 1.2): żar klątwy i liczniki z całej podróży idą dalej
 }
 export const MAPA_TERAZ = ROZDZIAL.zapisJak || ROZDZIAL.id;   // E0.3v: nazwa rozdziału w zapisie (rozdział bez własnej, jak Krypta, podaje zapisJak)
 export function kartkiZebrane(gra) { return { ...(gra.kartkiMap || {}), [MAPA_TERAZ]: gra.kartki || 0 }; }
@@ -428,6 +428,7 @@ export function przeniesStan(gra, s) {
   if (s.plecak && typeof s.plecak === 'object') for (const id in s.plecak) if (PRZEDMIOTY[id] && liczba(s.plecak[id])) gra.plecak[id] = liczba(s.plecak[id]);
   if (s.trwale && typeof s.trwale === 'object') for (const r of STOL) { const n = Math.min(r.max, liczba(s.trwale[r.id])); if (n) gra.trwale[r.id] = n; }
   { const o = STYL_MIECZA.opcje.find(q => s.trwale && s.trwale[q.id]); if (o) gra.trwale[o.id] = 1; const n = Math.min(OKUWKA.ceny.length, liczba(s.trwale && s.trwale.okuwka)); if (n) gra.trwale.okuwka = n; if (s.trwale && s.trwale.pekniety) gra.trwale.pekniety = 1; }   // v606, v607, v608
+  if (s.zamowienie && typeof s.zamowienie.noc === 'string' && PRZEDMIOTY[s.zamowienie.id]) gra.zamowienie = { noc: s.zamowienie.noc, id: s.zamowienie.id, ile: Math.min(HANDLARZ.zamowienie.ile, liczba(s.zamowienie.ile)) };   // v790
   if (s.zastaw && ['lezy', 'wygrany', 'przepadl'].includes(s.zastaw.stan) && typeof s.zastaw.noc === 'string') gra.zastaw = { noc: s.zastaw.noc, stan: s.zastaw.stan };   // v609
   zastosujTrwale(gra); zastosujBron(gra);
   gra.sklepSprzet = towarySprzetu(gra);   // v281 (plan 1.4): starzec nie sprzedaje tego, co już nosisz albo masz w plecaku
@@ -482,7 +483,21 @@ export function sprzedajWszystko(gra) { let n = 0; for (const id of lupNaSprzeda
 export const cenaSkupu = (id) => (HANDLARZ.skup[ROZDZIAL.id] && HANDLARZ.skup[ROZDZIAL.id][id]) || PRZEDMIOTY[id].cena;   // v608: ziele na Kurhanie po 2
 export function sprzedaj(gra, id) {
   const pr = PRZEDMIOTY[id]; if (!pr || !pr.cena || pr.wazny || pr.trofeum || !(gra.plecak[id] > 0)) return false;   // v499: trofeum się nie sprzedaje
-  gra.plecak[id]--; gra.grosze += cenaSkupu(id); gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+  { const Z = zamowienie(gra), x2 = Z && Z.id === id && Z.ile < HANDLARZ.zamowienie.ile; gra.plecak[id]--; gra.grosze += cenaSkupu(id) * (x2 ? HANDLARZ.zamowienie.razy : 1); if (x2) Z.ile++; }   // v790
+  gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
+}
+// v790 (ekonomia, krok 2): zamówienie Starca. gra.zamowienie = { noc, id, ile sprzedanych }; losuje się raz na noc, z tego, co noszą potwory tej nocy
+export function zamowienie(gra) {
+  const n = nocTeraz(), Z = gra.zamowienie; if (Z && Z.noc === n) return Z.id ? Z : null;
+  const typy = new Set(ETAPY.flatMap(e => e.grupy.map(g => g.typ))), l = Object.keys(PRZEDMIOTY).filter(id => PRZEDMIOTY[id].zam && typy.has(PRZEDMIOTY[id].z)), inne = l.filter(id => !Z || id !== Z.id), z = inne.length ? inne : l;
+  gra.zamowienie = { noc: n, id: z.length ? z[(Math.random() * z.length) | 0] : null, ile: 0 }; return gra.zamowienie.id ? gra.zamowienie : null;
+}
+export const zaIle = (gra, id, n = 1) => { const Z = zamowienie(gra), d = Z && Z.id === id ? Math.min(n, HANDLARZ.zamowienie.ile - Z.ile) : 0; return cenaSkupu(id) * (n + d * (HANDLARZ.zamowienie.razy - 1)); };
+export const cenaSkupuSprzetu = id => Math.round(cenaSprzetu(id) * HANDLARZ.skupSprzetu);
+export const sprzetNaSprzedaz = gra => gra.rzeczy.filter(id => cenaSkupuSprzetu(id) > 0);   // tylko z plecaka: założone zostaje
+export function sprzedajSprzet(gra, id) {
+  const i = gra.rzeczy.indexOf(id), c = cenaSkupuSprzetu(id); if (i < 0 || !(c > 0)) return false;
+  gra.rzeczy.splice(i, 1); gra.grosze += c; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
 export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0) + (poz(gra, 'pas') >= 3 ? 1 : 0);
 // v196 (krok 4): kowal u starca

@@ -1,7 +1,7 @@
 // Wejście do gry: ładuje PixiJS i obraz chaty, składa logikę, rysowanie, sterowanie i pasek.
 import { glosyPotworow } from './glosy.js';
 import { rysujMape, nazwaMiejsca } from './mapa.js';
-import { bezKamienia, daneDecyzji, bestiaPoznana, leczyMikstura, opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
+import { bezKamienia, daneDecyzji, bestiaPoznana, leczyMikstura, opcjaDostepna, spelnia, ranaUm, ileNaPasku, stanZastawu, mozeZastaw, dajZastaw, rzeczyZaZastaw, zamowienie, zaIle, cenaSkupuSprzetu, sprzetNaSprzedaz, sprzedajSprzet, odbierzZastaw, maPekniety, mozeKupicPekniety, kupPekniety, cenaSkupu, okuwka, jestOkuwka, mozeOkuwka, wtopSrebro, stylMiecza, trofeumNaStyl, mozeStyl, wybierzStyl, maLatarnie, mozeKupicLatarnie, kupLatarnie, sidlaStoja, mozeKupicSidla, kupSidla, czemuNieSidla, rozstawSidla, maDzwonek, mozeKupicDzwonek, kupDzwonek, przygotowania, zdazyPrzygotowac, cenaStarca, mozeKupicMasc, kupMasc, uzyjMasci, czemuNieMasc, cenaMikstury, kosztRytualu, pasujeDoPola, POLA_UM, mozeRytual, rytualOczyszczenia, trofeaWPlecaku, mozeKupicPiolun, kupPiolun, uzyjPiolunu, odswiezWymagane, nowaGra, aktualizuj, ustawBron, wybierzUlepszenie, zamknijKartke, zapiszPlecak, kosztStolu, mozeZrobic, zrobNaStole, sprzedaj, kupMiksture, mozeKupic, odejdzOdHandlarza, kupTowar, mozeKupicTowar, maxMikstur, stanDoPrzeniesienia, przeniesStan, oslonaPancerza, ruszajDalej, dalejRozmowa, liniaRozmowy, pytaniaRozmowy, zadajPytanie, zrodloRozmowy, wybierzDecyzje, koniecSnu, kosztSprzetu, mozeKupicSprzet, kupSprzet, mozeKupicOdtrutke, kupOdtrutke, mozeKupicTalizman, kupTalizman, wczytajTalizmany, zalozTalizman, mozeKupicRzut, kupRzut, progPaska, zmienAtrybut, cecha, zalozSprzet, zdejmijSprzet, statystykiRazem, powiedz, spelniaWymog, wymogTekst, cenaSprzetu, MAPA_TERAZ, kartkiZebrane, mozeKupicSprzetStarca, kupSprzetStarca, lupNaSprzedaz, sprzedajWszystko, olejNaOstrzu, wywarSkazy, mozeWypicWywar, wypijWywar, mozePrzekuc, przekuj, znaUm, mozeNauczyc, naucz, wlozPod } from './walka.js';
 import { BESTIARIUSZ, BESTIA_CIOS, SLADY, WIR, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, SKAZA_PROGI, WYWARY_SKAZY, PIOLUN, BRONIE, DOMYSLNA_BRON, BOHATER, MOCNY, ULEPSZENIA, KARTKI, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, HANDLARZ, LUP, ROZMOWA_WIEDZMY, DARY, SPRZET, PAKTY, PAKT, TALIZMANY, MIEJSCA_TALIZMANOW, ATRYBUTY, efektPunktow, EKWIPUNEK, RZADKOSC, SLOTY, LUP_SPRZETU, UMIEJETNOSCI, ROZDZIALY, MIEJSCA_KSIEGI, NA_PASEK, KARTKI_ROZDZIALOW } from './dane.js';
 import { przygotujRysowanie } from './rysowanie.js';
 import { przygotujWejscie } from './wejscie.js';
@@ -1390,7 +1390,7 @@ async function start() {
   // v509 (paczka 3 cz. 2): to samo okno dla Starca (gra.handel === true), Kowala w obozie Kurhanu ('kowal') i osełki przy ognisku ('oselka')
   const warsztat = () => typeof gra.handel === 'string' ? gra.handel : null;
   function ustawWarsztat() {
-    stylPyta = null;   // v606
+    stylPyta = null; sprzetPyta = null;   // v606, v790
     for (const [k, v] of [['starzec', true], ['kuznia', !!warsztat()], ['oselka', warsztat() === 'oselka']]) $('ekran-handlarza').classList.toggle(k, v); $('szyldy').hidden = !!warsztat(); document.querySelector('#ekran-handlarza .karta').style.backgroundImage = warsztat() === 'oselka' ? oknoMapy('oselka') : ''; skalaOkien();   // v634; v644: Kowal w swojej kuźni; v651: osełka na podwórku przy ognisku
     const w = warsztat(), im = document.querySelector('#ekran-handlarza .handlarz-glowa img'), h = document.querySelector('#ekran-handlarza .handlarz-glowa h2');
     if (h) h.textContent = w === 'kowal' ? 'Kowal z karawany' : w === 'oselka' ? 'Osełka i kowadło' : 'Handlarz';
@@ -1404,6 +1404,7 @@ async function start() {
   function skalaOkien() { document.querySelector('#ekran-stolu .karta').style.zoom = document.querySelector('#ekran-handlarza .karta').style.zoom = String(Math.min(innerWidth / 1344, innerHeight / 756, 2.2)); document.querySelector('#ekran-decyzji .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 700, 2)); document.querySelector('#ekran-rozmowy .karta').style.zoom = String(Math.min(innerWidth / 1100, innerHeight / 800, 2)); document.querySelector('#ekran-konca .karta').style.zoom = String(Math.min(innerWidth / 1060, innerHeight / 660, 2)); }
   addEventListener('resize', skalaOkien); skalaOkien();
   let stylPyta = null;   // v606
+  let sprzetPyta = null;   // v790
   function pokazWarsztat(lista) {
     const kowal = warsztat() === 'kowal';   // v657: sylwetka i zdanie o sprzęcie znikły, liczy się lista
     for (const id in SPRZET) {
@@ -1449,6 +1450,7 @@ async function start() {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'szyld'; b.textContent = nazwa; b.setAttribute('aria-pressed', String(zakladka === id));
       b.addEventListener('click', () => { zakladka = id; pokazHandel(); }); pasek.append(b);
     }
+    { const Z = zamowienie(gra), M = HANDLARZ.zamowienie; if (Z) { const k = document.createElement('p'); k.className = 'komunikat-handlu zamowienie'; k.textContent = Z.ile < M.ile ? `„Dziś biorę ${PRZEDMIOTY[Z.id].zam}. Płacę podwójnie, najwyżej za trzy sztuki.”${Z.ile ? ` Wziął już ${Z.ile} z ${M.ile}.` : ''}` : '„Tyle mi wystarczy. Reszta już po zwykłej cenie.”'; lista.append(k); } }   // v790: zamówienie Starca
     if (gra.zakup) {   // v281 (plan 1.4): co się stało z kupionym sprzętem
       const E = EKWIPUNEK[gra.zakup.id], k = document.createElement('p'); k.className = 'komunikat-handlu';
       k.textContent = gra.zakup.zalozony ? `Założono: ${E.nazwa}. Poprzednie leży w plecaku.` : `${E.nazwa} w plecaku. Wymaga: ${wymogTekst(gra.zakup.id)} (masz ${wymogMasz(gra.zakup.id)}).`;
@@ -1533,14 +1535,19 @@ async function start() {
       }
     } else {
       let cos = false;
-      { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + PRZEDMIOTY[id].cena * gra.plecak[id], 0);   // v295 (plan 2.8)
+      { const L = lupNaSprzedaz(gra), suma = L.reduce((x, id) => x + zaIle(gra, id, gra.plecak[id]), 0);   // v295 (plan 2.8)
         if (L.length > 1) { const im = document.createElement('img'); im.src = `grafika/przedmioty/${L[0]}.webp`; im.alt = '';
           lista.append(towar(im, `Wszystkie części: ${grosze(suma)}`, 'Sprzedaje jednym kliknięciem wszystkie części z listy poniżej poza zielem. Trofea są pod kłódką i zostają.', 'Sprzedaj wszystkie części', true, () => sprzedajWszystko(gra), 'Bez ziela i trofeów.')); } }   // v499 (paczka 3)
       for (const id of Object.keys(PRZEDMIOTY).filter(x => PRZEDMIOTY[x].cena && !PRZEDMIOTY[x].wazny && !PRZEDMIOTY[x].trofeum)) {   // v255: także łup Kurhanu; v499: bez trofeów
         const ile = gra.plecak[id] || 0; if (!ile) continue; cos = true;
         const pr = PRZEDMIOTY[id], im = document.createElement('img'); im.src = `grafika/przedmioty/${id}.webp`; im.alt = '';
-        const dz = towar(im, `${pr.nazwa} ×${ile}: ${grosze(cenaSkupu(id))}`, id === 'ziele' ? (ROZDZIAL.id === 'kurhan' ? `Trzy wiązki Starzec zamieni też na maść (zakładka Kupujesz).` : 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.') : 'Osełka i Kowal też to biorą na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)); lista.append(dz);
+        const dz = towar(im, `${pr.nazwa} ×${ile}: ${grosze(zaIle(gra, id))}`, id === 'ziele' ? (ROZDZIAL.id === 'kurhan' ? `Trzy wiązki Starzec zamieni też na maść (zakładka Kupujesz).` : 'Z ziela kocioł robi mikstury, a starzec olej na ostrze.') : pr.naHandel ? `${pr.opis} Kowal tego nie potrzebuje.` : 'Osełka i Kowal też to biorą na lepszy sprzęt. Sprzedane przepada.', 'Sprzedaj', true, () => sprzedaj(gra, id)); lista.append(dz);
         if (id === 'ziele' && ile > 1 && ROZDZIAL.id === 'kurhan') { const w = document.createElement('button'); w.type = 'button'; w.className = 'drugi za-ziele'; w.textContent = `Sprzedaj całe ziele: ${grosze(ile * cenaSkupu(id))}`; w.addEventListener('click', () => { while (sprzedaj(gra, id)); pokazHandel(); hud.aktualizuj(gra, 0); }); dz.append(w); }   // v608: po Bagnie zostaje go dużo
+      }
+      for (const id of sprzetNaSprzedaz(gra)) {                          // v790: zbędny sprzęt z plecaka; drugie kliknięcie potwierdza
+        const E = EKWIPUNEK[id], pyta = sprzetPyta === id, ik = document.createElement('img'); ik.src = `grafika/przedmioty/${E.ikona}.webp`; ik.alt = ''; cos = true;
+        const d = towar(ik, `${E.nazwa}: ${grosze(cenaSkupuSprzetu(id))}`, `${opisSprzetu(E)} ${porownanie(E)}`, pyta ? 'Sprzedaj na pewno' : 'Sprzedaj', true, () => { if (!pyta) { sprzetPyta = id; return true; } sprzetPyta = null; return sprzedajSprzet(gra, id); }, `${opisCech(E)}.`);
+        d.classList.add('rzadkosc'); d.style.setProperty('--rz', RZADKOSC[E.rz].kolor); lista.append(d);
       }
       const skl = Object.keys(PRZEDMIOTY).filter(x => (PRZEDMIOTY[x].skladnik || PRZEDMIOTY[x].trofeum) && gra.plecak[x]);   // v281 (plan 1.5): składniki osobno; v499: trofea pod kłódką
       if (skl.length) {

@@ -602,7 +602,12 @@ export const WSTEP = {
 // Plecak (26 XI): rzeczy z potworów i łup z rycerza. Rzeczy zostają między grami (w tej przeglądarce),
 // później pójdą do kupca albo na ulepszenia. kolor: zastępcza ikona, dopóki nie ma grafik z Gemini (grafika/przedmioty/).
 export const PRZEDMIOTY = {
-  pazur: { nazwa: 'Pazur ghula', opis: 'Czarny, zakrzywiony, wyrwany z korzeniem. Handlarz da za niego parę monet.', kolor: '#3a3430', z: 'ghul', szansa: 0.18, cena: 3 },
+  pazur: { nazwa: 'Pazur ghula', opis: 'Czarny, zakrzywiony, wyrwany z korzeniem. Handlarz da za niego parę monet.', kolor: '#3a3430', z: 'ghul', szansa: 0.18, cena: 3, zam: 'pazury ghuli' },
+  // v790 (ekonomia, krok 2, Sal 27 XII): rzeczy tylko na sprzedaż (naHandel). zam: jak Starzec nazywa je w zamówieniu
+  siersc: { nazwa: 'Czarna sierść', opis: 'Kępa wyrwana razem ze skórą. Sztywna jak drut.', kolor: '#2a2628', z: 'bestia', szansa: 0.35, cena: 4, naHandel: true, zam: 'czarną sierść' },
+  plyta: { nazwa: 'Płyta z grzbietu', opis: 'Kawał pancerza Pełzacza. Twardy jak kora.', kolor: '#8a8a6a', z: 'pelzacz', szansa: 0.3, cena: 5, naHandel: true, zam: 'płyty z grzbietu Pełzacza' },
+  sprzaczka: { nazwa: 'Zardzewiała sprzączka', opis: 'Od czyjegoś pasa. Długo leżała w wodzie.', kolor: '#a0643c', z: 'topielec', szansa: 0.15, cena: 3, naHandel: true, zam: 'zardzewiałe sprzączki' },
+  'sakiewka-topielca': { nazwa: 'Sakiewka topielca', opis: 'Mokra i ciężka. Sznurek wciąż zaciśnięty.', kolor: '#3a5a48', z: 'utopiec', szansa: 0.4, cena: 9, naHandel: true },   // Utopców jest mało, więc nie trafia do zamówienia (trzech by nie zebrał)
   kiel: { nazwa: 'Kieł kolosa', opis: 'Pożółkły i pęknięty. Waży tyle, co sztylet.', kolor: '#c9b98a', z: 'kolos', szansa: 1, cena: 8, trofeum: true },
   krew: { nazwa: 'Krew wiedźmy', opis: 'Mętna, fioletowa, ciepła mimo chłodu. Fiolka lekko świeci.', kolor: '#7a3cc0', z: 'wiedzma', szansa: 0.5, cena: 6, trofeum: true },
   // v281 (plan 1.5, Patryk: „założoną przyłbicę da się sprzedać i zostaje na głowie”): z rycerza spadają dwie rzeczy: przyłbica do noszenia
@@ -620,10 +625,10 @@ export const PRZEDMIOTY = {
   // v499 (paczka 3, E0.7, Sal 18 XII: „bossowie i elity”): trofeum: true = łup z bossa lub elity (kieł kolosa, krew wiedźmy, odłamek runy,
   // rogi z przyłbicy). Nie idzie na sprzedaż (kłódka w Sklepie), to klucz do Kowala i Stołu. Reszta to części: sprzedawalne.
   // v254: trofea Kurhanu (ikony z arkusza ikonki-kurhan od Atiego): starzec je skupuje
-  kosc: { nazwa: 'Kość umarlaka', opis: 'Sucha, poznaczona zębami. Czymś ją ogryzano, zanim wstała.', kolor: '#d8d0b8', z: 'umarlak', szansa: 0.06, cena: 3 },
-  mgla: { nazwa: 'Mgła upiora', opis: 'Zamknięta w fiolce. Kłębi się, choć nikt nią nie potrząsa. Zimna jak lód.', kolor: '#a8c0d8', z: 'upior', szansa: 0.3, cena: 6 },
+  kosc: { nazwa: 'Kość umarlaka', opis: 'Sucha, poznaczona zębami. Czymś ją ogryzano, zanim wstała.', kolor: '#d8d0b8', z: 'umarlak', szansa: 0.06, cena: 3, zam: 'kości umarlaków' },
+  mgla: { nazwa: 'Mgła upiora', opis: 'Zamknięta w fiolce. Kłębi się, choć nikt nią nie potrząsa. Zimna jak lód.', kolor: '#a8c0d8', z: 'upior', szansa: 0.3, cena: 6, zam: 'mgłę upiorów' },
   runa: { nazwa: 'Odłamek runy', opis: 'Kawałek kamienia z posągu, z resztką świecącego znaku. Ręka mrowi, kiedy go trzymasz.', kolor: '#8a7aa8', z: 'posag', szansa: 1, cena: 10, trofeum: true },
-  medalion: { nazwa: 'Medalion karawany', opis: 'Złote koło na czerwonym, pęknięte. Znak kupców z południa, którzy już nie wrócą.', kolor: '#c8a040', z: 'szermierz', szansa: 0.6, cena: 8 },
+  medalion: { nazwa: 'Medalion karawany', opis: 'Złote koło na czerwonym, pęknięte. Znak kupców z południa, którzy już nie wrócą.', kolor: '#c8a040', z: 'szermierz', szansa: 0.6, cena: 8, zam: 'medaliony karawany' },
   // v260: skarby ze schowanych skrzyń (po jednym w każdej, ikony z arkusza ikonek Atiego): starzec je skupuje
   tabliczka: { nazwa: 'Czarna tabliczka', opis: 'Kamień z wyrytą ośmioramienną gwiazdą. Schowana za kościołem, jakby ksiądz bał się jej trzymać w środku.', kolor: '#8a8a90', cena: 15 },
   rekojesc: { nazwa: 'Rękojeść rycerskiego miecza', opis: 'Klinga dawno odpadła. Skórzany owijacz wytarty dłonią, która ściskała go do końca.', kolor: '#8a3a30', skladnik: 'Kowal u starca przekuje ją w Miecz rycerza. Jedyna taka, nie sprzedawaj.' },   // v281 (plan 1.5)
@@ -683,6 +688,8 @@ export const HANDLARZ = {
   latarnia: { cena: 45, wczesniej: 3.2 },   // v605 (§4): jedna sztuka, tylko na Bagnie; wczesniej: tyle sekund przed wyjściem widać cień pod wodą
   talizman: { cena: 100, chwila: 1.2 },   // v608 (§4): jedna sztuka, tylko na Kurhanie, nie wraca po przegranej; chwila: tyle sekund po ocaleniu nic go nie rani
   zastaw: { kwota: 25, rzeczDo: 30 },   // v609 (§4): przed nocą zostawiasz `kwota`; po nocy bez upadku wraca i jedna rzecz z wozu warta najwyżej `rzeczDo`
+  zamowienie: { razy: 2, ile: 3 },   // v790: co noc jedna rzecz z potworów tej nocy, podwójnie, najwyżej trzy sztuki
+  skupSprzetu: 1 / 3,   // v790: zbędny sprzęt za trzecią część ceny (Zwykły 10, Dobry 15, Rzadki 23, Przeklęty 27); rzeczy z bossów nie kupuje
   skup: { kurhan: { ziele: 2 } },   // v608 (§4): na Kurhanie Starzec skupuje ziele po 2
   sidla: { cena: 14, max: 2, stoi: 2, rani: 1, krwawi: 3, promien: 20, odstep: 60, odOgnia: 120, boss: { wolniej: 0.5, czas: 3 } },   // v604 (§4): od Bagna, najwyżej 2 rozstawione; rani: życia na sekundę przez `krwawi` sekund
   masc: { cena: 6, leczy: 25, max: 2, naNoc: 2, ziele: 3 },   // v600 (§4): tylko w ciszy między falami, najwyżej 2 na noc; zamiast monet 3 wiązki ziela
