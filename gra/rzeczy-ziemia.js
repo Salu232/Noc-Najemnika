@@ -3,9 +3,9 @@
 import { HANDLARZ } from './dane.js';
 export function zrobRzeczyZiemi(P, O) {
   const R = HANDLARZ.rzuty, ILE = 4; if (!R.pochodnia && !R.sol) return null;
-  const tex = P.Texture.from(new URL('../grafika/pochodnia-ziemia.webp', import.meta.url).href), WYS = 66;
+  const tex = P.Texture.from(new URL('../grafika/pochodnia-ziemia.webp', import.meta.url).href), WYS = 78;   // v792: grafika Sala (240 px), głowica niezapalona, ogień dokłada gra
   const cien = plamaCienia(P), poch = R.pochodnia ? Array.from({ length: ILE }, () => {
-    const c = new P.Container(), s = new P.Sprite(tex), k = new P.Sprite(cien), bl = new P.Sprite(O.cieplo); s.anchor.set(0.74, 0.985); k.anchor.set(0.5); k.width = 34; k.height = 13; k.position.set(0, 1); k.alpha = 0.6; c.addChild(k, s); c.visible = false; O.aktorzy.addChild(c);
+    const c = new P.Container(), s = new P.Sprite(tex), k = new P.Sprite(cien), bl = new P.Sprite(O.cieplo); s.anchor.set(0.49, 0.955); k.anchor.set(0.5); k.width = 42; k.height = 13; k.position.set(0, 1); k.alpha = 0.6; c.addChild(k, s); c.visible = false; O.aktorzy.addChild(c);
     bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xffa050; bl.visible = false; O.blaski.addChild(bl); return { c, s, bl, st: O.stempel(), dymi: 0 };
   }) : [];
   let sol = null, solT = 9, byla = null;
@@ -23,9 +23,9 @@ export function zrobRzeczyZiemi(P, O) {
         q.c.visible = jest || gasnie; q.bl.visible = jest; if (!q.c.visible) { staw(q.st, 0, 0, 1, 0); return; }
         if (gasnie) { q.s.tint = 0x6a6a6a; q.c.alpha = Math.min(1, q.dymi); staw(q.st, 0, 0, 1, 0); return; }
         const w = gra.czas - p.t, wb = Math.min(1, w / 0.16), g = Math.min(1, w / 0.5), m = (0.9 + Math.sin(czas * 11.3 + i * 2) * 0.06 + Math.sin(czas * 7.1 + 3 * i) * 0.05) * g;
-        q.s.tint = 0xffffff; q.c.alpha = 1; q.c.position.set(p.x, p.y); q.c.zIndex = p.y; if (tex.valid) { const k = WYS / tex.height; q.s.scale.set(k); } q.s.y = -26 * (1 - wb); q.s.rotation = (i % 2 ? -0.05 : 0.06) + Math.sin(w * 40) * 0.05 * Math.max(0, 1 - w / 0.3);
+        q.s.tint = 0xffffff; q.c.alpha = 1; q.c.position.set(p.x, p.y); q.c.zIndex = p.y; if (tex.valid) { const k = WYS / tex.height; q.s.scale.set(k); } q.s.y = -26 * (1 - wb); q.s.rotation = (i % 2 ? -0.025 : 0.03) + Math.sin(w * 40) * 0.05 * Math.max(0, 1 - w / 0.3);
         staw(q.st, p.x, p.y - 20, R.pochodnia.zasieg * 1.05 * m, 0.88); q.bl.position.set(p.x, p.y - WYS + 4); q.bl.width = q.bl.height = 150 * m; q.bl.alpha = 0.55 * Math.max(0.3, (gra.mroczek || 0) / 0.8);
-        O.plomyk(p.x - 3, p.y - WYS + 6, 44 * m, i + 5, 0.9 * g); if (Math.random() < dt * 1.6) O.iskry(p.x, p.y - WYS, p.y + 1);
+        O.plomyk(p.x + 1, p.y - WYS + 9, 46 * m, i + 5, 0.9 * g); if (Math.random() < dt * 1.6) O.iskry(p.x, p.y - WYS, p.y + 1);
       });
       if (sol) {
         const S = gra.sol; if (S) { byla = S; solT = 0; } else solT += dt; const zn = solT < 0.45 && byla; sol.visible = !!S || !!zn; if (!sol.visible) { byla = null; return; }
