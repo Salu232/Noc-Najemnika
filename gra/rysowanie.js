@@ -1637,6 +1637,8 @@ void main() {
     const swL = q => q.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k })).sort((a, b) => a.x - b.x), daleko = [{ x: -1e6, y: 1e6 }, { x: 1e6, y: 1e6 }], [l, , pr, g] = B.p[0];
     const spod = obrazyKurhanu[bd.rys + '-spod'];   // v679 (Sal: „to wygląda sztucznie”): pod blednącym dachem widać podłogę, a nie drugi raz ten sam dach
     const t = plastry(spod || im, bd.x, bd.y, bd.szer, 0.5, 1, 0, bd.lustro, null, { przod: daleko, z: swL([l, g, pr]), bonus: 0 }); for (const q of t.paski) q.tyl = true; pl.lista.push(...t.lista); pl.paski.push(...t.paski);   // z głębią tylnej krawędzi: zasłania to, co stoi za domem, a nie tego, kto jest w środku
+    if (spod && O.resztki) { const o = { lista: [], stopy: [], paski: [] }; naklejWarstwy(spod, bd, O.resztki, o, null, '|r'); for (const s of o.lista) s.zIndex -= 0.5; pl.lista.push(...o.lista); }   // v784: nie wchodzą do pasków, więc nie bledną
+    if (spod && O.srodek) pl.srodek = O.srodek.map(([x, y]) => ({ x: bd.x + L * (x - B.w / 2) * k, y: bd.y + (y - B.h) * k }));
     naklejWarstwy(im, bd, O.warstwy, pl, spod);
     return pl; };
   const budowle = [], skrzynieS = [];                                            // v224: budowle obozów (swiat.js BUDOWLE)
@@ -5673,8 +5675,8 @@ void main() {
         const otw = zPodstawy(bd, 'otwarte');   // v556: pod otwartym domem zostaje ten sam malunek, więc można przygasić mocniej, a dom nie znika
         // v746 (Sal i Gork: dom cięty pionowymi pasami): dom z miasta blednie cały naraz, a nie oknem wokół postaci. Za domem albo w środku bohater widzi go jak cień, dla potworów i Wędrowca blednie do połowy
         if (bd.rys.startsWith('dom-') && !pl.paski.some(q => q.dach)) {
-          const zakryty = p => pl.paski.some(q => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 34 && p.x < q.x1 + 34), mojD = kryciDomy.includes(b) && zakryty(b), obcyD = !mojD && kryciDomy.some(zakryty);
-          for (const q of pl.paski) { const cel = mojD ? (q.tyl ? 0.06 : 0.36) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
+          const zakryty = p => pl.paski.some(q => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 34 && p.x < q.x1 + 34), mojD = kryciDomy.includes(b) && zakryty(b), obcyD = !mojD && kryciDomy.some(zakryty), wDomu = pl.srodek && (wWielokacie(b.x, b.y, pl.srodek) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, pl.srodek)));   // v784: w środku front znika całkiem, a podłoga i tylne ściany zostają
+          for (const q of pl.paski) { const cel = wDomu ? (q.tyl ? 1 : 0.04) : mojD ? (q.tyl ? 0.06 : 0.36) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
           continue; }
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
