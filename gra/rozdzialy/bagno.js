@@ -3,6 +3,7 @@
 // 22:35, Patryk: „robiliśmy już potwory na bagna”: topielce (z wody), pełzacze i wiedźmy (z portali), na końcu wiedźma bagna.
 // Upiór (WROGOWIE.upior) jest w kodzie, ale w żadnej fali. Złość jak na polanie.
 // Do 22:35 było tu: fale z polany (ghule, bestie, kolos, rycerz) i doklejone topielce 3, 5, 7, 4.
+import { wybierzRzuty } from './rzuty.js';   // v789
 import polana from './polana.js';
 import wzorce from './bagno-wzorce.js';   // v590
 const ETAPY = polana.fale.slice();   // E0.3b: fale bagna to fale polany z podmienionymi potworami, liczbami i tekstami
@@ -155,7 +156,7 @@ export default {
   },
   mapaM: { tytul: 'Bagno wiedźmy', woda: true },
   fale: ETAPY,
-  handel: { sidla: true, latarnia: true, napoje: [], olejLup: { ziele: 2 }, rzuty: {}, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
+  handel: { sidla: true, latarnia: true, napoje: [], olejLup: { ziele: 2 }, rzuty: wybierzRzuty('bomba', 'noze', 'trucizna'), zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },   // E0.3be (opis pól w polana.js)
   kowal: { styl: true,                   // v606: styl miecza. v204: na bagnie nie ma ghuli ani rycerza, więc te same poziomy z bagiennego łupu za więcej monet
     ostrze: [{ cena: 50, lup: { ziele: 4 }, opis: 'Szlifowane gorzkim zielem z bagna: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },

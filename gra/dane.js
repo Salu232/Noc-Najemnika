@@ -492,7 +492,7 @@ export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, r
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.10, szansaKolos: 0.60, leczy: 40, max: 3, start: 1, zasiegPodniesienia: 38, znika: 35, naZiemiMax: 3 };   // audyt_v348 (korekta ekonomii): wyważony drop mikstur (10% zwykły, 60% kolos) + 1 gwarantowana z bossa
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.10, szansaKolos: 0.60, leczy: 40, max: 5, start: 2, zasiegPodniesienia: 38, znika: 35, naZiemiMax: 3 };   // audyt_v348 (korekta ekonomii): wyważony drop mikstur (10% zwykły, 60% kolos) + 1 gwarantowana z bossa. v789 (Sal): nosisz 5 (z pasem 6 i 7), zaczynasz z 2
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
@@ -704,7 +704,7 @@ export const HANDLARZ = {
   // v262 (ikony Atiego z arkusza Kurhanu, Patryk 19:06: „działaj dalej z innymi rzeczami”): rzucane u starca w Kurhanie.
   // Bomba (2): leci łukiem do najbliższego wroga przed tobą (albo kilka kroków przed siebie), po chwili wybucha: rani i ogłusza wokół.
   // Noże (3): lecą prosto do najbliższego wroga przed tobą, wbijają się w pierwszego na drodze. Kupuje się pęk trzech.
-  rzuty: ROZDZIAL.handel.rzuty,   // E0.3c: rzucane u starca (dziś tylko w Kurhanie) w pliku rozdziału
+  rzuty: ROZDZIAL.handel.rzuty,   // E0.3c: rzucane u starca w pliku rozdziału (v789: opisy w rozdzialy/rzuty.js)
   powitania: [
     'Nie bój się, synu. Mnie one nie ruszają. Za stary jestem, za gorzki.',
     'Znowu żyjesz? To dobrze. Martwi nie płacą.',

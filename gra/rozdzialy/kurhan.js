@@ -7,6 +7,7 @@
 //   ziemia 0xb4afa4, trakt 0xb0a696, błoto 0xa49c8e (zero niebieskiego, czytelny mokry kamień i ziemia w nocy).
 // - Kopalnia (520, 3850) wbudowana w masyw skalny (6 brył skał/grzbietu z twardą blokadą tyłu i bezPrzeswitu).
 // - Rozbudowany Cmentarz (20 grobów, 21 przęseł płotu rombu, r = 720), 460 drzew, zero trzcin w suchym lesie.
+import { RZUTY } from './rzuty.js';   // v789
 import polana from './polana.js';
 import wzorce from './kurhan-wzorce.js';
 import wnetrza from './kurhan-wnetrza.js';
@@ -85,13 +86,6 @@ const noceFal = (() => {
   for (const noc of NOCE) for (const e of noc) if (e.grupy) e.grupy = e.grupy.map(g => ({ ...g, typ: KURHAN_TYP[g.typ] || g.typ }));
   return NOCE;
 })();
-
-const RZUTY = {
-  bomba: { nazwa: 'Bomba z prochem', klawisz: '4', cena: 15, paczka: 1, max: 2, opis: 'Rzucasz ją łukiem pod nogi najbliższego wroga. Po chwili wybucha: rani wszystko wokół i ogłusza.', zasieg: 260, lot: 0.55, lont: 0.35, promien: 140, obrazenia: 6, odrzut: 460, ogluszenie: 1.8 },
-  noze: { nazwa: 'Noże do rzucania', klawisz: '5', cena: 12, paczka: 3, max: 6, opis: 'Pęk trzech. Każdy leci prosto i wbija się w pierwszego, którego spotka.', zasieg: 560, szybkosc: 1150, obrazenia: 3, odrzut: 160 },
-  napar: { nazwa: 'Gorzki napar', cena: 12, paczka: 1, max: 2, opis: 'Pijesz jednym haustem w walce: żar klątwy spada o połowę.' },
-  trucizna: { nazwa: 'Trucizna na ostrze', klawisz: '6', cena: 14, paczka: 1, max: 2, naOstrze: true, opis: 'Smarujesz miecz na pół minuty. Każde cięcie zatruwa: rana co sekundę przez 3 s. Kamień jej nie czuje.', czas: 30, obrazenia: 1, co: 1, trwa: 3 },
-};
 
 export default {
   id: 'kurhan', numer: 3, akt: 1,
