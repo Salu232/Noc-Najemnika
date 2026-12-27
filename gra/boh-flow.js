@@ -135,13 +135,13 @@ const SKALA = 1 / 2.27;   // świat na piksel arkusza: ta sama wysokość bohate
 const q01 = (t, c) => Math.max(0, Math.min(0.9999, t / Math.max(0.03, c || 0.1)));
 const z = (l, q) => l[Math.min(l.length - 1, Math.floor(q * l.length))];
 export function dolaczBohFlow(P) {
-  const T = {}, F = { jest: { bieg: false, ruch: false, miecz: false, gora: false, przewBok: false, przewDol: false, serieBok: false, serieGora: false, serieDol: false, pchniecia: false, obrot: false } };
+  const T = {}, F = { arkusze: [], jest: { bieg: false, ruch: false, miecz: false, gora: false, przewBok: false, przewDol: false, serieBok: false, serieGora: false, serieDol: false, pchniecia: false, obrot: false } };
   for (const [n, A] of Object.entries(ARK)) { const im = new Image();
-    im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
+    im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON; F.arkusze.push(bt);   // v780: do wgrania na kartę zawczasu
       for (const [k, [x, y, w, h, ax, ay, m]] of Object.entries(A.k)) T[k] = { k, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * (m || 1) * (WIELK[k.replace(/m$/, '')] || 1) };
       F.jest[n] = true; };
     im.onerror = () => console.warn('[v633] brak grafika/' + A.plik); im.src = new URL('../grafika/' + A.plik, import.meta.url).href; }
-  { const im = new Image(); im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON; F.zar = {}; for (const [k, [x, y, w, h, ax, ay]] of Object.entries(ZAR.k)) F.zar[k] = { t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * 2 }; };
+  { const im = new Image(); im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON; F.arkusze.push(bt); F.zar = {}; for (const [k, [x, y, w, h, ax, ay]] of Object.entries(ZAR.k)) F.zar[k] = { t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * 2 }; };
     im.onerror = () => console.warn('[v747] brak grafika/' + ZAR.plik); im.src = new URL('../grafika/' + ZAR.plik, import.meta.url).href; }
   // jak gorące jest ostrze: 0…1. Grzeje się przy ładowaniu, przy pełnym tętni, trzyma żar przez oba ciosy i stygnie po uderzeniu w ziemię
   F.goraco = c => { if (!c) return 0; const n = Math.max(0, Math.min(1, c.naladowanie || 0)); if (c.faza === 'laduje') return n >= 1 ? 0.93 + 0.07 * Math.sin(c.t * 13) : 0.72 * n ** 1.4;

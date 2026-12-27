@@ -107,6 +107,8 @@ export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obra
     const gc = renderer.textureGC, naKarcie = () => renderer.texture.managedTextures.filter(t => t && t.resource);
     gc.run = () => {
       const l = naKarcie(); let suma = 0; for (const t of l) suma += rozmiarTx(t);
+      // v780: dawny bohater widać tylko, zanim dojdą nowe arkusze, więc zwalnia miejsce po chwili (gdyby był jednak potrzebny, wgra się znowu)
+      const st = l.find(t => t.dawny && gc.count - t.touched > 900); if (st) { renderer.texture.destroyTexture(st); return; }
       if (suma < PAMIEC_KARTY) return;
       let naj = null; for (const t of l) if (gc.count - t.touched > 3600 && (!naj || t.touched < naj.touched)) naj = t;
       if (naj) renderer.texture.destroyTexture(naj);
@@ -380,7 +382,7 @@ void main() {
   // bohater z filmów Przemka (Gemini): klatki animacji w grafika/bohater.webp, wycięte narzędziem narzedzia/wytnij-z-filmow.py
   const klatkiB = {};
   if (obrazBohatera) {
-    const baza = new P.BaseTexture(obrazBohatera); baza.mipmap = P.MIPMAP_MODES.ON;
+    const baza = new P.BaseTexture(obrazBohatera); baza.mipmap = P.MIPMAP_MODES.ON; baza.dawny = true;
     for (const k in KB) klatkiB[k] = { ...KB[k], ax: KB[k].ax + (PRZ_B[k] || 0) / KB[k].w, t: new P.Texture(baza, new P.Rectangle(KB[k].x, KB[k].y, KB[k].w, KB[k].h)) };
   }
   const maObraz = Object.keys(klatkiB).length > 0;
@@ -388,7 +390,7 @@ void main() {
   // A to animacje, z których bierze klatki w tej klatce gry: zwykłe albo zwykłe z podmienionymi na dwuręczne.
   const ABW = { ...AB };
   if (maObraz && obrazBohateraWielki) {
-    const baza = new P.BaseTexture(obrazBohateraWielki); baza.mipmap = P.MIPMAP_MODES.ON;
+    const baza = new P.BaseTexture(obrazBohateraWielki); baza.mipmap = P.MIPMAP_MODES.ON; baza.dawny = true;
     for (const k in KW) klatkiB[k] = { ...KW[k], ax: KW[k].ax + (PRZ_B[k] || 0) / KW[k].w, t: new P.Texture(baza, new P.Rectangle(KW[k].x, KW[k].y, KW[k].w, KW[k].h)) };
     Object.assign(ABW, AW);
     for (const n of ['zamach_f', 'ciecie_f', 'powrot_f', 'parowanie']) delete ABW[n];   // v202: finisz i parowanie z Flow są tylko dla zwykłego miecza
@@ -473,9 +475,10 @@ void main() {
   // od razu (w menu i prologu), a nie dopiero przy pierwszym pokazaniu, kiedy duży arkusz z mipmapami (kolos 2048×1457) potrafi przyciąć klatkę.
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
-    const naLiscie = () => { const bazy = new Set();
+    const naLiscie = () => { const bazy = new Set(BOH_FLOW.arkusze);   // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
       for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
-      for (const l of Object.values(VT)) for (const t of l) if (t) bazy.add(t.baseTexture);
+      // v780: z efektów tylko te z walki. Ozdoby (dym, kruki, żaby, kaluże) wgrywają się po jednej, kiedy staną w kadrze: 2 MB zamiast dawnych pakietów po 60 MB
+      for (const [n, l] of Object.entries(VT)) if (/^(vfx-|status-|smuga-|parowanie|reka-|blyskawica|duch-ulatuje|sidla-)/.test(n) ? !/wedrowca/.test(n) || filmW.wedrowiec : /-idle-anim$/.test(n) && filmW[n.slice(0, -10)]) for (const t of l) if (t) bazy.add(t.baseTexture);
       return [...bazy].filter(bt => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]); };
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
     let lista = null, przejsc = 0;
@@ -1087,7 +1090,7 @@ void main() {
     ladujStrip('siadanie', 'bohater-nowy-siadanie.png', 8, 320, 256);
     for (const t of LAWKI.length || ROZDZIAL.obozy ? ['tyl', 'przod', 'ziemia'] : ['ziemia']) {   // v592: klatki z filmów Sala
       const F = FILM_KLODY[t], im = new Image();
-      im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 1500); };
+      im.onload = () => { const bt = P.BaseTexture.from(im); F.T = Array.from({ length: F.siad + F.petla }, (_, i) => new P.Texture(bt, new P.Rectangle(i % F.kol * F.cw, Math.floor(i / F.kol) * F.ch, F.cw, F.ch))); setTimeout(() => { if (BOH_FLOW.maOgnisko()) return; try { renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym rysowaniu */ } }, 6000); };   // v780: to dawna postać, potrzebna tylko, gdy zabraknie nowych arkuszy
       im.src = new URL(`../grafika/bohater-kloda-${t}.webp`, import.meta.url).href;
     }
     ladujStrip('siadTyl', 'bohater-nowy-siad-tyl.png', 1, 320, 256);   // v589: siedzi tyłem do nas na kłodzie przy ognisku

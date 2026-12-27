@@ -14,7 +14,7 @@ import { GLOSY_MYSLI, SLOWA_GLOSU, DLUGOSC_GLOSU } from './glosy-slowa.js';
 import { ROZDZIAL, MAPA, OGNISKO, KRYPTA_STAN, NOC_KURHANU, ustawNocKurhanu, SZER, WYS, DROGA, ROMB, OBOZY, JEZIORA, TAFLA, WYSPY, KLADKI, KOPIEC, MIEJSCA, CHATA, CHATA_WIEDZMY, STRUMYK, ODNOGI, KAMIEN_RYT, MIEJSCE_HANDLARZA } from './swiat.js';
 import { ustawEtapyKurhanu, TRUDNOSCI, trudnosc, ustawTrudnosc } from './dane.js';
 import { nazwaRozdzialu, PIERWSZY, ROZDZIALY as ROZDZIALY_GRY } from './rozdzialy/index.js';   // E0.3: nazwy rozdziałów do slotów i „Kontynuuj” z opisu rozdziału
-import { ARKUSZE_VFX, PASKI_VFX } from './pakiety-vfx.js';
+import { PASKI_VFX } from './pakiety-vfx.js';
 import { pojedynkuje } from './pojedynek.js';   // v594
 import { KINO, kurtyna, odslonMape, zyweMenu, filmZMenu } from './kino.js';   // v598: kinowy start
 import { probaKlatki, probaStart, zaznacz as zaznaczMiejsce, pobierzRaport, PROBA } from './proba.js';   // v649: dziennik próby, tylko odczyt
@@ -48,17 +48,18 @@ function pokaz(id, widac) { $(id).hidden = !widac; }
 async function start() {
   const cv = $('gra');
   const obrazyKurhanu = {}, obrazyVfx = {};
+  const jestTu = n => !(ROZDZIAL.grafika.bezWrogow || []).includes(n);   // v780: potwory, które na tej mapie nigdy nie wychodzą, nie zajmują pamięci
   let obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazTopielca = null, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazWody = null, obrazKladki = null, obrazCzarownicy = null, obrazPelzacza = null, obrazUtopca = null;
   try {
     [, obraz, obrazBohatera, obrazBohateraWielki, obrazGhula, obrazKolosa, obrazWiedzmy, obrazRycerza, obrazBestii, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza] = await Promise.all([
       zaladujPixi(), zaladujObraz(new URL('../grafika/chata.webp', import.meta.url).href, 'chata'),
       zaladujObraz(new URL('../grafika/bohater.webp', import.meta.url).href, 'bohater').catch(() => null),   // bez niego gra rysuje bohatera kodem
       zaladujObraz(new URL('../grafika/bohater-wielki.webp', import.meta.url).href, 'bohater z dwuręcznym').catch(() => null),   // cięcie, garda, bieg i blok z mieczem dwuręcznym
-      zaladujObraz(new URL('../grafika/ghul.webp', import.meta.url).href, 'ghul').catch(() => null),         // potwory z filmów Przemka; bez nich rysowane kodem
-      zaladujObraz(new URL('../grafika/kolos.webp', import.meta.url).href, 'kolos').catch(() => null),
-      zaladujObraz(new URL('../grafika/wiedzma.webp', import.meta.url).href, 'wiedzma').catch(() => null),
-      zaladujObraz(new URL('../grafika/rycerz.webp', import.meta.url).href, 'rycerz').catch(() => null),   // boss ostatniej nocy
-      zaladujObraz(new URL('../grafika/bestia.webp', import.meta.url).href, 'bestia').catch(() => null),   // czworonożny skoczek (26 XI)
+      jestTu('ghul') ? zaladujObraz(new URL('../grafika/ghul.webp', import.meta.url).href, 'ghul').catch(() => null) : null,         // potwory z filmów Przemka; bez nich rysowane kodem
+      jestTu('kolos') ? zaladujObraz(new URL('../grafika/kolos.webp', import.meta.url).href, 'kolos').catch(() => null) : null,
+      jestTu('wiedzma') ? zaladujObraz(new URL('../grafika/wiedzma.webp', import.meta.url).href, 'wiedzma').catch(() => null) : null,
+      jestTu('rycerz') ? zaladujObraz(new URL('../grafika/rycerz.webp', import.meta.url).href, 'rycerz').catch(() => null) : null,   // boss ostatniej nocy
+      jestTu('bestia') ? zaladujObraz(new URL('../grafika/bestia.webp', import.meta.url).href, 'bestia').catch(() => null) : null,   // czworonożny skoczek (26 XI)
       zaladujObraz(new URL('../grafika/chata-bez-dachu.webp', import.meta.url).href, 'chata bez dachu').catch(() => null),   // izba jak w Tibii (docs/chata.md)
       zaladujObraz(new URL('../grafika/chata-drzwi-zamkniete.webp', import.meta.url).href, 'drzwi').catch(() => null),   // zamknięte drzwi widziane z izby
       zaladujObraz(new URL('../grafika/rekwizyty.webp', import.meta.url).href, 'rekwizyty').catch(() => null),   // drzewa, kępy, krew i ognisko z arkuszy Przemka; bez nich rysowane kodem
@@ -88,8 +89,10 @@ async function start() {
     // v180: portale z rysunków Antigravity (Patryk, 30 XI): pęknięta ziemia z korzeniami i poszarpana szczelina
     // v289: efekty z gifów Gemini (Ati, 4 XII 20:03): arkusze 8×1 i pojedyncze obrazy
     { /* v312: paski efektów w kilku arkuszach (narzedzia/pakuj-vfx.py), bo opublikowana gra mieści najwyżej 512 plików */
-      const ark = await Promise.all(Array.from({ length: ARKUSZE_VFX }, (_, i) => zaladujObraz(new URL(`../grafika/vfx/pakiet-${i + 1}.webp`, import.meta.url).href, 'pakiet-' + (i + 1)).catch(() => null)));
-      for (const [n, [a, x, y, w, h, k]] of Object.entries(PASKI_VFX)) { const im = ark[+a.slice(7) - 1]; if (im) obrazyVfx[n] = { arkusz: im, x, y, w, h, k }; }
+      // v780: każdy pasek w swoim pliku (narzedzia/vfx-osobno.py); karta graficzna dostaje tylko te, które widać
+      const pliki = [...new Set(Object.values(PASKI_VFX).map(q => q[0]))], ark = {};
+      await Promise.all(pliki.map(async p => { ark[p] = await zaladujObraz(new URL(`../grafika/vfx/${p}.webp`, import.meta.url).href, p).catch(() => null); }));
+      for (const [n, [p, x, y, w, h, k]] of Object.entries(PASKI_VFX)) if (ark[p]) obrazyVfx[n] = { arkusz: ark[p], x, y, w, h, k };
       { const im = await zaladujObraz(new URL('../grafika/vfx/upior-dym.webp', import.meta.url).href, 'upior-dym').catch(() => null); if (im) obrazyVfx['upior-idle-anim'] = { arkusz: im, x: 0, y: 0, w: 2048, h: 256, k: 8 }; }   // v561: miękki dym zamiast białych plam (narzedzia/upior-dym.py)
       obrazyVfx.paralaksa = !ROZDZIAL.grafika.paralaksa ? null : await zaladujObraz(new URL(`../grafika/vfx/paralaksa-${ROZDZIAL.grafika.paralaksa}.webp`, import.meta.url).href, 'paralaksa').catch(() => null); }   // v290 (plan 7.1)
     if (ROZDZIAL.handel?.sidla) await Promise.all(['sidla-otwarte', 'sidla-zamkniete'].map(async n => { const im = await zaladujObraz(new URL(`../grafika/przedmioty/${n}.webp`, import.meta.url).href, n).catch(() => null); if (im) obrazyVfx[n] = im; }));   // v604
