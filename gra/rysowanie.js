@@ -5194,7 +5194,7 @@ void main() {
           const kF = b.cios.kat || 0, cF = Math.cos(kF), sF = Math.sin(kF), pionF = Math.abs(sF) > 0.55 && Math.abs(sF) > Math.abs(cF) * 0.95;
           if ((flowK = BOH_FLOW.cios(pionF && sF < 0, pionF && sF > 0, b.cios, stanRys.zPlecow === b.cios))) { stanRys.kierG = pionF ? sF < 0 ? 'g' : 'd' : 'b'; flipX = pionF ? 1 : cF < -0.15 ? -1 : cF > 0.15 ? 1 : stanRys.kierX; yOff = 0; }
         }
-        if (flowK) skXMult = skYMult = flowK.s / kN; if (oddechG !== 1) skYMult *= oddechG;
+        if (flowK) { skYMult = flowK.s / kN; skXMult = skYMult * (flowK.sx || 1); } if (oddechG !== 1) skYMult *= oddechG;
         bohS.texture = flowK ? flowK.t : texN; stanRys.flowK = flowK;
         bohS.anchor.set(flowK ? flowK.ax : 0.5, flowK ? flowK.ay : anchorYN);
         bohS.scale.set(kN * skXMult * flipX, kN * skYMult);

@@ -42,6 +42,9 @@ const ARK = {
 const WIELK = { p29: 0.8, p213: 0.82, p216: 0.85, p219: 0.88, p222: 0.91, p225: 0.92, p228: 0.91, p231: 0.9, p234: 0.88, p238: 0.87, p244: 0.87, p250: 0.85, p254: 0.83, p258: 0.82,
   d114: 0.96, d118: 0.96, d121: 0.97, d214: 0.92, d216: 0.93, d218: 0.95, d220: 0.96, d222: 0.95, d224: 0.95, d228: 0.93, d232: 0.91, d235: 0.89, d238: 0.88, d242: 0.87,
   u0: 1.03, u1: 1.05, u2: 1.06, u3: 1.06, u4: 1.07, u5: 1.07, u6: 1.07, u7: 1.07, u8: 1.05, u9: 1.05, u10: 1.05, u11: 1.05, u12: 1.05, u13: 1.05, u14: 1.07, u15: 1.07, u16: 1.06, u17: 1.06, u18: 1.06, u19: 1.05, u20: 1.04, u21: 1.03, u22: 1.02 };   // v660 (Sal: „postać się ciut zmniejsza przy przewrocie w górę”): głowa i ramiona są tej samej szerokości co w biegu, ale skulony od tyłu wygląda na mniejszego, więc w środku przewrotu trochę go powiększam
+// v795 (Sal: „jak biegnę, jestem chyba większej postury, jak staję, to od razu widać, jak maleje”): film biegu ma szerszy tułów niż rysunki, na których stoi i walczy. [wielkość, szerokość]
+const POSTURA = { brd: [0.97, 0.93], jd: [0.97, 0.93], brg: [1, 0.93], jg: [1, 0.94], brb: [0.96, 1] };
+const postura = k => POSTURA[(/^(brd|brg|brb|jd|jg)\d/.exec(k) || [])[1]] || [1, 1];
 const BIEG_PLYNNY = {   // v686 (Sal: „strasznie widać, jak tą ręką cofa”): stara dwunastka brała kawałek filmu, w którym bliższa ręka przeskakiwała z przodu na tył; pierwsza klatka to stopa na ziemi
   biegBok: ["brb72","brb73","brb74","brb75","brb76","brb77","brb78","brb79","brb80","brb81","brb82","brb83","brb84","brb85","brb86","brb87","brb88","brb89","brb90","brb91","brb92","brb93","brb70","brb71"],
   biegDol: ["brd48","brd49","brd50","brd51","brd52","brd53","brd54","brd33","brd34","brd35","brd36","brd37","brd38","brd39","brd40","brd41","brd42","brd43","brd44","brd45","brd46","brd47"],
@@ -138,7 +141,7 @@ export function dolaczBohFlow(P) {
   const T = {}, F = { arkusze: [], jest: { bieg: false, ruch: false, miecz: false, gora: false, przewBok: false, przewDol: false, serieBok: false, serieGora: false, serieDol: false, pchniecia: false, obrot: false } };
   for (const [n, A] of Object.entries(ARK)) { const im = new Image();
     im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON; F.arkusze.push(bt);   // v780: do wgrania na kartę zawczasu
-      for (const [k, [x, y, w, h, ax, ay, m]] of Object.entries(A.k)) T[k] = { k, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * (m || 1) * (WIELK[k.replace(/m$/, '')] || 1) };
+      for (const [k, [x, y, w, h, ax, ay, m]] of Object.entries(A.k)) T[k] = { k, t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * (m || 1) * (WIELK[k.replace(/m$/, '')] || 1) * postura(k)[0], sx: postura(k)[1] };
       F.jest[n] = true; };
     im.onerror = () => console.warn('[v633] brak grafika/' + A.plik); im.src = new URL('../grafika/' + A.plik, import.meta.url).href; }
   { const im = new Image(); im.onload = () => { const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON; F.arkusze.push(bt); F.zar = {}; for (const [k, [x, y, w, h, ax, ay]] of Object.entries(ZAR.k)) F.zar[k] = { t: new P.Texture(bt, new P.Rectangle(x, y, w, h)), ax, ay, s: SKALA * 2 }; };

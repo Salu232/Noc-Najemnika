@@ -8,3 +8,6 @@ for z,n in (('prz','dol'),('bok','bok')):
     zapisz(b*a[...,None],a,f'wy/bieg_miecz_{n}_start.png',y.max(),(x.min()+x.max())/2,780,y.max()-y.min())
 im=np.asarray(Image.open('g_czysta.png')).astype(np.float32); f,al=rgba(im); y,x=np.where(al>.5); top=y.min()
 zapisz(f*al[...,None],al,'wy/bieg_miecz_gora_start.png',892,985,680,570)
+d=np.load('tyl2.npz')
+for i in range(3):
+    b,a=d[f'b{i}'],d[f'a{i}']; body=np.where(d['a0'][:, :1100]>.5)[0]; zapisz(b,a,f'wy/tyl_{i+1}.png',1400,850,780,body.max()-body.min())
