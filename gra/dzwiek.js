@@ -2,14 +2,17 @@ import { ROZDZIAL } from './swiat.js';   // E0.3: odgłosy, ambient i zestaw dź
 import { glosnoscZ } from './opcje.js';   // v640: suwaki głośności z pauzy
 // Dźwięki składane w przeglądarce (Web Audio), bez plików. Prowizorka, dopóki nie wybierzemy prawdziwych.
 // v640: calosc (cisza przy parowaniu przygasza wszystko) ← glosnosc (reszta dźwięków) i muzG (muzyka); głosy idą osobno, elementem audio
-let ac = null, calosc = null, glosnosc = null, muzG = null, szumBufor = null, wlaczony = true;
+let ac = null, calosc = null, glosnosc = null, otG = null, cel = null, muzG = null, szumBufor = null, wlaczony = true;
+
+const WALKA = 0.8;   // v796 (Sal: „walka już jest dobra, minimalnie te dźwięki przyciszyć”): 2 dB ciszej niż dotąd
+// cel: dokąd idą dźwięki z kodu i próbki; na czas otoczenie() to otG, więc wiatr, ogień i las mają swój suwak
 
 export function obudzDzwiek() {
   try {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ac = new AC(); calosc = ac.createGain(); calosc.gain.value = 0.55; calosc.connect(ac.destination);
-      glosnosc = ac.createGain(); glosnosc.connect(calosc); muzG = ac.createGain(); muzG.connect(calosc); ustawGlosnosci();
+      glosnosc = cel = ac.createGain(); glosnosc.connect(calosc); otG = ac.createGain(); otG.connect(calosc); muzG = ac.createGain(); muzG.connect(calosc); ustawGlosnosci();
       szumBufor = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate);
       const d = szumBufor.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       wczytajUtwor(); wczytajProbki();
@@ -22,7 +25,7 @@ export function obudzDzwiek() {
 export function ustawGlosnosci() {
   if (glosTeraz) glosTeraz.volume = glosnoscZ('glosy');
   if (!ac) return;
-  glosnosc.gain.value = glosnoscZ('reszta'); muzG.gain.value = glosnoscZ('muzyka'); if (stalG) stalG.gain.value = 0.55 * glosnoscZ('reszta');
+  glosnosc.gain.value = WALKA * glosnoscZ('reszta'); otG.gain.value = glosnoscZ('otoczenie'); muzG.gain.value = glosnoscZ('muzyka'); if (stalG) stalG.gain.value = 0.55 * WALKA * glosnoscZ('reszta');
 }
 
 export function przelaczDzwiek() { wlaczony = !wlaczony; if (!wlaczony) uciszGlos(); return wlaczony; }
@@ -37,19 +40,19 @@ function szum(t, czas, filtr, od, doHz, szczyt, q = 1) {
   const z = ac.createBufferSource(); z.buffer = szumBufor;
   const f = ac.createBiquadFilter(); f.type = filtr; f.Q.value = q; f.frequency.setValueAtTime(od, t); f.frequency.exponentialRampToValueAtTime(doHz, t + czas);
   const g = ac.createGain(); obwiednia(g, t, szczyt, 0.01, czas);
-  z.connect(f); f.connect(g); g.connect(glosnosc); z.start(t, Math.random() * 0.2); z.stop(t + czas + 0.05);
+  z.connect(f); f.connect(g); g.connect(cel); z.start(t, Math.random() * 0.2); z.stop(t + czas + 0.05);
 }
 function ton(t, czas, typ, od, doHz, szczyt) {
   const o = ac.createOscillator(); o.type = typ; o.frequency.setValueAtTime(od, t); o.frequency.exponentialRampToValueAtTime(doHz, t + czas);
   const g = ac.createGain(); obwiednia(g, t, szczyt, 0.005, czas);
-  o.connect(g); g.connect(glosnosc); o.start(t); o.stop(t + czas + 0.05);
+  o.connect(g); g.connect(cel); o.start(t); o.stop(t + czas + 0.05);
 }
 
 // v593: stal o stal. Kilka nieharmonicznych tonów (jak w prawdziwej klindze), wysokie gasną szybciej. Idzie obok wspólnej głośności, żeby cisza przy parowaniu go nie przygasiła
 let stalG = null;
 const STOPNIE = [1, 1.122, 1.335];   // v594: każda kolejna wymiana brzmi wyżej
 function stal(t, baza, czas, szczyt, jasna = 1) {
-  if (!stalG) { stalG = ac.createGain(); stalG.gain.value = 0.55 * glosnoscZ('reszta'); stalG.connect(ac.destination); }
+  if (!stalG) { stalG = ac.createGain(); stalG.gain.value = 0.55 * WALKA * glosnoscZ('reszta'); stalG.connect(ac.destination); }
   const st = 1 + (Math.random() - 0.5) * 0.05;
   for (const [m, g, d] of [[1, 1, 1], [1.483, 0.62, 0.8], [2.09, 0.5 * jasna, 0.62], [2.756, 0.34 * jasna, 0.42], [3.91, 0.2 * jasna, 0.26]]) {
     const o = ac.createOscillator(), w = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(baza * m * st * 1.012, t); o.frequency.exponentialRampToValueAtTime(baza * m * st, t + 0.05);
@@ -310,7 +313,7 @@ function wczytajProbki() {
 function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   const b = probki[n], t = ac.currentTime; if (!b || t - (ostatnio[n] ?? -9) < odstep) return !!b;
   ostatnio[n] = t;
-  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(glosnosc); zr.start(t + po);
+  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(cel); zr.start(t + po);
   return true;
 }
 let kamienPod = false; const krok = g => miecz(kamienPod ? 'krok-kamien' : 'krok-ziemia', g);
@@ -423,7 +426,7 @@ function petlaSzumu(sek) {
   const z = ac.createBufferSource(); z.buffer = b; z.loop = true; z.start(); return z;
 }
 function zbudujOtoczenie() {
-  const wyj = ac.createGain(); wyj.gain.value = 0.0001; wyj.connect(glosnosc);
+  const wyj = ac.createGain(); wyj.gain.value = 0.0001; wyj.connect(otG);
   // deszcz: szum przez filtr; na dworze jasny, w izbie stłumiony
   const dz = petlaSzumu(4), dzF = ac.createBiquadFilter(); dzF.type = 'lowpass'; dzF.frequency.value = 7000;
   const dzH = ac.createBiquadFilter(); dzH.type = 'highpass'; dzH.frequency.value = 400;
@@ -472,7 +475,8 @@ function zLasu(t, blisko) {                                           // jedno z
   }
 }
 // s: { gra: czy gra trwa (nie pauza), wIzbie, ogien: 0..1 jak blisko i jak mocno pali się ognisko, napiecie: 0..1 przed falą, walka }
-export function otoczenie(s) {
+export function otoczenie(s) { if (!ac) return; cel = otG; try { otoczenieTo(s); } finally { cel = glosnosc; } }
+function otoczenieTo(s) {
   if (!ac || ac.state !== 'running') return;
   if (!oto) oto = zbudujOtoczenie();
   const t = ac.currentTime, on = wlaczony && s.gra;
@@ -486,7 +490,7 @@ export function otoczenie(s) {
     for (const [n, cel] of [['wiatr-ruiny', s.wIzbie ? 0 : s.walka ? 0.35 : 0.6], ['ognisko-trzask', 1.4 * s.ogien]]) {
       if (!probki[n]) continue;
       let p = oto[n];
-      if (!p) { const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = probki[n]; zr.loop = true; g.gain.value = 0.0001; zr.connect(g); g.connect(glosnosc); zr.start(t, Math.random() * probki[n].duration); p = oto[n] = { zr, g }; }
+      if (!p) { const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = probki[n]; zr.loop = true; g.gain.value = 0.0001; zr.connect(g); g.connect(otG); zr.start(t, Math.random() * probki[n].duration); p = oto[n] = { zr, g }; }
       p.g.gain.setTargetAtTime(on ? Math.max(0.0001, cel) : 0.0001, t, 0.8);
     }
     if (on && !s.walka && !s.wIzbie && probki['kruk-krakanie']) { if (oto.kruk === undefined) oto.kruk = t + 12 + Math.random() * 15; if (t >= oto.kruk) { probka('kruk-krakanie', 0.3 + Math.random() * 0.15, 20); oto.kruk = t + 25 + Math.random() * 20; } }

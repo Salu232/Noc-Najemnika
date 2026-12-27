@@ -4,7 +4,7 @@ const W = await import('../gra/walka.js'), D = await import('../gra/dane.js');
 let zle = 0; const spr = (n, w, m) => { const ok = JSON.stringify(w) === JSON.stringify(m); if (!ok) zle++; console.log(ok ? 'ok ' : 'ZLE', n, JSON.stringify(w), ok ? '' : 'ma być ' + JSON.stringify(m)); };
 const gra = W.nowaGra(); gra.faza = 'przerwa'; gra.fazaCzas = 99; gra.grosze = 999;
 spr('start mikstur', gra.bohater.mikstury, 2);
-spr('limit bez pasa', W.maxMikstur(gra), 5); gra.sprzet.pas = 1; spr('limit pas 1', W.maxMikstur(gra), 6); gra.sprzet.pas = 3; spr('limit pas 3', W.maxMikstur(gra), 7); gra.sprzet.pas = 0;
+spr('limit bez pasa', W.maxMikstur(gra), 4); gra.sprzet.pas = 1; spr('limit pas 1', W.maxMikstur(gra), 5); gra.sprzet.pas = 3; spr('limit pas 3', W.maxMikstur(gra), 5); gra.sprzet.pas = 0;
 const R = Object.keys(D.HANDLARZ.rzuty); spr('rzuty w sklepie', R, { polana: ['noze', 'pochodnia'], bagno: ['bomba', 'noze', 'trucizna', 'pochodnia', 'sol'], kurhan: ['bomba', 'noze', 'napar', 'pochodnia', 'sol', 'trucizna'] }[globalThis.MAPA_NOCY]);
 W.kupRzut(gra, 'noze'); spr('kupione noże', gra.rzuty.noze, 3); spr('na pasku', gra.ksiega.miejsca.includes('noze'), true);
 const pole = gra.ksiega.miejsca.indexOf('noze'), pusty = { ruchX: 0, ruchY: 0, kat: 0, atakStart: false, atakTrzyma: false, atakKat: null, blok: false, unik: false };

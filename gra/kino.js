@@ -107,7 +107,7 @@ export function filmZMenu(ekran, film, zywe, { glos, zaGlos = 0.4, potem }) {
     const v0 = film.volume, t0 = performance.now();
     const cisz = () => { const q = Math.min(1, (performance.now() - t0) / ms); film.volume = v0 * (1 - q); if (a) a.volume = glosnoscZ('glosy') * (1 - q); if (q < 1) requestAnimationFrame(cisz); };
     requestAnimationFrame(cisz);
-    kurtyna(true, ms, () => { film.pause(); if (a) a.pause(); ekran.hidden = true; ekran.classList.remove('rusza'); zywe.gas(); film.removeAttribute('src'); film.load(); film.volume = glosnoscZ('reszta'); potem(); });
+    kurtyna(true, ms, () => { film.pause(); if (a) a.pause(); ekran.hidden = true; ekran.classList.remove('rusza'); zywe.gas(); film.removeAttribute('src'); film.load(); film.volume = Math.min(1, glosnoscZ('reszta')); potem(); });
   };
   const wolno = () => performance.now() - od > 500;                     // podwójne kliknięcie w „Zacznij przygodę” nie pomija filmu
   const klik = () => { if (wolno()) koniec(400); };
@@ -122,5 +122,5 @@ export function filmZMenu(ekran, film, zywe, { glos, zaGlos = 0.4, potem }) {
     if (film.duration && film.currentTime >= film.duration - 0.85) { koniec(800); return; }
     if (!ruszyl && performance.now() - od > 5000) { koniec(800); return; }   // film utknął: nie trzymamy gracza w menu bez przycisków
     requestAnimationFrame(pilnuj); };
-  setTimeout(() => { if (po) return; film.muted = false; film.volume = glosnoscZ('reszta'); const p = film.play(); if (p && p.catch) p.catch(() => { film.muted = true; film.play().catch(() => koniec(800)); }); pilnuj(); }, 400);
+  setTimeout(() => { if (po) return; film.muted = false; film.volume = Math.min(1, glosnoscZ('reszta')); const p = film.play(); if (p && p.catch) p.catch(() => { film.muted = true; film.play().catch(() => koniec(800)); }); pilnuj(); }, 400);
 }

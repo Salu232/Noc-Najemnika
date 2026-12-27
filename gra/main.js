@@ -232,7 +232,7 @@ async function start() {
     const dalej = () => { if (po) return; po = true; removeEventListener('keydown', klaw, true); fw.pause();
       fs.classList.add('gasnie'); setTimeout(() => { pokaz('film-pelny', false); fs.classList.remove('gasnie'); fw.removeAttribute('src'); fw.load(); potem(); }, 900); };
     const klaw = e => { if ([' ', 'enter', 'e', 'escape'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); dalej(); } };
-    fw.muted = wycisz; fw.volume = glosnoscZ('reszta'); fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
+    fw.muted = wycisz; fw.volume = Math.min(1, glosnoscZ('reszta')); fw.onended = dalej; fw.onerror = dalej; fs.onclick = dalej; addEventListener('keydown', klaw, true);
     fw.src = 'grafika/filmy/' + plik + '.mp4'; fw.currentTime = 0; pokaz('film-pelny', true);
     const p = fw.play(); if (p && p.catch) p.catch(() => { fw.muted = true; fw.play().catch(dalej); });
   }
@@ -274,7 +274,7 @@ async function start() {
     }
   }
   // v640: trzy suwaki głośności i wyłącznik wstrząsów ekranu, zapis w przeglądarce
-  for (const co of ['muzyka', 'glosy', 'reszta']) {
+  for (const co of ['muzyka', 'glosy', 'reszta', 'otoczenie']) {
     const s = $('gl-' + co), o = $('gl-' + co + '-w'); s.value = opcje[co]; o.textContent = opcje[co] + '%';
     s.addEventListener('input', () => { opcje[co] = +s.value; o.textContent = s.value + '%'; zapiszOpcje(); ustawGlosnosci(); });
     s.addEventListener('keydown', e => e.stopPropagation());

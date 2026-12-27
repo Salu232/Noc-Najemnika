@@ -522,7 +522,7 @@ export function sprzedajSprzet(gra, id) {
   const i = gra.rzeczy.indexOf(id), c = cenaSkupuSprzetu(id); if (i < 0 || !(c > 0)) return false;
   gra.rzeczy.splice(i, 1); gra.grosze += c; gra.handlarz.liczy = 3; gra.zdarzenia.push({ typ: 'grosze' }); return true;
 }
-export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0) + (poz(gra, 'pas') >= 3 ? 1 : 0);
+export const maxMikstur = (gra) => LUP.max + (poz(gra, 'pas') >= 1 ? 1 : 0);
 // v196 (krok 4): kowal u starca
 export function kosztSprzetu(gra, id) { const L = SPRZET[id]; return L ? L.poziomy[poz(gra, id)] || null : null; }
 export function mozeKupicSprzet(gra, id) {

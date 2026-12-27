@@ -24,5 +24,5 @@ for q in d['paski']:
     elif len(q) > 7 and 1180 < q[4] < 1183: q[6] = 1240   # róg ściany: bohater stojący tuż przed nią nie traci boku
 Z = Z.crop((0, 0, Z.width, YP + hm + 2)); d['paski'] += nowe; d['wiata'] = 1
 # bryły: słupy, skrzynia, kije pod ścianą i domknięcie płotu z lewej; reszta wolna
-d['wielokaty'][0:1] = [[[992.6, 1198.5], [1029.4, 1177.8], [1063, 1194], [1063, 1217], [1038, 1229.5], [1013, 1218], [1008, 1238], [998, 1238]], [[1092, 1277], [1104, 1277], [1104, 1284], [1092, 1284]], [[1126, 1258], [1138, 1263], [1160, 1255], [1190, 1250], [1150, 1229]]]
+d['wielokaty'][0:1] = [[[992.6, 1198.5], [1029.4, 1177.8], [1063, 1194], [1063, 1217], [1038, 1229.5], [1013, 1218], [1008, 1238], [998, 1238]], [[1092, 1277], [1104, 1277], [1104, 1284], [1092, 1284]], [[1142, 1246], [1150, 1254], [1190, 1250], [1150, 1231]]]
 s = s[:i] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[i + n:]; open(J, 'w', encoding='utf8', newline='').write(s); Z.save(Zp, quality=92, method=6, exact=True); print(len(nowe), 'pasków z przodu', X)
