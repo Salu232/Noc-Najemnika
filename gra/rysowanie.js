@@ -2561,11 +2561,14 @@ void main() {
     const m = new P.Sprite(T.maskaWiru); m.anchor.set(0.5); k.addChild(m); sp.mask = m;
     k.baza = baza; k.sp = sp; k.obr = obr; k.lej = lej; k.maska = m; return k;
   })();
+  // v787 (Sal: „fioletowy nie pasuje, wygląda jak wklejone, trzeba pomyśleć inaczej”): zamiast rany w powietrzu słup tuszowego dymu z głębi szczeliny. Kłęby rodzą się w rozpadlinie,
+  // rosną, skręcają i rwą się u góry; na dole prześwituje przez nie żar. Tekstura: grafika/portal-dym.webp (narzedzia/portal-zar.py).
+  const texDymu = P.BaseTexture.from(new URL('../grafika/portal-dym.webp', import.meta.url).href), KLEBY = [0, 1, 2, 3].map(n => new P.Texture(texDymu, new P.Rectangle(n * 192, 0, 192, 192)));
   const portaleS = Array.from({ length: NPORT }, () => {
-    const k = new P.Container(); k.visible = false; aktorzy.addChild(k); const kot = [0.33, 0.985], w = 281, h = 760;   // kotwica: dolny koniec rany tkwi w rozpadlinie
-    k.rana = new P.Sprite(texPor('rana')); k.rana.anchor.set(...kot); k.addChild(k.rana);
-    k.glab = [0, 1, 2].map(() => { const s = new P.Sprite(texPor('rana-glab')); s.anchor.set(0.485, 0.496); s.position.set((0.485 - kot[0]) * w, (0.496 - kot[1]) * h); k.addChild(s); return s; });
-    k.zar = new P.Sprite(texPor('rana-zar')); k.zar.anchor.set(...kot); k.zar.blendMode = P.BLEND_MODES.ADD; k.addChild(k.zar); return k;
+    const k = new P.Container(); k.visible = false; aktorzy.addChild(k);
+    k.zar = new P.Sprite(T.cieplo); k.zar.anchor.set(0.5); k.zar.blendMode = P.BLEND_MODES.ADD; k.zar.tint = RP.blask ?? 0xff6a24;
+    k.kleby = Array.from({ length: 16 }, (_, n) => { const s = new P.Sprite(KLEBY[n % 4]); s.anchor.set(0.5); s.n = n; s.los = [Math.random(), Math.random(), Math.random() < 0.5 ? -1 : 1]; return s; });
+    k.addChild(...k.kleby.slice(0, 11), k.zar, ...k.kleby.slice(11)); return k;
   });
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
@@ -4309,7 +4312,7 @@ void main() {
         stanRys.rozplOd = czas; efUm.rozplat(b, b.kat, (x, y) => { gra.wstrzas = Math.max(gra.wstrzas || 0, 6); for (let n = 0; n < 4; n++) kurz(x + Math.cos(b.kat) * n * 30, y + Math.sin(b.kat) * n * 30 * PERSP, b.kat + (n % 2 ? 1.3 : -1.3), 2, 1.1); }); }   // v729: bez ognistego wachlarza, który zasłaniał bohatera; rysę w ziemi dokłada efUm w chwili uderzenia
       if (z.typ === 'doskok_obrot') efUm.ladowanie(z.x, z.y, z.krag, !b.brodzi);   // v737: ziemia pęka pod lądującym
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
-      if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: 0x9a40ff, ziemia: true }); }
+      if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: RP.zamkniecie ?? 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: RP.obwodka, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
       if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
       if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
@@ -6639,7 +6642,7 @@ void main() {
     // (z przestrzeleniem), potem oddycha; przy zamykaniu zrasta się w pionową kreskę i znika w czarnym dymie.
     const latwo3 = (q) => q * q * (3 - 2 * q);
     const portalZObrazow = (p, i, g, bl, dt) => {
-      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1, kol = RP.kol, jasny = RP.jasny;
+      const zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
       const zi = latwo3(Math.min(1, p.t / 0.5)), zz2 = Math.min(1, zk * 1.6), wWodzie = p._woda ??= !!(wirBagna && portaleZ[i] && glebia(p.x, p.y) > 0);
       const z = wWodzie ? portaleZ[i] : rozpadliny[i]; z.visible = true; z.position.set(p.x, p.y); z.alpha = zi * zz2;
       if (z.wir) {                                                     // wir: kręci się, przy otwarciu szybciej, i wciąga wodę falami do środka
@@ -6654,32 +6657,25 @@ void main() {
         if (Math.random() < dt * 9 * zk * zi) obloczek(p.x + losuj(-55, 55), p.y + losuj(-6, 6), losuj(-6, 6), losuj(-70, -34), 1.6, 0.6, losuj(0.8, 1.5), 0.9, RP.iskra, false);   // iskry unoszące się ze szczeliny
       }
       let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
-      const oddech = 1 + 0.045 * Math.sin(czas * 3.1 + i * 1.3), sx = 0.42 * o * zk * zk * oddech, sy = 0.31 * Math.min(1, 0.4 + 0.6 * o) * (0.4 + 0.6 * zk);
-      const sz = portaleS[i], H = 760 * sy, W = 281 * sx / 2 * 0.5, sr = p.y + 4 - H / 2, gora = p.y + 4 - H;
-      if (o > 0.01 && zk > 0.02) {
-        sz.visible = true; sz.position.set(p.x - 6, p.y + 4); sz.scale.set(sx, sy); sz.skew.x = 0.018 * Math.sin(czas * 1.7 + i * 2.1); sz.zIndex = p.y - 3;
-        sz.glab.forEach((s, n) => { const q = (czas * 0.22 + n / 3) % 1; s.scale.set(0.22 + 0.80 * q); s.alpha = Math.sin(Math.PI * q) * 0.7; s.rotation = 0.05 * Math.sin(czas * 0.9 + n * 2); s.zIndex = n; });   // wnętrze płynie ku nam
-        const bl2 = Math.sin(czas * 23 + i) * Math.sin(czas * 7.3 + i * 3) > 0.62 ? 0.5 : 0; sz.zar.alpha = Math.min(1, 0.34 + 0.22 * Math.sin(czas * 5.2 + i * 1.9) + bl2) * zk;   // żar pulsuje i co jakiś czas strzela
+      const sz = portaleS[i], H = 175 * Math.min(1, o) * (0.35 + 0.65 * zk), W = 40 * Math.min(1, o) * zk, sr = p.y + 4;
+      if (o > 0.01 && zk > 0.02) {   // v787: słup dymu; przy rozdarciu bucha wyżej, potem wije się równo, przy zamykaniu opada w szczelinę
+        const buch = 1 + 0.55 * Math.max(0, 1 - Math.abs(p.t - 0.85) / 0.45), wiatr = -9 - 5 * Math.sin(czas * 0.7 + i); sz.visible = true; sz.position.set(p.x, p.y); sz.zIndex = p.y - 3;
+        for (const s of sz.kleby) {
+          const f = czas * (0.30 + 0.09 * s.los[0]) + s.n / 16 + i * 0.37, q = f - Math.floor(f), ob = Math.floor(f), lx = ((s.los[1] * 97 + ob * 0.618) % 1 - 0.5) * 2;   // każdy obieg wychodzi w innym miejscu szczeliny
+          const g1 = Math.min(1, q / 0.16), g2 = Math.max(0, 1 - Math.max(0, q - 0.45) / 0.55), wys = H * buch * q ** 0.9;
+          s.position.set(lx * 58 * (1 - 0.55 * q) + Math.sin(f * 5.1 + s.n) * 11 * q + wiatr * q * q * 3, -lx * 17 * (1 - q) - wys + 6);
+          const k = (0.29 + 0.31 * q) * (0.55 + 0.45 * Math.min(1, o)); s.scale.set(k * (1 + 0.12 * Math.sin(czas * 2 + s.n)) * s.los[2], k * (1.05 + 0.35 * q)); s.rotation = s.los[2] * (0.25 + q * 1.1) + s.n;
+          s.alpha = g1 * g2 * (0.86 - 0.3 * q) * Math.min(1, zk * 1.5); s.tint = RP.dym ?? 0x120b09;
+        }
+        const tetni = 0.75 + 0.25 * Math.sin(czas * 4.7 + i * 1.9) * Math.sin(czas * 2.1 + i); sz.zar.position.set(0, -6); sz.zar.width = 170 * Math.min(1, o); sz.zar.height = 74 * (0.6 + 0.4 * o); sz.zar.alpha = 0.34 * tetni * zk;
       }
       g.clear(); g.zIndex = p.y - 2.9;
-      if (H > 4 && W > 3) {
-        if (Math.random() < dt * 4 * zk && W > 6) {                      // wyładowanie z brzegu do ziemi
-          const st = Math.random() < 0.5 ? -1 : 1, os = p.x - 6 + H * 0.02, L = [[os + st * W * 0.8, gora + H * losuj(0.35, 0.75)]];   // v659: cienka, łamana iskra z poświatą zamiast grubej kreski
-          for (let j = 0; j < 6; j++) { const [a, b] = L[L.length - 1]; L.push([a + st * losuj(1, 6), b + losuj(-3, 9)]); }
-          for (const [gr, ko, al] of [[4, RP.obwodka, 0.28], [1.1, RP.iskra, 0.9]]) { g.lineStyle(gr, ko, al); g.moveTo(...L[0]); for (const q of L.slice(1)) g.lineTo(...q); }
-          g.lineStyle(0);
-        }
-      }
       if (!p._pek && p.t > 0.55) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; kurz(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 9, a, 1, 1.6); } }
       if (p.t < 0.55 && Math.random() < dt * 14) obloczek(p.x + losuj(-30, 30), p.y + losuj(-8, 8), losuj(-6, 6), losuj(-40, -20), 3, losuj(10, 16), losuj(0.7, 1.1), 0.45, 0x0c0610, false);   // rysa dymi
       if (p.zamyka && !p._zrosl) { p._zrosl = true; for (let k = 0; k < 14; k++) obloczek(p.x + losuj(-14, 14), p.y - losuj(10, 120), losuj(-30, 30), losuj(-50, -10), 4, losuj(14, 24), losuj(0.8, 1.4), 0.6, 0x08040a, false); }   // zasklepia się w czarny dym
       const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
-      bl.position.set(p.x, p.y - 30 - H * 0.35); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 1.5 + 50 * zi); bl.alpha = (0.26 + 0.6 * Math.max(0, 1 - Math.abs(p.t - 0.62) / 0.16)) * Math.max(zi * 0.5, Math.min(1, o)) * zk;   // v659: słabiej, żeby wnętrze rany zostało czarne; mocny błysk tylko w chwili rozdarcia
+      bl.position.set(p.x, p.y - 14); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 0.9 + 50 * zi); bl.alpha = (0.1 + 0.6 * Math.max(0, 1 - Math.abs(p.t - 0.62) / 0.16)) * Math.max(zi * 0.5, Math.min(1, o)) * zk;   // v659: słabiej, żeby wnętrze rany zostało czarne; mocny błysk tylko w chwili rozdarcia
       stawStempel(swiatlaPortali[i], p.x, p.y - 20 - H * 0.4, (90 + H * 0.8) * puls, 0.75 * Math.max(zi * 0.4, Math.min(1, o)) * zk);
-      if (o > 0.5 && Math.random() < dt * 16 * zk) {                    // dym wciągany do środka
-        const a = Math.random() * TAU, d = losuj(60, 110), x0 = p.x + Math.cos(a) * d, y0 = sr + Math.sin(a) * d * 0.6;
-        obloczek(x0, y0, (p.x - x0) * 1.2, (sr - y0) * 1.2, 3, 1, 0.8, 0.7, Math.random() < 0.3 ? kol : jasny, false);
-      }
     };
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
@@ -6688,7 +6684,7 @@ void main() {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
         bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = portaleS[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
-        if (portaleS[i].rana.texture.baseTexture.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
+        if (texDymu.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
         const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);

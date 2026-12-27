@@ -145,7 +145,7 @@ export function przygotujHud() {
     ustaw('odtrutki', gra.odtrutki || 0, v => { const e = document.getElementById('przycisk-odtrutka'); if (e) { e.classList.toggle('pusta', !v); const c = e.querySelector('b'); if (c) c.textContent = v; } });
     // v602 (SKLEP_EKONOMIA §2B): dwie rzeczy na noc, licznik od zmierzchu i w ciszy między falami
     { const l = przygotowania(gra), pokazP = !gra.krypta && (gra.faza === 'wstep' || gra.faza === 'przerwa');
-      ustaw('przygot', pokazP ? `${gra.faza === 'wstep' ? 'Przed nocą' : 'Na tę noc'} ${l.length}/${PRZED_ZMROKIEM.ile}|${l.map(id => PRZED_ZMROKIEM.nazwy[id]).join(', ')}|${gra.nastawienie ? NASTAWIENIA[gra.nastawienie].nazwa : mozeNastawic(gra) ? 'nastawienie: usiądź przy ogniu' : ''}` : '', v => {
+      ustaw('przygot', pokazP ? `${gra.faza === 'wstep' ? 'Przed nocą' : 'Na tę noc'} ${l.length}/${PRZED_ZMROKIEM.ile}|${l.map(id => PRZED_ZMROKIEM.nazwy[id]).join(', ')}|${gra.nastawienie ? NASTAWIENIA[gra.nastawienie].nazwa : mozeNastawic(gra) ? '· nastawienie przy ognisku' : ''}` : '', v => {
         const e = document.getElementById('zapas-przygot'); if (!e) return; e.hidden = !v; e.textContent = ''; if (!v) return;
         const [ile, co, nast] = v.split('|'), s = document.createElement('b'); s.textContent = ile.replace(/ \d+\/\d+$/, ''); e.append(s);   // v651: ile rzeczy z dwóch pokazują dwa znaki
         for (let i = 0; i < PRZED_ZMROKIEM.ile; i++) { const q = document.createElement('i'); q.className = i < l.length ? 'znak pelny' : 'znak'; e.append(q); }
