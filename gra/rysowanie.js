@@ -2565,12 +2565,13 @@ void main() {
   })();
   // v787 (Sal: „fioletowy nie pasuje, wygląda jak wklejone, trzeba pomyśleć inaczej”): zamiast rany w powietrzu słup tuszowego dymu z głębi szczeliny. Kłęby rodzą się w rozpadlinie,
   // rosną, skręcają i rwą się u góry; na dole prześwituje przez nie żar. Tekstura: grafika/portal-dym.webp (narzedzia/portal-zar.py).
-  const texDymu = P.BaseTexture.from(new URL('../grafika/portal-dym.webp', import.meta.url).href), KLEBY = [0, 1, 2, 3].map(n => new P.Texture(texDymu, new P.Rectangle(n * 192, 0, 192, 192)));
+  const texDymu = P.BaseTexture.from(new URL('../grafika/portal-dym.webp', import.meta.url).href), KLEBY = Array.from({ length: 84 }, (_, n) => new P.Texture(texDymu, new P.Rectangle(n % 12 * 144, (n / 12 | 0) * 180, 144, 180)));
+  // v797 (Sal: „przydał by się bardziej naturalny”): klatki prawdziwej symulacji dymu (narzedzia/portal-dym.py). 0…27 dym wydobywa się z pustej szczeliny, 28…83 pętla. Trzy słupy obok siebie, każdy w swoim tempie
   const portaleS = Array.from({ length: NPORT }, () => {
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k);
     k.zar = new P.Sprite(T.cieplo); k.zar.anchor.set(0.5); k.zar.blendMode = P.BLEND_MODES.ADD; k.zar.tint = RP.blask ?? 0xff6a24;
-    k.kleby = Array.from({ length: 16 }, (_, n) => { const s = new P.Sprite(KLEBY[n % 4]); s.anchor.set(0.5); s.n = n; s.los = [Math.random(), Math.random(), Math.random() < 0.5 ? -1 : 1]; return s; });
-    k.addChild(...k.kleby.slice(0, 11), k.zar, ...k.kleby.slice(11)); return k;
+    k.kleby = [[-36, 10, -0.98, 1.0, 19, 0.12], [38, -11, 1.02, 1.06, 21.5, 0.3], [2, 2, 1.2, 1.2, 17.5, 0]].map(([x, y, sx, sy, kls, poz], n) => { const s = new P.Sprite(KLEBY[0]); s.anchor.set(0.5, 0.892); s.position.set(x, y + 5); s.d = { sx: sx * 1.2, sy: sy * 1.2, kls, poz, n }; return s; });
+    k.addChild(k.kleby[1], k.kleby[0], k.zar, k.kleby[2]); return k;
   });
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
@@ -2698,9 +2699,10 @@ void main() {
 
   // ---------- rozmiar i kamera ----------
   let vw = 1, vh = 1, zoom = 1;
-  // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,9; v514 Sal: „bardziej przybliżyć”, było do 1,35), płynnie
-  let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(1.9, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
-  if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(1.9, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
+  // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,9; v514 Sal: „bardziej przybliżyć”, było do 1,35; v797 Sal: „za blisko, niewyraźne się robi”: najwyżej 1,4), płynnie
+  const BLISKO = 1.4;
+  let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(BLISKO, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
+  if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(BLISKO, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
   const kam = { x: OGNISKO.x, y: OGNISKO.y, gotowa: false };
   function rozmiar() {
     vw = innerWidth; vh = innerHeight;
@@ -5507,7 +5509,7 @@ void main() {
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
       { // v788: gdy bohater przechodzi z jednego ruchu w drugi (bieg, stanie, siadanie, blok), poprzedni rysunek gaśnie w 0,1 s na nowym, zamiast przeskoczyć. Ciosów i przewrotów nie dotyczy
-        const nK = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|[swhf][bdg]\d+(~r|~)?)/.exec(nK) || ['x'])[0].replace(/\d+/, '') + (bohS.scale.x < 0 ? '-' : '+');
+        const nK0 = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', nK = nK0.endsWith('~e') ? nK0.slice(0, 2) + '0' : nK0, rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|[swhf][bdg]\d+(~r|~)?)/.exec(nK) || ['x'])[0].replace(/\d+/, '') + (bohS.scale.x < 0 ? '-' : '+');
         if (rodz && stanRys.rodzP && rodz !== stanRys.rodzP && stanRys.klP) { const q = stanRys.klP; bohPop.texture = q.t; bohPop.anchor.set(q.ax, q.ay); bohPop.scale.set(q.sx, q.sy); bohPop.skew.set(q.k, 0); stanRys.przen = { od: czas, dx: q.dx, dy: q.dy }; }
         const u = stanRys.przen && rodz ? 1 - (czas - stanRys.przen.od) / 0.1 : 0; if (u <= 0) stanRys.przen = null;
         bohPop.visible = u > 0; if (u > 0) { bohPop.position.set(b.x + stanRys.przen.dx, b.y + stanRys.przen.dy); bohPop.zIndex = bohS.zIndex + 0.004; bohPop.alpha = bohS.alpha * u * (2 - u); bohPop.tint = bohS.tint; }
@@ -6675,13 +6677,10 @@ void main() {
       let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
       const sz = portaleS[i], H = 175 * Math.min(1, o) * (0.35 + 0.65 * zk), W = 40 * Math.min(1, o) * zk, sr = p.y + 4;
       if (o > 0.01 && zk > 0.02) {   // v787: słup dymu; przy rozdarciu bucha wyżej, potem wije się równo, przy zamykaniu opada w szczelinę
-        const buch = 1 + 0.55 * Math.max(0, 1 - Math.abs(p.t - 0.85) / 0.45), wiatr = -9 - 5 * Math.sin(czas * 0.7 + i); sz.visible = true; sz.position.set(p.x, p.y); sz.zIndex = p.y - 3;
+        sz.visible = true; sz.position.set(p.x, p.y); sz.zIndex = p.y - 3;
         for (const s of sz.kleby) {
-          const f = czas * (0.30 + 0.09 * s.los[0]) + s.n / 16 + i * 0.37, q = f - Math.floor(f), ob = Math.floor(f), lx = ((s.los[1] * 97 + ob * 0.618) % 1 - 0.5) * 2;   // każdy obieg wychodzi w innym miejscu szczeliny
-          const g1 = Math.min(1, q / 0.16), g2 = Math.max(0, 1 - Math.max(0, q - 0.45) / 0.55), wys = H * buch * q ** 0.9;
-          s.position.set(lx * 58 * (1 - 0.55 * q) + Math.sin(f * 5.1 + s.n) * 11 * q + wiatr * q * q * 3, -lx * 17 * (1 - q) - wys + 6);
-          const k = (0.29 + 0.31 * q) * (0.55 + 0.45 * Math.min(1, o)); s.scale.set(k * (1 + 0.12 * Math.sin(czas * 2 + s.n)) * s.los[2], k * (1.05 + 0.35 * q)); s.rotation = s.los[2] * (0.25 + q * 1.1) + s.n;
-          s.alpha = g1 * g2 * (0.86 - 0.3 * q) * Math.min(1, zk * 1.5); s.tint = RP.dym ?? 0x120b09;
+          const f = (p.t - 0.55 - s.d.poz) * s.d.kls * (1 + 0.03 * (i * 7 % 5 - 2)), kl = Math.floor(f < 28 ? f : 28 + (f - 28) % 56); s.visible = f >= 0; if (f < 0) continue;
+          s.texture = KLEBY[kl]; s.scale.set(s.d.sx * (0.75 + 0.25 * Math.min(1, o)) * (i % 2 ? -1 : 1), s.d.sy * (0.3 + 0.7 * zk)); s.alpha = (s.d.n === 2 ? 0.96 : 0.86) * Math.min(1, zk * 1.6); s.tint = RP.dym ?? 0x211a18;
         }
         const tetni = 0.75 + 0.25 * Math.sin(czas * 4.7 + i * 1.9) * Math.sin(czas * 2.1 + i); sz.zar.position.set(0, -6); sz.zar.width = 170 * Math.min(1, o); sz.zar.height = 74 * (0.6 + 0.4 * o); sz.zar.alpha = 0.34 * tetni * zk;
       }

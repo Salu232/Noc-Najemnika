@@ -74,7 +74,7 @@ def nogi(l, wbok=False, stoi=False):   # lista (obraz, klamra w obrazie, odchyle
     return W
 def wpis(wyj):   # podmienia nogi w bohater-chod-laduje.webp: n… do bloku, p… to te same obrazki z miejscem klamry z pozy ładowania
     import chod_laduje as cl, re; J = cl.G + 'gra/boh-flow.js'; s = open(J, encoding='utf8', newline='').read(); a = s.index('const CHOD_LAD'); e = s.index('}', a); K = {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'(\w+):\[([^\]]*)\]', s[a:e])}
-    A = Image.open(cl.G + 'grafika/bohater-chod-laduje.webp').convert('RGBA'); kl = [(k, A.crop((int(v[0]), int(v[1]), int(v[0] + v[2]), int(v[1] + v[3]))), v[4:]) for k, v in K.items() if k[0] in 'mh']; dod = {}
+    A = Image.open(cl.G + 'grafika/bohater-chod-laduje.webp').convert('RGBA'); kl = [(k, A.crop((int(v[0]), int(v[1]), int(v[0] + v[2]), int(v[1] + v[3]))), v[4:]) for k, v in K.items() if k[0] in 'mh' and (k[0] == 'm' or k[2:] == '0')]; dod = {}
     for l in 'bdg':
         h, m = K[f'h{l}0'], K[f'm{l}0']; dx = {'b': -7, 'd': 0, 'g': 0}[l]
         tryb(True); low = lambda k, d: [k[0] + h[6] - m[6] - dx, k[1] + h[7] - m[7], *d]
@@ -84,6 +84,7 @@ def wpis(wyj):   # podmienia nogi w bohater-chod-laduje.webp: n… do bloku, p�
         for i, (im, k, d) in enumerate(nogi(l, True) if l != 'b' else []): kl.append((f'r{l}{i}', im, [*k, *d]))
         for i, (im, k, d) in enumerate(nogi(l)): kl.append((f'n{l}{i}', im, [*k, *d]))
         im, k, d = nogi(l, stoi=True)[0]; kl.append((f'e{l}0', im, [*k, *d]))   # v796: stoi w bloku
+        for n in (25, 50, 75, 100): k, ob, an, q = cl.blok_cios(l, n); im, (an, q) = cl.przytnij(ob, an, q); kl.append((k, im, [*q, *(an - q)]))   # v797: góra przy przyjęciu ciosu
     X = Y = H = 0; SZ = 2000; poz = []
     for k, im, v in sorted(kl, key=lambda q: -q[1].height):
         if X + im.width + 2 > SZ: X = 0; Y += H + 2; H = 0
