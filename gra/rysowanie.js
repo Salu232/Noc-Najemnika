@@ -3536,7 +3536,7 @@ void main() {
     // Ma pierwszeństwo przed chodem, żeby było go widać także w ruchu.
     if (stanRys.miecz === 'wyciaga' || stanRys.miecz === 'chowa') return klatkaZ('wyciaga', stanRys.mieczP);
     // picie mikstury i podnoszenie z ziemi (filmy Patryka, 27 XI): tylko gdy stoi; ruch albo walka przerywa
-    if (stanRys.jedno) {
+    if (stanRys.jedno && czas >= stanRys.jedno.od) {
       const j = stanRys.jedno, q = j.schyla ? (b.schyla > 0 ? 1 - b.schyla / j.dl : 1) : (czas - j.od) / j.dl;   // skłon po łup idzie równo z postojem w walka.js
       if (q >= 1 || (b.idzie && !(b.schyla > 0)) || b.stan !== 'wolny' || b.blok || !A[j.n]) stanRys.jedno = null; else return klatkaZ(j.n, q);   // b.schyla: w klatce podniesienia jeszcze szedł, więc skłon nie może tego przerwać (Patryk, 27 XI 10:59)
     }
@@ -4334,7 +4334,7 @@ void main() {
       if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
       if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
       if (z.typ === 'totem_budzi') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 420, t: 0, czas: 1.2, kolor: 0xa040ff, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 90, r0: 10, r1: 160, t: 0, czas: 0.6, kolor: 0xe0c0ff }); stanRys.totemBudzi = czas; }
-      if (z.typ === 'mikstura' || z.typ === 'napar') stanRys.jedno = { n: 'pije', od: czas, dl: 1.5 };
+      if (z.typ === 'mikstura' || z.typ === 'napar') { const zPl = BOH_FLOW.jest.miksturaFilm && stanRys.miecz === 'schowany' && !b.idzie && !b.siedzi && b.stan === 'wolny'; stanRys.jedno = { n: 'pije', od: czas + (zPl ? 0.45 : 0), dl: 1.5 }; if (zPl) { stanRys.miecz = 'wyciaga'; stanRys.dobadz = 2; stanRys.spokoj = -0.4; stanRys.wolaM = null; } }   // v818: miecz z pleców nie przeskakuje do ręki, tylko szybko go dobywa, potem pije
       else if (z.typ === 'drewno' || z.typ === 'kartka') stanRys.jedno = { n: 'podnosi', od: czas, dl: 1.3 };
       else if (z.typ === 'podniesione' || z.typ === 'schyla') stanRys.jedno = { n: 'podnosi', od: czas, dl: 0.9, schyla: true };   // łup z ziemi: szybki skłon (walka.js, b.schyla)
       if (z.typ === 'parowanie') fala({ x: z.x ?? b.x, y: (z.y ?? b.y - 40) + 30, czas: 0.26, r0: 6, r1: 96, szer0: 10, szer1: 26, sila: 6, blask: 0.1, kolor: KOLOR_FALI.parowanie });
@@ -4573,7 +4573,7 @@ void main() {
         else if (walczy && (m === 'chowa' || m === 'schowany' && stanRys.stoiT > 0.1)) stanRys.miecz = 'wyciaga';
         else if (stanRys.spokoj > MIECZ.spokojPrzed && stanRys.stoiT > 0.35 && (m === 'w_dloni' || m === 'wyciaga')) stanRys.miecz = 'chowa';
       } else if (m === 'wyciaga' || m === 'chowa') { const wReku = stanRys.mieczP > 0.4; stanRys.miecz = wReku ? 'w_dloni' : 'schowany'; stanRys.mieczP = wReku ? 1 : 0; }   // ruszył w połowie: kończy w bliższą stronę
-      if (stanRys.miecz === 'wyciaga') { stanRys.mieczP = Math.min(1, stanRys.mieczP + dt / MIECZ.wyciaga); if (stanRys.mieczP >= 1) stanRys.miecz = 'w_dloni'; }
+      if (stanRys.miecz === 'wyciaga') { stanRys.mieczP = Math.min(1, stanRys.mieczP + dt * (stanRys.dobadz || 1) / MIECZ.wyciaga); if (stanRys.mieczP >= 1) stanRys.miecz = 'w_dloni'; } else stanRys.dobadz = 1;
       if (stanRys.miecz === 'chowa') { stanRys.mieczP = Math.max(0, stanRys.mieczP - dt / MIECZ.chowa); if (stanRys.mieczP <= 0) stanRys.miecz = 'schowany'; }
     }
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
@@ -4802,7 +4802,7 @@ void main() {
           else if (rzutU) { K = kier(b.rzut ? b.kat : stanRys.gest.kat); kl = BOH_FLOW.rzuca(K[0], K[1], rzutU); }
           else if (wolnyG && !b.idzie && !gestK && tRany >= 0 && tRany < 0.24) { K = stoi; kl = BOH_FLOW.rana(K[0], K[1], tRany / 0.24); }
           else if (wolnyG && !gestK && !ruszaSie0 && stanRys.jedno && stanRys.jedno.n === 'podnosi' && BOH_FLOW.maOgnisko()) { const wD = stanRys.miecz === 'w_dloni' || stanRys.miecz === 'wyciaga'; K = wD ? [false, false, stanRys.kierX] : stoi; kl = BOH_FLOW.schyla(K[0], K[1], (czas - stanRys.jedno.od) / stanRys.jedno.dl, wD); plecyK = !wD; }
-          else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
+          else if (wolnyG && !gestK && stanRys.jedno && stanRys.jedno.n === 'pije' && czas >= stanRys.jedno.od && czas - stanRys.jedno.od < 1.15) { K = stoi; kl = BOH_FLOW.pije(K[0], K[1], (czas - stanRys.jedno.od) / 1.15); }
           if (kl) { stanRys.lustroSt = false; akcjaK = { kl, flip: K[2] }; if (plecyK) { stanRys.miecz = 'schowany'; stanRys.mieczP = 0; } else if (stanRys.miecz !== 'w_dloni') { stanRys.miecz = 'w_dloni'; stanRys.mieczP = 1; } if (K !== stoi) stanRys.kierG = K[0] ? 'g' : K[1] ? 'd' : 'b'; }
         }
         const ciosBlokN = czas - stanRys.blokCios < 0.34;
@@ -4969,7 +4969,7 @@ void main() {
             skXMult = skG; skYMult = skG * (1 + 0.008 * Math.sin(czas * 2.6));
             yOff = 0;
           }
-        } else if (stanRys.jedno && stanRys.jedno.n === 'pije' && (czas - stanRys.jedno.od) < 1.15 && b.stan === 'wolny' && !b.blok && NOWY_BOH.mikstura) {
+        } else if (stanRys.jedno && stanRys.jedno.n === 'pije' && czas >= stanRys.jedno.od && (czas - stanRys.jedno.od) < 1.15 && b.stan === 'wolny' && !b.blok && NOWY_BOH.mikstura) {
           // Etap 1 (12 XII): 8-klatkowa animacja picia mikstury leczniczej (bohater-nowy-mikstura.png, footY=286/320)
           const pMik = Math.min(0.999, Math.max(0, (czas - stanRys.jedno.od) / 1.15));
           texN = NOWY_BOH.mikstura[Math.min(7, Math.floor(pMik * 8))];
