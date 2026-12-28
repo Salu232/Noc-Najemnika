@@ -144,7 +144,7 @@ export default {
       czarownica: 'czarownica', pelzacz: 'pelzacz', utopiec: 'utopiec',
     } },
   prolog: { tekst: 'prologBagno', glos: 'bagno-', tlo: null },
-  dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot'], wilk: false,
+  dzwiek: { zestaw: 'bagno', ambient: 'bagno-ambient', odglosy: ['zaba-kumkanie', 'kociol-bulgot', 'szept-borut-1', 'szept-borut-2', 'szept-borut-3'], wilk: false,
     muzyka: { walka: { odEtapu: [3, 'wiedzma'], inaczej: 'bagno' }, spokoj: 'bagnoZmierzch', swit: 'bagnoSwit' } },   // v512: nowa muzyka Sala   // E0.3bd: ostatnia noc „Starcie z Wiedźmą” (opis pól w polana.js)
   dziennik: {   // E0.3bf (było w dziennik.js, opis pól w polana.js)
     izba: { miejsca: ['chata'], tekst: 'W izbie na palach: drzwi są na pomoście, otwórz je ({E}) i wejdź.' },

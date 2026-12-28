@@ -99,6 +99,8 @@ export function zagraj(z) {
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v807 (Rana Sala): las milknie, krew szeleści w powietrzu, potem trzy szarpnięcia dartego mięsa; przy zamykaniu sześć szwów. v814: nagrania Sala (rana-rozdarcie, rana-zszycie); bez plików zostają dźwięki z kodu
   // v815 (Krąg Topielców, Bagno): bulgot i ręce, mokra masa w dwóch pchnięciach, źrenica pęka jak szkło; na koniec plusk, długi bulgot i drapanie paznokci. Pliki krag-*.mp3, gdy będą, zastąpią dźwięki z kodu
+  // v817 (pomysł i nagranie Sala: „ktoś szepcze imię, którego gracz jeszcze nie zna”): tuż przed bramą, raz na falę, bez napisu
+  if (z.typ === 'portal' && !ROZDZIAL.bezPortali && t - (ostatnio.szeptImienia ?? -99) > 20) { const n = `szept-borut-${1 + (Math.random() * 3 | 0)}`; if (probki[n] && probka(n, 0.75, 0, 0.1)) ostatnio.szeptImienia = t; }
   if (ROZDZIAL.rysunek.portal?.krag && !ROZDZIAL.bezPortali && (z.typ === 'portal' || z.typ === 'portal_zamkniety')) {
     const babel = (d, f, g) => { ton(t + d, 0.07 + 30 / f, 'sine', f, f * 1.9, g); };
     if (z.typ === 'portal') {

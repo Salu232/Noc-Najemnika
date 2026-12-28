@@ -151,7 +151,7 @@ export const SLOWA_GLOSU = {
   'wed-n4-o2-c': [0.0, 0.18, 0.56, 0.72, 1.44],
   'wedrowiec-6b': [0.0, 0.24, 0.44, 0.8, 1.32, 1.44, 1.54, 1.64, 2.38, 2.6, 3.0, 3.48, 3.76, 4.22, 4.52, 4.66, 5.36, 5.78, 5.86, 6.04, 6.68, 6.74],
   'wedrowiec-13b': [0.36, 0.54, 0.66, 1.32, 1.74, 1.88, 2.1, 2.42, 2.56, 3.98, 4.62, 5.3, 5.52, 5.72, 5.86, 6.06],
-  'boh-n4-o1-1': [0.25],
+  'boh-n4-o1-1': [0.1],
   'boh-n4-o1-2': [0.04, 0.92, 1.16, 1.3, 1.46],
   'boh-n4-o1-3': [0.0, 0.41, 0.55, 0.67],
   'boh-n4-o1-4': [0.0],
@@ -708,7 +708,7 @@ export const DLUGOSC_GLOSU = {
   // v637: Starzec na Polanie (R1 §4.3, nagrania z 14 XII)
   'starzec-p1': 5.09, 'starzec-p2': 10.54, 'starzec-p3a': 2.18, 'starzec-p3b': 2.23, 'starzec-p4': 5.45, 'starzec-p5': 5.45, 'starzec-p6': 4.25, 'starzec-koniec': 2.18, 'starzec-koniec-nikt': 2.09, 'starzec-koniec-zamk': 1.1, 'starzec-bagno-1b': 3.43, 'starzec-bagno-1c': 4.37, 'starzec-polana-1': 6.0, 'starzec-polana-2': 4.73, 'starzec-polana-2a': 3.58, 'starzec-polana-2b': 3.84, 'starzec-polana-3a': 8.04, 'starzec-polana-3b': 4.06, 'starzec-polana-wyjscie-1': 5.4, 'mysl-starzec-1': 4.73, 'mysl-starzec-2': 4.25, 'mysl-starzec-3': 3.1,
   // v631: scena przy kamieniu (R3 §6)
-  'wed-n4-1': 3.7, 'wed-n4-2': 2.64, 'wed-n4-o1-a': 2.93, 'wed-n4-o1-b': 3.5, 'wed-n4-o1-c': 3.6, 'wed-n4-o1-d': 6.05, 'wed-n4-o1-e': 4.25, 'wed-n4-o2-60': 5.18, 'wed-n4-o2-80': 2.45, 'wed-n4-o2-a': 2.78, 'wed-n4-o2-b': 5.18, 'wed-n4-o2-c': 2.16, 'wedrowiec-6b': 7.56, 'wedrowiec-13b': 6.84, 'boh-n4-o1-1': 1.49, 'boh-n4-o1-2': 2.23, 'boh-n4-o1-3': 1.37, 'boh-n4-o1-4': 0.7, 'boh-n4-o2-1': 2.95, 'boh-n4-o2-1b': 2.23, 'boh-n4-o2-2': 3.36, 'mysl-n4-o1-m1': 2.98, 'mysl-n4-o1-m2': 5.95, 'mysl-n4-o1-m3': 5.59, 'mysl-n4-o2-m1': 4.92, 'mysl-n4-o2-m2': 5.18, 'mysl-n4-o2-m3': 4.25, 'mysl-77b': 7.01, 'mysl-77c': 6.24, 'mysl-kamien-nakarmiony': 10.51, 'mysl-kamien-nieruszony': 3.43, 'mysl-kamien-pekl': 2.83, 'mysl-wedrowiec-po-smierci': 9.19, 'mysl-starzec-latarnia': 4.49,
+  'wed-n4-1': 3.7, 'wed-n4-2': 2.64, 'wed-n4-o1-a': 2.93, 'wed-n4-o1-b': 3.5, 'wed-n4-o1-c': 3.6, 'wed-n4-o1-d': 6.05, 'wed-n4-o1-e': 4.25, 'wed-n4-o2-60': 5.18, 'wed-n4-o2-80': 2.45, 'wed-n4-o2-a': 2.78, 'wed-n4-o2-b': 5.18, 'wed-n4-o2-c': 2.16, 'wedrowiec-6b': 7.56, 'wedrowiec-13b': 6.84, 'boh-n4-o1-1': 1.56, 'boh-n4-o1-2': 2.23, 'boh-n4-o1-3': 1.37, 'boh-n4-o1-4': 0.7, 'boh-n4-o2-1': 2.95, 'boh-n4-o2-1b': 2.23, 'boh-n4-o2-2': 3.36, 'mysl-n4-o1-m1': 2.98, 'mysl-n4-o1-m2': 5.95, 'mysl-n4-o1-m3': 5.59, 'mysl-n4-o2-m1': 4.92, 'mysl-n4-o2-m2': 5.18, 'mysl-n4-o2-m3': 4.25, 'mysl-77b': 7.01, 'mysl-77c': 6.24, 'mysl-kamien-nakarmiony': 10.51, 'mysl-kamien-nieruszony': 3.43, 'mysl-kamien-pekl': 2.83, 'mysl-wedrowiec-po-smierci': 9.19, 'mysl-starzec-latarnia': 4.49,
   // v628: rozmowy z Wędrowcem (R3 §5)
   'wed-n1-2': 7.51, 'wed-n1-p1': 3.55, 'wed-n1-p2': 5.54, 'wed-n1-p3': 4.51, 'wed-n1-p4': 3.07, 'wed-n1-p5': 4.73, 'wed-n1-p6': 3.96, 'wed-n2-4a': 0.89, 'wed-n2-4b': 3.65, 'wed-n2-8': 5.57, 'wed-n2-p1': 2.64, 'wed-n2-p2': 4.13, 'wed-n2-p3': 2.93, 'wed-n2-p4': 1.2, 'wed-n2-p5': 3.31, 'wed-n3-4': 3.17, 'wed-n3-p1': 1.68, 'wed-n3-p2': 4.3, 'wed-n3-p3a': 3.43, 'wed-n3-p3b': 1.22, 'wed-n3-p4': 4.08, 'wed-n3-k3': 1.73, 'wed-wd-reka-a': 4.01, 'wed-wd-reka-b': 3.6, 'wedrowiec-2b': 5.26, 'wedrowiec-3b': 6.02, 'boh-n1-2': 1.49, 'boh-n2-4': 2.83, 'wedrowiec-zwiad-1': 2.04, 'wedrowiec-zwiad-2': 1.73,
   // v627: światło na skraju mgły

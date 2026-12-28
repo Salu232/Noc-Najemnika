@@ -468,7 +468,7 @@ void main() {
   // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
   let WEDR_GD = null;
   if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDol').then(T => { if (T.length === 6) WEDR_GD = T; });
-  let WEDR_GD_FILM = null; if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDolFilm').then(T => { if (T.length === 48) WEDR_GD_FILM = T; });   // v816: chód z filmów Sala
+  let WEDR_GD_FILM = null; if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDolFilm').then(T => { if (T.length === 72) WEDR_GD_FILM = T; });   // v816: chód z filmów Sala
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
@@ -3820,7 +3820,7 @@ void main() {
   // Skala 0,5 względem filmu daje ten sam wzrost (ok. 88 px), tint 0xd1dbee ściąga cieplejszy arkusz do barw filmu.
   const WEDR_GD_PETLA = [0, 1, 2, 1];
   function klatkaWedrGD(kier, droga, dl) {
-    if (WEDR_GD_FILM) { const A = ARKUSZE_ATI.wedrGoraDolFilm, j = ((Math.floor(droga / dl * 24) % 24) + 24) % 24 + (kier > 0 ? 24 : 0); return { t: WEDR_GD_FILM[j], ax: A.ax[j], ay: A.ay[j], s: 0.555, gd: kier }; }   // v816 (Sal, 28.12): pełny krok z filmu, szabla w prawej ręce
+    if (WEDR_GD_FILM) { const A = ARKUSZE_ATI.wedrGoraDolFilm, j = ((Math.floor(droga / dl * 24) % 24) + 24) % 24 + (kier > 0 ? 24 : kier < 0 ? 0 : 48); return { t: WEDR_GD_FILM[j], ax: A.ax[j], ay: A.ay[j], s: kier ? 0.555 : 0.533, gd: kier }; }   // v816 (Sal, 28.12): pełny krok z filmu, szabla w prawej ręce
     const i = WEDR_GD_PETLA[((Math.floor(droga / dl * 4) % 4) + 4) % 4] + (kier > 0 ? 3 : 0);
     return { t: WEDR_GD[i], ax: 0.5, ay: ARKUSZE_ATI.wedrGoraDol.ay[i], s: 0.5, tint: 0xd1dbee, gd: kier };
   }
@@ -3840,6 +3840,7 @@ void main() {
     else if (w.stan === 'kleczy') k = fw.anim.kleczy ? klatkaPetliW(fw, 'kleczy', w.anim * 0.25) : klatkaW(fw, 'trafienie', 0.9);
     else if (w.stan === 'wstaje_k') k = fw.anim.wstaje_k ? klatkaW(fw, 'wstaje_k', Math.min(0.999, w.t / 0.9)) : klatkaPetliW(fw, 'stoi', 0);
     else if (w.stan === 'idzie' && kier && WEDR_GD) k = klatkaWedrGD(kier, w.droga, w.biegnie ? 100 : 80);   // v526: w górę tyłem, w dół przodem
+    else if (w.stan === 'idzie' && !w.biegnie && WEDR_GD_FILM) k = klatkaWedrGD(0, w.droga, 72);   // v817 (film Sala, 28.12): spokojny chód w bok, szabla opuszczona
     else if (w.stan === 'idzie') k = w.biegnie ? klatkaPetliW(fw, 'bieg', w.droga / 115) : klatkaPetliW(fw, 'chod', w.droga / (80 * (fw.ulCh || 1)));
     else k = klatkaPetliW(fw, 'stoi', w.anim * 0.22);
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();

@@ -1,5 +1,5 @@
 # v816 (Sal i Ati, 28.12: filmy z Flow): spokojne stanie z mieczem na plecach, oddech i wiatr w płaszczu, prosto z filmu, w pętli 3 s.
-# Pierwsza i ostatnia klatka filmu = poza w{b,d,g}0 z gry (skala i kotwica jak w miecz_flow5.py). Koniec pętli przechodzi płynnie w początek.
+# Pierwsza i ostatnia klatka filmu = poza w{b,d,g}0 z gry (skala i kotwica jak w miecz_flow5.py). Bokiem i tyłem koniec filmu sam przechodzi w początek, przodem gra puszcza klatki tam i z powrotem (boh-flow.js F.stoi).
 # python3 stoi_flow6.py <folder z stoi_bok/ stoi_dol/ stoi_gora/ … f###.png> <folder na webp> <podglad.jpg>   wypisuje linię arkusza do /tmp/ark6.txt
 import sys, os, re, numpy as np, cv2
 from PIL import Image, ImageDraw
@@ -9,7 +9,7 @@ from ton_wspolny import lab, Q
 from concurrent.futures import ThreadPoolExecutor
 wz = open('blok_laduje_flow4.py', encoding='utf8').read(); exec(wz[wz.index('SW, SH, CX'):wz.index('def wielokat')]); exec(wz[wz.index('def zapisz'):wz.index('import pickle')]); R = {}
 FILMY = {l: v for l, v in {'b': ('stoi_bok', 2.358, 643.9, 664.4), 'd': ('stoi_dol', 2.358, 655.6, 665.1), 'g': ('stoi_gora', 2.358, 629.6, 675.0)}.items() if os.path.isdir(f'{FI}/{v[0]}')}
-N, KON = 36, 5
+N = 36
 W = np.concatenate([lab(a)[a[..., 3] > 200] for a in (po.poza(k)[0] for k in ('wb0', 'wd0', 'wg0'))]); qw = np.percentile(W[:, 0], Q); mw, sw = W.mean(0), W.std(0)
 def gra(k):
     a, q = po.poza(k)[:2]; a = np.asarray(a).astype(np.float32); return cv2.warpAffine(np.dstack([a[..., :3] * a[..., 3:] / 255, a[..., 3]]), np.float32([[1, 0, CX - q[0]], [0, 1, CY - q[1]]]), (SW, SH))
@@ -23,7 +23,6 @@ for l, (n, z, x, y) in FILMY.items():
     with ThreadPoolExecutor(4) as p: L = list(p.map(klatka, range(N)))
     G = gra(f'w{l}0'); best = min((float(np.abs(cv2.warpAffine(L[0], np.float32([[1, 0, dx], [0, 1, dy]]), (SW, SH))[..., 3] - G[..., 3]).mean()), dx, dy) for dx in np.arange(-6, 6.5, .5) for dy in np.arange(-12, 6.5, .5)); print(l, 'dopasowanie do pozy z gry: błąd, dx, dy', best)
     T = np.float32([[1, 0, best[1]], [0, 1, best[2]]]); L = [cv2.warpAffine(o, T, (SW, SH)) for o in L]
-    for j in range(KON): u = (j + 1) / (KON + 1); i = N - KON + j; L[i] = L[i] * (1 - u) + L[0] * u
     for i, o in enumerate(ton(L)): R[f'{l}{i}'] = (o, CX, CY)
 P = zapisz('bohater-stoi-film.webp', list(R), R, 2048)
 open('/tmp/ark6.txt', 'w').write("  stoiFilm: { plik: 'bohater-stoi-film.webp', k: {" + ','.join('st%s:[%d,%d,%d,%d,%.4f,%.4f,1]' % (k, *v) for k, v in P.items()) + '} },')
