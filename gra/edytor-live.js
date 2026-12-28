@@ -691,7 +691,7 @@ function zbudujKatalog() {
     if (T.length > 1 && !/^(pajeczyna|sztandar-wiatr|oboz-)/.test(n)) continue;   // animowane postacie i efekty pomijamy
     dodajSzablon('VT:' + n, n, T[0], 0.5, 0.95);
   }
-  katalogGotowy = Promise.all(Object.keys(ARKUSZE_ATI).filter(n => n !== 'wedrGoraDol').map(n => zaladujAti(P, n).then(T => {
+  katalogGotowy = Promise.all(Object.keys(ARKUSZE_ATI).filter(n => !n.startsWith('wedrGoraDol')).map(n => zaladujAti(P, n).then(T => {
     T.forEach((t, i) => dodajSzablon(`ATI:${n}:${i}`, `${n} ${i + 1}`, t, 0.5, 0.85));
   }).catch(() => {}))).then(() => { if (aktywnaZakladka === 'dodaj') odswiezPanel(); });
   return katalogGotowy;

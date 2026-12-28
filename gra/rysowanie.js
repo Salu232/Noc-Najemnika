@@ -468,6 +468,7 @@ void main() {
   // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
   let WEDR_GD = null;
   if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDol').then(T => { if (T.length === 6) WEDR_GD = T; });
+  let WEDR_GD_FILM = null; if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDolFilm').then(T => { if (T.length === 48) WEDR_GD_FILM = T; });   // v816: chód z filmów Sala
   // paczka FPS (12 XII): brak własnych klatek ataku (np. kolos „zamach_falaZiemi”) wywracał rysowanie w każdej klatce zamachu
   // (błąd w konsoli, obraz stał ~1,4 s = „przycięcia przy atakach kolosa”). Teraz bierze zwykłe klatki tej czynności („zamach”).
   const animW = (fw, n) => fw.anim[n] || fw.anim[n.replace(/_.*$/, '')] || fw.anim.chod;
@@ -3819,6 +3820,7 @@ void main() {
   // Skala 0,5 względem filmu daje ten sam wzrost (ok. 88 px), tint 0xd1dbee ściąga cieplejszy arkusz do barw filmu.
   const WEDR_GD_PETLA = [0, 1, 2, 1];
   function klatkaWedrGD(kier, droga, dl) {
+    if (WEDR_GD_FILM) { const A = ARKUSZE_ATI.wedrGoraDolFilm, j = ((Math.floor(droga / dl * 24) % 24) + 24) % 24 + (kier > 0 ? 24 : 0); return { t: WEDR_GD_FILM[j], ax: A.ax[j], ay: A.ay[j], s: 0.555, gd: kier }; }   // v816 (Sal, 28.12): pełny krok z filmu, szabla w prawej ręce
     const i = WEDR_GD_PETLA[((Math.floor(droga / dl * 4) % 4) + 4) % 4] + (kier > 0 ? 3 : 0);
     return { t: WEDR_GD[i], ax: 0.5, ay: ARKUSZE_ATI.wedrGoraDol.ay[i], s: 0.5, tint: 0xd1dbee, gd: kier };
   }
@@ -5195,7 +5197,7 @@ void main() {
           skYMult = 1 + 0.014 * Math.sin(czas * 2.4);
           yOff = 0;
           if (stanRys.kierP && stanRys.biegTik - stanRys.kierOd < 0.24) stanRys.kierG = stanRys.kierP;   // v759: ostatnie ułamki sekundy w bok to ześlizg po przeszkodzie, nie skręt
-          stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd'))) { flipX = kG === 'b' ? stanRys.kierX : stanRys.lustroSt ? -1 : 1; oddechG = skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
+          stanRys.kierP = null; if (stanRys.miecz === 'schowany') { const kG = stanRys.kierG || 'd'; if ((flowK = BOH_FLOW.stoi(kG === 'g', kG === 'd', czas - (stanRys.biegTik || 0)))) { flipX = kG === 'b' ? stanRys.kierX : stanRys.lustroSt ? -1 : 1; oddechG = /^st/.test(flowK.k) ? 1 : skYMult; } }   // v759 (Sal: „przy każdej czynności taki sam”): stoi ta sama postać, która wyciąga miecz
           else { const gG = stanRys.kierG === 'g', dG = stanRys.kierG === 'd'; if ((flowK = BOH_FLOW.miecz(gG, dG, stanRys.mieczP))) { flipX = gG || dG ? 1 : stanRys.kierX; oddechG = stanRys.miecz === 'w_dloni' ? skYMult : 1; } else skYMult *= 1 - 0.035 * Math.min(1, stanRys.mieczP / 0.1); }
           const tSt = czas - stanRys.biegTik; if (stanRys.miecz === 'w_dloni' && stanRys.biegK && tSt < 0.3) { const st = tSt < 0.06 ? null : BOH_FLOW.staje(stanRys.kierG === 'g', stanRys.kierG === 'd', (tSt - 0.06) / 0.24); flowK = st || stanRys.biegK[0]; flipX = stanRys.biegK[1]; oddechG = 1; }   // v788 (Sal: „biegnie i się zatrzymuje, wygląda źle”): ostatni krok, wypad z mieczem i dopiero garda
              // v773 (Sal, nagranie 26 XII): przy zmianie kierunku między jednym a drugim klawiszem miecz na ułamek sekundy skakał do gardy
@@ -5518,7 +5520,7 @@ void main() {
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
       { // v788: gdy bohater przechodzi z jednego ruchu w drugi (bieg, stanie, siadanie, blok), poprzedni rysunek gaśnie w 0,1 s na nowym, zamiast przeskoczyć. Ciosów i przewrotów nie dotyczy
-        const nK0 = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', nK = nK0, rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|z[au][bdg]\d+|[swhf][bdg]\d+)/.exec(nK) || ['x'])[0].replace(/\d+/, m => /^z[au]/.test(nK) && +m > 23 ? +m > 29 ? 'r' : 's' : '') + (bohS.scale.x < 0 ? '-' : '+');
+        const nK0 = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', nK = nK0, rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(st[bdg]|j[bdg]|br[bdg]|z[au][bdg]\d+|[swhf][bdg]\d+)/.exec(nK) || ['x'])[0].replace(/\d+/, m => /^z[au]/.test(nK) && +m > 23 ? +m > 29 ? 'r' : 's' : '') + (bohS.scale.x < 0 ? '-' : '+');
         if (rodz && stanRys.rodzP && rodz !== stanRys.rodzP && stanRys.klP) { const q = stanRys.klP; bohPop.texture = q.t; bohPop.anchor.set(q.ax, q.ay); bohPop.scale.set(q.sx, q.sy); bohPop.skew.set(q.k, 0); stanRys.przen = { od: czas, dx: q.dx, dy: q.dy }; }
         const u = stanRys.przen && rodz ? 1 - (czas - stanRys.przen.od) / 0.1 : 0; if (u <= 0) stanRys.przen = null;
         bohPop.visible = u > 0; if (u > 0) { bohPop.position.set(b.x + stanRys.przen.dx, b.y + stanRys.przen.dy); bohPop.zIndex = bohS.zIndex + 0.004; bohPop.alpha = bohS.alpha * u * (2 - u); bohPop.tint = bohS.tint; }
