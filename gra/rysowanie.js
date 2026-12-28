@@ -2565,13 +2565,17 @@ void main() {
   })();
   // v787 (Sal: „fioletowy nie pasuje, wygląda jak wklejone, trzeba pomyśleć inaczej”): zamiast rany w powietrzu słup tuszowego dymu z głębi szczeliny. Kłęby rodzą się w rozpadlinie,
   // rosną, skręcają i rwą się u góry; na dole prześwituje przez nie żar. Tekstura: grafika/portal-dym.webp (narzedzia/portal-zar.py).
-  const texDymu = P.BaseTexture.from(new URL('../grafika/portal-dym.webp', import.meta.url).href), KLEBY = Array.from({ length: 84 }, (_, n) => new P.Texture(texDymu, new P.Rectangle(n % 12 * 144, (n / 12 | 0) * 180, 144, 180)));
-  // v797 (Sal: „przydał by się bardziej naturalny”): klatki prawdziwej symulacji dymu (narzedzia/portal-dym.py). 0…27 dym wydobywa się z pustej szczeliny, 28…83 pętla. Trzy słupy obok siebie, każdy w swoim tempie
-  const portaleS = Array.from({ length: NPORT }, () => {
+  // v806 (Sal: „ten dym trzeba wygenerować i najlepiej w arkuszu”): klatki z filmu Sala (narzedzia/portal-dym-film.py). 0…19 dym wydobywa się z pustej szczeliny, 20…67 pętla.
+  // Dwa słupy: z tyłu odbity i pół pętli później, więc gdy jeden się rwie, drugi jest pełny. Osobny arkusz „-zar”: światło szczeliny na brzuchach kłębów, w kolorze mapy
+  const klatkiDymu = (plik, w, h) => { const b = P.BaseTexture.from(new URL(`../grafika/${plik}.webp`, import.meta.url).href); return Array.from({ length: 68 }, (_, n) => new P.Texture(b, new P.Rectangle(n % 12 * w, (n / 12 | 0) * h, w, h))); };
+  const KLEBY = klatkiDymu('portal-dym-film', 192, 336), KLEBY_ZAR = klatkiDymu('portal-dym-film-zar', 96, 168);
+  const portaleS = Array.from({ length: NPORT + 3 }, () => {   // zapas: dym zamkniętego portalu rozwiewa się jeszcze chwilę, gdy otwiera się następny
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k);
-    k.zar = new P.Sprite(T.cieplo); k.zar.anchor.set(0.5); k.zar.blendMode = P.BLEND_MODES.ADD; k.zar.tint = RP.blask ?? 0xff6a24;
-    k.kleby = [[-36, 10, -0.98, 1.0, 19, 0.12], [38, -11, 1.02, 1.06, 21.5, 0.3], [2, 2, 1.2, 1.2, 17.5, 0]].map(([x, y, sx, sy, kls, poz], n) => { const s = new P.Sprite(KLEBY[0]); s.anchor.set(0.5, 0.892); s.position.set(x, y + 5); s.d = { sx: sx * 1.2, sy: sy * 1.2, kls, poz, n }; return s; });
-    k.addChild(k.kleby[1], k.kleby[0], k.zar, k.kleby[2]); return k;
+    k.kleby = [[14, -7, -0.76, 0.66, 13.1, 1.2], [0, 5, 0.84, 0.74, 12.2, 0]].map(([x, y, sx, sy, kls, poz], n) => {
+      const s = new P.Sprite(KLEBY[0]); s.anchor.set(0.5, 0.934); s.position.set(x, y + 5); s.d = { sx, sy, kls, poz, n, y: y + 5 };
+      s.zar = new P.Sprite(KLEBY_ZAR[0]); s.zar.anchor.set(0.5, 0.934); s.zar.position.set(x, y + 5); s.zar.blendMode = P.BLEND_MODES.ADD; s.zar.tint = RP.dymZar ?? RP.blask ?? 0xff6a24; k.addChild(s, s.zar); return s;
+    });
+    return k;
   });
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
@@ -4318,7 +4322,7 @@ void main() {
         stanRys.rozplOd = czas; efUm.rozplat(b, b.kat, (x, y) => { gra.wstrzas = Math.max(gra.wstrzas || 0, 6); for (let n = 0; n < 4; n++) kurz(x + Math.cos(b.kat) * n * 30, y + Math.sin(b.kat) * n * 30 * PERSP, b.kat + (n % 2 ? 1.3 : -1.3), 2, 1.1); }); }   // v729: bez ognistego wachlarza, który zasłaniał bohatera; rysę w ziemi dokłada efUm w chwili uderzenia
       if (z.typ === 'doskok_obrot') efUm.ladowanie(z.x, z.y, z.krag, !b.brodzi);   // v737: ziemia pęka pod lądującym
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
-      if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y - 70, r0: 8, r1: 70, t: 0, czas: 0.35, kolor: RP.zamkniecie ?? 0xe0c0ff }); pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: RP.obwodka, ziemia: true }); }
+      if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: RP.obwodka, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
       if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
       if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
@@ -6676,19 +6680,13 @@ void main() {
         if (Math.random() < dt * 9 * zk * zi) obloczek(p.x + losuj(-55, 55), p.y + losuj(-6, 6), losuj(-6, 6), losuj(-70, -34), 1.6, 0.6, losuj(0.8, 1.5), 0.9, RP.iskra, false);   // iskry unoszące się ze szczeliny
       }
       let o = p.t < 0.55 ? 0 : Math.min(1, (p.t - 0.55) / 0.35); o = o < 1 ? latwo3(o) * 1.18 : 1 + 0.18 * Math.max(0, 1 - (p.t - 0.9) / 0.25);   // rozdarcie z przestrzeleniem
-      const sz = portaleS[i], H = 175 * Math.min(1, o) * (0.35 + 0.65 * zk), W = 40 * Math.min(1, o) * zk, sr = p.y + 4;
-      if (o > 0.01 && zk > 0.02) {   // v787: słup dymu; przy rozdarciu bucha wyżej, potem wije się równo, przy zamykaniu opada w szczelinę
-        sz.visible = true; sz.position.set(p.x, p.y); sz.zIndex = p.y - 3;
-        for (const s of sz.kleby) {
-          const f = (p.t - 0.55 - s.d.poz) * s.d.kls * (1 + 0.03 * (i * 7 % 5 - 2)), kl = Math.floor(f < 28 ? f : 28 + (f - 28) % 56); s.visible = f >= 0; if (f < 0) continue;
-          s.texture = KLEBY[kl]; s.scale.set(s.d.sx * (0.75 + 0.25 * Math.min(1, o)) * (i % 2 ? -1 : 1), s.d.sy * (0.3 + 0.7 * zk)); s.alpha = (s.d.n === 2 ? 0.96 : 0.86) * Math.min(1, zk * 1.6); s.tint = RP.dym ?? 0x211a18;
-        }
-        const tetni = 0.75 + 0.25 * Math.sin(czas * 4.7 + i * 1.9) * Math.sin(czas * 2.1 + i); sz.zar.position.set(0, -6); sz.zar.width = 170 * Math.min(1, o); sz.zar.height = 74 * (0.6 + 0.4 * o); sz.zar.alpha = 0.34 * tetni * zk;
+      const H = 175 * Math.min(1, o) * (0.35 + 0.65 * zk), W = 40 * Math.min(1, o) * zk, sr = p.y + 4;
+      if (o > 0.01 && !p.zamyka && !portaleS.some(k => k.p === p)) {   // v806: słup dymu dostaje własne miejsce i zostaje w nim do końca, także po zrośnięciu szczeliny
+        const k = portaleS.find(q => !q.p) || portaleS[i]; k.p = p; k.t = k.kon = 0; k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.tempo = 1 + 0.03 * (p.y % 5 - 2); k.faza = p.x % 6; k.position.set(p.x, p.y); k.zIndex = p.y - 3;
       }
       g.clear(); g.zIndex = p.y - 2.9;
       if (!p._pek && p.t > 0.55) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; kurz(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 9, a, 1, 1.6); } }
       if (p.t < 0.55 && Math.random() < dt * 14) obloczek(p.x + losuj(-30, 30), p.y + losuj(-8, 8), losuj(-6, 6), losuj(-40, -20), 3, losuj(10, 16), losuj(0.7, 1.1), 0.45, 0x0c0610, false);   // rysa dymi
-      if (p.zamyka && !p._zrosl) { p._zrosl = true; for (let k = 0; k < 14; k++) obloczek(p.x + losuj(-14, 14), p.y - losuj(10, 120), losuj(-30, 30), losuj(-50, -10), 4, losuj(14, 24), losuj(0.8, 1.4), 0.6, 0x08040a, false); }   // zasklepia się w czarny dym
       const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
       bl.position.set(p.x, p.y - 14); bl.width = Math.max(60, W * 9 + 120 * zi) * puls; bl.height = Math.max(40, H * 0.9 + 50 * zi); bl.alpha = (0.1 + 0.6 * Math.max(0, 1 - Math.abs(p.t - 0.62) / 0.16)) * Math.max(zi * 0.5, Math.min(1, o)) * zk;   // v659: słabiej, żeby wnętrze rany zostało czarne; mocny błysk tylko w chwili rozdarcia
       stawStempel(swiatlaPortali[i], p.x, p.y - 20 - H * 0.4, (90 + H * 0.8) * puls, 0.75 * Math.max(zi * 0.4, Math.min(1, o)) * zk);
@@ -6696,11 +6694,22 @@ void main() {
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
       rozdarcia?.ruszaj(dt);
+      for (const k of portaleS) {   // v806: dym z filmu; po zamknięciu odrywa się od ziemi, unosi i rozwiewa przez 1,7 s
+        k.visible = !!k.p; if (!k.p) continue;
+        const trwa = !k.p.zamyka && otwarte.includes(k.p); if (trwa) k.t = k.p.t - 0.55; else { k.t += dt; k.kon += dt; }
+        const e = Math.min(1, k.kon / 1.7), kr = 1 - latwo3(e), rs = 0.75 + 0.25 * Math.min(1, k.t / 0.35), zar = Math.max(0, 1 - k.kon / 0.45); if (e >= 1) { k.p = null; k.visible = false; continue; }
+        for (const s of k.kleby) {
+          const u = k.t - s.d.poz; s.visible = s.zar.visible = u >= 0; if (u < 0) continue;
+          const kl = Math.floor(u < 1 ? u * 20 : 20 + (u - 1) * s.d.kls * k.tempo % 48), kx = s.d.sx * rs * k.zw * (1 + 0.16 * e), ky = s.d.sy * (1 + 0.1 * e);
+          s.texture = KLEBY[kl]; s.scale.set(kx, ky); s.y = s.d.y - 60 * e; s.alpha = (s.d.n ? 0.97 : 0.85) * kr; s.tint = RP.dymFilm ?? 0x3a302c;
+          s.zar.visible = zar > 0; s.zar.texture = KLEBY_ZAR[kl]; s.zar.scale.set(kx * 2, ky * 2); s.zar.y = s.y; s.zar.alpha = (s.d.n ? 0.42 : 0.3) * zar * (0.8 + 0.2 * Math.sin(czas * 4.7 + k.faza + s.d.n) * Math.sin(czas * 2.1 + k.faza));
+        }
+      }
       for (let i = 0; i < NPORT; i++) {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
-        bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = portaleS[i].visible = false;
+        bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
-        if (texDymu.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
+        if (KLEBY[0].baseTexture.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
         const puls = 0.85 + 0.15 * Math.sin(czas * 7 + i * 2);
