@@ -9,7 +9,7 @@ export const POJEDYNEK = {
   krag: 136, blisko: 200, krazy: [0.8, 1.7], nisko: 0.38, oslona: 0.7, zmianaStrony: 0.35,
   cykl: [1, 2, 3, 2, 3], okno: [0.55, 0.5, 0.45], riposta: [0.52, 0.45, 0.38], pamiec: 2.4,   // ile sparowań otwiera go w kolejnych wymianach, czas na odpowiedź, zamach jego riposty
   otwarty: 1.35, kontra: 1.65, odbijaCo: 1.8, poOdbiciu: 0.22,
-  zwarcia: 2, zwOdstep: 74, zwBlysk: [0.65, 1.15], zwOkno: 0.35, zwFalstart: 0.25, zwOgluszenie: 1.2,
+  zwarcia: 2, zwOdstep: 74, zwBlysk: [0.3, 0.5], zwOkno: 0.35, zwFalstart: 0.15, zwOgluszenie: 1.2,   // v804 (Sal: „w zwarciu za długo to trwa”): błysk po 0,3–0,5 s (było 0,65–1,15), czas na klik ten sam
   cofa: { prog: 0.3, idzie: 1.0, stoi: 1.0 }, odbijaKrazac: true,
 };
 const PW = {}, par = e => typeof e.typ.pojedynek === 'object' ? PW[e.typ.nazwa] || (PW[e.typ.nazwa] = { ...POJEDYNEK, ...e.typ.pojedynek }) : POJEDYNEK;   // liczby danego szermierza (dane.js nadpisuje wspólne)
