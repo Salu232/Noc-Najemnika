@@ -74,16 +74,16 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
 }
 
 // v810 (Sal: „potwory wypadają w kłębie śluzu i popiołu i składają sobie kości, zanim wstaną”). Film i obrazek Sala: kłąb śluzu i kości.
-// Lot z rany (0,3 s), plaśnięcie, kości drgają i wskakują na miejsce, potwór wyłazi z kłębu, kłąb zapada się i wsiąka. walka.js zna tylko czas (PORTAL.klab), reszta jest tutaj.
+// Lot z rany (0,2 s), plaśnięcie, kości drgają i wskakują na miejsce, potwór wyłazi z kłębu, kłąb zapada się i wsiąka. walka.js zna tylko czas (PORTAL.klab), reszta jest tutaj.
 export function zrobKlaby(P, { aktorzy }) {
   const los = (a, b) => a + Math.random() * (b - a);
   const B = P.BaseTexture.from('grafika/rana-klab.webp'), T = Array.from({ length: 52 }, (_, i) => new P.Texture(B, new P.Rectangle(i % 8 * 288, Math.floor(i / 8) * 176, 288, 176)));
-  const LOT = 0.3, SKLAD = 0.62, wolne = [], zywe = new Map();   // SKLAD: od tej chwili potwór wychodzi z kłębu
+  const LOT = 0.22, SKLAD = 0.34, wolne = [], zywe = new Map();   // SKLAD: po takiej części czasu potwór zaczyna wychodzić z kłębu
   const nowy = () => { const c = new P.Container(); c.s = new P.Sprite(T[0]); c.s.anchor.set(0.5, 0.74); c.s.tint = 0xb4a89c; c.g = new P.Graphics(); c.addChild(c.s, c.g); aktorzy.addChild(c); c.kr = []; return c; };
   return {
     gotowe: () => B.valid,
     // jaka część potwora tkwi jeszcze w śluzie (0…1); 1 = nie widać go wcale
-    wSluzie(e) { if (!e.klab || e.stan !== 'wynurza') return 0; const q = do1((e.t - SKLAD) / (e.klab.czas - SKLAD - 0.12)); return 1 - q * q * (3 - 2 * q); },
+    wSluzie(e) { if (!e.klab || e.stan !== 'wynurza') return 0; const q = do1((e.t / e.klab.czas - SKLAD) / (0.9 - SKLAD)); return 1 - q * q * (3 - 2 * q); },
     ruszaj(wrogowie, dt) {
       for (const e of wrogowie) if (e.klab && !zywe.has(e) && !e.klab.byl && e.stan === 'wynurza') { e.klab.byl = true; const c = wolne.pop() || nowy(); c.t = 0; c.kon = 0; c.kr.length = 0; c.plas = false; c.zw = Math.random() < 0.5 ? -1 : 1; c.ob = los(-2.6, 2.6); c.x0 = e.klab.x; c.y0 = e.klab.y - RANA.wysokosc * 0.36; c.x1 = e.x; c.y1 = e.y; c.sk = (e.typ.promien > 24 ? 0.78 : e.typ.promien > 15 ? 0.48 : 0.42); c.nr = Math.floor(Math.random() * 4); zywe.set(e, c); }
       for (const [e, c] of zywe) {
@@ -94,8 +94,8 @@ export function zrobKlaby(P, { aktorzy }) {
         else {
           c.position.set(c.x1, c.y1 + 5); c.zIndex = c.y1 + 0.6; s.anchor.set(0.5, 0.74); s.rotation = 0;
           if (!c.plas) { c.plas = true; for (let i = 0; i < 16; i++) { const a = los(-Math.PI, 0), v = los(50, 190) * (0.6 + D * 0.7); c.kr.push({ x: los(-20, 20) * D * 2, y: -4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: los(1, 2.9), k: Math.random() < 0.25 ? 0xb9a57c : 0x2f2a25 }); } }
-          const kl = lad < 0.95 ? 6 + lad / 0.95 * 25 : 31 + (lad - 0.95) * 13, sp = 1 - Math.exp(-lad * 9) * Math.cos(lad * 24) * 0.34, z = gladko(do1(c.kon / 1.1));   // plaśnięcie: spłaszcza się i odbija; potem wsiąka
-          s.texture = T[Math.min(47, Math.floor(kl))]; s.scale.set(D * c.zw * (2 - sp) * (1 + 0.10 * z), D * sp * (1 - 0.72 * z)); s.alpha = 1 - do1((c.kon - 0.55) / 0.9);
+          const kl = lad < e.klab.czas - 0.5 ? 6 + lad / (e.klab.czas - 0.5) * 25 : 31 + (lad - e.klab.czas + 0.5) * 16, sp = 1 - Math.exp(-lad * 9) * Math.cos(lad * 24) * 0.34, z = gladko(do1(c.kon / 0.8));   // plaśnięcie: spłaszcza się i odbija; potem wsiąka
+          s.texture = T[Math.min(47, Math.floor(kl))]; s.scale.set(D * c.zw * (2 - sp) * (1 + 0.10 * z), D * sp * (1 - 0.72 * z)); s.alpha = 1 - do1((c.kon - 0.4) / 0.8);
         }
         const g = c.g; g.clear(); for (let i = c.kr.length - 1; i >= 0; i--) { const q = c.kr[i]; q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > 8) { c.kr.splice(i, 1); continue; } g.beginFill(q.k, 0.95); g.drawEllipse(q.x, q.y, q.r, q.r * 0.8); g.endFill(); }
       }

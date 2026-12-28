@@ -3541,7 +3541,7 @@ function aktualizujEtapy(gra, dt) {
       }
       zderzenia(pw, 14);
       gra.wrogowie.push(dajRole(gra, nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc), q.pom));
-      if (klab) { gra.wrogowie[gra.wrogowie.length - 1].klab = { x: pt.x, y: pt.y, czas: klab.czas }; gra.zdarzenia.push({ typ: 'klab', x: pw.x, y: pw.y, duzy: WROGOWIE[q.typ].promien > 24 }); }
+      if (klab) { gra.wrogowie[gra.wrogowie.length - 1].klab = { x: pt.x, y: pt.y, czas: WROGOWIE[q.typ].promien > 24 ? klab.ciezki : klab.czas }; gra.zdarzenia.push({ typ: 'klab', x: pw.x, y: pw.y, duzy: WROGOWIE[q.typ].promien > 24 }); }
       if (q.nauka) gra.wrogowie[gra.wrogowie.length - 1].nauka = q.nauka;   // v669: tyle pierwszych ataków zapowiada dłużej
       if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
       if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });
