@@ -732,7 +732,7 @@ export const HANDLARZ = {
 // Portale klątwy (27 XI, druga wersja): otwarcie trwa 1,6 s, potem wypuszczają grupkę i zarastają w 1,2 s.
 // Grupka: najwyżej 4 potwory, kolejny najdalej 3 s po poprzednim, cała najdalej 9 s. Otwierają się 280–420 od bohatera.
 // v195d (Antigravity): grupka 3–4 potworów co ~0,65 s, potem portal od razu zapada się w 0,45 s (było 1,2 s; v195b: odstep 1,8, najdluzej 5)
-export const PORTAL = { otwarcie: 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, najdluzej: 2.6, od: 280, do: 420 };
+export const PORTAL = { otwarcie: ROZDZIAL.portalOtwarcie ?? 1.6, zamykanie: 0.45, naraz: 4, odstep: 0.9, najdluzej: 2.6, od: 280, do: 420 };
 
 // ---------- v196: sprzęt u starca, karty z paktami, talizmany (dokument „ocena polany 4 i bagna 4”, kroki 4–8) ----------
 // Sprzęt (krok 4): trzy linie po trzy poziomy (v576: na Kurhanie ostrze i pancerz do piątego), monety plus łup. Zostaje do końca gry i przechodzi z polany na bagno.

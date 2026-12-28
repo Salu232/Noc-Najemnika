@@ -97,6 +97,19 @@ export function zagraj(z) {
   if (z.typ === 'echo') { if (z.co === 'wchodzi') { szum(t, 2.4, 'bandpass', 300, 880, 0.07, 2.2); ton(t + 0.1, 2.2, 'sine', 392, 385, 0.022); } else szum(t, 1.2, 'highpass', 2200, 5200, 0.05); return; }   // v624: tchnienie, gdy echo wstaje; suchy szelest, gdy się sypie
   if (z.typ === 'probka' && z.n === 'krok') { krok(0.09); return; }   // drobne kroki w gardzie
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
+  // v807 (Rana Sala): las milknie, krew szeleści w powietrzu, potem trzy szarpnięcia dartego mięsa; przy zamykaniu pięć szwów. Pliki rana_*.mp3, gdy będą, zastąpią dźwięki z kodu
+  if (ROZDZIAL.rysunek.portal?.rana && !ROZDZIAL.bezPortali && (z.typ === 'portal' || z.typ === 'portal_zamkniety')) {
+    if (z.typ === 'portal') {
+      const g = otG.gain, v = glosnoscZ('otoczenie'); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(v * 0.12 + 0.0001, t + 0.5); g.setValueAtTime(v * 0.12 + 0.0001, t + 2.4); g.linearRampToValueAtTime(v, t + 4.6);
+      szum(t + 0.1, 0.9, 'bandpass', 500, 1700, 0.05, 3); ton(t, 1.0, 'sine', 58, 44, 0.16);
+      if (probki['rana-rozdarcie'] && probka('rana-rozdarcie', 0.9, 0.3, 0.9)) return;
+      for (const [d, c, m] of [[0.95, 0.22, 0.6], [1.45, 0.3, 0.85], [2.0, 0.42, 1]]) { for (let i = 0; i < 7; i++) szum(t + d + i * c / 7 + Math.random() * 0.02, 0.05 + Math.random() * 0.04, 'bandpass', 900 + Math.random() * 900, 260, 0.34 * m, 1.6); szum(t + d, c + 0.12, 'lowpass', 620, 130, 0.36 * m); ton(t + d, c, 'triangle', 92, 48, 0.13 * m); }
+    } else {
+      if (probki['rana-zszycie'] && probka('rana-zszycie', 0.85, 0.3)) return;
+      for (let i = 0; i < 5; i++) { const d = i * 0.23; szum(t + d, 0.13, 'bandpass', 1500 + i * 120, 3300, 0.13, 4); szum(t + d + 0.12, 0.05, 'lowpass', 800, 200, 0.22); }
+    }
+    return;
+  }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
   if (z.typ === 'tapniecie' && z.kto === 'posag' && probki['posag-uderzenie']) { probka('posag-uderzenie', 0.9, 0.3); return; }   // v245: dźwięk z pliku (dzwon, drzwi grobowca, posąg)

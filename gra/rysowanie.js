@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { zrobRozdarcia } from './rozdarcie.js';
+import { zrobRozdarcia } from './rozdarcie.js'; import { zrobRane, RANA } from './rana.js';
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { opcje } from './opcje.js';
 import { zrobMgle } from './mgla.js';
@@ -2569,7 +2569,7 @@ void main() {
   // Dwa słupy: z tyłu odbity i pół pętli później, więc gdy jeden się rwie, drugi jest pełny. Osobny arkusz „-zar”: światło szczeliny na brzuchach kłębów, w kolorze mapy
   const klatkiDymu = (plik, w, h) => { const b = P.BaseTexture.from(new URL(`../grafika/${plik}.webp`, import.meta.url).href); return Array.from({ length: 68 }, (_, n) => new P.Texture(b, new P.Rectangle(n % 12 * w, (n / 12 | 0) * h, w, h))); };
   const KLEBY = klatkiDymu('portal-dym-film', 192, 336), KLEBY_ZAR = klatkiDymu('portal-dym-film-zar', 96, 168);
-  const portaleS = Array.from({ length: NPORT + 3 }, () => {   // zapas: dym zamkniętego portalu rozwiewa się jeszcze chwilę, gdy otwiera się następny
+  const portaleS = Array.from({ length: RP.rana && !ROZDZIAL.bezPortali ? 0 : NPORT + 3 }, () => {   // zapas: dym zamkniętego portalu rozwiewa się jeszcze chwilę, gdy otwiera się następny
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k);
     k.kleby = [[14, -7, -0.76, 0.66, 13.1, 1.2], [0, 5, 0.84, 0.74, 12.2, 0]].map(([x, y, sx, sy, kls, poz], n) => {
       const s = new P.Sprite(KLEBY[0]); s.anchor.set(0.5, 0.934); s.position.set(x, y + 5); s.d = { sx, sy, kls, poz, n, y: y + 5 };
@@ -2577,7 +2577,9 @@ void main() {
     });
     return k;
   });
-  if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.blask;
+  // v807: Rana Sala na Polanie; Kurhan pożycza rysunek portalu od Polany, ale portale ma wyłączone
+  const rana = RP.rana && !ROZDZIAL.bezPortali ? zrobRane(P, { aktorzy, ziemia: portalZiemiaC, ile: NPORT + 2, kleby: KLEBY, klebyZar: KLEBY_ZAR }) : null;
+  if (RP.blask != null) for (const b of blaskiPortali) b.tint = rana ? 0xff3420 : RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
@@ -4322,7 +4324,7 @@ void main() {
         stanRys.rozplOd = czas; efUm.rozplat(b, b.kat, (x, y) => { gra.wstrzas = Math.max(gra.wstrzas || 0, 6); for (let n = 0; n < 4; n++) kurz(x + Math.cos(b.kat) * n * 30, y + Math.sin(b.kat) * n * 30 * PERSP, b.kat + (n % 2 ? 1.3 : -1.3), 2, 1.1); }); }   // v729: bez ognistego wachlarza, który zasłaniał bohatera; rysę w ziemi dokłada efUm w chwili uderzenia
       if (z.typ === 'doskok_obrot') efUm.ladowanie(z.x, z.y, z.krag, !b.brodzi);   // v737: ziemia pęka pod lądującym
       if (z.typ === 'umiejetnosc' && GEST[z.id]) stanRys.gest = { id: z.id, od: czas, kat: b.kat };   // v681: Grad, Łańcuch i Ręka mają gest (dotąd bohater stał bez ruchu)
-      if (z.typ === 'portal_zamkniety') { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: RP.obwodka, ziemia: true }); }
+      if (z.typ === 'portal_zamkniety' && !RP.rana) { pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 90, t: 0, czas: 0.45, kolor: RP.obwodka, ziemia: true }); }
       if (z.typ === 'chwieje') for (let i = 0; i < (z.mocny ? 9 : 6); i++) kurz(z.x + losuj(-10, 10), z.y + losuj(-3, 4), z.kat + losuj(-0.5, 0.5), 1, z.mocny ? 1.6 : 1.2);   // v704: ziemia spod nóg
       if (z.typ === 'dotyk') stanRys.gest = { id: 'dotyk', od: czas, kat: z.kat };   // v701
       if (z.typ === 'totem_budzi' && stanRys.gest && stanRys.gest.id === 'dotyk') { const dx = b.x + (Math.cos(stanRys.gest.kat) < 0 ? -46 : 46), dy = b.y - 58; pierscienie.push({ x: dx, y: dy, r0: 4, r1: 58, t: 0, czas: 0.45, kolor: 0xe0c0ff }); for (let i = 0; i < 14; i++) obloczek(dx + losuj(-5, 5), dy + losuj(-6, 6), losuj(-26, 26), losuj(-60, -14), 2, losuj(3, 7), losuj(0.5, 0.9), 0.85, 0xb070ff, true); }
@@ -6390,7 +6392,7 @@ void main() {
     }
 
     // ogień
-    const ogienSila = gra.ogien == null ? 1 : gra.ogien, ogienSkala = 0.45 + 0.55 * ogienSila;   // ognisko gaśnie (walka.js); drewno je podsyca
+    const ogienSila = (gra.ogien == null ? 1 : gra.ogien) * (rana ? 1 - 0.42 * rana.cisza() : 1), ogienSkala = 0.45 + 0.55 * ogienSila;   // ognisko gaśnie (walka.js); drewno je podsyca
     // audyt_v348: 8-klatkowa animacja rozkładania posłania i snu (bohater-nowy-poslanie-sen.png) — ciasny cień AO w kształcie sylwetki (zero lewitowania) + delikatny blask ogniska
     const aktywPoslSen = !!(gra.bohater && (gra.bohater.spi || gra.bohater.wstajePosl > 0) && NOWY_BOH.poslanieSen);
     const migPosl = 0.88 + 0.12 * Math.sin(czas * 7.4) * Math.cos(czas * 3.1);
@@ -6694,6 +6696,7 @@ void main() {
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
       rozdarcia?.ruszaj(dt);
+      if (rana?.gotowe()) { for (const p of otwarte) if (rana.nowa(p) && !p.zamyka) skazaObraz.serce(); rana.ruszaj(otwarte, dt, czas, b, Math.sign(bohS.scale.x) || 1); }   // znak na dłoni pęka i puszcza krew
       for (const k of portaleS) {   // v806: dym z filmu; po zamknięciu odrywa się od ziemi, unosi i rozwiewa przez 1,7 s
         k.visible = !!k.p; if (!k.p) continue;
         const trwa = !k.p.zamyka && otwarte.includes(k.p); if (trwa) k.t = k.p.t - 0.55; else { k.t += dt; k.kon += dt; }
@@ -6709,6 +6712,10 @@ void main() {
         const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
         bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
+        if (rana?.gotowe()) {   // v807: światło rany: czerwony odblask na trawie i słaby krąg widoczności
+          const m = rana.moc(p), pu = 0.88 + 0.12 * Math.sin(czas * 2.6 + p.x % 6.28); g.clear(); bl.position.set(p.x, p.y - 6); bl.width = 340 * pu; bl.height = 150 * pu; bl.alpha = 0.20 * m;
+          stawStempel(swiatlaPortali[i], p.x, p.y - 110, 235 * pu, 0.85 * m); if (!p._pek && p.t > RANA.krew + 0.5) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); } continue;
+        }
         if (KLEBY[0].baseTexture.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;
         const H = 150 * sm * (0.35 + 0.65 * zk), W = 38 * sm * zk * zk, gora = p.y - 6 - H, sr = p.y - 6 - H / 2;
