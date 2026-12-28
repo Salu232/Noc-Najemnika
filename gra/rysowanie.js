@@ -4933,9 +4933,9 @@ void main() {
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
               stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 62 : 78))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki. v799: w bok 78 pikseli świata na dwa kroki, tyle przesuwa się stopa na filmie
-              // v788 (Sal: „zabawnie wygląda ten chód na boki”): patrzy w dół albo w górę, a idzie w bok: krok dostawny zamiast marszu do przodu
-              const vBok = Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * 1.1 && (wGoreB || wDolB); if (vBok) { stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.min(2.2, Math.abs(b.vx) / 50) * Math.sign(b.vx); }   // v794: krok dłuższy (50 px świata na rozstaw i dostaw), nogi idą wolniej
-              flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, vBok ? stanRys.gardaBok : stanRys.gardaKrok, vBok);
+              // v803 (Sal: „dalej to chodzenie na boki tak jest złe”): patrzy w dół albo w górę, a idzie prosto w bok: na czas ruchu obraca się w stronę marszu i idzie prawdziwym krokiem z filmu. Do czasu filmów krok_w_bok
+              const vBok = (wGoreB || wDolB) && Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * (stanRys.bokiemB ? 1.4 : 1.7); stanRys.bokiemB = vBok; if (vBok) { flipX = b.vx < 0 ? -1 : 1; stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.abs(b.vx) / 78)); }
+              flowK = BOH_FLOW.blok(wGoreB && !vBok, wDolB && !vBok, tu, null, vBok ? stanRys.gardaBok : stanRys.gardaKrok);
             } else {
               texN = arkBlok[0];
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, parN ? (czas - stanRys.parowanieOd) / 0.42 : ciosBlokN ? (czas - stanRys.blokCios) / 0.34 : null, null);   // v760: sparowanie też nową postacią
@@ -5051,8 +5051,8 @@ void main() {
               // v756 (Sal: „jak idzie, to miecz jest jaki był… postać jest inna trochę… ma taką obwódkę białą”): w ruchu ta sama postać i to samo czerniejące ostrze co w miejscu
               // v758: nogi z nowych rysunków, 18 klatek na dwa kroki; faza idzie za prawdziwą drogą (72 px na dwa kroki), więc stopy się nie ślizgają; cofanie to te same klatki od tyłu
               stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(vxC, vyC / 0.8) / (wGore || wDol ? 64 : 83))) * (cofaL ? -1 : 1);
-              const vBokL = (wGore || wDol) && Math.abs(vxC) > Math.abs(vyC) * 1.1; if (vBokL) stanRys.ladBok = (stanRys.ladBok || 0) + dt * Math.min(2.2, Math.abs(vxC) / 50) * Math.sign(vxC);   // v794: z ładowanym mieczem też krok dostawny w bok
-              if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, vBokL ? stanRys.ladBok : stanRys.ladKrok, vBokL))) skewN *= 0.5;
+              const vBokL = (wGore || wDol) && Math.abs(vxC) > Math.abs(vyC) * (stanRys.bokiemL ? 1.4 : 1.7); stanRys.bokiemL = vBokL; if (vBokL) { flipX = vxC < 0 ? -1 : 1; stanRys.ladBok = (stanRys.ladBok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.abs(vxC) / 83)); }   // v803: jak w bloku
+              if ((flowK = BOH_FLOW.ladujeIdzie(wGore && !vBokL, wDol && !vBokL, b.cios, vBokL ? stanRys.ladBok : stanRys.ladKrok))) skewN *= 0.5;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
               const fk = (b.chod || 0) * 0.8;
               yOff = 1 - Math.abs(Math.sin(fk)) * 2.4;
@@ -5522,8 +5522,8 @@ void main() {
       const fZ = stanRys.flowK, zK = bohS.visible && b.stan === 'cios' && fZ && fZ.k && fZ.t === bohS.texture && BOH_FLOW.zar && BOH_FLOW.zar[fZ.k], gor = zK ? BOH_FLOW.goraco(b.cios) : 0, pelneZ = gor > 0 && (b.cios.faza !== 'laduje' || (b.cios.naladowanie || 0) >= 1);
       ostrzeZar.visible = gor > 0.004; ostrzeBlask.visible = pelneZ && gor > 0.3;
       if (ostrzeZar.visible) { const r = zK.s / fZ.s; for (const s of [ostrzeZar, ostrzeBlask]) { s.texture = zK.t; s.anchor.set(zK.ax, zK.ay); s.position.copyFrom(bohS.position); s.scale.set(bohS.scale.x * r, bohS.scale.y * r); s.skew.copyFrom(bohS.skew); s.rotation = bohS.rotation; }
-        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; {   // v754 (uwaga Groka): dopóki się ładuje, miecz jest prawie płaską czernią, która połyka światło; żar zapala się dopiero przy pełnym
-            const lad = b.cios.faza === 'laduje' && (b.cios.naladowanie || 0) < 1, c = stanRys.zarSwiatlo = lad ? 0 : Math.min(1, (stanRys.zarSwiatlo ?? 1) + dt * 9), sw = Math.round(26 + 229 * c), n = Math.min(1, (b.cios.naladowanie || 0) / 0.4);
+        ostrzeZar.zIndex = bohS.zIndex + 0.012; ostrzeBlask.zIndex = bohS.zIndex + 0.013; {   // v803 (Sal: „niech cały miecz się robi czerwonoczarny przy ładowaniu”): czerwień wchodzi razem z czernią i rośnie z ładowaniem, a przy pełnym rozbłyska (v754 trzymało do pełnego samą czerń)
+            const lad = b.cios.faza === 'laduje' && (b.cios.naladowanie || 0) < 1, c = stanRys.zarSwiatlo = lad ? 0.2 + 0.42 * Math.min(1, b.cios.naladowanie || 0) : Math.min(1, (stanRys.zarSwiatlo ?? 1) + dt * 9), sw = Math.round(26 + 229 * c), n = Math.min(1, (b.cios.naladowanie || 0) / 0.4);
             ostrzeZar.tint = (sw << 16) | (sw << 8) | sw; ostrzeZar.alpha = bohS.alpha * (lad ? n * n * (3 - 2 * n) : gor); } ostrzeBlask.alpha = bohS.alpha * gor * (0.1 + 0.1 * Math.sin(czas * 13)); }
     }
     poswiata.visible = WARIANT_POSWIATY > 0 && !upadl && !spiNaPoslaniu && !bezB;
