@@ -3,18 +3,7 @@
 export const RANA = { krew: 0.95, rozdarcie: 1.65, wysokosc: 250, zszycie: 1.7 };
 const OGN = 26;   // ogniwa strugi krwi
 const TAU = Math.PI * 2, gladko = q => q * q * (3 - 2 * q), do1 = q => Math.max(0, Math.min(1, q)), KW = 190, KH = 422, OTW = 32;
-export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
-  const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href);
-  const siatka = (n, ileK, kol = 8) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * KW, (k / kol | 0) * KH, KW, KH))); };
-  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TS = siatka('rana-zszycie', 40), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza')), BK = tex('rana-krew');
-  const S = RANA.wysokosc / KH, los = (a, b) => a + Math.random() * (b - a); let cisza = 0;
-  const miejsca = Array.from({ length: ile }, () => {
-    const k = new P.Container(); k.visible = false; aktorzy.addChild(k); k.kal = new P.Sprite(TK); k.kal.tint = 0xa89494; k.kal.anchor.set(0.5); k.kal.visible = false; ziemia.addChild(k.kal);
-    const spr = (t, ax, ay) => { const s = new P.Sprite(t); s.anchor.set(ax, ay); k.addChild(s); return s; };
-    k.dym = spr(kleby[0], 0.5, 0.934); k.dym.tint = 0x2c2220; k.dymZar = spr(klebyZar[0], 0.5, 0.934); k.dymZar.blendMode = P.BLEND_MODES.ADD; k.dymZar.tint = 0xb02418;
-    k.r = spr(TO[0], 0.491, 0.955); k.z = spr(TZ[0], 0.491, 0.955); k.kr = new P.Graphics(); k.addChild(k.kr);
-    k.struga = siatkaKrwi(); aktorzy.addChild(k.struga); k.krople = []; return k;
-  });
+export function zrobKrew(P, BK) {   // wspólne dla Rany (Polana) i Kręgu Topielców (Bagno)
   // v809 (Sal: „może zróbmy grafikę pod to”): krew z dłoni to jego film z Flow. Struga zawsze ma tę samą długość i proporcje, niczego nie naciągam: jej ostrze wychodzi ze znaku na dłoni,
   // leci łukiem do miejsca bramy, a za nim odrywają się ostatnie krople. Widać tylko kawałek między dłonią a bramą, resztę wsysa pęknięte powietrze.
   function siatkaKrwi() {
@@ -33,6 +22,21 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
     }
     m.uvB.update(); m.alpha = do1(t / 0.08);
   }
+  return { siatkaKrwi, krew };
+}
+export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
+  const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href);
+  const siatka = (n, ileK, kol = 8) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * KW, (k / kol | 0) * KH, KW, KH))); };
+  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TS = siatka('rana-zszycie', 40), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza')), BK = tex('rana-krew');
+  const { siatkaKrwi, krew } = zrobKrew(P, BK);
+  const S = RANA.wysokosc / KH, los = (a, b) => a + Math.random() * (b - a); let cisza = 0;
+  const miejsca = Array.from({ length: ile }, () => {
+    const k = new P.Container(); k.visible = false; aktorzy.addChild(k); k.kal = new P.Sprite(TK); k.kal.tint = 0xa89494; k.kal.anchor.set(0.5); k.kal.visible = false; ziemia.addChild(k.kal);
+    const spr = (t, ax, ay) => { const s = new P.Sprite(t); s.anchor.set(ax, ay); k.addChild(s); return s; };
+    k.dym = spr(kleby[0], 0.5, 0.934); k.dym.tint = 0x2c2220; k.dymZar = spr(klebyZar[0], 0.5, 0.934); k.dymZar.blendMode = P.BLEND_MODES.ADD; k.dymZar.tint = 0xb02418;
+    k.r = spr(TO[0], 0.491, 0.955); k.z = spr(TZ[0], 0.491, 0.955); k.kr = new P.Graphics(); k.addChild(k.kr);
+    k.struga = siatkaKrwi(); aktorzy.addChild(k.struga); k.krople = []; return k;
+  });
   return {
     gotowe: () => TO[0].baseTexture.valid && TZ[0].baseTexture.valid && TL[0].baseTexture.valid && TS[0].baseTexture.valid && TK.baseTexture.valid && BK.valid,
     cisza: () => cisza,   // 0…1: ogień przygasa
@@ -77,27 +81,29 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
 // v812 (Sal: „to wychodzenie z kości mi się nie widzi”, potem: „Czarna sylwetka. Potwór wychodzi z Rany cały czarny, jak wycięty z cienia. Po pół sekundy czerń spływa i widać go normalnie, a pod nogami zostaje plama”).
 // W środku rany widać go tylko w otworze, na tle oczu; rana wybrzusza się, potwór przechodzi przez brzegi i staje na ziemi. Wtedy czerń ścieka z niego smugami. walka.js zna tylko czas i miejsce (PORTAL.klab).
 const OTWOR = [[45, 0], [75, 12], [110, 27], [150, 40], [200, 46], [250, 43], [290, 31], [330, 18], [366, 0]].map(([y, w]) => [(y - 403) * RANA.wysokosc / KH, w * RANA.wysokosc / KH]);   // otwór rany: wysokość nad ziemią i połowa szerokości
-export function zrobPrzejscia(P, { aktorzy, ziemia }) {
-  const KOL = 18, SPLYWA = 0.55, CZERN = 0x030204, PLAM = 14, los = (a, b) => a + Math.random() * (b - a), wolne = [], zywe = new Map(), W = 0.46;   // W: taka część czasu mija w środku rany
+export function zrobPrzejscia(P, { aktorzy, ziemia, otwor = OTWOR, srodek = 118, start = 62, oczy = false, czern = 0x030204 }) {   // otwor, srodek, start: v815, krąg na Bagnie ma inny otwór
+  const KOL = 18, SPLYWA = 0.55, CZERN = czern, PLAM = 14, los = (a, b) => a + Math.random() * (b - a), wolne = [], zywe = new Map(), W = 0.46;   // W: taka część czasu mija w środku rany
   const TK = new P.Texture(P.BaseTexture.from(new URL('../grafika/rana-kaluza.webp', import.meta.url).href)), plamy = Array.from({ length: PLAM }, () => { const s = new P.Sprite(TK); s.anchor.set(0.5); s.tint = 0x140c0e; s.visible = false; s.t = 1e9; ziemia.addChild(s); return s; }); let ktora = 0;
   const nowy = () => {
-    const m = new P.Graphics(); m.beginFill(0xffffff); m.drawPolygon([...OTWOR.map(([y, w]) => [w, y]), ...OTWOR.slice(1, -1).reverse().map(([y, w]) => [-w, y])].flat()); m.endFill(); m.visible = false; m.pivot.set(0, -118);
+    const m = new P.Graphics(); m.beginFill(0xffffff); m.drawPolygon([...otwor.map(([y, w]) => [w, y]), ...otwor.slice(1, -1).reverse().map(([y, w]) => [-w, y])].flat()); m.endFill(); m.visible = false; m.pivot.set(0, -srodek);
     const g = new P.Graphics(), s = Array.from({ length: KOL * 2 }, () => { const q = new P.Sprite(new P.Texture(TK.baseTexture)); q.tint = CZERN; q.visible = false; aktorzy.addChild(q); return q; }); aktorzy.addChild(m, g); return { m, g, s, kr: [] };
   };
   const zwolnij = (e, c) => { c.g.clear(); c.m.visible = false; for (const q of c.s) q.visible = false; zywe.delete(e); wolne.push(c); };
   return {
     // ile rana jest rozpychana od środka (0…1), dla portalu p
     pcha(p) { let w = 0; for (const [e, c] of zywe) if (e.klab.x === p.x && e.klab.y === p.y && e.stan === 'wynurza') w = Math.max(w, Math.sin(Math.PI * do1(e.t / e.klab.czas / 0.86)) * c.d); return w; },
+    wychodzi(p) { for (const [e] of zywe) if (e.klab.x === p.x && e.klab.y === p.y && e.stan === 'wynurza' && e.t / e.klab.czas < 0.82) return true; return false; },
     ruszaj(wrogowie, dt) {
       for (const s of plamy) if (s.visible) { s.t += dt; const r = gladko(do1(s.t / 0.8)); s.scale.set(s.d * (0.10 + 0.17 * r) * s.zw, s.d * (0.10 + 0.13 * r)); s.alpha = 0.85 * do1(s.t * 5) * (1 - do1((s.t - 4) / 11)); if (s.t > 15) s.visible = false; }
       for (const e of wrogowie) if (e.klab && !zywe.has(e) && !e.klab.byl && e.stan === 'wynurza') { e.klab.byl = true; const c = wolne.pop() || nowy(); c.kon = 0; c.px = undefined; c.kr.length = 0; c.d = e.typ.promien > 24 ? 2.3 : 1; { const z = Array.from({ length: 9 }, () => Math.random()); c.of = Array.from({ length: KOL }, (_, i) => { const q = i / KOL * 7, j = Math.floor(q), f = gladko(q - j); return z[j] * (1 - f) + z[j + 1] * f; }); } c.bl = Array.from({ length: 7 }, (_, i) => ({ s: i % 2 ? 1 : -1, r: 2 + Math.floor(Math.random() * 5), y: los(0.25, 0.85), x: los(-0.25, 0.25), z: los(0.45, 0.95), g: los(1.2, 2.6) })); zywe.set(e, c); }
       for (const [e, c] of zywe) {
         const w = e.stan === 'wynurza', jest = wrogowie.includes(e) && e.stan !== 'martwy';
         if (!w) { if (!c.kon && jest) { const s = plamy[ktora++ % PLAM]; s.t = 0; s.d = c.d > 1 ? 1.9 : 1; s.zw = Math.random() < 0.5 ? -1 : 1; s.position.set(e.x, e.y + 4); s.visible = true; } c.kon += dt; c.m.visible = false; }
-        if (!w && (c.kon > SPLYWA + 0.7 || !jest)) { zwolnij(e, c); continue; }
+        if (!jest || (!w && c.kon > SPLYWA + 0.7)) { zwolnij(e, c); continue; }
         const b = w ? do1((e.t / e.klab.czas - W) / (1 - W)) : 1, g = c.g; g.clear(); g.zIndex = Math.max(e.y, e.klab.y) + 0.7; if (c.px === undefined) continue;
+        if (oczy && w && e.t / e.klab.czas < W + 0.12) { const u = e.t / e.klab.czas, j = do1((u - 0.05) / 0.12) * (1 - do1((u - W) / 0.12)) * (Math.sin(u * 37 + c.of[0] * 9) > -0.93 ? 1 : 0), ro = (1.2 + 1.5 * do1(u / W)) * (c.d > 1 ? 1.35 : 1), od = 3 + 3.5 * do1(u / W) * c.d ** 0.4, hx = c.px + 2 * Math.sin(u * 9), hy = c.py - c.h * 0.78; g.lineStyle(0); for (const sg of [-1, 1]) { g.beginFill(0x6e5c34, 0.35 * j); g.drawEllipse(hx + sg * od, hy, ro * 2.1, ro * 1.5); g.beginFill(0xc9bd8e, 0.9 * j); g.drawEllipse(hx + sg * od, hy, ro, ro * 0.62); g.endFill(); } }   // v815: gardło kręgu jest całe czarne, więc najpierw widać tylko ślepia, które podchodzą bliżej
         if (w && b > 0) for (const q of c.bl) {   // czarne błony między brzegiem rany a potworem: naciągają się i pękają
-          const n = b / q.z; if (n >= 1) continue; const [oy, ow] = OTWOR[q.r], x0 = e.klab.x + q.s * ow * (1 + 0.2 * c.d), y0 = e.klab.y + oy, x1 = c.px + q.x * c.h, y1 = c.py - q.y * c.h;
+          const n = b / q.z; if (n >= 1) continue; const [oy, ow] = otwor[q.r], x0 = e.klab.x + q.s * ow * (1 + 0.2 * c.d), y0 = e.klab.y + oy, x1 = c.px + q.x * c.h, y1 = c.py - q.y * c.h;
           g.lineStyle(q.g * (1 - n * 0.75) * (c.d > 1 ? 1.5 : 1), 0x0c0608, 0.95); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 16 * (1 - n), x1, y1);
         }
         g.lineStyle(0); const f = do1(c.kon / SPLYWA), ile = w ? (b > 0 ? 14 : 0) : f < 1 ? 60 : 12 * (1 - (c.kon - SPLYWA) / 0.7); if (Math.random() < dt * ile) c.kr.push({ x: c.px + los(-0.26, 0.26) * c.h, y: c.py - (w ? los(0.2, 0.7) : los(0.1, 0.75) * (1 - 0.7 * f)) * c.h, z: c.py + los(-2, 6), v: 0, vx: los(-14, 14), r: los(1, 2.4) });
@@ -117,9 +123,9 @@ export function zrobPrzejscia(P, { aktorzy, ziemia }) {
         return 0;
       }
       const u = e.t / e.klab.czas, a = gladko(do1(u / W)), b = do1((u - W) / (1 - W)), l = 1 - (1 - b) ** 2, p = e.klab, sk = (c.d > 1 ? 0.56 : 0.7) + (c.d > 1 ? 0.2 : 0.18) * a, s = sk + (1 - sk) * l, dx = sp.x - e.x, dy = sp.y - e.y;
-      c.h = Math.abs(sp.height) || 80; const x = p.x + (e.x - p.x) * l, y = p.y - 62 + 34 * a + (e.y - p.y + 28) * l * l - 14 * Math.sin(Math.PI * l); c.px = x; c.py = y;
+      c.h = Math.abs(sp.height) || 80; const x = p.x + (e.x - p.x) * l, y = p.y - start + 34 * a + (e.y - p.y + start - 34) * l * l - 14 * Math.sin(Math.PI * l); c.px = x; c.py = y;
       sp.position.set(x + dx * s, y + dy * s); sp.scale.x *= s; sp.scale.y *= s; sp.zIndex = Math.max(p.y - 1, y); sp.alpha = do1(u / 0.14);
-      if (b < 0.34) { const r = b / 0.34; c.m.visible = true; c.m.position.set(p.x, p.y - 118); c.m.scale.set((1 + 0.2 * c.d) * (1 + r * r * 5), 1 + r * r * 3); sp.mask = c.m; } else c.m.visible = false;
+      if (b < 0.34) { const r = b / 0.34; c.m.visible = true; c.m.position.set(p.x, p.y - srodek); c.m.scale.set((1 + 0.2 * c.d) * (1 + r * r * 5), 1 + r * r * 3); sp.mask = c.m; } else c.m.visible = false;
       return 1;
     },
   };

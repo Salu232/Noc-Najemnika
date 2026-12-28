@@ -99,7 +99,7 @@ export default {
     droga: { tint: 0xffffff, alfaLatki: 0.92, pas: { rys: 'koleiny', tint: 0xb0ac9c, skala: 0.40, zanik: 170 } },
     wsiaka: { zwykle: 20, przy: 'czarownica', wtedy: 9 },   // v781: po ilu sekundach ciało zaczyna tonąć (gdzie indziej 40)
     oboz: { pien: { dx: -362, dy: -84, tint: 0x8a9286 }, kowadlo: { dx: 288, dy: -112 }, kociolek: [188, -146] }, drewno: 0x868e82,   /* v502 (Sal: „pniak i drewno źle wtopione”): chłodna, mokra paleta jak drzewa */   /* v484: ciemniejszy stos, nie świeci na tle bagna */ trup: 0x9a,   // E0.3ag/ah: jak na Polanie, tylko stos drewna i ciała ciemniejsze (jak dotąd)
-    portal: { wir: true, odmiana: '-ziel', ziemia: 0xa8b09a, szczelina: null, obwodka: 0x4cff6a, blask: 0x50e070, dym: 0x182016, dymFilm: 0x2a3826, dymZar: 0x42a45a, zamkniecie: 0xa0ffb0, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
+    portal: { rana: true, krag: true, wir: true, odmiana: '-ziel', ziemia: 0xa8b09a, szczelina: null, obwodka: 0x4cff6a, blask: 0x50e070, dym: 0x182016, dymFilm: 0x2a3826, dymZar: 0x42a45a, zamkniecie: 0xa0ffb0, kol: 0x2a6a30, jasny: 0x90ff90, drobiny: 0x8aff60, iskra: 0xd0ffc8, blysk: 0xe0ffd8 },   // E0.3ai: zielony wir w wodzie
     zycie: { iskry: true, szubienica: false, dzikie: true, nietoperze: false, miasto: false, lis: false, zaby: true, wazki: true, ogniki: true, liscie: false, mgla: true, mokryDeszcz: true, kregi: true, pioruny: false, wilk: false, wilkMysl: true },   // E0.3aj
     cienie: { ...polana.rysunek.cienie, podDrzewem: [[2, 3, 6.2, 2.1], [1, 1, 3.5, 1.2]], podRzecza: [[2, 3, 1.38, 0.44, 1], [1, 1, 0.92, 0.28, 1], [0, 2, 0.65, 0.18, 1]] },   // E0.3ak: mocniejsze cienie przy pniach i rzeczach
     przod: { ...polana.rysunek.przod, mgla: 0xa8b8a8, gestosc: 0.55 },   // E0.3am: zielonkawa mgła; audyt_v348 (02_Bagno 2.6 #2): 2 kruki na dachu chaty wiedźmy i martwym dębie
@@ -155,6 +155,7 @@ export default {
       opis: 'Grobla zaczyna się przy ognisku i biegnie w dół, do dolnego skraju mapy. Na jej końcu ruszysz do Kurhanu.', dokad: 'koniecGrobli' },
   },
   mapaM: { tytul: 'Bagno wiedźmy', woda: true },
+  portalOtwarcie: 2.9, portalKlab: { czas: 1.25, ciezki: 1.6, od: 40, do: 88 },   // v815: Krąg Topielców (gra/krag.js) wstaje z wody, zanim pęknie źrenica; potwory wychodzą z niej jako czarna sylwetka
   fale: ETAPY,
   handel: { sidla: true, latarnia: true, napoje: [], olejLup: { ziele: 2 }, rzuty: wybierzRzuty('bomba', 'noze', 'trucizna', 'pochodnia', 'sol'), podszewka: true, zobaczyl: 'Starzec z latarnią. Na bagnie, w środku nocy. Jak on tu przeszedł przez wodę?',
     nicNaSprzedaz: 'Nie masz nic, co by go zainteresowało. Pazury, kły i krew z potworów kupi chętnie.' },   // E0.3be (opis pól w polana.js)

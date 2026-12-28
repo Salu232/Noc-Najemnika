@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { zrobRozdarcia } from './rozdarcie.js'; import { zrobRane, zrobPrzejscia, RANA } from './rana.js';
+import { zrobRozdarcia } from './rozdarcie.js'; import { zrobRane, zrobPrzejscia, RANA } from './rana.js'; import { zrobKrag, OTWOR_KREGU } from './krag.js';
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { opcje } from './opcje.js';
 import { zrobMgle } from './mgla.js';
@@ -2578,9 +2578,9 @@ void main() {
     return k;
   });
   // v807: Rana Sala na Polanie; Kurhan pożycza rysunek portalu od Polany, ale portale ma wyłączone
-  const przejscia = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobPrzejscia(P, { aktorzy, ziemia: portalZiemiaC }) : null;   // v812
-  const rana = RP.rana && !ROZDZIAL.bezPortali ? zrobRane(P, { aktorzy, ziemia: portalZiemiaC, ile: NPORT + 2, kleby: KLEBY, klebyZar: KLEBY_ZAR }) : null;
-  if (RP.blask != null) for (const b of blaskiPortali) b.tint = rana ? 0xff3420 : RP.blask;
+  const przejscia = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobPrzejscia(P, { aktorzy, ziemia: portalZiemiaC, ...(RP.krag ? { otwor: OTWOR_KREGU, srodek: 86, start: 50, oczy: true, czern: 0x151d1c } : {}) }) : null;   // v812
+  const rana = RP.rana && !ROZDZIAL.bezPortali ? (RP.krag ? zrobKrag : zrobRane)(P, { aktorzy, ziemia: portalZiemiaC, ile: NPORT + 2, kleby: KLEBY, klebyZar: KLEBY_ZAR }) : null;
+  if (RP.blask != null) for (const b of blaskiPortali) b.tint = RP.krag ? 0xb09a70 : rana ? 0xff3420 : RP.blask;   // v815: krąg na Bagnie świeci brudno, jak białko oka
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
   for (const L of latarnieS) { L.blask = new P.Sprite(T.cieplo); L.blask.anchor.set(0.5); L.blask.blendMode = P.BLEND_MODES.ADD; L.blask.tint = 0xffa050; L.blask.visible = false; blaski.addChild(L.blask); }
   const blaskKlatwy = new P.Sprite(T.cieplo); blaskKlatwy.anchor.set(0.5); blaskKlatwy.blendMode = P.BLEND_MODES.ADD; blaskKlatwy.tint = 0xa060ff; blaski.addChild(blaskKlatwy);
@@ -4065,7 +4065,7 @@ void main() {
       sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
     sp.mask = null; const prz = przejscia && e.klab ? przejscia.ustaw(e, sp) : 0;   // v812: przeciska się przez Ranę
     if (typ.nazwa === 'wedrowiec') brzegWedrowca(sp, gra);
-    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (prz) sp.tint = 0x030204;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
+    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (prz) sp.tint = RP.krag ? 0x151d1c : 0x030204;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot; s2.skew.x = csk;
@@ -4095,7 +4095,7 @@ void main() {
     }
     const cs = pulaCieni.wez(); cs.position.set(e.x, e.y + 1); cs.width = e.promien * fw.cien; cs.height = e.promien * 1.3; cs.alpha = sp.alpha * Math.max(0, 1 - zan * 4);   // w wodzie bez cienia
     const zanY = zan * k.t.frame.height * k.ay * fw.skala;                 // o tyle głowa jest niżej
-    if (oczy && zan < 0.8 && !e.utkwila && !(typ.nazwa === 'ghul' && e.stan !== 'idzie')) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
+    if (oczy && !prz && zan < 0.8 && !e.utkwila && !(typ.nazwa === 'ghul' && e.stan !== 'idzie')) {                                                            // oczy świecą w ciemności; przed atakiem rozbłyskują
       const oko = pulaOczu.wez(); oko.texture = typ.ciezki ? T.okoBursztyn : typ.duch ? T.okoFiolet : T.okoCzerwone;
       const ok = k.oko ? { x: k.oko.x * fw.skala * k.s, y: k.oko.y * fw.skala * k.s } : fw.oko;   // v698: klatki spoza filmu mają oczy gdzie indziej (upiorowi świecił bark)
       oko.position.set(e.x + (e.drzy || 0) + cx + sx * ok.x - Math.sin(csk) * -ok.y, e.y + cy + ok.y * sky + zanY);   // v561: oczy idą za głową
@@ -6711,13 +6711,14 @@ void main() {
           s.zar.visible = zar > 0; s.zar.texture = KLEBY_ZAR[kl]; s.zar.scale.set(kx * 2, ky * 2); s.zar.y = s.y; s.zar.alpha = (s.d.n ? 0.42 : 0.3) * zar * (0.8 + 0.2 * Math.sin(czas * 4.7 + k.faza + s.d.n) * Math.sin(czas * 2.1 + k.faza));
         }
       }
+      const zeSwiatlem = rana?.swieca ? rana.swieca() : otwarte;
       for (let i = 0; i < NPORT; i++) {
-        const p = otwarte[i], bl = blaskiPortali[i], g = szczeliny[i];
+        const p = zeSwiatlem[i], bl = blaskiPortali[i], g = szczeliny[i];
         bl.visible = g.visible = !!p; if (portaleZ[i]) portaleZ[i].visible = false; rozpadliny[i].visible = false;
         if (!p) { swiatlaPortali[i].alpha = 0; continue; }
         if (rana?.gotowe()) {   // v807: światło rany: czerwony odblask na trawie i słaby krąg widoczności
-          const m = rana.moc(p), pu = 0.88 + 0.12 * Math.sin(czas * 2.6 + p.x % 6.28); g.clear(); bl.position.set(p.x, p.y - 6); bl.width = 340 * pu; bl.height = 150 * pu; bl.alpha = 0.20 * m;
-          stawStempel(swiatlaPortali[i], p.x, p.y - 110, 235 * pu, 0.85 * m); if (!p._pek && p.t > RANA.krew + 0.5) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); } continue;
+          const m = rana.moc(p), pu = 0.88 + 0.12 * Math.sin(czas * 2.6 + p.x % 6.28); g.clear(); bl.position.set(p.x, p.y - 6); bl.width = 340 * pu; bl.height = 150 * pu; bl.alpha = (RP.krag ? 0.12 : 0.20) * m;
+          stawStempel(swiatlaPortali[i], p.x, p.y - 110, 235 * pu, 0.85 * m); if (!p._pek && p.t > (rana.wstrzas ?? RANA.krew + 0.5)) { p._pek = true; gra.wstrzas = Math.max(gra.wstrzas, 4); } continue;
         }
         if (KLEBY[0].baseTexture.valid) { portalZObrazow(p, i, g, bl, dt); continue; }
         const ot = Math.min(1, p.t / 1.1), sm = ot * ot * (3 - 2 * ot), zk = p.zamyka ? Math.max(0, 1 - p.zamyka / PORTAL_ZAMYKANIE) : 1;

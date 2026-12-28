@@ -98,6 +98,20 @@ export function zagraj(z) {
   if (z.typ === 'probka' && z.n === 'krok') { krok(0.09); return; }   // drobne kroki w gardzie
   if (z.typ === 'probka') { if (!z.szansa || Math.random() < z.szansa) probka(z.n, z.glos ?? 0.8, z.odstep ?? 1, z.po || 0); return; }
   // v807 (Rana Sala): las milknie, krew szeleści w powietrzu, potem trzy szarpnięcia dartego mięsa; przy zamykaniu sześć szwów. v814: nagrania Sala (rana-rozdarcie, rana-zszycie); bez plików zostają dźwięki z kodu
+  // v815 (Krąg Topielców, Bagno): bulgot i ręce, mokra masa w dwóch pchnięciach, źrenica pęka jak szkło; na koniec plusk, długi bulgot i drapanie paznokci. Pliki krag-*.mp3, gdy będą, zastąpią dźwięki z kodu
+  if (ROZDZIAL.rysunek.portal?.krag && !ROZDZIAL.bezPortali && (z.typ === 'portal' || z.typ === 'portal_zamkniety')) {
+    const babel = (d, f, g) => { ton(t + d, 0.07 + 30 / f, 'sine', f, f * 1.9, g); };
+    if (z.typ === 'portal') {
+      const g = otG.gain, v = glosnoscZ('otoczenie'); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(v * 0.12 + 0.0001, t + 0.5); g.setValueAtTime(v * 0.12 + 0.0001, t + 2.6); g.linearRampToValueAtTime(v, t + 4.8);
+      ton(t, 1.1, 'sine', 52, 40, 0.16); for (let i = 0; i < 9; i++) babel(0.45 + Math.random() * 1.3, 90 + Math.random() * 170, 0.10);
+      if (!(probki['krag-wstaje'] && probka('krag-wstaje', 0.9, 0.3, 0.75))) for (const [d, c, m] of [[1.0, 0.45, 0.6], [1.48, 0.6, 1]]) { szum(t + d, c, 'lowpass', 240, 900, 0.36 * m); szum(t + d + c * 0.5, c, 'bandpass', 1300, 500, 0.12 * m, 0.8); ton(t + d, c, 'sine', 48, 74, 0.22 * m); }
+      if (!(probki['krag-gardlo'] && probka('krag-gardlo', 0.9, 0.3, 2.15))) for (const [d, m] of [[2.25, 0.7], [2.55, 1]]) { for (let i = 0; i < 8; i++) szum(t + d + i * 0.02 + Math.random() * 0.02, 0.03, 'bandpass', 1900 + Math.random() * 2600, 900, 0.26 * m, 3); szum(t + d, 0.24, 'lowpass', 700, 140, 0.34 * m); ton(t + d + 0.05, 0.3, 'sine', 120, 42, 0.22 * m); }
+    } else if (!(probki['krag-zapada'] && probka('krag-zapada', 0.9, 0.3, 1.35))) {   // sekunda zapasu: łuk czeka, aż ostatni potwór wyjdzie
+      szum(t + 1.3, 0.9, 'lowpass', 320, 1000, 0.3); szum(t + 2.15, 0.7, 'lowpass', 1500, 180, 0.42); ton(t + 2.1, 0.6, 'sine', 80, 34, 0.3); for (let i = 0; i < 16; i++) babel(2.2 + Math.random() * 1.3, 70 + Math.random() * 150, 0.12);
+      for (let i = 0; i < 7; i++) szum(t + 2.6 + i * 0.16 + Math.random() * 0.08, 0.09, 'bandpass', 2600, 1700, 0.05, 6);
+    }
+    return;
+  }
   if (ROZDZIAL.rysunek.portal?.rana && !ROZDZIAL.bezPortali && (z.typ === 'portal' || z.typ === 'portal_zamkniety')) {
     if (z.typ === 'portal') {
       const g = otG.gain, v = glosnoscZ('otoczenie'); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(v * 0.12 + 0.0001, t + 0.5); g.setValueAtTime(v * 0.12 + 0.0001, t + 2.4); g.linearRampToValueAtTime(v, t + 4.6);
