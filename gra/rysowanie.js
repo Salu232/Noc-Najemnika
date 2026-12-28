@@ -4932,7 +4932,7 @@ void main() {
               texN = arkR[idxG];
               const skR = (cofB || chodB) ? 1.0 : skBl;   // v438: wszystkie arkusze chodu wycięte na tę samą wysokość postaci (ok. 84 px przy 1,0)
               skXMult = skR; skYMult = skR; yOff = 0; skewN = 0; rotN = 0;
-              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 48 : 58))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki, w bok 58 pikseli świata na dwa kroki, tyle co stopa na rysunku
+              stanRys.gardaKrok = (stanRys.gardaKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(b.vx || 0, (b.vy || 0) / 0.8) / (wGoreB || wDolB ? 62 : 78))) * (b.cofanieWGardzie ? -1 : 1);   // v769 (Sal: „żeby stawianie kroków było płynniejsze”): 24 klatki. v799: w bok 78 pikseli świata na dwa kroki, tyle przesuwa się stopa na filmie
               // v788 (Sal: „zabawnie wygląda ten chód na boki”): patrzy w dół albo w górę, a idzie w bok: krok dostawny zamiast marszu do przodu
               const vBok = Math.abs(b.vx || 0) > Math.abs(b.vy || 0) * 1.1 && (wGoreB || wDolB); if (vBok) { stanRys.gardaBok = (stanRys.gardaBok || 0) + dt * Math.min(2.2, Math.abs(b.vx) / 50) * Math.sign(b.vx); }   // v794: krok dłuższy (50 px świata na rozstaw i dostaw), nogi idą wolniej
               flowK = BOH_FLOW.blok(wGoreB, wDolB, tu, null, vBok ? stanRys.gardaBok : stanRys.gardaKrok, vBok);
@@ -5050,7 +5050,7 @@ void main() {
               skXMult = skCh * (1 + 0.015 * nal); skYMult = skCh;
               // v756 (Sal: „jak idzie, to miecz jest jaki był… postać jest inna trochę… ma taką obwódkę białą”): w ruchu ta sama postać i to samo czerniejące ostrze co w miejscu
               // v758: nogi z nowych rysunków, 18 klatek na dwa kroki; faza idzie za prawdziwą drogą (72 px na dwa kroki), więc stopy się nie ślizgają; cofanie to te same klatki od tyłu
-              stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(vxC, vyC / 0.8) / (wGore || wDol ? 48 : 58))) * (cofaL ? -1 : 1);
+              stanRys.ladKrok = (stanRys.ladKrok || 0) + dt * Math.max(0.35, Math.min(2.2, Math.hypot(vxC, vyC / 0.8) / (wGore || wDol ? 64 : 83))) * (cofaL ? -1 : 1);
               const vBokL = (wGore || wDol) && Math.abs(vxC) > Math.abs(vyC) * 1.1; if (vBokL) stanRys.ladBok = (stanRys.ladBok || 0) + dt * Math.min(2.2, Math.abs(vxC) / 50) * Math.sign(vxC);   // v794: z ładowanym mieczem też krok dostawny w bok
               if ((flowK = BOH_FLOW.ladujeIdzie(wGore, wDol, b.cios, vBokL ? stanRys.ladBok : stanRys.ladKrok, vBokL))) skewN *= 0.5;
             } else if (b.idzie) {   // E0.5a (18 XII, Sal: „jeździ po mapie”): bez arkusza chodu: postać lekko podskakuje i kołysze się w rytm kroków (b.chod z walka.js)
@@ -5510,7 +5510,7 @@ void main() {
     const spiNaPoslaniu = !!(b.spi || b.wstajePosl > 0);
     {   // v683 (tester: „ciemna sylwetka zlewa się z drogą”): ta sama klatka dodana jaśniej na wierzch; ciemne płótno i skóra odcinają się od ziemi
       { // v788: gdy bohater przechodzi z jednego ruchu w drugi (bieg, stanie, siadanie, blok), poprzedni rysunek gaśnie w 0,1 s na nowym, zamiast przeskoczyć. Ciosów i przewrotów nie dotyczy
-        const nK0 = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', nK = nK0.endsWith('~e') ? nK0.slice(0, 2) + '0' : nK0, rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|[swhf][bdg]\d+(~r|~)?)/.exec(nK) || ['x'])[0].replace(/\d+/, '') + (bohS.scale.x < 0 ? '-' : '+');
+        const nK0 = stanRys.flowK ? stanRys.flowK.k || 'x' : 'film', nK = nK0, rodz = b.stan !== 'wolny' || !bohS.visible || b.flash > 0 ? null : (/^(j[bdg]|br[bdg]|z[au][bdg]\d+|[swhf][bdg]\d+)/.exec(nK) || ['x'])[0].replace(/\d+/, m => /^z[au]/.test(nK) && +m > 23 ? +m > 29 ? 'r' : 's' : '') + (bohS.scale.x < 0 ? '-' : '+');
         if (rodz && stanRys.rodzP && rodz !== stanRys.rodzP && stanRys.klP) { const q = stanRys.klP; bohPop.texture = q.t; bohPop.anchor.set(q.ax, q.ay); bohPop.scale.set(q.sx, q.sy); bohPop.skew.set(q.k, 0); stanRys.przen = { od: czas, dx: q.dx, dy: q.dy }; }
         const u = stanRys.przen && rodz ? 1 - (czas - stanRys.przen.od) / 0.1 : 0; if (u <= 0) stanRys.przen = null;
         bohPop.visible = u > 0; if (u > 0) { bohPop.position.set(b.x + stanRys.przen.dx, b.y + stanRys.przen.dy); bohPop.zIndex = bohS.zIndex + 0.004; bohPop.alpha = bohS.alpha * u * (2 - u); bohPop.tint = bohS.tint; }
