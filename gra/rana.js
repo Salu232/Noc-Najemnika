@@ -1,11 +1,11 @@
 // v807: portal Polany „Rana” (pomysł Sala, 28.12). Znak na dłoni pęka, krew płynie w powietrzu do miejsca bramy, powietrze pęka, czarne palce rozrywają je na boki,
 // w głębi ściana oczu patrzy na bohatera, a po wyjściu potworów czarna nić zszywa ranę. Klatki z filmów Sala (Flow): narzedzia/rana.py. Czasy w sekundach od otwarcia portalu (p.t).
-export const RANA = { krew: 0.95, rozdarcie: 1.65, wysokosc: 250, zszycie: 1.25 };
+export const RANA = { krew: 0.95, rozdarcie: 1.65, wysokosc: 250, zszycie: 1.7 };
 const TAU = Math.PI * 2, gladko = q => q * q * (3 - 2 * q), do1 = q => Math.max(0, Math.min(1, q)), KW = 190, KH = 422, OTW = 32;
 export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
   const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href);
   const siatka = (n, ileK, kol = 8) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * KW, (k / kol | 0) * KH, KW, KH))); };
-  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza'));
+  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TS = siatka('rana-zszycie', 40), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza'));
   const S = RANA.wysokosc / KH, los = (a, b) => a + Math.random() * (b - a); let cisza = 0;
   const miejsca = Array.from({ length: ile }, () => {
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k); k.kal = new P.Sprite(TK); k.kal.tint = 0xa89494; k.kal.anchor.set(0.5); k.kal.visible = false; ziemia.addChild(k.kal);
@@ -29,7 +29,7 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
     const [cx, cy] = pkt(cz); if (cz < 1) { g.beginFill(0x8c1414, 1); g.drawEllipse(cx, cy, 4.2, 3.2); g.endFill(); g.beginFill(0xe87060, 0.8); g.drawCircle(cx - 1, cy - 1.2, 1); g.endFill(); }
   }
   return {
-    gotowe: () => TO[0].baseTexture.valid && TZ[0].baseTexture.valid && TL[0].baseTexture.valid && TK.baseTexture.valid,
+    gotowe: () => TO[0].baseTexture.valid && TZ[0].baseTexture.valid && TL[0].baseTexture.valid && TS[0].baseTexture.valid && TK.baseTexture.valid,
     cisza: () => cisza,   // 0…1: ogień przygasa
     nowa(p) { return !miejsca.some(k => k.p === p); },
     ruszaj(otwarte, dt, czas, b, lu) {
@@ -38,15 +38,15 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
       for (const k of miejsca) {
         const p = k.p; k.visible = k.kal.visible = !!p; if (!p) { k.struga.visible = false; continue; }
         const trwa = !p.zamyka && otwarte.includes(p); if (trwa) k.t = p.t; else { k.t += dt; k.kon += dt; }
-        const t = k.t, e = do1(k.kon / RANA.zszycie), zn = do1((k.kon - RANA.zszycie) / 0.7); if (zn >= 1) { k.p = null; k.visible = k.kal.visible = k.struga.visible = false; continue; }
+        const t = k.t, e = do1(k.kon / RANA.zszycie), zn = do1((k.kon - RANA.zszycie) / 0.9); if (zn >= 1) { k.p = null; k.visible = k.kal.visible = k.struga.visible = false; continue; }
         k.position.set(p.x, p.y); k.zIndex = p.y - 3; k.struga.zIndex = Math.max(b.y, p.y) + 30;
         struga(k, t, b.x + 19 * lu, b.y - 41, p.x, p.y - RANA.wysokosc * 0.52, czas);
         c = Math.max(c, do1(t / 0.5) * (1 - do1((t - RANA.krew - RANA.rozdarcie) / 0.6)));
         const u = t - RANA.krew, otw = do1(u / RANA.rozdarcie), pek = gladko(do1((u + 0.12) / 0.3)); k.r.visible = u > -0.12;
-        // otwarcie: rysa, trzy szarpnięcia palców; zamykanie: klatki wracają, aż przyjdzie film ze zszywaniem
-        const szarp = otw < 1 ? otw + 0.022 * Math.sin(otw * 19) : 1, kl = k.kon > 0 ? Math.floor((1 - gladko(e)) * (OTW - 1)) : Math.floor(do1(szarp) * (OTW - 1));
+        // otwarcie: rysa, trzy szarpnięcia palców; potem pętla „żyje”; na koniec nić zszywa ranę
+        const szarp = otw < 1 ? otw + 0.022 * Math.sin(otw * 19) : 1, kl = Math.floor(do1(szarp) * (OTW - 1));
         const oddech = Math.sin(czas * 2.6 + k.faza), drga = otw < 1 && u > 0 ? Math.sin(czas * 46) * 1.1 : 0;
-        k.r.texture = otw >= 1 && k.kon <= 0 ? TL[Math.floor((u - RANA.rozdarcie) * 12) % 32] : TO[kl]; k.r.scale.set(S * k.zw * (1 + 0.018 * oddech * otw), S * pek * (1 + 0.007 * oddech)); k.r.x = drga; k.r.skew.x = 0.014 * Math.sin(czas * 1.3 + k.faza); k.r.y = 2 - (1 - pek) * RANA.wysokosc * 0.45; k.r.alpha = 1 - zn; k.r.tint = 0xe2d8d8;
+        k.r.texture = k.kon > 0 ? TS[Math.floor(e * 39)] : otw >= 1 ? TL[Math.floor((u - RANA.rozdarcie) * 12) % 32] : TO[kl]; k.r.scale.set(S * k.zw * (1 + 0.018 * oddech * otw), S * pek * (1 + 0.007 * oddech)); k.r.x = drga; k.r.skew.x = 0.014 * Math.sin(czas * 1.3 + k.faza); k.r.y = 2 - (1 - pek) * RANA.wysokosc * 0.45; k.r.alpha = 1 - zn; k.r.tint = 0xe2d8d8;
         // źrenice: 16 kierunków, skręcają po kolei w stronę bohatera; zaraz po otwarciu rozbiegane, potem wszystkie naraz łapią cel
         const oz = do1((u - RANA.rozdarcie * 0.93) / 0.16) * (k.kon > 0 ? do1(1 - k.kon / 0.16) : 1); k.z.visible = oz > 0;
         if (oz > 0) {
