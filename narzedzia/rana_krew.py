@@ -1,14 +1,15 @@
-# v808: krew z dłoni: 4 krople (wiersz 0) i 4 smugi mgiełki (wiersz 1), komórka 96×48. python3 rana_krew.py <folder grafika>
-import sys, cv2, numpy as np
+# v809: krew z dłoni do Rany, z filmu Sala (Flow, krew_lot.mp4, 72 klatki PNG). Komórka 504×96, 8 kolumn × 9 wierszy. python3 rana_krew.py <folder klatek> <folder grafika>
+import sys, glob, cv2, numpy as np
 from PIL import Image
-r = np.random.default_rng(3); W, H = 96, 48; R = np.zeros((2 * H, 4 * W, 4), np.float32); yy, xx = np.mgrid[:H, :W].astype(np.float32); yy += .5; xx += .5
-def sz(sx, sy): return cv2.resize(r.random((H // sy + 3, W // sx + 3)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) - .5
-for k in range(4):   # kropla: gruby przód (z prawej), zwężony ogon
-    dl = (12, 20, 30, 40)[k]; g = (13, 12, 10.5, 9)[k]; x0 = 48 + dl * .5; u = np.clip((x0 - xx) / dl, 0, 1); pr = g * (1 - u) ** (.55 + .25 * k); sr = 24 + 1.6 * np.sin(xx / 9 + k)
-    q = np.where(xx <= x0, np.abs(yy - sr) - pr, np.hypot(xx - x0, yy - sr) - g); A = np.clip(.5 - q, 0, 1); rant = np.clip((q + 3.2) / 3, 0, 1)
-    K = np.array([.40, .035, .04]) * (1 - .72 * rant[..., None]) * (1.12 - .30 * (yy[..., None] - 12) / 24); b = np.exp(-(((xx - x0 - 1) / 5) ** 2 + ((yy - sr + g * .42) / 2.2) ** 2)); K = K + np.array([.62, .30, .27]) * b[..., None]
-    R[:H, k * W:k * W + W] = np.dstack([np.clip(K, 0, 1), A])
-for k in range(4):   # mgiełka: poszarpana smuga jak tusz w wodzie
-    d = 1 - np.hypot((xx - 48) / 44, (yy - 24) / 15); A = np.clip(d + 1.0 * sz(26, 9) + .55 * sz(11, 5), 0, 1) ** 1.5 * np.clip(d * 3, 0, 1); K = np.array([.27, .02, .025]) * (1 + .7 * sz(17, 7))[..., None]
-    R[H:, k * W:k * W + W] = np.dstack([np.clip(K, 0, 1), np.clip(A * .9, 0, 1)])
-Image.fromarray((R * 255).round().astype(np.uint8)).save(sys.argv[1] + '/rana-krew.webp', quality=92, method=6)
+f = sorted(glob.glob(sys.argv[1] + '/*.png')); X0, X1, SR = 38, 1246, 360; WY = (X1 - X0) * 96 / 504
+R = np.zeros((9 * 96, 8 * 504, 4), np.float32)
+for i, p in enumerate(f[:72]):
+    I = cv2.imread(p).astype(np.float32) / 255; B, G, C = I[..., 0], I[..., 1], I[..., 2]; tlo = np.median(I[:60].reshape(-1, 3), 0)
+    a = np.clip(1 - (G - np.maximum(C, B)) / (tlo[1] - max(tlo[0], tlo[2])), 0, 1); A = np.clip((a - .05) / .80, 0, 1)
+    K = np.clip((I - tlo * (1 - a[..., None])) / np.maximum(a[..., None], .10), 0, 1)[..., ::-1]
+    m = np.clip(1 - A, 0, 1)[..., None] ** .6; K = K * (1 - m) + np.array([.30, .03, .035]) * m   # mgiełka i brzegi: kolor krwi, bez zieleni
+    K[..., 1] = np.minimum(K[..., 1], K[..., 0] * .62); K = np.clip(K, 0, 1)
+    P = np.dstack([K * A[..., None], A]); y0 = SR - WY / 2
+    P = cv2.resize(P[int(y0):int(y0 + WY), X0:X1], (504, 96), interpolation=cv2.INTER_AREA)
+    al = P[..., 3:]; P[..., :3] = np.where(al > .004, P[..., :3] / np.maximum(al, .004), 0); y, x = i // 8 * 96, i % 8 * 504; R[y:y + 96, x:x + 504] = P
+Image.fromarray((np.clip(R, 0, 1) * 255).round().astype(np.uint8)).save(sys.argv[2] + '/rana-krew.webp', quality=88, method=6)

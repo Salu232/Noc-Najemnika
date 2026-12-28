@@ -1,35 +1,37 @@
 // v807: portal Polany „Rana” (pomysł Sala, 28.12). Znak na dłoni pęka, krew płynie w powietrzu do miejsca bramy, powietrze pęka, czarne palce rozrywają je na boki,
 // w głębi ściana oczu patrzy na bohatera, a po wyjściu potworów czarna nić zszywa ranę. Klatki z filmów Sala (Flow): narzedzia/rana.py. Czasy w sekundach od otwarcia portalu (p.t).
 export const RANA = { krew: 0.95, rozdarcie: 1.65, wysokosc: 250, zszycie: 1.7 };
+const OGN = 26;   // ogniwa strugi krwi
 const TAU = Math.PI * 2, gladko = q => q * q * (3 - 2 * q), do1 = q => Math.max(0, Math.min(1, q)), KW = 190, KH = 422, OTW = 32;
 export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
   const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href);
   const siatka = (n, ileK, kol = 8) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * KW, (k / kol | 0) * KH, KW, KH))); };
-  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TS = siatka('rana-zszycie', 40), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza')), BK = tex('rana-krew'), KK = [0, 1, 2, 3].map(i => new P.Texture(BK, new P.Rectangle(i * 96, 0, 96, 48))), KM = [0, 1, 2, 3].map(i => new P.Texture(BK, new P.Rectangle(i * 96, 48, 96, 48)));
+  const TO = siatka('rana-otwarcie', OTW), TL = siatka('rana-zyje', 32), TS = siatka('rana-zszycie', 40), TZ = siatka('rana-zrenice', 16), TK = new P.Texture(tex('rana-kaluza')), BK = tex('rana-krew');
   const S = RANA.wysokosc / KH, los = (a, b) => a + Math.random() * (b - a); let cisza = 0;
   const miejsca = Array.from({ length: ile }, () => {
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k); k.kal = new P.Sprite(TK); k.kal.tint = 0xa89494; k.kal.anchor.set(0.5); k.kal.visible = false; ziemia.addChild(k.kal);
     const spr = (t, ax, ay) => { const s = new P.Sprite(t); s.anchor.set(ax, ay); k.addChild(s); return s; };
     k.dym = spr(kleby[0], 0.5, 0.934); k.dym.tint = 0x2c2220; k.dymZar = spr(klebyZar[0], 0.5, 0.934); k.dymZar.blendMode = P.BLEND_MODES.ADD; k.dymZar.tint = 0xb02418;
     k.r = spr(TO[0], 0.491, 0.955); k.z = spr(TZ[0], 0.491, 0.955); k.kr = new P.Graphics(); k.addChild(k.kr);
-    k.struga = new P.Container(); aktorzy.addChild(k.struga); k.krew = Array.from({ length: 74 }, (_, i) => { const mgla = i < 22, s = new P.Sprite(mgla ? KM[i % 4] : KK[0]); s.anchor.set(0.5); k.struga.addChild(s); return { s, mgla }; }); k.krople = []; return k;
+    k.struga = siatkaKrwi(); aktorzy.addChild(k.struga); k.krople = []; return k;
   });
-  function losujKrew(k) {
-    for (const q of k.krew) { const u = Math.random(), a = los(-Math.PI, 0.2), d = los(5, 17); Object.assign(q, { od: q.mgla ? los(0.12, 0.62) : 0.55 * u ** 1.2, wisi: los(0.16, 0.34), lot: los(0.5, 0.72), x: Math.cos(a) * d, y: Math.sin(a) * d * 1.2 - 3, f: los(0, TAU), bok: los(-1, 1) * (q.mgla ? 13 : 20) * Math.random(), wir: los(2, 8), r: q.mgla ? los(0.22, 0.42) : (Math.random() < 0.22 ? los(0.2, 0.27) : los(0.08, 0.17)) }); }
+  // v809 (Sal: „może zróbmy grafikę pod to”): krew z dłoni to jego film z Flow. Struga zawsze ma tę samą długość i proporcje, niczego nie naciągam: jej ostrze wychodzi ze znaku na dłoni,
+  // leci łukiem do miejsca bramy, a za nim odrywają się ostatnie krople. Widać tylko kawałek między dłonią a bramą, resztę wsysa pęknięte powietrze.
+  function siatkaKrwi() {
+    const v = new Float32Array(OGN * 4), uv = new Float32Array(OGN * 4), ix = []; for (let i = 0; i < OGN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const m = new P.SimpleMesh(new P.Texture(BK), v, uv, new Uint16Array(ix)); m.autoUpdate = true; m.visible = false; m.uvB = m.geometry.getBuffer('aTextureCoord'); return m;
   }
-  // v808 (Sal: „ta czerwona nić psuje”): krew z dłoni to osobne krople i mgiełka. Odrywają się od znaku, chwilę wiszą, drżąc, i dopiero wtedy coś wsysa je tam, gdzie pęknie powietrze.
-  function krew(k, t, hx, hy, ex, ey, czas) {
-    if (t <= 0 || t > RANA.krew + 0.6) { k.struga.visible = false; return; }
-    k.struga.visible = true; const dx = ex - hx, dy = ey - hy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-    const pkt = (q, s, w) => { const o = Math.sin(Math.PI * Math.min(1, s * 1.02)), z = q.bok * o + Math.sin(s * 7 + q.f) * q.wir * o; return [w[0] + (ex - w[0]) * s + nx * z, w[1] + (ey - w[1]) * s + ny * z + 26 * o]; };
-    for (const q of k.krew) {
-      const v = t - q.od, zy = v / (q.wisi + q.lot); if (v <= 0 || zy >= 1) { q.s.visible = false; continue; }
-      const wz = do1(v / q.wisi), un = 1 - (1 - wz) ** 2, w = [hx + q.x * un + Math.sin(czas * 9 + q.f) * 0.9, hy + q.y * un + Math.cos(czas * 7 + q.f) * 0.9], l = do1((v - q.wisi) / q.lot), s = l * l * (0.35 + 0.65 * l);   // wsysanie: coraz szybciej
-      const [x, y] = pkt(q, s, w), [x2, y2] = pkt(q, Math.min(1, s + 0.02), w), ped = do1(l * 1.5); q.s.visible = true; q.s.position.set(x, y); q.s.rotation = l > 0 ? Math.atan2(y2 - y, x2 - x) : q.f;
-      const mal = l > 0.86 ? (1 - l) / 0.14 : 1, na = do1(v / 0.12);
-      if (q.mgla) { q.s.scale.set(q.r * (0.5 + 1.1 * ped), q.r * (0.9 - 0.35 * ped)); q.s.alpha = 0.62 * na * mal * (0.5 + 0.5 * ped); }
-      else { q.s.texture = KK[Math.min(3, Math.floor(ped * 3.99))]; q.s.scale.set(q.r * na * (0.6 + 0.4 * mal)); q.s.alpha = mal; }
+  function krew(k, t, hx, hy, ex, ey) {
+    const m = k.struga, dx = ex - hx, dy = ey - hy, L = Math.hypot(dx, dy) || 1, D = Math.max(190, Math.min(430, L * 0.85)), CZAS = RANA.krew + 0.62, h = (L + D) * (t / CZAS) ** Math.max(1, Math.log(L / (L + D)) / Math.log(RANA.krew / CZAS));
+    if (t <= 0 || t >= CZAS || !BK.valid) { m.visible = false; return; }
+    m.visible = true; const s0 = Math.max(0, h - D), s1 = Math.min(L, h), nx = -dy / L, ny = dx / L, kl = Math.floor((t * 1.35 + k.faza) * 24) % 72, ku = kl % 8, kv = Math.floor(kl / 8), sz = D * 96 / 504, V = m.verticesBuffer.data, U = m.uvB.data;
+    const pkt = s => { const q = s / L, o = Math.sin(Math.PI * q) * Math.min(1, L / 420), z = (k.bok * 16 + 7 * Math.sin(q * 6 + t * 4 + k.faza)) * o; return [hx + dx * q + nx * z, hy + dy * q + ny * z + 26 * o]; };
+    for (let i = 0; i < OGN; i++) {
+      const s = s0 + (s1 - s0) * i / (OGN - 1), [x, y] = pkt(s), [xa, ya] = pkt(Math.max(0, s - 3)), [xb, yb] = pkt(Math.min(L, s + 3)), dl = Math.hypot(xb - xa, yb - ya) || 1, u = Math.max(0.002, Math.min(0.998, 1 - (h - s) / D));
+      const g = sz * 0.5 * Math.min(1, 0.25 + s / 34, 0.12 + (L - s) / 46), px = -(yb - ya) / dl * g, py = (xb - xa) / dl * g, j = i * 4;   // zwęża się przy znaku na dłoni i tam, gdzie ją wsysa
+      V[j] = x - px; V[j + 1] = y - py; V[j + 2] = x + px; V[j + 3] = y + py; U[j] = U[j + 2] = (ku + u) / 8; U[j + 1] = (kv + 0.01) / 9; U[j + 3] = (kv + 0.99) / 9;
     }
+    m.uvB.update(); m.alpha = do1(t / 0.08);
   }
   return {
     gotowe: () => TO[0].baseTexture.valid && TZ[0].baseTexture.valid && TL[0].baseTexture.valid && TS[0].baseTexture.valid && TK.baseTexture.valid && BK.valid,
@@ -37,7 +39,7 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
     nowa(p) { return !miejsca.some(k => k.p === p); },
     ruszaj(otwarte, dt, czas, b, lu) {
       let c = 0;
-      for (const p of otwarte) if (!p.zamyka && !miejsca.some(k => k.p === p)) { const k = miejsca.find(q => !q.p); if (k) { k.p = p; k.kon = 0; k.t = 0; k.faza = p.x % 6.28; k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.krople.length = 0; k.kier = null; losujKrew(k); } }
+      for (const p of otwarte) if (!p.zamyka && !miejsca.some(k => k.p === p)) { const k = miejsca.find(q => !q.p); if (k) { k.p = p; k.kon = 0; k.t = 0; k.faza = p.x % 6.28; k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.krople.length = 0; k.kier = null; k.faza = Math.random() * 3; k.bok = los(-1, 1); } }
       for (const k of miejsca) {
         const p = k.p; k.visible = k.kal.visible = !!p; if (!p) { k.struga.visible = false; continue; }
         const trwa = !p.zamyka && otwarte.includes(p); if (trwa) k.t = p.t; else { k.t += dt; k.kon += dt; }
