@@ -110,6 +110,12 @@ export function zagraj(z) {
     }
     return;
   }
+  if (z.typ === 'klab') {   // v810: mokre plaśnięcie, potem suche kości wskakują na miejsce
+    if (probki['rana-klab'] && probka('rana-klab', 0.7, 0.12, 0.28)) return;
+    const m = z.duzy ? 1.35 : 1; szum(t + 0.28, 0.2, 'lowpass', 520 / m, 110, 0.42 * m); szum(t + 0.3, 0.09, 'bandpass', 1300, 500, 0.16, 1.4); ton(t + 0.28, 0.16, 'sine', 84 / m, 38, 0.26 * m);
+    for (let i = 0, d = 0.55; i < 6; i++) { d += 0.06 + Math.random() * 0.13; ton(t + d, 0.03, 'square', (760 + Math.random() * 620) / m, 420, 0.045); szum(t + d, 0.025, 'bandpass', 2600, 1700, 0.13, 5); }
+    return;
+  }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu
   if (z.typ === 'portal' && probki['portal-kurhan'] && probka('portal-kurhan', 0.8, 0.6)) return;
   if (z.typ === 'tapniecie' && z.kto === 'posag' && probki['posag-uderzenie']) { probka('posag-uderzenie', 0.9, 0.3); return; }   // v245: dźwięk z pliku (dzwon, drzwi grobowca, posąg)

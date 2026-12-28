@@ -2861,9 +2861,9 @@ function aktualizujWrogow(gra, dt) {
 
     if (typ.nazwa === 'wedrowiec' && bohaterZywy && b === boh) specjalWedrowca(gra, e, d, doBoh, dt);   // v270: noże z płaszcza i wezwanie umarłych
     if (e.stan === 'wynurza') {
-      e.widac = Math.min(1, e.t / 1.2);
-      ax = dx / d * szyb * 0.3; ay = dy / d * szyb * 0.3;
-      if (e.t >= 1.2) { e.stan = 'idzie'; e.t = 0; }
+      const czas = e.klab ? e.klab.czas : 1.2; e.widac = Math.min(1, e.t / czas);
+      if (!e.klab) { ax = dx / d * szyb * 0.3; ay = dy / d * szyb * 0.3; }   // v810: składa się w miejscu, w którym upadł
+      if (e.t >= czas) { e.stan = 'idzie'; e.t = 0; }
     } else if (e.stan === 'idzie' && typ.pocisk) {
       // wiedźma: podchodzi na odległość rzutu, za blisko cofa się wolno, z dystansu zaczyna zbierać klątwę
       if (bohaterZywy) {
@@ -3534,12 +3534,14 @@ function aktualizujEtapy(gra, dt) {
         }
       }
       const ka = Math.random() * Math.PI * 2, kd = Math.random() * (pt.ukryty ? 70 : 18);
-      const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 };
+      const pw = { x: pt.x + Math.cos(ka) * kd, y: pt.y + Math.sin(ka) * kd * 0.7 }, klab = !pt.ukryty && PORTAL.klab;
+      if (klab) { const n = pt.klaby = (pt.klaby || 0) + 1, kat = Math.PI * (0.5 + [0, 0.3, -0.3, 0.12, -0.14][n % 5]) + (Math.random() - 0.5) * 0.25, r = klab.od + (klab.do - klab.od) * ((n * 0.62) % 1); pw.x = pt.x + Math.cos(kat) * r; pw.y = pt.y + Math.sin(kat) * r * 0.72; }   // v810: kłęby padają wachlarzem przed raną, nie jeden na drugi
       if (pt.ukryty && q.typ === 'szermierz') {          // v251: szermierz wybiega z ciemności, spoza światła
         const b = gra.bohater, ux = pw.x - b.x, uy = pw.y - b.y, ud = Math.hypot(ux, uy) || 1; pw.x += ux / ud * 240; pw.y += uy / ud * 240;
       }
       zderzenia(pw, 14);
       gra.wrogowie.push(dajRole(gra, nowyWrog(q.typ, pw, ETAPY[gra.etap].zlosc), q.pom));
+      if (klab) { gra.wrogowie[gra.wrogowie.length - 1].klab = { x: pt.x, y: pt.y, czas: klab.czas }; gra.zdarzenia.push({ typ: 'klab', x: pw.x, y: pw.y, duzy: WROGOWIE[q.typ].promien > 24 }); }
       if (q.nauka) gra.wrogowie[gra.wrogowie.length - 1].nauka = q.nauka;   // v669: tyle pierwszych ataków zapowiada dłużej
       if (gra.wedr && !WROGOWIE[q.typ].pocisk && !WROGOWIE[q.typ].boss && !WROGOWIE[q.typ].duch && Math.random() < WEDROWIEC.naNiego) gra.wrogowie[gra.wrogowie.length - 1].naWedr = true;   // v250; v251: upiory polują na bohatera
       if (pt.ukryty) gra.zdarzenia.push({ typ: q.typ === 'upior' ? 'mgla' : q.typ === 'umarlak' ? 'wynurza' : 'cien', x: pw.x, y: pw.y });

@@ -106,6 +106,7 @@ export const ZDARZENIA = {
   talizman_pek: { kat: 'walka', opis: 'Pęknięty talizman wziął na siebie śmiertelny cios i rozpadł się w proch. Bohater zostaje z 1 życia.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },   // v608
   dzwonek: { kat: 'bossowie', opis: 'Dzwonek na sznurku ostrzega: zaraz wyjdzie grupa wrogów, x,y: skąd.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },   // v603
   portal: { kat: 'bossowie', opis: 'Otwiera się portal, z którego wychodzą wrogowie.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['dzwiek'] },
+  klab: { kat: 'bossowie', opis: 'Potwór wypada z Rany w kłębie śluzu i kości (x,y: gdzie upada; duzy: ciężki potwór).', pola: ['x', 'y', 'duzy'], wysyla: ['walka'], czyta: ['dzwiek'] },   // v810
   portal_zamkniety: { kat: 'bossowie', opis: 'Portal się zamyka.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie', 'dzwiek'] },
   posag_budzi: { kat: 'bossowie', opis: 'Wędrowiec budzi posągi / umarłych.', pola: ['x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
   chwieje: { kat: 'walka', opis: 'Zwykły wróg zachwiany trzecim cięciem serii albo mocnym ciosem (v704).', pola: ['x', 'y', 'kat', 'mocny'], wysyla: ['walka'], czyta: ['rysowanie'] },
