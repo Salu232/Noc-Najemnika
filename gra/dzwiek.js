@@ -110,10 +110,11 @@ export function zagraj(z) {
     }
     return;
   }
-  if (z.typ === 'klab') {   // v810: mokre plaśnięcie, potem suche kości wskakują na miejsce
-    if (probki['rana-klab'] && probka('rana-klab', 0.7, 0.12, 0.2)) return;
-    const m = z.duzy ? 1.35 : 1; szum(t + 0.2, 0.2, 'lowpass', 520 / m, 110, 0.42 * m); szum(t + 0.22, 0.09, 'bandpass', 1300, 500, 0.16, 1.4); ton(t + 0.2, 0.16, 'sine', 84 / m, 38, 0.26 * m);
-    for (let i = 0, d = 0.36; i < 6; i++) { d += 0.05 + Math.random() * 0.08 * m; ton(t + d, 0.03, 'square', (760 + Math.random() * 620) / m, 420, 0.045); szum(t + d, 0.025, 'bandpass', 2600, 1700, 0.13, 5); }
+  if (z.typ === 'klab') {   // v812: mokre przeciskanie się przez ranę, stopy w błocie, krótki trzask stawów i spływająca czerń
+    if (probki['rana-klab'] && probka('rana-klab', 0.7, 0.12, 0.4)) return;
+    const m = z.duzy ? 1.35 : 1, o = z.duzy ? 0.3 : 0; szum(t + 0.4, 0.42 * m, 'lowpass', 460 / m, 130, 0.3 * m); for (let i = 0; i < 4; i++) szum(t + 0.45 + i * 0.09 * m, 0.06, 'bandpass', 700 + Math.random() * 500, 300, 0.13, 2);
+    szum(t + 1.02 + o, 0.16, 'lowpass', 520 / m, 110, 0.34 * m); ton(t + 1.02 + o, 0.15, 'sine', 84 / m, 38, 0.22 * m); for (let i = 0; i < 5; i++) szum(t + 1.25 + o + i * 0.09 + Math.random() * 0.04, 0.03, 'bandpass', 1500 + Math.random() * 700, 700, 0.05, 5);
+    for (const d of [0, 0.055, 0.15, 0.19]) { const q = t + 1.14 + o + d + Math.random() * 0.015; szum(q, 0.018, 'bandpass', (2300 + Math.random() * 900) / m, 1300, 0.3, 3.5); ton(q, 0.022, 'square', (620 + Math.random() * 380) / m, 300, 0.06); }   // Sal: „krótki trzask stawów”
     return;
   }
   // v249 (Patryk, 3 XII): Kurhan ma własny portal i uderzenie posągu; bez pliku zostaje dźwięk z kodu

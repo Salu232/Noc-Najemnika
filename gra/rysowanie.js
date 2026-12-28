@@ -2578,7 +2578,7 @@ void main() {
     return k;
   });
   // v807: Rana Sala na Polanie; Kurhan pożycza rysunek portalu od Polany, ale portale ma wyłączone
-  const przejscia = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobPrzejscia(P, { aktorzy }) : null;   // v812
+  const przejscia = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobPrzejscia(P, { aktorzy, ziemia: portalZiemiaC }) : null;   // v812
   const rana = RP.rana && !ROZDZIAL.bezPortali ? zrobRane(P, { aktorzy, ziemia: portalZiemiaC, ile: NPORT + 2, kleby: KLEBY, klebyZar: KLEBY_ZAR }) : null;
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = rana ? 0xff3420 : RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
@@ -4063,9 +4063,9 @@ void main() {
     sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy + (e.utkwila ? 5 : 0)); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); if (karta) { const vx = dtKl > 0 && e._zjX !== undefined ? (e.x - e._zjX) / dtKl : 0; e._zjX = e.x; e._zjVx = (e._zjVx || 0) + (Math.max(-260, Math.min(260, vx)) - (e._zjVx || 0)) * Math.min(1, dtKl * 5); zjawy.push({ sp, e, g: e._gest, widac: sp.alpha }); }   // v698
       sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
-    sp.mask = null; const prz = przejscia && e.klab ? przejscia.ustaw(e, sp) : null;   // v812: przeciska się przez Ranę
+    sp.mask = null; const prz = przejscia && e.klab ? przejscia.ustaw(e, sp) : 0;   // v812: przeciska się przez Ranę
     if (typ.nazwa === 'wedrowiec') brzegWedrowca(sp, gra);
-    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (prz) { if (prz.krew > 0) sp.tint = mieszajKolor(sp.tint, 0xe0504c, prz.krew); if (prz.mrok > 0) sp.tint = mieszajKolor(sp.tint, 0x140608, prz.mrok); }   // v477: klatki z nowych arkuszy przyciemnione pod stary film
+    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (prz) sp.tint = 0x030204;   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot; s2.skew.x = csk;
