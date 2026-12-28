@@ -1,7 +1,7 @@
 // Rysowanie gry w PixiJS: karta graficzna, a gdy jej nie ma, zwykłe płótno.
 // Logika jest w walka.js. Tu tylko obraz: niczego w stanie gry nie zmieniamy poza kolejką śladów.
 
-import { zrobRozdarcia } from './rozdarcie.js'; import { zrobRane, zrobKlaby, RANA } from './rana.js';
+import { zrobRozdarcia } from './rozdarcie.js'; import { zrobRane, zrobPrzejscia, RANA } from './rana.js';
 import { ARKUSZE_ATI, zaladujAti } from './arkuszeAti.js';   // v523: arkusze Atiego (Tura 1)
 import { opcje } from './opcje.js';
 import { zrobMgle } from './mgla.js';
@@ -2578,7 +2578,7 @@ void main() {
     return k;
   });
   // v807: Rana Sala na Polanie; Kurhan pożycza rysunek portalu od Polany, ale portale ma wyłączone
-  const klaby = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobKlaby(P, { aktorzy }) : null;   // v810
+  const przejscia = PORTAL.klab && !ROZDZIAL.bezPortali ? zrobPrzejscia(P, { aktorzy }) : null;   // v812
   const rana = RP.rana && !ROZDZIAL.bezPortali ? zrobRane(P, { aktorzy, ziemia: portalZiemiaC, ile: NPORT + 2, kleby: KLEBY, klebyZar: KLEBY_ZAR }) : null;
   if (RP.blask != null) for (const b of blaskiPortali) b.tint = rana ? 0xff3420 : RP.blask;
   const blaskiPochodni = plomienieRzeczy.map(() => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffa860; blaski.addChild(s); return s; });
@@ -4057,16 +4057,15 @@ void main() {
     else if (STRUMYK.length && wzlot <= 0 && wStrumyku(e)) { zan = 0.1; brodzenie(e, zan); if (zywaWoda) zywaWoda.wNurcie.push(e); }   // głębia 2.5D: potwór w strumyku brodzi po kostki, z kręgami na wodzie
     { const kv = Math.hypot(e.kx || 0, e.ky || 0);                      // v176: odrzut, ciało sunie i kurzy spod stóp
       if (kv > 70 && zan < 0.04 && Math.random() < dtKl * 30) kurz(e.x, e.y, Math.atan2(e.ky, e.kx) + Math.PI, 1, Math.min(1.5, kv / 220)); }
-    const wSl = klaby && e.klab ? klaby.wSluzie(e) : 0; if (wSl > 0) zan = Math.max(zan, 0.97 * wSl);   // v810: wyłazi z kłębu śluzu, dół postaci zasłania kłąb
     const tz = zan > 0.03 ? ucieta(k, zan) : null;
     if (tz) { sp.texture = tz; sp.anchor.set(k.ax, 1); }                  // linia wody w miejscu stóp
     const widac = e.stan === 'wynurza' && e.zWody && WODA ? Math.min(1, e.widac * 3) : e.widac;
     sp.position.set(e.x + (e.drzy || 0) + cx, e.y - wzlot + cy + (e.utkwila ? 5 : 0)); sp.zIndex = e.y; sp.alpha = e.stan === 'wynurza' && e.zPosagu ? 1 : e.stan === 'wynurza' && fw.anim.wstaje ? Math.min(1, widac * 4) : e.stan === 'wynurza' || e.stan === 'mgla' ? widac : 1;
     if (typ.duch) { const g = (e.stan === 'zamach' && e.t > typ.zamach * 0.35) || e.stan === 'skok' || (e.stan === 'odpoczynek' && e.t < typ.okno) || e.stan === 'ogluszony'; e._gest = (e._gest || 0) + ((g ? 1 : 0) - (e._gest || 0)) * Math.min(1, dtKl * 8); if (karta) { const vx = dtKl > 0 && e._zjX !== undefined ? (e.x - e._zjX) / dtKl : 0; e._zjX = e.x; e._zjVx = (e._zjVx || 0) + (Math.max(-260, Math.min(260, vx)) - (e._zjVx || 0)) * Math.min(1, dtKl * 5); zjawy.push({ sp, e, g: e._gest, widac: sp.alpha }); }   // v698
       sp.alpha *= 0.68 + 0.32 * e._gest; }   // upiór: mgła, gęstnieje do ciosu (jak gesty() w walka.js); v237 (Patryk: „mało co widać te duchy”): było 0,4 w mgle, teraz 0,68
-    if (e.klab && e.stan === 'wynurza') sp.alpha = wSl >= 0.995 ? 0 : 1;
+    sp.mask = null; const prz = przejscia && e.klab ? przejscia.ustaw(e, sp) : null;   // v812: przeciska się przez Ranę
     if (typ.nazwa === 'wedrowiec') brzegWedrowca(sp, gra);
-    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (wSl > 0) sp.tint = mieszajKolor(sp.tint, 0x4c453b, 0.85 * wSl);   // v477: klatki z nowych arkuszy przyciemnione pod stary film
+    sp.tint = k.tint || fw.zastepczy || 0xffffff; if (prz) { if (prz.krew > 0) sp.tint = mieszajKolor(sp.tint, 0xe0504c, prz.krew); if (prz.mrok > 0) sp.tint = mieszajKolor(sp.tint, 0x140608, prz.mrok); }   // v477: klatki z nowych arkuszy przyciemnione pod stary film
     if (e.wOgniu > 0.05) { const k = Math.min(1, e.wOgniu) * (0.75 + 0.25 * Math.sin(czasRys * 9 + e.x)); sp.tint = mieszajKolor(sp.tint, 0xff9050, 0.75 * k); }   // v219: ogień go parzy                                                   // z filmu każdy ma własne kolory (kolor topielca jest tylko dla zastępczego ghula)
     if (nast && przenik > 0.02) {
       const s2 = pulaWrogow.wez(); s2.tint = sp.tint; s2.texture = nast.t; s2.anchor.set(nast.ax, nast.ay); s2.scale.copyFrom(sp.scale); s2.rotation = rot; s2.skew.x = csk;
@@ -6699,8 +6698,8 @@ void main() {
     {
       const otwarte = (gra.portale || []).filter(p => p.otwarty && !p.ukryty);   // v251: ukryte portale Kurhanu (noce 1–3) nie są rysowane
       rozdarcia?.ruszaj(dt);
-      if (klaby) klaby.ruszaj(gra.wrogowie, dt);
-      if (rana?.gotowe()) { for (const p of otwarte) if (rana.nowa(p) && !p.zamyka) skazaObraz.serce(); rana.ruszaj(otwarte, dt, czas, b, Math.sign(bohS.scale.x) || 1); }   // znak na dłoni pęka i puszcza krew
+      if (przejscia) przejscia.ruszaj(gra.wrogowie, dt);
+      if (rana?.gotowe()) { for (const p of otwarte) if (rana.nowa(p) && !p.zamyka) skazaObraz.serce(); rana.ruszaj(otwarte, dt, czas, b, Math.sign(bohS.scale.x) || 1, przejscia); }   // znak na dłoni pęka i puszcza krew
       for (const k of portaleS) {   // v806: dym z filmu; po zamknięciu odrywa się od ziemi, unosi i rozwiewa przez 1,7 s
         k.visible = !!k.p; if (!k.p) continue;
         const trwa = !k.p.zamyka && otwarte.includes(k.p); if (trwa) k.t = k.p.t - 0.55; else { k.t += dt; k.kon += dt; }

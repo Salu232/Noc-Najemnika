@@ -37,7 +37,7 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
     gotowe: () => TO[0].baseTexture.valid && TZ[0].baseTexture.valid && TL[0].baseTexture.valid && TS[0].baseTexture.valid && TK.baseTexture.valid && BK.valid,
     cisza: () => cisza,   // 0…1: ogień przygasa
     nowa(p) { return !miejsca.some(k => k.p === p); },
-    ruszaj(otwarte, dt, czas, b, lu) {
+    ruszaj(otwarte, dt, czas, b, lu, przejscia) {
       let c = 0;
       for (const p of otwarte) if (!p.zamyka && !miejsca.some(k => k.p === p)) { const k = miejsca.find(q => !q.p); if (k) { k.p = p; k.kon = 0; k.t = 0; k.faza = p.x % 6.28; k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.krople.length = 0; k.kier = null; k.faza = Math.random() * 3; k.bok = los(-1, 1); } }
       for (const k of miejsca) {
@@ -52,6 +52,7 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
         const szarp = otw < 1 ? otw + 0.022 * Math.sin(otw * 19) : 1, kl = Math.floor(do1(szarp) * (OTW - 1));
         const oddech = Math.sin(czas * 2.6 + k.faza), drga = otw < 1 && u > 0 ? Math.sin(czas * 46) * 1.1 : 0;
         k.r.texture = k.kon > 0 ? TS[Math.floor(e * 39)] : otw >= 1 ? TL[Math.floor((u - RANA.rozdarcie) * 12) % 32] : TO[kl]; k.r.scale.set(S * k.zw * (1 + 0.018 * oddech * otw), S * pek * (1 + 0.007 * oddech)); k.r.x = drga; k.r.skew.x = 0.014 * Math.sin(czas * 1.3 + k.faza); k.r.y = 2 - (1 - pek) * RANA.wysokosc * 0.45; k.r.alpha = 1 - zn; k.r.tint = 0xe2d8d8;
+        if (przejscia) { const w = przejscia.pcha(p); if (w > 0) { k.r.scale.x *= 1 + 0.2 * w; k.r.x += Math.sin(czas * 31) * 0.9 * w; } }   // v812: potwór rozpycha ją od środka
         // źrenice: 16 kierunków, skręcają po kolei w stronę bohatera; zaraz po otwarciu rozbiegane, potem wszystkie naraz łapią cel
         const oz = do1((u - RANA.rozdarcie * 0.93) / 0.16) * (k.kon > 0 ? do1(1 - k.kon / 0.16) : 1); k.z.visible = oz > 0;
         if (oz > 0) {
@@ -73,32 +74,37 @@ export function zrobRane(P, { aktorzy, ziemia, ile, kleby, klebyZar }) {
   };
 }
 
-// v810 (Sal: „potwory wypadają w kłębie śluzu i popiołu i składają sobie kości, zanim wstaną”). Film i obrazek Sala: kłąb śluzu i kości.
-// Lot z rany (0,2 s), plaśnięcie, kości drgają i wskakują na miejsce, potwór wyłazi z kłębu, kłąb zapada się i wsiąka. walka.js zna tylko czas (PORTAL.klab), reszta jest tutaj.
-export function zrobKlaby(P, { aktorzy }) {
-  const los = (a, b) => a + Math.random() * (b - a);
-  const B = P.BaseTexture.from('grafika/rana-klab.webp'), T = Array.from({ length: 52 }, (_, i) => new P.Texture(B, new P.Rectangle(i % 8 * 288, Math.floor(i / 8) * 176, 288, 176)));
-  const LOT = 0.22, SKLAD = 0.34, wolne = [], zywe = new Map();   // SKLAD: po takiej części czasu potwór zaczyna wychodzić z kłębu
-  const nowy = () => { const c = new P.Container(); c.s = new P.Sprite(T[0]); c.s.anchor.set(0.5, 0.74); c.s.tint = 0xb4a89c; c.g = new P.Graphics(); c.addChild(c.s, c.g); aktorzy.addChild(c); c.kr = []; return c; };
+// v812 (Sal: „to wychodzenie z kości mi się nie widzi, będzie ciężko przedstawić, żeby wychodził ci potwór z tego”): bez kłębu. Potwór przeciska się prosto przez Ranę:
+// najpierw ciemny kształt między oczami (widać go tylko w otworze), rana wybrzusza się, potem przechodzi przez brzegi cały we krwi, zrywa błony i staje na ziemi. walka.js zna tylko czas i miejsce (PORTAL.przejscie).
+const OTWOR = [[45, 0], [75, 12], [110, 27], [150, 40], [200, 46], [250, 43], [290, 31], [330, 18], [366, 0]].map(([y, w]) => [(y - 403) * RANA.wysokosc / KH, w * RANA.wysokosc / KH]);   // otwór rany: wysokość nad ziemią i połowa szerokości
+export function zrobPrzejscia(P, { aktorzy }) {
+  const los = (a, b) => a + Math.random() * (b - a), wolne = [], zywe = new Map(), W = 0.46;   // W: taka część czasu mija w środku rany
+  const nowy = () => { const m = new P.Graphics(); m.beginFill(0xffffff); m.drawPolygon([...OTWOR.map(([y, w]) => [w, y]), ...OTWOR.slice(1, -1).reverse().map(([y, w]) => [-w, y])].flat()); m.endFill(); m.visible = false; const g = new P.Graphics(); aktorzy.addChild(m, g); return { m, g, kr: [] }; };
   return {
-    gotowe: () => B.valid,
-    // jaka część potwora tkwi jeszcze w śluzie (0…1); 1 = nie widać go wcale
-    wSluzie(e) { if (!e.klab || e.stan !== 'wynurza') return 0; const q = do1((e.t / e.klab.czas - SKLAD) / (0.9 - SKLAD)); return 1 - q * q * (3 - 2 * q); },
+    // ile rana jest rozpychana od środka (0…1), dla portalu p
+    pcha(p) { let w = 0; for (const [e, c] of zywe) if (e.klab.x === p.x && e.klab.y === p.y && e.stan === 'wynurza') { const u = e.t / e.klab.czas; w = Math.max(w, Math.sin(Math.PI * do1(u / 0.86)) * c.d); } return w; },
     ruszaj(wrogowie, dt) {
-      for (const e of wrogowie) if (e.klab && !zywe.has(e) && !e.klab.byl && e.stan === 'wynurza') { e.klab.byl = true; const c = wolne.pop() || nowy(); c.t = 0; c.kon = 0; c.kr.length = 0; c.plas = false; c.zw = Math.random() < 0.5 ? -1 : 1; c.ob = los(-2.6, 2.6); c.x0 = e.klab.x; c.y0 = e.klab.y - RANA.wysokosc * 0.36; c.x1 = e.x; c.y1 = e.y; c.sk = (e.typ.promien > 24 ? 0.78 : e.typ.promien > 15 ? 0.48 : 0.42); c.nr = Math.floor(Math.random() * 4); zywe.set(e, c); }
+      for (const e of wrogowie) if (e.klab && !zywe.has(e) && !e.klab.byl && e.stan === 'wynurza') { e.klab.byl = true; const c = wolne.pop() || nowy(); c.kon = 0; c.kr.length = 0; c.d = e.typ.promien > 24 ? 2.3 : 1; c.bl = Array.from({ length: 7 }, (_, i) => ({ s: i % 2 ? 1 : -1, r: 2 + Math.floor(Math.random() * 5), y: los(0.25, 0.85), x: los(-0.25, 0.25), z: los(0.45, 0.95), g: los(1.2, 2.6) })); zywe.set(e, c); }
       for (const [e, c] of zywe) {
-        const rosnie = e.stan === 'wynurza'; c.t = rosnie ? e.t : c.t + dt; if (!rosnie) c.kon += dt;
-        if (c.kon > 1.5 || (!rosnie && !wrogowie.includes(e) && c.kon > 1.5)) { c.visible = false; zywe.delete(e); wolne.push(c); continue; }
-        c.visible = true; const l = do1(c.t / LOT), s = c.s, lad = c.t - LOT, D = c.sk;
-        if (l < 1) { c.position.set(c.x0 + (c.x1 - c.x0) * l, c.y0 + (c.y1 - c.y0) * l * l - 26 * Math.sin(Math.PI * l)); c.zIndex = Math.max(c.y1, e.klab.y) + 1; s.texture = T[48 + c.nr]; s.anchor.set(0.5, 0.62); s.rotation = c.ob * (1 - l) * 0.8; const r = D * (0.42 + 0.58 * l); s.scale.set(r * c.zw * 0.94, r * 1.1); s.alpha = do1(l * 6); }
-        else {
-          c.position.set(c.x1, c.y1 + 5); c.zIndex = c.y1 + 0.6; s.anchor.set(0.5, 0.74); s.rotation = 0;
-          if (!c.plas) { c.plas = true; for (let i = 0; i < 16; i++) { const a = los(-Math.PI, 0), v = los(50, 190) * (0.6 + D * 0.7); c.kr.push({ x: los(-20, 20) * D * 2, y: -4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: los(1, 2.9), k: Math.random() < 0.25 ? 0xb9a57c : 0x2f2a25 }); } }
-          const kl = lad < e.klab.czas - 0.5 ? 6 + lad / (e.klab.czas - 0.5) * 25 : 31 + (lad - e.klab.czas + 0.5) * 16, sp = 1 - Math.exp(-lad * 9) * Math.cos(lad * 24) * 0.34, z = gladko(do1(c.kon / 0.8));   // plaśnięcie: spłaszcza się i odbija; potem wsiąka
-          s.texture = T[Math.min(47, Math.floor(kl))]; s.scale.set(D * c.zw * (2 - sp) * (1 + 0.10 * z), D * sp * (1 - 0.72 * z)); s.alpha = 1 - do1((c.kon - 0.4) / 0.8);
+        const w = e.stan === 'wynurza', jest = wrogowie.includes(e) && e.stan !== 'martwy'; if (!w) { c.kon += dt; c.m.visible = false; }
+        if (!w && (c.kon > 1.6 || !jest)) { c.g.clear(); c.m.visible = false; zywe.delete(e); wolne.push(c); continue; }
+        const u = e.t / e.klab.czas, b = w ? do1((u - W) / (1 - W)) : 1, g = c.g; g.clear(); g.zIndex = Math.max(e.y, e.klab.y) + 0.7; if (!c.px) continue;
+        if (w && b > 0) for (const q of c.bl) {   // błony z krwi między brzegiem rany a potworem: naciągają się i pękają
+          const n = b / q.z; if (n >= 1) continue; const [oy, ow] = OTWOR[q.r], x0 = e.klab.x + q.s * ow * (1 + 0.2 * c.d), y0 = e.klab.y + oy, x1 = c.px + q.x * c.h, y1 = c.py - q.y * c.h;
+          g.lineStyle(q.g * (1 - n * 0.75) * (c.d > 1 ? 1.5 : 1), 0x5a1014, 0.95); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 16 * (1 - n), x1, y1);
         }
-        const g = c.g; g.clear(); for (let i = c.kr.length - 1; i >= 0; i--) { const q = c.kr[i]; q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > 8) { c.kr.splice(i, 1); continue; } g.beginFill(q.k, 0.95); g.drawEllipse(q.x, q.y, q.r, q.r * 0.8); g.endFill(); }
+        g.lineStyle(0); const ile = b > 0 && w ? 46 : !w ? 10 * (1 - c.kon / 1.6) : 0; if (Math.random() < dt * ile) c.kr.push({ x: c.px + los(-0.26, 0.26) * c.h, y: c.py - los(0.2, 0.75) * c.h, z: c.py + los(-2, 6), v: 0, vx: los(-16, 16), r: los(0.9, 2.1) });
+        for (let i = c.kr.length - 1; i >= 0; i--) { const q = c.kr[i]; q.v += 560 * dt; q.y += q.v * dt; q.x += q.vx * dt; if (q.y > q.z) { c.kr.splice(i, 1); continue; } g.beginFill(0x6a0e10, 0.95); g.drawEllipse(q.x, q.y, q.r * 0.8, q.r * (1.1 + q.v / 280)); g.endFill(); }
       }
+    },
+    // sprajt potwora: miejsce, wielkość i maska; zwraca, jak mocno barwić (krew, mrok)
+    ustaw(e, sp) {
+      const c = zywe.get(e); if (!c) return null; if (e.stan !== 'wynurza') { c.px = e.x; c.py = e.y; return { krew: 0.55 * (1 - do1(c.kon / 1.4)), mrok: 0 }; }
+      const u = e.t / e.klab.czas, a = gladko(do1(u / W)), b = do1((u - W) / (1 - W)), l = 1 - (1 - b) ** 2, p = e.klab, sk = (c.d > 1 ? 0.56 : 0.7) + (c.d > 1 ? 0.2 : 0.18) * a, s = sk + (1 - sk) * l, dx = sp.x - e.x, dy = sp.y - e.y;
+      c.h = Math.abs(sp.height) || 80; const x = p.x + (e.x - p.x) * l, y = p.y - 62 + 34 * a + (e.y - p.y + 28) * l * l - 14 * Math.sin(Math.PI * l); c.px = x; c.py = y;
+      sp.position.set(x + dx * s, y + dy * s); sp.scale.x *= s; sp.scale.y *= s; sp.zIndex = Math.max(p.y - 1, y); sp.alpha = do1(u / 0.14);
+      if (b < 0.34) { const r = b / 0.34; c.m.visible = true; c.m.pivot.set(0, -118); c.m.position.set(p.x, p.y - 118); c.m.scale.set((1 + 0.2 * c.d) * (1 + r * r * 5), 1 + r * r * 3); sp.mask = c.m; } else c.m.visible = false;
+      return { krew: b > 0 ? 0.92 - 0.37 * l : 0.9, mrok: (1 - a) * 0.85 + (b > 0 ? 0 : 0.1) };
     },
   };
 }

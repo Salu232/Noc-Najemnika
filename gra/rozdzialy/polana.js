@@ -123,7 +123,7 @@ export default {
   },
   // E0.3ag (było w rysowanie.js): odcienie i światło. ziemiaTint/droga null: bez przyciemnienia; bloto: odcień łat błota na rozwidleniach;
   // ogien: blask ogniska (przesunięcie dx, kolor, średnica, krycie) i krąg światła w ciemności (swiatloDx, swiatlo)
-  portalKlab: { czas: 1.25, ciezki: 1.6, od: 44, do: 104 },   // v811 (Sal: „żeby nie było za powolno”): było 1,75 dla wszystkich; ciezki: Kolos
+  portalKlab: { czas: 1.25, ciezki: 1.6, od: 34, do: 84 },   // v811 (Sal: „żeby nie było za powolno”): było 1,75 dla wszystkich; ciezki: Kolos
      // v810 (Sal: „potwory wypadają w kłębie śluzu i popiołu i składają sobie kości, zanim wstaną”)
   portalOtwarcie: 2.75,   // v807: Rana potrzebuje czasu: krew płynie z dłoni, powietrze pęka, palce rozrywają. Potwory wychodzą o tej samej porze co dotąd względem otwartej rany
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane
