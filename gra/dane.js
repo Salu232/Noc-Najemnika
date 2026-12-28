@@ -409,10 +409,17 @@ const RYCERZ_TRUDNOSC = {
 };
 { const R = RYCERZ_TRUDNOSC, a = R.zwykla, c = R.trudna, pol = (x, y) => (x + y) / 2;   // v611: Rycerz na Średniej
   R.srednia = { furiaProg: pol(a.furiaProg, c.furiaProg), garda: { ...a.garda, coIle: pol(a.garda.coIle, c.garda.coIle) }, przemiana: { ...a.przemiana, prog: pol(a.przemiana.prog, c.przemiana.prog), odpoczynek: pol(a.przemiana.odpoczynek, c.przemiana.odpoczynek) }, ogluszPoParowaniu: pol(BOHATER.blok.ogluszParowBoss, c.ogluszPoParowaniu), natarcie: Object.fromEntries(Object.keys(a.natarcie).map(k => [k, k === 'krazy' ? a.natarcie.krazy.map((q, i) => pol(q, c.natarcie.krazy[i])) : pol(a.natarcie[k], c.natarcie[k])])) }; }
+// v805 (Sal, 28.12: „na trudnym… trudne walki muszą być, myślę o 50% cięższe”): dodatkowe mnożniki samej Trudnej, na każdej mapie. Średnia i Zwykła bez zmian
+// Zmierzone automatem (narzedzia/balans, 8–12 przebiegów na falę, bohater bez końca życia): Polana +50% ran, Bagno +55%, Kurhan ok. +45%. Cios nie rośnie o 50%, bo zabijałby na dwa razy: reszta to krótsze przerwy, szybkość i życie
+export const TRUDNA_MOC = ({
+  polana: { zycie: 1.1, obrazenia: 1.2, szybkosc: 1.04, odpoczynek: 0.85 },
+  bagno: { zycie: 1.15, obrazenia: 1.32, szybkosc: 1.06, odpoczynek: 0.75 },
+  kurhan: { zycie: 1.2, obrazenia: 1.22, szybkosc: 1.08, odpoczynek: 0.72 },
+})[ROZDZIAL.id] || { zycie: 1.15, obrazenia: 1.22, szybkosc: 1.06, odpoczynek: 0.78 };
 const SILA_TRUDNOSCI = { zwykla: 0, srednia: 0.5, trudna: 1 };   // ile z różnicy między `zlosc` a `trudna` dostaje fala
 let trudnoscTeraz = 'zwykla';
 export const trudnosc = () => trudnoscTeraz;
-function ulozEtapy(fale) { const s = SILA_TRUDNOSCI[trudnoscTeraz], l = fale.map(e => { if (!s || !e.trudna) return e; const z = { ...e.zlosc }; for (const k in e.trudna) z[k] = (z[k] ?? 1) + (e.trudna[k] - (z[k] ?? 1)) * s; return { ...e, zlosc: z }; }); ETAPY.length = 0; ETAPY.push(...l); }
+function ulozEtapy(fale) { const s = SILA_TRUDNOSCI[trudnoscTeraz], l = fale.map(e => { if (!s || !e.trudna) return e; const z = { ...e.zlosc }; for (const k in e.trudna) z[k] = (z[k] ?? 1) + (e.trudna[k] - (z[k] ?? 1)) * s; if (trudnoscTeraz === 'trudna') for (const k in TRUDNA_MOC) z[k] = (z[k] ?? 1) * TRUDNA_MOC[k]; return { ...e, zlosc: z }; }); ETAPY.length = 0; ETAPY.push(...l); }
 export function ustawTrudnosc(id) {   // działa od razu na potwory, które dopiero przyjdą
   trudnoscTeraz = TRUDNOSCI[id] ? id : 'zwykla';
   ulozEtapy(ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZDZIAL.fale); Object.assign(WROGOWIE.rycerz, RYCERZ_TRUDNOSC[trudnoscTeraz]);
