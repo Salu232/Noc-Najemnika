@@ -1113,8 +1113,7 @@ export function dalejRozmowa(gra, dosc = false) {
 }
 
 // v826 (uwaga Neona z filmu, Sal: „drobne uwagi po filmiku”): Rycerz na wejściu podchodzi spokojnie, staje przed bohaterem, mówi swoje i dopiero wtedy zaczyna walkę.
-// Kto go zaatakuje albo sam podejdzie blisko, ten zaczyna od razu. Po upadku (powtórka od bossa) już nie czeka.
-const STAJE = { dystans: 240, blisko: 110, najdluzej: 14, po: 0.35, wychodzi: 430 };
+const STAJE = { mowi: 345, dystans: 300, blisko: 110, najdluzej: 14, po: 0.35, wychodzi: 410 };
 const WITA_RYCERZA = 'Ten pancerz… to on pisał te kartki. Czekał przy ogniu.';
 // v827 (nagranie Sala 18:38: stał dokładnie tam, skąd wychodzi Rycerz, więc sceny nie było): wychodzi zawsze z daleka, najchętniej od południa, i tak, żeby nic ich nie dzieliło
 function zDaleka(b, p) {
@@ -1127,10 +1126,25 @@ function zDaleka(b, p) {
   }
 }
 function czekaZeSlowem(gra, e, b, d) {
-  e.stajeOd ??= gra.czas; if (d <= STAJE.dystans) e.stanal = e.stanal || gra.czas;
-  const m = gra.mysl, mowi = m.tekst === e.staje.tekst; if (mowi && !e.powiedzial) e.powiedzial = m.mowiDo > 0 ? m.mowiDo : gra.czas + 3;
-  if (e.zycie < e.zycieMax || d < STAJE.blisko || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; powiedz(gra, WITA_RYCERZA, 4); return false; }
+  e.stajeOd ??= gra.czas;
+  if (d <= STAJE.mowi && !e.stanal) {   // v829: jego słowa idą od razu, bez czekania w kolejce za myślami bohatera, także przy powtórce
+    e.stanal = gra.czas; gra.mysl.mowiDo = 0; gra.kolejkaMysli = []; if (gra.wFali) gra.wFali.juz = gra.wFali.juz.filter(i => ETAPY[gra.etap].wFali[i] !== e.staje);
+  }
+  const m = gra.mysl, mowi = m.tekst === e.staje.tekst; if (mowi && e.stanal && !e.powiedzial) e.powiedzial = m.mowiDo > 0 ? m.mowiDo : gra.czas + 3;
+  if (e.pominiete || (!gra.scenaBossa && d < STAJE.blisko) || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; gra.scenaBossa = false; if (!gra.bossPowtorki) powiedz(gra, WITA_RYCERZA, 4); return false; }
   return true;
+}
+// v829 (Sal, drugi raz: „dalej nie ma tego Wejście Rycerza”): kto biegł mu naprzeciw albo bił, ten po sekundzie miał już walkę. Na czas wejścia (ok. 5 s) bohater stoi i patrzy, nikt nikogo nie rani.
+// E pomija; przy powtórce po upadku pomija też cios.
+function scenaBossa(gra, w) {
+  const b = gra.bohater, e = gra.wrogowie.find(q => q.staje && q.zycie > 0);
+  gra.scenaBossa = !!e && gra.faza === 'walka' && b.stan !== 'upadl' && !b.wChacie;
+  if (!gra.scenaBossa) return w;
+  gra.scenaOd = gra.scenaKto === e ? gra.scenaOd : gra.czas; gra.scenaKto = e;
+  if (gra.czas - gra.scenaOd > 0.8 && (w.akcja || (gra.bossPowtorki && w.atakStart))) { e.pominiete = true; if (gra.mysl.tekst === e.staje.tekst) gra.mysl.mowiDo = 0; }
+  b.nietykalny = Math.max(b.nietykalny, 0.1); e.zycie = e.zycieMax;
+  const c = {}; for (const k in w) c[k] = typeof w[k] === 'boolean' ? false : typeof w[k] === 'number' ? 0 : null;
+  c.kat = Math.atan2(e.y - b.y, e.x - b.x); return c;
 }
 // v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
 // gdy pojawi się dany wróg albo gdy bossowi spadnie życie. kto: 'wiedzma' (głos z daleka, jej portret) albo bohater.
@@ -1141,7 +1155,7 @@ function kwestieWFali(gra) {
   K.forEach((k, i) => {
     if (W.juz.includes(i) || gra.bossPadl) return;
     const boss = k.bossZycie != null && gra.wrogowie.find(e => e.typ.boss && e.zycie > 0);
-    const tak = k.staje && gra.wrogowie.some(e => e.staje) ? gra.wrogowie.some(e => e.staje && e.stanal)   // v826: mówi, kiedy stanie
+    const tak = k.staje && gra.wrogowie.some(e => e.staje) ? gra.wrogowie.some(e => e.staje && e.stanal && !e.pominiete)   // v826: mówi, kiedy stanie
       : k.po != null ? gra.walkaCzas >= k.po
       : k.klatwa ? W.klatwa
       : k.wrog ? gra.wrogowie.some(e => e.typ === WROGOWIE[k.wrog] && e.zycie > 0 && (e.widac ?? 1) > 0.5)
@@ -1230,6 +1244,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
+  w = scenaBossa(gra, w);   // v829
 
   if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
   else { gra.odkryj = null; gra.przyjrzyj = null; }   // v597 (Sal: „nie mogę nic kupić u handlarza”): „Przyjrzyj się bliżej” z wieczoru zostawało na całą noc i zabierało E handlarzowi, ognisku i stołowi
@@ -1238,6 +1253,7 @@ export function aktualizuj(gra, dt, w) {
   const zagada = !przyKamieniu(gra) && mozeZagadac(gra); if (zagada && w.akcja) { w.akcja = false; zagadajWedrowca(gra); return; }   // v628
   aktualizujBohatera(gra, dt, w); if (gra.kamienAkcja && gra.bohater.stan === 'wolny') gra.akcja = gra.kamienAkcja; else if (scenaKamienia(gra)) gra.akcja = null; if (zagada && gra.bohater.stan === 'wolny') gra.akcja = 'wedrowiec';
   if (WNETRZA.length) krokWnetrz(gra, dt, w, WNETRZA);   // v785
+  if (gra.scenaBossa) gra.akcja = null;   // v829
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
   else if (gra.przyjrzyj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'przyjrzyj';   // v506
   {                                                                     // stół w izbie: poza walką
@@ -3544,7 +3560,7 @@ function aktualizujEtapy(gra, dt) {
       }
       if (q.z === 'boss') {                                                            // rycerz wychodzi z drogi na południe od ogniska
         const p = { x: OGNISKO.x + 30, y: OGNISKO.y + 360 }; zderzenia(p, 30);
-        const staje = !gra.bossPowtorki && (ETAPY[gra.etap].wFali || []).find(k => k.staje) || null;   // v826
+        const staje = (ETAPY[gra.etap].wFali || []).find(k => k.staje) || null;   // v826
         if (staje) zDaleka(gra.bohater, p);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc)); gra.wrogowie[gra.wrogowie.length - 1].staje = staje;
         if (!staje) powiedz(gra, WITA_RYCERZA, 4);   // v827: przy scenie wejścia myśl przychodzi po słowach Rycerza

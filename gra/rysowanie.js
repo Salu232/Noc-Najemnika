@@ -4585,7 +4585,7 @@ void main() {
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
     const film = gra.kamien ? gra.kamien.film || 0 : 0, fq = film * film * (3 - 2 * film);   // v631: kamera na kamień i dwie postacie
     // v826: Rycerz staje na wejściu i mówi: widok zjeżdża na niego (przychodzi od południa, więc stałby pod napisem i paskiem życia), potem wraca do bohatera
-    const mowca = gra.wrogowie.find(e => e.staje && e.stanal); if (mowca) stanRys.mowca = mowca;
+    const mowca = gra.wrogowie.find(e => e.staje && (gra.scenaBossa || e.stanal)); if (mowca) stanRys.mowca = mowca;
     stanRys.naMowce = Math.max(0, Math.min(1, (stanRys.naMowce || 0) + (mowca ? dt / 0.9 : -dt / 0.45))); const mq = 1.05 * stanRys.naMowce ** 2 * (3 - 2 * stanRys.naMowce), mX = mq && stanRys.mowca ? (stanRys.mowca.x - b.x) * mq : 0, mY = mq && stanRys.mowca ? (stanRys.mowca.y - b.y) * mq : 0;
     const celX = edK ? edK.x : b.x + mX + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + mY + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
     if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
