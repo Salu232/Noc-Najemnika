@@ -13,8 +13,8 @@ const ZOSTAJA = new Set([7, 8, 9]);   // te ręce są obok łuku, więc widać j
 export const OTWOR_KREGU = [0, 0.13, 0.25, 0.38, 0.5, 0.63, 0.76, 0.88, 1].map(q => { const y = 1034 + q * 840; return [y_(y), Math.sqrt(Math.max(0, 1 - ((y - 1452) / 422) ** 2)) * 186 * S]; });
 export function zrobKrag(P, { aktorzy, ziemia, ile }) {
   const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href), siatka = (n, ileK, kol, w, h) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * w, (k / kol | 0) * h, w, h))); };
-  const TL = siatka('krag-luk', 48, 8, 338, 380), TG = siatka('krag-gardlo', 16, 8, 160, 276), TW = siatka('krag-woda', 2, 1, 442, 98), BR = tex('krag-rece'), TZ = new P.Texture(tex('krag-zrenica')), TB = siatka('krag-bryzg', 2, 2, 84, 64), BK = tex('rana-krew');
-  const { siatkaKrwi, krew } = zrobKrew(P, BK); let cisza = 0; const TINT = 0xc0c2be, SL = S / 0.27;
+  const TL = siatka('krag-luk', 48, 8, 338, 380), TG = siatka('krag-gardlo', 16, 8, 160, 276), TW = siatka('krag-woda', 2, 1, 442, 98), BR = tex('krag-rece'), TZ = new P.Texture(tex('krag-zrenica')), TB = siatka('krag-bryzg', 2, 2, 84, 64), BK = tex('krew-zyla');
+  const { siatkaKrwi, krew } = zrobKrew(P, BK, { aktorzy, ziemia }); let cisza = 0; const TINT = 0xc0c2be, SL = S / 0.27;
   const miejsca = Array.from({ length: ile }, () => {
     const k = new P.Container(); k.visible = false; aktorzy.addChild(k); k.w = new P.Container(); k.w.visible = false; ziemia.addChild(k.w);
     k.wody = TW.map(t => { const s = new P.Sprite(t); s.position.set(x_(20), y_(1800)); s.scale.set(S / 0.3003); s.tint = 0xc4ccd0; k.w.addChild(s); return s; }); k.fale = new P.Graphics(); k.w.addChild(k.fale);
@@ -22,7 +22,7 @@ export function zrobKrag(P, { aktorzy, ziemia, ile }) {
     k.z = new P.Sprite(TZ); k.z.anchor.set(0.5); k.z.scale.set(SL * 1.11); k.z.tint = TINT; k.g = new P.Sprite(TG[0]); k.g.anchor.set(0.5, 0.571); k.g.tint = TINT; k.luk.addChild(k.l, k.z, k.g); k.addChild(k.luk);
     k.m = new P.Graphics(); k.m.beginFill(0xffffff); k.m.drawPolygon([x_(-300), y_(-200), ...LIN.flatMap(([x, y]) => [x_(x), y_(y)]), x_(1800), y_(-200)]); k.m.endFill(); k.m.visible = false; k.addChild(k.m);
     k.rece = RECE.map(([x, y], i) => { const s = new P.Sprite(new P.Texture(BR, new P.Rectangle(i * 70, 0, 70, 132))); s.anchor.set(0.5, 1); s.position.set(x_(x), y_(y)); s.scale.set(S / 0.2694); s.tint = TINT; s.f = i * 2.4; s.q = 0; k.addChild(s); return s; });
-    k.bryzgi = Array.from({ length: 9 }, () => { const q = new P.Sprite(TB[0]); q.anchor.set(0.5, 0.94); q.tint = TINT; q.visible = false; q.t = 9; k.addChild(q); return q; }); k.kr = new P.Graphics(); k.addChild(k.kr); k.krople = []; k.banki = []; k.kola = []; k.struga = siatkaKrwi(); aktorzy.addChild(k.struga); return k;
+    k.bryzgi = Array.from({ length: 9 }, () => { const q = new P.Sprite(TB[0]); q.anchor.set(0.5, 0.94); q.tint = TINT; q.visible = false; q.t = 9; k.addChild(q); return q; }); k.kr = new P.Graphics(); k.addChild(k.kr); k.krople = []; k.banki = []; k.kola = []; k.struga = siatkaKrwi(); return k;
   });
   // ręka wychodzi spod wody od palców: widać tylko górną część klatki
   const reka = (s, i, q) => { s.visible = q > 0.04; if (!s.visible) return; const h = RECE[i][2] * 0.2694 + 1, T = s.texture, w = Math.max(2, h * Math.min(1, q)); T.frame = new P.Rectangle(i * 70, 132 - h, 70, w); T.updateUvs(); };
@@ -37,8 +37,8 @@ export function zrobKrag(P, { aktorzy, ziemia, ile }) {
         const p = k.p; k.visible = k.w.visible = !!p; if (!p) { k.struga.visible = false; continue; }
         const trwa = !p.zamyka && otwarte.includes(p); if (trwa) k.t = p.t; else { k.t += dt; if (k.kon > 0 || !przejscia?.wychodzi(p)) k.kon += dt; }   // łuk nie tonie, dopóki ktoś z niego wychodzi
         const t = k.t, n = k.kon; if (n >= KRAG.koniec) { k.p = null; k.visible = k.w.visible = k.struga.visible = false; continue; }
-        k.position.set(p.x, p.y); k.zIndex = p.y - 3; k.scale.x = k.w.scale.x = k.zw; k.w.position.set(p.x, p.y); k.struga.zIndex = Math.max(b.y, p.y) + 30;
-        krew(k, t, b.x + 19 * lu, b.y - 41, p.x, p.y - 26, czas);
+        k.position.set(p.x, p.y); k.zIndex = p.y - 3; k.scale.x = k.w.scale.x = k.zw; k.w.position.set(p.x, p.y); k.struga.kap.zIndex = b.y + 1;
+        krew(k, t, b.x + 19 * lu, b.y - 41, b.y, p.x, p.y);
         c = Math.max(c, do1(t / 0.5) * (1 - do1((t - KRAG.otwarte) / 0.6)));
         // czarna woda rozlewa się tam, gdzie wsiąka krew
         const wo = gladko(do1((t - 0.45) / 0.75)), znw = 1 - do1((n - KRAG.rece - 0.1) / 0.8), wk = wo * (0.7 + 0.3 * gladko(znw)); k.w.scale.set(k.zw * (0.12 + 0.88 * wk), 0.12 + 0.88 * wk); k.wody[0].alpha = do1(wo * 5) * znw;
