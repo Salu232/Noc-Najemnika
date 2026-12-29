@@ -166,7 +166,7 @@ export default {
   // E0.3bb (było w main.js): przyciski prób w pauzie. przeskok: „Próba: …” (cel i napis); skokDoKonca: przycisk „do wiedźmy” (etap ostatniej ciszy) albo brak
   proby: { przeskok: { cel: 'bagno', napis: 'Próba: przeskocz na bagno' } },
   // E0.3ac (było w walka.js): myśli bohatera o świcie po bossie (czas w s, tekst albo [przy żarze, bez żaru])
-  switPoBossie: { kwestie: [
+  switPoBossie: { rano: true, kwestie: [   // v827: rano: mówi je dopiero po filmie i karcie, w drodze (wcześniej przepadały w kolejce za ostatnimi słowami Rycerza)
     [4.5, 'Świt. Mgła cofa się do lasu.'],
     [9, 'Klątwa zeszła z tej polany. Czuję to w ziemi.'],
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],

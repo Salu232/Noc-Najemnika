@@ -372,7 +372,12 @@ function postawBohatera(gra) {
 // E0.3bb: jedna funkcja dla „Ruszaj na bagno” i „Ruszaj do Kurhanu”; myśl na wyruszenie w pliku rozdziału (wyjscieRano.wyruszenie)
 export function ruszajDalej(gra) {
   gra.faza = 'wedrowka'; gra.wedrowkaT = 0;
-  const m = ROZDZIAL.wyjscieRano?.wyruszenie; if (m) powiedz(gra, m, 5);
+  const m = ROZDZIAL.wyjscieRano?.wyruszenie, SB = ROZDZIAL.switPoBossie;
+  if (SB && SB.rano && gra.bossPadl && !gra.ranoPowiedziane) {   // v827 (nagranie Sala 23:15): poranne myśli po kolei, każda po wybrzmieniu poprzedniej
+    gra.ranoPowiedziane = true; gra.kolejkaMysli = []; gra.poRozmowie = gra.poRozmowie.filter(k => k.kartka); const zar = gra.przemiana >= PRZEMIANA.prog; let t = gra.czas + 1;
+    const K = SB.kwestie.map(([, x]) => Array.isArray(x) ? (zar ? x[0] : x[1]) : x), ost = K.pop();
+    for (const tekst of [...K, ...(ROZDZIAL.switMysli || []), ost, ...(m ? [m] : [])]) { gra.poRozmowie.push({ t, tekst }); t += (DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]] || 3.8) + 1.1; }
+  } else if (m) powiedz(gra, m, 5);
 }
 // Przejście na bagno (27 XI, Patryk: „to musi być połączone ze sobą”): po świcie nad polaną bohater bierze ze sobą
 // monety, mikstury, plecak (z amuletem), pas i to, co zrobił na stole. Ulepszenia z fal były „na resztę nocy”, więc zostają.
@@ -1109,11 +1114,22 @@ export function dalejRozmowa(gra, dosc = false) {
 
 // v826 (uwaga Neona z filmu, Sal: „drobne uwagi po filmiku”): Rycerz na wejściu podchodzi spokojnie, staje przed bohaterem, mówi swoje i dopiero wtedy zaczyna walkę.
 // Kto go zaatakuje albo sam podejdzie blisko, ten zaczyna od razu. Po upadku (powtórka od bossa) już nie czeka.
-const STAJE = { dystans: 240, blisko: 150, najdluzej: 14, po: 0.35 };
+const STAJE = { dystans: 240, blisko: 110, najdluzej: 14, po: 0.35, wychodzi: 430 };
+const WITA_RYCERZA = 'Ten pancerz… to on pisał te kartki. Czekał przy ogniu.';
+// v827 (nagranie Sala 18:38: stał dokładnie tam, skąd wychodzi Rycerz, więc sceny nie było): wychodzi zawsze z daleka, najchętniej od południa, i tak, żeby nic ich nie dzieliło
+function zDaleka(b, p) {
+  if (Math.hypot(p.x - b.x, p.y - b.y) >= STAJE.wychodzi - 40) return;
+  for (const k of [90, 65, 115, 40, 140, 10, 170, -30, -150, -90]) {
+    const a = k * Math.PI / 180, q = { x: b.x + Math.cos(a) * STAJE.wychodzi, y: b.y + Math.sin(a) * STAJE.wychodzi }, q0 = { ...q };
+    if (q.x < 120 || q.y < 120 || q.x > SZER - 120 || q.y > WYS - 120) continue;
+    zderzenia(q, 30); if (Math.hypot(q.x - q0.x, q.y - q0.y) > 60 || Math.hypot(q.x - b.x, q.y - b.y) < STAJE.wychodzi - 60 || drogaPotwora({ x: q.x, y: q.y, promien: 26 }, b)) continue;
+    p.x = q.x; p.y = q.y; return;
+  }
+}
 function czekaZeSlowem(gra, e, b, d) {
   e.stajeOd ??= gra.czas; if (d <= STAJE.dystans) e.stanal = e.stanal || gra.czas;
   const m = gra.mysl, mowi = m.tekst === e.staje.tekst; if (mowi && !e.powiedzial) e.powiedzial = m.mowiDo > 0 ? m.mowiDo : gra.czas + 3;
-  if (e.zycie < e.zycieMax || d < STAJE.blisko || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; return false; }
+  if (e.zycie < e.zycieMax || d < STAJE.blisko || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; powiedz(gra, WITA_RYCERZA, 4); return false; }
   return true;
 }
 // v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
@@ -3528,9 +3544,10 @@ function aktualizujEtapy(gra, dt) {
       }
       if (q.z === 'boss') {                                                            // rycerz wychodzi z drogi na południe od ogniska
         const p = { x: OGNISKO.x + 30, y: OGNISKO.y + 360 }; zderzenia(p, 30);
-        gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));
-        if (!gra.bossPowtorki) gra.wrogowie[gra.wrogowie.length - 1].staje = (ETAPY[gra.etap].wFali || []).find(k => k.staje) || null;   // v826
-        powiedz(gra, 'Ten pancerz… to on pisał te kartki. Czekał przy ogniu.', 4);
+        const staje = !gra.bossPowtorki && (ETAPY[gra.etap].wFali || []).find(k => k.staje) || null;   // v826
+        if (staje) zDaleka(gra.bohater, p);
+        gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc)); gra.wrogowie[gra.wrogowie.length - 1].staje = staje;
+        if (!staje) powiedz(gra, WITA_RYCERZA, 4);   // v827: przy scenie wejścia myśl przychodzi po słowach Rycerza
         gra.zdarzenia.push({ typ: 'boss' });
         continue;
       }
@@ -3582,7 +3599,7 @@ function aktualizujEtapy(gra, dt) {
         { const L = gra.nocLicz || { upadki: 0, parowania: 0 }, st = gra.statystyki, b = gra.bohater; gra.nocLicz = null;   // v714: karta świtu (pomysł 6, Sal 25 XII)
           gra.kartaSwitu = { upadki: st.upadki - L.upadki, parowania: st.parowania - L.parowania, zycie: Math.max(1, Math.round(100 * b.zycie / b.zycieMax)) }; }
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
-        if (ROZDZIAL.switMysli) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
+        if (ROZDZIAL.switMysli && !(gra.bossPadl && ROZDZIAL.switPoBossie?.rano)) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
       }
       else {
         rozsiejZiola(gra); rozsiejPiolun(gra); gra.pochodnie = [];   // v791: pochodnie dopalają się z falą
@@ -3629,6 +3646,7 @@ function aktualizujEtapy(gra, dt) {
       const WR = ROZDZIAL.wyjscieRano;
       const wyszedl = WR.strona === 'poludnie' ? b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3 : b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3;
       if (wyszedl) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: WR.zdarzenie }); }
+      else if (gra.poRozmowie.length) gra.wedrowkaT = 0;   // v827: podpowiedź drogi dopiero po porannych myślach
       else if (gra.wedrowkaT > (WR.potem && gra.podpowiedzGrobli ? WR.potem : WR.co) && gra.mysl.czas <= 0 && !(WR.zDala && b.y >= WYS - WR.zDala)) { gra.wedrowkaT = 0; if (WR.potem) gra.podpowiedzGrobli = true; powiedz(gra, WR.podpowiedz, 4); }   // v281 (Bagno): raz, potem rzadko i tylko z daleka
     }
   } else if (gra.faza === 'swit') {
@@ -3644,7 +3662,7 @@ function aktualizujEtapy(gra, dt) {
       // E0.3ac: myśli o świcie po bossie w pliku rozdziału (switPoBossie: [czas, tekst] albo [czas, [tekst przy żarze, tekst bez żaru]]);
       // po rozmowie z wiedźmą (Bagno: bezPoRozmowie) już ich nie ma
       const SB = ROZDZIAL.switPoBossie;
-      const kwestie = SB.bezPoRozmowie && gra.porozmawiano ? [] : SB.kwestie.map(([t0, x]) => [t0, typeof x === 'string' && x.includes('pod kamieniem') ? bezKamienia(gra, x) : Array.isArray(x) ? (zar ? x[0] : x[1]) : x === 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.' && gra.kamien ? ROZDZIAL.kamien.ojciec[gra.kamien.wybor] || x : x]);   // v631
+      const kwestie = SB.rano || SB.bezPoRozmowie && gra.porozmawiano ? [] : SB.kwestie.map(([t0, x]) => [t0, typeof x === 'string' && x.includes('pod kamieniem') ? bezKamienia(gra, x) : Array.isArray(x) ? (zar ? x[0] : x[1]) : x === 'Ojciec. Przeniósł ją na mnie, kiedy leżałem w kołysce.' && gra.kamien ? ROZDZIAL.kamien.ojciec[gra.kamien.wybor] || x : x]);   // v631
       // v272 (Ati z nagrania 27:35: „Ojciec. Przeniósł ją na mnie…” ucięta): następna kwestia czeka, aż poprzednia wybrzmi, plus 0,8 s
       let od = 0; for (const [t0, tekst] of kwestie) { const d = DLUGOSC_GLOSU[GLOSY_MYSLI[tekst]] || 3.8, t = Math.max(t0, od);
         if (gra.switT >= t && gra.switT - dt < t) powiedz(gra, tekst, Math.max(4.6, d + 0.6)); od = t + d + 0.8; }
