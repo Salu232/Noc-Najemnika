@@ -493,7 +493,10 @@ export const TOTEM = { zycie: 24, zaKlatwe: 6 };
 // 27 XI 13:06 (Patryk: „trochę mniej tego złota”): było ghul 2, bestia 3, wiedźma 4, kolos 8.
 // zaFale: monety za odpartą falę (27 XI 17:28, Patryk: „przy polanie zwiększyć te monety, bo ciężko przy 3 fali”).
 // Tylko po pierwszej i drugiej fali, żeby przed rycerzem nie było znów stać na wszystko (Patryk, 27 XI rano).
-export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, rycerz: 28, czarownica: 32, upior: 3, pelzacz: 3, utopiec: 4, umarlak: 2, posag: 7, szermierz: 5, wedrowiec: 35, zaFale: [7, 10, 14, 0] };   // audyt_v348 (korekta ekonomii): przycięte złoto o ~35–40%, nagroda z bossa nadal konkretna bez fontanny monet
+export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, rycerz: 28, czarownica: 32, upior: 3, pelzacz: 3, utopiec: 4, umarlak: 2, posag: 7, szermierz: 5, wedrowiec: 35, zaFale: [7, 10, 14, 0],
+  // v823 (Sal 29 XII: „wydaje mi się za dużo teraz golda coś”): odkąd fale urosły (v669 i dalej), noc płaciła o 26–56% więcej niż przy ustalonych cenach. Zwykły potwór płaci więc tyle razy mniej
+  // (ułamek to szansa na monetę), a cała noc daje znów mniej więcej tyle co przed powiększeniem fal. Bossowie, nagrody za falę i ceny łupu bez zmian.
+  razy: { polana: 0.65, bagno: 0.6, kurhan: 0.55 } };   // audyt_v348 (korekta ekonomii): przycięte złoto o ~35–40%, nagroda z bossa nadal konkretna bez fontanny monet
 // Bagno (27 XI 20:54): zioła na wyspach i pochodnie na palach (docs/bagno.md, punkt 8).
 // ZIOLA: ile wyrasta przed każdą falą, najwięcej naraz na ziemi, ile wiązek na miksturę w kotle.
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.

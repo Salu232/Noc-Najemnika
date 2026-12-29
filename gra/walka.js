@@ -2440,7 +2440,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (ma(gra, 'krewZaKrew')) ulecz(gra.bohater, 3);                    // v196: pakt Krew za krew
     dodajDosw(gra, DOSWIADCZENIE.za[e.typ.nazwa] || 0, e.x, e.y);   // v273: doświadczenie za każdego zabitego
     // audyt_v348 (korekta ekonomii): drobni wrogowie mają 60% szansy na drop monet; elity i bossowie zawsze dają pełną nagrodę
-    const placi = zaplacZaPotwora(gra, e.typ.nazwa), gp = (GROSZE[e.typ.nazwa] || 0) * placi, gr = Math.floor(gp) + (Math.random() < gp % 1 ? 1 : 0);   // v599: fala płaci raz
+    const placi = zaplacZaPotwora(gra, e.typ.nazwa), gp = (GROSZE[e.typ.nazwa] || 0) * placi * (e.typ.boss ? 1 : GROSZE.razy[MAPA_TERAZ] || 1), gr = Math.floor(gp) + (Math.random() < gp % 1 ? 1 : 0);   // v599: fala płaci raz
     if (gr && (e.typ.boss || e.typ.ciezki || Math.random() < 0.60)) {
       gra.grosze += gr; gra.statystyki.monety = (gra.statystyki.monety || 0) + gr;
       gra.zdarzenia.push({ typ: 'grosze_z', ile: gr, x: e.x, y: e.y }, { typ: 'grosze' });
