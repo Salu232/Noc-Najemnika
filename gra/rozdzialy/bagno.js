@@ -241,7 +241,7 @@ export default {
       kladki: [
         { a: { x: 1185, y: 1120 }, b: { x: 1005, y: 1010 }, szer: 24 },   // środek – zachód
         { a: { x: 2020, y: 1130 }, b: { x: 2215, y: 1090 }, szer: 24 },   // środek – wschód
-        { a: { x: 1995, y: 1050 }, b: { x: 1945, y: 440 }, szer: 22 },    // środek – północ, obok chaty
+        { a: { x: 1945, y: 398 }, b: { x: 2710, y: 426 }, szer: 22 },    // północ – północny wschód. v822 (Sal, zrzut 29 XII): dawna kładka obok chaty (środek – północ) psuła widok, więc na północ idzie się przez wyspę z kamieniem
         { a: { x: 720, y: 1165 }, b: { x: 760, y: 1635 }, szer: 22 },     // zachód – południowy zachód
         { a: { x: 2500, y: 1265 }, b: { x: 2420, y: 1655 }, szer: 22 },   // wschód – południowy wschód
         { a: { x: 430, y: 500 }, b: { x: 620, y: 840 }, szer: 22 },      // 28 XI: wysepka na północnym zachodzie wyglądała na ląd, a nie było na nią wejścia
