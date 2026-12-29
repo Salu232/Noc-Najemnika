@@ -106,9 +106,9 @@ export function zagraj(z) {
     if (z.typ === 'portal') {
       const g = otG.gain, v = glosnoscZ('otoczenie'); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(v * 0.12 + 0.0001, t + 0.5); g.setValueAtTime(v * 0.12 + 0.0001, t + 2.6); g.linearRampToValueAtTime(v, t + 4.8);
       ton(t, 1.1, 'sine', 52, 40, 0.16); for (let i = 0; i < 9; i++) babel(0.45 + Math.random() * 1.3, 90 + Math.random() * 170, 0.10);
-      if (!(probki['krag-wstaje'] && probka('krag-wstaje', 0.9, 0.3, 0.75))) for (const [d, c, m] of [[1.0, 0.45, 0.6], [1.48, 0.6, 1]]) { szum(t + d, c, 'lowpass', 240, 900, 0.36 * m); szum(t + d + c * 0.5, c, 'bandpass', 1300, 500, 0.12 * m, 0.8); ton(t + d, c, 'sine', 48, 74, 0.22 * m); }
-      if (!(probki['krag-gardlo'] && probka('krag-gardlo', 0.9, 0.3, 2.15))) for (const [d, m] of [[2.25, 0.7], [2.55, 1]]) { for (let i = 0; i < 8; i++) szum(t + d + i * 0.02 + Math.random() * 0.02, 0.03, 'bandpass', 1900 + Math.random() * 2600, 900, 0.26 * m, 3); szum(t + d, 0.24, 'lowpass', 700, 140, 0.34 * m); ton(t + d + 0.05, 0.3, 'sine', 120, 42, 0.22 * m); }
-    } else if (!(probki['krag-zapada'] && probka('krag-zapada', 0.9, 0.3, 1.35))) {   // sekunda zapasu: łuk czeka, aż ostatni potwór wyjdzie
+      if (!(probki['krag-wstaje'] && probkaTlum('krag-wstaje', 0.9, 0.4, 0.75))) for (const [d, c, m] of [[1.0, 0.45, 0.6], [1.48, 0.6, 1]]) { szum(t + d, c, 'lowpass', 240, 900, 0.36 * m); szum(t + d + c * 0.5, c, 'bandpass', 1300, 500, 0.12 * m, 0.8); ton(t + d, c, 'sine', 48, 74, 0.22 * m); }
+      if (!(probki['krag-gardlo'] && probkaTlum('krag-gardlo', 0.9, 0.4, 2.15))) for (const [d, m] of [[2.25, 0.7], [2.55, 1]]) { for (let i = 0; i < 8; i++) szum(t + d + i * 0.02 + Math.random() * 0.02, 0.03, 'bandpass', 1900 + Math.random() * 2600, 900, 0.26 * m, 3); szum(t + d, 0.24, 'lowpass', 700, 140, 0.34 * m); ton(t + d + 0.05, 0.3, 'sine', 120, 42, 0.22 * m); }
+    } else if (!(probki['krag-zapada'] && probkaTlum('krag-zapada', 0.9, 0.4, 1.35))) {   // sekunda zapasu: łuk czeka, aż ostatni potwór wyjdzie
       szum(t + 1.3, 0.9, 'lowpass', 320, 1000, 0.3); szum(t + 2.15, 0.7, 'lowpass', 1500, 180, 0.42); ton(t + 2.1, 0.6, 'sine', 80, 34, 0.3); for (let i = 0; i < 16; i++) babel(2.2 + Math.random() * 1.3, 70 + Math.random() * 150, 0.12);
       for (let i = 0; i < 7; i++) szum(t + 2.6 + i * 0.16 + Math.random() * 0.08, 0.09, 'bandpass', 2600, 1700, 0.05, 6);
     }
@@ -118,16 +118,16 @@ export function zagraj(z) {
     if (z.typ === 'portal') {
       const g = otG.gain, v = glosnoscZ('otoczenie'); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(v * 0.12 + 0.0001, t + 0.5); g.setValueAtTime(v * 0.12 + 0.0001, t + 2.4); g.linearRampToValueAtTime(v, t + 4.6);
       szum(t + 0.1, 0.9, 'bandpass', 500, 1700, 0.05, 3); ton(t, 1.0, 'sine', 58, 44, 0.16);
-      if (probki['rana-rozdarcie'] && probka('rana-rozdarcie', 0.95, 0.3, 1.0)) return;
+      if (probki['rana-rozdarcie'] && probkaTlum('rana-rozdarcie', 0.95, 0.4, 1.0)) return;
       for (const [d, c, m] of [[0.95, 0.22, 0.6], [1.45, 0.3, 0.85], [2.0, 0.42, 1]]) { for (let i = 0; i < 7; i++) szum(t + d + i * c / 7 + Math.random() * 0.02, 0.05 + Math.random() * 0.04, 'bandpass', 900 + Math.random() * 900, 260, 0.34 * m, 1.6); szum(t + d, c + 0.12, 'lowpass', 620, 130, 0.36 * m); ton(t + d, c, 'triangle', 92, 48, 0.13 * m); }
     } else {
-      if (probki['rana-zszycie'] && probka('rana-zszycie', 0.85, 0.3, 0.35)) return;
+      if (probki['rana-zszycie'] && probkaTlum('rana-zszycie', 0.85, 0.4, 0.35)) return;
       for (let i = 0; i < 6; i++) { const d = 0.35 + i * 0.22; szum(t + d, 0.13, 'bandpass', 1500 + i * 120, 3300, 0.13, 4); szum(t + d + 0.12, 0.05, 'lowpass', 800, 200, 0.22); }
     }
     return;
   }
   if (z.typ === 'klab') {   // v812: mokre przeciskanie się przez ranę, stopy w błocie, krótki trzask stawów i spływająca czerń
-    if (probki['rana-klab'] && probka('rana-klab', 0.7, 0.12, 0.4)) return;
+    if (probki['rana-klab'] && probkaTlum('rana-klab', 0.7, 0.2, 0.4, 1.2)) return;
     const m = z.duzy ? 1.35 : 1, o = z.duzy ? 0.3 : 0; szum(t + 0.4, 0.42 * m, 'lowpass', 460 / m, 130, 0.3 * m); for (let i = 0; i < 4; i++) szum(t + 0.45 + i * 0.09 * m, 0.06, 'bandpass', 700 + Math.random() * 500, 300, 0.13, 2);
     szum(t + 1.02 + o, 0.16, 'lowpass', 520 / m, 110, 0.34 * m); ton(t + 1.02 + o, 0.15, 'sine', 84 / m, 38, 0.22 * m); for (let i = 0; i < 5; i++) szum(t + 1.25 + o + i * 0.09 + Math.random() * 0.04, 0.03, 'bandpass', 1500 + Math.random() * 700, 700, 0.05, 5);
     for (const d of [0, 0.055, 0.15, 0.19]) { const q = t + 1.14 + o + d + Math.random() * 0.015; szum(q, 0.018, 'bandpass', (2300 + Math.random() * 900) / m, 1300, 0.3, 3.5); ton(q, 0.022, 'square', (620 + Math.random() * 380) / m, 300, 0.06); }   // Sal: „krótki trzask stawów”
@@ -346,6 +346,12 @@ function wczytajProbki() {
       .then(b => new Promise((ok, zle) => ac.decodeAudioData(b, ok, zle))).then(b => { probki[n] = b; }).catch(() => { /* bez próbki */ });
 }
 // Zwraca true, gdy próbka zagrała. odstep: najkrótszy czas między dwoma odtworzeniami tej samej próbki.
+// v821 (Ati, nagranie 29 XII: kilka Ran naraz robi salwę): każde następne to samo nagranie, gdy poprzednie jeszcze gra, jest cichsze (1, 0,55, 0,4, 0,3), a prawie jednoczesne (odstep) łączą się w jedno.
+const naraz = {};
+function probkaTlum(n, glos, odstep, po, okno = 2.4) {
+  const t = ac.currentTime, l = naraz[n] = (naraz[n] || []).filter(x => t - x < okno); if (probki[n] && t - (ostatnio[n] ?? -9) >= odstep) l.push(t);
+  return probka(n, glos * [1, 1, 0.55, 0.4, 0.3][Math.min(4, l.length)], odstep, po);
+}
 function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   const b = probki[n], t = ac.currentTime; if (!b || t - (ostatnio[n] ?? -9) < odstep) return !!b;
   ostatnio[n] = t;

@@ -22,7 +22,7 @@ export function przygotujHud() {
   // licznik klatek: średnia z ostatniej sekundy
   let klatki = 0, odliczanie = 0, fps = 0, celZa = 0;
   const TEST_HUD = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
-  let glosMysli = null, tekstGlosu = '', slowaMysli = null, czekaGlos = null;   // głos czytający bieżącą myśl i jej słowa
+  let glosMysli = null, tekstGlosu = '', slowaMysli = null, czekaGlos = null, wRozmowie = false;   // głos czytający bieżącą myśl i jej słowa
 
   const dotykHud = matchMedia && matchMedia('(pointer: coarse)').matches;
   if (dotykHud) {   // v652: na telefonie nie ma paska umiejętności, więc doświadczenie idzie na dolny brzeg ekranu, a monety do rzeczy pod przyciskami
@@ -92,6 +92,11 @@ export function przygotujHud() {
     // audyt_v348 (01_Polana domknięcie #1): twarde odcięcie poprzedniego głosu przy KAŻDEJ nowej kwestii (w tym aktywacji posłania przy ognisku)
     if (glosMysli && gra.mysl.tekst !== tekstGlosu && aktualnyGlos() === glosMysli && !glosMysli.ended) uciszGlos();
     if (glosMysli && (glosMysli.ended || glosMysli.paused || aktualnyGlos() !== glosMysli || gra.mysl.tekst !== tekstGlosu)) glosMysli = null;
+    // v821 (Ati z nagrania 29 XII: „Starzec powtarza tę samą kwestię 2–3 razy”): okno sklepu, stołu albo osełki chowało napis, a po zamknięciu napis wracał i głos mówił od początku.
+    // Teraz kwestia, która już ruszyła, dogrywa do końca pod oknem i nie wraca. Rozmowa ucisza myśl od razu.
+    if (gra.rozmowa && !wRozmowie) { if (glosMysli && aktualnyGlos() === glosMysli) uciszGlos(); glosMysli = null; czekaGlos = null; gra.mysl.czas = 0; gra.mysl.mowiDo = 0; }
+    else if (gra.handel && glosMysli) { glosMysli = null; gra.mysl.czas = 0; gra.mysl.mowiDo = 0; }
+    wRozmowie = !!gra.rozmowa;
     if ((glosMysli || czekaGlos) && gra.mysl.czas < 1) gra.mysl.czas = 1;
     // audyt_v348 (01_Polana Paczka 3.2 #2 i #3): blokada pustego dymka/portretu przy pustym tekście oraz ukrycie dymka przy otwartym oknie Handlarza
     const pokazMysl = (!gra.handel && gra.mysl.czas > 0 && gra.mysl.tekst) ? String(gra.mysl.tekst).trim() : '';
@@ -106,6 +111,7 @@ export function przygotujHud() {
         const wn = document.createElement('span'); el.mysl.append(wn);        // jeden element w środku: na telefonie #mysl jest flexem z portretem
         slowaMysli = { kiedy, sl: wyrazy.map((w, i) => { if (i) wn.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; wn.append(sp); return sp; }) };
       } else el.mysl.textContent = v;
+      document.documentElement.style.setProperty('--mysl-wys', el.mysl.offsetHeight + 'px');   // v821: dymek „E: …” staje nad napisem
     });
     if (czekaGlos && gra.mysl.tekst !== tekstGlosu) czekaGlos = null;
     if (czekaGlos && document.getElementById('prolog').hidden && document.getElementById('ekran-startu').hidden && document.getElementById('ekran-klawiszy').hidden && !document.documentElement.classList.contains('za-kurtyna')) {   // v215b: nie na karcie klawiszy (Patryk); v598: dopiero gdy mapa się odsłoni

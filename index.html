@@ -273,7 +273,9 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
 body:has(#mysl.widac) #akcja { bottom: calc(max(26%, 150px) + 84px + env(safe-area-inset-bottom, 0px)); }   /* paczka wdrożeniowa: nie nachodzi na komunikat na dole */
 /* v730 (runda 9 Groka): na komputerze dymek stoi tuż nad paskiem albo tuż nad dymkiem myśli, a nie na środku ekranu, gdzie zasłaniał klękającego bohatera */
 html:not(.dotyk) body:not(:has(#boss:not([hidden]))) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 26px); }
-html:not(.dotyk) body:not(:has(#boss:not([hidden]))):has(#mysl.widac) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + 112px); }
+/* v821 (Ati, nagranie 29 XII: „E: …” zasłania napisy): dymek stoi nad napisem o jego prawdziwą wysokość (--mysl-wys z hud.js), także przy pasku bossa i czterech liniach */
+html:not(.dotyk) body:has(#mysl.widac) #akcja, html:not(.dotyk) body:not(:has(#boss:not([hidden]))):has(#mysl.widac) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + max(112px, 28px + var(--mysl-wys, 84px))); }
+html:not(.dotyk) body:has(#boss:not([hidden])):has(#mysl.widac) #akcja { bottom: calc(var(--szer-um) * 0.18 * var(--skala-um, 1) + min(600px, 100vw - 32px) * 0.153 + 46px + var(--mysl-wys, 84px)); }
 #akcja.zamkniete { border-color: var(--linia); box-shadow: none; color: var(--przygaszony); }
 #wnetrze {
   position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -494,7 +496,7 @@ button:focus-visible { outline: 2px solid var(--zar); outline-offset: 2px; }
 .handlarz-glowa { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .handlarz-glowa img { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--linia); flex: none; object-fit: cover; }
 .handlarz-glowa h2 { margin: 0 0 4px; }
-.handlarz-glowa .wstep { margin: 0; font-style: italic; }
+.handlarz-glowa .wstep { margin: 0; font-style: italic; text-wrap: balance; }
 /* telefon poziomo: niski ekran, więc mniejsza głowa handlarza i ikony, żeby towary było widać bez przewijania */
 @media (max-height: 500px) {
   .handlarz-glowa img { width: 56px; height: 56px; }
