@@ -711,17 +711,21 @@ const DZWIEKI_MYSLI = {
 // plan 4.4: te same zdania nie w kółko: kwestie z tej listy najwyżej raz na tyle sekund gry
 // v540 (E0.8b): Skaza już nie rośnie od zabijania (było { zaPotwora: 0.003, zaBossa: 0.04 }); zostają klątwa, pakty, wywary, przeklęte rzeczy i śmierć w nocy
 const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90, 'Polano pod pachą. Do ognia.': 120, 'Ciepło. Chwila spokoju.': 120 };   // v824: dwie ostatnie mają głos, więc nie przy każdym polanie i wejściu
+// v833 (Sal, 29.12: „kwestie za szybko się narzucają”): po nagranej kwestii jest chwila ciszy, a napis bez głosu stoi, aż da się go przeczytać. Odpowiedź innej osoby przychodzi szybciej
+const ODDECH = 2, ODPOWIEDZ = 0.9;
+const zajeteDo = (m, kto) => m.mowiDo > 0 ? m.mowiDo + ((m.kto || null) !== (kto || null) ? ODPOWIEDZ : ODDECH) : m.czas > 0 && m.czytaDo > 0 ? m.czytaDo : 0;
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
   // v508 (Sal: „kwestie się urywają”): nagrana kwestia wybrzmiewa do końca; nowa w tym czasie czeka w kolejce zamiast ją ucinać
   const g = GLOSY_MYSLI[tekst], m = gra.mysl;
-  if (tekst && tekst !== m.tekst && m.czas > 0 && (m.mowiDo ?? 0) > gra.czas) {
+  if (tekst && tekst !== m.tekst && zajeteDo(m, kto) > gra.czas) {
     const q = gra.kolejkaMysli || (gra.kolejkaMysli = []);
-    if (q.length < 4 && !q.some(x => x.tekst === tekst)) q.push({ tekst, czas, kto, od: gra.czas });
+    if (q.length < 6 && !q.some(x => x.tekst === tekst)) q.push({ tekst, czas, kto, od: gra.czas });
     return;
   }
   if (RZADKIE[tekst]) { gra.rzadkie = gra.rzadkie || {}; if (gra.czas - (gra.rzadkie[tekst] ?? -1e9) < RZADKIE[tekst]) return; gra.rzadkie[tekst] = gra.czas; }
   m.tekst = tekst; m.czas = czas; m.kto = kto;   // kto: 'wedrowiec' (v240) zmienia portret
   m.mowiDo = g ? gra.czas + (DLUGOSC_GLOSU[g] || Math.max(2, czas - 0.6)) + 0.25 : 0;
+  m.czytaDo = g || !tekst ? 0 : gra.czas + Math.min(czas, 1.4 + tekst.length * 0.055);
   for (const d of DZWIEKI_MYSLI[tekst] || []) gra.zdarzenia.push({ typ: 'probka', ...d });
   if (tekst === 'Dzwon w katedrze. Nikt go nie ciągnie.') { gra.wstrzas = Math.max(gra.wstrzas, 7); gra.zdarzenia.push({ typ: 'krukDzwon' }); }   // v327 (Ati): wstrząs i kruk zrywa się z dachu
 }   // kto: 'wedrowiec' (v240) zmienia portret
@@ -1128,7 +1132,7 @@ function zDaleka(b, p) {
 function czekaZeSlowem(gra, e, b, d) {
   e.stajeOd ??= gra.czas;
   if (d <= STAJE.mowi && !e.stanal) {   // v829: jego słowa idą od razu, bez czekania w kolejce za myślami bohatera, także przy powtórce
-    e.stanal = gra.czas; gra.mysl.mowiDo = 0; gra.kolejkaMysli = []; if (gra.wFali) gra.wFali.juz = gra.wFali.juz.filter(i => ETAPY[gra.etap].wFali[i] !== e.staje);
+    e.stanal = gra.czas; gra.mysl.mowiDo = gra.mysl.czytaDo = 0; gra.kolejkaMysli = []; if (gra.wFali) gra.wFali.juz = gra.wFali.juz.filter(i => ETAPY[gra.etap].wFali[i] !== e.staje);
   }
   const m = gra.mysl, mowi = m.tekst === e.staje.tekst; if (mowi && e.stanal && !e.powiedzial) e.powiedzial = m.mowiDo > 0 ? m.mowiDo : gra.czas + 3;
   if (e.pominiete || (!gra.scenaBossa && d < STAJE.blisko) || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; gra.scenaBossa = false; if (!gra.bossPowtorki) powiedz(gra, WITA_RYCERZA, 4); return false; }
@@ -1144,7 +1148,7 @@ function scenaBossa(gra, w) {
   const b = gra.bohater, kl = gra.kleczy;
   if (kl && kl.scena > 0) {
     kl.scena -= gra.krokDt || 0; if (w.akcja && kl.scena < KLEKA - 0.8) { kl.scena = 0; gra.zdarzenia.push({ typ: 'przemiana_pominieta' }); }
-    gra.scenaBossa = kl.scena > 0; b.nietykalny = Math.max(b.nietykalny, 0.1); return stoiIPatrzy(w, b, kl);
+    gra.scenaBossa = kl.scena > 0; b.nietykalny = Math.max(b.nietykalny, 0.1); return stoiIPatrzy(w, b, kl, gra.krokDt);
   }
   const e = gra.wrogowie.find(q => (q.staje && q.zycie > 0) || przemieniaSie(q));
   gra.scenaBossa = !!e && gra.faza === 'walka' && b.stan !== 'upadl' && !b.wChacie;
@@ -1154,10 +1158,19 @@ function scenaBossa(gra, w) {
   else { gra.scenaOd = gra.scenaKto === e ? gra.scenaOd : gra.czas; gra.scenaKto = e; }
   if (!pm && gra.czas - gra.scenaOd > 0.8 && (w.akcja || (gra.bossPowtorki && w.atakStart))) { e.pominiete = true; if (gra.mysl.tekst === e.staje.tekst) gra.mysl.mowiDo = 0; }
   b.nietykalny = Math.max(b.nietykalny, 0.1); if (!pm) e.zycie = e.zycieMax;
-  return stoiIPatrzy(w, b, e);
+  return stoiIPatrzy(w, b, e, pm ? gra.krokDt : 0);
 }
-function stoiIPatrzy(w, b, e) {
+const SCENA_BOK = { x: 150, y: -6 };
+function stoiIPatrzy(w, b, e, dt = 0) {
   const c = {}; for (const k in w) c[k] = typeof w[k] === 'boolean' ? false : typeof w[k] === 'number' ? 0 : null;
+  // v833 (Sal: „stałem przy nim, jak się zbliżyło, i ucinało postać”): kto stoi za blisko albo pod napisem, odchodzi na bok, żeby na zbliżeniu było widać oboje
+  const dx = b.x - e.x, dy = b.y - e.y, S = SCENA_BOK; let bok = null;
+  if (!dt) bok = null; else if (e.scenaBok) bok = e.scenaBok; else if (Math.abs(dx) < 400 && ((Math.abs(dx) < S.x - 12 && dy > -190) || dy > 24) && dy < 300) bok = e.scenaBok = { s: dx < 0 ? -1 : 1, t: 0, d: 1e9 };
+  if (bok && !bok.koniec) {
+    const cx = e.x + bok.s * Math.max(S.x, Math.min(230, Math.abs(dx))) - b.x, cy = e.y + S.y - b.y, d = Math.hypot(cx, cy); bok.t += dt;
+    if (d < 14 || bok.t > 3) bok.koniec = true;
+    else { if (bok.t - (bok.spr || 0) > 0.35) { if (d > bok.d - 8 && !bok.zmiana) { bok.s *= -1; bok.zmiana = true; } bok.spr = bok.t; bok.d = d; } c.ruchX = cx / d; c.ruchY = cy / d; }
+  }
   c.kat = Math.atan2(e.y - b.y, e.x - b.x); return c;
 }
 // v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
@@ -1248,8 +1261,8 @@ export function aktualizuj(gra, dt, w) {
   if (gra.zatrzymanie > 0) { gra.zatrzymanie -= dt; return; }   // krótkie zatrzymanie po trafieniu: czuć ciężar ciosu
   gra.czas += dt; for (const d of gra.dzwonki || []) d.t -= dt;   // v716: znak strony także w ciszy przed falą
   pilnujSkazy(gra); pilnujWypalenia(gra);
-  if (gra.kolejkaMysli && gra.kolejkaMysli.length && !((gra.mysl.mowiDo ?? 0) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
-    const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 6) q.shift();   // stary napis bez głosu przepada
+  if (gra.kolejkaMysli && gra.kolejkaMysli.length && !(zajeteDo(gra.mysl, gra.kolejkaMysli[0].kto) > gra.czas)) {   // v508: kwestie czekające na koniec nagrania
+    const q = gra.kolejkaMysli; while (q.length && !GLOSY_MYSLI[q[0].tekst] && gra.czas - q[0].od > 9) q.shift();   // stary napis bez głosu przepada
     if (q.length) { const k = q.shift(); powiedz(gra, k.tekst, k.czas, k.kto); }
   }
   if (gra.poRozmowie.length && gra.czas >= gra.poRozmowie[0].t) { const m = gra.poRozmowie.shift(); if (m.kartka) { gra.zdarzenia.push({ typ: 'kartka', x: m.x, y: m.y }); if (gra.faza === 'walka') gra.nowe = (gra.nowe || []).concat(m.kartka - 1); else gra.czytana = m.kartka - 1; return; } dodajPoszlake(gra, m.flaga); serceBije(gra, m.serce); powiedz(gra, m.tekst, (DLUGOSC_GLOSU[GLOSY_MYSLI[m.tekst]] || 3.5) + 0.6, m.kto || null); }   // v511: też kto i flaga (Rycerz po śmierci, amulet)   // v505/v506: myśli po rozmowie, po kolei
