@@ -18,7 +18,7 @@ const fale = [
     mysl: 'Ręka pali. Powietrze pęka jak lód.',
     zlosc: { szybkosc: 1.05, odpoczynek: 0.92, zycie: 1.05, obrazenia: 1.35 },
     srednia: { szybkosc: 1.18, odpoczynek: 0.68, zycie: 1.85, obrazenia: 1.4 },   // v830: Średnia dostaje własne liczby, żeby noc rosła równo, a nie dopiero od trzeciej fali (pomiar: narzedzia/balans)
-    trudna: { szybkosc: 1.14, odpoczynek: 0.8, zycie: 1.25, obrazenia: 1.5 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
+    trudna: { szybkosc: 1.14, odpoczynek: 0.8, zycie: 1.7, obrazenia: 1.4 },   // v575: trudność „Trudna” (dane.js, TRUDNOSCI)
     uczy: true,
     grupy: [
       { typ: 'ghul', ile: 2, z: ['zachod'], co: 3.5, nauka: 2 },
@@ -36,7 +36,7 @@ const fale = [
     przed: ['Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.', 'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.', 'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.'],
     zlosc: { szybkosc: 1.14, odpoczynek: 0.8, zycie: 1.15, obrazenia: 1.25 },
     srednia: { szybkosc: 1.21, odpoczynek: 0.72, zycie: 1.85, obrazenia: 1.3 },
-    trudna: { szybkosc: 1.24, odpoczynek: 0.64, zycie: 1.3, obrazenia: 1.5 },
+    trudna: { szybkosc: 1.24, odpoczynek: 0.66, zycie: 1.65, obrazenia: 1.35 },
     grupy: [
       // v676 (PLAN_FALE_POLANA §4): trzy akty, które uczą, kogo bić najpierw. PO_SWIECA (świeca pod kapliczką): o dwa ghule mniej, PO_SREBRO (zabrane srebro z miski): dwie Bestie więcej
       { typ: 'ghul', ile: 6, z: ['wschod'], co: 0.5, mniej: { PO_SWIECA: 1 } },                                  // pierwszy szał krwi
@@ -57,7 +57,7 @@ const fale = [
     przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w niej, zanim je zobaczę.', 'Zbierają się. Wszystkie.'],
     zlosc: { szybkosc: 1.16, odpoczynek: 0.82, zycie: 1.15, obrazenia: 1.1 },   // v738: potworów jest 26 zamiast 17, więc na Zwykłej każdy bije lżej (było 0.78, 1.2, 1.25)
     srednia: { szybkosc: 1.2, odpoczynek: 0.82, zycie: 1.75, obrazenia: 1.0 },
-    trudna: { szybkosc: 1.28, odpoczynek: 0.58, zycie: 1.4, obrazenia: 1.42 },
+    trudna: { szybkosc: 1.28, odpoczynek: 0.62, zycie: 1.6, obrazenia: 1.25 },
     grupy: [
       // v676 (PLAN_FALE_POLANA §4): dwie strony naraz, trzęsienie ziemi, Kolos pod nicią, a w połowie jego życia dwie Bestie
       // v738 (nagranie Sala v26: „3 i boss dalej nie czuję tego”): pierwsze dziewięć padało bez jednej rany, potem 10 s pustki i 40 s sam na sam z Kolosem. Teraz zakładka jak w fali 2, a przy Kolosie cały czas ktoś jest

@@ -15,16 +15,16 @@ ETAPY[0] = { ...ETAPY[0], nazwa: 'Coś w wodzie', mysl: 'Woda bulgocze. Coś pod
   // v221 (Patryk, bagno walka 7: fale 1–3 za łatwe, fala 1 trwała 30 s): było 1.0/1.05/0.9/0.95, 7 topielców i pełzacz
   // v222b (Patryk, 2 XII: „1 i 2 są słabe, dopiero od 3 coś lepiej”): więcej naraz i oskrzydlenie w drugim rzucie, zamiast dużo szybszych potworów (ciasno)
   // v610 (SKLEP_EKONOMIA §6): o jednego topielca więcej w każdej fali, życie i ciosy fal wyżej o ok. 20–30%, wiedźmy o ok. 5% (Zwykła). Same +15% z planu nie wystarczyło: Bagno wychodziło łatwiejsze od Polany
-  srednia: { szybkosc: 1.16, odpoczynek: 0.72, zycie: 1.6, obrazenia: 1.85 },   // v830: jak na Polanie
-  trudna: { zycie: 1.6, obrazenia: 1.85 },   // v575: nadpisuje też liczby Polany, z której fala jest skopiowana
+  srednia: { szybkosc: 1.16, odpoczynek: 0.72, zycie: 2.35, obrazenia: 1.95 },   // v830: jak na Polanie
+  trudna: { zycie: 2.05, obrazenia: 1.75 },   // v575: nadpisuje też liczby Polany, z której fala jest skopiowana
   zlosc: { szybkosc: 1.1, odpoczynek: 0.9, zycie: 1.4, obrazenia: 1.5 },   // v221b 1.06/0.98/1.0/1.0; v221b (Patryk: na bagnie mało miejsca na uniki): było 1.12/0.9/1.05/1.05
   grupy: [{ typ: 'topielec', ile: 10, z: ['woda'], co: 0.8, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 3, od: 5 },
     { typ: 'topielec', ile: 8, z: ['woda'], co: 0.6, gdy: 6 }, { typ: 'pelzacz', ile: 3, z: W, co: 0.5, od: 2, gdy: 6 }, { typ: 'wiedzma', ile: 1, z: W, co: 0, od: 4, gdy: 6 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v222b: było 8+2, potem 3+1   // v195d (Antigravity): 8, w tym jeden pancerny pełzacz (v195b: 7 co 2,4 s)   // 27 XI: sam topielec, żeby gracz nauczył się chwytu
 ETAPY[1] = { ...ETAPY[1], nazwa: 'Wiedźmy', mysl: 'We mgle ktoś śpiewa. Kilka głosów naraz.',
   wFali: [{ po: 24, tekst: 'Ładnie tniesz. Jeszcze nie dość ładnie.', kto: 'wiedzma' }, { klatwa: true, tekst: 'Karm ją, karm. Ona jeszcze pamięta, kto ją niósł.', kto: 'wiedzma' }],
   przed: ['Bagno oddycha. Słyszę je pod deskami.', 'Topielce wracają do wody, ale nie odpływają.', 'Pochodnie. Póki płoną, woda jest spokojniejsza.'],
-  srednia: {},
-  trudna: { zycie: 1.85, obrazenia: 1.9 },
+  srednia: { zycie: 2.5, obrazenia: 1.85 },   // v835 (Sal: „balans jest dalej słaby”, „za szybko kosisz potwory”): na Bagno wchodzi się już z ulepszeniami z Polany
+  trudna: { zycie: 2.15, obrazenia: 1.75 },
   zlosc: { szybkosc: 1.19, odpoczynek: 0.69, zycie: 1.7, obrazenia: 1.5 },   // v222b: było 1.17/0.72/1.35/1.24; v221b: środek (v195d 1.15/0.74/1.3/1.22, v221 1.22/0.66/1.45/1.3); 17 potworów
   grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 2, z: W, co: 7, od: 6 },
     { typ: 'topielec', ile: 6, z: ['woda'], co: 0.8, gdy: 3 }, { typ: 'pelzacz', ile: 1, z: W, co: 0, od: 2, gdy: 3 }, { typ: 'wiedzma', ile: 2, z: W, co: 3, od: 3, gdy: 3 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v222b: fala wiedźm, 4 zamiast 2   // v195d: 14 w dwóch rzutach   // v195b: było 7 topielców co 2,6 s, 2 pełzacze
@@ -32,8 +32,8 @@ ETAPY[2] = { ...ETAPY[2], nazwa: 'Bagno wstaje', mysl: 'Wszystko, co tu utonęł
   wFali: [{ po: 20, tekst: 'Nie broń się za bardzo. Chcę zobaczyć, co w tobie siedzi.', kto: 'wiedzma' }, { wrog: 'utopiec', tekst: 'Duży, wolny i uparty. Takie rzeczy ktoś tu hoduje.' }],
   poFali: [{ tekst: 'Chodź do chaty, najemniku. Kocioł stygnie.', kto: 'wiedzma' }],
   przed: ['Cisza. Za cicha.', 'Ręka pali. Czuję je w wodzie, zanim wyjdą.', 'Z chaty patrzy światło. Ona na to czeka.'],
-  srednia: { szybkosc: 1.25, odpoczynek: 0.58, obrazenia: 1.95 },
-  trudna: { zycie: 1.95, obrazenia: 2.0 },
+  srednia: { szybkosc: 1.25, odpoczynek: 0.58, zycie: 2.6, obrazenia: 2.0 },
+  trudna: { zycie: 2.2, obrazenia: 1.85 },
   zlosc: { szybkosc: 1.22, odpoczynek: 0.64, zycie: 1.8, obrazenia: 1.6 },   // v221b: łagodniej niż 3. fala polany (ciasno); 17 potworów (v195d 15, v221 20)
   grupy: [{ typ: 'topielec', ile: 8, z: ['woda'], co: 1.1, od: 2 }, { typ: 'pelzacz', ile: 2, z: W, co: 4, od: 4 }, { typ: 'wiedzma', ile: 2, z: W, co: 6, od: 7 },
     { typ: 'utopiec', ile: 1, z: ['woda'], co: 0, gdy: 5, slabszy: { BA_SAKWA_ZOSTAWIONA: 0.8 } }, { typ: 'topielec', ile: 5, z: ['woda'], co: 0.9, od: 1, gdy: 5 }, { typ: 'pelzacz', ile: 2, z: W, co: 3, od: 3, gdy: 5 }, { typ: 'wiedzma', ile: 1, z: W, co: 4, od: 4, gdy: 5 }, { typ: 'topielec', ile: 1, z: ['woda'], co: 0, od: 6, flaga: 'BA_SAKWA' }] };   // v195d: mini-boss utopiec z obstawą w drugim rzucie
@@ -44,8 +44,8 @@ ETAPY[3] = {
   przerwa: 30,
   przed: ['Cicho. Nawet żaby przestały.', 'W chacie pali się światło. Wcześniej go nie było.', 'Ona tam jest. Czeka, aż przyjdą wszystkie.'],
   zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.57, obrazenia: 1.5 },
-  srednia: { zycie: 1.6, obrazenia: 1.45 },
-  trudna: { zycie: 1.85, obrazenia: 1.6 },
+  srednia: { zycie: 2.15, obrazenia: 1.55 },
+  trudna: { zycie: 1.9, obrazenia: 1.55 },
   grupy: [
     { typ: 'czarownica', ile: 1, z: ['boss'], co: 0, od: 3 },
     { typ: 'topielec', ile: 7, z: ['woda'], co: 3.2, od: 8 },

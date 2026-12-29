@@ -1225,8 +1225,10 @@ function powtorzNoc(gra, pochlonieta) {
   gra.pochodnie = []; gra.sol = null; if (gra.podszewka) gra.podszewka.fala = null;   // v791
   gra.nastawWolne = true;   // v721: po upadku można wybrać od nowa, a dotychczasowe działa dalej
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
-  gra.faza = 'przerwa'; gra.fazaCzas = doBossa ? ETAPY[gra.etap].przerwa ?? NOC.przerwa : NOC.przerwa; gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
+  gra.faza = 'przerwa'; gra.fazaCzas = doBossa ? 6 : NOC.przerwa;   // v835 (Sal: po przegranej z Wiedźmą „wracasz prosto do walki” było źle): 6 s na oddech zamiast pełnych 30 s ciszy
+  gra.kwestie = []; gra.portale = []; gra.ostrzezono = false;
   rozliczZastaw(gra, false);   // v609
+  gra.kolejkaMysli = []; gra.mysl.mowiDo = gra.mysl.czytaDo = 0;   // v835: kwestie z przegranej walki nie wchodzą na nową
   powiedz(gra, 'Znowu ten ogień. Znowu ta noc.', NOC.przerwa);
 }
 // v540 (E0.8b): wypalenie, Skaza 100%: „Klątwa Cię pochłonęła”, porażka nocy i powtórka od jej początku ze Skazą 70% (v577, było 85%). Poza nocą tylko cofnięcie do 70%.
