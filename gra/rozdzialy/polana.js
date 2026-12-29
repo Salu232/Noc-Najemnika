@@ -75,7 +75,7 @@ const fale = [
     nazwa: 'Rycerz',
     mysl: 'Przy drodze ktoś stoi. Nie oddycha jak człowiek.',
     // v511 (R1 §5.2): Rycerz mówi łamanym głosem, najwyżej cztery linijki (czwarta przy śmierci: poBossie niżej)
-    wFali: [{ po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
+    wFali: [{ staje: true, po: 9, tekst: 'Nie tędy… Zawróć.', kto: 'rycerz' }, { klatwa: true, tekst: 'Nie sięgaj po nią! Nie sięgaj!', kto: 'rycerz' }, { bossZycie: 0.5, tekst: 'Nie poznaję… Cofnij się. Ostatni raz.', kto: 'rycerz' }],
     przerwa: 30,
     przed: ['Koniec? Tyle ich padło…', 'Nie. Mgła nie odchodzi, a ręka dalej pali.', 'To nie było ostatnie. Wypij, póki możesz.'],
     zlosc: { szybkosc: 1.28, odpoczynek: 0.55, zycie: 1.65, obrazenia: 1.33 },   // v727 (Sal 25 XII: „taki słabszy się zrobił, jak na trudnym gram, to jaki on musi być na prostym”; od v725 łatwiej go czytać i parować): życie było 1.45, ciosy 1.28

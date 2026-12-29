@@ -4584,7 +4584,10 @@ void main() {
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
     const film = gra.kamien ? gra.kamien.film || 0 : 0, fq = film * film * (3 - 2 * film);   // v631: kamera na kamień i dwie postacie
-    const celX = edK ? edK.x : b.x + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
+    // v826: Rycerz staje na wejściu i mówi: widok zjeżdża na niego (przychodzi od południa, więc stałby pod napisem i paskiem życia), potem wraca do bohatera
+    const mowca = gra.wrogowie.find(e => e.staje && e.stanal); if (mowca) stanRys.mowca = mowca;
+    stanRys.naMowce = Math.max(0, Math.min(1, (stanRys.naMowce || 0) + (mowca ? dt / 0.9 : -dt / 0.45))); const mq = 1.05 * stanRys.naMowce ** 2 * (3 - 2 * stanRys.naMowce), mX = mq && stanRys.mowca ? (stanRys.mowca.x - b.x) * mq : 0, mY = mq && stanRys.mowca ? (stanRys.mowca.y - b.y) * mq : 0;
+    const celX = edK ? edK.x : b.x + mX + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + mY + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
     if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);

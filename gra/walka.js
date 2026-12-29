@@ -1107,6 +1107,15 @@ export function dalejRozmowa(gra, dosc = false) {
   return przejdzDalej(gra);
 }
 
+// v826 (uwaga Neona z filmu, Sal: „drobne uwagi po filmiku”): Rycerz na wejściu podchodzi spokojnie, staje przed bohaterem, mówi swoje i dopiero wtedy zaczyna walkę.
+// Kto go zaatakuje albo sam podejdzie blisko, ten zaczyna od razu. Po upadku (powtórka od bossa) już nie czeka.
+const STAJE = { dystans: 240, blisko: 150, najdluzej: 14, po: 0.35 };
+function czekaZeSlowem(gra, e, b, d) {
+  e.stajeOd ??= gra.czas; if (d <= STAJE.dystans) e.stanal = e.stanal || gra.czas;
+  const m = gra.mysl, mowi = m.tekst === e.staje.tekst; if (mowi && !e.powiedzial) e.powiedzial = m.mowiDo > 0 ? m.mowiDo : gra.czas + 3;
+  if (e.zycie < e.zycieMax || d < STAJE.blisko || (e.powiedzial && gra.czas > e.powiedzial + STAJE.po) || gra.czas - e.stajeOd > STAJE.najdluzej) { e.staje = null; e.t = 0; return false; }
+  return true;
+}
 // v505 (R2_BAGNO §6, §6a): kwestie w trakcie fali z pliku rozdziału (ETAPY[n].wFali): po sekundach, po klątwie,
 // gdy pojawi się dany wróg albo gdy bossowi spadnie życie. kto: 'wiedzma' (głos z daleka, jej portret) albo bohater.
 function kwestieWFali(gra) {
@@ -1116,7 +1125,8 @@ function kwestieWFali(gra) {
   K.forEach((k, i) => {
     if (W.juz.includes(i) || gra.bossPadl) return;
     const boss = k.bossZycie != null && gra.wrogowie.find(e => e.typ.boss && e.zycie > 0);
-    const tak = k.po != null ? gra.walkaCzas >= k.po
+    const tak = k.staje && gra.wrogowie.some(e => e.staje) ? gra.wrogowie.some(e => e.staje && e.stanal)   // v826: mówi, kiedy stanie
+      : k.po != null ? gra.walkaCzas >= k.po
       : k.klatwa ? W.klatwa
       : k.wrog ? gra.wrogowie.some(e => e.typ === WROGOWIE[k.wrog] && e.zycie > 0 && (e.widac ?? 1) > 0.5)
       : boss ? boss.zycie <= boss.zycieMax * k.bossZycie : false;
@@ -2932,7 +2942,7 @@ function aktualizujWrogow(gra, dt) {
           const wsc = e.zycie / e.zycieMax < 0.1 ? 2 : e.zycie / e.zycieMax < 0.25 ? 1 : 0;
           // v188 (Antigravity: boss „spaceruje”, gdy gracz odejdzie): kto trzyma się z daleka dłużej niż ~2 s, tego boss dopada:
           // w 1. fazie szarżą (bieg ×2,3 aż do ciosu), w 2. fazie doskokiem z dalszej odległości (do 460 zamiast 330).
-          const kr = pojedynkuje(e) && !droga ? krazenie(gra, e, dx, dy, d, szyb, dt) : null;   // v594: krąży, zamiast biec na bohatera
+          const kr = e.staje && czekaZeSlowem(gra, e, b, d) ? (d > STAJE.dystans ? { ax, ay } : { ax: 0, ay: 0 }) : pojedynkuje(e) && !droga ? krazenie(gra, e, dx, dy, d, szyb, dt) : null;   // v594: krąży, zamiast biec na bohatera
           e.kat = doBoh;                                                   // v189: idąc, patrzy na bohatera (plecy to naprawdę plecy)
           e.daleko = d > 200 ? (e.daleko || 0) + dt : 0;
           const dopada = e.daleko > (typ.nazwa === 'rycerz' ? 1.1 : e.faza === 2 ? 1.8 : 2.2);   // plan 3.4: rycerz szybciej dopada, nie da się go długo wodzić po mapie
@@ -3519,6 +3529,7 @@ function aktualizujEtapy(gra, dt) {
       if (q.z === 'boss') {                                                            // rycerz wychodzi z drogi na południe od ogniska
         const p = { x: OGNISKO.x + 30, y: OGNISKO.y + 360 }; zderzenia(p, 30);
         gra.wrogowie.push(nowyWrog(q.typ, p, ETAPY[gra.etap].zlosc));
+        if (!gra.bossPowtorki) gra.wrogowie[gra.wrogowie.length - 1].staje = (ETAPY[gra.etap].wFali || []).find(k => k.staje) || null;   // v826
         powiedz(gra, 'Ten pancerz… to on pisał te kartki. Czekał przy ogniu.', 4);
         gra.zdarzenia.push({ typ: 'boss' });
         continue;
