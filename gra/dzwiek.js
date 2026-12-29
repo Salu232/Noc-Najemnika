@@ -74,7 +74,7 @@ export function zagraj(z) {
     if (z.typ === 'jek' && t - (ostatnio.kwestia ?? -9) > 1.5 && probka('wiedzma-jek', 0.8, 5)) return;   // nie wchodzi w słowa
     // v194c (Antigravity, bagno 4: „Powstańcie z mułu” 7 razy w 2 minuty): ta sama kwestia najwyżej co 30 s, inna co 6 s
     if (z.typ === 'glos' && z.kwestia) { if (t - (ostatnio.kwestia ?? -9) > 6 && t - (ostatnio['k:' + z.n] ?? -99) > 30) { ostatnio.kwestia = t; ostatnio['k:' + z.n] = t; probka(z.n, 1, 0); } return; }
-    if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; probka('wiedzma-upadek', 1, 2); }
+    if (z.typ === 'bossPadl') { ostatnio.kwestia = t + 3; if (!filmPrzemiany(t, 'wiedzma-kleka')) probka('wiedzma-upadek', 1, 2); }
     if (z.typ === 'glos') { ostatnio.kwestia = t + Math.max(0, (probki[z.n]?.duration ?? 3) - 4); probka(z.n, 1, 1); return; }   // długie kwestie: inne czekają, aż skończy
   }
   // v254: handel i kartka z plików od Atiego; bez pliku zostaje dźwięk z kodu
@@ -207,7 +207,7 @@ export function zagraj(z) {
     case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
     case 'dorzucone': szum(t, 0.5, 'bandpass', 900, 300, 0.35, 1); ton(t, 0.2, 'sine', 120, 70, 0.3); break;
-    case 'przemiana': if (z.film && filmPrzemiany(t)) break; ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza
+    case 'przemiana': if (z.film && filmPrzemiany(t, z.film === 'czarownica' ? 'wiedzma-wrzask-film' : 'rycerz-przemiana')) break; if (z.film === 'czarownica' && probka('wiedzma-wrzask', 1, 1)) break; ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza
     case 'boss': ton(t, 1.2, 'sine', 62, 48, 0.6); ton(t, 1.2, 'triangle', 93, 72, 0.15); break;
     case 'tapniecie': if (z.kto === 'kolos' && miecz('kolos-uderzenie', 0.95)) { ton(t, 0.55, 'sine', 70, 28, 0.6); break; } ton(t, 0.55, 'sine', 70, 28, 0.9); szum(t, 0.35, 'lowpass', 500, 80, 0.5); break;
     case 'drzwi':                                                          // skrzypnięcie zawiasów, przy zamykaniu głuche stuknięcie
@@ -361,8 +361,8 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
 }
 // v831: dźwięk z filmu przemiany Rycerza (Sal); pominięcie klawiszem E go ścisza
 let przemGra = null;
-function filmPrzemiany(t) {
-  const b = probki['rycerz-przemiana']; if (!b) return false;
+function filmPrzemiany(t, n) {
+  const b = probki[n]; if (!b) return false;
   const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = 0.9; zr.connect(g); g.connect(glosnosc); zr.start(t); przemGra = g; zr.onended = () => { if (przemGra === g) przemGra = null; }; return true;
 }
 function uciszPrzemiane() { if (!przemGra) return; przemGra.gain.setTargetAtTime(0.0001, ac.currentTime, 0.12); przemGra = null; }

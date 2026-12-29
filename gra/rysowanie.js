@@ -464,7 +464,7 @@ void main() {
     imR.src = new URL('../grafika/rycerz-nowe-ataki.png', import.meta.url).href;
   }
   poprawChod(P, filmW);   // v734: stopy na ziemi i pętle chodu bez przeskoku
-  dolaczFlow(P, filmW);   // v629: Rycerz (seria, nisko, garda, krok) i Wędrowiec (krok, nisko, zmyłka) z filmów Sala
+  dolaczFlow(P, filmW, ROZDZIAL.id);   // v629: Rycerz (seria, nisko, garda, krok) i Wędrowiec (krok, nisko, zmyłka) z filmów Sala
   // v526 (Sal, 19 XII: „czemu nie może chodzić w górę i dół?”): arkusz wędrowca tyłem (w górę) i przodem (w dół), klatki niżej w klatkaWedrGD
   let WEDR_GD = null;
   if (filmW.wedrowiec) zaladujAti(P, 'wedrGoraDol').then(T => { if (T.length === 6) WEDR_GD = T; });
@@ -3248,7 +3248,7 @@ void main() {
     const oddech = 0.5 + 0.5 * Math.sin(czas * 2.1), r = 2.2 + 0.4 * oddech + 0.5 * e._zar, c = 0.72 + 0.2 * e._zar;
     zarCM.matrix = [0, 0, 0, 0, c, 0, 0, 0, 0, 0.44 * c, 0, 0, 0, 0, 0.2 * c, 0, 0, 0, 1, 0];
     zarC.children.forEach((s, i) => { const a = i / 8 * TAU; s.texture = sp.texture; s.anchor.copyFrom(sp.anchor); s.scale.copyFrom(sp.scale); s.rotation = sp.rotation; s.skew.x = sp.skew.x; s.position.set(sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r); });
-    zarC.visible = true; zarC.zIndex = sp.zIndex - 0.01; zarC.alpha = Math.min(1, sp.alpha * (0.4 + 0.1 * oddech + 0.27 * e._zar)) * (e.stan === 'przemiana' && e.typ.pojedynek ? ogr(e.t / e.typ.przemiana.czas * 2.2 - 0.4, 0, 1) : 1);   // v831: żar wychodzi na brzeg dopiero z rogami
+    zarC.visible = true; zarC.zIndex = sp.zIndex - 0.01; zarC.alpha = Math.min(1, sp.alpha * (0.4 + 0.1 * oddech + 0.27 * e._zar)) * (e.stan === 'przemiana' ? ogr(e.t / e.typ.przemiana.czas * 2.2 - 0.4, 0, 1) : 1);   // v831: żar wychodzi na brzeg dopiero z rogami
     zarNa -= dt; if (zarNa <= 0) { zarNa = 0.16; const x = e.x + losuj(-26, 26), y = e.y - losuj(20, 105);
       if (Math.random() < 0.45) obloczek(x, y, losuj(-10, 10), losuj(-46, -24), 1.1, 1.9, losuj(0.7, 1.2), 0.8, 0xff8a3c, false); else obloczek(x, y, losuj(-14, 14), losuj(-30, -12), 1.4, 2.6, losuj(1, 1.7), 0.35, 0x8a8078, false); }
   }
@@ -4075,9 +4075,9 @@ void main() {
       s2.position.copyFrom(sp.position); s2.zIndex = e.y + 0.005; s2.alpha = przenik; sp.alpha = 1 - 0.6 * przenik;
     }
     if (typ.nazwa === 'rycerz' && e.faza === 2 && e.stan !== 'martwy') obwodkaZaru(e, sp, dtKl);   // v619
-    if (typ.pojedynek && e.stan === 'przemiana' && fw.filmPrzemiany) {   // v831: na zbliżeniu widać żyły żaru i pancerz: ta sama klatka dodana światłem, najmocniej w środku filmu
-      const q = ogr(e.t / typ.przemiana.czas, 0, 1), bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xffc8a8;
-      bl.position.copyFrom(sp.position); bl.zIndex = sp.zIndex + 0.01; bl.alpha = sp.alpha * 0.62 * ogr(q * 5, 0, 1) * ogr((1 - q) * 6, 0, 1) * (0.88 + 0.12 * Math.sin(czas * 7));
+    if (e.stan === 'przemiana' && fw.filmPrzemiany) {   // v831: na zbliżeniu widać żyły żaru i pancerz: ta sama klatka dodana światłem, najmocniej w środku filmu
+      const q = ogr(e.t / typ.przemiana.czas, 0, 1), bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = typ.czary ? 0xc8f0c8 : 0xffc8a8;
+      bl.position.copyFrom(sp.position); bl.zIndex = sp.zIndex + 0.01; bl.alpha = sp.alpha * (typ.czary ? 0.4 : 0.62) * ogr(q * 5, 0, 1) * ogr((1 - q) * 6, 0, 1) * (0.88 + 0.12 * Math.sin(czas * 7));
     }
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk;
@@ -4589,8 +4589,8 @@ void main() {
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
     const film = gra.kamien ? gra.kamien.film || 0 : 0, fq = film * film * (3 - 2 * film);   // v631: kamera na kamień i dwie postacie
     // v826: Rycerz staje na wejściu i mówi: widok zjeżdża na niego (przychodzi od południa, więc stałby pod napisem i paskiem życia), potem wraca do bohatera
-    const mowca = gra.wrogowie.find(e => (e.staje && (gra.scenaBossa || e.stanal)) || (gra.scenaBossa && e.typ.pojedynek && e.stan === 'przemiana')); if (mowca) stanRys.mowca = mowca;
-    const przem = !!mowca && mowca.stan === 'przemiana'; stanRys.blisko = Math.max(0, Math.min(1, (stanRys.blisko || 0) + (przem ? dt / 1.6 : -dt / 0.7))); const bq = stanRys.blisko ** 2 * (3 - 2 * stanRys.blisko);   // v831: przy przemianie widok jeszcze się przybliża
+    const mowca = gra.wrogowie.find(e => (e.staje && (gra.scenaBossa || e.stanal)) || (gra.scenaBossa && e.stan === 'przemiana')) || (gra.kleczy && gra.kleczy.scena > 0 ? gra.kleczy : null); if (mowca) stanRys.mowca = mowca;
+    const przem = !!mowca && (mowca.stan === 'przemiana' || mowca === gra.kleczy); stanRys.blisko = Math.max(0, Math.min(1, (stanRys.blisko || 0) + (przem ? dt / 1.6 : -dt / 0.7))); const bq = stanRys.blisko ** 2 * (3 - 2 * stanRys.blisko);   // v831: przy przemianie widok jeszcze się przybliża
     stanRys.naMowce = Math.max(0, Math.min(1, (stanRys.naMowce || 0) + (mowca ? dt / 0.9 : -dt / 0.45))); const mq = 1.05 * stanRys.naMowce ** 2 * (3 - 2 * stanRys.naMowce), mX = mq && stanRys.mowca ? (stanRys.mowca.x - b.x) * mq : 0, mY = mq && stanRys.mowca ? (stanRys.mowca.y - b.y) * mq + bq * (40 - 0.05 * (stanRys.mowca.y - b.y) - 0.055 * vh / (zoom * kolko * 2.1)) : 0;   // v831: stopy tuż nad napisem
     const celX = edK ? edK.x : b.x + mX + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + mY + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
     if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
@@ -6231,8 +6231,9 @@ void main() {
     if (gra.kleczy && klZnika != null && klA > 0 && Math.random() < dt * 30) obloczek(gra.kleczy.x + losuj(-40, 40), gra.kleczy.y - losuj(0, 90), losuj(-20, 20), losuj(-40, -15), 8, losuj(30, 55), losuj(1.2, 2), 0.45, Math.random() < 0.5 ? 0x8fa49a : 0x6f8a6a, false);
     if (gra.kleczy && filmW.czarownica && klA > 0) {                      // pokonana wiedźma klęczy (do filmu Patryka: zgięta klatka z filmu trafienia)
       const fw = filmW.czarownica, kl = gra.kleczy; if (kl.od === undefined) kl.od = czas;
+      const fK = fw.anim.klekaPetla, fKk = fK && (kl.scena > 0 ? klatkaW(fw, 'kleka', Math.min(0.999, 1 - kl.scena / 6.1)) : fw.k[fK[Math.floor(czas * 6) % fK.length]]);   // v832: film klękania, potem ta sama postać klęczy w pętli
       const TK = VT['wiedzma-kleczy-anim'], poUpadku = czas - kl.od > 2.4 || !fw.anim.upadek;   /* v508: mniejsza (Sal: „za duża jak klęczy”), było s 0.5787; v312: po upadku klęczy z gifa Atiego (zielona poświata w dłoniach) */
-      const k = TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: ROZDZIAL.id === 'bagno' ? 0.54 : 0.40 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45);   // upuszcza kostur i klęka, potem klęczy
+      const k = fKk || (TK && poUpadku ? { t: TK[Math.floor(czas * 7) % TK.length], ax: 0.5, ay: 0.953, s: ROZDZIAL.id === 'bagno' ? 0.54 : 0.40 } : fw.anim.upadek ? klatkaW(fw, 'upadek', (czas - kl.od) / 2.4) : klatkaW(fw, 'trafienie', 0.45));   // upuszcza kostur i klęka, potem klęczy
       const sp = pulaWrogow.wez(), zn = kl.sx === fw.patrzy ? 1 : -1, ks = k.s || 1;
       sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * ks * zn, fw.skala * ks * (fw.anim.upadek || k.s ? 1 : 0.86)); sp.rotation = 0;
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;
@@ -6642,14 +6643,14 @@ void main() {
       if (e && e.stan === 'przemiana') {
         const q = ogr(e.t / e.typ.przemiana.czas, 0, 1), fala = Math.sin(Math.PI * q);
         moc = (0.35 + 0.65 * fala) * (0.85 + 0.15 * Math.sin(czas * 23)); r = 220 + 260 * fala;
-        const film = e.typ.pojedynek && filmW.rycerz && filmW.rycerz.filmPrzemiany;   // v831: na zbliżeniu film ma być widać, więc dymu mniej, a wstrząs i krąg ognia tylko wtedy, gdy wychodzą rogi, pęka rękawica i łapa idzie w górę
-        if (film) { const M = [0.25, 0.45, 0.76], i = M.filter(m => q >= m).length; if (i > (e._przemM || 0)) { e._przemM = i; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 190 + 40 * i, t: 0, czas: 0.7, kolor: 0xff5a20, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, i === 2 ? 9 : 5); } moc *= 0.7; }
+        const film = filmW[e.typ.nazwa] && filmW[e.typ.nazwa].filmPrzemiany, wiedz = !!e.typ.czary, kolP = wiedz ? 0x7fae6a : 0xff5a20;   // v831: na zbliżeniu film ma być widać, więc dymu mniej, a wstrząs i krąg ognia tylko wtedy, gdy wychodzą rogi, pęka rękawica i łapa idzie w górę
+        if (film) { const M = wiedz ? [0.27, 0.86] : [0.25, 0.45, 0.76], i = M.filter(m => q >= m).length; if (i > (e._przemM || 0)) { e._przemM = i; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 190 + 40 * i, t: 0, czas: 0.7, kolor: kolP, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, i === 2 ? 9 : 5); } moc *= 0.7; }
         dymBossaNa -= dt; pierscienBossaNa -= dt;
         if (dymBossaNa <= 0) {
           dymBossaNa = film ? 0.16 : 0.07;
           if (film) obloczek(e.x + losuj(-46, 46), e.y - losuj(0, 30), losuj(-30, 30), losuj(-50, -20), 8, losuj(20, 32), losuj(0.8, 1.3), 0.22, 0x140c0a, false);
           else obloczek(e.x + losuj(-30, 30), e.y - losuj(30, 120), losuj(-25, 25), losuj(-70, -35), 8, losuj(26, 44), losuj(1, 1.6), 0.3, 0x140c0a, false);
-          if (Math.random() < 0.6) obloczek(e.x + losuj(-40, 40), e.y - losuj(20, 130), losuj(-60, 60), losuj(-140, -60), film ? 0.9 : 2, film ? 1.5 : 3, losuj(0.5, 0.9), 0.95, 0xff9a40, false);
+          if (!(film && wiedz) && Math.random() < 0.6) obloczek(e.x + losuj(-40, 40), e.y - losuj(20, 130), losuj(-60, 60), losuj(-140, -60), film ? 0.9 : 2, film ? 1.5 : 3, losuj(0.5, 0.9), 0.95, 0xff9a40, false);
         }
         if (!film && pierscienBossaNa <= 0) { pierscienBossaNa = 0.9 - 0.5 * q; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 150 + 120 * fala, t: 0, czas: 0.6, kolor: 0xff5a20, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, 3 + 6 * fala); }
       } else if (e && e.faza === 2) { moc = 0.3 + 0.08 * Math.sin(czas * 5); r = 170; }

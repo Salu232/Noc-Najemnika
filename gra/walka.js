@@ -1137,9 +1137,16 @@ function czekaZeSlowem(gra, e, b, d) {
 // v829 (Sal, drugi raz: „dalej nie ma tego Wejście Rycerza”): kto biegł mu naprzeciw albo bił, ten po sekundzie miał już walkę. Na czas wejścia (ok. 5 s) bohater stoi i patrzy, nikt nikogo nie rani.
 // E pomija; przy powtórce po upadku pomija też cios.
 // v831 (Sal: „to zbliżenie robi dobrą robotę… jak się przemienia… też zbliżenie”): to samo na czas przemiany Rycerza (film Sala). Tu pomija tylko E, bo przemiana wypada w środku walki i cios by ją gubił.
-const przemieniaSie = e => e.typ.pojedynek && e.stan === 'przemiana' && e.zycie > 0;
+// v832 (filmy Sala i Atiego): tak samo wrzask Wiedźmy w połowie życia i chwila, w której pada na kolana (gra.kleczy.scena: ile jeszcze trwa).
+const przemieniaSie = e => (e.typ.pojedynek || e.typ.czary) && e.stan === 'przemiana' && e.zycie > 0;
+const KLEKA = 6.1;
 function scenaBossa(gra, w) {
-  const b = gra.bohater, e = gra.wrogowie.find(q => (q.staje && q.zycie > 0) || przemieniaSie(q));
+  const b = gra.bohater, kl = gra.kleczy;
+  if (kl && kl.scena > 0) {
+    kl.scena -= gra.krokDt || 0; if (w.akcja && kl.scena < KLEKA - 0.8) { kl.scena = 0; gra.zdarzenia.push({ typ: 'przemiana_pominieta' }); }
+    gra.scenaBossa = kl.scena > 0; b.nietykalny = Math.max(b.nietykalny, 0.1); return stoiIPatrzy(w, b, kl);
+  }
+  const e = gra.wrogowie.find(q => (q.staje && q.zycie > 0) || przemieniaSie(q));
   gra.scenaBossa = !!e && gra.faza === 'walka' && b.stan !== 'upadl' && !b.wChacie;
   if (!gra.scenaBossa) return w;
   const pm = przemieniaSie(e);
@@ -1147,6 +1154,9 @@ function scenaBossa(gra, w) {
   else { gra.scenaOd = gra.scenaKto === e ? gra.scenaOd : gra.czas; gra.scenaKto = e; }
   if (!pm && gra.czas - gra.scenaOd > 0.8 && (w.akcja || (gra.bossPowtorki && w.atakStart))) { e.pominiete = true; if (gra.mysl.tekst === e.staje.tekst) gra.mysl.mowiDo = 0; }
   b.nietykalny = Math.max(b.nietykalny, 0.1); if (!pm) e.zycie = e.zycieMax;
+  return stoiIPatrzy(w, b, e);
+}
+function stoiIPatrzy(w, b, e) {
   const c = {}; for (const k in w) c[k] = typeof w[k] === 'boolean' ? false : typeof w[k] === 'number' ? 0 : null;
   c.kat = Math.atan2(e.y - b.y, e.x - b.x); return c;
 }
@@ -1248,7 +1258,7 @@ export function aktualizuj(gra, dt, w) {
   if (gra.faza !== 'koniec') gra.statystyki.czas += dt;
   gra.wstrzas = Math.max(0, gra.wstrzas - dt * 30);
   if (gra.mysl.czas > 0) gra.mysl.czas -= dt;
-  w = scenaBossa(gra, w);   // v829
+  gra.krokDt = dt; w = scenaBossa(gra, w);   // v829
 
   if (gra.faza === 'wstep' || gra.faza === 'krypta') odkrywanie(gra, w, dt);
   else { gra.odkryj = null; gra.przyjrzyj = null; }   // v597 (Sal: „nie mogę nic kupić u handlarza”): „Przyjrzyj się bliżej” z wieczoru zostawało na całą noc i zabierało E handlarzowi, ognisku i stołowi
@@ -2376,9 +2386,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (pm.zycie2) { e.zycie = Math.ceil(e.zycie * pm.zycie2); e.zycieMax = Math.ceil(e.zycie / pm.prog); }   // dłuższa druga faza; pasek dalej w połowie
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.15);
     powiedz(gra, pm.tekst || 'Klątwa go bierze. Tak będę wyglądał, jeśli jej nie zatrzymam.', 5);
-    if (pm.topielce) przywolajTopielce(gra, pm.topielce, true);
-    if (e.typ.czary) gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-wrzask', wiedzma: true });
-    gra.zdarzenia.push({ typ: 'przemiana', x: e.x, y: e.y, film: !!e.typ.pojedynek });
+    if (pm.topielce) e.wezwie = pm.topielce;   // v832: wychodzą, gdy uderzy kosturem, a nie na początku filmu
+    gra.zdarzenia.push({ typ: 'przemiana', x: e.x, y: e.y, film: e.typ.nazwa });
     return;
   }
   if (e.stan === 'wynurza' && e.zycie > 0) { e.stan = 'odpoczynek'; e.t = 0; e.widac = 1; e.at = null; }   // cięty w czasie wynurzania: wypada z portalu i musi się zebrać
@@ -2450,7 +2459,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     e.stan = 'martwy'; gra.statystyki.zabici++;   // v540 (E0.8b, Sal): Skaza nie rośnie od zabijania (było SKAZA.zaBossa)
     gra.bossPadl = { x: e.x, y: e.y };
     if (ROZDZIAL.poddanie) powiedz(gra, ROZDZIAL.poddanie, 3.5, 'wiedzma');   // v505 (R2 §6): „Dość. Dość, najemniku.”
-    gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0 };
+    gra.kleczy = { x: e.x, y: e.y, sx: gra.bohater.x >= e.x ? 1 : -1, t: 0, scena: KLEKA };
     gra.kolejka = []; gra.pociski = []; gra.kaluze = []; gra.lecace = [];
     gra.zdarzenia.push({ typ: 'zwolnij', mocno: true });                // v172: pokonanie bossa w zwolnionym tempie
     for (const o of gra.wrogowie) if (o !== e && o.stan !== 'martwy') { o.stan = 'martwy'; gra.slady.push({ typ: 'kaluza', x: o.x, y: o.y }); gra.zdarzenia.push({ typ: 'wynurza', x: o.x, y: o.y }); }
@@ -2842,8 +2851,10 @@ function aktualizujWrogow(gra, dt) {
   siatka.clear();
   for (const e of zywi) { const k = ((e.x / KOM) | 0) * 4096 + ((e.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(e); }
 
+  const film = gra.scenaBossa && zywi.some(przemieniaSie);   // v832: na czas filmu reszta stoi, żeby nikt nie podszedł do stojącego bohatera
   for (const e of zywi) {
     const typ = e.typ;
+    if (film && !przemieniaSie(e) && e.zycie > 0) continue;
     if (e.naWedr && (!wedrCelem || typ.boss || e.wciaga > 0)) { if (!wd || ['kleczy', 'przyklek'].includes(wd.stan)) e.naWedr = false; }
     const b = e.naWedr && wedrCelem && !typ.boss && !(e.wciaga > 0) ? wd : boh;   // v250: część potworów idzie na wędrowca
     e.flash = Math.max(0, e.flash - dt); if (e.utkwila && (e.stan !== 'odpoczynek' || e.t >= e.odpoczynek - dt)) { e.utkwila = false; e.drzy = 0; }   // v673
@@ -3122,6 +3133,7 @@ function aktualizujWrogow(gra, dt) {
       ax = 0; ay = 0;
     } else if (e.stan === 'przemiana') {
       e.drzy = (Math.random() - 0.5) * 3 * (1 - e.t / typ.przemiana.czas);
+      if (e.wezwie && e.t >= typ.przemiana.czas * 0.86) { przywolajTopielce(gra, e.wezwie, true); e.wezwie = 0; }   // v832
       if (e.t >= typ.przemiana.czas) { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
     } else if (e.stan === 'cofa') { const c = krokCofania(e, dx, dy, d, szyb, doBoh); ax = c.ax; ay = c.ay;   // v594
     } else if (e.stan === 'zwarcie') { ax = 0; ay = 0; e.drzy = (Math.random() - 0.5) * 2; if (boh.stan !== 'zwarcie') { e.stan = 'idzie'; e.t = 0; e.drzy = 0; }
@@ -3491,7 +3503,7 @@ function aktualizujEtapy(gra, dt) {
       else if (W) { const p = gra.portale.slice().sort((p1, p2) => p1.od - p2.od)[0]; if (p) { p.x = W.x; p.y = W.y; p.wybrany = true; p.dzwonil = true; } }
     }
   } else if (gra.faza === 'walka') {
-    gra.walkaCzas += dt;
+    if (!(gra.scenaBossa && gra.wrogowie.some(przemieniaSie))) gra.walkaCzas += dt;   // v832: przy filmie następni czekają
     kwestieWFali(gra);   // v505
     if (gra.trzesie) { const T = gra.trzesie, m = (gra.walkaCzas - T.od) / T.ile; if (m >= 1 || m < 0) gra.trzesie = null; else if (m * T.ile >= T.krok * 0.85) { T.krok++; gra.wstrzas = Math.max(gra.wstrzas, 3 + 7 * m); gra.zdarzenia.push({ typ: 'trzesienie', moc: 0.35 + 0.65 * m }); } }   // v676: kroki Kolosa, coraz bliżej
     cieniePodWoda(gra); dzwonekFali(gra, dt);   // v605, v603
@@ -3605,7 +3617,7 @@ function aktualizujEtapy(gra, dt) {
       st.t += dt;
       if (st.t >= POSAG_BUDZI) { st.stan = 'pusty'; const e = nowyWrog('posag', { x: st.x, y: st.y }, st.zlosc); e.strona = st.strona; e.zPosagu = true; gra.wrogowie.push(e); gra.wstrzas = Math.max(gra.wstrzas, 6); }
     }
-    if (!gra.kolejka.length && !gra.wrogowie.length && !(gra.posagi || []).some(st => st.stan === 'budzi')) {
+    if (!gra.kolejka.length && !gra.wrogowie.length && !(gra.kleczy && gra.kleczy.scena > 0) && !(gra.posagi || []).some(st => st.stan === 'budzi')) {
       { const Z = gra.zaplacone[gra.etap] || (gra.zaplacone[gra.etap] = {}), n = Math.round(((GROSZE.zaFale || [])[gra.etap] || 0) * (Z.fala ? powtorkaPlaci() : 1)), b = gra.bohater; Z.fala = true;   // nagroda za odpartą falę (Patryk, 27 XI 17:28: przed trzecią falą za mało na zakupy)
         if (n) { gra.grosze += n; gra.statystyki.monety = (gra.statystyki.monety || 0) + n; gra.zdarzenia.push({ typ: 'grosze_z', ile: n, x: b.x, y: b.y - 40 }); }
         dodajDosw(gra, DOSWIADCZENIE.zaFale, b.x, b.y); }   // v273: odparta fala

@@ -328,7 +328,7 @@ export const WROGOWIE = {
     odpoczynek: 1.1,
     ciezki: false,
     pocisk: { szybkosc: 255, promien: 13, zycie: 2.6 },
-    przemiana: { prog: 0.5, czas: 2.6, szybkosc: 1.2, odpoczynek: 0.7, topielce: 2, tekst: 'Wrzeszczy. Woda wokół wyspy zaczyna wrzeć.' },
+    przemiana: { prog: 0.5, czas: 6 /* v832: film Sala i Atiego, było 2.6 */, szybkosc: 1.2, odpoczynek: 0.7, topielce: 2, tekst: 'Wrzeszczy. Woda wokół wyspy zaczyna wrzeć.' },
     czary: {
       1: [
         { nazwa: 'kula', zamach: 0.8, ile: 1, rozrzut: 0 },
