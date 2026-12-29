@@ -548,6 +548,7 @@ function otoczenieTo(s) {
 // Głosy czytane (28 XI, Patryk: „zamiast czytać wstęp możemy dodać głos, który wygeneruje nam Flow Music”). Pliki dzwiek/glos/<nazwa>.mp3.
 // GLOSY wymienia te, które już są, żeby gra nie pytała serwera o brakujące. Tekst zostaje na ekranie jako napisy.
 export const GLOSY = new Set([
+  'pol-101', 'pol-102', 'pol-103', 'pol-104', 'pol-105', 'pol-106', 'pol-107', 'pol-108', 'pol-109', 'pol-201', 'pol-202', 'pol-203', 'pol-204', 'pol-205', 'pol-206', 'pol-301', 'pol-302', 'pol-303', 'pol-304', 'pol-305', 'pol-401', 'pol-402', 'pol-403', 'pol-404', 'pol-405', 'pol-406', 'pol-407',   // v824 (Sal i Ati 29 XII): 27 kwestii z Polany
   'wedrowiec-reakcja-1', 'wedrowiec-reakcja-2', 'wedrowiec-reakcja-3', 'wedrowiec-reakcja-4',   // v650 (23 XII): Wędrowiec, reakcje przy ognisku, nowy głos
   'fala-kurhan-1', 'fala-kurhan-2', 'fala-kurhan-3',   // v648: bohater, fale na Kurhanie (nagrania Sala z 23 XII)
   'sen-szept',   // v647: szept matki (ElevenLabs, głos 1.1 wybrany przez Sala 23 XII)

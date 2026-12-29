@@ -2,6 +2,34 @@
 // Policzone rozpoznawaniem mowy (faster-whisper, model medium, znaczniki słów) z plików dzwiek/glos/*.mp3. Słowa liczone
 // po spacjach tekstu; gdy liczba się nie zgadza z tekstem, gra po prostu nie podświetla.
 export const SLOWA_GLOSU = {
+  // v824 (Sal i Ati 29 XII): 27 kwestii z Polany
+  'pol-101': [0.0, 0.3, 0.48, 1.64, 2.26, 2.68, 2.8, 3.06, 3.46, 3.68],
+  'pol-102': [0.0, 0.4, 0.62, 0.88, 1.02, 1.14, 2.16, 2.7, 3.04, 3.46],
+  'pol-103': [0.0, 1.34, 1.72, 1.86, 2.6, 3.64, 4.02, 5.02, 5.26, 5.4],
+  'pol-104': [0.0, 1.28, 1.66],
+  'pol-105': [0.0, 0.74, 1.48],
+  'pol-106': [0.0, 2.04, 2.42, 2.6],
+  'pol-107': [0.0, 1.02, 1.48, 1.62, 2.4, 2.46, 2.88, 3.18],
+  'pol-108': [0.0, 0.2, 0.34, 0.62, 1.82, 2.46, 2.7],
+  'pol-109': [0.0, 0.68, 0.84, 1.72, 2.44, 2.62],
+  'pol-201': [1.06, 2.76, 3.36, 3.84, 4.02, 4.18],
+  'pol-202': [0.0, 0.64, 1.14, 1.26, 1.38, 2.4, 2.88, 2.98, 3.06],
+  'pol-203': [0.0, 0.44, 0.68, 0.9, 2.04, 2.56, 2.86],
+  'pol-204': [0.0, 0.34, 0.54, 0.9, 1.56, 2.04, 2.5],
+  'pol-205': [0.0, 0.54, 0.96, 1.08, 1.56, 2.54, 2.82, 3.04, 3.64],
+  'pol-206': [0.0, 0.54, 1.06, 1.26, 1.46, 2.54, 2.8, 3.24, 3.68, 3.82, 4.18, 4.36],
+  'pol-301': [0.0, 0.66, 0.82, 1.96, 2.18, 2.42, 2.64],
+  'pol-302': [0.0, 0.5, 1.78, 2.32, 2.64, 2.82, 3.3],
+  'pol-303': [0.0, 0.52, 0.72, 1.62, 2.04],
+  'pol-304': [0.0, 1.66, 2.16],
+  'pol-305': [0.0, 0.9, 1.1, 2.3, 2.62, 3.54, 3.58, 4.0, 5.06, 5.38, 5.56, 5.72, 6.34, 6.52],
+  'pol-401': [0.0, 0.56, 1.12, 1.56, 1.68, 2.04, 3.24, 3.86, 4.26, 4.46, 4.78, 5.5, 6.18, 6.36, 7.24, 7.66, 7.82, 8.82, 9.44, 10.3, 10.52],
+  'pol-402': [0.0, 0.42, 0.98, 1.44, 1.88, 2.9, 3.84, 5.14, 5.24, 5.54, 5.76, 6.4, 6.54, 6.7, 7.8, 8.02, 8.6, 8.8],
+  'pol-403': [0.0, 0.2, 0.64, 1.14, 2.26, 3.4, 3.8, 3.92, 4.34, 4.72, 5.3, 5.4, 6.44, 6.82, 7.32, 7.42, 7.98, 8.26, 8.66, 8.8],
+  'pol-404': [0.0, 0.24, 0.88, 1.46, 1.76, 2.36, 2.5, 3.72, 4.2, 4.42, 5.56, 5.82, 6.94],
+  'pol-405': [0.0, 0.48, 0.9, 1.36, 2.5, 2.72, 3.62, 3.72, 4.04, 4.4, 4.88, 5.14, 5.28, 5.46, 6.56, 6.86, 7.4, 7.52, 7.86, 8.22, 9.38, 9.84],
+  'pol-406': [0.0, 0.2, 1.14, 1.78, 1.92, 2.36, 3.1, 3.7, 4.7, 5.96, 6.28, 6.84, 6.92, 7.08, 7.26],
+  'pol-407': [0.0, 0.24, 0.62, 0.82, 1.36, 1.68, 2.08, 3.28, 3.58, 4.08, 4.44, 5.0, 5.34, 6.62, 7.42, 7.58, 7.8, 9.02, 9.18, 9.68, 10.3, 11.04, 11.68, 11.88, 12.76, 13.3, 13.5],
   'ksiega-zostaw': [0.0, 0.3],
   'mysl-bagno-wyruszenie': [0.0, 0.55, 1.03, 1.25, 2.47, 2.85, 3.03, 3.57, 3.99, 4.15, 4.47, 5.23, 5.75, 6.17, 6.63, 6.75],
   'mysl-5': [0.0, 0.32, 0.94, 1.48, 2.66, 3.1, 3.54, 3.98, 5.26, 5.58, 6.54, 7.54, 7.68, 7.84, 9.28, 10.32, 11.48, 12.64, 14.04, 14.46, 14.7, 15.4, 15.52, 15.9],
@@ -392,6 +420,34 @@ export const SLOWA_GLOSU = {
 // oglądanie miejsc i zapadnięcie nocy, czyli chwile ciche, kiedy gracz chodzi sam. Plik dzwiek/glos/mysl-N.mp3;
 // dopóki go nie ma (nie ma go w GLOSY w dzwiek.js), myśl jest jak dotąd tylko napisem.
 export const GLOSY_MYSLI = {
+  // v824 (Sal i Ati 29 XII): 27 kwestii z Polany
+  'Co to było? Karczmarka mówiła, że stąd wychodzi się czystym.': 'pol-101',
+  'Nikt nie chciał mnie tu prowadzić. Chcieli, żebym przyszedł sam.': 'pol-102',
+  'Wrócą. Drewno do ognia, mikstury, ostry miecz. Muszę być gotowy.': 'pol-103',
+  'Cisza. Za cicha.': 'pol-104',
+  'Zbierają się. Wszystkie.': 'pol-105',
+  'Koniec? Tyle ich padło…': 'pol-106',
+  'Nie. Mgła nie odchodzi, a ręka dalej pali.': 'pol-107',
+  'To nie było ostatnie. Wypij, póki możesz.': 'pol-108',
+  'Znowu ten ogień. Znowu ta noc.': 'pol-109',
+  'Świt. Mgła cofa się do lasu.': 'pol-201',
+  'Klątwa zeszła z tej polany. Czuję to w ziemi.': 'pol-202',
+  'Ze mnie nie zeszła. Ręka dalej pali.': 'pol-203',
+  'Ze mnie jeszcze nie. Ale żar przygasa.': 'pol-204',
+  'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.': 'pol-205',
+  'Bagna wiedźmy są na północy. Za chatą zaczyna się droga przez las.': 'pol-206',
+  'Ogień je parzy. Przy nim są wolniejsze.': 'pol-301',
+  'Ogień przygasa. Drewno leży pod ścianą chaty.': 'pol-302',
+  'Polano pod pachą. Do ognia.': 'pol-303',
+  'Ciepło. Chwila spokoju.': 'pol-304',
+  'Starzec z latarnią. Przy drodze, w środku nocy. Jak on tu przeszedł przez mgłę?': 'pol-305',
+  'Kamienie wytarte tylko z jednej strony. Ktoś siadał zawsze tak samo, twarzą na północ, plecami do chaty. Pilnował drogi, nie ognia.': 'pol-401',
+  'Pióra związane pasem szarego płótna. Stare, wyblakłe. W chacie wszystko trzyma się na rzemieniach. Ten węzeł jest cudzy.': 'pol-402',
+  'Pod spodem wiązki piołunu. Kilkadziesiąt, każda z innym rokiem wciętym w sznurek. Ktoś zbierał to latami i chował w suchym.': 'pol-403',
+  'Z piątego zostały dwie litery i kreska. Wióry jeszcze jasne. Nie przeczytam. Jeszcze.': 'pol-404',
+  'Róg jednej kartki ocalał. „…nie podpisuję, bo on czyta wszystko, co po mnie zostaje. Jeśli dojdzie do rąk mojego chłop…” Reszta spalona.': 'pol-405',
+  'W szczelinie, zawinięty w kawałek skóry, mleczny ząb. Dziecięcy. Ktoś zostawił go tu jak ofiarę.': 'pol-406',
+  'W kurzu przy posłaniu dwa rodzaje śladów: duże buty i małe, bose stopy. Stare, kurz je wyrównał. Pod słomą drewniany koń, obgryziony po uszach, wygładzony od trzymania.': 'pol-407',
   // v650 (23 XII): Wędrowiec, reakcje przy ognisku, nowy głos
   'Płytko, ale równo. Mnie kiedyś kopali głębiej.': 'wedrowiec-reakcja-1',
   'Dobrze, że bierzesz. Martwi trzymają za mocno.': 'wedrowiec-reakcja-2',
@@ -673,6 +729,8 @@ export const GLOSY_MYSLI = {
 
 // v253: długość nagrań rozmów (s): kolejna kwestia rozmowy po fali czeka, aż poprzednia wybrzmi (walka.js)
 export const DLUGOSC_GLOSU = {
+  // v824 (Sal i Ati 29 XII): 27 kwestii z Polany
+  'pol-101': 4.66, 'pol-102': 4.3, 'pol-103': 6.38, 'pol-104': 2.66, 'pol-105': 2.74, 'pol-106': 3.55, 'pol-107': 4.1, 'pol-108': 3.67, 'pol-109': 3.48, 'pol-201': 5.14, 'pol-202': 3.91, 'pol-203': 3.77, 'pol-204': 3.72, 'pol-205': 4.34, 'pol-206': 5.18, 'pol-301': 3.96, 'pol-302': 4.2, 'pol-303': 3.02, 'pol-304': 3.34, 'pol-305': 7.49, 'pol-401': 11.4, 'pol-402': 9.74, 'pol-403': 9.67, 'pol-404': 7.9, 'pol-405': 10.92, 'pol-406': 8.18, 'pol-407': 14.54,
   'kopiec-k03': 8.02,
   'kopiec-k02': 10.42,
   'kurhan-prolog-2': 6.22,

@@ -705,7 +705,7 @@ const DZWIEKI_MYSLI = {
 };
 // plan 4.4: te same zdania nie w kółko: kwestie z tej listy najwyżej raz na tyle sekund gry
 // v540 (E0.8b): Skaza już nie rośnie od zabijania (było { zaPotwora: 0.003, zaBossa: 0.04 }); zostają klątwa, pakty, wywary, przeklęte rzeczy i śmierć w nocy
-const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90 };
+const RZADKIE = { 'Brak tchu. Nie przeturlam się.': 40, 'Woda się rusza. Woła je.': 90, 'Polano pod pachą. Do ognia.': 120, 'Ciepło. Chwila spokoju.': 120 };   // v824: dwie ostatnie mają głos, więc nie przy każdym polanie i wejściu
 export function powiedz(gra, tekst, czas = 3.5, kto = null) {
   // v508 (Sal: „kwestie się urywają”): nagrana kwestia wybrzmiewa do końca; nowa w tym czasie czeka w kolejce zamiast ją ucinać
   const g = GLOSY_MYSLI[tekst], m = gra.mysl;

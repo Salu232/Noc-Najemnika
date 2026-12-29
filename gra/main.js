@@ -1285,17 +1285,18 @@ async function start() {
   const przerwijSen = e => { if (!senKoniec) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - senT > 700) zbudz(); };
   addEventListener('keydown', przerwijSen, true); $('ekran-snu').addEventListener('pointerdown', przerwijSen);
   // v506 (R2 §3.2): wybór z dwoma odpowiedziami (księga Wiedźmy). Gra stoi, dopóki nie wybierzesz.
-  let decyzjaPokazana = null;
+  let decyzjaPokazana = null, glosDecyzji = null;
   const OBRAZ_DECYZJI = { kon: 'przedmioty/kon', miska: 'przedmioty/moneta', ksiega: 'wiedzma-bagna-portret', czolno: 'przedmioty/sakiewka', kupcy: 'przedmioty/moneta' };   // v634: reszta to twarz Najemnika
   function pokazDecyzje() {
     const W = daneDecyzji(gra); if (!W) return;
     { const o = $('obraz-decyzji'), q = OBRAZ_DECYZJI[gra.decyzja] || 'portret'; o.src = `grafika/${q}.webp`; o.className = /portret/.test(q) ? 'twarz' : ''; skalaOkien(); }   // v634
     $('tytul-decyzji').textContent = W.tytul; $('tekst-decyzji').textContent = W.tekst;
+    if (maGlos(GLOSY_MYSLI[W.tekst])) glosDecyzji = glos(GLOSY_MYSLI[W.tekst]);   // v824: opis wyboru czyta bohater, jeśli jest nagranie
     const ak = $('opcje-decyzji'); ak.textContent = '';
     W.opcje.forEach((o, n) => { const b = document.createElement('button'), jest = opcjaDostepna(gra, o); b.type = 'button'; b.className = n ? 'glowny' : 'drugi'; b.textContent = o.napis;
       if (o.dopisek) { const m = document.createElement('small'); m.textContent = o.dopisek; b.append(m); }   // v721
       if (!jest) { b.disabled = true; b.className = 'drugi zgaszona'; const m = document.createElement('small'); m.textContent = o.zgaszona || ''; b.append(m); }   // v631: widać, że ślady miały znaczenie
-      b.addEventListener('click', () => { if (wybierzDecyzje(gra, n)) { decyzjaPokazana = null; pokaz('ekran-decyzji', false); } }); ak.append(b); });
+      b.addEventListener('click', () => { if (wybierzDecyzje(gra, n)) { if (glosDecyzji && glosDecyzji === aktualnyGlos()) uciszGlos(); glosDecyzji = null; decyzjaPokazana = null; pokaz('ekran-decyzji', false); } }); ak.append(b); });
     { const L = ak.querySelectorAll('button'); L[gra.decyzja === 'nastawienie' ? L.length - 1 : 0].focus(); }   // v786: spacja trzymana przy siadaniu nie wybiera nastawienia sama
   }
   setInterval(() => { const F = !!gra.kamien && (gra.kamien.film || 0) > 0.3; if (document.body.classList.contains('film') !== F) document.body.classList.toggle('film', F);   // v631: scena przy kamieniu bez pasków
