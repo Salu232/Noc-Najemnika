@@ -1137,8 +1137,11 @@ function pilnujSkazy(gra) {
   }
 }
 // v641 (Sal, 23 XII, karta „Wszystkie trzy poprawki”): kto na Zwykłej albo Średniej padnie w walce z bossem, wraca do początku tej walki,
-// z zapasami, z jakimi do niej wszedł. Na Trudnej i w zwykłych falach dalej wraca cała noc.
-export const powrotDoBossa = gra => trudnosc() !== 'trudna' && !!gra.bossStart && gra.etap === ETAPY.length - 1;
+// z zapasami, z jakimi do niej wszedł. W zwykłych falach dalej wraca cała noc.
+// v820 (Sal, 29.12: „jak dojdziesz do bossa to walczysz z nim od razu, może jedna powtórka”): na Trudnej jedna taka powtórka na noc, druga przegrana cofa całą noc.
+export const ostatniaProba = gra => trudnosc() === 'trudna' && (gra.bossPowtorki || 0) >= 1;
+export const ostatniaPowtorka = () => trudnosc() === 'trudna';
+export const powrotDoBossa = gra => !ostatniaProba(gra) && !!gra.bossStart && gra.etap === ETAPY.length - 1;
 const zapasyTeraz = gra => ({ przemiana: gra.przemiana || 0, mikstury: gra.bohater.mikstury, odtrutki: gra.odtrutki || 0, rzuty: { ...(gra.rzuty || {}) } });
 function powtorzNoc(gra, pochlonieta) {
   const doBossa = powrotDoBossa(gra), N = doBossa ? gra.bossStart : gra.nocStart, b = gra.bohater;
@@ -1151,7 +1154,7 @@ function powtorzNoc(gra, pochlonieta) {
   gra.przemiana = pochlonieta || (gra.przemiana || 0) + kara >= 1 ? S.wypalenieDo : (gra.przemiana || 0) + kara;
   gra.handlarz.odszedl = gra.handlarz.byl = null;   // v628
   if (ROZDZIAL.kamien && ROZDZIAL.kamien.noc === NOC_KURHANU) { if (doBossa) kamienDoWalki(gra); else zapomnijKamien(gra); if (!gra.wedr && ROZDZIAL.wedrowiecPrzyOgnisku) gra.wedr = nowyWedrowiec(); const q = doBossa && celWedrowca(gra, ROZDZIAL.kamien); if (q && gra.wedr) Object.assign(gra.wedr, { x: q.x, y: q.y, stan: 'stoi' }); }   // v631: noc od nowa, więc i on znowu siedzi przy ogniu, i wybór od nowa
-  gra.pochlonieta = false; if (doBossa) gra.napoj = N.napoj; else { gra.etap = 0; gra.bossStart = null; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 }; }   // v599: noc od nowa, ceny od nowa
+  gra.pochlonieta = false; if (doBossa) { gra.napoj = N.napoj; gra.bossPowtorki = (gra.bossPowtorki || 0) + 1; } else { gra.bossPowtorki = 0; gra.etap = 0; gra.bossStart = null; gra.napoj = null; gra.wNocy = { mikstury: 0, rytualy: 0, masc: 0 }; }   // v599: noc od nowa, ceny od nowa
   gra.pochodnie = []; gra.sol = null; if (gra.podszewka) gra.podszewka.fala = null;   // v791
   gra.nastawWolne = true;   // v721: po upadku można wybrać od nowa, a dotychczasowe działa dalej
   gra.sidla = sidlaNocy(gra).slice(-HANDLARZ.sidla.max).map(s => ({ ...s, x: s.x0, y: s.y0, zamkniete: false }));   // v604: stoją znowu, jak reszta przygotowań
@@ -1414,7 +1417,7 @@ function aktualizujBohatera(gra, dt, w) {
       else if (c.faza === 'zamach' && w.atakTrzyma && b.lpmOd != null && gra.czas - b.lpmOd >= COMBO_CZASY.progLadowania) {
         c.faza = 'laduje'; c.t = 0;   // Paczka 1 (11 XII): od razu po 80 ms trzymania, bez czekania na koniec zamachu
       } else if (c.faza === 'zamach' && c.t >= c.czasZamachu) {
-        if (w.atakTrzyma) { c.faza = 'laduje'; c.t = 0; }
+        if (w.atakTrzyma && (b.lpmOd == null || gra.czas - b.lpmOd >= c.t - 0.03)) { c.faza = 'laduje'; c.t = 0; }   // v820: klik zrobiony już w trakcie zamachu nie zatrzymuje cięcia w połowie; trzymanie od początku ładuje jak dotąd
         else zacznijCiecie(gra, false);
       } else if (c.faza === 'laduje') {
         c.naladowanie = Math.min(1, c.t / bron.ladowanie);
@@ -3419,7 +3422,7 @@ function aktualizujEtapy(gra, dt) {
       if (ETAPY[gra.etap] && ETAPY[gra.etap].mysl && !gra.kamien) powiedz(gra, ETAPY[gra.etap].mysl, 4.5);
       gra.groszePrzedFala = gra.grosze; gra.zabiciFali = {};   // v599: liczenie potworów fali od nowa
       // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
-      if (gra.etap === 0) gra.nocStart = zapasyTeraz(gra);
+      if (gra.etap === 0) { gra.nocStart = zapasyTeraz(gra); if (ETAPY.length > 1) gra.bossPowtorki = 0; }
       if (gra.etap === 0 && !gra.nocLicz) gra.nocLicz = { upadki: gra.statystyki.upadki, parowania: gra.statystyki.parowania };   // v714 (karta świtu): liczniki z początku nocy; powtórka nocy po upadku ich nie zeruje
       gra.bossStart = gra.etap === ETAPY.length - 1 && ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) ? { ...zapasyTeraz(gra), napoj: gra.napoj } : null;   // v641
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.

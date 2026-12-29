@@ -4,6 +4,7 @@
 // Obiekty z wnetrza (chata, wiata, kaplica) mają własne zasady w rysowanie.js i tu nie trafiają, chyba że wzorzec ma „przeswit: true” (v680: strażnica, bo za wieżą da się chodzić).
 // v680: pod zasłoną jest już ziemia (narzedzia/plac/podspod.py), więc blednie mocno i szeroko: widać bohatera na trawie za wieżą, a nie ducha na dachu
 export const PRZESWIT = { min: 0.18, pelny: 90, brzeg: 230, wysokosci: [16, 40, 64, 88], polowa: 15, wlacz: 0.7, wylacz: 0.45, zasieg: 900, postaci: 6,
+  wiata: 0.66,   // v820 (Sal, zrzut 29 XII: „wygląda jakby był na dachu”): pod daszkiem wiaty przy chacie nie ma namalowanego wnętrza, więc daszek zostaje mocny i widać, że bohater stoi pod nim
   wrog: [0.5, 60, 150] };   // v697 (Sal, nagranie 24 XII: wróg „na” kamieniu runicznym): za wrogiem zasłona blednie tylko do połowy i wąsko, więc widać, że stoi z tyłu
 export function zrobPrzeswit() {
   const paski = [], RZ = 8; const schowani = new WeakSet(); let blisko = [], odl = 0, pl = null;
@@ -26,7 +27,7 @@ export function zrobPrzeswit() {
         const przed = blisko.filter(q => q.z > p.y + 1 && q.x1 > p.x - W.brzeg && q.x0 < p.x + W.brzeg && q.y0 < p.y + 40 && q.y1 > p.y - 100);
         let suma = 0; if (przed.length) for (const h of W.wysokosci) for (const dx of [-W.polowa, 0, W.polowa]) { let m = 0; for (const q of przed) if (q.x0 <= p.x + dx && q.x1 > p.x + dx) m = Math.max(m, zakrywa(q, p.y - h)); suma += m; }
         const ile = suma / (W.wysokosci.length * 3), za = ile > (schowani.has(p) ? W.wylacz : W.wlacz); schowani[za ? 'add' : 'delete'](p);
-        if (za) for (const q of przed) { const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p === bohater ? [W.min, W.pelny, W.brzeg] : W.wrog; q.cel = Math.min(q.cel, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1); }
+        if (za) for (const q of przed) { const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p === bohater ? [W.min, W.pelny, W.brzeg] : W.wrog; q.cel = Math.min(q.cel, Math.max(q.s.przMin || 0, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1)); }
       }
       for (const q of blisko) { if (q.a === q.cel) continue; q.a += (q.cel - q.a) * Math.min(1, dt * 8); if (Math.abs(q.a - q.cel) < 0.012) q.a = q.cel; q.s.prz = q.a; q.s.alpha = q.s.wn ? Math.min(q.a, q.s.wn.a) : q.a; const t = q.s.alpha === 1 ? q.pelny : q.waski; if (q.s.texture !== t) q.s.texture = t; }
     },

@@ -81,7 +81,7 @@ export const CIECIA = {
   pchniecie: { zamach: 0.13, ciecie: 0.10, wyhamowanie: 0.24, zasieg: 1.35, szer: 24, ilu: 2, mnoznik: 1.25, krok: 330 },
   obrot: { zamach: 0.09, ciecie: 0.22, wyhamowanie: 0.26, mnoznik: 1.1, krok: 90 },
   oddolu: { zamach: 0.12, ciecie: 0.11, wyhamowanie: 0.24, mnoznik: 1.1, krok: 170 },
-  ile: 6, lancuch: 0.07, wyjscie: 0.45, buforOd: 0.5, hitstop: 0.04, smugaWygasanie: 0.18,
+  ile: 6, lancuch: 0.07, wyjscie: 0.45, buforOd: 0.15 /* v820 (Sal: „cięcia wydają się powolne”): było 0.5 i klik w pierwszej połowie ciosu przepadał */, hitstop: 0.04, smugaWygasanie: 0.18,
 };
 // v704 (pomysł 1 z POMYSLY_24_12, Sal: „możesz zacząć”): ostatnie cięcie serii, pchnięcie i mocny cios zatrzymują zwykłego wroga: chwieje się `finisz` / `mocny` s i odjeżdża (pchniecie ×).
 // Finisz przerywa zamach tylko na jego początku (do `przerwie` zamachu); tego samego wroga najwyżej raz na `odstep` s. Kolos, bossowie, posągi i upiory się nie dają.
@@ -400,7 +400,7 @@ export function ustawEtapyKurhanu(n) { if (ROZDZIAL.noceFal) ulozEtapy(ROZDZIAL.
 export const TRUDNOSCI = {
   zwykla: { nazwa: 'Zwykła', opis: 'Dla tych, którzy chcą poznać historię i nauczyć się walki. Po przegranej z bossem wracasz od razu do tej walki.' },
   srednia: { nazwa: 'Średnia', opis: 'W połowie drogi między Zwykłą a Trudną. Po przegranej z bossem wracasz od razu do tej walki.' },
-  trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz. Każda przegrana cofa całą noc.' },
+  trudna: { nazwa: 'Trudna', opis: 'Potwory są szybsze i biją mocniej, a bossowie walczą dłużej. Bez bloku i uniku nie przeżyjesz. Przegrana cofa całą noc, tylko z bossem masz jedną powtórkę.' },
 };
 const RYCERZ_TRUDNOSC = {
   zwykla: { furiaProg: WROGOWIE.rycerz.furiaProg, garda: WROGOWIE.rycerz.garda, przemiana: WROGOWIE.rycerz.przemiana, ogluszPoParowaniu: null, natarcie: { krazy: [0.8, 1.7], seria: 0, druga: 0, przerwa: 0.48, zamach: 1, odwet: 0, otwarty: 1.35, krok: 30, seria2: 0.55, druga2: 0.3, przerwa2: 0.44, zamach2: 1, naMiksture: 0, dorzuca: 2, sledzi: 0.55 } },   // v728: natarcie: jak bije przed przemianą (krazy: ile sekund krąży między atakami, seria: szansa na drugi atak od razu, druga: i na trzeci, przerwa: sekundy między ciosami serii, zamach: mnożnik zapowiedzi, odwet: szansa, że po sparowaniu od razu bije znowu, otwarty: ile stoi odsłonięty po ostatniej wymianie). v738 (nagranie Sala v26: wystarczał krok w tył i Rycerz bił w puste miejsce): krok: o tyle pikseli może dopaść cofającego się w chwili ciosu; seria2, druga2, przerwa2: to samo co wyżej, ale po przemianie; zamach2: skraca tylko długie zapowiedzi drugiej fazy; naMiksture: szansa na doskok do pijącego; dorzuca: w serii po przemianie idą tylko ciosy o zapowiedzi do tylu sekund (pazur i seria), bo wolne łatwo przeczekać; sledzi: przez jaką część zapowiedzi krąg idzie za bohaterem
