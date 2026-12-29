@@ -3248,11 +3248,11 @@ function aktualizujPociski(gra, dt) {
     p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += (45 - p.z) * Math.min(1, dt * 3);
     if (p.t > p.zycie) { p.zgas = true; continue; }
     const q = { x: p.x, y: p.y }; zderzenia(q, 2, true);   // true: nad głęboką wodą leci dalej (28 XI: gasła nad każdym rozlewiskiem)
-    if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz }); continue; }
+    if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', gus: p.gus, x: p.x, y: p.y - p.z, noz: p.noz }); continue; }
     if (p.odbita) {                                                       // v674: kula odbita doskonałym blokiem goni Guślarza
-      const g = p.od; if (g.stan === 'martwy' || g.zycie <= 0) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z }); continue; }
+      const g = p.od; if (g.stan === 'martwy' || g.zycie <= 0) { p.zgas = true; gra.zdarzenia.push({ typ: 'pocisk_zgasl', gus: p.gus, x: p.x, y: p.y - p.z }); continue; }
       const k = Math.atan2(g.y - p.y, g.x - p.x); p.vx = Math.cos(k) * p.v; p.vy = Math.sin(k) * p.v;
-      if (Math.hypot(g.x - p.x, g.y - p.y) < g.promien + p.promien + 6) { p.zgas = true; zranWroga(gra, g, p.obrazenia, k, 200, true); gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z }); }
+      if (Math.hypot(g.x - p.x, g.y - p.y) < g.promien + p.promien + 6) { p.zgas = true; zranWroga(gra, g, p.obrazenia, k, 200, true); gra.zdarzenia.push({ typ: 'pocisk_zgasl', gus: p.gus, x: p.x, y: p.y - p.z }); }
       continue;
     }
     if (b.stan !== 'upadl' && Math.hypot(b.x - p.x, b.y - p.y) < b.promien + p.promien) {
@@ -3260,7 +3260,7 @@ function aktualizujPociski(gra, dt) {
       p.zgas = true;
       const k = Math.atan2(p.vy, p.vx);
       trafBohatera(gra, { x: b.x - Math.cos(k) * 30, y: b.y - Math.sin(k) * 30, typ: { ciezki: false }, obrazenia: p.obrazenia, vx: 0, vy: 0, stan: 'pocisk', kula: p });
-      gra.zdarzenia.push({ typ: 'pocisk_zgasl', x: p.x, y: p.y - p.z, noz: p.noz });
+      gra.zdarzenia.push({ typ: 'pocisk_zgasl', gus: p.gus, x: p.x, y: p.y - p.z, noz: p.noz });
     }
   }
   gra.pociski = gra.pociski.filter(p => !p.zgas);

@@ -232,7 +232,7 @@ void main() {
   }
   // fala: x, y w świecie; r0 → r1 promień, szer0 → szer1 szerokość pierścienia, sila (px wygięcia), blask, kolor [r, g, b], luk: połowa łuku (bez: pełny pierścień)
   const fale = [];
-  const KOLOR_FALI = { wir: [0.3, 0.42, 0.2], klatwa: [0.2, 0.13, 0.3], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], przemiana: [1.0, 0.45, 0.15] };
+  const KOLOR_FALI = { wir: [0.3, 0.42, 0.2], klatwa: [0.2, 0.13, 0.3], parowanie: [1.0, 0.85, 0.5], cios: [0.9, 0.8, 0.6], kula: [0.6, 0.3, 1.0], krwista: [0.9, 0.25, 0.3], ognik: [0.35, 0.8, 0.3], przemiana: [1.0, 0.45, 0.15] };
   const fala = (o) => { if (falaF) fale.push({ t: 0, szer0: 28, szer1: 70, blask: 0.35, ...o }); };
   let ekranFala = 0, ostatniCios = null, falaAktywna = false;
 
@@ -4371,7 +4371,7 @@ void main() {
       else if (z.typ === 'bossPadl') { bossTrup = { x: z.x, y: z.y, od: czas }; pierscienie.push({ x: z.x, y: z.y, r0: 20, r1: 300, t: 0, czas: 1.1, kolor: 0xff6a2a, ziemia: true }); pierscienie.push({ x: z.x, y: z.y - 60, r0: 10, r1: 160, t: 0, czas: 0.7, kolor: 0x2a1410 }); }
       else if (z.typ === 'odkryte') pierscienie.push({ x: z.x, y: z.y, r0: 10, r1: 60, t: 0, czas: 0.5, kolor: 0xffe0a0, ziemia: true });
       else if (z.typ === 'pocisk_zgasl' && z.noz) blysk('iskry_gwiazda', z.x, z.y, null, 50, 0.2, true);   // v270: nóż odbity
-      else if (z.typ === 'pocisk_zgasl') { fala({ x: z.x, y: z.y, czas: 0.3, r0: 6, r1: 70, szer0: 14, szer1: 26, sila: 12, blask: 0.5, kolor: KOLOR_FALI.kula }); pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: 0xb070ff }); }
+      else if (z.typ === 'pocisk_zgasl') { fala({ x: z.x, y: z.y, czas: 0.3, r0: 6, r1: 70, szer0: 14, szer1: 26, sila: 12, blask: 0.5, kolor: z.gus ? KOLOR_FALI.ognik : KOLOR_FALI.krwista }); pierscienie.push({ x: z.x, y: z.y, r0: 8, r1: 46, t: 0, czas: 0.25, kolor: z.gus ? 0x9fdc78 : 0xe0505c }); }   // v830 (Sal: „guślarz atakuje zielonym, to czemu odbija mi fioletowym?”): błysk w kolorze pocisku, fiolet zostaje dla magii bohatera
       // animacje ciała i uderzenia
       if (z.typ === 'zamach') {
         stanRys.zadyszka += z.mocny ? 0.1 : 0.04 + 0.015 * gra.bron.obrazenia;

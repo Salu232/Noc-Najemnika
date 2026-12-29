@@ -419,7 +419,7 @@ export const TRUDNA_MOC = ({
 const SILA_TRUDNOSCI = { zwykla: 0, srednia: 0.5, trudna: 1 };   // ile z różnicy między `zlosc` a `trudna` dostaje fala
 let trudnoscTeraz = 'zwykla';
 export const trudnosc = () => trudnoscTeraz;
-function ulozEtapy(fale) { const s = SILA_TRUDNOSCI[trudnoscTeraz], l = fale.map(e => { if (!s || !e.trudna) return e; const z = { ...e.zlosc }; for (const k in e.trudna) z[k] = (z[k] ?? 1) + (e.trudna[k] - (z[k] ?? 1)) * s; if (trudnoscTeraz === 'trudna') for (const k in TRUDNA_MOC) z[k] = (z[k] ?? 1) * TRUDNA_MOC[k]; return { ...e, zlosc: z }; }); ETAPY.length = 0; ETAPY.push(...l); }
+function ulozEtapy(fale) { const s = SILA_TRUDNOSCI[trudnoscTeraz], l = fale.map(e => { if (!s || !e.trudna) return e; const z = { ...e.zlosc }; for (const k in e.trudna) z[k] = (z[k] ?? 1) + (e.trudna[k] - (z[k] ?? 1)) * s; if (trudnoscTeraz === 'srednia') Object.assign(z, e.srednia); if (trudnoscTeraz === 'trudna') for (const k in TRUDNA_MOC) z[k] = (z[k] ?? 1) * TRUDNA_MOC[k]; return { ...e, zlosc: z }; }); ETAPY.length = 0; ETAPY.push(...l); }
 export function ustawTrudnosc(id) {   // działa od razu na potwory, które dopiero przyjdą
   trudnoscTeraz = TRUDNOSCI[id] ? id : 'zwykla';
   ulozEtapy(ROZDZIAL.noceFal ? ROZDZIAL.noceFal[NOC_KURHANU - 1] : ROZDZIAL.fale); Object.assign(WROGOWIE.rycerz, RYCERZ_TRUDNOSC[trudnoscTeraz]);
@@ -493,10 +493,13 @@ export const TOTEM = { zycie: 24, zaKlatwe: 6 };
 // 27 XI 13:06 (Patryk: „trochę mniej tego złota”): było ghul 2, bestia 3, wiedźma 4, kolos 8.
 // zaFale: monety za odpartą falę (27 XI 17:28, Patryk: „przy polanie zwiększyć te monety, bo ciężko przy 3 fali”).
 // Tylko po pierwszej i drugiej fali, żeby przed rycerzem nie było znów stać na wszystko (Patryk, 27 XI rano).
-export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, rycerz: 28, czarownica: 32, upior: 3, pelzacz: 3, utopiec: 4, umarlak: 2, posag: 7, szermierz: 5, wedrowiec: 35, zaFale: [7, 10, 14, 0],
+export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, rycerz: 36, czarownica: 45, upior: 3, pelzacz: 3, utopiec: 4, umarlak: 2, posag: 7, szermierz: 5, wedrowiec: 50,
+  // v830 (Sal, 29.12: „trzeba ten system dobrze przemyśleć, bo to później w dalszej grze będzie ważne”): ok. połowa zarobku to pewna zapłata za odpartą falę. Rośnie z falą i z mapą tak jak ceny,
+  // więc wszędzie jedna, dwie fale starczają na jedną większą rzecz. Potwory dorzucają resztę.
+  zaFale: ROZDZIAL.id === 'bagno' ? [20, 30, 40, 0] : ROZDZIAL.id === 'kurhan' ? [[26, 34], [28, 36, 44], [26, 32, 38, 46], [28, 34, 40, 48, 0]][NOC_KURHANU - 1] : [14, 22, 30, 0],
   // v823 (Sal 29 XII: „wydaje mi się za dużo teraz golda coś”): odkąd fale urosły (v669 i dalej), noc płaciła o 26–56% więcej niż przy ustalonych cenach. Zwykły potwór płaci więc tyle razy mniej
   // (ułamek to szansa na monetę), a cała noc daje znów mniej więcej tyle co przed powiększeniem fal. Bossowie, nagrody za falę i ceny łupu bez zmian.
-  razy: { polana: 0.65, bagno: 0.6, kurhan: 0.55 } };   // audyt_v348 (korekta ekonomii): przycięte złoto o ~35–40%, nagroda z bossa nadal konkretna bez fontanny monet
+  razy: { polana: 0.45, bagno: 0.6, kurhan: 0.5 } };   // audyt_v348 (korekta ekonomii): przycięte złoto o ~35–40%, nagroda z bossa nadal konkretna bez fontanny monet
 // Bagno (27 XI 20:54): zioła na wyspach i pochodnie na palach (docs/bagno.md, punkt 8).
 // ZIOLA: ile wyrasta przed każdą falą, najwięcej naraz na ziemi, ile wiązek na miksturę w kotle.
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.

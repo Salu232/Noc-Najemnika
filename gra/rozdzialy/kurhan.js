@@ -16,7 +16,7 @@ const ETAPY = polana.fale;
 const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-55, -48, 26, true], [-15, -44, 30, true], [28, -44, 30, true], [60, -50, 22, true]];
 const KAMIENNY_KRAG = [[-58, -56, 28, true], [-22, -70, 32, true], [22, -72, 32, true], [60, -62, 26, true], [-24, -44, 24, true], [26, -44, 24, true]];
 const noceFal = (() => {
-  const [p1, p2, p3] = ETAPY.slice(0, 3).map(e => ({ ...e }));
+  const [p1, p2, p3] = ETAPY.slice(0, 3).map(({ srednia, ...e }) => e);
   const kolosy = { ...p3, nazwa: 'Kamienie wstają', mysl: 'Ziemia drży. Coś ciężkiego idzie od kopca.', przerwa: 26,
     przed: ['Wszystko, co tu pochowano, wstaje.', 'Jeszcze jedna fala. Wytrzymaj do świtu.', 'Ręka płonie tak, że ledwo trzymam miecz.'],
     grupy: [{ typ: 'ghul', ile: 5, z: ['zachod', 'wschod'], co: 0.7 }, { typ: 'kolos', ile: 1, z: ['poludnie'], co: 0, od: 4 }, { typ: 'wiedzma', ile: 1, z: ['wschod'], co: 0, od: 8 },
