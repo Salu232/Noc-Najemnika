@@ -211,7 +211,7 @@ export default {
       ognisko: { x: 1600, y: 1120, promien: 30 },
       mgly: polana.mapa.mgly,                       // E0.3e: mgły jak na Polanie
       stosDrewna: { x: 1360, y: 982 },
-      lawki: [{ siad: [1690, 1088], stoi: [1679, 1114], lustro: true, kloda: [6, -9, 128, 0.32] }],   // v743: kłoda za ogniem, bohater siedzi przodem do nas
+      lawki: [{ siad: [1690, 1088], stoi: [1679, 1114], lustro: true, kloda: [8, -10, 158, 0, 'bagno/kloda-ognisko.webp', 0.87] }],   // v834: omszały pień z Bagna; v743: kłoda za ogniem, bohater siedzi przodem do nas
       drogaDoOgniska: { dx: 4, dy: 62 },            // E0.3l: rysowana droga kończy się pod ogniskiem (koniec grobli → ognisko)
       bezDrogiPolnoc: true,                          // E0.3l: drogi na północ (jak na Polanie) tu nie ma
       // v667 (Sal: „te przedmioty przeszkadzają przy ognisku, ciężko z przewrotami, mało miejsca, bo wyspa”): pień, stos, kociołek i kowadło stoją pod północnym brzegiem, środek wyspy pusty
@@ -273,7 +273,9 @@ export default {
         wolne: [{ x: 1600, y: 1150, rx: 430, ry: 260, r: 0.85 }],   // środkowa wyspa wolna: tu się walczy
         zdejmij: [{ x: 1342, y: 1310, r: 20 }, { x: 1458, y: 1355, r: 20 }, { x: 1657, y: 1378, r: 20 }, { x: 1816, y: 1335, r: 20 },
           { x: 1400, y: 1450, r: 48 }, { x: 1700, y: 1450, r: 48 }],   // v488: oczyść miejsca pod dwa drzewa wskazane po bokach wejścia na wyspę
-        poFiltrach: [[1318, 1376, 1], [1800, 1376, 1]],   // v667: szerzej i na samym brzegu (trzecia liczba: nie przesuwaj w głąb wyspy), korony nie zasłaniają placu;   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
+        poFiltrach: [[1318, 1376, 1], [1800, 1376, 1],
+          // v834 (Sal: „czemu nie ma żadnych drzew?”): północna wyspa za chatą, brzegi dużych wysp i drzewa stojące w wodzie wokół nich; wolne zostają kładki, pochodnie i środki wysp
+          [1372, 352, 1], [1470, 268, 1], [1858, 276, 1], [1958, 318, 1], [1150, 300, 1], [2120, 262, 1], [2330, 300, 1], [2560, 300, 1], [1060, 640, 1], [2150, 760, 1], [2330, 960, 1], [2560, 905, 1], [2150, 1420, 1], [1080, 1420, 1]],   // v667: szerzej i na samym brzegu (trzecia liczba: nie przesuwaj w głąb wyspy), korony nie zasłaniają placu;   // v490: dwa drzewa na suchym brzegu przy wejściu, różne gatunki
         naWyspie: 0.9, chataWiedzmy: [40, 60, 195], latarnie: [140, 90, 280], glebia: 0.15, kladki: 60,
         rysunki: [['swierk_b', 8], ['martwe_a', 24], ['martwe_b', 24], ['zlamane', 16], ['mszyste', 12], ['pien', 8], ['kloda', 8]],   // v182–v184 (Patryk): martwy las
         nasada: [16, 19, 0.065], tylPnia: 0,   // v663 (Sal: „za duża kolizja i nie przejdę”): koło tylko u nasady pnia (było [26, 34, 0.13] i drugie koło za pniem)

@@ -976,20 +976,21 @@ void main() {
     // v483 (do poprawy #35, Sal: „płaskie, niedopasowane deski/paliki przy kładce”): usunięte rysowane wektorowo deski i pale za zarwaną kładką przy chacie (v350)
     for (const k of KLADKI) if (texK) {
       const ax = k.a.x, ay = k.a.y / PERSP, dx = k.b.x - ax, dy = k.b.y / PERSP - ay, L = Math.hypot(dx, dy), fi = Math.atan2(dy, dx);
-      const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (k.szer * 0.9 * 2.2 * popr) / 177;   // deski zajmują 177 z 256 px wysokości obrazu
+      const popr = 1 / Math.sqrt(Math.sin(fi) ** 2 + (PERSP * Math.cos(fi)) ** 2), s = (22 * 0.9 * 2.2 * popr) / 177, sx = (22 * 0.9 * 2.2 * 0.8) / 177 / Math.hypot(Math.cos(fi), PERSP * Math.sin(fi));   // v834 (Sal: „czemu te kładki się różnią?”): na ekranie każda kładka ma tę samą szerokość i deski tej samej grubości, w którą stronę by nie szła
+        // deski zajmują 177 z 256 px wysokości obrazu
       // v703 (runda 5 Groka, R5-08 i R5-10: „urywa się równą linią”, „prostokątny cień”): każda kładka ma własny obrazek: deski zaczynają się w innym miejscu, na obu końcach
       // toną w błocie nierówną łatą, a pod spodem widać ciemny bok bali. Barwa drewna jak na schodach chaty wiedźmy.
-      const cw = Math.ceil((L + 24) / s), pl = document.createElement('canvas'); pl.width = cw; pl.height = 256; const g = pl.getContext('2d'), iw = obrazKladki.width; let zi = (k.a.x * 7 + k.b.y * 13) | 0;
+      const cw = Math.ceil((L + 24) / sx), pl = document.createElement('canvas'); pl.width = cw; pl.height = 256; const g = pl.getContext('2d'), iw = obrazKladki.width; let zi = (k.a.x * 7 + k.b.y * 13) | 0;
       const los = () => { zi = (Math.imul(zi ^ (zi >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((zi ^ (zi >>> 13)) >>> 0) / 4294967296; };
       for (let x = -Math.floor(los() * iw); x < cw; x += iw) g.drawImage(obrazKladki, x, 0);
       const plama = (x, y, r, kol, al) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${kol},${al})`); q.addColorStop(0.55, `rgba(${kol},${al * 0.8})`); q.addColorStop(1, `rgba(${kol},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-      const Z = 62 / s;
+      const Z = 62 / sx;
       for (const [k0, zn] of [[0, 1], [cw, -1]]) {
         g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 26; i++) plama(k0 + zn * los() * Z * 1.5, 30 + los() * 196, (10 + los() * 16) / s, '46,44,30', 0.5);
         g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) { const y = 20 + i * 27; plama(k0 + zn * los() * Z * 0.2, y, (12 + los() * 20) / s, '0,0,0', 1); }
         for (let i = 0; i < 16; i++) plama(k0 + zn * Math.pow(los(), 1.6) * Z, 24 + los() * 208, (4 + los() * 8) / s, '0,0,0', 0.75); }
       g.globalCompositeOperation = 'source-over'; const tk = P.Texture.from(pl);
-      for (const [dol, kol] of [[7, 0x2b261d], [0, 0xb0a48f]]) { const t = new P.Sprite(tk); t.scale.set(s); t.anchor.set(0, 0.5); t.rotation = fi; t.position.set(ax - dx / L * 12, ay - dy / L * 12 + dol / PERSP); t.tint = kol; kladkiK.addChild(t); }
+      for (const [dol, kol] of [[7, 0x2b261d], [0, 0xb0a48f]]) { const t = new P.Sprite(tk); t.scale.set(sx, s); t.anchor.set(0, 0.5); t.rotation = fi; t.position.set(ax - dx / L * 12, ay - dy / L * 12 + dol / PERSP); t.tint = kol; kladkiK.addChild(t); }
     } else {                                                          // kładki: deski w poprzek, dwa pale na końcach
       const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sz = k.szer * 0.9;
       for (let t = 0; t < L; t += 13) {
@@ -1482,7 +1483,10 @@ void main() {
   const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const k = 74 / 200, sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href); sp.anchor.set(131.5 / 270, 60 / 80); sp.scale.set(k);
     sp.position.set(o.x + SIAD_WEDR.reszta[0], o.y + SIAD_WEDR.reszta[1]); sp.zIndex = sp.y - 1; aktorzy.addChild(sp); return sp; }) : [];
   // v743 (Sal: „siedzi w powietrzu, plecami do mnie”): gdzie wzorzec nie ma własnych kłód, leży osobna kłoda i na niej siada bohater. kloda: [dx, dy, długość, obrót] od miejsca siedzenia
-  for (const l of LAWKI) if (l.kloda) { const [dx, dy, dl, ob] = l.kloda, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href), zn = 1;
+  for (const l of LAWKI) if (l.kloda && l.kloda[4]) {   // v834 (Sal: „co to jest, kłoda?”): własny rysunek z cieniem w środku (narzedzia/kloda-ognisko.py); kloda: [dx, dy, długość pnia, 0, plik, część szerokości, którą zajmuje pień]
+    const [dx, dy, dl, , plik, cz] = l.kloda, bt = P.BaseTexture.from(new URL('../grafika/' + plik, import.meta.url).href, { mipmap: P.MIPMAP_MODES.ON }), sp = new P.Sprite(new P.Texture(bt)), ust = () => sp.scale.set(dl / (bt.width * cz)); if (bt.valid) ust(); else bt.once('loaded', ust);
+    sp.anchor.set(0.5, 0.55); sp.position.set(l.siad.x + dx, l.siad.y + dy); sp.zIndex = l.siad.y - 2; aktorzy.addChild(sp);
+  } else if (l.kloda) { const [dx, dy, dl, ob] = l.kloda, c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href), zn = 1;
     cs.anchor.set(0.5); cs.width = dl * 1.25; cs.height = dl * 0.42; cs.rotation = ob * zn; cs.y = 10; cs.alpha = 0.8; sp.anchor.set(0.5, 0.55); sp.scale.set(zn * dl / 270, dl / 270 * 1.15); sp.rotation = ob * zn; c.addChild(cs, sp); c.position.set(l.siad.x + dx, l.siad.y + dy); c.zIndex = l.siad.y - 2; aktorzy.addChild(c); }
   const siedziBez = []; if (klodyObozow.length) { const bt = P.Texture.from(new URL('../grafika/kurhan/oboz-wedrowiec-bez.webp', import.meta.url).href).baseTexture; for (let i = 0; i < 6; i++) siedziBez.push(new P.Texture(bt, new P.Rectangle(i * 403, 0, 403, 200))); }   // v706: te same klatki bez kłody (obóz 1 i 4)
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
