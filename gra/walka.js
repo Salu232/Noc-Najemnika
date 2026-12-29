@@ -1136,13 +1136,17 @@ function czekaZeSlowem(gra, e, b, d) {
 }
 // v829 (Sal, drugi raz: „dalej nie ma tego Wejście Rycerza”): kto biegł mu naprzeciw albo bił, ten po sekundzie miał już walkę. Na czas wejścia (ok. 5 s) bohater stoi i patrzy, nikt nikogo nie rani.
 // E pomija; przy powtórce po upadku pomija też cios.
+// v831 (Sal: „to zbliżenie robi dobrą robotę… jak się przemienia… też zbliżenie”): to samo na czas przemiany Rycerza (film Sala). Tu pomija tylko E, bo przemiana wypada w środku walki i cios by ją gubił.
+const przemieniaSie = e => e.typ.pojedynek && e.stan === 'przemiana' && e.zycie > 0;
 function scenaBossa(gra, w) {
-  const b = gra.bohater, e = gra.wrogowie.find(q => q.staje && q.zycie > 0);
+  const b = gra.bohater, e = gra.wrogowie.find(q => (q.staje && q.zycie > 0) || przemieniaSie(q));
   gra.scenaBossa = !!e && gra.faza === 'walka' && b.stan !== 'upadl' && !b.wChacie;
   if (!gra.scenaBossa) return w;
-  gra.scenaOd = gra.scenaKto === e ? gra.scenaOd : gra.czas; gra.scenaKto = e;
-  if (gra.czas - gra.scenaOd > 0.8 && (w.akcja || (gra.bossPowtorki && w.atakStart))) { e.pominiete = true; if (gra.mysl.tekst === e.staje.tekst) gra.mysl.mowiDo = 0; }
-  b.nietykalny = Math.max(b.nietykalny, 0.1); e.zycie = e.zycieMax;
+  const pm = przemieniaSie(e);
+  if (pm) { if (e.t > 0.8 && w.akcja && !e.pominalPrzemiane) { e.pominalPrzemiane = true; e.t = e.typ.przemiana.czas; gra.zdarzenia.push({ typ: 'przemiana_pominieta' }); } }
+  else { gra.scenaOd = gra.scenaKto === e ? gra.scenaOd : gra.czas; gra.scenaKto = e; }
+  if (!pm && gra.czas - gra.scenaOd > 0.8 && (w.akcja || (gra.bossPowtorki && w.atakStart))) { e.pominiete = true; if (gra.mysl.tekst === e.staje.tekst) gra.mysl.mowiDo = 0; }
+  b.nietykalny = Math.max(b.nietykalny, 0.1); if (!pm) e.zycie = e.zycieMax;
   const c = {}; for (const k in w) c[k] = typeof w[k] === 'boolean' ? false : typeof w[k] === 'number' ? 0 : null;
   c.kat = Math.atan2(e.y - b.y, e.x - b.x); return c;
 }
@@ -2374,7 +2378,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     powiedz(gra, pm.tekst || 'Klątwa go bierze. Tak będę wyglądał, jeśli jej nie zatrzymam.', 5);
     if (pm.topielce) przywolajTopielce(gra, pm.topielce, true);
     if (e.typ.czary) gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-wrzask', wiedzma: true });
-    gra.zdarzenia.push({ typ: 'przemiana', x: e.x, y: e.y });
+    gra.zdarzenia.push({ typ: 'przemiana', x: e.x, y: e.y, film: !!e.typ.pojedynek });
     return;
   }
   if (e.stan === 'wynurza' && e.zycie > 0) { e.stan = 'odpoczynek'; e.t = 0; e.widac = 1; e.at = null; }   // cięty w czasie wynurzania: wypada z portalu i musi się zebrać

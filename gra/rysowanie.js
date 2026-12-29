@@ -3248,7 +3248,7 @@ void main() {
     const oddech = 0.5 + 0.5 * Math.sin(czas * 2.1), r = 2.2 + 0.4 * oddech + 0.5 * e._zar, c = 0.72 + 0.2 * e._zar;
     zarCM.matrix = [0, 0, 0, 0, c, 0, 0, 0, 0, 0.44 * c, 0, 0, 0, 0, 0.2 * c, 0, 0, 0, 1, 0];
     zarC.children.forEach((s, i) => { const a = i / 8 * TAU; s.texture = sp.texture; s.anchor.copyFrom(sp.anchor); s.scale.copyFrom(sp.scale); s.rotation = sp.rotation; s.skew.x = sp.skew.x; s.position.set(sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r); });
-    zarC.visible = true; zarC.zIndex = sp.zIndex - 0.01; zarC.alpha = Math.min(1, sp.alpha * (0.4 + 0.1 * oddech + 0.27 * e._zar));
+    zarC.visible = true; zarC.zIndex = sp.zIndex - 0.01; zarC.alpha = Math.min(1, sp.alpha * (0.4 + 0.1 * oddech + 0.27 * e._zar)) * (e.stan === 'przemiana' && e.typ.pojedynek ? ogr(e.t / e.typ.przemiana.czas * 2.2 - 0.4, 0, 1) : 1);   // v831: żar wychodzi na brzeg dopiero z rogami
     zarNa -= dt; if (zarNa <= 0) { zarNa = 0.16; const x = e.x + losuj(-26, 26), y = e.y - losuj(20, 105);
       if (Math.random() < 0.45) obloczek(x, y, losuj(-10, 10), losuj(-46, -24), 1.1, 1.9, losuj(0.7, 1.2), 0.8, 0xff8a3c, false); else obloczek(x, y, losuj(-14, 14), losuj(-30, -12), 1.4, 2.6, losuj(1, 1.7), 0.35, 0x8a8078, false); }
   }
@@ -4075,6 +4075,10 @@ void main() {
       s2.position.copyFrom(sp.position); s2.zIndex = e.y + 0.005; s2.alpha = przenik; sp.alpha = 1 - 0.6 * przenik;
     }
     if (typ.nazwa === 'rycerz' && e.faza === 2 && e.stan !== 'martwy') obwodkaZaru(e, sp, dtKl);   // v619
+    if (typ.pojedynek && e.stan === 'przemiana' && fw.filmPrzemiany) {   // v831: na zbliżeniu widać żyły żaru i pancerz: ta sama klatka dodana światłem, najmocniej w środku filmu
+      const q = ogr(e.t / typ.przemiana.czas, 0, 1), bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0xffc8a8;
+      bl.position.copyFrom(sp.position); bl.zIndex = sp.zIndex + 0.01; bl.alpha = sp.alpha * 0.62 * ogr(q * 5, 0, 1) * ogr((1 - q) * 6, 0, 1) * (0.88 + 0.12 * Math.sin(czas * 7));
+    }
     if (e.flash > 0) {                                                     // rozbłysk przy trafieniu
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk;
       bl.position.copyFrom(sp.position); bl.zIndex = e.y + 0.01; bl.alpha = 0.6 * e.flash / 0.12; bl.tint = 0xffd8c8;
@@ -4585,14 +4589,15 @@ void main() {
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
     const film = gra.kamien ? gra.kamien.film || 0 : 0, fq = film * film * (3 - 2 * film);   // v631: kamera na kamień i dwie postacie
     // v826: Rycerz staje na wejściu i mówi: widok zjeżdża na niego (przychodzi od południa, więc stałby pod napisem i paskiem życia), potem wraca do bohatera
-    const mowca = gra.wrogowie.find(e => e.staje && (gra.scenaBossa || e.stanal)); if (mowca) stanRys.mowca = mowca;
-    stanRys.naMowce = Math.max(0, Math.min(1, (stanRys.naMowce || 0) + (mowca ? dt / 0.9 : -dt / 0.45))); const mq = 1.05 * stanRys.naMowce ** 2 * (3 - 2 * stanRys.naMowce), mX = mq && stanRys.mowca ? (stanRys.mowca.x - b.x) * mq : 0, mY = mq && stanRys.mowca ? (stanRys.mowca.y - b.y) * mq : 0;
+    const mowca = gra.wrogowie.find(e => (e.staje && (gra.scenaBossa || e.stanal)) || (gra.scenaBossa && e.typ.pojedynek && e.stan === 'przemiana')); if (mowca) stanRys.mowca = mowca;
+    const przem = !!mowca && mowca.stan === 'przemiana'; stanRys.blisko = Math.max(0, Math.min(1, (stanRys.blisko || 0) + (przem ? dt / 1.6 : -dt / 0.7))); const bq = stanRys.blisko ** 2 * (3 - 2 * stanRys.blisko);   // v831: przy przemianie widok jeszcze się przybliża
+    stanRys.naMowce = Math.max(0, Math.min(1, (stanRys.naMowce || 0) + (mowca ? dt / 0.9 : -dt / 0.45))); const mq = 1.05 * stanRys.naMowce ** 2 * (3 - 2 * stanRys.naMowce), mX = mq && stanRys.mowca ? (stanRys.mowca.x - b.x) * mq : 0, mY = mq && stanRys.mowca ? (stanRys.mowca.y - b.y) * mq + bq * (40 - 0.05 * (stanRys.mowca.y - b.y) - 0.055 * vh / (zoom * kolko * 2.1)) : 0;   // v831: stopy tuż nad napisem
     const celX = edK ? edK.x : b.x + mX + (KAMIEN_RYT ? (KAMIEN_RYT.x - 40 - b.x) * fq : 0), celY = edK ? edK.y : b.y - 40 + mY + (KAMIEN_RYT ? (KAMIEN_RYT.y - 46 - b.y + 40) * fq : 0);
     if (!kam.gotowa || edK) { kam.x = celX; kam.y = celY; kam.gotowa = true; }   // v529 (Sal): w edytorze kamera bez pływania
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
     kolko += (kolkoCel - kolko) * Math.min(1, dt * 8);
-    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 + 0.32 * fq) * (1 - 0.08 * zach) * (salaW ? ogr(Math.min(vw / (salaW.szer + 200), vh / (salaW.wys + 200)) / zoom, 1, 1.3) : 1);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
+    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 + 0.32 * fq) * (1 + 1.1 * bq) * (1 - 0.08 * zach) * (salaW ? ogr(Math.min(vw / (salaW.szer + 200), vh / (salaW.wys + 200)) / zoom, 1, 1.3) : 1);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
@@ -6637,13 +6642,16 @@ void main() {
       if (e && e.stan === 'przemiana') {
         const q = ogr(e.t / e.typ.przemiana.czas, 0, 1), fala = Math.sin(Math.PI * q);
         moc = (0.35 + 0.65 * fala) * (0.85 + 0.15 * Math.sin(czas * 23)); r = 220 + 260 * fala;
+        const film = e.typ.pojedynek && filmW.rycerz && filmW.rycerz.filmPrzemiany;   // v831: na zbliżeniu film ma być widać, więc dymu mniej, a wstrząs i krąg ognia tylko wtedy, gdy wychodzą rogi, pęka rękawica i łapa idzie w górę
+        if (film) { const M = [0.25, 0.45, 0.76], i = M.filter(m => q >= m).length; if (i > (e._przemM || 0)) { e._przemM = i; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 190 + 40 * i, t: 0, czas: 0.7, kolor: 0xff5a20, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, i === 2 ? 9 : 5); } moc *= 0.7; }
         dymBossaNa -= dt; pierscienBossaNa -= dt;
         if (dymBossaNa <= 0) {
-          dymBossaNa = 0.07;
-          obloczek(e.x + losuj(-30, 30), e.y - losuj(30, 120), losuj(-25, 25), losuj(-70, -35), 8, losuj(26, 44), losuj(1, 1.6), 0.3, 0x140c0a, false);
-          if (Math.random() < 0.6) obloczek(e.x + losuj(-40, 40), e.y - losuj(20, 130), losuj(-60, 60), losuj(-140, -60), 2, 3, losuj(0.5, 0.9), 0.95, 0xff9a40, false);
+          dymBossaNa = film ? 0.16 : 0.07;
+          if (film) obloczek(e.x + losuj(-46, 46), e.y - losuj(0, 30), losuj(-30, 30), losuj(-50, -20), 8, losuj(20, 32), losuj(0.8, 1.3), 0.22, 0x140c0a, false);
+          else obloczek(e.x + losuj(-30, 30), e.y - losuj(30, 120), losuj(-25, 25), losuj(-70, -35), 8, losuj(26, 44), losuj(1, 1.6), 0.3, 0x140c0a, false);
+          if (Math.random() < 0.6) obloczek(e.x + losuj(-40, 40), e.y - losuj(20, 130), losuj(-60, 60), losuj(-140, -60), film ? 0.9 : 2, film ? 1.5 : 3, losuj(0.5, 0.9), 0.95, 0xff9a40, false);
         }
-        if (pierscienBossaNa <= 0) { pierscienBossaNa = 0.9 - 0.5 * q; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 150 + 120 * fala, t: 0, czas: 0.6, kolor: 0xff5a20, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, 3 + 6 * fala); }
+        if (!film && pierscienBossaNa <= 0) { pierscienBossaNa = 0.9 - 0.5 * q; pierscienie.push({ x: e.x, y: e.y, r0: 20, r1: 150 + 120 * fala, t: 0, czas: 0.6, kolor: 0xff5a20, ziemia: true }); gra.wstrzas = Math.max(gra.wstrzas, 3 + 6 * fala); }
       } else if (e && e.faza === 2) { moc = 0.3 + 0.08 * Math.sin(czas * 5); r = 170; }
       if (e && moc === 0 && e.stan !== 'martwy') { blaskBossa.visible = false; stawStempel(swiatloBossa, e.x, e.y - 60, 175 + 10 * Math.sin(czas * 2.2), 0.55); }   // v295 (plan 3.10): bossa zawsze widać w ciemności, miękka plama światła wokół niego
       else if (e) { blaskBossa.visible = moc > 0; blaskBossa.position.set(e.x, e.y - 70); blaskBossa.width = blaskBossa.height = r * 1.8; blaskBossa.alpha = 0.45 * moc * Math.max(0.4, gra.mroczek / 0.8); stawStempel(swiatloBossa, e.x, e.y - 60, r, Math.min(1, moc)); }

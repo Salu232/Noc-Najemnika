@@ -92,6 +92,7 @@ export function zagraj(z) {
   if (z.typ === 'mikstura' && probka('mikstura-lyk', 0.85, 0.3)) return;
   if (z.typ === 'pasek_pekl' && probka('awans-dzwiek', 0.8, 1)) return;
   if (z.typ === 'ulepszenie' && z.id !== 'talizman' && probka('kowal-mlot', 0.85, 0.3)) { if (probki['monety-handel']) probka('monety-handel', 0.5, 0.25, 0.15); return; }
+  if (z.typ === 'przemiana_pominieta') { uciszPrzemiane(); return; }   // v831
   if (z.typ === 'bicie_serca') { serceDwa(t); return; }   // v621
   if (z.typ === 'sen') { dzwiekSnu(t + 0.9, z.co); return; }   // v626
   if (z.typ === 'echo') { if (z.co === 'wchodzi') { szum(t, 2.4, 'bandpass', 300, 880, 0.07, 2.2); ton(t + 0.1, 2.2, 'sine', 392, 385, 0.022); } else szum(t, 1.2, 'highpass', 2200, 5200, 0.05); return; }   // v624: tchnienie, gdy echo wstaje; suchy szelest, gdy się sypie
@@ -206,7 +207,7 @@ export function zagraj(z) {
     case 'do_plecaka': ton(t, 0.1, 'sine', 260, 170, 0.16); ton(t + 0.05, 0.16, 'sine', 990, 1480, 0.1); ton(t + 0.12, 0.12, 'triangle', 1980, 2100, 0.04); break;   // v271: łup ze skrzyni wpada do plecaka
     case 'drewno': szum(t, 0.12, 'bandpass', 600, 300, 0.25, 2); break;
     case 'dorzucone': szum(t, 0.5, 'bandpass', 900, 300, 0.35, 1); ton(t, 0.2, 'sine', 120, 70, 0.3); break;
-    case 'przemiana': ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza
+    case 'przemiana': if (z.film && filmPrzemiany(t)) break; ton(t, 1.6, 'sawtooth', 55, 30, 0.35); szum(t, 1.4, 'lowpass', 900, 60, 0.6); ton(t + 0.2, 1.2, 'sine', 140, 40, 0.5); break;   // klątwa bierze rycerza
     case 'boss': ton(t, 1.2, 'sine', 62, 48, 0.6); ton(t, 1.2, 'triangle', 93, 72, 0.15); break;
     case 'tapniecie': if (z.kto === 'kolos' && miecz('kolos-uderzenie', 0.95)) { ton(t, 0.55, 'sine', 70, 28, 0.6); break; } ton(t, 0.55, 'sine', 70, 28, 0.9); szum(t, 0.35, 'lowpass', 500, 80, 0.5); break;
     case 'drzwi':                                                          // skrzypnięcie zawiasów, przy zamykaniu głuche stuknięcie
@@ -358,6 +359,13 @@ function probka(n, glos = 0.8, odstep = 0.3, po = 0) {
   const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = glos; zr.connect(g); g.connect(cel); zr.start(t + po);
   return true;
 }
+// v831: dźwięk z filmu przemiany Rycerza (Sal); pominięcie klawiszem E go ścisza
+let przemGra = null;
+function filmPrzemiany(t) {
+  const b = probki['rycerz-przemiana']; if (!b) return false;
+  const zr = ac.createBufferSource(), g = ac.createGain(); zr.buffer = b; g.gain.value = 0.9; zr.connect(g); g.connect(glosnosc); zr.start(t); przemGra = g; zr.onended = () => { if (przemGra === g) przemGra = null; }; return true;
+}
+function uciszPrzemiane() { if (!przemGra) return; przemGra.gain.setTargetAtTime(0.0001, ac.currentTime, 0.12); przemGra = null; }
 let kamienPod = false; const krok = g => miecz(kamienPod ? 'krok-kamien' : 'krok-ziemia', g);
 // v764 (gork przez ElevenLabs, wybrał Sal 26 XII): nagrany miecz. Jedno nagranie na wiele ciosów, więc wysokość za każdym razem trochę inna.
 function miecz(n, glos, tempo = 1, wyjscie = glosnosc) {
