@@ -37,13 +37,18 @@ export function zyweMenu(ekran, cv) {
   const c = cv.getContext('2d'), obraz = src => { const i = new Image(); i.src = 'grafika/' + src; return i; };
   const ark = obraz('menu-ogien.webp'), tlo = obraz('menu-polana.webp'), maska = obraz('menu-mgla.webp'), jest = i => i.complete && i.naturalWidth > 0;
   let blask = null, koniec = false, ost = performance.now(), iskraZa = 0;
+  // v825 (Sal: „widać taki prostokąt wycięty na nieruchomym planie”): arkusz ma teraz sam płomień z miękkim brzegiem, a w kratce za ostatnią klatką łatki na iskry z klatki 0
+  const kratka = (g, n, x, y) => g.drawImage(ark, (n % OGIEN.kol) * OGIEN.w, Math.floor(n / OGIEN.kol) * OGIEN.h, OGIEN.w, OGIEN.h, x, y, OGIEN.w, OGIEN.h);
+  const pk = document.createElement('canvas'); pk.width = OGIEN.w; pk.height = OGIEN.h; const pg = pk.getContext('2d');
   // blask to ten sam obraz, cieplejszy i wygaszony od ogniska na zewnątrz: dodany do tła rozjaśnia to, na co pada światło, a nie powietrze
   const zrobBlask = () => {
     const k = document.createElement('canvas'); k.width = ZASIEG * 2; k.height = ZASIEG * 2; const g = k.getContext('2d');
     g.drawImage(tlo, ZASIEG - ZAR.x, ZASIEG - ZAR.y);
+    kratka(g, OGIEN.n, OGIEN.x - ZAR.x + ZASIEG, OGIEN.y - ZAR.y + ZASIEG);   // v825: bez iskier zastygłych na klatce 0
     g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(255, 176, 96)'; g.fillRect(0, 0, k.width, k.height);
     g.globalCompositeOperation = 'destination-in'; const r = g.createRadialGradient(ZASIEG, ZASIEG, 20, ZASIEG, ZASIEG, ZASIEG);
     r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,0.5)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, k.width, k.height);
+    g.globalCompositeOperation = 'destination-out'; kratka(g, 0, OGIEN.x - ZAR.x + ZASIEG, OGIEN.y - ZAR.y + ZASIEG);   // v825: płomień świeci sam, blask go nie dubluje
     return k;
   };
   const mk = document.createElement('canvas'); mk.width = 320; mk.height = 180; const m = mk.getContext('2d');
@@ -72,15 +77,17 @@ export function zyweMenu(ekran, cv) {
     }
     // blask ognia: raz jaśniej, raz ciemniej niż na klatce filmu
     const mig = 0.5 * Math.sin(t * 6.7) + 0.32 * Math.sin(t * 11.9 + 1.3) + 0.3 * Math.sin(t * 2.6 + 0.4) + 0.12 * Math.sin(t * 23.1);
-    if (jest(tlo)) {
+    if (jest(tlo) && jest(ark)) {
       if (!blask) blask = zrobBlask();
       c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(0, 0.3 + 0.26 * mig); c.drawImage(blask, ZAR.x - ZASIEG, ZAR.y - ZASIEG); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     }
     // płomień z filmu Sala, klatki przenikają jedna w drugą
     if (jest(ark)) {
+      c.globalCompositeOperation = 'destination-over'; kratka(c, OGIEN.n, OGIEN.x, OGIEN.y); c.globalCompositeOperation = 'source-over';   // łatki pod mgłą i blaskiem, żeby nie odcinały się od tła
       const k = t * OGIEN.kl, i = Math.floor(k) % OGIEN.n, j = (i + 1) % OGIEN.n, q = k - Math.floor(k);
-      const rys = (n, a) => { c.globalAlpha = a; c.drawImage(ark, (n % OGIEN.kol) * OGIEN.w, Math.floor(n / OGIEN.kol) * OGIEN.h, OGIEN.w, OGIEN.h, OGIEN.x, OGIEN.y, OGIEN.w, OGIEN.h); };
-      rys(i, 1); rys(j, q); c.globalAlpha = 1;
+      pg.globalCompositeOperation = 'copy'; pg.globalAlpha = 1; kratka(pg, i, 0, 0);
+      pg.globalCompositeOperation = 'source-atop'; pg.globalAlpha = q; kratka(pg, j, 0, 0);   // przenikanie bez migania brzegu
+      c.drawImage(pk, OGIEN.x, OGIEN.y);
     }
     // iskry ponad płomieniem
     if ((iskraZa -= dt) < 0 && iskry.length < 26) { iskraZa = 0.05 + Math.random() * 0.28; iskry.push({ x: ZAR.x + (Math.random() - 0.5) * 46, y: 548 + Math.random() * 20, vx: (Math.random() - 0.35) * 16, vy: -(42 + Math.random() * 52), z: 0, d: 1.8 + Math.random() * 2.6, r: 0.9 + Math.random() * 1.3, f: Math.random() * 6 }); }
