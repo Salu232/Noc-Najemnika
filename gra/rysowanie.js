@@ -55,6 +55,7 @@ import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
 import { klimatRozdzialu, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { cienNaWodzie, odbicieSwiatla } from './klimat-woda.js';   // v845
+import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
 import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
@@ -1134,6 +1135,15 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const texIskraOgnia = teksturaIskry(P);   // v620
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
   swiat.addChild(ziemia, plamy, ...(mokradlo && grunt ? [mokradlo.m, odbiciaB] : []), ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
+  let lasKlimat = null; const ognieMapy = KLIMAT?.swiatlaMapy ? [...WZORCE.flatMap(w => (w.swiatla || []).map(q => [q[0], q[1] + 16, Math.max(150, q[2] * KLIMAT.swiatlaMapy), Math.min(1, 0.45 + q[3] * 0.5)])), ...BUDOWLE.filter(b => b.swieci).map(b => [b.x, b.y - 20, 250, 0.85]), ...(KLIMAT.ognie || [])] : [];   // v846
+  if (KLIMAT?.teren) {   // v846 (Sal: „mocny, miękki cień kontaktowy”, „połączyć gęstsze partie lasu w ciemne plamy”)
+    const KT = KLIMAT.teren, B = { wielokaty: [], linie: [], kola: [] };
+    for (const w of WZORCE) if (!(KT.bez || []).includes(w.id)) { B.wielokaty.push(...(w.wielokaty || [])); B.linie.push(...(w.sciany || [])); B.kola.push(...(w.kola || [])); for (const [x, y] of w.cokoly || []) B.kola.push([x, y - 6, 34]); }
+    for (const b of BUDOWLE) { for (const L of zPodstawy(b, 'p') || []) B.wielokaty.push(L.map(q => { const o = punktBudowli(b, q); return [o.x, o.y]; })); if (!zPodstawy(b, 'p')) for (const [dx, dy, r] of b.kola || []) B.kola.push([b.x + dx, b.y + dy + 6, r]); }
+    const gdzie = swiat.getChildIndex(slady);
+    if (KT.podstawy !== 0) swiat.addChildAt(cienPodstaw(P, { W: SZER, H: WYS, bryly: B, PERSP, moc: KT.podstawy ?? 1 }), gdzie);
+    if (KT.las !== 0) { lasKlimat = plamyLasu(P, { W: SZER, H: WYS, drzewa: DRZEWA.filter(d => !d.niski), drogi: [DROGA, ...TROPY.map(t => t.pkt)], wolne: [...WZORCE.map(w => [...w.srodek, w.r * 0.62]), ...(KT.wolne || []), [OGNISKO.x, OGNISKO.y, 360]], PERSP, moc: KT.las ?? 1 }); swiat.addChildAt(lasKlimat, gdzie); }
+  }
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
   // wokół całej chaty z podwórkiem leży POD obrazem podwórka i chaty, więc widać tylko jego rozmyty brzeg na ziemi dookoła.
   // audyt_v348 (01_Polana #5): usunięto wklejone 'pobojowisko' (kości/czaszka) — na Polanie stoi sama kapliczka z miękkim cieniem
@@ -1474,6 +1484,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       else if (o.rys === 'liscie') { sp.tint = 0x9a9488; o.alfaPodKd = 0.6; }   // v702: sterty liści odcinały się ciemnym obrysem
     }
     if (o.stoi) { sp.zIndex = o.y; aktorzy.addChild(sp); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.position.set(o.x, o.y - 1); c.width = szer * 0.7; c.height = szer * 0.2; c.alpha = 0.6; cienie.addChild(c); } else { sp.alpha = o.alfaPodKd || (o.plaskie ? 0.75 : /^krzak/.test(o.rys) ? 1 : 0.8); ozdoby.addChild(sp); }   // głębia 2.5D: stojące krzaki z cieniem. v297: kępy trawy lżejsze (Ati: „kretowiska”), cień kontaktowy i tak jest tylko pod bryłami
+    if (KLIMAT?.teren && o.plaskie) sp.alpha *= /^liscie/.test(o.rys) ? 0.6 : 0.36;   // v846 (Sal: „drobne ciemne kropki robią płaską fakturę”): mech i plamy ziemi gasną, zamiast nich leżą duże cienie koron
     ozdobyS.push([sp, o]);
   }
   // v195c (Antigravity, krok 7 planu): wydeptany krąg błota, popiołu i węgielków pod ogniskiem, żeby ogień nie stał na trawie
@@ -3254,7 +3265,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
-  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : null }) : null; if (klimat) klimatC.addChild(klimat.galezie);
+  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : null }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -7054,7 +7065,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       if (falaF && falaAktywna) f.push(falaF);
       if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
-        if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY]] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
+        if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }
       if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }

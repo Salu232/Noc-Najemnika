@@ -14,7 +14,12 @@ const DOMYSLNY = {
   galezie: true, deszcz: true,
   ramka: 'galezie',  // rogi pierwszego planu: grafika/klimat/<ramka>-{lg,pg,ld,pd}.webp
   rogLD: 0,          // dodatkowa ciemność w lewym dolnym rogu
+  chmury: 0,         // siła cieni chmur płynących po mapie (0.2 to 20% ciemniej)
+  las: null,         // barwa strefy w gęstym lesie: { barwa, moc }
+  strefy: [],        // temperatura światła miejsc: { x, y, r, barwa: [r, g, b], moc }; las: ta sama barwa liczona z gęstości drzew
+  teren: null,       // klimat-teren.js: { podstawy, las, bez: [id wzorców] }
   mgly: 1,           // ile zostaje dawnej mgły stojącej między rzeczami (glebia25d.js)
+  swiatlaMapy: 0,    // ogień z wzorców i latarnie (koksowniki, kuźnia, kapliczki) też odkrywa ciemność i grzeje ziemię: mnożnik promienia
   swiatla: [],       // światła, które nie są ogniem (kocioł, runy): [x, y, promień, moc]
   woda: null,        // mapa z wodą (klimat-woda.js): { olej, mgla, odbicia: [{ x, y, dl, szer, moc, barwy }] }
   cienie: null,      // przedmioty przy ognisku: { a: [x, y], b: [x, y], r, h } względem ogniska; a–b to ślad na ziemi, r połowa grubości, h wysokość
@@ -34,6 +39,7 @@ export const LICZBA_SWIATEL = 10;
 export const KLIMAT_NAGLOWEK = `
 uniform vec4 uSw[${LICZBA_SWIATEL}]; uniform float uCie[${LICZBA_SWIATEL}]; uniform vec4 uBoh; uniform vec3 uKam;
 uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo; uniform float uLd;
+uniform float uChm; uniform vec4 uStr;
 float szumK(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągnięcia piórkiem: lekko falują i urywają się
   float u = dot(w, k) / co, v = dot(w, vec2(-k.y, k.x));
@@ -60,6 +66,9 @@ export const KLIMAT_GLSL = `
     k2 *= mix(1.0, uMrok, cien2 * (1.0 - ochr * 0.85));
     k2 = mix(k2, k2 * k2 * (3.0 - 2.0 * k2) * 1.12, 0.45 * cien2 * (1.0 - ochr) * smoothstep(1.0, 0.5, uMrok));       // czernie głębiej
     k2 *= 1.0 + ciep * uZar * uKl * vec3(1.0, 0.52, 0.08) * (1.0 - smoothstep(0.6, 1.0, mx));   // środek światła gorący
+    // v846: duża mapa: temperatura światła strefy (tylko poza ogniem) i cienie chmur, które wolno płyną nad ziemią
+    k2 *= mix(vec3(1.0), uStr.rgb, uStr.a * uKl * (1.0 - ciep) * (1.0 - ochr * 0.7));
+    if (uChm > 0.0) { vec2 wc = (pE - uKam.xy) / uKam.z; float ch = szumK(wc / vec2(980.0, 640.0) + uCzas * vec2(0.021, 0.009)) * 0.66 + szumK(wc / vec2(410.0, 280.0) + uCzas * vec2(0.034, 0.012) + 7.3) * 0.34; k2 *= 1.0 - uChm * uKl * smoothstep(0.42, 0.68, ch) * (1.0 - 0.75 * jasno) * (1.0 - ochr * 0.8); }
     // tusz: jeden kierunek w cieniu, drugi na krzyż dopiero w najgłębszym; przypięty do ziemi, nie do ekranu
     if (uKreska > 0.0) {
       vec2 w = (pE - uKam.xy) / uKam.z; float tl = tlo * mix(1.0, uMrok, cien2);
@@ -74,7 +83,7 @@ export const KLIMAT_GLSL = `
   }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
-  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD });
+  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]) });
 
 export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
   const galezie = new P.Container(), cienieG = new P.Graphics(), pluskG = new P.Graphics();
@@ -83,20 +92,27 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
     const s = P.Sprite.from(`grafika/klimat/${K.ramka}-${n}.webp`); s.anchor.set(ax, ay); s.ax = ax; s.ay = ay; s.szer = szer; s.gl = gl; s.a = 1; galezie.addChild(s); return s;
   });
   const smugi = Array.from({ length: 34 }, () => ({ x: Math.random() * 1.2, y: Math.random() * 1.3 - 0.2, v: 2.1 + Math.random() * 0.9, d: 0.7 + Math.random() * 0.7, a: 0.45 + Math.random() * 0.55 }));
+  const strefa = [1, 1, 1, 0]; let gestosc = null;
   const W = K.walka, mie = (a, b, q) => a + (b - a) * q; let wal = 0;
   const pluski = []; let pluskNa = 0, wx = 0, wy = 0, px = null, py = null;
   return {
-    galezie,
+    galezie, set las(f) { gestosc = f; },
     // gra, uniformy obróbki, światła świata [x, y, r, moc, barwa], barwa ciepła, bohater, kamera { ox, oy, zz, kx, ky, vw, vh, szer, wys }
     swiatla(u, zr, CIEPLY, b, kam, moc, bitwa, dt) {
       wal += (bitwa - wal) * Math.min(1, dt * 1.2);
-      u.uMrok = mie(K.mrok, W.mrok, wal); u.uSzarosc = mie(K.szarosc, W.szarosc, wal); u.uWin = mie(K.winieta, W.winieta, wal); u.uKreska = mie(K.kreska, W.kreska, wal);
+      u.uMrok = mie(K.mrok, W.mrok, wal); u.uSzarosc = mie(K.szarosc, W.szarosc, wal); u.uWin = mie(K.winieta, W.winieta, wal); u.uKreska = mie(K.kreska, W.kreska, wal); u.uChm = K.chmury * (1 - 0.6 * wal);
       u.uKl = moc; u.uKam[0] = kam.ox; u.uKam[1] = kam.oy; u.uKam[2] = kam.zz;
       const l = (K.swiatla.length ? [...zr, ...K.swiatla] : zr).filter(z => { const x = z[0] * kam.zz + kam.ox, y = z[1] * kam.zz + kam.oy, r = z[2] * kam.zz; return x > -r && y > -r && x < kam.vw + r && y < kam.vh + r; });
       if (l.length > LICZBA_SWIATEL) l.sort((a, c) => Math.hypot(a[0] - b.x, a[1] - b.y) - a[2] - Math.hypot(c[0] - b.x, c[1] - b.y) + c[2]);
       for (let i = 0; i < LICZBA_SWIATEL; i++) {
         const z = l[i]; u.uSw[i * 4 + 3] = z ? Math.min(1, z[3]) : 0; if (!z) continue;
         u.uSw[i * 4] = z[0] * kam.zz + kam.ox; u.uSw[i * 4 + 1] = z[1] * kam.zz + kam.oy; u.uSw[i * 4 + 2] = z[2] * kam.zz; u.uCie[i] = z[4] === CIEPLY ? 1 : 0;
+      }
+      if (K.strefy.length || K.las) {   // barwa strefy: średnia ważona odległością kamery, dochodzi powoli
+        const cx = (kam.vw / 2 - kam.ox) / kam.zz, cy = (kam.vh / 2 - kam.oy) / kam.zz; let s = 0; const c = [0, 0, 0, 0];
+        for (const q of K.strefy) { const d = 1 - Math.hypot(cx - q.x, (cy - q.y) * 1.3) / q.r; if (d <= 0) continue; const w = Math.min(1, d * 2) * q.moc; for (let i = 0; i < 3; i++) c[i] += q.barwa[i] * w; c[3] = Math.max(c[3], w); s += w; }
+        if (K.las && gestosc) { const w = (gestosc(cx - 260, cy) + gestosc(cx + 260, cy) + gestosc(cx, cy - 160) + gestosc(cx, cy + 160)) / 4 * K.las.moc * Math.max(0, 1 - s); for (let i = 0; i < 3; i++) c[i] += K.las.barwa[i] * w; c[3] = Math.max(c[3], w); s += w; }
+        for (let i = 0; i < 4; i++) { const cel = i < 3 ? (s > 0.001 ? c[i] / s : strefa[i]) : c[3]; strefa[i] += (cel - strefa[i]) * Math.min(1, dt * 0.9); u.uStr[i] = strefa[i]; }
       }
       u.uBoh[0] = b.x * kam.zz + kam.ox; u.uBoh[1] = (b.y - 40) * kam.zz + kam.oy; u.uBoh[2] = mie(400, W.promien, wal) * kam.zz; u.uBoh[3] = mie(0.55, W.bohater, wal);
     },

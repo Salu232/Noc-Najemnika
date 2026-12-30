@@ -105,6 +105,18 @@ export default {
     },
   },
   // v535: zbalansowana paleta pod plamyZiemi (0.62) + zmierzch (0.55) + OBROBKA_GLSL (bez zapadania się w czarną smołę)
+  // v846 (Sal 30.12: „rzeczy pod głębię na dużej mapie”): opis pól w klimat.js i klimat-teren.js
+  klimat: {
+    chmury: 0.2, mrok: 0.7, szarosc: 0.4, zar: 0.62, winieta: 0.78, kreska: 0.45, swiatlaMapy: 3.4, walka: { mrok: 0.96, szarosc: 0.3, kreska: 0.22, winieta: 0.48 },
+    las: { barwa: [0.74, 0.78, 0.8], moc: 0.8 },
+    strefy: [   // zimny granat przy cmentarzu, mauzoleum i kopcu, cieplej w mieście i przy karawanie, czerń przy wisielcu i kopalni
+      { x: 9072, y: 6888, r: 1500, barwa: [0.80, 0.93, 1.22], moc: 0.75 }, { x: 7589, y: 5711, r: 1500, barwa: [0.82, 0.95, 1.18], moc: 0.7 }, { x: 8890, y: 2128, r: 1900, barwa: [0.80, 0.92, 1.20], moc: 0.7 },
+      { x: 3900, y: 3000, r: 1700, barwa: [1.14, 1.0, 0.84], moc: 0.6 }, { x: 1800, y: 7320, r: 1200, barwa: [1.15, 1.0, 0.82], moc: 0.6 },
+      { x: 1045, y: 2160, r: 1200, barwa: [0.78, 0.80, 0.84], moc: 0.7 }, { x: 655, y: 5590, r: 1100, barwa: [0.80, 0.80, 0.84], moc: 0.6 },
+    ],
+    ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
+    teren: { bez: ['jezioro', 'mlyn', 'mostek'], wolne: [[3900, 3100, 1250]] },
+  },
   rysunek: {
     // v722 (pomysł 17): przyłbica Rycerza oparta o kłodę i wiązka ziół z kością po Wiedźmie; [dx, dy] od ogniska, osobno na każdą noc
     pamiatki: { 1: { przylbica: [-75, 118], wiedzma: [82, 42] }, 2: { przylbica: [192, -24], wiedzma: [84, 36] }, 3: { przylbica: [-126, 4], wiedzma: [84, 38] }, 4: { przylbica: [-176, 10], wiedzma: [84, 38] } },

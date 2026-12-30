@@ -1,7 +1,7 @@
 // v845 (Sal: „głębia pionowa: woda i chata na palach”): część klimatu dla map z wodą. Włącza się wpisem `klimat: { woda: {} }` w rozdziale.
 // Cień pod podestem, schodami i kładkami jest liczony raz do małego obrazka i leży na wodzie pod deskami; odbicia świateł to miękkie, porwane paski.
 
-const rozmyj = (a, w, h, r) => {   // dwa przebiegi średniej w obu kierunkach: miękki brzeg bez filtra karty
+export const rozmyj = (a, w, h, r) => {   // dwa przebiegi średniej w obu kierunkach: miękki brzeg bez filtra karty
   const b = new Float32Array(a.length), n = 2 * r + 1;
   for (let raz = 0; raz < 2; raz++) {
     for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * w + Math.min(w - 1, Math.max(0, x))]; for (let x = 0; x < w; x++) { b[y * w + x] = s / n; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
