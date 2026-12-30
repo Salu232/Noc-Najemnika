@@ -426,11 +426,21 @@ async function start() {
       f.name = n; f.src = location.href.split('#')[0]; f.allow = 'fullscreen; autoplay'; f.title = 'Noc najemnika';
       f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#000';
       window.__nocOdeszla = true; wyciszWszystko();
-      document.body.append(f);
+      document.body.append(f); pilnujMapy(mapa, () => { f.src = location.href.split('#')[0]; }, () => { try { return f.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } }, f);
       f.addEventListener('load', () => { for (const el of [...document.body.children]) if (el !== f) el.remove(); try { f.contentWindow.focus(); } catch (e) { /* */ } });
       return;
     }
-    location.reload();
+    pilnujMapy(mapa, () => location.reload(), () => false); location.reload();
+  }
+  // v838 (nagranie Sala: 17 s czerni po wejściu do Kopca, dźwięk grał dalej): nowa mapa zwykle przychodzi w sekundę i stara strona znika.
+  // Gdy nie przychodzi, po 2,5 s zamiast czerni jest napis, a po 9 s wiadomość i przycisk. Stan postaci czeka już w pamięci przeglądarki.
+  function pilnujMapy(mapa, jeszczeRaz, przyszla, ramka) {
+    let e = null;
+    setTimeout(() => { if (przyszla()) return; e = document.createElement('div'); e.id = 'czekam-na-mape'; e.innerHTML = '<b>Wczytuję…</b>'; if (window.__obrazMostu) e.style.backgroundImage = `radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("${window.__obrazMostu.src}")`; document.body.append(e); if (ramka) ramka.style.visibility = 'hidden'; }, 2500);
+    const koniec = setInterval(() => { if (przyszla()) { clearInterval(koniec); if (e) e.remove(); if (ramka) ramka.style.visibility = ''; } }, 300);
+    setTimeout(() => { if (przyszla() || !e) return;
+      const p = document.createElement('p'), b = document.createElement('button'); p.textContent = 'Nowa mapa nie przychodzi. Twoja postać jest zapisana. Sprawdź, czy okno z serwerem gry jest otwarte (albo czy działa internet), i spróbuj jeszcze raz.';
+      b.type = 'button'; b.className = 'glowny'; b.textContent = 'Spróbuj jeszcze raz'; b.addEventListener('click', jeszczeRaz); e.append(p, b); b.focus(); }, 9000);
   }
   const STAN_TESTOWY = ROZDZIALY_GRY.bagno.wejscie.stanNaProbe;   // przycisk „od bagna” (próby): rzeczy jak po polanie (E0.3ba: w rozdzialy/bagno.js)
   let stanZPolany = null, zPolany = false;
@@ -1213,7 +1223,7 @@ async function start() {
   let rozmowaPokazana = false;
   function pokazRozmowe() {
     if (!gra.rozmowa) return;
-    document.body.classList.add('w-rozmowie');   // plan naprawczy 1.2: pod rozmową bez podpowiedzi E i myśli
+    const otwarcie = !document.body.classList.contains('w-rozmowie'); document.body.classList.add('w-rozmowie');   // plan naprawczy 1.2: pod rozmową bez podpowiedzi E i myśli
     // v505 (R2_BAGNO §7): kwestie wiedźmy, potem lista pytań (każde raz), na końcu dar
     const r = gra.rozmowa, k = r.krok, linia = liniaRozmowy(gra), ostatnia = !!(linia && linia.dar);
     const el = $('slowa-wiedzmy'), pyt = $('pytania-rozmowy'), pb = $('pytanie-bohatera');
@@ -1224,7 +1234,10 @@ async function start() {
     pb.hidden = !pytB; pb.textContent = pytB ? `Ty: „${pytB}”` : '';
     const starzec = r.kto === 'starzec';                                  // v506: ten sam ekran dla Starca na kładce
     document.querySelector('#ekran-rozmowy h2').textContent = ja ? 'Ty' : starzec ? 'Starzec z latarnią' : wedr ? 'Wędrowiec' : 'Wiedźma z bagna';
-    { const im = $('portret-wiedzmy'), src = ja ? 'grafika/portret-maly.webp' : wedr ? 'grafika/portret-wedrowca.webp' : starzec ? 'grafika/handlarz-portret.webp' : 'grafika/wiedzma-bagna-portret.webp'; if (!im.src.endsWith(src)) { im.hidden = false; im.src = src; } }
+    { const im = $('portret-wiedzmy'), src = ja ? 'grafika/portret-maly.webp' : wedr ? 'grafika/portret-wedrowca.webp' : starzec ? 'grafika/handlarz-portret.webp' : 'grafika/wiedzma-bagna-portret.webp';
+      // v838 (nagranie Sala): przy otwarciu rozmowy przez chwilę było widać twarz poprzedniego rozmówcy; ramka czeka na właściwą, a w trakcie rozmowy stara twarz zostaje do gotowości nowej
+      if (!im.src.endsWith(src)) { im.dataset.chce = src; if (otwarcie) im.style.visibility = 'hidden'; const n = new Image(), gotowa = () => { if (im.dataset.chce !== src) return; im.hidden = false; im.src = src; im.style.visibility = ''; }; n.src = src; n.decode().then(gotowa, gotowa); } else { im.dataset.chce = src; im.style.visibility = ''; } }
+    const podTekstem = () => { const d = el.parentElement, g = Math.max(198, Math.ceil(d.offsetTop + d.offsetHeight + 10)); pyt.style.top = g + 'px'; pyt.style.maxHeight = 376 - g + 'px'; };   // v838 (nagranie Sala): przyciski zaczynają się pod tekstem, a nie na jego drugiej linijce
     $('dar-wiedzmy').hidden = !ostatnia;
     if (ostatnia) $('dar-wiedzmy').innerHTML = `<strong>${DARY.wir.nazwa}.</strong> ${DARY.wir.opis}`;
     if (!linia) {                                                         // pytania
@@ -1232,12 +1245,12 @@ async function start() {
       if (r.etap === 'wybor') {   // v628: wybór w środku rozmowy, bez „Nic więcej”
         const Z = zrodloRozmowy(r), B = Z.wyborNaKoncu ? Z.koniec : Z.baza;   /* v637 */ el.textContent = '„' + B[B.length - 1].t + '”'; $('dalej-rozmowy').hidden = true;
         pytaniaRozmowy(gra).forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = p.pyt; b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
-        pyt.querySelector('button').focus(); return;
+        podTekstem(); pyt.querySelector('button').focus(); return;
       }
       el.textContent = wedr ? 'Wędrowiec patrzy w ogień. Zapytaj albo skończ rozmowę.' : starzec ? (MAPA_TERAZ !== 'bagno' ? 'Starzec czeka z latarnią. Zapytaj albo przejdź do handlu.' : 'Starzec czeka, latarnia kołysze się nad wodą. Zapytaj albo przejdź do handlu.') : 'Wiedźma czeka. Zapytaj albo skończ rozmowę.';
       pytaniaRozmowy(gra).forEach((p, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'drugi'; b.textContent = `${n + 1}. „${p.pyt}”`;
         b.addEventListener('click', () => { if (zadajPytanie(gra, p.id)) pokazRozmowe(); }); pyt.append(b); });
-      $('dalej-rozmowy').textContent = starzec ? 'Pokaż towary' : 'Nic więcej';
+      podTekstem(); $('dalej-rozmowy').textContent = starzec ? 'Pokaż towary' : 'Nic więcej';
       (pyt.querySelector('button') || $('dalej-rozmowy')).focus();
       return;
     }
