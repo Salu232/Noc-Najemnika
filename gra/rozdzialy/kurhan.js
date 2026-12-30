@@ -155,11 +155,18 @@ export default {
       cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.86 })),
       zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3483, 3266, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
       blyski: [
-        ...[[3483, 3266], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, barwy: [0xffc070, 0xd8702c] })),
+        ...[[3483, 3266], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, bez: [3513, 3300, 165, 95], barwy: [0xffc070, 0xd8702c] })),   // v853: bez błysków pod leżącym posągiem
         { x: 4760, y: 3190, rx: 120, ry: 60, ile: 20, moc: 1.2, barwy: [0xffc070, 0xd8702c] },   // kuźnia
         { x: 2060, y: 4960, rx: 170, ry: 62, ile: 28, moc: 1.15, barwy: [0xe2a4ff, 0x8a3cc8] },   // runa: kałuże przed progiem chaty
       ],
+      // v853 (Sal): miękki czarny cień tam, gdzie rekwizyt styka się z ziemią; [x, y, rx, ry, moc]
+      styki: [
+        [389, 5708, 72, 27, 0.8], [532, 5562, 36, 14, 0.7], [765, 5649, 36, 14, 0.7], [714, 5669, 32, 12, 0.7],   // kopalnia: wózek na torach, dwa trójnogi, koksownik
+        [7158, 5743, 88, 40, 0.75], [7456, 5502, 88, 40, 0.75], [8016, 5706, 84, 38, 0.75], [7757, 5975, 88, 40, 0.75],   // mauzoleum: cokoły posągów
+      ],
       poswiaty: [
+        [5075, 5022, 95, 46, 0xe08a34, 0.6], [5075, 5000, 34, 24, 0xffc070, 0.5],   // v853: latarnia przy kapliczce koło mostka
+        ...[[9917, 4185], [10014, 4157], [10148, 4146], [9835, 4262], [9825, 4460], [10396, 4248], [10447, 4523]].map(([x, y]) => [x, y, 58, 28, 0xe09040, 0.42]),   // v853: świece przy ołtarzu
         [2000, 4884, 120, 52, 0x9a48e0, 0.5], [2050, 4960, 200, 80, 0x7a34c0, 0.2],   // próg pod runą
         [7890, 5335, 130, 70, 0x9cd0ff, 0.8], [7835, 5435, 150, 80, 0x7ab4ea, 0.6], [7770, 5545, 200, 90, 0x5c98d0, 0.36],   // wejście do krypty
         [7690, 5392, 120, 62, 0xd8702c, 0.62], [7722, 5448, 90, 46, 0xc05c22, 0.34], [7975, 5512, 115, 60, 0xd8702c, 0.62], [7935, 5560, 95, 48, 0xc05c22, 0.34],   // v850: ogień koksowników spływa z postumentów na schody
@@ -685,7 +692,7 @@ export default {
         { rys: 'pobojowisko', x: 3690, y: 1789, szer: 152, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
         { rys: 'skrzynia-zamknieta', x: 3993, y: 2894, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'skrzynia-zamknieta', x: 6586, y: 1206, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
+        { rys: 'skrzynia-zamknieta', x: 6586, y: 1254, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 1008, y: 5768, szer: 68, lustro: true, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 5186, y: 7248, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'kapliczka', x: 2171, y: 6886, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },

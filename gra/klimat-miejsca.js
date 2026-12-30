@@ -1,7 +1,7 @@
 // v848 (Sal, Kurhan): światło i cień poszczególnych miejsc. Włącza się wpisem `klimat: { miejsca: {…} }` w rozdziale; wszystko leży na ziemi, pod postaciami i bryłami.
 // czern: [{ pod: wielokąt, r, moc }] smolista czerń w dołach i sztolni; cienie: [{ x, y, od: [x, y], dl, szer, moc }] długi cień posągu od źródła światła;
 // zaulki: { x, y, r, moc, lampy } przyciemnione przejścia przy murach; blyski: [{ x, y, rx, ry, ile, barwy, moc, bruk }] ogień na mokrym kamieniu;
-// poswiaty: [[x, y, rx, ry, barwa, moc]]; mgly: [{ sciezka: [[x, y]…], ile, szer, wys, moc, czas, barwa }] niska mgła, która płynie wzdłuż ścieżki
+// styki: [[x, y, rx, ry, moc]] miękki cień kontaktowy; poswiaty: [[x, y, rx, ry, barwa, moc]]; mgly: [{ sciezka: [[x, y]…], ile, szer, wys, moc, czas, barwa }] niska mgła, która płynie wzdłuż ścieżki
 import { cienKonstrukcji, rozmyj } from './klimat-woda.js';
 
 const schodek = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -37,10 +37,12 @@ export function zrobMiejsca(P, M, { plamki, bryly, bruk, mgla, PERSP }) {
   const C = new P.Container(), staleC = new P.Container(), ogienC = new P.Container(), swiatloC = new P.Container(), mglaC = new P.Container(); C.eventMode = 'none'; C.addChild(staleC, ogienC, swiatloC, mglaC);
   if (M.zaulki) staleC.addChild(cienZaulkow(P, M.zaulki, bryly, PERSP));
   for (const q of M.czern || []) staleC.addChild(cienKonstrukcji(P, q, () => 1));
+  if (M.styki) { const g = plotno(64, 64), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,0.72)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = P.Texture.from(g.canvas);
+    for (const [x, y, rx, ry, a] of M.styki) { const s = new P.Sprite(t); s.anchor.set(0.5); s.position.set(x, y); s.width = rx * 2; s.height = ry * 2; s.alpha = a; staleC.addChild(s); } }   // v853: cień kontaktowy rekwizytów
   for (const q of M.cienie || []) ogienC.addChild(cienPosagu(P, q, PERSP));
   const pl = plamki(P, swiatloC), los = (n, k) => { const v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
   // miejsca błysków są stałe (kamienie), rusza się tylko ich jasność
-  const blyski = (M.blyski || []).map((b, n) => { const L = []; for (let i = 0; L.length < b.ile && i < b.ile * 6; i++) { const k = los(n + 1, i) * 6.2832, d = Math.sqrt(los(n + 40, i)), x = b.x + Math.cos(k) * d * b.rx, y = b.y + b.ry * 0.55 + Math.sin(k) * d * b.ry; if (b.bruk && !bruk(x, y)) continue; L.push([x, y, 7 + los(n, i + 90) * 11, (1 - d) * 0.75 + 0.25, los(n, i + 7) * 6.28]); } return { ...b, L }; });
+  const blyski = (M.blyski || []).map((b, n) => { const L = []; for (let i = 0; L.length < b.ile && i < b.ile * 6; i++) { const k = los(n + 1, i) * 6.2832, d = Math.sqrt(los(n + 40, i)), x = b.x + Math.cos(k) * d * b.rx, y = b.y + b.ry * 0.55 + Math.sin(k) * d * b.ry; if (b.bruk && !bruk(x, y)) continue; if (b.bez && ((x - b.bez[0]) / b.bez[2]) ** 2 + ((y - b.bez[1]) / b.bez[3]) ** 2 < 1) continue; L.push([x, y, 7 + los(n, i + 90) * 11, (1 - d) * 0.75 + 0.25, los(n, i + 7) * 6.28]); } return { ...b, L }; });
   const kleby = []; for (const m of M.mgly || []) {
     const S = m.sciezka, dl = [0]; for (let i = 1; i < S.length; i++) dl.push(dl[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
     for (let i = 0; i < m.ile; i++) { const s = new P.Sprite(mgla[i % mgla.length]); s.anchor.set(0.5); s.tint = m.barwa || 0xa9bcc6; mglaC.addChild(s); kleby.push({ s, m, S, dl, f: i / m.ile, b: los(i, 3) - 0.5, skala: 0.8 + los(i, 5) * 0.5 }); }
