@@ -1857,6 +1857,9 @@ void main() {
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
+  for (const [rys, x, y, sk, lu] of (ROZDZIAL.mapa && ROZDZIAL.mapa.stopy) || []) {   // v841 (Sal: „bardziej to wtopić w otoczenie”): trawa, krzaki i kamienie na styku skarpy z ziemią
+    const im = obrazyKurhanu[rys]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.93); sp.scale.set(lu ? -sk : sk, sk); sp.position.set(x, y); sp.zIndex = y; sp.tint = rys === 'k-trawa' ? 0x6f6f56 : rys === 'k-krzak' ? 0x5e5a4c : 0x9a9c9c; aktorzy.addChild(sp);
+    cienieBud.beginFill(0x000000, 0.34); cienieBud.drawEllipse(x, y - 2, im.width * sk * 0.42, Math.max(5, im.width * sk * 0.09)); cienieBud.endFill(); }
   try { cienieBud.filters = [new P.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
   let kamienSw = runaWz;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
@@ -1911,6 +1914,7 @@ void main() {
   const ulozKlody = b => { for (const g of klodyLasu) { const l = Math.min(g.x0, g.x1), p = Math.max(g.x0, g.x1);
     if (b.x < l - 40 || b.x > p + 40 || Math.abs(b.y - g.z) > 220) { if (g.sp.zIndex !== g.z) g.sp.zIndex = g.z; continue; }
     const q = Math.max(0, Math.min(1, (b.x - g.x0) / (g.x1 - g.x0 || 1))), przed = b.y >= g.y0 + (g.y1 - g.y0) * q; g.sp.zIndex = przed ? Math.min(g.z, b.y - 0.2) : Math.max(g.z, b.y + 0.2); } };
+  if (ROZDZIAL.id === 'kurhan') PRZESWIT.min = 0.42;   // v841: jak chata na Polanie
   const przeswit = zrobPrzeswit();   // v654
   // v785: kościół i karczma w środku: tło pod postaciami, ławki, stoły, bar i niska ściana z przodu w paskach z własną głębią, światło świec; sale leżą poza mapą
   const saleWn = WNETRZA.map(w => {
@@ -2489,9 +2493,10 @@ void main() {
   // v254: latarnie miasta (Ati: pęknięta szybka, migocząca poświata) i blask sekretów, które jeszcze czekają (kapliczka złota, ołtarz fioletowy)
   let plamaOgniska = null; if (ROZDZIAL.id === 'kurhan') { plamaOgniska = new P.Sprite(T.cieplo); plamaOgniska.anchor.set(0.5); plamaOgniska.blendMode = P.BLEND_MODES.ADD; plamaOgniska.tint = 0xff9a4a; plamaOgniska.position.set(OGNISKO.x, OGNISKO.y + 8); blaski.addChild(plamaOgniska); }   // v551: światło ogniska obozu na kamieniu
   const kominy = [...BUDOWLE.filter(b => zPodstawy(b, 'komin')).map(b => punktBudowli(b, zPodstawy(b, 'komin'))), ...(CHATA_WIEDZMY ? [CHATA_WIEDZMY.komin] : [])];
+  const PLAMA_OGNIA = ROZDZIAL.id === 'polana' ? 0xff8a38 : 0xffc890;   // v841 (Sal: „na tym słupku taki czerwony połysk”): plama światła na ziemi była czerwona na brzegach, teraz jest ciepła
   const latarnieWOW = [...BUDOWLE.filter(b => b.swieci), ...BUDOWLE.filter(b => zPodstawy(b, 'ogien')).map(b => { const [x, y, yz] = zPodstawy(b, 'ogien'), o = punktBudowli(b, [x, y]), g = punktBudowli(b, [x, yz]); return { x: o.x, y: g.y, szer: 48, h: 1, swieci: true, plomien: true, og: g.y - o.y, sila: 0.8 }; }), ...WZORCE.flatMap(w => w.swiatla.map(([x, y, og, sila, zywy, nadWoda]) => ({ nadWoda, x, y, szer: 48, h: 1, swieci: true, plomien: true, og, sila, zywy: zywy && zywyOgien })))].map((b, i) => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xffb060; blaski.addChild(s);
     let k = null; if ((b.plomien || b.rys === 'latarnia') && !b.nadWoda) {   // v640: latarnia wisząca nad wodą nie rzuca plamy na ziemię
-      k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = 0xff8a38; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
+      k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = PLAMA_OGNIA; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     let g = null; if (b.rys === 'latarnia' && obrazyKurhanu['latarnia-szyba']) { g = new P.Sprite(P.Texture.from(obrazyKurhanu['latarnia-szyba'])); g.anchor.set(0.5, 1); g.scale.set(b.szer / g.texture.width); g.position.set(b.x, b.y); blaski.addChild(g); }   // v783: zapalone szybki
     return { b, s, k, g, f: i * 2.3 }; });
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
@@ -5731,7 +5736,8 @@ void main() {
     for (let i = 0; i < drzewa.length; i++) { const cA = drzewa[i].celA = przedB[i] ? celB : 0.42; przygas(drzewa[i], przedB[i] || RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, wszyscy), cA); }   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
     for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
-    const OKNO_MURU = [130, 290, 0.14];
+    const KURHAN_ZAN = ROZDZIAL.id === 'kurhan';
+    const OKNO_MURU = ROZDZIAL.id === 'kurhan' ? [110, 340, 0.48] : [130, 290, 0.14];   // v841 (Sal: „za bardzo prześwitują te budynki i prawie nie widać”): mur i dom zostają widoczne tak jak chata na Polanie
     for (const [pl, bd] of budowle) {
       if (bd.rys === 'kopalnia') continue;   // v529 (Sal): bryła kopalni nie przygasa, bohater nie prześwituje przez wejście do szybu
       if (bd.podst) {   // v253 (Ati, zasada 4): przygasają tylko paski, które zasłaniają postać, z miękkim przejściem na boki (okno ok. 200 j.)
@@ -5739,14 +5745,18 @@ void main() {
         // v746 (Sal i Gork: dom cięty pionowymi pasami): dom z miasta blednie cały naraz, a nie oknem wokół postaci. Za domem albo w środku bohater widzi go jak cień, dla potworów i Wędrowca blednie do połowy
         if (bd.rys.startsWith('dom-') && !pl.paski.some(q => q.dach)) {
           const zakryty = p => pl.paski.some(q => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 34 && p.x < q.x1 + 34), mojD = kryciDomy.includes(b) && zakryty(b), obcyD = !mojD && kryciDomy.some(zakryty), wDomu = pl.srodek && (wWielokacie(b.x, b.y, pl.srodek) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, pl.srodek)));   // v784: w środku front znika całkiem, a podłoga i tylne ściany zostają
-          for (const q of pl.paski) { const cel = wDomu ? (q.tyl ? 1 : 0.04) : mojD ? (q.tyl ? 0.06 : 0.36) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
+          for (const q of pl.paski) { const cel = wDomu ? (q.tyl ? 1 : 0.04) : mojD ? (q.tyl ? 0.22 : 0.42) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
           continue; }
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
           let cel = 1; if (q.dach) { cel = dachBlednie ? 0.2 : 1; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
           for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora - 120 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), wp = Math.min(1, (p.y - q.gora + 120) / 150) * Math.min(1, (q.z - p.y) / 24); const [dA, dB, mP] = p === b ? OKNO_MURU : [45, 120, mn]; cel = Math.min(cel, 1 - wp * (1 - (d < dA ? mP : d < dB ? mP + (d - dA) / (dB - dA) * (1 - mP) : 1))); }   // v697 (Grok R5-01, R5-02): przy wąskim oknie bohater wyglądał, jakby stał na baszcie; szersze pokazuje ziemię, po której idzie
-          const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
+          q.cel = cel; if (KURHAN_ZAN) continue; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
+        if (KURHAN_ZAN) {   // v841 (Sal: „nie zostawało na krawędziach niedocięte”): sąsiednie paski blakną stopniowo, bez pionowej kreski przez wieżę i łuk bramy
+          const L = pl.poX || (pl.poX = [pl.paski.filter(q => !q.dach && !q.tyl), pl.paski.filter(q => !q.dach && q.tyl)].map(l => l.sort((u, v) => u.x0 - v.x0)));
+          for (const l of L) { for (let i = 1; i < l.length; i++) l[i].cel = Math.min(l[i].cel, l[i - 1].cel + 0.05 * Math.max(1, (l[i].x0 - l[i - 1].x0) / 22)); for (let i = l.length - 2; i >= 0; i--) l[i].cel = Math.min(l[i].cel, l[i + 1].cel + 0.05 * Math.max(1, (l[i + 1].x0 - l[i].x0) / 22)); }
+          for (const l of L) for (const q of l) { const a = q.sp.alpha; q.sp.alpha = Math.abs(q.cel - a) < 0.01 ? q.cel : a + (q.cel - a) * Math.min(1, dt * 10); } }
         continue;
       }
       const z = !bd.lezy && zaslania(pl.ramka, bd.y, bd.szer * bd.h * 1.05, 40, kryciDomy); for (const sp of pl.lista) przygas(sp, z, 0.45);
@@ -6810,7 +6820,7 @@ void main() {
         l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
         if (l.g) { l.g.alpha = 0.8 + 0.2 * m; if (l.k) l.k.tint = 0xffcf96; l.s.tint = 0xffc47a; l.s.width = l.s.height = 190 * m; l.s.alpha = 0.6 + 0.3 * n; }
         stawStempel(swiatlaWOW[i], l.b.x + (l.g ? 13 : 0), y + (l.g ? 10 : 40), (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
-        if (l.k) { l.k.position.set(l.b.x, l.b.y + 6); const q = (l.b.plomien ? 1 : 0.85) * sl; l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1); } });
+        if (l.k) { const wys = PLAMA_OGNIA !== 0xff8a38 && l.b.og > 90 ? 1 : 0; l.k.position.set(l.b.x, l.b.y + 6 - wys * 34); const q = (l.b.plomien ? 1 : 0.85) * sl * (wys ? 0.8 : 1); l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1) * (wys ? 0.6 : 1); } });   // v841: lampa wysoko na ścianie świeci słabiej i bliżej ściany, nie na poręcz
       if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); plamaOgniska.width = 780 * m; plamaOgniska.height = 430 * m; plamaOgniska.alpha = 0.34 + 0.3 * n; }
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;

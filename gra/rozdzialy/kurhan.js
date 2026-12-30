@@ -11,6 +11,7 @@ import { RZUTY } from './rzuty.js';   // v789
 import polana from './polana.js';
 import wzorce from './kurhan-wzorce.js';
 import wnetrza from './kurhan-wnetrza.js';
+import stopy from './kurhan-stopy.js';   // v841: kępy i kamienie pod skarpami
 const ETAPY = polana.fale;
 // v581: kolizje rzeczy, których obrazek leży wyżej niż punkt podstawy albo które kolizji nie miały [dx, dy, promień, niski]
 const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-55, -48, 26, true], [-15, -44, 30, true], [28, -44, 30, true], [60, -50, 22, true]];
@@ -156,7 +157,7 @@ export default {
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
-        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-kopiec-darn',
+        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
@@ -473,6 +474,7 @@ export default {
         { id: 'wisielec', od: 'bramaNW', cel: { x: 1378, y: 2488 }, przez: [{ x: 1640, y: 2488 }], kolor: 0x888074, szer: 46 },   // A2: trakt z bramy NW (było: wokół muru od bramy SW, ucięty za murem)
       ],
       mostek: { x: 5589, y: 4956, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
+      drogaKepy: 66,                                  // v841: stojące kępy i krzaki tyle j. od osi traktu
       drogaCzysta: 135,                               // v558: łaty z ziemi tyle j. od osi traktu
       bezDrogiPolnoc: true,
       strumyk: [
@@ -513,7 +515,9 @@ export default {
       // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, bez kolein (v691, Sal), na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
       place: [{ pkt: [[1075, 6022], [985, 5988], [905, 5948], [835, 5905], [770, 5870]], skala: 0.95, zanik: [120, 130] },   // v783: wjazd do kopalni
         { pkt: [[2985, 7016], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
-      brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 }],
+      brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 },
+        { rys: 'wz-grobowiec-bruk', x: 6559.8, y: 5979.4, kx: 0.90774, ky: 0.98214, tint: 0xb6b6b8 }, { rys: 'wz-straznica-bruk', x: 5679.8, y: 1649.7, kx: 0.83333, ky: 0.90774, tint: 0xb6b6b8 }],   // v841: płyty i kamienie leżą na koleinach (narzedzia/plac/bruk-na-koleinach.py)
+      stopy,
       darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2668, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
         { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0x7a786a },
@@ -527,7 +531,7 @@ export default {
         { rys: 'k-trawa', x: 2834, y: 3905, sk: 0.104, z: 3944, tint: 0x8f8c80 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
       drogiWierzch: [
         ['droga', [2400, 5055], [2541, 4754], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
-        ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5849, 1840], 90, 190],
+        ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5849, 1840], 90, 240],
         ['droga', [4752, 3889], [4900, 4020], 130, 60, 0.9], ['droga', [4900, 4020], [5150, 4800], 60, 130], ['droga', [2718, 4030], [2864, 3889], 60, 110, 0.9],
         ['droga', [5945, 5200], [6269, 5617], 130, 90], ['droga', [6461, 5833], [6848, 6242], 90, 150], ['droga', [7068, 6367], [7367, 6477], 130, 90],
         ['droga', [7783, 6582], [8734, 5770], 90, 120], ['cmentarz', [8342, 7252], [8667, 7118], 80, 120], ['kopalnia', [1120, 6040], [905, 5950], 70, 90],
