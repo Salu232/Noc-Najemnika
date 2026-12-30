@@ -59,13 +59,24 @@ for w in stare:
         if m['lustro']: b = b[:, ::-1]; bx = w2 - bx - b.shape[1]
         L2.append((b, bx, int(yy.min()), round(float(z - y0), 1)))
     if m['lustro']: I = I[:, ::-1]
-    L2.sort(key=lambda q: -q[0].shape[0]); AW = 2048; px = py = 2; rz = 0; wsp = []
+    # ściana z drzwiami: część za progiem (wyżej na mapie) leży zawsze za tym, kto wyszedł; część przed progiem ma znak 1 i schodzi za bohatera, gdy ten stoi na zewnątrz (rysowanie.js)
+    pg = sorted(P(pkt['prog']), key=lambda q: q[1]); sx = int((pg[0][0] + pg[1][0]) / 2); L3 = []
     for b, bx, by, z in L2:
+        if z < pg[1][1] - 20 or b.shape[0] * b.shape[1] < 10000: L3.append((b, bx, by, z)); continue
+        c = min(max(sx - bx, 0), b.shape[1])
+        for q, qx in ((b[:, :c], bx), (b[:, c:], bx + c)):
+            yy, xx = np.where(q[..., 3] > 0) if q.size else ([], [])
+            if not len(yy): continue
+            q = q[yy.min():yy.max() + 1, xx.min():xx.max() + 1]; gora = (qx < sx) == (pg[0][0] < sx)
+            L3.append((q, qx + int(xx.min()), by + int(yy.min()), float(pg[0][1] - 5) if gora else z, *(() if gora else (1,))))
+    L2 = L3
+    L2.sort(key=lambda q: -q[0].shape[0]); AW = 2048; px = py = 2; rz = 0; wsp = []
+    for b, *_ in L2:
         if px + b.shape[1] + 2 > AW: px = 2; py += rz + 2; rz = 0
         wsp.append((px, py)); px += b.shape[1] + 2; rz = max(rz, b.shape[0])
     A = np.zeros((py + rz + 2, AW, 4), np.uint8); paski = []
-    for (b, bx, by, z), (px, py) in zip(L2, wsp): A[py:py + b.shape[0], px:px + b.shape[1]] = b; paski.append([px, py, b.shape[1], b.shape[0], bx, by, z])
+    for (b, bx, by, *z), (px, py) in zip(L2, wsp): A[py:py + b.shape[0], px:px + b.shape[1]] = b; paski.append([px, py, b.shape[1], b.shape[0], bx, by, *z])
     Image.fromarray(I).save(f"{GY}/wn-{w['id']}.webp", quality=92, alpha_quality=100, method=6); Image.fromarray(A).save(f"{GY}/wn-{w['id']}-zaslony.webp", quality=92, alpha_quality=100, method=6)
     osx = [-m['os'][0] if m['lustro'] else m['os'][0], m['os'][1]]
     wyn.append(dict(id=w['id'], nazwa=w['nazwa'], dom=m['dom'], w=w2, h=h2, ox=round(m['ox'] + float(x0) * m['s'], 1), oy=round(m['oy'] + float(y0) * m['s'], 1), s=m['s'], podloga=P(podloga), prog=P(pkt['prog']), wyj=m['wyj'], os=osx, bryly=[P(q) for q in bryly] + [[list(p) for p in q] for q in m.get('dod', [])], kola=P(pkt['kola']), swiatla=P(pkt['swiatla']), paski=paski)); print(w['id'], w2, h2, 'paski', len(paski), 'bryły', len(bryly), 'podłoga', len(podloga), A.shape)
-open(JY, 'w', encoding='utf8').write('// Plik z narzędzia (narzedzia/wnetrza/na-mape.py), nie edytować ręcznie. Wnętrza kościoła i karczmy leżą w obrysie domów na mapie (wnetrza.js). Punkty w pikselach obrazu wn-<id>.webp;\n// ox, oy, s: miejsce i skala na obrazie domu; prog: linia drzwi, wyj: ile px przejścia za progiem, os: kierunek na zewnątrz; paski: [x, y, w, h w atlasie, x, y w obrazie, głębia].\nexport default [\n' + ''.join('  ' + json.dumps(q, separators=(',', ':'), ensure_ascii=False) + ',\n' for q in wyn) + '];\n')
+open(JY, 'w', encoding='utf8').write('// Plik z narzędzia (narzedzia/wnetrza/na-mape.py), nie edytować ręcznie. Wnętrza kościoła i karczmy leżą w obrysie domów na mapie (wnetrza.js). Punkty w pikselach obrazu wn-<id>.webp;\n// ox, oy, s: miejsce i skala na obrazie domu; prog: linia drzwi, wyj: ile px przejścia za progiem, os: kierunek na zewnątrz; paski: [x, y, w, h w atlasie, x, y w obrazie, głębia, 1 = ściana przed progiem].\nexport default [\n' + ''.join('  ' + json.dumps(q, separators=(',', ':'), ensure_ascii=False) + ',\n' for q in wyn) + '];\n')

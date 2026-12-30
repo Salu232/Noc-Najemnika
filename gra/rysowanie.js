@@ -1921,7 +1921,7 @@ void main() {
     const im = obrazyKurhanu['wn-' + w.id], za = obrazyKurhanu['wn-' + w.id + '-zaslony'], S = { w, lista: [], swiatla: [], a: 0 }; if (!im || !za) return S;
     const daj = (s, a = 1) => { s.a0 = a; s.visible = false; S.lista.push(s); return s; }, ton = 0xc4bbad;
     const t = daj(new P.Sprite(P.Texture.from(im))), bt = P.BaseTexture.from(za); t.scale.set(w.k); t.position.set(w.x, w.y); t.zIndex = w.tyl - 2; t.tint = ton; aktorzy.addChild(t);
-    for (const [ax, ay, aw, ah, x, y, z] of w.paski) { const s = daj(new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah)))); s.scale.set(w.k); s.position.set(w.x + x * w.k, w.y + y * w.k); s.zIndex = w.y + z * w.k; s.tint = ton; aktorzy.addChild(s); }
+    for (const [ax, ay, aw, ah, x, y, z, przed] of w.paski) { const s = daj(new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah)))); s.scale.set(w.k); s.position.set(w.x + x * w.k, w.y + y * w.k); s.zIndex = w.y + z * w.k; if (przed) s.przed = s.zIndex; s.tint = ton; aktorzy.addChild(s); }
     for (const q of w.swiatla) { const s = daj(new P.Sprite(T.cieplo), 0.2); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a48; s.width = s.height = q.r * 1.7; s.position.set(q.x, q.y); nad.addChild(s); }   // ciepła poświata świec
     return S;
   });
@@ -4592,6 +4592,7 @@ void main() {
     }
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
 
+    for (const S of saleWn) if (S.a > 0) { const za = S.w.odProgu(b.x, b.y).s > 6; if (S.za !== za) { S.za = za; for (const s of S.lista) if (s.przed) s.zIndex = za ? S.w.tyl - 1 : s.przed; } }   // v843 (Sal: zrzut spod karczmy): kto stoi już za progiem, na zewnątrz, ten jest przed ścianą
     for (const S of saleWn) { const cel = S.w.id === gra.wnetrze ? 1 : 0; if (S.a === cel) continue; S.a = cel ? Math.min(1, S.a + dt / 0.35) : Math.max(0, S.a - dt / 0.35); for (const s of S.lista) { s.visible = S.a > 0; s.alpha = s.a0 * S.a; } }   // v842: dach gaśnie w drzwiach, jak w chacie
     { const z = gra.wnPrz ? Math.min(1, 1.15 * (1 - Math.abs(gra.wnPrz.t - 1))) : 0; wnMrok.visible = z > 0; if (z > 0) { wnMrok.alpha = z; wnMrok.width = vw; wnMrok.height = vh; } }
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
