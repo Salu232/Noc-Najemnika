@@ -131,7 +131,7 @@ export default {
      // v810 (Sal: „potwory wypadają w kłębie śluzu i popiołu i składają sobie kości, zanim wstaną”)
   portalOtwarcie: 2.75,   // v807: Rana potrzebuje czasu: krew płynie z dłoni, powietrze pęka, palce rozrywają. Potwory wychodzą o tej samej porze co dotąd względem otwartej rany
   // v844 (Sal 30.12: „mocniejszy kontrast i chiaroscuro”): nocny klimat lokacji, opis pól w klimat.js. Na innej mapie wystarczy wpis klimat: {}
-  klimat: { cienie: [   // ślady na ziemi względem ogniska: trzy kłody, pniak z siekierą, kowadło z osełką, studnia
+  klimat: { rogLD: 0.42, cienie: [   // ślady na ziemi względem ogniska: trzy kłody, pniak z siekierą, kowadło z osełką, studnia
     { a: [58, -46], b: [130, -14], r: 13, h: 26 }, { a: [-134, 50], b: [-58, 86], r: 13, h: 26 }, { a: [60, 86], b: [136, 44], r: 13, h: 26 },
     { a: [-327, -32], b: [-327, -32], r: 25, h: 44 }, { a: [202, 72], b: [230, 72], r: 24, h: 52 }, { a: [350, -10], b: [350, -10], r: 54, h: 70, max: 130 }] },
   rysunek: { drogaPoszarpana: true,   // E0.3be (było w obrazki.js): v197 brzegi drogi poszarpane, koleiny przerywane

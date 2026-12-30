@@ -92,6 +92,21 @@ export default {
     ruszaj: 'Ruszaj do Kurhanu',
     dalej: 'Wiedźma uśpiła klątwę, ale jej nie zdjęła. Mówiła o kopcach, gdzie to wszystko się zaczęło. Droga wiedzie groblą na południe.',
   },
+  // v845 (Sal 30.12: „podobny pakiet głębi na Bagna”): opis pól w klimat.js i klimat-woda.js
+  klimat: {
+    ramka: 'bagno', mgly: 0.3, mrok: 0.72, szarosc: 0.3, kreska: 0.42, walka: { mrok: 0.94, winieta: 0.46, kreska: 0.22 },
+    swiatla: [[1757, 725, 215, 0.75], [2520, 1010, 300, 0.85]],   // zielony kocioł na tarasie, kamień ze znakiem
+    cienie: [   // ślady na ziemi względem ogniska: powalona kłoda, pniak z kowadłem, kociołek na kamieniach, stos drewna
+      { a: [48, -52], b: [165, -30], r: 16, h: 36, max: 120 }, { a: [288, -108], b: [308, -106], r: 24, h: 46 },
+      { a: [188, -138], b: [202, -138], r: 24, h: 40 }, { a: [-268, -142], b: [-212, -136], r: 20, h: 40 },
+    ],
+    woda: { olej: 1, mgla: 1, odbicia: [
+      { x: 1306, y: 842, dl: 84, szer: 19, moc: 1.2, faza: 0.4, barwy: [0xffc878, 0xd06c28] },    // świece na lewym rogu tarasu
+      { x: 1898, y: 842, dl: 74, szer: 18, moc: 1.15, faza: 2.1, barwy: [0xffc878, 0xd06c28] },   // świece przy skrzyni
+      { x: 1778, y: 862, dl: 70, szer: 32, moc: 1.5, faza: 3.7, barwy: [0xb4e08a, 0x4f8f4a] },    // kocioł
+      { x: 2408, y: 1272, dl: 140, szer: 38, moc: 1.7, faza: 5.2, barwy: [0xb4bcd8, 0x565f88] },  // runy na kamieniu
+    ] },
+  },
   rysunek: { ...polana.rysunek, pamiatki: { 0: { przylbica: [31, 118] } },   // v722: przyłbica Rycerza oparta o głaz
     drogaPoszarpana: false,   // E0.3be: grobla bez poszarpanych brzegów
     // v584: żywa woda (mokradlo.js), wyspy z torfu i mchu z mokrym brzegiem (grunt.js), po grobli błotnista droga z koleinami jak na Polanie, tylko węższa

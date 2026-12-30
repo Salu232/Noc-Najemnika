@@ -12,20 +12,28 @@ const DOMYSLNY = {
   kreskaCo: 7,       // odstęp kresek w jednostkach świata
   walka: { mrok: 0.84, szarosc: 0.42, winieta: 0.55, kreska: 0.3, promien: 640, bohater: 0.8 },   // w walce i głęboką nocą lżej, żeby było widać potwory (gra ściemnia się wtedy sama)
   galezie: true, deszcz: true,
+  ramka: 'galezie',  // rogi pierwszego planu: grafika/klimat/<ramka>-{lg,pg,ld,pd}.webp
+  rogLD: 0,          // dodatkowa ciemność w lewym dolnym rogu
+  mgly: 1,           // ile zostaje dawnej mgły stojącej między rzeczami (glebia25d.js)
+  swiatla: [],       // światła, które nie są ogniem (kocioł, runy): [x, y, promień, moc]
+  woda: null,        // mapa z wodą (klimat-woda.js): { olej, mgla, odbicia: [{ x, y, dl, szer, moc, barwy }] }
   cienie: null,      // przedmioty przy ognisku: { a: [x, y], b: [x, y], r, h } względem ogniska; a–b to ślad na ziemi, r połowa grubości, h wysokość
 };
 
 export function klimatRozdzialu(R) {
   const q = new URLSearchParams(location.search).get('klimat');
   if (q === '0' || (!R.klimat && q !== '1')) return null;
-  return { ...DOMYSLNY, ...(R.klimat || {}) };
+  return { ...DOMYSLNY, ...(R.klimat || {}), walka: { ...DOMYSLNY.walka, ...((R.klimat || {}).walka || {}) } };
 }
+
+// v845: ile deszczu widać w punkcie ekranu, gdy na dole stoi napis (r: jego ramka): w środku nic, brzeg miękki
+export const pozaNapisem = (r, x, y) => { if (!r) return 1; const d = Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - y, 0, y - r[3])); return Math.min(1, d / 46); };
 
 export const LICZBA_SWIATEL = 10;
 // Kawałek obróbki obrazu (OBROBKA_GLSL w rysowanie.js). `tlo` to średnia jasność okolicy piksela.
 export const KLIMAT_NAGLOWEK = `
 uniform vec4 uSw[${LICZBA_SWIATEL}]; uniform float uCie[${LICZBA_SWIATEL}]; uniform vec4 uBoh; uniform vec3 uKam;
-uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo;
+uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo; uniform float uLd;
 float szumK(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągnięcia piórkiem: lekko falują i urywają się
   float u = dot(w, k) / co, v = dot(w, vec2(-k.y, k.x));
@@ -61,17 +69,18 @@ export const KLIMAT_GLSL = `
     }
     vec2 ob = abs(odS) * 2.0; float wi = smoothstep(0.62, 1.32, length(ob * vec2(0.94, 1.0)));
     k2 *= 1.0 - wi * uWin * uKl * (1.0 - ochr * 0.5);
+    k2 *= 1.0 - uLd * uKl * smoothstep(0.42, 0.04, length(vec2(odS.x + 0.5, 0.5 - odS.y) * vec2(1.0, 0.8)));   // v845: przygaszony lewy dolny róg
     c.rgb = k2;
   }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
-  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo });
+  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD });
 
-export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC }) {
+export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
   const galezie = new P.Container(), cienieG = new P.Graphics(), pluskG = new P.Graphics();
   cienieC.addChild(cienieG); ziemiaC.addChild(pluskG);
   const rogi = !K.galezie ? [] : [['lg', 0, 0, 0.24, 1.0], ['pg', 1, 0, 0.345, 1.15], ['ld', 0, 1, 0.24, 1.2], ['pd', 1, 1, 0.255, 1.2]].map(([n, ax, ay, szer, gl]) => {
-    const s = P.Sprite.from(`grafika/klimat/galezie-${n}.webp`); s.anchor.set(ax, ay); s.ax = ax; s.ay = ay; s.szer = szer; s.gl = gl; s.a = 1; galezie.addChild(s); return s;
+    const s = P.Sprite.from(`grafika/klimat/${K.ramka}-${n}.webp`); s.anchor.set(ax, ay); s.ax = ax; s.ay = ay; s.szer = szer; s.gl = gl; s.a = 1; galezie.addChild(s); return s;
   });
   const smugi = Array.from({ length: 34 }, () => ({ x: Math.random() * 1.2, y: Math.random() * 1.3 - 0.2, v: 2.1 + Math.random() * 0.9, d: 0.7 + Math.random() * 0.7, a: 0.45 + Math.random() * 0.55 }));
   const W = K.walka, mie = (a, b, q) => a + (b - a) * q; let wal = 0;
@@ -83,7 +92,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC }) {
       wal += (bitwa - wal) * Math.min(1, dt * 1.2);
       u.uMrok = mie(K.mrok, W.mrok, wal); u.uSzarosc = mie(K.szarosc, W.szarosc, wal); u.uWin = mie(K.winieta, W.winieta, wal); u.uKreska = mie(K.kreska, W.kreska, wal);
       u.uKl = moc; u.uKam[0] = kam.ox; u.uKam[1] = kam.oy; u.uKam[2] = kam.zz;
-      const l = zr.filter(z => { const x = z[0] * kam.zz + kam.ox, y = z[1] * kam.zz + kam.oy, r = z[2] * kam.zz; return x > -r && y > -r && x < kam.vw + r && y < kam.vh + r; });
+      const l = (K.swiatla.length ? [...zr, ...K.swiatla] : zr).filter(z => { const x = z[0] * kam.zz + kam.ox, y = z[1] * kam.zz + kam.oy, r = z[2] * kam.zz; return x > -r && y > -r && x < kam.vw + r && y < kam.vh + r; });
       if (l.length > LICZBA_SWIATEL) l.sort((a, c) => Math.hypot(a[0] - b.x, a[1] - b.y) - a[2] - Math.hypot(c[0] - b.x, c[1] - b.y) + c[2]);
       for (let i = 0; i < LICZBA_SWIATEL; i++) {
         const z = l[i]; u.uSw[i * 4 + 3] = z ? Math.min(1, z[3]) : 0; if (!z) continue;
@@ -91,7 +100,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC }) {
       }
       u.uBoh[0] = b.x * kam.zz + kam.ox; u.uBoh[1] = (b.y - 40) * kam.zz + kam.oy; u.uBoh[2] = mie(400, W.promien, wal) * kam.zz; u.uBoh[3] = mie(0.55, W.bohater, wal);
     },
-    krok(dt, czas, kam, { moc, ogien, deszcz, tlum, deszczG }) {
+    krok(dt, czas, kam, { moc, ogien, deszcz, tlum, deszczG, napis = null }) {
       // gałęzie: przypięte do rogów, uciekają trochę szybciej niż świat i wracają
       if (rogi.length) {
         const dx = px === null ? 0 : kam.kx - px, dy = py === null ? 0 : kam.ky - py; px = kam.kx; py = kam.ky;
@@ -102,7 +111,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC }) {
         for (const s of rogi) {
           if (!s.texture.baseTexture.valid) continue;
           s.scale.set(baza * s.szer * 1.22 / s.texture.width);
-          s.position.set(s.ax * kam.vw + (s.ax ? 1 : -1) * zap + wx * zap * s.gl * 0.83, s.ay * kam.vh + (s.ay ? 1 : -1) * zap + wy * zap * s.gl * 0.83);
+          s.position.set(s.ax * kam.vw + (s.ax ? 1 : -1) * zap + wx * zap * s.gl * 0.78, s.ay * kam.vh + (s.ay ? 1 : -1) * zap + wy * zap * s.gl * 0.78);   // najwyżej 0.94 zapasu: ucięty brzeg nigdy nie wchodzi w kadr
           s.rotation = Math.sin(czas * 0.5 + s.ax * 2 + s.ay) * 0.006;
           const bx = kam.bx, by = kam.by, pod = (s.ax ? bx > kam.vw - s.width : bx < s.width) && (s.ay ? by > kam.vh - s.height : by < s.height);   // bohater pod gałęzią: gałąź przygasa
           s.a += ((pod ? 0.3 : cel) - s.a) * Math.min(1, dt * 5); s.alpha = s.a * Math.min(1, 0.35 + moc);
@@ -132,13 +141,13 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC }) {
       for (const s of smugi) {
         s.y += s.v * dt * 1.6; s.x -= s.v * dt * 0.42;
         if (s.y > 1.05) { s.y = -0.15 - Math.random() * 0.4; s.x = Math.random() * 1.45; }
-        const x = s.x * kam.vw, y = s.y * kam.vh, d = 74 * s.d * sk, a = s.a * deszcz * (tlum ? 0.5 : 1);
+        const x = s.x * kam.vw, y = s.y * kam.vh, d = 74 * s.d * sk, a = s.a * deszcz * (tlum ? 0.5 : 1) * Math.min(pozaNapisem(napis, x, y), pozaNapisem(napis, x - d * 0.24, y + d)); if (a < 0.02) continue;
         deszczG.lineStyle(1.1 * sk, 0xe9eef6, 0.24 * a); deszczG.moveTo(x, y); deszczG.lineTo(x - d * 0.24, y + d);
         deszczG.lineStyle(1.7 * sk, 0xf6f9ff, 0.5 * a); deszczG.moveTo(x - d * 0.13, y + d * 0.55); deszczG.lineTo(x - d * 0.24, y + d);
       }
       // rozbryzgi: krótka korona kropel i kółko na ziemi
       pluskNa += dt * 70 * deszcz;
-      while (pluskNa > 1) { pluskNa--; if (pluski.length < 60) pluski.push({ x: (Math.random() * kam.vw - kam.ox) / kam.zz, y: (Math.random() * kam.vh - kam.oy) / kam.zz, t: 0, s: 0.7 + Math.random() * 0.7 }); }
+      while (pluskNa > 1) { pluskNa--; const x = (Math.random() * kam.vw - kam.ox) / kam.zz, y = (Math.random() * kam.vh - kam.oy) / kam.zz; if (pluski.length < 60 && !(mokro && mokro(x, y))) pluski.push({ x, y, t: 0, s: 0.7 + Math.random() * 0.7 }); }   // na wodzie zamiast rozbryzgu jest powolny krąg
       for (let i = pluski.length - 1; i >= 0; i--) {
         const p = pluski[i]; p.t += dt / 0.3; if (p.t >= 1) { pluski.splice(i, 1); continue; }
 const od = Math.hypot(p.x - ognisko.x, (p.y - ognisko.y) * 1.6); if (od < 78) continue;   // w ogniu nie pluska

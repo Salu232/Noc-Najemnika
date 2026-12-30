@@ -807,6 +807,7 @@ function rysujMikroAOIOboz(cg, OGNISKO, ROZDZIAL, MAPA, czas, ogS, skalaSwitu) {
   }
 }
 
+const MGLY_KLIMATU = klimatRozdzialu(ROZDZIAL)?.mgly ?? 1;   // v845: na Bagnie mgłę nad kanałami rysuje woda (mokradlo.js), dawna zostaje śladem
 export function klatkaGlebia25D(gra, zd) {
   if (gra) klatkaEdytorLive(gra);   // v527: przed warunkami mapy, działa na każdej mapie
   if ((!AKTYWNA_MAPA && !MA_KOWADLO && !KURHAN) || !gra) return;
@@ -868,7 +869,7 @@ export function klatkaGlebia25D(gra, zd) {
   }
 
   // 1. Niska mgła Y-sortowana
-  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit);
+  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit) * MGLY_KLIMATU;
   for (const m of s.mgly) {
     const mx = m.x0 + Math.sin(czas * m.v + m.faza) * m.amp;
     if (Math.abs(mx - kx) > vw / zz * 0.85 || Math.abs(m.y - ky) > vh / zz * 0.85) { m.sp.visible = false; continue; }

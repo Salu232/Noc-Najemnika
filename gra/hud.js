@@ -103,7 +103,7 @@ export function przygotujHud() {
     ustaw('mysl', pokazMysl, v => {
       el.mysl.textContent = ''; el.mysl.hidden = !v; el.mysl.classList.toggle('widac', !!v); el.mysl.classList.toggle('wedrowiec', !!v && gra.mysl.kto === 'wedrowiec'); el.mysl.classList.toggle('wiedzma', !!v && gra.mysl.kto === 'wiedzma'); el.mysl.classList.toggle('rycerz', !!v && gra.mysl.kto === 'rycerz'); el.mysl.classList.toggle('starzec', !!v && gra.mysl.kto === 'starzec');   // v505: kwestie wiedźmy z jej twarzą
       el.mysl.classList.remove('z-glosem'); slowaMysli = null; glosMysli = null;
-      if (!v) { czekaGlos = null; tekstGlosu = ''; return; }
+      if (!v) { czekaGlos = null; tekstGlosu = ''; gra.napisRamka = null; return; }
       const nazwa = v && GLOSY_MYSLI[v], kiedy = nazwa && SLOWA_GLOSU[nazwa], wyrazy = v.split(' ');
       czekaGlos = nazwa && GLOSY.has(nazwa) ? nazwa : null; tekstGlosu = v;
       if (czekaGlos && kiedy && kiedy.length === wyrazy.length) {
@@ -112,6 +112,7 @@ export function przygotujHud() {
         slowaMysli = { kiedy, sl: wyrazy.map((w, i) => { if (i) wn.append(' '); const sp = document.createElement('span'); sp.className = 'slowo'; sp.textContent = w; wn.append(sp); return sp; }) };
       } else el.mysl.textContent = v;
       document.documentElement.style.setProperty('--mysl-wys', el.mysl.offsetHeight + 'px');   // v821: dymek „E: …” staje nad napisem
+      { const q = el.mysl.getBoundingClientRect(); gra.napisRamka = q.width ? [q.left, q.top, q.right, q.bottom] : null; }   // v845 (Sal: „jasne smugi przebijają się przez napis”): za napisem deszcz przygasa (rysowanie.js, klimat.js)
     });
     if (czekaGlos && gra.mysl.tekst !== tekstGlosu) czekaGlos = null;
     if (czekaGlos && document.getElementById('prolog').hidden && document.getElementById('ekran-startu').hidden && document.getElementById('ekran-klawiszy').hidden && !document.documentElement.classList.contains('za-kurtyna')) {   // v215b: nie na karcie klawiszy (Patryk); v598: dopiero gdy mapa się odsłoni

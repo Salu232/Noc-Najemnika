@@ -53,7 +53,8 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { klimatRozdzialu, zrobKlimat, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
+import { klimatRozdzialu, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
+import { cienNaWodzie, odbicieSwiatla } from './klimat-woda.js';   // v845
 import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
@@ -525,7 +526,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let grunt = null;   // v583: trawa, ściółka i wydeptana ziemia (grunt.js); na mapie bez RYS.grunt i bez karty graficznej zostaje jeden kafel
   let mokradlo = null, brzegB = null;   // v584: żywa woda Bagna (mokradlo.js); bez karty graficznej zostaje woda liczona raz
   { const I = n => obrazyKurhanu[n], MK = RYS.mokradlo; if (karta && WODA && MK && obrazZiemi && RYS.grunt && I(MK.kafel) && I(MK.rzesa) && I(RYS.grunt.laka) && I(RYS.grunt.las)) try { const pole = poleBrzegu(SZER, WYS, (x, y) => glebia(x, y, true) <= 0.02); brzegB = { pole, tex: teksturaPola(P, pole) };
-    mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); mokradlo.brodzi = []; mokradlo.nogi = zrobNogiBagna(P, I(MK.kafel), MK.tint);   // v712
+    mokradlo = zrobWodeBagna(P, { kafel: I(MK.kafel), mul: obrazZiemi, rzesa: I(MK.rzesa), pole, polTex: brzegB.tex, W: SZER, H: WYS, tint: MK.tint }); if (KLIMAT?.woda) mokradlo.klimat(KLIMAT.woda.olej ?? 1, 0); mokradlo.brodzi = []; mokradlo.nogi = zrobNogiBagna(P, I(MK.kafel), KLIMAT?.woda ? MK.tint.map(v => v * (1 - 0.35 * (KLIMAT.woda.olej ?? 1))) : MK.tint);   // v712
     } catch (e) { console.warn('[MOKRADŁO]', e); mokradlo = brzegB = null; } }
   if (karta && obrazZiemi && (!RYS.mokradlo || brzegB) && RYS.grunt && obrazyKurhanu[RYS.grunt.laka] && obrazyKurhanu[RYS.grunt.las]) try { grunt = zrobGrunt(P, { ziemia: obrazZiemi, laka: obrazyKurhanu[RYS.grunt.laka], las: obrazyKurhanu[RYS.grunt.las], W: SZER, H: WYS, drzewa: DRZEWA, sciezki: [{ pkt: DROGA.map(p => [p.x, p.y]), szer: RYS.grunt.droga || 90 }, ...(RYS.grunt.sciezki || [])], place: [[OGNISKO.x, OGNISKO.y, RYS.grunt.ognisko || 180], ...(RYS.grunt.place || [])], barwa: RYS.grunt.barwa, cechy: RYS.grunt.cechy, brzeg: brzegB }); ziemia.visible = plamy.visible = false; } catch (e) { console.warn('[GRUNT]', e); }
   // v233: bruk dawnego miasta (bruk-ruin od Ati, kafel jak ziemia 0,45) w elipsie z postrzępionym brzegiem i dziurami, gdzie wyłazi ziemia
@@ -760,6 +761,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     droga.addChild(zyweDrogi.C);
   }
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
+  if (KLIMAT?.woda && WODA) droga.addChild(cienNaWodzie(P, { W: SZER, H: WYS, glebia, chata: CHATA_WIEDZMY, kladki: KLADKI, PERSP }));   // v845: prawie czarny cień na wodzie, pod obrazem chaty z podestem
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
     if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI, ROZDZIAL.mapa.brod); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
@@ -975,7 +977,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       for (let k of KLADKI) { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, w = k.szer * 1.0; const cx = dx / L * 26, cy = dy / L * 26, k0 = k; k = { a: { x: k0.a.x + cx, y: k0.a.y + cy }, b: { x: k0.b.x - cx, y: k0.b.y - cy } };   /* v703: cień kończy się przed brzegiem */
         cK.beginFill(0x000000, 0.62); cK.drawPolygon([k.a.x + nx * w + 7, k.a.y + ny * w * PERSP + 13, k.b.x + nx * w + 7, k.b.y + ny * w * PERSP + 13, k.b.x - nx * w + 7, k.b.y - ny * w * PERSP + 13, k.a.x - nx * w + 7, k.a.y - ny * w * PERSP + 13]); cK.endFill(); }
       try { cK.filters = [new P.BlurFilter(7, 2)]; } catch (e) { /* bez rozmycia */ }
-      wodaG.addChild(cK); }
+      if (!KLIMAT?.woda) wodaG.addChild(cK); }
     const kladkiK = new P.Container(); kladkiK.scale.y = PERSP; wodaG.addChild(kladkiK);
     // v483 (do poprawy #35, Sal: „płaskie, niedopasowane deski/paliki przy kładce”): usunięte rysowane wektorowo deski i pale za zarwaną kładką przy chacie (v350)
     for (const k of KLADKI) if (texK) {
@@ -1252,6 +1254,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // v723: czy w tym miejscu widać otwartą wodę (kółka deszczu): nie pod dachem, ścianą, pomostem ani na kładkach
   const naTafli = (x, y) => WODA ? glebia(x, y) > 0.15 && [[0, 0], [22, 0], [-22, 0], [0, 12], [0, -12]].every(([dx, dy]) => { const q = { x: x + dx, y: y + dy }; return !strefaChatyWiedzmy(q) && !(CHATA_WIEDZMY && (wWielokacie(q.x, q.y, CHATA_WIEDZMY.dach) || wWielokacie(q.x, q.y, CHATA_WIEDZMY.obrys))) && !KLADKI.some(k => { const ex = k.b.x - k.a.x, ey = k.b.y - k.a.y, u = Math.max(0, Math.min(1, ((q.x - k.a.x) * ex + (q.y - k.a.y) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(q.x - k.a.x - ex * u, q.y - k.a.y - ey * u) < k.szer; }); })
     : TAFLA && odJeziora(x, y) > 16 ? TAFLA.deska(x, y) < -8 : STRUMYK.length > 0 && odStrumyka(x, y) < 34;
+  const wodaPod = (x, y) => WODA && glebia(x, y, true) > 0.08;   // v845
   const RK = RYS.rekwizyty;   // E0.3av: położenia rekwizytów z danych rozdziału (dziś tylko Bagno)
   if (RK) {
     // 1. Cienie zanurzenia pod palami chaty i kładką + dynamiczna warstwa odbić/kręgów na wodzie
@@ -3251,7 +3254,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
-  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat }) : null; if (klimat) klimatC.addChild(klimat.galezie);
+  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : null }) : null; if (klimat) klimatC.addChild(klimat.galezie);
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -5320,18 +5323,20 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
           odbicieOgnia(bagnoPlamki, l.lx, l.y + 14, 62, 15, 0.6, czas, l.faza, glebia);
         }
         for (const l of latarnieWOW) if (l.b.nadWoda > 1) odbicieOgnia(bagnoPlamki, l.b.x, l.b.nadWoda, 105, 17, 0.7 + 0.2 * Math.min(1, (gra.mroczek || 0) / 0.6), czas, l.f, glebia);   // v723: latarnia u okapu chaty wisi nad wodą (nadWoda: linia wody pod nią)
+        const KW = klimat && KLIMAT.woda, mW = KW ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) : 0;   // v845
+        if (KW) { if (mokradlo) mokradlo.klimat((KW.olej ?? 1) * (0.55 + 0.45 * mW), (KW.mgla ?? 1) * mW); if (mW > 0.02) for (const o of KW.odbicia || []) if (Math.abs(o.x - kam.x) < 1100 && Math.abs(o.y - kam.y) < 800) odbicieSwiatla(bagnoPlamki, { ...o, moc: o.moc * mW }, czas, wodaPod); }
         bagnoPlamki.reszta();
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
-        if (bagnoDeszczKregi.length < 18 && Math.random() < dt * 14) {
+        if (bagnoDeszczKregi.length < (KW ? 26 : 18) && Math.random() < dt * 14) {
           const rx = kam.x + (Math.random() - 0.5) * 900, ry = kam.y + (Math.random() - 0.5) * 560;
-          if (naTafli(rx, ry)) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: 0.55 + Math.random() * 0.35, r1: 9 + Math.random() * 8 });
+          if (naTafli(rx, ry)) bagnoDeszczKregi.push({ x: rx, y: ry, t: 0, czas: KW ? 1.5 + Math.random() * 1.1 : 0.55 + Math.random() * 0.35, r1: KW ? 13 + Math.random() * 11 : 9 + Math.random() * 8 });   // v845 (Sal): powolne kręgi
         }
         for (let i = bagnoDeszczKregi.length - 1; i >= 0; i--) {
           const k = bagnoDeszczKregi[i]; k.t += dt;
           if (k.t >= k.czas) { bagnoDeszczKregi.splice(i, 1); continue; }
           const q = k.t / k.czas, r = 2 + (k.r1 - 2) * q;
-          bagnoWodaEfekty.lineStyle(0.8, 0x87938c, 0.17 * (1 - q));   // v485: kręgi deszczu mają być subtelnym stalowym błyskiem, nie jasną obwódką
-          bagnoWodaEfekty.drawEllipse(k.x, k.y, r, r * PERSP);
+          bagnoWodaEfekty.lineStyle(KW ? 1 : 0.8, KW ? 0xa9bab2 : 0x87938c, (KW ? 0.34 : 0.17) * (1 - q));   // v485: kręgi deszczu mają być subtelnym stalowym błyskiem, nie jasną obwódką
+          bagnoWodaEfekty.drawEllipse(k.x, k.y, r, r * PERSP); if (KW && q > 0.22) { bagnoWodaEfekty.lineStyle(0.8, 0x9fb0a8, 0.2 * (1 - q)); bagnoWodaEfekty.drawEllipse(k.x, k.y, r * 0.55, r * 0.55 * PERSP); }
           bagnoWodaEfekty.lineStyle(0);
         }
         if (bagnoBable.length < 6 && Math.random() < dt * 1.8) {
@@ -6967,6 +6972,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         kr.y += kr.v * dt * 1.4; kr.x -= kr.v * dt * 0.25;
         if (kr.y > 1) { kr.y -= 1.05; kr.x = Math.random() * 1.2; }
         const x = kr.x * vw, y = kr.y * vh, d = 16 * kr.d;
+        if (gra.napisRamka && gra.mysl.czas > 0 && pozaNapisem(gra.napisRamka, x, y) < 0.6) continue;   // v845: nie przez napis
         deszcz.moveTo(x, y); deszcz.lineTo(x - d * 0.18, y + d);
       }
     }
@@ -7042,7 +7048,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
     const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
-    if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz });
+    if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null });
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);

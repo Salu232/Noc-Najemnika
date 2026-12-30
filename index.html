@@ -225,7 +225,8 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
   position: fixed; z-index: 2; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: min(720px, calc(100vw - 32px)); margin: 0; text-align: left; display: flex; align-items: center; gap: 14px;
   padding: 12px 26px; box-sizing: border-box; border-radius: 40px;
-  background: radial-gradient(ellipse at center, rgba(6, 5, 4, 0.78) 0%, rgba(6, 5, 4, 0.55) 60%, rgba(6, 5, 4, 0) 100%);
+  background: linear-gradient(90deg, rgba(6, 5, 4, 0) 0%, rgba(6, 5, 4, 0.88) 9%, rgba(6, 5, 4, 0.88) 68%, rgba(6, 5, 4, 0) 100%);   /* v845 (Sal: „lekko zagęść ciemne tło pod napisami”) */
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
   font-family: var(--font-tytul); font-size: clamp(18px, 4.2vw, 24px); line-height: 1.25; text-wrap: balance;
   color: var(--tekst); text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none;
 }

@@ -35,7 +35,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 vS; uniform sampler2D uWoda; uniform sampler2D uSzum; uniform sampler2D uMul; uniform sampler2D uRzesa; uniform float uCzas; uniform vec3 uTint;` + POLE_GLSL + `
+varying vec2 vS; uniform sampler2D uWoda; uniform sampler2D uSzum; uniform sampler2D uMul; uniform sampler2D uRzesa; uniform float uCzas; uniform vec3 uTint; uniform float uOlej; uniform float uMgla;` + POLE_GLSL + `
 vec2 fala(vec2 p, float t) { float a = texture2D(uSzum, p / vec2(230.0, 96.0) + vec2(t * 0.009, t * 0.016)).r - 0.5, b = texture2D(uSzum, p / vec2(124.0, 47.0) + vec2(-t * 0.013, t * 0.010) + 0.4).g - 0.5; return vec2(a * 15.0 + b * 7.0, a * 3.0 + b * 3.6); }
 float blyski(vec2 p, float t) { return texture2D(uSzum, p / vec2(520.0, 58.0) + vec2(t * 0.008, -t * 0.006)).g * texture2D(uSzum, p / vec2(300.0, 40.0) + vec2(-t * 0.011, t * 0.009) + 0.3).r; }
 void main() {
@@ -54,15 +54,24 @@ void main() {
   c *= 1.0 - 0.35 * smoothstep(0.62, 0.69, g) * (1.0 - kr); c = mix(c, mix(vec3(rz.g), rz, 0.72) * vec3(0.66, 0.70, 0.50), kr * 0.78 * smoothstep(3.0, 14.0, d));
   float lin = d - 8.0 - 2.6 * sin(t * 0.7 + s1 * 14.0); c += smoothstep(1.9, 0.0, abs(lin)) * smoothstep(-0.02, 0.2, s2) * vec3(0.12, 0.15, 0.13);                      // cienkie fale przy brzegu
   float lin2 = d - 24.0 - 5.0 * sin(t * 0.42 + s1 * 11.0 + 2.0); c += smoothstep(1.6, 0.0, abs(lin2)) * smoothstep(0.06, 0.26, s2) * vec3(0.06, 0.08, 0.07);
+  if (uOlej > 0.0) {   // v845 (Sal: „czerń/ciemna zieleń, żeby błotniste wyspy miały wyraźniejszą krawędź”): głębia ciężka i oleista, jaśniej tylko przy samym brzegu
+    float g2 = smoothstep(3.0, 62.0, d), l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(c, l * vec3(0.62, 1.06, 0.90), 0.45 * uOlej * g2);
+    c *= mix(1.0, mix(0.96, 0.72, g2), uOlej); c = mix(c, c * c * 2.6 + c * 0.62, 0.4 * uOlej * g2) * mix(vec3(1.0), vec3(1.0, 1.12, 1.02), uOlej * g2);
+    c += smoothstep(0.30, 0.62, blyski(p * 0.8 + f, t * 0.7)) * vec3(0.030, 0.046, 0.042) * uOlej * g2;      // tłusty połysk zamiast mlecznej tafli
+  }
+  if (uMgla > 0.0) {   // niska mgła tylko nad kanałami: rysuje ją woda, więc leży pod chatą, podestem i kładkami
+    float n = 0.62 * texture2D(uSzum, p / vec2(1150.0, 420.0) + vec2(t * 0.0045, -t * 0.0012)).r + 0.38 * texture2D(uSzum, p / vec2(410.0, 150.0) + vec2(-t * 0.007, t * 0.002) + 0.37).g;
+    c = mix(c, vec3(0.30, 0.335, 0.305) * (0.85 + 0.5 * n), smoothstep(0.42, 0.62, n) * smoothstep(8.0, 70.0, d) * 0.74 * uMgla);
+  }
   gl_FragColor = vec4(c, 1.0);
 }`;
 
 export const fakturaKafla = (P, im) => { const b = new P.BaseTexture(im); b.wrapMode = P.WRAP_MODES.REPEAT; b.mipmap = P.MIPMAP_MODES.ON; return new P.Texture(b); };
 export function zrobWodeBagna(P, { kafel, mul, rzesa, pole, polTex, W, H, tint = [0.80, 0.94, 0.80] }) {
-  const u = { uWoda: fakturaKafla(P, kafel), uMul: fakturaKafla(P, mul), uRzesa: fakturaKafla(P, rzesa), uBrzeg: polTex, uRamaB: new Float32Array([pole.w, pole.h, pole.k]), uCzas: 0, uTint: new Float32Array(tint),
+  const u = { uWoda: fakturaKafla(P, kafel), uMul: fakturaKafla(P, mul), uRzesa: fakturaKafla(P, rzesa), uBrzeg: polTex, uRamaB: new Float32Array([pole.w, pole.h, pole.k]), uCzas: 0, uTint: new Float32Array(tint), uOlej: 0, uMgla: 0,
     uSzum: P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }) };
   const g = new P.Geometry().addAttribute('aVertexPosition', new Float32Array([0, 0, W, 0, W, H, 0, H]), 2).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])), m = new P.Mesh(g, P.Shader.from(WIERZCH, WODA, u)); m.eventMode = 'none';
-  return { m, tik(dt) { u.uCzas = (u.uCzas + dt) % 4000; } };
+  return { m, tik(dt) { u.uCzas = (u.uCzas + dt) % 4000; }, klimat(olej, mgla) { u.uOlej = olej; u.uMgla = mgla; } };
 }
 
 // v712: woda dokoła brodzących po bagnie (dotąd równe elipsy z kreską). Tafla zakrywa cięcie sylwetki postrzępioną linią, pod nią ciemne odbicie, z ruchem rusza się dziób fali,

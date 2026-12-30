@@ -1,5 +1,5 @@
 # Gałęzie Sala (fg_branches.png) na cztery rogi: bez jasnych drobin i poświaty, w kolorze tuszu.
-# python3 narzedzia/klimat/galezie.py <fg_branches.png> grafika/klimat
+# python3 narzedzia/klimat/galezie.py <obraz.png> grafika/klimat [nazwa]   (nazwa: galezie = Polana, bagno = Bagno)
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -15,8 +15,9 @@ pole = nd.sum(A > 0.15, etyk, range(1, n + 1)); male = np.isin(etyk, 1 + np.wher
 v = np.clip(L, 0, 110) * 0.62
 rgb = np.stack([v * 0.96, v * 0.98, v * 1.06], 2)
 out = np.dstack([rgb, A * 255]).astype('uint8')
+NAZWA = sys.argv[3] if len(sys.argv) > 3 else 'galezie'
 rogi = {'lg': (0, 0, .24, .36), 'pg': (.655, 0, 1, .56), 'ld': (0, .58, .24, 1), 'pd': (.745, .58, 1, 1)}
 for k, (x0, y0, x1, y1) in rogi.items():
     r = Image.fromarray(out[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)])
-    r.save(f'{sys.argv[2]}/galezie-{k}.webp', quality=88, method=6); print(k, r.size)
+    r.save(f'{sys.argv[2]}/{NAZWA}-{k}.webp', quality=88, method=6); print(k, r.size)
 Image.fromarray(out).save('/tmp/pop/gal.png')
