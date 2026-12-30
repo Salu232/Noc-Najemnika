@@ -128,6 +128,46 @@ export default {
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
     teren: { bez: ['jezioro', 'mlyn', 'mostek'], wolne: [[3900, 3100, 1250]] },
+    miejsca: {   // v848: światło i cień poszczególnych miejsc (klimat-miejsca.js); współrzędne świata
+      czern: [
+        // rozkopane groby na cmentarzu
+        { pod: [[8729, 6845], [8761, 6829], [8787, 6838], [8753, 6868]], r: 2, moc: 0.9 },
+        { pod: [[8773, 6876], [8793, 6865], [8821, 6876], [8801, 6893]], r: 2, moc: 0.9 },
+        { pod: [[8826, 6903], [8863, 6885], [8894, 6900], [8856, 6925]], r: 2, moc: 0.9 },
+        { pod: [[9168, 6925], [9203, 6903], [9234, 6914], [9201, 6942]], r: 2, moc: 0.9 },
+        { pod: [[9022, 7008], [9042, 6999], [9073, 7008], [9044, 7028]], r: 2, moc: 0.9 },
+        { pod: [[9085, 7039], [9108, 7030], [9138, 7041], [9111, 7058]], r: 2, moc: 0.9 },
+        { pod: [[8927, 7124], [8962, 7104], [8997, 7116], [8952, 7143]], r: 2, moc: 0.9 },
+        // dół pod drzewem wisielca: cały i sam środek
+        { pod: [[1060, 2262], [1094, 2245], [1134, 2238], [1179, 2243], [1219, 2267], [1212, 2291], [1179, 2308], [1134, 2314], [1094, 2301], [1067, 2281]], r: 4, moc: 0.62 }, { pod: [[1094, 2267], [1121, 2256], [1156, 2254], [1192, 2267], [1197, 2284], [1170, 2298], [1134, 2301], [1103, 2289]], r: 6, moc: 0.9 },
+        // głąb sztolni
+        { pod: [[647, 5405], [698, 5407], [737, 5433], [743, 5510], [717, 5530], [662, 5498], [644, 5455]], r: 5, moc: 0.95 },
+      ],
+      // cztery posągi w mauzoleum: zimne światło pada z wejścia do krypty
+      cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.86 })),
+      zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3483, 3266, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
+      blyski: [
+        ...[[3483, 3266], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, barwy: [0xffc070, 0xd8702c] })),
+        { x: 4760, y: 3190, rx: 120, ry: 60, ile: 20, moc: 1.2, barwy: [0xffc070, 0xd8702c] },   // kuźnia
+        { x: 2060, y: 4960, rx: 170, ry: 62, ile: 28, moc: 1.15, barwy: [0xe2a4ff, 0x8a3cc8] },   // runa: kałuże przed progiem chaty
+      ],
+      poswiaty: [
+        [2000, 4884, 120, 52, 0x9a48e0, 0.5], [2050, 4960, 200, 80, 0x7a34c0, 0.2],   // próg pod runą
+        [7890, 5335, 130, 70, 0x9cd0ff, 0.8], [7835, 5435, 150, 80, 0x7ab4ea, 0.6], [7770, 5545, 200, 90, 0x5c98d0, 0.36],   // wejście do krypty
+      ],
+      mgly: [
+        { sciezka: [[7900, 5320], [7830, 5430], [7770, 5520], [7680, 5610], [7560, 5680]], ile: 16, szer: 210, wys: 84, moc: 0.6, czas: 15, barwa: 0xb4d2ea },   // krypta: spływa po schodach na posadzkę
+        { sciezka: [[4330, 2700], [4500, 2800], [4680, 2880], [4860, 2950], [5000, 3010]], ile: 14, szer: 330, wys: 120, moc: 0.6, czas: 80 },   // za kościołem
+      ],
+    },
+    // v848: obóz z wozem, cienie od ogniska jak na Polanie; tylko gdy ognisko stoi przy wozie (noc 1)
+    cienieGdzie: [1800, 7320], cienieMoc: 0.46,
+    cienie: [
+      { a: [70, -62], b: [205, -28], r: 24, h: 92, max: 190 }, { a: [215, -45], b: [275, -20], r: 30, h: 60, max: 130 },   // wóz i jego dyszel ze skrzyniami
+      { a: [-160, 0], b: [-90, -34], r: 12, h: 30 }, { a: [-150, 62], b: [-78, 104], r: 13, h: 26 }, { a: [-8, 172], b: [78, 134], r: 13, h: 26 },   // trzy kłody
+      { a: [-205, 34], b: [-205, 34], r: 26, h: 44 }, { a: [-245, 128], b: [-245, 128], r: 20, h: 82, max: 135 }, { a: [-330, 160], b: [-300, 145], r: 18, h: 50 },   // pniak, kowal, jego stół
+      { a: [-350, -30], b: [-225, -70], r: 16, h: 34 },   // martwy koń
+    ],
   },
   rysunek: {
     // v722 (pomysł 17): przyłbica Rycerza oparta o kłodę i wiązka ziół z kością po Wiedźmie; [dx, dy] od ogniska, osobno na każdą noc
@@ -141,7 +181,7 @@ export default {
       objazd: [] } },   // v679: trakt wychodzi z bramy SW prosto z bruku i dopiero dalej skręca (tylko rysunek; tak samo jak przy bramie SE)
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
-    ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 480 },
+    ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 640 },
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa0988e }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,

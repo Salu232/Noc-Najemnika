@@ -23,6 +23,9 @@ const DOMYSLNY = {
   swiatlaMapy: 0,    // ogień z wzorców i latarnie (koksowniki, kuźnia, kapliczki) też odkrywa ciemność i grzeje ziemię: mnożnik promienia
   swiatla: [],       // światła, które nie są ogniem (kocioł, runy): [x, y, promień, moc]
   woda: null,        // mapa z wodą (klimat-woda.js): { olej, mgla, odbicia: [{ x, y, dl, szer, moc, barwy }] }
+  miejsca: null,     // v848: czerń dołów, cienie posągów, zaułki, błyski na bruku i niskie mgły (klimat-miejsca.js)
+  cienieMoc: 0.26,   // siła jednej z czterech warstw cienia od ogniska
+  cienieGdzie: null, // [x, y]: cienie od ogniska tylko wtedy, gdy obóz stoi w tym miejscu
   cienie: null,      // przedmioty przy ognisku: { a: [x, y], b: [x, y], r, h } względem ogniska; a–b to ślad na ziemi, r połowa grubości, h wysokość
 };
 
@@ -137,7 +140,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
       }
       // cienie rzeczy od ogniska: cztery położenia płomienia dają miękki brzeg, cień drży razem z ogniem
       cienieG.clear();
-      if (K.cienie && ogien > 0.05 && moc > 0.02) {
+      if (K.cienie && ogien > 0.05 && moc > 0.02 && (!K.cienieGdzie || Math.hypot(K.cienieGdzie[0] - ognisko.x, K.cienieGdzie[1] - ognisko.y) < 60)) {
         const F = ognisko;
         for (let n = 0; n < 4; n++) {
           const lx = Math.sin(czas * (5.1 + n) + n * 2.1) * 5 + (n - 1.5) * 7, ly = Math.cos(czas * (4.3 + n * 0.7) + n) * 3, H = 62 + 9 * Math.sin(czas * (6.7 + n * 1.3) + n * 1.9) + n * 7;
@@ -146,7 +149,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
             for (const [x, y] of [c.a, c.b]) for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832; pk.push([x + Math.cos(a) * c.r, y + Math.sin(a) * c.r * 0.5]); }
             const sx = (c.a[0] + c.b[0]) / 2 - lx, sy = (c.a[1] + c.b[1]) / 2 - ly, od = Math.hypot(sx, sy * 1.3), dl = Math.min(c.max || 105, od * c.h / Math.max(14, H + 30 - c.h * 0.6)) * (0.8 + 0.14 * n);
             const ux = sx / Math.hypot(sx, sy), uy = sy / Math.hypot(sx, sy), daleko = pk.map(p => [p[0] + ux * dl * 1.0 + (p[0] - (c.a[0] + c.b[0]) / 2) * 0.12, p[1] + uy * dl * 0.8]);
-            cienieG.beginFill(0x000000, 0.26 * moc * Math.min(1, ogien) * Math.max(0.6, 1 - od / 900));
+            cienieG.beginFill(0x000000, K.cienieMoc * moc * Math.min(1, ogien) * Math.max(0.6, 1 - od / 900));
             cienieG.drawPolygon(otoczka(pk.concat(daleko)).flatMap(p => [F.x + p[0], F.y + p[1]])); cienieG.endFill();
           }
         }

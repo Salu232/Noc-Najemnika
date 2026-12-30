@@ -56,6 +56,7 @@ import * as O from './obrazki.js';
 import { klimatRozdzialu, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { cienNaWodzie, odbicieSwiatla, zrobRzeke } from './klimat-woda.js';   // v845
 import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
+import { zrobMiejsca } from './klimat-miejsca.js';   // v848
 import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
@@ -1140,11 +1141,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const naRzece = KLIMAT?.rzeka ? (x, y) => { const j = odJeziora(x, y); if (j > 8) return 1; if (STAW.some(L => wWielokacie(x, y, L))) return 1; return odStrumyka(x, y) < 58 ? 1 : 0; } : null;
   const rzekaC = new P.Container(), rzeka = naRzece ? zrobRzeke(P, rzekaC, zrobPlamki, KLIMAT.rzeka, naRzece, PERSP) : null; if (rzeka) droga.addChild(rzekaC);
   let lasKlimat = null; const ognieMapy = KLIMAT?.swiatlaMapy ? [...WZORCE.flatMap(w => (w.swiatla || []).map(q => [q[0], q[1] + 16, Math.max(150, q[2] * KLIMAT.swiatlaMapy), Math.min(1, 0.45 + q[3] * 0.5)])), ...BUDOWLE.filter(b => b.swieci).map(b => [b.x, b.y - 20, 250, 0.85]), ...(KLIMAT.ognie || [])] : [];   // v846
+  let miejsca = null;   // v848
   if (KLIMAT?.teren) {   // v846 (Sal: „mocny, miękki cień kontaktowy”, „połączyć gęstsze partie lasu w ciemne plamy”)
     const KT = KLIMAT.teren, B = { wielokaty: [], linie: [], kola: [] };
     for (const w of WZORCE) if (!(KT.bez || []).includes(w.id)) { B.wielokaty.push(...(w.wielokaty || [])); B.linie.push(...(w.sciany || [])); B.kola.push(...(w.kola || [])); for (const [x, y] of w.cokoly || []) B.kola.push([x, y - 6, 34]); }
     for (const b of BUDOWLE) { for (const L of zPodstawy(b, 'p') || []) B.wielokaty.push(L.map(q => { const o = punktBudowli(b, q); return [o.x, o.y]; })); if (!zPodstawy(b, 'p')) for (const [dx, dy, r] of b.kola || []) B.kola.push([b.x + dx, b.y + dy + 6, r]); }
     const gdzie = swiat.getChildIndex(slady);
+    if (KLIMAT.miejsca) { miejsca = zrobMiejsca(P, KLIMAT.miejsca, { plamki: zrobPlamki, bryly: B, bruk: naBrukuMiasta, mgla: T.mgla, PERSP }); swiat.addChildAt(miejsca.C, gdzie); }   // v848
     if (KT.podstawy !== 0) swiat.addChildAt(cienPodstaw(P, { W: SZER, H: WYS, bryly: B, PERSP, moc: KT.podstawy ?? 1 }), gdzie);
     if (KT.las !== 0) { lasKlimat = plamyLasu(P, { W: SZER, H: WYS, drzewa: DRZEWA.filter(d => !d.niski), drogi: [DROGA, ...TROPY.map(t => t.pkt)], wolne: [...WZORCE.map(w => [...w.srodek, w.r * 0.62]), ...(KT.wolne || []), [OGNISKO.x, OGNISKO.y, 360]], PERSP, moc: KT.las ?? 1 }); swiat.addChildAt(lasKlimat, gdzie); }
   }
@@ -7064,6 +7067,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
     const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
     if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null });
+    if (miejsca) miejsca.krok({ czas, kam: kamK, moc: mocK });   // v848
     if (rzeka) rzeka({ dt, czas, kam: kamK, moc: mocK, deszcz: RYS.deszcz ? 1 - (gra.slonce || 0) : 0 });   // v847
     {
       const f = [];
