@@ -6372,6 +6372,13 @@ void main() {
     for (const p of gra.iskry) { const s = pulaIskier.wez(); s.position.set(p.x, p.y); s.width = s.height = 10; s.alpha = Math.min(1, p.t * 5); }
     pulaIskier.koniec();
 
+    // v837: fala Wiedźmy ma ten sam krąg co ciosy innych bossów, widoczny aż do wybuchu (sam pierścień gasł, zanim uderzyła)
+    for (const e of gra.wrogowie) if (e.wybuch && e.stan === 'mgla') {
+      const W = e.wybuch, q = ogr(e.t / W.zap, 0, 1), zK = krag(W.x, W.y, W.r, q);
+      znakiZiemia.lineStyle(zK ? 0 : 3, 0xff5a3a, 0.85); znakiZiemia.beginFill(0xff3a1a, 0.1 + 0.25 * q); znakiZiemia.drawEllipse(W.x, W.y, W.r, W.r * PERSP); znakiZiemia.endFill();
+      znakiZiemia.lineStyle(0); znakiZiemia.beginFill(0xff6a3a, 0.3); znakiZiemia.drawEllipse(W.x, W.y, W.r * q, W.r * PERSP * q); znakiZiemia.endFill();
+    }
+
     // pierścienie
     for (let i = pierscienie.length - 1; i >= 0; i--) {
       const r = pierscienie[i]; r.t += dt; const q = r.t / r.czas;

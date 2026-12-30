@@ -325,6 +325,7 @@ export const WROGOWIE = {
     zamach: 0.8,
     skok: 0.3,
     obrazenia: 19,        // v190: było 16
+    fala: { r: 110, zapowiedz: 1.05, sila: 0.9 },   // v837 (Sal: „jak się teleportuje, to atakuje wybuchem i nie możesz się obronić”): było r 125, 0,45 s i blok nie działał. Musi się zmieścić w znikaniu (1,1 s)
     odpoczynek: 1.1,
     ciezki: false,
     pocisk: { szybkosc: 255, promien: 13, zycie: 2.6 },

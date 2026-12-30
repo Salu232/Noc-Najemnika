@@ -2396,7 +2396,7 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
   const pm = e.typ.przemiana;
   if (pm && e.faza === 1 && e.zycie <= e.zycieMax * pm.prog) {             // boss: klątwa go bierze, druga faza
     e.zycie = Math.max(e.zycie, Math.ceil(e.zycieMax * pm.prog)); e.faza = 2;
-    e.stan = 'przemiana'; e.t = 0; e.at = null; e.nast = null; e.cel = null; e.vx = e.vy = 0;
+    e.stan = 'przemiana'; e.t = 0; e.wybuch = null; e.at = null; e.nast = null; e.cel = null; e.vx = e.vy = 0;
     e.szybkosc *= pm.szybkosc; e.mOdp *= pm.odpoczynek; if (e.typ.czary) e.odpoczynek *= pm.odpoczynek;
     if (pm.zycie2) { e.zycie = Math.ceil(e.zycie * pm.zycie2); e.zycieMax = Math.ceil(e.zycie / pm.prog); }   // dłuższa druga faza; pasek dalej w połowie
     gra.wstrzas = Math.max(gra.wstrzas, 14); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.15);
@@ -2438,8 +2438,8 @@ function zranWroga(gra, e, ile, kat, odrzut, przerywa, przecina = false, zKlatwy
     if (e.ciecia.length >= 2 && gra.czas - (e.ucieczkaT ?? -9) > (e.faza === 2 ? 4 : 5.5)) {
       e.ucieczkaT = gra.czas; e.ciecia = []; e.seria = null; e.czar = null;
       e.stan = 'mgla'; e.t = 0; e.widac = 1; e.przeszla = false; e.poMgle = true; gra.zdarzenia.push({ typ: 'glos', n: 'wiedzma-robaku', wiedzma: true, kwestia: true });   // v194: „Ty… robaku!” przy ucieczce po ciosach
-      // v191 (Antigravity: „po 2 ciosach w zwarciu fala odepchnięcia”): znikając, odpycha falą wokół siebie po 0,45 s zapowiedzi
-      e.wybuch = { x: e.x, y: e.y, r: 125 }; gra.zdarzenia.push({ typ: 'zapowiedzWiedzmy', x: e.x, y: e.y, r: 125, czas: 0.45 });
+      // v191 (Antigravity: „po 2 ciosach w zwarciu fala odepchnięcia”): znikając, odpycha falą wokół siebie po zapowiedzi (v837: 1,05 s, da się wyjść, odskoczyć albo zasłonić)
+      const F = e.typ.fala; e.wybuch = { x: e.x, y: e.y, r: F.r, zap: F.zapowiedz }; gra.zdarzenia.push({ typ: 'zapowiedzWiedzmy', x: e.x, y: e.y, r: F.r, czas: F.zapowiedz });
     }
   }
   // v191 (Patryk 1 XII: „mocny atak i szybko cofam się, nawet nie zdąży mnie trafić, i tak go ubijasz”): rycerz trafiony z przodu,
@@ -2913,10 +2913,12 @@ function aktualizujWrogow(gra, dt) {
     }
     if (e.stan === 'mgla') {                                              // wiedźma znika we mgle i staje gdzie indziej, z dala od bohatera
       const T = 0.55;
-      if (e.wybuch && e.t >= 0.45) {                                     // v191: fala odepchnięcia z miejsca, gdzie stała
+      if (e.wybuch && e.t >= e.wybuch.zap) {                                     // v191: fala odepchnięcia z miejsca, gdzie stała
         const wb = e.wybuch; e.wybuch = null; gra.zdarzenia.push({ typ: 'falaWiedzmy', x: wb.x, y: wb.y, r: wb.r }); gra.wstrzas = Math.max(gra.wstrzas, 6);
-        const kb = Math.atan2(b.y - wb.y, b.x - wb.x);
-        if (Math.hypot(b.x - wb.x, (b.y - wb.y) / PION) < wb.r + b.promien && !(b.nietykalny > 0) && b.stan !== 'upadl') zranBohatera(gra, e.obrazenia * 0.9, kb, true);
+        if (Math.hypot(b.x - wb.x, (b.y - wb.y) / PERSP_K) < wb.r + b.promien) {   // v837: zasięg równo z kręgiem na ziemi; idzie przez trafBohatera jak ciężki cios dookoła: blok zatrzymuje trzy czwarte, unik całość, sparować się nie da
+          if (b.blok) b.kat = Math.atan2(wb.y - b.y, wb.x - b.x);
+          trafBohatera(gra, { x: wb.x, y: wb.y, typ: { ciezki: true }, at: { dookola: true, obrazenia: typ.fala.sila }, obrazenia: e.obrazenia, vx: 0, vy: 0, stan: 'pocisk' });
+        }
       }
       if (e.t < T) e.widac = 1 - e.t / T;
       else {
