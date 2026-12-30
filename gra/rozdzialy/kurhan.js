@@ -127,7 +127,7 @@ export default {
       { x: 1045, y: 2160, r: 1200, barwa: [0.78, 0.80, 0.84], moc: 0.7 }, { x: 655, y: 5590, r: 1100, barwa: [0.80, 0.80, 0.84], moc: 0.6 },
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
-    teren: { bez: ['jezioro', 'mlyn', 'mostek'], wolne: [[3900, 3100, 1250]] },
+    teren: { bez: ['jezioro', 'mlyn', 'mostek'], wewn: 0.25, wolne: [[3900, 3100, 1250]] },
     stopy: 1, dach: 0.6, dachy: [[655, 5430, 130, 150]],   // v849: wejście do kopalni
     rozbryzgi: { moc: 0.2, bez: [   // v849: skały nad kopalnią i ściana z wrotami krypty są namalowane na podłożu
       [[-40, 5150], [1250, 5150], [1250, 5800], [1060, 5760], [960, 5640], [800, 5560], [700, 5540], [560, 5490], [440, 5490], [250, 5560], [60, 5640], [-40, 5640]],
@@ -579,7 +579,7 @@ export default {
       // strefa bez kęp i latarnia przy mostku. Dawny układ z osobnych klocków (v548–v550): kopia _backup_przed_grobowiec557.
       grobA3: {
         srodek: [7589, 5711], polE: 560, polN: 400, aleja: [150, 860],
-        drzwi: [7958, 5326], drzwiSkala: 1.45,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
+        drzwi: [7958, 5326], drzwiSkala: 1.45, drzwiMoc: 0.55,          // szpara wrót: zimne światło i opary spływające po schodach (rysowanie.js)
         rekwizyty: [
           { rys: 'grob-latarnia', xy: [5826, 5294], szer: 82, h: 2.4, tint: 0x9a9ea6, kola: [[-4, -6, 12]] },   // v547 (Sal, F8): latarnia przy mostku; v563: na trawie przy filarze kamiennego mostka
         ],
@@ -620,6 +620,7 @@ export default {
         ['droga', [2190, 7350], [2430, 7192], 110, 90], ['droga', [1557, 7829], [1950, 7543], 60, 230],   // v694: trakt wchodzi do obozu Karawany łagodnie
           // v679: malunek przy Karawanie gaśnie przed jeziorem (narzedzia/plac/karawana-trakt.py), dalej prowadzi zwykły trakt
       ],
+      ciasneDrzewa: 170,   // v855 (Sal i Ati): dwa pnie bliżej niż tyle: mniejsze koła i bez koła za dolnym pniem, da się między nimi przejść
       luzBohatera: 6,   // v581: bohater (promień 14) trzyma od pni, murów i skał o 6 większy odstęp, bo postać z płaszczem jest szersza niż jej kółko; potwory bez zmian
       detaleKola: { 'k-korzen': 0.27, 'k-ciernie': 0.12, 'k-krzak': 0.12 },   // v581: pniaki z korzeniami, ciernie i suche krzaki w lesie: promień jako część szerokości obrazka
       brzegDodatki: [[4, 4422, 6866, 0.9, 1], [0, 4434, 6906, 0.62, 1], [2, 4404, 6940, 0.5, -1], [5, 4434, 6988, 0.8, 1], [1, 4412, 7016, 0.95, 1], [4, 4386, 7048, 0.85, -1],
@@ -627,7 +628,7 @@ export default {
         // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
-      obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-48, -92], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-48, -96], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
+      obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-23, -137], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-23, -141, 20], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
         2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
         3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
         4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4

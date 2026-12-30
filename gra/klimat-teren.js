@@ -11,7 +11,7 @@ const naObraz = (P, w, h, K, alfa, [r, g, b]) => {
 const schodek = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // bryly: { wielokaty: [[[x, y]…]…], linie: [[x0, y0, x1, y1, r]…], kola: [[x, y, r]…] } w świecie
-export function cienPodstaw(P, { W, H, bryly, PERSP, moc = 1 }) {
+export function cienPodstaw(P, { W, H, bryly, PERSP, moc = 1, wnetrze = null, wewn = 0.3 }) {   // v855: wnetrze: obrysy skał i murów z wzorców; ich namalowana podstawa zostaje jasna, cień leży dopiero dookoła
   const K = 6, w = Math.ceil(W / K), h = Math.ceil(H / K), cv = plotno(w, h), g = cv.getContext('2d', { willReadFrequently: true });
   const warstwa = (gr, dy, r) => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(1 / K, 0, 0, 1 / K, 0, dy / K); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
@@ -21,7 +21,9 @@ export function cienPodstaw(P, { W, H, bryly, PERSP, moc = 1 }) {
     const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; return rozmyj(a, w, h, r);
   };
   const styk = warstwa(12, 3, 2), duzy = warstwa(46, 12, 6);   // wąski, ciemny przy samym murze i szeroki, miękki dokoła
-  return naObraz(P, w, h, K, i => (1 - (1 - styk[i] * 0.55) * (1 - duzy[i] * 0.4)) * moc, [3, 5, 8]);
+  let sr = null; if (wnetrze) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(1 / K, 0, 0, 1 / K, 0, 0); for (const L of wnetrze) { g.beginPath(); L.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); }
+    const d = g.getImageData(0, 0, w, h).data; sr = new Float32Array(w * h); for (let i = 0; i < sr.length; i++) sr[i] = d[i * 4 + 3] / 255; sr = rozmyj(sr, w, h, 1); }
+  return naObraz(P, w, h, K, i => (1 - (1 - styk[i] * 0.55) * (1 - duzy[i] * 0.4)) * moc * (sr ? 1 - (1 - wewn) * sr[i] : 1), [3, 5, 8]);
 }
 
 // drzewa: [{ x, y, h }], drogi: [[{ x, y }…]…], wolne: [[x, y, r]…] (miejsca, które mają zostać jasne)

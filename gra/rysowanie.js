@@ -1158,7 +1158,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     for (const b of BUDOWLE) { for (const L of zPodstawy(b, 'p') || []) B.wielokaty.push(L.map(q => { const o = punktBudowli(b, q); return [o.x, o.y]; })); if (!zPodstawy(b, 'p')) for (const [dx, dy, r] of b.kola || []) B.kola.push([b.x + dx, b.y + dy + 6, r]); }
     const gdzie = swiat.getChildIndex(slady);
     if (KLIMAT.miejsca) { miejsca = zrobMiejsca(P, KLIMAT.miejsca, { plamki: zrobPlamki, bryly: B, bruk: naBrukuMiasta, mgla: T.mgla, PERSP }); swiat.addChildAt(miejsca.C, gdzie); }   // v848
-    if (KT.podstawy !== 0) swiat.addChildAt(cienPodstaw(P, { W: SZER, H: WYS, bryly: B, PERSP, moc: KT.podstawy ?? 1 }), gdzie);
+    if (KT.podstawy !== 0) swiat.addChildAt(cienPodstaw(P, { W: SZER, H: WYS, bryly: B, PERSP, moc: KT.podstawy ?? 1, wnetrze: KT.wewn == null ? null : WZORCE.filter(w => !(KT.bez || []).includes(w.id)).flatMap(w => w.wielokaty || []), wewn: KT.wewn }), gdzie);
     if (KT.las !== 0) { lasKlimat = plamyLasu(P, { W: SZER, H: WYS, drzewa: DRZEWA.filter(d => !d.niski), drogi: [DROGA, ...TROPY.map(t => t.pkt)], wolne: [...WZORCE.map(w => [...w.srodek, w.r * 0.62]), ...(KT.wolne || []), [OGNISKO.x, OGNISKO.y, 360]], PERSP, moc: KT.las ?? 1 }); swiat.addChildAt(lasKlimat, gdzie); }
   }
   // v191b (Patryk i Antigravity 1 XII: chata „wklejona”, a cień z v191 leżał na podwórku twardym czarnym klinem): miękki cień kontaktowy
@@ -2364,11 +2364,11 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       imWz.src = new URL('../grafika/rozbity_woz.png', import.meta.url).href;
     }
 
-    // 3. Kuty koksownik z ogniem przy pręgierzu (ciepły bursztynowy blask na mokrym bruku, pręgierzu i bohaterze + iskry i dym)
-    {
+    // 3. Kuty koksownik z ogniem przy pręgierzu. v855: po przebudowie miasta został w lesie, w gałęziach drzewa; stoi tylko, gdy rozdział poda miejsce
+    if (ROZDZIAL.mapa.miasto?.koksownik) {
       const imKk = new Image();
       imKk.onload = () => {
-        const texKk = P.Texture.from(imKk), { x, y } = zD(2755, 2115), wys = 104, k = wys / imKk.height;
+        const texKk = P.Texture.from(imKk), [x, y] = ROZDZIAL.mapa.miasto.koksownik, wys = 104, k = wys / imKk.height;
         const c = new P.Container();
         const cs1 = new P.Sprite(T.cien); cs1.anchor.set(0.5); cs1.width = 76; cs1.height = 24; cs1.alpha = 0.88; cs1.y = 4;
         const sp = new P.Sprite(texKk); sp.anchor.set(0.5, 0.92); sp.scale.set(k); sp.tint = 0xe8ded2;
@@ -5553,7 +5553,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         sw.bl.width = sw.bl.height = sw.r0 * p;
         sw.bl.alpha = 0.56 * p * ncC;
       }
-      if (swiatloWrot) swiatloWrot.alpha = (zywyOgien ? 0.35 : 1) * (0.46 + 0.09 * Math.sin(czas * 0.9) + 0.04 * Math.sin(czas * 3.7)) * (1 - Math.min(0.8, gra.slonce || 0));
+      if (swiatloWrot) swiatloWrot.alpha = (zywyOgien ? 0.35 : 1) * (GROB_A3?.drzwiMoc ?? 1) * (0.46 + 0.09 * Math.sin(czas * 0.9) + 0.04 * Math.sin(czas * 3.7)) * (1 - Math.min(0.8, gra.slonce || 0));
       for (const m of cmentarzMgla) {
         m.sp.visible = bliskoXY(m.x0, m.y0);
         if (!m.sp.visible) continue;

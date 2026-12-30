@@ -812,7 +812,7 @@ if (LAS_M?.gatunki) {
     stoja.push(d);
   }
   PNIE_TYL.length = 0;
-  for (const d of stoja) { PNIE_TYL.push({ x: d.x, y: d.y - d.promien * 1.6, promien: d.promien }); if (d.las.n === 'las-kikut') PNIE_TYL.push({ x: d.x, y: d.y - d.hW * 0.4, promien: Math.round(d.hW * 0.15) }); }
+  for (const d of stoja) { PNIE_TYL.push({ x: d.x, y: d.y - d.promien * 1.6, promien: d.promien, pien: d }); if (d.las.n === 'las-kikut') PNIE_TYL.push({ x: d.x, y: d.y - d.hW * 0.4, promien: Math.round(d.hW * 0.15), pien: d }); }
 }
 
 
@@ -1104,7 +1104,7 @@ const KAPLICZKA_KOLO = M.kapliczka && !M.kapliczka.wzorzec ? [{ x: KAPLICZKA_POL
 const MOST_KOLA = M.mostBarierki ? M.mostBarierki.flatMap(([a, b]) => { const w = [], k = (MOSTEK_SRODEK.szer || 330) / 400, sw = ([x, y]) => ({ x: MOSTEK_SRODEK.x + (x - 200) * k, y: MOSTEK_SRODEK.y + 155.15 * k - (343 - y) * k });   // v547: skala z szerokości mostka
   const A = sw(a), B = sw(b), L = Math.hypot(B.x - A.x, B.y - A.y); for (let t = 0; t <= L; t += 20) w.push({ x: A.x + (B.x - A.x) * t / L, y: A.y + (B.y - A.y) * t / L, promien: 9 }); return w; }) : [];
 const GROB_KOLA = (M.grobKola || []).map(([x, y, promien]) => ({ x, y, promien }));   // E0.3h: collidery placu grobowca w rozdzialy/kurhan.js
-const kolaObozu = () => (M.obozKola || []).map((k, i) => { const z = OBOZ_NOC && OBOZ_NOC.kola && OBOZ_NOC.kola[i]; return zMapy(z ? { ...k, dx: z[0], dy: z[1] } : k); });
+const kolaObozu = () => (M.obozKola || []).map((k, i) => { const z = OBOZ_NOC && OBOZ_NOC.kola && OBOZ_NOC.kola[i]; return zMapy(z ? { ...k, dx: z[0], dy: z[1], promien: z[2] || k.promien } : k); });
 export const OBOZ_KOLA = kolaObozu();   // E0.3k: w plikach rozdziałów (Krypta bez obozu)
 // audyt_v348 (02_Bagno Paczka 2.5 #1 + Paczka 2.6 #1): twarde collidery u podstawy 2 latarni (r=16), 2 omszałych pniaków (r=24 + r=16), totemu wiedźmy (r=18) i brzegu zatopionego czółna (r=22)
 const BAGNO_P25_KOLA = M.kola ? kopia(M.kola) : [];   // E0.3d: w rozdzialy/bagno.js
@@ -1114,7 +1114,9 @@ const JEZIORO_KOLA = M.jezioroKola ? kopia(M.jezioroKola) : [];   // E0.3f: w ro
 const MIASTO_RYNEK_KOLA = M.miastoKola ? kopia(M.miastoKola) : [];   // E0.3f: w rozdzialy/kurhan.js
 // v483 (do poprawy #35, Bagno: „bohater stoi w pniu”): drzewa bagienne mają drugie koło za pniem, jak martwe drzewa Kurhanu
 const PNIE_TYL_BAGNA = LAS_M && LAS_M.nasada && LAS_M.tylPnia !== 0 ? DRZEWA.filter(d => !d.niski && d.promien > 0).map(d => ({ x: d.x, y: d.y - d.promien * 1.2, promien: Math.round(d.promien * 0.8) })) : [];
-for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL, ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...DROBNE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
+// v855 (Sal i Ati: „nie da się przejść między pniami”): dwa pnie blisko siebie mają mniejsze koła, a dolny nie ma koła za pniem
+if (M.ciasneDrzewa) for (const d of DRZEWA) if (!d.niski && d.promien > 0) for (const o of DRZEWA) if (o !== d && !o.niski && o.y < d.y - 60 && Math.abs(o.x - d.x) < 60 && d.y - o.y < M.ciasneDrzewa) { d.wCiasnym = true; d.promien = Math.min(d.promien, 32); o.promien = Math.min(o.promien, 32); }
+for (const d of [...DRZEWA, ...OBOZ_KOLA, ...BAGNO_P25_KOLA, ...JEZIORO_KOLA, ...MIASTO_RYNEK_KOLA, ...GROB_KOLA, ...MOST_KOLA, ...PNIE_TYL.filter(k => !k.pien?.wCiasnym), ...PNIE_TYL_BAGNA, ...KLODY, ...KRZAKI, ...GLAZY, ...BUD_KOLA, ...MENHIRY, ...DETALE_KOLA, ...DROBNE_KOLA, ...KAPLICZKA_KOLO, ...BRZEG_KOLA, ...WZ_KOLA, ...OTW_KOLA]) { const k = ((d.x / KOM) | 0) * 1000 + ((d.y / KOM) | 0); (siatka.get(k) || siatka.set(k, []).get(k)).push(d); }
 
 // Wypycha koło o promieniu r z prostokąta najkrótszą drogą (także gdy środek jest już w środku prostokąta).
 function odepchnijOdProstokata(p, s, r) {
