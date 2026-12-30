@@ -14,7 +14,7 @@ import wnetrza from './kurhan-wnetrza.js';
 import stopy from './kurhan-stopy.js';   // v841: kępy i kamienie pod skarpami
 const ETAPY = polana.fale;
 // v581: kolizje rzeczy, których obrazek leży wyżej niż punkt podstawy albo które kolizji nie miały [dx, dy, promień, niski]
-const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-55, -48, 26, true], [-15, -44, 30, true], [28, -44, 30, true], [60, -50, 22, true]];
+const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-38, -33, 18, true], [-10, -30, 21, true], [19, -30, 21, true], [41, -34, 15, true]];
 const KAMIENNY_KRAG = [[-58, -56, 28, true], [-22, -70, 32, true], [22, -72, 32, true], [60, -62, 26, true], [-24, -44, 24, true], [26, -44, 24, true]];
 const noceFal = (() => {
   const [p1, p2, p3] = ETAPY.slice(0, 3).map(({ srednia, ...e }) => e);
@@ -128,6 +128,11 @@ export default {
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
     teren: { bez: ['jezioro', 'mlyn', 'mostek'], wolne: [[3900, 3100, 1250]] },
+    stopy: 1, dach: 0.6, dachy: [[655, 5430, 130, 150]],   // v849: wejście do kopalni
+    rozbryzgi: { moc: 0.2, bez: [   // v849: skały nad kopalnią i ściana z wrotami krypty są namalowane na podłożu
+      [[-40, 5150], [1250, 5150], [1250, 5800], [1060, 5760], [960, 5640], [800, 5560], [700, 5540], [560, 5490], [440, 5490], [250, 5560], [60, 5640], [-40, 5640]],
+      [[7450, 4800], [8500, 4800], [8500, 5500], [8060, 5420], [7940, 5290], [7830, 5250], [7700, 5290], [7450, 5200]],
+    ] },
     miejsca: {   // v848: światło i cień poszczególnych miejsc (klimat-miejsca.js); współrzędne świata
       czern: [
         // rozkopane groby na cmentarzu
@@ -187,7 +192,7 @@ export default {
     trup: 0xb2,
     kruk: 0xa8aaae,
     portal: polana.rysunek.portal,
-    sladyButow: { bloto: { czas: 40, alfa: 0.75, ile: 170, droga: 62, kamien: [[[5278, 4852], [5383, 4826], [5502, 4850], [5674, 4905], [5846, 5030], [5995, 5122], [5906, 5276], [5794, 5250], [5639, 5095], [5510, 4995], [5373, 4965], [5235, 4940]]] },   // v679 (Sal: „ślady na błocie tu nic nie ma albo słabo”): głębokie odciski na traktach i na błocie lokacji
+    sladyButow: { bloto: { czas: 40, alfa: 0.75, ile: 170, droga: 62, kamien: [[[6930, 5600], [7420, 5350], [7650, 5150], [8100, 5280], [8250, 5650], [8200, 5900], [7700, 6220], [7250, 6230], [6950, 5950]], [[5278, 4852], [5383, 4826], [5502, 4850], [5674, 4905], [5846, 5030], [5995, 5122], [5906, 5276], [5794, 5250], [5639, 5095], [5510, 4995], [5373, 4965], [5235, 4940]]] },   // v679 (Sal: „ślady na błocie tu nic nie ma albo słabo”): głębokie odciski na traktach i na błocie lokacji
       krok: 30, ile: 34, czas: 3.2, alfa: 0.17, kolor: 0x100e0a, wielkosc: 1.0 },
     zycie: { iskry: true, szubienica: true, dzikie: true, nietoperze: true, miasto: true, lis: false, zaby: false, wazki: false, ogniki: false, liscie: false, mgla: true, mokryDeszcz: false, kregi: false, pioruny: true, wilk: true, wilkMysl: false },
     cienie: {
@@ -611,8 +616,8 @@ export default {
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
       obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-48, -92], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-48, -96], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
-        2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [6, -9, 128, 0.32] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
-        3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [6, -9, 128, 0.32] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
+        2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
+        3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
         4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
       romb: { W: { x: 1908, y: 3416 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
@@ -671,8 +676,8 @@ export default {
         { rys: 'kaluza', x: 5871, y: 6163, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
         { rys: 'kaluza', x: 1698, y: 6814, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
         { rys: 'skaly', x: 7616, y: 4130, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'pobojowisko', x: 6424, y: 2118, szer: 210, h: 299/400, kola: POBOJOWISKO },
-        { rys: 'pobojowisko', x: 3690, y: 1789, szer: 220, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'pobojowisko', x: 6424, y: 2118, szer: 146, h: 299/400, kola: POBOJOWISKO },
+        { rys: 'pobojowisko', x: 3690, y: 1789, szer: 152, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
         { rys: 'skrzynia-zamknieta', x: 3993, y: 2894, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-1', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 6586, y: 1206, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },

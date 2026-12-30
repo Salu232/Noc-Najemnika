@@ -23,6 +23,10 @@ const DOMYSLNY = {
   swiatlaMapy: 0,    // ogień z wzorców i latarnie (koksowniki, kuźnia, kapliczki) też odkrywa ciemność i grzeje ziemię: mnożnik promienia
   swiatla: [],       // światła, które nie są ogniem (kocioł, runy): [x, y, promień, moc]
   woda: null,        // mapa z wodą (klimat-woda.js): { olej, mgla, odbicia: [{ x, y, dl, szer, moc, barwy }] }
+  rozbryzgi: null,   // v849: { moc, bez: [wielokąt…] } zamiast koronek miękkie kropki na płaskiej ziemi, pod postaciami i bryłami; bez: skały i progi namalowane na podłożu
+  dachy: [],         // v849: [[x, y, rx, ry]…] tu deszcz nie pada (zadaszenia)
+  dach: 0,           // v849: krycie dachu nad bohaterem (0: jak dotąd 0.2)
+  stopy: 0,          // v849: wąski, miękki cień pod samymi butami tam, gdzie ogień nie rzuca długiego
   miejsca: null,     // v848: czerń dołów, cienie posągów, zaułki, błyski na bruku i niskie mgły (klimat-miejsca.js)
   cienieMoc: 0.26,   // siła jednej z czterech warstw cienia od ogniska
   cienieGdzie: null, // [x, y]: cienie od ogniska tylko wtedy, gdy obóz stoi w tym miejscu
@@ -89,9 +93,10 @@ export const KLIMAT_GLSL = `
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
   uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]) });
 
-export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
+export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plamki = null, ziemiaPod = null }) {
   const galezie = new P.Container(), cienieG = new P.Graphics(), pluskG = new P.Graphics();
   cienieC.addChild(cienieG); ziemiaC.addChild(pluskG);
+  const kropkiC = K.rozbryzgi && plamki && ziemiaPod ? new P.Container() : null, kropki = kropkiC && plamki(P, kropkiC); if (kropkiC) ziemiaPod.addChild(kropkiC);
   const rogi = !K.galezie ? [] : [['lg', 0, 0, 0.24, 1.0], ['pg', 1, 0, 0.345, 1.15], ['ld', 0, 1, 0.24, 1.2], ['pd', 1, 1, 0.255, 1.2]].map(([n, ax, ay, szer, gl]) => {
     const s = P.Sprite.from(`grafika/klimat/${K.ramka}-${n}.webp`); s.anchor.set(ax, ay); s.ax = ax; s.ay = ay; s.szer = szer; s.gl = gl; s.a = 1; galezie.addChild(s); return s;
   });
@@ -120,7 +125,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
       }
       u.uBoh[0] = b.x * kam.zz + kam.ox; u.uBoh[1] = (b.y - 40) * kam.zz + kam.oy; u.uBoh[2] = mie(400, W.promien, wal) * kam.zz; u.uBoh[3] = mie(0.55, W.bohater, wal);
     },
-    krok(dt, czas, kam, { moc, ogien, deszcz, tlum, deszczG, napis = null }) {
+    krok(dt, czas, kam, { moc, ogien, deszcz, tlum, deszczG, napis = null, sucho = null }) {
       // gałęzie: przypięte do rogów, uciekają trochę szybciej niż świat i wracają
       if (rogi.length) {
         const dx = px === null ? 0 : kam.kx - px, dy = py === null ? 0 : kam.ky - py; px = kam.kx; py = kam.ky;
@@ -156,29 +161,33 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null }) {
       }
       // deszcz bliżej oka: rzadki, długi, prawie biały i szybszy niż ten w tle
       pluskG.clear();
-      if (!K.deszcz || deszcz <= 0.02) { pluski.length = 0; return; }
+      if (!K.deszcz || deszcz <= 0.02) { pluski.length = 0; if (kropki) { kropki.od(); kropki.reszta(); } return; }
       const sk = Math.min(1.4, Math.max(0.7, kam.vh / 900));
       for (const s of smugi) {
         s.y += s.v * dt * 1.6; s.x -= s.v * dt * 0.42;
         if (s.y > 1.05) { s.y = -0.15 - Math.random() * 0.4; s.x = Math.random() * 1.45; }
-        const x = s.x * kam.vw, y = s.y * kam.vh, d = 74 * s.d * sk, a = s.a * deszcz * (tlum ? 0.5 : 1) * Math.min(pozaNapisem(napis, x, y), pozaNapisem(napis, x - d * 0.24, y + d)); if (a < 0.02) continue;
+        const x = s.x * kam.vw, y = s.y * kam.vh, d = 74 * s.d * sk, a = s.a * deszcz * (tlum ? 0.5 : 1) * Math.min(pozaNapisem(napis, x, y), pozaNapisem(napis, x - d * 0.24, y + d)) * (sucho ? sucho(x - d * 0.12, y + d * 0.5) : 1); if (a < 0.02) continue;
         deszczG.lineStyle(1.1 * sk, 0xe9eef6, 0.24 * a); deszczG.moveTo(x, y); deszczG.lineTo(x - d * 0.24, y + d);
         deszczG.lineStyle(1.7 * sk, 0xf6f9ff, 0.5 * a); deszczG.moveTo(x - d * 0.13, y + d * 0.55); deszczG.lineTo(x - d * 0.24, y + d);
       }
       // rozbryzgi: krótka korona kropel i kółko na ziemi
       pluskNa += dt * 70 * deszcz;
-      while (pluskNa > 1) { pluskNa--; const x = (Math.random() * kam.vw - kam.ox) / kam.zz, y = (Math.random() * kam.vh - kam.oy) / kam.zz; if (pluski.length < 60 && !(mokro && mokro(x, y))) pluski.push({ x, y, t: 0, s: 0.7 + Math.random() * 0.7 }); }   // na wodzie zamiast rozbryzgu jest powolny krąg
+      while (pluskNa > 1) { pluskNa--; const x = (Math.random() * kam.vw - kam.ox) / kam.zz, y = (Math.random() * kam.vh - kam.oy) / kam.zz; if (pluski.length < 60 && !(mokro && mokro(x, y)) && !(K.rozbryzgi?.bez && K.rozbryzgi.bez.some(w => wWiel(x, y, w)))) pluski.push({ x, y, t: 0, s: 0.7 + Math.random() * 0.7 }); }   // na wodzie zamiast rozbryzgu jest powolny krąg
+      if (kropki) kropki.od();
       for (let i = pluski.length - 1; i >= 0; i--) {
         const p = pluski[i]; p.t += dt / 0.3; if (p.t >= 1) { pluski.splice(i, 1); continue; }
 const od = Math.hypot(p.x - ognisko.x, (p.y - ognisko.y) * 1.6); if (od < 78) continue;   // w ogniu nie pluska
+        if (kropki) { const u = p.t; kropki.d(p.x, p.y, (2.2 + 3.2 * u) * p.s, (1.3 + 1.5 * u) * p.s, 0xaebaca, (1 - u) * K.rozbryzgi.moc * deszcz); continue; }   // v849 (Sal: „ledwo widoczne, miękkie kropki na ziemi”)
         const bl = Math.max(0, 1 - od / 330) * ogien, kol = bl > 0.25 ? 0xe8c8a0 : 0xcfd9e6, a = (1 - p.t) * (0.42 + 0.16 * bl) * deszcz, r = (2 + 6 * p.t) * p.s, z = 7 * p.s * Math.sin(Math.PI * Math.min(1, p.t * 1.1));
         pluskG.lineStyle(1, kol, a * 0.6); pluskG.drawEllipse(p.x, p.y, r, r * 0.42);
         pluskG.lineStyle(1, kol, a * 1.2); for (const q of [-1, 0.2, 1]) { const x = p.x + q * r * 0.55; pluskG.moveTo(x, p.y - z * 0.45); pluskG.lineTo(x + q * z * 0.3, p.y - z); }
       }
+      if (kropki) kropki.reszta();
     },
   };
 }
 
+const wWiel = (x, y, w) => { let c = false; for (let i = 0, j = w.length - 1; i < w.length; j = i++) if ((w[i][1] > y) !== (w[j][1] > y) && x < (w[j][0] - w[i][0]) * (y - w[i][1]) / (w[j][1] - w[i][1]) + w[i][0]) c = !c; return c; };
 function otoczka(p) {   // wypukła otoczka punktów
   p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const kr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), d = [], g = [];

@@ -156,6 +156,7 @@ async function start() {
   window.__muzyka = stanMuzyki;
 
   addEventListener('resize', () => rys.rozmiar());
+  await rys.grzanie;   // v849: arkusze ruchów trafiają na kartę jeszcze na ekranie wczytywania, nie w pierwszych sekundach gry
   $('ladowanie').hidden = true;
   pokaz('zacznij', true);
   // v211 (Ati i Patryk): bez wyboru rozdziału w menu, cała podróż po kolei (bagno do testów: ?mapa=bagno albo pauza)

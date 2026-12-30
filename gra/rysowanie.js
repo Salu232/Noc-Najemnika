@@ -483,6 +483,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const klatkaPetliW = (fw, n, c) => { const l = animW(fw, n); return fw.k[l[((Math.floor(c * l.length) % l.length) + l.length) % l.length]]; };
   // paczka FPS (12 XII, Patryk: „przycina, jak kolos się pojawia”): arkusze potworów z filmów i efektów wgrywane do karty graficznej
   // od razu (w menu i prologu), a nie dopiero przy pierwszym pokazaniu, kiedy duży arkusz z mipmapami (kolos 2048×1457) potrafi przyciąć klatkę.
+  let grzanie = Promise.resolve();
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
     const naLiscie = () => { const bazy = new Set(BOH_FLOW.arkusze);   // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
@@ -491,10 +492,17 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       for (const [n, l] of Object.entries(VT)) if (/^(vfx-|status-|smuga-|parowanie|reka-|blyskawica|duch-ulatuje|sidla-)/.test(n) ? !/wedrowca/.test(n) || filmW.wedrowiec : /-idle-anim$/.test(n) && filmW[n.slice(0, -10)]) for (const t of l) if (t) bazy.add(t.baseTexture);
       return [...bazy].filter(bt => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]); };
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
-    let lista = null, przejsc = 0;
-    const dalej = () => { if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
-      const bt = lista.shift(); try { if (bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } setTimeout(dalej, 150); };
-    setTimeout(dalej, 400);
+    let lista = null, przejsc = 0, puste = 0, wgrane = false;
+    const dalej = () => { if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
+      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, wgrane ? 150 : 10)); };
+    // v849 (Sal: „na początku jak wczytujesz mapę to trochę przycina”): arkusz rozpakowuje się w tle (createImageBitmap), a gra dostaje gotowy obraz.
+    // Wcześniej rozpakowywał go wątek gry, po 15–125 ms na arkusz w pomiarach testowych, przez pierwsze sekundy po starcie.
+    const wgraj = async (bt) => { const r = bt.resource, brak = () => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID];
+      try { if (r && r.process && r.createBitmap === false && globalThis.createImageBitmap) { await r.process(); if (brak() && r.bitmap) { r.createBitmap = true; try { renderer.texture.bind(bt); } finally { r.createBitmap = false; } } if (r.bitmap) { r.bitmap.close(); r.bitmap = null; } } } catch (e) { /* niżej zwykłą drogą */ }
+      try { if (brak()) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } };
+    // na ekranie wczytywania szybko, jeden za drugim; main.js czeka na to najwyżej kilka sekund, zanim pokaże „Zacznij”
+    grzanie = new Promise(ok => { const pocz = performance.now(), patrz = () => { if (puste > 3 || performance.now() - pocz > 4000) { wgrane = true; ok(); } else setTimeout(patrz, 60); }; patrz(); });
+    setTimeout(dalej, 0);
   } catch (e) { /* jak wyżej */ }
   let trybBohatera = maObraz ? bohater : 'rysowany';
   // Chód z filmu Przemka to spokojny marsz: stopa na ziemi przesuwa się o około 60 jednostek na cykl (dwa kroki).
@@ -1505,7 +1513,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     c.position.set(OGNISKO.x + d.dx, OGNISKO.y + d.dy); c.k = d.szer / w0; c.visible = false; ozdoby.addChild(c); poslania.push(c);
   }
   // v706 (Grok R6: „kłoda pojawia się znikąd”): kłoda Wędrowca leży w każdym obozie na stałe; gdy na niej siedzi, ma ją w klatce, więc ta stała wtedy znika
-  const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const k = 74 / 200, sp = P.Sprite.from(new URL('../grafika/kurhan/oboz-kloda.webp', import.meta.url).href); sp.anchor.set(131.5 / 270, 60 / 80); sp.scale.set(k);
+  const klodyObozow = ROZDZIAL.wedrowiecPrzyOgnisku ? OBOZY.filter((o, i) => !SIAD_WEDR[i + 1]).map(o => { const bt = P.BaseTexture.from(new URL('../grafika/bagno/kloda-ognisko.webp', import.meta.url).href, { mipmap: P.MIPMAP_MODES.ON }), sp = new P.Sprite(new P.Texture(bt)), ust = () => sp.scale.set(122 / (bt.width * 0.87)); if (bt.valid) ust(); else bt.once('loaded', ust); sp.anchor.set(0.5, 0.68); sp.tint = 0xbdb8ae;   // v849 (Sal: „leżąca kłoda ma ostro ucięte krawędzie”): ten sam omszały pień co na Bagnie
     sp.position.set(o.x + SIAD_WEDR.reszta[0], o.y + SIAD_WEDR.reszta[1]); sp.zIndex = sp.y - 1; aktorzy.addChild(sp); return sp; }) : [];
   // v743 (Sal: „siedzi w powietrzu, plecami do mnie”): gdzie wzorzec nie ma własnych kłód, leży osobna kłoda i na niej siada bohater. kloda: [dx, dy, długość, obrót] od miejsca siedzenia
   for (const l of LAWKI) if (l.kloda && l.kloda[4]) {   // v834 (Sal: „co to jest, kłoda?”): własny rysunek z cieniem w środku (narzedzia/kloda-ognisko.py); kloda: [dx, dy, długość pnia, 0, plik, część szerokości, którą zajmuje pień]
@@ -2132,6 +2140,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let uderzenieDo = 0; const klatkaUderzenia = () => { const v = renderer.view; if (!opcje.wstrzasy || !v || !v.style || uderzenieDo) return; uderzenieDo = 1; v.style.filter = 'grayscale(1) contrast(2.1) brightness(1.25)'; setTimeout(() => { v.style.filter = ''; uderzenieDo = 0; }, 65); };
   const ostrzeZar = new P.Sprite(), ostrzeBlask = new P.Sprite(); ostrzeBlask.blendMode = P.BLEND_MODES.ADD; ostrzeZar.visible = ostrzeBlask.visible = false; aktorzy.addChild(ostrzeZar, ostrzeBlask);   // v747: rozżarzone ostrze
   const bohCien = new P.Sprite(T.cien); bohCien.anchor.set(0.5); cienie.addChild(bohCien);
+  const bohStyk = new P.Sprite(T.cien); bohStyk.anchor.set(0.5); bohStyk.visible = false; cienie.addChild(bohStyk);   // v849: druga, węższa warstwa cienia pod samymi podeszwami
   const skazaObraz = zrobSkaze(P, cienie, aktorzy);   // v617: strużki i cień Skazy wg progów
   const iskryOgnia = zrobIskry(P, aktorzy, texIskraOgnia);   // v620
   if (typeof window !== 'undefined') window.__iskry = iskryOgnia;
@@ -3272,7 +3281,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
-  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : naRzece ? (x, y) => naRzece(x, y) > 0 : null }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
+  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : naRzece ? (x, y) => naRzece(x, y) > 0 : null, plamki: zrobPlamki, ziemiaPod: znakiZiemia }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -3864,7 +3873,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
   // v240: wędrowiec jako towarzysz (walka.js wedrowiec): siedzi przy ognisku, chodzi za bohaterem, tnie potwory
   function rysujWedrowca(w, fw, gra) {
-    const W = WEDROWIEC, kier = pionWedrowca(w); let k; for (const q of klodyObozow) q.visible = !(w.stan === 'siedzi' && (w.widac ?? 1) > 0.95 && Math.abs(q.x - w.x) + Math.abs(q.y - w.y) < 12);
+    const W = WEDROWIEC, kier = pionWedrowca(w); let k; 
     if (w.stan === 'siada') k = klatkaW(fw, 'siada', Math.min(0.999, w.t / 1.2));
     else if (w.stan === 'wstaje') k = klatkaW(fw, 'siada', Math.max(0, 1 - w.t / 0.7));
     else if (w.stan === 'siedzi') k = klatkaPetliW(fw, 'siedzi', w.anim * 0.18);
@@ -3884,7 +3893,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     const zn = w.strona === fw.patrzy ? 1 : -1, sp = pulaWrogow.wez();
     sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (k.s || 1) * (k.gd ? 1 : zn), fw.skala * (k.s || 1)); sp.rotation = 0;   // v526: tył i przód bez odbicia (miecz w prawej ręce)
     sp.position.set(w.x, w.y); sp.zIndex = w.y; sp.alpha = w.widac ?? 1; sp.tint = k.tint || 0xffffff;   // v628: na zwiad znika w ciemności
-    if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = SIAD_WEDR[NOC_KURHANU] ? siedziBez : VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
+    if (w.stan === 'siedzi' && VT['oboz-wedrowiec-siedzi']) { const T = siedziBez.length ? siedziBez : VT['oboz-wedrowiec-siedzi'], l = T.length, i = Math.floor(czas * 5) % (2 * l - 2), k = 74 / 200;   // Paczka 4: siedzi na kłodzie bez miecza, grzeje ręce (ping-pong 5 kl./s), przodem do ognia
       sp.texture = T[i < l ? i : 2 * l - 2 - i]; sp.anchor.set(0.5, 0.9); sp.scale.set(k * (Math.sign(OGNISKO.x - w.x) || 1), k); }
     if (NOC_KURHANU === 1 && ['siedzi', 'siada', 'wstaje'].includes(w.stan) && Math.hypot(w.x - OGNISKO.x - W.siedzi.dx, w.y - OGNISKO.y - W.siedzi.dy) < 14) sp.zIndex = w.y + 30;   // v706: obóz 1: przed grubą kłodą, na której siedzi
     brzegWedrowca(sp, gra);
@@ -5628,7 +5637,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       }
     }
     // Sal 18 XII 09:40 („ogólnie wywal ten mały cień pod nim”): bez plamy cienia pod bohaterem. Cień rzucany od ognia i pochodni zostaje.
-    bohCien.visible = false;
+    bohCien.visible = bohStyk.visible = false;
+    // v849 (Sal: „bardzo wąski, miękki cień kontaktowy ściśle pod samymi stopami”): nie wraca duży owal; przy ogniu gaśnie, bo tam jest długi cień kierunkowy
+    if (KLIMAT?.stopy && !upadl && !spiNaPoslaniu && !bezB && !b.siedzi && !b.brodzi) { bohCien.visible = true; bohCien.position.set(b.x, b.y - 0.5); bohCien.width = b.stan === 'unik' ? 40 : 52; bohCien.height = 15; bohCien.rotation = 0; bohCien.alpha = KLIMAT.stopy * (1 - 0.6 * Math.min(1, ogMoc));
+      bohStyk.visible = true; bohStyk.position.set(b.x, b.y - 1); bohStyk.width = b.stan === 'unik' ? 30 : 42; bohStyk.height = 11; bohStyk.alpha = bohCien.alpha; }
     if (stanRys.klek && stanRys.klek[0] === czas) { const [, p, lu] = stanRys.klek; bohCien.visible = true; bohCien.position.set(b.x - 7 * lu, b.y - 5); bohCien.width = 92; bohCien.height = 34; bohCien.rotation = 0; bohCien.alpha = Math.min(1, p * 1.5); }   // v740 (Sal: „w powietrzu siedzi”): klęczący dotyka ziemi, więc płaszcz i kolano rzucają cień tuż pod sobą
     if (rysujEcha) rysujEcha(gra, czas, dt);   // v624
     if (rysujWybory) rysujWybory(gra, czas);   // v625
@@ -5787,7 +5799,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
           continue; }
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
         for (const q of pl.paski) { const mn = otw && !q.tyl ? 0.2 : 0.24;   // v654: było 0.42 i za murami miasta bohatera prawie nie było widać
-          let cel = 1; if (q.dach) { cel = dachBlednie ? 0.2 : 1; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
+          let cel = 1; if (q.dach) { cel = !dachBlednie ? 1 : KLIMAT?.dach || 0.2;   // v849 (Sal: „postać renderuje się NA dachu kuźni”): dach zostaje wyraźny nad bohaterem, prawie znikający wyglądał jak podłoga pod nogami
+          const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); continue; }
           for (const p of kryciDomy) { if (!(p.y < q.z && p.y > q.gora - 120 && p.y - 110 < q.dol)) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), wp = Math.min(1, (p.y - q.gora + 120) / 150) * Math.min(1, (q.z - p.y) / 24); const [dA, dB, mP] = p === b ? OKNO_MURU : [45, 120, mn]; cel = Math.min(cel, 1 - wp * (1 - (d < dA ? mP : d < dB ? mP + (d - dA) / (dB - dA) * (1 - mP) : 1))); }   // v697 (Grok R5-01, R5-02): przy wąskim oknie bohater wyglądał, jakby stał na baszcie; szersze pokazuje ziemię, po której idzie
           q.cel = cel; if (KURHAN_ZAN) continue; const a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 10);
         }
@@ -6984,6 +6997,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
 
     // ekran: deszcz i czerwony błysk po ranie
     deszcz.clear();
+    // v849 (Sal: „wygasić deszcz pod samym zadaszeniem wejścia do kopalni”): 0 pod dachem, 1 na dworze, brzeg miękki; x, y na ekranie
+    const podDachem = KLIMAT && KLIMAT.dachy.length ? (x, y) => { const wx = (x - ox) / zz, wy = (y - oy) / zz; let m = 1; for (const [dx, dy, rx, ry] of KLIMAT.dachy) m = Math.min(m, Math.max(0, Math.min(1, (Math.hypot((wx - dx) / rx, (wy - dy) / ry) - 0.8) / 0.2))); return m; } : null;
     if (!lekko && RYS.deszcz) {   // E0.3au: deszcz na ekranie (w Krypcie pod ziemią go nie ma)
       deszcz.lineStyle(1, 0xbec8d7, 0.22 * (1 - (gra.slonce || 0)));
       for (const kr of krople) {
@@ -6991,6 +7006,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (kr.y > 1) { kr.y -= 1.05; kr.x = Math.random() * 1.2; }
         const x = kr.x * vw, y = kr.y * vh, d = 16 * kr.d;
         if (gra.napisRamka && gra.mysl.czas > 0 && pozaNapisem(gra.napisRamka, x, y) < 0.6) continue;   // v845: nie przez napis
+        if (podDachem && podDachem(x, y) < 0.5) continue;   // v849
         deszcz.moveTo(x, y); deszcz.lineTo(x - d * 0.18, y + d);
       }
     }
@@ -7066,7 +7082,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
     const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
-    if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null });
+    if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null, sucho: podDachem });
     if (miejsca) miejsca.krok({ czas, kam: kamK, moc: mocK });   // v848
     if (rzeka) rzeka({ dt, czas, kam: kamK, moc: mocK, deszcz: RYS.deszcz ? 1 - (gra.slonce || 0) : 0 });   // v847
     {
@@ -7092,7 +7108,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
 
   return {
-    rysuj, rozmiar, wyczysc, ekranNaSwiat, swiatNaEkran, karta, przestawObozy,
+    rysuj, rozmiar, grzanie, wyczysc, ekranNaSwiat, swiatNaEkran, karta, przestawObozy,
     get bohater() { return trybBohatera; },
     ustawBohatera(t) { trybBohatera = t === 'gemini' && maObraz ? 'gemini' : 'rysowany'; return trybBohatera; },
     maBohateraZGemini: maObraz,
