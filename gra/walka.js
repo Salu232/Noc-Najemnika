@@ -1,7 +1,7 @@
 // Logika walki: bohater, wrogowie, etapy nocy. Nic tu nie rysuje — rysowanie jest w rysowanie.js.
 import { nazwaRzadkosci, NASTAWIENIA, BESTIARIUSZ, BESTIA_CIOS, LACZENIA, ZACHWIANIE, WATAHA, SKOK_BESTII, NIC, GORA, NAUKA, OKUWKA, STYL_MIECZA, PRZED_ZMROKIEM, LUP_FALI, powtorkaPlaci, trudnosc, ustawTrudnosc, SKAZA_PROGI, PRZELOM, STOL_OBOZ, POSZLAKI_OJCA, POSZLAKI_WEDROWCA, WYWARY_SKAZY, OLEJE, PIOLUN, UMIEJETNOSCI, MIEJSCA_KSIEGI, RZUTY_NA_PASKU, NA_PASEK, EKWIPUNEK, RZADKOSC, LUP_SPRZETU, DOSWIADCZENIE, ATRYBUTY, efektPunktow, skalaAktu, WIR, WEDROWIEC, BOHATER, TELEFON, BRONIE, DOMYSLNA_BRON, MOCNY, CIECIA, KLATWA, WROGOWIE, ETAPY, NOC, CHATA_ODPOCZYNEK, TOTEM, LUP, OGIEN, OSLONA_OGNIA, ULEPSZENIA, DARY_NOCY, KARTKI, KARTKA, PRZEMIANA, WSTEP, PRZEDMIOTY, STOL, STOL_NA_POLANIE, HANDLARZ, GROSZE, PORTAL, ZIOLA, LATARNIA, DARY, ROZMOWA_WIEDZMY, SPRZET, PAKTY, PAKT, ZAR_OGNISKA, TALIZMANY, MIEJSCA_TALIZMANOW } from './dane.js';
 import { szalGhuli, padlGhul, ruchMocy, ladujeBestia, niciGuslarzy, pekaNic, odbijKule, falaKolosa, celujePiesc, faleZiemi, wbitePiesci, falaZwalila } from './moce.js';   // v671
-import { WNETRZA, MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
+import { glebia, WNETRZA, MIEJSCA_SWIEC, strefaChatyWiedzmy, START, LAWKI, CHATA, odDrogi, odDrogiPolnoc, KAMIEN_RYT, odStrumyka, MOSTEK, STRUMYK, DROGA_SZER, OGNISKO, TOTEMY, STOS_DREWNA, MIEJSCA, DROGA, MIEJSCE_HANDLARZA, ROZDZIAL, wIzbie, zderzenia, punktWMgle, BAGNO, wPlytkiej, punktZWody, KARTKA_START, LATARNIE, punktNaWyspie, WYSPY, CHATA_WIEDZMY, wGlebokiej, dlaBohatera, PROG_BOHATERA, wIzbieWiedzmy, SZER, WYS, drogaPotwora, KURHAN, NOC_KURHANU, WEJSCIE_KOPCA, OBOZY, SEKRETY, ROMB, KRYPTA_STAN, ZNIKNIETE_SEKRETY } from './swiat.js';
 import { URNY, ZNAKI, URNA_R, STREFY, SARKOFAGI, KWESTIA_FALI, wStrefie, SKRZYNIA_KAPLICY, LEZACY_WOSKOWY, KRATA, SPAWN_PRZEWEZENIE, SPAWN_KONDUKT_1, SPAWN_KONDUKT_2, KR_SCHODY_DOL } from './krypta.js';
 import { pojedynkuje, POJEDYNEK, zacznijCiecieW, wybierzCiecieW, krokCieciaW, znaCiecie, postawa, krazenie, sparowany, odbija, zwieraja, krokZwarcia, krokCofania } from './pojedynek.js';   // v594
 import { miejscePomyslu, zacznijPomysl, dajRole, ruchPomyslu } from './pomysly-fal.js';   // v642: zasady fal Kurhanu
@@ -9,9 +9,17 @@ import { krokWnetrz } from './wnetrza.js'; import { krokEcha } from './echa.js';
 import { KAMIEN_LICZBY, nakarmiony, scenaKamienia, przyKamieniu, trzymaFale, zapomnijKamien, kamienDoWalki, celWedrowca, krokKamienia, startWalki, mowaBossa, celeKamienia, zranKamien, walkaKamienia, poWygranej, dzienKamienia } from './kamien.js';   // v631: scena przy kamieniu
 import { GLOSY_MYSLI, DLUGOSC_GLOSU } from './glosy-slowa.js';   // v253: długość nagranych kwestii rozmowy
 // E0.4b (17 XII): każdy łup kładziony na ziemię idzie tędy: ten sam push co wcześniej plus zdarzenie lup_wypadl (tylko powiadomienie, nic w grze nie zmienia)
+// v840 (Sal, Bagno: „itemy leżą na wodzie i nie da się zebrać”): bohater nie wchodzi do wody, więc rzecz, która spadła na wodę albo na
+// ląd, do którego nie ma dojścia, ląduje na najbliższym suchym miejscu, gdzie da się stanąć. Na mapach bez wysp nic nie zmienia.
+function naSuchym(l) {
+  if (!WODA || glebia(l.x, l.y) < -0.05 && dlaBohatera(l) && !wIzbieWiedzmy(l)) return l;
+  const da = (x, y) => { if (glebia(x, y) > -0.12 || !dlaBohatera({ x, y }) || wIzbieWiedzmy({ x, y })) return false; const q = { x, y, mimoKlina: true }; zderzenia(q, 14, false, PROG_BOHATERA); return Math.hypot(q.x - x, q.y - y) < 1.5; };
+  for (let r = 8, k0 = Math.random() * 6.28; r < 900; r += r < 200 ? 8 : 24) { const n = Math.min(48, 12 + (r >> 3)); for (let i = 0; i < n; i++) { const k = k0 + i / n * Math.PI * 2, x = l.x + Math.cos(k) * r, y = l.y + Math.sin(k) * r; if (da(x, y)) { l.x = x; l.y = y; return l; } } }
+  return l;
+}
 function lupNaZiemi(gra, l) {
-  gra.lup.push(l);
-  gra.zdarzenia.push({ typ: 'lup_wypadl', co: l.typ, id: l.id, x: l.x, y: l.y });
+  naSuchym(l); gra.lup.push(l);
+  gra.zdarzenia.push({ typ: 'lup_wypadl', co: l.typ, id: l.id, x: l.x, y: l.y }); return l;
 }
 // audyt_v348 (Paczka 1): czytelne stałe czasów combo powiązane z CIECIA (dane.js)
 export const COMBO_CZASY = {
@@ -87,7 +95,7 @@ function wypadSprzetu(gra, e, placi = 1) {
   // v327 (Ati): miecz wędrowca zostaje wbity w ziemię obok kamienia ze znakiem (rysowanie.js: wbity, bez snopu podskoków).
   // E0.3ad: co, przez kogo i gdzie względem kamienia w rozdzialy/kurhan.js (sprzetWbity), zamiast „czy to Kurhan”
   const SW = ROZDZIAL.sprzetWbity, wbity = SW && n === SW.kto && id === SW.id && KAMIEN_RYT;
-  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + SW.dx, y: KAMIEN_RYT.y + SW.dy } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); lupNaZiemi(gra, { typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity }); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
+  if (id) { const q = wbity ? { x: KAMIEN_RYT.x + SW.dx, y: KAMIEN_RYT.y + SW.dy } : { x: e.x + losuj(-30, 30), y: e.y + losuj(-10, 20) }; zderzenia(q, 16); Object.assign(q, lupNaZiemi(gra, { typ: 'sprzet', id, x: q.x, y: q.y, t: 0, trwa: true, wbity: !!wbity })); gra.zdarzenia.push({ typ: 'sprzet_wypadl', id, x: q.x, y: q.y }); }
 }
 function podniesSprzet(gra, l) {
   const p = EKWIPUNEK[l.id]; gra.lup.splice(gra.lup.indexOf(l), 1);
