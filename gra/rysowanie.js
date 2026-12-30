@@ -54,7 +54,7 @@ const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopc
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
 import { klimatRozdzialu, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
-import { cienNaWodzie, odbicieSwiatla } from './klimat-woda.js';   // v845
+import { cienNaWodzie, odbicieSwiatla, zrobRzeke } from './klimat-woda.js';   // v845
 import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
 import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
@@ -1135,6 +1135,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const texIskraOgnia = teksturaIskry(P);   // v620
   const vfxZiemia = new P.Container();   // v289: efekty z gifów leżące na ziemi (krąg run ładowania, wybuch klątwy, fala wędrowca)
   swiat.addChild(ziemia, plamy, ...(mokradlo && grunt ? [mokradlo.m, odbiciaB] : []), ...(grunt ? [grunt] : []), brukC, droga, drogaPolnoc, wodaG, ozdoby, podworko, podworkoIzby, izbaSpod, slady, krewC, trupyC, znakiZiemia, vfxZiemia, cienie, echaS, aktorzy, echa, powietrze, para, smugiKl, dymK, dymKominS);
+  // v847: woda Kurhanu w jednym pytaniu: 1 w jeziorze, stawie młyna i rzece, 0 na lądzie
+  const STAW = KLIMAT?.rzeka ? WZORCE.filter(w => w.zatoka).map(w => w.zatoka.map(([x, y]) => ({ x, y }))) : [];
+  const naRzece = KLIMAT?.rzeka ? (x, y) => { const j = odJeziora(x, y); if (j > 8) return 1; if (STAW.some(L => wWielokacie(x, y, L))) return 1; return odStrumyka(x, y) < 58 ? 1 : 0; } : null;
+  const rzekaC = new P.Container(), rzeka = naRzece ? zrobRzeke(P, rzekaC, zrobPlamki, KLIMAT.rzeka, naRzece, PERSP) : null; if (rzeka) droga.addChild(rzekaC);
   let lasKlimat = null; const ognieMapy = KLIMAT?.swiatlaMapy ? [...WZORCE.flatMap(w => (w.swiatla || []).map(q => [q[0], q[1] + 16, Math.max(150, q[2] * KLIMAT.swiatlaMapy), Math.min(1, 0.45 + q[3] * 0.5)])), ...BUDOWLE.filter(b => b.swieci).map(b => [b.x, b.y - 20, 250, 0.85]), ...(KLIMAT.ognie || [])] : [];   // v846
   if (KLIMAT?.teren) {   // v846 (Sal: „mocny, miękki cień kontaktowy”, „połączyć gęstsze partie lasu w ciemne plamy”)
     const KT = KLIMAT.teren, B = { wielokaty: [], linie: [], kola: [] };
@@ -3265,7 +3269,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
-  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : null }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
+  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : naRzece ? (x, y) => naRzece(x, y) > 0 : null }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -7060,6 +7064,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
     const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
     if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null });
+    if (rzeka) rzeka({ dt, czas, kam: kamK, moc: mocK, deszcz: RYS.deszcz ? 1 - (gra.slonce || 0) : 0 });   // v847
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);

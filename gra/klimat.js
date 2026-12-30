@@ -15,6 +15,7 @@ const DOMYSLNY = {
   ramka: 'galezie',  // rogi pierwszego planu: grafika/klimat/<ramka>-{lg,pg,ld,pd}.webp
   rogLD: 0,          // dodatkowa ciemność w lewym dolnym rogu
   chmury: 0,         // siła cieni chmur płynących po mapie (0.2 to 20% ciemniej)
+  rzeka: null,       // rzeka i jezioro (klimat-woda.js, zrobRzeke): { cienie, odbicia }
   las: null,         // barwa strefy w gęstym lesie: { barwa, moc }
   strefy: [],        // temperatura światła miejsc: { x, y, r, barwa: [r, g, b], moc }; las: ta sama barwa liczona z gęstości drzew
   teren: null,       // klimat-teren.js: { podstawy, las, bez: [id wzorców] }

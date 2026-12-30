@@ -108,6 +108,18 @@ export default {
   // v846 (Sal 30.12: „rzeczy pod głębię na dużej mapie”): opis pól w klimat.js i klimat-teren.js
   klimat: {
     chmury: 0.2, mrok: 0.7, szarosc: 0.4, zar: 0.62, winieta: 0.78, kreska: 0.45, swiatlaMapy: 3.4, walka: { mrok: 0.96, szarosc: 0.3, kreska: 0.22, winieta: 0.48 },
+    rzeka: {   // v847: cień konstrukcji na wodzie i odbicia latarni; współrzędne świata
+      cienie: [
+        { pod: [[3790, 6912], [3855.6, 6932.7], [4036.2, 7027.3], [4216.8, 7124.2], [4306, 7172.1], [4269.2, 7253], [4227.2, 7230.2], [4134.8, 7180.1], [3952.2, 7079.8], [3773.7, 6981.7]], dx: 10, dy: 40, r: 3, moc: 0.72,   // kładka przy młynie
+          bez: [[3655, 6949.8], [3697, 6870], [3765.2, 6886], [3808.3, 6863.2], [3814.6, 6908.8], [3855.6, 6932.7], [4036.2, 7027.3], [4216.8, 7124.2], [4306, 7172.1], [4379.5, 7191.5], [4269.2, 7253], [4227.2, 7230.2], [4134.8, 7180.1], [3952.2, 7079.8], [3773.7, 6981.7], [3697, 6943]] },
+        { pod: [[4259, 7388], [4334, 7361], [4662, 7530], [4575, 7592]], dx: 8, dy: 34, r: 3, moc: 0.8, bez: [[4259, 7388], [4334, 7361], [4662, 7530], [4575, 7592]] },   // rozbity pomost
+        { pod: [[5362, 5104], [5400, 5040], [5466, 5004], [5536, 5034], [5584, 5104], [5598, 5180], [5510, 5172], [5420, 5140]], dx: -10, dy: 26, r: 7, moc: 0.82, wszedzie: true },   // pod łukiem kamiennego mostu
+      ],
+      odbicia: [
+        { x: 3674, y: 7116, dl: 250, szer: 22, moc: 1.8, faza: 0.7, barwy: [0xffc070, 0xd8702c] },    // latarnia młyna
+        { x: 5074, y: 5236, dl: 120, szer: 19, moc: 1.6, faza: 2.9, barwy: [0xffc070, 0xd8702c] },    // latarenka przy kapliczce obok mostu
+      ],
+    },
     las: { barwa: [0.74, 0.78, 0.8], moc: 0.8 },
     strefy: [   // zimny granat przy cmentarzu, mauzoleum i kopcu, cieplej w mieście i przy karawanie, czerń przy wisielcu i kopalni
       { x: 9072, y: 6888, r: 1500, barwa: [0.80, 0.93, 1.22], moc: 0.75 }, { x: 7589, y: 5711, r: 1500, barwa: [0.82, 0.95, 1.18], moc: 0.7 }, { x: 8890, y: 2128, r: 1900, barwa: [0.80, 0.92, 1.20], moc: 0.7 },

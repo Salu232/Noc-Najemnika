@@ -41,3 +41,25 @@ export function odbicieSwiatla(pl, { x, y, dl, szer, moc, barwy, faza = 0 }, cza
     pl.d(x + dx, yy, w, 1.25 + 0.8 * los, q < 0.45 ? barwy[0] : barwy[1], moc * drga * Math.min(1, jest) * (1 - q) * 0.95, true);
   }
 }
+
+// v847 (Sal: „smolisty cień rzucany bezpośrednio na wodę pod kładką i pomostem oraz pod łukiem mostu”). Mapa z rzeką i jeziorem (Kurhan): `klimat: { rzeka: {…} }`.
+// cienie: { pod: wielokąt konstrukcji albo gotowej plamy, dx, dy: jak daleko pada, bez: wielokąt desek (tam cienia nie ma), r: miękkość, moc }
+export function cienKonstrukcji(P, { pod, dx = 0, dy = 0, bez = null, r = 4, moc = 0.8 }, naWodzie) {
+  const K = 3, Z = 60, xs = pod.map(q => q[0]), ys = pod.map(q => q[1]), x0 = Math.min(...xs) - Z, y0 = Math.min(...ys) - Z, w = Math.ceil((Math.max(...xs) + dx + Z - x0) / K), h = Math.ceil((Math.max(...ys) + dy + Z - y0) / K);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }), rys = (L, a, b) => { g.beginPath(); L.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x + a - x0) / K, (y + b - y0) / K)); g.closePath(); g.fill(); };
+  const czytaj = () => { const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; return a; };
+  g.fillStyle = '#fff'; const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4)); for (let i = 0; i <= n; i++) rys(pod, dx * i / n, dy * i / n);
+  const a = rozmyj(czytaj(), w, h, r); let b = null; if (bez) { g.clearRect(0, 0, w, h); rys(bez, 0, 0); b = czytaj(); }
+  const im = g.createImageData(w, h); for (let i = 0; i < a.length; i++) { const v = a[i] * (b ? 1 - b[i] : 1); if (v < 0.01) continue; im.data[i * 4 + 1] = 3; im.data[i * 4 + 2] = 5; im.data[i * 4 + 3] = v * moc * naWodzie(x0 + (i % w) * K, y0 + (i / w | 0) * K) * 255; }
+  g.putImageData(im, 0, 0); const s = new P.Sprite(P.Texture.from(cv)); s.position.set(x0, y0); s.scale.set(K); s.eventMode = 'none'; return s;
+}
+export function zrobRzeke(P, C, plamki, { cienie = [], odbicia = [] }, naWodzie, PERSP) {
+  for (const c of cienie) C.addChild(cienKonstrukcji(P, c, c.wszedzie ? () => 1 : naWodzie));
+  const odb = new P.Container(), kg = new P.Graphics(), kregi = [], pl = plamki(P, odb); C.addChild(kg, odb); const widac = (x, y) => naWodzie(x, y) > 0.3;
+  return dtk => { const { dt, czas, kam, moc, deszcz } = dtk;
+    pl.od(); if (moc > 0.02) for (const o of odbicia) if (Math.abs(o.x - kam.kx) < 1300 && Math.abs(o.y - kam.ky) < 1000) odbicieSwiatla(pl, { ...o, moc: o.moc * moc }, czas, widac); pl.reszta();
+    kg.clear(); const px = kam.vw / kam.zz, py = kam.vh / kam.zz;
+    if (deszcz > 0.05) for (let k = 0; k < 3; k++) if (kregi.length < 34 && Math.random() < dt * 9) { const x = kam.kx + (Math.random() - 0.5) * px, y = kam.ky + (Math.random() - 0.5) * py; if (widac(x, y)) kregi.push({ x, y, t: 0, czas: 1.2 + Math.random() * 0.9, r: 9 + Math.random() * 9 }); }
+    for (let i = kregi.length - 1; i >= 0; i--) { const q = kregi[i]; q.t += dt; if (q.t >= q.czas) { kregi.splice(i, 1); continue; } const u = q.t / q.czas, r = 2 + q.r * u; kg.lineStyle(1, 0xb4c6cc, 0.34 * (1 - u)); kg.drawEllipse(q.x, q.y, r, r * PERSP); if (u > 0.25) { kg.lineStyle(0.8, 0xb4c6cc, 0.2 * (1 - u)); kg.drawEllipse(q.x, q.y, r * 0.55, r * 0.55 * PERSP); } }
+  };
+}
