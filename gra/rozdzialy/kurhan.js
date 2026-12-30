@@ -656,7 +656,7 @@ export default {
         { podst: ['studnia', 4176, 3442, 175] },          // A2 1:1: Studnia na prawo od ogniska (wg schematu)
         'muryMiasta',
         // Czysty rynek 1:1 wokół Ogniska (2720, 2440): posąg na lewo, studnia na prawo, pręgierz SW, wóz SE
-        { rys: 'posag-rozbity', x: 3513, y: 3351, szer: 190, h: 271 / 371, rzut: 1 },
+        { rys: 'posag-rozbity', x: 3513, y: 3351, szer: 190, h: 311 / 371, rzut: 1 },
         { rys: 'pregierz', x: 3488, y: 3511, szer: 145, h: 400 / 308, kola: [[0, -22, 38]], rzut: 1 },
         { rys: 'woz-przewrocony', x: 4473, y: 3566, szer: 185, h: 323 / 400, kola: [[0, -24, 44]], rzut: 1 },
         { rys: 'kowadlo', x: 4633, y: 3371, szer: 135, h: 400 / 347, kola: [[-22, -20, 28]] },
