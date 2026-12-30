@@ -3855,10 +3855,10 @@ void main() {
     if (NOC_KURHANU === 1 && ['siedzi', 'siada', 'wstaje'].includes(w.stan) && Math.hypot(w.x - OGNISKO.x - W.siedzi.dx, w.y - OGNISKO.y - W.siedzi.dy) < 14) sp.zIndex = w.y + 30;   // v706: obóz 1: przed grubą kłodą, na której siedzi
     brzegWedrowca(sp, gra);
     const cs = pulaCieni.wez(); cs.position.set(w.x, w.y + 1); cs.width = 16 * fw.cien; cs.height = 16 * 1.3; cs.alpha = w.widac ?? 1;
-    if (w.zycie != null && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v250: pasek życia wędrowca nad głową, gdy jest ranny
+    if (w.zycie != null && gra.faza === 'walka' && (w.zycie < W.zycie || w.stan === 'kleczy')) {   // v839 (Ati): tylko w walce i niebieski; czerwony przy ognisku wyglądał jak wróg   // v250: pasek życia wędrowca nad głową, gdy jest ranny
       const q = Math.max(0, w.zycie / W.zycie), x0 = w.x - 22, y0 = w.y - 112;
       znaki.beginFill(0x000000, 0.55).drawRect(x0 - 1, y0 - 1, 46, 6).endFill();
-      znaki.beginFill(w.stan === 'kleczy' ? 0x8a8a8a : 0xb84a3a, 0.9).drawRect(x0, y0, 44 * (w.stan === 'kleczy' ? Math.min(1, w.t / W.kleczy) : q), 4).endFill();
+      znaki.beginFill(w.stan === 'kleczy' ? 0x8a8a8a : 0x5c8db4, 0.9).drawRect(x0, y0, 44 * (w.stan === 'kleczy' ? Math.min(1, w.t / W.kleczy) : q), 4).endFill();
     }
   }
   // v312 (Ati, 5 XII): ozdoby Kurhanu z gifów: sztandary na bramach i wieży, iskry z kowadła co chwilę, pajęczyny w ruinach,
@@ -6686,7 +6686,7 @@ void main() {
     if (RYS.blyskiWyjscia && gra.faza === 'wedrowka' && Math.random() < dt * 6) obloczek(RYS.blyskiWyjscia.x + losuj(-40, 40), WYS - losuj(40, 260), losuj(-6, 6), losuj(-30, -14), 1.5, 2.6, losuj(0.9, 1.5), 0.9, 0xffe0a0, false);
     // Z ciała rycerza schodzi klątwa: najpierw gęsty czarny dym i żar, z każdą sekundą słabszy; o świcie złote drobiny.
     if (bossTrup) {
-      const wiek = czas - bossTrup.od, sl = gra.slonce || 0, gestosc = Math.max(0, 1 - wiek / 24);
+      const wiek = czas - bossTrup.od, sl = gra.slonce || 0, gestosc = Math.max(0, 1 - wiek / (filmW.wedrowiec ? 4 : 24));   // v839 (Ati, Kurhan): dym nad Wędrowcem schodzi po 4 s, bo przez 24 s zakrywał ciało, kiedy bohater mówi „Wędrowiec leży”
       if (Math.random() < dt * 14 * gestosc) obloczek(bossTrup.x + losuj(-35, 35), bossTrup.y - losuj(0, 30), losuj(-12, 12), losuj(-60, -30), 10, losuj(30, 52), losuj(1.6, 2.4), 0.5 * gestosc + 0.08, 0x140c0a, false);
       if (Math.random() < dt * 8 * gestosc) obloczek(bossTrup.x + losuj(-40, 40), bossTrup.y - losuj(0, 40), losuj(-30, 30), losuj(-110, -50), 2, 3, losuj(0.6, 1.1), 0.9, 0xff8a3a, false);
       if (Math.random() < dt * 10 * sl) obloczek(bossTrup.x + losuj(-70, 70), bossTrup.y - losuj(0, 60), losuj(-10, 10), losuj(-40, -18), 1.5, 2.5, losuj(1.5, 2.6), 0.85, 0xffe6a0, false);

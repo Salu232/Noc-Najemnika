@@ -837,6 +837,9 @@ export const RZADKOSC = {
   przeklety: { nazwa: 'Przeklęty', kolor: '#b868f8', szansa: 2, cena: 80 },
   boss: { nazwa: 'Z bossa', kolor: '#f0c040', szansa: 0, cena: 0 },
 };
+// v839 (uwaga Atiego z nagrania): rzadkość odmienia się z nazwą rzeczy („Rękawice woźnicy (zwykłe)”, „Zbroja strażnika grobu (rzadka)”)
+const RZ_ODMIANA = { zwykly: ['Zwykły', 'Zwykła', 'Zwykłe'], dobry: ['Dobry', 'Dobra', 'Dobre'], rzadki: ['Rzadki', 'Rzadka', 'Rzadkie'], przeklety: ['Przeklęty', 'Przeklęta', 'Przeklęte'] };
+export const nazwaRzadkosci = E => RZ_ODMIANA[E.rz] ? RZ_ODMIANA[E.rz][E.slot === 'rekawice' || E.slot === 'buty' ? 2 : /^(Klinga|Przyłbica|Kolczuga|Zbroja)/.test(E.nazwa) ? 1 : 0] : RZADKOSC[E.rz].nazwa;
 export const SLOTY = { helm: 'Hełm', napiersnik: 'Napierśnik', rekawice: 'Rękawice', buty: 'Buty', bron: 'Broń' };
 // cechy: ciecie (+ran), zycie, rany (lżejsze), blok (tańszy), zamach (krótszy), ladowanie (mocny cios szybciej), unik (tańszy),
 // unikCzas (dłużej chroni), bieg (szybszy), klatwa (szybciej się ładuje), kat (zwykły potwór poniżej 20% pada), widmo (finisz puszcza ostrze)
