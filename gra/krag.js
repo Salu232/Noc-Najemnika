@@ -10,6 +10,7 @@ const WEZ = [[-300, 1860], [60, 1862], [180, 1915], [310, 1948], [430, 1950], [5
 const linia = x => { let i = 0; while (i < WEZ.length - 2 && x > WEZ[i + 1][0]) i++; const [xa, ya] = WEZ[i], [xb, yb] = WEZ[i + 1]; return ya + (yb - ya) * gladko(do1((x - xa) / (xb - xa))); }, LIN = Array.from({ length: 71 }, (_, i) => { const x = -300 + i * 30; return [x, linia(x)]; });
 const RECE = [[252, 1952, 194], [426, 1866, 130], [544, 1914, 264], [655, 1980, 204], [900, 1878, 172], [1047, 1930, 268], [1203, 1974, 208], [1393, 1920, 122], [477, 2034, 48], [977, 2032, 60]];   // środek, linia wody, wysokość
 const ZOSTAJA = new Set([7, 8, 9]);   // te ręce są obok łuku, więc widać je cały czas
+const PRZED = { pol: 640 * S, wys: 1290 * S, min: 0.24, srodek: 0.4, szybko: 9 };   // v836: połowa szerokości i wysokość łuku, krycie z bohaterem za nim
 export const OTWOR_KREGU = [0, 0.13, 0.25, 0.38, 0.5, 0.63, 0.76, 0.88, 1].map(q => { const y = 1034 + q * 840; return [y_(y), Math.sqrt(Math.max(0, 1 - ((y - 1452) / 422) ** 2)) * 186 * S]; });
 export function zrobKrag(P, { aktorzy, ziemia, ile }) {
   const tex = n => P.BaseTexture.from(new URL(`../grafika/${n}.webp`, import.meta.url).href), siatka = (n, ileK, kol, w, h) => { const b = tex(n); return Array.from({ length: ileK }, (_, k) => new P.Texture(b, new P.Rectangle(k % kol * w, (k / kol | 0) * h, w, h))); };
@@ -32,7 +33,7 @@ export function zrobKrag(P, { aktorzy, ziemia, ile }) {
     nowa(p) { return !miejsca.some(k => k.p === p); },
     ruszaj(otwarte, dt, czas, b, lu, przejscia) {
       let c = 0;
-      for (const p of otwarte) if (!p.zamyka && !miejsca.some(k => k.p === p)) { const k = miejsca.find(q => !q.p); if (k) { k.p = p; k.kon = 0; k.t = 0; k.faza = Math.random() * 3; k.bok = los(-1, 1); k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.krople.length = k.banki.length = k.kola.length = 0; k.sx = k.sy = 0; } }
+      for (const p of otwarte) if (!p.zamyka && !miejsca.some(k => k.p === p)) { const k = miejsca.find(q => !q.p); if (k) { k.p = p; k.kon = 0; k.t = 0; k.blady = 0; k.faza = Math.random() * 3; k.bok = los(-1, 1); k.zw = p.x * 7 % 2 < 1 ? 1 : -1; k.krople.length = k.banki.length = k.kola.length = 0; k.sx = k.sy = 0; } }
       for (const k of miejsca) {
         const p = k.p; k.visible = k.w.visible = !!p; if (!p) { k.struga.visible = false; continue; }
         const trwa = !p.zamyka && otwarte.includes(p); if (trwa) k.t = p.t; else { k.t += dt; if (k.kon > 0 || !przejscia?.wychodzi(p)) k.kon += dt; }   // łuk nie tonie, dopóki ktoś z niego wychodzi
@@ -54,11 +55,14 @@ export function zrobKrag(P, { aktorzy, ziemia, ile }) {
           k.z.visible = kl <= 0; k.z.position.set(x_(757) + k.sx, y_(1352) + k.sy); k.z.scale.set(SL * 1.3 * (1 - 0.44 * (1 - blisko)));
           k.g.visible = kl > 0; if (kl > 0) { k.g.texture = TG[Math.min(15, Math.floor(kl * 15.99))]; const od = 0.012 * Math.sin(czas * 3.1 + k.faza) + 0.05 * pcha; k.g.scale.set(SL * (1 + od), SL * (1 + od * 0.5)); k.g.position.set(x_(765) + (pcha > 0 ? Math.sin(czas * 33) * 0.8 : 0), y_(1452)); }
         } else { k.luk.mask = null; k.m.visible = false; }
+        // v836 (Sal, 30.12: „portal zasłania w niektórych momentach bohatera”): gdy bohater stoi za łukiem, łuk i ręce bledną, żeby było go widać
+        const bok = Math.max(0, Math.abs(b.x - p.x) - 16) / PRZED.pol, za = stoi && b.y < p.y - 3 && bok < 1 && b.y > p.y + d - PRZED.wys * Math.sqrt(1 - bok * bok) + 12 ? 1 : 0;
+        k.blady = (k.blady || 0) + (za - (k.blady || 0)) * Math.min(1, dt * PRZED.szybko); const kryje = 1 - (1 - PRZED.min) * k.blady; k.luk.alpha = kryje; k.z.alpha = k.g.alpha = 1 - (1 - PRZED.srodek) * k.blady;   // środek (oko i gardło) blednie mocniej niż łuk
         // ręce: wyłażą przed łukiem, łuk wciąga środkowe; na koniec wszystkie drapią taflę
         const zn = gladko(do1((n - KRAG.tonie + 0.35) / 0.35)) * (1 - gladko(do1((n - KRAG.rece + 0.35) / 0.5)));
         for (let i = 0; i < k.rece.length; i++) {
           const s = k.rece[i], op = 0.62 + 0.05 * (i * 7 % 5), wy = gladko(do1((t - op) / 0.38)), q = n > 0 ? Math.max(ZOSTAJA.has(i) ? 1 - do1((n - KRAG.rece + 0.2) / 0.5) : 0, zn) : ZOSTAJA.has(i) ? wy : wy * (1 - do1((t - KRAG.wstaje - 0.25) / 0.3));
-          const szyb = n > KRAG.tonie - 0.4 ? 9 : 3.2, r = Math.sin(czas * szyb + s.f), dr = Math.max(0, Math.sin(czas * szyb * 0.5 + s.f * 1.7)) ** 3; s.rotation = r * (i > 7 ? 0.05 : 0.13); s.x = x_(RECE[i][0]) + dr * 5 * (i % 2 ? 1 : -1); reka(s, i, q * (1 - (i > 7 ? 0 : 0.28) * dr)); s.alpha = znw;
+          const szyb = n > KRAG.tonie - 0.4 ? 9 : 3.2, r = Math.sin(czas * szyb + s.f), dr = Math.max(0, Math.sin(czas * szyb * 0.5 + s.f * 1.7)) ** 3; s.rotation = r * (i > 7 ? 0.05 : 0.13); s.x = x_(RECE[i][0]) + dr * 5 * (i % 2 ? 1 : -1); reka(s, i, q * (1 - (i > 7 ? 0 : 0.28) * dr)); s.alpha = znw * kryje;
         }
         // bryzgi (z arkusza Sala): korony wody przy każdym pchnięciu i gdy łuk tonie
         const pchniecie = (u > 0 && u < 0.3) || (u > 0.44 && u < 0.74) ? 24 : to > 0.35 && to < 1 ? 20 : 0;
