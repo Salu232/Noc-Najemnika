@@ -53,6 +53,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
+import { klimatRozdzialu, zrobKlimat, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { maLatarnie, kosztUniku, oslonaOgnia, WEDR_BOSS, POSLANIA, OBOZ, WYPAD, wStrumyku, POSLANIE_SEN_CZAS, POSLANIE_WSTAN_CZAS, COMBO_CZASY, SIADANIE_Z_OGNIA, WSTAWANIE_Z_OGNIA, SIADANIE_NA_LAWCE, miejsceCzeka } from './walka.js';
 // v592: arkusze z filmów Sala (narzedzia/bohater/klatki_z_flow.py). x, y: lewy górny róg klatki w świecie przy kłodzie, z której zrobiono klatkę startową;
 // srX, srY: gdzie na tej kłodzie siedzi (LAWKI siad), stX, stY: gdzie względem tego stoi w pierwszej klatce; tempo: klatki pętli na sekundę
@@ -176,6 +177,7 @@ void main() {
   // klątwa) z 16 próbek na dwóch kręgach; wspólny kolor: cienie chłodne, sino-zielone, światła ciepłe, lekko mniej nasycone,
   // z łagodnym S kontrastu; przy brzegach kadru lekkie rozszczepienie kolorów i przyciemnienie; ziarno jak na taśmie.
   // ?bezobrobki: jak przed v167 (do porównania).
+  const KLIMAT = karta && !lekko ? klimatRozdzialu(ROZDZIAL) : null;   // v844: nocny klimat lokacji (klimat.js)
   const OBROBKA_GLSL = `
 precision highp float;
 varying vec2 vTextureCoord;
@@ -183,7 +185,8 @@ uniform sampler2D uSampler;
 uniform vec4 inputSize; uniform vec4 inputClamp; uniform vec4 outputFrame;
 uniform float uCzas; uniform float uPoswiata; uniform float uNoc; uniform float uRozdz; uniform float uTusz;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 jasne(vec2 uv) { vec3 c = texture2D(uSampler, clamp(uv, inputClamp.xy, inputClamp.zw)).rgb; float l = max(c.r, max(c.g, c.b)), n = l - min(c.r, min(c.g, c.b)); return c * smoothstep(0.5, 0.9, l) * smoothstep(0.18, 0.5, n); }   // świeci to, co jasne i barwne (ogień, klątwa), nie biały śnieg
+${KLIMAT ? KLIMAT_NAGLOWEK + 'float sumaL = 0.0;' : ''}
+vec3 jasne(vec2 uv) { vec3 c = texture2D(uSampler, clamp(uv, inputClamp.xy, inputClamp.zw)).rgb; ${KLIMAT ? 'sumaL += dot(c, vec3(0.299, 0.587, 0.114));' : ''} float l = max(c.r, max(c.g, c.b)), n = l - min(c.r, min(c.g, c.b)); return c * smoothstep(0.5, 0.9, l) * smoothstep(0.18, 0.5, n); }   // świeci to, co jasne i barwne (ogień, klątwa), nie biały śnieg
 void main() {
   vec2 uv = vTextureCoord;
   vec2 ekr = (vTextureCoord * inputSize.xy + outputFrame.xy) / max(vec2(1.0), outputFrame.zw);   // 0..1 na ekranie
@@ -211,6 +214,7 @@ void main() {
   c.rgb = clamp(c.rgb, 0.0, 1.0); c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.3);
   // v718 (tusz i żar): przy ładowaniu Klątwy świat traci barwy i ciemnieje jak atrament, zostaje tylko fiolet klątwy
   if (uTusz > 0.001) { float lt = dot(c.rgb, vec3(0.299, 0.587, 0.114)), fiol = smoothstep(0.03, 0.16, min(c.r, c.b) - c.g); vec3 szary = lt * vec3(0.8, 0.78, 0.88) * (0.62 + 0.38 * smoothstep(0.2, 0.7, lt)); c.rgb = mix(c.rgb, szary, uTusz * (1.0 - fiol)); }
+${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // brzegi i ziarno
   c.rgb *= 1.0 - smoothstep(0.12, 0.5, r2) * 0.18;
   c.rgb += (hash(ekr * 731.0 + fract(uCzas * 7.13)) - 0.5) * 0.045;
@@ -219,7 +223,7 @@ void main() {
   let obrobkaF = null;
   if (karta && !new URLSearchParams(location.search).has('bezobrobki')) {
     try {
-      obrobkaF = new P.Filter(undefined, OBROBKA_GLSL, { uCzas: 0, uPoswiata: 0.9, uNoc: 1, uRozdz: 1, uTusz: 0 });
+      obrobkaF = new P.Filter(undefined, OBROBKA_GLSL, { uCzas: 0, uPoswiata: 0.9, uNoc: 1, uRozdz: 1, uTusz: 0, ...(KLIMAT ? uniformyKlimatu(KLIMAT) : {}) });
       obrobkaF.resolution = renderer.resolution; obrobkaF.padding = 0;
     } catch (e) { obrobkaF = null; }
   }
@@ -1919,10 +1923,10 @@ void main() {
   // v785, v842: kościół i karczma w środku: tło z głębią tylnej ściany (zasłania to, co stoi za domem), ławki, stoły i niska ściana z przodu w paskach z własną głębią, światło świec. S.a: 0 dom z zewnątrz, 1 środek
   const saleWn = WNETRZA.map(w => {
     const im = obrazyKurhanu['wn-' + w.id], za = obrazyKurhanu['wn-' + w.id + '-zaslony'], S = { w, lista: [], swiatla: [], a: 0 }; if (!im || !za) return S;
-    const daj = (s, a = 1) => { s.a0 = a; s.visible = false; S.lista.push(s); return s; }, ton = 0xc4bbad;
+    const daj = (s, a = 1) => { s.a0 = a; s.visible = false; S.lista.push(s); return s; }, ton = 0xe4dac8;
     const t = daj(new P.Sprite(P.Texture.from(im))), bt = P.BaseTexture.from(za); t.scale.set(w.k); t.position.set(w.x, w.y); t.zIndex = w.tyl - 2; t.tint = ton; aktorzy.addChild(t);
     for (const [ax, ay, aw, ah, x, y, z, przed] of w.paski) { const s = daj(new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah)))); s.scale.set(w.k); s.position.set(w.x + x * w.k, w.y + y * w.k); s.zIndex = w.y + z * w.k; if (przed) s.przed = s.zIndex; s.tint = ton; aktorzy.addChild(s); }
-    for (const q of w.swiatla) { const s = daj(new P.Sprite(T.cieplo), 0.2); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a48; s.width = s.height = q.r * 1.7; s.position.set(q.x, q.y); nad.addChild(s); }   // ciepła poświata świec
+    for (const q of w.swiatla) { const s = daj(new P.Sprite(T.cieplo), 0.3); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a48; s.width = s.height = q.r * 1.7; s.position.set(q.x, q.y); nad.addChild(s); }   // ciepła poświata świec
     return S;
   });
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
@@ -2711,7 +2715,8 @@ void main() {
   }
   const paral = obrazyVfx.paralaksa && !new URLSearchParams(location.search).has('bezobrobki') ? new P.TilingSprite(P.Texture.from(obrazyVfx.paralaksa), 100, 100) : null;
   if (paral) { paral.alpha = 0.72; paral.tint = 0x8e909c; }   // głębia 2.5D: pierwszy plan ciemniejszy, nie walczy o uwagę ze środkiem
-  scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), winietaGalezi, ekran);
+  const klimatC = new P.Container(); if (KLIMAT && paral) paral.tint = 0x34363e;   // v844: gałęzie na rogach
+  scena.addChild(swiat, ciemnosc, nad, przodC, maskaPrzodu, ...(paral ? [paral] : []), winietaGalezi, klimatC, ekran);
   if (typeof window !== 'undefined') window.__edytorRef = { budowle, drzewa, ozdobyS, brukC, droga, ziemia, wodaG, ciemnosc, obrazyKurhanu, R, VT, ozdoby, aktorzy };   // v527: edytor na żywo (F8) sięga po pocięte budowle, drzewa, bruk i ciemność; v529: też tekstury do katalogu „Dodaj”
 
 
@@ -3246,6 +3251,7 @@ void main() {
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
+  const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat }) : null; if (klimat) klimatC.addChild(klimat.galezie);
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
   const pulaKawalkow = pula(aktorzy, () => new P.Sprite());
@@ -3698,6 +3704,7 @@ void main() {
       zr.push([bl.x, bl.y + 10, Math.max(160, bl.width * 1.5), Math.min(1, bl.alpha * 1.2), kolorSwiatla(t)]);
     }
     for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(p.gus ? 0x9ac070 : 0xff5058)]);   // v465: ognik Guślarza świeci zielonkawo   // kula leci i oświetla po drodze
+    stanRys.zrodla = zr;
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
     const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
     // plan 3.16 (spadek do 51 kl./s przy 34 potworach): każdy filtr na postaci to osobne przejście karty graficznej. W tłumie
@@ -4592,7 +4599,13 @@ void main() {
     }
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
 
-    for (const S of saleWn) if (S.a > 0) { const za = S.w.odProgu(b.x, b.y).s > 6; if (S.za !== za) { S.za = za; for (const s of S.lista) if (s.przed) s.zIndex = za ? S.w.tyl - 1 : s.przed; } }   // v843 (Sal: zrzut spod karczmy): kto stoi już za progiem, na zewnątrz, ten jest przed ścianą
+    for (const S of saleWn) if (S.a > 0) { const za = S.w.odProgu(b.x, b.y).s > -22; if (S.za !== za) { S.za = za; for (const s of S.lista) if (s.przed) s.zIndex = za ? S.w.tyl - 1 : s.przed; } }   // v843 (Sal: zrzut spod karczmy): kto stoi w drzwiach albo na zewnątrz, ten jest przed ścianą
+    for (const S of saleWn) if (S.lista.length && (S.a > 0) !== !!S.tyly) {   // v844 (Sal: „kościół z środka kiepsko wygląda”): mur miasta, gruz i krzaki zza budynku nie wchodzą na tylną ścianę wnętrza
+      if (S.tyly) { for (const [s, z] of S.tyly) if (s.zIndex < S.w.tyl - 2) s.zIndex = z; S.tyly = null; continue; }
+      const bd = BUDOWLE.find(q => q.rys === S.w.dom), W = swiatPodstawy(bd)[0], linia = (x) => { let y = -1e9; for (let i = 0, j = W.length - 1; i < W.length; j = i++) { const p = W[i], q = W[j]; if ((p.x <= x) !== (q.x <= x)) y = Math.max(y, p.y + (q.y - p.y) * (x - p.x) / (q.x - p.x)); } return y; }, swoje = new Set(S.lista), x0 = Math.min(...W.map(q => q.x)), x1 = Math.max(...W.map(q => q.x)); S.tyly = [];
+      for (const s of aktorzy.children) { if (swoje.has(s) || s.oswietl || s.zIndex <= S.w.tyl - 2 || s.zIndex > S.w.y + S.w.wys) continue; const q = s.getBounds(), xa = (q.x - swiat.x) / swiat.scale.x, xb = xa + q.width / swiat.scale.x, ya = (q.y - swiat.y) / swiat.scale.y; if (xb < x0 || xa > x1 || ya > S.w.y + S.w.wys) continue;
+        const x = Math.max(x0 + 1, Math.min(x1 - 1, (xa + xb) / 2)); if (s.zIndex < linia(x) - 3) { S.tyly.push([s, s.zIndex]); s.zIndex = S.w.tyl - 3 - (S.w.y + S.w.wys - s.zIndex) * 1e-3; } }
+    }
     for (const S of saleWn) { const cel = S.w.id === gra.wnetrze ? 1 : 0; if (S.a === cel) continue; S.a = cel ? Math.min(1, S.a + dt / 0.35) : Math.max(0, S.a - dt / 0.35); for (const s of S.lista) { s.visible = S.a > 0; s.alpha = s.a0 * S.a; } }   // v842: dach gaśnie w drzwiach, jak w chacie
     { const z = gra.wnPrz ? Math.min(1, 1.15 * (1 - Math.abs(gra.wnPrz.t - 1))) : 0; wnMrok.visible = z > 0; if (z > 0) { wnMrok.alpha = z; wnMrok.width = vw; wnMrok.height = vh; } }
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
@@ -4622,7 +4635,7 @@ void main() {
     if (przodRzeczy.length || przodIskry.length) {
       // audyt_v348 (01_Polana Paczka 2.5 #2): paralaksa pierwszego planu 1.15x (smugi mgły + unoszące się iskry/popiół nad ogniskiem i kociołkiem)
       const PZ = 1.15; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
-      const gest = RYS.przod.gestosc * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
+      const gest = (klimat ? 0.4 : 1) * RYS.przod.gestosc * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
       for (const sp of przodRzeczy) {                                       // płynie z wiatrem (w lewo, jak deszcz), za brzegiem mapy wraca
         sp.x -= sp.v * dt; if (sp.x < -300) sp.x += SZER + 600;
         const ex = (przodC.position.x + sp.x * zz * PZ) / vw - 0.5, ey = (przodC.position.y + sp.y * zz * PZ) / vh - 0.5;
@@ -4639,7 +4652,7 @@ void main() {
       if (maskaPrzodu.width !== vw || maskaPrzodu.height !== vh) { maskaPrzodu.width = vw; maskaPrzodu.height = vh; }
     }
     // audyt_v348 (01_Polana Paczka 3): wyłączenie kosztownych filtrów blur przy dużej hordzie (>= 8 wrogów)
-    if (winietaGalezi) winietaGalezi.visible = RYS.przod.winieta && !lekko && (gra.wrogowie ? gra.wrogowie.length < 8 : true);
+    if (winietaGalezi) winietaGalezi.visible = !(klimat && KLIMAT.galezie) && RYS.przod.winieta && !lekko && (gra.wrogowie ? gra.wrogowie.length < 8 : true);
     window.__ekran = { ox, oy, zz };                // do testów: świat → ekran
 
     // widoczny kawałek świata (z zapasem na wysokie drzewa)
@@ -6942,7 +6955,7 @@ void main() {
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
     { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
       stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * RYS.swiatloDrzwi); }
-    for (const S of saleWn) { const on = S.a > 0; if (!S.swiatla.length) S.swiatla = S.w.swiatla.map(() => stempel()); S.swiatla.forEach((s, i) => { s.visible = on; if (on) { const q = S.w.swiatla[i]; stawStempel(s, q.x, q.y, q.r * (1 + 0.04 * Math.sin(czas * 7 + i * 2.1) + 0.03 * Math.sin(czas * 11.3 + i)), 0.8 * S.a); } }); }   // v785
+    for (const S of saleWn) { const on = S.a > 0; if (!S.swiatla.length) S.swiatla = S.w.swiatla.map(() => stempel()); S.swiatla.forEach((s, i) => { s.visible = on; if (on) { const q = S.w.swiatla[i]; stawStempel(s, q.x, q.y, q.r * (1 + 0.04 * Math.sin(czas * 7 + i * 2.1) + 0.03 * Math.sin(czas * 11.3 + i)) * 1.25, 0.95 * S.a); } }); }   // v785
     stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 50, 190 * migot, 0.42 * stanRys.bezDachu);   // v193b (Patryk: przy kominku za jasno)   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
@@ -7028,11 +7041,14 @@ void main() {
       falaAktywna = !!(ostatnie.length || nb || ekranFala > 0);
     }
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
+    const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
+    if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz });
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);
       if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
+        if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY]] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }
       if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }

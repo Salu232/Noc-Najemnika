@@ -15,6 +15,7 @@ import {
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
 } from './swiat.js';
 import { NOC_KURHANU, ZAKATKI, BUDOWLE, swiatPodstawy } from './swiat.js';
+import { klimatRozdzialu } from './klimat.js';
 import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
@@ -681,7 +682,7 @@ function inicjalizuj() {
         przod25.addChild(sp); s.promienieKsiezyca.push({ sp, bx: pc[0], rot: pc[1], w: pc[2], h: pc[3], a: pc[4], faza: i * 2.1 });
       }
       const tGal = stworzGalazPolany(P, 404);
-      for (const p of [
+      if (!klimatRozdzialu(ROZDZIAL)?.galezie) for (const p of [   // v844: rogi ma klimat.js (gałęzie Sala)
         { bx: 0.02, by: 0.05, sx: 1.15, sy: 0.95, rot: 0.16 }, { bx: 0.98, by: 0.06, sx: -1.15, sy: 0.95, rot: -0.18 },
         { bx: 0.04, by: 0.95, sx: 1.25, sy: -0.92, rot: -0.08 }, { bx: 0.96, by: 0.95, sx: -1.25, sy: -0.92, rot: 0.08 },
       ]) {
