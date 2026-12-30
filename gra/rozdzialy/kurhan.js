@@ -353,7 +353,7 @@ export default {
     const ALEJA = 0.06;
     return {
       rozmiar: [11200, WYS],
-      wnetrza: { sale: wnetrza, drzwi: { kosciol: { x: 4095, y: 3125, r: 75, przed: { x: 4078, y: 3150 } }, karczma: { x: 2806, y: 3275, r: 75, przed: { x: 2830, y: 3310 } } } },   // v785: drzwi kościoła i karczmy (wnetrza.js)
+      wnetrza: { sale: wnetrza, drzwi: { kosciol: { przed: { x: 4040, y: 3108 } }, karczma: { przed: { x: 2838, y: 3310 } } } },   // v785: drzwi kościoła i karczmy (wnetrza.js)
       ogniskoObozu: { promien: 28 },
       // M1 (Krok 1): zupełnie nowy rozkład lasu (ziarno 7319), zero drzew na drogach (odDrogi 2.35), przy młynie, mostku i na placu Grobowca
       las: {
@@ -572,7 +572,7 @@ export default {
         { dom: ['dom-ratusz', 0.8036, 0.1974, 530] },
         { dom: ['dom-kosciol', 0.8444, 0.4251, 640] },
         { dom: ['dom-kamienica', 0.5746, 0.1254, 430, true] },
-        { dom: ['dom-karczma', 0.2834, 0.1219, 590, true] },
+        { dom: ['dom-karczma', 0.2834, 0.1219, 680, true] },
         { dom: ['dom-piekarnia', 0.1235, 0.1344, 455, true] },
         { dom: ['dom-stajnia', 0.17, 0.3406, 470, true] },
         { dom: ['dom-spalony', 0.2186, 0.6314, 415, true] },

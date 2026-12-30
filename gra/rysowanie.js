@@ -1916,12 +1916,13 @@ void main() {
     const q = Math.max(0, Math.min(1, (b.x - g.x0) / (g.x1 - g.x0 || 1))), przed = b.y >= g.y0 + (g.y1 - g.y0) * q; g.sp.zIndex = przed ? Math.min(g.z, b.y - 0.2) : Math.max(g.z, b.y + 0.2); } };
   if (ROZDZIAL.id === 'kurhan') PRZESWIT.min = 0.42;   // v841: jak chata na Polanie
   const przeswit = zrobPrzeswit();   // v654
-  // v785: kościół i karczma w środku: tło pod postaciami, ławki, stoły, bar i niska ściana z przodu w paskach z własną głębią, światło świec; sale leżą poza mapą
+  // v785, v842: kościół i karczma w środku: tło z głębią tylnej ściany (zasłania to, co stoi za domem), ławki, stoły i niska ściana z przodu w paskach z własną głębią, światło świec. S.a: 0 dom z zewnątrz, 1 środek
   const saleWn = WNETRZA.map(w => {
-    const im = obrazyKurhanu['wn-' + w.id], za = obrazyKurhanu['wn-' + w.id + '-zaslony'], S = { w, lista: [], swiatla: [] }; if (!im || !za) return S;
-    const t = new P.Sprite(P.Texture.from(im)), bt = P.BaseTexture.from(za); t.scale.set(w.k); t.position.set(w.x, w.y); t.visible = false; ozdoby.addChild(t); S.lista.push(t);
-    for (const [ax, ay, aw, ah, x, y, z] of w.paski) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.scale.set(w.k); s.position.set(w.x + x * w.k, w.y + y * w.k); s.zIndex = w.y + z * w.k; s.visible = false; aktorzy.addChild(s); S.lista.push(s); }
-    for (const q of w.swiatla) { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a48; s.alpha = 0.2; s.width = s.height = q.r * 1.7; s.position.set(q.x, q.y); s.visible = false; nad.addChild(s); S.lista.push(s); }   // ciepła poświata świec
+    const im = obrazyKurhanu['wn-' + w.id], za = obrazyKurhanu['wn-' + w.id + '-zaslony'], S = { w, lista: [], swiatla: [], a: 0 }; if (!im || !za) return S;
+    const daj = (s, a = 1) => { s.a0 = a; s.visible = false; S.lista.push(s); return s; }, ton = 0xc4bbad;
+    const t = daj(new P.Sprite(P.Texture.from(im))), bt = P.BaseTexture.from(za); t.scale.set(w.k); t.position.set(w.x, w.y); t.zIndex = w.tyl - 2; t.tint = ton; aktorzy.addChild(t);
+    for (const [ax, ay, aw, ah, x, y, z] of w.paski) { const s = daj(new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah)))); s.scale.set(w.k); s.position.set(w.x + x * w.k, w.y + y * w.k); s.zIndex = w.y + z * w.k; s.tint = ton; aktorzy.addChild(s); }
+    for (const q of w.swiatla) { const s = daj(new P.Sprite(T.cieplo), 0.2); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = 0xff9a48; s.width = s.height = q.r * 1.7; s.position.set(q.x, q.y); nad.addChild(s); }   // ciepła poświata świec
     return S;
   });
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
@@ -4591,8 +4592,7 @@ void main() {
     }
     dorysujSlady(gra.slady); krewWsiaka(); if (dzwiekiRys.length) gra.zdarzenia.push(...dzwiekiRys.splice(0));
 
-    const salaW = gra.wnetrze ? WNETRZA.find(q => q.id === gra.wnetrze) : null;   // v785
-    if ((stanRys.sala || null) !== (gra.wnetrze || null)) { stanRys.sala = gra.wnetrze || null; kam.gotowa = false; for (const S of saleWn) for (const s of S.lista) s.visible = S.w === salaW; przodC.visible = !salaW; if (paral) paral.visible = !salaW; }
+    for (const S of saleWn) { const cel = S.w.id === gra.wnetrze ? 1 : 0; if (S.a === cel) continue; S.a = cel ? Math.min(1, S.a + dt / 0.35) : Math.max(0, S.a - dt / 0.35); for (const s of S.lista) { s.visible = S.a > 0; s.alpha = s.a0 * S.a; } }   // v842: dach gaśnie w drzwiach, jak w chacie
     { const z = gra.wnPrz ? Math.min(1, 1.15 * (1 - Math.abs(gra.wnPrz.t - 1))) : 0; wnMrok.visible = z > 0; if (z > 0) { wnMrok.alpha = z; wnMrok.width = vw; wnMrok.height = vh; } }
     // kamera — audyt_v348 (Paczka 1B): wyzerowany lookahead od kursora myszy (kamera stabilnie wyśrodkowana na bohaterze)
     const edK = typeof window !== 'undefined' && window.__edytorKam;   // v529: wolna kamera edytora F8 (bohater stoi, widok jedzie)
@@ -4606,12 +4606,11 @@ void main() {
     const k = Math.min(1, dt * 5); kam.x += (celX - kam.x) * k; kam.y += (celY - kam.y) * k;
     const zg = Math.exp(-dt * 16); stanRys.kop.x *= zg; stanRys.kop.y *= zg; stanRys.ucisk = Math.max(0, stanRys.ucisk - dt * 5);
     kolko += (kolkoCel - kolko) * Math.min(1, dt * 8);
-    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 + 0.32 * fq) * (1 + 1.1 * bq) * (1 - 0.08 * zach) * (salaW ? ogr(Math.min(vw / (salaW.szer + 200), vh / (salaW.wys + 200)) / zoom, 1, 1.3) : 1);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
+    const zbl = gra.zblizenie || 0, zach = gra.zachod > 0 && gra.zachod < 1 ? Math.sin(Math.PI * gra.zachod) : 0, zz = zoom * kolko * (1 + 0.045 * stanRys.ucisk * stanRys.ucisk) * (1 + 0.14 * zbl * zbl * (3 - 2 * zbl)) * (1 + 0.32 * fq) * (1 + 1.1 * bq) * (1 - 0.08 * zach);   // v324: zmierzch oddala kamerę o 8%   // v172: zwolnienie przybliża   // mocny cios: kamera na chwilę się przybliża
     const pw = vw / 2 / zz, ph = vh / 2 / zz;
     // telefon w pionie (28 XI): przy dolnym brzegu mapy (start na grobli) bohater stał pod przyciskami. Kamera schodzi wtedy niżej niż mapa.
     const zapas = vh > vw * 1.2 ? ph * 0.45 : 0;
-    const wSali = (v, a, d, p) => a + d / 2 + ogr(v - a - d / 2, -Math.max(0, d / 2 + 110 - p), Math.max(0, d / 2 + 110 - p));   // sala mieści się w kadrze: kamera stoi na środku
-    const kx = salaW ? wSali(kam.x, salaW.x, salaW.szer, pw) : ogr(kam.x, pw, SZER - pw), ky = salaW ? wSali(kam.y, salaW.y, salaW.wys, ph) : ogr(kam.y, ph, WYS - ph + zapas);
+    const kx = ogr(kam.x, pw, SZER - pw), ky = ogr(kam.y, ph, WYS - ph + zapas);
     const drz = opcje.wstrzasy ? gra.wstrzas * 0.8 : 0; if (!opcje.wstrzasy) stanRys.kop.x = stanRys.kop.y = 0;   // v640: wyłącznik w pauzie
     const ox = Math.round((vw / 2 - kx * zz + ((Math.random() - 0.5) * drz + stanRys.kop.x) * zz) * 2) / 2;
     const oy = Math.round((vh / 2 - ky * zz + ((Math.random() - 0.5) * drz + stanRys.kop.y) * zz) * 2) / 2;
@@ -5722,6 +5721,7 @@ void main() {
     const kryci = [b.stan !== 'upadl' && !bezB ? b : null, ...gra.wrogowie.filter(e => e.typ.boss && e.stan !== 'martwy')].filter(Boolean);
     // plan 6.1: korony i mury przygasają też nad zwykłymi potworami, żeby nie zasłaniały walki
     const wszyscy = gra.faza === 'walka' ? [...kryci, ...gra.wrogowie.filter(e => !e.typ.boss && e.stan !== 'martwy' && e.zycie > 0).slice(0, 40)] : kryci;
+    if (gra.wnetrze) zasloniety = false;   // v842: w kościele i karczmie nie jest za domem, tylko w nim
     const kryciDomy = gra.wedr && !gra.wedr.nieMa ? [...wszyscy, gra.wedr] : wszyscy;   // v253: za domem przygasa też to, co zasłania wędrowca
     const zaslania = (sp, dy, dh, minW, lista = kryci, brzeg = 0.12) => lista.some(p => {
       if (!(dy > p.y && dy - p.y < dh)) return false;
@@ -5745,6 +5745,7 @@ void main() {
         // v746 (Sal i Gork: dom cięty pionowymi pasami): dom z miasta blednie cały naraz, a nie oknem wokół postaci. Za domem albo w środku bohater widzi go jak cień, dla potworów i Wędrowca blednie do połowy
         if (bd.rys.startsWith('dom-') && !pl.paski.some(q => q.dach)) {
           const zakryty = p => pl.paski.some(q => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 34 && p.x < q.x1 + 34), mojD = kryciDomy.includes(b) && zakryty(b), obcyD = !mojD && kryciDomy.some(zakryty), wDomu = pl.srodek && (wWielokacie(b.x, b.y, pl.srodek) || gra.wrogowie.some(e => e.stan !== 'martwy' && wWielokacie(e.x, e.y, pl.srodek)));   // v784: w środku front znika całkiem, a podłoga i tylne ściany zostają
+          const sW = pl.sW !== undefined ? pl.sW : (pl.sW = saleWn.find(S => S.w.dom === bd.rys && S.lista.length) || null); if (sW && (sW.a > 0 || pl.sWbyl)) { pl.sWbyl = sW.a > 0; for (const q of pl.lista) q.alpha = 1 - sW.a; continue; }   // v842
           for (const q of pl.paski) { const cel = wDomu ? (q.tyl ? 1 : 0.04) : mojD ? (q.tyl ? 0.22 : 0.42) : obcyD ? (q.tyl ? 0.15 : 0.5) : 1, a = q.sp.alpha; q.sp.alpha = Math.abs(cel - a) < 0.01 ? cel : a + (cel - a) * Math.min(1, dt * 7); }
           continue; }
         const dachBlednie = pl.paski.some(q => q.dach && kryciDomy.some(p => p.y < q.z && p.y > q.gora + 30 && p.y - 110 < q.dol && p.x > q.x0 - 30 && p.x < q.x1 + 30));   // v679: cały dach blednie naraz, nie okienko wokół postaci
@@ -6940,13 +6941,13 @@ void main() {
     stawStempel(swiatloOkna, CHATA.okno.x, CHATA.okno.y + 30, 150, 0.7 * (1 - stanRys.bezDachu));
     { const oD = gra.drzwi ? gra.drzwi.o : 0;                         // v192 (Antigravity): otwarte drzwi wylewają blask paleniska na próg i podwórko
       stawStempel(swiatloDrzwi, CHATA.drzwi.x, CHATA.drzwi.y + 26, 125 * migot, 0.6 * oD * (1 - stanRys.bezDachu) * RYS.swiatloDrzwi); }
-    for (const S of saleWn) { const on = S.w.id === gra.wnetrze; if (!S.swiatla.length) S.swiatla = S.w.swiatla.map(() => stempel()); S.swiatla.forEach((s, i) => { s.visible = on; if (on) { const q = S.w.swiatla[i]; stawStempel(s, q.x, q.y, q.r * (1 + 0.04 * Math.sin(czas * 7 + i * 2.1) + 0.03 * Math.sin(czas * 11.3 + i)), 0.8); } }); }   // v785
+    for (const S of saleWn) { const on = S.a > 0; if (!S.swiatla.length) S.swiatla = S.w.swiatla.map(() => stempel()); S.swiatla.forEach((s, i) => { s.visible = on; if (on) { const q = S.w.swiatla[i]; stawStempel(s, q.x, q.y, q.r * (1 + 0.04 * Math.sin(czas * 7 + i * 2.1) + 0.03 * Math.sin(czas * 11.3 + i)), 0.8 * S.a); } }); }   // v785
     stawStempel(swiatloIzby, CHATA.palenisko.x, CHATA.palenisko.y + 50, 190 * migot, 0.42 * stanRys.bezDachu);   // v193b (Patryk: przy kominku za jasno)   // ogień z paleniska oświetla izbę
     renderer.render(ciemnoscC, { renderTexture: ciemnoscRT, clear: true });
 
     // ekran: deszcz i czerwony błysk po ranie
     deszcz.clear();
-    if (!lekko && RYS.deszcz && !gra.wnetrze) {   // E0.3au: deszcz na ekranie (w Krypcie pod ziemią go nie ma)
+    if (!lekko && RYS.deszcz) {   // E0.3au: deszcz na ekranie (w Krypcie pod ziemią go nie ma)
       deszcz.lineStyle(1, 0xbec8d7, 0.22 * (1 - (gra.slonce || 0)));
       for (const kr of krople) {
         kr.y += kr.v * dt * 1.4; kr.x -= kr.v * dt * 0.25;
