@@ -133,6 +133,7 @@ export default {
       [[-40, 5150], [1250, 5150], [1250, 5800], [1060, 5760], [960, 5640], [800, 5560], [700, 5540], [560, 5490], [440, 5490], [250, 5560], [60, 5640], [-40, 5640]],
       [[7450, 4800], [8500, 4800], [8500, 5500], [8060, 5420], [7940, 5290], [7830, 5250], [7700, 5290], [7450, 5200]],
     ] },
+    posagi: 0xb2b3a0,   // v850: kamienne posągi w mauzoleum w tonie posadzki i murów
     miejsca: {   // v848: światło i cień poszczególnych miejsc (klimat-miejsca.js); współrzędne świata
       czern: [
         // rozkopane groby na cmentarzu
@@ -145,6 +146,8 @@ export default {
         { pod: [[8927, 7124], [8962, 7104], [8997, 7116], [8952, 7143]], r: 2, moc: 0.9 },
         // dół pod drzewem wisielca: cały i sam środek
         { pod: [[1060, 2262], [1094, 2245], [1134, 2238], [1179, 2243], [1219, 2267], [1212, 2291], [1179, 2308], [1134, 2314], [1094, 2301], [1067, 2281]], r: 4, moc: 0.62 }, { pod: [[1094, 2267], [1121, 2256], [1156, 2254], [1192, 2267], [1197, 2284], [1170, 2298], [1134, 2301], [1103, 2289]], r: 6, moc: 0.9 },
+        // v850: pod przewróconym wózkiem na torach
+        { pod: [[326, 5700], [332, 5714], [369, 5742], [404, 5733], [456, 5713], [460, 5698], [444, 5694], [369, 5718]], r: 3, moc: 0.95 }, { pod: [[318, 5690], [328, 5722], [369, 5752], [414, 5742], [476, 5712], [478, 5688]], r: 8, moc: 0.6 },
         // głąb sztolni
         { pod: [[647, 5405], [698, 5407], [737, 5433], [743, 5510], [717, 5530], [662, 5498], [644, 5455]], r: 5, moc: 0.95 },
       ],
@@ -159,6 +162,7 @@ export default {
       poswiaty: [
         [2000, 4884, 120, 52, 0x9a48e0, 0.5], [2050, 4960, 200, 80, 0x7a34c0, 0.2],   // próg pod runą
         [7890, 5335, 130, 70, 0x9cd0ff, 0.8], [7835, 5435, 150, 80, 0x7ab4ea, 0.6], [7770, 5545, 200, 90, 0x5c98d0, 0.36],   // wejście do krypty
+        [7690, 5392, 120, 62, 0xd8702c, 0.62], [7722, 5448, 90, 46, 0xc05c22, 0.34], [7975, 5512, 115, 60, 0xd8702c, 0.62], [7935, 5560, 95, 48, 0xc05c22, 0.34],   // v850: ogień koksowników spływa z postumentów na schody
       ],
       mgly: [
         { sciezka: [[7900, 5320], [7830, 5430], [7770, 5520], [7680, 5610], [7560, 5680]], ile: 16, szer: 210, wys: 84, moc: 0.6, czas: 15, barwa: 0xb4d2ea },   // krypta: spływa po schodach na posadzkę
@@ -226,7 +230,7 @@ export default {
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
-        'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
+        'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
@@ -521,6 +525,7 @@ export default {
         },
         // krzaki, gruz, beczki i plamy błota przy wewnętrznej podstawie murów i na brzegach bruku (bez zderzeń)
         ozdobyMurow: {
+          bez: [[3545, 2548, 30]],   // v850: ta sterta gruzu wchodziła w mur za ratuszem i miała ostro uciętą krawędź
           ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
           bramy: [['sw', 0.3, 0.72], ['se', 0.28, 0.7], ['nw', 0.25, 0.67]],
           // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie, odcień]

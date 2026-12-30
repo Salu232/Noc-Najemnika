@@ -773,6 +773,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let runaWz = null, plytaWz = null, zywaWoda = null, zywaTafla = null; const nurtyWz = [], kolaWz = [], zarWz = [];
   if (KLIMAT?.woda && WODA) droga.addChild(cienNaWodzie(P, { W: SZER, H: WYS, glebia, chata: CHATA_WIEDZMY, kladki: KLADKI, PERSP }));   // v845: prawie czarny cień na wodzie, pod obrazem chaty z podestem
   // v552: lokacje 1:1 z wzorców Sala: tło pod postaciami i paski zasłon (płot, nagrobki, bryły) z własną głębią
+  let zimnyKrag = null;
   for (const w of WZORCE) { const im = obrazyKurhanu['wz-' + w.id]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.scale.set(w.kx, w.ky); sp.position.set(w.x, w.y); sp.tint = w.tint || 0xffffff;
     if (w.poklad && karta && STRUMYK.length && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaWoda = zrobWode(P, obrazyKurhanu, w, STRUMYK, obrazKaflaDrogi, T.mgla, ODNOGI, ROZDZIAL.mapa.brod); droga.addChild(zywaWoda.strumien); } catch (e) { console.warn('[WODA]', e); }   // v563: płynący strumień (woda.js)
     if (w.tafla && TAFLA) { if (karta && ['woda', 'nurt', 'kafel'].every(n => obrazyKurhanu['wz-' + w.id + '-' + n])) try { zywaTafla = zrobTafle(P, obrazyKurhanu, w, TAFLA, obrazKaflaDrogi); droga.addChild(zywaTafla.spod); } catch (e) { console.warn('[TAFLA]', e); }   // v564 (B3): całe jezioro z odpływem i zatoką młyńską
@@ -782,6 +783,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     if (w.zar) for (const n of ['zar', 'zark']) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) continue; const [x, y, kx, ky, lin, sekret] = w.zar, bt = P.BaseTexture.from(im), pas = n === 'zar' ? im.width : 32;
       for (let u = 0; u < im.width; u += pas) { const q = new P.Sprite(new P.Texture(bt, new P.Rectangle(u, 0, Math.min(pas, im.width - u), im.height))), X = x + (u + pas / 2) * kx, i = Math.max(1, lin.findIndex(p => p[0] >= X)), A = lin[i - 1], B = lin[i]; q.position.set(x + u * kx, y); q.scale.set(kx, ky); q.blendMode = P.BLEND_MODES.ADD;
         const wBryle = X > lin[0][0] - pas && X < lin[lin.length - 1][0] + pas; if (n === 'zar') droga.addChild(q); else if (wBryle) q.zIndex = A[1] + (B[1] - A[1]) * Math.max(0, Math.min(1, (X - A[0]) / (B[0] - A[0]))) + 0.8; else continue; zarWz.push({ s: q, z: n === 'zar' ? null : q.zIndex, sekret, f: n === 'zar' ? 0 : 0.7 }); } }   // v569 (B8): światło run Kręgu Menhirów, na ziemi i na ołtarzu
+    if (w.id === 'karawana' && obrazyKurhanu['wz-karawana-krag']) { const k = new P.Sprite(P.Texture.from(obrazyKurhanu['wz-karawana-krag'])); k.scale.set(w.kx, w.ky); k.position.set(w.x + 640 * w.kx, w.y + 440 * w.ky); k.tint = sp.tint; droga.addChild(k); zimnyKrag = { sp: k, x: w.x + 764 * w.kx, y: w.y + 524 * w.ky }; }   // v850: namalowany krąg kamieni widać dopiero, gdy ognisko przeniesie się dalej (noce 2–4)
     if (w.runa && obrazyKurhanu['wz-' + w.id + '-runa']) {   // v562 (A4): światło run na ziemi i na kamieniu, płyta w portalu (zjeżdża w ziemię po ostatniej nocy)
       runaWz = { L: [], doda(n, C, z = 0) { const im = obrazyKurhanu['wz-' + w.id + '-' + n]; if (!im) return; const q = new P.Sprite(P.Texture.from(im)); q.position.set(w.runa[0], w.runa[1]); q.scale.set(w.runa[2], w.runa[3]); q.blendMode = P.BLEND_MODES.ADD; q.alpha = 0; q.zIndex = z; C.addChild(q); this.L.push(q); }, z: w.runa[4], set alpha(v) { for (const q of this.L) q.alpha = v * 0.85; } };
       runaWz.doda('runa', droga);
@@ -1894,6 +1896,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     const im = obrazyKurhanu[rys]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.93); sp.scale.set(lu ? -sk : sk, sk); sp.position.set(x, y); sp.zIndex = y; sp.tint = rys === 'k-trawa' ? 0x6f6f56 : rys === 'k-krzak' ? 0x5e5a4c : 0x9a9c9c; aktorzy.addChild(sp);
     cienieBud.beginFill(0x000000, 0.34); cienieBud.drawEllipse(x, y - 2, im.width * sk * 0.42, Math.max(5, im.width * sk * 0.09)); cienieBud.endFill(); }
   try { cienieBud.filters = [new P.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
+  // v850 (Sal, zrzuty): schodki i progi domów leżą nad cieniem gruntu z v846, bo ich dolna część ciemniała poszarpanym pasem, a górna nie
+  if (KLIMAT?.teren) swiat.addChildAt(podlogaC, swiat.getChildIndex(slady));
   let kamienSw = runaWz;
   if (KAMIEN_RYT && obrazyKurhanu.kamien) {
     const sp = new P.Sprite(P.Texture.from(obrazyKurhanu.kamien)); sp.anchor.set(0.5, 0.5);
@@ -3221,6 +3225,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     };
   }
   const pulaWrogow = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; s.tusz = true; if (filtrTuszu) s.filters = [filtrTuszu]; return s; });
+  const pulaRzezb = pula(aktorzy, () => { const s = new P.Sprite(); s.oswietl = true; return s; }), pulaStop = pula(aktorzy, () => { const s = new P.Sprite(TEX_CIEN); s.anchor.set(0.5); return s; });   // v850: rzeźby na cokołach bez tuszowego konturu postaci i ich cień na płycie
   // v698 (Sal o duchach: „jak płaskie wycinanki”): upiór na siatce, którą co klatkę faluje powietrze: im niżej, tym mocniej, a w ruchu dół zostaje z tyłu.
   // Rdzeń z tuszu jest prawie pełny, za nim druga, bledsza i większa warstwa mgły. Warstwa znika, gdy upiór gęstnieje do ciosu (wtedy miecz go rani).
   const OCZY_UPIORA = [[93,-199],[96,-201],[97,-204],[97,-204],[97,-201],[95,-197],[93,-194],[92,-194]];   // środek oczu w klatkach upior-dym.webp, od punktu zaczepienia
@@ -3248,7 +3253,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       if (src && !t.rotate) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d');
         g.drawImage(src, f.x, f.y, f.width, f.height, tr ? tr.x : 0, tr ? tr.y : 0, f.width, f.height);
         const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
-        for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11, m = Math.min(l, (a[i] + a[i + 1]) * 0.5 + 6); a[i] = a[i + 1] = a[i + 2] = Math.min(255, 255 * Math.pow(m / 255, 0.62) * 1.05); }   // v557: jaśniejszy kamień, w tonie cokołu
+        for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11, m = Math.min(l, (a[i] + a[i + 1]) * 0.5 + 6); a[i] = a[i + 1] = a[i + 2] = Math.min(255, 255 * Math.pow(m / 255, 0.62) * 1.05); }
+        // v850 (Sal: „posąg nadal mocno odstaje konturem”): bliżej malowanego kamienia: czarny kontur szarzeje, światła gasną, dół w cieniu, na wierzchu ziarno
+        if (KLIMAT?.posagi) for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const n = i / 4, y = (n / c.width | 0) / c.height, z = ((Math.imul(n, 73856093) ^ Math.imul(n >> 5, 19349663)) & 255) / 255 - 0.5, v = Math.max(0, (78 + (a[i] - 78) * 0.74 + z * 13) * (1.12 - 0.3 * y)); a[i] = a[i + 1] = a[i + 2] = v; }   // v557: jaśniejszy kamień, w tonie cokołu
         g.putImageData(d, 0, 0); wyn = P.Texture.from(c); } } catch (e) { wyn = null; }
     kamienneKlatki.set(t, wyn); return wyn; };
   // v184 (Patryk: „zakryć efekt 2D”): bryła postaci z samego kształtu klatki. Shader patrzy, czy obok piksela w stronę światła
@@ -6220,7 +6227,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
 
     // wrogowie
-    brzegW.visible = rozjW.visible = false; pulaWrogow.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
+    brzegW.visible = rozjW.visible = false; pulaWrogow.start(); pulaRzezb.start(); pulaStop.start(); pulaCieni.start(); pulaOczu.start(); pulaBlyskow.start(); if (zarC) zarC.visible = false;
     if (gra.wedr && !gra.wedr.nieMa && filmW.wedrowiec) rysujWedrowca(gra.wedr, filmW.wedrowiec, gra);   // v240: towarzysz
     // v251: posągi w obozie: nieruchoma szara klatka; budzony pulsuje fioletem, drży i sypie kamiennym pyłem
     if (filmW.posag) for (const st of STRAZ_CZEKA.length && NOC_KURHANU < 3 ? [...(gra.posagi || []), ...STRAZ_CZEKA] : gra.posagi || []) {
@@ -6228,9 +6235,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       const fw = filmW.posag, k = klatkaW(fw, 'wstaje', 0), q = st.stan === 'budzi' ? Math.min(1, st.t / 2.5) : 0, drz = q ? Math.sin(czas * 55) * 2.5 * q : 0;
       const lift = (st.cokol || 0) * (1 - q);   // A3: na cokole stoi wyżej, przy budzeniu schodzi
       const ust = (sp) => { sp.texture = k.t; sp.anchor.set(k.ax, k.ay); sp.scale.set(fw.skala * (st.strona === fw.patrzy ? 1 : -1), fw.skala); sp.rotation = 0; sp.position.set(st.x + drz, st.y - lift); sp.zIndex = st.y + (st.cokol ? 30 : 0); };
-      const sp = pulaWrogow.wez(); ust(sp); sp.alpha = 1; sp.tint = 0x8c8a88;
-      if (st.stan === 'spi' && st.cokol) { const kt = posagKamienny(k.t); if (kt) { sp.texture = kt; sp.tint = 0xa2a6a0; } }   // A3: przed 2. falą zwykła rzeźba: szary kamień bez fioletu
+      const sp = (KLIMAT?.posagi && st.stan === 'spi' && st.cokol ? pulaRzezb : pulaWrogow).wez(); ust(sp); sp.alpha = 1; sp.tint = 0x8c8a88;
+      if (st.stan === 'spi' && st.cokol) { const kt = posagKamienny(k.t); if (kt) { sp.texture = kt; sp.tint = KLIMAT?.posagi || 0xa2a6a0; } }   // A3: przed 2. falą zwykła rzeźba: szary kamień bez fioletu
       const cs = pulaCieni.wez(); cs.position.set(st.x, st.y + 1 - lift); cs.width = 28 * fw.cien; cs.height = 28 * 1.3; cs.alpha = 1;
+      if (KLIMAT?.posagi && lift > 1) for (const [w, h, a] of [[96, 34, 0.9], [62, 18, 1]]) { const c2 = pulaStop.wez(); c2.scale.set(w / TEX_CIEN.width, h / TEX_CIEN.height); c2.position.set(st.x + (w - 62) * 0.12, st.y - lift + 1); c2.zIndex = st.y + 29.9; c2.alpha = a * (1 - q); }   // v850: cień na płycie cokołu, pod stopami posągu
       if (q) {
         const puls = 0.5 + 0.5 * Math.sin(czas * (8 + 10 * q));
         const s2 = pulaWrogow.wez(); ust(s2); s2.zIndex = st.y + 0.01; s2.tint = 0xb060ff; s2.alpha = (0.25 + 0.45 * q) * (0.5 + 0.5 * puls);
@@ -6304,7 +6312,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       sp.position.set(kl.x, kl.y); sp.zIndex = kl.y; sp.alpha = klA; sp.tint = fw.zastepczy || 0xffffff;
       const cs = pulaCieni.wez(); cs.position.set(kl.x, kl.y + 1); cs.width = 18 * fw.cien; cs.height = 18 * 1.3; cs.alpha = 0.55 * klA;
     }
-    rysujZjawy(); pulaWrogow.koniec(); pulaCieni.koniec(); pulaOczu.koniec(); pulaBlyskow.koniec();
+    rysujZjawy(); pulaWrogow.koniec(); pulaRzezb.koniec(); pulaStop.koniec(); pulaCieni.koniec(); pulaOczu.koniec(); pulaBlyskow.koniec();
 
     // martwi padają od bohatera; mocny cios albo wielki miecz przecina ich na pół
     pulaKawalkow.start();
@@ -6574,6 +6582,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (sn) { sn.visible = !!spi; if (spi) { sn.texture = TS[Math.floor(czas * 2.5) % TS.length]; const kn = 95 / sn.texture.width; sn.scale.set(kn * lu, kn); sn.position.set(0, -6); } } }
       else { c.alpha = 1; sp.scale.set(c.k * (0.14 + 0.86 * e), c.k * (0.85 + 0.15 * e)); } });
     if (!obozZbudowany) zbudujOboz();
+    if (zimnyKrag) zimnyKrag.sp.visible = Math.hypot(OGNISKO.x - zimnyKrag.x, OGNISKO.y - zimnyKrag.y) > 160;   // v850
     if (kowalNpc) kowalNpc.krok(dt, czas, gra.faza !== 'walka');
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
     { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.42 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }   // 18 XII (Sal, Bagno: „za bardzo znikają te drzewa”): 0,4 → 0,42
