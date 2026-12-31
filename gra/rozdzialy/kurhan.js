@@ -508,10 +508,10 @@ export default {
         mury: {
           skala: 1.5,
           wieze: { W: [1769, 3403], S: [3802, 4347], E: [5828, 3424], N: [3808, 2438] },
-          sw: { brama: 2883, przed: ['mur_prosty_nowy'], za: ['mur_prosty_nowy'] },
-          se: { brama: 4732, przed: ['mur_prosty_nowy'], za: ['mur_popekany_nowy'] },
-          nw: { brama: 2781, przed: ['mur_popekany_nowy'], za: ['mur_prosty_nowy'] },
-          ne: { przed: ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy'] },
+          sw: { brama: 2883, przed: ['mur_prosty_nowy', 'mur_prosty_nowy'], za: ['mur_prosty_nowy', 'mur_prosty_nowy'] },
+          se: { brama: 4732, przed: ['mur_prosty_nowy', 'mur_prosty_nowy'], za: ['mur_prosty_nowy', 'mur_popekany_nowy'] },
+          nw: { brama: 2781, przed: ['mur_prosty_nowy', 'mur_popekany_nowy'], za: ['mur_prosty_nowy', 'mur_prosty_nowy'] },
+          ne: { przed: ['mur_prosty_nowy', 'mur_popekany_nowy', 'mur_prosty_nowy', 'mur_prosty_nowy'] },
         },
         trakty: { doDrzwi: 46, boczne: 64 },
         ulice: [

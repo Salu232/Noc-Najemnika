@@ -208,33 +208,33 @@ let bramaNW = null;   // A2: środek progu trzeciej bramy (ściana NW)
 const MURY_MIASTA = MU ? (() => {
   const F = MU.skala || 1, NACH = 0.484, CZ = {
     mur_prosty_nowy: { k: 0.44, L: [16, 332], P: [915, 767] }, mur_popekany_nowy: { k: 0.44, L: [16, 330], P: [911, 767] },
-    brama_miasto_nowa: { k: 0.544, L: [15, 422], P: [912, 806], os: [466, 614] },
-    naroznik_ruina_nowy: { k: 0.455, os: [491, 609], L: [10, 297], P: [973, 297] }, naroznik_N_nowy: { k: 0.479, os: [503, 540], L: [83, 716], P: [922, 716] },
-    naroznik_W_nowy: { k: 0.4335, os: [155, 575], D: [817, 827], G: [667, 300] }, naroznik_E_nowy: { k: 0.479, os: [600, 632], D: [87, 783], G: [10, 310] },
+    brama_miasto_nowa: { k: 0.544, L: [15, 422], P: [912, 806], os: [466, 614], KL: [230, 526], KP: [803, 753] },
+    naroznik_ruina_nowy: { k: 0.455, os: [491, 609], L: [440, 505], P: [543, 505] }, naroznik_N_nowy: { k: 0.479, os: [503, 540], L: [441, 543], P: [572, 546] },
+    naroznik_W_nowy: { k: 0.4335, os: [155, 575], D: [240, 548], G: [200, 526] }, naroznik_E_nowy: { k: 0.479, os: [600, 632], D: [452, 606], G: [500, 547] },
   };
   const swp = (b, [px, py]) => { const P = PODSTAWY[b.rys], k = b.szer / P.w; return { x: b.x + (b.lustro ? -1 : 1) * (px - P.w / 2) * k, y: b.y + (py - P.h) * k }; };
   const kaw = (rys, lustro, [px, py], X, Y, inne) => { const P = PODSTAWY[rys], k = CZ[rys].k * F;   // kawałek, którego punkt obrazu stoi w (X, Y)
     return { rys, x: X - (lustro ? -1 : 1) * (px - P.w / 2) * k, y: Y - (py - P.h) * k, szer: P.w * k, h: P.h / P.w, lustro, podst: true, mur: true, ...inne }; };
   const W = kaw('naroznik_W_nowy', false, CZ.naroznik_W_nowy.os, ...MU.wieze.W), S = kaw('naroznik_ruina_nowy', false, CZ.naroznik_ruina_nowy.os, ...MU.wieze.S);
   const E = kaw('naroznik_E_nowy', false, CZ.naroznik_E_nowy.os, ...MU.wieze.E), N = kaw('naroznik_N_nowy', false, CZ.naroznik_N_nowy.os, ...MU.wieze.N);
-  const zak = 20 * F;   // zakładka na dalszym sąsiedzie
-  // ściana od A do B (lewy i prawy koniec na ekranie) z kawałków r; dalszy koniec leży na sąsiedzie, nadmiar chowa się pod bliższym
-  const sciana = (A, B, r, lustro, inne) => {
-    const len = r.map(n => (CZ[n].P[0] - CZ[n].L[0]) * CZ[n].k * F), nad = (len.reduce((a, b) => a + b, 0) - (B.x - A.x) - zak) / r.length, o = [];
-    let x = lustro ? B.x + zak : A.x - zak;
-    for (let i = 0; i < r.length; i++) {
-      const n = lustro ? r[r.length - 1 - i] : r[i], l = lustro ? len[r.length - 1 - i] : len[i], x0 = lustro ? x - l : x, x1 = x0 + l;
-      const xs = (Math.max(x0, A.x) + Math.min(x1, B.x)) / 2, ys = A.y + (B.y - A.y) * (xs - A.x) / (B.x - A.x);   // w środku widocznego kawałka dokładnie na linii
-      const c = CZ[n], kon = lustro ? c.P : c.L;   // lewy koniec na ekranie
-      o.push(kaw(n, lustro, kon, x0, ys - (lustro ? -1 : 1) * NACH * (xs - x0), inne)); x += (lustro ? -1 : 1) * (l - nad);
-    }
-    return o;   // od dalszego do bliższego
+  // v857 (Sal 31 XII: „te mury wgl nie nachodzą na siebie, tu widać 3 mury”): z obrazów narożników i bramy wycięte ramiona muru, zostały same baszty. Ściana to jeden mur
+  // tej samej wysokości od baszty do baszty: zaczyna się przy dalszej (leży na niej), kończy schowana za bliższą. SZEW: co ile pikseli obrazu może zacząć się następny
+  // kawałek, żeby blanki trafiły w blanki (zmierzone, noc-narzedzia/v857/szew.py). D, G, L, P, KL, KP w CZ: gdzie ściana styka się z basztą.
+  const SZEW = { pro: { pro: [129, 172, 216, 259, 303, 346, 390, 433, 477, 522, 566, 609, 653, 696, 739, 784], pop: [387, 431, 476, 520, 564, 608, 652, 695, 735, 782] }, pop: { pro: [130, 173, 217, 260, 304, 347, 391, 435, 478, 522, 566], pop: [389, 433, 476, 520, 564] } };
+  const sciana = (A, B, r, lustro, inne) => {   // A, B: lewy i prawy koniec na ekranie, r: kawałki od lewej
+    const [dal, bli] = lustro ? [B, A] : [A, B], q = lustro ? [...r].reverse() : r, z = lustro ? -1 : 1, kk = CZ.mur_prosty_nowy.k * F, ost = CZ[q[q.length - 1]];
+    const cel = Math.abs(bli.x - dal.x) / kk - (ost.P[0] - ost.L[0]);   // o ile ma być przesunięty ostatni kawałek
+    let naj = null;
+    const szukaj = (i, suma, d) => { if (i === q.length - 1) { const bl = Math.abs(suma - cel), roz = d.length ? Math.max(...d) - Math.min(...d) : 0, w = bl + roz * 0.02; if (!naj || w < naj.w) naj = { w, d }; return; }
+      for (const s of SZEW[q[i].slice(4, 7)][q[i + 1].slice(4, 7)]) szukaj(i + 1, suma + s, [...d, s]); };
+    szukaj(0, 0, []);
+    let p = 0; return q.map((n, i) => { const x = dal.x + z * p * kk; if (i < naj.d.length) p += naj.d[i]; return kaw(n, lustro, CZ[n].L, x, dal.y + NACH * Math.abs(x - dal.x), inne); });   // od dalszego do bliższego
   };
   const bok = (A, B, d, lustro, inne) => {
     if (!d.brama) return sciana(A, B, d.przed, lustro, inne);
-    const c = CZ.brama_miasto_nowa, k = c.k * F, [l, p] = lustro ? [c.P, c.L] : [c.L, c.P], z = lustro ? -1 : 1;
-    const xL = d.brama + z * (l[0] - c.os[0]) * k, xP = d.brama + z * (p[0] - c.os[0]) * k, yl = A.y + z * NACH * (xL - A.x) - (l[1] - c.os[1]) * k, yp = B.y - z * NACH * (B.x - xP) - (p[1] - c.os[1]) * k;
-    const br = kaw('brama_miasto_nowa', lustro, c.os, d.brama, (yl + yp) / 2), a = sciana(A, swp(br, l), d.przed, lustro, inne), b = sciana(swp(br, p), B, d.za, lustro, inne);
+    const c = CZ.brama_miasto_nowa, k = c.k * F, z = lustro ? -1 : 1, dal = lustro ? B : A, xk = d.brama + z * (c.KL[0] - c.os[0]) * k;   // brama stoi na linii ściany od dalszej baszty
+    const br = kaw('brama_miasto_nowa', lustro, c.KL, xk, dal.y + NACH * Math.abs(xk - dal.x)), [l, p] = lustro ? [c.KP, c.KL] : [c.KL, c.KP];
+    const a = sciana(A, swp(br, l), d.przed, lustro, inne), b = sciana(swp(br, p), B, d.za, lustro, inne);
     return lustro ? [...b, br, ...a] : [...a, br, ...b];
   };
   const cien = { cienSciany: true };   // ściany SE i NW w cieniu (-15% tint)
