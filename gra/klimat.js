@@ -164,7 +164,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plam
       if (!K.deszcz || deszcz <= 0.02) { pluski.length = 0; if (kropki) { kropki.od(); kropki.reszta(); } return; }
       const sk = Math.min(1.4, Math.max(0.7, kam.vh / 900));
       for (const s of smugi) {
-        s.y += s.v * dt * 1.6; s.x -= s.v * dt * 0.42;
+        const dD = kam.deszczD; s.y += s.v * dt * 1.6 + (dD ? dD[1] * 1.15 : 0); s.x -= s.v * dt * 0.42 - (dD ? dD[0] * 1.15 : 0); if (dD && dD[0]) { if (s.x < -0.1) s.x += 1.5; else if (s.x > 1.45) s.x -= 1.5; }   // v866: smuga bliżej oka ucieka w marszu trochę szybciej niż ziemia
         if (s.y > 1.05) { s.y = -0.15 - Math.random() * 0.4; s.x = Math.random() * 1.45; }
         const x = s.x * kam.vw, y = s.y * kam.vh, d = 74 * s.d * sk, a = s.a * deszcz * (tlum ? 0.5 : 1) * Math.min(pozaNapisem(napis, x, y), pozaNapisem(napis, x - d * 0.24, y + d)) * (sucho ? sucho(x - d * 0.12, y + d * 0.5) : 1); if (a < 0.02) continue;
         deszczG.lineStyle(1.1 * sk, 0xe9eef6, 0.24 * a); deszczG.moveTo(x, y); deszczG.lineTo(x - d * 0.24, y + d);

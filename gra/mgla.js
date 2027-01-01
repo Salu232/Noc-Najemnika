@@ -66,7 +66,7 @@ export function zrobMgle(P, wzorce, aktorzy) {
   const pasy = L.flatMap(w => {
     const G = w.gestosc, o = [], ile = (x, y) => {   // gęstość z siatki, między komórkami płynnie
       const u = Math.max(0, Math.min(G.w - 1.001, (x - G.x) / G.k - 0.5)), v = Math.max(0, Math.min(G.h - 1.001, (y - G.y) / G.k - 0.5)), i = u | 0, j = v | 0, a = u - i, b = v - j, q = (p, r) => G.d.charCodeAt(r * G.w + p) - 48;
-      return ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b) / 9; };
+      return ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b) / 9 * (w.mglaMoc ?? 1); };
     // pas mgły leży cały przed murem albo cały za nim: tam, gdzie linia płotu przecina pas, mgła rzednie do zera, żeby nie było pionowego cięcia
     const przyMurze = (x, y) => { let m = 1; for (const q of w.linie || []) for (let i = 1; i < q.length; i++) { const [a, b] = q[i - 1][0] < q[i][0] ? [q[i - 1], q[i]] : [q[i], q[i - 1]]; if (x < a[0] - 16 || x > b[0] + 16 || b[0] - a[0] < 1) continue;
       const d = Math.min(1, Math.abs(y - (a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))))) / 58); m = Math.min(m, d * d * (3 - 2 * d)); } return m; };

@@ -5,7 +5,7 @@ export function zrobOpary(P, tekstury, WZORCE, aktorzy) {
   const L = [];
   for (const w of WZORCE) for (const [ax, ay, bx, by, moc] of w.opary || []) for (let i = 0; i < ILE; i++) {
     const s = new P.Sprite(tekstury[i % tekstury.length]); s.anchor.set(0.5); s.tint = 0xa6bccb; s.alpha = 0; s.visible = false; aktorzy.addChild(s);
-    L.push({ s, ax, ay, bx, by, moc, f: i / ILE, bok: ((i * 0.618) % 1 - 0.5) * 2, v: 0.85 + (i * 0.37 % 1) * 0.3 });
+    L.push({ s, ax, ay, bx, by, moc: moc * (w.oparyMoc ?? 1), f: i / ILE, bok: ((i * 0.618) % 1 - 0.5) * 2, v: 0.85 + (i * 0.37 % 1) * 0.3 });
   }
   if (!L.length) return null;
   return { krok(dt, czas, K, moc) {   // K: kadr w świecie

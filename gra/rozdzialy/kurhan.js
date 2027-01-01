@@ -11,7 +11,8 @@ import { RZUTY } from './rzuty.js';   // v789
 import polana from './polana.js';
 import wzorce from './kurhan-wzorce.js';
 import wnetrza from './kurhan-wnetrza.js';
-import stopy from './kurhan-stopy.js';   // v841: kępy i kamienie pod skarpami
+import stopy from './kurhan-stopy.js';
+import skraj from './kurhan-skraj.js';   // v841: kępy i kamienie pod skarpami
 const ETAPY = polana.fale;
 // v581: kolizje rzeczy, których obrazek leży wyżej niż punkt podstawy albo które kolizji nie miały [dx, dy, promień, niski]
 const LEZACY_PIEN = [[-62, -52, 26, true], [-22, -68, 28, true], [18, -88, 26, true], [55, -110, 24, true], [85, -128, 16, true]], POBOJOWISKO = [[-38, -33, 18, true], [-10, -30, 21, true], [19, -30, 21, true], [41, -34, 15, true]];
@@ -199,10 +200,13 @@ export default {
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 640 },
     // v863 (Sal: „masz 7 grafik od Atiego”): ten sam krzak, pniak i kupka kamieni w kilku odmianach: [obraz, szerokość względem pierwszego, punkt zaczepienia w pionie]
-    odmiany: { 'k-krzak': [['k-krzak', 1, 0.95], ['k-krzak2', 1.06, 0.86], ['k-krzak3', 0.84, 0.95]], 'k-korzen': [['k-korzen', 1, 0.95], ['k-korzen2', 1.04, 0.92]], 'k-kamienie': [['k-kamienie', 1, 0.95], ['k-kamienie2', 1.04, 0.95]] },
+    odmiany: { 'k-krzak': [['k-krzak', 1, 0.95], ['k-krzak2', 1.06, 0.86], ['k-krzak3', 0.84, 0.95]], 'k-kamienie': [['k-kamienie', 1, 0.95], ['k-kamienie2', 1.04, 0.95], ['k-kamienie3', 0.72, 0.95]],
+      // v866: druga paczka Atiego; czwarta liczba: barwa
+      'k-korzen': [['k-korzen', 1, 0.95], ['k-korzen2', 1.04, 0.92], ['k-kloda', 1.35, 0.86]], 'k-trawa': [['k-trawa', 1.0, 0.95, 0x98a088], ['k-trawa2', 1.15, 0.9, 0x98a088], ['k-trawa3', 0.95, 0.93, 0x98a088]],
+      'k-ciernie': [['k-ciernie', 1.1, 0.9, 0xa39e90], ['k-ciernie2', 1.15, 0.88, 0xa39e90]], 'k-plyta': [['k-plyta', 0.95, 0.9, 0x9c9a94], ['k-plyta2', 0.95, 0.9, 0x9c9a94]], 'k-czaszka': [['k-czaszka', 1.15, 0.93, 0xa09c90]] },
     // v863 (Sal: „przy takich kamieniach pojedynczych możesz trawy dodać z lewej strony”): malowane kępy w arkuszu k-kepy, na styku kamieni, pniaków i krzaków z ziemią
     kepy: { ramki: [[0, 0, 150, 110], [154, 14, 120, 96], [278, 20, 170, 90], [452, 0, 100, 110], [556, 6, 190, 104], [750, 40, 130, 70]], barwa: [0xd8d4c0, 0xc4c8b0, 0xcfc4ac] },
-    gladkie: ['k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
+    gladkie: ['k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa8a096, obraz: 'pien-karawana', szer: 94 }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,
@@ -240,7 +244,7 @@ export default {
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
-        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
+        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'las-zlamany2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'pien-karawana', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
@@ -541,9 +545,9 @@ export default {
           ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
           bramy: [['sw', 0.3, 0.72], ['se', 0.28, 0.7], ['nw', 0.25, 0.67]],
           // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie, odcień]
-          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461, false, 0xaaa496], ['k-ciernie', 12, 80, 110, 347 / 461, false, 0x827c6e], ['k-kamienie', 14, 70, 100, 300 / 461, false, 0x8a8882], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
-            ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
-          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461, false, 0xaaa496], ['k-kamienie', 1, 55, 80, 300 / 461, false, 0x8a8882], ['k-trawa', 1, 60, 85, 419 / 461, false, 0x86806c]],   // v860: krzaki w mieście nie świecą na biało
+          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461, false, 0xaaa496], ['k-ciernie', 12, 80, 110, 224 / 461, false, 0xa39e90], ['k-kamienie', 14, 70, 100, 300 / 461, false, 0x8a8882], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
+            ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 458 / 461, false, 0x98a088]],
+          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461, false, 0xaaa496], ['k-kamienie', 1, 55, 80, 300 / 461, false, 0x8a8882], ['k-trawa', 1, 60, 85, 458 / 461, false, 0x98a088]],   // v860: krzaki w mieście nie świecą na biało
         },
         wozRynku: [3538, 3101],   // v554: poza kręgiem walki (270 j. od ognia)
         gruzRynku: [[3923, 2911, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
@@ -603,7 +607,8 @@ export default {
         { pkt: [[2985, 7016], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 },
         { rys: 'wz-grobowiec-bruk', x: 6559.8, y: 5979.4, kx: 0.90774, ky: 0.98214, tint: 0xb6b6b8 }, { rys: 'wz-straznica-bruk', x: 5679.8, y: 1649.7, kx: 0.83333, ky: 0.90774, tint: 0xb6b6b8 }],   // v841: płyty i kamienie leżą na koleinach (narzedzia/plac/bruk-na-koleinach.py)
-      stopy,
+      stopy: [...stopy, ...skraj],
+      mglaMiejsc: { kopalnia: { mglaMoc: 0.28, oparyMoc: 0.4 } },   // v866 (Sal: „w kopalni zmniejsz tę mgłę”)
       darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2628, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
         { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0xaaa496 },
