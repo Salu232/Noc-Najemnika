@@ -491,10 +491,11 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let grzanie = Promise.resolve();
   // v863: obrazek rozpakowuje się poza wątkiem gry tylko wtedy, gdy createImageBitmap dostaje plik. Z gotowego <img> rozpakowywał go wątek gry:
   // 70–130 ms na duży arkusz w pomiarze na komputerze Sala, czyli krótkie zacięcia przez pierwszą minutę. Plik jest już w pamięci przeglądarki.
+  const zaslonyB = [];   // v863: zasłony budowli (płoty, mury przed bohaterem) są ukryte, dopóki nie wejdzie za nie, więc dopisuję je do kolejki osobno
   const bitmapa = async (im, ...o) => { let plik = null; try { const r = im.src && await fetch(im.src, { cache: 'force-cache' }); plik = r && r.ok ? await r.blob() : null; } catch (e) { /* bez serwera: z obrazka, jak dotąd */ } return createImageBitmap(plik || im, ...o); };
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
-    const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...(filmW.wedrowiec ? [...Object.values(filmW.wedrowiec.k).filter(f => f.t).map(f => f.t.baseTexture), ...(WEDR_GD_FILM || []).slice(0, 1).map(t => t.baseTexture)] : []), ...(smugiC ? smugiC.arkusze : []), ...(rana && rana.arkusze || []), ...kadr.arkusze(swiat, kam.x, kam.y), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
+    const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...(filmW.wedrowiec ? [...Object.values(filmW.wedrowiec.k).filter(f => f.t).map(f => f.t.baseTexture), ...(WEDR_GD_FILM || []).slice(0, 1).map(t => t.baseTexture)] : []), ...(smugiC ? smugiC.arkusze : []), ...(rana && rana.arkusze || []), ...kadr.arkusze(swiat, kam.x, kam.y), ...zaslonyB, ...(filmW.posag ? Object.values(filmW.posag.k).filter(f => f.t).map(f => f.t.baseTexture) : []), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
         // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
       for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
       // v780: z efektów tylko te z walki. Ozdoby (dym, kruki, żaby, kaluże) wgrywają się po jednej, kiedy staną w kadrze: 2 MB zamiast dawnych pakietów po 60 MB
@@ -1992,7 +1993,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     return S;
   });
   const wnetrzaWz = [];   // v555 (Sal: „front i dach nad graczem, po wejściu lekko przezroczyste”): wnętrza wzorców (kaplica, chata grabarza)
-  for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za);   // v552: zasłony wzorców (płot, nagrobki, bryły)
+  for (const w of WZORCE) { const za = obrazyKurhanu['wz-' + w.id + '-zaslony']; if (!za) continue; const bt = P.BaseTexture.from(za); zaslonyB.push(bt);   // v552: zasłony wzorców (płot, nagrobki, bryły)
     const drz = (ROZDZIAL.mapa.drzewaWzorcow || {})[w.id] || [];   // v689: namalowane drzewo i nagrobek bledną w całości, jak zwykłe drzewa
     const wn = [...(w.wnetrza || []), ...drz].map((q, nr) => ({ id: w.id, nr, ognie: [], w: q.w.map(([x, y]) => ({ x, y })), alfa: q.alfa, a: 1, lista: [], odwr: [], x: q.w[0][0], y: q.w[0][1] })); wnetrzaWz.push(...wn); if (w.id === 'chata') wn.slice(0, (w.wnetrza || []).length).forEach(q => { q.dom = true; });
     for (const [ax, ay, aw, ah, ox, oy, x, y, z, kat, okres] of w.bujane || []) { const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(ox, oy); s.scale.set(w.kx, w.ky); s.position.set(x, y); s.zIndex = z; s.tint = w.tint || 0xffffff; aktorzy.addChild(s); bujaneWz.push({ s, kat, okres }); }
