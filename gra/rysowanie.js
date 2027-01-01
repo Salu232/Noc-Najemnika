@@ -1173,7 +1173,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const STAW = KLIMAT?.rzeka ? WZORCE.filter(w => w.zatoka).map(w => w.zatoka.map(([x, y]) => ({ x, y }))) : [];
   const naRzece = KLIMAT?.rzeka ? (x, y) => { const j = odJeziora(x, y); if (j > 8) return 1; if (STAW.some(L => wWielokacie(x, y, L))) return 1; return odStrumyka(x, y) < 58 ? 1 : 0; } : null;
   const rzekaC = new P.Container(), rzeka = naRzece ? zrobRzeke(P, rzekaC, zrobPlamki, KLIMAT.rzeka, naRzece, PERSP) : null; if (rzeka) droga.addChild(rzekaC);
-  let lasKlimat = null; const ognieMapy = KLIMAT?.swiatlaMapy ? [...WZORCE.flatMap(w => (w.swiatla || []).map(q => [q[0], q[1] + 16, Math.max(150, q[2] * KLIMAT.swiatlaMapy), Math.min(1, 0.45 + q[3] * 0.5)])), ...BUDOWLE.filter(b => b.swieci).map(b => [b.x, b.y - 20, 250, 0.85]), ...(KLIMAT.ognie || [])] : [];   // v846
+  let lasKlimat = null; const ognieMapy = KLIMAT?.swiatlaMapy ? [...WZORCE.flatMap(w => (w.swiatla || []).map(q => [q[0], q[1] + 16, Math.max(150, q[2] * KLIMAT.swiatlaMapy), Math.min(1, 0.45 + q[3] * 0.5), null, (RYS.swieczki || []).some(c => Math.hypot(c[0] - q[0], c[1] - q[1] + q[2]) < 18)])), ...BUDOWLE.filter(b => b.swieci).map(b => [b.x, b.y - 20, 250, 0.85]), ...(KLIMAT.ognie || [])] : [];   // v846
   let miejsca = null;   // v848
   if (KLIMAT?.teren) {   // v846 (Sal: „mocny, miękki cień kontaktowy”, „połączyć gęstsze partie lasu w ciemne plamy”)
     const KT = KLIMAT.teren, B = { wielokaty: [], linie: [], kola: [] };
@@ -2122,11 +2122,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
   // Pochodnie na palach na bagnie (27 XI): zapalona to pełny rysunek pochodni z płomieniem; zgaszona to sam osmalony kosz (rysunek ucięty nad koszem).
   const latarnieS = R && R.pochodnia ? LATARNIE.map(l => {
-    const f = R.pochodnia, pal = rysunek('pochodnia', l.x, l.y, 40); pal.zIndex = l.y; aktorzy.addChild(pal);
-    const wys = Math.abs(pal.height); bezPlomienia(pal, f);   // v316: zapalona też bez stojącego płomienia
-    const odc = 0.34, fr = f.t.frame, tz = new P.Texture(f.t.baseTexture, new P.Rectangle(fr.x, fr.y + fr.height * odc, fr.width, fr.height * (1 - odc)));
-    const zgas = new P.Sprite(tz); zgas.anchor.set(f.ax, (f.ay - odc) / (1 - odc)); zgas.position.set(l.x, l.y); zgas.scale.copyFrom(pal.scale); zgas.tint = 0x6a6a6a; zgas.zIndex = l.y; aktorzy.addChild(zgas);
-    return { pal, zgas, blask: null, x: l.x + (0.33 - f.ax) * Math.abs(pal.width), y: l.y - wys * (f.ay - BEZ_PLOMIENIA) - 8 };
+    // v887 (Sal: „w powietrzu stoi ścienna pochodnia”): zamiast kinkietu żerdź z pochodnią wbita w ziemię (ten sam rysunek co pochodnia rzucana, wyższa)
+    const tex = P.Texture.from(new URL('../grafika/pochodnia-ziemia.webp', import.meta.url).href), WYSP = 108;
+    const daj = tint => { const q = new P.Sprite(tex); q.anchor.set(0.49, 0.955); q.position.set(l.x, l.y); q.zIndex = l.y; q.tint = tint; const u = () => q.scale.set((l.x % 20 ? -1 : 1) * WYSP / tex.height, WYSP / tex.height); if (tex.baseTexture.valid) u(); else tex.baseTexture.once('loaded', u); aktorzy.addChild(q); return q; };
+    return { pal: daj(0xffffff), zgas: daj(0xa8a49a), blask: null, x: l.x + 1, y: l.y - WYSP + 12 };
   }) : [];
   // Totemy z fioletowym dymem: tu wychodzą potwory zamiast z mgły. Każdy zaczyna pętlę w innym miejscu.
   const totemyS = [], PLOMIEN_TOTEMU = { dx: 0, dy: 42 };
@@ -2589,7 +2588,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     let k = null; if ((b.plomien || b.rys === 'latarnia') && !b.nadWoda) {   // v640: latarnia wisząca nad wodą nie rzuca plamy na ziemię
       k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = PLAMA_OGNIA; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     let g = null; if (b.rys === 'latarnia' && obrazyKurhanu['latarnia-szyba']) { g = new P.Sprite(P.Texture.from(obrazyKurhanu['latarnia-szyba'])); g.anchor.set(0.5, 1); g.scale.set(b.szer / g.texture.width); g.position.set(b.x, b.y); blaski.addChild(g); }   // v783: zapalone szybki
-    return { b, s, k, g, f: i * 2.3 }; });
+    const swk = b.og && (RYS.swieczki || []).filter(q => Math.hypot(q[0] - b.x, q[1] - b.y + b.og) < 18);   // v887: to świeczki na pieńku, nie ognisko
+    return { b, s, k, g, f: i * 2.3, swk: swk && swk.length ? swk : null }; });
+  const plomykiSwiec = latarnieWOW.some(l => l.swk) ? new P.Graphics() : null;   // v887
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   // v602 (SKLEP_EKONOMIA §2B): świeca zapalona przed zmrokiem przy kapliczce albo na cmentarzu pali się do świtu
   const swieceNocy = MIEJSCA_SWIEC.map(q => {
@@ -6930,13 +6931,17 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)) * (1 - DZIEN.ile); });   // v253
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
-      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
-      for (const l of latarnieWOW) if (l.b.plomien && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy
+      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !l.swk && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
+      if (plomykiSwiec) { const g = plomykiSwiec; if (!g.parent) { g.blendMode = P.BLEND_MODES.ADD; blyskiC.addChild(g); } g.clear();   // v887 (Sal: „delikatne płomyki świeczek”): płomyk na każdym knocie, 7 j. wysoki
+        for (const l of latarnieWOW) if (l.swk) l.swk.forEach(([x, y], i) => { const f = l.f + i * 1.9, h = 6.6 + 0.9 * Math.sin(czas * 6.1 + f) * Math.sin(czas * 2.7 + f), w = 0.5 * Math.sin(czas * 3.3 + f), a = 0.8 * (1 - (l.zak || 0));
+          for (const [k, kol, q] of [[1, 0xe8862c, 0.55], [0.62, 0xffd890, 0.75]]) { g.beginFill(kol, a * q); g.moveTo(x - 1.7 * k, y - 1.4); g.quadraticCurveTo(x - 1.7 * k, y - h * 0.5 * k, x + w, y - h * k); g.quadraticCurveTo(x + 1.7 * k, y - h * 0.5 * k, x + 1.7 * k, y - 1.4); g.quadraticCurveTo(x, y + 0.6, x - 1.7 * k, y - 1.4); g.endFill(); } }); }
+      for (const l of latarnieWOW) if (l.b.plomien && !l.swk && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * (l.g ? 0.61 : 0.78), sl = l.b.sila || 1;   // v783: blask w kloszu, nie na haku
         l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej
         if (l.g) { l.g.alpha = 0.8 + 0.2 * m; if (l.k) l.k.tint = 0xffcf96; l.s.tint = 0xffc47a; l.s.width = l.s.height = 190 * m; l.s.alpha = 0.6 + 0.3 * n; }
+        if (l.swk) { l.s.width = l.s.height = 40 * m; l.s.alpha = (0.12 + 0.3 * n) * (1 - 0.7 * (l.zak || 0)) * (1 - 0.6 * DZIEN.ile); }
         stawStempel(swiatlaWOW[i], l.b.x + (l.g ? 13 : 0), y + (l.g ? 10 : 40), (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
-        if (l.k) { const wys = PLAMA_OGNIA !== 0xff8a38 && l.b.og > 90 ? 1 : 0; l.k.position.set(l.b.x, l.b.y + 6 - wys * 34); const q = (l.b.plomien ? 1 : 0.85) * sl * (wys ? 0.8 : 1); l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1) * (wys ? 0.6 : 1); } });   // v841: lampa wysoko na ścianie świeci słabiej i bliżej ściany, nie na poręcz
+        if (l.k) { const wys = PLAMA_OGNIA !== 0xff8a38 && l.b.og > 90 ? 1 : 0; l.k.position.set(l.b.x, l.b.y + 6 - wys * 34); const q = (l.b.plomien ? 1 : 0.85) * sl * (wys ? 0.8 : 1); l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1) * (wys ? 0.6 : 1) * (l.swk ? 0.6 * (1 - 0.85 * DZIEN.ile) : 1); } });   // v841: lampa wysoko na ścianie świeci słabiej i bliżej ściany, nie na poręcz
       if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); const q = 1 - 0.35 * DZIEN.ile; plamaOgniska.width = 780 * m * q; plamaOgniska.height = 430 * m * q; plamaOgniska.alpha = (0.34 + 0.3 * n) * (1 - 0.72 * DZIEN.ile); }   // v886: za dnia mały, delikatny krąg przy kamieniach
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
@@ -7159,7 +7164,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       if (falaF && falaAktywna) f.push(falaF);
       if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) u.uDzien = dzienK; u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
-        if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
+        if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (q[5] ? 0.55 - 0.47 * DZIEN.ile : 1) * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }
       if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }
