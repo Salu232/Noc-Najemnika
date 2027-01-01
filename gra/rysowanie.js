@@ -496,13 +496,19 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       return [...bazy].filter(bt => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]); };
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
     let lista = null, przejsc = 0, puste = 0, wgrane = false;
-    const dalej = () => { if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
+    const dalej = () => { if (skompiluj()) { setTimeout(dalej, wgrane ? 60 : 4); return; } if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
       puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 150 : 45)); };   // v862: mały arkusz wgrywa się krócej niż klatka
     // v849 (Sal: „na początku jak wczytujesz mapę to trochę przycina”): arkusz rozpakowuje się w tle (createImageBitmap), a gra dostaje gotowy obraz.
     // Wcześniej rozpakowywał go wątek gry, po 15–125 ms na arkusz w pomiarach testowych, przez pierwsze sekundy po starcie.
-    const wgraj = async (bt) => { const r = bt.resource, brak = () => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID];
-      try { if (r && r.process && r.createBitmap === false && globalThis.createImageBitmap) { await r.process(); if (brak() && r.bitmap) { r.createBitmap = true; try { renderer.texture.bind(bt); } finally { r.createBitmap = false; } } if (r.bitmap) { r.bitmap.close(); r.bitmap = null; } } } catch (e) { /* niżej zwykłą drogą */ }
+    // v862: bez r.process() z Pixi: pobierało plik drugi raz i oznaczało obrazek jako zmieniony, więc gdy zdążył już trafić na kartę, wgrywał się tam ponownie
+    // w środku klatki (plac miasta 119 ms, grobowiec 82 ms w pomiarze na komputerze Sala).
+    const wgraj = async (bt) => { const r = bt.resource, im = r && r.source, brak = () => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]; if (!brak()) return;
+      try { if (r.createBitmap === false && globalThis.createImageBitmap && im instanceof HTMLImageElement) { const bm = await createImageBitmap(im, { premultiplyAlpha: bt.alphaMode === P.ALPHA_MODES.UNPACK ? 'premultiply' : 'none' });
+        if (brak()) { r.bitmap = bm; r.createBitmap = true; try { renderer.texture.bind(bt); } finally { r.createBitmap = false; r.bitmap = null; } } bm.close(); } } catch (e) { /* niżej zwykłą drogą */ }
       try { if (brak()) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } };
+    // v862: programy karty (woda, wodospad, klimat, filtry postaci) kompilują się po jednym na ekranie wczytywania; wcześniej przy pierwszym pokazaniu, do 90 ms w środku marszu
+    const programy = new Set(), skompiluj = () => { let jest = null; const idz = o => { for (const s of [o.shader, ...(o.filters || [])]) if (s && s.program && !programy.has(s.program)) { jest = s; return; } for (const c of o.children || []) { if (jest) return; idz(c); } }; idz(scena);
+      for (const f of [filtrTuszu, obrobkaF, falaF]) if (!jest && f && !programy.has(f.program)) jest = f; if (!jest) return false; programy.add(jest.program); try { renderer.shader.bind(jest, true); } catch (e) { /* skompiluje się przy pierwszym użyciu */ } return true; };
     // na ekranie wczytywania szybko, jeden za drugim; main.js czeka na to najwyżej kilka sekund, zanim pokaże „Zacznij”
     grzanie = new Promise(ok => { const pocz = performance.now(), patrz = () => { if (puste > 3 || performance.now() - pocz > 4000) { wgrane = true; ok(); } else setTimeout(patrz, 60); }; patrz(); });
     setTimeout(dalej, 0);
@@ -3252,10 +3258,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
   // A3: śpiący posąg na cokole jako zwykła rzeźba — szara kopia klatki (bez fioletowych świateł), robiona raz na teksturę
   const kamienneKlatki = new Map();
-  const posagKamienny = (t) => { if (kamienneKlatki.has(t)) return kamienneKlatki.get(t); let wyn = null;
-    try { const src = t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame, o = t.orig || f, tr = t.trim;
+  // v862: klatka wycina się z arkusza w tle (createImageBitmap), bo rozpakowanie całego arkusza w środku klatki zatrzymywało grę na 0,1 s przy pierwszym posągu
+  const posagKamienny = (t) => { if (kamienneKlatki.has(t)) return kamienneKlatki.get(t); const src = t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame; if (!src || !globalThis.createImageBitmap) return zKamienia(t, null);
+    kamienneKlatki.set(t, null); createImageBitmap(src, f.x, f.y, f.width, f.height).then(b => { zKamienia(t, b); b.close(); }).catch(() => zKamienia(t, null)); return null; };
+  const zKamienia = (t, wyciety) => { let wyn = null;
+    try { const src = wyciety || t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame, o = t.orig || f, tr = t.trim;
       if (src && !t.rotate) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d');
-        g.drawImage(src, f.x, f.y, f.width, f.height, tr ? tr.x : 0, tr ? tr.y : 0, f.width, f.height);
+        if (wyciety) g.drawImage(wyciety, tr ? tr.x : 0, tr ? tr.y : 0); else g.drawImage(src, f.x, f.y, f.width, f.height, tr ? tr.x : 0, tr ? tr.y : 0, f.width, f.height);
         const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
         for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11, m = Math.min(l, (a[i] + a[i + 1]) * 0.5 + 6); a[i] = a[i + 1] = a[i + 2] = Math.min(255, 255 * Math.pow(m / 255, 0.62) * 1.05); }
         // v850 (Sal: „posąg nadal mocno odstaje konturem”): bliżej malowanego kamienia: czarny kontur szarzeje, światła gasną, dół w cieniu, na wierzchu ziarno
@@ -3852,10 +3861,12 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const ucieteKlatki = new Map();
   // v713: najdalej wysunięty w przód i w górę kawałek sylwetki, czyli czubek uniesionych pazurów (raz na klatkę, z obrazu)
   const szpony = new Map();
-  function szpon(t, przod) {
+  // v862: wycinek arkusza powstaje w tle, a do tego czasu wynik to undefined i wołający pyta w następnej klatce (wcześniej pierwszy pazur każdego potwora rozpakowywał cały arkusz w środku walki)
+  function szpon(t, przod, wyciety) {
     const kl = t.baseTexture.uid + '/' + t.frame.x + '/' + t.frame.y + '/' + przod; if (szpony.has(kl)) return szpony.get(kl); let naj = null;
+    if (!wyciety && globalThis.createImageBitmap && t.baseTexture.resource && t.baseTexture.resource.source) { const r = t.baseTexture.resolution, f = t.frame; szpony.set(kl, undefined); createImageBitmap(t.baseTexture.resource.source, f.x * r, f.y * r, f.width * r, f.height * r).then(b => { szpony.delete(kl); szpon(t, przod, b); b.close(); }).catch(() => szpony.set(kl, null)); return undefined; }
     try { const im = t.baseTexture.resource && t.baseTexture.resource.source, r = t.baseTexture.resolution, f = t.frame, sk = Math.min(1, 72 / f.width), c = document.createElement('canvas'), w = c.width = Math.ceil(f.width * sk), h = c.height = Math.ceil(f.height * sk), g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(im, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let mx = -1e9;
+      if (wyciety) g.drawImage(wyciety, 0, 0, w, h); else g.drawImage(im, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let mx = -1e9;
       for (let y = 0; y < h * 0.7; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 150) { const v = x * przod - y * 0.45; if (v > mx) { mx = v; naj = { x: x / sk, y: y / sk }; } } } catch (e) { naj = null; }
     szpony.set(kl, naj); return naj;
   }
@@ -4154,7 +4165,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
     if (PAZURY.has(typ.nazwa)) {   // v713 (pomysł 4): tuż przed ciosem błysk na uniesionych pazurach, widać go też w ciemności
       if (e.stan !== 'zamach') e._pazur = false;
-      else if (!e._pazur && czasy.zamach - e.t < 0.17) { e._pazur = true; const q = szpon(sp.texture, (Math.cos(e.kat) < 0 ? -1 : 1) * (sp.scale.x < 0 ? -1 : 1)); if (q) { const x = sp.x + (q.x - sp.anchor.x * sp.texture.width) * sp.scale.x, y = sp.y + (q.y - sp.anchor.y * sp.texture.height) * sp.scale.y; const tl = (stanRys.tlok || 0) >= 5; blysk('iskry_gwiazda', x, y, null, tl ? 38 : 20, tl ? 0.18 : 0.14, true); blyskiStali.push({ x, y, kat: Math.cos(e.kat) < 0 ? 2.1 : 1.04, t: 0, czas: tl ? 0.24 : 0.2, sk: tl ? 0.46 : 0.26, kol: 0xffe6d4, jasny: true }); } }
+      else if (!e._pazur && czasy.zamach - e.t < 0.17) { const q = szpon(sp.texture, (Math.cos(e.kat) < 0 ? -1 : 1) * (sp.scale.x < 0 ? -1 : 1)); e._pazur = q !== undefined; if (q) { const x = sp.x + (q.x - sp.anchor.x * sp.texture.width) * sp.scale.x, y = sp.y + (q.y - sp.anchor.y * sp.texture.height) * sp.scale.y; const tl = (stanRys.tlok || 0) >= 5; blysk('iskry_gwiazda', x, y, null, tl ? 38 : 20, tl ? 0.18 : 0.14, true); blyskiStali.push({ x, y, kat: Math.cos(e.kat) < 0 ? 2.1 : 1.04, t: 0, czas: tl ? 0.24 : 0.2, sk: tl ? 0.46 : 0.26, kol: 0xffe6d4, jasny: true }); } }
     }
     if (e.podNicia && e.stan !== 'martwy') {   // v674: osłona nici Guślarza: zielona poświata na sylwetce
       const bl = pulaBlyskow.wez(); bl.texture = sp.texture; bl.anchor.copyFrom(sp.anchor); bl.scale.copyFrom(sp.scale); bl.rotation = rot; bl.skew.x = csk; bl.tint = 0x64d048;
