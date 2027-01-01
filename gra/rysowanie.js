@@ -208,10 +208,12 @@ ${ROZDZIAL.id === 'kurhan' ? `  // v878 (Sal: „odbija jakimś czarnym przy ogn
   // Blask daje teraz miękka plama przy każdym ogniu (plomien.js), a średnia okolicy nie liczy rzeczy dużo jaśniejszych ani ciemniejszych od piksela.
   float l0 = dot(c.rgb, vec3(0.299, 0.587, 0.114));
   ${KLIMAT ? 'for (int i = 0; i < 16; i++) { float q = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963; vec3 j = texture2D(uSampler, clamp(uv + vec2(cos(a), sin(a)) * px * q * 26.0, inputClamp.xy, inputClamp.zw)).rgb; sumaL += clamp(dot(j, vec3(0.299, 0.587, 0.114)), l0 - 0.16, l0 + 0.07); }' : ''}
+` : ROZDZIAL.id === 'bagno' ? `  // v891: Bagno tak jak Kurhan, bez poświaty z ekranu: próbki robiły dookoła latarni chaty blade kopie ich szybek. Blask daje miękka plama przy świetle.
+  ${KLIMAT ? 'for (int i = 0; i < 16; i++) { float q = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963; sumaL += dot(texture2D(uSampler, clamp(uv + vec2(cos(a), sin(a)) * px * q * 19.0, inputClamp.xy, inputClamp.zw)).rgb, vec3(0.299, 0.587, 0.114)); }' : ''}
 ` : `  for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7854 + 0.39;
     vec2 k = vec2(cos(a), sin(a));
-    bl += jasne(uv + k * px * 7.0) * ${ROZDZIAL.id === 'bagno' ? '0.7' : '0.6'} + jasne(uv + k * px * 18.0) * ${ROZDZIAL.id === 'bagno' ? '0.05' : '0.4'};   // v890: dalszy krąg próbek robił dookoła latarni chaty osiem bladych kopii jej szybki
+    bl += jasne(uv + k * px * 7.0) * 0.6 + jasne(uv + k * px * 18.0) * 0.4;
   }
   bl /= 8.0;
 `}  c.rgb = min(c.rgb + bl * uPoswiata * 1.6, vec3(1.0));
@@ -2027,7 +2029,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // v587 (Sal: chata 1:1 z wzorca, po wejściu bez dachu): wnętrze izby pod postaciami i skrzydło drzwi. Zamknięte skrzydło obraca się na prawym zawiasie, otwarte na lewym (jak na wzorcach).
   const kawalkiChaty = (C) => { const w = C && C.wz, O = w && w.osobne; if (!O) return null; const sp = (n, z, zawias) => { const im = obrazyKurhanu['wz-' + w.id + '-' + n], q = O[n]; if (!im || !q) return null; const s = new P.Sprite(P.Texture.from(im)), a = zawias == null ? 0 : (zawias - q[0]) / q[2]; s.anchor.set(a, 0); s.position.set(q[0] + q[2] * a, q[1]); s.sx = q[2] / im.width; s.scale.set(s.sx, q[3] / im.height); s.zIndex = z; s.tint = w.tint || 0xffffff; s.visible = false; aktorzy.addChild(s); return s; };
     const [a, b] = C.drzwiLinia, zd = Math.max(a.y, b.y) + 0.6, zi = (C.gora ?? C.izba.y0) - 6; return { izba: sp('izba', zi), zamk: sp('zamk', zd, b.x + 1.2), otw: sp('otw', C.gora != null ? zi + 0.5 : zd, b.x + 1.2), wn: wnetrzaWz.find(q => q.id === w.id) }; };
-  const chataWz = kawalkiChaty(CHATA), chataWiedzmyWz = kawalkiChaty(CHATA_WIEDZMY), RYS_PRZOD_IZBY = 0.14;   // v592: ściana od drzwi w chacie wiedźmy jest wysoka, więc od środka zostaje z niej tylko lekki zarys (niski próg i podłoga są w obrazie izby)
+  // v891 (Sal: „tylko to otwieranie drzwi”): obraz „otw” chaty wiedźmy to klatki jednego skrzydła, które obraca się na zawiasie (drzwi-klatki.py); pierwsza zamknięta, ostatnia otwarta
+  const klatkiDrzwi = (K) => { const q = K && K.otw && CHATA_WIEDZMY.wz.klatkiDrzwi; if (!q) return K; const [ile, kol, pad] = q, bt = K.otw.texture.baseTexture, sw = bt.width / kol, sh = bt.height / Math.ceil(ile / kol), O = CHATA_WIEDZMY.wz.osobne.otw;
+    K.klatki = Array.from({ length: ile }, (_, i) => new P.Texture(bt, new P.Rectangle(i % kol * sw + pad, Math.floor(i / kol) * sh + pad, sw - 2 * pad, sh - 2 * pad))); K.otw.texture = K.klatki[0]; K.otw.anchor.set(0, 0); K.otw.position.set(O[0], O[1]); K.otw.scale.set(O[2] / (sw - 2 * pad), O[3] / (sh - 2 * pad)); K.zOtw = K.otw.zIndex; if (K.zamk) K.zamk.visible = false; return K; };
+  const chataWz = kawalkiChaty(CHATA), chataWiedzmyWz = klatkiDrzwi(kawalkiChaty(CHATA_WIEDZMY)), RYS_PRZOD_IZBY = 0.14;   // v592: ściana od drzwi w chacie wiedźmy jest wysoka, więc od środka zostaje z niej tylko lekki zarys (niski próg i podłoga są w obrazie izby)
   for (const z of ZAKATKI) {
     if (z.wzorzec) continue;   // v552: rysuje go WZORCE
     if (z.id === 'kopalnia' && !obrazyKurhanu.kopalnia) {   // v235: z grafiką kopalnia stoi w BUDOWLE
@@ -4409,7 +4414,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       const ganek = ROZDZIAL.mapa.ganekWiedzmy, pod = !!ganek && !b.wIzbieW && f < 0.5 && b.x > ganek[0] && b.x < ganek[1] && b.y > ganek[2] && b.y < ganek[3], g0 = stanRys.ganekW || 0, g1 = ogr(g0 + (pod ? 1 : -1) * dt * 4, 0, 1); stanRys.ganekW = g1;
       if (g1 > 0 || g0 > 0) for (const s of wn.lista) { const d = Math.abs(s.x + s.width / 2 - b.x), k = s.zIndex > b.y + 1 ? g1 * 0.56 * ogr((112 - d) / 60, 0, 1) : 0, al = wn.wlasna * (1 - k); s.alpha = al; s.visible = al > 0.01; const q = al > 0.99 ? s.pelny : s.waski; if (s.texture !== q) s.texture = q; }
       if (izba) { izba.alpha = f; izba.visible = f > 0.01; izba.tint = (t << 16) | (Math.round(t * 0.97) << 8) | Math.round(t * 0.93); }
-      if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4) * (1 - 0.8 * f); } }
+      const kl = chataWiedzmyWz.klatki;
+      if (kl) { const T = kl[Math.round(e * (kl.length - 1))], zO = e < 0.5 ? zamk.zIndex : chataWiedzmyWz.zOtw; if (otw.texture !== T) otw.texture = T; if (otw.zIndex !== zO) otw.zIndex = zO; otw.visible = true; otw.alpha = zA * (1 - 0.8 * f * e); }
+      else { if (zamk) { zamk.visible = e < 0.97; zamk.scale.x = zamk.sx * (1 - 0.7 * e); zamk.alpha = zA * Math.min(1, (1 - e) * 2.5); } if (otw) { otw.visible = e > 0.01; otw.alpha = zA * Math.min(1, e * 4) * (1 - 0.8 * f); } } }
     // kałuża po wiedźmie wsiąka w ziemię: po 20 s blednie przez 4 s i znika (Patryk, 25 XI 16:57)
     // każde inne ciało po WSIAKA s ciemnieje, spłaszcza się i znika; krew pod nim zostaje
     const wsiaka = !RYS.wsiaka ? WSIAKA : RYS.wsiaka.przy && gra.wrogowie.some(e => e.typ.nazwa === RYS.wsiaka.przy) ? RYS.wsiaka.wtedy : RYS.wsiaka.zwykle;   // v781: w błocie Bagna toną szybciej, a przy walce z Wiedźmą jeszcze szybciej, bo tam patrzy się pod nogi

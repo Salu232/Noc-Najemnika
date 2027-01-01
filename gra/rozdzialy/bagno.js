@@ -159,7 +159,7 @@ export default {
     [13.5, ['Ręka dalej pali. Ona coś o tym wie.', 'Żar w ręce przygasa. Ona coś o tym wie.']],
     [18, 'Podejdę do niej.'],
   ] },
-  grafika: { okna: { stol: 'stol-okno-bagno', oselka: 'oselka-okno-bagno' }, bezWrogow: ['ghul', 'kolos', 'bestia', 'rycerz'], ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', nowePliki: { 'bagno/wz-chataw': 'bagno/wz-chataw4', 'bagno/wz-chataw-zaslony': 'bagno/wz-chataw-zaslony4', 'bagno/wz-chataw-izba': 'bagno/wz-chataw-izba4', 'bagno/wz-chataw-zamk': 'bagno/wz-chataw-zamk4', 'bagno/wz-chataw-otw': 'bagno/wz-chataw-otw4' },   // v884: taras bez starego, malowanego kotła
+  grafika: { okna: { stol: 'stol-okno-bagno', oselka: 'oselka-okno-bagno' }, bezWrogow: ['ghul', 'kolos', 'bestia', 'rycerz'], ziemia: 'ziemia-bagno.webp', drogaKafel: 'polana/droga.webp', nowePliki: { 'bagno/wz-chataw': 'bagno/wz-chataw4', 'bagno/wz-chataw-zaslony': 'bagno/wz-chataw-zaslony4', 'bagno/wz-chataw-izba': 'bagno/wz-chataw-izba4', 'bagno/wz-chataw-zamk': 'bagno/wz-chataw-zamk4', 'bagno/wz-chataw-otw': 'bagno/wz-chataw-drzwi' },   // v884: taras bez starego, malowanego kotła
     obrazyRekwizytow: ['bagno/kociol-bagno', 'kurhan/koleiny', 'kurhan/wz-jezioro-kafel', 'kurhan/wz-jezioro-glazy', 'kurhan/wz-mostek-glazy', 'bagno/kolki', 'bagno/torf', 'bagno/rzesa', 'polana/poszycie', ...wzorce.flatMap(w => ['bagno/wz-' + w.id, 'bagno/wz-' + w.id + '-zaslony', ...(w.zar ? ['bagno/wz-' + w.id + '-zar', 'bagno/wz-' + w.id + '-zark'] : []), ...Object.keys(w.osobne || {}).map(n => 'bagno/wz-' + w.id + '-' + n)])], paralaksa: 'bagno', portal: 'portal-wir',
     obrazyWiedzmy: {   // E0.3ba: bagno z Gemini (Patryk, 27 XI 16:55), wczytywane w main.js
       woda: 'woda-bagno', topielec: 'topielec', kladka: 'kladka',
