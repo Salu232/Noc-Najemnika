@@ -1,3 +1,4 @@
+const WERSJA = 'v878';   // v878: od razu widać, czy przeglądarka wczytała nową wersję, czy pokazuje starą z pamięci
 // v864 (Sal: „jak to sprawdzić”): licznik płynności pod F3. Tylko odczyt, nic nie zmienia w grze; wyłączony prawie nic nie kosztuje.
 // Klatki na sekundę z ostatniej sekundy, czas pracy gry na klatkę, a pod spodem zacięcia (przerwy dłuższe niż 50 ms) z ostatnich 30 sekund.
 export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {
@@ -6,7 +7,7 @@ export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {
   const nazwaKarty = () => { const n = String(karta() || ''), m = n.match(/ANGLE \([^,]+, ([^(]+?)(?= \(| Direct3D|,|\)|$)/); return /swiftshader|software|llvmpipe|basic render/i.test(n) || !n ? 'BEZ KARTY GRAFICZNEJ (włącz akcelerację w przeglądarce)' : (m ? m[1] : n).slice(0, 60); };
   const pokaz = t => {
     const k = klatki.filter(a => t - a[0] < 1000), P = k.map(a => a[1]).sort((a, b) => a - b), sr = P.length ? P[P.length >> 1] : 0, naj = zaciecia.reduce((m, z) => Math.max(m, z[1]), 0), fps = k.length, o = obrazki(), L = el.children;
-    L[0].textContent = `${fps} kl./s`; L[0].style.color = fps >= 55 ? '#9fd08a' : fps >= 40 ? '#e3c26a' : '#e07a5f';
+    L[0].textContent = `${fps} kl./s  ${WERSJA}`; L[0].style.color = fps >= 55 ? '#9fd08a' : fps >= 40 ? '#e3c26a' : '#e07a5f';
     L[1].textContent = `praca gry: ${sr.toFixed(1).replace('.', ',')} ms na klatkę`;
     L[2].textContent = zaciecia.length ? `zacięcia z 30 s: ${zaciecia.length}, najdłuższe ${Math.round(naj)} ms` : 'zacięcia z 30 s: brak';
     L[3].textContent = `miejsce: ${gdzie()}${o ? `  obrazki: ${o.mb} MB` : ''}`;

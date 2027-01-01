@@ -203,14 +203,10 @@ void main() {
   c.b = texture2D(uSampler, clamp(uv - rz, inputClamp.xy, inputClamp.zw)).b;
   // poświata
   vec3 bl = vec3(0.0);
-${ROZDZIAL.id === 'kurhan' ? `  // v876 (Sal: „czemu ten ogień ma po bokach odblaski”): próbki po spirali, obrócone inaczej w każdym pikselu, więc poświata jest miękka, a nie z kopii płomienia 
-  float blisko = 0.0;
-  for (int i = 0; i < 16; i++) { float q = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963; vec3 j = texture2D(uSampler, clamp(uv + vec2(cos(a), sin(a)) * px * q * 26.0, inputClamp.xy, inputClamp.zw)).rgb; ${KLIMAT ? 'sumaL += dot(j, vec3(0.299, 0.587, 0.114));' : ''} float g = max(j.r, max(j.g, j.b)); blisko += step(0.3, g) * step(0.1, g - min(j.r, min(j.g, j.b))); }
-  if (blisko > 0.0) {   // gęsto tylko tuż przy ogniu, reszta ekranu kosztuje tyle co dotąd
-    ${KLIMAT ? 'float tloS = sumaL;' : ''} float sW = 0.0, ob = 6.2832 * fract(52.9829189 * fract(dot(floor(ekr * outputFrame.zw * uRozdz), vec2(0.06711056, 0.00583715))));
-    for (int i = 0; i < 48; i++) { float q = sqrt((float(i) + 0.5) / 48.0), a = float(i) * 2.399963 + ob, w = 1.0 - 0.9 * q; bl += jasne(uv + vec2(cos(a), sin(a)) * px * q * 24.0) * w; sW += w; }
-    ${KLIMAT ? 'sumaL = tloS;' : ''} bl /= sW;
-  }
+${ROZDZIAL.id === 'kurhan' ? `  // v878 (Sal: „odbija jakimś czarnym przy ogniu”): Kurhan bez poświaty z ekranu. Jej próbki robiły kopie płomienia i siatkę kropek, a jasny ogień przyciemniał tło dookoła siebie.
+  // Blask daje teraz miękka plama przy każdym ogniu (plomien.js), a średnia okolicy nie liczy rzeczy dużo jaśniejszych ani ciemniejszych od piksela.
+  float l0 = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+  ${KLIMAT ? 'for (int i = 0; i < 16; i++) { float q = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963; vec3 j = texture2D(uSampler, clamp(uv + vec2(cos(a), sin(a)) * px * q * 26.0, inputClamp.xy, inputClamp.zw)).rgb; sumaL += clamp(dot(j, vec3(0.299, 0.587, 0.114)), l0 - 0.16, l0 + 0.07); }' : ''}
 ` : `  for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7854 + 0.39;
     vec2 k = vec2(cos(a), sin(a));
@@ -315,8 +311,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
     // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
-    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab4'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
-       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk4'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
+    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab5'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
+       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk5'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
       const im = obrazyKurhanu[zr]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
       R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, mal: zr !== n, t: new P.Texture(bt) };
@@ -2509,7 +2505,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   if (!lekko) try { zywaMgla = zrobMgle(P, WZORCE, aktorzy); } catch (e) { console.warn('[MGŁA]', e); }
   const zimneOpary = lekko ? null : zrobOpary(P, T.mgla, WZORCE, aktorzy);   // v570 (B5): zimny opar z szybu kopalni
   const znakiKlatwy = zrobRuny(P, T, WZORCE, blaski, aktorzy);   // v567 (B4): runa na progu Samotnej Chaty
-  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }
+  let zywyOgien = null; if (karta) try { zywyOgien = zrobPlomienie(P, WZORCE, obrazyKurhanu, aktorzy, ROZDZIAL.id === 'kurhan' ? [[OGNISKO.x, OGNISKO.y - 12, 230, OGNISKO.y - 60]] : null); for (const o of zywyOgien ? zywyOgien.wnetrza : []) wnetrzaWz.find(q => q.id === o.id && q.nr === o.nr)?.ognie.push(o.u); } catch (e) { console.warn('[OGIEŃ]', e); }
   const zywyKrag = zywyOgien ? zywyOgien.wnetrza.filter(o => o.nr === 'ognisko').map(o => o.u) : [];   // v587: płomień w kręgu z wzorca zamiast starego obrazka; siła zależy od drewna (gra.ogien)
   if (CHATA.wz) kragOgnia.visible = false; if (zywyKrag.length) { if (ogien) ogien.visible = ogienBlask.visible = false; kamienie.visible = false; }
     // v559: żywe płomienie w koszach i ruchome światło z wrót
