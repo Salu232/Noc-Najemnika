@@ -489,6 +489,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // paczka FPS (12 XII, Patryk: „przycina, jak kolos się pojawia”): arkusze potworów z filmów i efektów wgrywane do karty graficznej
   // od razu (w menu i prologu), a nie dopiero przy pierwszym pokazaniu, kiedy duży arkusz z mipmapami (kolos 2048×1457) potrafi przyciąć klatkę.
   let grzanie = Promise.resolve();
+  // v863: obrazek rozpakowuje się poza wątkiem gry tylko wtedy, gdy createImageBitmap dostaje plik. Z gotowego <img> rozpakowywał go wątek gry:
+  // 70–130 ms na duży arkusz w pomiarze na komputerze Sala, czyli krótkie zacięcia przez pierwszą minutę. Plik jest już w pamięci przeglądarki.
+  const bitmapa = async (im, ...o) => { let plik = null; try { const r = im.src && await fetch(im.src, { cache: 'force-cache' }); plik = r && r.ok ? await r.blob() : null; } catch (e) { /* bez serwera: z obrazka, jak dotąd */ } return createImageBitmap(plik || im, ...o); };
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
     const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...(filmW.wedrowiec ? [...Object.values(filmW.wedrowiec.k).filter(f => f.t).map(f => f.t.baseTexture), ...(WEDR_GD_FILM || []).slice(0, 1).map(t => t.baseTexture)] : []), ...(smugiC ? smugiC.arkusze : []), ...(rana && rana.arkusze || []), ...kadr.arkusze(swiat, kam.x, kam.y), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
@@ -500,13 +503,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
     let lista = null, przejsc = 0, puste = 0, wgrane = false;
     const dalej = () => { if (skompiluj()) { setTimeout(dalej, wgrane ? 60 : 4); return; } if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
-      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 90 : 25)); };   // v862: mały arkusz wgrywa się krócej niż klatka
+      puste = 0; const bt = lista.shift(), razem = wgrane ? [] : lista.splice(0, 2); Promise.all([bt, ...razem].map(wgraj)).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 90 : 25)); };   // v862: mały arkusz wgrywa się krócej niż klatka
     // v849 (Sal: „na początku jak wczytujesz mapę to trochę przycina”): arkusz rozpakowuje się w tle (createImageBitmap), a gra dostaje gotowy obraz.
     // Wcześniej rozpakowywał go wątek gry, po 15–125 ms na arkusz w pomiarach testowych, przez pierwsze sekundy po starcie.
     // v862: bez r.process() z Pixi: pobierało plik drugi raz i oznaczało obrazek jako zmieniony, więc gdy zdążył już trafić na kartę, wgrywał się tam ponownie
     // w środku klatki (plac miasta 119 ms, grobowiec 82 ms w pomiarze na komputerze Sala).
     const wgraj = async (bt) => { const r = bt.resource, im = r && r.source, brak = () => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID]; if (!brak()) return;
-      try { if (r.createBitmap === false && globalThis.createImageBitmap && im instanceof HTMLImageElement) { const bm = await createImageBitmap(im, { premultiplyAlpha: bt.alphaMode === P.ALPHA_MODES.UNPACK ? 'premultiply' : 'none' });
+      try { if (r.createBitmap === false && globalThis.createImageBitmap && im instanceof HTMLImageElement) { const bm = await bitmapa(im, { premultiplyAlpha: bt.alphaMode === P.ALPHA_MODES.UNPACK ? 'premultiply' : 'none' });
         if (brak()) { r.bitmap = bm; r.createBitmap = true; try { renderer.texture.bind(bt); } finally { r.createBitmap = false; r.bitmap = null; } } bm.close(); } } catch (e) { /* niżej zwykłą drogą */ }
       try { if (brak()) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } };
     // v862: programy karty (woda, wodospad, klimat, filtry postaci) kompilują się po jednym na ekranie wczytywania; wcześniej przy pierwszym pokazaniu, do 90 ms w środku marszu
@@ -3276,7 +3279,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const kamienneKlatki = new Map();
   // v862: klatka wycina się z arkusza w tle (createImageBitmap), bo rozpakowanie całego arkusza w środku klatki zatrzymywało grę na 0,1 s przy pierwszym posągu
   const posagKamienny = (t) => { if (kamienneKlatki.has(t)) return kamienneKlatki.get(t); const src = t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame; if (!src || !globalThis.createImageBitmap) return zKamienia(t, null);
-    kamienneKlatki.set(t, null); createImageBitmap(src, f.x, f.y, f.width, f.height).then(b => { zKamienia(t, b); b.close(); }).catch(() => zKamienia(t, null)); return null; };
+    kamienneKlatki.set(t, null); bitmapa(src, f.x, f.y, f.width, f.height).then(b => { zKamienia(t, b); b.close(); }).catch(() => zKamienia(t, null)); return null; };
   const zKamienia = (t, wyciety) => { let wyn = null;
     try { const src = wyciety || t.baseTexture.resource && t.baseTexture.resource.source, f = t.frame, o = t.orig || f, tr = t.trim;
       if (src && !t.rotate) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d');
