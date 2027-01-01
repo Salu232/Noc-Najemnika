@@ -130,7 +130,7 @@ export default {
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
     teren: { bez: ['jezioro', 'mlyn', 'mostek'], wewn: 0.25, wolne: [[3900, 3100, 1250]] },
-    dzien: { lokacje: { grobowiec: 0.66, cmentarz: 0.78, kopiec: 0.88, straznica: 0.86, mlyn: 0.84 }, jasnosc: 3.6, cienie: 1.12, miekko: -0.16, swiatla: 0.40, nasycenie: 0.9, ogienNoc: 0.62, barwa: [1.0, 1.0, 0.985], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v869: w drodze i przy oglądaniu obozu dzień, noc dopiero na fale
+    dzien: { lokacje: { grobowiec: 0.66, cmentarz: 0.78, kopiec: 0.88, straznica: 0.86, mlyn: 0.84 }, jasnosc: 4.2, cienie: 1.12, miekko: -0.16, swiatla: -0.85, nasycenie: 0.9, ogienNoc: 0.62, barwa: [1.0, 1.0, 0.985], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v869: w drodze i przy oglądaniu obozu dzień, noc dopiero na fale
     bohOgien: 0.85,   // v867 (Sal: „nie bije w niego ten blask za bardzo?”): mniej żaru na bohaterze przy ognisku
     stopy: 1, dach: 0.6, dachy: [[655, 5430, 130, 150]],   // v849: wejście do kopalni
     rozbryzgi: { moc: 0.2, bez: [   // v849: skały nad kopalnią i ściana z wrotami krypty są namalowane na podłożu
