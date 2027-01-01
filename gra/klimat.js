@@ -49,7 +49,7 @@ export const LICZBA_SWIATEL = 10;
 export const KLIMAT_NAGLOWEK = `
 uniform vec4 uSw[${LICZBA_SWIATEL}]; uniform float uCie[${LICZBA_SWIATEL}]; uniform vec4 uBoh; uniform vec3 uKam;
 uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo; uniform float uLd;
-uniform float uChm; uniform vec4 uStr; uniform float uBohO; uniform float uDzien; uniform vec4 uDzB; uniform float uDzG; uniform vec2 uOgN;
+uniform float uChm; uniform vec4 uStr; uniform float uBohO; uniform float uDzien; uniform vec4 uDzB; uniform float uDzG; uniform vec2 uOgN; uniform vec2 uWyg;
 float szumK(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągnięcia piórkiem: lekko falują i urywają się
   float u = dot(w, k) / co, v = dot(w, vec2(-k.y, k.x));
@@ -61,7 +61,7 @@ float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągn
 `;
 export const KLIMAT_GLSL = `
   if (uKl > 0.001) {
-    vec2 pE = ekr * outputFrame.zw; float ciep = 0.0, zim = 0.0;
+    vec2 pE = ekr * outputFrame.zw; float ciep = 0.0, zim = 0.0, dzS = uWyg.x > 0.5 ? 0.0 : uDzien;
     for (int i = 0; i < ${LICZBA_SWIATEL}; i++) {
       if (uSw[i].w <= 0.0) continue;
       float at = pow(max(0.0, 1.0 - length((pE - uSw[i].xy) * vec2(1.0, 1.3)) / uSw[i].z), uSpadek) * uSw[i].w;
@@ -76,7 +76,7 @@ export const KLIMAT_GLSL = `
     k2 *= mix(1.0, uMrok, cien2 * (1.0 - ochr * 0.85));
     k2 = mix(k2, k2 * k2 * (3.0 - 2.0 * k2) * 1.12, 0.45 * cien2 * (1.0 - ochr) * smoothstep(1.0, 0.5, uMrok));       // czernie głębiej
     float naBoh = uBohO * smoothstep(1.0, 0.45, length((pE - uBoh.xy) / (vec2(34.0, 62.0) * uKam.z)));   // v867: plama na postaci
-    k2 *= 1.0 + (1.0 - naBoh) * (1.0 - 0.5 * uDzien) * ciep * uZar * uKl * vec3(1.0, 0.52, 0.08) * (1.0 - smoothstep(0.6, 1.0, mx));   // środek światła gorący
+    k2 *= 1.0 + (1.0 - naBoh) * (1.0 - 0.5 * dzS) * ciep * uZar * uKl * vec3(1.0, 0.52, 0.08) * (1.0 - smoothstep(0.6, 1.0, mx));   // środek światła gorący
     k2 = mix(k2, k2 * (0.34 + 0.5 * k2), naBoh * ciep * 0.85);   // v867: od naszej strony widać cień postaci, nie żar
     // v846: duża mapa: temperatura światła strefy (tylko poza ogniem) i cienie chmur, które wolno płyną nad ziemią
     k2 *= mix(vec3(1.0), uStr.rgb, uStr.a * uKl * (1.0 - ciep) * (1.0 - ochr * 0.7));
@@ -93,7 +93,20 @@ export const KLIMAT_GLSL = `
     k2 *= 1.0 - uLd * uKl * smoothstep(0.42, 0.04, length(vec2(odS.x + 0.5, 0.5 - odS.y) * vec2(1.0, 0.8)));   // v845: przygaszony lewy dolny róg
     c.rgb = k2;
   }
-  if (uDzien > 0.001) {   // v867 (Sal: „przychodzę na Kurhan, jest noc, zaczynam fale, a bohater, że noc zapada”): ołowiany dzień, cienie jaśnieją najmocniej
+  // v884 (Sal: „wszystko ma mleczny powidok, trzeba się zastanowić, jak ma to wyglądać”; Ati: „zostawić czerń czarną”): dzień z kontrastu, nie z jasnej nakładki. Trzy wyglądy pod F9, aż Sal wybierze
+  if (uDzien > 0.001 && uWyg.x > 0.5) {
+    const vec3 YL = vec3(0.299, 0.587, 0.114); float og2 = 0.0; vec2 pW = ekr * outputFrame.zw;
+    for (int i = 0; i < ${LICZBA_SWIATEL}; i++) { if (uSw[i].w <= 0.0) continue; float q = max(0.0, 1.0 - length((pW - uSw[i].xy) * vec2(1.0, 1.25)) / uSw[i].z); og2 += pow(q, 1.6) * min(1.0, uSw[i].w) * uCie[i] * (1.0 - og2); }
+    bool zl = uWyg.x > 1.5 && uWyg.x < 2.5, zm = uWyg.x > 2.5; float mid = zm ? 0.25 : 0.26, kk = zm || zl ? 1.36 : 1.32, l0w = dot(c.rgb, YL);
+    vec3 x = c.rgb * clamp(1.0 + 0.45 * (l0w - tlo) / max(l0w, 0.06), 0.5, 1.8) * (zm ? 1.6 : zl ? 1.85 : 2.0) * uWyg.y;
+    float L1 = min(0.999, dot(x, YL)), N1 = L1 < mid ? mid * pow(L1 / mid, kk) : 1.0 - (1.0 - mid) * pow((1.0 - L1) / (1.0 - mid), kk); x *= N1 / max(L1, 0.004);
+    x = max(vec3(0.0), mix(vec3(dot(x, YL)), x, zm ? 0.72 : zl ? 0.82 : 0.98)); x /= 1.0 + 0.23 * x * x; float L2 = dot(x, YL);
+    if (zl) { x *= mix(vec3(0.74, 0.88, 1.12), vec3(1.24, 1.0, 0.74), smoothstep(0.10, 0.5, L2)) * (0.74 + 0.5 * clamp(1.15 - 0.7 * ekr.x - 0.3 * ekr.y, 0.0, 1.0)); x = mix(x, x * vec3(1.4, 0.95, 0.6), og2 * 0.4); }
+    else if (zm) x = mix(x * mix(vec3(0.66, 0.84, 1.2), vec3(0.86, 0.96, 1.12), smoothstep(0.08, 0.45, L2)), x * vec3(1.5, 0.98, 0.52), og2);
+    else x = mix(x, x * vec3(1.4, 0.95, 0.6), og2 * 0.6);
+    c.rgb = mix(c.rgb, x, uDzien);
+  }
+  if (uDzien > 0.001 && uWyg.x < 0.5) {   // v867 (Sal: „przychodzę na Kurhan, jest noc, zaczynam fale, a bohater, że noc zapada”): ołowiany dzień, cienie jaśnieją najmocniej
     vec3 dz = pow(max(c.rgb, 0.0), vec3(uDzG)); dz = mix(vec3(dot(dz, vec3(0.299, 0.587, 0.114))), dz, uDzB.a) * uDzB.rgb; dz = dz / (1.0 + 0.35 * dz * dz);
     dz *= 0.72 + 0.32 * smoothstep(0.03, 0.30, dot(dz, vec3(0.299, 0.587, 0.114)));   // v877 (Sal: „dalej za mlecznie, najbardziej jak jestem max przybliżony”): cienie zostają ciemne, jasne miejsca bez zmian
     // v882 (Sal: „dalej jest ten mleczny powidok”, „ogień ma pomarańczowy blask dawać, nie zmieszany z mlecznym”): krzywa jak na filmie (cienie w dół, jasne w górę), trochę barwy,
@@ -104,12 +117,21 @@ export const KLIMAT_GLSL = `
   }
   if (uKl > 0.001 && uDzG < 0.999) {   // tylko mapa z dniem i nocą (Kurhan)
     float og = 0.0; vec2 pD = ekr * outputFrame.zw; for (int i = 0; i < ${LICZBA_SWIATEL}; i++) { if (uSw[i].w <= 0.0) continue; float q = max(0.0, 1.0 - length((pD - uSw[i].xy) * vec2(1.0, 1.25)) / uSw[i].z); og += q * q * uSw[i].w * uCie[i] * (1.0 - og); }
-      og *= 1.0 - smoothstep(0.55, 0.9, max(c.r, max(c.g, c.b))); float ol = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(c.rgb, ol * vec3(1.82, 0.94, 0.40), min(0.74, og * 0.9) * mix(uOgN.x, uOgN.y, uDzien)); }
+      og *= 1.0 - smoothstep(0.55, 0.9, max(c.r, max(c.g, c.b))); float ol = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(c.rgb, ol * vec3(1.82, 0.94, 0.40), min(0.74, og * 0.9) * (uWyg.x > 0.5 ? uOgN.x * (1.0 - uDzien) : mix(uOgN.x, uOgN.y, uDzien))); }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
   uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]),
-  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien ? K.dzien.gamma : 1, uOgN: new Float32Array([K.dzien?.ogienNoc ?? 0, K.dzien?.ogienDzien ?? 1]), uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa.map(v => v * K.dzien.moc), 1 - K.dzien.szarosc] : [1, 1, 1, 1]) });
+  uBohO: K.bohOgien, uDzien: 0, uWyg: new Float32Array([0, K.dzien?.zysk ?? 1]), uDzG: K.dzien ? K.dzien.gamma : 1, uOgN: new Float32Array([K.dzien?.ogienNoc ?? 0, K.dzien?.ogienDzien ?? 1]), uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa.map(v => v * K.dzien.moc), 1 - K.dzien.szarosc] : [1, 1, 1, 1]) });
 // v867: ile jest dnia (0 noc, 1 pełny dzień)
+// v884: wygląd dnia do wyboru na żywo (F9): 0 dawny, 1 czysty pochmurny, 2 niskie słońce, 3 zimny zmierzch. bezMgly: ile jasnej mgły zdjąć (za dnia całą)
+export const WYGLAD = { nr: +(new URLSearchParams(location.search).get('wyglad') ?? 2), bezMgly: 0 };
+const NAZWY_DNIA = ['Dawny dzień (v883)', 'A. Czysty pochmurny dzień', 'B. Niskie słońce', 'C. Zimny zmierzch'];
+export function klawiszWygladu() {
+  let pole = null, zn = 0;
+  addEventListener('keydown', ev => { if (ev.key !== 'F9' || ev.repeat) return; ev.preventDefault(); WYGLAD.nr = (WYGLAD.nr + 1) % 4;
+    if (!pole) { pole = document.createElement('div'); pole.style.cssText = 'position:fixed;left:50%;top:132px;transform:translateX(-50%);z-index:99999;padding:8px 18px;background:rgba(8,8,8,.85);color:#f0dcb0;font:600 20px/1.3 sans-serif;border:1px solid #7a6238;border-radius:6px;pointer-events:none'; document.body.appendChild(pole); }
+    pole.textContent = NAZWY_DNIA[WYGLAD.nr]; pole.style.display = ''; clearTimeout(zn); zn = setTimeout(() => { pole.style.display = 'none'; }, 3000); });
+}
 export const ileDnia = (K, mrok) => { if (!K || !K.dzien) return 0; const t = Math.max(0, Math.min(1, (K.dzien.do - mrok) / (K.dzien.do - K.dzien.od))); return t * t * (3 - 2 * t); };
 
 export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plamki = null, ziemiaPod = null }) {

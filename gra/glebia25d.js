@@ -15,7 +15,7 @@ import {
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
 } from './swiat.js';
 import { NOC_KURHANU, ZAKATKI, BUDOWLE, swiatPodstawy } from './swiat.js';
-import { klimatRozdzialu } from './klimat.js';
+import { WYGLAD, klimatRozdzialu } from './klimat.js';
 import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
@@ -869,7 +869,7 @@ export function klatkaGlebia25D(gra, zd) {
   }
 
   // 1. Niska mgła Y-sortowana
-  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit) * MGLY_KLIMATU;
+  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit) * MGLY_KLIMATU * (1 - WYGLAD.bezMgly);
   for (const m of s.mgly) {
     const mx = m.x0 + Math.sin(czas * m.v + m.faza) * m.amp;
     if (Math.abs(mx - kx) > vw / zz * 0.85 || Math.abs(m.y - ky) > vh / zz * 0.85) { m.sp.visible = false; continue; }

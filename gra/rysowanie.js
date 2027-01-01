@@ -34,6 +34,7 @@ import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
+import { zrobKociolBagna, WYWAR } from './kociol-bagno.js';   // v884
 import { zrobKolo } from './kolo.js';
 import { WNETRZA, naBrukuMiasta, gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze, odStrumyka } from './swiat.js';
 import { PODSTAWY } from './podstawy-budowli.js';   // v554: przednie krawędzie murów, przejście bramy
@@ -54,7 +55,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { klimatRozdzialu, ileDnia, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
+import { WYGLAD, klawiszWygladu, klimatRozdzialu, ileDnia, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { cienNaWodzie, odbicieSwiatla, zrobRzeke } from './klimat-woda.js';   // v845
 import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
 import { zrobMiejsca } from './klimat-miejsca.js';   // v848
@@ -3186,7 +3187,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (glebia(x, y) > 0.2 && ![0, 0.5, 1].some(t => wChacieW(x + vx * cz * t, y - 30 + vy * cz * t))) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: cz, fps: 7, alfa: 0.8, vx, vy, wej: 1 }); if (f) ogniki.push(f); break; } } }
     for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
     if (ZY.liscie && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
-    if (ZY.mgla && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: ROZDZIAL.id === 'kurhan' ? 0.1 : 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
+    if (ZY.mgla && WYGLAD.bezMgly < 0.5 && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: ROZDZIAL.id === 'kurhan' ? 0.1 : 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4);   // deszcz pada zawsze; v723 (Sal): kółka tylko na wodzie, nie na dachu, deskach i suchej ziemi
       for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (!naTafli(x, y)) continue; vfx('kropla-kaluza', x, y, { szer: ZY.mokryDeszcz ? 60 : 38, czas: 0.6, add: false, alfa: ZY.mokryDeszcz ? 0.55 : 0.3, gdzie: 'ziemia' }); break; } }
@@ -3333,6 +3334,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
+  if (KLIMAT && KLIMAT.dzien) klawiszWygladu(); else WYGLAD.nr = 0;   // v884: F9 przełącza wygląd dnia
   const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : naRzece ? (x, y) => naRzece(x, y) > 0 : null, plamki: zrobPlamki, ziemiaPod: znakiZiemia }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
@@ -5412,7 +5414,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         }
         for (const l of latarnieWOW) if (l.b.nadWoda > 1) odbicieOgnia(bagnoPlamki, l.b.x, l.b.nadWoda, 105, 17, 0.7 + 0.2 * Math.min(1, (gra.mroczek || 0) / 0.6), czas, l.f, glebia);   // v723: latarnia u okapu chaty wisi nad wodą (nadWoda: linia wody pod nią)
         const KW = klimat && KLIMAT.woda, mW = KW ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) : 0;   // v845
-        if (KW) { if (mokradlo) mokradlo.klimat((KW.olej ?? 1) * (0.55 + 0.45 * mW), (KW.mgla ?? 1) * mW); if (mW > 0.02) for (const o of KW.odbicia || []) if (Math.abs(o.x - kam.x) < 1100 && Math.abs(o.y - kam.y) < 800) odbicieSwiatla(bagnoPlamki, { ...o, moc: o.moc * mW }, czas, wodaPod); }
+        if (KW) { if (mokradlo) mokradlo.klimat((KW.olej ?? 1) * (0.55 + 0.45 * mW), (KW.mgla ?? 1) * mW * (1 - WYGLAD.bezMgly)); if (mW > 0.02) for (const o of KW.odbicia || []) if (Math.abs(o.x - kam.x) < 1100 && Math.abs(o.y - kam.y) < 800) odbicieSwiatla(bagnoPlamki, { ...o, moc: o.moc * mW * (1 - 0.7 * WYGLAD.bezMgly) }, czas, wodaPod); }
         bagnoPlamki.reszta();
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
         if (bagnoDeszczKregi.length < (KW ? 26 : 18) && Math.random() < dt * 14) {
@@ -6743,21 +6745,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         gra.zdarzenia.push({ typ: 'probka', n: 'kociol-bulgot', glos: glK, odstep: 3.8 });
       }
       if (Math.random() < dt * 3.6) {
-        obloczek(k.x + losuj(-12, 12), k.y - 24, 14 + losuj(-6, 8), losuj(-34, -18), 6, losuj(18, 28), losuj(1.4, 2.2), 0.18, 0x9aa096, false);   // v500: szara para zamiast zielonej
+        obloczek(WYWAR.x + losuj(-9, 9), WYWAR.y - 3, 9 + losuj(-6, 8), losuj(-36, -20), 5, losuj(15, 24), losuj(1.5, 2.3), 0.16, 0xa3b08c, false);   // v500: szara para zamiast zielonej
       }
       if (false && Math.random() < dt * 1.4) {   // v500: bez zielonych iskierek
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
       }
-      {   // v501 (Sal: „nic nie widać, żeby bulgotało”): małe bąble rosną i pękają na powierzchni wywaru w misie, bez poświaty
-        // v663 (Sal: „te kółka nie pasują”): bez czarnych obwódek; płaskie, mętne kopułki w barwie wywaru z małym odblaskiem, każda pęka w krąg na powierzchni. W warstwie postaci, więc bohater przed kotłem je zasłania
-        if (!kociolBable) { kociolBable = new P.Graphics(); kociolBable.zIndex = k.y + 14; aktorzy.addChild(kociolBable); kociolBable.lista = []; }
-        const L = kociolBable.lista; if (L.length < 9 && Math.random() < dt * 10) { const a = losuj(0, 6.283), m = Math.sqrt(Math.random()); L.push({ x: Math.cos(a) * m * 17, y: Math.sin(a) * m * 4.2, t: 0, d: losuj(0.55, 1.2), r: losuj(1.1, 2.6) }); }
-        kociolBable.clear();
-        for (const q of L) { q.t += dt; const f = q.t / q.d, r = q.r * Math.min(1, 0.35 + f), x = k.x - 3 + q.x, y = k.y - 45 + q.y;
-          if (f < 0.8) { kociolBable.lineStyle(0); kociolBable.beginFill(0x5d7434, 0.75); kociolBable.drawEllipse(x, y + r * 0.25, r * 1.15, r * 0.55); kociolBable.endFill(); kociolBable.beginFill(0x9db35e, 0.7); kociolBable.drawEllipse(x, y - r * 0.2, r * 0.9, r * 0.7); kociolBable.endFill(); kociolBable.beginFill(0xe4efb4, 0.75); kociolBable.drawEllipse(x - r * 0.3, y - r * 0.45, r * 0.28, r * 0.2); kociolBable.endFill(); }
-          else { const u = (f - 0.8) / 0.2; kociolBable.lineStyle(0.6, 0xc3d58a, 0.6 * (1 - u)); kociolBable.drawEllipse(x, y, r * (1.1 + u * 1.6), r * (0.4 + u * 0.55)); } }
-        kociolBable.lista = L.filter(q => q.t < q.d);
-      }
+      if (!kociolBable && obrazyKurhanu['kociol-bagno']) kociolBable = zrobKociolBagna(P, obrazyKurhanu['kociol-bagno'], aktorzy, (WZORCE.find(w => w.id === 'chataw') || {}).tint || 0xffffff, przeswit, T.cieplo);   // v884: nowy kocioł, wywar i bąble w kociol-bagno.js
+      if (kociolBable) kociolBable.krok(dt, czas);
       if (false) { const kp = vfxStaly('kociol-para', blyskiC); if (kp) {   /* v500: bez zielonych kółek (animacja naparu) */ const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0;   // v500: bez zielonej plamy
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
@@ -6925,7 +6919,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       stawStempel(swiatlaTotemow[i], t.x, t.y - 50, 150 * puls * (1 + 1.5 * bud), jest ? 0.3 + 0.6 * bud : 0);   // już tylko znak, nie brama: słabsze światło
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
     });
-    mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)); });   // v253
+    mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)) * (1 - WYGLAD.bezMgly); });   // v253
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
       for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
@@ -6965,7 +6959,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       } }
       ozdobyZGifow(gra);
       for (const b of bujaneWz) b.s.rotation = b.kat * (Math.sin(czas * 6.283 / b.okres) + 0.24 * Math.sin(czas * 16.6 / b.okres));   // v568: pętla na dębie
-    for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB); }   // v253
+    for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB) * (1 - WYGLAD.bezMgly); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
       if (st && st.zniszczony) {                                          // rozbity: przewrócony, szary, bez dymu
@@ -7154,7 +7148,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);
-      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) u.uDzien = dzienK; u.uRozdz = renderer.resolution;
+      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) { u.uDzien = dzienK; u.uWyg[0] = WYGLAD.nr; WYGLAD.bezMgly = WYGLAD.nr ? dzienK : 0; } u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
         if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }

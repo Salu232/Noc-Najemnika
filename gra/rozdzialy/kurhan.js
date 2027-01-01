@@ -129,7 +129,7 @@ export default {
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
     teren: { bez: ['jezioro', 'mlyn', 'mostek'], wewn: 0.25, wolne: [[3900, 3100, 1250]] },
-    dzien: { gamma: 0.87, moc: 1.5, ogienNoc: 0.62, barwa: [0.97, 1.0, 1.03], szarosc: 0.16, od: 0.24, do: 0.46 },   // v869 (Sal i ekipa): w drodze i przy oglądaniu obozu pochmurny dzień, noc dopiero na fale; v871 (Sal: „za jasne to”) ciemniej
+    dzien: { zysk: 1.2, gamma: 0.87, moc: 1.5, ogienNoc: 0.62, barwa: [0.97, 1.0, 1.03], szarosc: 0.16, od: 0.24, do: 0.46 },   // v869 (Sal i ekipa): w drodze i przy oglądaniu obozu pochmurny dzień, noc dopiero na fale; v871 (Sal: „za jasne to”) ciemniej
     bohOgien: 0.85,   // v867 (Sal: „nie bije w niego ten blask za bardzo?”): mniej żaru na bohaterze przy ognisku
     stopy: 1, dach: 0.6, dachy: [[655, 5430, 130, 150]],   // v849: wejście do kopalni
     rozbryzgi: { moc: 0.2, bez: [   // v849: skały nad kopalnią i ściana z wrotami krypty są namalowane na podłożu

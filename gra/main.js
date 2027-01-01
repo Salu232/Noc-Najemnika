@@ -81,8 +81,8 @@ async function start() {
     if (ROZDZIAL.grafika.obrazyKurhanu) { const N = ROZDZIAL.grafika.obrazyKurhanu, NOWE = ROZDZIAL.grafika.nowePliki || {};   // v876: poprawiony obrazek dostaje nową nazwę pliku, więc przeglądarka nie pokazuje starego z pamięci; E0.3ba: lista rekwizytów i domów w rozdzialy/kurhan.js
       (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/kurhan/${NOWE[n] || n}.webp`, import.meta.url).href, n).catch(() => zaladujObraz(new URL(`../grafika/kurhan/${n}.png`, import.meta.url).href, n).catch(() => null))))).forEach((im, i) => { obrazyKurhanu[N[i]] = im; }); }
     // v323 (Patryk: „postaw, będzie miało klimat”): na Polanie kapliczka i zwalony obóz rycerza z pakietu Kurhanu
-    if (ROZDZIAL.grafika.obrazyRekwizytow) { const N = ROZDZIAL.grafika.obrazyRekwizytow;   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu (E0.3ay: lista w rozdzialy/krypta.js)
-      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }
+    if (ROZDZIAL.grafika.obrazyRekwizytow) { const N = ROZDZIAL.grafika.obrazyRekwizytow, NOWE = ROZDZIAL.grafika.nowePliki || {};   // Rozdział 4: rekwizyty krypty od Atiego w jednym arkuszu (E0.3ay: lista w rozdzialy/krypta.js)
+      (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${NOWE[n] || n}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanu[N[i].split('/')[1]] = im; }); }
     if (ROZDZIAL.rysunek.kapliczka) for (const n of ['kapliczka', 'pobojowisko', 'kapliczka-kolnierz', 'kapliczka-mech'])   // E0.3ay: tam, gdzie rozdział ma kapliczkę (Polana). Polana P2: kępki wtapiające
       obrazyKurhanu[n] = await zaladujObraz(new URL(`../grafika/kurhan/${n}.webp`, import.meta.url).href, n).catch(() => null);
     if (ROZDZIAL.grafika.trawaWysoka)   // Polana P3: wysokie kępy trawy od Sala w jednym arkuszu (rysowanie.js robi z nich trawa_w0…w7)
