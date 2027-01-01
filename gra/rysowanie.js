@@ -203,13 +203,21 @@ void main() {
   c.b = texture2D(uSampler, clamp(uv - rz, inputClamp.xy, inputClamp.zw)).b;
   // poświata
   vec3 bl = vec3(0.0);
-  for (int i = 0; i < 8; i++) {
+${ROZDZIAL.id === 'kurhan' ? `  // v876 (Sal: „czemu ten ogień ma po bokach odblaski”): próbki po spirali, obrócone inaczej w każdym pikselu, więc poświata jest miękka, a nie z kopii płomienia 
+  float blisko = 0.0;
+  for (int i = 0; i < 16; i++) { float q = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963; vec3 j = texture2D(uSampler, clamp(uv + vec2(cos(a), sin(a)) * px * q * 26.0, inputClamp.xy, inputClamp.zw)).rgb; ${KLIMAT ? 'sumaL += dot(j, vec3(0.299, 0.587, 0.114));' : ''} float g = max(j.r, max(j.g, j.b)); blisko += step(0.3, g) * step(0.1, g - min(j.r, min(j.g, j.b))); }
+  if (blisko > 0.0) {   // gęsto tylko tuż przy ogniu, reszta ekranu kosztuje tyle co dotąd
+    ${KLIMAT ? 'float tloS = sumaL;' : ''} float sW = 0.0, ob = 6.2832 * fract(52.9829189 * fract(dot(floor(ekr * outputFrame.zw * uRozdz), vec2(0.06711056, 0.00583715))));
+    for (int i = 0; i < 48; i++) { float q = sqrt((float(i) + 0.5) / 48.0), a = float(i) * 2.399963 + ob, w = 1.0 - 0.9 * q; bl += jasne(uv + vec2(cos(a), sin(a)) * px * q * 24.0) * w; sW += w; }
+    ${KLIMAT ? 'sumaL = tloS;' : ''} bl /= sW;
+  }
+` : `  for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7854 + 0.39;
     vec2 k = vec2(cos(a), sin(a));
     bl += jasne(uv + k * px * 7.0) * 0.6 + jasne(uv + k * px * 18.0) * 0.4;
   }
   bl /= 8.0;
-  c.rgb = min(c.rgb + bl * uPoswiata * 1.6, vec3(1.0));
+`}  c.rgb = min(c.rgb + bl * uPoswiata * 1.6, vec3(1.0));
   // kolor
   float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
   c.rgb = mix(vec3(l), c.rgb, 0.93);

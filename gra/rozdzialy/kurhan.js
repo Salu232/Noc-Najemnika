@@ -244,6 +244,7 @@ export default {
   ] },
   grafika: { okna: { stol: 'stol-okno-kurhan#' }, bezWrogow: ['rycerz'], ziemia: 'kurhan/ziemia-4.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
+    nowePliki: { 'wz-kopalnia-zaslony': 'wz-kopalnia-zaslony2' },   // v876: nogi koksownika i pochodni wycięte po obrysie
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab3', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk3', 'las-zlamany', 'las-osmalony', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen', 'laka-k2', 'poszycie-k2', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'las-zlamany2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
@@ -611,7 +612,7 @@ export default {
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 },
         { rys: 'wz-grobowiec-bruk', x: 6559.8, y: 5979.4, kx: 0.90774, ky: 0.98214, tint: 0xb6b6b8 }, { rys: 'wz-straznica-bruk', x: 5679.8, y: 1649.7, kx: 0.83333, ky: 0.90774, tint: 0xb6b6b8 }],   // v841: płyty i kamienie leżą na koleinach (narzedzia/plac/bruk-na-koleinach.py)
       stopy: [...stopy, ...skraj],
-      mglaMiejsc: { kopalnia: { mglaMoc: 0.28, oparyMoc: 0.4 }, karawana: { mglaMoc: 0 } },   // v866 (Sal: „w kopalni zmniejsz tę mgłę”)
+      mglaMiejsc: { kopalnia: { mglaMoc: 0.1, oparyMoc: 0.2 }, karawana: { mglaMoc: 0 } },   // v866 (Sal: „w kopalni zmniejsz tę mgłę”)
       darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2628, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
         { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0xaaa496 },
