@@ -808,6 +808,7 @@ if (LAS_M?.gatunki) {
     });
     const glab = Math.max(0, Math.min(1, (odDrogi(d.x, d.y) - 170) / 420)), l = hx(n, 3);
     d.las = { n: best, sk: best === 'las-kikut' ? 0.9 + l * 0.25 : 0.92 + l * l * 0.26 + glab * 0.2, flip: hx(n, 4) < 0.5 ? -1 : 1 };
+    if (best === 'las-kikut' && G.zamiastKikuta) { d.las.n = best = G.zamiastKikuta; d.las.sk = 0.92 + l * l * 0.26 + glab * 0.2; d.h = Math.max(d.h, 300); }   // v875 (Sal: „te wywal, patrz jaki kontur czarny”): kikuty zastąpione malowanym drzewem w tych samych miejscach
     d.hW = d.h * LAS_WYS * d.las.sk; d.promien = Math.round(Math.max(18, Math.min(42, d.hW * G.pien[best] * 0.88)));
     stoja.push(d);
   }

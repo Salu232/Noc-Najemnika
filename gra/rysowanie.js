@@ -307,8 +307,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
     // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
-    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab2'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
-       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk2'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
+    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab3'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
+       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk3'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
       const im = obrazyKurhanu[zr]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
       R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, mal: zr !== n, t: new P.Texture(bt) };
