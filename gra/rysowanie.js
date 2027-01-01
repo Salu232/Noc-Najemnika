@@ -6685,7 +6685,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska spinający całe obozowisko (skrzynie/beczki, kociołek, stos drewna i siedzącą postać)
     const OG = RYS.ogien;   // E0.3ag: blask ogniska z pliku rozdziału (Kurhan szerszy i cieplejszy)
     blaskOgnia.position.set(fx + OG.dx, fy - 10); blaskOgnia.tint = OG.tint;
-    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8) * (1 - 0.45 * (klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) : 0));   // v867: za dnia ogień świeci słabiej
+    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8) * (1 - 0.72 * (klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) : 0));   // v867: za dnia ogień świeci słabiej
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
     blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
