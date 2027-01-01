@@ -27,7 +27,7 @@ export function zrobKrag(P, { aktorzy, ziemia, ile }) {
   });
   // ręka wychodzi spod wody od palców: widać tylko górną część klatki
   const reka = (s, i, q) => { s.visible = q > 0.04; if (!s.visible) return; const h = RECE[i][2] * 0.2694 + 1, T = s.texture, w = Math.max(2, h * Math.min(1, q)); T.frame = new P.Rectangle(i * 70, 132 - h, 70, w); T.updateUvs(); };
-  return {
+  return { arkusze: [TL[0].baseTexture, TG[0].baseTexture, TW[0].baseTexture, BR, TZ.baseTexture, TB[0].baseTexture, BK],   // v863: do wgrania zawczasu
     gotowe: () => TL[0].baseTexture.valid && TG[0].baseTexture.valid && TW[0].baseTexture.valid && BR.valid && TZ.baseTexture.valid && BK.valid,
     cisza: () => cisza,
     nowa(p) { return !miejsca.some(k => k.p === p); },
