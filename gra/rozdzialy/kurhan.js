@@ -153,9 +153,9 @@ export default {
       ],
       // cztery posągi w mauzoleum: zimne światło pada z wejścia do krypty
       cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.86 })),
-      zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3483, 3266, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
+      zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3592, 3172, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
       blyski: [
-        ...[[3483, 3266], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, bez: [3513, 3300, 165, 95], barwy: [0xffc070, 0xd8702c] })),   // v853: bez błysków pod leżącym posągiem
+        ...[[3592, 3172], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, bez: [3513, 3300, 165, 95], barwy: [0xffc070, 0xd8702c] })),   // v853: bez błysków pod leżącym posągiem
         { x: 4760, y: 3190, rx: 120, ry: 60, ile: 20, moc: 1.2, barwy: [0xffc070, 0xd8702c] },   // kuźnia
         { x: 2060, y: 4960, rx: 170, ry: 62, ile: 28, moc: 1.15, barwy: [0xe2a4ff, 0x8a3cc8] },   // runa: kałuże przed progiem chaty
       ],
@@ -198,7 +198,7 @@ export default {
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 640 },
-    oboz: { pien: { dx: 228, dy: 16, tint: 0xa0988e }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
+    oboz: { pien: { dx: 228, dy: 16, tint: 0xa8a096, obraz: 'pien-karawana', szer: 94 }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,
     kruk: 0xa8aaae,
@@ -237,7 +237,7 @@ export default {
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
-        'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
+        'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'pien-karawana', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
         'stragan', 'woz-przewrocony', 'beczki-karczma', 'pregierz', 'kowadlo', 'zgliszcza', 'skaly', 'grzbiet', 'pien', 'kaluza',
         'strumyk', 'woda-staw', 'dno-jeziora', 'prog-lewy', 'prog-prawy', 'bloto-rozwidlenie', 'cien-prop',
@@ -588,7 +588,7 @@ export default {
         // v582 (Sal: „skąd ta woda w tym wodospadzie wypływa?”): potok ze szczeliny pod Strażnicą, brodem przez szlak, wzdłuż wschodniego muru miasta na próg wodospadu przy mostku
         { pkt: [[6775, 2020], [6883, 2095], [7087, 2236], [7327, 2298], [7438, 2429], [7386, 2534], [7332, 2660], [7162, 2827], [6941, 2999], [6674, 3083], [6453, 3122], [6251, 3207], [6070, 3340], [5905, 3463], [5782, 3548], [5629, 3626], [5485, 3717], [5369, 3828], [5253, 3936], [5211, 4086], [5291, 4308], [5418, 4545], [5398, 4626], [5404, 4684], [5452, 4738], [5530, 4766]],
           pol: [[0, 15], [0.05, 21], [0.18, 27], [0.4, 36], [0.65, 48], [0.9, 64], [1, 74]], start: 26, koniec: 70, brzegi: true }],
-      zrodlo: { id: 'zrodlo', x: 6688, y: 1894, kx: 1 / 3, ky: 1 / 3, tint: 0xb6b6b8, splywy: [[6760, 2002, 6784, 2004, 2014, 0.4]], kola: [] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
+      zrodlo: { id: 'zrodlo', x: 6611, y: 1852, kx: 1 / 3, ky: 1 / 3, tint: 0xb0b0b2, splywy: [[6748, 1998, 6778, 2002, 2012, 0.4]], kola: [[6642, 1950, 26], [6652, 1905, 26], [6690, 1885, 28], [6690, 1940, 34], [6690, 1990, 28], [6722, 2008, 20], [6738, 1935, 34], [6775, 1950, 28], [6800, 1972, 18]] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
       brod: [7391, 2526, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
       drzewaWzorcow: { mostek: [{ z: [5277.7], x: [4704, 5034], alfa: 0.42, w: [[4716, 4966], [4804, 4901], [4899, 4906], [5009, 5016], [5019, 5261], [4714, 5276]] },
@@ -628,7 +628,7 @@ export default {
         // v565: głazy i trzciny na prawym brzegu zatoki młyńskiej (numer w atlasie wz-jezioro-glazy, x, y, skala, odbicie)
       // A3: graty obozu przy pieczęci w nocy 3 (kociołek, drewno i kowadło na lewo od ogniska, schody grobowca czyste). kola: przesunięcia kół z obozKola po kolei.
       // v571 (A1): noc 1 według wzorca Karawany; kowadło przy stojaku i kuźni, pieniek obok, kociołek od północy, drewno przy dyszlach.
-      obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-23, -137], kowadlo: [-248, 182], pien: [-205, 60], stos: [250, 52], kola: [[-205, 56], [-23, -141, 20], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
+      obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-23, -137], kowadlo: [-248, 182], pien: [-264, 44], stos: [250, 52], kola: [[-268, 40], [-23, -141, 20], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
         2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
         3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
         4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
@@ -671,7 +671,7 @@ export default {
         // Zakątki
         // A3: grobowiec na tarasie dokłada swiat.js z grobA3.taras (stary: { podst: ['grobowiec', 5257, 3680, 460] })
         // Latarnie Rynku s=1900 (czyste narożniki placu, zero nakładania na studnię i pręgierz!)
-        { rys: 'latarnia', x: 3483, y: 3266, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
+        { rys: 'latarnia', x: 3592, y: 3172, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'latarnia', x: 4138, y: 3266, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'latarnia', x: 3363, y: 3566, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },
         { rys: 'latarnia', x: 4328, y: 3556, rzut: 0.8, szer: 62, h: 400/127, kola: [[0, -6, 10]], swieci: true },

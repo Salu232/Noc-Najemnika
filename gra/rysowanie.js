@@ -1527,8 +1527,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // Paczka 4 (plan naprawczy): pień z toporem na skraju obozu i kociołek nad żarem przy ognisku; Y-sorting, miękki cień, żar pulsuje
   const CIEPLO_OB = T.cieplo, obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
-  const zbudujOboz = () => { obozZbudowany = true; for (const [n, dx, dy, szer] of RYS.oboz ? [...(RYS.oboz.pien.wzorzec ? [] : [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78]]), ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
-    const T = VT[n]; if (!T) continue; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);
+  const zbudujOboz = () => { obozZbudowany = true; for (let [n, dx, dy, szer] of RYS.oboz ? [...(RYS.oboz.pien.wzorzec ? [] : [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78]]), ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
+    const wl = n === 'oboz-pien' && obrazyKurhanu[RYS.oboz.pien.obraz], T = wl ? [P.Texture.from(wl)] : VT[n]; if (!T) continue; if (wl) szer = RYS.oboz.pien.szer; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);   // v858: w Kurhanie własny pień z siekierą (pien-karawana)
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
