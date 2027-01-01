@@ -12,7 +12,7 @@ export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {
     L[3].textContent = `miejsce: ${gdzie()}${o ? `  obrazki: ${o.mb} MB` : ''}`;
   };
   addEventListener('keydown', e => { if (e.key !== 'F3' || e.repeat) return; e.preventDefault(); wlaczony = !wlaczony;
-    if (!el) { el = document.createElement('div'); el.id = 'licznik'; el.style.cssText = 'position:fixed;right:16px;top:96px;z-index:99999;pointer-events:none;background:rgba(8,8,8,.78);color:#d8d2c4;font:13px/1.45 system-ui,sans-serif;padding:6px 12px;border-radius:4px;text-align:center;white-space:pre'; for (let i = 0; i < 5; i++) el.append(document.createElement('div')); el.children[0].style.cssText = 'font-size:20px;font-weight:700'; el.children[4].style.opacity = '.7'; document.body.append(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'licznik'; el.style.cssText = 'position:fixed;right:16px;top:170px;z-index:99999;pointer-events:none;background:rgba(8,8,8,.78);color:#d8d2c4;font:13px/1.45 system-ui,sans-serif;padding:6px 12px;border-radius:4px;text-align:center;white-space:pre'; for (let i = 0; i < 5; i++) el.append(document.createElement('div')); el.children[0].style.cssText = 'font-size:20px;font-weight:700'; el.children[4].style.opacity = '.7'; document.body.append(el); }
     el.hidden = !wlaczony; el.children[4].textContent = nazwaKarty(); klatki = []; zaciecia = []; ost = 0; });
   // karta w tle (inna zakładka) nie jest zacięciem
   document.addEventListener('visibilitychange', () => { ost = 0; });
