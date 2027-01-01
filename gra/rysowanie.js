@@ -54,7 +54,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { klimatRozdzialu, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
+import { klimatRozdzialu, ileDnia, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { cienNaWodzie, odbicieSwiatla, zrobRzeke } from './klimat-woda.js';   // v845
 import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
 import { zrobMiejsca } from './klimat-miejsca.js';   // v848
@@ -2170,6 +2170,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   })();
   const bohS = new P.Sprite(); bohS.oswietl = true; if (filtrTuszu) bohS.filters = [filtrTuszu]; aktorzy.addChild(bohS); const bohPop = new P.Sprite(); bohPop.oswietl = true; bohPop.visible = false; if (filtrTuszu) bohPop.filters = [filtrTuszu]; aktorzy.addChild(bohPop);   // v788: poprzednia poza, gaśnie przy zmianie ruchu
  
+  const przyOgniu = b => Math.max(0, Math.min(1, 1.4 - Math.hypot(b.x - OGNISKO.x, (b.y - OGNISKO.y) * 1.3) / 130));   // v867: 1 tuż przy ognisku, 0 od około 180 j.
   const RYS_JASNOSC_BOH = 0.5, bohJas = new P.Sprite(); bohJas.blendMode = P.BLEND_MODES.ADD; bohJas.visible = false; aktorzy.addChild(bohJas);   // v683
   // v754 (uwaga Groka): „impact frame”, czyli na mgnienie cały obraz w ostrej czerni i bieli, tylko gdy ciężki cios z ładowania kogoś trafi. Wyłącznik wstrząsów w pauzie wyłącza też to
   let uderzenieDo = 0; const klatkaUderzenia = () => { const v = renderer.view; if (!opcje.wstrzasy || !v || !v.style || uderzenieDo) return; uderzenieDo = 1; v.style.filter = 'grayscale(1) contrast(2.1) brightness(1.25)'; setTimeout(() => { v.style.filter = ''; uderzenieDo = 0; }, 65); };
@@ -3809,7 +3810,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       let w = 0, kr = 0, kg = 0, kb = 0;
       for (const [x, y, r, s, c] of zr) { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.3); if (d < r) { const q = 1 - d / r, m = q * q * s; w += m; kr += m * c[0]; kg += m * c[1]; kb += m * c[2]; } }
       if (w > 0.001) { kr /= w; kg /= w; kb /= w; }
-      w = Math.min(1, w);
+      w = Math.min(1, w) * (sp === bohS && KLIMAT?.bohOgien ? 1 - 0.55 * KLIMAT.bohOgien * przyOgniu(sp) : 1);
       const r = aR + (kr - aR) * w, g = aG + (kg - aG) * w, b = aB + (kb - aB) * w;
       const t = sp.tint;
       sp.tint = (Math.round(((t >> 16) & 255) * Math.min(1, r)) << 16) | (Math.round(((t >> 8) & 255) * Math.min(1, g)) << 8) | Math.round((t & 255) * Math.min(1, b));
@@ -3830,7 +3831,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         const nas = (v) => Math.max(0, Math.min(1, (v - 0.55) * 2.2));   // z koloru światła z powrotem pełny kolor blasku
         if (o.krawedz) {
           const f = o.krawedz.uniforms; f.uDir[0] = lx * px; f.uDir[1] = ly * px; f.uKolor[0] = nas(kr); f.uKolor[1] = nas(kg); f.uKolor[2] = nas(kb); f.uTlo = 0.04;
-          o.tint = 0xffffff; o.alpha = sp.alpha * Math.min(0.6, 0.7 * Math.max(w, sila)) * noc;
+          o.tint = 0xffffff; o.alpha = sp.alpha * Math.min(0.6, 0.7 * Math.max(w, sila)) * noc * (sp === bohS && KLIMAT?.bohOgien ? 1 - 0.7 * KLIMAT.bohOgien * przyOgniu(sp) : 1);
         } else { o.alpha = sp.alpha * 0.3 * w * noc; o.tint = (Math.round(255 * nas(kr)) << 16) | (Math.round(255 * nas(kg)) << 8) | Math.round(255 * nas(kb)); }
       }
     }
@@ -5641,7 +5642,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         stanRys.rodzP = rodz; stanRys.klP = rodz ? { t: bohS.texture, ax: bohS.anchor.x, ay: bohS.anchor.y, sx: bohS.scale.x, sy: bohS.scale.y, k: bohS.skew.x, dx: bohS.x - b.x, dy: bohS.y - b.y } : null;
       }
       bohJas.visible = bohS.visible && !(b.flash > 0) && RYS_JASNOSC_BOH > 0;
-      if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)); bohJas.tint = bohS.tint; }
+      if (bohJas.visible) { bohJas.texture = bohS.texture; bohJas.anchor.copyFrom(bohS.anchor); bohJas.position.copyFrom(bohS.position); bohJas.scale.copyFrom(bohS.scale); bohJas.skew.copyFrom(bohS.skew); bohJas.rotation = bohS.rotation; bohJas.zIndex = bohS.zIndex + 0.01; bohJas.alpha = bohS.alpha * RYS_JASNOSC_BOH * (1 - 0.6 * Math.min(1, gra.slonce || 0)) * (1 - (KLIMAT?.bohOgien || 0) * przyOgniu(b)) * (1 - 0.5 * (klimat ? ileDnia(KLIMAT, gra.mroczek || 0) : 0)); bohJas.tint = bohS.tint; }
       // v747 (Sal: „ten miecz robi tego koloru i widzisz też wtedy, kiedy masz już załadowane”): żar na ostrzu; przy pełnym dochodzi drugie, świecące
       const fZ = stanRys.flowK, zK = bohS.visible && b.stan === 'cios' && fZ && fZ.k && fZ.t === bohS.texture && BOH_FLOW.zar && BOH_FLOW.zar[fZ.k], gor = zK ? BOH_FLOW.goraco(b.cios) : 0, pelneZ = gor > 0 && (b.cios.faza !== 'laduje' || (b.cios.naladowanie || 0) >= 1);
       ostrzeZar.visible = gor > 0.004; ostrzeBlask.visible = pelneZ && gor > 0.3;
@@ -6684,7 +6685,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska spinający całe obozowisko (skrzynie/beczki, kociołek, stos drewna i siedzącą postać)
     const OG = RYS.ogien;   // E0.3ag: blask ogniska z pliku rozdziału (Kurhan szerszy i cieplejszy)
     blaskOgnia.position.set(fx + OG.dx, fy - 10); blaskOgnia.tint = OG.tint;
-    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8);
+    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8) * (1 - 0.45 * (klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) : 0));   // v867: za dnia ogień świeci słabiej
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
     blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
@@ -7135,14 +7136,15 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       falaAktywna = !!(ostatnie.length || nb || ekranFala > 0);
     }
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
-    const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, deszczD: stanRys.deszczD, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
+    const dzienK = klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) * (1 - 0.5 * (stanRys.bezDachu || 0)) : 0;   // v867
+    const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) * (1 - 0.6 * dzienK) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, deszczD: stanRys.deszczD, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
     if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null, sucho: podDachem });
     if (miejsca) miejsca.krok({ czas, kam: kamK, moc: mocK });   // v848
     if (rzeka) rzeka({ dt, czas, kam: kamK, moc: mocK, deszcz: RYS.deszcz ? 1 - (gra.slonce || 0) : 0 });   // v847
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);
-      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); u.uRozdz = renderer.resolution;
+      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) u.uDzien = dzienK; u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
         if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }

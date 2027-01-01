@@ -27,6 +27,8 @@ const DOMYSLNY = {
   dachy: [],         // v849: [[x, y, rx, ry]…] tu deszcz nie pada (zadaszenia)
   dach: 0,           // v849: krycie dachu nad bohaterem (0: jak dotąd 0.2)
   stopy: 0,          // v849: wąski, miękki cień pod samymi butami tam, gdzie ogień nie rzuca długiego
+  dzien: null,       // v867: pochmurny dzień, zanim zapadnie noc: { gamma, moc, barwa, szarosc, od, do }; od–do: przy jakim mroku dzień gaśnie
+  bohOgien: 0,       // v867: o ile słabiej blask ognia barwi bohatera stojącego tuż przy nim (0: tak samo jak ziemię)
   miejsca: null,     // v848: czerń dołów, cienie posągów, zaułki, błyski na bruku i niskie mgły (klimat-miejsca.js)
   cienieMoc: 0.26,   // siła jednej z czterech warstw cienia od ogniska
   cienieGdzie: null, // [x, y]: cienie od ogniska tylko wtedy, gdy obóz stoi w tym miejscu
@@ -47,7 +49,7 @@ export const LICZBA_SWIATEL = 10;
 export const KLIMAT_NAGLOWEK = `
 uniform vec4 uSw[${LICZBA_SWIATEL}]; uniform float uCie[${LICZBA_SWIATEL}]; uniform vec4 uBoh; uniform vec3 uKam;
 uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo; uniform float uLd;
-uniform float uChm; uniform vec4 uStr;
+uniform float uChm; uniform vec4 uStr; uniform float uBohO; uniform float uDzien; uniform vec4 uDzB; uniform float uDzG;
 float szumK(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągnięcia piórkiem: lekko falują i urywają się
   float u = dot(w, k) / co, v = dot(w, vec2(-k.y, k.x));
@@ -73,7 +75,9 @@ export const KLIMAT_GLSL = `
     vec3 k2 = mix(c.rgb, lk * vec3(0.84, 0.96, 1.06), cien2 * uSzarosc * (1.0 - ochr));
     k2 *= mix(1.0, uMrok, cien2 * (1.0 - ochr * 0.85));
     k2 = mix(k2, k2 * k2 * (3.0 - 2.0 * k2) * 1.12, 0.45 * cien2 * (1.0 - ochr) * smoothstep(1.0, 0.5, uMrok));       // czernie głębiej
-    k2 *= 1.0 + ciep * uZar * uKl * vec3(1.0, 0.52, 0.08) * (1.0 - smoothstep(0.6, 1.0, mx));   // środek światła gorący
+    float naBoh = uBohO * smoothstep(1.0, 0.45, length((pE - uBoh.xy) / (vec2(34.0, 62.0) * uKam.z)));   // v867: plama na postaci
+    k2 *= 1.0 + (1.0 - naBoh) * (1.0 - 0.5 * uDzien) * ciep * uZar * uKl * vec3(1.0, 0.52, 0.08) * (1.0 - smoothstep(0.6, 1.0, mx));   // środek światła gorący
+    k2 = mix(k2, k2 * (0.34 + 0.5 * k2), naBoh * ciep * 0.85);   // v867: od naszej strony widać cień postaci, nie żar
     // v846: duża mapa: temperatura światła strefy (tylko poza ogniem) i cienie chmur, które wolno płyną nad ziemią
     k2 *= mix(vec3(1.0), uStr.rgb, uStr.a * uKl * (1.0 - ciep) * (1.0 - ochr * 0.7));
     if (uChm > 0.0) { vec2 wc = (pE - uKam.xy) / uKam.z; float ch = szumK(wc / vec2(980.0, 640.0) + uCzas * vec2(0.021, 0.009)) * 0.66 + szumK(wc / vec2(410.0, 280.0) + uCzas * vec2(0.034, 0.012) + 7.3) * 0.34; k2 *= 1.0 - uChm * uKl * smoothstep(0.42, 0.68, ch) * (1.0 - 0.75 * jasno) * (1.0 - ochr * 0.8); }
@@ -89,9 +93,16 @@ export const KLIMAT_GLSL = `
     k2 *= 1.0 - uLd * uKl * smoothstep(0.42, 0.04, length(vec2(odS.x + 0.5, 0.5 - odS.y) * vec2(1.0, 0.8)));   // v845: przygaszony lewy dolny róg
     c.rgb = k2;
   }
+  if (uDzien > 0.001) {   // v867 (Sal: „przychodzę na Kurhan, jest noc, zaczynam fale, a bohater, że noc zapada”): ołowiany dzień, cienie jaśnieją najmocniej
+    vec3 dz = pow(max(c.rgb, 0.0), vec3(uDzG)); dz = mix(vec3(dot(dz, vec3(0.299, 0.587, 0.114))), dz, uDzB.a) * uDzB.rgb; dz = dz / (1.0 + 0.35 * dz * dz);
+    c.rgb = mix(c.rgb, dz, uDzien);
+  }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
-  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]) });
+  uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]),
+  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien ? K.dzien.gamma : 1, uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa.map(v => v * K.dzien.moc), 1 - K.dzien.szarosc] : [1, 1, 1, 1]) });
+// v867: ile jest dnia (0 noc, 1 pełny dzień)
+export const ileDnia = (K, mrok) => { if (!K || !K.dzien) return 0; const t = Math.max(0, Math.min(1, (K.dzien.do - mrok) / (K.dzien.do - K.dzien.od))); return t * t * (3 - 2 * t); };
 
 export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plamki = null, ziemiaPod = null }) {
   const galezie = new P.Container(), cienieG = new P.Graphics(), pluskG = new P.Graphics();
