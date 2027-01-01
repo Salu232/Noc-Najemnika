@@ -6726,7 +6726,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // ciemność: zalewamy ekran nocą i wycinamy światło
     // Ciemność nocy. Od 25 XI 16:49 do 26 XI komentarz połykał tu drawRect, więc ciemności nie było wcale (noc robiły same grafiki).
     // Patryk, 26 XI 12:06: „można minimalnie, ale poza krawędziami widać, że noc”: lekka warstwa, kręgi światła ją wycinają.
-    ciemnoscG.clear(); ciemnoscG.beginFill(0x05060b, gra.mroczek * 0.55); ciemnoscG.drawRect(0, 0, vw, vh); ciemnoscG.endFill();
+    ciemnoscG.clear(); ciemnoscG.beginFill(0x05060b, gra.mroczek * 0.55 * (1 - (KLIMAT && KLIMAT.dzien && KLIMAT.dzien.bezMroku || 0) * DZIEN.ile));   // v897: dzień bez nocnej zasłony ciemnoscG.drawRect(0, 0, vw, vh); ciemnoscG.endFill();
     kreski.alpha = 0;   // ukośne kreskowanie ciemności wyłączone (Patryk, 25 XI 19:10: „usuń je, przeszkadzają”)
     const stawStempel = (s, x, y, r, al) => { s.position.set(ox + x * zz, oy + y * zz); s.width = s.height = r * 2 * zz; s.alpha = al; };
     if (kr) kr.swiatla(gra, czas, stawStempel, plomykVfx);

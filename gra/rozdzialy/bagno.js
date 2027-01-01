@@ -94,8 +94,9 @@ export default {
   },
   // v845 (Sal 30.12: „podobny pakiet głębi na Bagna”): opis pól w klimat.js i klimat-woda.js
   klimat: {
+    nocJakWalka: true,   // v897 (Sal 1.01 o nocy i dniu z Polany: „to samo na bagnie”)
     ramka: 'bagno', mgly: 0.3, mrok: 0.72, szarosc: 0.3, kreska: 0.42, walka: { mrok: 0.94, winieta: 0.46, kreska: 0.22 },
-    dzien: { jasnosc: 2.3, cienie: 1.1, miekko: 0.12, swiatla: 0.27, nasycenie: 0.8, barwa: [0.98, 1.0, 0.99], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v883: noc dopiero na fale
+    dzien: { jasnosc: 2.5, cienie: 1.1, miekko: 0.12, swiatla: 0.26, nasycenie: 0.8, bezMroku: 0.8, barwa: [1.02, 1.0, 0.96], od: 0.36, do: 0.5 },   // v897: dzień jasny jak świt aż do zachodu   // v885: równe światło pochmurnego dnia, matowe barwy; v883: noc dopiero na fale
     swiatla: [[1757, 725, 215, 0.75], [2520, 1010, 300, 0.85]],   // zielony kocioł na tarasie, kamień ze znakiem
     cienie: [   // ślady na ziemi względem ogniska: powalona kłoda, pniak z kowadłem, kociołek na kamieniach, stos drewna
       { a: [48, -52], b: [165, -30], r: 16, h: 36, max: 120 }, { a: [288, -108], b: [308, -106], r: 24, h: 46 },

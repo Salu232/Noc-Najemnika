@@ -12,6 +12,7 @@ const DOMYSLNY = {
   kreska: 0.55,      // siła kreskowania w głębokich cieniach (0 = bez)
   kreskaCo: 7,       // odstęp kresek w jednostkach świata
   walka: { mrok: 0.84, szarosc: 0.42, winieta: 0.55, kreska: 0.3, promien: 640, bohater: 0.8 },   // w walce i głęboką nocą lżej, żeby było widać potwory (gra ściemnia się wtedy sama)
+  nocJakWalka: false,   // v897: cała noc ma światło walki
   galezie: true, deszcz: true,
   ramka: 'galezie',  // rogi pierwszego planu: grafika/klimat/<ramka>-{lg,pg,ld,pd}.webp
   rogLD: 0,          // dodatkowa ciemność w lewym dolnym rogu
@@ -99,7 +100,7 @@ export const KLIMAT_GLSL = `
   if (uDzien > 0.001) {
     const vec3 YL = vec3(0.299, 0.587, 0.114); float l0w = dot(c.rgb, YL);
     vec3 x = c.rgb * clamp(1.0 - uDzM.z * (l0w - tlo) / max(l0w, 0.05), 0.75, mix(1.3, 1.0, smoothstep(1.06, 1.25, uKam.z)));   // v888: na zbliżeniu czarne kreski zostają czarne
-    float L1 = dot(x, YL), N1 = min(1.8, uDzM.x * pow(max(L1, 0.0), uDzM.y)); N1 -= uDzM.w * N1 * N1;   // v886: krzywa stale rośnie (w v885 najjaśniejsze miejsca ciemniały i środki płomieni szarzały)
+    float L1 = dot(x, YL), N1 = min(0.5 / max(uDzM.w, 0.2), uDzM.x * pow(max(L1, 0.0), uDzM.y)); N1 -= uDzM.w * N1 * N1;   // v886: krzywa stale rośnie (w v885 najjaśniejsze miejsca ciemniały i środki płomieni szarzały)
     x *= N1 / max(L1, 0.004); float mxD = max(c.r, max(c.g, c.b)), zyw = max(smoothstep(0.06, 0.24, c.r - c.b) * smoothstep(0.34, 0.56, mxD), smoothstep(0.62, 0.85, l0w));   // płomienie, latarnie i iskry zostają takie jak namalowane
     x = mix(x, c.rgb * 1.04, zyw);
     x = max(vec3(0.0), mix(vec3(dot(x, YL)), x, mix(uDzB.a, 1.0, zyw))) * mix(uDzB.rgb, vec3(1.0), zyw);
@@ -136,6 +137,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plam
     galezie, set las(f) { gestosc = f; },
     // gra, uniformy obróbki, światła świata [x, y, r, moc, barwa], barwa ciepła, bohater, kamera { ox, oy, zz, kx, ky, vw, vh, szer, wys }
     swiatla(u, zr, CIEPLY, b, kam, moc, bitwa, dt) {
+      if (K.nocJakWalka) bitwa = 1;   // v897 (Sal 1.01: „czemu noce nie mogą być takie, jak walczysz z potworami”): cisza przed falą ma to samo światło co walka
       wal += (bitwa - wal) * Math.min(1, dt * 1.2);
       u.uMrok = mie(K.mrok, W.mrok, wal); u.uSzarosc = mie(K.szarosc, W.szarosc, wal); u.uWin = mie(K.winieta, W.winieta, wal); u.uKreska = mie(K.kreska, W.kreska, wal); u.uChm = K.chmury * (1 - 0.6 * wal);
       { const d = DZIEN.ile; if (d > 0) { u.uMrok += (1 - u.uMrok) * d; u.uSzarosc *= 1 - d; u.uWin *= 1 - 0.85 * d; u.uKreska *= 1 - d; } u.uLd = K.rogLD * (1 - d); galezie.alpha = 1 - 0.5 * d; }   // v885
@@ -161,7 +163,7 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plam
         const skok = Math.hypot(dx, dy) > 200, zap = Math.min(kam.vw, kam.vh) * 0.045;
         if (!skok) { wx = Math.max(-1, Math.min(1, wx - dx * 0.2 * kam.zz / zap)); wy = Math.max(-1, Math.min(1, wy - dy * 0.2 * kam.zz / zap)); }
         const wr = Math.exp(-dt * 0.7); wx *= wr; wy *= wr;
-        const cel = tlum ? 0.55 : 1, baza = Math.min(kam.vw, kam.vh * 1.78);
+        const cel = tlum || K.nocJakWalka ? 0.55 : 1, baza = Math.min(kam.vw, kam.vh * 1.78);
         for (const s of rogi) {
           if (!s.texture.baseTexture.valid) continue;
           s.scale.set(baza * s.szer * 1.22 / s.texture.width);

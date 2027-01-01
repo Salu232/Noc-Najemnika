@@ -1,4 +1,4 @@
-const WERSJA = 'v896';   // v878: od razu widać, czy przeglądarka wczytała nową wersję, czy pokazuje starą z pamięci
+const WERSJA = 'v897';   // v878: od razu widać, czy przeglądarka wczytała nową wersję, czy pokazuje starą z pamięci
 // v864 (Sal: „jak to sprawdzić”): licznik płynności pod F3. Tylko odczyt, nic nie zmienia w grze; wyłączony prawie nic nie kosztuje.
 // Klatki na sekundę z ostatniej sekundy, czas pracy gry na klatkę, a pod spodem zacięcia (przerwy dłuższe niż 50 ms) z ostatnich 30 sekund.
 export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {
@@ -15,7 +15,7 @@ export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {
     L[0].textContent = `${fps} kl./s  ${WERSJA}`; L[0].style.color = fps >= 55 ? '#9fd08a' : fps >= 40 ? '#e3c26a' : '#e07a5f';
     L[1].textContent = `praca gry: ${sr.toFixed(1).replace('.', ',')} ms na klatkę`;
     L[2].textContent = zaciecia.length ? `zacięcia z 30 s: ${zaciecia.length}, najdłuższe ${Math.round(naj)} ms` : 'zacięcia z 30 s: brak';
-    L[3].textContent = `miejsce: ${gdzie()}${o ? `  obrazki: ${o.mb} MB` : ''}`;
+    L[3].textContent = `miejsce: ${gdzie()}${o ? `  obrazki: ${o.mb} MB` : ''}${window.__cieniowanie ? `  start karty: ${(window.__cieniowanie.ms / 1000).toFixed(1).replace('.', ',')} s` : ''}`;
   };
   addEventListener('keydown', e => { if (e.key !== 'F3' || e.repeat) return; e.preventDefault(); wlaczony = !wlaczony;
     if (!el) { el = document.createElement('div'); el.id = 'licznik'; el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;pointer-events:none;background:rgba(8,8,8,.78);color:#d8d2c4;font:13px/1.45 system-ui,sans-serif;padding:6px 12px;border-radius:4px;text-align:center;white-space:pre'; for (let i = 0; i < 6; i++) el.append(document.createElement('div')); el.children[0].style.cssText = 'font-size:20px;font-weight:700'; el.children[4].style.opacity = '.7'; document.body.append(el); }
