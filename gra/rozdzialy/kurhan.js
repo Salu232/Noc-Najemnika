@@ -208,7 +208,7 @@ export default {
       'k-ciernie': [['k-ciernie', 1.1, 0.9, 0xa39e90], ['k-ciernie2', 1.15, 0.88, 0xa39e90]], 'k-plyta': [['k-plyta', 0.95, 0.9, 0x9c9a94], ['k-plyta2', 0.95, 0.9, 0x9c9a94]], 'k-czaszka': [['k-czaszka', 1.15, 0.93, 0xa09c90]] },
     // v863 (Sal: „przy takich kamieniach pojedynczych możesz trawy dodać z lewej strony”): malowane kępy w arkuszu k-kepy, na styku kamieni, pniaków i krzaków z ziemią
     kepy: { ramki: [[0, 0, 150, 110], [154, 14, 120, 96], [278, 20, 170, 90], [452, 0, 100, 110], [556, 6, 190, 104], [750, 40, 130, 70]], barwa: [0xd8d4c0, 0xc4c8b0, 0xcfc4ac] },
-    gladkie: ['k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
+    gladkie: ['trzciny-a', 'trzciny-b', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa8a096, obraz: 'pien-karawana', szer: 94 }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,
@@ -244,10 +244,10 @@ export default {
   ] },
   grafika: { okna: { stol: 'stol-okno-kurhan#' }, bezWrogow: ['rycerz'], ziemia: 'kurhan/ziemia-4.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
-    nowePliki: { 'kociolek-oboz': 'kociolek-oboz2', 'wz-mlyn': 'wz-mlyn3', 'wz-mlyn-zaslony': 'wz-mlyn-zaslony3', 'wz-kopalnia': 'wz-kopalnia2', 'wz-kopalnia-zaslony': 'wz-kopalnia-zaslony3', 'wz-karawana': 'wz-karawana4', 'wz-karawana-zaslony': 'wz-karawana-zaslony4', 'wz-chata': 'wz-chata2', 'wz-chata-zaslony': 'wz-chata-zaslony2', 'wz-wisielec': 'wz-wisielec2', 'wz-wisielec-zaslony': 'wz-wisielec-zaslony2', 'wz-menhiry': 'wz-menhiry2', 'wz-menhiry-zaslony': 'wz-menhiry-zaslony2', 'wz-cmentarz': 'wz-cmentarz2', 'wz-cmentarz-zaslony': 'wz-cmentarz-zaslony2', 'wz-grobowiec': 'wz-grobowiec2', 'wz-grobowiec-zaslony': 'wz-grobowiec-zaslony2', 'wz-straznica': 'wz-straznica2', 'wz-straznica-zaslony': 'wz-straznica-zaslony2', 'wz-mostek': 'wz-mostek2', 'wz-mostek-zaslony': 'wz-mostek-zaslony2', 'wz-kopiec': 'wz-kopiec2', 'wz-kopiec-zaslony': 'wz-kopiec-zaslony2' },   // v876: nogi koksownika i pochodni wycięte po obrysie
+    nowePliki: { 'kapliczka': 'kapliczka2', 'kamien-milowy': 'kamien-milowy2', 'skaly': 'skaly2', 'kociolek-oboz': 'kociolek-oboz2', 'wz-mlyn': 'wz-mlyn3', 'wz-mlyn-zaslony': 'wz-mlyn-zaslony3', 'wz-kopalnia': 'wz-kopalnia2', 'wz-kopalnia-zaslony': 'wz-kopalnia-zaslony3', 'wz-karawana': 'wz-karawana4', 'wz-karawana-zaslony': 'wz-karawana-zaslony4', 'wz-chata': 'wz-chata2', 'wz-chata-zaslony': 'wz-chata-zaslony2', 'wz-wisielec': 'wz-wisielec2', 'wz-wisielec-zaslony': 'wz-wisielec-zaslony2', 'wz-menhiry': 'wz-menhiry2', 'wz-menhiry-zaslony': 'wz-menhiry-zaslony2', 'wz-cmentarz': 'wz-cmentarz2', 'wz-cmentarz-zaslony': 'wz-cmentarz-zaslony2', 'wz-grobowiec': 'wz-grobowiec2', 'wz-grobowiec-zaslony': 'wz-grobowiec-zaslony2', 'wz-straznica': 'wz-straznica2', 'wz-straznica-zaslony': 'wz-straznica-zaslony2', 'wz-mostek': 'wz-mostek2', 'wz-mostek-zaslony': 'wz-mostek-zaslony2', 'wz-kopiec': 'wz-kopiec2', 'wz-kopiec-zaslony': 'wz-kopiec-zaslony2' },   // v876: nogi koksownika i pochodni wycięte po obrysie
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab6', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk6', 'las-zlamany', 'las-osmalony', 'las-podloze', 'kociolek-oboz', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
-        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen', 'laka-k2', 'poszycie-k2', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'las-zlamany2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
+        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'trzciny-a', 'trzciny-b', 'k-korzen', 'laka-k2', 'poszycie-k2', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'las-zlamany2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'pien-karawana', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',
@@ -693,16 +693,16 @@ export default {
         { rys: 'drogowskaz', x: 2345, y: 4685, szer: 78, h: 400/212, kola: [[0, -6, 10]] },   // SPEC M1c: przesunięty zza kalenicy Chaty na pobocze drogi
         { rys: 'drogowskaz', x: 7855, y: 6429, szer: 72, h: 400/212, kola: [[0, -6, 9]] },
         // M1: usunięta kłoda (pien 4965, 4140) leżąca w poprzek podejścia Grobowca
-        { rys: 'kapliczka', x: 8647, y: 5678, szer: 98, tint: 0xa99e83, h: 400/239, kola: [[0, -14, 28]] },
+        { rys: 'kapliczka', x: 8647, y: 5678, szer: 116, tint: 0xa8a294, h: 682/460, kola: [[0, -24, 36]] },
         { rys: 'pal-czaszki', x: 1890, y: 4480, szer: 58, h: 400/126, kola: [[0, -6, 9]] },
-        { rys: 'kamien-milowy', x: 7802, y: 2758, szer: 72, tint: 0x8f8e88, h: 400/244, kola: [[0, -14, 26, true]] },
-        { rys: 'skaly', x: 320, y: 900, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
-        { rys: 'skaly', x: 10880, y: 5900, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'kamien-milowy', x: 7802, y: 2758, szer: 76, tint: 0x9a988f, h: 636/400, kola: [[0, -14, 26, true]] },
+        { rys: 'skaly', x: 320, y: 900, szer: 280, h: 583/640, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'skaly', x: 10880, y: 5900, szer: 280, h: 583/640, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'pien', x: 4265, y: 6550, szer: 210, h: 400/347, kola: LEZACY_PIEN },
         { rys: 'pien', x: 8836, y: 3112, szer: 210, h: 400/347, kola: LEZACY_PIEN },
         { rys: 'kaluza', x: 5871, y: 6163, szer: 190, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
         { rys: 'kaluza', x: 1698, y: 6814, szer: 165, h: 400/372, plaskie: true, kola: KAMIENNY_KRAG },
-        { rys: 'skaly', x: 7616, y: 4130, szer: 280, h: 400/369, bezPrzeswitu: true, kola: [[0, -45, 105]] },
+        { rys: 'skaly', x: 7616, y: 4130, szer: 280, h: 583/640, bezPrzeswitu: true, kola: [[0, -45, 105]] },
         { rys: 'pobojowisko', x: 6424, y: 2118, szer: 146, h: 299/400, kola: POBOJOWISKO },
         { rys: 'pobojowisko', x: 3690, y: 1789, szer: 152, h: 299/400, kola: POBOJOWISKO },
         // Sekrety
@@ -710,8 +710,8 @@ export default {
         { rys: 'skrzynia-zamknieta', x: 6586, y: 1254, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 1008, y: 5768, szer: 68, lustro: true, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 5186, y: 7248, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'kapliczka', x: 2171, y: 6886, szer: 110, tint: 0xa99e83, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-        { rys: 'kapliczka', x: 7161, y: 4953, szer: 110, tint: 0xa99e83, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 2171, y: 6886, szer: 126, tint: 0xa8a294, h: 682/460, kola: [[0, -26, 40]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 7161, y: 4953, szer: 126, tint: 0xa8a294, h: 682/460, kola: [[0, -26, 40]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz-wz', x: 10103, y: 4348, szer: 10, h: 1, sekret: 'oltarz', rodzaj: 'oltarz' },   // v569: ołtarz namalowany na wzorcu B8, tu tylko miejsce na „E”
         { rys: 'szkielet-wz', x: 6860, y: 1330, szer: 10, h: 1, sekret: 'szkielet', rodzaj: 'szkielet' },   // v566: strażnik namalowany na wzorcu B6 pod głazem, tu tylko miejsce na „E”
       ],

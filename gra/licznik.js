@@ -1,4 +1,4 @@
-const WERSJA = 'v888';   // v878: od razu widać, czy przeglądarka wczytała nową wersję, czy pokazuje starą z pamięci
+const WERSJA = 'v889';   // v878: od razu widać, czy przeglądarka wczytała nową wersję, czy pokazuje starą z pamięci
 // v864 (Sal: „jak to sprawdzić”): licznik płynności pod F3. Tylko odczyt, nic nie zmienia w grze; wyłączony prawie nic nie kosztuje.
 // Klatki na sekundę z ostatniej sekundy, czas pracy gry na klatkę, a pod spodem zacięcia (przerwy dłuższe niż 50 ms) z ostatnich 30 sekund.
 export function zrobLicznik({ obrazki = () => null, gdzie = () => '' } = {}) {

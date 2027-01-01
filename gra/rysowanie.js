@@ -1750,6 +1750,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   };
   for (const bd of BUDOWLE) {
     let im = obrazyKurhanu[bd.rys]; if (!im) continue;
+    if (KEPY && /^(kapliczka|kamien-milowy|skaly)$/.test(bd.rys)) { const l = zMiejsca(bd.x + 3, bd.y), R = bd.szer * 0.5, n = bd.szer > 200 ? 9 : 6; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * 2 - 1 + (l() - 0.5) * 0.18, Y = bd.y - Math.abs(t) * R * 0.5 + 1; kepa(bd.x + t * R * 1.02, Y, 24 + l() * 18 + bd.szer * 0.05, l, Math.max(Y, bd.y) + 2); } }   // v889: trawa przy podstawie malowanych kamieni i kapliczki
     if (bd.rzut) cienRzucony(im, bd.kola ? bd : { ...bd, kola: [] });
     if (bd.plaskie) {                                                            // v235: płaskie rzeczy (krawężnik) leżą na ziemi pod postaciami
       const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 1); sp.scale.set((bd.lustro ? -1 : 1) * bd.szer / im.width, bd.szer / im.width);
@@ -1972,12 +1973,15 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       for (const k of B.kolki) { const s = new P.Sprite(TK[k.i]); s.anchor.set(0.5, 88 / 96); s.scale.set(k.sk * k.odb, k.sk); s.position.set(k.x, k.y); s.zIndex = k.y; s.tint = 0x9a9c90; aktorzy.addChild(s); } }
     mokradlo.odbicia = zrobOdbicia(P, odbiciaB, DRZEWA.map((d, i) => ({ z: drzewa[i], x: d.x, y: d.y, d })).filter(q => q.z && !q.d.niski && [20, 50, 90, 130].some(m => m < q.d.h && brzegB.pole.od(q.x, q.y + m) > 4)));
   }
+  const trzcinyAti = (x, y, szer, odb, nr) => { const im = obrazyKurhanu[nr % 4 ? 'trzciny-a' : 'trzciny-b']; if (!im) return false;   // v889: co druga kępa nad jeziorem i potokiem to trzciny od Atiego
+    const k = Math.min(104, Math.max(46, szer * 1.05)) / im.width, s = new P.Sprite(P.Texture.from(im)), c = new P.Sprite(T.cien); s.anchor.set(0.5, 0.95); s.scale.set(k * odb, k); s.position.set(x, y); s.zIndex = y; s.tint = 0x8e8f78; aktorzy.addChild(s); trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
+    c.anchor.set(0.5); c.width = im.width * k * 0.9; c.height = c.width * 0.3; c.alpha = 0.5; c.position.set(x, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); return true; };
   // v564 (B3): jezioro 1:1 z wzorca Sala b3_jezioro.jpeg rysuje woda.js (zrobTafle); tu zostają kręgi deszczu, mgła nad wodą oraz głazy i trzciny na brzegu poza wzorcem
   const jezioroDeszcz = TAFLA ? new P.Graphics() : null, jezioroDeszczKregi = [], jezioroMgla = [], JEZ_SR = TAFLA ? { x: (Math.min(...TAFLA.brzeg.map(q => q.x)) + Math.max(...TAFLA.brzeg.map(q => q.x))) / 2, y: 7650 } : null;
   if (TAFLA) { droga.addChild(jezioroDeszcz);
     for (const [i, [mx, my]] of [[4300, 7730], [4760, 7820], [5200, 7730], [3720, 7400], [4540, 8040], [5120, 8020], [4200, 7000]].entries()) { const s = new P.Sprite(T.mgla[i % 3]); s.anchor.set(0.5); s.tint = 0xa8bac8; s.alpha = 0; s.width = 560 + (i % 2) * 140; s.height = 200 + (i % 3) * 40; nad.addChild(s); jezioroMgla.push({ sp: s, x0: mx, y0: my, v: 10 + i * 2.5, faza: i * 1.4 }); }
     const w = WZORCE.find(q => q.tafla), im = obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);
-      for (const [n, x, y, sk, odb] of BRZEG_JEZIORA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s); if (!glaz) trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
+      let nrT = 0; for (const [n, x, y, sk, odb] of BRZEG_JEZIORA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n]; if (!glaz && nrT++ % 2 && trzcinyAti(x, y, aw * w.kx * sk, odb, nrT)) continue; const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s); if (!glaz) trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
         if (glaz) trawaBrzegu(x, y, aw * w.kx * sk, (a, b) => -odJeziora(a, b));
         const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * (glaz ? 1.25 : 0.9); c.height = c.width * 0.3; c.alpha = 0.5; c.position.set(x, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } }
   if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
@@ -1987,7 +1991,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   for (const n of nurtyWz) for (const b of n.bryzgi) aktorzy.addChild(b.C);
   for (const w of WZORCE) if (w.kolo && obrazyKurhanu['wz-' + w.id + '-kolo']) try { const k = zrobKolo(P, obrazyKurhanu['wz-' + w.id + '-kolo'], w, karta); kolaWz.push(k); aktorzy.addChild(k.C); } catch (e) { console.warn('[KOŁO]', e); }   // v565 (B4): koło wodne, które się kręci
   { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
-    for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
+    let nrT = 0; for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n]; if (!glaz && nrT++ % 2 && trzcinyAti(x, y, aw * w.kx * sk, odb, nrT)) continue; const s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
       if (glaz) { trawaBrzegu(x, y, aw * w.kx * sk, (a, b) => odStrumyka(a, b) - 48); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
   // v660 (Sal, Polana: „ta kłoda obcina zarys bohatera, jak odpowiednio staniesz”): ukośna rzecz z wzorca (kłoda, płot) to kilka pasków, każdy z własną głębią. Bohater przy niej
