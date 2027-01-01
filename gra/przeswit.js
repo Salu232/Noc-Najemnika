@@ -30,8 +30,9 @@ export function zrobPrzeswit() {
       for (const p of kto) {
         const przed = blisko.filter(q => q.z > p.y + 1 && q.x1 > p.x - W.brzeg && q.x0 < p.x + W.brzeg && q.y0 < p.y + 40 && q.y1 > p.y - 100);
         let suma = 0; if (przed.length) for (const h of W.wysokosci) for (const dx of [-W.polowa, 0, W.polowa]) { let m = 0; for (const q of przed) if (q.x0 <= p.x + dx && q.x1 > p.x + dx) m = Math.max(m, zakrywa(q, p.y - h)); suma += m; }
-        const ile = suma / (W.wysokosci.length * 3), za = ile > (schowani.has(p) ? W.wylacz : W.wlacz); schowani[za ? 'add' : 'delete'](p);
-        if (za) for (const q of przed) { const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p === bohater ? [W.min, W.pelny, W.brzeg] : W.wrog; q.cel = Math.min(q.cel, Math.max(q.s.przMin || 0, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1)); }
+        const ile = suma / (W.wysokosci.length * 3), prog = przed.reduce((m, q) => q.s.przProg && q.x0 < p.x + 22 && q.x1 > p.x - 22 ? Math.min(m, q.s.przProg) : m, W.wlacz), za = ile > (schowani.has(p) ? Math.min(W.wylacz, prog * 0.6) : prog);   // v879 (Sal: „nie widać bohatera, jak masz ten daszek na drewno”): niski daszek blednie, gdy zakryje choć ćwierć postaci
+        schowani[za ? 'add' : 'delete'](p);
+        if (za) for (const q of przed) { if (ile <= W.wylacz && !q.s.przProg) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p === bohater ? [W.min, W.pelny, W.brzeg] : W.wrog; q.cel = Math.min(q.cel, Math.max(q.s.przMin || 0, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1)); }
       }
       for (const q of blisko) { if (q.a === q.cel) continue; q.a += (q.cel - q.a) * Math.min(1, dt * 8); if (Math.abs(q.a - q.cel) < 0.012) q.a = q.cel; q.s.prz = q.a; q.s.alpha = q.s.wn ? Math.min(q.a, q.s.wn.a) : q.a; const t = q.s.alpha === 1 ? q.pelny : q.waski; if (q.s.texture !== t) q.s.texture = t; }
     },
