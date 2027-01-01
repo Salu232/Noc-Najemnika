@@ -315,8 +315,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
     // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
-    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab3'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
-       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk3'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
+    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab4'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
+       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk4'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
       const im = obrazyKurhanu[zr]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
       R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, mal: zr !== n, t: new P.Texture(bt) };
@@ -1562,13 +1562,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const CIEPLO_OB = T.cieplo, obozRzeczy = []; let obozZbudowany = false, kowalNpc = null; const KOCIOLEK_M = () => (OBOZ_NOC && OBOZ_NOC.kociolek) || (RYS.oboz && RYS.oboz.kociolek) || [118, -58];
   const KOCIOLEK_CIEMN = ROZDZIAL.id === 'bagno' || ROZDZIAL.id === 'kurhan' ? 0.66 : 1;   // v523 (Tura 1): kamienie pod kociołkiem świeciły jaśniej od całej wyspy
   const zbudujOboz = () => { obozZbudowany = true; for (let [n, dx, dy, szer] of RYS.oboz ? [...(RYS.oboz.pien.wzorzec ? [] : [['oboz-pien', RYS.oboz.pien.dx, RYS.oboz.pien.dy, 78]]), ['oboz-kociolek', ...KOCIOLEK_M(), 74]] : []) {
-    const wl = n === 'oboz-pien' && obrazyKurhanu[RYS.oboz.pien.obraz], T = wl ? [P.Texture.from(wl)] : VT[n]; if (!T) continue; if (wl) szer = RYS.oboz.pien.szer; const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);   // v858: w Kurhanie własny pień z siekierą (pien-karawana)
+    const wl = n === 'oboz-pien' ? obrazyKurhanu[RYS.oboz.pien.obraz] : obrazyKurhanu['kociolek-oboz'], T = wl ? [P.Texture.from(wl)] : VT[n]; if (!T) continue; if (wl) szer = n === 'oboz-pien' ? RYS.oboz.pien.szer : 56; if (wl && T[0].baseTexture.mipmap !== P.MIPMAP_MODES.ON) { T[0].baseTexture.mipmap = P.MIPMAP_MODES.ON; T[0].baseTexture.update(); } const c = new P.Container(), cs = new P.Sprite(TEX_CIEN), sp = new P.Sprite(T[0]);   // v858: w Kurhanie własny pień z siekierą (pien-karawana)
     cs.anchor.set(0.5); cs.width = szer * (BAGNO ? 1.5 : 1.16); cs.height = szer * (BAGNO ? 0.46 : 0.36); cs.alpha = BAGNO ? 0.9 : 0.78; sp.anchor.set(0.5, 0.9); sp.scale.set(szer / T[0].width);   // v502: na Bagnie szerszy, mokry cień; v503: naprawa (komentarz zjadł skalę pnia i kociołka)
     if (n === 'oboz-pien') sp.tint = RYS.oboz.pien.tint;   // audyt_v348 (01_Polana #3 + 03_Karawana #1–2): przyciemnienie pnia i wtopienie w obozowisko
     const cr = new P.Sprite(TEX_CIEN); cr.anchor.set(0.5); cr.width = szer * 0.80; cr.height = szer * 0.22; cr.alpha = 0.94; cr.y = 2;   // ciemny cień kontaktowy: siedzą w ziemi
     if (n === 'oboz-kociolek') {   // v786 (Sal: „kociołek lepiej wtopić”): wypalona ziemia dookoła (nieregularna, z kilku plam) i ciepły blask żaru na błocie
       cs.alpha *= 0.55; for (const [px, py, pw, ph, pa] of [[-4, -4, 1.75, 0.62, 0.5], [13, 3, 1.15, 0.42, 0.45], [-20, 5, 0.95, 0.36, 0.42], [2, 9, 1.3, 0.34, 0.4], [26, -8, 0.8, 0.3, 0.34]]) { const s = new P.Sprite(TEX_CIEN); s.anchor.set(0.5); s.width = szer * pw; s.height = szer * ph; s.alpha = pa; s.tint = 0x1c120a; s.position.set(px, py); c.addChild(s); }
-      const bl = new P.Sprite(T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xff7a2a; bl.width = szer * 2.5; bl.height = szer * 1.15; bl.position.set(0, 2); bl.alpha = 0.2; c.addChild(bl); c.blask = bl;
+      const bl = new P.Sprite(wl ? CIEPLO_OB : T.cieplo); bl.anchor.set(0.5); bl.blendMode = P.BLEND_MODES.ADD; bl.tint = 0xff7a2a; bl.width = szer * 2.5; bl.height = szer * 1.15; bl.position.set(0, 2); bl.alpha = 0.2; c.addChild(bl); c.blask = bl;
     }
     c.addChild(cs, cr, sp); c.position.set(OGNISKO.x + dx, OGNISKO.y + dy); c.zIndex = c.y; aktorzy.addChild(c); obozRzeczy.push({ c, sp, n });
   }
@@ -6639,7 +6639,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     if (kowalNpc) kowalNpc.krok(dt, czas, gra.faza !== 'walka');
     for (const bl of latarnieGrob) { bl.width = bl.height = 120 + Math.sin(czas * 9 + bl.x) * 8 + Math.random() * 6; bl.alpha = (0.35 + 0.4 * (gra.mroczek ?? 1)) * (0.85 + Math.random() * 0.15); }
     { const bh = gra.bohater; for (const o of drzewaBagna) { const za = bh && bh.y < o.c.y && bh.y > o.c.y - o.h && Math.abs(bh.x - o.c.x) < o.w * 0.45; o.sp.alpha += ((za ? 0.42 : 1) - o.sp.alpha) * Math.min(1, dt * 6); } }   // 18 XII (Sal, Bagno: „za bardzo znikają te drzewa”): 0,4 → 0,42
-    for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { if (o.c.blask) o.c.blask.alpha = 0.17 + 0.04 * Math.sin(czas * 6.3) + 0.03 * Math.sin(czas * 10.7 + 1); { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); const kc = KOCIOLEK_CIEMN; o.sp.tint = P.utils.rgb2hex([kc, (0.86 + 0.1 * q) * kc * 0.97, (0.74 + 0.12 * q) * kc * 0.9]); }   // v523: jasny krąg kamieni pod kociołkiem przygaszony (Bagno przy chacie, Karawana)
+    for (const o of obozRzeczy) if (o.n === 'oboz-kociolek') { if (o.c.blask) o.c.blask.alpha = 0.17 + 0.04 * Math.sin(czas * 6.3) + 0.03 * Math.sin(czas * 10.7 + 1); { const q = 0.5 + 0.5 * Math.sin(czas * 3.1) * Math.sin(czas * 1.7 + 1); const kc = obrazyKurhanu['kociolek-oboz'] ? 0.86 : KOCIOLEK_CIEMN; o.sp.tint = P.utils.rgb2hex([kc, (0.86 + 0.1 * q) * kc * 0.97, (0.74 + 0.12 * q) * kc * 0.9]); }   // v523: jasny krąg kamieni pod kociołkiem przygaszony (Bagno przy chacie, Karawana)
       if (Math.random() < dt * 2.8) obloczek(o.c.x + losuj(-18, 18), o.c.y - 8, losuj(-6, 6), losuj(-40, -22), 1.5, 2.5, losuj(0.7, 1.2), 0.9, 0xff9a40, true);
       // audyt_v348 (03_Karawana #2): delikatna smuga dymu unosząca się z kociołka obozowego
       // v460 (Sal 12:30: „te białe kropki są niepotrzebne, wystarczy jedna animacja dymu”): bez obłoczków pary, jedna smuga z gifa

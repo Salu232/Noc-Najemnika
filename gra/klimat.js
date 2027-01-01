@@ -95,6 +95,7 @@ export const KLIMAT_GLSL = `
   }
   if (uDzien > 0.001) {   // v867 (Sal: „przychodzę na Kurhan, jest noc, zaczynam fale, a bohater, że noc zapada”): ołowiany dzień, cienie jaśnieją najmocniej
     vec3 dz = pow(max(c.rgb, 0.0), vec3(uDzG)); dz = mix(vec3(dot(dz, vec3(0.299, 0.587, 0.114))), dz, uDzB.a) * uDzB.rgb; dz = dz / (1.0 + 0.35 * dz * dz);
+    dz *= 0.72 + 0.32 * smoothstep(0.03, 0.30, dot(dz, vec3(0.299, 0.587, 0.114)));   // v877 (Sal: „dalej za mlecznie, najbardziej jak jestem max przybliżony”): cienie zostają ciemne, jasne miejsca bez zmian
     c.rgb = mix(c.rgb, dz, uDzien);
   }
 `;
