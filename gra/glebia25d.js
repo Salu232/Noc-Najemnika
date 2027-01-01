@@ -15,7 +15,7 @@ import {
   DRZEWA, LATARNIE, DROGA, KAPLICZKA_POLANY, SZER, WYS, glebia, RZECZY,
 } from './swiat.js';
 import { NOC_KURHANU, ZAKATKI, BUDOWLE, swiatPodstawy } from './swiat.js';
-import { WYGLAD, klimatRozdzialu } from './klimat.js';
+import { DZIEN, klimatRozdzialu } from './klimat.js';
 import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
@@ -807,6 +807,7 @@ function rysujMikroAOIOboz(cg, OGNISKO, ROZDZIAL, MAPA, czas, ogS, skalaSwitu) {
   }
 }
 
+const przodAlfa = (s, a) => { const r = s.przodGalezie[0].sp.parent; if (r) r.alpha = a; };   // v885: za dnia ciemny pierwszy plan lżejszy
 const MGLY_KLIMATU = klimatRozdzialu(ROZDZIAL)?.mgly ?? 1;   // v845: na Bagnie mgłę nad kanałami rysuje woda (mokradlo.js), dawna zostaje śladem
 export function klatkaGlebia25D(gra, zd) {
   if (gra) klatkaEdytorLive(gra);   // v527: przed warunkami mapy, działa na każdej mapie
@@ -869,7 +870,7 @@ export function klatkaGlebia25D(gra, zd) {
   }
 
   // 1. Niska mgła Y-sortowana
-  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit) * MGLY_KLIMATU * (1 - WYGLAD.bezMgly);
+  const mglaSkalaPory = (0.76 + 0.34 * noc) * (1 - 0.72 * swit) * MGLY_KLIMATU * (1 - DZIEN.ile);
   for (const m of s.mgly) {
     const mx = m.x0 + Math.sin(czas * m.v + m.faza) * m.amp;
     if (Math.abs(mx - kx) > vw / zz * 0.85 || Math.abs(m.y - ky) > vh / zz * 0.85) { m.sp.visible = false; continue; }
@@ -895,6 +896,7 @@ export function klatkaGlebia25D(gra, zd) {
       }
       if (s.przodGalezie.length) {
         const offX = -(kx - SZER * 0.5) * 0.12, offY = -(ky - WYS * 0.5) * 0.085;
+        przodAlfa(s, 1 - 0.5 * DZIEN.ile);
         for (const g of s.przodGalezie) {
           g.sp.position.set(g.bx * vw + (offX % 110) * 0.55, g.by * vh + (offY % 70) * 0.55);
           g.sp.rotation = g.rot + Math.sin(czas * 1.25 + g.faza) * 0.03;

@@ -55,7 +55,7 @@ import { przygotujKrypte } from './rysuj-krypte.js';
 const WROGOWIE_FILM = { ...WF0, ...KOPIEC_FILM };   // rozdział 4: potwory kopca z pasków Atiego
 import * as KH from './klatki-handlarza.js';
 import * as O from './obrazki.js';
-import { WYGLAD, klawiszWygladu, klimatRozdzialu, ileDnia, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
+import { DZIEN, klimatRozdzialu, ileDnia, zrobKlimat, pozaNapisem, uniformyKlimatu, KLIMAT_NAGLOWEK, KLIMAT_GLSL } from './klimat.js';   // v844
 import { cienNaWodzie, odbicieSwiatla, zrobRzeke } from './klimat-woda.js';   // v845
 import { cienPodstaw, plamyLasu } from './klimat-teren.js';   // v846
 import { zrobMiejsca } from './klimat-miejsca.js';   // v848
@@ -3187,7 +3187,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (glebia(x, y) > 0.2 && ![0, 0.5, 1].some(t => wChacieW(x + vx * cz * t, y - 30 + vy * cz * t))) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: cz, fps: 7, alfa: 0.8, vx, vy, wej: 1 }); if (f) ogniki.push(f); break; } } }
     for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
     if (ZY.liscie && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
-    if (ZY.mgla && WYGLAD.bezMgly < 0.5 && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: ROZDZIAL.id === 'kurhan' ? 0.1 : 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
+    if (ZY.mgla && DZIEN.ile < 0.5 && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: ROZDZIAL.id === 'kurhan' ? 0.1 : 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4);   // deszcz pada zawsze; v723 (Sal): kółka tylko na wodzie, nie na dachu, deskach i suchej ziemi
       for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (!naTafli(x, y)) continue; vfx('kropla-kaluza', x, y, { szer: ZY.mokryDeszcz ? 60 : 38, czas: 0.6, add: false, alfa: ZY.mokryDeszcz ? 0.55 : 0.3, gdzie: 'ziemia' }); break; } }
@@ -3334,7 +3334,6 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // położona na ziemi w stronę od światła; im bliżej źródła, tym krótsza i ciemniejsza. Rozmyta, w warstwie pod postaciami.
   const cienieRzucaneC = new P.Container(); cienie.addChild(cienieRzucaneC);
   if (!new URLSearchParams(location.search).has('bezobrobki')) try { const bf = new P.BlurFilter(2.2, 2); cienieRzucaneC.filters = [bf]; cienieRzucaneC.filterArea = renderer.screen; } catch (e) { /* bez rozmycia */ }   // v303: rozmycie na cały ekran, bez brzegów ramki wokół bohatera
-  if (KLIMAT && KLIMAT.dzien) klawiszWygladu(); else WYGLAD.nr = 0;   // v884: F9 przełącza wygląd dnia
   const klimat = KLIMAT ? zrobKlimat(P, KLIMAT, { ognisko: OGNISKO, cienieC: cienieRzucaneC, ziemiaC: znakiZiemia.parent || swiat, mokro: WODA ? (x, y) => glebia(x, y) > 0.02 : naRzece ? (x, y) => naRzece(x, y) > 0 : null, plamki: zrobPlamki, ziemiaPod: znakiZiemia }) : null; if (klimat) { klimatC.addChild(klimat.galezie); if (lasKlimat) klimat.las = lasKlimat.gestosc; }
   const pulaCieniRzuc = pula(cienieRzucaneC, () => { const s = new P.Sprite(); s.tint = 0x000000; return s; });
   const pulaOczu = pula(oczy, () => { const s = new P.Sprite(T.okoCzerwone); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; return s; });
@@ -5414,7 +5413,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         }
         for (const l of latarnieWOW) if (l.b.nadWoda > 1) odbicieOgnia(bagnoPlamki, l.b.x, l.b.nadWoda, 105, 17, 0.7 + 0.2 * Math.min(1, (gra.mroczek || 0) / 0.6), czas, l.f, glebia);   // v723: latarnia u okapu chaty wisi nad wodą (nadWoda: linia wody pod nią)
         const KW = klimat && KLIMAT.woda, mW = KW ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) : 0;   // v845
-        if (KW) { if (mokradlo) mokradlo.klimat((KW.olej ?? 1) * (0.55 + 0.45 * mW), (KW.mgla ?? 1) * mW * (1 - WYGLAD.bezMgly)); if (mW > 0.02) for (const o of KW.odbicia || []) if (Math.abs(o.x - kam.x) < 1100 && Math.abs(o.y - kam.y) < 800) odbicieSwiatla(bagnoPlamki, { ...o, moc: o.moc * mW * (1 - 0.7 * WYGLAD.bezMgly) }, czas, wodaPod); }
+        if (KW) { if (mokradlo) mokradlo.klimat((KW.olej ?? 1) * (0.55 + 0.45 * mW), (KW.mgla ?? 1) * mW * (1 - DZIEN.ile)); if (mW > 0.02) for (const o of KW.odbicia || []) if (Math.abs(o.x - kam.x) < 1100 && Math.abs(o.y - kam.y) < 800) odbicieSwiatla(bagnoPlamki, { ...o, moc: o.moc * mW * (1 - 0.7 * DZIEN.ile) }, czas, wodaPod); }
         bagnoPlamki.reszta();
         // Losowe kręgi od kropel deszczu na tafli wody + rzadkie bąble bagienne
         if (bagnoDeszczKregi.length < (KW ? 26 : 18) && Math.random() < dt * 14) {
@@ -5595,10 +5594,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         s.anchor.set(104 / 240, z ? 112 / 150 : 78 / 150); s.position.set(q.x, q.y); s.zIndex = z ? q.y + 3 : q.y - 14; const k = z ? 1 + 0.35 * Math.max(0, 1 - w / 0.16) : 1; s.scale.set(0.27 / Math.sqrt(k), 0.27 * k); s.alpha = z ? Math.max(0.75, 1 - w * 0.05) : 1; }); }
     if (zywyOgien) zywyOgien.krok(czas, { L, P: Pr, G, D });
     const zgasl = (id) => !!id && !!gra.sekrety && gra.sekrety[id] === NOC_KURHANU;   // v569: runy ołtarza przygasają, gdy tej nocy już odpowiedziały
-    if (zimneOpary) zimneOpary.krok(dt, czas, { L, P: Pr, G, D }, (0.7 + 0.3 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.6 * (gra.slonce || 0)));
+    if (zimneOpary) zimneOpary.krok(dt, czas, { L, P: Pr, G, D }, (0.7 + 0.3 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.6 * (gra.slonce || 0)) * (1 - 0.6 * DZIEN.ile));
     if (znakiKlatwy) znakiKlatwy.krok(czas, { L, P: Pr, G, D }, 1 - 0.55 * (gra.slonce || 0), zgasl);
     for (const q of zarWz) { const cel = zgasl(q.sekret) ? 0.3 : 1; q.m = q.m == null ? cel : q.m + (cel - q.m) * Math.min(1, dt * 1.2); q.s.alpha = q.m * (0.8 + 0.16 * Math.sin(czas * 1.7 + q.f) + 0.04 * Math.sin(czas * 5.3 + q.f * 3)) * (1 - 0.45 * (gra.slonce || 0)); }
-    if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)), { L, P: Pr, G, D }, b, gra.wrogowie);
+    if (zywaMgla) zywaMgla.krok(dt, czas, (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.75 * (gra.slonce || 0)) * (1 - 0.5 * DZIEN.ile), { L, P: Pr, G, D }, b, gra.wrogowie);
     if (cmentarzSwiece.length || cmentarzMgla.length) {
       const bliskoXY = (x, y) => Math.hypot(kam.x - x, kam.y - y) < 1500;   // v552: było na sztywno od starego miejsca cmentarza
       const ncC = Math.max(0.45, (gra.mroczek || 0) / 0.8);
@@ -6697,7 +6696,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // audyt_v348 (03_Karawana #2): szerszy, ciepły blask ogniska spinający całe obozowisko (skrzynie/beczki, kociołek, stos drewna i siedzącą postać)
     const OG = RYS.ogien;   // E0.3ag: blask ogniska z pliku rozdziału (Kurhan szerszy i cieplejszy)
     blaskOgnia.position.set(fx + OG.dx, fy - 10); blaskOgnia.tint = OG.tint;
-    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8) * (1 - 0.72 * (klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) : 0));   // v867: za dnia ogień świeci słabiej
+    blaskOgnia.width = blaskOgnia.height = OG.blask * migotO; blaskOgnia.alpha = OG.alfa * Math.max(0.35, gra.mroczek / 0.8) * (1 - 0.88 * (klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) : 0));   // v867: za dnia ogień świeci słabiej
     blaskOkna.position.set(CHATA.okno.x, CHATA.okno.y + 20); blaskOkna.width = blaskOkna.height = 170; blaskOkna.alpha = 0.6 * Math.max(0.2, gra.mroczek / 0.8) * (1 - stanRys.bezDachu);
     blaskIzby.position.set(CHATA.palenisko.x, CHATA.palenisko.y + 20); blaskIzby.width = blaskIzby.height = 190 * migot; blaskIzby.alpha = 0.09 * stanRys.bezDachu * Math.max(0.3, gra.mroczek / 0.8); blaskIzby.tint = 0xff9a58;   // v179 (Patryk: „za jasne, nie widać podłogi”): było 0,5 i biel
 
@@ -6919,7 +6918,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       stawStempel(swiatlaTotemow[i], t.x, t.y - 50, 150 * puls * (1 + 1.5 * bud), jest ? 0.3 + 0.6 * bud : 0);   // już tylko znak, nie brama: słabsze światło
       const bl = blaskiTotemow[i]; bl.visible = jest; bl.position.set(t.x, t.y - 30); bl.width = bl.height = 200 * puls; bl.alpha = (0.2 + 0.8 * bud) * Math.max(0.3, gra.mroczek / 0.8); bl.width = bl.height = 200 * puls * (1 + 1.5 * bud);
     });
-    mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)) * (1 - WYGLAD.bezMgly); });   // v253
+    mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)) * (1 - DZIEN.ile); });   // v253
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
       for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
@@ -6959,7 +6958,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       } }
       ozdobyZGifow(gra);
       for (const b of bujaneWz) b.s.rotation = b.kat * (Math.sin(czas * 6.283 / b.okres) + 0.24 * Math.sin(czas * 16.6 / b.okres));   // v568: pętla na dębie
-    for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB) * (1 - WYGLAD.bezMgly); }   // v253
+    for (const m of mglyZiemi) { const mx = m.x + Math.sin(czas * 0.05 + m.f) * 120, qB = Math.min(1, Math.max(0, (Math.hypot(mx - b.x, (m.y - b.y) * 1.6) - 160) / 300)); m.sp.position.set(mx, m.y); m.sp.alpha = m.a * (0.65 + 0.35 * Math.sin(czas * 0.13 + m.f * 2)) * (0.3 + 0.7 * qB) * (1 - DZIEN.ile); }   // v253
     for (const o of totemyS) {
       const st = gra.totemy && gra.totemy[o.i];
       if (st && st.zniszczony) {                                          // rozbity: przewrócony, szary, bez dymu
@@ -7141,6 +7140,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
     oswietlPostacie(gra, fx, fy, ogienSila, ogienSkala, czas);
     const dzienK = klimat && !gra.krypta ? ileDnia(KLIMAT, gra.mroczek || 0) * (1 - 0.5 * (stanRys.bezDachu || 0)) : 0;   // v867
+    DZIEN.ile = dzienK; if (klimat) { winieta.alpha = winietaGalezi.alpha = 1 - 0.85 * dzienK; przodC.alpha = 1 - 0.5 * dzienK; }   // v885
     const mocK = klimat ? Math.min(1, (gra.mroczek || 0) / 0.5) * (1 - (gra.slonce || 0)) * (1 - 0.85 * (stanRys.bezDachu || 0)) * (1 - 0.6 * dzienK) : 0, kamK = klimat ? { ox, oy, zz, kx, ky, vw, vh, deszczD: stanRys.deszczD, bx: gra.bohater.x * zz + ox, by: gra.bohater.y * zz + oy } : null;   // v844: w chacie i o świcie klimat puszcza
     if (klimat) klimat.krok(dt, czas, kamK, { moc: mocK, ogien: ogienSila, deszcz: RYS.deszcz ? (1 - (gra.slonce || 0)) * (1 - 0.9 * (stanRys.bezDachu || 0)) : 0, tlum: (gra.wrogowie ? gra.wrogowie.length : 0) >= 8, deszczG: deszcz, napis: gra.mysl.czas > 0 ? gra.napisRamka : null, sucho: podDachem });
     if (miejsca) miejsca.krok({ czas, kam: kamK, moc: mocK });   // v848
@@ -7148,7 +7148,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     {
       const f = [];
       if (falaF && falaAktywna) f.push(falaF);
-      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) { u.uDzien = dzienK; u.uWyg[0] = WYGLAD.nr; WYGLAD.bezMgly = WYGLAD.nr ? dzienK : 0; } u.uRozdz = renderer.resolution;
+      if (obrobkaF) { const u = obrobkaF.uniforms; u.uCzas = czas; u.uNoc = Math.min(1, (gra.mroczek || 0) / 0.6); if (klimat) u.uDzien = dzienK; u.uRozdz = renderer.resolution;
         const bk = gra.bohater, lad = bk.stan === 'klatwa' && !bk.klatwaUderzyla ? 0.88 * Math.min(1, bk.t / (KLATWA.ladowanie * 0.75)) : 0, tu = stanRys.tuszEkranu || 0; u.uTusz = stanRys.tuszEkranu = lad > tu ? lad : Math.max(0, tu - dt * 1.5);   // v718
         if (klimat) klimat.swiatla(u, stanRys.zrodla ? [...stanRys.zrodla, [CHATA.okno.x, CHATA.okno.y + 20, 210, 0.7, CIEPLY], ...ognieMapy.map((q, i) => [q[0], q[1], q[2], q[3] * (0.92 + 0.08 * Math.sin(czas * 7.3 + i * 2.1)), q[4] || CIEPLY])] : [], CIEPLY, bk, kamK, mocK, gra.faza === 'walka' || (gra.wrogowie || []).some(e => e.stan !== 'martwy') ? 1 : 0.75 * Math.max(0, Math.min(1, ((gra.mroczek || 0) - 0.5) / 0.25)), dt);
         f.push(obrobkaF); }

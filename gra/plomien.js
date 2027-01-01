@@ -1,6 +1,7 @@
 // v559 (Sal: „żeby ten ogień wyglądał żywiej, jak się pali”, „żeby lekko to światło się poruszało, tylko zmniejszyć ten blask”):
 // żywe płomienie w koszach lokacji z wzorców i ruchome, przygaszone światło z uchylonych wrót Grobowca. Dane: w.plomienie i w.blask (narzedzia/plac/wzorzec.py).
 // Płomień to szum lecący w górę: języki się rozdwajają, gasną i sypią iskrami. Stoi za przodem kosza, więc pręty go przykrywają, a postać za koszem widać przez ogień.
+import { DZIEN } from './klimat.js';
 import { szum } from './mgla.js';
 import { NOC_KURHANU } from './swiat.js';
 const W0 = `
@@ -42,10 +43,11 @@ void main() {
 }`;
 // v878: miękka poświata ognia (Kurhan): okrągła, bez próbek z ekranu, lekko drga razem z płomieniem
 const LUNA = POCZ + `
+uniform float uDz;
 void main() {
   float r = length(vD.xy), t = uCzas + vD.z * 7.0, m = max(0.0, 1.0 - r); m = m * m * (0.35 + 0.65 * m);
   float dr = 0.90 + 0.10 * sin(t * 7.3) * sin(t * 4.1 + 1.0) + 0.05 * sin(t * 13.0);
-  gl_FragColor = vec4(mix(vec3(0.60, 0.15, 0.0), vec3(1.0, 0.40, 0.04), m) * m * 0.60 * dr, m * 0.34);   // v882: zasłania trochę szarości pod spodem, więc blask jest pomarańczowy, a nie mleczny
+  gl_FragColor = vec4(mix(vec3(0.60, 0.15, 0.0), vec3(1.0, 0.40, 0.04), m) * m * 0.60 * dr, m * 0.34) * (1.0 - 0.8 * uDz);   // v882: zasłania trochę szarości pod spodem, więc blask jest pomarańczowy, a nie mleczny
 }`;
 function kwadrat(P, x0, y0, x1, y1, dane) { return new P.Geometry().addAttribute('aVertexPosition', new Float32Array([x0, y0, x1, y0, x1, y1, x0, y1]), 2).addAttribute('aDane', new Float32Array(dane), 3).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])); }
 
@@ -53,7 +55,7 @@ export function zrobPlomienie(P, wzorce, obrazy, aktorzy, luna) {
   const L = wzorce.filter(w => w.plomienie || w.blask); if (!L.length) return null;
   const T = P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }), UU = [], M = [];
   const dodaj = (geo, sh, z, tryb) => { const m = new P.Mesh(geo, sh); m.zIndex = z; m.eventMode = 'none'; if (tryb != null) m.blendMode = tryb; aktorzy.addChild(m); M.push(m); return m; };
-  const U = { uSzum: T, uCzas: 0, uMoc: 1 }, WN = []; UU.push(U); const sh = P.Shader.from(W0, OGIEN, U), shL = luna ? P.Shader.from(W0, LUNA, U) : null; let nr = 0;
+  const U = { uSzum: T, uCzas: 0, uMoc: 1, uDz: 0 }, WN = []; UU.push(U); const sh = P.Shader.from(W0, OGIEN, U), shL = luna ? P.Shader.from(W0, LUNA, U) : null; let nr = 0;
   const wlasny = (id, nr) => { const u = { uSzum: T, uCzas: 0, uMoc: 1 }; UU.push(u); WN.push({ id, nr, u }); return P.Shader.from(W0, OGIEN, u); };   // v566: łuczywo na ścianie, która przygasa po wejściu do środka, gaśnie razem z nią
   for (const w of L) {
     for (const [x, y, pol, wys, linia, wn, noc] of w.plomienie || []) { const s = (nr++ * 1.37) % 5 + 0.2, a = 1.15, g = 1.9; const m = dodaj(kwadrat(P, x - pol * a, y - wys * g, x + pol * a, y, [-a, g, s, a, g, s, a, 0, s, -a, 0, s]), wn == null ? sh : wlasny(w.id, wn), linia - 0.6); m.os = { x, y: y - wys / 2, r: 160 }; m.noc = noc; if (shL && wn == null && wys > 20) { const R = wys * 2.3, c = y - wys * 0.45, l = dodaj(kwadrat(P, x - R, c - R, x + R, c + R, [-1, -1, s, 1, -1, s, 1, 1, s, -1, 1, s]), shL, linia - 0.5, P.BLEND_MODES.ADD); l.os = { x, y: c, r: R }; l.noc = noc; } }   // v571: noc = ogień tylko w tej nocy (kuźnia polowa w obozie 1)
@@ -64,5 +66,5 @@ export function zrobPlomienie(P, wzorce, obrazy, aktorzy, luna) {
     dodaj(new P.Geometry().addAttribute('aVertexPosition', new Float32Array(poz), 2).addAttribute('aDane', new Float32Array(dane), 3).addIndex(new Uint16Array(ind)), P.Shader.from(W0, BLASK, Ub), linia + 0.5, P.BLEND_MODES.ADD).os = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: 320 };
   }
   for (const [x, y, R, linia] of (shL && luna.length ? luna : [])) { const s = (nr++ * 1.37) % 5; dodaj(kwadrat(P, x - R, y - R * 0.72, x + R, y + R * 0.72, [-1, -1, s, 1, -1, s, 1, 1, s, -1, 1, s]), shL, linia, P.BLEND_MODES.ADD).os = { x, y, r: R }; }   // v878 (Ati: „wyprana poświata ogniska”): nasycony pomarańcz przy ognisku
-  return { wnetrza: WN, krok(czas, k) { for (const u of UU) u.uCzas = czas % 2048; for (const m of M) m.visible = (!m.noc || m.noc === NOC_KURHANU) && m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
+  return { wnetrza: WN, krok(czas, k) { for (const u of UU) { u.uCzas = czas % 2048; u.uDz = DZIEN.ile; } for (const m of M) m.visible = (!m.noc || m.noc === NOC_KURHANU) && m.os.x > k.L - m.os.r && m.os.x < k.P + m.os.r && m.os.y > k.G - m.os.r && m.os.y < k.D + m.os.r; } };
 }
