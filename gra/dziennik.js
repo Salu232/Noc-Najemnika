@@ -52,7 +52,7 @@ export function dziennik(gra, dotyk = false) {
     const totem = MIEJSCA.find(m => m.id === 'totem');
     const reszta = MIEJSCA.filter(m => m !== totem && !m.opcja);              // v222: zakątki Kurhanu dziennik przemilcza
     const ile = gra.odkryte.filter(id => reszta.some(m => m.id === id) || id === 'totem').length + (DZ.pierwszaKartka ? Math.min(1, gra.kartki) : 0), wszystkie = reszta.length + (totem ? 1 : 0) + (DZ.pierwszaKartka ? 1 : 0);
-    licznik = { ile, z: wszystkie }; tytul = `Zmierzch · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
+    licznik = { ile, z: wszystkie }; tytul = `Dzień · obejrzane ${ile} z ${wszystkie}`; cel = 'Rozejrzyj się, zanim zapadnie noc';
     if (!totem && wszystkie > 1 && ile === wszystkie - 1) cel = 'Zostało jedno miejsce. Gdy je obejrzysz, zapadnie noc';   // v602: Kurhan nie ma totemu, a opał i świeca tylko o zmierzchu
     if (gra.wracaT > 0) cel = 'Obejrzane. Wróć do ognia, zanim zapadnie noc';   // v749: noc czeka na powrót do obozu, najwyżej minutę
     const starzec = gra.handlarz && gra.handlarz.widac > 0.5;   // v600: przed nocą, taniej niż między falami

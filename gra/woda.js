@@ -55,7 +55,7 @@ void main() {
   vec3 c = plyn(vS, d, t, uRozm), cm = texture2D(uWoda, vS / uRozm, 4.5).rgb; c = mix(cm, c, 0.82) * uTint * (0.80 + 0.20 * g); float gora = smoothstep(-0.2, 0.8, -vD.y * vN.z);                      // brzeg z tyłu rzuca cień na wodę
   c *= 1.0 - gora * 0.40 * smoothstep(0.34, 0.68, b);
   vec3 bl = mix(texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0).rgb, texture2D(uBloto, vec2(vS.x, vS.y / 0.62) / 470.0, 3.5).rgb, 0.25) * uTint, z = bl * mix(0.80, 1.0, smoothstep(0.70, 0.90, b)) * (0.90 + 0.4 * (sz + 0.5));
-  float bd = smoothstep(1.0, 0.45, length((vS - uBrod.xy) / vec2(uBrod.z, uBrod.z * 0.62)) + s2 * 0.35), plyc = max(smoothstep(0.42, 0.69, b + s3 * 0.08), bd * 0.30) * (1.0 - uj); c = mix(c, bl * vec3(0.66, 0.76, 0.76) + c * 0.28, plyc * 0.80);                              // płycizna: dno widać przez wodę
+  float bd = smoothstep(1.0, 0.45, length((vS - uBrod.xy) / vec2(uBrod.z, uBrod.z * 0.62)) + s2 * 0.35), plyc = max(smoothstep(0.42, 0.69, b + s3 * 0.08), bd * 0.92) * (1.0 - uj); c = mix(c, bl * vec3(0.66, 0.76, 0.76) + c * 0.28, plyc * 0.80);                              // płycizna: dno widać przez wodę
   c += smoothstep(0.56, 0.78, g + 0.35 * s2) * smoothstep(0.58, 0.64, b) * smoothstep(0.71, 0.65, b) * vec3(0.075, 0.09, 0.09);                          // cienka, porwana piana przy brzegu
   a *= mix(1.0, mix(0.10, 0.60 + 0.25 * g, w), bd); gl_FragColor = vec4(mix(z, c, w) * a, a);
 }`;

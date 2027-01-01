@@ -95,7 +95,7 @@ export function plotnoEcha(k, rys, { rozsyp = 0, przes = 0, zanik = 16, odbij = 
 }
 
 // ---- na mapie: sprite'y w warstwie aktorów, światło w warstwie blasków, płatki popiołu
-export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
+export function rysownikEch(P, { aktorzy, blaski, okna = {}, dzien = () => 0, sciana = () => 1 }) {
   const obrazy = {};   // v710: arkusze rozpakowane zawczasu, żeby pierwsza klatka sceny nie szarpnęła
   for (const n of Object.keys(ARKUSZE)) { const im = new Image(); im.onload = () => { (typeof createImageBitmap === 'function' ? createImageBitmap(im) : Promise.resolve(im)).catch(() => im).then(b => { obrazy[n] = b; }); }; im.src = new URL(`../grafika/kurhan/echo-${n}.webp`, import.meta.url).href; }
   const pula = []; let grafika = null, popiol = null, ostatnio = -9, id = null; const platki = [];
@@ -122,15 +122,16 @@ export function rysownikEch(P, { aktorzy, blaski, okna = {} }) {
         if (!r.bezPostaci) { o.save(); o.translate(r.postacDx || 0, r.postacDy || 0); o.scale(sk, sk); if (w.rzecz) { o.beginPath(); o.rect(-40, -80, 80, 80 + 3); o.clip(); } postac(o, r.poza, w.s); if (!w.rzecz) rz(false); o.restore(); }
         if (w.rzecz && !r.bezPostaci) { o.save(); o.beginPath(); o.rect(-60, -15 + (r.rzeczy[0][2] || 0), 120, 40); o.clip(); rz(false); o.restore(); }
       }, { rozsyp: roz, przes: (e.t * 9 + i * 71) % 256, zanik: im ? 5 : r.zanik ?? lerp(15, 3, Math.min(1, r.poza.pada || 0)), odbij: im ? r.odbijKl || 1 : r.odbij || 1, woda: r.woda || 0 }); p.t.update(); }
-      for (const [s, a] of im ? [[p.a, 0.8], [p.b, 0.1]] : [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set((im && w.wiel || 1) / KL); s.position.set(x, y + (r.woda || 0)); s.alpha = al * a * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y + (w.nad || 0);
+      for (const [s, a] of im ? [[p.a, 0.8], [p.b, 0.1]] : [[p.a, 0.74], [p.b, 0.2]]) { s.scale.set((im && w.wiel || 1) / KL); s.position.set(x, y + (r.woda || 0)); s.tint = im ? 0xa9b6c6 : 0xffffff; s.alpha = al * a * (1 - 0.42 * dzien()) * (0.94 + 0.06 * Math.sin(czas * 7 + i)); } p.a.zIndex = y + (w.nad || 0);
       if (roz > 0.02 && roz < 0.95 && Math.random() < dt * 60) { const z0 = 1.1 + Math.random() * 1.2; platki.push({ x: x + (Math.random() - 0.5) * 26 * sk, y: y - Math.random() * 72 * sk * (r.poza.pada ? 0.3 : 1), vx: 6 + Math.random() * 16, vy: -8 - Math.random() * 22, z: z0, z0, r: 0.8 + Math.random() * 1.3, f: Math.random() * 6, c: [0x9aa1a9, 0x757c85, 0xbcc3ca][Math.random() * 3 | 0] }); }
     }
     for (; i < pula.length; i++) pula[i].a.visible = pula[i].b.visible = false;
     // lina dzwonu i okiennice
-    if (S.lina || S.okiennice) { if (!grafika) { grafika = new P.Graphics(); aktorzy.addChild(grafika); } grafika.visible = true; grafika.clear(); grafika.alpha = wej * (1 - wsp) * 0.8;
+    if (S.lina || S.okiennice) { if (!grafika) { grafika = new P.Graphics(); aktorzy.addChild(grafika); } grafika.visible = true; grafika.clear(); grafika.alpha = wej * (1 - wsp) * (0.8 - 0.25 * dzien()) * (S.okiennice && (okna[e.id] || [])[0] ? sciana(okna[e.id][0]) : 1);   // v897: okna bledną razem ze ścianą domu, nie wiszą w powietrzu
+     
       if (S.lina) { const l = S.lina, sam = e.t > l.puszcza, c = Math.sin(e.t * Math.PI * 2 / 2.2), x = e.x + l.x, y = e.y + l.y, [ux, h] = obrazy[S.obraz] ? l.dlon(e.t) : [0, -72 - c * 13]; grafika.zIndex = y - 2; grafika.lineStyle(1.7, 0xc4cbd3, 0.9).moveTo(x + 2, y - 330).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4) * 5 : 0), y - 200, x + ux, y + h).quadraticCurveTo(x + (sam ? Math.sin(e.t * 2.4 + 1) * 9 : 2), y + h + 25, x + (sam ? Math.sin(e.t * 2.4 + 1.6) * 7 : 1), y + h + 46); }
       if (S.okiennice) { grafika.zIndex = 1e5; (okna[e.id] || []).forEach(([wx, wy, sz, wys, sko], n) => { const q = Math.max(0, Math.min(1, (e.t - (S.okiennice[n] ?? 99)) / 0.9)), q2 = q * q * (3 - 2 * q), pt = (u, v) => [wx + u * sz, wy + v * wys + u * sz * sko], wiel = (l, k, a) => grafika.lineStyle(0).beginFill(k, a).drawPolygon(l.flat()).endFill();
-        wiel([pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], 0xc9d2dc, 0.2 * (1 - q2) + 0.03); if (q < 0.98) { const g = pt(0.5, 0.42); grafika.beginFill(0xd5dce4, 0.42 * (1 - q2)).drawEllipse(g[0], g[1], sz * 0.15, wys * 0.13).drawEllipse(g[0], g[1] + wys * 0.36, sz * 0.27, wys * 0.24).endFill(); }
+        wiel([pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], 0xc9d2dc, 0.2 * (1 - q2) + 0.03); if (q < 0.98) { const g = pt(0.5, 0.4), m = 0.55 * (1 - q2); grafika.beginFill(0x10141a, m).drawEllipse(g[0], g[1], sz * 0.12, wys * 0.105).endFill(); wiel([[-0.06, 0.06], [0.06, 0.06], [0.1, 0.15], [0.28, 0.22], [0.34, 0.34], [0.35, 0.58], [-0.35, 0.58], [-0.34, 0.34], [-0.28, 0.22], [-0.1, 0.15]].map(([u, v]) => pt(0.5 + u, 0.4 + v)), 0x10141a, m); }   // v897 (film Sala, 54:44): głowa i barki zamiast dwóch jasnych kółek
         const s = 0.5 * (0.18 + 0.82 * q2), o = 0.5 * 0.42 * (1 - q2); wiel([pt(0, 0), pt(s - (1 - q2) * 0.32, -o * 0.3), pt(s - (1 - q2) * 0.32, 1 + o * 0.5), pt(0, 1)], 0x939ba5, 0.62); wiel([pt(1, 0), pt(1 - s + (1 - q2) * 0.32, o * 0.3), pt(1 - s + (1 - q2) * 0.32, 1 + o * 0.9), pt(1, 1)], 0x7d858f, 0.62); grafika.lineStyle(0.8, 0x20242b, 0.7); for (const u of [0.17, 0.34, 0.66, 0.83]) if (q > 0.6) grafika.moveTo(...pt(u, 0)).lineTo(...pt(u, 1)); grafika.moveTo(...pt(s, 0.3)).lineTo(...pt(0, 0.3)).moveTo(...pt(s, 0.72)).lineTo(...pt(0, 0.72)); }); }
     } else if (grafika) grafika.visible = false;
   };

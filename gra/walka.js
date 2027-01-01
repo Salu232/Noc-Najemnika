@@ -1290,6 +1290,7 @@ export function aktualizuj(gra, dt, w) {
   const zagada = !przyKamieniu(gra) && mozeZagadac(gra); if (zagada && w.akcja) { w.akcja = false; zagadajWedrowca(gra); return; }   // v628
   aktualizujBohatera(gra, dt, w); if (gra.kamienAkcja && gra.bohater.stan === 'wolny') gra.akcja = gra.kamienAkcja; else if (scenaKamienia(gra)) gra.akcja = null; if (zagada && gra.bohater.stan === 'wolny') gra.akcja = 'wedrowiec';
   if (WNETRZA.length) krokWnetrz(gra, dt, w, WNETRZA);   // v785
+  if (gra.bohater.drewno && (gra.bohater.stan === 'cios' || gra.faza === 'swit' || gra.faza === 'wedrowka')) gra.bohater.drewno = false;   // v898 (film 90:15 do 98:45): kto bije mieczem, ten upuścił polano; rano też już go nie niesie
   if (gra.scenaBossa) gra.akcja = null;   // v829
   if (gra.odkryj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'obejrzyj';
   else if (gra.przyjrzyj && gra.bohater.stan === 'wolny' && !gra.bohater.spi) gra.akcja = 'przyjrzyj';   // v506
@@ -2740,7 +2741,8 @@ function odpoczynekWObozie(gra, dt, w) {                                // zwrac
 function obozowisko(gra, w) {                                          // E przy ogniu albo przy posłaniu (aktualizujCele, gdy nic innego nie czeka)
   const b = gra.bohater; if (gra.faza === 'walka' || b.siedzi || b.spi || b.wstajePosl > 0 || b.wstajeZOgnia > 0 || b.drewno) return;   // v287 (Patryk: „dodaj na polanę z bagnem”)
   const p = poslanieBohatera(), pz = poslanieStan(gra), rano = gra.faza === 'swit' || gra.faza === 'wedrowka' || gra.faza === 'koniec';   // v325: posłanie na każdej mapie
-  const przyPosl = !ROZDZIAL.poslanieWIzbie && Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r;   // v623 (Sal: „posłanie łapie z zewnątrz przy ognisku”): na Polanie śpi się tylko w izbie chaty (wChacie)
+  const nocTrwa = gra.faza === 'przerwa', naPosl = !ROZDZIAL.poslanieWIzbie && Math.hypot(b.x - p.x, (b.y - p.y) * 1.3) < POSLANIA.bohater.r, przyPosl = naPosl && !nocTrwa;   // v898 (Kurhan, film 56:55 i 87:35: sen 4 s przed falą): od zmroku do świtu nie da się położyć, przy ogniu można usiąść
+    // v623 (Sal: „posłanie łapie z zewnątrz przy ognisku”): na Polanie śpi się tylko w izbie chaty (wChacie)
   const przyOgniu = Math.hypot(b.x - OGNISKO.x, b.y - OGNISKO.y) < OBOZ.siedzi.r || LAWKI.some(l => Math.hypot(b.x - l.siad.x, b.y - l.siad.y) < 62);
   // audyt_v348: wyraźne rozdzielenie stref — przy posłaniu: rozłożenie/sen (działa na każdej mapie i o każdej porze poza walką), przy samym ognisku: usiądź przy ogniu
   if (przyPosl && pz.cel === 0 && pz.rozl === 0) {
@@ -2768,7 +2770,7 @@ function obozowisko(gra, w) {                                          // E przy
       w.akcja = false; b.doLawki = najblizszaLawka(b); b.doLawkiT = 0; b.lawka = null;
       if (!b.doLawki) usiadzPrzyOgniu(gra);
     }
-  }
+  } else if (naPosl && nocTrwa) gra.akcja = 'poslanieNoc';
 }
 
 // v270 (Patryk, 4 XII 0:21: „trzeba dorobić bossowi z 2 ataki jakieś”): wędrowiec jako boss ma poza doskokiem dwa ataki.
@@ -3699,8 +3701,8 @@ function aktualizujEtapy(gra, dt) {
     } else if (DO) {   // v231: dojście do następnego obozu: o zmierzchu nowa noc (przejście jak na bagno)
       const c = gra.celObozu;
       if (c && Math.hypot(b.x - c.x, b.y - c.y) < DO.doszedl) { gra.faza = 'odchodzi'; gra.zdarzenia.push({ typ: 'kurhan-dalej' }); }
-      else if (gra.wedrowkaT > DO.co && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < DO.zDala)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
-        gra.wedrowkaT = 0; powiedz(gra, DO.podpowiedz[NOC_KURHANU], 4); }
+      else if (gra.wedrowkaT > (gra.podpowiedzDnia ? 150 : DO.co) && (gra.podpowiedzDnia || 0) < 2 && gra.mysl.czas <= 0 && !(c && Math.hypot(b.x - c.x, b.y - c.y) < DO.zDala)) {   // v272 (Ati z nagrania 06:03): wskazówka tylko z daleka, nie przed samą bramą
+        gra.wedrowkaT = 0; gra.podpowiedzDnia = (gra.podpowiedzDnia || 0) + 1; powiedz(gra, DO.podpowiedz[NOC_KURHANU], 4); }   // v898 (film 63:06 do 63:57): ta sama kwestia padała co 25 s
     } else {   // E0.3ae: wyjście rano i podpowiedź w drodze z pliku rozdziału (wyjscieRano w polana.js i bagno.js), zamiast „czy to Bagno”
       const WR = ROZDZIAL.wyjscieRano;
       const wyszedl = WR.strona === 'poludnie' ? b.y > WYS - 170 && odDrogi(b.x, b.y) < DROGA_SZER * 1.3 : b.y < 150 && odDrogiPolnoc(b.x, b.y) < DROGA_SZER * 1.3;
@@ -3731,7 +3733,7 @@ function aktualizujEtapy(gra, dt) {
       gra.fazaCzas = 0; gra.czekaT = (gra.czekaT || 0) + dt;
       if (gra.czekaT > 9 && gra.mysl.czas <= 0) { gra.czekaT = 0; powiedz(gra, 'Wiedźma czeka. Podejdź do niej.', 4); }
     } else if (gra.fazaCzas <= 0 && ROZDZIAL.dzienObozy && NOC_KURHANU < OBOZY.length) {   // v231: rano dalej na północ, do następnego obozu. E0.3af: myśl z kurhan.js (dzienObozy.myslRano)
-      const cel = OBOZY[NOC_KURHANU]; gra.faza = 'wedrowka'; gra.wedrowkaT = 0; gra.celObozu = cel;
+      const cel = OBOZY[NOC_KURHANU]; gra.faza = 'wedrowka'; gra.wedrowkaT = 0; gra.podpowiedzDnia = 0; gra.celObozu = cel;
       powiedz(gra, ROZDZIAL.dzienObozy.myslRano[NOC_KURHANU], 6);
     } else if (gra.fazaCzas <= 0 && ROZDZIAL.kopiecRano && gra.bossPadl && WEJSCIE_KOPCA) {   // v276: po wędrowcu bez planszy: płyta schodzi w ziemię, wejście czeka. E0.3af: myśl z kurhan.js (kopiecRano)
       gra.faza = 'wedrowka'; gra.wedrowkaT = 0; if (!poWygranej(gra, ROZDZIAL.kamien, POM_KAMIENIA)) { otworzKopiec(gra); powiedz(gra, ROZDZIAL.kopiecRano.mysl, 5); }   // v631: po „Wstrzymaj dłoń” płyta stoi, trzeba ją otworzyć samemu

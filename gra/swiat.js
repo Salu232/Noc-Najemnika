@@ -727,6 +727,7 @@ export const odStrumyka = (x, y) => { if (TAFLA && TAFLA.deska(x, y) > -20) retu
 // v896 (Sal, zrzut 21:19: krąg wody pod nogami na trawie): gdzie naprawdę widać wodę. Rysunek strumienia (woda.js) jest skrócony w pionie (0.62), a odStrumyka mierzy równo w obie strony,
 // więc przy nurcie płynącym w poziomie brodziło się jeszcze 40 j. za brzegiem. odStrumyka zostaje dla lasu i detali (ziarno), do brodzenia służy wWodzie.
 const SKROT_WODY = 0.62, BRZEG_WODY = 0.74, BROD_WIEL = WZORCE.flatMap(w => (w.brod || w.woda || []).map(q => q.map(([x, y]) => ({ x, y }))));   // brod: brzeg wody na obrazie, obrysowany po ekranie
+const BROD_OD_BRZEGU = 26, NURT_WIEL = WZORCE.filter(w => w.id === 'mostek').flatMap(w => w.brod || w.woda || []).map(q => ({ w: q.map(([x, y]) => ({ x, y })), x0: Math.min(...q.map(a => a[0])), x1: Math.max(...q.map(a => a[0])), y0: Math.min(...q.map(a => a[1])), y1: Math.max(...q.map(a => a[1])) }));   // v898
 export function wWodzie(x, y) {
   if (TAFLA && TAFLA.deska(x, y) > -20) return false;
   if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return false; if (BROD_WIEL.some(q => wWielokacie(x, y, q))) return true; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return false; }
@@ -1053,6 +1054,8 @@ if (M.chataPolany && !CHATA.wz) {
 
 if (WZORCE.length) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) if (wWzorcu(L[i].x, L[i].y, 50) || (STRUMYK.length && odStrumyka(L[i].x, L[i].y) < 64) || odJeziora(L[i].x, L[i].y) > -40) L.splice(i, 1);   // v552: kępy i detale nie leżą na tle wzorca
 if (M.detale?.nieZaDrzewem) for (let i = DETALE.length - 1; i >= 0; i--) { const d = DETALE[i]; if (M.detale.nieZaDrzewem.includes(d.rys) && DRZEWA.some(t => Math.abs(t.x - d.x) < 130 && t.y - d.y > -30 && t.y - d.y < 260)) DETALE.splice(i, 1); }   // v860: pniak i czaszka w gałęziach wyglądały, jakby wisiały na drzewie
+// v897 (film Sala z 1.01, 79:30 i 82:30: drzewo na środku drogi, przezroczyste na bohaterze): pień stał obok, ale korona leżała na trakcie. Takie drzewa schodzą dopiero tu, po całym losowaniu, więc reszta mapy się nie rusza.
+if (M.drogaBezKoron) { const [sz, wz] = M.drogaBezKoron, pkt = [DROGA, ...TROPY.map(t => t.pkt)].flat(); for (let i = DRZEWA.length - 1; i >= 0; i--) { const d = DRZEWA[i], h = d.hW || d.h; if (!d.niski && pkt.some(p => d.y > p.y && d.y - p.y < h * wz && Math.abs(p.x - d.x) < h * sz)) DRZEWA.splice(i, 1); } }
 if (M.drogaCzysta) for (const L of [OZDOBY, DETALE]) for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.stoi && !o.plaskie) { if (M.drogaKepy && (odDrogi(o.x, o.y) < M.drogaKepy || TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - o.x, p.y - o.y) < t.szer * 0.8)))) L.splice(i, 1); continue; }   // v841 (Sal, zrzut drogi z krzakami): kępa nie rośnie w koleinach   // v558: łaty mchu i liści nie leżą na trakcie ani na ścieżkach, stojące kępy zostają na poboczu
   if (odDrogi(o.x, o.y) < M.drogaCzysta || TROPY.some(t => t.pkt.some(p => Math.hypot(p.x - o.x, p.y - o.y) < t.szer * 1.5)) || SCIEZKI.some(t => t.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 75))) L.splice(i, 1); }
 // Siatka drzew, żeby szybko sprawdzać zderzenia.
@@ -1233,6 +1236,8 @@ export function zderzenia(p, r, plywa = false, prog = null) {   // prog podaje t
       if (best) { p.x = best.x; p.y = best.y; }
     }
   }
+  if (POKLAD && (p.promien || p.typ || p.stan)) for (const q of NURT_WIEL) if (p.x > q.x0 && p.x < q.x1 && p.y > q.y0 && p.y < q.y1 && wWielokacie(p.x, p.y, q.w) && !wWielokacie(p.x, p.y, POKLAD)) {   // v898 (Neon, film 63:20): w rwącą rzekę przy moście wejdzie się po kolana przy brzegu, dalej nurt nie puszcza; na drugą stronę tylko mostem
+    const n = najblizszyNaBrzegu(p, q.w); if (n.d > BROD_OD_BRZEGU) { p.x = n.x + (p.x - n.x) / n.d * BROD_OD_BRZEGU; p.y = n.y + (p.y - n.y) / n.d * BROD_OD_BRZEGU; } }
   const cx = (p.x / KOM) | 0, cy = (p.y / KOM) | 0;
   for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) {
     const lista = siatka.get(ix * 1000 + iy); if (!lista) continue;

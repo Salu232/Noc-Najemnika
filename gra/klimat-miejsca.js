@@ -35,7 +35,7 @@ function cienZaulkow(P, { x, y, r, moc = 0.6, lampy = [] }, bryly, PERSP) {
 
 export function zrobMiejsca(P, M, { plamki, bryly, bruk, mgla, PERSP }) {
   const C = new P.Container(), staleC = new P.Container(), ogienC = new P.Container(), swiatloC = new P.Container(), mglaC = new P.Container(); C.eventMode = 'none'; C.addChild(staleC, ogienC, swiatloC, mglaC);
-  if (M.zaulki) staleC.addChild(cienZaulkow(P, M.zaulki, bryly, PERSP));
+  const zaulki = M.zaulki ? staleC.addChild(cienZaulkow(P, M.zaulki, bryly, PERSP)) : null;
   for (const q of M.czern || []) staleC.addChild(cienKonstrukcji(P, q, () => 1));
   if (M.styki) { const g = plotno(64, 64), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,0.72)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = P.Texture.from(g.canvas);
     for (const [x, y, rx, ry, a] of M.styki) { const s = new P.Sprite(t); s.anchor.set(0.5); s.position.set(x, y); s.width = rx * 2; s.height = ry * 2; s.alpha = a; staleC.addChild(s); } }   // v853: cień kontaktowy rekwizytów
@@ -47,12 +47,13 @@ export function zrobMiejsca(P, M, { plamki, bryly, bruk, mgla, PERSP }) {
     const S = m.sciezka, dl = [0]; for (let i = 1; i < S.length; i++) dl.push(dl[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
     for (let i = 0; i < m.ile; i++) { const s = new P.Sprite(mgla[i % mgla.length]); s.anchor.set(0.5); s.tint = m.barwa || 0xa9bcc6; mglaC.addChild(s); kleby.push({ s, m, S, dl, f: i / m.ile, b: los(i, 3) - 0.5, skala: 0.8 + los(i, 5) * 0.5 }); }
   }
-  return { C, krok({ czas, kam, moc }) {
+  return { C, krok({ czas, kam, moc, dzien = 0 }) {
+    const wDzien = 1 - 0.68 * dzien; if (zaulki) zaulki.alpha = 1 - 0.6 * dzien;   // v898: w dzień mgła z krypty i zimna poświata tylko lekko, bez białej plamy na schodach
     const widac = (x, y, r) => Math.abs(x - kam.kx) < kam.vw / kam.zz / 2 + r && Math.abs(y - kam.ky) < kam.vh / kam.zz / 2 + r;
     ogienC.alpha = 0.93 + 0.05 * Math.sin(czas * 3.1) + 0.02 * Math.sin(czas * 7.7);
     pl.od();
     if (moc > 0.02) {
-      (M.poswiaty || []).forEach(([x, y, rx, ry, barwa, sila], i) => { if (widac(x, y, rx * 2)) pl.d(x, y, rx, ry, barwa, sila * moc * (0.88 + 0.12 * Math.sin(czas * 1.3 + i * 2)), true); });
+      (M.poswiaty || []).forEach(([x, y, rx, ry, barwa, sila], i) => { if (widac(x, y, rx * 2)) pl.d(x, y, rx, ry, barwa, sila * moc * (1 - 0.86 * dzien) * (0.88 + 0.12 * Math.sin(czas * 1.3 + i * 2)), true); });
       blyski.forEach((b, n) => { if (!widac(b.x, b.y, 400)) return; const og = 0.84 + 0.1 * Math.sin(czas * 6.1 + n * 2.3) + 0.06 * Math.sin(czas * 11.3 + n);
         pl.d(b.x, b.y + b.ry * 0.4, b.rx * 0.95, b.ry * 0.8, b.barwy[1], b.moc * moc * og * 0.26, true);
         for (const [x, y, sz, q, f] of b.L) { const a = b.moc * moc * og * q * (0.62 + 0.38 * Math.sin(czas * (1.6 + (f % 1)) + f)); if (a > 0.03) { pl.d(x, y, sz * 1.5, sz * 0.5, b.barwy[1], a * 0.45, true); pl.d(x, y - 1, sz * 0.8, 1.7, b.barwy[0], a, true); } } });
@@ -61,6 +62,6 @@ export function zrobMiejsca(P, M, { plamki, bryly, bruk, mgla, PERSP }) {
     for (const k of kleby) { const t = (k.f + czas / k.m.czas) % 1, L = k.dl[k.dl.length - 1] * t; let i = 1; while (i < k.S.length - 1 && k.dl[i] < L) i++;
       const q = (L - k.dl[i - 1]) / (k.dl[i] - k.dl[i - 1]), x = k.S[i - 1][0] + (k.S[i][0] - k.S[i - 1][0]) * q, y = k.S[i - 1][1] + (k.S[i][1] - k.S[i - 1][1]) * q, r = k.skala * (0.75 + 0.6 * t);
       k.s.visible = widac(x, y, k.m.szer); if (!k.s.visible) continue;
-      k.s.position.set(x + k.b * k.m.szer * 0.5, y + k.b * k.m.wys * 0.35 + Math.sin(czas * 0.4 + k.f * 9) * 4); k.s.width = k.m.szer * r; k.s.height = k.m.wys * r; k.s.alpha = k.m.moc * Math.sin(Math.PI * t) * (0.85 + 0.15 * Math.sin(czas * 0.6 + k.f * 12)); }
+      k.s.position.set(x + k.b * k.m.szer * 0.5, y + k.b * k.m.wys * 0.35 + Math.sin(czas * 0.4 + k.f * 9) * 4); k.s.width = k.m.szer * r; k.s.height = k.m.wys * r; k.s.alpha = k.m.moc * wDzien * Math.sin(Math.PI * t) * (0.85 + 0.15 * Math.sin(czas * 0.6 + k.f * 12)); }
   } };
 }

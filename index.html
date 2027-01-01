@@ -5,7 +5,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap&subset=latin-ext">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap&subset=latin-ext" media="print" onload="this.media='all'">
 <script>try { if (/noc-stan=/.test(window.name || '') || (localStorage.getItem('noc-przejscie') && localStorage.getItem('noc-stan'))) { document.documentElement.classList.add('przejscie'); document.documentElement.dataset.most = (/noc-mapa=(\w+)/.exec(window.name || '') || [])[1] || localStorage.getItem('noc-przejscie') || ''; var o = new Image(), m = document.documentElement.dataset.most; o.fetchPriority = 'high'; o.src = 'grafika/prolog-' + (m === 'bagno' ? 'bagno' : /kurhan|krypta/.test(m) ? 'kurhan' : 'tlo') + '.webp'; window.__obrazMostu = o; } } catch (e) { /* */ }</script>
 <style>
 /* Gra na cały ekran. Na wierzchu: pasek życia w lewym górnym rogu, etap na środku u góry,
@@ -232,9 +232,9 @@ html:not(.tryb-testu) #ekran-pauzy .bronie, html:not(.tryb-testu) #ekran-pauzy .
 }
 #mysl.widac { opacity: 1; }
 /* v714: karta świtu (podsumowanie nocy) na pergaminie, z prawej strony ekranu, sama znika */
-#karta-switu { position: fixed; z-index: 2; right: max(26px, env(safe-area-inset-right, 0px)); top: 50%; width: 270px; box-sizing: border-box; padding: 26px 34px 28px; transform: translate(24px, -50%) rotate(1.2deg); opacity: 0; transition: opacity 0.9s, transform 0.9s; pointer-events: none; text-align: center; color: #2e1f12; isolation: isolate; will-change: transform, opacity; }   /* v838 (nagranie Sala): pergamin z cieniem leży osobno pod napisami; z cieniem na całej karcie u Sala po sekundzie znikał tekst */
+#karta-switu { position: fixed; z-index: 2; right: max(44px, env(safe-area-inset-right, 0px)); top: 50%; width: 270px; box-sizing: border-box; padding: 26px 34px 28px; transform: translate(24px, -50%); opacity: 0; transition: opacity 0.9s, transform 0.9s; pointer-events: none; text-align: center; color: #2e1f12; isolation: isolate; will-change: transform, opacity; }   /* v838 (nagranie Sala): pergamin z cieniem leży osobno pod napisami; z cieniem na całej karcie u Sala po sekundzie znikał tekst */
 #karta-switu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("grafika/ui/kartka-pergamin.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65)); }
-#karta-switu.widac { opacity: 1; transform: translate(0, -50%) rotate(1.2deg); }
+#karta-switu.widac { opacity: 1; transform: translate(0, -50%); }
 #karta-switu h3 { margin: 0 0 8px; padding-bottom: 6px; font: 700 23px/1.1 var(--font-tytul); letter-spacing: 0.06em; color: #6a2413; border-bottom: 1px solid rgba(90, 50, 20, 0.45); }
 #karta-switu p { margin: 5px 0 0; font: 600 18px/1.3 var(--font-tekst); } #karta-switu p.dobra { color: #7a3a08; font-weight: 700; }
 #mysl[hidden], #mysl:empty { display: none !important; }
@@ -915,11 +915,13 @@ dl#wynik dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* v626 (ECHA_SNY_WYBORY §3): sen: ściemnienie, przygaszony kadr z powolnym najazdem, zdania jedno po drugim, powrót */
 #ekran-snu { position: fixed; inset: 0; z-index: 60; background: #000; overflow: hidden; cursor: pointer; animation: sen-calosc var(--sen, 8s) linear both; }
 #ekran-snu[hidden] { display: none; }
-#ekran-snu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.82) saturate(0.8); -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 46%, #000 48%, transparent 100%); mask-image: radial-gradient(ellipse 74% 78% at 50% 46%, #000 48%, transparent 100%); animation: sen-kadr var(--sen, 8s) linear both; }
-#ekran-snu::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(to top, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.62) 55%, transparent); pointer-events: none; }
-#tekst-snu { position: absolute; left: 50%; bottom: 7%; z-index: 1; width: min(820px, 88vw); transform: translateX(-50%); text-align: center; font: italic clamp(18px, 2.5vh, 27px)/1.45 Georgia, serif; color: #e9e2d2; text-shadow: 0 2px 6px #000, 0 0 22px #000, 0 0 40px #000; }
+#ekran-snu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform, opacity; animation: sen-kadr var(--sen, 8s) linear both; }
+/* v898: ciemniejszy obraz i miękkie brzegi z jednej nieruchomej nakładki zamiast filtra i maski liczonych w każdej klatce (sen szedł 12 kl./s) */
+#ekran-snu::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 74% 78% at 50% 46%, rgba(0, 0, 0, 0.18) 48%, #000 100%); }
+#ekran-snu::after { z-index: 1; content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(to top, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.62) 55%, transparent); pointer-events: none; }
+#tekst-snu { position: absolute; left: 50%; bottom: 7%; z-index: 2; width: min(820px, 88vw); transform: translateX(-50%); text-align: center; font: italic clamp(18px, 2.5vh, 27px)/1.45 Georgia, serif; color: #e9e2d2; text-shadow: 0 2px 6px #000, 0 0 22px #000, 0 0 40px #000; }
 #tekst-snu span { opacity: 0; animation: sen-zdanie 1.1s ease-out both; } #tekst-snu .szept { display: block; margin-top: 0.5em; letter-spacing: 0.06em; color: #b9c4d6; }
-#ekran-snu small { position: absolute; right: 22px; bottom: 16px; font: 12px var(--font-tekst); color: rgba(233, 226, 210, 0.5); z-index: 1; }
+#ekran-snu small { position: absolute; right: 22px; bottom: 16px; font: 12px var(--font-tekst); color: rgba(233, 226, 210, 0.5); z-index: 2; }
 @keyframes sen-calosc { 0% { opacity: 0; } 9% { opacity: 1; } 89% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes sen-kadr { 0%, 7% { opacity: 0; transform: scale(1.02); } 20% { opacity: 1; } 84% { opacity: 1; } 95%, 100% { opacity: 0; transform: scale(1.1); } }
 @keyframes sen-zdanie { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }

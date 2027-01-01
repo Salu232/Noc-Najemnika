@@ -108,7 +108,7 @@ export default {
   // v535: zbalansowana paleta pod plamyZiemi (0.62) + zmierzch (0.55) + OBROBKA_GLSL (bez zapadania się w czarną smołę)
   // v846 (Sal 30.12: „rzeczy pod głębię na dużej mapie”): opis pól w klimat.js i klimat-teren.js
   klimat: {
-    chmury: 0.2, mrok: 0.7, szarosc: 0.4, zar: 0.62, winieta: 0.78, kreska: 0.45, swiatlaMapy: 3.4, walka: { mrok: 0.96, szarosc: 0.3, kreska: 0.22, winieta: 0.48 },
+    chmury: 0.2, mrok: 0.7, szarosc: 0.4, zar: 0.62, winieta: 0.78, kreska: 0, swiatlaMapy: 3.4, walka: { mrok: 0.96, szarosc: 0.3, kreska: 0, winieta: 0.48 },
     rzeka: {   // v847: cień konstrukcji na wodzie i odbicia latarni; współrzędne świata
       cienie: [
         { pod: [[3765, 6890], [4300, 7168], [4240, 7220], [4229, 7216], [4174, 7184], [4092, 7142], [3906, 7043], [3780, 6974], [3704, 6934]], dx: 8, dy: 48, r: 9, moc: 0.42,   // v879: lżejszy i miększy, bo pod kładką widać teraz pale i jej odbicie; kładka przy młynie (v860: obrys prawdziwych desek)
@@ -122,6 +122,7 @@ export default {
       ],
     },
     las: { barwa: [0.74, 0.78, 0.8], moc: 0.8 },
+    nocJakWalka: true,   // v898: jak na Polanie i Bagnie (Sal 1.01: „czemu noce nie mogą być takie, jak walczysz z potworami”)
     strefy: [   // zimny granat przy cmentarzu, mauzoleum i kopcu, cieplej w mieście i przy karawanie, czerń przy wisielcu i kopalni
       { x: 9072, y: 6888, r: 1500, barwa: [0.80, 0.93, 1.22], moc: 0.75 }, { x: 7589, y: 5711, r: 1500, barwa: [0.82, 0.95, 1.18], moc: 0.7 }, { x: 8890, y: 2128, r: 1900, barwa: [0.80, 0.92, 1.20], moc: 0.7 },
       { x: 3900, y: 3000, r: 1700, barwa: [1.14, 1.0, 0.84], moc: 0.6 }, { x: 1800, y: 7320, r: 1200, barwa: [1.15, 1.0, 0.82], moc: 0.6 },
@@ -129,7 +130,7 @@ export default {
     ],
     ognie: [[1608, 7526, 240, 0.8]],   // palenisko kowala przy karawanie
     teren: { bez: ['jezioro', 'mlyn', 'mostek'], wewn: 0.25, wolne: [[3900, 3100, 1250]] },
-    dzien: { jasnosc: 2.55, cienie: 1.1, miekko: 0.12, swiatla: 0.27, nasycenie: 0.8, ogienNoc: 0.62, barwa: [0.98, 1.0, 1.02], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v869: w drodze i przy oglądaniu obozu dzień, noc dopiero na fale
+    dzien: { lokacje: { grobowiec: 0.66, cmentarz: 0.78, kopiec: 0.88, straznica: 0.86, mlyn: 0.84 }, jasnosc: 3.6, cienie: 1.12, miekko: -0.16, swiatla: 0.40, nasycenie: 0.9, ogienNoc: 0.62, barwa: [1.0, 1.0, 0.985], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v869: w drodze i przy oglądaniu obozu dzień, noc dopiero na fale
     bohOgien: 0.85,   // v867 (Sal: „nie bije w niego ten blask za bardzo?”): mniej żaru na bohaterze przy ognisku
     stopy: 1, dach: 0.6, dachy: [[655, 5430, 130, 150]],   // v849: wejście do kopalni
     rozbryzgi: { moc: 0.2, bez: [   // v849: skały nad kopalnią i ściana z wrotami krypty są namalowane na podłożu
@@ -155,8 +156,8 @@ export default {
         { pod: [[647, 5405], [698, 5407], [737, 5433], [743, 5510], [717, 5530], [662, 5498], [644, 5455]], r: 5, moc: 0.95 },
       ],
       // cztery posągi w mauzoleum: zimne światło pada z wejścia do krypty
-      cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.72 })),
-      zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3592, 3172, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
+      cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 42, moc: 0.3 })),   // v897 (Sal, zrzut 10): było 0.72, za dnia leżały w poprzek placu czarne pasy
+      zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.36, lampy: [[3592, 3172, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
       blyski: [
         ...[[3592, 3172], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, bez: [3513, 3300, 165, 95], barwy: [0xffc070, 0xd8702c] })),   // v853: bez błysków pod leżącym posągiem
         { x: 4760, y: 3190, rx: 120, ry: 60, ile: 20, moc: 1.2, barwy: [0xffc070, 0xd8702c] },   // kuźnia
@@ -165,17 +166,17 @@ export default {
       // v853 (Sal): miękki czarny cień tam, gdzie rekwizyt styka się z ziemią; [x, y, rx, ry, moc]
       styki: [
         [389, 5708, 72, 27, 0.8], [532, 5562, 36, 14, 0.7], [765, 5649, 36, 14, 0.7], [714, 5669, 32, 12, 0.7],   // kopalnia: wózek na torach, dwa trójnogi, koksownik
-        [7158, 5743, 88, 40, 0.75], [7456, 5502, 88, 40, 0.75], [8016, 5706, 84, 38, 0.75], [7757, 5975, 88, 40, 0.75],   // mauzoleum: cokoły posągów
+        [7158, 5743, 78, 34, 0.45], [7456, 5502, 78, 34, 0.45], [8016, 5706, 74, 32, 0.45], [7757, 5975, 78, 34, 0.45],   // mauzoleum: cokoły posągów
       ],
       poswiaty: [
         [5075, 5022, 95, 46, 0xe08a34, 0.6], [5075, 5000, 34, 24, 0xffc070, 0.5],   // v853: latarnia przy kapliczce koło mostka
         ...[[9917, 4185], [10014, 4157], [10148, 4146], [9835, 4262], [9825, 4460], [10396, 4248], [10447, 4523]].map(([x, y]) => [x, y, 58, 28, 0xe09040, 0.42]),   // v853: świece przy ołtarzu
-        [2000, 4884, 120, 52, 0x9a48e0, 0.5], [2050, 4960, 200, 80, 0x7a34c0, 0.2],   // próg pod runą
+        [2000, 4884, 120, 52, 0x9a48e0, 0.26], [2050, 4960, 200, 80, 0x7a34c0, 0.12],   // próg pod runą
         [7890, 5335, 130, 70, 0x9cd0ff, 0.8], [7835, 5435, 150, 80, 0x7ab4ea, 0.6], [7770, 5545, 200, 90, 0x5c98d0, 0.36],   // wejście do krypty
         [7690, 5392, 120, 62, 0xd8702c, 0.62], [7722, 5448, 90, 46, 0xc05c22, 0.34], [7975, 5512, 115, 60, 0xd8702c, 0.62], [7935, 5560, 95, 48, 0xc05c22, 0.34],   // v850: ogień koksowników spływa z postumentów na schody
       ],
       mgly: [
-        { sciezka: [[7900, 5320], [7830, 5430], [7770, 5520], [7680, 5610], [7560, 5680]], ile: 16, szer: 210, wys: 84, moc: 0.6, czas: 15, barwa: 0xb4d2ea },   // krypta: spływa po schodach na posadzkę
+        { sciezka: [[7900, 5320], [7830, 5430], [7770, 5520], [7680, 5610], [7560, 5680]], ile: 16, szer: 210, wys: 84, moc: 0.3, czas: 26, barwa: 0xb4d2ea },   // krypta: spływa po schodach na posadzkę
         { sciezka: [[4330, 2700], [4500, 2800], [4680, 2880], [4860, 2950], [5000, 3010]], ile: 14, szer: 330, wys: 120, moc: 0.6, czas: 80 },   // za kościołem
       ],
     },
@@ -244,7 +245,7 @@ export default {
   ] },
   grafika: { okna: { stol: 'stol-okno-kurhan#' }, bezWrogow: ['rycerz'], ziemia: 'kurhan/ziemia-4.webp', drogaKafel: 'kurhan/droga-k3a.png', paralaksa: 'kurhan', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka',
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
-    nowePliki: { 'kapliczka': 'kapliczka2', 'kamien-milowy': 'kamien-milowy2', 'skaly': 'skaly2', 'kociolek-oboz': 'kociolek-oboz2', 'wz-mlyn': 'wz-mlyn3', 'wz-mlyn-zaslony': 'wz-mlyn-zaslony3', 'wz-kopalnia': 'wz-kopalnia2', 'wz-kopalnia-zaslony': 'wz-kopalnia-zaslony3', 'wz-karawana': 'wz-karawana4', 'wz-karawana-zaslony': 'wz-karawana-zaslony4', 'wz-chata': 'wz-chata2', 'wz-chata-zaslony': 'wz-chata-zaslony2', 'wz-wisielec': 'wz-wisielec2', 'wz-wisielec-zaslony': 'wz-wisielec-zaslony2', 'wz-menhiry': 'wz-menhiry2', 'wz-menhiry-zaslony': 'wz-menhiry-zaslony2', 'wz-cmentarz': 'wz-cmentarz2', 'wz-cmentarz-zaslony': 'wz-cmentarz-zaslony2', 'wz-grobowiec': 'wz-grobowiec2', 'wz-grobowiec-zaslony': 'wz-grobowiec-zaslony2', 'wz-straznica': 'wz-straznica2', 'wz-straznica-zaslony': 'wz-straznica-zaslony2', 'wz-mostek': 'wz-mostek3', 'wz-mostek-nurt': 'wz-mostek-nurt2', 'wz-mostek-zaslony': 'wz-mostek-zaslony2', 'wz-kopiec': 'wz-kopiec2', 'wz-kopiec-zaslony': 'wz-kopiec-zaslony2' },   // v876: nogi koksownika i pochodni wycięte po obrysie
+    nowePliki: { 'wz-jezioro': 'wz-jezioro2', 'kapliczka': 'kapliczka2', 'kamien-milowy': 'kamien-milowy2', 'skaly': 'skaly2', 'kociolek-oboz': 'kociolek-oboz2', 'wz-mlyn': 'wz-mlyn3', 'wz-mlyn-zaslony': 'wz-mlyn-zaslony3', 'wz-kopalnia': 'wz-kopalnia2', 'wz-kopalnia-zaslony': 'wz-kopalnia-zaslony3', 'wz-karawana': 'wz-karawana4', 'wz-karawana-zaslony': 'wz-karawana-zaslony4', 'wz-chata': 'wz-chata2', 'wz-chata-zaslony': 'wz-chata-zaslony2', 'wz-wisielec': 'wz-wisielec2', 'wz-wisielec-zaslony': 'wz-wisielec-zaslony2', 'wz-menhiry': 'wz-menhiry2', 'wz-menhiry-zaslony': 'wz-menhiry-zaslony2', 'wz-cmentarz': 'wz-cmentarz3', 'wz-cmentarz-zaslony': 'wz-cmentarz-zaslony3', 'wz-grobowiec': 'wz-grobowiec2', 'wz-grobowiec-zaslony': 'wz-grobowiec-zaslony3', 'wz-straznica': 'wz-straznica3', 'wz-straznica-zaslony': 'wz-straznica-zaslony2', 'wz-mostek': 'wz-mostek3', 'wz-mostek-nurt': 'wz-mostek-nurt2', 'wz-mostek-zaslony': 'wz-mostek-zaslony2', 'wz-kopiec': 'wz-kopiec3', 'wz-kopiec-zaslony': 'wz-kopiec-zaslony3' },   // v876: nogi koksownika i pochodni wycięte po obrysie
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab6', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk6', 'las-zlamany', 'las-osmalony', 'las-podloze', 'kociolek-oboz', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
         'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'trzciny-a', 'trzciny-b', 'k-korzen', 'laka-k2', 'poszycie-k2', 'k-kamienie3', 'k-kloda', 'k-trawa2', 'k-trawa3', 'k-ciernie2', 'k-plyta2', 'las-zlamany2', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
@@ -307,7 +308,7 @@ export default {
   echa: [
     { id: 'mlyn', noc: 1, x: 3310, y: 6962, mysl: 'Nie bali się. Nie zdążyli.' },
     { id: 'jezioro', noc: 1, x: 4830, y: 7452, mysl: 'Łódź dopłynęła. Pusta.' },
-    { id: 'brama', noc: 2, x: 3238, y: 3680, mysl: 'Stał sam. Nikt nie podszedł.', okna: [[3381, 3793, 21, 43, 0.58], [3375, 3671, 24, 43, 0.58], [3455, 3836, 21, 42, 0.58], [3448, 3716, 28, 45, 0.58]] },
+    { id: 'brama', noc: 2, x: 3264, y: 3668, mysl: 'Stał sam. Nikt nie podszedł.', okna: [[3381, 3793, 21, 43, 0.58], [3375, 3671, 24, 43, 0.58], [3455, 3836, 21, 42, 0.58], [3448, 3716, 28, 45, 0.58]] },
     { id: 'kosciol', noc: 2, x: 4073, y: 3212, mysl: 'Puścił linę. Dzwon nie przestał.' },
     { id: 'rynek', noc: 3, x: 3808, y: 3406, mysl: 'Jeden został na nogach.' },
     { id: 'chata', noc: 3, x: 1916, y: 4940, serce: 'echo-chata' },   // bez słowa: tylko dwa uderzenia serca
@@ -569,6 +570,7 @@ export default {
       ],
       mostek: { x: 5589, y: 4956, szer: 420 },   // v563 (B2): kamienny mostek z wzorca b2_strumyk_mostek.jpeg (kurhan-wzorce.js, narzedzia/plac/mostek.py); tu środek pokładu
       drogaKepy: 66,                                  // v841: stojące kępy i krzaki tyle j. od osi traktu
+      drogaBezKoron: [0.34, 0.85],                    // v897: [pół szerokości, wysokość] korony, która nie może leżeć na drodze
       drogaCzysta: 135,                               // v558: łaty z ziemi tyle j. od osi traktu
       bezDrogiPolnoc: true,
       strumyk: [
@@ -599,15 +601,17 @@ export default {
       },
       strumykOdnogi: [{ p: 62, pkt: [[4684, 6010], [4477, 6492], [4395, 6563], [4310, 6604], [4250, 6630]] },   // v565 (B4): młynówka, odpływ ze strumienia do progu przy młynie; p: pół szerokości wody
         // v582 (Sal: „skąd ta woda w tym wodospadzie wypływa?”): potok ze szczeliny pod Strażnicą, brodem przez szlak, wzdłuż wschodniego muru miasta na próg wodospadu przy mostku
-        { pkt: [[6775, 2020], [6883, 2095], [7087, 2236], [7327, 2298], [7438, 2429], [7386, 2534], [7332, 2660], [7162, 2827], [6941, 2999], [6674, 3083], [6453, 3122], [6251, 3207], [6070, 3340], [5905, 3463], [5782, 3548], [5629, 3626], [5485, 3717], [5369, 3828], [5253, 3936], [5211, 4086], [5291, 4308], [5418, 4545], [5398, 4626], [5404, 4684], [5452, 4738], [5530, 4766]],
-          pol: [[0, 15], [0.05, 21], [0.18, 27], [0.4, 36], [0.65, 48], [0.9, 64], [1, 74]], start: 26, koniec: 70, brzegi: true }],
+        { pkt: [[6775, 2020], [6883, 2095], [7087, 2236], [7327, 2298], [7438, 2429], [7386, 2534], [7332, 2660], [7162, 2827], [6941, 2999], [6674, 3083], [6453, 3122], [6251, 3207], [6070, 3340], [5905, 3463], [5782, 3548], [5629, 3626], [5485, 3717], [5369, 3828], [5253, 3936], [5211, 4086], [5291, 4308], [5418, 4545], [5398, 4626], [5404, 4684], [5452, 4738], [5536, 4782], [5610, 4822]],
+          pol: [[0, 15], [0.05, 21], [0.18, 27], [0.4, 36], [0.65, 48], [0.9, 64], [1, 74]], start: 26, koniec: 130, brzegi: true }],
       zrodlo: { id: 'zrodlo', x: 6611, y: 1852, kx: 1 / 3, ky: 1 / 3, tint: 0xb0b0b2, splywy: [[6748, 1998, 6778, 2002, 2012, 0.4]], kola: [[6642, 1950, 26], [6652, 1905, 26], [6690, 1885, 28], [6690, 1940, 34], [6690, 1990, 28], [6722, 2008, 20], [6738, 1935, 34], [6775, 1950, 28], [6800, 1972, 18]] },   // v680 (Sal: „ogromne w porównaniu do bohatera i widać, że wklejone”): cienka struga ze szczeliny w urwisku (narzedzia/plac/zrodlo.py)
       brod: [7391, 2526, 92],   // v680: trop do Strażnicy przechodzi przez potok brodem
       // v582: odcinki dróg kładzione na obrazach lokacji, żeby koleiny nie urywały się na ich brzegu: [droga albo trop, od, do, zanik na początku, zanik na końcu, siła]
       drzewaWzorcow: { mostek: [{ z: [5277.7], x: [4704, 5034], alfa: 0.42, w: [[4716, 4966], [4804, 4901], [4899, 4906], [5009, 5016], [5019, 5261], [4714, 5276]] },
         { z: [5028.6, 5010.4, 4994.8, 4989.4], x: [5064, 5139], alfa: 0.42, w: [[5049, 4846], [5174, 4846], [5174, 4986], [5114, 5011], [5049, 5026]] }] },   // v689 (Sal: bohater stał „na” wierzbie): z tła wycięta (narzedzia/plac/mostek-wierzba.py), a zasłona blednie w całości
       // v690 (Sal: „te dwa podłoża się strasznie gryzą”): plac młyna i lejek zjazdu na tym samym błocie co trakt, bez kolein (v691, Sal), na nim kamienie wycięte z malunku (narzedzia/plac/mlyn-bruk.py)
-      brzegMostka: [[0, 5948, 4792, 0.86, -1], [0, 6010, 4722, 0.5, 1], [3, 6046, 4712, 0.55, -1], [1, 6072, 4700, 0.5, 1], [2, 6026, 4988, 0.42, -1], [3, 6062, 4976, 0.5, 1], [1, 6098, 4962, 0.44, -1], [3, 6140, 4906, 0.5, 1]],   // v896: kamyki na brzegu przy moście: [nr w atlasie wz-mostek-glazy, x, y, skala, odbicie]
+      brzegMostka: [[0, 5948, 4792, 0.86, -1], [0, 6010, 4722, 0.5, 1], [3, 6046, 4712, 0.55, -1], [1, 6072, 4700, 0.5, 1], [2, 6026, 4988, 0.42, -1], [3, 6062, 4976, 0.5, 1], [1, 6098, 4962, 0.44, -1], [3, 6140, 4906, 0.5, 1],
+        [2, 7350, 2568, 0.55, 1], [1, 7380, 2577, 0.42, -1], [3, 7406, 2580, 0.58, 1], [2, 7434, 2586, 0.5, -1], [3, 7368, 2482, 0.55, 1], [2, 7398, 2486, 0.55, -1], [1, 7428, 2492, 0.42, 1]],   // v898: kamienie brodu na tropie do Strażnicy
+          // v896: kamyki na brzegu przy moście: [nr w atlasie wz-mostek-glazy, x, y, skala, odbicie]
       place: [{ pkt: [[1075, 6022], [985, 5988], [905, 5948], [835, 5905], [770, 5870]], skala: 0.95, zanik: [120, 130] },   // v783: wjazd do kopalni
         { pkt: [[2985, 7016], [3130, 6994], [3260, 6982], [3380, 6988], [3490, 7006]], skala: 1.35, zanik: [110, 190] }],
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 },
@@ -627,7 +631,7 @@ export default {
         { rys: 'k-trawa', x: 2834, y: 3905, sk: 0.104, z: 3944, tint: 0x8f8c80 }],   // v693: trawa na uciętym dole malunku Kopca (narzedzia/plac/kopiec-skraj.py)
       drogiWierzch: [
         ['droga', [2400, 5055], [2541, 4754], 190, 60],   // v702: koleiny gasną na malowanym trakcie przed Samotną Chatą, a nie na brzegu obrazka
-        ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5849, 1840], 90, 240],
+        ['droga', [8068, 3090], [8085, 2586], 60, 230], ['straznica', [7967, 2955], [7549, 2578], 110, 90], ['straznica', [5961, 2104], [5786, 1975], 90, 110],
         ['droga', [4752, 3889], [4900, 4020], 130, 60, 0.9], ['droga', [4900, 4020], [5150, 4800], 60, 130], ['droga', [2718, 4030], [2864, 3889], 60, 110, 0.9],
         ['droga', [5945, 5200], [6269, 5617], 130, 90], ['droga', [6461, 5833], [7367, 6477], 90, 90],
         ['droga', [7783, 6582], [8734, 5770], 90, 120], ['cmentarz', [8342, 7252], [8667, 7118], 80, 120], ['kopalnia', [1120, 6040], [905, 5950], 70, 90],
@@ -646,7 +650,7 @@ export default {
       obozWNocy: { 1: { lawki: [{ siad: [-122, 74], stoi: [-104, 52], tyl: true }, { siad: [38, 142], stoi: [24, 126], tyl: true, lustro: true }], kociolek: [-23, -137], kowadlo: [-248, 182], pien: [-264, 44], stos: [250, 52], kola: [[-268, 40], [-23, -138, 27], [-248, 176], [-248, 176], [-248, 176], [-248, 176]] },
         2: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [138, -116], kowadlo: [-130, 112], pien: [212, -44], stos: [0, -150], kola: [[212, -48], [138, -120], [-130, 106]] },   // v571: na placu miasta, nie za pręgierzem i dachem
         3: { lawki: [{ siad: [90, -32], stoi: [79, -6], lustro: true, kloda: [8, -10, 140, 0, 'bagno/kloda-ognisko.webp', 0.87] }], kociolek: [-95, -80], kowadlo: [-185, 50], stos: [105, -118], kola: [null, [-95, -84], [-185, 44]] },
-        4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [84, -78], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [84, -82], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
+        4: { lawki: [{ siad: [-128, 98], stoi: [-113, 80], tyl: true }, { siad: [135, 98], stoi: [120, 80], tyl: true, lustro: true }], kociolek: [46, -76], kowadlo: [-268, 62], stos: [292, 62], kola: [null, [46, -80], [-268, 56], [-268, 56], [-268, 56], [-268, 56]] } },   // v562: miejsca między ławami i skałami z wzorca A4
       romb: { W: { x: 1908, y: 3416 }, s: 1900 },   // A2 1:1: środek (2720, 2440), Brama SW (1808,3013), Brama SE (3632,3013)
       wzorce,   // v552: lokacje przeniesione wprost z „szikce map” (tło, zasłony, kolizje, światła)
       // v564 (B3 + B4): brzeg jeziora zgodnie z zegarem: brzeg z wzorca (pomost, łódź, skarpa), prawy i dolny brzeg, odpływ za mapę, kanał, zatoka młyńska
@@ -730,7 +734,7 @@ export default {
       obozKola: [{ przy: 'ognisko', dx: 228, dy: 12, promien: 28, niski: true }, { przy: 'ognisko', dx: 118, dy: -62, promien: 27 }, { przy: 'ognisko', dx: -330, dy: 54, promien: 24 }, { przy: 'ognisko', dx: 56, dy: -54, promien: 14 }, { przy: 'ognisko', dx: 100, dy: -52, promien: 13 }, { przy: 'ognisko', dx: 136, dy: -28, promien: 14 }],
       handlarzPrzyObozie: true,
       noce: {
-        miejsca: { woz: 1, mlyn: 1, chata: 1, brama: 2, wisielec: 2, grobowiec: 3, cmentarz: 3, kamien: 4, kopiec: 4, wieza: 4 },
+        miejsca: { woz: 1, mlyn: 1, kopalnia: 1, chata: 2, brama: 2, wisielec: 2, grobowiec: 3, cmentarz: 3, kamien: 4, kopiec: 4, wieza: 4 },
         zawszeOpcja: ['ognisko', 'stos', 'slup'],
         ognisko: [null, null, 'Ognisko pod murem. Ktoś tu siedział przed nami, kamienie jeszcze czarne od sadzy.', 'Ognisko na schodach grobowca. Jedyne miejsce, gdzie wiatr nie dmucha w ogień.', 'Ostatni obóz. Stąd widać kopiec, a kopiec widzi mnie.'],
         stos: [null, null, 'Belki z zawalonych domów. Suche, spalą się do rana.', 'Połamane krzyże i deski trumien. Wybaczą mi, oni już nie marzną.', 'Ostatnie drewno. Musi wystarczyć do świtu.'],
@@ -791,9 +795,9 @@ export default {
           g: { flaga: 'KU_WISIELEC', tekst: 'Na korze wyryte „ZA ZDRADĘ MIASTA”. Pod spodem, paznokciem, głęboko: „nie umarłem”.' } },
         { id: 'mlyn', opcja: true, nazwa: 'stary młyn', wsk: 'Na północny wschód od obozu, przy wodzie, stoi stary młyn.', nagroda: 10, x: 3600, y: 7000, mysl: 'To nie tylko lata zniszczyły ten młyn. Głębokie cięcia na belkach i ślad ognia. Dawno temu odbyła się tu walka… jakby przeklęci starli się w mroku.',
           g: { flaga: 'KU_MLYN', tekst: 'Dwa odciski dłoni w sadzy, jeden przy drugim, wypalone jednym ogniem. Jedna czarna jak moja. Druga owinięta w płótno.' } },
-        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na północ od obozu, przy trakcie, stoi rozbita chata.', nagroda: 10, x: 2040, y: 4905, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
+        { id: 'chata', opcja: true, nazwa: 'rozbitą chatę', wsk: 'Na południowy zachód od ruin, przy trakcie, stoi rozbita chata.', nagroda: 10, x: 2040, y: 4905, mysl: 'Rozbita chata przy trakcie. Na progu wyryty znajomy ślad. Ktoś z tym samym znakiem szukał tu drogi na północ, lata przede mną.',
           g: { flaga: 'KU_KOLYSKA', serce: 'kolyska', tekst: 'W kącie połamany wiklinowy kosz, wyścielony słomą i kawałkiem wełny. Mała kołyska podróżna. Pod nią zerwana klamra od pasa z herbem z beczek na Bagnie. Rycerz spał tu z dzieckiem.' } },
-        { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', nagroda: 12, x: 610, y: 5650, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
+        { id: 'kopalnia', opcja: true, nazwa: 'zapadniętą kopalnię', wsk: 'Na północny zachód od obozu, za lasem, jest zapadnięta kopalnia.', nagroda: 12, x: 610, y: 5650, mysl: 'Znak na ręce pali mocniej, jakby klątwa sama ciągnęła mnie w ten szyb. Z ciemności bije chłód… tam pod ziemią czai się coś starszego niż umarli.' },
       ],
     };
   })(),

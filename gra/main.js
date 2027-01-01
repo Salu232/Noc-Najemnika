@@ -44,7 +44,7 @@ function zaladujObraz(url, co) {
   return new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => zle(new Error('brak obrazu: ' + co)); i.src = url; });
 }
 
-function pokaz(id, widac) { $(id).hidden = !widac; }
+function pokaz(id, widac) { const e = $(id); if (e) e.hidden = !widac; }   // v898: po przejściu na nową mapę stara strona bywa już pusta
 
 async function start() {
   const cv = $('gra');
@@ -114,6 +114,7 @@ async function start() {
     (await Promise.all(N.map(n => zaladujObraz(new URL(`../grafika/${ROZDZIAL.grafika.potwory[n]}.webp`, import.meta.url).href, n).catch(() => null)))).forEach((im, i) => { obrazyKurhanuW[N[i]] = im; }); }
   try { rys = przygotujRysowanie(cv, obraz, { wymusProcesor: /procesor/.test(location.search), obrazBohatera, obrazBohateraWielki, bohater: wyglad, obrazyWrogow: { ghul: obrazGhula, kolos: obrazKolosa, wiedzma: obrazWiedzmy, rycerz: obrazRycerza, bestia: obrazBestii, topielec: obrazTopielca, czarownica: obrazCzarownicy, pelzacz: obrazPelzacza, utopiec: obrazUtopca, ...obrazyKurhanuW }, obrazBezDachu, obrazDrzwi, obrazRekwizytow, obrazZiemi, obrazDrogi, obrazKaflaDrogi, obrazKartki, obrazHandlarza, obrazWody, obrazKladki, obrazPortaluZiemi, obrazPortaluSzczeliny, obrazyKurhanu, obrazyVfx }); }
   catch (e) { document.documentElement.classList.remove('przejscie'); $('ladowanie').textContent = 'Ta przeglądarka nie umie narysować gry: ' + (e && e.message || e); return; }
+  await rys.rozgrzej();   // v897: cieniowanie mapy liczy się na boku, zanim gra narysuje pierwszą klatkę
 
   const wejscie = przygotujWejscie(cv, {
     ekranNaSwiat: rys.ekranNaSwiat,
@@ -423,26 +424,31 @@ async function start() {
     try { localStorage.setItem('noc-przejscie', mapa); if (stan) localStorage.setItem('noc-stan', JSON.stringify(stan)); else localStorage.removeItem('noc-stan'); } catch (e) { /* bez pamięci */ }
     // v216 (Patryk: „nie może mnie wywalać z dużego ekranu”): przeładowanie strony zawsze zamyka pełny ekran, więc na pełnym ekranie
     // nowa mapa wczytuje się w ramce na tej samej stronie; stara gra staje i milknie, a pełny ekran zostaje.
-    if (document.fullscreenElement) {
+    // v897 (film Sala z 1.01, 48:16 i 98:46: 19 i 17 s czerni): najpierw obraz nowej mapy z napisem „Wczytuję…”, dopiero po jego narysowaniu przeładowanie. Cokolwiek potem trzyma kartę, nie ma czerni.
+    const naCzym = pilnujMapy(mapa); let poszlo = false; const idz = () => { if (poszlo) return; poszlo = true; naCzym.start(); };
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(idz, 30))); setTimeout(idz, 400);
+    if (document.fullscreenElement) naCzym.start = () => {
       const f = document.createElement('iframe');
       f.name = n; f.src = location.href.split('#')[0]; f.allow = 'fullscreen; autoplay'; f.title = 'Noc najemnika';
       f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#000';
       window.__nocOdeszla = true; wyciszWszystko();
-      document.body.append(f); pilnujMapy(mapa, () => { f.src = location.href.split('#')[0]; }, () => { try { return f.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } }, f);
+      f.style.visibility = 'hidden'; document.body.append(f); naCzym.pilnuj(() => { f.src = location.href.split('#')[0]; }, () => { try { return f.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } }, f);
       f.addEventListener('load', () => { for (const el of [...document.body.children]) if (el !== f) el.remove(); try { f.contentWindow.focus(); } catch (e) { /* */ } });
-      return;
-    }
-    pilnujMapy(mapa, () => location.reload(), () => false); location.reload();
+    };
+    else naCzym.start = () => { naCzym.pilnuj(() => location.reload(), () => false); location.reload(); };
   }
   // v838 (nagranie Sala: 17 s czerni po wejściu do Kopca, dźwięk grał dalej): nowa mapa zwykle przychodzi w sekundę i stara strona znika.
   // Gdy nie przychodzi, po 2,5 s zamiast czerni jest napis, a po 9 s wiadomość i przycisk. Stan postaci czeka już w pamięci przeglądarki.
-  function pilnujMapy(mapa, jeszczeRaz, przyszla, ramka) {
-    let e = null;
-    setTimeout(() => { if (przyszla()) return; e = document.createElement('div'); e.id = 'czekam-na-mape'; e.innerHTML = '<b>Wczytuję…</b>'; if (window.__obrazMostu) e.style.backgroundImage = `radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("${window.__obrazMostu.src}")`; document.body.append(e); if (ramka) ramka.style.visibility = 'hidden'; }, 2500);
-    const koniec = setInterval(() => { if (przyszla()) { clearInterval(koniec); if (e) e.remove(); if (ramka) ramka.style.visibility = ''; } }, 300);
-    setTimeout(() => { if (przyszla() || !e) return;
+  const obrazPrzejscia = mapa => new URL(`../grafika/prolog-${mapa === 'polana' ? 'tlo' : mapa === 'bagno' ? 'bagno' : 'kurhan'}.webp`, import.meta.url).href;
+  function pilnujMapy(mapa) {
+    const e = document.createElement('div'); e.id = 'czekam-na-mape'; e.innerHTML = '<b>Wczytuję…</b>';
+    e.style.backgroundImage = `radial-gradient(ellipse at 50% 50%, rgba(5, 5, 7, 0.45), rgba(5, 5, 7, 0.88) 80%), url("${obrazPrzejscia(mapa)}")`; document.body.append(e);
+    return { start() {}, pilnuj(jeszczeRaz, przyszla, ramka) {
+    const koniec = setInterval(() => { if (przyszla()) { clearInterval(koniec); e.remove(); if (ramka) ramka.style.visibility = ''; } }, 200);
+    setTimeout(() => { if (przyszla()) return;
       const p = document.createElement('p'), b = document.createElement('button'); p.textContent = 'Nowa mapa nie przychodzi. Twoja postać jest zapisana. Sprawdź, czy okno z serwerem gry jest otwarte (albo czy działa internet), i spróbuj jeszcze raz.';
-      b.type = 'button'; b.className = 'glowny'; b.textContent = 'Spróbuj jeszcze raz'; b.addEventListener('click', jeszczeRaz); e.append(p, b); b.focus(); }, 9000);
+      b.type = 'button'; b.className = 'glowny'; b.textContent = 'Spróbuj jeszcze raz'; b.addEventListener('click', jeszczeRaz); e.append(p, b); b.focus(); }, 12000);
+    } };
   }
   const STAN_TESTOWY = ROZDZIALY_GRY.bagno.wejscie.stanNaProbe;   // przycisk „od bagna” (próby): rzeczy jak po polanie (E0.3ba: w rozdzialy/bagno.js)
   let stanZPolany = null, zPolany = false;
@@ -504,7 +510,7 @@ async function start() {
   function odejdzNaBagno(dokad = 'bagno') {   // v231: też do następnego obozu Kurhanu (kolejna noc)
     const z = document.createElement('div');
     z.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;z-index:50;pointer-events:none';
-    document.body.append(z); requestAnimationFrame(() => requestAnimationFrame(() => { z.style.opacity = '1'; }));
+    document.body.append(z); requestAnimationFrame(() => requestAnimationFrame(() => { z.style.opacity = '1'; })); { const o = new Image(); o.src = obrazPrzejscia(dokad); }
     setTimeout(() => przejdz(dokad, ROZDZIALY_GRY[dokad].noce > 1 ? { ...stanDoPrzeniesienia(gra), nocKurhanu: NOC_KURHANU + 1 } : stanDoPrzeniesienia(gra)), 1800);
   }
   // skrót do prób, póki bagno się buduje: w pauzie, nie na ekranie startu
@@ -721,7 +727,8 @@ async function start() {
       const mR = gra.mroczek || 0; if (mroczekW == null || Math.abs(mR - mroczekW) < 0.002) mroczekW = mR; else mroczekW += (mR - mroczekW) * Math.min(1, dtR / 1.1);
       // v598: mapa zasłonięta menu z filmem albo prologiem rysuje się co 12. klatkę (grafiki i tak się wczytują), żeby film szedł płynnie
       const zaslonieta = !zaczeta && KINO && (!$('prolog').hidden || (!!zywe && !$('ekran-startu').hidden));
-      if (!zaslonieta || ++zaslonietych % 12 === 1) { gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } } }
+      const SE = gra.sen && gra.senEkran, qS = SE ? (performance.now() - SE.t0) / SE.czas : 0;   // v898 (film 57:00, 12 kl./s): gdy sen zakrywa cały ekran, mapa pod nim się nie rysuje
+      if (!(qS > 0.1 && qS < 0.88) && (!zaslonieta || ++zaslonietych % 12 === 1)) { gra.mroczek = mroczekW; try { rys.rysuj(gra, dt, zd); } finally { gra.mroczek = mR; } } }
     hud.aktualizuj(gra, dt, rys.opis);
     strzalkaCelu(dtR); znakiDzwonka();
     pokazWybor();
@@ -1049,7 +1056,7 @@ async function start() {
       const odn = id === 'wir' ? WIR.odnowa : U.odnowa;
       const zasady = U.aktywna ? [`Wraca po ${liczba(odn * Math.max(0.4, 1 - ATRYBUTY.intelekt.wir * efektPunktow(gra.atr.intelekt)))} s`, U.kosztSily ? `koszt: ${U.kosztSily} kondycji` : U.koszt ? `koszt: ${U.koszt < 0.5 ? 'ćwierć' : 'pół'} paska klątwy` : ''].filter(Boolean).join('\n') : 'Działa stale, nie zajmuje paska'; nag.title = zasady; nag.classList.add('z-dymkiem');
       { const r = kn('img', 'rycina'); r.alt = ''; r.src = `grafika/ryciny/${id}.webp`; r.addEventListener('error', () => r.remove()); r.title = zasady; prawa.append(r); }   // v643: rycina z ruchem (grafiki Sala z Gemini)
-      { const o = kn('p', 'opis', pierwsze(U.opis)); if (zdania(U.opis).length > 1) o.title = U.opis.replace(/^Stała\. /, ''); prawa.append(o); }
+      { const o = kn('p', 'opis', pierwsze(U.opis.replace(/^Dar [^.]+\. /, ''))); if (zdania(U.opis).length > 1) o.title = U.opis.replace(/^Stała\. /, ''); prawa.append(o); }
       const r = ranaUm(gra, id);
       if (r) { const g2 = { ...gra, atr: { ...gra.atr, sila: gra.atr.sila + 1 } }, n = ranaUm(g2, id), W = [['Obrażenia: zwykły potwór', r.opis(r.zwykly), r.opis(n.zwykly)], ['Obrażenia: boss', r.opis(r.boss), r.opis(n.boss)]];
         if (r.dodatek) W.push(r.dodatek); const lb = wLiczbach(W); lb.title = `Policzone dla Twojego miecza i Siły ${gra.atr.sila}.${lb.querySelector('small') ? '\nZielone: po następnym punkcie Siły.' : ''}`; prawa.append(lb); }
@@ -1297,7 +1304,7 @@ async function start() {
     for (const q of zd) { dodaj(q, slowa ? Math.max(0.4, OD + slowa[nr] - 0.3) : kiedy); nr += q.trim().split(' ').length; kiedy += Math.max(1.1, q.length * 0.042); }
     if (slowa) { kiedy = OD + DLUGOSC_GLOSU[nazwa]; senGlosy.push(setTimeout(() => glos(nazwa), OD * 1000)); }
     if (s.szept) { kiedy = slowa ? kiedy + 0.8 : Math.max(kiedy, 5); dodaj('„' + s.szept + '”', kiedy, 'szept'); if (maGlos('sen-szept')) senGlosy.push(setTimeout(() => { const a = glos('sen-szept'); if (a) a.volume *= 0.75; }, kiedy * 1000)); kiedy += maGlos('sen-szept') ? DLUGOSC_GLOSU['sen-szept'] + 0.4 : 1 + (slowa ? 0.6 : 0); }
-    const ile = Math.max(7, kiedy + 1.9); $('ekran-snu').style.setProperty('--sen', ile + 's'); pokaz('ekran-snu', true); senT = performance.now(); senKoniec = setTimeout(zbudz, ile * 1000);
+    const ile = Math.max(7, kiedy + 1.9); $('ekran-snu').style.setProperty('--sen', ile + 's'); pokaz('ekran-snu', true); senT = performance.now(); gra.senEkran = { t0: senT, czas: ile * 1000 }; senKoniec = setTimeout(zbudz, ile * 1000);
   }
   setInterval(() => { if (gra.sen && !senKoniec) pokazSen(gra.sen); }, 80);
   const przerwijSen = e => { if (!senKoniec) return; e.preventDefault(); e.stopImmediatePropagation(); if (performance.now() - senT > 700) zbudz(); };

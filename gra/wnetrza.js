@@ -24,19 +24,20 @@ export function zderzeniaWnetrza(w, p, r) {
   }
 }
 // v842: przez drzwi się po prostu przechodzi. gra.wnPrz { do, t 0–2 } (ekran ciemnieje i jaśnieje) zostaje tylko na nagłe wyjście, gdy w środku zastanie walka
+let odDrzwi = 9;   // v898 (Neon, film 51:50 i 52:40): dach migał, gdy się szło wzdłuż progu; drzwi zmieniają stan najwyżej raz na pół sekundy i dopiero wyraźny krok przez próg
 export function krokWnetrz(gra, dt, wej, L) {
-  if (!L.length) return; const b = gra.bohater, P = gra.wnPrz; wnTu.w = gra.wnetrze ? L.find(q => q.id === gra.wnetrze) || null : null;
+  if (!L.length) return; odDrzwi += dt; const b = gra.bohater, P = gra.wnPrz; wnTu.w = gra.wnetrze ? L.find(q => q.id === gra.wnetrze) || null : null;
   if (P) {
     P.t += dt / 0.3; gra.akcja = null; if (!P.jest) { b.x = P.x; b.y = P.y; } b.vx = b.vy = 0; b.idzie = false;
     if (!P.jest && P.t >= 1) { P.jest = true; const w = L.find(q => q.id === gra.wnetrze); if (w) { b.x = w.drzwi.przed.x; b.y = w.drzwi.przed.y; } gra.wnetrze = null; wnTu.w = null; }
     if (P.t >= 2) gra.wnPrz = null; return;
   }
-  const drzwi = (id) => { gra.wnetrze = id; wnTu.w = id ? L.find(q => q.id === id) : null; gra.zdarzenia.push({ typ: 'drzwi', otwarte: !!id }); };
+  const drzwi = (id) => { odDrzwi = 0; gra.wnetrze = id; wnTu.w = id ? L.find(q => q.id === id) : null; gra.zdarzenia.push({ typ: 'drzwi', otwarte: !!id }); };
   if (gra.wnetrze) {
     const w = wnTu.w; if (!w || wnetrzePunktu([w], b.x, b.y) !== w) { gra.wnetrze = null; wnTu.w = null; return; }   // coś przeniosło bohatera (upadek, świt)
     if (gra.faza === 'przerwa') gra.fazaCzas = Math.max(gra.fazaCzas, 6);   // noc czeka, aż wyjdzie (jak w chacie na Polanie)
     if (gra.faza === 'walka') { gra.wnPrz = { do: null, t: 0, x: b.x, y: b.y }; gra.akcja = null; return; }
-    if (w.odProgu(b.x, b.y).s > w.wyj) drzwi(null);
+    if (odDrzwi > 0.5 && w.odProgu(b.x, b.y).s > w.wyj + 2) drzwi(null);
     return;
   }
   if (b.stan === 'upadl' || b.siedzi || b.spi) return;
@@ -44,7 +45,7 @@ export function krokWnetrz(gra, dt, wej, L) {
     const { s, t } = w.odProgu(b.x, b.y); if (s < -30 || s > w.wyj + 30 || Math.abs(t) > 0.8) continue;
     const boj = gra.faza === 'walka' || gra.wrogowie.some(e => e.zycie > 0 && e.stan !== 'martwy' && Math.hypot(e.x - b.x, e.y - b.y) < 700);
     if (boj) { if (!gra.akcja) { gra.wnDrzwi = w; gra.akcja = 'wnWalka'; } return; }
-    if (s < w.wyj - 3 && b.vx * w.os.x + b.vy * w.os.y < 0) drzwi(w.id);
+    if (odDrzwi > 0.5 && s < w.wyj - 8 && b.vx * w.os.x + b.vy * w.os.y < -0.35 * Math.hypot(b.vx, b.vy)) drzwi(w.id);
     return;
   }
 }

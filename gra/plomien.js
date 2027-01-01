@@ -25,7 +25,7 @@ void main() {
   float wys = 0.92 + 0.45 * (texture2D(uSzum, vec2(t * 0.23, s * 0.31)).r - 0.5), yy = y / wys, X = vD.x + a * 1.15 * yy + w * 0.8 * yy * yy;
   float sz = 0.70 * pow(max(0.0, 1.0 - yy), 0.72) * smoothstep(-0.06, 0.16, yy) + 0.015, d = 1.0 - abs(X) / sz;
   float f = d * 0.95 + b * 1.7 * smoothstep(0.12, 0.9, yy) - yy * 0.30 + 0.10; f = mix(f, floor(f * 8.0) / 8.0, 0.35);
-  float al = smoothstep(0.04, 0.30, f) * smoothstep(1.12, 0.9, yy);
+  float al = smoothstep(0.04, 0.30, f) * smoothstep(1.12, 0.9, yy) * smoothstep(0.0, 0.05, y - 0.20 * X * X);   // v897: dół płomienia zaokrąglony, a nie ucięty w poprzek
   vec3 c = mix(vec3(0.62, 0.10, 0.02), vec3(0.98, 0.40, 0.05), smoothstep(0.08, 0.40, f)); c = mix(c, vec3(1.0, 0.74, 0.24), smoothstep(0.36, 0.72, f)); c = mix(c, vec3(1.0, 0.93, 0.66), smoothstep(0.72, 1.05, f) * (1.0 - yy * 0.7));
   vec4 o = vec4(c * al, al * 0.9);
   for (int i = 0; i < 4; i++) { float k = float(i), z = t * (0.30 + 0.12 * los(k + s)) + los(k * 3.0 + s), q = fract(z), h = los(floor(z) + k * 7.0 + s);
