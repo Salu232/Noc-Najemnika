@@ -1495,7 +1495,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; }   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
     if (ROZDZIAL.id === 'kurhan') {
       if (o.podKd && TPOD) { sp.destroy(); continue; }   // v553: podłoże las-podloze zamiast starych łat
-      if (/^krzak/.test(o.rys)) sp.tint = 0x6f6f60; else
+      if (/^krzak/.test(o.rys)) { sp.tint = 0x6f6f60; const im = obrazyKurhanu['k-krzak'];   // v861: malowany krzak Atiego zamiast komiksowego z Polany
+        if (im) { const k = szer * 1.2 / im.width; sp.texture = P.Texture.from(im); sp.anchor.set(0.5, 0.9); sp.scale.set(o.lustro ? -k : k, k); sp.tint = 0xaaa496; } } else
       if (o.podKd) { sp.tint = /^(ziemia_d|mech_d)/.test(o.rys) ? 0x4e4a40 : 0x6a685a; o.alfaPodKd = /^(ziemia_d|mech_d)/.test(o.rys) ? 0.5 : 0.55; }
       else if (/^(ziemia_d|mech_d)/.test(o.rys)) sp.tint = 0x625e54;   // te same jasne łaty poza drzewami
       else if (/^mech_/.test(o.rys)) sp.tint = 0x8a8478;
@@ -1888,13 +1889,13 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // K3a: zero przypadkowych kłód/krzaków na deskach mostka i w czystym dziedzińcu Grobowca
     if (GROBOWIEC && (Math.hypot(d.x - GROB_CX, d.y - GROB_CY) < 420 || Math.hypot(d.x - 4240, d.y - 3585) < 220)) continue;
     const im = obrazyKurhanu[d.rys]; if (!im) continue;
-    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : d.rys === 'k-krzak' ? 0x5e5a4c : d.rys === 'k-trzciny' ? 0x7f7c68 : d.rys === 'k-trawa' ? 0x86806c : 0xb4b4be;   // v553: suche krzaki i trzciny nie świecą na biało
+    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : d.rys === 'k-krzak' ? 0xaaa496 : d.rys === 'k-trzciny' ? 0x7f7c68 : d.rys === 'k-trawa' ? 0x86806c : 0xb4b4be;   // v553: suche krzaki i trzciny nie świecą na biało
       // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
   }
   for (const [rys, x, y, sk, lu] of (ROZDZIAL.mapa && ROZDZIAL.mapa.stopy) || []) {   // v841 (Sal: „bardziej to wtopić w otoczenie”): trawa, krzaki i kamienie na styku skarpy z ziemią
-    const im = obrazyKurhanu[rys]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.93); sp.scale.set(lu ? -sk : sk, sk); sp.position.set(x, y); sp.zIndex = y; sp.tint = rys === 'k-trawa' ? 0x6f6f56 : rys === 'k-krzak' ? 0x5e5a4c : 0x9a9c9c; aktorzy.addChild(sp);
+    const im = obrazyKurhanu[rys]; if (!im) continue; const sp = new P.Sprite(P.Texture.from(im)); sp.anchor.set(0.5, 0.93); sp.scale.set(lu ? -sk : sk, sk); sp.position.set(x, y); sp.zIndex = y; sp.tint = rys === 'k-trawa' ? 0x6f6f56 : rys === 'k-krzak' ? 0xaaa496 : 0x9a9c9c; aktorzy.addChild(sp);
     cienieBud.beginFill(0x000000, 0.34); cienieBud.drawEllipse(x, y - 2, im.width * sk * 0.42, Math.max(5, im.width * sk * 0.09)); cienieBud.endFill(); }
   try { cienieBud.filters = [new P.BlurFilter(10, 3)]; } catch (e) { /* bez rozmycia */ } ozdoby.addChild(cienieRzut, cienieBud, podlogaC);
   // v850 (Sal, zrzuty): schodki i progi domów leżą nad cieniem gruntu z v846, bo ich dolna część ciemniała poszarpanym pasem, a górna nie

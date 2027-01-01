@@ -537,9 +537,9 @@ export default {
           ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
           bramy: [['sw', 0.3, 0.72], ['se', 0.28, 0.7], ['nw', 0.25, 0.67]],
           // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie, odcień]
-          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461, false, 0x5e5a4c], ['k-ciernie', 12, 80, 110, 347 / 461, false, 0x827c6e], ['k-kamienie', 14, 70, 100, 300 / 461, false, 0x8a8882], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
+          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461, false, 0xaaa496], ['k-ciernie', 12, 80, 110, 347 / 461, false, 0x827c6e], ['k-kamienie', 14, 70, 100, 300 / 461, false, 0x8a8882], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
             ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
-          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461, false, 0x5e5a4c], ['k-kamienie', 1, 55, 80, 300 / 461, false, 0x8a8882], ['k-trawa', 1, 60, 85, 419 / 461, false, 0x86806c]],   // v860: krzaki w mieście nie świecą na biało
+          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461, false, 0xaaa496], ['k-kamienie', 1, 55, 80, 300 / 461, false, 0x8a8882], ['k-trawa', 1, 60, 85, 419 / 461, false, 0x86806c]],   // v860: krzaki w mieście nie świecą na biało
         },
         wozRynku: [3538, 3101],   // v554: poza kręgiem walki (270 j. od ognia)
         gruzRynku: [[3923, 2911, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
@@ -571,7 +571,7 @@ export default {
       detale: {
         rodzaje: [
           ['k-trawa', 74, 1, 5], ['k-ciernie', 84, 1, 4], ['k-krzak', 86, 1, 3],
-          ['k-korzen', 102, 0, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 112, 0, 2], ['k-czaszka', 58, 0, 1],
+          ['k-korzen', 102, 1, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 112, 0, 2], ['k-czaszka', 58, 0, 1],
         ],
         ile: 600, ziarno: 235, nieZaDrzewem: ['k-korzen', 'k-czaszka'],
       },
@@ -602,11 +602,11 @@ export default {
       stopy,
       darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2628, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
-        { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0x7a786a },
+        { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0xaaa496 },
         { rys: 'k-trawa', x: 2334, y: 4773, sk: 0.130, z: 4822, tint: 0x8f8c80 },
         { rys: 'k-trawa', x: 2678, y: 3846, sk: 0.139, z: 3898, tint: 0x8f8c80 },
         { rys: 'k-kamienie', x: 2717, y: 3887, sk: 0.100, z: 3914, tint: 0x8f8c80 },
-        { rys: 'k-krzak', x: 2664, y: 3868, sk: 0.130, z: 3910, tint: 0x7a786a },
+        { rys: 'k-krzak', x: 2664, y: 3868, sk: 0.130, z: 3910, tint: 0xaaa496 },
         { rys: 'k-kamienie', x: 2761, y: 3912, sk: 0.117, z: 3944, tint: 0x8f8c80 },
         { rys: 'k-trawa', x: 2798, y: 3914, sk: 0.121, z: 3960, tint: 0x8f8c80 },
         { rys: 'k-kamienie', x: 2709, y: 3854, sk: 0.082, z: 3876, tint: 0x8f8c80 },
