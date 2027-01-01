@@ -96,8 +96,15 @@ export const KLIMAT_GLSL = `
   if (uDzien > 0.001) {   // v867 (Sal: „przychodzę na Kurhan, jest noc, zaczynam fale, a bohater, że noc zapada”): ołowiany dzień, cienie jaśnieją najmocniej
     vec3 dz = pow(max(c.rgb, 0.0), vec3(uDzG)); dz = mix(vec3(dot(dz, vec3(0.299, 0.587, 0.114))), dz, uDzB.a) * uDzB.rgb; dz = dz / (1.0 + 0.35 * dz * dz);
     dz *= 0.72 + 0.32 * smoothstep(0.03, 0.30, dot(dz, vec3(0.299, 0.587, 0.114)));   // v877 (Sal: „dalej za mlecznie, najbardziej jak jestem max przybliżony”): cienie zostają ciemne, jasne miejsca bez zmian
+    // v882 (Sal: „dalej jest ten mleczny powidok”, „ogień ma pomarańczowy blask dawać, nie zmieszany z mlecznym”): krzywa jak na filmie (cienie w dół, jasne w górę), trochę barwy,
+    // a światło ognia barwi kamień na pomarańczowo, zamiast rozjaśniać szarość
+    float dl = dot(dz, vec3(0.299, 0.587, 0.114)), dk = dl < 0.24 ? 0.24 * pow(dl / 0.24, 1.42) : dl + (dl - 0.24) * (0.70 - dl) * 0.42 * step(dl, 0.70);
+    dz = max(vec3(0.0), mix(vec3(dk), dz * dk / max(dl, 0.004), 1.14));
     c.rgb = mix(c.rgb, dz, uDzien);
   }
+  if (uKl > 0.001 && uDzG < 0.999) {   // tylko mapa z dniem i nocą (Kurhan)
+    float og = 0.0; vec2 pD = ekr * outputFrame.zw; for (int i = 0; i < ${LICZBA_SWIATEL}; i++) { if (uSw[i].w <= 0.0) continue; float q = max(0.0, 1.0 - length((pD - uSw[i].xy) * vec2(1.0, 1.25)) / uSw[i].z); og += q * q * uSw[i].w * uCie[i] * (1.0 - og); }
+      og *= 1.0 - smoothstep(0.55, 0.9, max(c.r, max(c.g, c.b))); float ol = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(c.rgb, ol * vec3(1.82, 0.94, 0.40), min(0.74, og * 0.9) * (0.62 + 0.38 * uDzien)); }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
   uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]),

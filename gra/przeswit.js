@@ -5,6 +5,7 @@
 // v680: pod zasłoną jest już ziemia (narzedzia/plac/podspod.py), więc blednie mocno i szeroko: widać bohatera na trawie za wieżą, a nie ducha na dachu
 export const PRZESWIT = { min: 0.18, pelny: 90, brzeg: 230, wysokosci: [16, 40, 64, 88], polowa: 15, wlacz: 0.7, wylacz: 0.45, zasieg: 900, postaci: 6,
   wiata: 0.66,   // v820 (Sal, zrzut 29 XII: „wygląda jakby był na dachu”): pod daszkiem wiaty przy chacie nie ma namalowanego wnętrza, więc daszek zostaje mocny i widać, że bohater stoi pod nim
+  wiataMlyn: [0.18, 34, 84],   // v882 (Sal): wiata przy młynie blednie tylko tuż przy bohaterze; wcześniej wystarczyło stanąć obok słupa, żeby skrzynie i worki zrobiły się półprzezroczyste
   wrog: [0.5, 60, 150] };   // v697 (Sal, nagranie 24 XII: wróg „na” kamieniu runicznym): za wrogiem zasłona blednie tylko do połowy i wąsko, więc widać, że stoi z tyłu
 export function zrobPrzeswit() {
   const paski = [], RZ = 8; const schowani = new WeakSet(); let blisko = [], odl = 0, pl = null;
@@ -32,7 +33,7 @@ export function zrobPrzeswit() {
         let suma = 0; if (przed.length) for (const h of W.wysokosci) for (const dx of [-W.polowa, 0, W.polowa]) { let m = 0; for (const q of przed) if (q.x0 <= p.x + dx && q.x1 > p.x + dx) m = Math.max(m, zakrywa(q, p.y - h)); suma += m; }
         const ile = suma / (W.wysokosci.length * 3), prog = przed.reduce((m, q) => q.s.przProg && q.x0 < p.x + 22 && q.x1 > p.x - 22 ? Math.min(m, q.s.przProg) : m, W.wlacz), za = ile > (schowani.has(p) ? Math.min(W.wylacz, prog * 0.6) : prog);   // v879 (Sal: „nie widać bohatera, jak masz ten daszek na drewno”): niski daszek blednie, gdy zakryje choć ćwierć postaci
         schowani[za ? 'add' : 'delete'](p);
-        if (za) for (const q of przed) { if (ile <= W.wylacz && !q.s.przProg) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p === bohater ? [W.min, W.pelny, W.brzeg] : W.wrog; q.cel = Math.min(q.cel, Math.max(q.s.przMin || 0, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1)); }
+        if (za) for (const q of przed) { if (ile <= W.wylacz && !q.s.przProg) continue; const d = Math.abs((q.x0 + q.x1) / 2 - p.x), [mn, pel, brz] = p !== bohater ? W.wrog : q.s.przProg ? W.wiataMlyn : [W.min, W.pelny, W.brzeg]; q.cel = Math.min(q.cel, Math.max(q.s.przMin || 0, d < pel ? mn : d < brz ? mn + (d - pel) / (brz - pel) * (1 - mn) : 1)); }
       }
       for (const q of blisko) { if (q.a === q.cel) continue; q.a += (q.cel - q.a) * Math.min(1, dt * 8); if (Math.abs(q.a - q.cel) < 0.012) q.a = q.cel; q.s.prz = q.a; q.s.alpha = q.s.wn ? Math.min(q.a, q.s.wn.a) : q.a; const t = q.s.alpha === 1 ? q.pelny : q.waski; if (q.s.texture !== t) q.s.texture = t; }
     },

@@ -45,7 +45,7 @@ const LUNA = POCZ + `
 void main() {
   float r = length(vD.xy), t = uCzas + vD.z * 7.0, m = max(0.0, 1.0 - r); m = m * m * (0.35 + 0.65 * m);
   float dr = 0.90 + 0.10 * sin(t * 7.3) * sin(t * 4.1 + 1.0) + 0.05 * sin(t * 13.0);
-  gl_FragColor = vec4(mix(vec3(0.62, 0.20, 0.03), vec3(0.95, 0.46, 0.12), m) * m * 0.62 * dr, 0.0);
+  gl_FragColor = vec4(mix(vec3(0.60, 0.15, 0.0), vec3(1.0, 0.40, 0.04), m) * m * 0.60 * dr, m * 0.34);   // v882: zasłania trochę szarości pod spodem, więc blask jest pomarańczowy, a nie mleczny
 }`;
 function kwadrat(P, x0, y0, x1, y1, dane) { return new P.Geometry().addAttribute('aVertexPosition', new Float32Array([x0, y0, x1, y0, x1, y1, x0, y1]), 2).addAttribute('aDane', new Float32Array(dane), 3).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])); }
 

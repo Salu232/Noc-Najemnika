@@ -311,8 +311,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
     // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
-    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab5'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
-       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk5'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
+    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab6'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
+       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk6'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
       const im = obrazyKurhanu[zr]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
       R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, mal: zr !== n, t: new P.Texture(bt) };
@@ -1231,7 +1231,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         sp.scale.set(lk.flip * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = LAS_TINT(d.x, d.y);
         if (TPOD) { const p = new P.Sprite(TPOD[(d.nr ?? i) & 1]); p.anchor.set(0.5); p.position.set(d.x, d.y + h * 0.045); p.width = h * (/kikut/.test(lk.n) ? 1.35 : 1.12); p.height = h * 0.42; p.scale.x *= -lk.flip; p.tint = 0xa8aaa4; p.alpha = f.mal ? 0.5 : 0.9; ozdoby.addChild(p); lasDod.push(p); }
         if (!f.mal && typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y + h * 0.03, w: h * 0.95, tint: 0x7c8070, bezCienia: true });   // v872: malowane drzewo ma własną trawę przy korzeniach
-        if (TMGK && ((d.nr ?? i) * 7) % 5 < 2) { const nm = ((d.nr ?? i) * 13) % 6, m = new P.Sprite(TMGK[nm]); m.anchor.set(0.5, 0.75); m.position.set(d.x + ((d.nr ?? i) % 2 ? 60 : -60), d.y - 26); m.zIndex = d.y - 26; m.width = 420 + nm * 34; m.height = 120 + nm * 9; m.tint = 0x8fa2ae; m.alpha = 0.3; aktorzy.addChild(m); lasMgla.push({ sp: m, x0: m.x, faza: nm * 1.1 + (d.nr ?? i) * 0.37 }); }
+        if (TMGK && ((d.nr ?? i) * 7) % 5 < 2) { const nm = ((d.nr ?? i) * 13) % 6, m = new P.Sprite(TMGK[nm]); m.anchor.set(0.5, 0.75); m.position.set(d.x + ((d.nr ?? i) % 2 ? 60 : -60), d.y - 26); m.zIndex = d.y - 26; m.width = 420 + nm * 34; m.height = 120 + nm * 9; m.tint = 0x8fa2ae; m.alpha = 0.09; aktorzy.addChild(m); lasMgla.push({ sp: m, x0: m.x, faza: nm * 1.1 + (d.nr ?? i) * 0.37 }); }
         aktorzy.addChild(sp); return sp;
       }
       const f = d.rys === 'las-zlamany' && R['las-zlamany2'] && ((d.x * 7 + d.y) | 0) % 2 ? R['las-zlamany2'] : R[d.rys], k = d.h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
@@ -2129,7 +2129,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const mglaW = [];
   if (RYS.mglaNisko && obrazyKurhanu['mgla-warstwa']) {   // E0.3ar: niska mgła z danych rozdziału
     const tm = P.Texture.from(obrazyKurhanu['mgla-warstwa']);
-    for (const [sk, a, tint] of [[2.6, 0.2, 0xb4bccc], [1.7, 0.13, 0xc8cedc]]) {
+    for (const [sk, a, tint] of ROZDZIAL.id === 'kurhan' ? [[2.6, 0.06, 0x9aa6b8], [1.7, 0.035, 0xaab4c6]] : [[2.6, 0.2, 0xb4bccc], [1.7, 0.13, 0xc8cedc]]) {   // v882 (Sal: „mleczny powidok”): ta warstwa leżała jasną zasłoną na całym Kurhanie
       const t = new P.TilingSprite(tm, SZER, WYS); t.tileScale.set(sk, sk * 0.62); t.tint = tint; t.alpha = 0;
       swiat.addChildAt(t, swiat.getChildIndex(aktorzy)); mglaW.push({ t, a, sk });
     }
@@ -2140,7 +2140,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       const x = l() * SZER, y = 220 + l() * (WYS - 280), w = 520 + l() * 560, przyObozie = OBOZY.some(o => Math.hypot(x - o.x, (y - o.y) * 1.4) < 420);
       if (przyObozie && l() < 0.8) continue;
       const sp = new P.Sprite(T.mgla[n % 3]); sp.anchor.set(0.5, 0.6); sp.width = w; sp.height = w * 0.24; sp.tint = 0xa8b2c4; sp.alpha = 0; sp.zIndex = y;
-      aktorzy.addChild(sp); mglyZiemi.push({ sp, x, y, a: (przyObozie ? 0.07 : 0.1) + l() * 0.1, f: l() * 6.28 }); n++;
+      aktorzy.addChild(sp); mglyZiemi.push({ sp, x, y, a: ((przyObozie ? 0.07 : 0.1) + l() * 0.1) * (ROZDZIAL.id === 'kurhan' ? 0.35 : 1), f: l() * 6.28 }); n++;
     }
   }
   // bohater: obraz z Gemini (bohS) albo grafika rysowana kodem co klatkę (bohG)
@@ -2558,7 +2558,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const brzegW = new P.Sprite(); brzegW.visible = false; try { const cm = new P.ColorMatrixFilter(); cm.matrix = [0, 0, 0, 0, 0.66, 0, 0, 0, 0, 0.77, 0, 0, 0, 0, 0.9, 0, 0, 0, 1, 0]; brzegW.filters = [cm]; aktorzy.addChild(brzegW); } catch (e) { brzegW.brak = true; }
   const rozjW = new P.Sprite(); rozjW.visible = false; rozjW.blendMode = P.BLEND_MODES.ADD; aktorzy.addChild(rozjW);   // i trochę światła na sam płaszcz
   const brzegWedrowca = (sp, gra) => { const m = Math.min(1, Math.max(0, ((gra.mroczek || 0) - 0.12) / 0.3)); if (brzegW.brak || m <= 0 || sp.alpha < 0.05) return; for (const s of [brzegW, rozjW]) { s.visible = true; s.texture = sp.texture; s.anchor.copyFrom(sp.anchor); s.scale.copyFrom(sp.scale); s.rotation = sp.rotation; s.skew.copyFrom(sp.skew); }
-    brzegW.position.set(sp.x - 1.9, sp.y - 2.2); brzegW.zIndex = sp.zIndex - 0.02; brzegW.alpha = sp.alpha * m * 0.8; rozjW.position.copyFrom(sp.position); rozjW.zIndex = sp.zIndex + 0.004; rozjW.alpha = sp.alpha * m * 0.7; };
+    brzegW.position.set(sp.x - 1.9, sp.y - 2.2); brzegW.zIndex = sp.zIndex - 0.02; brzegW.alpha = sp.alpha * m * (ROZDZIAL.id === 'kurhan' ? 0 : 0.8);   /* v882 (Sal: „wędrowiec ma białe na krawędzi”): na Kurhanie bez jasnego brzegu */
+    rozjW.position.copyFrom(sp.position); rozjW.zIndex = sp.zIndex + 0.004; rozjW.alpha = sp.alpha * m * 0.7; };
   // Poświata pod bohaterem (27 XI, Patryk: w ciemnych falach ginie w tłumie). ?poswiata=0 bez, 1 ciepła (domyślna), 2 chłodna i mocniejsza.
   // W1a (Ati, 17 XII, do poprawy #12): domyślnie bez jasnego kółka pod butami („latarka”), sam ciemny cień AO; ?poswiata=1 przywraca starą
   const WARIANT_POSWIATY = Number(new URLSearchParams(location.search).get('poswiata') ?? 0);
@@ -3181,7 +3182,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (glebia(x, y) > 0.2 && ![0, 0.5, 1].some(t => wChacieW(x + vx * cz * t, y - 30 + vy * cz * t))) { const f = vfx('vfx-ogniki-anim', x, y - 30, { szer: 90, czas: cz, fps: 7, alfa: 0.8, vx, vy, wej: 1 }); if (f) ogniki.push(f); break; } } }
     for (let i = ogniki.length - 1; i >= 0; i--) if (!ogniki[i].c.parent) ogniki.splice(i, 1);
     if (ZY.liscie && zycie.lisc <= 0) { zycie.lisc = rnd(3, 6); vfx('liscie-opad', rnd(a0.x, a1.x), a0.y + rnd(0, H * 0.4), { szer: 70, czas: 4.5, fps: 7, add: false, alfa: 0.85, vx: rnd(-35, -10), vy: rnd(30, 55), wej: 0.5 }); }
-    if (ZY.mgla && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
+    if (ZY.mgla && mgly.length < 4 && zycie.mgla <= 0) { zycie.mgla = rnd(4, 8); const f = vfx('mgla-pelzajaca', rnd(a0.x, a1.x + W * 0.3), rnd(a0.y + H * 0.2, a1.y), { szer: rnd(380, 520), czas: rnd(9, 14), fps: 5, add: false, alfa: ROZDZIAL.id === 'kurhan' ? 0.1 : 0.3, gdzie: 'ziemia', vx: -rnd(8, 18), wej: 2.5 }); if (f) mgly.push(f); }
     for (let i = mgly.length - 1; i >= 0; i--) if (!mgly[i].c.parent) mgly.splice(i, 1);
     if (!lekko && zycie.kropla <= 0) { zycie.kropla = rnd(0.15, 0.4);   // deszcz pada zawsze; v723 (Sal): kółka tylko na wodzie, nie na dachu, deskach i suchej ziemi
       for (let k = 0; k < 4; k++) { const x = rnd(a0.x, a1.x), y = rnd(a0.y, a1.y); if (!naTafli(x, y)) continue; vfx('kropla-kaluza', x, y, { szer: ZY.mokryDeszcz ? 60 : 38, czas: 0.6, add: false, alfa: ZY.mokryDeszcz ? 0.55 : 0.3, gdzie: 'ziemia' }); break; } }
@@ -4751,7 +4752,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       }
     }
     for (const p of lasDod) p.visible = p.x > L - 100 && p.x < Pr + 100 && p.y > G - 100 && p.y < D;
-    for (const m of lasMgla) { m.sp.visible = m.x0 > L - 200 && m.x0 < Pr + 200 && m.sp.y > G - 60 && m.sp.y < D; if (m.sp.visible) { m.sp.x = m.x0 + Math.sin(czas * 0.11 + m.faza) * 46; m.sp.alpha = (0.3 + 0.08 * Math.sin(czas * 0.4 + m.faza)) * (1 - Math.min(0.55, gra.slonce || 0)); } }
+    for (const m of lasMgla) { m.sp.visible = m.x0 > L - 200 && m.x0 < Pr + 200 && m.sp.y > G - 60 && m.sp.y < D; if (m.sp.visible) { m.sp.x = m.x0 + Math.sin(czas * 0.11 + m.faza) * 46; m.sp.alpha = (0.09 + 0.03 * Math.sin(czas * 0.4 + m.faza)) * (1 - Math.min(0.55, gra.slonce || 0)); } }
     const dtU = Math.min(dt, 0.05);
     // v865: ozdób jest na Kurhanie kilka tysięcy i wszystkie były przeglądane co klatkę (dwa razy). Teraz tylko te koło kadru; spis odnawia się, gdy kadr wyjdzie poza okolicę
     if (!ozdW || L < ozdW[0] || Pr > ozdW[1] || G < ozdW[2] || D > ozdW[3] || ozdIle !== ozdobyS.length) { ozdW = [L - 400, Pr + 400, G - 400, D + 400]; ozdIle = ozdobyS.length; ozdBlisko.length = 0;
