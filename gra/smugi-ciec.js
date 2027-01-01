@@ -46,6 +46,7 @@ export function zrobSmugiCiec(P, nad, ziemia, { renderer = null, pyl = null, wod
   let program = null; const rgb = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255], TON = [0.8, 0.77, 0.71], STAL = [0.56, 0.54, 0.55];   // v752 (Sal: „musi być ten styl berserka”): atak z ładowania to ciemna stal, tusz i żar koloru krwi
   const siatka = (t, geo, ziarno, barwa, ton = TON, krew = 0, rzad = 0) => { const f = t.frame, B = t.baseTexture; program = program || P.Program.from(VS, FS, 'smugi-ciec');
     return new P.Mesh(geo, new P.Shader(program, { uSampler: B, uRama: new Float32Array([f.x / B.width, f.y / B.height, f.width / B.width, f.height / B.height]), uZiarno: new Float32Array(ziarno), uTon: new Float32Array(ton), uBarwa: new Float32Array(rgb(barwa)), uKrew: krew, uRzad: rzad, uAlfa: 1 })); };
+  S.arkusze = [bs, bm, br, bg]; S.wzor = () => GL && S.gotowe ? new P.Shader(program = program || P.Program.from(VS, FS, 'smugi-ciec'), { uSampler: bs, uRama: new Float32Array(4), uZiarno: new Float32Array(2), uTon: new Float32Array(3), uBarwa: new Float32Array(3), uKrew: 0, uRzad: 0, uAlfa: 1 }) : null;   // v863: arkusze i program smug wgrywają się zawczasu; wcześniej przy pierwszym cięciu, 70–140 ms w środku walki
   // punkt drogi sztychu, s: 0…1
   const punkt = (w, s) => { if (w.k0) { const [x, y] = gladko(w.k0, s); return [x * w.znak, y]; }
     if (w.r === 'pchniecie') return [w.od[0] + (w.do[0] - w.od[0]) * s, w.od[1] + (w.do[1] - w.od[1]) * s];
