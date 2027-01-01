@@ -2,6 +2,7 @@
 // `klimat: {}` (przykład: rozdzialy/polana.js). Do porównania w adresie: ?klimat=0 wyłącza, ?klimat=1 włącza na każdej mapie.
 // Jest tu: światło jako wyspa w ciemności, winieta i kreska tuszem (część obróbki obrazu), gałęzie na rogach,
 // cienie rzeczy od ogniska, deszcz na pierwszym planie i rozbryzgi na ziemi.
+import { pomin } from './polowa.js';   // v893
 const DOMYSLNY = {
   mrok: 0.54,        // ile światła zostaje daleko od ognia (1 = bez przyciemnienia)
   spadek: 2.1,       // jak ostro gaśnie światło od środka
@@ -172,8 +173,8 @@ export function zrobKlimat(P, K, { ognisko, cienieC, ziemiaC, mokro = null, plam
         galezie.visible = moc > 0.02;
       }
       // cienie rzeczy od ogniska: cztery położenia płomienia dają miękki brzeg, cień drży razem z ogniem
-      cienieG.clear();
-      if (K.cienie && ogien > 0.05 && moc > 0.02 && (!K.cienieGdzie || Math.hypot(K.cienieGdzie[0] - ognisko.x, K.cienieGdzie[1] - ognisko.y) < 60)) {
+      if (!pomin(1)) cienieG.clear();
+      if (!pomin(1) && K.cienie && ogien > 0.05 && moc > 0.02 && (!K.cienieGdzie || Math.hypot(K.cienieGdzie[0] - ognisko.x, K.cienieGdzie[1] - ognisko.y) < 60)) {
         const F = ognisko;
         for (let n = 0; n < 4; n++) {
           const lx = Math.sin(czas * (5.1 + n) + n * 2.1) * 5 + (n - 1.5) * 7, ly = Math.cos(czas * (4.3 + n * 0.7) + n) * 3, H = 62 + 9 * Math.sin(czas * (6.7 + n * 1.3) + n * 1.9) + n * 7;

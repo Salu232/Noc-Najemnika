@@ -34,6 +34,7 @@ import { zrobKowala } from './kowal.js';
 import { zrobWode, zrobTafle, zrobNurt } from './woda.js';
 import { zrobRuny } from './runy.js';
 import { zrobOpary } from './opary.js';
+import { klatkaPol, pomin, POL, taniKolor } from './polowa.js';   // v893
 import { zrobKociolBagna, WYWAR } from './kociol-bagno.js';   // v884
 import { zrobKolo } from './kolo.js';
 import { WNETRZA, naBrukuMiasta, gladka, MIEJSCA_SWIEC, WZORCE, LAWKI, BRZEG_STRUMYKA, BRZEG_JEZIORA, TAFLA, odJeziora, ODNOGI, wWielokacie, punktBudowli, zPodstawy, OBOZ_NOC, GROB_A3, BRUK_MIASTA, ROZDZIAL, WYSPY, strefaChatyWiedzmy, PAL_CUMOWNICZY, KAPLICZKA_POLANY, zderzenia, wMiescie, UJSCIE, WEJSCIE_KOPCA, SZER, WYS, CHATA, OGNISKO, MGLY, DRZEWA, OZDOBY, TOTEMY, RZECZY, MIEJSCA, MIEJSCE_HANDLARZA, BAGNO, glebia, KLADKI, CHATA_WIEDZMY, CHATA_POLANY, wIzbieWiedzmy, DROGA_POLNOC, DROGA_POLNOC_V0, DROGA, odDrogi, DROGA_SZER, LATARNIE, KOPIEC, KAMIEN_RYT, ZAKATKI, BUDOWLE, KURHAN, MIASTO, DETALE, ROMB, swiatPodstawy, OBOZY, ULICE, SCIEZKI, TROPY, TRAKTY_MIASTA, NOC_KURHANU, STRUMYK, STRUMYK_SZER, PROGI, BLOTA, wJeziorze, odStrumyka } from './swiat.js';
@@ -99,7 +100,7 @@ const FILM_WROGA = {
 };
 
 export function przygotujRysowanie(cv, obrazChaty, { wymusProcesor = false, obrazBohatera = null, obrazBohateraWielki = null, bohater = 'gemini', obrazyWrogow = {}, obrazBezDachu = null, obrazDrzwi = null, obrazRekwizytow = null, obrazZiemi = null, obrazDrogi = null, obrazKaflaDrogi = null, obrazKartki = null, obrazHandlarza = null, obrazWody = null, obrazKladki = null, obrazPortaluZiemi = null, obrazPortaluSzczeliny = null, obrazyKurhanu = {}, obrazyVfx = {} } = {}) {
-  const P = window.PIXI;
+  const P = window.PIXI; taniKolor(P);
   const renderer = P.autoDetectRenderer({
     view: cv, width: innerWidth, height: innerHeight, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true,
     backgroundColor: 0x07080b, antialias: false, powerPreference: 'high-performance', forceCanvas: wymusProcesor,
@@ -4395,7 +4396,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
 
   function rysuj(gra, dt, zdarzenia) {
-    dtKl = dt;
+    dtKl = dt; klatkaPol(dt);
     czas += dt;
     if (kr) kr.klatka(gra, dt, czas, zdarzenia);
     // bagno: deszcz i bąble robią kręgi na głębokiej wodzie
@@ -5409,8 +5410,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         og.bl.position.set(ox, oy); og.bl.alpha = 0.28 * pO; og.bl.width = og.bl.height = 46 + 18 * pO;
         og.rd.position.set(ox, oy); og.rd.alpha = 0.72 * pO;
       }
-      if (bagnoWodaEfekty) {
-        bagnoWodaEfekty.clear(); bagnoPlamki.od();
+      if (bagnoWodaEfekty && !pomin(0)) {
+        const dt = POL.dt2; bagnoWodaEfekty.clear(); bagnoPlamki.od();
         const fal = Math.sin(czas * 2.6);
         // Falujące odbicia pali pod chatą w wodzie
         for (const [px, py, dl] of RYS.rekwizyty.odbiciaPali) {
@@ -6772,7 +6773,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         obloczek(k.x + losuj(-10, 10), k.y - 22, 10 + losuj(-8, 8), losuj(-56, -30), 1.4, 2.2, losuj(0.7, 1.2), 0.78, 0xa8ff9c, false);
       }
       if (!kociolBable && obrazyKurhanu['kociol-bagno']) kociolBable = zrobKociolBagna(P, obrazyKurhanu['kociol-bagno'], aktorzy, (WZORCE.find(w => w.id === 'chataw') || {}).tint || 0xffffff, przeswit, T.cieplo);   // v884: nowy kocioł, wywar i bąble w kociol-bagno.js
-      if (kociolBable) kociolBable.krok(dt, czas);
+      if (kociolBable && !pomin(1)) kociolBable.krok(POL.dt2, czas);
       if (false) { const kp = vfxStaly('kociol-para', blyskiC); if (kp) {   /* v500: bez zielonych kółek (animacja naparu) */ const T = VT['kociol-para']; kp.sp.texture = T[Math.floor(czas * 9) % T.length]; kp.sp.anchor.set(0.5, 0.75); kp.sp.blendMode = P.BLEND_MODES.ADD; kp.sp.scale.set(95 / T[0].width * 0.6); kp.sp.scale.y *= 0.5; kp.c.position.set(k.x - 4, k.y - 24);   /* v484 (Sal: „źle wklejone”): napar mieści się w misie, nie wylewa się za brzeg */   /* plan naprawczy 2.3: napar o ok. 47% mniejszy, spłaszczony w owal wnętrza kotła */ kp.c.alpha = 0.8; } }   // v307: bulgocze
       blaskKotla.position.set(k.x, k.y - 14); blaskKotla.width = blaskKotla.height = 170 * m; blaskKotla.alpha = 0;   // v500: bez zielonej plamy
       stawStempel(swiatloKotla, k.x, k.y - 10, 150 * m, 0.7);
@@ -6944,7 +6945,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
       for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !l.swk && !l.lat && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
-      if (plomykiSwiec) { const g = plomykiSwiec; if (!g.parent) { g.blendMode = P.BLEND_MODES.ADD; blyskiC.addChild(g); } g.clear();   // v887 (Sal: „delikatne płomyki świeczek”): płomyk na każdym knocie, 7 j. wysoki
+      if (plomykiSwiec && !pomin(0)) { const g = plomykiSwiec; if (!g.parent) { g.blendMode = P.BLEND_MODES.ADD; blyskiC.addChild(g); } g.clear();   // v887 (Sal: „delikatne płomyki świeczek”): płomyk na każdym knocie, 7 j. wysoki
         for (const l of latarnieWOW) if ((l.swk || l.lat) && !(l.zg > 0.4)) (l.swk || l.lat).forEach(([x, y], i) => { const W = l.lat ? 2.1 : 1, f = l.f + i * 1.9, h = W * (6.6 + 0.9 * Math.sin(czas * 6.1 + f) * Math.sin(czas * 2.7 + f)), w = 0.5 * Math.sin(czas * 3.3 + f), a = 0.8 * (1 - (l.zak || 0));
           for (const [k, kol, q] of [[W, 0xe8862c, 0.55], [0.62 * W, 0xffd890, 0.75]]) { g.beginFill(kol, a * q); g.moveTo(x - 1.7 * k, y - 1.4 * W); g.quadraticCurveTo(x - 1.7 * k, y - h * 0.5 * k / W, x + w, y - h * k / W); g.quadraticCurveTo(x + 1.7 * k, y - h * 0.5 * k / W, x + 1.7 * k, y - 1.4 * W); g.quadraticCurveTo(x, y + 0.6 * W, x - 1.7 * k, y - 1.4 * W); g.endFill(); } }); }
       for (const l of latarnieWOW) if (l.b.plomien && !l.swk && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy

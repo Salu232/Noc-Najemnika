@@ -506,7 +506,7 @@ export const GROSZE = { ghul: 2, topielec: 2, bestia: 3, wiedzma: 4, kolos: 9, r
 // LATARNIA: zasięg światła, ile sekund płonie w walce i w ciszy, w jakiej odległości od płonącej topielce nie wychodzą z wody.
 export const ZIOLA = { naFale: 4, max: 7, naMiksture: 3 };
 export const LATARNIA = { zasieg: 300, plonieWalka: 140, plonieCisza: 420, bezTopielcow: 340 };
-export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.10, szansaKolos: 0.60, leczy: 40, max: 4, start: 2, zasiegPodniesienia: 38, znika: 35, naZiemiMax: 3 };   // audyt_v348 (korekta ekonomii): wyważony drop mikstur (10% zwykły, 60% kolos) + 1 gwarantowana z bossa. v789 (Sal): nosisz 5 (z pasem 6 i 7), zaczynasz z 2. v796 (Sal: „niech będzie 5, a nie 6”): 4, z pasem 5
+export const LUP = { picie: 0.8, piciePowoli: 0.4, szansaGhul: 0.10, szansaKolos: 0.60, leczy: 40, udzial: 0.35, leczyPas: 50, udzialPas: 0.45, /* v893 (Sal 1 I, ekonomia 3.1): 35% największego życia, nie mniej niż 40; z pasem 3: 45%, nie mniej niż 50 */ max: 4, start: 2, zasiegPodniesienia: 38, znika: 35, naZiemiMax: 3 };   // audyt_v348 (korekta ekonomii): wyważony drop mikstur (10% zwykły, 60% kolos) + 1 gwarantowana z bossa. v789 (Sal): nosisz 5 (z pasem 6 i 7), zaczynasz z 2. v796 (Sal: „niech będzie 5, a nie 6”): 4, z pasem 5
 
 // Ognisko gaśnie: pełne starcza na czas sekund, światło kurczy się do minimum. Drewno bierze się ze stosu pod ścianą
 // chaty (E) i dorzuca przy ognisku (E). Jedno polano dokłada polano.
@@ -757,7 +757,7 @@ export const SPRZET = {
   pas: { nazwa: 'Pas', poziomy: [
     { cena: 15, opis: 'Pas na fiolki: uniesiesz jedną miksturę więcej.' },
     { cena: 30, opis: 'Fiolki pod ręką: pijesz w 0,5 s zamiast 0,8 s.' },
-    { cena: 50, opis: 'Mocniejsze fiolki: każda mikstura leczy o 25% więcej.' },
+    { cena: 50, opis: 'Mocniejsze fiolki: każda mikstura leczy 45% życia zamiast 35%.' },
   ] },
 };
 

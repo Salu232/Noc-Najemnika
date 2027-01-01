@@ -236,7 +236,7 @@ export default {
   kowal: {                               // poziomy 2 i 3 ostrza i pancerza (poziom 1 jest wspólny)
     ostrze: [{ cena: 40, lup: { pazur: 4 }, opis: 'Szlifowane pazurami: cięcia o 30% mocniejsze, zamach o 8% szybszy.' },
       { cena: 70, lup: { helm: 1 }, opis: 'Hartowane w żarze przyłbicy: cięcia o 45% mocniejsze, mocny cios przebija pancerz pełzacza.' }],
-    pancerz: [{ cena: 40, lup: { kiel: 2 }, opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
+    pancerz: [{ cena: 40, lup: { kiel: 1 },   /* v893 (Sal 1 I, ekonomia 3.3): było 2, a w falach jest jeden Kolos */ opis: 'Kolczuga: rany o 15% lżejsze, trucizna z kałuż rani o połowę słabiej.' },
       { cena: 70, lup: { krew: 1 }, opis: 'Kolczuga natarta krwią wiedźmy: +25 życia, chwyt topielca trwa o połowę krócej.' }],
   },
   kartki: KARTKI,                        // kartki dziennika rycerza, po jednej na falę

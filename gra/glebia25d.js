@@ -16,6 +16,7 @@ import {
 } from './swiat.js';
 import { NOC_KURHANU, ZAKATKI, BUDOWLE, swiatPodstawy } from './swiat.js';
 import { DZIEN, klimatRozdzialu } from './klimat.js';
+import { pomin } from './polowa.js';   // v893
 import { zbudujKurhan25D, klatkaKurhan25D } from './glebia25d_kurhan.js';   // v517: G4 Ati — głębia Kurhanu
 
 const PERSP = 0.62;
@@ -842,7 +843,7 @@ export function klatkaGlebia25D(gra, zd) {
   const drg = Math.sin(czas * 9.4) * 0.6 + Math.sin(czas * 17.2) * 0.4;
 
   // 0. Dynamiczne cienie + mikro-AO
-  if (s.cienieOgniaG) {
+  if (s.cienieOgniaG && !pomin(0)) {
     const cg = s.cienieOgniaG; cg.clear();
     const wChacie = !!(b && b.wChacie);
     if (!wChacie && swit < 0.85) {

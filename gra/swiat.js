@@ -508,7 +508,7 @@ if (CHATA.wz) CHATA.podloga = CHATA.podloga.map(q => {
   for (let t = 0; t < 1; t += 0.02) { const p = { x: n.x + (sx - n.x) * t, y: n.y + (sy - n.y) * t }; if (wWielokacie(p.x, p.y, CHATA.obrys) && najblizszyNaBrzegu(p, CHATA.obrys).d >= 8) return p; }
   return q;
 });
-const odOdcinka = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = ((x - a.x) * dx + (y - a.y) * dy) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a.x - t * dx, y - a.y - t * dy); };
+const odOdcinka = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = ((x - a.x) * dx + (y - a.y) * dy) / L; t = Math.max(0, Math.min(1, t)); const ex = x - a.x - t * dx, ey = y - a.y - t * dy; return Math.sqrt(ex * ex + ey * ey); };
 // plan naprawczy 1.4 (16:46–16:53: zwykła wiedźma weszła pod chatę na palach i na schody): pomost, kładka i pas pod palami nie dla potworów
 export const strefaChatyWiedzmy = (p) => !!CHATA_WIEDZMY && (wWielokacie(p.x, p.y, CHATA_WIEDZMY.pomost) || wWielokacie(p.x, p.y, CHATA_WIEDZMY.pod) || odOdcinka(p.x, p.y, CHATA_WIEDZMY.kladka.a, CHATA_WIEDZMY.kladka.b) < CHATA_WIEDZMY.kladka.szer);
 const PAS_PLYTKI = 0.35;                        // szerokość płytkiej wody za brzegiem, jako część promienia wyspy
@@ -740,7 +740,8 @@ export const PROGI = (M.progi || []).map(n => {   // E0.3h: lista domów w rozdz
 export const BLOTA = [...TROPY.map(t => t.pkt), ...SCIEZKI].map(P => { const a = P[0], b = P[Math.min(P.length - 1, 6)]; return { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 }; });   // E0.3l: tropy i ścieżki ma tylko Kurhan
 export const DROGA_POLNOC = M.bezDrogiPolnoc ? [] : DROGA.slice(DROGA.findIndex(p => p.y < (CHATA.wz ? 1020 : CHATA.podstawa) + 120));
 export const DROGA_POLNOC_V0 = 0;
-export function odDrogi(x, y) { let m = Infinity; for (const p of DROGA) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
+const odPunktow = (L, x, y, m) => { for (let i = 0; i < L.length; i++) { const p = L[i], a = p.x - x, b = p.y - y, q = a * a + b * b; if (q < m) m = q; } return m; };   // v893: kwadraty zamiast pierwiastka na każdym punkcie drogi, wynik ten sam
+export function odDrogi(x, y) { return Math.sqrt(odPunktow(DROGA_POLNOC, x, y, odPunktow(DROGA, x, y, Infinity))); }
 export function odDrogiPolnoc(x, y) { let m = Infinity; for (const p of DROGA_POLNOC) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; }
 // Na drodze nie rosną drzewa (las był posadzony wcześniej, więc zdejmujemy te, które na nią wpadły).
 for (let i = DRZEWA.length - 1; i >= 0; i--) if (odDrogi(DRZEWA[i].x, DRZEWA[i].y) < DROGA_SZER * LAS_M.odDrogi) DRZEWA.splice(i, 1);   // v225: Kurhan, szerokie korzenie i pochylone pnie nie wchodzą na drogę

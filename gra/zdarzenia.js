@@ -172,6 +172,7 @@ export const ZDARZENIA = {
   zmierzchOgien: { kat: 'noc i przejścia', opis: 'Zmierzch: rozbłysk ogniska.', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   zmierzchZycie: { kat: 'noc i przejścia', opis: 'Zmierzch: pierwszy próg (świat ożywa).', pola: [], wysyla: ['walka'], czyta: ['rysowanie'] },
   przewaga: { kat: 'noc i przejścia', opis: 'Odkrycie przed nocą zdradziło stronę kolejnej fali. nr: numer tej fali (od 1).', pola: ['nr', 'x', 'y'], wysyla: ['walka'], czyta: ['rysowanie'] },
+  liczby_nocy: { kat: 'noc i przejścia', opis: 'Liczby do balansu po każdym świcie (v893): monety w sakwie, zarobione tej nocy, wypite i niewypite mikstury, upadki. Widać je pod F3.', pola: ['monety', 'zarobione', 'wypite', 'zostalo', 'upadki'], wysyla: ['walka'], czyta: ['main'] },
   karta_switu: { kat: 'noc i przejścia', opis: 'Karta świtu: krótkie podsumowanie nocy (upadki i parowania tej nocy, procent życia, z jakim bohater dotrwał do świtu).', pola: ['upadki', 'parowania', 'zycie'], wysyla: ['walka'], czyta: ['main'] },
   fala_odparta: { kat: 'noc i przejścia', opis: 'Fala odparta: ostatni wróg fali padł (przed nagrodą za falę idą grosze_z i doświadczenie). etap: numer odpartej fali (od 0), ostatnia: czy to była ostatnia fala nocy (zaraz świt).', pola: ['etap', 'ostatnia'], wysyla: ['walka'], czyta: [] },
   // ——— dźwięk

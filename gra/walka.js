@@ -1914,7 +1914,7 @@ function tnij(gra, dt) {
     }
     if (wPancerz(e2, b) && !c.riposta && !(c.mocny && poz(gra, 'ostrze') >= 3)) {   // v714: riposta przebija pancerz
         // v196: ostrze 3. poziomu: mocny cios przebija pancerz                                               // pełzacz od przodu: miecz odbija się od pancerza
-      c.trafieni.add(e2); gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.05);
+      c.trafieni.add(e2); if (!c.odPancerza) { c.odPancerza = true; gra.zatrzymanie = Math.max(gra.zatrzymanie, 0.05); }   // v893: raz na cięcie
       gra.zdarzenia.push({ typ: 'blok', x: e2.x, y: e2.y - 20, kat: Math.atan2(e2.y - b.y, e2.x - b.x) });
       // 28 XI 11:50 (Patryk: „ciężko go atakować z tyłu, jak masz inne potwory”): drugie cięcie w pancerz też go przewraca
       e2.pek = (e2.pek || 0) + 1;
@@ -1949,7 +1949,7 @@ function tnij(gra, dt) {
     if (b.trucizna > 0 && wrog.zycie > 0 && wrog.typ.nazwa !== 'posag') { const T = HANDLARZ.rzuty.trucizna; wrog.zatruty = { t: T.trwa, tik: T.co }; }   // v267
     if (c.taniec || c.rozplata) wSidlach(gra, wrog);   // v715
     nowe++; c.trafienia++;
-    gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, COMBO_CZASY.hitstop);   // audyt_v348 (Paczka 1): krótki hitstop 40 ms przy trafieniu wroga
+    if (c.trafienia === 1) gra.zatrzymanie = Math.max(gra.zatrzymanie || 0, COMBO_CZASY.hitstop);   // v893 (Sal: „powolniejszy jest bohater z tym cięciem”): raz na cięcie, a nie przy każdym trafionym (ośmiu wrogów dokładało ćwierć sekundy do ciosu); audyt_v348 (Paczka 1): krótki hitstop 40 ms przy trafieniu wroga
     if (!c.krew) { c.krew = true; krewZaKrew(b); }   // raz na cios, nie za każdego trafionego (Patryk, 27 XI 13:25: mocny cios w hordę odnawiał cały pasek)
     b.klatwa = Math.min(1, b.klatwa + (c.drugi ? 0.3 : 1) * KLATWA.zaTrafienie * gra.mod.klatwa * zaKlatwe(gra) * (tal(gra, 'krzyz') ? 1.3 : 1) * (skazaProg(gra) >= 1 ? SKAZA_PROGI.zar : 1));   /* v539: próg 1+ */
     if (wrog.typ.ciezki && !wrog.typ.boss && wrog.zycie > 0 && !bron.przecinaCiezkich && !c.mocny) {   // w bossie miecz nie grzęźnie: bot „słaby” utykał 136 razy na noc
@@ -2641,7 +2641,7 @@ export const POSLANIA = {
   bohater: { ...ROZDZIAL.poslanieBohatera },   // E0.3t: w pliku rozdziału (poslanieBohatera)
   wedrowiec: { dx: -130, dy: -108, obrot: 1.0, szer: 104 },
 };
-export const leczyMikstura = gra => LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1) * (nastawienie(gra).mikstury || 1);   // v688: tyle samo pisze Starzec na karcie
+export const leczyMikstura = gra => Math.round(Math.max(...(poz(gra, 'pas') >= 3 ? [LUP.leczyPas, LUP.udzialPas * gra.bohater.zycieMax] : [LUP.leczy, LUP.udzial * gra.bohater.zycieMax]))) * (skazaProg(gra) >= 2 ? SKAZA_PROGI.mikstury : 1) * (nastawienie(gra).mikstury || 1);   // v688: tyle samo pisze Starzec na karcie
 export const OBOZ = { siedzi: { r: 105, leczy: 3, wstaje: 0.9 }, spi: { leczy: 9 } };
 // v325 (Sal i Ati 5 XII: posłanie od Polany): bohater nosi posłanie zwinięte. Przy ognisku E rozkłada je obok ognia, rano E zwija;
 // zapomniane zwija się samo, kiedy bohater odchodzi z obozu. Wędrowiec swoje rozkłada na noc i zwija o świcie, potem niesie dalej.
@@ -3507,7 +3507,7 @@ function aktualizujEtapy(gra, dt) {
       gra.groszePrzedFala = gra.grosze; gra.zabiciFali = {};   // v599: liczenie potworów fali od nowa
       // v540 (E0.8b): na początku nocy (pierwsza fala) zapamiętaj zapasy i Skazę: po śmierci noc wraca do tego stanu
       if (gra.etap === 0) { gra.nocStart = zapasyTeraz(gra); if (ETAPY.length > 1) gra.bossPowtorki = 0; }
-      if (gra.etap === 0 && !gra.nocLicz) gra.nocLicz = { upadki: gra.statystyki.upadki, parowania: gra.statystyki.parowania };   // v714 (karta świtu): liczniki z początku nocy; powtórka nocy po upadku ich nie zeruje
+      if (gra.etap === 0 && !gra.nocLicz) gra.nocLicz = { upadki: gra.statystyki.upadki, parowania: gra.statystyki.parowania, wypite: gra.statystyki.wypite || 0, monety: gra.statystyki.monety || 0 };   // v714 (karta świtu): liczniki z początku nocy; powtórka nocy po upadku ich nie zeruje
       gra.bossStart = gra.etap === ETAPY.length - 1 && ETAPY[gra.etap].grupy.some(g => g.z.includes('boss')) ? { ...zapasyTeraz(gra), napoj: gra.napoj } : null;   // v641
       // Portale (27 XI, Patryk): potwory nie wychodzą już z totemów, tylko z ran w powietrzu, które otwiera klątwa bohatera.
       // Przeklęty przyciąga przeklęte. Druga wersja po teście Patryka (27 XI 10:35: „muszą znikać, jak już wyrzucą potwory”):
@@ -3655,7 +3655,8 @@ function aktualizujEtapy(gra, dt) {
         gra.pochodnie = []; gra.faza = 'swit'; gra.switT = 0; gra.slonce = 0; gra.mrokPrzedSwitem = gra.mroczek; rozliczZastaw(gra, true);
         gra.fazaCzas = gra.bossPadl ? NOC.switBoss : NOC.swit;
         { const L = gra.nocLicz || { upadki: 0, parowania: 0 }, st = gra.statystyki, b = gra.bohater; gra.nocLicz = null;   // v714: karta świtu (pomysł 6, Sal 25 XII)
-          gra.kartaSwitu = { upadki: st.upadki - L.upadki, parowania: st.parowania - L.parowania, zycie: Math.max(1, Math.round(100 * b.zycie / b.zycieMax)) }; }
+          gra.kartaSwitu = { upadki: st.upadki - L.upadki, parowania: st.parowania - L.parowania, zycie: Math.max(1, Math.round(100 * b.zycie / b.zycieMax)) };
+          gra.zdarzenia.push({ typ: 'liczby_nocy', monety: gra.grosze, zarobione: (st.monety || 0) - (L.monety || 0), wypite: (st.wypite || 0) - (L.wypite || 0), zostalo: b.mikstury, upadki: st.upadki - L.upadki }); }   // v893 (Sal: liczby do balansu po każdym świcie, pod F3)
         if (!gra.bossPadl) powiedz(gra, 'Świt. Mgła się cofa. Przetrwałeś.', NOC.swit);   // po rycerzu najpierw wybrzmiewa „Upadł…”
         if (ROZDZIAL.switMysli && !(gra.bossPadl && ROZDZIAL.switPoBossie?.rano)) { let t = gra.czas + 1; for (const m of [...(gra.bossPadl ? ['Świt. Mgła się cofa. Przetrwałeś.'] : []), ...ROZDZIAL.switMysli]) { gra.poRozmowie.push({ t, tekst: m }); t += 0.5; } }   // v511 (R1 §6): kolejka czeka na koniec poprzednich nagrań
       }
@@ -3815,14 +3816,14 @@ function aktualizujCele(gra, dt, w) {
     }
   }
   if (w.mikstura && b.mikstury > 0 && b.stan !== 'upadl' && b.zycie < b.zycieMax && !b.pije && b.stan === 'wolny') {
-    b.mikstury--; b.pije = { t: 0, zostalo: leczyMikstura(gra) };   /* v539: próg 2+ słabsze mikstury */
+    b.mikstury--; const M = leczyMikstura(gra); b.pije = { t: 0, zostalo: M, razem: M }; gra.statystyki.wypite = (gra.statystyki.wypite || 0) + 1;   /* v539: próg 2+ słabsze mikstury */
     gra.zdarzenia.push({ typ: 'mikstura', ile: Math.min(b.pije.zostalo, b.zycieMax - b.zycie) });
   }
   if (b.pije) {
     if (b.stan !== 'wolny' || b.zycie <= 0) b.pije = null;
     else {
       const czasPicia = poz(gra, 'pas') >= 2 ? 0.5 : LUP.picie;          // v196: pas 2. poziomu
-      const ile = Math.min(b.pije.zostalo, LUP.leczy * (poz(gra, 'pas') >= 3 ? 1.25 : 1) * dt / czasPicia); b.pije.zostalo -= ile; b.pije.t += dt;
+      const ile = Math.min(b.pije.zostalo, b.pije.razem * dt / czasPicia); b.pije.zostalo -= ile; b.pije.t += dt;
       b.zycie = Math.min(b.zycieMax, b.zycie + ile); b.smuga = Math.max(0, Math.min(b.smuga, b.zycieMax - b.zycie));
       if (b.pije.t >= czasPicia || b.pije.zostalo <= 0.01) b.pije = null;
     }
