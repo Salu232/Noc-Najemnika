@@ -307,10 +307,11 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       [[71, 17, 369, 479, 0.498], [605, 16, 325, 480, 0.471], [1110, 16, 340, 480, 0.547], [41, 528, 429, 480, 0.27], [565, 528, 406, 480, 0.481], [1078, 528, 404, 480, 0.524]]   // v231: drzewa v2 od Atiego (pochylone bez wiszących korzeni, pień przy ziemi z lewej)
         .forEach(([x, y, w, h, ax], i) => { R[`kd_${i}`] = { x, y, w, h, ax, ay: 0.97, t: new P.Texture(bk, new P.Rectangle(x, y, w, h)) }; }); }
     // v553 (Sal: „wybierz z naszych grafik drzewa do Kurhanu i wtop je”): las-* z narzedzia/plac/drzewa.py (kora, mech i korzenie pod wzory A1/B7/B8)
-    for (const [n, ax, ay] of [['las-dab', 0.518, 0.87], ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.5, 0.929], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
-      const im = obrazyKurhanu[n]; if (!im) continue;
+    for (const [n, ax, ay, zr = n] of [['las-dab', 0.48, 0.862, 'las-dab2'],   // v872: malowane drzewa Sala i Atiego pod starymi nazwami
+       ['las-suchy', 0.5, 0.87], ['las-mech', 0.495, 0.87], ['las-wierzba', 0.5, 0.87], ['las-olcha', 0.62, 0.87], ['las-swierk', 0.514, 0.905, 'las-swierk2'], ['las-zlamany', 0.45, 0.93], ['las-zlamany2', 0.46, 0.93], ['las-osmalony', 0.534, 0.87], ['las-kikut', 0.547, 0.95]]) {
+      const im = obrazyKurhanu[zr]; if (!im) continue;
       const bt = P.BaseTexture.from(im); bt.mipmap = P.MIPMAP_MODES.ON;
-      R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, t: new P.Texture(bt) };
+      R[n] = { x: 0, y: 0, w: im.width, h: im.height, ax, ay, mal: zr !== n, t: new P.Texture(bt) };
     }
   }
   const rysunek = (n, x, y, szer, lustro) => {         // sprite rysunku z arkusza, postawiony podstawą w (x, y), szeroki na szer
@@ -1225,7 +1226,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         const f = R[lk.n], h = d.hW, k = h / (f.h * f.ay), sp = new P.Sprite(f.t); sp.anchor.set(f.ax, f.ay);
         sp.scale.set(lk.flip * k, k); sp.position.set(d.x, d.y); sp.zIndex = d.y; sp.tint = LAS_TINT(d.x, d.y);
         if (TPOD) { const p = new P.Sprite(TPOD[(d.nr ?? i) & 1]); p.anchor.set(0.5); p.position.set(d.x, d.y + h * 0.045); p.width = h * (/kikut/.test(lk.n) ? 1.35 : 1.12); p.height = h * 0.42; p.scale.x *= -lk.flip; p.tint = 0xa8aaa4; p.alpha = 0.9; ozdoby.addChild(p); lasDod.push(p); }
-        if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y + h * 0.03, w: h * 0.95, tint: 0x7c8070, bezCienia: true });
+        if (!f.mal && typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y + h * 0.03, w: h * 0.95, tint: 0x7c8070, bezCienia: true });   // v872: malowane drzewo ma własną trawę przy korzeniach
         if (TMGK && ((d.nr ?? i) * 7) % 5 < 2) { const nm = ((d.nr ?? i) * 13) % 6, m = new P.Sprite(TMGK[nm]); m.anchor.set(0.5, 0.75); m.position.set(d.x + ((d.nr ?? i) % 2 ? 60 : -60), d.y - 26); m.zIndex = d.y - 26; m.width = 420 + nm * 34; m.height = 120 + nm * 9; m.tint = 0x8fa2ae; m.alpha = 0.3; aktorzy.addChild(m); lasMgla.push({ sp: m, x0: m.x, faza: nm * 1.1 + (d.nr ?? i) * 0.37 }); }
         aktorzy.addChild(sp); return sp;
       }
