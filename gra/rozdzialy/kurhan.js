@@ -198,7 +198,11 @@ export default {
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 640 },
-    gladkie: ['k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
+    // v863 (Sal: „masz 7 grafik od Atiego”): ten sam krzak, pniak i kupka kamieni w kilku odmianach: [obraz, szerokość względem pierwszego, punkt zaczepienia w pionie]
+    odmiany: { 'k-krzak': [['k-krzak', 1, 0.95], ['k-krzak2', 1.06, 0.86], ['k-krzak3', 0.84, 0.95]], 'k-korzen': [['k-korzen', 1, 0.95], ['k-korzen2', 1.04, 0.92]], 'k-kamienie': [['k-kamienie', 1, 0.95], ['k-kamienie2', 1.04, 0.95]] },
+    // v863 (Sal: „przy takich kamieniach pojedynczych możesz trawy dodać z lewej strony”): malowane kępy w arkuszu k-kepy, na styku kamieni, pniaków i krzaków z ziemią
+    kepy: { ramki: [[0, 0, 150, 110], [154, 14, 120, 96], [278, 20, 170, 90], [452, 0, 100, 110], [556, 6, 190, 104], [750, 40, 130, 70]], barwa: [0xd8d4c0, 0xc4c8b0, 0xcfc4ac] },
+    gladkie: ['k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa8a096, obraz: 'pien-karawana', szer: 94 }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,
@@ -236,7 +240,7 @@ export default {
     // v562: dawne obrazy kopca (kurhan, kamien-zgaszony, kamien-swiecacy, kopiec-otwarty) zastąpił wzorzec A4
     obrazyKurhanu: ['koleiny', 'bloto-droga', 'dom-kuznia-spod', 'dom-spalony-spod', 'wn-kosciol', 'wn-kosciol-zaslony', 'wn-karczma', 'wn-karczma-zaslony', 'las-dab', 'las-suchy', 'las-mech', 'las-wierzba', 'las-olcha', 'las-swierk', 'las-zlamany', 'las-osmalony', 'las-kikut', 'las-podloze', 'las-mgla', 'drzewa-oliwka', 'grobowiec', 'plac-miasto', 'filar-grob', 'filar-niski', 'murek-grob', 'nisza-grob', 'kosz-grob', 'grob-latarnia', 'bruk-ruin-izo', 'bruk-uliczka',
         'studnia', 'mur_prosty_nowy', 'mur_popekany_nowy', 'mur_wylom_nowy', 'baszta_cala_nowa', 'baszta_ruina_nowa', 'naroznik_ruina_nowy', 'naroznik_caly_nowy', 'naroznik_N_nowy', 'naroznik_W_nowy', 'naroznik_E_nowy', 'brama_miasto_nowa', 'wozek', 'beczki', 'skrzynie', 'szyld', 'gruz', 'belki', 'posag-rozbity',
-        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen',
+        'lodz', 'kamien-rysy', 'kamien-dlon', 'k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-trzciny', 'k-korzen', 'k-krzak2', 'k-krzak3', 'k-korzen2', 'k-kamienie2', 'k-kepy',
         ...wzorce.flatMap(w => ['wz-' + w.id, 'wz-' + w.id + '-zaslony', ...[...(w.runa ? ['runa', 'runak', 'plyta'] : []), ...(w.poklad || w.tafla ? ['woda', 'nurt', 'kafel', 'glazy'] : []), ...(w.kolo ? ['woda', 'nurt', 'kolo'] : []), ...(w.zar ? ['zar', 'zark'] : [])].map(n => 'wz-' + w.id + '-' + n)]),
         'wz-karawana-krag', 'sciezka-lesna', 'mgla-warstwa', 'pien-karawana', 'wz-zrodlo', 'wz-zrodlo-woda', 'wz-zrodlo-nurt', 'wz-mlyn-bruk', 'wz-grobowiec-bruk', 'wz-straznica-bruk', 'wz-kopiec-darn',
         'brama-miasta', 'latarnia', 'latarnia-szyba', 'drogowskaz', 'pal-czaszki', 'kamien-milowy', 'skrzynia-zamknieta', 'skrzynia-otwarta', 'kapliczka', 'szkielet', 'pobojowisko',

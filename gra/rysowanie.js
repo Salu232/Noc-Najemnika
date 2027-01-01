@@ -288,7 +288,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
 
   // ---------- tekstury ----------
   // Rysunki z arkuszy Przemka (narzedzia/wytnij-z-arkuszy.py): drzewa, kępy, krew, ognisko. Bez nich jak dotąd.
-  if (RYS.gladkie) for (const n of RYS.gladkie) { const im = obrazyKurhanu[n]; if (im) P.BaseTexture.from(im).mipmap = P.MIPMAP_MODES.ON; }   // v860: mocno zmniejszone krzaki, pniaki, kamienie i sprzęty bez ziarna
+  // v862: Texture.from i BaseTexture.from w Pixi robiły z jednego pliku dwa osobne obrazki na karcie, jeśli ten drugi był pierwszy: podwójna pamięć, podwójne wgrywanie,
+  // a wygładzanie trafiało na ten nieużywany. Texture.from zawołane tu na początku zapisuje jeden wspólny.
+  if (RYS.gladkie) for (const im of Object.values(obrazyKurhanu)) if (im instanceof HTMLImageElement) P.Texture.from(im);
+  if (RYS.gladkie) for (const n of RYS.gladkie) { const im = obrazyKurhanu[n]; if (im) P.Texture.from(im).baseTexture.mipmap = P.MIPMAP_MODES.ON; }   // v860: mocno zmniejszone krzaki, pniaki, kamienie i sprzęty bez ziarna
   let R = null;
   if (obrazRekwizytow) {
     const baza = new P.BaseTexture(obrazRekwizytow); baza.mipmap = P.MIPMAP_MODES.ON; R = {};
@@ -497,7 +500,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
     let lista = null, przejsc = 0, puste = 0, wgrane = false;
     const dalej = () => { if (skompiluj()) { setTimeout(dalej, wgrane ? 60 : 4); return; } if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
-      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 150 : 45)); };   // v862: mały arkusz wgrywa się krócej niż klatka
+      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 90 : 25)); };   // v862: mały arkusz wgrywa się krócej niż klatka
     // v849 (Sal: „na początku jak wczytujesz mapę to trochę przycina”): arkusz rozpakowuje się w tle (createImageBitmap), a gra dostaje gotowy obraz.
     // Wcześniej rozpakowywał go wątek gry, po 15–125 ms na arkusz w pomiarach testowych, przez pierwsze sekundy po starcie.
     // v862: bez r.process() z Pixi: pobierało plik drugi raz i oznaczało obrazek jako zmieniony, więc gdy zdążył już trafić na kartę, wgrywał się tam ponownie
@@ -1491,6 +1494,12 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
   // Kępy i plamy na ziemi; krzaki stoją jak drzewa (sortowane po y) i od 28 XI mają zderzenia (swiat.js, KRZAKI).
   const ozdobyS = [];
+  // v863: odmiana obrazka i kępy trawy wybierane z samego miejsca na mapie, więc zawsze te same
+  const zMiejsca = (x, y) => { let q = (Math.imul(Math.round(x), 73856093) ^ Math.imul(Math.round(y), 19349663)) >>> 0; return () => { q = (Math.imul(q ^ (q >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; }; };
+  const odmiana = (rys, x, y) => { const O = (RYS.odmiany?.[rys] || []).filter(o => obrazyKurhanu[o[0]]); if (!O.length) return null; const o = O[Math.floor(zMiejsca(x, y)() * O.length)]; return { im: obrazyKurhanu[o[0]], k: o[1], dno: o[2] }; };
+  const KEPY = RYS.kepy && obrazyKurhanu['k-kepy'] ? RYS.kepy.ramki.map(r => new P.Texture(P.BaseTexture.from(obrazyKurhanu['k-kepy']), new P.Rectangle(...r))) : null;
+  const kepa = (x, y, szer, l, z = y) => { if (!KEPY) return; const t = KEPY[Math.floor(l() * KEPY.length)], s = new P.Sprite(t), k = szer / t.width; s.anchor.set(0.5, 0.95); s.scale.set(l() < 0.5 ? -k : k, k * (0.85 + l() * 0.3)); s.position.set(Math.round(x), Math.round(y)); s.zIndex = z; s.tint = RYS.kepy.barwa[Math.floor(l() * RYS.kepy.barwa.length)]; aktorzy.addChild(s); };
+  const obrosnij = (x, y, szer) => { const l = zMiejsca(x + 7, y - 3), n = 1 + Math.floor(l() * 2.4), st = l() < 0.5 ? -1 : 1; for (let i = 0; i < n; i++) { const b = i ? -st : st; kepa(x + b * szer * (0.3 + l() * 0.16), y - szer * 0.05 + (l() - 0.3) * szer * 0.09, 26 + l() * 20, l, y + 1); } };   // trawa u podstawy: rzecz wyrasta z ziemi, a nie leży na niej
   // v523: na Bagnie żadna kępa nie rośnie na deskach kładki (stare losowanie stawiało trawę na środku kładki)
   const naKladce = (x, y) => KLADKI.some(k => { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, t = Math.max(0, Math.min(1, ((x - k.a.x) * dx + (y - k.a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - k.a.x - dx * t, y - k.a.y - dy * t) < k.szer + 8; });
   if (R && !RYS.krok1Czysty) for (const o of OZDOBY) {
@@ -1503,8 +1512,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; }   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
     if (ROZDZIAL.id === 'kurhan') {
       if (o.podKd && TPOD) { sp.destroy(); continue; }   // v553: podłoże las-podloze zamiast starych łat
-      if (/^krzak/.test(o.rys)) { sp.tint = 0x6f6f60; const im = obrazyKurhanu['k-krzak'];   // v861: malowany krzak Atiego zamiast komiksowego z Polany
-        if (im) { const k = szer * 1.2 / im.width; sp.texture = P.Texture.from(im); sp.anchor.set(0.5, 0.9); sp.scale.set(o.lustro ? -k : k, k); sp.tint = 0xaaa496; } } else
+      if (/^krzak/.test(o.rys)) { sp.tint = 0x6f6f60; const od = odmiana('k-krzak', o.x, o.y), im = od && od.im;   // v861: malowane krzaki Atiego zamiast komiksowego z Polany
+        if (im) { const k = szer * 1.2 * od.k / im.width; sp.texture = P.Texture.from(im); sp.anchor.set(0.5, od.dno - 0.03); obrosnij(o.x, o.y, szer * 1.1); sp.scale.set(o.lustro ? -k : k, k); sp.tint = 0xaaa496; } } else
       if (o.podKd) { sp.tint = /^(ziemia_d|mech_d)/.test(o.rys) ? 0x4e4a40 : 0x6a685a; o.alfaPodKd = /^(ziemia_d|mech_d)/.test(o.rys) ? 0.5 : 0.55; }
       else if (/^(ziemia_d|mech_d)/.test(o.rys)) sp.tint = 0x625e54;   // te same jasne łaty poza drzewami
       else if (/^mech_/.test(o.rys)) sp.tint = 0x8a8478;
@@ -1896,8 +1905,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   if (!RYS.krok1Czysty) for (const d of DETALE) {                                                        // v235: detale ziemi Kurhanu (krzaki-kurhan od Atiego)
     // K3a: zero przypadkowych kłód/krzaków na deskach mostka i w czystym dziedzińcu Grobowca
     if (GROBOWIEC && (Math.hypot(d.x - GROB_CX, d.y - GROB_CY) < 420 || Math.hypot(d.x - 4240, d.y - 3585) < 220)) continue;
-    const im = obrazyKurhanu[d.rys]; if (!im) continue;
-    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer / im.width; sp.anchor.set(0.5, 0.95); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : d.rys === 'k-krzak' ? 0xaaa496 : d.rys === 'k-trzciny' ? 0x7f7c68 : d.rys === 'k-trawa' ? 0x86806c : 0xb4b4be;   // v553: suche krzaki i trzciny nie świecą na biało
+    const od = odmiana(d.rys, d.x, d.y), im = od ? od.im : obrazyKurhanu[d.rys]; if (!im) continue;
+    const sp = new P.Sprite(P.Texture.from(im)), k = d.szer * (od ? od.k : 1) / im.width; sp.anchor.set(0.5, od ? od.dno : 0.95); if (od) obrosnij(d.x, d.y, d.szer); sp.scale.set(d.lustro ? -k : k, k); sp.position.set(d.x, d.y); sp.tint = d.rys === 'k-plyta' ? 0x8c8986 : d.rys === 'k-ciernie' ? 0x827c6e : d.rys === 'k-krzak' ? 0xaaa496 : d.rys === 'k-trzciny' ? 0x7f7c68 : d.rys === 'k-trawa' ? 0x86806c : 0xb4b4be;   // v553: suche krzaki i trzciny nie świecą na biało
       // 7 XII (Patryk): leżący płaski głaz ciemniejszy, z cieniem przy krawędzi
     if (d.rys === 'k-plyta') { cienieBud.beginFill(0x000000, 0.5); cienieBud.drawEllipse(d.x + d.szer * 0.06, d.y - d.szer * 0.12, d.szer * 0.56, d.szer * 0.24); cienieBud.endFill(); }
     if (d.stoi) { sp.zIndex = d.y; aktorzy.addChild(sp); cienieBud.beginFill(0x000000, 0.42); cienieBud.drawEllipse(d.x, d.y - 3, d.szer * 0.38, Math.max(6, d.szer * 0.07)); cienieBud.endFill(); } else ozdoby.addChild(sp);   // głębia 2.5D: stojące detale mają cień kontaktowy
@@ -1923,6 +1932,11 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // v317 + audyt_v348 (03_Jezioro #1–3): organiczna linia brzegu bez ostrych szpiców (smooth-union), szeroki mokry pas przejściowy,
   // głębia płytka→czarno-granatowa toń, chłodna poświata nieba, 3 nowe rekwizyty (pomost, głazy, trzciny), odbicia, deszcz i niska mgła wodna
   const trzcinyJeziora = [];
+  // v863: trawa od strony lądu przy głazach na brzegu (potok, strumień, jezioro); lad(x, y) > 0 to sucha ziemia
+  const trawaBrzegu = (x, y, szer, lad) => { if (!KEPY || szer < 30) return; const l = zMiejsca(x, y), r = szer * 0.5; let naj = null;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, dx = Math.cos(a), dy = Math.sin(a), v = lad(x + dx * (r + 26), y + dy * (r + 26) * 0.62); if (!naj || v > naj.v) naj = { v, dx, dy }; }
+    if (!naj || naj.v < 4) return; const n = szer > 70 ? 5 : szer > 45 ? 4 : 2;
+    for (let i = 0; i < n; i++) { const b = (n > 1 ? i / (n - 1) - 0.5 : 0) * 1.9 + (l() - 0.5) * 0.3, c = Math.cos(b), q = Math.sin(b), dx = naj.dx * c - naj.dy * q, dy = naj.dx * q + naj.dy * c, d = r * (0.85 + l() * 0.4), X = x + dx * d, Y = y - r * 0.18 + dy * d * 0.55 + 3; if (lad(X, Y) > -6) kepa(X, Y, 40 + l() * 26 + szer * 0.16, l, dy > 0.1 ? Math.max(Y, y + 1) : Math.min(Y, y - 1)); } };
   if (mokradlo && grunt) {   // v584: szuwary i kamyki w wodzie przy brzegach, kołki z żerdziami po bokach grobli (mokradlo.js); trzciny i głazy z wzorców Sala
     const CW = CHATA_WIEDZMY, st = CW.strefa, odc = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a.x - dx * t, y - a.y - dy * t); };
     const B = posadzBrzeg({ pole: brzegB.pole, W: SZER, H: WYS, droga: DROGA, omin: (x, y) => KLADKI.some(k => odc(x, y, k.a, k.b) < k.szer + 26) || (x > st.x0 - 30 && x < st.x1 + 20 && y > st.y0 - 40 && y < st.y1 + 170) || DROGA.some(q => Math.hypot(q.x - x, q.y - y) < 76) || MIEJSCA.some(m => Math.hypot(m.x - x, m.y - y) < 80) });
@@ -1939,6 +1953,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     for (const [i, [mx, my]] of [[4300, 7730], [4760, 7820], [5200, 7730], [3720, 7400], [4540, 8040], [5120, 8020], [4200, 7000]].entries()) { const s = new P.Sprite(T.mgla[i % 3]); s.anchor.set(0.5); s.tint = 0xa8bac8; s.alpha = 0; s.width = 560 + (i % 2) * 140; s.height = 200 + (i % 3) * 40; nad.addChild(s); jezioroMgla.push({ sp: s, x0: mx, y0: my, v: 10 + i * 2.5, faza: i * 1.4 }); }
     const w = WZORCE.find(q => q.tafla), im = obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);
       for (const [n, x, y, sk, odb] of BRZEG_JEZIORA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s); if (!glaz) trzcinyJeziora.push({ sp: s, faza: x * 0.03 + y * 0.02 });
+        if (glaz) trawaBrzegu(x, y, aw * w.kx * sk, (a, b) => -odJeziora(a, b));
         const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * (glaz ? 1.25 : 0.9); c.height = c.width * 0.3; c.alpha = 0.5; c.position.set(x, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } }
   if (runaWz) runaWz.doda('runak', aktorzy, runaWz.z);   // v562: światło na samym kamieniu nad jego zasłoną
   if (runaWz) runaWz.opary = [[-40, 20, 300, 90, 0.34, 26], [210, -230, 620, 200, 0.3, 60], [60, -120, 460, 150, 0.28, 50], [400, -140, 520, 170, 0.26, 60], [230, -420, 560, 190, 0.24, 70]].map(([dx, dy, sz, wy, a, zak], i) => {   // v562: fioletowe opary spod płyty i nad kopcem
@@ -1948,7 +1963,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   for (const w of WZORCE) if (w.kolo && obrazyKurhanu['wz-' + w.id + '-kolo']) try { const k = zrobKolo(P, obrazyKurhanu['wz-' + w.id + '-kolo'], w, karta); kolaWz.push(k); aktorzy.addChild(k.C); } catch (e) { console.warn('[KOŁO]', e); }   // v565 (B4): koło wodne, które się kręci
   { const w = WZORCE.find(q => q.poklad && q.glazy), im = w && obrazyKurhanu['wz-' + w.id + '-glazy']; if (im) { const bt = P.BaseTexture.from(im);   // v563: głazy i trzciny z wzorca B2 na brzegach strumienia
     for (const [n, x, y, sk, odb] of BRZEG_STRUMYKA) { const [ax, ay, aw, ah, dno, glaz] = w.glazy[n], s = new P.Sprite(new P.Texture(bt, new P.Rectangle(ax, ay, aw, ah))); s.anchor.set(0.5, dno); s.scale.set(w.kx * sk * odb, w.ky * sk); s.position.set(x, y); s.zIndex = y; s.tint = w.tint; aktorzy.addChild(s);
-      if (glaz) { const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
+      if (glaz) { trawaBrzegu(x, y, aw * w.kx * sk, (a, b) => odStrumyka(a, b) - 48); const c = new P.Sprite(T.cien); c.anchor.set(0.5); c.width = aw * w.kx * sk * 1.25; c.height = c.width * 0.34; c.alpha = 0.5; c.position.set(x + 3, y - 2); c.zIndex = y - 40; aktorzy.addChild(c); } } } }
   const bujaneWz = []; for (const q of zarWz) if (q.z != null) aktorzy.addChild(q.s);
   // v660 (Sal, Polana: „ta kłoda obcina zarys bohatera, jak odpowiednio staniesz”): ukośna rzecz z wzorca (kłoda, płot) to kilka pasków, każdy z własną głębią. Bohater przy niej
   // sortował się z każdym osobno i jeden bok miał przed paskiem, drugi za. Teraz paski obok bohatera pytają razem: czy stoi przed linią tej rzeczy, czy za nią.
