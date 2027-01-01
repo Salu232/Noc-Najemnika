@@ -18,6 +18,7 @@ import { PASKI_VFX } from './pakiety-vfx.js';
 import { pojedynkuje } from './pojedynek.js';   // v594
 import { KINO, kurtyna, odslonMape, zyweMenu, filmZMenu } from './kino.js';   // v598: kinowy start
 import { probaKlatki, probaStart, zaznacz as zaznaczMiejsce, pobierzRaport, PROBA } from './proba.js';   // v649: dziennik próby, tylko odczyt
+import { zrobLicznik } from './licznik.js';   // v864: licznik płynności pod F3
 import { pomiarKlatki } from './pomiar.js';   // E0.1 (12 XII): tryb pomiarowy, działa tylko z ?pomiar, niczego nie zmienia
 import { sprawdzZdarzenia } from './zdarzenia.js';   // E0.4a (16 XII): kontrakt zdarzeń; tylko z ?test ostrzega w konsoli o zdarzeniu spoza spisu
 import { TROPY, tropGotowy } from './tropy.js';   // v635: strona śladów w Księdze
@@ -675,9 +676,10 @@ async function start() {
   const tempo = Math.min(1, Math.max(0.05, Number(new URLSearchParams(location.search).get('tempo')) || 1));
   let ostatni = performance.now(), zamrozenie = 0, zwol = null, odZamrozenia = 9;
   const bezObrobki = new URLSearchParams(location.search).has('bezobrobki');
+  const licznikP = zrobLicznik({ obrazki: () => window.__tekstury ? window.__tekstury() : null, gdzie: () => `${Math.round(gra.bohater.x)},${Math.round(gra.bohater.y)}` });   // v864
   function klatka(teraz) {
     if (window.__nocOdeszla) return;                                     // v216: gra poszła dalej w ramce
-    requestAnimationFrame(klatka);
+    requestAnimationFrame(klatka); licznikP.poczatek();
     const dtR = Math.min(0.05, Math.max(0, (teraz - ostatni) / 1000)) * tempo; ostatni = teraz;
     // Zamrożenie przy trafieniu (v167, „czucie ciosu”): na ułamek sekundy świat prawie staje, cios ma wagę. ?bezobrobki wyłącza.
     let dt = zamrozenie > 0 ? dtR * 0.06 : dtR; zamrozenie -= dtR; odZamrozenia += dtR;
@@ -731,6 +733,7 @@ async function start() {
     if (!!gra.handel !== handelPokazany) { handelPokazany = !!gra.handel; pokaz('ekran-handlarza', handelPokazany); if (handelPokazany) { ustawWarsztat(); pokazHandel(); } }
     if (!!gra.rozmowa !== rozmowaPokazana) { rozmowaPokazana = !!gra.rozmowa; pokaz('ekran-rozmowy', rozmowaPokazana); if (rozmowaPokazana) pokazRozmowe(); }
     if (!!gra.stol !== stolPokazany) { stolPokazany = !!gra.stol; pokaz('ekran-stolu', stolPokazany); ofiara = []; if (stolPokazany) pokazStol(); }
+    licznikP.koniec();
   }
   // Plecak (26 XI): I albo przycisk; gra stoi. Pola: mikstury, rzeczy z potworów i łup z rycerza, przeczytane kartki.
   let plecakOtwarty = false, kartkaZPlecaka = false;
