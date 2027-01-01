@@ -211,7 +211,7 @@ ${ROZDZIAL.id === 'kurhan' ? `  // v878 (Sal: „odbija jakimś czarnym przy ogn
 ` : `  for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7854 + 0.39;
     vec2 k = vec2(cos(a), sin(a));
-    bl += jasne(uv + k * px * 7.0) * 0.6 + jasne(uv + k * px * 18.0) * 0.4;
+    bl += jasne(uv + k * px * 7.0) * ${ROZDZIAL.id === 'bagno' ? '0.7' : '0.6'} + jasne(uv + k * px * 18.0) * ${ROZDZIAL.id === 'bagno' ? '0.05' : '0.4'};   // v890: dalszy krąg próbek robił dookoła latarni chaty osiem bladych kopii jej szybki
   }
   bl /= 8.0;
 `}  c.rgb = min(c.rgb + bl * uPoswiata * 1.6, vec3(1.0));
