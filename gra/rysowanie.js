@@ -1287,7 +1287,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
           sp.texture = tex;
           sp.anchor.set(nd.ax, nd.ay);
           sp.scale.set(d.lustro ? -k : k, k);
-          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [0.97, 1.0, 0.93] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
+          const ts = tintSkraju(d.x, d.y), mB = RYS.ciemneDrzewa.nowe ?? (d.nowaNasada ? 0.70 : RYS.ciemneDrzewa.inne), zl = RYS.ciemneDrzewa.nowe ? [1, 0.98, 0.93] : [1, 1.02, 0.98];   // v501 (Sal: „jeszcze bardziej wtopić”): ciemniej i chłodna zieleń bagna   // v500 (Sal: „bardziej wtopić te drzewa w otoczenie”): ciemneDrzewa.nowe   // v492: nowe pnie przy wejściu mocniej wtapiają się w mokrą paletę
           sp.tint = (Math.round(((ts >> 16) & 255) * mB * zl[0]) << 16) | (Math.min(255, Math.round(((ts >> 8) & 255) * mB * zl[1])) << 8) | Math.round((ts & 255) * mB * zl[2]);
           if (typeof window !== 'undefined' && window.__drzewaWkop) window.__drzewaWkop.push({ x: d.x, y: d.y, w: im.width * k, tint: sp.tint });   // v521
         }
@@ -1497,6 +1497,15 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // Ognisko z filmu Przemka: krąg kamieni z płomieniem w pętli (18 klatek, 12 na sekundę). Druga kopia
   // dodaje światło (blend ADD), żeby płomień świecił w nocy. Krąg ma 80 jednostek szerokości.
   let ogien = null, ogienBlask = null;
+  const klatkaOgnia = {};   // v886 (Sal: „i ten ogień”): za dnia popiół dookoła kamieni świecił białą obwódką; poza kręgiem kamieni jest teraz ciemny (Polana bez zmian)
+  if (R && R.ogien_00 && ROZDZIAL.id !== 'polana') for (let i = 0; i < OGIEN_KLATEK; i++) try {
+    const n = 'ogien_' + String(i).padStart(2, '0'), t = R[n].t, f = t.frame, im = t.baseTexture.resource.source, k = im.width / t.baseTexture.realWidth || 1, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = f.width; c.height = f.height;
+    g.drawImage(im, f.x * k, f.y * k, f.width * k, f.height * k, 0, 0, f.width, f.height); const d = g.getImageData(0, 0, c.width, c.height);
+    for (let y = Math.floor(c.height * 0.56), j = y * c.width * 4; y < c.height; y++) for (let x = 0; x < c.width; x++, j += 4) {
+      const q = Math.hypot((x / c.width - 0.509) / 0.424, (y / c.height - 0.602) / 0.332), m = Math.max(0, Math.min(1, (q - 0.97) / 0.06)); if (!m) continue;
+      const l = (d.data[j] + d.data[j + 1] + d.data[j + 2]) / 3, c2 = 20 + l * 0.16; d.data[j] += (c2 * 1.08 - d.data[j]) * m; d.data[j + 1] += (c2 - d.data[j + 1]) * m; d.data[j + 2] += (c2 * 0.9 - d.data[j + 2]) * m; d.data[j + 3] *= 1 - 0.35 * m; }
+    g.putImageData(d, 0, 0); klatkaOgnia[n] = new P.Texture(new P.BaseTexture(c), undefined, undefined, undefined, undefined, t.defaultAnchor);
+  } catch (e) { /* zostaje stara klatka */ }
   if (R && R.ogien_00) {
     kamienie.visible = false;
     ogien = rysunek('ogien_00', OGNISKO.x, OGNISKO.y + 4, 80); ogien.zIndex = OGNISKO.y;
@@ -6680,7 +6689,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     }
     for (const u of zywyKrag) u.uMoc = 0.25 + 0.75 * Math.min(1, ogienSila * 1.4);
     if (ogien) {
-      const kl = R['ogien_' + String(Math.floor(czas * OGIEN_FPS) % OGIEN_KLATEK).padStart(2, '0')].t;
+      const nK = 'ogien_' + String(Math.floor(czas * OGIEN_FPS) % OGIEN_KLATEK).padStart(2, '0'), kl = klatkaOgnia[nK] || R[nK].t;
       ogien.texture = kl; ogienBlask.texture = kl; ogienBlask.alpha = (0.15 + 0.25 * ogienSila) * Math.max(0.4, gra.mroczek / 0.8);
       ogien.tint = ogienSila > 0.5 ? 0xffffff : 0xb0a098;
     }
@@ -6928,7 +6937,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (l.g) { l.g.alpha = 0.8 + 0.2 * m; if (l.k) l.k.tint = 0xffcf96; l.s.tint = 0xffc47a; l.s.width = l.s.height = 190 * m; l.s.alpha = 0.6 + 0.3 * n; }
         stawStempel(swiatlaWOW[i], l.b.x + (l.g ? 13 : 0), y + (l.g ? 10 : 40), (l.k ? 300 : 210) * m * sl, 0.25 + 0.55 * n);
         if (l.k) { const wys = PLAMA_OGNIA !== 0xff8a38 && l.b.og > 90 ? 1 : 0; l.k.position.set(l.b.x, l.b.y + 6 - wys * 34); const q = (l.b.plomien ? 1 : 0.85) * sl * (wys ? 0.8 : 1); l.k.width = 430 * m * q; l.k.height = 235 * m * q; l.k.alpha = (0.42 + 0.3 * n) * (l.b.plomien ? 1 : 0.62) * (l.b.zywy ? 0.6 : 1) * (wys ? 0.6 : 1); } });   // v841: lampa wysoko na ścianie świeci słabiej i bliżej ściany, nie na poręcz
-      if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); plamaOgniska.width = 780 * m; plamaOgniska.height = 430 * m; plamaOgniska.alpha = 0.34 + 0.3 * n; }
+      if (plamaOgniska) { const m = 1 + 0.05 * Math.sin(czas * 6.3) * Math.sin(czas * 2.1); const q = 1 - 0.35 * DZIEN.ile; plamaOgniska.width = 780 * m * q; plamaOgniska.height = 430 * m * q; plamaOgniska.alpha = (0.34 + 0.3 * n) * (1 - 0.72 * DZIEN.ile); }   // v886: za dnia mały, delikatny krąg przy kamieniach
       for (const q of blaskiSekretow) { const uzyty = gra.sekrety && gra.sekrety[q.b.sekret] === NOC_KURHANU, p = 0.85 + 0.15 * Math.sin(czas * 1.7 + q.b.x);
         q.s.visible = !uzyty; q.s.position.set(q.b.x, q.b.y - q.b.szer * q.b.h * 0.45); q.s.width = q.s.height = q.b.szer * 1.6 * p; q.s.alpha = 0.18 + 0.4 * n;
         if (false && q.b.rodzaj === 'oltarz' && !uzyty) { const o = vfxStaly('oltarz-puls', vfxZiemia); if (o) { const T = VT['oltarz-puls']; o.sp.texture = T[Math.floor(czas * 8) % T.length]; o.sp.blendMode = P.BLEND_MODES.ADD; o.sp.anchor.set(0.5, 0.62); o.sp.scale.set(q.b.szer * 1.9 / T[0].width); o.c.position.set(q.b.x, q.b.y + 6); o.c.alpha = 0.45 + 0.45 * n; } } }   // v308: pulsująca pieczęć pod ołtarzem

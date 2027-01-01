@@ -95,7 +95,7 @@ export default {
   // v845 (Sal 30.12: „podobny pakiet głębi na Bagna”): opis pól w klimat.js i klimat-woda.js
   klimat: {
     ramka: 'bagno', mgly: 0.3, mrok: 0.72, szarosc: 0.3, kreska: 0.42, walka: { mrok: 0.94, winieta: 0.46, kreska: 0.22 },
-    dzien: { jasnosc: 2.15, cienie: 1.1, miekko: 0.12, swiatla: 0.5, nasycenie: 0.76, barwa: [0.98, 1.0, 0.99], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v883: noc dopiero na fale
+    dzien: { jasnosc: 2.3, cienie: 1.1, miekko: 0.12, swiatla: 0.27, nasycenie: 0.8, barwa: [0.98, 1.0, 0.99], od: 0.24, do: 0.46 },   // v885: równe światło pochmurnego dnia, matowe barwy; v883: noc dopiero na fale
     swiatla: [[1757, 725, 215, 0.75], [2520, 1010, 300, 0.85]],   // zielony kocioł na tarasie, kamień ze znakiem
     cienie: [   // ślady na ziemi względem ogniska: powalona kłoda, pniak z kowadłem, kociołek na kamieniach, stos drewna
       { a: [48, -52], b: [165, -30], r: 16, h: 36, max: 120 }, { a: [288, -108], b: [308, -106], r: 24, h: 46 },
@@ -130,7 +130,7 @@ export default {
     mokraZiemia: { ziemiaObraz: 0x7c8274,   /* v525 (Sal): grunt wysp ~30% ciemniej, mokry torf/oliwka (v523: 0x8c8a6e) */ ziemia: 0x93a184, plamy: 0x6a7460, droga: 0x464a3c, drogaAlfa: 0.52, drogaRozmycie: 3.5 }, ciemneDrzewa: { martwe: 0.72, inne: 0.84, nowe: 0.76 },   /* v500: nowe drzewa ciemniejsze, wtopione w noc */
     // v586: pięć podtopionych drzew z obrazka Sala bagno_drzewa_wzor.jpeg (narzedzia/bagno/drzewa.py), bo stare cztery stoją też na Kurhanie (las-*).
     // wys: wysokość względem miejsca z losowania; woda: chętniej przy brzegu
-    noweDrzewa: [{ plik: 'bagno/drz-olcha-lad.webp', ax: 0.474, ay: 0.757, wys: 0.999, woda: true, cien: 0.3 }, { plik: 'bagno/drz-brzoza-lad.webp', ax: 0.343, ay: 0.870, wys: 1.020, cien: 0.4 }, { plik: 'bagno/drz-wierzba-lad.webp', ax: 0.453, ay: 0.829, wys: 0.920, woda: true, cien: 0.4 }, { plik: 'bagno/drz-splecione-lad.webp', ax: 0.501, ay: 0.867, wys: 1.000, cien: 0.4 }, { plik: 'bagno/drz-prochno-lad.webp', ax: 0.503, ay: 0.825, wys: 0.700, cien: 0.4 }],   // v663/v665 (Sal: „te drzewa nie są dalej wtopione”): pliki *-lad z zapadniętymi korzeniami i kępami przed nimi (narzedzia/bagno/wtop.py), cien: ile czerni pod drzewem
+    noweDrzewa: [{ plik: 'bagno/drz-olcha-lad2.webp', ax: 0.474, ay: 0.757, wys: 0.999, woda: true, cien: 0.3 }, { plik: 'bagno/drz-brzoza-lad2.webp', ax: 0.343, ay: 0.870, wys: 1.020, cien: 0.4 }, { plik: 'bagno/drz-wierzba-lad2.webp', ax: 0.453, ay: 0.829, wys: 0.920, woda: true, cien: 0.4 }, { plik: 'bagno/drz-splecione-lad2.webp', ax: 0.501, ay: 0.867, wys: 1.000, cien: 0.4 }, { plik: 'bagno/drz-prochno-lad2.webp', ax: 0.503, ay: 0.825, wys: 0.700, cien: 0.4 }],   // v663/v665 (Sal: „te drzewa nie są dalej wtopione”): pliki *-lad z zapadniętymi korzeniami i kępami przed nimi (narzedzia/bagno/wtop.py), cien: ile czerni pod drzewem
     kapliczka: false, wiedzmaGuslarz: false,   // E0.3au: bez kapliczki i guślarza (jak dotąd)
     // E0.3av (było w rysowanie.js): audyt_v348 (02_Bagno Paczka 2.5–2.6) rekwizyty. zanurzenie: [x, y, rx, ry] cienie pod palami chaty i kładką;
     // latarnie: [x, y, strona]; tatarak: [x, y, skala, strona]; pniaki: [x, y, szer, strona]; rzesa: [x, y, skala, strona, obrót];
