@@ -492,12 +492,12 @@ async function start() {
     const przes = ustawNocKurhanu(NOC_KURHANU + 1); ustawEtapyKurhanu(NOC_KURHANU); odswiezWymagane(); rys.przestawObozy(przes);
     gra = nowaGra(bron); przeniesStan(gra, stan); Object.assign(gra.dary, stary.dary);
     const nb = gra.bohater; nb.x = b.x; nb.y = b.y; nb.kat = b.kat; nb.strona = b.strona;
-    gra.mroczek = Math.min(stary.mroczek ?? 0.12, WSTEP.zmierzch);
+    gra.mroczek = Math.min(stary.mroczek ?? 0.12, WSTEP.zmierzch); gra.slonce = stary.slonce || 0;   // v869: po dojściu dalej dzień, słońce chowa się powoli
     if (gra.wedr && stary.wedr && !stary.wedr.nieMa) { const w = stary.wedr; Object.assign(gra.wedr, { x: w.x, y: w.y, strona: w.strona, stan: 'idzie', t: 0 }); }
     rys.wyczysc();
     const nazwa = ROZDZIAL.napisy.nazwyNocy[NOC_KURHANU - 1];   // E0.3bb: nazwy nocy z pliku rozdziału
     const n = document.createElement('div'); n.className = 'napis-nocy';
-    n.innerHTML = `<small>Noc ${NOC_KURHANU} z ${ROZDZIAL.noce}</small><b>${nazwa}</b>`;
+    n.innerHTML = `<small>Przed nocą ${NOC_KURHANU} z ${ROZDZIAL.noce}</small><b>${nazwa}</b>`;
     document.body.append(n); setTimeout(() => n.classList.add('znika'), 3200); setTimeout(() => n.remove(), 5200);
     autozapis(MAPA, { ...stan, nocKurhanu: NOC_KURHANU }, 'rozdzial');   // E0.2b: autozapis na początku nocy Kurhanu
   }

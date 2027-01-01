@@ -3453,6 +3453,7 @@ function aktualizujEtapy(gra, dt) {
   if (POSAGI_OBOZU && gra.posagiNoc !== NOC_KURHANU) { gra.posagiNoc = NOC_KURHANU; gra.posagi = rozstawPosagi(); }   // E0.3x: posagiObozu w rozdzialy/kurhan.js. Etap 1 (Patryk): posągi stoją na swoich miejscach od razu, także za dnia w wędrówce, a nie dopiero w nocy
   if (gra.krypta && gra.faza !== 'upadek') return;   // E0.3ax: w krypcie bez dnia i nocy
   if (gra.faza === 'wstep') {
+    if (gra.slonce > 0) gra.slonce = Math.max(0, gra.slonce - dt * 0.08);   // v869
     { const c = WSTEP.zmierzch + NOC.szarowka * WYMAGANE.filter(m => gra.odkryte.includes(m.id)).length / Math.max(1, WYMAGANE.length); if (gra.mroczek < c) gra.mroczek = Math.min(c, gra.mroczek + dt * (gra.mroczek < WSTEP.zmierzch ? 0.06 : 0.02)); }   // v700: szarzeje z każdym obejrzanym miejscem.   // v241: kolejna noc Kurhanu w tej samej grze: z dnia powoli zmierzcha
     if (WYMAGANE.every(m => gra.odkryte.includes(m.id)) && (BEZ_KARTEK || gra.kartki >= 1) && gra.mysl.czas < 1 && !gra.przyjrzyj && !gra.echo && !wracaDoObozu(gra, dt)) {   // v622: noc czeka, póki stoi przy miejscu, któremu może się jeszcze przyjrzeć bliżej. v231: Kurhan bez pierwszej kartki, noc po obejrzeniu obozu
       gra.faza = 'przerwa'; gra.wracaT = 0; gra.fazaCzas = NOC.przerwa + 6; powiedz(gra, naNoc(WSTEP[WSTEP_R.noc]), NOC.przerwa);
@@ -4179,7 +4180,7 @@ export function etapNazwa(gra) {
   if (gra.krypta) { const K = gra.krypta; return gra.wrogowie.some(e => e.stan !== 'martwy') ? (K.kondukt && K.strefy.kondukt === 'trwa' ? 'Krypta · Kondukt Pogrzebowy' : 'Krypta · walka') : K.schody ? 'Krypta · schody w dół' : 'Krypta pod kopcem'; }
   if (gra.faza === 'wedrowka' || gra.faza === 'odchodzi') return NAPISY.drogaDo ? (gra.kopiec ? NAPISY.wejscieKopca : (NAPISY.drogaDo[NOC_KURHANU] ? 'Dzień · droga do ' + NAPISY.drogaDo[NOC_KURHANU] : NAPISY.wejscieKopca)) : NAPISY.wRanek;
   if (gra.faza === 'swit' || gra.faza === 'koniec') return 'Świt';
-  if (gra.faza === 'wstep') return `Zmierzch · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
+  if (gra.faza === 'wstep') return `${ROZDZIAL.klimat?.dzien ? 'Dzień' : 'Zmierzch'} · obejrzane ${gra.odkryte.filter(id => WYMAGANE.some(m => m.id === id)).length + (BEZ_KARTEK ? 0 : Math.min(1, gra.kartki))} z ${ileOdkryc()}`;
   return `${NOC_KURHANU ? 'Fala' : 'Noc'} ${Math.min(gra.etap, ETAPY.length - 1) + 1} z ${ETAPY.length}${nazwaFali(gra, Math.min(gra.etap, ETAPY.length - 1))}`;
 }
 
