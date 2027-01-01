@@ -23,7 +23,8 @@ float los(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.3
 float ostrze(vec2 p, float sz) { float x = p.x / sz + sin(p.y / 19.0) * 0.35, i = floor(x), h = los(vec2(i, floor(p.y / 44.0 + los(vec2(i, 3.0))))); return h * (1.0 - abs(fract(x) - 0.5) * 2.0); }
 void main() {
   if (vD.z < 0.01) discard; vec2 vP = vec2(vD.x, clamp(vD.y, 0.01, 0.99));   // v800: pas sięga dalej niż rysunek kolein
-  vec3 s = texture2D(uSzum, vS / vec2(820.0, 560.0)).rgb, s2 = texture2D(uSzum, vS / vec2(230.0, 150.0)).rgb, s3 = texture2D(uSzum, vS / vec2(38.0, 64.0)).rgb;
+  vec3 s = texture2D(uSzum, vS / vec2(820.0, 560.0)).rgb, s2 = texture2D(uSzum, vS / vec2(230.0, 150.0)).rgb, s3 = texture2D(uSzum, vS / (uKaluza > 0.5 ? vec2(64.0, 42.0) : vec2(38.0, 64.0))).rgb;   // v860: w Kurhanie skraj bez pionowych kresek
+
   float v = abs(vD.y - 0.5) * 2.0, b = v + (s.g - 0.5) * 0.40 + (s2.r - 0.5) * 0.30 + (s3.r - 0.5) * 0.20;   // brzeg szarpie szum świata: nigdzie się nie powtarza
   float a = smoothstep(0.90, 0.62, b) * smoothstep(0.0, 0.7, vD.z * 1.7 - s2.g), o = 0.0, brz = v;
   if (uMal > 0.5) {   // v651 (Sal: „nie pasuje do podłoża”): brzeg jak malowany: trawa wchodzi na błoto ostrymi źdźbłami od dołu, skraj ma ciemny kontur zamiast rozmycia

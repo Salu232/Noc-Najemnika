@@ -287,6 +287,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
 
   // ---------- tekstury ----------
   // Rysunki z arkuszy Przemka (narzedzia/wytnij-z-arkuszy.py): drzewa, kępy, krew, ognisko. Bez nich jak dotąd.
+  if (RYS.gladkie) for (const n of RYS.gladkie) { const im = obrazyKurhanu[n]; if (im) P.BaseTexture.from(im).mipmap = P.MIPMAP_MODES.ON; }   // v860: mocno zmniejszone krzaki, pniaki, kamienie i sprzęty bez ziarna
   let R = null;
   if (obrazRekwizytow) {
     const baza = new P.BaseTexture(obrazRekwizytow); baza.mipmap = P.MIPMAP_MODES.ON; R = {};

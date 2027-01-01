@@ -110,8 +110,8 @@ export default {
     chmury: 0.2, mrok: 0.7, szarosc: 0.4, zar: 0.62, winieta: 0.78, kreska: 0.45, swiatlaMapy: 3.4, walka: { mrok: 0.96, szarosc: 0.3, kreska: 0.22, winieta: 0.48 },
     rzeka: {   // v847: cień konstrukcji na wodzie i odbicia latarni; współrzędne świata
       cienie: [
-        { pod: [[3790, 6912], [3855.6, 6932.7], [4036.2, 7027.3], [4216.8, 7124.2], [4306, 7172.1], [4269.2, 7253], [4227.2, 7230.2], [4134.8, 7180.1], [3952.2, 7079.8], [3773.7, 6981.7]], dx: 10, dy: 40, r: 3, moc: 0.72,   // kładka przy młynie
-          bez: [[3655, 6949.8], [3697, 6870], [3765.2, 6886], [3808.3, 6863.2], [3814.6, 6908.8], [3855.6, 6932.7], [4036.2, 7027.3], [4216.8, 7124.2], [4306, 7172.1], [4379.5, 7191.5], [4269.2, 7253], [4227.2, 7230.2], [4134.8, 7180.1], [3952.2, 7079.8], [3773.7, 6981.7], [3697, 6943]] },
+        { pod: [[3765, 6890], [4300, 7168], [4240, 7220], [4229, 7216], [4174, 7184], [4092, 7142], [3906, 7043], [3780, 6974], [3704, 6934]], dx: 8, dy: 48, r: 4, moc: 0.8,   // kładka przy młynie (v860: obrys prawdziwych desek)
+          bez: [[3655, 6945], [3697, 6870], [3765, 6877], [4312, 7167], [4330, 7176], [4240, 7221], [4229, 7215], [4174, 7183], [4092, 7141], [3906, 7042], [3780, 6973], [3704, 6933]] },
         { pod: [[4272, 7393], [4350, 7350], [4558, 7425], [4664, 7474], [4668, 7484], [4560, 7545], [4520, 7526], [4439, 7482]], dx: 6, dy: 46, r: 4, moc: 0.84, bez: [[4237, 7349], [4350, 7302], [4432, 7350], [4558, 7413], [4664, 7470], [4667, 7479], [4550, 7540], [4520, 7526], [4439, 7482], [4272, 7393]] },   // rozbity pomost (v859: obrys prawdziwych desek; wcześniej cień wchodził pasem na deski)
         { pod: [[5362, 5104], [5400, 5040], [5466, 5004], [5536, 5034], [5584, 5104], [5598, 5180], [5510, 5172], [5420, 5140]], dx: -10, dy: 26, r: 7, moc: 0.82, wszedzie: true },   // pod łukiem kamiennego mostu
       ],
@@ -152,7 +152,7 @@ export default {
         { pod: [[647, 5405], [698, 5407], [737, 5433], [743, 5510], [717, 5530], [662, 5498], [644, 5455]], r: 5, moc: 0.95 },
       ],
       // cztery posągi w mauzoleum: zimne światło pada z wejścia do krypty
-      cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.86 })),
+      cienie: [[7158, 5743, 250], [7456, 5502, 230], [8016, 5706, 215], [7757, 5975, 215]].map(([x, y, dl]) => ({ x, y, dl, od: [7880, 5060], szer: 50, moc: 0.72 })),
       zaulki: { x: 3900, y: 3100, r: 1350, moc: 0.62, lampy: [[3592, 3172, 330], [4138, 3266, 330], [3363, 3566, 330], [4328, 3556, 330], [4790, 3150, 300]] },
       blyski: [
         ...[[3592, 3172], [4138, 3266], [3363, 3566], [4328, 3556]].map(([x, y]) => ({ x, y: y + 6, rx: 130, ry: 72, ile: 30, moc: 1.35, bruk: true, bez: [3513, 3300, 165, 95], barwy: [0xffc070, 0xd8702c] })),   // v853: bez błysków pod leżącym posągiem
@@ -198,6 +198,7 @@ export default {
         // paleta Kurhanu (na stałe): drogaTint = 0xe2e6ee
     bloto: 0xa49c8e,
     ogien: { dx: 36, tint: 0xff9e48, blask: 530, alfa: 0.65, swiatloDx: 24, swiatlo: 640 },
+    gladkie: ['k-trawa', 'k-ciernie', 'k-krzak', 'k-kamienie', 'k-plyta', 'k-czaszka', 'k-korzen', 'pien', 'skrzynia-otwarta', 'skrzynia-zamknieta', 'pal-czaszki', 'kamien-milowy', 'drogowskaz', 'pobojowisko', 'szkielet', 'beczki', 'beczki-karczma', 'gruz', 'skaly', 'kapliczka', 'woz-przewrocony', 'kowadlo', 'zgliszcza', 'stragan', 'pregierz', 'kaluza'],   // v860
     oboz: { pien: { dx: 228, dy: 16, tint: 0xa8a096, obraz: 'pien-karawana', szer: 94 }, kowadlo: { dx: -330, dy: 60, szer: 88 } },
     drewno: 0x9e968a,
     trup: 0xb2,
@@ -536,9 +537,9 @@ export default {
           ziarno: 421, odMuru: 0.045, krok: 0.05, krokBruku: 200, szansaBruku: 0.55,
           bramy: [['sw', 0.3, 0.72], ['se', 0.28, 0.7], ['nw', 0.25, 0.67]],
           // [rysunek, waga, szer od, szer do, wysokość/szerokość, płaskie, odcień]
-          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461], ['k-ciernie', 12, 80, 110, 347 / 461], ['k-kamienie', 14, 70, 100, 300 / 461], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
+          rodzaje: [['k-krzak', 34, 90, 130, 360 / 461, false, 0x5e5a4c], ['k-ciernie', 12, 80, 110, 347 / 461, false, 0x827c6e], ['k-kamienie', 14, 70, 100, 300 / 461, false, 0x8a8882], ['gruz', 14, 150, 210, 344 / 461, false, 0x7d705a],
             ['beczki', 7, 100, 125, 338 / 461], ['k-trawa', 10, 70, 100, 419 / 461]],
-          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461], ['k-kamienie', 1, 55, 80, 300 / 461], ['k-trawa', 1, 60, 85, 419 / 461]],
+          rodzajeBruku: [['k-krzak', 1, 70, 100, 360 / 461, false, 0x5e5a4c], ['k-kamienie', 1, 55, 80, 300 / 461, false, 0x8a8882], ['k-trawa', 1, 60, 85, 419 / 461, false, 0x86806c]],   // v860: krzaki w mieście nie świecą na biało
         },
         wozRynku: [3538, 3101],   // v554: poza kręgiem walki (270 j. od ognia)
         gruzRynku: [[3923, 2911, 290, 1]],   // gruz przy rynku (było też 2045,1835: dziś tam Kamienica i 2400,2700: v556, chował się za spalonym domem i prześwitywał przez dach)
@@ -572,7 +573,7 @@ export default {
           ['k-trawa', 74, 1, 5], ['k-ciernie', 84, 1, 4], ['k-krzak', 86, 1, 3],
           ['k-korzen', 102, 0, 3], ['k-kamienie', 90, 1, 2], ['k-plyta', 112, 0, 2], ['k-czaszka', 58, 0, 1],
         ],
-        ile: 600, ziarno: 235,
+        ile: 600, ziarno: 235, nieZaDrzewem: ['k-korzen', 'k-czaszka'],
       },
       grobKola: [],   // A3: stare schody Grobowca (5257, 3680) zastąpione tarasem ze schodami (grobA3.taras, bryła z podstawy)
       // A3 (v557): cały Grobowiec 1:1 z wzorca Sala a3_grobowiec.jpeg (kurhan-wzorce.js, narzedzia/plac/grobowiec.py). Tu zostaje tylko światło i opary z wrót,
@@ -599,7 +600,7 @@ export default {
       brukWierzch: [{ rys: 'wz-mlyn-bruk', x: 2857, y: 6813.9, kx: 0.78125, ky: 0.84821, tint: 0xb6b6b8 },
         { rys: 'wz-grobowiec-bruk', x: 6559.8, y: 5979.4, kx: 0.90774, ky: 0.98214, tint: 0xb6b6b8 }, { rys: 'wz-straznica-bruk', x: 5679.8, y: 1649.7, kx: 0.83333, ky: 0.90774, tint: 0xb6b6b8 }],   // v841: płyty i kamienie leżą na koleinach (narzedzia/plac/bruk-na-koleinach.py)
       stopy,
-      darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2668, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
+      darn: [{ rys: 'wz-kopiec-darn', x: 8030, y: 2628, sk: 1 / 1.5, z: 2765, tint: 0xb6b6b8 },
         // v702 (runda 5 Groka): krzak w szparze między chatą a płotem (wyglądała na przejście), kępy i kamyki na równym brzegu płyt przed bramą SW
         { rys: 'k-krzak', x: 2276, y: 4731, sk: 0.200, z: 4796, tint: 0x7a786a },
         { rys: 'k-trawa', x: 2334, y: 4773, sk: 0.130, z: 4822, tint: 0x8f8c80 },
@@ -696,8 +697,8 @@ export default {
         { rys: 'skrzynia-zamknieta', x: 6586, y: 1254, szer: 66, h: 360/329, lustro: true, kola: [[0, -12, 22, true]], sekret: 'skrzynia-2', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 1008, y: 5768, szer: 68, lustro: true, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-3', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
         { rys: 'skrzynia-zamknieta', x: 5186, y: 7248, szer: 60, h: 360/329, kola: [[0, -12, 22, true]], sekret: 'skrzynia-4', rodzaj: 'skrzynia', otwarta: 'skrzynia-otwarta' },
-        { rys: 'kapliczka', x: 2171, y: 6886, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
-        { rys: 'kapliczka', x: 7161, y: 4953, szer: 110, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 2171, y: 6886, szer: 110, tint: 0xa99e83, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-1', rodzaj: 'kapliczka' },
+        { rys: 'kapliczka', x: 7161, y: 4953, szer: 110, tint: 0xa99e83, h: 400/239, kola: [[0, -16, 34]], sekret: 'kapliczka-2', rodzaj: 'kapliczka' },
         { rys: 'oltarz-wz', x: 10103, y: 4348, szer: 10, h: 1, sekret: 'oltarz', rodzaj: 'oltarz' },   // v569: ołtarz namalowany na wzorcu B8, tu tylko miejsce na „E”
         { rys: 'szkielet-wz', x: 6860, y: 1330, szer: 10, h: 1, sekret: 'szkielet', rodzaj: 'szkielet' },   // v566: strażnik namalowany na wzorcu B6 pod głazem, tu tylko miejsce na „E”
       ],
