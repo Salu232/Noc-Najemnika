@@ -514,9 +514,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         if (brak()) { r.bitmap = bm; r.createBitmap = true; try { renderer.texture.bind(bt); } finally { r.createBitmap = false; r.bitmap = null; } } bm.close(); } } catch (e) { /* niżej zwykłą drogą */ }
       try { if (brak()) renderer.texture.bind(bt); } catch (e) { /* wgra się przy pierwszym pokazaniu, jak dotąd */ } };
     // v862: programy karty (woda, wodospad, klimat, filtry postaci) kompilują się po jednym na ekranie wczytywania; wcześniej przy pierwszym pokazaniu, do 90 ms w środku marszu
-    let wzorSmug = null, spokoj = 0;   // spokoj: gdy wszystko skompilowane, następny przegląd całej sceny dopiero za 3 s, a nie po każdym arkuszu
+    let wzorSmug = null, spokoj = 0;   // spokoj: gdy wszystko skompilowane, następny przegląd całej sceny dopiero za 12 s, a nie po każdym arkuszu
     const programy = new Set(), skompiluj = () => { if (performance.now() < spokoj) return false; let jest = null; const idz = o => { for (const s of [o.shader, ...(o.filters || [])]) if (s && s.program && !programy.has(s.program)) { jest = s; return; } for (const c of o.children || []) { if (jest) return; idz(c); } }; idz(scena);
-      for (const f of [filtrTuszu, obrobkaF, falaF, ...wzory]) if (!jest && f && !programy.has(f.program)) jest = f; if (!jest && !wzorSmug && smugiC && (wzorSmug = smugiC.wzor()) && !programy.has(wzorSmug.program)) jest = wzorSmug; if (!jest) { spokoj = performance.now() + (wgrane ? 3000 : 300); return false; } programy.add(jest.program); try { renderer.shader.bind(jest, true); } catch (e) { /* skompiluje się przy pierwszym użyciu */ } return true; };
+      for (const f of [filtrTuszu, obrobkaF, falaF, ...wzory]) if (!jest && f && !programy.has(f.program)) jest = f; if (!jest && !wzorSmug && smugiC && (wzorSmug = smugiC.wzor()) && !programy.has(wzorSmug.program)) jest = wzorSmug; if (!jest) { spokoj = performance.now() + (wgrane ? 12000 : 300); return false; } programy.add(jest.program); try { renderer.shader.bind(jest, true); } catch (e) { /* skompiluje się przy pierwszym użyciu */ } return true; };
     // na ekranie wczytywania szybko, jeden za drugim; main.js czeka na to najwyżej kilka sekund, zanim pokaże „Zacznij”
     grzanie = new Promise(ok => { const pocz = performance.now(), patrz = () => { if (puste > 3 || performance.now() - pocz > 4000) { wgrane = true; ok(); } else setTimeout(patrz, 60); }; patrz(); });
     setTimeout(dalej, 0);
@@ -1499,6 +1499,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   }
   // Kępy i plamy na ziemi; krzaki stoją jak drzewa (sortowane po y) i od 28 XI mają zderzenia (swiat.js, KRZAKI).
   const ozdobyS = [];
+  const ozdBlisko = []; let ozdW = null, ozdIle = -1;   // v865: ozdoby koło kadru
   // v863: odmiana obrazka i kępy trawy wybierane z samego miejsca na mapie, więc zawsze te same
   const zMiejsca = (x, y) => { let q = (Math.imul(Math.round(x), 73856093) ^ Math.imul(Math.round(y), 19349663)) >>> 0; return () => { q = (Math.imul(q ^ (q >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; }; };
   const odmiana = (rys, x, y) => { const O = (RYS.odmiany?.[rys] || []).filter(o => obrazyKurhanu[o[0]]); if (!O.length) return null; const o = O[Math.floor(zMiejsca(x, y)() * O.length)]; return { im: obrazyKurhanu[o[0]], k: o[1], dno: o[2] }; };
@@ -4744,7 +4745,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     for (const p of lasDod) p.visible = p.x > L - 100 && p.x < Pr + 100 && p.y > G - 100 && p.y < D;
     for (const m of lasMgla) { m.sp.visible = m.x0 > L - 200 && m.x0 < Pr + 200 && m.sp.y > G - 60 && m.sp.y < D; if (m.sp.visible) { m.sp.x = m.x0 + Math.sin(czas * 0.11 + m.faza) * 46; m.sp.alpha = (0.3 + 0.08 * Math.sin(czas * 0.4 + m.faza)) * (1 - Math.min(0.55, gra.slonce || 0)); } }
     const dtU = Math.min(dt, 0.05);
-    for (const [sp, o] of ozdobyS) {
+    // v865: ozdób jest na Kurhanie kilka tysięcy i wszystkie były przeglądane co klatkę (dwa razy). Teraz tylko te koło kadru; spis odnawia się, gdy kadr wyjdzie poza okolicę
+    if (!ozdW || L < ozdW[0] || Pr > ozdW[1] || G < ozdW[2] || D > ozdW[3] || ozdIle !== ozdobyS.length) { ozdW = [L - 400, Pr + 400, G - 400, D + 400]; ozdIle = ozdobyS.length; ozdBlisko.length = 0;
+      for (const e of ozdobyS) { const o = e[1]; if (o.x > ozdW[0] && o.x < ozdW[1] && o.y > ozdW[2] - 100 && o.y < ozdW[3]) ozdBlisko.push(e); else e[0].visible = false; } }
+    for (const [sp, o] of ozdBlisko) {
       sp.visible = o.x > L && o.x < Pr && o.y > G - 100 && o.y < D;
       if (!sp.visible) continue;
       // Polana P3 (Sal 18 XII 08:36: „trawa, żeby reagowała na chodzenie”): kępa trawy ugina się od bohatera (górą na zewnątrz, do 0,24 rad; P3b, Sal 09:06: „trochę za bardzo”, było 0,45)
@@ -5827,7 +5831,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     const przedB = !bezB && RYS.drzewaPrzygasaja ? drzewa.map((sp, i) => sp.visible && (sp.zaDrz || zaslania(sp, DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, [b], 0.03))) : [], ileB = przedB.filter(Boolean).length, celB = ileB > 1 ? 1 - Math.pow(0.58, 1 / ileB) : 0.42;
     smugiC.sufit = przedB.reduce((m, p, i) => p ? Math.min(m, drzewa[i].zIndex) : m, Infinity);   // v754
     for (let i = 0; i < drzewa.length; i++) { const cA = drzewa[i].celA = przedB[i] ? celB : 0.42; przygas(drzewa[i], przedB[i] || RYS.drzewaPrzygasaja && zaslania(drzewa[i], DRZEWA[i].y, (DRZEWA[i].hW || DRZEWA[i].h * 1.1), 50, wszyscy), cA); }   // W1a: mocniej i wcześniej (było 1.1 / 0.38); 18 XII (Sal: „za bardzo znikają te drzewa, praktycznie ich nie widać”): 0,24 → 0,55 → 0,42 (Sal 07:23: „trochę bardziej przygasić, ale nie za dużo”) i zasięg z powrotem 1,1   // v229: martwe drzewa Kurhanu nie przygasają (bez liści i tak widać bohatera między gałęziami; przygaszony pień dawał „stoi w drzewie”)
-    for (const [sp, o] of ozdobyS) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
+    for (const [sp, o] of ozdBlisko) if (o.stoi && !o.kepa && sp.visible) przygas(sp, zaslania(sp, o.y, 90, 20), 0.5);
     // Polana P3: drugie uginanie kęp (v348, ciągnęło skos w przeciwną stronę niż pętla wyżej i się z nią biło) usunięte; jedno uginanie w pętli ozdobyS
     const KURHAN_ZAN = ROZDZIAL.id === 'kurhan';
     const OKNO_MURU = ROZDZIAL.id === 'kurhan' ? [110, 340, 0.48] : [130, 290, 0.14];   // v841 (Sal: „za bardzo prześwitują te budynki i prawie nie widać”): mur i dom zostają widoczne tak jak chata na Polanie
