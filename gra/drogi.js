@@ -28,7 +28,7 @@ void main() {
   float v = abs(vD.y - 0.5) * 2.0, b = v + (s.g - 0.5) * 0.40 + (s2.r - 0.5) * 0.30 + (s3.r - 0.5) * 0.20;   // brzeg szarpie szum świata: nigdzie się nie powtarza
   float a = smoothstep(0.90, 0.62, b) * smoothstep(0.0, 0.7, vD.z * 1.7 - s2.g), o = 0.0, brz = v;
   if (uMal > 0.5) {   // v651 (Sal: „nie pasuje do podłoża”): brzeg jak malowany: trawa wchodzi na błoto ostrymi źdźbłami od dołu, skraj ma ciemny kontur zamiast rozmycia
-    o = max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);
+    o = uKaluza > 0.5 ? clamp(0.5 + (s3.g - 0.5) * 1.6, 0.0, 1.0) : max(ostrze(vS, 5.0), ostrze(vS + vec2(31.0, 11.0), 3.4) * 0.8);   // v896: na Kurhanie skraj drogi bez pionowych ząbków „grzebienia”, miękki szum zamiast źdźbeł
     float v2 = abs(vD.y - 0.5 + 20.0 * o / 0.62 * vB.y * vB.z) * 2.0;
     b = max(v, v2) + (s.g - 0.5) * 0.60 + (s2.r - 0.5) * 0.40 + (s3.r - 0.5) * 0.16 + (o - 0.35) * 0.05 + (0.24 - dot(texture2D(uBloto, vS / uKafel).rgb, vec3(0.333))) * 0.9 + (0.5 - min(1.0, vD.z * 1.7 - s2.g * 0.6)) * 0.5 * step(vD.z, 0.98);
     a = uKaluza > 0.5 ? smoothstep(1.02, 0.60, b + (s3.g - 0.5) * 0.30) * smoothstep(0.02, 0.35, vD.z) * smoothstep(0.99, 0.72, v + max(0.0, s2.r - 0.45) * 0.4) : smoothstep(0.0, 1.0, (1.0 - b) / 0.52 + (s3.g - 0.5) * 0.85 + (o - 0.45) * 0.34 + (s2.g - 0.5) * 0.35) * smoothstep(0.02, 0.30, vD.z) * smoothstep(1.0, 0.80, v);   // v798 (Sal: „żeby ta droga była bardziej wtopiona w tę trawę”): skraj przerzedza się kępami, trawa wchodzi na błoto i prześwituje

@@ -724,6 +724,15 @@ export const UJSCIE = false && KURHAN ? gladka([{ x: 2750, y: 4060 }, { x: 2735,
 // v563: strumień ma zmienną szerokość, a przy mostku kształt z wzorca: 46 (próg brodzenia w walka.js) wypada zawsze na brzegu wody; na deskach mostka się nie brodzi
 export const odStrumyka = (x, y) => { if (TAFLA && TAFLA.deska(x, y) > -20) return 200; if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return 200; if (WODA_WIEL.some(q => wWielokacie(x, y, q))) return 0; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return 60; }
   let m = Infinity; for (const p of STRUMYK) m = Math.min(m, Math.hypot(p.x - x, p.y - y) - (p.p ? p.p - 46 : 0)); for (const p of UJSCIE) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); for (const L of ODNOGI) for (const p of L) m = Math.min(m, Math.hypot(p.x - x, p.y - y) - p.p + 46); return m; };
+// v896 (Sal, zrzut 21:19: krąg wody pod nogami na trawie): gdzie naprawdę widać wodę. Rysunek strumienia (woda.js) jest skrócony w pionie (0.62), a odStrumyka mierzy równo w obie strony,
+// więc przy nurcie płynącym w poziomie brodziło się jeszcze 40 j. za brzegiem. odStrumyka zostaje dla lasu i detali (ziarno), do brodzenia służy wWodzie.
+const SKROT_WODY = 0.62, BRZEG_WODY = 0.74, BROD_WIEL = WZORCE.flatMap(w => (w.brod || w.woda || []).map(q => q.map(([x, y]) => ({ x, y }))));   // brod: brzeg wody na obrazie, obrysowany po ekranie
+export function wWodzie(x, y) {
+  if (TAFLA && TAFLA.deska(x, y) > -20) return false;
+  if (POKLAD) { if (Math.abs(x - MOSTEK_SRODEK.x) < 420 && Math.abs(y - MOSTEK_SRODEK.y) < 300 && wWielokacie(x, y, POKLAD)) return false; if (BROD_WIEL.some(q => wWielokacie(x, y, q))) return true; if (wWielokacie(x, y, WODA_WZ.wielObszar)) return false; }
+  const w = (L, pol) => L.some(p => { const r = (p.p || pol) * BRZEG_WODY, a = p.x - x; if (a > r || a < -r) return false; const b = (p.y - y) / SKROT_WODY; return a * a + b * b < r * r; });
+  return w(STRUMYK, 46) || w(UJSCIE, 46) || ODNOGI.some(L => w(L, 46));
+}
 const nadPotokiem = d => ODNOGI.some(L => L.brzegi && L.some(p => Math.hypot(p.x - d.x, p.y - d.y) < p.p + 47));
 export const MOSTEK = MOSTEK_SRODEK;
 // v264 (Ati 19:03, naklejki 256×256): kamienne progi pod drzwiami (prog-lewy pod ścianę od strony SW, prog-prawy od SE, jak widać na ekranie)
@@ -1092,6 +1101,7 @@ export const BRZEG_STRUMYKA = []; if (WODA_WZ && WODA_WZ.glazy) {
     const x = Math.round(p.x - ty / dl * o), y = Math.round(p.y + tx / dl * o * 0.62), n = trz ? T[Math.floor(l() * T.length)] : K[Math.floor(l() * K.length)]; let sk = trz ? 0.62 + l() * 0.3 : 0.5 + l() * 0.55;
     if (S !== STRUMYK) { const duzy = !trz && l() < 0.4 && !wMiescie(x, y, 170) && !BRZEG_STRUMYKA.some(q => q[3] > 0.62 && G[q[0]][5] && Math.hypot(q[1] - x, q[2] - y) < 230) && !DRZEWA.some(d => Math.hypot(d.x - x, d.y - y) < 170); if (trz) sk *= 0.86; else sk = duzy ? 0.64 + l() * 0.2 : 0.24 + l() * 0.17; }   // v582: przez potok przechodzi się wszędzie: duży głaz rzadko i z dala od drzew i muru, reszta to drobne kamienie
     if (WZORCE.some(w => !w.tafla && wWielokacie(x, y, w.wielObszar)) || odJeziora(x, y) > -14 || BUDOWLE.some(b => (S === STRUMYK || !/^(mur|naroznik|baszta|brama)/.test(b.rys)) && Math.hypot(b.x - x, (b.y - y) * 1.4) < b.szer * 0.6 + 24) || odDrogi(x, y) < 90 || ODNOGI.some(L => L !== S && L.some(q => Math.hypot(q.x - x, (q.y - y) * 1.4) < q.p + 40)) || (S !== STRUMYK && TROPY.some(q => q.pkt.some(e => Math.hypot(e.x - x, e.y - y) < q.szer * 1.5))) || BRZEG_STRUMYKA.some(q => Math.hypot(q[1] - x, (q[2] - y) * 1.6) < 46)) continue; BRZEG_STRUMYKA.push([n, x, y, Math.round(sk * 100) / 100, l() < 0.5 ? -1 : 1]); } }
+BRZEG_STRUMYKA.push(...(M.brzegMostka || []));   // v896
 // v564: głazy i trzciny z wzorca B3 na tej części brzegu jeziora, której wzorzec nie obejmuje: [numer w atlasie, x, y, skala, odbicie]
 const TAFLA_WZ = WZORCE.find(w => w.tafla && w.glazy); export const BRZEG_JEZIORA = []; if (TAFLA && TAFLA_WZ) {
   let z = 564, s = 0; const l = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, G = TAFLA_WZ.glazy, KM = G.map((g, i) => g[5] ? i : -1).filter(i => i >= 0), TR = G.map((g, i) => g[5] ? -1 : i).filter(i => i >= 0), B = TAFLA.brzeg;
