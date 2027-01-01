@@ -1,6 +1,7 @@
 // v584 (Sal: „pomyśleć jak tamte wzbogacić”): żywa woda Bagna. Zamiast obrazu liczonego raz jest tafla, która faluje w miejscu: zmarszczki, odbłyski nieba,
 // ciemne odbicie brzegu, płycizna, przez którą widać muł, i kożuchy rzęsy, które wolno dryfują. Linia wody bierze się z tego samego pola co kolizja
 // (swiat.js, glebia), tylko bez desek, więc pod kładkami i pod chatą też jest woda. Ziemię wysp z mokrym brzegiem kładzie na to grunt.js.
+import { wzory } from './kadr.js';
 import { szum } from './mgla.js';
 
 // odległość do brzegu w j. świata (woda dodatnia, ląd ujemny), co k j.; ladowo(x, y) → true na lądzie
@@ -101,6 +102,7 @@ void main() {
 export function zrobNogiBagna(P, kafel, tint) {
   const M = [], PX = 118, PY = 80, stan = new WeakMap(), wsp = { uWoda: fakturaKafla(P, kafel), uTint: new Float32Array(tint),
     uSzum: P.Texture.fromBuffer(szum(), 256, 256, { wrapMode: P.WRAP_MODES.REPEAT, scaleMode: P.SCALE_MODES.LINEAR, mipmap: P.MIPMAP_MODES.OFF, alphaMode: P.ALPHA_MODES.NPM }) };
+  wzory.push(P.Shader.from(WIERZCH, NOGI, { ...wsp, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: 0, uMoc: 1 }));
   return (C, L, czas, dt) => {   // L: [{ e: postać, zan: jak głęboko, 0–1 }]
     L.forEach(({ e, zan }, i) => { let m = M[i];
       if (!m) { const u = { ...wsp, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: i * 0.37 % 1, uMoc: 1 }; m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', new Float32Array(8), 2).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])), P.Shader.from(WIERZCH, NOGI, u)); m.u = u; m.eventMode = 'none'; M[i] = m; C.addChild(m); }

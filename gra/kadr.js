@@ -37,3 +37,4 @@ export function zrobKadr(P) {
   const arkusze = (scena, x, y) => { const m = new Map(), idz = o => { for (const s of o.children) { if (!s.visible) continue; if (s.children.length) idz(s); const b = s.constructor === P.Sprite && s._texture && s._texture.baseTexture; if (!b || !b.valid) continue; const q = s.transform.position, d = Math.abs(q._x - x) + Math.abs(q._y - y), e = m.get(b); if (e === undefined || d < e) m.set(b, d); } }; idz(scena); return [...m].sort((a, b) => a[1] - b[1]).map(e => e[0]); };
   return { arkusze, wlacz(scena, w, h) { W = w; H = h; if (licz-- <= 0) { licz = KADR.co; obejmij(scena); } on = true; }, wylacz() { on = false; } };
 }
+export const wzory = [];   // v863: programy karty, których nie ma w scenie od początku (woda przy nogach); rysowanie.js kompiluje je na ekranie wczytywania

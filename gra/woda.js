@@ -1,6 +1,7 @@
 // v563 (Sal: „zrób ruch wody i przy wodospadzie”): woda z wzorca B2 płynie. Nurt nie jest doklejoną smugą: przesuwa się sama namalowana woda.
 // Każdy punkt zna kierunek (wz-mostek-nurt.webp), obraz wody jedzie nim w dwóch przesuniętych fazach, które się przenikają, więc piana i grzbiety
 // płyną bez końca i bez skoków. Głazy, brzegi i mostek stoją, bo są poza maską wody. Reszta strumienia to wstęga na tej samej zasadzie, z kafla wody.
+import { wzory } from './kadr.js';
 import { szum } from './mgla.js';
 const F = 0.62;
 const WIERZCH = `
@@ -143,6 +144,7 @@ void main() {
 function zrobNogi(P, uw, strumyki) {
   const M = [], stan = new WeakMap(), PX = 110, PY = 74;
   const prad = (x, y) => { let naj = 1e9, k = [1, 0]; for (const L of strumyki) for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))), o = Math.hypot(x - a.x - dx * t, y - a.y - dy * t); if (o < naj) { naj = o; const l = Math.hypot(dx, dy / F) || 1; k = [dx / l, dy / l]; } } return k; };
+  wzory.push(P.Shader.from(WIERZCH, NOGI, { ...uw, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: 0 }));
   return (C, L, czas, dt) => {
     L.forEach((e, i) => { let m = M[i];
       if (!m) { const u = { ...uw, uCzas: 0, uStopa: new Float32Array(2), uDir: new Float32Array([1, 0]), uRuch: 0, uR: 18, uFaza: i * 1.7 }; m = new P.Mesh(new P.Geometry().addAttribute('aVertexPosition', new Float32Array([-PX, -PY, PX, -PY, PX, PY, -PX, PY]), 2).addAttribute('aDane', new Float32Array(16), 4).addAttribute('aNurt', new Float32Array(12), 3).addIndex(new Uint16Array([0, 1, 2, 0, 2, 3])), P.Shader.from(WIERZCH, NOGI, u)); m.u = u; m.eventMode = 'none'; M.push(m); C.addChild(m); }

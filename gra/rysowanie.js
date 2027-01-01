@@ -22,7 +22,7 @@ import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { klatkaRytmu, maRytm } from './rytm.js';   // v725
 import { poprawChod } from './chod.js';   // v734
 import { zrobNici } from './nic-guslarza.js';   // v735
-import { zrobKadr } from './kadr.js';   // v862
+import { zrobKadr, wzory } from './kadr.js';   // v862
 import { zrobPrzeswit, PRZESWIT } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
@@ -491,7 +491,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let grzanie = Promise.resolve();
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
-    const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...(smugiC ? smugiC.arkusze : []), ...(rana && rana.arkusze || []), ...kadr.arkusze(swiat, kam.x, kam.y), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
+    const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...(filmW.wedrowiec ? [...Object.values(filmW.wedrowiec.k).filter(f => f.t).map(f => f.t.baseTexture), ...(WEDR_GD_FILM || []).slice(0, 1).map(t => t.baseTexture)] : []), ...(smugiC ? smugiC.arkusze : []), ...(rana && rana.arkusze || []), ...kadr.arkusze(swiat, kam.x, kam.y), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
         // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
       for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
       // v780: z efektów tylko te z walki. Ozdoby (dym, kruki, żaby, kaluże) wgrywają się po jednej, kiedy staną w kadrze: 2 MB zamiast dawnych pakietów po 60 MB
@@ -512,7 +512,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // v862: programy karty (woda, wodospad, klimat, filtry postaci) kompilują się po jednym na ekranie wczytywania; wcześniej przy pierwszym pokazaniu, do 90 ms w środku marszu
     let wzorSmug = null, spokoj = 0;   // spokoj: gdy wszystko skompilowane, następny przegląd całej sceny dopiero za 3 s, a nie po każdym arkuszu
     const programy = new Set(), skompiluj = () => { if (performance.now() < spokoj) return false; let jest = null; const idz = o => { for (const s of [o.shader, ...(o.filters || [])]) if (s && s.program && !programy.has(s.program)) { jest = s; return; } for (const c of o.children || []) { if (jest) return; idz(c); } }; idz(scena);
-      for (const f of [filtrTuszu, obrobkaF, falaF]) if (!jest && f && !programy.has(f.program)) jest = f; if (!jest && !wzorSmug && smugiC && (wzorSmug = smugiC.wzor()) && !programy.has(wzorSmug.program)) jest = wzorSmug; if (!jest) { spokoj = performance.now() + (wgrane ? 3000 : 300); return false; } programy.add(jest.program); try { renderer.shader.bind(jest, true); } catch (e) { /* skompiluje się przy pierwszym użyciu */ } return true; };
+      for (const f of [filtrTuszu, obrobkaF, falaF, ...wzory]) if (!jest && f && !programy.has(f.program)) jest = f; if (!jest && !wzorSmug && smugiC && (wzorSmug = smugiC.wzor()) && !programy.has(wzorSmug.program)) jest = wzorSmug; if (!jest) { spokoj = performance.now() + (wgrane ? 3000 : 300); return false; } programy.add(jest.program); try { renderer.shader.bind(jest, true); } catch (e) { /* skompiluje się przy pierwszym użyciu */ } return true; };
     // na ekranie wczytywania szybko, jeden za drugim; main.js czeka na to najwyżej kilka sekund, zanim pokaże „Zacznij”
     grzanie = new Promise(ok => { const pocz = performance.now(), patrz = () => { if (puste > 3 || performance.now() - pocz > 4000) { wgrane = true; ok(); } else setTimeout(patrz, 60); }; patrz(); });
     setTimeout(dalej, 0);
