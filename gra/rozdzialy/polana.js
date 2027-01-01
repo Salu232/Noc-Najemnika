@@ -182,7 +182,7 @@ export default {
     [13.5, ['Ze mnie nie zeszła. Ręka dalej pali.', 'Ze mnie jeszcze nie. Ale żar przygasa.']],
     [18, 'Rycerz pisał o bagnach wiedźmy. Tam jest następny ślad.'],
   ] },
-  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', obrazyRekwizytow: ['kurhan/koleiny', 'polana/bloto-droga', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony', ...Object.keys(w.osobne || {}).map(n => 'polana/wz-' + w.id + '-' + n)])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
+  grafika: { ziemia: 'ziemia.webp', drogaKafel: 'polana/droga.webp', nowePliki: { 'polana/wz-chata': 'polana/wz-chata2', 'polana/wz-chata-zaslony': 'polana/wz-chata-zaslony2', 'polana/wz-chata-izba': 'polana/wz-chata-izba2', 'polana/wz-chata-otw': 'polana/wz-chata-drzwi' }, obrazyRekwizytow: ['kurhan/koleiny', 'polana/bloto-droga', 'polana/laka', 'polana/poszycie', ...wzorce.flatMap(w => ['polana/wz-' + w.id, 'polana/wz-' + w.id + '-zaslony', ...Object.keys(w.osobne || {}).map(n => 'polana/wz-' + w.id + '-' + n)])], paralaksa: 'polana', portal: 'portal-ziemia', trawaWysoka: 'trawa-wysoka' },   // Polana P3: wysokie kępy trawy od Sala (grafika/trawa-wysoka.webp)
   prolog: { tekst: 'prolog', glos: 'prolog-', tlo: null },
   // E0.3bd (było w main.js): muzyka. walka: utwór w walce, pierwszy pasujący z boss (żywy boss), wrog ([nazwa wroga na mapie, utwór]),
   // odEtapu ([fala, utwór]), odNocy ([noc, utwór]), inaczej. spokoj: utwór poza walką; dzien: utwór rano (świt i droga), który też
