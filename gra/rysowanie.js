@@ -871,7 +871,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // świeża krew leży osobno, przez ~25 s ciemnieje do brązu i blednie do 40%, potem wsiąka w ślady na stałe. Na wodzie się rozmywa i znika.
   const krewC = new P.Container(), krewZ = [];
   const cienie = new P.Container();
-  const aktorzy = new P.Container(); aktorzy.sortableChildren = true;
+  const aktorzy = new P.Container(); aktorzy.sortableChildren = true; const noweAkt = [], oswietleni = []; aktorzy.on('childAdded', c => { if (noweAkt.length > 20000) noweAkt.length = 0; noweAkt.push(c); });
   const echa = new P.Graphics();                 // powidoki uniku bohatera rysowanego kodem
   const echaS = new P.Container();               // powidoki uniku bohatera z Gemini: przygaszone kopie obrazu
   const powietrze = new P.Container();           // krew w locie
@@ -3747,7 +3747,9 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     for (const p of gra.pociski || []) if (!p.noz) zr.push([p.x, p.y, 240, 1, kolorSwiatla(p.gus ? 0x9ac070 : 0xff5058)]);   // v465: ognik Guślarza świeci zielonkawo   // kula leci i oświetla po drodze
     stanRys.zrodla = zr;
     pulaPoswiaty.start(); pulaCieniRzuc.start(); pulaBocznegoCienia.start();
-    const lista = aktorzy.children.filter(sp => sp.oswietl && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY);
+    // v862: postacie wpisuje na listę dodanie do warstwy, zamiast szukania ich co klatkę wśród 12 tysięcy obrazków
+    if (noweAkt.length) { for (const c of noweAkt) if (c.oswietl && !oswietleni.includes(c)) oswietleni.push(c); noweAkt.length = 0; }
+    const lista = oswietleni.filter(sp => sp.parent === aktorzy && sp.visible && sp.texture && sp.texture !== P.Texture.EMPTY).sort((q, w) => q.zIndex - w.zIndex);
     // plan 3.16 (spadek do 51 kl./s przy 34 potworach): każdy filtr na postaci to osobne przejście karty graficznej. W tłumie
     // brzegi światła i tusz dostaje tylko 12 postaci najbliżej bohatera, dalsze sam kolor światła
     const bh = gra.bohater, tlum = lista.length > 14, blisko = new Set(tlum ? lista.slice().sort((a, c) => Math.hypot(a.x - bh.x, a.y - bh.y) - Math.hypot(c.x - bh.x, c.y - bh.y)).slice(0, 12) : lista);
