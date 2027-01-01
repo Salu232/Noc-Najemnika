@@ -2589,8 +2589,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
       k = new P.Sprite(T.cieplo); k.anchor.set(0.5); k.blendMode = P.BLEND_MODES.ADD; k.tint = PLAMA_OGNIA; blaski.addChild(k); }   // v550: ciepła plama ognia na kamieniu wokół kosza
     let g = null; if (b.rys === 'latarnia' && obrazyKurhanu['latarnia-szyba']) { g = new P.Sprite(P.Texture.from(obrazyKurhanu['latarnia-szyba'])); g.anchor.set(0.5, 1); g.scale.set(b.szer / g.texture.width); g.position.set(b.x, b.y); blaski.addChild(g); }   // v783: zapalone szybki
     const swk = b.og && (RYS.swieczki || []).filter(q => Math.hypot(q[0] - b.x, q[1] - b.y + b.og) < 18);   // v887: to świeczki na pieńku, nie ognisko
-    return { b, s, k, g, f: i * 2.3, swk: swk && swk.length ? swk : null }; });
-  const plomykiSwiec = latarnieWOW.some(l => l.swk) ? new P.Graphics() : null;   // v887
+    return { b, s, k, g, f: i * 2.3, swk: swk && swk.length ? swk : null, lat: RYS.swieczki && CHATA_WIEDZMY && b.og > 50 && Math.hypot(b.x - CHATA_WIEDZMY.prog.x, b.y - CHATA_WIEDZMY.prog.y) < 450 ? [[b.x, b.y - b.og + 9]] : null }; });   // v888: lat: latarnia przy chacie, płomyk rysowany w szybce (klatki ognia zostawiały dookoła jasne smugi)
+  const plomykiSwiec = latarnieWOW.some(l => l.swk || l.lat) ? new P.Graphics() : null;   // v887
   const blaskiSekretow = BUDOWLE.filter(b => b.rodzaj === 'kapliczka').map(b => { const s = new P.Sprite(T.cieplo); s.anchor.set(0.5); s.blendMode = P.BLEND_MODES.ADD; s.tint = b.rodzaj === 'oltarz' ? 0x9a50ff : 0xffd27a; blaski.addChild(s); return { b, s }; });
   // v602 (SKLEP_EKONOMIA §2B): świeca zapalona przed zmrokiem przy kapliczce albo na cmentarzu pali się do świtu
   const swieceNocy = MIEJSCA_SWIEC.map(q => {
@@ -2810,7 +2810,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // ---------- rozmiar i kamera ----------
   let vw = 1, vh = 1, zoom = 1;
   // plan naprawczy 3.2: kółko myszy przybliża i oddala kamerę (0,85–1,9; v514 Sal: „bardziej przybliżyć”, było do 1,35; v797 Sal: „za blisko, niewyraźne się robi”: najwyżej 1,4), płynnie
-  const BLISKO = 1.4;
+  const BLISKO = 1.25;   // v888 (rada Atiego od Sala): bliżej stare malunki się rozmywają; było 1,4
   let kolko = 1, kolkoCel = 1; try { kolkoCel = kolko = Math.min(BLISKO, Math.max(0.85, +localStorage.getItem('noc-kolko') || 1)); } catch (e) { /* */ }
   if (typeof addEventListener !== 'undefined') addEventListener('wheel', e => { if (!(e.target instanceof HTMLCanvasElement)) return; kolkoCel = Math.min(BLISKO, Math.max(0.85, kolkoCel * (e.deltaY > 0 ? 0.93 : 1.075))); try { localStorage.setItem('noc-kolko', kolkoCel.toFixed(3)); } catch (er) { /* */ } }, { passive: true });
   const kam = { x: OGNISKO.x, y: OGNISKO.y, gotowa: false };
@@ -4734,7 +4734,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     if (przodRzeczy.length || przodIskry.length) {
       // audyt_v348 (01_Polana Paczka 2.5 #2): paralaksa pierwszego planu 1.15x (smugi mgły + unoszące się iskry/popiół nad ogniskiem i kociołkiem)
       const PZ = 1.15; przodC.scale.set(zz * PZ); przodC.position.set(vw / 2 - kx * zz * PZ, vh / 2 - ky * zz * PZ);
-      const gest = (klimat ? 0.4 : 1) * RYS.przod.gestosc * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0));
+      const gest = (klimat ? 0.4 : 1) * RYS.przod.gestosc * (0.6 + 0.4 * Math.min(1, (gra.mroczek || 0) / 0.6)) * (1 - 0.8 * (gra.slonce || 0)) * (1 - DZIEN.ile);   // v888 (Sal: „jak przybliżam, dalej mleczny”): jasne kłęby przed kamerą tylko po zmroku, za dnia dawały mleko na zbliżeniu
       for (const sp of przodRzeczy) {                                       // płynie z wiatrem (w lewo, jak deszcz), za brzegiem mapy wraca
         sp.x -= sp.v * dt; if (sp.x < -300) sp.x += SZER + 600;
         const ex = (przodC.position.x + sp.x * zz * PZ) / vw - 0.5, ey = (przodC.position.y + sp.y * zz * PZ) / vh - 0.5;
@@ -6931,10 +6931,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     mglaW.forEach((m, i) => { m.t.tilePosition.set(czas * (i ? -9 : 6), czas * (i ? 2 : -1.5)); m.t.alpha = m.a * (0.45 + 0.55 * Math.min(1, (gra.mroczek || 0) / 0.8)) * (1 - DZIEN.ile); });   // v253
     { const n = Math.min(1, (gra.mroczek || 0) / 0.7);   // v254: latarnie migoczą, sekrety świecą, dopóki czekają; skrzynia otwarta po E
       for (const l of latarnieWOW) if (l.b.og) { const y = l.b.y - l.b.og, cel = b.y > l.b.y && Math.abs(b.x - l.b.x) < 24 && y > b.y - 96 ? 1 : 0; l.zak = (l.zak || 0) + (cel - (l.zak || 0)) * Math.min(1, dt * 10); if (CHATA_WIEDZMY && Math.abs(l.b.x - CHATA_WIEDZMY.prog.x) < 60 && Math.abs(l.b.y - CHATA_WIEDZMY.prog.y) < 70) l.zg = stanRys.izbaW || 0; }   // v555: bohater stoi przed świecą i zasłania płomień
-      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !l.swk && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
+      for (const l of latarnieWOW) if (l.b.plomien && !l.b.zywy && !l.swk && !l.lat && !(l.zak > 0.9) && !(l.zg > 0.4)) plomykVfx(l.b.x, l.b.og ? l.b.y - l.b.og + 6 : l.b.y - l.b.szer * 0.6, l.b.og ? 20 * l.b.sila : 32, l.f, 0.9 * (1 - (l.zak || 0)));   // v548: żywy ogień w koszach A3
       if (plomykiSwiec) { const g = plomykiSwiec; if (!g.parent) { g.blendMode = P.BLEND_MODES.ADD; blyskiC.addChild(g); } g.clear();   // v887 (Sal: „delikatne płomyki świeczek”): płomyk na każdym knocie, 7 j. wysoki
-        for (const l of latarnieWOW) if (l.swk) l.swk.forEach(([x, y], i) => { const f = l.f + i * 1.9, h = 6.6 + 0.9 * Math.sin(czas * 6.1 + f) * Math.sin(czas * 2.7 + f), w = 0.5 * Math.sin(czas * 3.3 + f), a = 0.8 * (1 - (l.zak || 0));
-          for (const [k, kol, q] of [[1, 0xe8862c, 0.55], [0.62, 0xffd890, 0.75]]) { g.beginFill(kol, a * q); g.moveTo(x - 1.7 * k, y - 1.4); g.quadraticCurveTo(x - 1.7 * k, y - h * 0.5 * k, x + w, y - h * k); g.quadraticCurveTo(x + 1.7 * k, y - h * 0.5 * k, x + 1.7 * k, y - 1.4); g.quadraticCurveTo(x, y + 0.6, x - 1.7 * k, y - 1.4); g.endFill(); } }); }
+        for (const l of latarnieWOW) if ((l.swk || l.lat) && !(l.zg > 0.4)) (l.swk || l.lat).forEach(([x, y], i) => { const W = l.lat ? 2.1 : 1, f = l.f + i * 1.9, h = W * (6.6 + 0.9 * Math.sin(czas * 6.1 + f) * Math.sin(czas * 2.7 + f)), w = 0.5 * Math.sin(czas * 3.3 + f), a = 0.8 * (1 - (l.zak || 0));
+          for (const [k, kol, q] of [[W, 0xe8862c, 0.55], [0.62 * W, 0xffd890, 0.75]]) { g.beginFill(kol, a * q); g.moveTo(x - 1.7 * k, y - 1.4 * W); g.quadraticCurveTo(x - 1.7 * k, y - h * 0.5 * k / W, x + w, y - h * k / W); g.quadraticCurveTo(x + 1.7 * k, y - h * 0.5 * k / W, x + 1.7 * k, y - 1.4 * W); g.quadraticCurveTo(x, y + 0.6 * W, x - 1.7 * k, y - 1.4 * W); g.endFill(); } }); }
       for (const l of latarnieWOW) if (l.b.plomien && !l.swk && !(l.zak > 0.9) && !(l.zg > 0.4) && Math.random() < dt * 1.6 * (l.b.sila || 1) && Math.hypot(l.b.x - b.x, l.b.y - b.y) < 900) iskryOgnia.sypnij(l.b.x, l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * 0.6, l.b.y + 3, 1, { rozrzut: 5, moc: 0.75, wiel: 0.85, strzal: 0.06 });   // v620: iskry z pochodni i koszy
       latarnieWOW.forEach((l, i) => { const m = 0.85 + 0.1 * Math.sin(czas * 7.1 + l.f) * Math.sin(czas * 2.3 + l.f) + (l.b.zywy ? 0.05 * Math.sin(czas * 13.7 + l.f * 3) * Math.sin(czas * 5.1 + l.f) : 0), gs = l.b.zywy ? 0.5 : 1, y = l.b.og ? l.b.y - l.b.og : l.b.y - l.b.szer * l.b.h * (l.g ? 0.61 : 0.78), sl = l.b.sila || 1;   // v783: blask w kloszu, nie na haku
         l.s.position.set(l.b.og ? l.b.x : l.b.x + 14, y); l.s.width = l.s.height = 150 * m * sl; l.s.alpha = (0.25 + 0.6 * n) * gs * (1 - 0.7 * (l.zak || 0)) * (1 - (l.zg || 0));   // v592: lampa na ścianie od drzwi gaśnie, gdy ściana znika po wejściu   // v559 (Sal: „zmniejszyć ten blask”): kosze z żywym ogniem świecą o połowę słabiej

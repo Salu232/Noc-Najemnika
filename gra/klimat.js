@@ -97,7 +97,7 @@ export const KLIMAT_GLSL = `
   // ciemne rogi) gasną w swiatla() i w rysowanie.js, tu tylko spokojna ekspozycja: czerń zostaje czarna, jasne miejsca łagodnie przytrzymane, barwy przygaszone, rysunek nie ostrzejszy niż w malunku
   if (uDzien > 0.001) {
     const vec3 YL = vec3(0.299, 0.587, 0.114); float l0w = dot(c.rgb, YL);
-    vec3 x = c.rgb * clamp(1.0 - uDzM.z * (l0w - tlo) / max(l0w, 0.05), 0.75, 1.3);
+    vec3 x = c.rgb * clamp(1.0 - uDzM.z * (l0w - tlo) / max(l0w, 0.05), 0.75, mix(1.3, 1.0, smoothstep(1.06, 1.25, uKam.z)));   // v888: na zbliżeniu czarne kreski zostają czarne
     float L1 = dot(x, YL), N1 = min(1.8, uDzM.x * pow(max(L1, 0.0), uDzM.y)); N1 -= uDzM.w * N1 * N1;   // v886: krzywa stale rośnie (w v885 najjaśniejsze miejsca ciemniały i środki płomieni szarzały)
     x *= N1 / max(L1, 0.004); float mxD = max(c.r, max(c.g, c.b)), zyw = max(smoothstep(0.06, 0.24, c.r - c.b) * smoothstep(0.34, 0.56, mxD), smoothstep(0.62, 0.85, l0w));   // płomienie, latarnie i iskry zostają takie jak namalowane
     x = mix(x, c.rgb * 1.04, zyw);
@@ -114,7 +114,7 @@ export const KLIMAT_GLSL = `
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
   uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]),
-  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien ? 0.5 : 1, uOgN: K.dzien?.ogienNoc ?? 0, uDzM: new Float32Array(K.dzien ? [K.dzien.jasnosc, K.dzien.cienie, K.dzien.miekko, K.dzien.swiatla] : [1, 1, 0, 0]), uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa, K.dzien.nasycenie] : [1, 1, 1, 1]) });
+  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien && !K.dzien.nocBezZmian ? 0.5 : 1, uOgN: K.dzien?.ogienNoc ?? 0, uDzM: new Float32Array(K.dzien ? [K.dzien.jasnosc, K.dzien.cienie, K.dzien.miekko, K.dzien.swiatla] : [1, 1, 0, 0]), uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa, K.dzien.nasycenie] : [1, 1, 1, 1]) });
 // v867: ile jest dnia (0 noc, 1 pełny dzień)
 // v885: ile dnia jest teraz (0 noc, 1 dzień): za dnia znika jasna mgła, winieta, ciemne rogi i kręgi ognia
 export const DZIEN = { ile: 0 };
