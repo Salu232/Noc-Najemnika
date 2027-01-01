@@ -8,18 +8,22 @@ export const PRZESWIT = { min: 0.18, pelny: 90, brzeg: 230, wysokosci: [16, 40, 
   wrog: [0.5, 60, 150] };   // v697 (Sal, nagranie 24 XII: wróg „na” kamieniu runicznym): za wrogiem zasłona blednie tylko do połowy i wąsko, więc widać, że stoi z tyłu
 export function zrobPrzeswit() {
   const paski = [], RZ = 8; const schowani = new WeakSet(); let blisko = [], odl = 0, pl = null;
-  const krycie = (q) => {   // średnia nieprzezroczystość paska co 8 px obrazka, od góry
+  const krycie = (q, im = q.obraz) => {   // średnia nieprzezroczystość paska co 8 px obrazka, od góry
     if (q.kr) return q.kr; const n = Math.max(1, Math.ceil(q.ah / RZ));
     if (!pl) { pl = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); }
     pl.canvas.width = 4; pl.canvas.height = n; q.kr = new Float32Array(n);
-    try { pl.drawImage(q.obraz, q.ax, q.ay, q.aw, q.ah, 0, 0, 4, n); const d = pl.getImageData(0, 0, 4, n).data; for (let i = 0; i < n; i++) q.kr[i] = (d[i * 16 + 3] + d[i * 16 + 7] + d[i * 16 + 11] + d[i * 16 + 15]) / 1020; } catch (e) { /* obrazek nie do odczytu: pasek nie blednie */ }
+    try { pl.drawImage(im, q.ax, q.ay, q.aw, q.ah, 0, 0, 4, n); const d = pl.getImageData(0, 0, 4, n).data; for (let i = 0; i < n; i++) q.kr[i] = (d[i * 16 + 3] + d[i * 16 + 7] + d[i * 16 + 11] + d[i * 16 + 15]) / 1020; } catch (e) { /* obrazek nie do odczytu: pasek nie blednie */ }
     return q.kr;
   };
+  // v862 (Sal: „lekko przycina”): pierwszy odczyt arkusza rozpakowywał go w środku gry (ok. 50 ms na arkusz, przy pierwszym wejściu za budynek).
+  // Teraz arkusze rozpakowują się po kolei w tle zaraz po wczytaniu mapy, a krycie wszystkich pasków jest gotowe zawczasu.
+  let kolejka = null; const naprzod = () => { const im = kolejka.shift(); if (!im) return; const dalej = () => setTimeout(naprzod, 60), l = paski.filter(q => q.obraz === im && !q.kr); if (!l.length) { dalej(); return; }
+    createImageBitmap(im).then(b => { let i = 0; const czesc = () => { const t = performance.now(); while (i < l.length && performance.now() - t < 2) krycie(l[i++], b); if (i < l.length) setTimeout(czesc, 16); else { b.close(); dalej(); } }; czesc(); }).catch(dalej); };
   const zakrywa = (q, y) => { if (y <= q.y0 || y >= q.y1) return 0; const k = krycie(q); return k[Math.min(k.length - 1, Math.floor((y - q.y0) / (q.y1 - q.y0) * k.length))]; };
   return {
     dodaj(s, obraz, ax, ay, aw, ah, z, waski) { paski.push({ s, obraz, ax, ay, aw, ah, z, waski, pelny: s.texture, x0: s.x, x1: s.x + aw * s.scale.x, y0: s.y, y1: s.y + ah * s.scale.y, a: 1, kr: null }); },
     krok(dt, bohater, inni) {
-      const W = PRZESWIT; odl -= dt;
+      const W = PRZESWIT; odl -= dt; if (!kolejka && globalThis.createImageBitmap) { kolejka = [...new Set(paski.map(q => q.obraz))]; setTimeout(naprzod, 300); }
       if (odl <= 0) { odl = 0.4; const nowe = paski.filter(q => q.a < 1 || (Math.abs(q.x0 - bohater.x) < W.zasieg && Math.abs(q.z - bohater.y) < W.zasieg)); blisko = nowe; }
       const kto = [bohater, ...inni.filter(e => e !== bohater && e.stan !== 'martwy' && Math.abs(e.x - bohater.x) < 620 && Math.abs(e.y - bohater.y) < 420).slice(0, W.postaci)];
       for (const q of blisko) q.cel = 1;

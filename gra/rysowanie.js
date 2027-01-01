@@ -22,6 +22,7 @@ import { cialoBohatera, cialoWroga, tonArkusza } from './cialo.js';
 import { klatkaRytmu, maRytm } from './rytm.js';   // v725
 import { poprawChod } from './chod.js';   // v734
 import { zrobNici } from './nic-guslarza.js';   // v735
+import { zrobKadr } from './kadr.js';   // v862
 import { zrobPrzeswit, PRZESWIT } from './przeswit.js';   // v654: prześwit w zasłonach wzorców
 import { zrobPlomienie } from './plomien.js';
 import { zrobOstrzezenia } from './ostrzezenia.js';   // v667
@@ -487,7 +488,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   let grzanie = Promise.resolve();
   if (karta) try {
     // v696: lista powstaje od nowa po każdym przejściu, bo część arkuszy (nowe ataki, filmy z Flow, parowanie, smuga Szarży) dochodzi z dysku później
-    const naLiscie = () => { const bazy = new Set(BOH_FLOW.arkusze);   // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
+    const naLiscie = () => { const bazy = new Set([...BOH_FLOW.arkusze.slice(0, 6), ...kadr.arkusze(swiat, kam.x, kam.y), ...BOH_FLOW.arkusze]);   // v862: arkusze mapy od razu po pierwszych ruchach bohatera, od najbliższych
+        // v780: ruchy nowego bohatera też zawczasu; wcześniej każdy wgrywał się przy pierwszym użyciu, czyli w walce
       for (const fw of Object.values(filmW)) for (const f of Object.values(fw.k)) if (f.t) bazy.add(f.t.baseTexture);
       // v780: z efektów tylko te z walki. Ozdoby (dym, kruki, żaby, kaluże) wgrywają się po jednej, kiedy staną w kadrze: 2 MB zamiast dawnych pakietów po 60 MB
       for (const [n, l] of Object.entries(VT)) if (/^(vfx-|status-|smuga-|parowanie|reka-|blyskawica|duch-ulatuje|sidla-)/.test(n) ? !/wedrowca/.test(n) || filmW.wedrowiec : /-idle-anim$/.test(n) && filmW[n.slice(0, -10)]) for (const t of l) if (t) bazy.add(t.baseTexture);
@@ -495,7 +497,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     // jeden arkusz co 150 ms (wbudowane „prepare” Pixi 7.4 pomija same BaseTexture), żeby nie przyciąć menu
     let lista = null, przejsc = 0, puste = 0, wgrane = false;
     const dalej = () => { if (!lista || !lista.length) { lista = naLiscie(); if (!lista.length) { if (!wgrane) { puste++; setTimeout(dalej, 120); } else if (++przejsc < 20) setTimeout(dalej, 3000); return; } }
-      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, wgrane ? 150 : 10)); };
+      puste = 0; const bt = lista.shift(); wgraj(bt).then(() => setTimeout(dalej, !wgrane ? 10 : bt.realWidth * bt.realHeight > 1.5e6 ? 150 : 45)); };   // v862: mały arkusz wgrywa się krócej niż klatka
     // v849 (Sal: „na początku jak wczytujesz mapę to trochę przycina”): arkusz rozpakowuje się w tle (createImageBitmap), a gra dostaje gotowy obraz.
     // Wcześniej rozpakowywał go wątek gry, po 15–125 ms na arkusz w pomiarach testowych, przez pierwsze sekundy po starcie.
     const wgraj = async (bt) => { const r = bt.resource, brak = () => bt.valid && !bt.destroyed && !bt._glTextures[renderer.CONTEXT_UID];
@@ -522,7 +524,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   // szybciej (droga 110 → 74, ten sam film, częstsze kroki) i ciało lekko podskakuje dwa razy na cykl, jak w truchcie.
 
   // ---------- warstwy ----------
-  const scena = new P.Container();
+  const scena = new P.Container(), kadr = zrobKadr(P); if (typeof window !== 'undefined') window.__kadr = { kadr, scena };   // do testów
   const swiat = new P.Container();               // pod ciemnością
   const nad = new P.Container();                 // nad ciemnością, ta sama kamera
   const ekran = new P.Container();               // deszcz, winieta, błyski
@@ -7105,7 +7107,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         f.push(obrobkaF); }
       if (f.length) { scena.filters = f; scena.filterArea = renderer.screen; } else if (scena.filters) scena.filters = null;
     }
-    renderer.render(scena);
+    if (karta) kadr.wlacz(scena, vw, vh); try { renderer.render(scena); } finally { kadr.wylacz(); }   // v862: obrazki poza kadrem nie idą na kartę
   }
 
   // v241: następna noc Kurhanu w tej samej grze: ognisko, krąg i drewno idą do nowego obozu, ozdoby z jego miejsca znikają
