@@ -1513,6 +1513,10 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   const obrosnij = (x, y, szer) => { const l = zMiejsca(x + 7, y - 3), n = 1 + Math.floor(l() * 2.4), st = l() < 0.5 ? -1 : 1; for (let i = 0; i < n; i++) { const b = i ? -st : st; kepa(x + b * szer * (0.3 + l() * 0.16), y - szer * 0.05 + (l() - 0.3) * szer * 0.09, 26 + l() * 20, l, y + 1); } };   // trawa u podstawy: rzecz wyrasta z ziemi, a nie leży na niej
   // v523: na Bagnie żadna kępa nie rośnie na deskach kładki (stare losowanie stawiało trawę na środku kładki)
   const naKladce = (x, y) => KLADKI.some(k => { const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, t = Math.max(0, Math.min(1, ((x - k.a.x) * dx + (y - k.a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - k.a.x - dx * t, y - k.a.y - dy * t) < k.szer + 8; });
+  const miekkie = {}, miekkaLata = (n, t) => { if (n in miekkie) return miekkie[n]; miekkie[n] = null;   // v883: łata z postrzępionym zanikiem zamiast obrysu
+    try { const f = t.frame, im = t.baseTexture.resource.source, k = im.width / t.baseTexture.realWidth || 1, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = f.width; c.height = f.height; g.drawImage(im, f.x * k, f.y * k, f.width * k, f.height * k, 0, 0, f.width, f.height);
+      const d = g.getImageData(0, 0, c.width, c.height); for (let y = 0, i = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, i += 4) { const u = (x + 0.5) / c.width * 2 - 1, v = (y + 0.5) / c.height * 2 - 1, kat = Math.atan2(v, u), r = Math.hypot(u, v) + 0.10 * Math.sin(kat * 3 + 1) + 0.07 * Math.sin(kat * 7 + 2) + 0.04 * Math.sin(kat * 13), q = Math.max(0, Math.min(1, (0.95 - r) / 0.55)); d.data[i] *= q * q * (3 - 2 * q); }
+      g.putImageData(d, 0, 0); miekkie[n] = new P.Texture(new P.BaseTexture(c), undefined, undefined, undefined, undefined, t.defaultAnchor); } catch (e) { /* zostaje stary obrazek */ } return miekkie[n]; };
   if (R && !RYS.krok1Czysty) for (const o of OZDOBY) {
     if (!R[o.rys]) continue;
     if (KLADKI.length && naKladce(o.x, o.y)) continue;
@@ -1520,7 +1524,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
     const sp = rysunek(o.rys, o.x, o.y, szer, o.lustro);
     // v523 (Sal: jasne łaty pod martwymi drzewami i jaskrawy żółtooliwkowy mech): na Kurhanie plama pod korzeniami ciemna i zgaszona,
     // a mech wszędzie przygaszony do jasności i nasycenia reszty ściółki (mnożnik ścina głównie zieleń i żółć)
-    if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; }   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
+    if (ROZDZIAL.id === 'bagno' && /^(ziemia|bloto)/.test(o.rys)) { sp.tint = 0x6c6e60; o.alfaPodKd = 0.62; const t = miekkaLata(o.rys, sp.texture); if (t) sp.texture = t; }   /* v883: w świetle dnia łaty miały prosty, twardy brzeg */   // v525 (Sal): jasnoszare łaty błota na wyspach nie świecą za bohaterem
     if (ROZDZIAL.id === 'kurhan') {
       if (o.podKd && TPOD) { sp.destroy(); continue; }   // v553: podłoże las-podloze zamiast starych łat
       if (/^krzak/.test(o.rys)) { sp.tint = 0x6f6f60; const od = odmiana('k-krzak', o.x, o.y), im = od && od.im;   // v861: malowane krzaki Atiego zamiast komiksowego z Polany

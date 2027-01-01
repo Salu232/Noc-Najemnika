@@ -27,7 +27,7 @@ const DOMYSLNY = {
   dachy: [],         // v849: [[x, y, rx, ry]…] tu deszcz nie pada (zadaszenia)
   dach: 0,           // v849: krycie dachu nad bohaterem (0: jak dotąd 0.2)
   stopy: 0,          // v849: wąski, miękki cień pod samymi butami tam, gdzie ogień nie rzuca długiego
-  dzien: null,       // v867: pochmurny dzień, zanim zapadnie noc: { gamma, moc, barwa, szarosc, od, do }; od–do: przy jakim mroku dzień gaśnie
+  dzien: null,       // v867: pochmurny dzień, zanim zapadnie noc: { gamma, moc, barwa, szarosc, od, do, ogienNoc }; od–do: przy jakim mroku dzień gaśnie, ogienNoc, ogienDzien: ile pomarańczu daje ogień w nocy i za dnia
   bohOgien: 0,       // v867: o ile słabiej blask ognia barwi bohatera stojącego tuż przy nim (0: tak samo jak ziemię)
   miejsca: null,     // v848: czerń dołów, cienie posągów, zaułki, błyski na bruku i niskie mgły (klimat-miejsca.js)
   cienieMoc: 0.26,   // siła jednej z czterech warstw cienia od ogniska
@@ -49,7 +49,7 @@ export const LICZBA_SWIATEL = 10;
 export const KLIMAT_NAGLOWEK = `
 uniform vec4 uSw[${LICZBA_SWIATEL}]; uniform float uCie[${LICZBA_SWIATEL}]; uniform vec4 uBoh; uniform vec3 uKam;
 uniform float uKl; uniform float uMrok; uniform float uSpadek; uniform float uSzarosc; uniform float uZar; uniform float uWin; uniform float uKreska; uniform float uKrCo; uniform float uLd;
-uniform float uChm; uniform vec4 uStr; uniform float uBohO; uniform float uDzien; uniform vec4 uDzB; uniform float uDzG;
+uniform float uChm; uniform vec4 uStr; uniform float uBohO; uniform float uDzien; uniform vec4 uDzB; uniform float uDzG; uniform vec2 uOgN;
 float szumK(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float kreskaK(vec2 w, vec2 k, float co, float grub) {   // równoległe pociągnięcia piórkiem: lekko falują i urywają się
   float u = dot(w, k) / co, v = dot(w, vec2(-k.y, k.x));
@@ -104,11 +104,11 @@ export const KLIMAT_GLSL = `
   }
   if (uKl > 0.001 && uDzG < 0.999) {   // tylko mapa z dniem i nocą (Kurhan)
     float og = 0.0; vec2 pD = ekr * outputFrame.zw; for (int i = 0; i < ${LICZBA_SWIATEL}; i++) { if (uSw[i].w <= 0.0) continue; float q = max(0.0, 1.0 - length((pD - uSw[i].xy) * vec2(1.0, 1.25)) / uSw[i].z); og += q * q * uSw[i].w * uCie[i] * (1.0 - og); }
-      og *= 1.0 - smoothstep(0.55, 0.9, max(c.r, max(c.g, c.b))); float ol = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(c.rgb, ol * vec3(1.82, 0.94, 0.40), min(0.74, og * 0.9) * (0.62 + 0.38 * uDzien)); }
+      og *= 1.0 - smoothstep(0.55, 0.9, max(c.r, max(c.g, c.b))); float ol = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(c.rgb, ol * vec3(1.82, 0.94, 0.40), min(0.74, og * 0.9) * mix(uOgN.x, uOgN.y, uDzien)); }
 `;
 export const uniformyKlimatu = K => ({ uSw: new Float32Array(LICZBA_SWIATEL * 4), uCie: new Float32Array(LICZBA_SWIATEL), uBoh: new Float32Array(4), uKam: new Float32Array([0, 0, 1]), uKl: 0,
   uMrok: K.mrok, uSpadek: K.spadek, uSzarosc: K.szarosc, uZar: K.zar, uWin: K.winieta, uKreska: K.kreska, uKrCo: K.kreskaCo, uLd: K.rogLD, uChm: K.chmury, uStr: new Float32Array([1, 1, 1, 0]),
-  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien ? K.dzien.gamma : 1, uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa.map(v => v * K.dzien.moc), 1 - K.dzien.szarosc] : [1, 1, 1, 1]) });
+  uBohO: K.bohOgien, uDzien: 0, uDzG: K.dzien ? K.dzien.gamma : 1, uOgN: new Float32Array([K.dzien?.ogienNoc ?? 0, K.dzien?.ogienDzien ?? 1]), uDzB: new Float32Array(K.dzien ? [...K.dzien.barwa.map(v => v * K.dzien.moc), 1 - K.dzien.szarosc] : [1, 1, 1, 1]) });
 // v867: ile jest dnia (0 noc, 1 pełny dzień)
 export const ileDnia = (K, mrok) => { if (!K || !K.dzien) return 0; const t = Math.max(0, Math.min(1, (K.dzien.do - mrok) / (K.dzien.do - K.dzien.od))); return t * t * (3 - 2 * t); };
 
