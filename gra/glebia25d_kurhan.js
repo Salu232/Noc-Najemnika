@@ -36,11 +36,11 @@ const KURHAN_PUNKTY = {
   wodaFale: [],   // v564: kręgi na jeziorze rysuje gra/woda.js
   strumyk: [],   // v563: płynącą wodę rysuje gra/woda.js
   klatwa: [
-    { x: 8890, y: 2128, r: 58, ile: 10 },
+    { x: 8890, y: 2128, r: 58, ile: 10, noca: true },
     { x: 801, y: 6772, r: 38, ile: 6 },
   ],
   oparyProgu: [
-    { x: 9230, y: 1968, szer: 150, wys: 56 },
+    // v905 (Sal: „mgła przed wejściem do Kopca”): opar na progu Kopca zdjęty
     // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
   ],
   mglaStrefy: [
@@ -48,7 +48,7 @@ const KURHAN_PUNKTY = {
     { x: 560, y: 5720, rx: 320, ry: 170, ilosc: 4 },
     { x: 4720, y: 7540, rx: 460, ry: 220, ilosc: 7 },
     { x: 1045, y: 2210, rx: 380, ry: 190, ilosc: 6 },
-    { x: 8990, y: 2078, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
+    // v905: mgła u podnóża Kopca i Kamienia ze Znakiem zdjęta
     // v903 (Sal: „szaro-mleczna poświata”): mgła nad dziedzińcem Grobowca zdjęta
     // v903: mgła nad dojściem i lewą arkadą Grobowca zdjęta
     { x: 5074, y: 5326, rx: 330, ry: 130, ilosc: 5 },   // v563: opary nad wodą poniżej kamiennego mostka
@@ -239,6 +239,7 @@ export function zbudujKurhan25D(P, warstwy, dane) {
         gr,
         bx: k.x,
         by: k.y,
+        noca: !!k.noca,   // v905: przy Kamieniu ze Znakiem iskry tylko po zmroku, za dnia były twardą fioletową kropką
         r: k.r,
         ox: (l() - 0.5) * k.r * 1.4,
         oy: (l() - 0.5) * k.r * 0.6,
@@ -342,8 +343,7 @@ export function zbudujKurhan25D(P, warstwy, dane) {
   for (const z of KURHAN_PUNKTY.latarniePylki) {
     dodajPosw(texCieploK, z.x, z.y + 4, 150, 92, 0.16, l() * 6.28, 'ogien');
   }
-  dodajPosw(texFioletK, 9220, 1970, 230, 110, 0.24, 1.1, 'klatwa');
-  dodajPosw(texFioletK, 8890, 2143, 300, 130, 0.20, 2.5, 'klatwa');
+  // v905: fioletowe poświaty na progu Kopca i przy Kamieniu zdjęte (za dnia mleczna plama), runy świecą własnym światłem
   dodajPosw(texFioletK, 10108, 4326, 320, 165, 0.17, 4.0, 'klatwa');
   warstwy.ziemia.addChild(poswCont);
   stan.kontenery.push(poswCont);
@@ -408,8 +408,8 @@ export function klatkaKurhan25D(stan, gra, dt, aktywna) {
 
   const mnoznikKlatwy = (gra.noc >= 4) ? 1 : 0.78;
   for (const p of stan.iskryKlatwa) {
-    p.gr.visible = !hordaDuza;
-    if (hordaDuza) continue;
+    p.gr.visible = !hordaDuza && !(p.noca && (gra.mroczek || 0) < 0.45);
+    if (!p.gr.visible) continue;
     p.wys = (p.wys + p.vy * dt) % 95;
     const postep = p.wys / 95;
     p.gr.position.set(p.bx + p.ox + Math.sin(t * 1.5 + p.faza) * 6, p.by + p.oy - p.wys);
