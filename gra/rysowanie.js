@@ -3875,7 +3875,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         const nas = (v) => Math.max(0, Math.min(1, (v - 0.55) * 2.2));   // z koloru światła z powrotem pełny kolor blasku
         if (o.krawedz) {
           const f = o.krawedz.uniforms; f.uDir[0] = lx * px; f.uDir[1] = ly * px; f.uKolor[0] = nas(kr); f.uKolor[1] = nas(kg); f.uKolor[2] = nas(kb); f.uTlo = 0.04;
-          o.tint = 0xffffff; o.alpha = sp.alpha * Math.min(0.6, 0.7 * Math.max(w, sila)) * noc * (sp === bohS && KLIMAT?.bohOgien ? 1 - 0.7 * KLIMAT.bohOgien * przyOgniu(sp) : 1);
+          o.tint = 0xffffff; o.alpha = sp.alpha * Math.min(0.6, 0.7 * Math.max(w, sila)) * noc * (sp === bohS && KLIMAT?.bohOgien ? 1 - 0.7 * KLIMAT.bohOgien * przyOgniu(sp) : 1) * (ROZDZIAL.id === 'kurhan' ? 1 - 0.75 * DZIEN.ile : 1);   // v900, paczka 1: w dzień złote plamy na brzegach siedzącego Wędrowca wyglądały jak resztki starej ławki
         } else { o.alpha = sp.alpha * 0.3 * w * noc; o.tint = (Math.round(255 * nas(kr)) << 16) | (Math.round(255 * nas(kg)) << 8) | Math.round(255 * nas(kb)); }
       }
     }
