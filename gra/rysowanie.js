@@ -307,6 +307,8 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
   if (obrazRekwizytow) {
     const baza = new P.BaseTexture(obrazRekwizytow); baza.mipmap = P.MIPMAP_MODES.ON; R = {};
     for (const n in REKWIZYTY) { const f = REKWIZYTY[n]; R[n] = { ...f, t: new P.Texture(baza, new P.Rectangle(f.x, f.y, f.w, f.h)) }; }
+    // v901 (Paczka 1, uwaga Atiego): stary komiksowy pniak z jasnym brzegiem ustępuje na Kurhanie malowanemu; rozmiar i miejsce bez zmian
+    if (ROZDZIAL.id === 'kurhan' && obrazyKurhanu['k-korzen']) { const im = obrazyKurhanu['k-korzen']; R.pien = { x: 0, y: 0, w: im.width, h: im.height, ax: 0.5, ay: 0.89, malowany: true, t: P.Texture.from(im) }; }
     // Polana P3 (Sal 18 XII): 8 wysokich kęp trawy Sala w jednym rzędzie (grafika/trawa-wysoka.webp, wycięte z trawa.png w skali 0,4): [x, y, w, h, ax, ay], podstawa kępy w (ax, ay)
     if (obrazyKurhanu.trawaWysoka) { const bt = P.BaseTexture.from(obrazyKurhanu.trawaWysoka); bt.mipmap = P.MIPMAP_MODES.ON;
       [[0, 0, 123, 272, 0.47, 0.964], [127, 0, 174, 230, 0.501, 0.958], [305, 0, 126, 284, 0.517, 0.961], [435, 0, 166, 256, 0.563, 0.959], [605, 0, 140, 226, 0.488, 0.962], [749, 0, 130, 271, 0.44, 0.964], [883, 0, 119, 244, 0.506, 0.963], [1006, 0, 138, 255, 0.5, 0.959]]
@@ -1251,7 +1253,7 @@ ${KLIMAT ? 'float tlo = sumaL / 16.0;' + KLIMAT_GLSL : ''}
         const kl = d.rys === 'kloda' && ROZDZIAL.id === 'bagno' ? [0.84, 0.86, 0.8] : [1, 1, 1];   // v525 (Sal): kłoda ~15% ciemniej, w chłodną oliwkę
         sp.tint = (Math.round(((ts >> 16) & 255) * mB * kl[0]) << 16) | (Math.round(((ts >> 8) & 255) * mB * 1.02 * kl[1]) << 8) | Math.round((ts & 255) * mB * 0.98 * kl[2]);
       } else if (ROZDZIAL.id === 'kurhan' && /^(pien|kloda)$/.test(d.rys)) {   // v523 (Sal: jasne pnie): pniak i kłoda z arkusza Przemka w mokry brąz jak drzewa kd_*
-        const ts = tintSkraju(d.x, d.y); sp.tint = (Math.round(((ts >> 16) & 255) * 0.54) << 16) | (Math.round(((ts >> 8) & 255) * 0.5) << 8) | Math.round((ts & 255) * 0.4);
+        const ts = tintSkraju(d.x, d.y), j = f.malowany ? [0.78, 0.78, 0.74] : [0.54, 0.5, 0.4]; sp.tint = (Math.round(((ts >> 16) & 255) * j[0]) << 16) | (Math.round(((ts >> 8) & 255) * j[1]) << 8) | Math.round((ts & 255) * j[2]);
       } else sp.tint = tintSkraju(d.x, d.y);
       if (d.rys === 'kloda') klodyLasu.push({ sp, x0: d.x + (d.lustro ? -1 : 1) * -7.5 * k, y0: d.y - 17 * k, x1: d.x + (d.lustro ? -1 : 1) * 182.5 * k, y1: d.y - 112 * k, z: d.y });   // v679: oś leżącego pnia (te same punkty co kółka kolizji KLODY w swiat.js)
       aktorzy.addChild(sp); return sp;   // v225: drzewa Kurhanu przygaszone do nocy
