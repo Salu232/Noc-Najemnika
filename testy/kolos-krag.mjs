@@ -1,0 +1,5 @@
+globalThis.MAPA_NOCY='polana'; const K=process.argv[2]; const D=await import(K+'/dane.js');const {nowaGra,aktualizuj,nowyWrog}=await import(K+'/walka.js');
+for(const tr of ['zwykla','srednia','trudna']){D.ustawTrudnosc(tr);for(const tryb of ['stoi','odchodzi','okrąża','unik']){let ile=0,traf=0;for(let p=0;p<120;p++){const g=nowaGra(),b=g.bohater;g.faza='walka';g.kolejka=[];g.wrogowie.length=0;b.x=2000;b.y=1500;const a=Math.random()*6.28,e=nowyWrog('kolos',{x:b.x+Math.cos(a)*95,y:b.y+Math.sin(a)*95});g.wrogowie.push(e);e.falaZiemiOd=g.czas+999;let byl=0,t0=0,z=b.zycie=b.zycieMax;
+for(let t=0;t<4;t+=1/60){let x=0,y=0,u=false;const k=Math.atan2(b.y-e.y,b.x-e.x);if(e.stan==='zamach'||e.stan==='skok'){if(!byl){byl=1;t0=t}if(t-t0>0.3){if(tryb==='odchodzi'){x=Math.cos(k);y=Math.sin(k)}if(tryb==='okrąża'){x=-Math.sin(k);y=Math.cos(k)}if(tryb==='unik'&&e.stan==='zamach'&&e.t>0.55){x=Math.cos(k);y=Math.sin(k);u=true}}}else if(byl)break;
+aktualizuj(g,1/60,{ruchX:x,ruchY:y,kat:k+Math.PI,unik:u});if(b.zycie<z-1){traf++;break}}if(byl)ile++}
+console.log(tr,tryb,traf+'/'+ile)}}
