@@ -49,8 +49,8 @@ const KURHAN_PUNKTY = {
     { x: 4720, y: 7540, rx: 460, ry: 220, ilosc: 7 },
     { x: 1045, y: 2210, rx: 380, ry: 190, ilosc: 6 },
     { x: 8990, y: 2078, rx: 480, ry: 170, ilosc: 6 },   // K2: niska mgła u podnóża Kopca i Kamienia ze Znakiem
-    { x: 7518, y: 5702, rx: 430, ry: 210, ilosc: 8 },   // K3a: warstwowa mgła snująca się po dziedzińcu i schodach Grobowca
-    { x: 6988, y: 5617, rx: 380, ry: 185, ilosc: 6 },   // K3a: mgła nad błotnistym dojściem od mostka
+    // v903 (Sal: „szaro-mleczna poświata”): mgła nad dziedzińcem Grobowca zdjęta
+    // v903: mgła nad dojściem i lewą arkadą Grobowca zdjęta
     { x: 5074, y: 5326, rx: 330, ry: 130, ilosc: 5 },   // v563: opary nad wodą poniżej kamiennego mostka
   ],
   koksownik: { x: 4163, y: 3591 },
