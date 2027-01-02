@@ -44,7 +44,7 @@ const KURHAN_PUNKTY = {
     // K2b: usunięty jasnoniebieski opar ze schodów Grobowca (5350, 3915) — robił sztuczną niebieską plamę w rogu schodów
   ],
   mglaStrefy: [
-    { x: 9072, y: 6888, rx: 560, ry: 300, ilosc: 9 },
+    // v904 (Sal: „szaroniebieska mgła w środku i przez płot”): mgła nad Cmentarzem zdjęta
     { x: 560, y: 5720, rx: 320, ry: 170, ilosc: 4 },
     { x: 4720, y: 7540, rx: 460, ry: 220, ilosc: 7 },
     { x: 1045, y: 2210, rx: 380, ry: 190, ilosc: 6 },
